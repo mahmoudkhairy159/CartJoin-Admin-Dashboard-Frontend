@@ -7,6 +7,8 @@
     "build": "ng build",
     "watch": "ng build --watch --configuration development",
     "test": "ng test",
+    "gen:types": "node scripts/generate-backend-types.mjs",
+    "gen:types:check": "node scripts/generate-backend-types.mjs --check",
     "serve:ssr:Angular-Multitenancy-Ecommerce-Admin-Dashboard-Frontend": "node dist/Angular-Multitenancy-Ecommerce-Admin-Dashboard-Frontend/server/server.mjs"
   },
   "private": true,

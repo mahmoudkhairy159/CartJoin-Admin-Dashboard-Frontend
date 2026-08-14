@@ -1,46 +1,61 @@
-# Frontend Implementation Plan
+# Frontend Implementation Plan — Platform Admin Dashboard
 
-**Project:** Angular Multitenancy E-commerce Admin Dashboard (Frontend)
+**Project:** Angular Multitenancy E-commerce **Platform Admin** Dashboard
 **Backend:** `Laravel-Multitenancy-Ecommerce-Single-DB` (Laravel 12 modular monolith, single shared database)
+**API surface:** **`admin-api` guard only** — `/api/admin/v1/**`
 **Visual/UX reference:** Tagus — Material Design Angular Admin Dashboard Template (ThemeForest `B5XFTUCx`)
 **Status:** Planning document — **no implementation has started**
-**Last updated:** 2026-08-15
+**Last updated:** 2026-08-15 (rev 2 — scope narrowed to `admin-api`; contract corrections applied)
 
 ---
 
 ## 0. How to read this document
 
-This is the single planning source for building the frontend. It is written so that a
-developer *or* an AI agent can execute it without re-deriving decisions.
+This is the single planning source for building the frontend. It is written so that a developer
+*or* an AI agent can execute it without re-deriving decisions.
 
-Rules that apply to everything below:
+Every factual claim below was verified against backend **source code** — route files, API
+resources, enums, casts, middleware, and config — not against the backend's prose documentation.
+Where the two disagree, this document follows the code and says so explicitly.
 
-1. **The backend is the contract.** Never invent an endpoint, field, status code, or
-   permission key. If something is not in `documentation/api-reference.md`, the Postman
-   collections, or the module route files of the backend repo, it does **not** exist yet —
-   record it in [§14 Open questions](#14-risks-assumptions-and-open-questions) instead of
-   guessing.
-2. **Tenant isolation is not a frontend concern to "improve".** The frontend mirrors it; it
-   never works around it. See [§5](#5-tenant-context-handling).
-3. **Tagus is a reference, not a dependency.** See [§8.0](#80-licensing-and-how-to-use-tagus)
-   for the licensing rules on copying from the template.
-4. Anything marked **DECISION** is a choice already made in this plan; anything marked
-   **OPEN** requires an answer before the affected phase starts.
+Rules that apply to everything:
 
-### Source material actually inspected for this plan
+1. **The backend is the contract.** Never invent an endpoint, field, status code, or permission
+   key. If it is not in a `Modules/*/routes/admin-api.php` file or the Admin Postman collection,
+   it does not exist.
+2. **Scope is the `admin-api` guard.** Tenant, vendor, and customer surfaces are out of scope —
+   see [§3.5](#35-what-is-out-of-scope).
+3. **Tagus is a reference, not a dependency.** See [§8.0](#80-licensing-and-how-to-use-tagus).
+4. **DECISION** = already settled here. **PREREQ** = needs a backend change before the dependent
+   phase.
 
-| Source | What was taken from it |
+### Source material inspected
+
+| Source | Used for |
 |---|---|
-| `documentation/api-reference.md` (885 lines) | Guard prefixes, response envelope, per-surface endpoint inventory, implemented-vs-planned split |
-| `documentation/multitenancy.md` | Tenant resolution per guard, `X-Tenant-ID` rules, 404-not-403 contract, vendor dual-scoping |
-| `documentation/ai-context.md` | Guards, enum conventions, architecture rules, module status |
-| `documentation/README.md` (Module Status Matrix) | Which modules are Active / Implemented / Scaffolded / Planned |
-| `documentation/postman/*.postman_collection.json` | Authoritative per-surface feature grouping (used to build [§10](#10-featuremodule-breakdown)) |
-| `Modules/Auth/App/Http/Controllers/{Admin,Vendor}/AuthController.php` | Login response shape, error status codes |
-| `Modules/Admin/App/resources/Role/BaseRoleResource.php` | Where the permission list comes from |
-| `Modules/{Vendor,VendorAdmin}/routes/vendor-api.php` | Vendor portal surface; absence of a workspace-list endpoint |
-| Tagus `tagus/src/**` | Layout shell, sidebar/header behavior, theme service, SCSS token set, Material usage |
-| Current frontend repo (`package.json`, `angular.json`, `src/`) | Angular 22 + SSR bare scaffold, Vitest, CSS (not SCSS) |
+| `Modules/*/routes/admin-api.php` (all 49 modules) | The authoritative route inventory |
+| `documentation/postman/Admin APIs.postman_collection.json` | Feature grouping — **58 folders, 377 requests** |
+| `Modules/*/App/Enums/*.php` (129 files) | Enum catalogue and backing types |
+| `Modules/*/config/acl.php` (44 files) | **223 permission keys** |
+| `Modules/Admin/App/resources/**/*Collection.php` (204 collections) | Pagination envelope |
+| `Modules/Admin/App/{Enums/RolePermissionType.php, Casts/RolePermissionTypeCast.php}` | Permission model |
+| `Modules/{Admin,Auth}/App/Http/Controllers/**` | Login + export/import job contract |
+| `Modules/Core/App/{Http/Controllers/Admin/PresignedUploadController.php, Constants/PresignedUploadConstants.php}` | Upload flow |
+| `config/{jwt,cors,broadcasting}.php` | Token TTL, CORS, realtime |
+| Tagus `tagus/src/**` | Layout shell, theme service, SCSS tokens, Material usage |
+| This repo (`package.json`, `angular.json`, `src/`) | Current scaffold state |
+
+### ⚠️ Verified contract corrections
+
+The backend's `documentation/api-reference.md` is wrong on four points. **Follow this table, not
+that file.** Each was confirmed by reading source.
+
+| # | The backend docs say | Verified reality |
+|---|---|---|
+| **C1** | Paginated lists are `data.items[]` | **`data.data[]`** + `data.pagination`. 197 of 204 collections use `data`; only **2** use `items` (`NotificationCollection`, Loyalty user `LoyaltyTransactionCollection`). |
+| **C2** | `permission_type` is `'all' \| 'custom'` | **Int enum on read**: `1 = ALL`, `2 = CUSTOM`. The cast accepts a string on *write* but always serializes an int on *read*. |
+| **C3** | Every enum is int-backed starting at `1` | **129 backed enums: 109 int, 20 string.** String-backed includes `Order\OrderStatus`, `Order\PaymentStatus`, `Order\ShippingStatus`, all `Commission\*`, all `Coupon\*`, all `Payment\*`, `Settings\*`. *(Counts confirmed by running the codegen in §9.3.)* |
+| **C4** | Exports are always queued jobs | **Two patterns** — async job *and* synchronous file download. See [§6.5](#65-exports-and-imports). |
 
 ---
 
@@ -48,51 +63,52 @@ Rules that apply to everything below:
 
 ### 1.1 Current state of this repository
 
-The repo is a **bare `ng new` scaffold**, nothing has been built yet:
+A **bare `ng new` scaffold** — nothing built yet:
 
-- Angular **22.1** (standalone, no `NgModule`s, no `zone.js` dependency listed → **zoneless**)
+- Angular **22.1**, standalone, **zoneless** (no `zone.js` dependency)
 - **SSR enabled** (`@angular/ssr`, `outputMode: "server"`, `src/server.ts`)
-- **Vitest** (`@angular/build:unit-test`), *not* Karma/Jasmine
-- **Plain CSS** (`src/styles.css`), no SCSS, no Angular Material, no CDK
-- TypeScript 6.0, Prettier configured, npm as package manager
+- **Vitest** (`@angular/build:unit-test`), not Karma/Jasmine
+- **Plain CSS** (`src/styles.css`) — no SCSS, no Angular Material, no CDK
+- TypeScript 6.0, Prettier, npm
 
-Tagus, by contrast, is **Angular 20 + zone.js + Angular Material 20 + SCSS + Karma**. The two
-are not drop-in compatible. This gap drives several decisions below.
+Tagus is **Angular 20 + zone.js + Material 20 + SCSS + Karma** — not drop-in compatible. That gap
+drives D1–D4.
 
 ### 1.2 Architectural decisions
 
 | # | Decision | Rationale |
 |---|---|---|
-| D1 | **Keep Angular 22 standalone + zoneless.** Do not downgrade to match Tagus. | Tagus is a *design* reference; its code is ported, not consumed. Zoneless + signals is the current Angular direction and works fine with Material 20+. |
-| D2 | **Remove SSR; ship a CSR SPA.** Delete `server.ts`, `main.server.ts`, `app.config.server.ts`, `app.routes.server.ts`; set `outputMode`/`ssr` out of `angular.json`. | Every route is behind a JWT held in browser storage. SSR gives zero SEO/TTFB value for an authenticated admin panel and actively complicates auth, `localStorage`, and tenant-header handling (Tagus itself has to guard every `localStorage` call with `isPlatformBrowser`). |
-| D3 | **Add SCSS** and convert `styles.css` → `styles.scss`. | Tagus's entire design system is SCSS (`_form.scss`, `_sidebar.scss`, `_ui-kit.scss`, `_utilities.scss` + CSS custom properties). Porting is only practical in SCSS. |
-| D4 | **Angular Material 20+ with `mat.theme()` M3 theming**, mirroring Tagus's `styles.scss`. | Tagus is Material-based; matching the primitive set is what makes the port faithful. |
-| D5 | **One Angular app, four role areas** (`platform`, `tenant`, `vendor`, plus `auth`), each a lazy-loaded route tree with its own shell config. | The four backend guards are genuinely separate APIs with separate tokens. One app keeps shared code (tables, forms, resources) in one place; separate lazy trees keep bundles and nav honest. |
-| D6 | **Signals for state; RxJS only at the HTTP/stream boundary.** `httpResource`/`resource` for reads where it fits, services returning signals for shared state. No NgRx. | The domain is CRUD-over-REST with per-screen state. A global store would be ceremony. |
-| D7 | **All server access goes through a typed feature API service** that extends a generic `CrudApiService<T>`. Components never call `HttpClient` directly. | Mirrors the backend's Controller → Service → Repository discipline and makes the envelope/tenant/error handling exactly one code path. |
-| D8 | **Vitest stays.** Do not port Tagus's Karma setup. | Already configured; faster; Angular 22's default. |
-| D9 | **i18n: `@angular/localize` is not used.** Use a runtime translation service (`en`, `ar`) + RTL body class, mirroring Tagus's `isRTLEnabled` switch. | Backend is `en`/`ar` translatable with `{locale}.field` payloads; admins switch language at runtime, and build-time i18n would double every build. |
-| D10 | **Bundle budgets must be raised** from the scaffold's 500 kB/1 MB initial. Target ≤ 700 kB initial warning / 1.5 MB error after Material + charts. | Material + ApexCharts + editor are heavy; lazy loading keeps per-area chunks small but the shared shell will exceed 500 kB. |
+| D1 | **Keep Angular 22 standalone + zoneless.** Don't downgrade to match Tagus. | Tagus is a *design* reference; its code is ported, not consumed. |
+| D2 | **Remove SSR; ship a CSR SPA.** Delete `server.ts`, `main.server.ts`, `app.config.server.ts`, `app.routes.server.ts`; drop `outputMode`/`ssr`/`server` from `angular.json`. | Every route sits behind a JWT in browser storage. SSR gives no SEO/TTFB value for an authenticated admin panel and complicates auth and storage (Tagus itself guards every `localStorage` call with `isPlatformBrowser`). |
+| D3 | **Add SCSS**; convert `styles.css` → `styles.scss`. | Tagus's design system is SCSS + CSS custom properties. Porting is only practical in SCSS. |
+| D4 | **Angular Material 20+ with M3 `mat.theme()`**, mirroring Tagus's `styles.scss`. | Tagus is Material-based; matching the primitives is what makes the port faithful. |
+| D5 | **One area, routes at root.** No per-guard route trees. | Single guard, single token, single nav. *(Revised from rev 1, which had three areas.)* |
+| D6 | **Signals for state; RxJS only at the HTTP boundary.** No NgRx. | CRUD-over-REST with per-screen state; a global store would be ceremony. |
+| D7 | **All server access via a typed feature API service** extending a generic `CrudApiService<T>`. Components never touch `HttpClient`. | Mirrors the backend's Controller → Service → Repository discipline; makes envelope/error handling exactly one code path. |
+| D8 | **Vitest stays.** Don't port Tagus's Karma setup. | Already configured; Angular 22's default. |
+| D9 | **Runtime i18n (`en`/`ar`) + RTL**, not `@angular/localize`. | Backend content is translatable with `{locale}.field` payloads; admins switch language at runtime, and build-time i18n would double every build. |
+| D10 | **Raise bundle budgets** from 500 kB/1 MB to ~700 kB warning / 1.5 MB error. | Material + ApexCharts + editor exceed the scaffold defaults even with lazy loading. |
+| D11 | **Code-generate enums and permission keys** from backend source. | 129 enums and 223 permission keys are too many to hand-transcribe and would silently drift. See [§9.3](#93-code-generation-required). |
+| D12 | **Notifications poll behind a `NotificationTransport` interface.** | Pusher is installed and is the default broadcaster, but **zero `ShouldBroadcast` events exist** — there is no realtime today. The interface makes a later Pusher swap a one-file change. |
 
 ### 1.3 Layered view
 
 ```
 ┌──────────────────────────────────────────────────────────────┐
-│ Feature components (smart)  — one folder per backend module   │
-│   • inject feature API service + feature state (signals)      │
-│   • no HttpClient, no direct storage access                   │
+│ Feature components (smart)  — one folder per domain           │
+│   inject feature API service + signals; no HttpClient         │
 ├──────────────────────────────────────────────────────────────┤
 │ Shared UI (dumb)  — Tagus-derived presentational components   │
-│   page-header, stat-card, data-table, filter-bar, form-field  │
-│   wrappers, confirm-dialog, status-chip, empty/error states   │
+│   page-header, stat-card, data-table, filter-bar, dialogs …   │
 ├──────────────────────────────────────────────────────────────┤
 │ Feature API services  — extend CrudApiService<T>              │
-│   typed models, DTOs, enum maps, filter → query params        │
 ├──────────────────────────────────────────────────────────────┤
-│ Core  — ApiClient, interceptors, auth/session, tenant context, │
-│         permissions, guards, error/notification, config       │
+│ Core  — ApiClient, interceptors, auth/session, permissions,   │
+│         guards, error/notification, i18n, config              │
 ├──────────────────────────────────────────────────────────────┤
-│ HttpClient (fetch) → Laravel API (4 guard prefixes)           │
+│ Generated  — domain/enums/*.ts, permission-keys.ts (D11)      │
+├──────────────────────────────────────────────────────────────┤
+│ HttpClient (fetch) → Laravel  /api/admin/v1/**                │
 └──────────────────────────────────────────────────────────────┘
 ```
 
@@ -114,510 +130,521 @@ src/
 │   └── _rtl.scss                   # RTL overrides (Tagus .rtl-enabled)
 │
 ├── app/
-│   ├── app.ts / app.html / app.scss        # root shell (theme classes only)
-│   ├── app.config.ts                       # providers: router, http+interceptors, animations
-│   ├── app.routes.ts                       # top-level lazy areas
+│   ├── app.ts / app.html / app.scss
+│   ├── app.config.ts
+│   ├── app.routes.ts
 │   │
 │   ├── core/
 │   │   ├── api/
-│   │   │   ├── api-client.service.ts        # envelope unwrap, per-surface base URL
-│   │   │   ├── crud-api.service.ts          # generic list/show/store/update/destroy/export
-│   │   │   ├── api-surface.token.ts         # DI token: 'admin' | 'tenant' | 'vendor' | 'user'
-│   │   │   └── query-params.util.ts         # filters → ?search=&isActive=&dateRange[from]=
+│   │   │   ├── api-client.service.ts        # envelope unwrap + pagination normalization (C1)
+│   │   │   ├── crud-api.service.ts          # generic list/show/store/update/destroy
+│   │   │   ├── query-params.util.ts         # filters → ?search=&isActive=&dateRange[from]=
+│   │   │   ├── export-job.service.ts        # async job polling + sync download (C4)
+│   │   │   └── presigned-upload.service.ts
 │   │   ├── auth/
-│   │   │   ├── auth.service.ts              # login/logout/refresh per surface
-│   │   │   ├── session.store.ts             # signals: token, actor, role, permissions
-│   │   │   ├── token.storage.ts             # single place that touches storage
+│   │   │   ├── auth.service.ts              # login/logout/refresh/otp/reset
+│   │   │   ├── session.store.ts             # signals: token, admin, role, permissions
+│   │   │   ├── token.storage.ts             # the ONLY place that touches storage
 │   │   │   └── auth.models.ts
-│   │   ├── tenant/
-│   │   │   ├── tenant-context.service.ts    # active workspace (vendor area only)
-│   │   │   └── tenant-workspace.store.ts
 │   │   ├── authorization/
-│   │   │   ├── permission.service.ts        # has('orders.show'), hasAny, hasAll
-│   │   │   └── has-permission.directive.ts  # *appHasPermission="'orders.create'"
+│   │   │   ├── permission.service.ts        # has(), hasAny(), hasAll()
+│   │   │   ├── permission-keys.ts           # GENERATED — 223-member union (D11)
+│   │   │   └── has-permission.directive.ts
 │   │   ├── interceptors/
 │   │   │   ├── auth-token.interceptor.ts
-│   │   │   ├── tenant-header.interceptor.ts
 │   │   │   ├── locale.interceptor.ts        # Accept-Language
-│   │   │   ├── error.interceptor.ts         # 401/403/404/422/429/5xx policy
-│   │   │   └── loading.interceptor.ts
+│   │   │   ├── loading.interceptor.ts
+│   │   │   └── error.interceptor.ts
 │   │   ├── guards/
 │   │   │   ├── auth.guard.ts
 │   │   │   ├── guest.guard.ts
 │   │   │   ├── permission.guard.ts
-│   │   │   ├── workspace.guard.ts           # vendor: workspace selected?
 │   │   │   └── unsaved-changes.guard.ts
 │   │   ├── errors/                          # ApiError model, global error handler
 │   │   ├── i18n/                            # translation service, locale + RTL switch
-│   │   ├── config/                          # environment access, feature flags
-│   │   └── models/                          # ApiResponse<T>, Paginated<T>, ApiError, enums base
+│   │   ├── notifications/                   # NotificationTransport (polling impl) — D12
+│   │   ├── config/
+│   │   └── models/                          # ApiResponse<T>, Paginated<T>, ApiError
 │   │
 │   ├── layout/
 │   │   ├── dashboard-layout/                # Tagus shell: sidebar + header + outlet + footer
-│   │   ├── auth-layout/                     # Tagus "blank-page" auth shell
+│   │   ├── auth-layout/                     # Tagus "blank-page" shell
 │   │   ├── sidebar/                         # data-driven, permission-filtered
-│   │   ├── header/                          # search, tenant switcher, notifications, profile
+│   │   ├── header/                          # search, notifications bell, profile
 │   │   ├── footer/
 │   │   ├── customizer/                      # ported Tagus theme customizer
-│   │   ├── theme/theme.service.ts           # dark, sidebar-dark, RTL, card border, hide-sidebar
+│   │   ├── theme/theme.service.ts
 │   │   └── navigation/
 │   │       ├── nav-item.model.ts
-│   │       ├── platform-nav.ts              # nav definitions per area
-│   │       ├── tenant-nav.ts
-│   │       └── vendor-nav.ts
+│   │       └── nav.config.ts                # the 9 nav sections of §3
 │   │
 │   ├── shared/
 │   │   ├── components/
-│   │   │   ├── page-header/                 # Tagus breadcrumb card
-│   │   │   ├── stat-card/                   # Tagus KPI tile
-│   │   │   ├── data-table/                  # MatTable + paginator + sort + column defs
-│   │   │   ├── filter-bar/
-│   │   │   ├── confirm-dialog/
-│   │   │   ├── form-dialog/
-│   │   │   ├── status-chip/                 # enum → colored chip
+│   │   │   ├── page-header/ stat-card/ data-table/ filter-bar/
+│   │   │   ├── confirm-dialog/ form-dialog/ status-chip/
 │   │   │   ├── translatable-input/          # {locale}.name tabs (en/ar)
-│   │   │   ├── image-upload/                # single/multi + presigned upload
-│   │   │   ├── money/, empty-state/, error-state/, skeleton/
-│   │   │   ├── export-button/               # POST export → job polling
-│   │   │   ├── import-dialog/               # validate → import → poll
-│   │   │   └── entity-select/               # list-dropdown backed autocomplete
-│   │   ├── directives/  (has-permission, autofocus, debounce-input)
-│   │   ├── pipes/       (enumLabel, money, dateTz, translate, safeUrl)
-│   │   ├── validators/  (match-password, phone, tenant-scoped-uniqueness async)
-│   │   └── charts/      (apex wrappers: area, bar, donut, radial)
+│   │   │   ├── image-upload/                # multipart + presigned
+│   │   │   ├── entity-select/               # /list-dropdown backed autocomplete
+│   │   │   ├── tenant-select/               # the cross-tenant filter (§5)
+│   │   │   ├── date-range-picker/ money/ empty-state/ error-state/ skeleton/
+│   │   │   ├── export-button/ import-dialog/
+│   │   │   └── permission-matrix/           # role permission editor (223 keys)
+│   │   ├── directives/ pipes/ validators/
+│   │   └── charts/                          # ApexCharts wrappers
 │   │
-│   ├── features/
-│   │   ├── auth/                            # login/forgot/verify-otp/reset per surface
-│   │   ├── platform/                        # admin-api area   (see §3.1)
-│   │   ├── tenant/                          # tenant-api area  (see §3.2)
-│   │   └── vendor/                          # vendor-api area  (see §3.3)
+│   ├── features/                            # one folder per §10 group
+│   │   ├── auth/  dashboard/  admins/  roles/  users/
+│   │   ├── tenants/  tenant-admins/  tenant-roles/  tenant-branches/
+│   │   ├── vendors/  vendor-admins/  vendor-roles/  tenant-vendors/
+│   │   ├── vendor-documents/  vendor-payout-accounts/  vendor-addresses/
+│   │   ├── geo/  currencies/  core-config/  tags/  colors/
+│   │   ├── products/  categories/  brands/  taxes/  coupons/  banners/  flash-sales/
+│   │   ├── orders/  payments/  refunds/  returns/  shipments/  inventory/
+│   │   ├── shipping-providers/  commissions/  settlements/  payouts/
+│   │   ├── wallet/  gift-cards/  loyalty/  price-lists/  user-groups/
+│   │   ├── cms/  reviews/  seo/  storefront/  faqs/
+│   │   ├── contact-messages/  support-tickets/  notifications/
+│   │   ├── audit-logs/  webhooks/  feature-flags/  settings/
+│   │   ├── search-query-log/  reports/  jobs/
+│   │   └── profile/
 │   │
-│   └── domain/                              # shared, surface-agnostic types
-│       ├── enums/                           # int-backed enums mirrored from backend
-│       └── models/                          # Product, Order, Tenant, Vendor, …
+│   └── domain/
+│       ├── enums/                           # GENERATED — 129 enums (D11)
+│       └── models/
 │
 ├── environments/
-│   ├── environment.ts                       # apiBaseUrl, per-surface prefixes
-│   └── environment.production.ts
-└── public/                                  # logo, icons, fonts (Remixicon/flaticon from Tagus)
+├── scripts/generate-backend-types.mjs       # D11 codegen
+└── public/
 ```
 
-### Feature folder shape (repeat for every backend module)
+### Feature folder shape (repeat for every feature)
 
 ```
-features/tenant/products/
-├── products.routes.ts                  # lazy child routes + permission data
-├── services/product-api.service.ts     # extends CrudApiService<Product>
-├── models/product.model.ts             # + product-filters.model.ts, product-payload.model.ts
+features/tenants/
+├── tenants.routes.ts                   # lazy routes + permission data
+├── services/tenants-api.service.ts     # extends CrudApiService<Tenant>
+├── models/tenant.model.ts              # + tenant-filters.model.ts, tenant-payload.model.ts
 ├── pages/
-│   ├── product-list/                   # data-table + filter-bar + export/import
-│   ├── product-form/                   # create/edit (reactive form)
-│   └── product-detail/
-└── components/                         # variants-table, images-manager, price-tiers, …
+│   ├── tenant-list/
+│   ├── tenant-form/
+│   └── tenant-detail/
+└── components/                         # working-hours-editor, owners-editor, …
 ```
 
-**Naming rules:** files `kebab-case.role.ts` (`product-api.service.ts`, `product-list.component.ts`);
-classes `PascalCase`; route paths kebab-case matching the backend resource (`tenant-vendors`,
-`vendor-payout-accounts`) so URLs and permission keys stay legible next to each other.
+**Naming:** files `kebab-case.role.ts`; classes `PascalCase`; route paths match the backend
+resource segment so URLs and permission keys stay legible together.
+
+> **Service files are named after the plural resource** — `tenants-api.service.ts`,
+> `vendors-api.service.ts`, `products-api.service.ts`. Singular would produce
+> `tenant-api.service.ts` and `vendor-api.service.ts`, which read like the **`tenant-api` /
+> `vendor-api` guards** — surfaces this app deliberately does not talk to (§3.5). The plural
+> keeps that distinction unambiguous in imports and in review.
 
 ---
 
-## 3. Role-based dashboard areas
+## 3. Dashboard structure
 
-Four backend guards → three admin areas + one auth area. The customer (`user-api`) surface is
-a **storefront**, not an admin dashboard — see [§3.4](#34-customeruser-surface-out-of-scope).
+One authenticated area. Routes live at the root — `/dashboard`, `/tenants`, `/vendors`, … — with
+`/auth/*` as the only unauthenticated tree.
 
-| Area | Guard | Base prefix | Route root | Tenant context |
-|---|---|---|---|---|
-| Platform Admin | `admin-api` | `/api/admin/v1/` | `/platform` | Central; cross-tenant by default, `tenantId` is a *filter*, not a header |
-| Tenant Admin | `tenant-api` | `/api/tenant/v1/` | `/tenant` | Implicit — from the admin's own `tenant_id`; never sent |
-| Vendor Admin | `vendor-api` | `/api/vendor/v1/` | `/vendor` | Explicit — `X-Tenant-ID` workspace, must be an approved `tenant_vendors` row |
-| Auth | all | per surface | `/auth/:surface` | None |
+The 58 verified Postman folders map to **9 nav sections**:
 
-### 3.1 Platform Admin (`/platform`)
+### 3.1 Overview
+Dashboard widgets, Reports.
 
-Sees everything across every tenant. Nav groups (derived from the Admin Postman collection —
-58 folders, ~255 requests):
+### 3.2 Tenancy
+Tenants (+ working hours, owners), Tenant Admins, Tenant Roles & Permissions, Tenant Branches,
+Tenant Settings.
 
-- **Overview** — dashboard widgets, reports
-- **Tenancy** — Tenants, Tenant Admins, Tenant Roles & Permissions, Tenant Branches, Tenant Settings, Tenant Suspension
-- **Marketplace** — Vendors, Vendor Admins, Vendor Roles & Permissions, Tenant-Vendors (approval state machine), Vendor Documents, Vendor Payout Accounts, Vendor Addresses
-- **Catalog oversight** — Products, Categories, Brands, Flash Sales, Banners, Coupons, Price Lists & User Groups (all cross-tenant, read/moderate)
-- **Commerce oversight** — Orders, Payments, Refunds, Returns, Shipments, Shipping Providers, Inventory Balances
-- **Finance** — Commissions, Settlements & Payouts, Wallet, Gift Cards, Loyalty
-- **Platform** — Admins, Roles & Permissions, Users, Configs, Tags, Colors, Currencies, Geo (Countries/States/Cities), Feature Flags, Platform Settings
-- **Ops** — Audit Logs, Webhooks (+ inbound receivers), Notifications, Search Query Log, Export/Import job polling, Import Templates
-- **Support** — Contact Messages, Support Tickets, FAQs, CMS moderation, SEO oversight, Reviews
+### 3.3 Marketplace
+Vendors, Vendor Admins, Vendor Roles & Permissions, **Tenant-Vendors** (approval state machine),
+Vendor Documents, Vendor Payout Accounts, Vendor Addresses.
 
-**Distinguishing UI needs:** a persistent tenant *filter* on cross-tenant lists (a query param,
-rendered as a select fed by `GET /tenants/list-dropdown`), and a visible "cross-tenant" badge on
-screens that aggregate across tenants so the operator is never confused about scope.
+### 3.4 Catalog · Commerce · Finance · Platform · Ops · Support
+- **Catalog** — Products, Categories, Brands, Taxes, Coupons, Banners, Flash Sales
+- **Commerce oversight** (read-only) — Orders, Payments, Refunds, Returns, Shipments, Inventory
+  Balances; Shipping Providers (full CRUD)
+- **Finance** — Commissions (+ adjustments), Settlements & Payouts, Wallet, Gift Cards, Loyalty,
+  Price Lists & User Groups
+- **Platform** — Admins, Roles & Permissions, Users, Configs, Tags, Colors, Currencies, Geo,
+  Feature Flags, Platform Settings
+- **Ops** — Audit Logs, Webhooks (+ deliveries), Notifications, Search Query Log, Job Center,
+  Import Templates, Presigned Upload
+- **Support** — Contact Messages, Support Tickets, FAQs, CMS moderation, SEO, Reviews, Storefront
+  Settings
 
-### 3.2 Tenant Admin (`/tenant`)
+Full endpoint inventory per folder is in [§10](#10-feature-breakdown).
 
-The largest area — the Tenant Postman collection has 85 folders. Nav groups:
+### 3.5 What is out of scope
 
-- **Dashboard** — widgets, reports, audit logs
-- **Catalog** — Products, Variants, Images, Attributes / Attribute Groups / Attribute Values, Categories, Brands, Taxes
-- **Pricing** — Product Prices, Price Lists, User Groups, Coupons, Promotions, Flash Sales
-- **Sales** — Orders, Payments, Payment Gateways, Refunds, Returns (RMA), Return Policy
-- **Inventory** — Locations, Balances, Adjustments, Movements
-- **Fulfillment** — Shipping Zones / Methods / Rates, Shipments, Shipment Labels, Shipping Providers, Rate Quotes
-- **Marketplace** — Tenant-Vendors (approve/suspend/reject/commission), Vendor Addresses (RO), Vendor Payout Accounts (RO), Commissions, Commission Rules & Adjustments
-- **Finance** — Settlements, Payouts, Settlement Settings, Wallet (accounts/adjustments/reconciliation/exports), Gift Cards & Policies
-- **Customers** — Users, Loyalty (program/tiers/accounts/adjustments/reports), Reviews, Product Questions
-- **Content** — CMS Pages / Menus / Content Blocks, Banners, FAQs, SEO, Storefront Settings, Recommendations
-- **Store** — My Store, Branches, Settings, Staff (Tenant Admins), Roles & Permissions
-- **Support** — Contact Messages, Support Tickets, Notifications, Search Query Log
+| Surface | Guard | Why excluded |
+|---|---|---|
+| Tenant Admin portal | `tenant-api` | Separate application |
+| Vendor portal | `vendor-api` | Separate application |
+| Customer storefront | `user-api` | Shopper-facing; separate application |
 
-**Distinguishing UI needs:** no tenant selector anywhere; the store name is shown in the header
-as static context. Every create form omits `tenant_id` entirely.
+Consequences: **no `X-Tenant-ID` header anywhere**, no workspace switching, no per-guard token
+juggling. If any of these surfaces is added later it belongs in its own app or its own lazy area
+with its own token — do not retrofit multi-guard machinery into this one.
 
-### 3.3 Vendor Admin (`/vendor`)
-
-Vendor Postman collection: 32 folders. Nav groups:
-
-- **Dashboard** — widgets, reports
-- **Catalog** — Products (own), Product Prices; Brands/Categories/Taxes/Currencies read-only
-- **Inventory** — Balances, Adjustments (own)
-- **Sales** — Orders, Shipments, Shipment Labels, Returns, Refunds
-- **Finance** — Commissions, Settlements, Payouts, Payout Accounts
-- **Organization** — Org Profile, Addresses, Documents, Staff, Staff Invites, Roles & Permissions
-- **Support** — Reviews & Questions, Notifications, FAQs, Settings
-
-**Distinguishing UI needs:** a **workspace switcher** is mandatory and always visible (see §5.3).
-Every request in this area carries `X-Tenant-ID`, except the explicitly global surfaces
-(`Auth`, `Area`/geo, `Currency`).
-
-### 3.4 Customer/user surface (out of scope)
-
-`user-api` is the shopper API (cart, checkout, wishlist, storefront catalog). It belongs to a
-separate storefront application, not this dashboard. **DECISION:** exclude it. The only reason
-this repo would ever call `user-api` is a preview/"impersonate" feature, which does not exist
-in the backend today.
+> **Recorded for the future:** the vendor portal has an unsolved bootstrap problem. Every vendor
+> route (including `/vendors/me`) runs `ResolveVendorTenantMiddleware` and requires a valid
+> `X-Tenant-ID`, but no endpoint tells a vendor admin which tenants they're approved on.
+> `Modules/Auth/routes/vendor-api.php` is deliberately unscoped ("authentication must complete
+> before workspace selection") and is where such an endpoint would belong.
 
 ---
 
 ## 4. Authentication and authorization
 
-### 4.1 What the backend actually does
+### 4.1 Login
 
-Four independent JWT guards (`php-open-source-saver/jwt-auth`). Verified from
-`Modules/Auth/App/Http/Controllers/*/AuthController.php`:
+Verified in `Modules/Auth/App/Http/Controllers/Admin/AuthController.php`:
 
 ```
 POST /api/admin/v1/auth/login    { identity, password }
-  → 200 { success, statusCode, data: { admin: {...}, token, expires_in_minutes }, message }
-POST /api/tenant/v1/auth/login   → data: { tenant_admin…, token, expires_in_minutes }
-POST /api/vendor/v1/auth/login   → data: { vendor_admin: {...}, token, expires_in_minutes }
+  → 200 { success, statusCode, data: { admin: {…}, token, expires_in_minutes }, message }
 ```
 
-Login error codes are **normalized across all four guards**:
+`identity` is email **or** username/phone — one field, not `email`.
 
-| Status | Meaning | UI treatment |
+| Status | Meaning | UI |
 |---|---|---|
-| 401 | Invalid credentials (also covers unknown identity — deliberate anti-enumeration) | Generic "invalid credentials" |
+| 401 | Invalid credentials (also unknown identity — deliberate anti-enumeration) | Generic "invalid credentials" |
 | 400 | Account blocked | Blocked message + support link |
 | 403 | Account inactive | Inactive message |
 | 429 | Temporarily blocked (too many attempts) | Cooldown message; disable submit |
 | 422 | Validation | Field errors from `errors` |
 
-Other auth endpoints per surface: `logout`, `refresh-token` (`/auth/token/refresh` on user),
-`get-info`, `update-info`, `change-password` (`{ old_password, password, password_confirmation }`),
-`forgot-password`, `resend-otp-code`, `verify-otp-code`, `reset-password` (`{ email, code, … }`),
-`update-fcm-token`, `DELETE /me/account`.
+Other auth endpoints: `logout`, `refresh-token`, `get-info`, `update-info`,
+`me/change-password` (`{ old_password, password, password_confirmation }`),
+`me/update-fcm-token`, `me/get-fcm-token`, `DELETE me/account`, `forgot-password`,
+`resend-otp-code`, `verify-otp-code`, `reset-password` (`{ email, code, password, password_confirmation }`).
 
-> **`identity`, not `email`.** Login accepts email *or* username/phone in one `identity` field.
 > Password reset uses **`code`**, not `otp`.
 
-### 4.2 Permissions
+### 4.2 Permissions — corrected model (C2)
 
-RBAC is **custom** — not spatie, not Laravel policies. The permission list arrives with the
-actor: `AdminResource.role` → `BaseRoleResource` exposes `{ id, name, description,
-permission_type, permissions }`. `permission_type` is `all` or `custom`; when `all`, the actor
-holds every permission.
-
-Keys are `{resource-key}.{action}` — kebab-case resource, action in
-`show | create | update | destroy | export` plus custom verbs
-(`refunds.settle`, `payments.capture.confirm`, `search-query-log.show`).
+The permission list arrives on the admin's role. `BaseRoleResource` exposes
+`{ id, name, description, permission_type, permissions, admins_count }`.
 
 ```ts
-// core/authorization/permission.service.ts
-has(key: string): boolean {
-  const role = this.session.actor()?.role;
+export const RolePermissionType = { ALL: 1, CUSTOM: 2 } as const;
+
+export interface Role {
+  id: number;
+  name: string;
+  description: string | null;
+  permission_type: 1 | 2;      // ← int on read. Docs claim 'all'|'custom'; that's the WRITE form.
+  permissions: PermissionKey[] | null;   // cast to array in Eloquent
+  admins_count?: number;
+}
+```
+
+```ts
+// core/authorization/permission.service.ts — mirrors Admin::hasPermission()
+has(key: PermissionKey): boolean {
+  const role = this.session.admin()?.role;
   if (!role) return false;
-  if (role.permission_type === 'all') return true;
+  if (role.permission_type === RolePermissionType.ALL) return true;
   return role.permissions?.includes(key) ?? false;
 }
 ```
 
-Used in three places, all backed by the same service:
+**Key shape:** mostly `{resource}.{action}`, but **not always two segments**. Verified exceptions
+include `catalog.products.publish`, `payments.transactions.show`, `loyalty.programs.show-all`,
+`settings.platform.manage`, `reports.contact-messages.export`, and snake_case resources
+(`user_groups.show`, `price_lists.show`). **Never parse permission keys — treat them as opaque
+strings** from the generated union.
 
-1. `permissionGuard` on routes (`data: { permission: 'orders.show' }`)
-2. `*appHasPermission="'orders.create'"` structural directive on buttons/columns
-3. `navItem.permission` filtering in the sidebar
+Used in exactly three places: `permissionGuard` on routes, `*appHasPermission` on
+buttons/columns, and `navItem.permission` filtering.
 
 > **Frontend permission checks are UX, not security.** The server re-checks every request via
-> `permission:` / `tenantPermission:` / `vendorPermission:` middleware. Never treat a hidden
-> button as an access control.
+> `permission:` middleware. A hidden button is not access control.
 
 ### 4.3 Token handling
 
-**DECISION:** store tokens in `localStorage`, one key per surface
-(`auth.admin.token`, `auth.tenant.token`, `auth.vendor.token`), all reads/writes funneled
-through `TokenStorage`.
+**DECISION:** single token in `localStorage` under one key (`auth.admin.token`), all access
+funneled through `TokenStorage`.
 
-Rationale and its cost, stated plainly: the backend issues bearer JWTs in the response body,
-not `HttpOnly` cookies, so the token *must* live somewhere JS can read — that is XSS-exposed by
-construction. Mitigate with a strict CSP, no `innerHTML` of server content, and short-lived
-tokens refreshed via `/auth/refresh-token`. Moving to cookie-based sessions would be a backend
-change; log it as **OPEN-6**.
+The backend issues a bearer JWT in the response body, not an `HttpOnly` cookie, so the token must
+live somewhere JS can read — XSS-exposed by construction. Mitigate with a strict CSP, no
+`innerHTML` of server content, and short-lived tokens.
 
-Three surfaces can be logged in simultaneously in one browser (separate keys, separate route
-trees). That is intentional and matches the backend, where a vendor admin may even hold
-multiple tokens for different tenants.
+> **PREREQ-1 (backend):** `config/jwt.php` currently sets `ttl` to **43200 min (30 days)** and
+> `refresh_ttl` to **20160 min (14 days)** — so the refresh window **expires before the token**,
+> which is backwards. Recommend `JWT_TTL=60` and `JWT_REFRESH_TTL` comfortably larger than `ttl`
+> (e.g. 20160). The frontend builds proactive refresh regardless, so it works either way; but a
+> 30-day token in `localStorage` is a real exposure.
 
-**Refresh strategy:** proactive — schedule a refresh at `expires_in_minutes − 2 min` while the
-tab is active; on a 401 from a non-auth endpoint, attempt one refresh, replay the request once,
-and hard-logout on failure. Queue concurrent 401s behind a single in-flight refresh.
+**Refresh strategy:** schedule a refresh at `expires_in_minutes − 2 min` while the tab is active.
+On a 401 from a non-auth endpoint, attempt one refresh, replay once, hard-logout on failure. Queue
+concurrent 401s behind a single in-flight refresh.
 
 ### 4.4 Interceptor chain (order matters)
 
 ```
-auth-token → tenant-header → locale → loading → error
+auth-token → locale → loading → error
 ```
 
 | Interceptor | Behavior |
 |---|---|
-| `auth-token` | Adds `Authorization: Bearer <token>` for the surface the request targets (resolved from the request URL prefix, not from "current area"). Skips `/auth/login`, `/forgot-password`, `/reset-password`. |
-| `tenant-header` | **Vendor surface only**: adds `X-Tenant-ID: <active workspace>`. Skips global vendor surfaces (`/auth`, `/countries`, `/states`, `/cities`, `/currencies`). Never adds the header on admin/tenant surfaces. |
-| `locale` | `Accept-Language: en\|ar` from the i18n service. |
-| `loading` | Increments/decrements a global request counter for the top progress bar; opt-out via a context token for background polls. |
-| `error` | Maps the error envelope to `ApiError`; applies the status policy in §4.5. |
+| `auth-token` | `Authorization: Bearer <token>`; skips `/auth/login`, `/forgot-password`, `/resend-otp-code`, `/verify-otp-code`, `/reset-password` |
+| `locale` | `Accept-Language: en\|ar` |
+| `loading` | Global request counter for the top progress bar; opt-out via context token for background polls |
+| `error` | Maps the error envelope to `ApiError`; applies §4.5 |
+
+There is **no tenant-header interceptor** — the admin surface never sends `X-Tenant-ID`.
 
 ### 4.5 Error policy
 
 | Status | Policy |
 |---|---|
-| 401 | One refresh + replay; else clear that surface's session and redirect to its login with `returnUrl` |
-| 403 | Toast "You don't have permission" — do **not** log out |
-| **404** | **Treat as "not found or not yours."** The backend returns 404 (never 403) for cross-tenant, cross-vendor, unapproved-workspace, and unknown-tenant cases. Show a not-found state; never imply the record exists elsewhere. |
-| 422 | Map `errors: { field: [msg] }` onto the reactive form via `setErrors`; unmapped keys go to a form-level error summary |
+| 401 | One refresh + replay; else clear session → `/auth/login?returnUrl=…` |
+| 403 | Toast "You don't have permission" — **do not log out** |
+| **404** | **"Not found."** The backend returns 404 (never 403) for unknown/cross-scope resources. Never imply the record exists elsewhere; never log out. |
+| 422 | Map `errors: { field: [msg] }` onto the reactive form via `setErrors`; unmapped keys → form-level summary |
 | 429 | Toast with cooldown; disable submit |
-| 5xx / network | Generic error state with retry; log to console (and to an error reporter if one is added) |
+| 5xx / network | Error state with retry |
 
 ---
 
-## 5. Tenant context handling
+## 5. Cross-tenant data handling
 
-This is the part most likely to be got wrong. The rules below are transcribed from
-`documentation/multitenancy.md`, not invented.
+The platform admin is **central** — the one actor that legitimately reads and writes across
+tenants. The isolation rules that govern the tenant and vendor surfaces do **not** apply here in
+the same form.
 
-### 5.1 The invariants
+### 5.1 What that means concretely
 
-1. `tenant_id` is **never** sent in a request body on tenant/vendor/user surfaces. The server
-   derives it from the guard. Any form that collects it there is a bug.
-2. On the **admin** surface, `tenant_id` *is* a legitimate body field on create
-   (e.g. `POST /users`, `POST /faqs`, `POST /category/categories`) and a legitimate **query
-   filter** (`?tenantId=`) on cross-tenant lists — because the platform admin is central.
-3. `X-Tenant-ID` is used by exactly two callers: the **vendor portal** (workspace selection) and
-   **guest storefront** requests on `user-api`. This dashboard only ever uses the first.
-4. Cross-tenant failure is a **404**, uniformly — missing, malformed, unknown, suspended,
-   non-member, unapproved-vendor, claim-mismatch. The UI must not distinguish them.
+1. **`tenant_id` IS a legitimate request-body field** on admin create endpoints — `POST /users`,
+   `/faqs`, `/faq-categories`, `/tenant-admins`, `/tenant-branches`, `/category/categories`,
+   `/brands`, `/tenant-vendors`, `/vendor-payout-accounts`. Admin forms must collect it.
+   *(This inverts the tenant/vendor-surface rule "never send `tenant_id`" — that rule is not this
+   surface's rule.)*
+2. **`?tenantId=` is a legitimate list filter** on cross-tenant endpoints — contact-messages,
+   support-tickets, faqs, categories, brands, tenant-vendors, search query log, and the commerce
+   oversight lists.
+3. **`X-Tenant-ID` is never sent.** It belongs to the vendor and guest-storefront surfaces.
+4. **404 still means "not found."** The anti-enumeration contract is unchanged.
 
-### 5.2 Per-area behavior
+### 5.2 UI treatment
 
-| Area | Tenant source | Header | Selector in UI |
-|---|---|---|---|
-| Platform | none (central); `?tenantId=` filter where offered | none | Optional **filter** dropdown on cross-tenant lists |
-| Tenant | server-side from the tenant admin's own record | none | none — display store name only |
-| Vendor | `X-Tenant-ID` chosen by the vendor admin | **required** on all non-global routes | **Mandatory switcher** in header |
-
-### 5.3 Vendor workspace switching
-
-State lives in `TenantWorkspaceStore` (signal + `localStorage` key `vendor.workspace.tenantId`).
-
-Flow:
-
-1. After vendor login, resolve the list of approved workspaces (**OPEN-1** — see below).
-2. If exactly one → auto-select. If several → show a workspace-picker page before the dashboard.
-3. `workspaceGuard` blocks every `/vendor/**` route (except the picker and profile/auth) until a
-   workspace is set.
-4. On switch: set the new id, **clear all cached feature state and in-flight requests**, and
-   re-navigate to `/vendor` (a full state reset, not a silent refetch — stale cross-workspace
-   data on screen would be a real isolation defect in the UI layer).
-5. If any vendor request 404s in a way consistent with workspace revocation (approval
-   suspended/rejected while the session is open), clear the workspace and return to the picker
-   with a neutral message.
-
-> **OPEN-1 — there is no vendor endpoint that lists approved workspaces.** Verified against
-> `Modules/Vendor/routes/vendor-api.php` and `Modules/VendorAdmin/routes/vendor-api.php`: the
-> vendor surface exposes `vendors/me`, addresses, documents, payout accounts, staff, roles,
-> permissions — and nothing returning the `tenant_vendors` rows for the acting vendor. Vendor
-> `/auth/login` also takes only `{ identity, password }` (confirmed in
-> `VendorAdminLoginRequest`), despite `ai-context.md` stating "vendor login requires
-> `tenant_id`". **This must be resolved before Phase 6.** Options, in preference order:
-> (a) backend adds `GET /api/vendor/v1/workspaces` returning approved tenants;
-> (b) login response includes an `approved_tenants[]` array;
-> (c) interim stopgap — manual tenant-id entry on the picker screen (ugly, but unblocks work).
-> Do **not** build (c) as the permanent design.
-
-### 5.4 Guardrails to enforce in review
-
-- No component may read or write the tenant id directly — only `TenantContextService`.
-- Only `tenant-header.interceptor.ts` may set `X-Tenant-ID`. Grep for the literal in review; one
-  match is correct.
-- Tenant/vendor create-forms must not contain a `tenant_id` control. Add an ESLint rule or a
-  review checklist item.
+- A shared **`<app-tenant-select>`** fed by `GET /tenants/list-dropdown`, used both as a list
+  filter and as a form control on create screens.
+- Oversight screens that aggregate across tenants carry a visible **"All tenants"** badge in the
+  page header, so the operator is never unsure of scope.
+- List screens that support `?tenantId=` persist the selection in the URL query, not in a store —
+  so a filtered view is shareable and survives reload.
+- Every row on a cross-tenant list shows its owning tenant as a column. Without it, two rows from
+  different tenants are indistinguishable.
 
 ---
 
-## 6. API integration strategy
+## 6. API integration
 
-### 6.1 Response envelope
-
-Every response uses `ApiResponseTrait`:
+### 6.1 Response envelope — corrected (C1)
 
 ```jsonc
 // success
-{ "success": true, "statusCode": 200, "data": { }, "message": "optional" }
-// paginated list
+{ "success": true, "statusCode": 200, "data": { … }, "message": "optional" }
+
+// paginated list — THE REAL SHAPE (197 of 204 collections)
 { "success": true, "statusCode": 200,
-  "data": { "items": [], "pagination": { "total": 100, "per_page": 15, "current_page": 1, "last_page": 7 } } }
+  "data": {
+    "data": [ … ],
+    "pagination": { "total": 100, "per_page": 15, "current_page": 1,
+                    "last_page": 7, "from": 1, "to": 15 }
+  } }
+
 // error
-{ "success": false, "statusCode": 422, "message": "Validation failed", "errors": { "field": ["message"] } }
+{ "success": false, "statusCode": 422, "message": "Validation failed",
+  "errors": { "field": ["message"] } }
 ```
+
+**Two documented outliers use `items` instead of `data`:**
+`Modules/Notification/App/resources/Shared/Notification/NotificationCollection.php` and
+`Modules/Loyalty/App/Http/Resources/User/LoyaltyTransactionCollection.php`. Notifications appear
+on this surface, so this is not theoretical.
 
 ```ts
 export interface ApiResponse<T> { success: boolean; statusCode: number; data: T; message?: string; }
-export interface Pagination { total: number; per_page: number; current_page: number; last_page: number; }
+export interface Pagination {
+  total: number; per_page: number; current_page: number;
+  last_page: number; from: number | null; to: number | null;
+}
 export interface Paginated<T> { items: T[]; pagination: Pagination; }
 export interface ApiError { statusCode: number; message: string; errors?: Record<string, string[]>; }
 ```
 
-`ApiClient` unwraps `data` so feature services never see the envelope; the raw envelope stays
-available for the rare endpoint that needs `message`.
+`ApiClient` **normalizes both shapes** to `Paginated<T>.items` so features never branch:
 
-### 6.2 Base URLs
+```ts
+private toPaginated<T>(body: ApiResponse<any>): Paginated<T> {
+  const d = body.data;
+  return { items: d.data ?? d.items ?? [], pagination: d.pagination };
+}
+```
+
+### 6.2 Base URL
 
 ```ts
 export const environment = {
   production: false,
-  apiBaseUrl: 'http://localhost:8000/api',
-  surfaces: { admin: '/admin/v1', tenant: '/tenant/v1', vendor: '/vendor/v1', user: '/user/v1' },
+  apiBaseUrl: 'http://localhost:8000/api/admin/v1',
 };
 ```
 
-The surface is selected per feature service (an injected `API_SURFACE` token on the area's route
-providers), so a `/platform/**` service can never accidentally hit `/tenant/v1`.
-
 ### 6.3 Generic CRUD service
-
-Backed by the backend's uniform list signature
-(`list(filters, with, selected, withCount, perPage=15)` behind eloquentfilter):
 
 ```ts
 export abstract class CrudApiService<T, TPayload = Partial<T>, TFilters = Record<string, unknown>> {
-  protected abstract readonly path: string;              // e.g. 'products'
+  protected abstract readonly path: string;              // e.g. 'tenants'
   list(filters?: TFilters, page = 1, perPage = 15): Observable<Paginated<T>>
-  listDropdown(): Observable<Array<{ id: number; name: string }>>   // where the backend offers /list-dropdown
+  listDropdown(): Observable<SelectOption[]>              // where /list-dropdown exists
   show(id: number): Observable<T>
   store(payload: TPayload): Observable<T>
   update(id: number, payload: TPayload): Observable<T>
   destroy(id: number): Observable<void>
-  toggle(id: number, action: string): Observable<T>       // toggle-is-active, approve, suspend, …
-  export(filters?: TFilters): Observable<{ job_id: number }>
-  import(file: File, validateOnly = false): Observable<ImportResult>
+  action(id: number, verb: string, body?: unknown): Observable<T>   // toggle-is-active, approve, …
 }
 ```
 
-### 6.4 Conventions the client must respect
+> **Not every resource is a uniform CRUD.** Verified irregularities: Categories and Products sit
+> under a module prefix (`/category/categories`, `/product/products`); Geo sits under `/area/*`;
+> several resources use PATCH for `toggle-is-active` while Tenants and Vendors use PUT; oversight
+> resources (Orders, Payments, Refunds, Returns, Shipments) are **index + show only**. Model the
+> path and verbs per feature — do not assume.
 
-| Backend convention | Frontend handling |
+### 6.4 Backend conventions
+
+| Convention | Frontend handling |
 |---|---|
-| **Int-backed enums**, first value `1`, `0` is never valid | Mirror each enum as a TS const object + `label` map in `domain/enums/`. Never hardcode raw ints in templates — use `statusChip` / `enumLabel`. |
-| **Booleans persisted as `0`/`1` tinyint** | `is_active` etc. are `0 \| 1` in payloads; convert at the DTO boundary, never in the template. |
-| **Translatable models** take `{locale}.name`, `{locale}.description` for `en` + `ar` | `TranslatableInput` builds `{ en: {...}, ar: {...} }`; all locales required where the backend requires them. |
-| **Money is `DECIMAL(10,2)`** | Handle as **string** end-to-end. Never `parseFloat` for arithmetic; format for display only. |
-| **File uploads** are multipart (`image`, `path`, `proof`) | `FormData`; never set `Content-Type` manually. Some flows use `POST /presigned-upload` with `upload_group_uuid` + `model` — use it where the backend expects it. |
-| **Slugs are server-generated** (`eloquent-sluggable`) on Brand etc. | Never send `slug` where the backend generates it. |
-| **Filters** are camelCase query params (`?search=&isActive=&tenantId=&dateRange[from]=`) | `query-params.util.ts` serializes; drop `null`/`''`/`undefined` rather than sending empty values. |
-| **Long-running work is queued** (exports, imports, reindex) | `POST .../export` returns a job; poll the Export/Import Job Polling endpoints and show progress. Never block the UI. |
-| **Route-name/permission symmetry** (`tenant-api.users.store` ↔ `users.create`) | Keep the frontend feature folder, route path, and permission key spelled identically to the backend resource. |
+| **Enums: 110 int-backed, 20 string-backed (C3)** | Generated per enum with its real backing type. Never hardcode literals in templates — use `status-chip` / `enumLabel`. |
+| **Booleans as `0`/`1` tinyint** | `is_active` etc. are `0 \| 1` in payloads; convert at the DTO boundary. |
+| **Translatable models** take `{locale}.name` / `{locale}.description` for `en` + `ar` | `<app-translatable-input>` builds `{ en: {...}, ar: {...} }`. |
+| **Money is `DECIMAL(10,2)`** | **String end-to-end.** Never `parseFloat` for arithmetic; format for display only. |
+| **Slugs are server-generated** where `eloquent-sluggable` is used (Brand, …) | Never send `slug` there. |
+| **Filters** are camelCase query params (`?search=&isActive=&tenantId=&dateRange[from]=`) | `query-params.util.ts` serializes and drops `null`/`''`/`undefined`. |
+| **File uploads** are multipart (`image`, `path`, `proof`) | `FormData`; never set `Content-Type` manually. |
 
-### 6.5 Caching and refetching
+### 6.5 Exports and imports — corrected (C4)
 
-- Reference/lookup data (countries, states, cities, currencies, colors, tags, configs,
-  `list-dropdown` calls) — cache in memory per session (`shareReplay(1)` in the service).
-  **Vendor-area caches are keyed by workspace and cleared on switch.**
+**Two patterns. Check the route file before building the button.**
+
+**A. Asynchronous job** — Admins, Users, Tenants, Tenant Branches, Tenant Admins, Vendors:
+
+```
+POST /v1/{resource}/export            → 202 Accepted { job_id, … }
+GET  /v1/{resource}/export/{job}/status
+GET  /v1/{resource}/export/{job}/download      → streams the file
+POST /v1/{resource}/import            (multipart)
+POST /v1/{resource}/import/validate   → 202 + job_id (dry-run preview)
+GET  /v1/{resource}/import/validate/{job}/status
+```
+
+Status payload (from `AdminService::showExportJob()`):
+
+```jsonc
+{ "job_id": "…", "status": "QUEUED|PROCESSING|COMPLETED|FAILED|EXPIRED",
+  "requested_at": "…", "completed_at": "…",
+  "expires_at": "…",        // only when COMPLETED
+  "row_count": 1234,        // export jobs, when COMPLETED
+  "preview": { … },         // import-validate jobs, when COMPLETED
+  "error": "…" }            // only when FAILED
+```
+
+> `status` is the enum **name string**, not the int. Completed jobs **expire** — an expired job
+> returns an error envelope, not a download. Handle `EXPIRED` explicitly with a "re-run export"
+> action.
+
+**B. Synchronous download** — Geo, Audit Logs, Brands, Categories, Contact Messages, Coupons,
+FAQs, Support Tickets, Taxes, Settings: `GET /v1/{resource}/export` streams the file directly. No
+job, no polling. Several are rate-limited (`throttle:5,1` on contact-messages,
+`throttle:10,1` on coupons) — surface 429 as a cooldown, not an error.
+
+**Reports** use a third variant: `POST /v1/reports/{type}/export` → `GET /v1/reports/exports/{jobId}`.
+
+`<app-export-button>` takes a `mode: 'async' | 'sync'` input so the distinction is explicit at
+every call site.
+
+### 6.6 Presigned upload
+
+`POST /v1/presigned-upload` (requires `uploads.generate`):
+
+```jsonc
+// single: { upload_group_uuid, model, file_name, file_type, file_size }
+{ "upload_url": "…", "s3_key": "…", "expires_at": "…",
+  "file_name": "…", "file_type": "…", "file_size_bytes": 123,
+  "upload_session_id": 1, "upload_group_uuid": "…" }
+
+// batch: { upload_group_uuid, model, files: [...] }
+{ "files": [ … ], "expires_at": "…", "count": 3 }
+```
+
+Client flow: request → `PUT` the file to `upload_url` → submit `s3_key` / `upload_group_uuid`
+with the entity payload.
+
+**Limits** (`PresignedUploadConstants`): **10-minute** URL expiry, **5 MB** per file, **10 files**
+per batch, file name ≤ 255 chars. Allowed image MIME types are jpeg/jpg/png/gif/svg+xml/webp;
+attachment types add pdf/doc/docx/xls/xlsx/ppt/pptx. Enforce these client-side before requesting a
+URL — a rejected upload after a 5 MB transfer is a bad experience.
+
+### 6.7 Caching
+
+- Reference data (geo, currencies, colors, tags, configs, `list-dropdown` calls) — cache in memory
+  per session (`shareReplay(1)`).
 - Entity lists — no cache; refetch on navigation and after mutation.
-- Cascading geo selects (country → state → city) use the dedicated
-  `/states/country/{id}` and `/cities/state/{id}` endpoints.
+- Cascading geo selects use `/area/states/country/{id}` and `/area/cities/state/{id}`.
+
+### 6.8 CORS
+
+`config/cors.php` allows `*` origins and `*` headers with `supports_credentials: false` — bearer
+tokens work and no frontend change is needed. **Flagged as a production hardening item for the
+backend**, not a blocker.
 
 ---
 
-## 7. Route structure and guards
-
-### 7.1 Top level
+## 7. Routes and guards
 
 ```ts
 export const routes: Routes = [
-  { path: '', pathMatch: 'full', redirectTo: 'platform' },
-  { path: 'auth', loadChildren: () => import('./features/auth/auth.routes') },
-  { path: 'platform', canMatch: [authGuard('admin')],
-    loadChildren: () => import('./features/platform/platform.routes') },
-  { path: 'tenant',   canMatch: [authGuard('tenant')],
-    loadChildren: () => import('./features/tenant/tenant.routes') },
-  { path: 'vendor',   canMatch: [authGuard('vendor'), workspaceGuard],
-    loadChildren: () => import('./features/vendor/vendor.routes') },
+  { path: 'auth', canMatch: [guestGuard],
+    loadChildren: () => import('./features/auth/auth.routes') },
+  { path: '', component: DashboardLayoutComponent, canMatch: [authGuard],
+    children: [
+      { path: '', pathMatch: 'full', redirectTo: 'dashboard' },
+      { path: 'dashboard',  loadComponent: … },
+      { path: 'tenants',    data: { permission: 'tenants.show', breadcrumb: 'Tenants' },
+                            canMatch: [permissionGuard],
+                            loadChildren: () => import('./features/tenants/tenants.routes') },
+      …
+    ] },
   { path: 'forbidden', loadComponent: … },
   { path: '**', loadComponent: () => NotFoundComponent },
 ];
 ```
 
-`/auth` children: `admin/login`, `tenant/login`, `vendor/login`, plus per-surface
-`forgot-password`, `verify-code`, `reset-password`, and `logout`. Each is `canMatch: [guestGuard]`.
-
-### 7.2 Area routes
-
-```ts
-// features/tenant/tenant.routes.ts
-export default [{
-  path: '', component: DashboardLayoutComponent,
-  providers: [{ provide: API_SURFACE, useValue: 'tenant' }, provideTenantNav()],
-  children: [
-    { path: '', pathMatch: 'full', redirectTo: 'dashboard' },
-    { path: 'dashboard', loadComponent: … },
-    { path: 'products',
-      data: { permission: 'products.show', breadcrumb: 'Products' },
-      canMatch: [permissionGuard],
-      loadChildren: () => import('./products/products.routes') },
-    …
-  ],
-}] satisfies Routes;
-```
+`/auth` children: `login`, `forgot-password`, `verify-code`, `reset-password`, `logout`.
 
 Feature child routes follow one shape:
 
 ```
-''            → list      (permission: '<resource>.show')
-'create'      → form      (permission: '<resource>.create')
-':id'         → detail    (permission: '<resource>.show')
-':id/edit'    → form      (permission: '<resource>.update', canDeactivate: unsavedChangesGuard)
+''         → list    (permission: '<resource>.show')
+'create'   → form    (permission: '<resource>.create')
+':id'      → detail  (permission: '<resource>.show')
+':id/edit' → form    (permission: '<resource>.update', canDeactivate: unsavedChangesGuard)
 ```
-
-### 7.3 Guards
 
 | Guard | Type | Behavior |
 |---|---|---|
-| `authGuard(surface)` | `CanMatch` | Valid token for that surface, else `/auth/<surface>/login?returnUrl=…` |
-| `guestGuard` | `CanMatch` | Already authenticated → that surface's dashboard |
-| `permissionGuard` | `CanMatch` | `route.data.permission` (string or string[]) against `PermissionService`; fail → `/forbidden` |
-| `workspaceGuard` | `CanMatch` | Vendor only; no workspace → `/vendor/workspace` picker |
-| `unsavedChangesGuard` | `CanDeactivate` | Dirty reactive form → confirm dialog |
+| `authGuard` | `CanMatch` | Valid token, else `/auth/login?returnUrl=…` |
+| `guestGuard` | `CanMatch` | Already authenticated → `/dashboard` |
+| `permissionGuard` | `CanMatch` | `route.data.permission` (key or key[]) → `/forbidden` |
+| `unsavedChangesGuard` | `CanDeactivate` | Dirty form → confirm dialog |
 
-Route `data` carries `{ permission, breadcrumb, title }`; the layout reads it for the Tagus
-page-header/breadcrumb card and `Title` service.
+Route `data` carries `{ permission, breadcrumb, title }` for the Tagus page-header and `Title`.
 
 ---
 
@@ -625,18 +652,16 @@ page-header/breadcrumb card and `Title` service.
 
 ### 8.0 Licensing and how to use Tagus
 
-Tagus is a ThemeForest item. Under the standard Regular License it may be used in **one**
-end product; the license does not permit redistributing the template source as source.
-Practical rules for this repo:
+Tagus is a ThemeForest item. Under the standard Regular License it may be used in **one** end
+product; the license does not permit redistributing the template source as source.
 
 - ✅ Port markup/SCSS/component patterns **into** this application as first-party code.
-- ✅ Keep the purchase record/license key in a private location and reference it (not the key
-  itself) in `documentation/design-system.md`.
-- ❌ Do **not** commit the unmodified `tagus/` folder into this repo, and do not publish the
-  template source (including in a public repository) as a distributable package.
-- ❌ Do not copy the demo's stock photography or third-party demo content into production.
-- ⚠️ Verify the exact license variant purchased before the repo is made public. Recorded as
-  **OPEN-7**.
+- ✅ Keep the purchase record in a private location; reference it (not the key) in
+  `documentation/design-system.md`.
+- ❌ Do **not** commit the unmodified `tagus/` folder here; do not publish the template source.
+- ❌ Do not copy demo photography or demo content into production.
+- ⚠️ Verify the exact license variant before this repo is made public. **This is the one live open
+  question in this document.**
 
 ### 8.1 Design tokens (from Tagus `styles.scss`)
 
@@ -656,12 +681,11 @@ Practical rules for this repo:
 ```
 
 Body background `#f5f5f5`. Headings h1 38 / h2 30 / h3 26 / h4 22 / h5 18 / h6 14 px, weight 700,
-Raleway. Angular Material M3 theme via `mat.theme()` with `primary: mat.$azure-palette`,
+Raleway. Material M3 via `mat.theme()` with `primary: mat.$azure-palette`,
 `tertiary: mat.$blue-palette`, `typography: Open Sans`, `density: 0`.
 
-**Extend, don't replace:** add semantic tokens the commerce domain needs
-(`--warningColor`, `--dangerColor`, `--infoColor`, status-chip backgrounds) alongside Tagus's,
-in `styles/_tokens.scss`.
+**Extend, don't replace:** add the semantic tokens this domain needs (`--warningColor`,
+`--dangerColor`, `--infoColor`, status-chip backgrounds) alongside Tagus's, in `_tokens.scss`.
 
 ### 8.2 Layout shell (from Tagus `app.html`)
 
@@ -680,167 +704,243 @@ in `styles/_tokens.scss`.
 </div>
 ```
 
-The auth routes use Tagus's `blank-page` variant (no sidebar/header). In Tagus this is a long
-hardcoded `router.url` check — **replace it with `route.data.layout: 'blank'`** or a separate
-`AuthLayoutComponent`. That is the one place worth deliberately improving on the template.
+Auth routes use Tagus's `blank-page` variant. In Tagus this is a long hardcoded `router.url`
+check — **replace it with a separate `AuthLayoutComponent`**. That is the one place worth
+deliberately improving on the template.
 
 ### 8.3 Behaviors to port
 
 | Behavior | Tagus source | Port note |
 |---|---|---|
-| Sidebar collapse/expand | `ToggleService` (BehaviorSubject) + `.active` classes | Convert to a signal in `ThemeService` |
-| Dark theme | `body.dark-theme` class, persisted in `localStorage` | Keep; also honor `prefers-color-scheme` on first visit |
-| Sidebar-dark / header-dark / right-sidebar / hide-sidebar / card-border / card-radius | `CustomizerSettingsService` | Port all; they're cheap and users expect the customizer |
+| Sidebar collapse | `ToggleService` (BehaviorSubject) + `.active` | Convert to a signal in `ThemeService` |
+| Dark theme | `body.dark-theme`, persisted | Keep; honor `prefers-color-scheme` on first visit |
+| Sidebar-dark / header-dark / right-sidebar / hide-sidebar / card-border / card-radius | `CustomizerSettingsService` | Port all — cheap, and users expect the customizer |
 | RTL | `.rtl-enabled` + body class | Wire to the language switcher so `ar` ⇒ RTL automatically |
-| Accordion sidebar nav | `mat-accordion` + `mat-expansion-panel` + `routerLinkActive` | **Rebuild data-driven** from `NavItem[]` with permission filtering — do not hand-write 900 lines of nav HTML |
-| Scroll-to-top on navigation | `ViewportScroller` in `App` constructor | Port as-is; use `withInMemoryScrolling` in `provideRouter` instead |
+| Accordion nav | `mat-accordion` + `mat-expansion-panel` + `routerLinkActive` | **Rebuild data-driven** from `NavItem[]` with permission filtering — do not hand-write ~900 lines of nav HTML |
+| Scroll-to-top on nav | `ViewportScroller` in `App` | Use `withInMemoryScrolling` in `provideRouter` instead |
 | Custom scrollbar | `ngx-scrollbar` | Optional; drop if it fights zoneless |
 
 ### 8.4 Component mapping
 
 | Need | Tagus reference | Build as |
 |---|---|---|
-| KPI tiles | `dashboard/ecommerce` stat cards | `<app-stat-card>` (title, value, delta, icon, trend) |
-| Data table | `tables/data-table` (MatTable + MatPaginator) | `<app-data-table>` — **server-side** pagination/sort/filter driven by `Paginated<T>`; Tagus's demo is client-side, do not copy that part |
-| Simple table | `tables/basic-table` | Same component, `simple` mode |
-| Forms | `forms/basic-form`, `wizard-form`, `advanced-form` | Reactive forms + `_form.scss`; wizard = `MatStepper` (checkout-ish flows, product create) |
-| Rich text | `ngx-editor` / `ngx-quill` | Pick **one** — recommend `ngx-quill` — for CMS pages, product descriptions |
-| File upload | `forms/file-uploader` (`@iplab/ngx-file-upload`) | `<app-image-upload>` wrapping multipart + presigned upload |
-| Charts | `charts/apexcharts` (`ng-apexcharts`), `charts/chartjs` | **Standardize on ApexCharts only.** Shipping both is dead weight. |
+| KPI tiles | `dashboard/ecommerce` stat cards | `<app-stat-card>` |
+| Data table | `tables/data-table` (MatTable + MatPaginator) | `<app-data-table>` — **server-side** paging/sort/filter from `Paginated<T>`. Tagus's demo is client-side; do not copy that part |
+| Forms | `forms/basic-form`, `wizard-form` | Reactive forms + `_form.scss`; `MatStepper` for multi-step |
+| Rich text | `ngx-editor` / `ngx-quill` | Pick **one** — recommend `ngx-quill` — for CMS moderation views |
+| File upload | `forms/file-uploader` | `<app-image-upload>` wrapping multipart + presigned |
+| Charts | `charts/apexcharts`, `charts/chartjs` | **ApexCharts only.** Shipping both is dead weight |
 | Dialogs | `ui-kit/dialog` (`MatDialog`) | `<app-confirm-dialog>`, `<app-form-dialog>` |
-| Chips/badges | `ui-kit/chips`, `badges` | `<app-status-chip>` driven by enum maps |
-| Date range | `ui-kit/datepicker` + `material-moment-adapter` | Backend expects `dateRange[from]`/`dateRange[to]`. **Replace moment with `date-fns` or the native adapter** — moment is legacy. |
-| Notifications panel | `pages/notifications`, header menu | Header bell + `/notifications` page per area |
-| Profile/account/security | `pages/{profile,account,security}` | Per-area "My profile", change password, FCM/devices |
-| Invoice view | `invoice/` | Order detail / settlement statement printing |
+| Chips/badges | `ui-kit/chips`, `badges` | `<app-status-chip>` driven by generated enum maps |
+| Date range | `ui-kit/datepicker` + `material-moment-adapter` | Backend expects `dateRange[from]`/`[to]`. **Replace moment with `date-fns`** — moment is legacy |
+| Notifications panel | `pages/notifications`, header menu | Header bell + `/notifications` |
+| Profile/account/security | `pages/{profile,account,security}` | My profile, change password, FCM devices |
+| Invoice view | `invoice/` | Settlement/payout statement printing |
 | Empty/error/404/500 | `common/not-found`, `internal-error` | `<app-empty-state>`, `<app-error-state>` |
-| Icons | Remixicon + flaticon + Material Symbols | **Pick two max** — Material Symbols + Remixicon. Drop flaticon. |
+| Icons | Remixicon + flaticon + Material Symbols | **Two max** — Material Symbols + Remixicon. Drop flaticon |
 
-### 8.5 Dashboard screens to model on Tagus
+### 8.5 Screens to model on Tagus
 
-- Platform overview → Tagus **eCommerce** + **SaaS App** dashboards (KPI row, revenue area chart, recent orders table, top products)
-- Tenant overview → Tagus **eCommerce** dashboard
-- Vendor overview → Tagus **eCommerce** dashboard, trimmed to own-vendor KPIs
+- Dashboard → Tagus **eCommerce** + **SaaS App** dashboards
 - Support screens → Tagus **Help/Support Desk** dashboard
-- Product create/edit → Tagus `pages/ecommerce-page/create-product`
-- Order detail → Tagus `products-order-details`
-- Customer list → Tagus `products-customers`
-- Vendor list → Tagus `product-sellers`
+- Product create/edit → `pages/ecommerce-page/create-product`
+- Order detail → `products-order-details`
+- Users list → `products-customers`
+- Vendors list → `product-sellers`
+- Role permission matrix → no Tagus equivalent; build from `ui-kit/checkbox` + expansion panels
 
 ### 8.6 Responsive and accessibility
 
-- Breakpoints follow Tagus: sidebar auto-collapses < 1200 px, becomes an overlay drawer
-  < 992 px; header search collapses to an icon < 768 px.
+- Sidebar auto-collapses < 1200 px, becomes an overlay drawer < 992 px; header search collapses
+  to an icon < 768 px.
 - Tables below `md` switch to a stacked card list rather than horizontal scroll.
-- Accessibility is where Tagus needs supplementing, not copying: enforce visible focus rings,
-  `aria-current` on active nav, labels on every `mat-form-field`, dialog focus trapping (CDK
-  gives this), announced toasts (`LiveAnnouncer`), and ≥ 4.5:1 contrast — verify the
-  `#5b5b98`-on-white body text and the chip colors specifically.
+- Accessibility needs supplementing, not copying: visible focus rings, `aria-current` on active
+  nav, labels on every `mat-form-field`, dialog focus trapping (CDK provides it), announced toasts
+  (`LiveAnnouncer`), ≥ 4.5:1 contrast — verify `#5b5b98`-on-white body text and chip colors.
 
 ---
 
-## 9. Core building blocks (checklist)
+## 9. Core building blocks
+
+### 9.1 Checklist
 
 **Layouts:** `DashboardLayout`, `AuthLayout`, `Sidebar`, `Header`, `Footer`, `Customizer`,
-`Breadcrumb/PageHeader`.
+`PageHeader`/breadcrumbs.
 
 **Shared components:** `data-table`, `filter-bar`, `stat-card`, `confirm-dialog`, `form-dialog`,
-`status-chip`, `translatable-input`, `image-upload`, `entity-select`, `date-range-picker`,
-`money`, `empty-state`, `error-state`, `skeleton`, `export-button`, `import-dialog`,
-`permission-hidden`, chart wrappers.
+`status-chip`, `translatable-input`, `image-upload`, `entity-select`, `tenant-select`,
+`date-range-picker`, `money`, `empty-state`, `error-state`, `skeleton`, `export-button`,
+`import-dialog`, `permission-matrix`, chart wrappers.
 
 **Services:** `ApiClient`, `CrudApiService`, `AuthService`, `SessionStore`, `TokenStorage`,
-`PermissionService`, `TenantContextService`, `TenantWorkspaceStore`, `ThemeService`,
-`NavigationService`, `NotificationService` (toasts), `I18nService`, `LoadingService`,
-`ConfirmService`, `FileUploadService`, `JobPollingService`, `BreadcrumbService`.
+`PermissionService`, `ThemeService`, `NavigationService`, `ToastService`, `I18nService`,
+`LoadingService`, `ConfirmService`, `PresignedUploadService`, `ExportJobService`,
+`NotificationTransport`, `BreadcrumbService`.
 
-**Interceptors:** `auth-token`, `tenant-header`, `locale`, `loading`, `error`.
+**Interceptors:** `auth-token`, `locale`, `loading`, `error`.
 
-**Guards:** `authGuard`, `guestGuard`, `permissionGuard`, `workspaceGuard`, `unsavedChangesGuard`.
+**Guards:** `authGuard`, `guestGuard`, `permissionGuard`, `unsavedChangesGuard`.
 
 **Models:** `ApiResponse<T>`, `Paginated<T>`, `Pagination`, `ApiError`, `NavItem`,
-`TableColumn<T>`, `FilterDefinition`, `SelectOption`, `Translatable<T>`, plus one model +
-filters + payload type per backend resource.
+`TableColumn<T>`, `FilterDefinition`, `SelectOption`, `Translatable<T>`, `ExportJob`, plus one
+model + filters + payload type per resource.
 
-**Enums to mirror** (int-backed, from the backend — verify each against its module doc before
-use): `TenantVendorStatus` (1 pending, 2 approved, 3 suspended, 4 rejected),
-`ContactMessageStatus` (1 new, 2 in_review, 3 replied, 4 closed),
-`SupportTicketStatus` (1 submitted, 2 reviewing, 3 resolved, 4 rejected),
-`SupportTicketPriority` (1 low, 2 normal, 3 high, 4 urgent),
-`NotificationUserType` (1 customer, 2 tenant_admin, 3 admin, 4 vendor_admin),
-plus order/payment/refund/return/shipment/commission/settlement statuses — **read each module's
-doc; do not assume the numbering.**
+### 9.2 Notification transport (D12)
+
+```ts
+export interface NotificationTransport {
+  unreadCount(): Signal<number>;
+  stream(): Observable<NotificationItem[]>;
+  start(): void; stop(): void;
+}
+```
+
+Ship `PollingNotificationTransport` (interval on `GET /me/notifications`, paused when the tab is
+hidden). A future `PusherNotificationTransport` is a drop-in — but note the backend has **no
+broadcast events yet**, so that swap is blocked on backend work, not frontend work.
+
+### 9.3 Code generation (required — D11)
+
+`scripts/generate-backend-types.mjs` reads the backend repo and emits committed TypeScript:
+
+| Input | Count | Output |
+|---|---|---|
+| `Modules/*/App/Enums/*.php` | **129 backed enums** | `src/app/domain/enums/*.ts` — const object + value union + label map + type guard per enum, **preserving int vs string backing (C3)** |
+| `Modules/*/config/acl.php` | 41 files with keys / **223 keys** | `src/app/core/authorization/permission-keys.ts` — a `PermissionKey` union + `PERMISSION_KEYS` array |
+
+```bash
+node scripts/generate-backend-types.mjs                    # write
+node scripts/generate-backend-types.mjs --check            # CI: fail on drift
+node scripts/generate-backend-types.mjs --backend <path>   # or set BACKEND_REPO_PATH
+```
+
+**Name collisions — two exist, both handled automatically.** `PaymentStatus` (in `Order` *and*
+`Payment`) and `Gender` (in `TenantAdmin` *and* `VendorAdmin`). Any enum name claimed by more than
+one module is emitted module-prefixed (`OrderPaymentStatus`, `PaymentPaymentStatus`,
+`TenantAdminGender`, `VendorAdminGender`); uncontested names stay bare. A flat namespace would
+silently clobber one side.
+
+**Labels are not generated.** The PHP `label()` methods return backend *translation keys*, not
+text. The generator emits a humanized fallback map (`<Enum>Labels`); wire it through the i18n
+service for real `en`/`ar` copy.
+
+The script is dependency-free (file reads only — no PHP runtime, no npm packages, no shell) and
+deletes stale enum files on each run so a removed backend enum cannot linger. Run on backend
+change, commit the output, and wire `--check` into CI.
+
+**Verified against the live backend:** 129 enums (109 int / 20 string), 223 keys from 41 modules,
+129 unique exported symbols, zero filename collisions.
 
 ---
 
-## 10. Feature/module breakdown
+## 10. Feature breakdown
 
-Legend for backend status (from `documentation/README.md` Module Status Matrix, verified
-2026-08-15): **A** = Active/Implemented, **S** = Scaffolded (no usable API), **P** = Planned,
-**D** = Deferred.
+**58 folders, 377 requests.** Verified against
+`documentation/postman/Admin APIs.postman_collection.json` and the module route files.
+Counts are Postman request counts.
 
-> ⚠️ Two sources disagree in the backend repo: `api-reference.md`'s "Planned API surface"
-> section still lists modules the Postman collections already cover (Coupon, CMS, Loyalty,
-> Wallet, Reports, Dashboard, …). **Before starting any feature, verify against
-> `Modules/<Name>/routes/*.php` and run `php artisan route:list`.** This is **OPEN-2**.
+### Identity & access
 
-| # | Feature | Backend | Platform | Tenant | Vendor | Notes |
-|---|---|---|---|---|---|---|
-| 1 | Auth (4 surfaces) | A | ✅ | ✅ | ✅ | login, forgot/otp/reset, change password, profile, FCM |
-| 2 | Admins + Roles/Permissions | A | ✅ | — | — | permission matrix editor |
-| 3 | Tenants + Branches + Working hours + Owners | A | ✅ | own only | — | translatable, import/export |
-| 4 | Tenant Admins + Tenant Roles | A | ✅ | ✅ | — | |
-| 5 | Users (customers) | A | ✅ | ✅ | — | toggle-active, restore, import/export |
-| 6 | Vendors + Documents + Payout accounts + Addresses | A | ✅ | RO | self | payout ref masked in lists |
-| 7 | Tenant-Vendors (approval state machine) | A | ✅ | ✅ | — | approve/suspend/reject/pending/commission; invalid edge = 422 |
-| 8 | Vendor Admins / Staff / Invites / Vendor Roles | A | ✅ | — | ✅ | |
-| 9 | Geo (Country/State/City) | A | ✅ | RO | RO | cascading selects, translatable |
-| 10 | Core (configs, tags, colors, import templates, presigned upload) | A | ✅ | RO | RO | |
-| 11 | Currency | A | ✅ | RO | RO | |
-| 12 | Tax | A | ✅ | ✅ | RO | |
-| 13 | Category (tree) | A | ✅ | ✅ | RO | recursive tree UI, drag-reorder |
-| 14 | Brand | A | ✅ | ✅ | RO | server-generated slug |
-| 15 | Product (+ variants, images, attributes) | A | RO | ✅ | own | largest feature; wizard form |
-| 16 | Search + Query Log | A | ✅ | ✅ | — | zero-results report |
-| 17 | Inventory (locations/balances/adjustments/movements) | A | RO | ✅ | own | |
-| 18 | Cart / Wishlist | A | — | — | — | user-api only → out of scope |
-| 19 | Order | A | RO | ✅ | own | state machine, immutable snapshots |
-| 20 | Payment + Gateways | A | RO | ✅ | — | manual approve/reject, proof review |
-| 21 | Refund | A (open audit) | RO | ✅ | RO | preview → create → settle/withdraw |
-| 22 | Shipping (zones/methods/rates/shipments/labels) | A | RO | ✅ | own | |
-| 23 | Shipping Provider | A | ✅ | ✅ | — | |
-| 24 | Commission (+ rules, adjustments) | A | RO | ✅ | RO | |
-| 25 | Banner | A | RO | ✅ | — | placements |
-| 26 | FlashSale (+ products) | A | RO | ✅ | — | |
-| 27 | FAQs + Categories | A | ✅ | ✅ | RO | reorder |
-| 28 | ContactMessage | A | ✅ | ✅ | — | status workflow |
-| 29 | SupportTicket | A | ✅ | ✅ | — | messages, attachments |
-| 30 | Notification (inbox, topics, subscriptions, broadcast) | A | ✅ | ✅ | ✅ | admin can broadcast by `user_type` |
-| 31 | AuditLog | A | ✅ | ✅ | — | |
-| 32 | Webhook (+ deliveries, receivers) | A | ✅ | ✅ | — | signature/replay UI |
-| 33 | Settings (platform/tenant/vendor) | A | ✅ | ✅ | ✅ | dynamic keyed forms |
-| 34 | Pricing / Product Prices | S* | RO | ✅ | own | *Postman covers it — verify |
-| 35 | Price List + User Groups | S* | RO | ✅ | — | |
-| 36 | Coupon | S* | ✅ | ✅ | — | |
-| 37 | Promotion | S* | — | ✅ | — | |
-| 38 | CMS (pages/menus/blocks) | S* | ✅ | ✅ | — | rich text editor |
-| 39 | Review + Questions + Settings | S* | RO | ✅ | RO | moderation queue |
-| 40 | OrderReturn (RMA) | S* | RO | ✅ | RO | eligibility → preview → approve/receive/restock/refund |
-| 41 | Loyalty (program/tiers/accounts/adjustments/reports) | S* | RO | ✅ | — | |
-| 42 | Wallet (accounts/adjustments/reconciliation/exports) | S* | RO | ✅ | — | active backend spec `061-wallet` |
-| 43 | GiftCard + Policies | S* | ✅ | ✅ | — | |
-| 44 | SettlementPayout (+ settings) | S* | ✅ | ✅ | RO | |
-| 45 | Reports | S* | ✅ | ✅ | ✅ | |
-| 46 | Dashboard widgets | S* | ✅ | ✅ | ✅ | |
-| 47 | SEO | S* | ✅ | ✅ | — | |
-| 48 | Storefront Settings | S* | ✅ | ✅ | — | |
-| 49 | Feature Flags | A | ✅ | — | — | |
-| 50 | Invoice | P | — | — | — | backend spec `076-invoice`; not built |
-| 51 | Subscription (tenant SaaS billing) | P | — | — | — | not built |
-| 52 | RecommendationEngine | D/S* | — | ✅ | — | curation only |
+| Feature | # | Notable endpoints |
+|---|---|---|
+| Auth | 13 | login, logout, refresh-token, get-info, update-info, me/change-password, me/update-fcm-token, me/get-fcm-token, DELETE me/account, forgot-password, resend-otp-code, verify-otp-code, reset-password |
+| Permissions & Roles | 8 | `/permissions`, `/roles` (+ `/list-dropdown`, `/list`), CRUD |
+| Admins | 12 | CRUD, `/deactivate`, `/reactivate`, `/toggle-status`, export (async), import, import/validate |
+| Users | 12 | CRUD, `/tenant/{tenantId}`, `/toggle-is-active`, `/restore-account`, export (async), import |
 
-RO = read-only oversight screens. `S*` = scaffolded per the status matrix **but present in the
-Postman collection** — verify before building.
+### Tenancy
+
+| Feature | # | Notable endpoints |
+|---|---|---|
+| Tenants | 12 | CRUD, `/toggle-is-active` (PUT), `/update-working-hours/{id}`, `/update-owners/{id}`, export (async), import |
+| Tenant Admins | 12 | CRUD, `/tenant/{tenantId}`, `/deactivate`, `/restore-account`, export (async), import |
+| Tenant Permissions & Roles | 7 | `/tenant-permissions`, `/tenant-roles` (+ `/all`), CRUD |
+| Tenant Branches | 10 | CRUD, `/tenant/{tenantId}`, export (async), import |
+| Tenant Settings | 5 | `/settings/tenants/{id}` GET/PUT, `/export`, `/import` |
+
+### Marketplace
+
+| Feature | # | Notable endpoints |
+|---|---|---|
+| Vendors | 10 | CRUD, `/toggle-is-active` (PUT), export (async), import |
+| Vendor Admins | 11 | CRUD, `/vendor/{vendorId}`, `/toggle-is-active`, `/restore-account`, export, import |
+| Vendor Roles & Permissions | 7 | `/vendor-roles` (+ `/all`), CRUD, `/vendor-permissions` |
+| **Tenant-Vendors** | 8 | index, store, show, `/approve`, `/suspend`, `/reject`, `/pending`, `/commission` — **state machine; invalid edges return 422** |
+| Vendor Documents | 7 | CRUD, `/approve`, `/reject` (multipart `path`) |
+| Vendor Payout Accounts | 7 | CRUD, `/verify`, `/unverify` — reference masked in lists, full on show; duplicate `(vendor,tenant)` → 422 |
+| Vendor Addresses | 5 | CRUD |
+
+### Catalog
+
+| Feature | # | Notable endpoints |
+|---|---|---|
+| Products | 5 | `/product/products` index/show/store/update/destroy (**note module prefix**) |
+| Categories | 9 | `/category/categories` CRUD + `/list-dropdown`, `/tree`, `/export` (sync), `/toggle-is-active` (PATCH) |
+| Brands | 8 | CRUD + `/list-dropdown`, `/export` (sync), `/toggle-is-active` (PATCH) |
+| Taxes | 8 | CRUD + `/list-dropdown`, `/export` (sync), `/toggle-is-active` (PATCH) |
+| Coupons | 7 | CRUD + `/{id}/redemptions`, `/export` (sync, `throttle:10,1`) |
+| Banners | 6 | CRUD + `/toggle-is-active` |
+| Flash Sales | 3 | index, show, update (moderation only) |
+
+### Commerce oversight (read-only unless noted)
+
+| Feature | # | Notable endpoints |
+|---|---|---|
+| Orders | 2 | index, show |
+| Payments | 2 | index, show |
+| Refunds | 2 | index, show |
+| Returns | 2 | index, show |
+| Shipments | 2 | index, show |
+| Inventory Balances | 1 | `/inventory/balances` |
+| Shipping Providers | 5 | **full CRUD** |
+
+### Finance
+
+| Feature | # | Notable endpoints |
+|---|---|---|
+| Commissions | 5 | index, show, `/reports`, `/commission-adjustments` index + store |
+| Settlements & Payouts | 4 | `/settlements`, `/payouts`, `/payouts/{id}/hold`, `/release` |
+| Wallet | 5 | `/overview`, `/reconciliation-cases` (+ show), `/accounts/{id}/freeze`, `/unfreeze` |
+| Gift Cards | 3 | `/gift-card-overview`, `/gift-card-reconciliation`, `/gift-card-security-alerts` |
+| Loyalty | 3 | `/loyalty/overview`, `/reconciliation`, `/risk-alerts` |
+| Price Lists & User Groups | 4 | `/price-lists` (+ show), `/user-groups` (+ show) |
+
+### Platform & reference data
+
+| Feature | # | Notable endpoints |
+|---|---|---|
+| Geo / Areas | 27 | `/area/{countries,states,cities}` full CRUD + `/list-dropdown`, `/export` (sync), `/toggle-is-active`, `/states/country/{id}`, `/cities/state/{id}` |
+| Currencies | 8 | CRUD + `/list-dropdown`, `/activate`, `/deactivate` |
+| Core (Config, Tags, Colors) | 16 | `/configs` GET/PUT + `/tenant-terms`, `/client-terms`; `/tags` CRUD; `/colors` CRUD |
+| Platform Settings | 2 | `/settings/platform` GET/PUT |
+| Feature Flags | 3 | `/settings/feature-flags`, PUT `/{key}` |
+| Import Templates | 2 | index, `/{key}` download |
+| Presigned Upload | 2 | single + batch |
+
+### Ops & support
+
+| Feature | # | Notable endpoints |
+|---|---|---|
+| Notifications | 12 | index, show, update, destroy, mark-as-read, mark-all, `/statistics/overview`, `/send-notification`, `/{id}/resend`, `/me/notifications` (+ mark-as-read, mark-all) |
+| Audit Logs | 3 | index, show, `/export` (sync) |
+| Webhooks | 5 | index, `/deliveries`, `/{webhook}/deliveries/{delivery}`, `/block`, `/unblock` |
+| Search Query Log | 1 | `/search/query-log` |
+| Reports | 3 | `/reports/{type}`, `POST /reports/{type}/export`, `GET /reports/exports/{jobId}` |
+| Dashboard Widgets | 1 | `/dashboard/widgets/{key}` — **one key per call, no list endpoint** |
+| Export/Import Job Polling | 15 | status + download for admins, users, tenants, tenant-branches, vendors |
+| Contact Messages | 6 | index, show, `/update-status` (PATCH), destroy, `/reports/contact-messages` (+ export, `throttle:5,1`) |
+| Support Tickets | 5 | index, show, update, PATCH, `/export` (sync) |
+| FAQs | 16 | faqs CRUD + `/reorder`, `/export`, `/toggle-is-active`; faq-categories CRUD + `/list-dropdown`, `/export`, `/toggle-is-active` |
+| CMS Moderation | 9 | pages / navigation-menus / content-blocks — index, show, `/moderate` each |
+| Reviews | 3 | index, show, destroy |
+| SEO Oversight | 3 | `/seo/redirects` (+ show), `/seo/meta` |
+| Storefront Settings | 1 | `/storefront/settings` |
+
+### Not part of this app
+
+**Inbound Webhook Receivers** (`POST /api/webhooks/payments/{provider}`,
+`/api/webhooks/shipping-providers/{provider}`) appear in the Postman collection but are
+**server-to-server endpoints with HMAC signature auth** — never called from a browser. Excluded.
 
 ---
 
@@ -848,85 +948,88 @@ Postman collection** — verify before building.
 
 Dependency-ordered. Each phase ends with a demoable increment.
 
-### Phase 0 — Project setup (foundation)
-1. Remove SSR (D2): delete `server.ts`, `main.server.ts`, `app.config.server.ts`,
+### Phase 0 — Project setup
+1. **Remove SSR (D2)** — delete `server.ts`, `main.server.ts`, `app.config.server.ts`,
    `app.routes.server.ts`; drop `ssr`/`outputMode`/`server` from `angular.json`; remove
-   `@angular/ssr`, `@angular/platform-server`, `express`.
-2. Add `@angular/material`, `@angular/cdk`, `sass`, `ng-apexcharts`/`apexcharts`, `remixicon`,
+   `@angular/ssr`, `@angular/platform-server`, `express`, `@types/express`.
+2. Add `@angular/material`, `@angular/cdk`, `sass`, `apexcharts`, `ng-apexcharts`, `remixicon`,
    `ngx-quill`, `date-fns`.
-3. `styles.css` → `styles.scss`; wire `mat.theme()`; port Tagus tokens, `_utilities`, `_form`,
+3. `styles.css` → `styles.scss`; wire `mat.theme()`; port Tagus tokens + `_utilities`, `_form`,
    `_ui-kit`, `_sidebar`.
-4. Raise bundle budgets (D10). Add ESLint + Prettier + `husky`/`lint-staged`. Path aliases
-   (`@core/*`, `@shared/*`, `@features/*`, `@domain/*`).
-5. `environments/`, `ApiResponse`/`Paginated`/`ApiError` models, folder skeleton.
+4. Raise budgets (D10); add ESLint + Prettier + husky/lint-staged; path aliases (`@core/*`,
+   `@shared/*`, `@features/*`, `@domain/*`).
+5. `environments/`, envelope models, folder skeleton.
 
-**Exit:** app boots with a themed blank page; `npm run build` and `npm test` are green.
+**Exit:** themed blank page boots; `ng build` and `ng test` green.
 
-### Phase 1 — Core infrastructure
-`ApiClient`, `CrudApiService`, `query-params.util`, all five interceptors, `TokenStorage`,
-`SessionStore`, `AuthService`, `PermissionService` + directive, all guards, `LoadingService`,
-`NotificationService`, `I18nService` + RTL, global error handler.
-**Exit:** unit-tested core with a mocked backend; no UI yet.
+### Phase 1 — Core infrastructure + codegen
+`ApiClient` (with C1 normalization), `CrudApiService`, `query-params.util`, four interceptors,
+`TokenStorage`, `SessionStore`, `AuthService`, `PermissionService` + directive, guards,
+`LoadingService`, `ToastService`, `I18nService` + RTL, global error handler,
+`ExportJobService`, `PresignedUploadService`, **and `scripts/generate-backend-types.mjs`**
+producing the 129 enums + 223-key union.
+
+**Exit:** unit-tested core against a mocked backend; generated types committed.
 
 ### Phase 2 — Layout & design system
 `DashboardLayout`, `AuthLayout`, data-driven `Sidebar`, `Header`, `Footer`, `Customizer`,
 `ThemeService`, `PageHeader`/breadcrumbs, `data-table`, `filter-bar`, `stat-card`,
-`confirm-dialog`, `status-chip`, `empty/error/skeleton` states.
-**Exit:** a static "kitchen sink" route renders every shared component in light/dark/RTL.
+`confirm-dialog`, `status-chip`, `tenant-select`, empty/error/skeleton states.
 
-### Phase 3 — Auth flows (all surfaces)
-Login × 3, forgot/resend/verify-code/reset, change password, logout, refresh scheduling,
-session restore on reload, `returnUrl` handling, the full error-code table from §4.1.
-**Exit:** real login against a local backend for admin, tenant, and vendor.
+**Exit:** a "kitchen sink" route renders every shared component in light/dark/RTL.
 
-### Phase 4 — Platform Admin core
-Dashboard shell, Admins, Roles & Permissions (matrix editor), Tenants (+branches, working
-hours, owners), Tenant Admins, Tenant Roles, Users, Geo, Core config/tags/colors, Currencies,
-notifications, profile/account/security. Establishes the **CRUD blueprint** —
-list + filter + create/edit + delete + toggle + export/import + job polling.
-**Exit:** platform admin can operate the identity/tenancy surface end to end.
+### Phase 3 — Auth
+Login, forgot-password → resend-otp → verify-otp → reset-password, change password, logout,
+refresh scheduling, session restore on reload, `returnUrl`, the full §4.1 error table.
 
-### Phase 5 — Tenant Admin core
-My Store, Branches, Staff, Roles, Users, Settings, FAQs, Contact Messages, Support Tickets,
-Taxes, Categories, Brands.
-**Exit:** tenant admin can run their store's foundation data.
+**Exit:** real login against a local backend.
 
-### Phase 6 — Vendor portal core ⛔ *blocked by OPEN-1*
-Workspace picker + switcher + `workspaceGuard` + header integration, org profile, addresses,
-documents, payout accounts, staff, invites, roles.
-**Exit:** vendor admin logs in, picks a workspace, and switching provably resets all state.
+### Phase 4 — Identity & tenancy *(the CRUD blueprint)*
+Admins, Roles & Permissions (**permission matrix over the 223 generated keys**), Users, Tenants
+(+ working hours, owners), Tenant Admins, Tenant Roles, Tenant Branches, Tenant Settings.
+Establishes list + filter + create/edit + delete + toggle + **async** export/import + job polling.
+
+Also here: read `Modules/Dashboard/config/` to resolve the widget-key registry (no API for it) and
+stub the dashboard with placeholders.
+
+**Exit:** the identity and tenancy surface works end to end; every later feature clones it.
+
+### Phase 5 — Marketplace
+Vendors, Vendor Admins, Vendor Roles, **Tenant-Vendors state machine** (approve/suspend/reject/
+pending/commission with 422 invalid-edge handling), Vendor Documents (approve/reject), Payout
+Accounts (verify/unverify, masking), Vendor Addresses.
+
+### Phase 6 — Reference data
+Geo (cascading country → state → city), Currencies, Core config, Tags, Colors, Import Templates,
+Presigned Upload wiring. Introduces the **synchronous** export pattern.
 
 ### Phase 7 — Catalog
-Products (list/create/edit with variants, images, attributes), Attributes/Groups/Values,
-Categories tree UI, Search + query log; vendor-owned product screens; platform product
-moderation.
-**Exit:** a product can be created on tenant *and* vendor surfaces.
+Products, Categories (tree UI), Brands, Taxes, Coupons (+ redemptions), Banners, Flash Sales.
 
-### Phase 8 — Pricing & merchandising
-Product Prices, Price Lists, User Groups, Coupons, Promotions, Flash Sales, Banners.
+### Phase 8 — Commerce oversight
+Orders, Payments, Refunds, Returns, Shipments, Inventory Balances (read-only detail views),
+Shipping Providers (CRUD).
 
-### Phase 9 — Commerce
-Inventory (locations/balances/adjustments/movements), Orders (all three surfaces), order detail
-with items/addresses/timeline.
+### Phase 9 — Finance
+Commissions + adjustments, Settlements & Payouts (hold/release), Wallet (freeze/unfreeze,
+reconciliation cases), Gift Cards, Loyalty, Price Lists & User Groups.
 
-### Phase 10 — Money
-Payments + gateways + manual approval, Refunds (preview → create → settle/withdraw), Returns
-(RMA), Commissions, Wallet, Gift Cards.
+### Phase 10 — Content & support
+CMS moderation, Reviews, SEO, Storefront Settings, FAQs, Contact Messages, Support Tickets.
 
-### Phase 11 — Fulfillment
-Shipping zones/methods/rates, Shipments, Labels, Providers, Rate quotes.
+### Phase 11 — Ops
+Audit Logs, Webhooks + deliveries, Feature Flags, Platform Settings, Search Query Log,
+Notifications (inbox + broadcast composer + statistics), **Job Center** (a unified view over every
+async export/import job).
 
-### Phase 12 — Content & trust
-CMS pages/menus/blocks, Reviews & Questions moderation, SEO, Storefront settings, Loyalty.
+### Phase 12 — Analytics
+Dashboard widgets (real data replacing Phase 4 placeholders), Reports (+ the third export
+variant).
 
-### Phase 13 — Analytics & operations
-Dashboard widgets (real data replacing Phase 4 placeholders), Reports, Settlements & Payouts,
-Audit Logs, Webhooks, Feature Flags, Export/Import job center.
-
-### Phase 14 — Hardening
+### Phase 13 — Hardening
 Accessibility audit, performance/bundle audit, e2e coverage of critical paths, error/empty-state
-sweep, i18n `ar` completeness + RTL QA, security review (CSP, XSS, token handling),
-documentation completion.
+sweep, `ar` completeness + RTL QA, security review (CSP, XSS, token handling), documentation
+completion.
 
 ---
 
@@ -936,139 +1039,158 @@ documentation completion.
 
 | Layer | Tool | Scope | Target |
 |---|---|---|---|
-| Unit | Vitest + `TestBed` | services, guards, interceptors, pipes, validators, stores | ≥ 80 % on `core/` |
-| Component | Vitest + Testing Library-style DOM queries | shared components, forms, tables | ≥ 60 % on `shared/` |
-| Integration | Vitest + `provideHttpClientTesting` | feature service ↔ API contract (envelope, params, headers) | every feature service |
-| E2E | Playwright *(to add)* | login per surface, CRUD happy path, workspace switching, permission hiding | critical paths |
-| Contract | script comparing feature-service paths against `php artisan route:list --json` | drift detection | CI, non-blocking at first |
+| Unit | Vitest + `TestBed` | services, guards, interceptors, pipes, validators | ≥ 80 % on `core/` |
+| Component | Vitest + DOM queries | shared components, forms, tables | ≥ 60 % on `shared/` |
+| Integration | Vitest + `provideHttpClientTesting` | feature service ↔ API contract | every feature service |
+| E2E | Playwright *(to add)* | login, CRUD happy path, permission hiding, export polling | critical paths |
+| Contract | codegen drift check | generated enums/keys vs backend source | CI |
 
 ### 12.2 Non-negotiable test cases
 
-**Tenant isolation**
-- `X-Tenant-ID` is present on vendor requests and **absent** on admin/tenant requests.
-- Global vendor routes (`/auth`, geo, currency) do **not** receive the header.
-- Switching workspace clears cached state — assert a stale-data-free refetch.
-- A 404 renders "not found", never "forbidden", and never logs the user out.
+**Envelope (C1)**
+- `data.data[]` unwraps to `Paginated.items`.
+- **`data.items[]` also unwraps** — assert against a Notification-shaped fixture.
+- `pagination.from`/`to` survive as `number | null`.
+
+**Permissions (C2)**
+- `permission_type: 1` grants everything, including keys absent from `permissions`.
+- `permission_type: 2` respects the array; `permissions: null` grants nothing.
+- Multi-segment keys (`catalog.products.publish`, `settings.platform.manage`) match exactly.
+
+**Enums (C3)**
+- An int-backed enum and a string-backed enum both round-trip.
+- `OrderPaymentStatus` and `PaymentPaymentStatus` are distinct symbols; likewise
+  `TenantAdminGender` / `VendorAdminGender`.
+- `generate-backend-types.mjs --check` passes in CI (drift gate).
+
+**Exports (C4)**
+- Async: `202` → poll → `COMPLETED` → download.
+- Async: `EXPIRED` renders a re-run action, not a download link.
+- Async: `FAILED` surfaces `error`.
+- Sync: `GET /export` downloads without polling; 429 shows a cooldown.
 
 **Auth**
-- Each login error status maps to its message (401/400/403/429/422).
+- Each login status maps to its message (401/400/403/429/422).
 - 401 on a data endpoint triggers exactly one refresh and one replay; concurrent 401s share it.
-- Three surfaces logged in simultaneously do not leak tokens across each other.
-- Session survives reload; expired token on reload redirects to the correct login.
+- Session survives reload; expired token redirects to login.
+- 403 does **not** log out; 404 does **not** log out.
 
-**Authorization**
-- `permission_type: 'all'` grants everything; `'custom'` respects the array.
-- Nav items and action buttons hide without the key; a direct URL hits `permissionGuard`.
+**Cross-tenant (§5)**
+- Admin create payloads **do** include `tenant_id` where the backend requires it.
+- `?tenantId=` round-trips through the URL query.
+- No request anywhere carries `X-Tenant-ID`.
 
-**API contract**
-- Envelope unwrapping for success, paginated, and error shapes.
-- Filter serialization drops empty values and encodes `dateRange[from]` correctly.
-- `{locale}.field` payload construction for `en` + `ar`.
-- Money never passes through a float.
+**Upload**
+- Files > 5 MB and batches > 10 are rejected client-side before a URL is requested.
+- Disallowed MIME types are rejected.
 
-### 12.3 Manual validation checklist per feature
-Light + dark + RTL · mobile/tablet/desktop · empty / loading / error / no-permission states ·
-422 field mapping · unsaved-changes prompt · pagination + sort + filter round-trip ·
-export/import job polling · keyboard-only navigation.
+### 12.3 Manual checklist per feature
+Light + dark + RTL · mobile/tablet/desktop · empty/loading/error/no-permission states · 422 field
+mapping · unsaved-changes prompt · pagination + sort + filter round-trip · export/import ·
+keyboard-only navigation.
 
 ---
 
 ## 13. Documentation to create in this repo
 
-All under `documentation/`. This file is #1.
-
 | File | Purpose |
 |---|---|
-| `frontend-implementation-plan.md` | **This document** — the master plan |
-| `README.md` (repo root) | Setup, scripts, environment config, backend prerequisites |
-| `architecture.md` | Layers, folder structure, data flow, state strategy, decision log (D1–D10 + additions) |
-| `design-system.md` | Tokens, typography, spacing, color/status semantics, component catalog, Tagus provenance + license note |
-| `api-integration.md` | Envelope, base URLs, `CrudApiService` usage, filters, uploads, job polling, error policy |
-| `authentication.md` | Guards, token lifecycle, refresh, multi-surface sessions, permission model |
-| `multitenancy-frontend.md` | Tenant rules mirrored from the backend, `X-Tenant-ID` policy, workspace switching, the guardrails in §5.4 |
-| `routing.md` | Route map per area, guard matrix, route `data` conventions |
-| `component-library.md` | Shared component APIs (inputs/outputs/slots) with usage examples |
-| `state-management.md` | Signal patterns, caching rules, cache invalidation on workspace switch |
+| `frontend-implementation-plan.md` | **This document** |
+| `README.md` (root) | Setup, scripts, environment config, backend prerequisites |
+| `architecture.md` | Layers, folder structure, data flow, decision log (D1–D12) |
+| `design-system.md` | Tokens, typography, component catalog, Tagus provenance + license note |
+| `api-integration.md` | Envelope (C1), `CrudApiService`, filters, uploads, export patterns (C4), error policy |
+| `authentication.md` | Guards, token lifecycle, refresh, permission model (C2) |
+| `cross-tenant-handling.md` | §5 rules — when `tenant_id` is legitimate, tenant filtering, 404 contract |
+| `codegen.md` | How `generate-backend-types.mjs` works, when to re-run, drift check |
+| `routing.md` | Route map, guard matrix, route `data` conventions |
+| `component-library.md` | Shared component APIs with examples |
+| `state-management.md` | Signal patterns, caching rules |
 | `i18n-rtl.md` | Locale switching, translation keys, RTL rules, translatable payloads |
-| `testing.md` | Strategy, tooling, required cases, fixtures/mocks |
-| `contributing.md` | Branching, commits, PR checklist, code review rules (incl. tenant guardrails) |
-| `features/<module>.md` | One per implemented feature: endpoints used, permissions, screens, models, enums |
+| `testing.md` | Strategy, tooling, required cases, fixtures |
+| `contributing.md` | Branching, commits, PR checklist |
+| `features/<name>.md` | Per feature: endpoints, permissions, screens, models, enums |
 | `CHANGELOG.md` | Release notes |
-| `AGENTS.md` / `CLAUDE.md` (repo root) | Agent-facing conventions, mirroring the backend's pattern |
 
 ---
 
-## 14. Risks, assumptions, and open questions
+## 14. Answers, assumptions, and remaining risks
 
-### 14.1 Assumptions (state them; correct them if wrong)
+### 14.1 Resolved questions (rev 1 → rev 2)
+
+| # | Question | Answer |
+|---|---|---|
+| OPEN-1 | Vendor workspace discovery | **Moot** — vendor portal out of scope. Bootstrap gap recorded in §3.5 for whoever builds it. |
+| OPEN-2 | Which modules have live routes | **Resolved by full inventory.** The status matrix is stale; ~11 "Scaffolded" modules have live admin routes. §10 is the verified list. |
+| OPEN-3 | Enum values | **129 enums, code-generated (§9.3).** 109 int, 20 string. Two name collisions (`PaymentStatus`, `Gender`) auto-prefixed. Generator built and verified. |
+| OPEN-4 | Export/import job contract | **Documented in §6.5.** `202` + `job_id`; status is the enum *name* string; jobs expire. |
+| OPEN-5 | Presigned upload | **Documented in §6.6.** 10-min URLs, 5 MB, 10-file batches, `uploads.generate`. |
+| OPEN-6 | Token TTL | **30-day `ttl`, 14-day `refresh_ttl`** — backwards. Frontend builds refresh; backend fix is **PREREQ-1** (§4.3). |
+| OPEN-8 | Realtime | **None exists** — Pusher installed, zero `ShouldBroadcast` events. Polling behind `NotificationTransport` (D12). |
+| OPEN-9 | Impersonation | **Not supported** — no routes. |
+| OPEN-10 | Dashboard widgets | `GET /dashboard/widgets/{key}`, one key per call. Key registry read from `Modules/Dashboard/config/` in Phase 4. |
+| A2 | CORS | `*` origins/headers, `supports_credentials: false`. Works; production hardening flagged. |
+| A6 | Pagination | **Corrected — C1.** |
+
+### 14.2 Assumptions
 
 | # | Assumption |
 |---|---|
-| A1 | The dashboard serves platform admin, tenant admin, and vendor admin only; the customer storefront is a separate app. |
-| A2 | The backend is reachable at a single origin per environment with CORS configured for the dashboard origin, including the `X-Tenant-ID` and `Authorization` headers and preflight. |
-| A3 | JWTs arrive in the response body (confirmed) and there is no cookie-based session option. |
-| A4 | The role object on the actor (`permission_type` + `permissions[]`) is the complete client-side permission source; there is no separate "my permissions" endpoint per surface beyond `GET /permissions` (which lists *available* keys, not the actor's). |
-| A5 | Supported locales are `en` and `ar` only. |
-| A6 | Pagination is always the `{ items, pagination }` shape on list endpoints. |
-| A7 | Export/import job polling endpoints exist under the Admin/Tenant surfaces as the Postman collections show ("Export/Import Job Polling", 15 requests). |
+| A1 | This dashboard serves the platform admin only; other guards get their own apps. |
+| A2 | Backend reachable at one origin per environment (CORS confirmed permissive). |
+| A3 | JWT arrives in the response body; no cookie-session option exists. |
+| A4 | The role object is the complete client-side permission source. `GET /permissions` lists *available* keys (for the role editor), not the actor's. |
+| A5 | Supported locales are `en` and `ar`. |
+| A7 | Only the 6 resources in §6.5-A have async export; everything else is synchronous. Verify per feature before building the button. |
 
-### 14.2 Open questions (must be answered before the dependent phase)
+### 14.3 Live open questions
 
 | # | Question | Blocks |
 |---|---|---|
-| **OPEN-1** | How does a vendor admin discover their approved tenant workspaces? No such endpoint exists on `vendor-api`, and vendor login takes only `{identity, password}` despite docs claiming a `tenant_id` is required. | **Phase 6** |
-| **OPEN-2** | Which "Scaffolded" modules actually have live routes? `api-reference.md`, the status matrix, and the Postman collections disagree (Coupon, CMS, Loyalty, Wallet, Reports, Dashboard, Pricing, SEO, …). Need one authoritative `php artisan route:list` dump. | Phases 8–13 |
-| **OPEN-3** | Exact int values for every commerce enum (order, payment, refund, return, shipment, commission, settlement statuses). Only a few are spelled out in the docs. | Phases 9–11 |
-| **OPEN-4** | Export/import job polling contract — job id shape, status values, result/download URL, poll interval. | Phase 4 |
-| **OPEN-5** | Presigned upload flow — when is `POST /presigned-upload` required vs. plain multipart? What does it return, and what does the client do with `upload_group_uuid`? | Phase 4 |
-| **OPEN-6** | Is a shorter token TTL + refresh (or a cookie-based session) acceptable, given `localStorage` is XSS-exposed by construction? | Phase 3 |
-| **OPEN-7** | Which ThemeForest license variant was purchased, and will this repo ever be public? Determines what may be committed. | Phase 0 |
-| **OPEN-8** | Is there a realtime channel (WebSocket/Pusher/FCM web) for notifications, or is polling the only option? | Phase 4 |
-| **OPEN-9** | Do tenant admins need a "view as vendor" or impersonation capability? No backend support exists today. | Phase 6 |
-| **OPEN-10** | Dashboard widget contract — what does `GET .../dashboard-widgets` return, and is it configurable per actor? | Phase 13 |
+| **OPEN-7** | Which ThemeForest license variant was purchased, and will this repo be public? Determines what may be committed. | Phase 0 |
 
-### 14.3 Risks
+### 14.4 Risks
 
 | Risk | Impact | Mitigation |
 |---|---|---|
-| **Tenant leakage in the UI layer** — stale vendor data surviving a workspace switch | High (isolation defect visible to users) | Full state reset on switch (§5.3); workspace-keyed caches; explicit tests |
-| **Scope** — ~50 modules × up to 3 surfaces | High | Strict phase order; one CRUD blueprint reused everywhere; generate feature scaffolds from a schematic |
-| **Backend drift** — endpoints changing under the frontend | High | Contract test against `route:list`; regenerate Postman collections after backend changes; per-feature docs record the exact endpoints used |
-| **Tagus↔Angular 22 port cost** — Angular 20 + zone.js + Karma source | Medium | Port design (SCSS/markup/patterns), rewrite behavior with signals; never copy demo data or client-side table logic |
-| **Doc inconsistency in the backend repo** (OPEN-2) | Medium | Treat `Modules/*/routes/*.php` as the only ground truth; verify before each feature |
-| **Bundle size** — Material + charts + editor | Medium | Lazy areas + lazy features; ApexCharts only; one editor; budget checks in CI |
-| **Permission-key typos** — silent over- or under-exposure | Medium | Generate a `PermissionKeys` union type from the backend ACL configs; never inline string literals |
-| **`localStorage` token + XSS** | Medium | Strict CSP, no `innerHTML` of server data, sanitize rich-text render, short TTL + refresh |
-| **RTL/Arabic regressions** | Medium | RTL is a first-class QA lane, not a final pass; snapshot the shared kitchen-sink route in both directions |
-| **Zoneless + third-party libs** (`ngx-scrollbar`, editors) that assume zone.js | Low–Medium | Validate each library in Phase 0; drop or wrap anything that misbehaves |
+| **Backend doc drift** — four verified contradictions already found | High | Treat `Modules/*/routes/*.php` as ground truth; codegen for enums/keys; contract tests; per-feature docs record exact endpoints |
+| **Scope** — 58 features, 377 endpoints | High | Strict phase order; one CRUD blueprint (Phase 4) cloned everywhere; schematic for feature scaffolds |
+| **Irregular resource shapes** — module prefixes, PATCH vs PUT, index-only resources | Medium | §6.3 warning; verify the route file per feature; never assume uniform CRUD |
+| **Two export patterns** silently mixed up | Medium | `mode` input on `<app-export-button>` makes it explicit at the call site |
+| **Long-lived token in `localStorage`** | Medium | PREREQ-1 (short TTL), strict CSP, no `innerHTML` of server data, sanitize rich text |
+| **Tagus↔Angular 22 port cost** | Medium | Port design, rewrite behavior with signals; never copy demo data or client-side table logic |
+| **Bundle size** — Material + charts + editor | Medium | Lazy features; ApexCharts only; one editor; CI budget checks |
+| **Permission-key typos** | Medium | Generated union type; never inline string literals |
+| **RTL/Arabic regressions** | Medium | RTL is a QA lane throughout, not a final pass |
+| **Zoneless + third-party libs** (`ngx-scrollbar`, editors) | Low–Medium | Validate each in Phase 0; drop or wrap anything that misbehaves |
+| **Production CORS `*`** | Low (backend) | Flagged for the backend team |
 
 ---
 
 ## 15. Definition of done (per feature)
 
-A feature is complete when:
-
 - [ ] Routes registered with `permission` + `breadcrumb` data and guarded
-- [ ] Feature API service extends `CrudApiService` with typed model, filters, payload
+- [ ] Feature API service extends `CrudApiService` with typed model, filters, payload — **path and
+      verbs verified against the module's route file**
 - [ ] List screen: server-side pagination, sort, filter bar, empty/loading/error states
-- [ ] Create/edit: reactive form, 422 mapping, unsaved-changes guard, translatable inputs where the backend is translatable
+- [ ] Cross-tenant lists show an owning-tenant column and support `?tenantId=`
+- [ ] Create/edit: reactive form, 422 mapping, unsaved-changes guard, translatable inputs where
+      the backend model is translatable, `tenant_id` collected where the backend requires it
 - [ ] Destructive actions behind `ConfirmDialog`
-- [ ] Every action button gated by `*appHasPermission`
-- [ ] Enums rendered via `status-chip`/`enumLabel` — no raw ints in templates
-- [ ] Export/import wired where the backend offers it, with job polling
+- [ ] Every action gated by `*appHasPermission` with a **generated** key
+- [ ] Enums rendered via `status-chip`/`enumLabel` from **generated** enums — no literals
+- [ ] Export wired with the **correct mode** (async job polling vs sync download)
 - [ ] Verified in light + dark + RTL, mobile + desktop
-- [ ] Unit tests for the service; component tests for the list and form
-- [ ] `documentation/features/<module>.md` written (endpoints, permissions, screens, enums)
-- [ ] No `tenant_id` in any tenant/vendor request body; `X-Tenant-ID` only via the interceptor
+- [ ] Unit tests for the service; component tests for list and form
+- [ ] `documentation/features/<name>.md` written
+- [ ] No `X-Tenant-ID` header anywhere
 
 ---
 
 ## 16. Immediate next steps
 
-1. Answer **OPEN-7** (license) and **OPEN-2** (authoritative route list — run
-   `php artisan route:list --json` on a migrated backend and commit the output to this repo as
-   `documentation/backend-routes.snapshot.json`).
-2. Execute **Phase 0**. It is mechanical and unblocks everything.
-3. File OPEN-1, OPEN-3, OPEN-4, OPEN-5, OPEN-8, OPEN-10 as backend questions/issues.
-4. Build Phase 1 + 2, then use Phase 4's first CRUD screen (Admins) as the reference
-   implementation every later feature is cloned from.
+1. Answer **OPEN-7** (license variant / repo visibility).
+2. Raise **PREREQ-1** with the backend: shorten `JWT_TTL`, make `refresh_ttl` exceed `ttl`.
+3. Execute **Phase 0** — mechanical, unblocks everything.
+4. Build **Phase 1**, ending with `generate-backend-types.mjs` and committed generated types.
+5. Use Phase 4's Admins screen as the reference CRUD implementation every later feature clones.

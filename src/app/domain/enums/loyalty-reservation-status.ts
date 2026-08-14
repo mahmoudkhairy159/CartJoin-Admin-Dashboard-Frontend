@@ -1,0 +1,32 @@
+// ---------------------------------------------------------------------------
+// GENERATED FILE — DO NOT EDIT.
+// Source: Laravel backend (Modules/**). Regenerate with:
+//   node scripts/generate-backend-types.mjs
+// ---------------------------------------------------------------------------
+// Source: Modules/Loyalty/App/Enums/LoyaltyReservationStatus.php  (backed by int)
+
+export const LoyaltyReservationStatus = {
+  ACTIVE: 1,
+  CONSUMED: 2,
+  RELEASED: 3,
+  EXPIRED: 4,
+} as const;
+
+export type LoyaltyReservationStatus = (typeof LoyaltyReservationStatus)[keyof typeof LoyaltyReservationStatus];
+
+export const LoyaltyReservationStatusValues: readonly LoyaltyReservationStatus[] = Object.values(LoyaltyReservationStatus);
+
+/**
+ * Fallback display labels. The backend's label() returns translation keys, not
+ * text, so labels are owned here. Wire these through the i18n service for ar.
+ */
+export const LoyaltyReservationStatusLabels: Record<LoyaltyReservationStatus, string> = {
+  [LoyaltyReservationStatus.ACTIVE]: 'Active',
+  [LoyaltyReservationStatus.CONSUMED]: 'Consumed',
+  [LoyaltyReservationStatus.RELEASED]: 'Released',
+  [LoyaltyReservationStatus.EXPIRED]: 'Expired',
+};
+
+export function isLoyaltyReservationStatus(value: unknown): value is LoyaltyReservationStatus {
+  return (LoyaltyReservationStatusValues as readonly unknown[]).includes(value);
+}
