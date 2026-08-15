@@ -33,7 +33,7 @@ type ProfileField = 'name' | 'username' | 'email' | 'phone' | 'birth_date';
     MatInputModule,
   ],
   template: `
-    <form class="app-form app-panel" [formGroup]="form" (ngSubmit)="submit()">
+    <form class="app-form app-panel" autocomplete="off" [formGroup]="form" (ngSubmit)="submit()">
       <div class="app-panel__body app-form">
         @if (formError(); as summary) {
           <p class="app-form-summary" role="alert">{{ summary | translate }}</p>
@@ -42,7 +42,7 @@ type ProfileField = 'name' | 'username' | 'email' | 'phone' | 'birth_date';
         <div class="app-form__row">
           <mat-form-field appearance="outline">
             <mat-label>{{ 'profile.fields.name' | translate }}</mat-label>
-            <input matInput formControlName="name" autocomplete="name" />
+            <input matInput formControlName="name" autocomplete="off" />
             @if (fieldError('name'); as error) {
               <mat-error>{{ error | translate }}</mat-error>
             }
@@ -50,7 +50,7 @@ type ProfileField = 'name' | 'username' | 'email' | 'phone' | 'birth_date';
 
           <mat-form-field appearance="outline">
             <mat-label>{{ 'profile.fields.username' | translate }}</mat-label>
-            <input matInput formControlName="username" autocomplete="username" />
+            <input matInput formControlName="username" autocomplete="off" />
             @if (fieldError('username'); as error) {
               <mat-error>{{ error | translate }}</mat-error>
             }
@@ -60,7 +60,7 @@ type ProfileField = 'name' | 'username' | 'email' | 'phone' | 'birth_date';
         <div class="app-form__row">
           <mat-form-field appearance="outline">
             <mat-label>{{ 'profile.fields.email' | translate }}</mat-label>
-            <input matInput type="email" formControlName="email" autocomplete="email" />
+            <input matInput type="email" formControlName="email" autocomplete="off" />
             @if (fieldError('email'); as error) {
               <mat-error>{{ error | translate }}</mat-error>
             }
@@ -68,7 +68,7 @@ type ProfileField = 'name' | 'username' | 'email' | 'phone' | 'birth_date';
 
           <mat-form-field appearance="outline">
             <mat-label>{{ 'profile.fields.phone' | translate }}</mat-label>
-            <input matInput formControlName="phone" autocomplete="tel" />
+            <input matInput formControlName="phone" autocomplete="off" />
             @if (fieldError('phone'); as error) {
               <mat-error>{{ error | translate }}</mat-error>
             }
