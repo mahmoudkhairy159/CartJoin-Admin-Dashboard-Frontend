@@ -39,10 +39,12 @@ export const routes: Routes = [
     path: 'forbidden',
     loadComponent: () =>
       import('@features/forbidden/forbidden.component').then((module) => module.ForbiddenComponent),
+    data: { title: 'errors.forbidden.title' },
   },
   {
     path: '**',
     loadComponent: () =>
       import('@features/not-found/not-found.component').then((module) => module.NotFoundComponent),
+    data: { title: 'errors.notFound.title' },
   },
 ];

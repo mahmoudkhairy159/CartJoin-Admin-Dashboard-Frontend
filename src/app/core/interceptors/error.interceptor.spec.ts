@@ -51,13 +51,29 @@ describe('mapHttpError', () => {
     expect(error.retryAfter).toBe(42);
   });
 
-  it('maps network failures', () => {
+  // Fallback messages are translation keys, not English prose: they are
+  // rendered straight to the administrator, Arabic included.
+  it('maps network failures to a translatable offline key', () => {
     const error = mapHttpError(
       new HttpErrorResponse({ status: 0, error: new ProgressEvent('error') }),
     );
 
     expect(error.statusCode).toBe(0);
-    expect(error.message).toBe('You appear to be offline.');
+    expect(error.message).toBe('errors.offline');
+  });
+
+  it('falls back to a translatable generic key when the body carries no message', () => {
+    const error = mapHttpError(new HttpErrorResponse({ status: 500, error: {} }));
+
+    expect(error.message).toBe('errors.generic');
+  });
+
+  it('preserves a server-authored message untouched', () => {
+    const error = mapHttpError(
+      new HttpErrorResponse({ status: 400, error: { message: 'الحساب محظور' } }),
+    );
+
+    expect(error.message).toBe('الحساب محظور');
   });
 });
 
@@ -92,22 +108,28 @@ describe('errorInterceptor renewal', () => {
   afterEach(() => http.verify());
 
   it('single-flights concurrent 401s and replays each request once', () => {
-    httpClient.get('/a').subscribe();
-    httpClient.get('/b').subscribe();
-    httpClient.get('/c').subscribe();
+    httpClient.get('/api/admin/v1/a').subscribe();
+    httpClient.get('/api/admin/v1/b').subscribe();
+    httpClient.get('/api/admin/v1/c').subscribe();
 
-    http.expectOne('/a').flush({ message: 'Expired' }, { status: 401, statusText: 'Unauthorized' });
-    http.expectOne('/b').flush({ message: 'Expired' }, { status: 401, statusText: 'Unauthorized' });
-    http.expectOne('/c').flush({ message: 'Expired' }, { status: 401, statusText: 'Unauthorized' });
+    http
+      .expectOne('/api/admin/v1/a')
+      .flush({ message: 'Expired' }, { status: 401, statusText: 'Unauthorized' });
+    http
+      .expectOne('/api/admin/v1/b')
+      .flush({ message: 'Expired' }, { status: 401, statusText: 'Unauthorized' });
+    http
+      .expectOne('/api/admin/v1/c')
+      .flush({ message: 'Expired' }, { status: 401, statusText: 'Unauthorized' });
 
     expect(auth.refreshToken).toHaveBeenCalledTimes(1);
 
     refresh.next({});
     refresh.complete();
 
-    http.expectOne('/a').flush({});
-    http.expectOne('/b').flush({});
-    http.expectOne('/c').flush({});
+    http.expectOne('/api/admin/v1/a').flush({});
+    http.expectOne('/api/admin/v1/b').flush({});
+    http.expectOne('/api/admin/v1/c').flush({});
   });
 
   it('does not renew login failures', () => {
@@ -121,14 +143,14 @@ describe('errorInterceptor renewal', () => {
   });
 
   it('does not re-trigger renewal for a failed replay', () => {
-    httpClient.get('/protected').subscribe({ error: () => undefined });
+    httpClient.get('/api/admin/v1/protected').subscribe({ error: () => undefined });
     http
-      .expectOne('/protected')
+      .expectOne('/api/admin/v1/protected')
       .flush({ message: 'Expired' }, { status: 401, statusText: 'Unauthorized' });
     refresh.next({});
     refresh.complete();
     http
-      .expectOne('/protected')
+      .expectOne('/api/admin/v1/protected')
       .flush({ message: 'Still expired' }, { status: 401, statusText: 'Unauthorized' });
 
     expect(auth.refreshToken).toHaveBeenCalledTimes(1);

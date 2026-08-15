@@ -13,8 +13,9 @@ export class GlobalErrorHandler implements ErrorHandler {
 
     // An ApiError already carries a translated, server-authored message; a
     // thrown Error does not, so fall back to the generic copy.
-    const message = isApiErrorLike(error) ? error.message : this.i18n.instant('errors.generic');
-    this.toast.error(message);
+    // ToastService translates keys and passes server prose through, so an
+    // ApiError message can be handed over as-is.
+    this.toast.error(isApiErrorLike(error) ? error.message : 'errors.generic');
   }
 }
 

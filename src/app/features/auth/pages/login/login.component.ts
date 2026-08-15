@@ -153,6 +153,19 @@ export class LoginComponent {
       this.attemptWarning.set(true);
     }
 
+    // A 0 means the request never reached a server and a 5xx means it failed
+    // there. Both used to collapse into the same opaque generic message, which
+    // reads as "wrong password" to an administrator whose backend is simply down.
+    if (error.statusCode === 0) {
+      this.formError.set('errors.offline');
+      return;
+    }
+
+    if (error.statusCode >= 500) {
+      this.formError.set('errors.server');
+      return;
+    }
+
     this.formError.set(errorMap[error.statusCode] ?? 'errors.generic');
   }
 

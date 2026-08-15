@@ -27,8 +27,8 @@ import { MatButtonModule } from '@angular/material/button';
   `,
 })
 export class ErrorStateComponent {
-  readonly title = input('Unable to load');
+  readonly title = input.required<string>();
   readonly message = input.required<string>();
-  readonly retryLabel = input<string | null>('Try again');
+  readonly retryLabel = input<string | null>(null);
   readonly retry = output<void>();
 }

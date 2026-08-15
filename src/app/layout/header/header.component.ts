@@ -2,14 +2,14 @@ import { Component, inject } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
 
-import { I18nService } from '@core/i18n/i18n.service';
+import { LanguageSwitcherComponent } from '@shared/components/language-switcher/language-switcher.component';
 import { ThemeService } from '@core/preferences/theme.service';
 import { SessionStore } from '@core/auth/session.store';
 
 @Component({
   selector: 'app-header',
   standalone: true,
-  imports: [RouterLink, TranslatePipe],
+  imports: [RouterLink, TranslatePipe, LanguageSwitcherComponent],
   template: `
     <header [class.header--dark]="theme.state().headerDark">
       <div>
@@ -17,14 +17,7 @@ import { SessionStore } from '@core/auth/session.store';
         <span>{{ session.admin()?.email ?? '' }}</span>
       </div>
       <nav [attr.aria-label]="'nav.account' | translate">
-        <select
-          [value]="i18n.language()"
-          [attr.aria-label]="'nav.language' | translate"
-          (change)="changeLanguage($event)"
-        >
-          <option value="en">{{ 'appearance.languageEnglish' | translate }}</option>
-          <option value="ar">{{ 'appearance.languageArabic' | translate }}</option>
-        </select>
+        <app-language-switcher />
         <button
           type="button"
           class="icon-button"
@@ -97,14 +90,6 @@ import { SessionStore } from '@core/auth/session.store';
   `,
 })
 export class HeaderComponent {
-  readonly i18n = inject(I18nService);
   readonly theme = inject(ThemeService);
   readonly session = inject(SessionStore);
-
-  changeLanguage(event: Event): void {
-    const language = (event.target as HTMLSelectElement).value;
-    if (language === 'en' || language === 'ar') {
-      this.i18n.use(language);
-    }
-  }
 }

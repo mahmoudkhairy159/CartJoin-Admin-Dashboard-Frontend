@@ -84,7 +84,7 @@ import { evaluatePasswordPolicy } from '@shared/validators/password-policy.valid
   `,
 })
 export class PasswordFieldComponent implements ControlValueAccessor {
-  readonly label = input('Password');
+  readonly label = input.required<string>();
   readonly confirmation = input('');
   readonly showPolicy = input(false);
   /**

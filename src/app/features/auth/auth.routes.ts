@@ -28,6 +28,7 @@ export const authRoutes: Routes = [
           import('./pages/forgot-password/forgot-password.component').then(
             (module) => module.ForgotPasswordComponent,
           ),
+        data: { title: 'auth.recovery.request.title' },
       },
       {
         path: 'verify-code',
@@ -36,6 +37,7 @@ export const authRoutes: Routes = [
           import('./pages/verify-code/verify-code.component').then(
             (module) => module.VerifyCodeComponent,
           ),
+        data: { title: 'auth.recovery.verify.title' },
       },
       {
         path: 'reset-password',
@@ -44,11 +46,13 @@ export const authRoutes: Routes = [
           import('./pages/reset-password/reset-password.component').then(
             (module) => module.ResetPasswordComponent,
           ),
+        data: { title: 'auth.recovery.reset.title' },
       },
       {
         path: 'logout',
         loadComponent: () =>
           import('./pages/logout/logout.component').then((module) => module.LogoutComponent),
+        data: { title: 'auth.logout' },
       },
     ],
   },

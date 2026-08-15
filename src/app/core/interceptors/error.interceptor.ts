@@ -63,7 +63,7 @@ export const errorInterceptor: HttpInterceptorFn = (request, next) => {
 
 function notifyForbidden(injector: Injector): void {
   runInInjectionContext(injector, () => {
-    inject(ToastService).error(inject(I18nService).instant('errors.forbidden'));
+    inject(ToastService).error(inject(I18nService).instant('errors.forbidden.toast'));
   });
 }
 
@@ -71,14 +71,16 @@ export function mapHttpError(error: unknown): ApiError {
   if (!(error instanceof HttpErrorResponse)) {
     return {
       statusCode: 0,
-      message: 'Unexpected application error.',
+      message: 'errors.generic',
     };
   }
 
   const body = isRecord(error.error) ? error.error : {};
+  // Falls back to a translation key rather than English prose: this message is
+  // rendered directly to the administrator, including in Arabic. A
+  // server-authored message is already localized and passes through untouched.
   const message =
-    readString(body['message']) ??
-    (error.status === 0 ? 'You appear to be offline.' : error.message || 'Request failed.');
+    readString(body['message']) ?? (error.status === 0 ? 'errors.offline' : 'errors.generic');
   const retryAfter = readRetryAfter(error);
   const errors = readErrors(body['errors']);
 

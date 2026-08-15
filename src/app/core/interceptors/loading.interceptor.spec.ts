@@ -25,15 +25,21 @@ describe('loadingInterceptor', () => {
   afterEach(() => http.verify());
 
   it('tracks in-flight requests and supports opt-out', () => {
-    httpClient.get('/tracked').subscribe();
+    httpClient.get('/api/admin/v1/tracked').subscribe();
     expect(loading.activeRequests()).toBe(1);
-    http.expectOne('/tracked').flush({});
+    http.expectOne('/api/admin/v1/tracked').flush({});
     expect(loading.activeRequests()).toBe(0);
 
     httpClient
-      .get('/quiet', { context: new HttpContext().set(SKIP_GLOBAL_LOADING, true) })
+      .get('/api/admin/v1/quiet', { context: new HttpContext().set(SKIP_GLOBAL_LOADING, true) })
       .subscribe();
     expect(loading.activeRequests()).toBe(0);
-    http.expectOne('/quiet').flush({});
+    http.expectOne('/api/admin/v1/quiet').flush({});
+  });
+
+  it('ignores static asset requests such as translation catalogues', () => {
+    httpClient.get('/i18n/en.json').subscribe();
+    expect(loading.activeRequests()).toBe(0);
+    http.expectOne('/i18n/en.json').flush({});
   });
 });

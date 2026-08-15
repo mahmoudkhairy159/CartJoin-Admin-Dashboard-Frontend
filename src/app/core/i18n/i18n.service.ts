@@ -20,8 +20,16 @@ export class I18nService {
     normalizeLanguage(this.preferences.read<string>('language', 'en')),
   );
 
+  private readonly catalogueSignal = signal(0);
+
   readonly language = this.languageSignal.asReadonly();
   readonly direction = computed<AppDirection>(() => directionForLanguage(this.languageSignal()));
+  /**
+   * Bumped once a language's catalogue has actually loaded. Anything that reads
+   * translations imperatively (rather than through the pipe) must depend on
+   * this — `instant()` returns the raw key until the fetch resolves.
+   */
+  readonly catalogueVersion = this.catalogueSignal.asReadonly();
 
   constructor() {
     this.translate.addLangs([...APP_LANGUAGES]);
@@ -43,7 +51,13 @@ export class I18nService {
     this.preferences.write('language', language);
     this.document.documentElement.lang = language;
     this.document.documentElement.dir = directionForLanguage(language);
-    this.translate.use(language).pipe(takeUntilDestroyed(this.destroyRef)).subscribe();
+    this.translate
+      .use(language)
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: () => this.catalogueSignal.update((version) => version + 1),
+        error: () => this.catalogueSignal.update((version) => version + 1),
+      });
   }
 }
 

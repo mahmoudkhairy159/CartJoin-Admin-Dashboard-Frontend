@@ -67,7 +67,7 @@ describe('error policy by status', () => {
     expect(received?.statusCode).toBe(403);
     expect(auth.clearSession).not.toHaveBeenCalled();
     expect(auth.refreshToken).not.toHaveBeenCalled();
-    expect(toast.error).toHaveBeenCalledWith('errors.forbidden');
+    expect(toast.error).toHaveBeenCalledWith('errors.forbidden.toast');
     expect(TestBed.inject(SessionStore).isAuthenticated()).toBe(true);
   });
 

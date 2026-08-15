@@ -1,4 +1,4 @@
-import { Injectable, inject } from '@angular/core';
+import { Injectable, effect, inject } from '@angular/core';
 import { Title } from '@angular/platform-browser';
 import { RouterStateSnapshot, TitleStrategy } from '@angular/router';
 
@@ -15,8 +15,29 @@ const APP_TITLE_KEY = 'app.title';
 export class TranslatedTitleStrategy extends TitleStrategy {
   private readonly title = inject(Title);
   private readonly i18n = inject(I18nService);
+  private lastSnapshot: RouterStateSnapshot | null = null;
+
+  constructor() {
+    super();
+
+    // The router only calls updateTitle on navigation, so switching language
+    // mid-page would otherwise leave the tab on the previous language.
+    effect(() => {
+      // Depends on the catalogue version, not just the language: `instant()`
+      // returns the bare key until the new catalogue has finished loading.
+      this.i18n.catalogueVersion();
+      if (this.lastSnapshot) {
+        this.apply(this.lastSnapshot);
+      }
+    });
+  }
 
   override updateTitle(snapshot: RouterStateSnapshot): void {
+    this.lastSnapshot = snapshot;
+    this.apply(snapshot);
+  }
+
+  private apply(snapshot: RouterStateSnapshot): void {
     const appTitle = this.i18n.instant(APP_TITLE_KEY);
     const key = this.resolveKey(snapshot);
     this.title.setTitle(key ? `${this.i18n.instant(key)} · ${appTitle}` : appTitle);

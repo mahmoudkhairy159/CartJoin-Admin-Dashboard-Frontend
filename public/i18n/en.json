@@ -15,7 +15,7 @@
     "languageEnglish": "English",
     "sidebarDark": "Dark sidebar",
     "sidebarHidden": "Hide sidebar",
-    "sidebarRight": "Sidebar right",
+    "sidebarRight": "Sidebar on the opposite side",
     "useDark": "Use dark appearance",
     "useLight": "Use light appearance"
   },
@@ -81,13 +81,16 @@
   "errors": {
     "forbidden": {
       "message": "You do not have permission to view this page.",
-      "title": "Not permitted"
+      "title": "Not permitted",
+      "toast": "You do not have permission to do that."
     },
     "generic": "Something went wrong.",
     "notFound": {
       "message": "The page or record could not be found.",
       "title": "Not found"
-    }
+    },
+    "offline": "Cannot reach the server. Check your connection and try again.",
+    "server": "The server could not complete the request. Try again shortly."
   },
   "nav": {
     "account": "Account",

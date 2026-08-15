@@ -1,15 +1,12 @@
 import { inject } from '@angular/core';
 import { CanMatchFn, Router, UrlSegment } from '@angular/router';
 
-import { SessionStore } from '@core/auth/session.store';
-import { TokenStorage } from '@core/auth/token.storage';
+import { hasLiveCredential } from './session-state';
 
 export const authGuard: CanMatchFn = (_route, segments) => {
-  const session = inject(SessionStore);
-  const storage = inject(TokenStorage);
   const router = inject(Router);
 
-  if (session.credential() ?? storage.read()) {
+  if (hasLiveCredential()) {
     return true;
   }
 
