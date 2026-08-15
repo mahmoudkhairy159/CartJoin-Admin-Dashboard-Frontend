@@ -21,7 +21,11 @@ describe('authTokenInterceptor', () => {
     httpClient = TestBed.inject(HttpClient);
     http = TestBed.inject(HttpTestingController);
     session = TestBed.inject(SessionStore);
-    session.setCredential({ token: 'secret', expiresAt: Date.now() + 1000 });
+    session.setCredential({
+      token: 'secret',
+      expiresAt: Date.now() + 1000,
+      refreshableUntil: Date.now() + 1000,
+    });
   });
 
   afterEach(() => http.verify());

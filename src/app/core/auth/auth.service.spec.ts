@@ -56,9 +56,17 @@ describe('AuthService', () => {
   });
 
   it('clears credential and identity on sign-out', () => {
-    session.setCredential({ token: 'token', expiresAt: Date.now() + 1000 });
+    session.setCredential({
+      token: 'token',
+      expiresAt: Date.now() + 1000,
+      refreshableUntil: Date.now() + 1000,
+    });
     session.setAdmin(admin());
-    storage.write({ token: 'token', expiresAt: Date.now() + 1000 });
+    storage.write({
+      token: 'token',
+      expiresAt: Date.now() + 1000,
+      refreshableUntil: Date.now() + 1000,
+    });
     api.logout.mockReturnValue(of(undefined));
 
     service.logout().subscribe();
@@ -70,7 +78,11 @@ describe('AuthService', () => {
   });
 
   it('rehydrates a stored credential via get-info', () => {
-    storage.write({ token: 'token', expiresAt: Date.now() + 1000 });
+    storage.write({
+      token: 'token',
+      expiresAt: Date.now() + 1000,
+      refreshableUntil: Date.now() + 1000,
+    });
     api.getInfo.mockReturnValue(of(admin()));
 
     service.restore().subscribe((restored) => {
@@ -82,7 +94,11 @@ describe('AuthService', () => {
   });
 
   it('clears silently when session restore fails', () => {
-    storage.write({ token: 'bad', expiresAt: Date.now() + 1000 });
+    storage.write({
+      token: 'bad',
+      expiresAt: Date.now() + 1000,
+      refreshableUntil: Date.now() + 1000,
+    });
     api.getInfo.mockReturnValue(throwError(() => ({ statusCode: 401, message: 'Expired' })));
 
     service.restore().subscribe((restored) => {

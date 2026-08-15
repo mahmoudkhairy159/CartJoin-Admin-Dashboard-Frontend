@@ -30,7 +30,11 @@ describe('tenant header contract', () => {
         { provide: AuthService, useValue: { refreshToken: vi.fn() } },
       ],
     });
-    TestBed.inject(SessionStore).setCredential({ token: 'token', expiresAt: Date.now() + 1000 });
+    TestBed.inject(SessionStore).setCredential({
+      token: 'token',
+      expiresAt: Date.now() + 1000,
+      refreshableUntil: Date.now() + 1000,
+    });
 
     TestBed.inject(HttpClient).get(apiUrl('/dashboard')).subscribe();
     const request = TestBed.inject(HttpTestingController).expectOne(apiUrl('/dashboard'));

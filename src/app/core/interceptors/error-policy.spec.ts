@@ -44,8 +44,16 @@ describe('error policy by status', () => {
     });
 
     http = TestBed.inject(HttpTestingController);
-    TestBed.inject(SessionStore).setCredential({ token: 'token', expiresAt: Date.now() + 60_000 });
-    TestBed.inject(TokenStorage).write({ token: 'token', expiresAt: Date.now() + 60_000 });
+    TestBed.inject(SessionStore).setCredential({
+      token: 'token',
+      expiresAt: Date.now() + 60_000,
+      refreshableUntil: Date.now() + 60_000,
+    });
+    TestBed.inject(TokenStorage).write({
+      token: 'token',
+      expiresAt: Date.now() + 60_000,
+      refreshableUntil: Date.now() + 60_000,
+    });
   });
 
   afterEach(() => http.verify());

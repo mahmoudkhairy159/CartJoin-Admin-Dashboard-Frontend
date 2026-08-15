@@ -38,8 +38,13 @@ describe('renewal replay through the full interceptor chain', () => {
               TestBed.inject(SessionStore).setCredential({
                 token: 'fresh-token',
                 expiresAt: Date.now() + 600_000,
+                refreshableUntil: Date.now() + 600_000,
               });
-              return of({ token: 'fresh-token', expiresAt: Date.now() + 600_000 });
+              return of({
+                token: 'fresh-token',
+                expiresAt: Date.now() + 600_000,
+                refreshableUntil: Date.now() + 600_000,
+              });
             }),
             clearSession: vi.fn(),
           },
@@ -49,7 +54,11 @@ describe('renewal replay through the full interceptor chain', () => {
 
     http = TestBed.inject(HttpTestingController);
     session = TestBed.inject(SessionStore);
-    session.setCredential({ token: 'stale-token', expiresAt: Date.now() + 1000 });
+    session.setCredential({
+      token: 'stale-token',
+      expiresAt: Date.now() + 1000,
+      refreshableUntil: Date.now() + 1000,
+    });
   });
 
   afterEach(() => http.verify());

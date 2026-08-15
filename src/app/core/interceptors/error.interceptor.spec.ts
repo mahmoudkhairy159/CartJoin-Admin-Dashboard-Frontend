@@ -103,7 +103,11 @@ describe('errorInterceptor renewal', () => {
     httpClient = TestBed.inject(HttpClient);
     http = TestBed.inject(HttpTestingController);
     // Renewal is only attempted for a session that actually holds a credential.
-    TestBed.inject(SessionStore).setCredential({ token: 'stale', expiresAt: Date.now() + 60_000 });
+    TestBed.inject(SessionStore).setCredential({
+      token: 'stale',
+      expiresAt: Date.now() + 60_000,
+      refreshableUntil: Date.now() + 60_000,
+    });
   });
 
   afterEach(() => http.verify());

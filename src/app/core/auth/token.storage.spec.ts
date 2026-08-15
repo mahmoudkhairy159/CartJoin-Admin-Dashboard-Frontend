@@ -12,7 +12,7 @@ describe('TokenStorage', () => {
   });
 
   it('is the credential storage touchpoint', () => {
-    const credential = { token: 'abc', expiresAt: 123 };
+    const credential = { token: 'abc', expiresAt: 123, refreshableUntil: 123 };
     storage.write(credential);
 
     expect(storage.read()).toEqual(credential);

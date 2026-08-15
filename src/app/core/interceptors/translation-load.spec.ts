@@ -56,7 +56,11 @@ describe('translation catalogue loading through the real interceptor chain', () 
   });
 
   it('never attaches the bearer credential to a static asset request', () => {
-    TestBed.inject(SessionStore).setCredential({ token: 'secret', expiresAt: Date.now() + 60_000 });
+    TestBed.inject(SessionStore).setCredential({
+      token: 'secret',
+      expiresAt: Date.now() + 60_000,
+      refreshableUntil: Date.now() + 60_000,
+    });
     TestBed.inject(I18nService);
 
     const request = http.expectOne('/i18n/en.json');

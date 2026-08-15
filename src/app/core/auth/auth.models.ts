@@ -2,12 +2,22 @@ import { Administrator } from '@domain/models/admin.model';
 
 export interface SessionCredential {
   token: string;
+  /** When the access token stops being accepted. */
   expiresAt: number;
+  /**
+   * When the session can no longer be renewed at all.
+   *
+   * Access tokens are short lived (an hour), so `expiresAt` passing is routine
+   * and simply means "renew". Only `refreshableUntil` passing means the
+   * administrator has to sign in again.
+   */
+  refreshableUntil: number;
 }
 
 export interface TokenResponse {
   token: string;
   expires_in_minutes: number;
+  refresh_expires_in_minutes: number;
 }
 
 export interface LoginRequest {

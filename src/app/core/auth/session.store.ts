@@ -19,9 +19,16 @@ export class SessionStore {
   }
 
   setCredentialFromToken(payload: TokenResponse): SessionCredential {
+    const issuedAt = Date.now();
+    // Tolerate a backend that has not been updated to advertise the refresh
+    // window: fall back to the access expiry so the session is never treated as
+    // renewable for longer than it demonstrably is.
+    const refreshMinutes = payload.refresh_expires_in_minutes ?? payload.expires_in_minutes;
+
     const credential: SessionCredential = {
       token: payload.token,
-      expiresAt: Date.now() + payload.expires_in_minutes * 60_000,
+      expiresAt: issuedAt + payload.expires_in_minutes * 60_000,
+      refreshableUntil: issuedAt + Math.max(payload.expires_in_minutes, refreshMinutes) * 60_000,
     };
     this.setCredential(credential);
     return credential;

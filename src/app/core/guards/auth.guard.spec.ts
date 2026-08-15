@@ -22,7 +22,11 @@ describe('auth and guest guards', () => {
   });
 
   it('allows authenticated users and redirects guests away from auth pages', () => {
-    TestBed.inject(SessionStore).setCredential({ token: 'token', expiresAt: Date.now() + 1000 });
+    TestBed.inject(SessionStore).setCredential({
+      token: 'token',
+      expiresAt: Date.now() + 1000,
+      refreshableUntil: Date.now() + 1000,
+    });
 
     expect(TestBed.runInInjectionContext(() => authGuard({}, [], {} as never))).toBe(true);
     expect(
@@ -30,11 +34,28 @@ describe('auth and guest guards', () => {
     ).toBe(true);
   });
 
+  // The access token is short lived (an hour), so an expired one is the normal
+  // state for anyone returning after a break. Gating entry on `expiresAt` would
+  // sign them out despite a session good for another fortnight.
+  it('admits a session whose access token expired but is still refreshable', () => {
+    TestBed.inject(TokenStorage).write({
+      token: 'stale-access',
+      expiresAt: Date.now() - 60_000,
+      refreshableUntil: Date.now() + 14 * 24 * 60 * 60_000,
+    });
+
+    expect(TestBed.runInInjectionContext(() => authGuard({}, [], {} as never))).toBe(true);
+  });
+
   // An expired credential left in storage used to admit the administrator to the
   // dashboard, where every request then 401'd. It only appeared to work because
   // app-init restore happened to clear it first.
-  it('treats an expired stored credential as anonymous', () => {
-    TestBed.inject(TokenStorage).write({ token: 'stale', expiresAt: Date.now() - 1000 });
+  it('treats a credential past its refresh window as anonymous', () => {
+    TestBed.inject(TokenStorage).write({
+      token: 'stale',
+      expiresAt: Date.now() - 1000,
+      refreshableUntil: Date.now() - 1000,
+    });
 
     expect(
       TestBed.runInInjectionContext(() => authGuard({}, [], {} as never)) instanceof UrlTree,

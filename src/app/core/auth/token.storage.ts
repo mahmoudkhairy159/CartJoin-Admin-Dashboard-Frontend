@@ -15,7 +15,16 @@ export class TokenStorage {
     try {
       const parsed = JSON.parse(raw) as Partial<SessionCredential>;
       if (typeof parsed.token === 'string' && typeof parsed.expiresAt === 'number') {
-        return { token: parsed.token, expiresAt: parsed.expiresAt };
+        return {
+          token: parsed.token,
+          expiresAt: parsed.expiresAt,
+          // Credentials persisted before the refresh window existed only carry
+          // an access expiry; treat those as non-renewable rather than guessing.
+          refreshableUntil:
+            typeof parsed.refreshableUntil === 'number'
+              ? parsed.refreshableUntil
+              : parsed.expiresAt,
+        };
       }
     } catch {
       this.clear();
