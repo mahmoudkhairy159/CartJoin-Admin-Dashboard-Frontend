@@ -1,0 +1,136 @@
+import { HttpClient, HttpContext, HttpHeaders, HttpParams } from '@angular/common/http';
+import { Injectable, inject } from '@angular/core';
+import { Observable, map } from 'rxjs';
+
+import { environment } from '../../../environments/environment';
+import { ApiResponse } from '@core/models/api-response.model';
+import { Paginated } from '@core/models/paginated.model';
+
+interface ApiClientRequestOptions {
+  body?: unknown;
+  headers?: HttpHeaders | Record<string, string | string[]>;
+  params?:
+    HttpParams | Record<string, string | number | boolean | readonly (string | number | boolean)[]>;
+  context?: HttpContext;
+}
+
+@Injectable({ providedIn: 'root' })
+export class ApiClient {
+  private readonly http = inject(HttpClient);
+  private readonly baseUrl = environment.apiBaseUrl.replace(/\/$/, '');
+
+  get<T>(
+    path: string,
+    options: Omit<ApiClientRequestOptions, 'body'> = {},
+  ): Observable<T | undefined> {
+    return this.request<T>('GET', path, options);
+  }
+
+  post<T>(
+    path: string,
+    body?: unknown,
+    options: Omit<ApiClientRequestOptions, 'body'> = {},
+  ): Observable<T | undefined> {
+    return this.request<T>('POST', path, { ...options, body });
+  }
+
+  put<T>(
+    path: string,
+    body?: unknown,
+    options: Omit<ApiClientRequestOptions, 'body'> = {},
+  ): Observable<T | undefined> {
+    return this.request<T>('PUT', path, { ...options, body });
+  }
+
+  patch<T>(
+    path: string,
+    body?: unknown,
+    options: Omit<ApiClientRequestOptions, 'body'> = {},
+  ): Observable<T | undefined> {
+    return this.request<T>('PATCH', path, { ...options, body });
+  }
+
+  delete<T>(
+    path: string,
+    options: Omit<ApiClientRequestOptions, 'body'> = {},
+  ): Observable<T | undefined> {
+    return this.request<T>('DELETE', path, options);
+  }
+
+  request<T>(
+    method: string,
+    path: string,
+    options: ApiClientRequestOptions = {},
+  ): Observable<T | undefined> {
+    return this.http
+      .request<ApiResponse<unknown>>(method, this.toUrl(path), {
+        body: options.body,
+        context: options.context,
+        headers: options.headers,
+        observe: 'response',
+        params: options.params,
+      })
+      .pipe(map((response) => this.unwrap<T>(response.body, response.status)));
+  }
+
+  unwrap<T>(body: ApiResponse<unknown> | null, statusCode = 200): T | undefined {
+    if (body === null || body === undefined) {
+      return undefined;
+    }
+
+    if (!('data' in body)) {
+      return undefined;
+    }
+
+    return this.normalizeData<T>(body.data, statusCode);
+  }
+
+  private normalizeData<T>(data: unknown, _statusCode: number): T | undefined {
+    if (data === undefined) {
+      return undefined;
+    }
+
+    if (isRecord(data) && isPagination(data['pagination'])) {
+      const dataItems = data['data'];
+      const itemItems = data['items'];
+      const items = Array.isArray(dataItems)
+        ? dataItems
+        : Array.isArray(itemItems)
+          ? itemItems
+          : undefined;
+
+      if (items !== undefined) {
+        return {
+          items,
+          pagination: data['pagination'],
+        } satisfies Paginated<unknown> as T;
+      }
+    }
+
+    return data as T;
+  }
+
+  private toUrl(path: string): string {
+    if (/^https?:\/\//i.test(path)) {
+      return path;
+    }
+
+    return `${this.baseUrl}/${path.replace(/^\//, '')}`;
+  }
+}
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === 'object' && value !== null && !Array.isArray(value);
+}
+
+function isPagination(value: unknown): value is Paginated<unknown>['pagination'] {
+  return (
+    isRecord(value) &&
+    typeof value['total'] === 'number' &&
+    typeof value['per_page'] === 'number' &&
+    typeof value['current_page'] === 'number' &&
+    typeof value['last_page'] === 'number' &&
+    (typeof value['from'] === 'number' || value['from'] === null) &&
+    (typeof value['to'] === 'number' || value['to'] === null)
+  );
+}

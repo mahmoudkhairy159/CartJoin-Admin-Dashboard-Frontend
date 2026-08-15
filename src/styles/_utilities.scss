@@ -1,0 +1,32 @@
+.app-visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.app-page {
+  display: grid;
+  gap: var(--app-space-6);
+}
+
+.app-stack {
+  display: grid;
+  gap: var(--app-space-4);
+}
+
+.app-inline {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--app-space-3);
+  align-items: center;
+}
+
+.app-muted {
+  color: var(--app-color-muted);
+}

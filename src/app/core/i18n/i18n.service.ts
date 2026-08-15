@@ -1,0 +1,60 @@
+import { DOCUMENT } from '@angular/common';
+import { DestroyRef, Injectable, computed, inject, signal } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { TranslateService } from '@ngx-translate/core';
+
+import { PreferenceStorage } from '@core/preferences/preference.storage';
+
+export type AppLanguage = 'en' | 'ar';
+export type AppDirection = 'ltr' | 'rtl';
+
+export const APP_LANGUAGES: readonly AppLanguage[] = ['en', 'ar'] as const;
+
+@Injectable({ providedIn: 'root' })
+export class I18nService {
+  private readonly translate = inject(TranslateService);
+  private readonly preferences = inject(PreferenceStorage);
+  private readonly document = inject(DOCUMENT);
+  private readonly destroyRef = inject(DestroyRef);
+  private readonly languageSignal = signal<AppLanguage>(
+    normalizeLanguage(this.preferences.read<string>('language', 'en')),
+  );
+
+  readonly language = this.languageSignal.asReadonly();
+  readonly direction = computed<AppDirection>(() => directionForLanguage(this.languageSignal()));
+
+  constructor() {
+    this.translate.addLangs([...APP_LANGUAGES]);
+    this.translate.setFallbackLang('en').pipe(takeUntilDestroyed(this.destroyRef)).subscribe();
+    this.applyLanguage(this.languageSignal());
+  }
+
+  use(language: AppLanguage): void {
+    this.languageSignal.set(language);
+    this.applyLanguage(language);
+  }
+
+  instant(key: string): string {
+    const translated = this.translate.instant(key);
+    return typeof translated === 'string' ? translated : key;
+  }
+
+  private applyLanguage(language: AppLanguage): void {
+    this.preferences.write('language', language);
+    this.document.documentElement.lang = language;
+    this.document.documentElement.dir = directionForLanguage(language);
+    this.translate.use(language).pipe(takeUntilDestroyed(this.destroyRef)).subscribe();
+  }
+}
+
+export function directionForLanguage(language: AppLanguage): AppDirection {
+  return language === 'ar' ? 'rtl' : 'ltr';
+}
+
+function isLanguage(value: string): value is AppLanguage {
+  return APP_LANGUAGES.includes(value as AppLanguage);
+}
+
+function normalizeLanguage(value: string): AppLanguage {
+  return isLanguage(value) ? value : 'en';
+}

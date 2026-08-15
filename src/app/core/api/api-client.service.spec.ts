@@ -1,0 +1,82 @@
+import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
+import { TestBed } from '@angular/core/testing';
+import { provideHttpClient } from '@angular/common/http';
+
+import { ApiClient } from './api-client.service';
+import { Paginated } from '@core/models/paginated.model';
+
+describe('ApiClient', () => {
+  let client: ApiClient;
+  let http: HttpTestingController;
+
+  beforeEach(() => {
+    TestBed.configureTestingModule({
+      providers: [provideHttpClient(), provideHttpClientTesting()],
+    });
+    client = TestBed.inject(ApiClient);
+    http = TestBed.inject(HttpTestingController);
+  });
+
+  afterEach(() => http.verify());
+
+  it('unwraps standard response data', () => {
+    let result: { id: number } | undefined;
+    client.get<{ id: number }>('/thing').subscribe((value) => (result = value));
+
+    http.expectOne('/api/admin/v1/thing').flush({
+      success: true,
+      statusCode: 200,
+      data: { id: 7 },
+    });
+
+    expect(result).toEqual({ id: 7 });
+  });
+
+  it('normalizes paginated data arrays and preserves nullable bounds', () => {
+    let result: Paginated<{ id: number }> | undefined;
+    client.get<Paginated<{ id: number }>>('/items').subscribe((value) => (result = value));
+
+    http.expectOne('/api/admin/v1/items').flush({
+      success: true,
+      statusCode: 200,
+      data: {
+        data: [{ id: 1 }],
+        pagination: { total: 1, per_page: 15, current_page: 1, last_page: 1, from: null, to: null },
+      },
+    });
+
+    expect(result?.items).toEqual([{ id: 1 }]);
+    expect(result?.pagination.from).toBeNull();
+    expect(result?.pagination.to).toBeNull();
+  });
+
+  it('normalizes paginated items arrays', () => {
+    let result: Paginated<{ id: number }> | undefined;
+    client.get<Paginated<{ id: number }>>('/items').subscribe((value) => (result = value));
+
+    http.expectOne('/api/admin/v1/items').flush({
+      success: true,
+      statusCode: 200,
+      data: {
+        items: [{ id: 2 }],
+        pagination: { total: 1, per_page: 15, current_page: 1, last_page: 1, from: 1, to: 1 },
+      },
+    });
+
+    expect(result?.items).toEqual([{ id: 2 }]);
+  });
+
+  it('tolerates message-only responses and any 2xx status', () => {
+    let result: void | undefined = 'pending' as unknown as undefined;
+    client.post<void>('/message').subscribe((value) => (result = value));
+
+    http
+      .expectOne('/api/admin/v1/message')
+      .flush(
+        { success: true, statusCode: 201, message: 'ok' },
+        { status: 201, statusText: 'Created' },
+      );
+
+    expect(result).toBeUndefined();
+  });
+});

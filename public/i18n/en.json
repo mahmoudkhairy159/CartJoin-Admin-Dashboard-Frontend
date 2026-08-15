@@ -1,0 +1,170 @@
+{
+  "actions": {
+    "dismiss": "Dismiss",
+    "retry": "Try again",
+    "skipToContent": "Skip to main content"
+  },
+  "app": {
+    "title": "Wardlin Admin"
+  },
+  "appearance": {
+    "cardBorder": "Card borders",
+    "cardRounded": "Rounded cards",
+    "headerDark": "Dark header",
+    "languageArabic": "العربية",
+    "languageEnglish": "English",
+    "sidebarDark": "Dark sidebar",
+    "sidebarHidden": "Hide sidebar",
+    "sidebarRight": "Sidebar right",
+    "useDark": "Use dark appearance",
+    "useLight": "Use light appearance"
+  },
+  "auth": {
+    "backToLogin": "Back to sign in",
+    "login": {
+      "attemptWarning": "One more failed attempt can block this account. Contact another administrator if you need help.",
+      "cooldown": "Try again in",
+      "errors": {
+        "blocked": "This account is blocked. Contact another administrator to restore access.",
+        "inactive": "This account is inactive. Contact another administrator.",
+        "invalid": "The identity or password is incorrect.",
+        "throttled": "Too many attempts. Wait for the countdown before trying again."
+      },
+      "forgotPassword": "Forgot password?",
+      "identity": "Identity",
+      "password": "Password",
+      "submit": "Sign in",
+      "subtitle": "Use your email, username or phone to access the platform admin.",
+      "title": "Admin sign in"
+    },
+    "logout": "Sign out",
+    "recovery": {
+      "code": "Code",
+      "email": "Email",
+      "request": {
+        "copy": "Enter the email for the account. If it can receive a reset code, the next step will be available.",
+        "submit": "Send code",
+        "title": "Recover password"
+      },
+      "reset": {
+        "codeRejected": "That code is no longer valid. Request a new one.",
+        "confirmation": "Confirm new password",
+        "password": "New password",
+        "policyRejected": "That password does not meet the policy.",
+        "restart": "Start over",
+        "submit": "Reset password",
+        "title": "Set new password"
+      },
+      "throttled": "Too many attempts. Try again in",
+      "verify": {
+        "codeFormat": "Enter the code exactly as it was sent.",
+        "copy": "Enter the code you received.",
+        "invalid": "The code is invalid or expired.",
+        "resend": "Resend code",
+        "resent": "A new code was sent if the address can receive one.",
+        "submit": "Verify",
+        "title": "Verify code"
+      }
+    },
+    "signingOut": "Signing out…"
+  },
+  "dialog": {
+    "cancel": "Cancel",
+    "confirm": "Confirm",
+    "unsavedChanges": {
+      "body": "Your changes to this page have not been saved.",
+      "discard": "Discard changes",
+      "stay": "Keep editing",
+      "title": "Discard unsaved changes?"
+    }
+  },
+  "errors": {
+    "forbidden": {
+      "message": "You do not have permission to view this page.",
+      "title": "Not permitted"
+    },
+    "generic": "Something went wrong.",
+    "notFound": {
+      "message": "The page or record could not be found.",
+      "title": "Not found"
+    }
+  },
+  "nav": {
+    "account": "Account",
+    "appearance": "Appearance settings",
+    "brand": "Wardlin Admin",
+    "dashboard": "Dashboard",
+    "footer": "Wardlin Admin",
+    "language": "Language",
+    "primary": "Primary navigation"
+  },
+  "page": {
+    "dashboard": {
+      "placeholder": "Authentication and shell are ready for feature modules.",
+      "title": "Dashboard"
+    }
+  },
+  "passwordPolicy": {
+    "digit": "One digit",
+    "hide": "Hide password",
+    "lowercase": "One lowercase letter",
+    "matchesConfirmation": "Passwords match",
+    "maxLength": "No more than 256 characters",
+    "minLength": "At least 8 characters",
+    "show": "Show password",
+    "symbol": "One symbol",
+    "uppercase": "One uppercase letter"
+  },
+  "profile": {
+    "actions": {
+      "closeAccount": "Close account",
+      "save": "Save profile"
+    },
+    "avatar": {
+      "invalidType": "Avatar must be jpeg, png, jpg or svg.",
+      "tooLarge": "Avatar must be 5 MB or smaller."
+    },
+    "changePassword": {
+      "changed": "Password changed.",
+      "confirmation": "Confirm new password",
+      "current": "Current password",
+      "currentIncorrect": "Current password is incorrect.",
+      "next": "New password",
+      "submit": "Change password",
+      "title": "Change password"
+    },
+    "closure": {
+      "prompt": "This is not self-reversible. Type your username exactly to continue.",
+      "title": "Close account"
+    },
+    "devices": {
+      "count": "Registered browsers",
+      "currentMissing": "This browser is not registered.",
+      "currentRegistered": "This browser is registered.",
+      "emptyDescription": "Register this browser to receive notifications.",
+      "emptyTitle": "No devices registered",
+      "loadFailed": "Unable to load registered devices.",
+      "register": "Register browser",
+      "registered": "This browser is now registered.",
+      "title": "Notification devices"
+    },
+    "fallbackName": "Administrator",
+    "fields": {
+      "avatar": "Avatar",
+      "birthDate": "Birth date",
+      "email": "Email",
+      "name": "Name",
+      "phone": "Phone",
+      "username": "Username"
+    },
+    "saved": "Profile updated.",
+    "title": "Profile"
+  },
+  "validation": {
+    "e164": "Use + followed by 10 to 15 digits.",
+    "email": "Enter a valid email.",
+    "invalid": "Invalid value.",
+    "minLength": "Use at least 6 characters.",
+    "required": "Required."
+  }
+}

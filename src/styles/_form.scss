@@ -1,0 +1,28 @@
+.app-form {
+  display: grid;
+  gap: var(--app-space-4);
+}
+
+.app-form__row {
+  display: grid;
+  gap: var(--app-space-4);
+}
+
+@media (min-width: 760px) {
+  .app-form__row {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.app-field-error {
+  color: var(--app-color-danger);
+  font-size: 0.875rem;
+}
+
+.app-form-summary {
+  border: 1px solid color-mix(in srgb, var(--app-color-danger) 45%, transparent);
+  border-radius: var(--app-radius-md);
+  padding: var(--app-space-3) var(--app-space-4);
+  color: var(--app-color-danger);
+  background: color-mix(in srgb, var(--app-color-danger) 9%, transparent);
+}

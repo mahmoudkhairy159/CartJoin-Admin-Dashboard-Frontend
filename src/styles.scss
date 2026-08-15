@@ -1,0 +1,71 @@
+@use '@angular/material' as mat;
+@use 'styles/tokens';
+@use 'styles/utilities';
+@use 'styles/form';
+@use 'styles/ui-kit';
+@use 'styles/sidebar';
+@use 'styles/rtl';
+
+@import 'remixicon/fonts/remixicon.css';
+
+html {
+  color-scheme: light;
+  @include mat.theme(
+    (
+      color: (
+        primary: mat.$azure-palette,
+        tertiary: mat.$green-palette,
+        theme-type: light,
+      ),
+      typography: Roboto,
+      density: 0,
+    )
+  );
+}
+
+html.app-theme-dark {
+  color-scheme: dark;
+  @include mat.theme(
+    (
+      color: (
+        primary: mat.$azure-palette,
+        tertiary: mat.$green-palette,
+        theme-type: dark,
+      ),
+      typography: Roboto,
+      density: 0,
+    )
+  );
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-width: 320px;
+  min-height: 100vh;
+  background: var(--app-color-canvas);
+  color: var(--app-color-text);
+  font-family: var(--app-font-family);
+  line-height: 1.5;
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+}
+
+a {
+  color: inherit;
+}
+
+:focus-visible {
+  outline: 3px solid var(--app-color-focus);
+  outline-offset: 2px;
+}

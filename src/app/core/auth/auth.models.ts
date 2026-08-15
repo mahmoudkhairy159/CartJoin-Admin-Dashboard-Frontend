@@ -1,0 +1,54 @@
+import { Administrator } from '@domain/models/admin.model';
+
+export interface SessionCredential {
+  token: string;
+  expiresAt: number;
+}
+
+export interface TokenResponse {
+  token: string;
+  expires_in_minutes: number;
+}
+
+export interface LoginRequest {
+  identity: string;
+  password: string;
+}
+
+export interface LoginResponse extends TokenResponse {
+  admin: Administrator;
+}
+
+export interface ForgotPasswordRequest {
+  email: string;
+}
+
+export interface VerifyOtpCodeRequest {
+  email: string;
+  code: string;
+}
+
+export interface ResetPasswordRequest extends VerifyOtpCodeRequest {
+  password: string;
+  password_confirmation: string;
+}
+
+export interface ChangePasswordRequest {
+  old_password: string;
+  password: string;
+  password_confirmation: string;
+}
+
+export interface DeviceRegistrationRequest {
+  token: string;
+  device_id?: string;
+}
+
+export interface ProfileUpdateRequest {
+  name: string;
+  username: string;
+  email: string;
+  phone: string;
+  birth_date?: string | null;
+  image?: File;
+}

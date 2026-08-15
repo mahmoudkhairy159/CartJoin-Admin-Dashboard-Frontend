@@ -1,0 +1,148 @@
+import { Component, forwardRef, input, signal } from '@angular/core';
+import { ControlValueAccessor, NG_VALUE_ACCESSOR, FormsModule } from '@angular/forms';
+import { MatButtonModule } from '@angular/material/button';
+import { MatFormFieldModule } from '@angular/material/form-field';
+import { MatInputModule } from '@angular/material/input';
+import { TranslatePipe } from '@ngx-translate/core';
+
+import { evaluatePasswordPolicy } from '@shared/validators/password-policy.validator';
+
+@Component({
+  selector: 'app-password-field',
+  standalone: true,
+  imports: [FormsModule, MatButtonModule, MatFormFieldModule, MatInputModule, TranslatePipe],
+  providers: [
+    {
+      provide: NG_VALUE_ACCESSOR,
+      useExisting: forwardRef(() => PasswordFieldComponent),
+      multi: true,
+    },
+  ],
+  template: `
+    <mat-form-field appearance="outline">
+      <mat-label>{{ label() }}</mat-label>
+      <input
+        matInput
+        [type]="visible() ? 'text' : 'password'"
+        [disabled]="disabled()"
+        [ngModel]="value()"
+        (ngModelChange)="setValue($event)"
+        [attr.autocomplete]="autocomplete()"
+        [attr.aria-describedby]="showPolicy() ? policyId : null"
+        (blur)="markTouched()"
+      />
+      <button
+        mat-icon-button
+        matSuffix
+        type="button"
+        [attr.aria-label]="(visible() ? 'passwordPolicy.hide' : 'passwordPolicy.show') | translate"
+        (click)="visible.set(!visible())"
+      >
+        <i [class]="visible() ? 'ri-eye-off-line' : 'ri-eye-line'" aria-hidden="true"></i>
+      </button>
+    </mat-form-field>
+
+    @if (showPolicy()) {
+      <ul class="policy" [id]="policyId">
+        @for (rule of rules(); track rule.key) {
+          <li [class.policy__rule--met]="rule.met">
+            <i
+              [class]="rule.met ? 'ri-checkbox-circle-line' : 'ri-close-circle-line'"
+              aria-hidden="true"
+            ></i>
+            {{ rule.label | translate }}
+          </li>
+        }
+      </ul>
+    }
+  `,
+  styles: `
+    :host {
+      display: grid;
+      gap: var(--app-space-2);
+    }
+
+    .policy {
+      display: grid;
+      gap: var(--app-space-1);
+      margin: 0;
+      padding: 0;
+      list-style: none;
+      color: var(--app-color-muted);
+      font-size: 0.875rem;
+    }
+
+    .policy li {
+      display: flex;
+      gap: var(--app-space-2);
+      align-items: center;
+    }
+
+    .policy__rule--met {
+      color: var(--app-color-success);
+    }
+  `,
+})
+export class PasswordFieldComponent implements ControlValueAccessor {
+  readonly label = input('Password');
+  readonly confirmation = input('');
+  readonly showPolicy = input(false);
+  /**
+   * Must be set per usage: `current-password` for sign-in and the old-password
+   * field, `new-password` everywhere a password is being chosen. Getting this
+   * wrong stops password managers offering generation and makes them autofill
+   * the existing password into a "new password" box.
+   */
+  readonly autocomplete = input<'current-password' | 'new-password'>('current-password');
+  readonly policyId = `app-password-policy-${nextPolicyId++}`;
+  readonly value = signal('');
+  readonly visible = signal(false);
+  readonly disabled = signal(false);
+
+  private onChange: (value: string) => void = () => undefined;
+  private onTouched: () => void = () => undefined;
+
+  writeValue(value: string | null): void {
+    this.value.set(value ?? '');
+  }
+
+  registerOnChange(fn: (value: string) => void): void {
+    this.onChange = fn;
+  }
+
+  registerOnTouched(fn: () => void): void {
+    this.onTouched = fn;
+  }
+
+  setDisabledState(isDisabled: boolean): void {
+    this.disabled.set(isDisabled);
+  }
+
+  setValue(value: string): void {
+    this.value.set(value);
+    this.onChange(value);
+  }
+
+  markTouched(): void {
+    this.onTouched();
+  }
+
+  rules(): readonly { key: string; label: string; met: boolean }[] {
+    const policy = evaluatePasswordPolicy(this.value(), this.confirmation() || this.value());
+    return [
+      { key: 'min', label: 'passwordPolicy.minLength', met: policy.minLength },
+      { key: 'max', label: 'passwordPolicy.maxLength', met: policy.maxLength },
+      { key: 'lower', label: 'passwordPolicy.lowercase', met: policy.lowercase },
+      { key: 'upper', label: 'passwordPolicy.uppercase', met: policy.uppercase },
+      { key: 'digit', label: 'passwordPolicy.digit', met: policy.digit },
+      { key: 'symbol', label: 'passwordPolicy.symbol', met: policy.symbol },
+      {
+        key: 'match',
+        label: 'passwordPolicy.matchesConfirmation',
+        met: policy.matchesConfirmation,
+      },
+    ];
+  }
+}
+
+let nextPolicyId = 0;

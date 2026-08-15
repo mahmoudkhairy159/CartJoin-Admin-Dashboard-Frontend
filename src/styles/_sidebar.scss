@@ -1,0 +1,27 @@
+.app-sidebar {
+  background: var(--app-color-surface);
+  border-inline-end: 1px solid var(--app-color-border);
+}
+
+.app-sidebar--dark {
+  background: #101820;
+  color: #eef4fa;
+  border-color: #28364a;
+}
+
+.app-sidebar__link {
+  display: flex;
+  min-height: 2.5rem;
+  gap: var(--app-space-3);
+  align-items: center;
+  padding: 0 var(--app-space-4);
+  border-radius: var(--app-radius-md);
+  color: inherit;
+  text-decoration: none;
+}
+
+.app-sidebar__link[aria-current='page'],
+.app-sidebar__link:hover {
+  background: color-mix(in srgb, var(--app-color-primary) 12%, transparent);
+  color: var(--app-color-primary);
+}
