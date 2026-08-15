@@ -12,6 +12,7 @@ import { ToastService } from '@core/notifications/toast.service';
 import { provideTranslateStub } from '../../../testing/translate.stub';
 import { authTokenInterceptor } from './auth-token.interceptor';
 import { errorInterceptor } from './error.interceptor';
+import { apiUrl } from '../../../testing/api-url';
 
 describe('error policy by status', () => {
   let http: HttpTestingController;
@@ -54,11 +55,11 @@ describe('error policy by status', () => {
   it('does not sign out on 403 and surfaces a permission message', () => {
     let received: ApiError | undefined;
     TestBed.inject(HttpClient)
-      .get('/api/admin/v1/users')
+      .get(apiUrl('/users'))
       .subscribe({ error: (error: ApiError) => (received = error) });
 
     http
-      .expectOne('/api/admin/v1/users')
+      .expectOne(apiUrl('/users'))
       .flush(
         { message: 'Forbidden', success: false, statusCode: 403 },
         { status: 403, statusText: 'Forbidden' },
@@ -73,11 +74,11 @@ describe('error policy by status', () => {
 
   it('does not sign out on 404', () => {
     TestBed.inject(HttpClient)
-      .get('/api/admin/v1/users/9999')
+      .get(apiUrl('/users/9999'))
       .subscribe({ error: () => undefined });
 
     http
-      .expectOne('/api/admin/v1/users/9999')
+      .expectOne(apiUrl('/users/9999'))
       .flush({ message: 'Not found', statusCode: 404 }, { status: 404, statusText: 'Not Found' });
 
     expect(auth.clearSession).not.toHaveBeenCalled();
@@ -89,12 +90,12 @@ describe('error policy by status', () => {
     const navigate = vi.spyOn(router, 'navigate').mockResolvedValue(true);
 
     const client = TestBed.inject(HttpClient);
-    client.get('/api/admin/v1/a').subscribe({ error: () => undefined });
-    client.get('/api/admin/v1/b').subscribe({ error: () => undefined });
+    client.get(apiUrl('/a')).subscribe({ error: () => undefined });
+    client.get(apiUrl('/b')).subscribe({ error: () => undefined });
 
     const expired = { status: 401, statusText: 'Unauthorized' };
-    http.expectOne('/api/admin/v1/a').flush({ message: 'Expired' }, expired);
-    http.expectOne('/api/admin/v1/b').flush({ message: 'Expired' }, expired);
+    http.expectOne(apiUrl('/a')).flush({ message: 'Expired' }, expired);
+    http.expectOne(apiUrl('/b')).flush({ message: 'Expired' }, expired);
 
     expect(auth.refreshToken).toHaveBeenCalledTimes(1);
     expect(auth.clearSession).toHaveBeenCalledTimes(1);
@@ -104,11 +105,11 @@ describe('error policy by status', () => {
 
   it('never renews on a 401 from the refresh endpoint itself', () => {
     TestBed.inject(HttpClient)
-      .post('/api/admin/v1/auth/refresh-token', {})
+      .post(apiUrl('/auth/refresh-token'), {})
       .subscribe({ error: () => undefined });
 
     http
-      .expectOne('/api/admin/v1/auth/refresh-token')
+      .expectOne(apiUrl('/auth/refresh-token'))
       .flush({ message: 'Expired' }, { status: 401, statusText: 'Unauthorized' });
 
     expect(auth.refreshToken).not.toHaveBeenCalled();

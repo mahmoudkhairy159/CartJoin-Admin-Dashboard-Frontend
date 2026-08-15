@@ -5,6 +5,7 @@ import { provideHttpClient } from '@angular/common/http';
 import { AuthApiService } from './auth-api.service';
 import { Administrator } from '@domain/models/admin.model';
 import { RolePermissionType } from '@domain/enums/role-permission-type';
+import { apiUrl } from '../../../../testing/api-url';
 
 describe('AuthApiService', () => {
   let service: AuthApiService;
@@ -22,20 +23,20 @@ describe('AuthApiService', () => {
 
   it('uses the contracted paths, verbs and 201 success responses', () => {
     service.login({ identity: 'admin', password: 'secret' }).subscribe();
-    expectRequest('/api/admin/v1/auth/login', 'POST').flush(
+    expectRequest(apiUrl('/auth/login'), 'POST').flush(
       envelope({ admin: admin(), token: 't', expires_in_minutes: 1 }),
     );
 
     service.logout().subscribe();
-    expectRequest('/api/admin/v1/auth/logout', 'POST').flush(message());
+    expectRequest(apiUrl('/auth/logout'), 'POST').flush(message());
 
     service.refreshToken().subscribe();
-    expectRequest('/api/admin/v1/auth/refresh-token', 'POST').flush(
+    expectRequest(apiUrl('/auth/refresh-token'), 'POST').flush(
       envelope({ token: 't2', expires_in_minutes: 1 }),
     );
 
     service.getInfo().subscribe();
-    expectRequest('/api/admin/v1/auth/get-info', 'GET').flush(envelope(admin()));
+    expectRequest(apiUrl('/auth/get-info'), 'GET').flush(envelope(admin()));
 
     service
       .updateInfo({
@@ -45,7 +46,7 @@ describe('AuthApiService', () => {
         phone: '+201001001001',
       })
       .subscribe();
-    expectRequest('/api/admin/v1/auth/update-info', 'POST').flush(envelope(admin()));
+    expectRequest(apiUrl('/auth/update-info'), 'POST').flush(envelope(admin()));
 
     service
       .changePassword({
@@ -54,31 +55,31 @@ describe('AuthApiService', () => {
         password_confirmation: 'Strong1!',
       })
       .subscribe();
-    expectRequest('/api/admin/v1/me/change-password', 'POST').flush(message());
+    expectRequest(apiUrl('/me/change-password'), 'POST').flush(message());
 
     service.updateFcmToken({ token: 'device' }).subscribe();
-    expectRequest('/api/admin/v1/me/update-fcm-token', 'POST').flush(message(201), {
+    expectRequest(apiUrl('/me/update-fcm-token'), 'POST').flush(message(201), {
       status: 201,
       statusText: 'Created',
     });
 
     service.getFcmToken().subscribe();
-    expectRequest('/api/admin/v1/me/get-fcm-token', 'GET').flush(envelope(['device']));
+    expectRequest(apiUrl('/me/get-fcm-token'), 'GET').flush(envelope(['device']));
 
     service.closeAccount().subscribe();
-    expectRequest('/api/admin/v1/me/account', 'DELETE').flush(message());
+    expectRequest(apiUrl('/me/account'), 'DELETE').flush(message());
 
     service.forgotPassword({ email: 'admin@example.com' }).subscribe();
-    expectRequest('/api/admin/v1/forgot-password', 'POST').flush(message());
+    expectRequest(apiUrl('/forgot-password'), 'POST').flush(message());
 
     service.resendOtpCode({ email: 'admin@example.com' }).subscribe();
-    expectRequest('/api/admin/v1/resend-otp-code', 'POST').flush(message(201), {
+    expectRequest(apiUrl('/resend-otp-code'), 'POST').flush(message(201), {
       status: 201,
       statusText: 'Created',
     });
 
     service.verifyOtpCode({ email: 'admin@example.com', code: '123456' }).subscribe();
-    expectRequest('/api/admin/v1/verify-otp-code', 'POST').flush(message(201), {
+    expectRequest(apiUrl('/verify-otp-code'), 'POST').flush(message(201), {
       status: 201,
       statusText: 'Created',
     });
@@ -91,7 +92,7 @@ describe('AuthApiService', () => {
         password_confirmation: 'Strong1!',
       })
       .subscribe();
-    expectRequest('/api/admin/v1/reset-password', 'POST').flush(message());
+    expectRequest(apiUrl('/reset-password'), 'POST').flush(message());
   });
 
   function expectRequest(url: string, method: string) {

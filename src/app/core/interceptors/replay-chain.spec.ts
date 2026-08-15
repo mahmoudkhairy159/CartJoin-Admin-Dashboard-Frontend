@@ -11,6 +11,7 @@ import { authTokenInterceptor } from './auth-token.interceptor';
 import { errorInterceptor } from './error.interceptor';
 import { loadingInterceptor } from './loading.interceptor';
 import { localeInterceptor } from './locale.interceptor';
+import { apiUrl } from '../../../testing/api-url';
 
 describe('renewal replay through the full interceptor chain', () => {
   let http: HttpTestingController;
@@ -54,25 +55,25 @@ describe('renewal replay through the full interceptor chain', () => {
   afterEach(() => http.verify());
 
   it('replays the held request with the renewed credential, not the expired one', () => {
-    TestBed.inject(HttpClient).get('/api/admin/v1/dashboard').subscribe();
+    TestBed.inject(HttpClient).get(apiUrl('/dashboard')).subscribe();
 
-    const first = http.expectOne('/api/admin/v1/dashboard');
+    const first = http.expectOne(apiUrl('/dashboard'));
     expect(first.request.headers.get('Authorization')).toBe('Bearer stale-token');
     first.flush({ message: 'Expired' }, { status: 401, statusText: 'Unauthorized' });
 
-    const replay = http.expectOne('/api/admin/v1/dashboard');
+    const replay = http.expectOne(apiUrl('/dashboard'));
     expect(replay.request.headers.get('Authorization')).toBe('Bearer fresh-token');
     replay.flush({ data: {}, success: true, statusCode: 200 });
   });
 
   it('preserves Accept-Language on the replayed request', () => {
-    TestBed.inject(HttpClient).get('/api/admin/v1/dashboard').subscribe();
+    TestBed.inject(HttpClient).get(apiUrl('/dashboard')).subscribe();
 
     http
-      .expectOne('/api/admin/v1/dashboard')
+      .expectOne(apiUrl('/dashboard'))
       .flush({ message: 'Expired' }, { status: 401, statusText: 'Unauthorized' });
 
-    const replay = http.expectOne('/api/admin/v1/dashboard');
+    const replay = http.expectOne(apiUrl('/dashboard'));
     expect(replay.request.headers.get('Accept-Language')).toBe('en');
     replay.flush({ data: {}, success: true, statusCode: 200 });
   });

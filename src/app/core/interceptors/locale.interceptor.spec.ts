@@ -4,6 +4,7 @@ import { TestBed } from '@angular/core/testing';
 
 import { localeInterceptor } from './locale.interceptor';
 import { I18nService } from '@core/i18n/i18n.service';
+import { apiUrl } from '../../../testing/api-url';
 
 describe('localeInterceptor', () => {
   it('sends Accept-Language from the i18n service', () => {
@@ -15,8 +16,8 @@ describe('localeInterceptor', () => {
       ],
     });
 
-    TestBed.inject(HttpClient).get('/api/admin/v1/profile').subscribe();
-    const request = TestBed.inject(HttpTestingController).expectOne('/api/admin/v1/profile');
+    TestBed.inject(HttpClient).get(apiUrl('/profile')).subscribe();
+    const request = TestBed.inject(HttpTestingController).expectOne(apiUrl('/profile'));
 
     expect(request.request.headers.get('Accept-Language')).toBe('ar');
     request.flush({});

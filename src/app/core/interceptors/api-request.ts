@@ -2,7 +2,15 @@ import { HttpRequest } from '@angular/common/http';
 
 import { environment } from '../../../environments/environment';
 
-const API_BASE = environment.apiBaseUrl.replace(/\/$/, '');
+const FALLBACK_ORIGIN = 'http://localhost';
+
+/**
+ * The configured API root, resolved to an absolute URL so a relative
+ * (`/api/admin/v1`) and an absolute (`http://localhost:80/api/admin/v1`)
+ * configuration are compared the same way. `URL` also normalises the default
+ * port, so `http://localhost:80` and `http://localhost` match.
+ */
+const API_ROOT = toAbsolute(environment.apiBaseUrl.replace(/\/$/, ''));
 
 /**
  * True only for calls to this application's own admin API.
@@ -16,33 +24,30 @@ const API_BASE = environment.apiBaseUrl.replace(/\/$/, '');
  *    raw translation keys.
  * 2. `Authorization` would be stamped onto any absolute URL the API client is
  *    handed, leaking the admin bearer token to third-party origins.
+ *
+ * Note this deliberately compares against the *configured API origin*, not the
+ * page origin: in development the API is served from a different port than the
+ * dev server, and a page-origin check would silently strip the credential from
+ * every request.
  */
 export function isApiRequest(request: HttpRequest<unknown>): boolean {
-  const url = request.url;
+  const target = toAbsolute(request.url);
 
-  if (/^https?:\/\//i.test(url)) {
-    return sameOrigin(url) && pathOf(url).startsWith(API_BASE);
-  }
-
-  return url.startsWith(API_BASE);
-}
-
-function sameOrigin(url: string): boolean {
-  if (typeof location === 'undefined') {
+  if (!target || !API_ROOT || target.origin !== API_ROOT.origin) {
     return false;
   }
 
-  try {
-    return new URL(url).origin === location.origin;
-  } catch {
-    return false;
-  }
+  return (
+    target.pathname === API_ROOT.pathname || target.pathname.startsWith(`${API_ROOT.pathname}/`)
+  );
 }
 
-function pathOf(url: string): string {
+function toAbsolute(url: string): URL | null {
+  const base = typeof location === 'undefined' ? FALLBACK_ORIGIN : location.origin;
+
   try {
-    return new URL(url).pathname;
+    return new URL(url, base);
   } catch {
-    return url;
+    return null;
   }
 }

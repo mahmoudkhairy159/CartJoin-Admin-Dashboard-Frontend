@@ -10,6 +10,7 @@ import { authTokenInterceptor } from './auth-token.interceptor';
 import { errorInterceptor } from './error.interceptor';
 import { loadingInterceptor } from './loading.interceptor';
 import { localeInterceptor } from './locale.interceptor';
+import { apiUrl } from '../../../testing/api-url';
 
 describe('tenant header contract', () => {
   it('does not send X-Tenant-ID from the interceptor chain', () => {
@@ -31,8 +32,8 @@ describe('tenant header contract', () => {
     });
     TestBed.inject(SessionStore).setCredential({ token: 'token', expiresAt: Date.now() + 1000 });
 
-    TestBed.inject(HttpClient).get('/api/admin/v1/dashboard').subscribe();
-    const request = TestBed.inject(HttpTestingController).expectOne('/api/admin/v1/dashboard');
+    TestBed.inject(HttpClient).get(apiUrl('/dashboard')).subscribe();
+    const request = TestBed.inject(HttpTestingController).expectOne(apiUrl('/dashboard'));
 
     expect(request.request.headers.has('X-Tenant-ID')).toBe(false);
     request.flush({});

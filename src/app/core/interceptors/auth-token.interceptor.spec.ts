@@ -4,6 +4,7 @@ import { TestBed } from '@angular/core/testing';
 
 import { authTokenInterceptor } from './auth-token.interceptor';
 import { SessionStore } from '@core/auth/session.store';
+import { apiUrl } from '../../../testing/api-url';
 
 describe('authTokenInterceptor', () => {
   let httpClient: HttpClient;
@@ -26,16 +27,16 @@ describe('authTokenInterceptor', () => {
   afterEach(() => http.verify());
 
   it('attaches bearer credentials to authenticated requests', () => {
-    httpClient.get('/api/admin/v1/dashboard').subscribe();
-    const request = http.expectOne('/api/admin/v1/dashboard');
+    httpClient.get(apiUrl('/dashboard')).subscribe();
+    const request = http.expectOne(apiUrl('/dashboard'));
 
     expect(request.request.headers.get('Authorization')).toBe('Bearer secret');
     request.flush({});
   });
 
   it('skips unauthenticated auth paths', () => {
-    httpClient.post('/api/admin/v1/auth/login', {}).subscribe();
-    const request = http.expectOne('/api/admin/v1/auth/login');
+    httpClient.post(apiUrl('/auth/login'), {}).subscribe();
+    const request = http.expectOne(apiUrl('/auth/login'));
 
     expect(request.request.headers.has('Authorization')).toBe(false);
     request.flush({});

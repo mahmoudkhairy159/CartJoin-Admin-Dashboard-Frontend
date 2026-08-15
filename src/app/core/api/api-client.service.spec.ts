@@ -4,6 +4,7 @@ import { provideHttpClient } from '@angular/common/http';
 
 import { ApiClient } from './api-client.service';
 import { Paginated } from '@core/models/paginated.model';
+import { apiUrl } from '../../../testing/api-url';
 
 describe('ApiClient', () => {
   let client: ApiClient;
@@ -23,7 +24,7 @@ describe('ApiClient', () => {
     let result: { id: number } | undefined;
     client.get<{ id: number }>('/thing').subscribe((value) => (result = value));
 
-    http.expectOne('/api/admin/v1/thing').flush({
+    http.expectOne(apiUrl('/thing')).flush({
       success: true,
       statusCode: 200,
       data: { id: 7 },
@@ -36,7 +37,7 @@ describe('ApiClient', () => {
     let result: Paginated<{ id: number }> | undefined;
     client.get<Paginated<{ id: number }>>('/items').subscribe((value) => (result = value));
 
-    http.expectOne('/api/admin/v1/items').flush({
+    http.expectOne(apiUrl('/items')).flush({
       success: true,
       statusCode: 200,
       data: {
@@ -54,7 +55,7 @@ describe('ApiClient', () => {
     let result: Paginated<{ id: number }> | undefined;
     client.get<Paginated<{ id: number }>>('/items').subscribe((value) => (result = value));
 
-    http.expectOne('/api/admin/v1/items').flush({
+    http.expectOne(apiUrl('/items')).flush({
       success: true,
       statusCode: 200,
       data: {
@@ -71,7 +72,7 @@ describe('ApiClient', () => {
     client.post<void>('/message').subscribe((value) => (result = value));
 
     http
-      .expectOne('/api/admin/v1/message')
+      .expectOne(apiUrl('/message'))
       .flush(
         { success: true, statusCode: 201, message: 'ok' },
         { status: 201, statusText: 'Created' },
