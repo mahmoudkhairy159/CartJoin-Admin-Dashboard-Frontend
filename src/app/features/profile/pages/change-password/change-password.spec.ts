@@ -1,4 +1,5 @@
 import { TestBed } from '@angular/core/testing';
+import { provideRouter } from '@angular/router';
 import { provideNoopAnimations } from '@angular/platform-browser/animations';
 import { TranslateService } from '@ngx-translate/core';
 import { of, throwError } from 'rxjs';
@@ -11,6 +12,7 @@ describe('ChangePasswordComponent', () => {
     await TestBed.configureTestingModule({
       imports: [ChangePasswordComponent],
       providers: [
+        provideRouter([]),
         provideNoopAnimations(),
         {
           provide: ProfileApiService,

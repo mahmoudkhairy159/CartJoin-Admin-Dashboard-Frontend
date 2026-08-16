@@ -4,6 +4,7 @@ import { TranslatePipe } from '@ngx-translate/core';
 
 import { ApiError } from '@core/models/api-error.model';
 import { DeviceIdentityService } from '@core/preferences/device-identity.service';
+import { SettingsTabsComponent } from '@features/profile/components/settings-tabs.component';
 import { ProfileApiService } from '@features/profile/services/profile-api.service';
 import { EmptyStateComponent } from '@shared/components/empty-state/empty-state.component';
 import { ErrorStateComponent } from '@shared/components/error-state/error-state.component';
@@ -12,10 +13,17 @@ import { createAsyncFormSubmit } from '@shared/forms/async-form-submit';
 @Component({
   selector: 'app-devices',
   standalone: true,
-  imports: [MatButtonModule, TranslatePipe, EmptyStateComponent, ErrorStateComponent],
+  imports: [
+    MatButtonModule,
+    TranslatePipe,
+    SettingsTabsComponent,
+    EmptyStateComponent,
+    ErrorStateComponent,
+  ],
   template: `
     <section class="app-panel">
       <div class="app-panel__body app-stack">
+        <app-settings-tabs />
         <h2>{{ 'profile.devices.title' | translate }}</h2>
 
         @if (loadError(); as failure) {

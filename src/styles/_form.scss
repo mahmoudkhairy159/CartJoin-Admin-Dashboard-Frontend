@@ -197,6 +197,34 @@
   padding-inline: 0 10px;
 }
 
+/*
+ * Tagus's account form uses the icon variant: the wrapper opens up a 60px
+ * leading gutter and a Remix icon is absolutely placed inside it. Groups marked
+ * `.without-icon` keep the plain 15px inset used on the auth screens.
+ */
+.tagus-form-group:not(.without-icon) .mat-mdc-text-field-wrapper {
+  padding-inline-start: 60px;
+}
+
+/*
+ * Material projects the icon into `.mat-mdc-form-field-infix`, so it anchors
+ * there — Tagus's -38px pulls it back out of the infix and into the gutter the
+ * wrapper just opened.
+ */
+.tagus-form-group .mat-mdc-form-field-infix {
+  position: relative;
+}
+
+.tagus-form-group .mat-mdc-form-field-infix > i {
+  position: absolute;
+  inset-block-start: 15px;
+  inset-inline-start: -38px;
+  color: var(--app-color-muted);
+  font-size: 1.5rem;
+  line-height: 1;
+  pointer-events: none;
+}
+
 html.app-card-square .tagus-form-group .mat-mdc-text-field-wrapper {
   border-radius: 0;
 }

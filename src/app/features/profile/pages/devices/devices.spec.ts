@@ -1,4 +1,5 @@
 import { TestBed } from '@angular/core/testing';
+import { provideRouter } from '@angular/router';
 import { of } from 'rxjs';
 
 import { ProfileApiService } from '@features/profile/services/profile-api.service';
@@ -10,6 +11,7 @@ describe('DevicesComponent', () => {
     await TestBed.configureTestingModule({
       imports: [DevicesComponent],
       providers: [
+        provideRouter([]),
         {
           provide: ProfileApiService,
           useValue: {

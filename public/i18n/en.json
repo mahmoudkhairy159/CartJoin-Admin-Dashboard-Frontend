@@ -138,8 +138,14 @@
       "save": "Save profile"
     },
     "avatar": {
+      "copy": "This will be displayed on your profile.",
+      "hint": "JPG, PNG or SVG, up to 5 MB",
       "invalidType": "Avatar must be jpeg, png, jpg or svg.",
-      "tooLarge": "Avatar must be 5 MB or smaller."
+      "prompt": "Drop an image here, or click to browse",
+      "remove": "Remove",
+      "title": "Your photo",
+      "tooLarge": "Avatar must be 5 MB or smaller.",
+      "upload": "Upload image"
     },
     "changePassword": {
       "changed": "Password changed.",
@@ -189,6 +195,7 @@
       "username": "Enter your username"
     },
     "saved": "Profile updated.",
+    "settings": "Settings",
     "title": "Profile"
   },
   "validation": {

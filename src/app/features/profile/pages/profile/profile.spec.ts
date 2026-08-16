@@ -1,4 +1,5 @@
 import { TestBed } from '@angular/core/testing';
+import { provideRouter } from '@angular/router';
 import { provideNoopAnimations } from '@angular/platform-browser/animations';
 import { of } from 'rxjs';
 
@@ -22,6 +23,7 @@ describe('ProfileComponent', () => {
     await TestBed.configureTestingModule({
       imports: [ProfileComponent],
       providers: [
+        provideRouter([]),
         provideNoopAnimations(),
         { provide: ProfileApiService, useValue: profileApi },
         provideTranslateStub(),
@@ -45,16 +47,31 @@ describe('ProfileComponent', () => {
     expect(component.fieldError('email')).toBe('Email has already been taken.');
   });
 
-  it('rejects oversized avatars before any request is issued', () => {
-    const file = new File(['x'], 'avatar.png', { type: 'image/png' });
-    Object.defineProperty(file, 'size', { value: 5 * 1024 * 1024 + 1 });
-    const input = document.createElement('input');
-    Object.defineProperty(input, 'files', { value: [file] });
-
-    component.selectAvatar({ target: input } as unknown as Event);
+  // The file itself is now validated inside AvatarFieldComponent (see its own
+  // spec); what this page still owns is refusing to submit while that rejection
+  // stands, so no request is issued for a file the backend would 422.
+  it('issues no request while the avatar is rejected', () => {
+    component.avatarError.set('profile.avatar.tooLarge');
     component.submit();
 
-    expect(component.avatarError()).toBe('profile.avatar.tooLarge');
     expect(profileApi.updateProfile).not.toHaveBeenCalled();
+  });
+
+  it('sends the avatar once a valid file is chosen', () => {
+    const file = new File(['x'], 'avatar.png', { type: 'image/png' });
+    component.form.setValue({
+      name: 'Platform Admin',
+      username: 'platformadmin',
+      email: 'admin@example.com',
+      phone: '+201001001001',
+      birth_date: '',
+    });
+
+    component.onAvatarChange(file);
+    component.submit();
+
+    expect(profileApi.updateProfile).toHaveBeenCalledWith(
+      expect.objectContaining({ image: file }),
+    );
   });
 });

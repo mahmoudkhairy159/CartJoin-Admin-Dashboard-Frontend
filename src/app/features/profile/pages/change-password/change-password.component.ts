@@ -7,6 +7,7 @@ import { TranslatePipe } from '@ngx-translate/core';
 
 import { ApiError } from '@core/models/api-error.model';
 import { ProfileApiService } from '@features/profile/services/profile-api.service';
+import { SettingsTabsComponent } from '@features/profile/components/settings-tabs.component';
 import { PasswordFieldComponent } from '@shared/components/password-field/password-field.component';
 import { createAsyncFormSubmit } from '@shared/forms/async-form-submit';
 import { fieldError, setControlApiError } from '@shared/forms/form-errors';
@@ -25,11 +26,13 @@ import {
     MatButtonModule,
     MatFormFieldModule,
     MatInputModule,
+    SettingsTabsComponent,
     PasswordFieldComponent,
   ],
   template: `
     <form class="app-form app-panel tagus-card" [formGroup]="form" (ngSubmit)="submit()">
       <div class="app-panel__body app-form">
+        <app-settings-tabs />
         <div>
           <h2>{{ 'profile.changePassword.title' | translate }}</h2>
         </div>
