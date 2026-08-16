@@ -25,8 +25,42 @@
   --app-radius-lg: 0.75rem;
   --app-shadow-sm: 0 1px 2px rgb(21 32 51 / 10%);
   --app-shadow-md: 0 10px 24px rgb(21 32 51 / 12%);
-  --app-sidebar-width: 17.5rem;
-  --app-header-height: 4rem;
+  /*
+   * Shell geometry, measured from the Tagus demo. The sidebar is fixed and the
+   * header floats beside it, so `--app-shell-offset` is the single value both
+   * the header and the content column indent by: sidebar width + gutter.
+   */
+  --app-sidebar-width: 260px;
+  --app-sidebar-width-collapsed: 60px;
+  --app-header-height: 90px;
+  --app-shell-gutter: 25px;
+  --app-shell-offset: calc(var(--app-sidebar-width) + var(--app-shell-gutter));
+  --app-shell-offset-collapsed: calc(
+    var(--app-sidebar-width-collapsed) + var(--app-shell-gutter)
+  );
+  --app-radius-shell: 10px;
+  --app-shadow-shell: 0 4px 20px rgb(47 143 232 / 7%);
+}
+
+html.app-theme-dark {
+  --app-shadow-shell: 0 4px 20px rgb(0 0 0 / 25%);
+}
+
+/*
+ * Tagus scales the sidebar by viewport: 300px on wide screens, 260px at its
+ * default, 240px below 1400px. Driving it from one token keeps the header and
+ * content offsets in step, since both derive from `--app-shell-offset`.
+ */
+@media (min-width: 1600px) {
+  :root {
+    --app-sidebar-width: 300px;
+  }
+}
+
+@media (max-width: 1399px) {
+  :root {
+    --app-sidebar-width: 240px;
+  }
 }
 
 html.app-theme-dark {

@@ -1,27 +1,21 @@
+/*
+ * Sidebar surface tokens. Geometry lives with the component; this partial only
+ * carries what the global theme needs to reach — the dark variant and the link
+ * chrome shared with any nav rendered outside the shell.
+ *
+ * Tagus draws the panel with a shadow and a rounded outer edge rather than a
+ * divider, so there is deliberately no border here.
+ */
 .app-sidebar {
   background: var(--app-color-surface);
-  border-inline-end: 1px solid var(--app-color-border);
 }
 
 .app-sidebar--dark {
-  background: #101820;
+  background: #0d1015;
   color: #eef4fa;
-  border-color: #28364a;
 }
 
-.app-sidebar__link {
-  display: flex;
-  min-height: 2.5rem;
-  gap: var(--app-space-3);
-  align-items: center;
-  padding: 0 var(--app-space-4);
-  border-radius: var(--app-radius-md);
-  color: inherit;
-  text-decoration: none;
-}
-
-.app-sidebar__link[aria-current='page'],
-.app-sidebar__link:hover {
-  background: color-mix(in srgb, var(--app-color-primary) 12%, transparent);
-  color: var(--app-color-primary);
-}
+/*
+ * Link chrome lives with the sidebar component so the collapsed-rail rules sit
+ * beside it; nothing global should restyle it and risk drifting out of sync.
+ */

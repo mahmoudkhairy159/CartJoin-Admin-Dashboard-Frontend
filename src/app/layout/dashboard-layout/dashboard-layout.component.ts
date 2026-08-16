@@ -56,55 +56,66 @@ import { SidebarComponent } from '@layout/sidebar/sidebar.component';
       inset-block-start: var(--app-space-4);
     }
 
+    /*
+     * Tagus's shell is not a grid: the sidebar and header are 'position: fixed'
+     * and the content column simply indents past them with padding. Porting the
+     * geometry rather than approximating it with a grid is what makes the
+     * rounded sidebar edge, the floating header and the footer card line up.
+     *
+     * Tagus ships a mirrored copy of every offset under '.rtl-enabled'; logical
+     * properties collapse that to one rule, so only the sidebar *side* needs a
+     * modifier.
+     */
     .dashboard-layout {
-      display: grid;
-      grid-template-columns: var(--app-sidebar-width) minmax(0, 1fr);
-      min-height: 100vh;
-    }
-
-    .dashboard-layout--right {
-      grid-template-columns: minmax(0, 1fr) var(--app-sidebar-width);
-    }
-
-    .dashboard-layout--right app-sidebar {
-      order: 2;
+      --shell-offset: var(--app-shell-offset);
     }
 
     .dashboard-layout--hidden {
-      grid-template-columns: minmax(0, 1fr);
-    }
-
-    .dashboard-layout--hidden app-sidebar {
-      display: none;
+      --shell-offset: var(--app-shell-offset-collapsed);
     }
 
     .dashboard-layout__main {
-      display: grid;
-      min-width: 0;
-      grid-template-rows: auto 1fr auto;
+      display: flex;
+      min-height: 100vh;
+      flex-direction: column;
+      overflow: hidden;
+      padding-block: calc(var(--app-header-height) + var(--app-space-6)) 0;
+      padding-inline: var(--shell-offset) var(--app-shell-gutter);
+      transition: padding 0.3s ease;
+    }
+
+    /* Sidebar on the trailing edge: swap which side carries the wide indent. */
+    .dashboard-layout--right .dashboard-layout__main {
+      padding-inline: var(--app-shell-gutter) var(--shell-offset);
     }
 
     .dashboard-layout__content {
       display: grid;
       align-content: start;
+      flex: 1;
       gap: var(--app-space-6);
-      padding: var(--app-space-6);
     }
 
     @media (max-width: 1199px) {
-      .dashboard-layout {
-        grid-template-columns: 4.5rem minmax(0, 1fr);
+      .dashboard-layout,
+      .dashboard-layout--hidden {
+        --shell-offset: var(--app-shell-gutter);
       }
     }
 
-    @media (max-width: 991px) {
+    @media (max-width: 767px) {
       .dashboard-layout,
-      .dashboard-layout--right {
-        grid-template-columns: minmax(0, 1fr);
+      .dashboard-layout--hidden {
+        --shell-offset: var(--app-space-4);
       }
 
-      app-sidebar {
-        display: none;
+      .dashboard-layout__main {
+        padding-block-start: calc(var(--app-header-height) + var(--app-space-4));
+        padding-inline: var(--app-space-4);
+      }
+
+      .dashboard-layout--right .dashboard-layout__main {
+        padding-inline: var(--app-space-4);
       }
     }
   `,

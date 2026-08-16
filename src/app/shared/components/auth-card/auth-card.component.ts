@@ -2,10 +2,10 @@ import { ChangeDetectionStrategy, Component, input } from '@angular/core';
 
 /**
  * The shared chrome for every authentication screen, ported from Tagus's
- * `authentication/*` templates: a 510px column holding a title block (heading +
+ * 'authentication/*' templates: a 510px column holding a title block (heading +
  * brand mark + muted subtitle), the projected form, and a centred footer link.
  *
- * Tagus renders the brand slot with `img/logo-icon.png`. That is licensed demo
+ * Tagus renders the brand slot with 'img/logo-icon.png'. That is licensed demo
  * media and must not be committed, so the mark below is first-party artwork
  * sized to the same slot.
  */

@@ -38,21 +38,48 @@ import { SessionStore } from '@core/auth/session.store';
     </header>
   `,
   styles: `
+    /*
+     * Tagus's '.header-area': fixed to the top, floating clear of the sidebar
+     * with the same gutter as the content, rounded on its bottom corners only.
+     * The inline offsets track '--shell-offset' from the layout so the header
+     * follows the sidebar when it collapses.
+     */
     header {
+      position: fixed;
+      inset-block-start: 0;
+      inset-inline: var(--shell-offset, var(--app-shell-offset)) var(--app-shell-gutter);
+      z-index: 22;
       display: flex;
       min-height: var(--app-header-height);
       align-items: center;
       justify-content: space-between;
       gap: var(--app-space-4);
-      padding: 0 var(--app-space-6);
+      padding: 20px 25px;
       background: var(--app-color-surface);
-      border-bottom: 1px solid var(--app-color-border);
+      border-end-start-radius: var(--app-radius-shell);
+      border-end-end-radius: var(--app-radius-shell);
+      box-shadow: var(--app-shadow-shell);
+      transition: inset-inline 0.3s ease;
+    }
+
+    :host-context(.dashboard-layout--right) header {
+      inset-inline: var(--app-shell-gutter) var(--shell-offset, var(--app-shell-offset));
     }
 
     .header--dark {
-      background: #101820;
+      background: #0d1015;
       color: #eef4fa;
-      border-color: #28364a;
+    }
+
+    @media (max-width: 767px) {
+      header {
+        inset-inline: var(--app-space-4);
+        padding: var(--app-space-3) var(--app-space-4);
+      }
+
+      :host-context(.dashboard-layout--right) header {
+        inset-inline: var(--app-space-4);
+      }
     }
 
     div {
