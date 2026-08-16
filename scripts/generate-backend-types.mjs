@@ -14,7 +14,8 @@
  * Usage:
  *   node scripts/generate-backend-types.mjs [--backend <path>] [--check]
  *
- *   --backend <path>  Backend repo root. Defaults to $BACKEND_REPO_PATH, then to
+ *   --backend <path>  Backend repo root. Defaults to $BACKEND_REPO_PATH, then to the
+ *                     in-repo ./Laravel-Multitenancy-Ecommerce-Single-DB, then to
  *                     ../Laravel-Multitenancy-Ecommerce-Single-DB
  *   --check           Verify committed output matches the backend; exit 1 on drift.
  *                     Writes nothing. Use this in CI.
@@ -35,10 +36,18 @@ const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const argv = process.argv.slice(2);
 const CHECK = argv.includes('--check');
 const backendArg = argv.indexOf('--backend');
+const BACKEND_DIR_NAME = 'Laravel-Multitenancy-Ecommerce-Single-DB';
+
+// The reference checkout normally lives inside this repo (git-ignored); fall back to a
+// sibling checkout for setups that keep it one level up.
+function defaultBackendPath() {
+  if (process.env.BACKEND_REPO_PATH) return process.env.BACKEND_REPO_PATH;
+  const inRepo = join(ROOT, BACKEND_DIR_NAME);
+  return existsSync(join(inRepo, 'Modules')) ? inRepo : join(ROOT, '..', BACKEND_DIR_NAME);
+}
+
 const BACKEND = resolve(
-  backendArg !== -1 && argv[backendArg + 1]
-    ? argv[backendArg + 1]
-    : process.env.BACKEND_REPO_PATH ?? join(ROOT, '..', 'Laravel-Multitenancy-Ecommerce-Single-DB'),
+  backendArg !== -1 && argv[backendArg + 1] ? argv[backendArg + 1] : defaultBackendPath(),
 );
 
 const MODULES_DIR = join(BACKEND, 'Modules');

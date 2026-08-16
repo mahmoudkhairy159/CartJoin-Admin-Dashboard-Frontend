@@ -1,0 +1,143 @@
+# AGENTS.md
+
+This file orients any AI coding agent working in this repository. It is the single entry point —
+read it first. **`CLAUDE.md` is the full guide; this file is its non-negotiable core.** Keep the
+two in sync when either changes.
+
+## What this project is
+
+The **Platform Admin dashboard** for a multitenant e-commerce marketplace — an Angular 22
+(standalone, zoneless, Vitest) client for exactly one backend guard: `admin-api`
+(`/api/admin/v1/**`). The tenant portal, vendor portal, and customer storefront are separate
+applications and out of scope.
+
+## The two references you must always use
+
+Both live **inside this repository**, are **git-ignored**, and are **read-only**. Never edit them,
+never commit them.
+
+| Reference | Path | Role |
+|---|---|---|
+| **Backend (Laravel)** | `Laravel-Multitenancy-Ecommerce-Single-DB/` | **The API contract.** Every endpoint, payload, field name, status code, enum, and permission key. |
+| **Tagus template** | `tagus-angular-material-design-admin-dashboard-template/tagus/` | **The design system / theme.** Layout, SCSS tokens, cards, tables, forms, dialogs, dark mode, RTL. |
+
+### Rule 1 — Read the backend before writing any API-facing code
+
+Before you write a service, a model, a payload, a filter, or an error path, open the module:
+
+```
+Laravel-Multitenancy-Ecommerce-Single-DB/Modules/<Name>/
+  routes/admin-api.php                 # ground truth: paths + verbs. Beats every doc.
+  App/Http/Controllers/Admin/**        # behavior, status codes
+  App/Http/Resources/**                # exact response shape and field names
+  App/Http/Requests/**                 # payload keys, required fields, 422 field names
+  App/Enums/*.php                      # enum backing (int vs string) — codegen input
+  config/acl.php                       # permission keys — codegen input
+```
+
+Also available: `Laravel-Multitenancy-Ecommerce-Single-DB/documentation/postman/Admin APIs.postman_collection.json`
+(58 folders, 377 requests) for feature grouping.
+
+**Never invent backend behavior.** If it is not in a route file or the Admin collection, it does
+not exist — record it as an open question in `documentation/frontend-implementation-plan.md` §14
+instead of guessing. The backend's prose docs are wrong on four verified points (C1–C4 in
+`CLAUDE.md`); trust source over docs.
+
+### Rule 2 — Build every screen against Tagus
+
+Before you write markup or SCSS, find the closest screen in the template and port it:
+
+| Need | Where (`tagus-angular-material-design-admin-dashboard-template/tagus/src/`) |
+|---|---|
+| Theme, dark mode, RTL | `styles.scss`, `_sidebar.scss`, `_form.scss`, `_ui-kit.scss`, `_utilities.scss` |
+| Sidebar / header / footer / breadcrumbs | `app/common/` |
+| Theme customizer, dark-mode service | `app/customizer-settings/` |
+| Dashboard cards and compositions | `app/dashboard/` |
+| Data tables | `app/tables/` |
+| Forms and inputs | `app/forms/` |
+| Buttons, dialogs, tabs, chips, etc. | `app/ui-kit/` |
+| Charts | `app/charts/` |
+| Login, forgot/reset password | `app/authentication/` |
+| Profile, settings, error pages | `app/pages/` |
+
+**Port the design, rewrite the behavior.** Tagus is Angular 20 + zone.js + Karma — incompatible
+with this stack. Copy tokens, markup structure, and patterns as first-party code; re-implement
+state with signals. Build the sidebar data-driven from `NavItem[]` with permission filtering, not
+from the template's ~900 lines of hand-written nav markup.
+
+**Never invent visual design.** Design from scratch only where Tagus has no equivalent, and then
+reuse its tokens, spacing, and card conventions.
+
+**Licensing (ThemeForest Regular License):** porting markup/SCSS into this app is fine; committing
+or publishing the template source is not, and neither is shipping its demo photography or copy.
+
+## Before touching code
+
+Read **`documentation/frontend-implementation-plan.md`** — the master plan (contract corrections
+§0, architecture decisions §1, folder structure §2, auth §4, CRUD/exports/uploads §6, routes §7,
+feature breakdown §10, phases §11, definition of done §15).
+
+Then read **`CLAUDE.md`** for the full hard-rules list, the backend contract essentials (envelope,
+pagination, permissions, export modes, presigned uploads), and the stack details.
+
+## Hard rules (abbreviated — full list in `CLAUDE.md`)
+
+1. **`tenant_id` IS legitimate here.** The platform admin is central; it is a valid create-payload
+   field and a valid `?tenantId=` filter.
+2. **Never send `X-Tenant-ID`.** That header belongs to other surfaces.
+3. **404 means "not found."** Render a not-found state; never log out on 404.
+4. **403 is a permission error, not a session error.** Toast it; do not log out.
+5. **Frontend permission checks are UX, not security.**
+6. **Money (`DECIMAL(10,2)`) is a string end-to-end.** Never `parseFloat` for arithmetic.
+7. **Never hand-write an enum value or permission key.** Import from `@domain/enums` and
+   `@core/authorization/permission-keys` — both generated, committed, never hand-edited.
+8. **Never parse a permission key.** They are opaque strings.
+9. **Components never call `HttpClient` directly.** Go through a feature API service extending
+   `CrudApiService<T>`.
+10. **Never touch tokens or storage outside `core/auth/token.storage.ts`.**
+11. **Read the backend module before writing the frontend feature.** (Rule 1 above.)
+12. **Build the screen against Tagus.** (Rule 2 above.)
+13. **Verify the route file** — resource shapes are irregular (module prefixes like
+    `/category/categories`, `/product/products`, `/area/*`; PATCH vs PUT toggles; oversight
+    resources are index + show only).
+
+## Generated code
+
+```bash
+npm run gen:types
+```
+
+```bash
+npm run gen:types:check
+```
+
+`scripts/generate-backend-types.mjs` reads the backend reference (in-repo by default; override with
+`--backend <path>` or `BACKEND_REPO_PATH`) and emits `src/app/domain/enums/*.ts` (129 enums) and
+`src/app/core/authorization/permission-keys.ts` (223 keys). **Committed; never hand-edit.** Re-run
+after any backend change.
+
+## Commands
+
+```bash
+ng serve
+```
+
+```bash
+ng build
+```
+
+```bash
+ng test
+```
+
+Package manager is **npm** (`packageManager: npm@11.16.0`) — defer to project config over any
+global Bun preference. Do not run build or dev-server commands unless explicitly asked.
+
+## Definition of done
+
+See `documentation/frontend-implementation-plan.md` §15 and the summary in `CLAUDE.md`. Every
+feature needs: paths and verbs **verified against the module's route file**; a UI **ported from
+Tagus**; server-side paging/filtering with empty/loading/error states; 422 field mapping; actions
+gated by `*appHasPermission` with generated keys; enums from generated maps; the correct export
+mode (async vs sync); verified in light + dark + RTL on mobile and desktop; unit and component
+tests; `documentation/features/<name>.md`; and no `X-Tenant-ID` anywhere.
