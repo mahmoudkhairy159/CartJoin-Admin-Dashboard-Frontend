@@ -92,13 +92,14 @@
   stroke-linejoin: round;
 }
 
+/* Tagus: 20px side padding, 10px radius, matching the field radius. */
 .app-auth-form__box {
   display: grid;
   gap: var(--app-space-3);
   padding: var(--app-space-5) var(--app-space-5) var(--app-space-3);
   background: var(--app-color-surface);
   border: 1px solid var(--app-color-border);
-  border-radius: var(--app-radius-md);
+  border-radius: 10px;
   box-shadow: var(--app-shadow-sm);
 }
 
