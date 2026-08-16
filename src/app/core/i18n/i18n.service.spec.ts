@@ -1,3 +1,4 @@
+import { Directionality } from '@angular/cdk/bidi';
 import { TestBed } from '@angular/core/testing';
 import { TranslateService } from '@ngx-translate/core';
 import { of } from 'rxjs';
@@ -31,5 +32,24 @@ describe('i18n and direction services', () => {
 
     expect(direction.direction()).toBe('rtl');
     expect(document.documentElement.dir).toBe('rtl');
+  });
+
+  /*
+   * CDK overlays render outside the app root and read `Directionality` rather
+   * than the document, so menus and dialogs stayed LTR while the rest of the
+   * shell flipped — their logical padding resolved to the wrong side.
+   */
+  it('flips CDK overlays with the language, not just the document', () => {
+    const i18n = TestBed.inject(I18nService);
+    const directionality = TestBed.inject(Directionality);
+    const emitted: string[] = [];
+    directionality.change.subscribe((value) => emitted.push(value));
+
+    i18n.use('ar');
+    expect(directionality.valueSignal()).toBe('rtl');
+
+    i18n.use('en');
+    expect(directionality.valueSignal()).toBe('ltr');
+    expect(emitted).toEqual(['rtl', 'ltr']);
   });
 });

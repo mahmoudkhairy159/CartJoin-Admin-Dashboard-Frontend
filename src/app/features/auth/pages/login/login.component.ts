@@ -71,12 +71,10 @@ import {
             <app-password-field
               formControlName="password"
               [label]="'auth.login.placeholders.password' | translate"
+              [error]="fieldError('password')"
               autocomplete="current-password"
               appearance="fill"
             />
-            @if (fieldError('password'); as error) {
-              <p class="app-field-error">{{ error | translate }}</p>
-            }
           </div>
         </div>
 

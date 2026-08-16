@@ -14,7 +14,10 @@
   }
 }
 
+/* Rendered on a <p>, whose default 1em margins otherwise strand the message
+ * well below the field it belongs to. */
 .app-field-error {
+  margin: 0;
   color: var(--app-color-danger);
   font-size: 0.875rem;
 }

@@ -1,3 +1,4 @@
+import { Directionality } from '@angular/cdk/bidi';
 import { DOCUMENT } from '@angular/common';
 import { DestroyRef, Injectable, computed, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
@@ -15,6 +16,7 @@ export class I18nService {
   private readonly translate = inject(TranslateService);
   private readonly preferences = inject(PreferenceStorage);
   private readonly document = inject(DOCUMENT);
+  private readonly directionality = inject(Directionality);
   private readonly destroyRef = inject(DestroyRef);
   private readonly languageSignal = signal<AppLanguage>(
     normalizeLanguage(this.preferences.read<string>('language', 'en')),
@@ -50,7 +52,18 @@ export class I18nService {
   private applyLanguage(language: AppLanguage): void {
     this.preferences.write('language', language);
     this.document.documentElement.lang = language;
-    this.document.documentElement.dir = directionForLanguage(language);
+
+    const direction = directionForLanguage(language);
+    this.document.documentElement.dir = direction;
+
+    /*
+     * CDK overlays (menus, dialogs, tooltips) render outside the app root and
+     * take their direction from `Directionality`, not from the document — so
+     * without this they stay stuck in LTR while the rest of the UI flips, and
+     * every overlay's logical padding resolves the wrong way round.
+     */
+    this.directionality.valueSignal.set(direction);
+    this.directionality.change.emit(direction);
     this.translate
       .use(language)
       .pipe(takeUntilDestroyed(this.destroyRef))

@@ -44,12 +44,10 @@ import {
           <app-password-field
             formControlName="old_password"
             [label]="'profile.changePassword.placeholders.current' | translate"
+            [error]="oldPasswordError()"
             autocomplete="current-password"
             appearance="fill"
           />
-          @if (oldPasswordError()) {
-            <p class="app-field-error">{{ oldPasswordError() | translate }}</p>
-          }
         </div>
         <div class="tagus-form-group without-icon">
           <label>{{ 'profile.changePassword.next' | translate }} <span>*</span></label>
@@ -57,13 +55,11 @@ import {
             formControlName="password"
             [label]="'profile.changePassword.placeholders.next' | translate"
             [confirmation]="form.controls.password_confirmation.value"
+            [error]="fieldError('password')"
             [showPolicy]="true"
             autocomplete="new-password"
             appearance="fill"
           />
-          @if (fieldError('password'); as failure) {
-            <p class="app-field-error">{{ failure | translate }}</p>
-          }
         </div>
         <div class="tagus-form-group without-icon">
           <label for="change-password-confirmation"

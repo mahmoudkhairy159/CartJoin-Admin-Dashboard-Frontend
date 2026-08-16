@@ -36,6 +36,105 @@ html.app-card-square .app-panel {
   font-weight: 600;
 }
 
+/*
+ * Header controls, ported from Tagus's `.header-right-side .btn`: a 45px round
+ * button on a muted fill. Shared globally because the language switcher is its
+ * own component and Material renders menu panels in an overlay outside both.
+ */
+.header-icon-btn {
+  display: inline-grid;
+  width: 45px;
+  height: 45px;
+  place-items: center;
+  flex: 0 0 auto;
+  color: var(--app-color-text);
+  background: var(--app-color-surface-muted);
+  border: none;
+  border-radius: 50%;
+  font-size: 1.1875rem;
+  line-height: 1;
+  cursor: pointer;
+  transition: 0.3s;
+}
+
+.header-icon-btn:hover {
+  color: var(--app-color-primary-contrast);
+  background: var(--app-color-primary);
+}
+
+/*
+ * Tagus's `.profile-menu-dropdown` / `.language-menu-dropdown`: a narrow panel
+ * with a 10px radius and a soft shadow, whose rows indent past a fixed icon
+ * gutter rather than laying the icon out inline. Tagus pins the panel at 150px
+ * because its labels are one word; ours ("Notification devices") would wrap, so
+ * the width floats between a 150px floor and a cap instead.
+ */
+.app-menu-dropdown.mat-mdc-menu-panel {
+  width: max-content;
+  min-width: 150px;
+  max-width: 260px;
+  min-height: auto;
+  overflow-x: hidden;
+  overflow-y: auto;
+  border-radius: var(--app-radius-shell);
+  box-shadow: 0 8px 24px rgb(149 157 165 / 20%);
+}
+
+.app-menu-dropdown.mat-mdc-menu-panel .mat-mdc-menu-content {
+  padding: 10px 0;
+}
+
+/*
+ * Tagus: `padding: 7px 13px 7px 37px`. Material sets the horizontal padding
+ * through its own `--mat-menu-item-*-spacing` longhands, which outrank a
+ * logical shorthand here, so the panel class is repeated for specificity and
+ * the insets are set as longhands to match.
+ */
+.app-menu-dropdown.mat-mdc-menu-panel .mat-mdc-menu-item {
+  position: relative;
+  display: block;
+  min-height: auto;
+  padding-block: 7px;
+  padding-inline-start: 37px;
+  padding-inline-end: 13px;
+  font-size: 0.9375rem;
+  line-height: 1.6;
+}
+
+/* Material wraps projected content, so the colour has to be set on the wrapper. */
+.app-menu-dropdown.mat-mdc-menu-panel .mat-mdc-menu-item .mat-mdc-menu-item-text {
+  color: var(--app-color-muted);
+  font-size: inherit;
+}
+
+/*
+ * The icon sits in the gutter the padding just opened. It is absolute against
+ * the row, so it stays aligned no matter how long the label is.
+ */
+.app-menu-dropdown.mat-mdc-menu-panel .mat-mdc-menu-item > i,
+.app-menu-dropdown.mat-mdc-menu-panel .mat-mdc-menu-item .mat-mdc-menu-item-text > i {
+  position: absolute;
+  inset-block-start: 50%;
+  inset-inline-start: 15px;
+  margin: 0;
+  font-size: 1.125rem;
+  line-height: 1;
+  transform: translateY(-50%);
+}
+
+.app-menu-dropdown.mat-mdc-menu-panel .mat-mdc-menu-item:hover {
+  background: color-mix(in srgb, var(--app-color-text) 4%, transparent);
+}
+
+.app-menu-dropdown.mat-mdc-menu-panel .mat-mdc-menu-item.is-active .mat-mdc-menu-item-text {
+  color: var(--app-color-primary);
+  font-weight: 600;
+}
+
+.app-menu-dropdown.mat-mdc-menu-panel .mat-mdc-menu-item--danger .mat-mdc-menu-item-text {
+  color: var(--app-color-danger);
+}
+
 .tagus-card h2,
 .tagus-card h5 {
   margin: 0;

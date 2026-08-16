@@ -113,7 +113,8 @@
     "dashboard": "Dashboard",
     "footer": "Wardlin Admin",
     "language": "Language",
-    "primary": "Primary navigation"
+    "primary": "Primary navigation",
+    "toggleSidebar": "Toggle sidebar"
   },
   "page": {
     "dashboard": {

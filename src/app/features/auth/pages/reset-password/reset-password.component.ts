@@ -54,13 +54,11 @@ import {
               formControlName="password"
               [label]="'auth.recovery.reset.placeholders.password' | translate"
               [confirmation]="form.controls.password_confirmation.value"
+              [error]="fieldError('password')"
               [showPolicy]="true"
               autocomplete="new-password"
               appearance="fill"
             />
-            @if (fieldError('password'); as failure) {
-              <p class="app-field-error">{{ failure | translate }}</p>
-            }
           </div>
 
           <div class="tagus-form-group without-icon">

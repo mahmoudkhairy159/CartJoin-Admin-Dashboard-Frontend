@@ -19,7 +19,11 @@ import { evaluatePasswordPolicy } from '@shared/validators/password-policy.valid
     },
   ],
   template: `
-    <mat-form-field [appearance]="appearance()">
+    <mat-form-field
+      [appearance]="appearance()"
+      subscriptSizing="dynamic"
+      [class.mat-form-field-invalid]="!!error()"
+    >
       <mat-label>{{ label() }}</mat-label>
       <input
         matInput
@@ -41,6 +45,10 @@ import { evaluatePasswordPolicy } from '@shared/validators/password-policy.valid
         <i [class]="visible() ? 'ri-eye-off-line' : 'ri-eye-line'" aria-hidden="true"></i>
       </button>
     </mat-form-field>
+
+    @if (error(); as message) {
+      <p class="app-field-error">{{ message | translate }}</p>
+    }
 
     @if (showPolicy()) {
       <ul class="policy" [id]="policyId">
@@ -85,6 +93,14 @@ import { evaluatePasswordPolicy } from '@shared/validators/password-policy.valid
 })
 export class PasswordFieldComponent implements ControlValueAccessor {
   readonly label = input.required<string>();
+  /**
+   * Translation key for the field's error, rendered inside the component so a
+   * password field fails exactly like a plain one: red border, message tight
+   * under the input. Callers used to render this as a sibling element, which
+   * left it stranded below Material's reserved subscript space and never
+   * marked the field itself invalid.
+   */
+  readonly error = input<string | null>(null);
   readonly confirmation = input('');
   readonly showPolicy = input(false);
   readonly appearance = input<'fill' | 'outline'>('outline');
