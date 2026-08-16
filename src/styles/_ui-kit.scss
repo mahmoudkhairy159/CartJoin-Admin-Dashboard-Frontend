@@ -56,13 +56,16 @@ html.app-card-square .app-panel {
   margin: var(--app-space-2) 0 0;
 }
 
+/* Tagus styles file inputs as a solid bordered block matching its text fields. */
 .avatar input[type='file'] {
+  display: block;
   width: 100%;
-  padding: var(--app-space-3);
+  padding: 15px 25px;
   color: var(--app-color-muted);
-  background: var(--app-color-surface-muted);
-  border: 1px dashed var(--app-color-border);
+  background: transparent;
+  border: 1px solid var(--app-color-border);
   border-radius: var(--app-radius-md);
+  cursor: pointer;
 }
 
 html.app-card-square .avatar input[type='file'] {

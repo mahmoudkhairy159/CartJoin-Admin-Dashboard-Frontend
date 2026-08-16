@@ -3,12 +3,13 @@ import { NonNullableFormBuilder, ReactiveFormsModule } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
-import { Router } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
 
 import { PasswordRecoveryStore } from '@core/auth/password-recovery.store';
 import { ApiError } from '@core/models/api-error.model';
 import { AuthApiService } from '@features/auth/services/auth-api.service';
+import { AuthCardComponent } from '@shared/components/auth-card/auth-card.component';
 import { createAsyncFormSubmit } from '@shared/forms/async-form-submit';
 import { fieldError } from '@shared/forms/form-errors';
 import { recoveryCodeValidators } from '@shared/validators/admin-auth.validators';
@@ -18,58 +19,65 @@ import { recoveryCodeValidators } from '@shared/validators/admin-auth.validators
   standalone: true,
   imports: [
     ReactiveFormsModule,
+    RouterLink,
     TranslatePipe,
     MatButtonModule,
     MatFormFieldModule,
     MatInputModule,
+    AuthCardComponent,
   ],
   template: `
-    <form class="tagus-form app-auth-form" [formGroup]="form" (ngSubmit)="submit()">
-      <div class="app-auth-form__title">
-        <div class="app-auth-form__heading">
-          <h1>{{ 'auth.recovery.verify.title' | translate }}</h1>
-          <span aria-hidden="true">W</span>
-        </div>
-        <p class="app-muted">{{ 'auth.recovery.verify.copy' | translate }}</p>
-      </div>
-      @if (message(); as summary) {
-        <p class="app-form-summary" role="alert">{{ summary | translate }}</p>
-      }
-      <div class="app-auth-form__box">
-        <div class="tagus-form-group without-icon">
-          <label for="recovery-code">{{ 'auth.recovery.code' | translate }} <span>*</span></label>
-          <mat-form-field appearance="fill">
-            <mat-label>{{ 'auth.recovery.code' | translate }}</mat-label>
-            <input
-              id="recovery-code"
-              matInput
-              formControlName="code"
-              inputmode="numeric"
-              autocomplete="one-time-code"
-              [attr.aria-invalid]="form.controls.code.touched && form.controls.code.invalid"
-            />
-            @if (fieldError(); as failure) {
-              <mat-error>{{ failure | translate }}</mat-error>
-            }
-          </mat-form-field>
-        </div>
-      </div>
-      <button
-        mat-flat-button
-        color="primary"
-        type="submit"
-        [disabled]="cooldownRemaining() > 0 || busy()"
-      >
-        {{ 'auth.recovery.verify.submit' | translate }}
-      </button>
-      <button mat-button type="button" [disabled]="cooldownRemaining() > 0" (click)="resend()">
-        @if (cooldownRemaining() > 0) {
-          {{ 'auth.recovery.throttled' | translate }} {{ cooldownRemaining() }}s
-        } @else {
-          {{ 'auth.recovery.verify.resend' | translate }}
+    <app-auth-card
+      [title]="'auth.recovery.verify.title' | translate"
+      [subtitle]="'auth.recovery.verify.copy' | translate"
+    >
+      <form class="app-auth-form__form" [formGroup]="form" (ngSubmit)="submit()">
+        @if (message(); as summary) {
+          <p class="app-form-summary" role="alert">{{ summary | translate }}</p>
         }
-      </button>
-    </form>
+
+        <div class="app-auth-form__box">
+          <div class="tagus-form-group without-icon">
+            <label for="recovery-code">{{ 'auth.recovery.code' | translate }} <span>*</span></label>
+            <mat-form-field appearance="fill">
+              <mat-label>{{ 'auth.recovery.placeholders.code' | translate }}</mat-label>
+              <input
+                id="recovery-code"
+                matInput
+                formControlName="code"
+                inputmode="numeric"
+                autocomplete="one-time-code"
+                [attr.aria-invalid]="form.controls.code.touched && form.controls.code.invalid"
+              />
+              @if (fieldError(); as failure) {
+                <mat-error>{{ failure | translate }}</mat-error>
+              }
+            </mat-form-field>
+          </div>
+        </div>
+
+        <button
+          mat-flat-button
+          color="primary"
+          type="submit"
+          [disabled]="cooldownRemaining() > 0 || busy()"
+        >
+          {{ 'auth.recovery.verify.submit' | translate }}
+        </button>
+
+        <button mat-button type="button" [disabled]="cooldownRemaining() > 0" (click)="resend()">
+          @if (cooldownRemaining() > 0) {
+            {{ 'auth.recovery.throttled' | translate }} {{ cooldownRemaining() }}s
+          } @else {
+            {{ 'auth.recovery.verify.resend' | translate }}
+          }
+        </button>
+
+        <a class="app-auth-form__back" routerLink="/auth/login">
+          {{ 'auth.backToLogin' | translate }}
+        </a>
+      </form>
+    </app-auth-card>
   `,
 })
 export class VerifyCodeComponent {

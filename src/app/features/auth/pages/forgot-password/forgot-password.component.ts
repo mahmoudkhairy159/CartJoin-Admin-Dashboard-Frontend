@@ -9,6 +9,7 @@ import { TranslatePipe } from '@ngx-translate/core';
 import { PasswordRecoveryStore } from '@core/auth/password-recovery.store';
 import { ApiError } from '@core/models/api-error.model';
 import { AuthApiService } from '@features/auth/services/auth-api.service';
+import { AuthCardComponent } from '@shared/components/auth-card/auth-card.component';
 import { createAsyncFormSubmit } from '@shared/forms/async-form-submit';
 import { fieldError } from '@shared/forms/form-errors';
 import { recoveryEmailValidators } from '@shared/validators/admin-auth.validators';
@@ -23,51 +24,57 @@ import { recoveryEmailValidators } from '@shared/validators/admin-auth.validator
     MatButtonModule,
     MatFormFieldModule,
     MatInputModule,
+    AuthCardComponent,
   ],
   template: `
-    <form class="tagus-form app-auth-form" [formGroup]="form" (ngSubmit)="submit()">
-      <div class="app-auth-form__title">
-        <div class="app-auth-form__heading">
-          <h1>{{ 'auth.recovery.request.title' | translate }}</h1>
-          <span aria-hidden="true">W</span>
-        </div>
-        <p class="app-muted">{{ 'auth.recovery.request.copy' | translate }}</p>
-      </div>
-      @if (error(); as summary) {
-        <p class="app-form-summary" role="alert">{{ summary | translate }}</p>
-      }
-      <div class="app-auth-form__box">
-        <div class="tagus-form-group without-icon">
-          <label for="recovery-email">{{ 'auth.recovery.email' | translate }} <span>*</span></label>
-          <mat-form-field appearance="fill">
-            <mat-label>{{ 'auth.recovery.email' | translate }}</mat-label>
-            <input
-              id="recovery-email"
-              matInput
-              type="email"
-              formControlName="email"
-              autocomplete="email"
-            />
-            @if (fieldError(); as failure) {
-              <mat-error>{{ failure | translate }}</mat-error>
-            }
-          </mat-form-field>
-        </div>
-      </div>
-      <button
-        mat-flat-button
-        color="primary"
-        type="submit"
-        [disabled]="busy() || cooldownRemaining() > 0"
-      >
-        @if (cooldownRemaining() > 0) {
-          {{ 'auth.recovery.throttled' | translate }} {{ cooldownRemaining() }}s
-        } @else {
-          {{ 'auth.recovery.request.submit' | translate }}
+    <app-auth-card
+      [title]="'auth.recovery.request.title' | translate"
+      [subtitle]="'auth.recovery.request.copy' | translate"
+    >
+      <form class="app-auth-form__form" [formGroup]="form" (ngSubmit)="submit()">
+        @if (error(); as summary) {
+          <p class="app-form-summary" role="alert">{{ summary | translate }}</p>
         }
-      </button>
-      <a routerLink="/auth/login">{{ 'auth.backToLogin' | translate }}</a>
-    </form>
+
+        <div class="app-auth-form__box">
+          <div class="tagus-form-group without-icon">
+            <label for="recovery-email">
+              {{ 'auth.recovery.email' | translate }} <span>*</span>
+            </label>
+            <mat-form-field appearance="fill">
+              <mat-label>{{ 'auth.recovery.placeholders.email' | translate }}</mat-label>
+              <input
+                id="recovery-email"
+                matInput
+                type="email"
+                formControlName="email"
+                autocomplete="email"
+              />
+              @if (fieldError(); as failure) {
+                <mat-error>{{ failure | translate }}</mat-error>
+              }
+            </mat-form-field>
+          </div>
+        </div>
+
+        <button
+          mat-flat-button
+          color="primary"
+          type="submit"
+          [disabled]="busy() || cooldownRemaining() > 0"
+        >
+          @if (cooldownRemaining() > 0) {
+            {{ 'auth.recovery.throttled' | translate }} {{ cooldownRemaining() }}s
+          } @else {
+            {{ 'auth.recovery.request.submit' | translate }}
+          }
+        </button>
+
+        <a class="app-auth-form__back" routerLink="/auth/login">
+          {{ 'auth.backToLogin' | translate }}
+        </a>
+      </form>
+    </app-auth-card>
   `,
 })
 export class ForgotPasswordComponent {

@@ -33,6 +33,10 @@
       "forgotPassword": "Forgot password?",
       "identity": "Identity",
       "password": "Password",
+      "placeholders": {
+        "identity": "Enter your email, username or phone",
+        "password": "Enter your password"
+      },
       "submit": "Sign in",
       "subtitle": "Use your email, username or phone to access the platform admin.",
       "title": "Admin sign in"
@@ -41,6 +45,10 @@
     "recovery": {
       "code": "Code",
       "email": "Email",
+      "placeholders": {
+        "code": "Enter the code you received",
+        "email": "Enter email address"
+      },
       "request": {
         "copy": "Enter the email for the account. If it can receive a reset code, the next step will be available.",
         "submit": "Send code",
@@ -49,7 +57,12 @@
       "reset": {
         "codeRejected": "That code is no longer valid. Request a new one.",
         "confirmation": "Confirm new password",
+        "copy": "Your new password must be different from any you have used before.",
         "password": "New password",
+        "placeholders": {
+          "confirmation": "Re-enter the new password",
+          "password": "Enter a new password"
+        },
         "policyRejected": "That password does not meet the policy.",
         "restart": "Start over",
         "submit": "Reset password",
@@ -66,6 +79,7 @@
         "title": "Verify code"
       }
     },
+    "signedOutCopy": "You have been signed out. Sign in again to return to the dashboard.",
     "signingOut": "Signing out…"
   },
   "dialog": {
@@ -133,6 +147,11 @@
       "current": "Current password",
       "currentIncorrect": "Current password is incorrect.",
       "next": "New password",
+      "placeholders": {
+        "confirmation": "Re-enter the new password",
+        "current": "Enter your current password",
+        "next": "Enter a new password"
+      },
       "submit": "Change password",
       "title": "Change password"
     },
@@ -140,6 +159,7 @@
       "prompt": "This is not self-reversible. Type your username exactly to continue.",
       "title": "Close account"
     },
+    "copy": "Update your personal details and avatar for this administrator account.",
     "devices": {
       "count": "Registered browsers",
       "currentMissing": "This browser is not registered.",
@@ -161,7 +181,13 @@
       "phone": "Phone",
       "username": "Username"
     },
-    "copy": "Update your personal details and avatar for this administrator account.",
+    "placeholders": {
+      "birthDate": "Select a date",
+      "email": "Enter email address",
+      "name": "Enter your full name",
+      "phone": "Enter phone with country code",
+      "username": "Enter your username"
+    },
     "saved": "Profile updated.",
     "title": "Profile"
   },

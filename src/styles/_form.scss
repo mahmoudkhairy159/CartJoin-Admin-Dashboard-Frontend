@@ -45,6 +45,12 @@
   gap: var(--app-space-2);
 }
 
+/* The projected form owns the rhythm between summary, box, CTA and back link. */
+.app-auth-form__form {
+  display: grid;
+  gap: 25px;
+}
+
 .app-auth-form__heading {
   display: flex;
   align-items: center;
@@ -59,16 +65,31 @@
   line-height: 1.2;
 }
 
-.app-auth-form__heading span {
+/* Tagus sets the subtitle to 18px and drops it to 15px under 992px. */
+.app-auth-form__title p {
+  margin: 0;
+  font-size: 1.125rem;
+}
+
+.app-auth-form__mark {
   display: inline-grid;
-  width: 2.5rem;
-  height: 2.5rem;
+  width: 2.75rem;
+  height: 2.75rem;
   place-items: center;
   flex: 0 0 auto;
   border-radius: var(--app-radius-md);
   color: var(--app-color-primary-contrast);
   background: var(--app-color-primary);
-  font-weight: 800;
+}
+
+.app-auth-form__mark svg {
+  width: 1.5rem;
+  height: 1.5rem;
+  fill: none;
+  stroke: currentcolor;
+  stroke-width: 1.75;
+  stroke-linecap: round;
+  stroke-linejoin: round;
 }
 
 .app-auth-form__box {
@@ -86,15 +107,97 @@
   gap: var(--app-space-3);
 }
 
+/* Tagus: 15px / 600, 12px below the label. */
 .tagus-form-group label,
 .tagus-form-group > span {
   display: block;
   color: var(--app-color-muted);
+  font-size: 0.9375rem;
   font-weight: 600;
 }
 
 .tagus-form-group label span {
   color: var(--app-color-danger);
+}
+
+/*
+ * Tagus does not use Material's `fill` chrome as shipped — it strips the grey
+ * tub, the focus overlay and the line ripple, then draws its own bordered,
+ * rounded wrapper. Without these overrides the fields render as stock Material
+ * (filled block + underline), which is nothing like the template.
+ */
+.tagus-form-group .mat-mdc-form-field {
+  display: block;
+}
+
+.tagus-form-group .mat-mdc-form-field-focus-overlay,
+.tagus-form-group .mdc-line-ripple {
+  display: none;
+}
+
+.tagus-form-group .mdc-text-field--filled:not(.mdc-text-field--disabled) {
+  background-color: transparent;
+}
+
+.tagus-form-group .mat-mdc-text-field-wrapper {
+  padding-inline: 15px;
+  background: transparent;
+  border: 1px solid var(--app-color-border);
+  border-radius: 10px; /* Tagus's field radius, verified against the demo. */
+  transition: border-color 0.15s ease;
+}
+
+/*
+ * Chrome paints autofilled inputs with its own opaque background, which put a
+ * solid bar inside the transparent wrapper on any prefilled field. The colour
+ * cannot be overridden directly, so clip it to the glyphs and restate the text
+ * colour; the absurd transition delay keeps it from flashing back on focus.
+ */
+.tagus-form-group input:-webkit-autofill,
+.tagus-form-group input:-webkit-autofill:hover,
+.tagus-form-group input:-webkit-autofill:focus,
+.tagus-form-group input:-webkit-autofill:active {
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: var(--app-color-text);
+  caret-color: var(--app-color-text);
+  transition: background-color 600000s 0s;
+}
+
+/*
+ * Tagus carries the required marker on the outer label only. Material adds its
+ * own asterisk to the floating label, which reads as a second marker.
+ */
+.tagus-form-group .mat-mdc-form-field-required-marker {
+  display: none;
+}
+
+.tagus-form-group .mdc-text-field:not(.mdc-text-field--disabled) .mdc-floating-label {
+  color: var(--app-color-muted);
+}
+
+.tagus-form-group .mdc-text-field--focused:not(.mdc-text-field--disabled) .mdc-floating-label {
+  color: var(--app-color-primary);
+}
+
+/*
+ * Tagus signals focus on the label alone. A border cue is added here because a
+ * label colour change is too weak to serve as the only focus indicator.
+ */
+.tagus-form-group .mat-mdc-form-field:has(.mdc-text-field--focused) .mat-mdc-text-field-wrapper {
+  border-color: var(--app-color-primary);
+}
+
+.tagus-form-group .mat-form-field-invalid .mat-mdc-text-field-wrapper {
+  border-color: var(--app-color-danger);
+}
+
+.tagus-form-group .mat-mdc-form-field-icon-suffix {
+  padding-inline: 0 10px;
+}
+
+html.app-card-square .tagus-form-group .mat-mdc-text-field-wrapper {
+  border-radius: 0;
 }
 
 .tagus-form .mat-mdc-form-field,
@@ -121,22 +224,92 @@
   text-decoration: underline;
 }
 
+/*
+ * Tagus's `.back-to-login`: a centred link with a chevron hung off its leading
+ * edge. The chevron is a CSS mask rather than the template's icon font, so it
+ * mirrors automatically under RTL instead of needing a flipped rule.
+ */
+.app-auth-form__back {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--app-space-2);
+  justify-self: center;
+}
+
+.app-auth-form__back::before {
+  content: '';
+  width: 1rem;
+  height: 1rem;
+  background: currentcolor;
+  clip-path: polygon(60% 0, 75% 15%, 40% 50%, 75% 85%, 60% 100%, 10% 50%);
+}
+
+[dir='rtl'] .app-auth-form__back::before {
+  scale: -1 1;
+}
+
 html.app-card-borderless .app-auth-form__box {
   border-color: transparent;
 }
 
 html.app-card-square .app-auth-form__box,
-html.app-card-square .app-auth-form__heading span {
+html.app-card-square .app-auth-form__mark {
   border-radius: 0;
 }
 
+/*
+ * The transitional/terminal auth screens (logout) use Tagus's `.logout-box`:
+ * one centred card carrying the mark, a short heading and a single action.
+ */
+.app-auth-notice {
+  display: grid;
+  gap: var(--app-space-4);
+  justify-items: center;
+  padding: 30px 25px;
+  text-align: center;
+  background: var(--app-color-surface);
+  border: 1px solid var(--app-color-border);
+  border-radius: var(--app-radius-md);
+  box-shadow: var(--app-shadow-sm);
+}
+
+.app-auth-notice h1 {
+  margin: 0;
+  color: var(--app-color-text);
+  font-size: 1.375rem;
+  font-weight: 700;
+}
+
+.app-auth-notice p {
+  margin: 0;
+}
+
+html.app-card-borderless .app-auth-notice {
+  border-color: transparent;
+}
+
+html.app-card-square .app-auth-notice {
+  border-radius: 0;
+}
+
+@media (max-width: 991px) {
+  .app-auth-form__title p {
+    font-size: 0.9375rem;
+  }
+}
+
 @media (max-width: 767px) {
-  .tagus-form {
+  .tagus-form,
+  .app-auth-form__form {
     gap: 20px;
     max-width: 100%;
   }
 
   .app-auth-form__box {
     padding: var(--app-space-4) var(--app-space-4) var(--app-space-2);
+  }
+
+  .app-auth-form__heading h1 {
+    font-size: 1.5rem;
   }
 }

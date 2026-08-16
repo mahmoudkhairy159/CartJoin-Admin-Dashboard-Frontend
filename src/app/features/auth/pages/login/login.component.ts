@@ -9,6 +9,7 @@ import { TranslatePipe } from '@ngx-translate/core';
 
 import { AuthService } from '@core/auth/auth.service';
 import { ApiError } from '@core/models/api-error.model';
+import { AuthCardComponent } from '@shared/components/auth-card/auth-card.component';
 import { PasswordFieldComponent } from '@shared/components/password-field/password-field.component';
 import { createAsyncFormSubmit } from '@shared/forms/async-form-submit';
 import { fieldError } from '@shared/forms/form-errors';
@@ -27,74 +28,74 @@ import {
     MatButtonModule,
     MatFormFieldModule,
     MatInputModule,
+    AuthCardComponent,
     PasswordFieldComponent,
   ],
   template: `
-    <form class="tagus-form app-auth-form" [formGroup]="form" (ngSubmit)="submit()">
-      <div class="app-auth-form__title">
-        <div class="app-auth-form__heading">
-          <h1>{{ 'auth.login.title' | translate }}</h1>
-          <span aria-hidden="true">W</span>
-        </div>
-        <p class="app-muted">{{ 'auth.login.subtitle' | translate }}</p>
-      </div>
-
-      @if (formError(); as error) {
-        <p class="app-form-summary" role="alert">{{ error | translate }}</p>
-      }
-
-      @if (attemptWarning()) {
-        <p class="app-form-summary app-form-summary--warning" role="status">
-          {{ 'auth.login.attemptWarning' | translate }}
-        </p>
-      }
-
-      <div class="app-auth-form__box">
-        <div class="tagus-form-group without-icon">
-          <label for="login-identity">{{ 'auth.login.identity' | translate }} <span>*</span></label>
-          <mat-form-field appearance="fill">
-            <mat-label>{{ 'auth.login.identity' | translate }}</mat-label>
-            <input
-              id="login-identity"
-              matInput
-              formControlName="identity"
-              autocomplete="username"
-            />
-            @if (fieldError('identity'); as error) {
-              <mat-error>{{ error | translate }}</mat-error>
-            }
-          </mat-form-field>
-        </div>
-
-        <div class="tagus-form-group without-icon">
-          <label>{{ 'auth.login.password' | translate }} <span>*</span></label>
-          <app-password-field
-            formControlName="password"
-            [label]="'auth.login.password' | translate"
-            autocomplete="current-password"
-            appearance="fill"
-          />
-          @if (fieldError('password'); as error) {
-            <p class="app-field-error">{{ error | translate }}</p>
-          }
-        </div>
-      </div>
-
-      <button
-        mat-flat-button
-        color="primary"
-        type="submit"
-        [disabled]="form.invalid || busy() || cooldownRemaining() > 0"
-      >
-        @if (cooldownRemaining() > 0) {
-          {{ 'auth.login.cooldown' | translate }} {{ cooldownRemaining() }}s
-        } @else {
-          {{ 'auth.login.submit' | translate }}
+    <app-auth-card
+      [title]="'auth.login.title' | translate"
+      [subtitle]="'auth.login.subtitle' | translate"
+    >
+      <form class="app-auth-form__form" [formGroup]="form" (ngSubmit)="submit()">
+        @if (formError(); as error) {
+          <p class="app-form-summary" role="alert">{{ error | translate }}</p>
         }
-      </button>
 
-      <a routerLink="/auth/forgot-password">{{ 'auth.login.forgotPassword' | translate }}</a>
-    </form>
+        @if (attemptWarning()) {
+          <p class="app-form-summary app-form-summary--warning" role="status">
+            {{ 'auth.login.attemptWarning' | translate }}
+          </p>
+        }
+
+        <div class="app-auth-form__box">
+          <div class="tagus-form-group without-icon">
+            <label for="login-identity">
+              {{ 'auth.login.identity' | translate }} <span>*</span>
+            </label>
+            <mat-form-field appearance="fill">
+              <mat-label>{{ 'auth.login.placeholders.identity' | translate }}</mat-label>
+              <input
+                id="login-identity"
+                matInput
+                formControlName="identity"
+                autocomplete="username"
+              />
+              @if (fieldError('identity'); as error) {
+                <mat-error>{{ error | translate }}</mat-error>
+              }
+            </mat-form-field>
+          </div>
+
+          <div class="tagus-form-group without-icon">
+            <label>{{ 'auth.login.password' | translate }} <span>*</span></label>
+            <app-password-field
+              formControlName="password"
+              [label]="'auth.login.placeholders.password' | translate"
+              autocomplete="current-password"
+              appearance="fill"
+            />
+            @if (fieldError('password'); as error) {
+              <p class="app-field-error">{{ error | translate }}</p>
+            }
+          </div>
+        </div>
+
+        <button
+          mat-flat-button
+          color="primary"
+          type="submit"
+          [disabled]="form.invalid || busy() || cooldownRemaining() > 0"
+        >
+          @if (cooldownRemaining() > 0) {
+            {{ 'auth.login.cooldown' | translate }} {{ cooldownRemaining() }}s
+          } @else {
+            {{ 'auth.login.submit' | translate }}
+          }
+        </button>
+
+        <a routerLink="/auth/forgot-password">{{ 'auth.login.forgotPassword' | translate }}</a>
+      </form>
+    </app-auth-card>
   `,
 })
 export class LoginComponent {

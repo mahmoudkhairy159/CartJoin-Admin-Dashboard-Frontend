@@ -40,7 +40,7 @@ import {
           <label>{{ 'profile.changePassword.current' | translate }} <span>*</span></label>
           <app-password-field
             formControlName="old_password"
-            [label]="'profile.changePassword.current' | translate"
+            [label]="'profile.changePassword.placeholders.current' | translate"
             autocomplete="current-password"
             appearance="fill"
           />
@@ -52,7 +52,7 @@ import {
           <label>{{ 'profile.changePassword.next' | translate }} <span>*</span></label>
           <app-password-field
             formControlName="password"
-            [label]="'profile.changePassword.next' | translate"
+            [label]="'profile.changePassword.placeholders.next' | translate"
             [confirmation]="form.controls.password_confirmation.value"
             [showPolicy]="true"
             autocomplete="new-password"
@@ -67,7 +67,7 @@ import {
             >{{ 'profile.changePassword.confirmation' | translate }} <span>*</span></label
           >
           <mat-form-field appearance="fill">
-            <mat-label>{{ 'profile.changePassword.confirmation' | translate }}</mat-label>
+            <mat-label>{{ 'profile.changePassword.placeholders.confirmation' | translate }}</mat-label>
             <input
               id="change-password-confirmation"
               matInput

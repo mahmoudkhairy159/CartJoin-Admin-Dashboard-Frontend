@@ -3,12 +3,13 @@ import { NonNullableFormBuilder, ReactiveFormsModule } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
-import { Router } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
 
 import { PasswordRecoveryStore } from '@core/auth/password-recovery.store';
 import { ApiError } from '@core/models/api-error.model';
 import { AuthApiService } from '@features/auth/services/auth-api.service';
+import { AuthCardComponent } from '@shared/components/auth-card/auth-card.component';
 import { PasswordFieldComponent } from '@shared/components/password-field/password-field.component';
 import { createAsyncFormSubmit } from '@shared/forms/async-form-submit';
 import { fieldError } from '@shared/forms/form-errors';
@@ -22,66 +23,75 @@ import {
   standalone: true,
   imports: [
     ReactiveFormsModule,
+    RouterLink,
     TranslatePipe,
     MatButtonModule,
     MatFormFieldModule,
     MatInputModule,
+    AuthCardComponent,
     PasswordFieldComponent,
   ],
   template: `
-    <form class="tagus-form app-auth-form" [formGroup]="form" (ngSubmit)="submit()">
-      <div class="app-auth-form__title">
-        <div class="app-auth-form__heading">
-          <h1>{{ 'auth.recovery.reset.title' | translate }}</h1>
-          <span aria-hidden="true">W</span>
-        </div>
-      </div>
-      @if (error(); as summary) {
-        <p class="app-form-summary" role="alert">{{ summary | translate }}</p>
-      }
-      @if (codeRejected()) {
-        <button mat-button type="button" (click)="restart()">
-          {{ 'auth.recovery.reset.restart' | translate }}
-        </button>
-      }
-      <div class="app-auth-form__box">
-        <div class="tagus-form-group without-icon">
-          <label>{{ 'auth.recovery.reset.password' | translate }} <span>*</span></label>
-          <app-password-field
-            formControlName="password"
-            [label]="'auth.recovery.reset.password' | translate"
-            [confirmation]="form.controls.password_confirmation.value"
-            [showPolicy]="true"
-            autocomplete="new-password"
-            appearance="fill"
-          />
-          @if (fieldError('password'); as failure) {
-            <p class="app-field-error">{{ failure | translate }}</p>
-          }
-        </div>
-        <div class="tagus-form-group without-icon">
-          <label for="reset-confirmation"
-            >{{ 'auth.recovery.reset.confirmation' | translate }} <span>*</span></label
-          >
-          <mat-form-field appearance="fill">
-            <mat-label>{{ 'auth.recovery.reset.confirmation' | translate }}</mat-label>
-            <input
-              id="reset-confirmation"
-              matInput
-              type="password"
-              formControlName="password_confirmation"
+    <app-auth-card
+      [title]="'auth.recovery.reset.title' | translate"
+      [subtitle]="'auth.recovery.reset.copy' | translate"
+    >
+      <form class="app-auth-form__form" [formGroup]="form" (ngSubmit)="submit()">
+        @if (error(); as summary) {
+          <p class="app-form-summary" role="alert">{{ summary | translate }}</p>
+        }
+
+        @if (codeRejected()) {
+          <button mat-button type="button" (click)="restart()">
+            {{ 'auth.recovery.reset.restart' | translate }}
+          </button>
+        }
+
+        <div class="app-auth-form__box">
+          <div class="tagus-form-group without-icon">
+            <label>{{ 'auth.recovery.reset.password' | translate }} <span>*</span></label>
+            <app-password-field
+              formControlName="password"
+              [label]="'auth.recovery.reset.placeholders.password' | translate"
+              [confirmation]="form.controls.password_confirmation.value"
+              [showPolicy]="true"
               autocomplete="new-password"
+              appearance="fill"
             />
-            @if (fieldError('password_confirmation'); as failure) {
-              <mat-error>{{ failure | translate }}</mat-error>
+            @if (fieldError('password'); as failure) {
+              <p class="app-field-error">{{ failure | translate }}</p>
             }
-          </mat-form-field>
+          </div>
+
+          <div class="tagus-form-group without-icon">
+            <label for="reset-confirmation">
+              {{ 'auth.recovery.reset.confirmation' | translate }} <span>*</span>
+            </label>
+            <mat-form-field appearance="fill">
+              <mat-label>{{ 'auth.recovery.reset.placeholders.confirmation' | translate }}</mat-label>
+              <input
+                id="reset-confirmation"
+                matInput
+                type="password"
+                formControlName="password_confirmation"
+                autocomplete="new-password"
+              />
+              @if (fieldError('password_confirmation'); as failure) {
+                <mat-error>{{ failure | translate }}</mat-error>
+              }
+            </mat-form-field>
+          </div>
         </div>
-      </div>
-      <button mat-flat-button color="primary" type="submit" [disabled]="busy()">
-        {{ 'auth.recovery.reset.submit' | translate }}
-      </button>
-    </form>
+
+        <button mat-flat-button color="primary" type="submit" [disabled]="busy()">
+          {{ 'auth.recovery.reset.submit' | translate }}
+        </button>
+
+        <a class="app-auth-form__back" routerLink="/auth/login">
+          {{ 'auth.backToLogin' | translate }}
+        </a>
+      </form>
+    </app-auth-card>
   `,
 })
 export class ResetPasswordComponent {
