@@ -1,0 +1,99 @@
+import { Validators } from '@angular/forms';
+
+import { phoneE164Validator } from './phone-e164.validator';
+import { passwordPolicyValidator } from './password-policy.validator';
+
+export const ADMIN_NAME_MIN_LENGTH = 6;
+export const ADMIN_TEXT_MAX_LENGTH = 256;
+export const ADMIN_PASSWORD_MIN_LENGTH = 8;
+export const ADMIN_PASSWORD_MAX_LENGTH = 256;
+/**
+ * Laravel's `max:5000` on `image` is measured in kilobytes, not megabytes, so
+ * the real ceiling is 5000 KB — slightly under a true 5 MiB. Using 5 MiB here
+ * would let a file through the client only for the server to reject it at 422.
+ */
+export const ADMIN_AVATAR_MAX_BYTES = 5000 * 1024;
+export const ADMIN_AVATAR_TYPES = [
+  'image/jpeg',
+  'image/png',
+  'image/jpg',
+  'image/svg+xml',
+] as const;
+
+/**
+ * Backend only requires `alpha_num`; the UI keeps the existing OTP-sized
+ * bounds so accidental pasted paragraphs are caught before submission.
+ */
+export const RECOVERY_CODE_PATTERN = /^[A-Za-z0-9]{4,10}$/;
+
+export function loginIdentityValidators() {
+  return [Validators.required];
+}
+
+export function loginPasswordValidators() {
+  return [Validators.required];
+}
+
+export function recoveryEmailValidators() {
+  return [Validators.required, Validators.email];
+}
+
+export function recoveryCodeValidators() {
+  return [Validators.required, Validators.pattern(RECOVERY_CODE_PATTERN)];
+}
+
+export function adminPasswordValidators(confirmationControlName?: string) {
+  return [
+    Validators.required,
+    Validators.maxLength(ADMIN_PASSWORD_MAX_LENGTH),
+    passwordPolicyValidator(confirmationControlName),
+  ];
+}
+
+export function adminPasswordConfirmationValidators() {
+  return [Validators.required, Validators.maxLength(ADMIN_PASSWORD_MAX_LENGTH)];
+}
+
+export function currentAdminPasswordValidators() {
+  return [Validators.required];
+}
+
+export function adminNameValidators() {
+  return [
+    Validators.required,
+    Validators.minLength(ADMIN_NAME_MIN_LENGTH),
+    Validators.maxLength(ADMIN_TEXT_MAX_LENGTH),
+  ];
+}
+
+export function adminUsernameValidators() {
+  return adminNameValidators();
+}
+
+export function adminEmailValidators() {
+  return [Validators.required, Validators.email];
+}
+
+export function adminPhoneValidators() {
+  return [Validators.required, phoneE164Validator()];
+}
+
+export function optionalAdminBirthDateValidators() {
+  return [];
+}
+
+export function fcmTokenValidators() {
+  return [Validators.required];
+}
+
+export function validateAdminAvatar(file: File): string | null {
+  if (!ADMIN_AVATAR_TYPES.includes(file.type as (typeof ADMIN_AVATAR_TYPES)[number])) {
+    return 'profile.avatar.invalidType';
+  }
+
+  if (file.size > ADMIN_AVATAR_MAX_BYTES) {
+    return 'profile.avatar.tooLarge';
+  }
+
+  return null;
+}

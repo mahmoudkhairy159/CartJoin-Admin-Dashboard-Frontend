@@ -148,6 +148,7 @@
       "emptyTitle": "No devices registered",
       "loadFailed": "Unable to load registered devices.",
       "register": "Register browser",
+      "registerFailed": "Unable to register this browser.",
       "registered": "This browser is now registered.",
       "title": "Notification devices"
     },
@@ -160,6 +161,7 @@
       "phone": "Phone",
       "username": "Username"
     },
+    "copy": "Update your personal details and avatar for this administrator account.",
     "saved": "Profile updated.",
     "title": "Profile"
   },
@@ -167,7 +169,10 @@
     "e164": "Use + followed by 10 to 15 digits.",
     "email": "Enter a valid email.",
     "invalid": "Invalid value.",
+    "maxLength": "Use no more than the allowed number of characters.",
     "minLength": "Use at least 6 characters.",
+    "passwordPolicy": "Use a password that meets every rule.",
+    "pattern": "Use the required format.",
     "required": "Required."
   }
 }

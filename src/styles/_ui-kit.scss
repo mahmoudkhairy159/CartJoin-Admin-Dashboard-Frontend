@@ -5,6 +5,14 @@
   box-shadow: var(--app-shadow-sm);
 }
 
+html.app-card-borderless .app-panel {
+  border-color: transparent;
+}
+
+html.app-card-square .app-panel {
+  border-radius: 0;
+}
+
 .app-panel__body {
   padding: var(--app-space-6);
 }
@@ -26,4 +34,37 @@
   background: var(--app-color-surface-muted);
   font-size: 0.8125rem;
   font-weight: 600;
+}
+
+.tagus-card h2,
+.tagus-card h5 {
+  margin: 0;
+  color: var(--app-color-text);
+  font-weight: 700;
+}
+
+.profile-form__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--app-space-4);
+  padding-block-end: var(--app-space-4);
+  border-block-end: 1px solid var(--app-color-border);
+}
+
+.profile-form__header p {
+  margin: var(--app-space-2) 0 0;
+}
+
+.avatar input[type='file'] {
+  width: 100%;
+  padding: var(--app-space-3);
+  color: var(--app-color-muted);
+  background: var(--app-color-surface-muted);
+  border: 1px dashed var(--app-color-border);
+  border-radius: var(--app-radius-md);
+}
+
+html.app-card-square .avatar input[type='file'] {
+  border-radius: 0;
 }

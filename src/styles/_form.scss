@@ -26,3 +26,117 @@
   color: var(--app-color-danger);
   background: color-mix(in srgb, var(--app-color-danger) 9%, transparent);
 }
+
+.app-form-summary--warning {
+  border-color: color-mix(in srgb, var(--app-color-warning) 55%, transparent);
+  color: var(--app-color-warning);
+  background: color-mix(in srgb, var(--app-color-warning) 12%, transparent);
+}
+
+.tagus-form {
+  display: grid;
+  gap: 25px;
+  max-width: 510px;
+  margin-inline: auto;
+}
+
+.app-auth-form__title {
+  display: grid;
+  gap: var(--app-space-2);
+}
+
+.app-auth-form__heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--app-space-6);
+}
+
+.app-auth-form__heading h1 {
+  margin: 0;
+  color: var(--app-color-text);
+  font-size: clamp(1.75rem, 4vw, 2.25rem);
+  line-height: 1.2;
+}
+
+.app-auth-form__heading span {
+  display: inline-grid;
+  width: 2.5rem;
+  height: 2.5rem;
+  place-items: center;
+  flex: 0 0 auto;
+  border-radius: var(--app-radius-md);
+  color: var(--app-color-primary-contrast);
+  background: var(--app-color-primary);
+  font-weight: 800;
+}
+
+.app-auth-form__box {
+  display: grid;
+  gap: var(--app-space-3);
+  padding: var(--app-space-5) var(--app-space-5) var(--app-space-3);
+  background: var(--app-color-surface);
+  border: 1px solid var(--app-color-border);
+  border-radius: var(--app-radius-md);
+  box-shadow: var(--app-shadow-sm);
+}
+
+.tagus-form-group {
+  display: grid;
+  gap: var(--app-space-3);
+}
+
+.tagus-form-group label,
+.tagus-form-group > span {
+  display: block;
+  color: var(--app-color-muted);
+  font-weight: 600;
+}
+
+.tagus-form-group label span {
+  color: var(--app-color-danger);
+}
+
+.tagus-form .mat-mdc-form-field,
+.tagus-card .mat-mdc-form-field,
+.tagus-form app-password-field,
+.tagus-card app-password-field {
+  width: 100%;
+}
+
+.tagus-form .mdc-button {
+  min-height: 3.25rem;
+  font-size: 1rem;
+  font-weight: 700;
+}
+
+.tagus-form a {
+  justify-self: center;
+  color: var(--app-color-primary);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.tagus-form a:hover {
+  text-decoration: underline;
+}
+
+html.app-card-borderless .app-auth-form__box {
+  border-color: transparent;
+}
+
+html.app-card-square .app-auth-form__box,
+html.app-card-square .app-auth-form__heading span {
+  border-radius: 0;
+}
+
+@media (max-width: 767px) {
+  .tagus-form {
+    gap: 20px;
+    max-width: 100%;
+  }
+
+  .app-auth-form__box {
+    padding: var(--app-space-4) var(--app-space-4) var(--app-space-2);
+  }
+}

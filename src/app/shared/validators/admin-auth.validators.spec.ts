@@ -1,0 +1,95 @@
+import { FormControl, FormGroup } from '@angular/forms';
+
+import {
+  ADMIN_AVATAR_MAX_BYTES,
+  adminEmailValidators,
+  adminNameValidators,
+  adminPasswordValidators,
+  adminPhoneValidators,
+  loginIdentityValidators,
+  recoveryCodeValidators,
+  recoveryEmailValidators,
+  validateAdminAvatar,
+} from './admin-auth.validators';
+
+describe('admin auth validator bundles', () => {
+  it('keeps login fields required only', () => {
+    const identity = control('', loginIdentityValidators());
+    identity.markAsTouched();
+
+    expect(identity.hasError('required')).toBe(true);
+
+    identity.setValue('not-an-email and still allowed');
+    expect(identity.valid).toBe(true);
+  });
+
+  it('validates recovery email and alphanumeric code without account existence checks', () => {
+    const email = control('bad', recoveryEmailValidators());
+    const code = control('12 34', recoveryCodeValidators());
+
+    expect(email.hasError('email')).toBe(true);
+    expect(code.hasError('pattern')).toBe(true);
+
+    email.setValue('admin@example.com');
+    code.setValue('A12345');
+
+    expect(email.valid).toBe(true);
+    expect(code.valid).toBe(true);
+  });
+
+  it('matches backend admin profile name, email and phone rules', () => {
+    const name = control('short', adminNameValidators());
+    const email = control('bad', adminEmailValidators());
+    const phone = control('01001001001', adminPhoneValidators());
+
+    expect(name.hasError('minlength')).toBe(true);
+    expect(email.hasError('email')).toBe(true);
+    expect(phone.hasError('e164')).toBe(true);
+  });
+
+  it('enforces the canonical admin password policy with confirmation', () => {
+    const form = new FormGroup({
+      password: control('weak', adminPasswordValidators('password_confirmation')),
+      password_confirmation: control('different', []),
+    });
+
+    expect(form.controls.password.hasError('passwordPolicy')).toBe(true);
+
+    form.controls.password.setValue('Str0ng!pass');
+    form.controls.password_confirmation.setValue('Str0ng!pass');
+    form.controls.password.updateValueAndValidity();
+
+    expect(form.controls.password.valid).toBe(true);
+  });
+
+  it('validates admin avatar type and size before upload', () => {
+    const badType = new File(['x'], 'avatar.gif', { type: 'image/gif' });
+
+    expect(validateAdminAvatar(badType)).toBe('profile.avatar.invalidType');
+    expect(validateAdminAvatar(sizedPng(ADMIN_AVATAR_MAX_BYTES))).toBeNull();
+    expect(validateAdminAvatar(sizedPng(ADMIN_AVATAR_MAX_BYTES + 1))).toBe(
+      'profile.avatar.tooLarge',
+    );
+  });
+
+  it('caps the avatar at the backend max:5000 kilobyte ceiling, not 5 MiB', () => {
+    expect(ADMIN_AVATAR_MAX_BYTES).toBe(5000 * 1024);
+
+    // A file between 5000 KB and 5 MiB passes a naive MiB check but is rejected
+    // by Laravel, so it must be rejected client-side too.
+    expect(validateAdminAvatar(sizedPng(5 * 1024 * 1024))).toBe('profile.avatar.tooLarge');
+  });
+});
+
+function sizedPng(bytes: number): File {
+  const file = new File(['x'], 'avatar.png', { type: 'image/png' });
+  Object.defineProperty(file, 'size', { value: bytes });
+  return file;
+}
+
+function control(
+  value: string,
+  validators: ReturnType<typeof loginIdentityValidators>,
+): FormControl<string> {
+  return new FormControl(value, { nonNullable: true, validators });
+}

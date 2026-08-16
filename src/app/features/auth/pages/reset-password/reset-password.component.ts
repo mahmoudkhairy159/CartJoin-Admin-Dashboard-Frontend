@@ -1,5 +1,5 @@
 import { Component, inject, signal } from '@angular/core';
-import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
+import { NonNullableFormBuilder, ReactiveFormsModule } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
@@ -10,7 +10,12 @@ import { PasswordRecoveryStore } from '@core/auth/password-recovery.store';
 import { ApiError } from '@core/models/api-error.model';
 import { AuthApiService } from '@features/auth/services/auth-api.service';
 import { PasswordFieldComponent } from '@shared/components/password-field/password-field.component';
-import { passwordPolicyValidator } from '@shared/validators/password-policy.validator';
+import { createAsyncFormSubmit } from '@shared/forms/async-form-submit';
+import { fieldError } from '@shared/forms/form-errors';
+import {
+  adminPasswordConfirmationValidators,
+  adminPasswordValidators,
+} from '@shared/validators/admin-auth.validators';
 
 @Component({
   selector: 'app-reset-password',
@@ -24,8 +29,13 @@ import { passwordPolicyValidator } from '@shared/validators/password-policy.vali
     PasswordFieldComponent,
   ],
   template: `
-    <form class="app-form" [formGroup]="form" (ngSubmit)="submit()">
-      <h1>{{ 'auth.recovery.reset.title' | translate }}</h1>
+    <form class="tagus-form app-auth-form" [formGroup]="form" (ngSubmit)="submit()">
+      <div class="app-auth-form__title">
+        <div class="app-auth-form__heading">
+          <h1>{{ 'auth.recovery.reset.title' | translate }}</h1>
+          <span aria-hidden="true">W</span>
+        </div>
+      </div>
       @if (error(); as summary) {
         <p class="app-form-summary" role="alert">{{ summary | translate }}</p>
       }
@@ -34,23 +44,41 @@ import { passwordPolicyValidator } from '@shared/validators/password-policy.vali
           {{ 'auth.recovery.reset.restart' | translate }}
         </button>
       }
-      <app-password-field
-        formControlName="password"
-        [label]="'auth.recovery.reset.password' | translate"
-        [confirmation]="form.controls.password_confirmation.value"
-        [showPolicy]="true"
-        autocomplete="new-password"
-      />
-      <mat-form-field appearance="outline">
-        <mat-label>{{ 'auth.recovery.reset.confirmation' | translate }}</mat-label>
-        <input
-          matInput
-          type="password"
-          formControlName="password_confirmation"
-          autocomplete="new-password"
-        />
-      </mat-form-field>
-      <button mat-flat-button color="primary" type="submit">
+      <div class="app-auth-form__box">
+        <div class="tagus-form-group without-icon">
+          <label>{{ 'auth.recovery.reset.password' | translate }} <span>*</span></label>
+          <app-password-field
+            formControlName="password"
+            [label]="'auth.recovery.reset.password' | translate"
+            [confirmation]="form.controls.password_confirmation.value"
+            [showPolicy]="true"
+            autocomplete="new-password"
+            appearance="fill"
+          />
+          @if (fieldError('password'); as failure) {
+            <p class="app-field-error">{{ failure | translate }}</p>
+          }
+        </div>
+        <div class="tagus-form-group without-icon">
+          <label for="reset-confirmation"
+            >{{ 'auth.recovery.reset.confirmation' | translate }} <span>*</span></label
+          >
+          <mat-form-field appearance="fill">
+            <mat-label>{{ 'auth.recovery.reset.confirmation' | translate }}</mat-label>
+            <input
+              id="reset-confirmation"
+              matInput
+              type="password"
+              formControlName="password_confirmation"
+              autocomplete="new-password"
+            />
+            @if (fieldError('password_confirmation'); as failure) {
+              <mat-error>{{ failure | translate }}</mat-error>
+            }
+          </mat-form-field>
+        </div>
+      </div>
+      <button mat-flat-button color="primary" type="submit" [disabled]="busy()">
         {{ 'auth.recovery.reset.submit' | translate }}
       </button>
     </form>
@@ -61,22 +89,27 @@ export class ResetPasswordComponent {
   private readonly api = inject(AuthApiService);
   private readonly recovery = inject(PasswordRecoveryStore);
   private readonly router = inject(Router);
+  private readonly submitState = createAsyncFormSubmit();
 
-  readonly error = signal<string | null>(null);
+  readonly error = this.submitState.formError;
+  readonly busy = this.submitState.busy;
   readonly codeRejected = signal(false);
   readonly form = this.fb.group({
-    password: ['', [Validators.required, passwordPolicyValidator('password_confirmation')]],
-    password_confirmation: ['', Validators.required],
+    password: ['', adminPasswordValidators('password_confirmation')],
+    password_confirmation: ['', adminPasswordConfirmationValidators()],
   });
 
   submit(): void {
-    this.error.set(null);
     this.codeRejected.set(false);
     this.form.controls.password.updateValueAndValidity();
     const email = this.recovery.email();
     const code = this.recovery.code();
-    if (this.form.invalid || !email || !code) {
+    if (!email || !code) {
       this.form.markAllAsTouched();
+      return;
+    }
+
+    if (!this.submitState.begin(this.form)) {
       return;
     }
 
@@ -88,6 +121,7 @@ export class ResetPasswordComponent {
       })
       .subscribe({
         next: () => {
+          this.submitState.finish();
           this.recovery.clear();
           void this.router.navigate(['/auth/login'], {
             queryParams: { reset: 'done' },
@@ -106,27 +140,23 @@ export class ResetPasswordComponent {
     // 400 means the code expired or was already consumed — the administrator
     // cannot recover by retyping a password, so offer a restart instead.
     if (failure.statusCode === 400) {
+      this.submitState.finish();
       this.codeRejected.set(true);
-      this.error.set('auth.recovery.reset.codeRejected');
+      this.submitState.setFormError('auth.recovery.reset.codeRejected');
       return;
     }
 
-    if (failure.statusCode === 422) {
-      const messages = failure.errors ?? {};
-      const passwordMessage = messages['password']?.[0];
-      if (passwordMessage) {
-        this.form.controls.password.setErrors({ api: passwordMessage });
-        this.form.controls.password.markAsTouched();
-      }
-      this.error.set(passwordMessage ? null : 'auth.recovery.reset.policyRejected');
-      return;
-    }
+    this.submitState.fail(failure, {
+      form: this.form,
+      validationSummary: 'auth.recovery.reset.policyRejected',
+      throttledMessage: 'auth.recovery.throttled',
+      defaultMessage: 'errors.generic',
+    });
+  }
 
-    if (failure.statusCode === 429) {
-      this.error.set('auth.recovery.throttled');
-      return;
-    }
-
-    this.error.set(failure.message || 'errors.generic');
+  fieldError(field: 'password' | 'password_confirmation'): string | null {
+    return fieldError(this.form.controls[field], {
+      passwordPolicy: 'auth.recovery.reset.policyRejected',
+    });
   }
 }

@@ -7,6 +7,7 @@ import { DeviceIdentityService } from '@core/preferences/device-identity.service
 import { ProfileApiService } from '@features/profile/services/profile-api.service';
 import { EmptyStateComponent } from '@shared/components/empty-state/empty-state.component';
 import { ErrorStateComponent } from '@shared/components/error-state/error-state.component';
+import { createAsyncFormSubmit } from '@shared/forms/async-form-submit';
 
 @Component({
   selector: 'app-devices',
@@ -46,7 +47,11 @@ import { ErrorStateComponent } from '@shared/components/error-state/error-state.
           </button>
         }
 
-        <p aria-live="polite" class="app-muted">{{ status() | translate }}</p>
+        <p aria-live="polite" class="app-muted">
+          @if (status(); as message) {
+            {{ message | translate }}
+          }
+        </p>
       </div>
     </section>
   `,
@@ -54,11 +59,12 @@ import { ErrorStateComponent } from '@shared/components/error-state/error-state.
 export class DevicesComponent implements OnInit {
   private readonly profileApi = inject(ProfileApiService);
   private readonly identity = inject(DeviceIdentityService);
+  private readonly submitState = createAsyncFormSubmit();
 
   readonly devices = signal<readonly string[]>([]);
-  readonly busy = signal(false);
+  readonly busy = this.submitState.busy;
   readonly loadError = signal<string | null>(null);
-  readonly status = signal('');
+  readonly status = this.submitState.formError;
 
   ngOnInit(): void {
     this.load();
@@ -69,19 +75,20 @@ export class DevicesComponent implements OnInit {
   }
 
   register(): void {
-    this.busy.set(true);
-    this.status.set('');
+    if (!this.submitState.beginRequest()) {
+      return;
+    }
+
     this.profileApi
       .registerDevice({ token: this.identity.deviceId, device_id: this.identity.deviceId })
       .subscribe({
         next: () => {
-          this.busy.set(false);
-          this.status.set('profile.devices.registered');
+          this.submitState.finish();
+          this.submitState.setFormError('profile.devices.registered');
           this.load();
         },
         error: (error: ApiError) => {
-          this.busy.set(false);
-          this.status.set(error.message);
+          this.submitState.fail(error, { defaultMessage: 'profile.devices.registerFailed' });
         },
       });
   }

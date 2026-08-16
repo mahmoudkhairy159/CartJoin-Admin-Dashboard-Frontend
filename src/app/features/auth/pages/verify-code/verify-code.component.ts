@@ -1,5 +1,5 @@
-import { Component, inject, signal } from '@angular/core';
-import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
+import { Component, inject } from '@angular/core';
+import { NonNullableFormBuilder, ReactiveFormsModule } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
@@ -9,7 +9,9 @@ import { TranslatePipe } from '@ngx-translate/core';
 import { PasswordRecoveryStore } from '@core/auth/password-recovery.store';
 import { ApiError } from '@core/models/api-error.model';
 import { AuthApiService } from '@features/auth/services/auth-api.service';
-import { createCooldown } from '@shared/utils/cooldown';
+import { createAsyncFormSubmit } from '@shared/forms/async-form-submit';
+import { fieldError } from '@shared/forms/form-errors';
+import { recoveryCodeValidators } from '@shared/validators/admin-auth.validators';
 
 @Component({
   selector: 'app-verify-code',
@@ -22,25 +24,36 @@ import { createCooldown } from '@shared/utils/cooldown';
     MatInputModule,
   ],
   template: `
-    <form class="app-form" [formGroup]="form" (ngSubmit)="submit()">
-      <h1>{{ 'auth.recovery.verify.title' | translate }}</h1>
-      <p class="app-muted">{{ 'auth.recovery.verify.copy' | translate }}</p>
+    <form class="tagus-form app-auth-form" [formGroup]="form" (ngSubmit)="submit()">
+      <div class="app-auth-form__title">
+        <div class="app-auth-form__heading">
+          <h1>{{ 'auth.recovery.verify.title' | translate }}</h1>
+          <span aria-hidden="true">W</span>
+        </div>
+        <p class="app-muted">{{ 'auth.recovery.verify.copy' | translate }}</p>
+      </div>
       @if (message(); as summary) {
         <p class="app-form-summary" role="alert">{{ summary | translate }}</p>
       }
-      <mat-form-field appearance="outline">
-        <mat-label>{{ 'auth.recovery.code' | translate }}</mat-label>
-        <input
-          matInput
-          formControlName="code"
-          inputmode="numeric"
-          autocomplete="one-time-code"
-          [attr.aria-invalid]="form.controls.code.touched && form.controls.code.invalid"
-        />
-        @if (form.controls.code.touched && form.controls.code.invalid) {
-          <mat-error>{{ 'auth.recovery.verify.codeFormat' | translate }}</mat-error>
-        }
-      </mat-form-field>
+      <div class="app-auth-form__box">
+        <div class="tagus-form-group without-icon">
+          <label for="recovery-code">{{ 'auth.recovery.code' | translate }} <span>*</span></label>
+          <mat-form-field appearance="fill">
+            <mat-label>{{ 'auth.recovery.code' | translate }}</mat-label>
+            <input
+              id="recovery-code"
+              matInput
+              formControlName="code"
+              inputmode="numeric"
+              autocomplete="one-time-code"
+              [attr.aria-invalid]="form.controls.code.touched && form.controls.code.invalid"
+            />
+            @if (fieldError(); as failure) {
+              <mat-error>{{ failure | translate }}</mat-error>
+            }
+          </mat-form-field>
+        </div>
+      </div>
       <button
         mat-flat-button
         color="primary"
@@ -65,33 +78,35 @@ export class VerifyCodeComponent {
   private readonly recovery = inject(PasswordRecoveryStore);
   private readonly router = inject(Router);
 
-  private readonly cooldown = createCooldown();
+  private readonly submitState = createAsyncFormSubmit();
 
-  readonly message = signal<string | null>(null);
-  readonly busy = signal(false);
-  readonly cooldownRemaining = this.cooldown.remaining;
+  readonly message = this.submitState.formError;
+  readonly busy = this.submitState.busy;
+  readonly cooldownRemaining = this.submitState.cooldownRemaining;
   readonly form = this.fb.group({
-    code: ['', [Validators.required, Validators.pattern(/^[A-Za-z0-9]{4,10}$/)]],
+    code: ['', recoveryCodeValidators()],
   });
 
   submit(): void {
-    this.message.set(null);
     const email = this.recovery.email();
-    if (this.form.invalid || !email || this.cooldownRemaining() > 0) {
+    if (!email) {
+      this.form.markAllAsTouched();
+      return;
+    }
+
+    if (!this.submitState.begin(this.form)) {
       this.form.markAllAsTouched();
       return;
     }
 
     const code = this.form.getRawValue().code;
-    this.busy.set(true);
     this.api.verifyOtpCode({ email, code }).subscribe({
       next: () => {
-        this.busy.set(false);
+        this.submitState.finish();
         this.recovery.verify(code);
         void this.router.navigate(['/auth/reset-password']);
       },
       error: (failure: ApiError) => {
-        this.busy.set(false);
         this.present(failure, 'auth.recovery.verify.invalid');
       },
     });
@@ -99,26 +114,38 @@ export class VerifyCodeComponent {
 
   resend(): void {
     const email = this.recovery.email();
-    if (!email || this.cooldownRemaining() > 0) {
+    if (!email || !this.submitState.beginRequest()) {
       return;
     }
 
-    this.message.set(null);
     this.api.resendOtpCode({ email }).subscribe({
-      next: () => this.message.set('auth.recovery.verify.resent'),
+      next: () => {
+        this.submitState.finish();
+        this.submitState.setFormError('auth.recovery.verify.resent');
+      },
       error: (failure: ApiError) => this.present(failure, 'errors.generic'),
     });
   }
 
   private present(failure: ApiError, fallback: string): void {
-    if (failure.statusCode === 429) {
-      this.cooldown.start(failure.retryAfter ?? 60);
-      this.message.set('auth.recovery.throttled');
-      return;
-    }
-
     // 400 covers both a wrong code and an unknown email — deliberately
     // indistinguishable, so the copy must not hint at either (FR-020).
-    this.message.set(failure.statusCode === 400 ? 'auth.recovery.verify.invalid' : fallback);
+    this.submitState.fail(failure, {
+      form: this.form,
+      throttledMessage: 'auth.recovery.throttled',
+      statusMessages: {
+        400: 'auth.recovery.verify.invalid',
+      },
+      // Resend validates `exists:admins,email`; its 422 body would otherwise
+      // surface a message that confirms whether the account exists (FR-020).
+      validationSummary: 'auth.recovery.verify.invalid',
+      defaultMessage: fallback,
+    });
+  }
+
+  fieldError(): string | null {
+    return fieldError(this.form.controls.code, {
+      pattern: 'auth.recovery.verify.codeFormat',
+    });
   }
 }

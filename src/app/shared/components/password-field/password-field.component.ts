@@ -19,7 +19,7 @@ import { evaluatePasswordPolicy } from '@shared/validators/password-policy.valid
     },
   ],
   template: `
-    <mat-form-field appearance="outline">
+    <mat-form-field [appearance]="appearance()">
       <mat-label>{{ label() }}</mat-label>
       <input
         matInput
@@ -87,6 +87,7 @@ export class PasswordFieldComponent implements ControlValueAccessor {
   readonly label = input.required<string>();
   readonly confirmation = input('');
   readonly showPolicy = input(false);
+  readonly appearance = input<'fill' | 'outline'>('outline');
   /**
    * Must be set per usage: `current-password` for sign-in and the old-password
    * field, `new-password` everywhere a password is being chosen. Getting this

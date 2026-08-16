@@ -1,5 +1,5 @@
-import { Component, inject, signal } from '@angular/core';
-import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
+import { Component, inject } from '@angular/core';
+import { NonNullableFormBuilder, ReactiveFormsModule } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
@@ -9,7 +9,9 @@ import { TranslatePipe } from '@ngx-translate/core';
 import { PasswordRecoveryStore } from '@core/auth/password-recovery.store';
 import { ApiError } from '@core/models/api-error.model';
 import { AuthApiService } from '@features/auth/services/auth-api.service';
-import { createCooldown } from '@shared/utils/cooldown';
+import { createAsyncFormSubmit } from '@shared/forms/async-form-submit';
+import { fieldError } from '@shared/forms/form-errors';
+import { recoveryEmailValidators } from '@shared/validators/admin-auth.validators';
 
 @Component({
   selector: 'app-forgot-password',
@@ -23,19 +25,35 @@ import { createCooldown } from '@shared/utils/cooldown';
     MatInputModule,
   ],
   template: `
-    <form class="app-form" [formGroup]="form" (ngSubmit)="submit()">
-      <h1>{{ 'auth.recovery.request.title' | translate }}</h1>
-      <p class="app-muted">{{ 'auth.recovery.request.copy' | translate }}</p>
+    <form class="tagus-form app-auth-form" [formGroup]="form" (ngSubmit)="submit()">
+      <div class="app-auth-form__title">
+        <div class="app-auth-form__heading">
+          <h1>{{ 'auth.recovery.request.title' | translate }}</h1>
+          <span aria-hidden="true">W</span>
+        </div>
+        <p class="app-muted">{{ 'auth.recovery.request.copy' | translate }}</p>
+      </div>
       @if (error(); as summary) {
         <p class="app-form-summary" role="alert">{{ summary | translate }}</p>
       }
-      <mat-form-field appearance="outline">
-        <mat-label>{{ 'auth.recovery.email' | translate }}</mat-label>
-        <input matInput type="email" formControlName="email" autocomplete="email" />
-        @if (form.controls.email.touched && form.controls.email.invalid) {
-          <mat-error>{{ 'validation.email' | translate }}</mat-error>
-        }
-      </mat-form-field>
+      <div class="app-auth-form__box">
+        <div class="tagus-form-group without-icon">
+          <label for="recovery-email">{{ 'auth.recovery.email' | translate }} <span>*</span></label>
+          <mat-form-field appearance="fill">
+            <mat-label>{{ 'auth.recovery.email' | translate }}</mat-label>
+            <input
+              id="recovery-email"
+              matInput
+              type="email"
+              formControlName="email"
+              autocomplete="email"
+            />
+            @if (fieldError(); as failure) {
+              <mat-error>{{ failure | translate }}</mat-error>
+            }
+          </mat-form-field>
+        </div>
+      </div>
       <button
         mat-flat-button
         color="primary"
@@ -58,41 +76,40 @@ export class ForgotPasswordComponent {
   private readonly recovery = inject(PasswordRecoveryStore);
   private readonly router = inject(Router);
 
-  private readonly cooldown = createCooldown();
+  private readonly submitState = createAsyncFormSubmit();
 
-  readonly error = signal<string | null>(null);
-  readonly busy = signal(false);
-  readonly cooldownRemaining = this.cooldown.remaining;
+  readonly error = this.submitState.formError;
+  readonly busy = this.submitState.busy;
+  readonly cooldownRemaining = this.submitState.cooldownRemaining;
   readonly form = this.fb.group({
-    email: ['', [Validators.required, Validators.email]],
+    email: ['', recoveryEmailValidators()],
   });
 
   submit(): void {
-    this.error.set(null);
-    if (this.form.invalid || this.cooldownRemaining() > 0) {
-      this.form.markAllAsTouched();
+    if (!this.submitState.begin(this.form)) {
       return;
     }
 
     const { email } = this.form.getRawValue();
-    this.busy.set(true);
     this.api.forgotPassword({ email }).subscribe({
       // The backend answers 200 whether or not the address exists. Advancing
       // unconditionally is what keeps the flow non-enumerable (FR-020).
       next: () => {
-        this.busy.set(false);
+        this.submitState.finish();
         this.recovery.request(email);
         void this.router.navigate(['/auth/verify-code']);
       },
       error: (failure: ApiError) => {
-        this.busy.set(false);
-        if (failure.statusCode === 429) {
-          this.cooldown.start(failure.retryAfter ?? 60);
-          this.error.set('auth.recovery.throttled');
-          return;
-        }
-        this.error.set('errors.generic');
+        this.submitState.fail(failure, {
+          form: this.form,
+          throttledMessage: 'auth.recovery.throttled',
+          defaultMessage: 'errors.generic',
+        });
       },
     });
+  }
+
+  fieldError(): string | null {
+    return fieldError(this.form.controls.email);
   }
 }

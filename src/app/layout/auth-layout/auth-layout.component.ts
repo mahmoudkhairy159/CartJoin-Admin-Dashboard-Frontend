@@ -9,7 +9,7 @@ import { LanguageSwitcherComponent } from '@shared/components/language-switcher/
   imports: [RouterOutlet, LanguageSwitcherComponent],
   template: `
     <main class="auth-layout">
-      <section class="auth-layout__panel">
+      <section class="auth-layout__content">
         <router-outlet />
         <app-language-switcher />
       </section>
@@ -20,26 +20,26 @@ import { LanguageSwitcherComponent } from '@shared/components/language-switcher/
       display: grid;
       min-height: 100vh;
       place-items: center;
-      padding: var(--app-space-6);
-      background:
-        linear-gradient(135deg, rgb(34 81 201 / 10%), transparent 38%), var(--app-color-canvas);
+      padding: 50px var(--app-space-6);
+      background: var(--app-color-canvas);
     }
 
-    .auth-layout__panel app-language-switcher {
+    .auth-layout__content {
+      width: min(100%, 510px);
+    }
+
+    .auth-layout__content app-language-switcher {
       display: flex;
       justify-content: center;
-      margin-block-start: var(--app-space-5);
+      margin-block-start: 25px;
       padding-block-start: var(--app-space-4);
       border-block-start: 1px solid var(--app-color-border);
     }
 
-    .auth-layout__panel {
-      width: min(100%, 29rem);
-      padding: var(--app-space-6);
-      background: var(--app-color-surface);
-      border: 1px solid var(--app-color-border);
-      border-radius: var(--app-radius-md);
-      box-shadow: var(--app-shadow-md);
+    @media (max-width: 767px) {
+      .auth-layout {
+        padding-inline: var(--app-space-4);
+      }
     }
   `,
 })
