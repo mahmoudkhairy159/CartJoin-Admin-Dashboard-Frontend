@@ -1,0 +1,224 @@
+import {
+  ChangeDetectionStrategy,
+  ChangeDetectorRef,
+  Component,
+  DestroyRef,
+  OnInit,
+  inject,
+  input,
+  signal,
+} from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { ControlValueAccessor, NgControl } from '@angular/forms';
+import { MatAutocompleteModule } from '@angular/material/autocomplete';
+import { MatFormFieldModule } from '@angular/material/form-field';
+import { MatInputModule } from '@angular/material/input';
+import { Observable, Subscription, finalize } from 'rxjs';
+
+import { Paginated } from '@core/models/paginated.model';
+import { DropdownOption } from '@domain/models/dropdown-option.model';
+import { fieldError } from '@shared/forms/form-errors';
+
+export interface EntitySelectQuery {
+  search?: string;
+  per_page: number;
+}
+
+export type EntitySelectSource = (
+  query: EntitySelectQuery,
+) => Observable<Paginated<DropdownOption> | undefined>;
+
+let nextEntitySelectId = 0;
+
+@Component({
+  selector: 'app-entity-select',
+  standalone: true,
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  imports: [MatAutocompleteModule, MatFormFieldModule, MatInputModule],
+  template: `
+    <mat-form-field appearance="outline" class="entity-select" subscriptSizing="dynamic">
+      <mat-label>{{ label() }}</mat-label>
+      <input
+        matInput
+        type="text"
+        [value]="searchText()"
+        [placeholder]="placeholder()"
+        [disabled]="disabled()"
+        [matAutocomplete]="autocomplete"
+        [attr.aria-describedby]="errorMessage() ? errorId : null"
+        [attr.aria-invalid]="errorMessage() ? 'true' : null"
+        (input)="onSearchInput($event)"
+        (blur)="markTouched()"
+      />
+
+      <mat-autocomplete
+        #autocomplete="matAutocomplete"
+        (optionSelected)="selectOption($event.option.value)"
+      >
+        @for (option of options(); track option.id) {
+          <mat-option [value]="option">
+            <span class="entity-select__option">
+              @if (option.image_url; as imageUrl) {
+                <img [src]="imageUrl" alt="" />
+              }
+              <span>{{ option.name }}</span>
+            </span>
+          </mat-option>
+        }
+      </mat-autocomplete>
+    </mat-form-field>
+
+    @if (errorMessage(); as message) {
+      <p class="entity-select__error" [id]="errorId" role="alert">{{ message }}</p>
+    }
+  `,
+  styles: `
+    :host {
+      display: block;
+    }
+
+    .entity-select {
+      width: 100%;
+    }
+
+    .entity-select__option {
+      display: inline-flex;
+      align-items: center;
+      min-width: 0;
+      gap: var(--app-space-2);
+    }
+
+    .entity-select__option img {
+      width: 24px;
+      height: 24px;
+      flex: 0 0 auto;
+      border-radius: 50%;
+      object-fit: cover;
+    }
+
+    .entity-select__error {
+      margin: calc(var(--app-space-1) * -1) 0 0;
+      padding-inline: var(--app-space-4);
+      color: var(--app-color-danger);
+      font-size: var(--mat-form-field-subscript-text-size, 0.75rem);
+      font-weight: var(--mat-form-field-subscript-text-weight, 400);
+      line-height: var(--mat-form-field-subscript-text-line-height, 1rem);
+    }
+  `,
+})
+export class EntitySelectComponent implements ControlValueAccessor, OnInit {
+  private readonly changeDetector = inject(ChangeDetectorRef);
+  private readonly destroyRef = inject(DestroyRef);
+  private readonly ngControl = inject(NgControl, { optional: true, self: true });
+  private searchTimer: ReturnType<typeof setTimeout> | null = null;
+  private requestSubscription: Subscription | null = null;
+  private initialized = false;
+
+  readonly label = input.required<string>();
+  readonly placeholder = input<string>('');
+  readonly source = input.required<EntitySelectSource>();
+
+  readonly options = signal<readonly DropdownOption[]>([]);
+  readonly loading = signal(false);
+  readonly selectedId = signal<number | null>(null);
+  readonly searchText = signal('');
+  readonly disabled = signal(false);
+  readonly errorId = `entity-select-error-${nextEntitySelectId++}`;
+
+  private onChange: (value: number | null) => void = () => undefined;
+  private onTouched: () => void = () => undefined;
+
+  constructor() {
+    if (this.ngControl) {
+      this.ngControl.valueAccessor = this;
+    }
+
+    this.destroyRef.onDestroy(() => {
+      this.cancelSearchTimer();
+      this.requestSubscription?.unsubscribe();
+    });
+  }
+
+  ngOnInit(): void {
+    this.watchControlState();
+    this.loadOptions();
+    this.initialized = true;
+  }
+
+  writeValue(value: number | null): void {
+    this.selectedId.set(value);
+  }
+
+  registerOnChange(fn: (value: number | null) => void): void {
+    this.onChange = fn;
+  }
+
+  registerOnTouched(fn: () => void): void {
+    this.onTouched = fn;
+  }
+
+  setDisabledState(isDisabled: boolean): void {
+    this.disabled.set(isDisabled);
+  }
+
+  onSearchInput(event: Event): void {
+    const inputElement = event.target as HTMLInputElement;
+    this.searchText.set(inputElement.value);
+    this.selectedId.set(null);
+    this.onChange(null);
+    this.scheduleLoad();
+  }
+
+  selectOption(option: DropdownOption): void {
+    this.selectedId.set(option.id);
+    this.searchText.set(option.name);
+    this.onChange(option.id);
+    this.markTouched();
+  }
+
+  markTouched(): void {
+    this.onTouched();
+  }
+
+  errorMessage(): string | null {
+    const control = this.ngControl?.control;
+    return control ? fieldError(control) : null;
+  }
+
+  private watchControlState(): void {
+    this.ngControl?.control?.events
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe(() => this.changeDetector.markForCheck());
+  }
+
+  private scheduleLoad(): void {
+    this.cancelSearchTimer();
+    const delay = this.initialized ? 300 : 0;
+    this.searchTimer = setTimeout(() => this.loadOptions(), delay);
+  }
+
+  private loadOptions(): void {
+    this.cancelSearchTimer();
+    this.requestSubscription?.unsubscribe();
+
+    const query = toEntitySelectQuery(this.searchText());
+    this.loading.set(true);
+    this.requestSubscription = this.source()(query)
+      .pipe(finalize(() => this.loading.set(false)))
+      .subscribe((page) => {
+        this.options.set(page?.items ?? []);
+      });
+  }
+
+  private cancelSearchTimer(): void {
+    if (this.searchTimer) {
+      clearTimeout(this.searchTimer);
+      this.searchTimer = null;
+    }
+  }
+}
+
+function toEntitySelectQuery(searchText: string): EntitySelectQuery {
+  const search = searchText.trim();
+  return search ? { search, per_page: 100 } : { per_page: 100 };
+}

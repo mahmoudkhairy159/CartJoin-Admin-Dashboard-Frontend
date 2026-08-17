@@ -2,6 +2,8 @@ import { FormControl, FormGroup } from '@angular/forms';
 
 import {
   ADMIN_AVATAR_MAX_BYTES,
+  ADMIN_IMPORT_EXTENSIONS,
+  ADMIN_IMPORT_MAX_BYTES,
   adminEmailValidators,
   adminNameValidators,
   adminPasswordValidators,
@@ -10,6 +12,7 @@ import {
   recoveryCodeValidators,
   recoveryEmailValidators,
   validateAdminAvatar,
+  validateAdminImportFile,
 } from './admin-auth.validators';
 
 describe('admin auth validator bundles', () => {
@@ -79,10 +82,26 @@ describe('admin auth validator bundles', () => {
     // by Laravel, so it must be rejected client-side too.
     expect(validateAdminAvatar(sizedPng(5 * 1024 * 1024))).toBe('profile.avatar.tooLarge');
   });
+
+  it('validates admin import extensions and the backend max:10240 kilobyte ceiling', () => {
+    expect(ADMIN_IMPORT_EXTENSIONS).toEqual(['xlsx', 'xls', 'csv']);
+    expect(ADMIN_IMPORT_MAX_BYTES).toBe(10240 * 1024);
+    expect(validateAdminImportFile(sizedFile('admins.xlsx', ADMIN_IMPORT_MAX_BYTES))).toBeNull();
+    expect(validateAdminImportFile(sizedFile('admins.pdf', 1024))).toBe('invalidExtension');
+    expect(validateAdminImportFile(sizedFile('admins.csv', ADMIN_IMPORT_MAX_BYTES + 1))).toBe(
+      'tooLarge',
+    );
+  });
 });
 
 function sizedPng(bytes: number): File {
   const file = new File(['x'], 'avatar.png', { type: 'image/png' });
+  Object.defineProperty(file, 'size', { value: bytes });
+  return file;
+}
+
+function sizedFile(name: string, bytes: number): File {
+  const file = new File(['x'], name);
   Object.defineProperty(file, 'size', { value: bytes });
   return file;
 }

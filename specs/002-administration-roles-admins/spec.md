@@ -36,7 +36,7 @@ They can later open any role to review it, edit it, or delete it. Deletion is re
 
 ### User Story 2 — Manage platform administrators (Priority: P1)
 
-A platform operator opens **Administration → Admins** and sees every platform administrator with their avatar, name, username, email, phone, assigned role, active state, blocked state, and when they last signed in. They narrow the list by free-text search, by role, by active state, and by blocked state; the chosen filters live in the page address so the filtered view survives a reload and can be shared with a colleague.
+A platform operator opens **Administration → Admins** and sees every platform administrator with their avatar, name, username, email, phone, assigned role, active state, blocked state, and when the record was created. (When they last signed in is shown on the administrator's detail screen — the platform does not return it with the list.) They narrow the list by free-text search, by role, by active state, and by blocked state; the chosen filters live in the page address so the filtered view survives a reload and can be shared with a colleague.
 
 They create a new administrator by supplying a name, email, phone, role, and password, optionally an avatar image and a birth date, and optionally a username (leaving username blank lets the server generate one). They can edit an existing administrator — changing the password is optional on edit, and the username is not editable. They can open an administrator's detail page and delete an administrator behind a confirmation.
 
@@ -205,7 +205,7 @@ Every list and detail screen communicates clearly what is happening: a loading i
 
 **Administrators**
 
-- **FR-021**: The Admins list MUST show, for each administrator, an identity cell combining avatar, name, and username, plus email, phone, assigned role, active state, blocked state, and last sign-in time.
+- **FR-021**: The Admins list MUST show, for each administrator, an identity cell combining avatar, name, and username, plus email, phone, assigned role, active state, blocked state, and the date the record was created. Last sign-in time MUST appear on the administrator detail screen rather than in the list: the platform's list serializer does not include it, so it is not available to the list at all. See plan.md deviation D-1.
 - **FR-022**: The Admins list MUST be paginated by the server with a caller-chosen page size.
 - **FR-023**: The Admins list MUST support filtering by free-text search, by role, by active state, and by blocked state, matching exactly the filters the platform accepts for this resource.
 - **FR-024**: Every active filter and the current page MUST be held in the page address so the view survives reload and can be shared.

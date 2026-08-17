@@ -19,6 +19,10 @@ export const ADMIN_AVATAR_TYPES = [
   'image/jpg',
   'image/svg+xml',
 ] as const;
+export const ADMIN_IMPORT_MAX_BYTES = 10240 * 1024;
+export const ADMIN_IMPORT_EXTENSIONS = ['xlsx', 'xls', 'csv'] as const;
+
+export type AdminImportFileValidationError = 'invalidExtension' | 'tooLarge';
 
 /**
  * Backend only requires `alpha_num`; the UI keeps the existing OTP-sized
@@ -97,3 +101,19 @@ export function validateAdminAvatar(file: File): string | null {
 
   return null;
 }
+
+export function validateAdminImportFile(file: File): AdminImportFileValidationError | null {
+  const extension = file.name.split('.').pop()?.toLowerCase();
+
+  if (!extension || !ADMIN_IMPORT_EXTENSIONS.includes(extension as AdminImportExtension)) {
+    return 'invalidExtension';
+  }
+
+  if (file.size > ADMIN_IMPORT_MAX_BYTES) {
+    return 'tooLarge';
+  }
+
+  return null;
+}
+
+type AdminImportExtension = (typeof ADMIN_IMPORT_EXTENSIONS)[number];
