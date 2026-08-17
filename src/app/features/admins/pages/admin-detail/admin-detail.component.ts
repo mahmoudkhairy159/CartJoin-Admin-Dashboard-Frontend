@@ -45,11 +45,15 @@ type DetailStatus = 'loading' | 'ready' | 'error' | 'not-found';
           @if (admin()?.image_url; as imageUrl) {
             <img [src]="imageUrl" alt="" />
           } @else {
-            <span class="admin-detail__avatar" aria-hidden="true">{{ initials(admin()?.name ?? '') }}</span>
+            <span class="admin-detail__avatar" aria-hidden="true">{{
+              initials(admin()?.name ?? '')
+            }}</span>
           }
           <span>
             <h1>{{ admin()?.name ?? ('admins.detail.title' | translate) }}</h1>
-            <p class="app-muted">{{ admin()?.username ?? ('admins.detail.subtitle' | translate) }}</p>
+            <p class="app-muted">
+              {{ admin()?.username ?? ('admins.detail.subtitle' | translate) }}
+            </p>
           </span>
         </span>
 
@@ -57,6 +61,7 @@ type DetailStatus = 'loading' | 'ready' | 'error' | 'not-found';
           <div class="admin-detail__actions">
             <a
               *appHasPermission="adminsUpdatePermission"
+              [attr.data-testid]="'edit-admin-' + currentAdmin.id"
               mat-stroked-button
               [routerLink]="['/admins', currentAdmin.id, 'edit']"
             >
@@ -64,6 +69,7 @@ type DetailStatus = 'loading' | 'ready' | 'error' | 'not-found';
             </a>
             <button
               *appHasPermission="adminsDestroyPermission"
+              [attr.data-testid]="'delete-admin-' + currentAdmin.id"
               mat-flat-button
               color="warn"
               type="button"
@@ -77,7 +83,9 @@ type DetailStatus = 'loading' | 'ready' | 'error' | 'not-found';
 
       <div class="app-panel__body">
         @if (status() === 'loading') {
-          <p class="admin-detail__loading" role="status">{{ 'admins.detail.loading' | translate }}</p>
+          <p class="admin-detail__loading" role="status">
+            {{ 'admins.detail.loading' | translate }}
+          </p>
         } @else if (status() === 'not-found') {
           <app-not-found-state
             [title]="'admins.detail.notFound.title' | translate"
@@ -137,7 +145,9 @@ type DetailStatus = 'loading' | 'ready' | 'error' | 'not-found';
             <dl class="admin-detail__summary">
               <div>
                 <dt>{{ 'admins.detail.signIn.lastLogin' | translate }}</dt>
-                <dd>{{ currentAdmin.last_login_at ?? ('admins.detail.emptyValue' | translate) }}</dd>
+                <dd>
+                  {{ currentAdmin.last_login_at ?? ('admins.detail.emptyValue' | translate) }}
+                </dd>
               </div>
               <div>
                 <dt>{{ 'admins.detail.signIn.loginAttempts' | translate }}</dt>
@@ -145,7 +155,11 @@ type DetailStatus = 'loading' | 'ready' | 'error' | 'not-found';
               </div>
               <div>
                 <dt>{{ 'admins.detail.signIn.lastFailedLogin' | translate }}</dt>
-                <dd>{{ currentAdmin.last_failed_login_at ?? ('admins.detail.emptyValue' | translate) }}</dd>
+                <dd>
+                  {{
+                    currentAdmin.last_failed_login_at ?? ('admins.detail.emptyValue' | translate)
+                  }}
+                </dd>
               </div>
             </dl>
           </section>

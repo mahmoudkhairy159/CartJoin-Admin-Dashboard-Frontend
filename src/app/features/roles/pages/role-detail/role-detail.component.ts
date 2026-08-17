@@ -51,6 +51,7 @@ type DetailStatus = 'loading' | 'ready' | 'error' | 'not-found';
           <div class="role-detail__actions">
             <a
               *appHasPermission="rolesUpdatePermission"
+              [attr.data-testid]="'edit-role-' + currentRole.id"
               mat-stroked-button
               [routerLink]="['/roles', currentRole.id, 'edit']"
             >
@@ -59,6 +60,7 @@ type DetailStatus = 'loading' | 'ready' | 'error' | 'not-found';
             @if (currentRole.id !== superAdminRoleId) {
               <button
                 *appHasPermission="rolesDestroyPermission"
+                [attr.data-testid]="'delete-role-' + currentRole.id"
                 mat-flat-button
                 color="warn"
                 type="button"

@@ -1,6 +1,7 @@
 import { Routes } from '@angular/router';
 
 import { PermissionKey } from '@core/authorization/permission-keys';
+import { permissionGuard } from '@core/guards/permission.guard';
 import { unsavedChangesGuard } from '@core/guards/unsaved-changes.guard';
 
 const adminsShowPermission = 'admins.show' satisfies PermissionKey;
@@ -12,6 +13,7 @@ export const adminsRoutes: Routes = [
     path: '',
     loadComponent: () =>
       import('./pages/admin-list/admin-list.component').then((module) => module.AdminListComponent),
+    canMatch: [permissionGuard],
     data: {
       permission: adminsShowPermission,
       title: 'admins.list.title',
@@ -22,6 +24,7 @@ export const adminsRoutes: Routes = [
     path: 'new',
     loadComponent: () =>
       import('./pages/admin-form/admin-form.component').then((module) => module.AdminFormComponent),
+    canMatch: [permissionGuard],
     canDeactivate: [unsavedChangesGuard],
     data: {
       permission: adminsCreatePermission,
@@ -35,6 +38,7 @@ export const adminsRoutes: Routes = [
       import('./pages/admin-detail/admin-detail.component').then(
         (module) => module.AdminDetailComponent,
       ),
+    canMatch: [permissionGuard],
     data: {
       permission: adminsShowPermission,
       title: 'admins.detail.title',
@@ -45,6 +49,7 @@ export const adminsRoutes: Routes = [
     path: ':id/edit',
     loadComponent: () =>
       import('./pages/admin-form/admin-form.component').then((module) => module.AdminFormComponent),
+    canMatch: [permissionGuard],
     canDeactivate: [unsavedChangesGuard],
     data: {
       permission: adminsUpdatePermission,

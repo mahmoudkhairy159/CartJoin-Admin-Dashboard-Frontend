@@ -1,13 +1,26 @@
+import { Component } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { provideRouter } from '@angular/router';
+import { provideRouter, Router } from '@angular/router';
 import { TranslateService } from '@ngx-translate/core';
 import { of } from 'rxjs';
 
 import { SessionStore } from '@core/auth/session.store';
+import { PermissionKey } from '@core/authorization/permission-keys';
 import { NavItem } from '@core/models/nav-item.model';
 import { SidebarComponent } from './sidebar.component';
 import { RolePermissionType } from '@domain/enums/role-permission-type';
 import { Administrator } from '@domain/models/admin.model';
+import { NAV_ITEMS } from '@layout/navigation/nav.config';
+
+@Component({
+  standalone: true,
+  template: '',
+})
+class SidebarRouteStubComponent {}
+
+const DASHBOARD_SHOW_PERMISSION = 'dashboard.show' satisfies PermissionKey;
+const SETTINGS_PLATFORM_MANAGE_PERMISSION = 'settings.platform.manage' satisfies PermissionKey;
+const ADMINS_SHOW_PERMISSION = 'admins.show' satisfies PermissionKey;
 
 describe('SidebarComponent', () => {
   const items: readonly NavItem[] = [
@@ -15,7 +28,7 @@ describe('SidebarComponent', () => {
       label: 'Dashboard',
       icon: 'ri-dashboard-line',
       route: '/dashboard',
-      permission: 'dashboard.show',
+      permission: DASHBOARD_SHOW_PERMISSION,
     },
     {
       label: 'Settings',
@@ -25,7 +38,7 @@ describe('SidebarComponent', () => {
           label: 'Platform',
           icon: 'ri-tools-line',
           route: '/settings',
-          permission: 'settings.platform.manage',
+          permission: SETTINGS_PLATFORM_MANAGE_PERMISSION,
         },
       ],
     },
@@ -35,7 +48,11 @@ describe('SidebarComponent', () => {
     await TestBed.configureTestingModule({
       imports: [SidebarComponent],
       providers: [
-        provideRouter([]),
+        provideRouter([
+          { path: 'dashboard', component: SidebarRouteStubComponent },
+          { path: 'roles', component: SidebarRouteStubComponent },
+          { path: 'admins', component: SidebarRouteStubComponent },
+        ]),
         {
           provide: TranslateService,
           useValue: {
@@ -50,7 +67,7 @@ describe('SidebarComponent', () => {
 
   it('filters items by role and hides empty groups', () => {
     const session = TestBed.inject(SessionStore);
-    session.setAdmin(admin(['dashboard.show']));
+    session.setAdmin(admin([DASHBOARD_SHOW_PERMISSION]));
     const fixture = TestBed.createComponent(SidebarComponent);
     fixture.componentRef.setInput('items', items);
     fixture.detectChanges();
@@ -69,6 +86,61 @@ describe('SidebarComponent', () => {
     fixture.detectChanges();
 
     expect(fixture.nativeElement.textContent).toContain('Platform');
+  });
+
+  it('hides the Administration group when neither child is permitted', () => {
+    const session = TestBed.inject(SessionStore);
+    session.setAdmin(admin([DASHBOARD_SHOW_PERMISSION]));
+    const fixture = TestBed.createComponent(SidebarComponent);
+    fixture.componentRef.setInput('items', NAV_ITEMS);
+    fixture.detectChanges();
+
+    const content = fixture.nativeElement.textContent as string;
+    expect(content).not.toContain('nav.administration');
+    expect(content).not.toContain('nav.roles');
+    expect(content).not.toContain('nav.admins');
+  });
+
+  it('shows only the Admins child for an admins.show-only actor', () => {
+    const session = TestBed.inject(SessionStore);
+    session.setAdmin(admin([ADMINS_SHOW_PERMISSION]));
+    const fixture = TestBed.createComponent(SidebarComponent);
+    fixture.componentRef.setInput('items', NAV_ITEMS);
+    fixture.detectChanges();
+
+    const content = fixture.nativeElement.textContent as string;
+    expect(content).toContain('nav.administration');
+    expect(content).toContain('nav.admins');
+    expect(content).not.toContain('nav.roles');
+  });
+
+  it('shows both Administration children for a role granting all permissions', () => {
+    const session = TestBed.inject(SessionStore);
+    session.setAdmin(admin(null, RolePermissionType.ALL));
+    const fixture = TestBed.createComponent(SidebarComponent);
+    fixture.componentRef.setInput('items', NAV_ITEMS);
+    fixture.detectChanges();
+
+    const content = fixture.nativeElement.textContent as string;
+    expect(content).toContain('nav.administration');
+    expect(content).toContain('nav.roles');
+    expect(content).toContain('nav.admins');
+  });
+
+  it('marks the active nav item as current', async () => {
+    const session = TestBed.inject(SessionStore);
+    session.setAdmin(admin([ADMINS_SHOW_PERMISSION]));
+    const fixture = TestBed.createComponent(SidebarComponent);
+    fixture.componentRef.setInput('items', NAV_ITEMS);
+    fixture.detectChanges();
+
+    await TestBed.inject(Router).navigateByUrl('/admins');
+    fixture.detectChanges();
+
+    const current = fixture.nativeElement.querySelector(
+      'a[aria-current="page"]',
+    ) as HTMLAnchorElement | null;
+    expect(current?.textContent).toContain('nav.admins');
   });
 });
 

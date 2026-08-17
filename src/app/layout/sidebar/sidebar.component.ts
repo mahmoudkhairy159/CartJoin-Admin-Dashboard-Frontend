@@ -46,7 +46,14 @@ import { NAV_ITEMS } from '@layout/navigation/nav.config';
             <section class="sidebar-group">
               <h3>{{ item.label | translate }}</h3>
               @for (child of item.children; track child.label) {
-                <a class="app-sidebar__link" [routerLink]="child.route">
+                <a
+                  class="app-sidebar__link"
+                  [routerLink]="child.route"
+                  routerLinkActive="is-active"
+                  [routerLinkActiveOptions]="{ exact: true }"
+                  #childActive="routerLinkActive"
+                  [attr.aria-current]="childActive.isActive ? 'page' : null"
+                >
                   <i [class]="child.icon" aria-hidden="true"></i>
                   <span>{{ child.label | translate }}</span>
                 </a>

@@ -188,15 +188,15 @@ control is reachable and the Roles entry is absent; sign in fully privileged and
 
 ### Tests for User Story 3 ⚠️ Write first, confirm they fail
 
-- [ ] T064 [P] [US3] Write `src/app/layout/navigation/nav.config.spec.ts` asserting the Administration group hides when neither child is permitted, shows only Admins for an `admins.show`-only actor, and shows both for a fully privileged actor
-- [ ] T065 [P] [US3] Extend `role-list.component.spec.ts` and `admin-list.component.spec.ts` to assert every mutating control is absent for a view-only actor (`roles.create`, `roles.update`, `roles.destroy`, `admins.create`, `admins.update`, `admins.destroy`, `admins.deactivate`, `admins.reactivate`, `admins.export`, `admins.import`)
+- [X] T064 [P] [US3] Write `src/app/layout/navigation/nav.config.spec.ts` asserting the Administration group hides when neither child is permitted, shows only Admins for an `admins.show`-only actor, and shows both for a fully privileged actor
+- [X] T065 [P] [US3] Extend `role-list.component.spec.ts` and `admin-list.component.spec.ts` to assert every mutating control is absent for a view-only actor (`roles.create`, `roles.update`, `roles.destroy`, `admins.create`, `admins.update`, `admins.destroy`, `admins.deactivate`, `admins.reactivate`, `admins.export`, `admins.import`)
 
 ### Implementation for User Story 3
 
-- [ ] T066 [US3] Verify the sidebar hides a group whose children are all filtered out in `src/app/layout/sidebar/sidebar.component.ts`, adding the parent-level check if missing; make T064 pass
-- [ ] T067 [US3] Apply `*appHasPermission` with **generated keys only** to every action in `role-list`, `role-detail`, `admin-list`, and `admin-detail`; make T065 pass
-- [ ] T068 [US3] Confirm `permissionGuard` is applied via `canMatch` on every route in `roles.routes.ts` and `admins.routes.ts` and that an unpermitted direct navigation renders `/forbidden` **without ending the session**
-- [ ] T069 [P] [US3] Add an `aria-current` assertion for the active nav item to `src/app/layout/sidebar/sidebar.component.spec.ts`
+- [X] T066 [US3] Verify the sidebar hides a group whose children are all filtered out in `src/app/layout/sidebar/sidebar.component.ts`, adding the parent-level check if missing; make T064 pass
+- [X] T067 [US3] Apply `*appHasPermission` with **generated keys only** to every action in `role-list`, `role-detail`, `admin-list`, and `admin-detail`; make T065 pass
+- [X] T068 [US3] Confirm `permissionGuard` is applied via `canMatch` on every route in `roles.routes.ts` and `admins.routes.ts` and that an unpermitted direct navigation renders `/forbidden` **without ending the session**
+- [X] T069 [P] [US3] Add an `aria-current` assertion for the active nav item to `src/app/layout/sidebar/sidebar.component.spec.ts`
 
 **Checkpoint**: Gating verified end to end for both features.
 

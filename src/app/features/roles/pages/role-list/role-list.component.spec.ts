@@ -1,6 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideNoopAnimations } from '@angular/platform-browser/animations';
-import { ActivatedRoute, convertToParamMap, provideRouter, Router } from '@angular/router';
+import { ActivatedRoute, convertToParamMap, provideRouter, Router, UrlTree } from '@angular/router';
 import { BehaviorSubject, Subject, of, throwError } from 'rxjs';
 
 import { SessionStore } from '@core/auth/session.store';
@@ -10,7 +10,9 @@ import { RolePermissionType } from '@domain/enums/role-permission-type';
 import { Administrator } from '@domain/models/admin.model';
 import { Role } from '@domain/models/role.model';
 import { RolesApiService } from '@features/roles/services/roles-api.service';
+import { permissionGuard } from '@core/guards/permission.guard';
 import { provideTranslateStub } from '../../../../../testing/translate.stub';
+import { rolesRoutes } from '../../roles.routes';
 import { RoleListComponent } from './role-list.component';
 
 describe('RoleListComponent', () => {
@@ -111,8 +113,8 @@ describe('RoleListComponent', () => {
     });
   });
 
-  it('gates create, edit, and delete controls by generated permissions', () => {
-    TestBed.inject(SessionStore).setAdmin(adminWithPermissions(['roles.show']));
+  it('leaves every mutating list control absent for a view-only actor', () => {
+    TestBed.inject(SessionStore).setAdmin(adminWithPermissions([ROLES_SHOW_PERMISSION]));
     rolesApi.list.mockReturnValueOnce(of(page([role(2)])));
 
     fixture = TestBed.createComponent(RoleListComponent);
@@ -122,6 +124,55 @@ describe('RoleListComponent', () => {
     expect(query('[data-testid="edit-role-2"]')).toBeNull();
     expect(query('[data-testid="delete-role-2"]')).toBeNull();
     expect(query('[data-testid="role-detail-2"]')).not.toBeNull();
+  });
+
+  it('does not offer the empty-state create action to a view-only actor', () => {
+    TestBed.inject(SessionStore).setAdmin(adminWithPermissions([ROLES_SHOW_PERMISSION]));
+    rolesApi.list.mockReturnValueOnce(of(page([])));
+
+    fixture = TestBed.createComponent(RoleListComponent);
+    fixture.detectChanges();
+
+    expect(query('[data-testid="create-role"]')).toBeNull();
+    expect(text()).toContain('roles.list.empty.title');
+    expect(text()).not.toContain('roles.actions.create');
+  });
+
+  it('applies permissionGuard with each roles child route permission', () => {
+    expectRouteGuard('', ROLES_SHOW_PERMISSION);
+    expectRouteGuard('new', ROLES_CREATE_PERMISSION);
+    expectRouteGuard(':id', ROLES_SHOW_PERMISSION);
+    expectRouteGuard(':id/edit', ROLES_UPDATE_PERMISSION);
+  });
+
+  it('routes denied direct role mutations to forbidden without ending the session', () => {
+    const session = TestBed.inject(SessionStore);
+    session.setCredential({
+      token: 'token',
+      expiresAt: Date.now() + 60_000,
+      refreshableUntil: Date.now() + 60_000,
+    });
+    session.setAdmin(adminWithPermissions([ROLES_SHOW_PERMISSION]));
+    const createRoute = routeByPath('new');
+
+    const result = TestBed.runInInjectionContext(() =>
+      permissionGuard(createRoute, [], {} as never),
+    );
+
+    expect(result instanceof UrlTree).toBe(true);
+    expect(TestBed.inject(Router).serializeUrl(result as UrlTree)).toBe('/forbidden');
+    expect(session.isAuthenticated()).toBe(true);
+  });
+
+  it('allows a permitted direct role route', () => {
+    TestBed.inject(SessionStore).setAdmin(adminWithPermissions([ROLES_CREATE_PERMISSION]));
+    const createRoute = routeByPath('new');
+
+    const result = TestBed.runInInjectionContext(() =>
+      permissionGuard(createRoute, [], {} as never),
+    );
+
+    expect(result).toBe(true);
   });
 
   it('renders each role record exactly once in the table layout', () => {
@@ -163,12 +214,30 @@ function countOccurrences(value: string, search: string): number {
   return value.split(search).length - 1;
 }
 
+const ROLES_SHOW_PERMISSION = 'roles.show' satisfies PermissionKey;
+const ROLES_CREATE_PERMISSION = 'roles.create' satisfies PermissionKey;
+const ROLES_UPDATE_PERMISSION = 'roles.update' satisfies PermissionKey;
+const ROLES_DESTROY_PERMISSION = 'roles.destroy' satisfies PermissionKey;
 const ROLE_PERMISSIONS = [
-  'roles.show',
-  'roles.create',
-  'roles.update',
-  'roles.destroy',
+  ROLES_SHOW_PERMISSION,
+  ROLES_CREATE_PERMISSION,
+  ROLES_UPDATE_PERMISSION,
+  ROLES_DESTROY_PERMISSION,
 ] as const satisfies readonly PermissionKey[];
+
+function routeByPath(path: string) {
+  const route = rolesRoutes.find((candidate) => candidate.path === path);
+  if (!route) {
+    throw new Error(`Missing roles route: ${path}`);
+  }
+  return route;
+}
+
+function expectRouteGuard(path: string, permission: PermissionKey): void {
+  const route = routeByPath(path);
+  expect(route.canMatch).toEqual([permissionGuard]);
+  expect(route.data?.['permission']).toBe(permission);
+}
 
 function role(id: number, overrides: Partial<Role> = {}): Role {
   return {
@@ -176,7 +245,7 @@ function role(id: number, overrides: Partial<Role> = {}): Role {
     name: `Role ${id}`,
     description: null,
     permission_type: RolePermissionType.CUSTOM,
-    permissions: ['roles.show'],
+    permissions: [ROLES_SHOW_PERMISSION],
     admins_count: 0,
     ...overrides,
   };

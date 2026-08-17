@@ -1,6 +1,7 @@
 import { Routes } from '@angular/router';
 
 import { PermissionKey } from '@core/authorization/permission-keys';
+import { permissionGuard } from '@core/guards/permission.guard';
 import { unsavedChangesGuard } from '@core/guards/unsaved-changes.guard';
 
 const rolesShowPermission = 'roles.show' satisfies PermissionKey;
@@ -12,6 +13,7 @@ export const rolesRoutes: Routes = [
     path: '',
     loadComponent: () =>
       import('./pages/role-list/role-list.component').then((module) => module.RoleListComponent),
+    canMatch: [permissionGuard],
     data: {
       permission: rolesShowPermission,
       title: 'roles.list.title',
@@ -22,6 +24,7 @@ export const rolesRoutes: Routes = [
     path: 'new',
     loadComponent: () =>
       import('./pages/role-form/role-form.component').then((module) => module.RoleFormComponent),
+    canMatch: [permissionGuard],
     canDeactivate: [unsavedChangesGuard],
     data: {
       permission: rolesCreatePermission,
@@ -35,6 +38,7 @@ export const rolesRoutes: Routes = [
       import('./pages/role-detail/role-detail.component').then(
         (module) => module.RoleDetailComponent,
       ),
+    canMatch: [permissionGuard],
     data: {
       permission: rolesShowPermission,
       title: 'roles.detail.title',
@@ -45,6 +49,7 @@ export const rolesRoutes: Routes = [
     path: ':id/edit',
     loadComponent: () =>
       import('./pages/role-form/role-form.component').then((module) => module.RoleFormComponent),
+    canMatch: [permissionGuard],
     canDeactivate: [unsavedChangesGuard],
     data: {
       permission: rolesUpdatePermission,

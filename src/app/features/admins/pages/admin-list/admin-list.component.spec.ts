@@ -1,6 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideNoopAnimations } from '@angular/platform-browser/animations';
-import { ActivatedRoute, convertToParamMap, provideRouter, Router } from '@angular/router';
+import { ActivatedRoute, convertToParamMap, provideRouter, Router, UrlTree } from '@angular/router';
 import { BehaviorSubject, Subject, of, throwError } from 'rxjs';
 
 import { PermissionKey } from '@core/authorization/permission-keys';
@@ -10,8 +10,10 @@ import { RolePermissionType } from '@domain/enums/role-permission-type';
 import { Administrator, AdministratorListItem } from '@domain/models/admin.model';
 import { DropdownOption } from '@domain/models/dropdown-option.model';
 import { Role } from '@domain/models/role.model';
+import { permissionGuard } from '@core/guards/permission.guard';
 import { RolesApiService } from '@features/roles/services/roles-api.service';
 import { provideTranslateStub } from '../../../../../testing/translate.stub';
+import { adminsRoutes } from '../../admins.routes';
 import { AdminsApiService } from '../../services/admins-api.service';
 import { AdminListComponent } from './admin-list.component';
 
@@ -149,8 +151,8 @@ describe('AdminListComponent', () => {
     });
   });
 
-  it('gates create, edit, and delete controls by generated permissions', () => {
-    TestBed.inject(SessionStore).setAdmin(adminWithPermissions(['admins.show']));
+  it('leaves every mutating list control absent for a view-only actor', () => {
+    TestBed.inject(SessionStore).setAdmin(adminWithPermissions([ADMINS_SHOW_PERMISSION]));
     adminsApi.list.mockReturnValueOnce(of(page([adminListItem(7)])));
 
     fixture = TestBed.createComponent(AdminListComponent);
@@ -160,6 +162,55 @@ describe('AdminListComponent', () => {
     expect(query('[data-testid="edit-admin-7"]')).toBeNull();
     expect(query('[data-testid="delete-admin-7"]')).toBeNull();
     expect(query('[data-testid="admin-detail-7"]')).not.toBeNull();
+  });
+
+  it('does not offer the empty-state create action to a view-only actor', () => {
+    TestBed.inject(SessionStore).setAdmin(adminWithPermissions([ADMINS_SHOW_PERMISSION]));
+    adminsApi.list.mockReturnValueOnce(of(page([])));
+
+    fixture = TestBed.createComponent(AdminListComponent);
+    fixture.detectChanges();
+
+    expect(query('[data-testid="create-admin"]')).toBeNull();
+    expect(text()).toContain('admins.list.empty.title');
+    expect(text()).not.toContain('admins.actions.create');
+  });
+
+  it('applies permissionGuard with each admins child route permission', () => {
+    expectRouteGuard('', ADMINS_SHOW_PERMISSION);
+    expectRouteGuard('new', ADMINS_CREATE_PERMISSION);
+    expectRouteGuard(':id', ADMINS_SHOW_PERMISSION);
+    expectRouteGuard(':id/edit', ADMINS_UPDATE_PERMISSION);
+  });
+
+  it('routes denied direct admin mutations to forbidden without ending the session', () => {
+    const session = TestBed.inject(SessionStore);
+    session.setCredential({
+      token: 'token',
+      expiresAt: Date.now() + 60_000,
+      refreshableUntil: Date.now() + 60_000,
+    });
+    session.setAdmin(adminWithPermissions([ADMINS_SHOW_PERMISSION]));
+    const createRoute = routeByPath('new');
+
+    const result = TestBed.runInInjectionContext(() =>
+      permissionGuard(createRoute, [], {} as never),
+    );
+
+    expect(result instanceof UrlTree).toBe(true);
+    expect(TestBed.inject(Router).serializeUrl(result as UrlTree)).toBe('/forbidden');
+    expect(session.isAuthenticated()).toBe(true);
+  });
+
+  it('allows a permitted direct admin route', () => {
+    TestBed.inject(SessionStore).setAdmin(adminWithPermissions([ADMINS_CREATE_PERMISSION]));
+    const createRoute = routeByPath('new');
+
+    const result = TestBed.runInInjectionContext(() =>
+      permissionGuard(createRoute, [], {} as never),
+    );
+
+    expect(result).toBe(true);
   });
 
   it('renders each administrator record exactly once in the table layout', () => {
@@ -203,12 +254,30 @@ function countOccurrences(value: string, search: string): number {
   return value.split(search).length - 1;
 }
 
+const ADMINS_SHOW_PERMISSION = 'admins.show' satisfies PermissionKey;
+const ADMINS_CREATE_PERMISSION = 'admins.create' satisfies PermissionKey;
+const ADMINS_UPDATE_PERMISSION = 'admins.update' satisfies PermissionKey;
+const ADMINS_DESTROY_PERMISSION = 'admins.destroy' satisfies PermissionKey;
 const ADMIN_PERMISSIONS = [
-  'admins.show',
-  'admins.create',
-  'admins.update',
-  'admins.destroy',
+  ADMINS_SHOW_PERMISSION,
+  ADMINS_CREATE_PERMISSION,
+  ADMINS_UPDATE_PERMISSION,
+  ADMINS_DESTROY_PERMISSION,
 ] as const satisfies readonly PermissionKey[];
+
+function routeByPath(path: string) {
+  const route = adminsRoutes.find((candidate) => candidate.path === path);
+  if (!route) {
+    throw new Error(`Missing admins route: ${path}`);
+  }
+  return route;
+}
+
+function expectRouteGuard(path: string, permission: PermissionKey): void {
+  const route = routeByPath(path);
+  expect(route.canMatch).toEqual([permissionGuard]);
+  expect(route.data?.['permission']).toBe(permission);
+}
 
 function role(id = 3): Role {
   return {
@@ -216,7 +285,7 @@ function role(id = 3): Role {
     name: `Role ${id}`,
     description: null,
     permission_type: RolePermissionType.CUSTOM,
-    permissions: ['admins.show'],
+    permissions: [ADMINS_SHOW_PERMISSION],
     admins_count: 1,
   };
 }
