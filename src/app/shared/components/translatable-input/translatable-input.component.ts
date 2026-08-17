@@ -1,0 +1,94 @@
+import { ChangeDetectionStrategy, Component, input } from '@angular/core';
+import { FormGroup, ReactiveFormsModule } from '@angular/forms';
+import { MatFormFieldModule } from '@angular/material/form-field';
+import { MatInputModule } from '@angular/material/input';
+import { MatTabsModule } from '@angular/material/tabs';
+
+import { fieldError } from '@shared/forms/form-errors';
+
+export interface TranslatableLocale {
+  code: string;
+  label: string;
+  dir?: 'ltr' | 'rtl';
+}
+
+export interface TranslatableInputField {
+  controlName: string;
+  label: string;
+  required?: boolean;
+  multiline?: boolean;
+  rows?: number;
+}
+
+@Component({
+  selector: 'app-translatable-input',
+  standalone: true,
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  imports: [MatFormFieldModule, MatInputModule, MatTabsModule, ReactiveFormsModule],
+  template: `
+    <div class="translatable-input" [formGroup]="form()">
+      <mat-tab-group>
+        @for (locale of locales(); track locale.code) {
+          <mat-tab [label]="locale.label">
+            <div
+              class="translatable-input__panel"
+              [formGroupName]="locale.code"
+              [attr.dir]="locale.dir"
+            >
+              @for (field of fields(); track field.controlName) {
+                <mat-form-field appearance="outline">
+                  <mat-label>{{ field.label }}</mat-label>
+
+                  @if (field.multiline) {
+                    <textarea
+                      matInput
+                      [formControlName]="field.controlName"
+                      [required]="field.required ?? false"
+                      [rows]="field.rows ?? 4"
+                    ></textarea>
+                  } @else {
+                    <input
+                      matInput
+                      type="text"
+                      [formControlName]="field.controlName"
+                      [required]="field.required ?? false"
+                    />
+                  }
+
+                  @if (errorMessage(locale.code, field.controlName); as message) {
+                    <mat-error>{{ message }}</mat-error>
+                  }
+                </mat-form-field>
+              }
+            </div>
+          </mat-tab>
+        }
+      </mat-tab-group>
+    </div>
+  `,
+  styles: `
+    .translatable-input {
+      display: block;
+    }
+
+    .translatable-input__panel {
+      display: grid;
+      gap: var(--app-space-4);
+      padding-block-start: var(--app-space-4);
+    }
+
+    mat-form-field {
+      width: 100%;
+    }
+  `,
+})
+export class TranslatableInputComponent {
+  readonly form = input.required<FormGroup>();
+  readonly locales = input.required<readonly TranslatableLocale[]>();
+  readonly fields = input.required<readonly TranslatableInputField[]>();
+
+  errorMessage(locale: string, controlName: string): string | null {
+    const control = this.form().get(`${locale}.${controlName}`);
+    return control ? fieldError(control) : null;
+  }
+}

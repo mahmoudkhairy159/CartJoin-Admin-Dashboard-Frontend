@@ -1,0 +1,102 @@
+import { Injectable } from '@angular/core';
+import { Observable } from 'rxjs';
+
+import { ApiClient } from '@core/api/api-client.service';
+import { CrudApiService } from '@core/api/crud-api.service';
+import { QueryParamValue, toQueryParams } from '@core/api/query-params.util';
+import { Paginated } from '@core/models/paginated.model';
+import { RolePermissionType } from '@domain/enums/role-permission-type';
+import { DropdownOption } from '@domain/models/dropdown-option.model';
+import { Role, RoleDetail } from '@domain/models/role.model';
+import { RoleListQuery } from '../models/role-filters.model';
+import { RolePayload, RoleTranslationPayload } from '../models/role-payload.model';
+
+export interface RoleFormPayloadValue {
+  en: RoleTranslationPayload;
+  ar: RoleTranslationPayload;
+  permission_type: RolePermissionType;
+  permissions?: readonly string[] | null;
+}
+
+@Injectable({ providedIn: 'root' })
+export class RolesApiService extends CrudApiService<Role> {
+  constructor(api: ApiClient) {
+    super(api, 'roles');
+  }
+
+  override list(query: RoleListQuery = {}): Observable<Paginated<Role> | undefined> {
+    return this.api.get<Paginated<Role>>(this.resourcePath, {
+      params: toQueryParams(toRoleQueryRecord(query)),
+    });
+  }
+
+  listDropdown(search?: string): Observable<Paginated<DropdownOption> | undefined> {
+    return this.api.get<Paginated<DropdownOption>>(`${this.resourcePath}/list-dropdown`, {
+      params: toQueryParams({ search, per_page: 100 }),
+    });
+  }
+
+  listAll(): Observable<Role[] | undefined> {
+    return this.api.get<Role[]>(`${this.resourcePath}/list`);
+  }
+
+  override show(id: number): Observable<RoleDetail | undefined> {
+    return this.api.get<RoleDetail>(`${this.resourcePath}/${id}`);
+  }
+
+  override create(payload: RolePayload): Observable<Role | undefined>;
+  override create(payload: Partial<Role> | FormData): Observable<Role | undefined>;
+  override create(payload: RolePayload | Partial<Role> | FormData): Observable<Role | undefined> {
+    return this.api.post<Role>(this.resourcePath, payload);
+  }
+
+  override update(id: number, payload: RolePayload): Observable<Role | undefined>;
+  override update(id: number, payload: Partial<Role>): Observable<Role | undefined>;
+  override update(id: number, payload: RolePayload | Partial<Role>): Observable<Role | undefined> {
+    return super.update(id, payload as unknown as Partial<Role>);
+  }
+
+  toRolePayload(value: RoleFormPayloadValue): RolePayload {
+    const base = {
+      en: normalizeTranslation(value.en),
+      ar: normalizeTranslation(value.ar),
+    };
+
+    if (value.permission_type === RolePermissionType.ALL) {
+      return {
+        ...base,
+        permission_type: 'all',
+      };
+    }
+
+    return {
+      ...base,
+      permission_type: 'custom',
+      permissions: distinctKeys(value.permissions ?? []),
+    };
+  }
+}
+
+function toRoleQueryRecord(query: RoleListQuery): Record<string, QueryParamValue> {
+  return {
+    page: query.page,
+    per_page: query.per_page,
+    search: query.search,
+  };
+}
+
+function normalizeTranslation(translation: RoleTranslationPayload): RoleTranslationPayload {
+  return {
+    name: translation.name,
+    description: normalizeOptionalText(translation.description),
+  };
+}
+
+function normalizeOptionalText(value: string | null | undefined): string | null {
+  const trimmed = value?.trim();
+  return trimmed ? trimmed : null;
+}
+
+function distinctKeys(keys: readonly string[]): string[] {
+  return Array.from(new Set(keys));
+}
