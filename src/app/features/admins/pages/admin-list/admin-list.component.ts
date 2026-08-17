@@ -20,6 +20,7 @@ import {
   ConfirmDialogComponent,
   ConfirmDialogData,
 } from '@shared/components/confirm-dialog/confirm-dialog.component';
+import { DataTableCellDirective } from '@shared/components/data-table/data-table-cell.directive';
 import { DataTableComponent, DataTableColumn } from '@shared/components/data-table/data-table.component';
 import { EmptyStateComponent } from '@shared/components/empty-state/empty-state.component';
 import { ErrorStateComponent } from '@shared/components/error-state/error-state.component';
@@ -28,6 +29,7 @@ import {
   FilterBarQuery,
   FilterDefinition,
 } from '@shared/components/filter-bar/filter-bar.component';
+import { StatusChipComponent } from '@shared/components/status-chip/status-chip.component';
 import { ListQuery, readListQuery, toListQueryParams } from '@shared/utils/list-query';
 import { RolesApiService } from '@features/roles/services/roles-api.service';
 import { AdminsApiService } from '../../services/admins-api.service';
@@ -48,9 +50,11 @@ type ListStatus = 'loading' | 'ready' | 'error';
     MatButtonModule,
     HasPermissionDirective,
     DataTableComponent,
+    DataTableCellDirective,
     EmptyStateComponent,
     ErrorStateComponent,
     FilterBarComponent,
+    StatusChipComponent,
   ],
   template: `
     <section class="app-panel tagus-card admins-list">
@@ -95,53 +99,60 @@ type ListStatus = 'loading' | 'ready' | 'error';
               [columns]="columns()"
               [data]="adminsPage"
               (pageChange)="applyPage($event)"
-            />
+            >
+              <ng-template appDataTableCell="identity" let-admin>
+                <span class="admins-list__identity">
+                  @if (admin.image_url; as imageUrl) {
+                    <img [src]="imageUrl" alt="" />
+                  } @else {
+                    <span class="admins-list__avatar" aria-hidden="true">{{ initials(admin.name) }}</span>
+                  }
+                  <span>
+                    <span class="admins-list__name">{{ admin.name }}</span>
+                    <span class="app-muted">{{ admin.username }}</span>
+                  </span>
+                </span>
+              </ng-template>
 
-            <div class="admins-list__actions" [attr.aria-label]="'admins.list.actions' | translate">
-              @for (admin of adminsPage.items; track admin.id) {
-                <div class="admins-list__action-row">
-                  <span class="admins-list__identity">
-                    @if (admin.image_url; as imageUrl) {
-                      <img [src]="imageUrl" alt="" />
-                    } @else {
-                      <span class="admins-list__avatar" aria-hidden="true">{{ initials(admin.name) }}</span>
-                    }
-                    <span>
-                      <span class="admins-list__name">{{ admin.name }}</span>
-                      <span class="app-muted">{{ admin.username }}</span>
-                    </span>
-                  </span>
-                  <span class="admins-list__action-buttons">
-                    <a
-                      *appHasPermission="adminsShowPermission"
-                      [attr.data-testid]="'admin-detail-' + admin.id"
-                      mat-button
-                      [routerLink]="['/admins', admin.id]"
-                    >
-                      {{ 'admins.actions.view' | translate }}
-                    </a>
-                    <a
-                      *appHasPermission="adminsUpdatePermission"
-                      [attr.data-testid]="'edit-admin-' + admin.id"
-                      mat-button
-                      [routerLink]="['/admins', admin.id, 'edit']"
-                    >
-                      {{ 'admins.actions.edit' | translate }}
-                    </a>
-                    <button
-                      *appHasPermission="adminsDestroyPermission"
-                      [attr.data-testid]="'delete-admin-' + admin.id"
-                      mat-button
-                      color="warn"
-                      type="button"
-                      (click)="confirmDelete(admin)"
-                    >
-                      {{ 'admins.actions.delete' | translate }}
-                    </button>
-                  </span>
-                </div>
-              }
-            </div>
+              <ng-template appDataTableCell="is_active" let-admin>
+                <app-status-chip [value]="admin.is_active" [labelMap]="activeLabels()" />
+              </ng-template>
+
+              <ng-template appDataTableCell="blocked" let-admin>
+                <app-status-chip [value]="admin.blocked" [labelMap]="blockedLabels()" />
+              </ng-template>
+
+              <ng-template appDataTableCell="actions" let-admin>
+                <span class="admins-list__action-buttons">
+                  <a
+                    *appHasPermission="adminsShowPermission"
+                    [attr.data-testid]="'admin-detail-' + admin.id"
+                    mat-button
+                    [routerLink]="['/admins', admin.id]"
+                  >
+                    {{ 'admins.actions.view' | translate }}
+                  </a>
+                  <a
+                    *appHasPermission="adminsUpdatePermission"
+                    [attr.data-testid]="'edit-admin-' + admin.id"
+                    mat-button
+                    [routerLink]="['/admins', admin.id, 'edit']"
+                  >
+                    {{ 'admins.actions.edit' | translate }}
+                  </a>
+                  <button
+                    *appHasPermission="adminsDestroyPermission"
+                    [attr.data-testid]="'delete-admin-' + admin.id"
+                    mat-button
+                    color="warn"
+                    type="button"
+                    (click)="confirmDelete(admin)"
+                  >
+                    {{ 'admins.actions.delete' | translate }}
+                  </button>
+                </span>
+              </ng-template>
+            </app-data-table>
           } @else if (isFiltered()) {
             <app-empty-state
               icon="ri-filter-off-line"
@@ -195,21 +206,6 @@ type ListStatus = 'loading' | 'ready' | 'error';
       text-align: center;
     }
 
-    .admins-list__actions {
-      display: grid;
-      gap: var(--app-space-2);
-    }
-
-    .admins-list__action-row {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: var(--app-space-3);
-      padding: var(--app-space-3);
-      border: 1px solid var(--app-color-border);
-      border-radius: var(--app-radius-sm);
-    }
-
     .admins-list__identity,
     .admins-list__action-buttons {
       display: flex;
@@ -249,8 +245,7 @@ type ListStatus = 'loading' | 'ready' | 'error';
     }
 
     @media (max-width: 767px) {
-      .admins-list__header,
-      .admins-list__action-row {
+      .admins-list__header {
         display: grid;
       }
 
@@ -302,6 +297,20 @@ export class AdminListComponent {
       ? this.i18n.instant('admins.actions.create')
       : null,
   );
+  readonly activeLabels = computed<Readonly<Record<0 | 1, string>>>(() => {
+    this.i18n.catalogueVersion();
+    return {
+      0: this.i18n.instant('admins.status.inactive'),
+      1: this.i18n.instant('admins.status.active'),
+    };
+  });
+  readonly blockedLabels = computed<Readonly<Record<0 | 1, string>>>(() => {
+    this.i18n.catalogueVersion();
+    return {
+      0: this.i18n.instant('admins.status.notBlocked'),
+      1: this.i18n.instant('admins.status.blocked'),
+    };
+  });
   readonly filterDefinitions = computed<readonly FilterDefinition[]>(() => {
     this.i18n.catalogueVersion();
     return [
@@ -357,6 +366,10 @@ export class AdminListComponent {
         key: 'created_at',
         header: this.i18n.instant('admins.list.columns.createdAt'),
         cell: (admin) => admin.created_at,
+      },
+      {
+        key: 'actions',
+        header: this.i18n.instant('admins.list.actions'),
       },
     ];
   });

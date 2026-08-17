@@ -124,12 +124,30 @@ describe('RoleListComponent', () => {
     expect(query('[data-testid="role-detail-2"]')).not.toBeNull();
   });
 
+  it('renders each role record exactly once in the table layout', () => {
+    rolesApi.list.mockReturnValueOnce(of(page([role(2), role(3)])));
+
+    fixture = TestBed.createComponent(RoleListComponent);
+    fixture.detectChanges();
+
+    const tableText = textWithoutResponsiveCards();
+
+    expect(countOccurrences(tableText, 'Role 2')).toBe(1);
+    expect(countOccurrences(tableText, 'Role 3')).toBe(1);
+  });
+
   function query(selector: string): Element | null {
     return fixture.nativeElement.querySelector(selector) as Element | null;
   }
 
   function text(): string {
     return (fixture.nativeElement as HTMLElement).textContent ?? '';
+  }
+
+  function textWithoutResponsiveCards(): string {
+    const clone = (fixture.nativeElement as HTMLElement).cloneNode(true) as HTMLElement;
+    clone.querySelectorAll('.data-table-cards').forEach((element) => element.remove());
+    return clone.textContent ?? '';
   }
 
   function buttonContaining(label: string): HTMLButtonElement | null {
@@ -140,6 +158,10 @@ describe('RoleListComponent', () => {
     );
   }
 });
+
+function countOccurrences(value: string, search: string): number {
+  return value.split(search).length - 1;
+}
 
 const ROLE_PERMISSIONS = [
   'roles.show',

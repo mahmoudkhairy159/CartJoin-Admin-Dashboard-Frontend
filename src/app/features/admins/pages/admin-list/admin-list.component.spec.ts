@@ -162,12 +162,32 @@ describe('AdminListComponent', () => {
     expect(query('[data-testid="admin-detail-7"]')).not.toBeNull();
   });
 
+  it('renders each administrator record exactly once in the table layout', () => {
+    adminsApi.list.mockReturnValueOnce(of(page([adminListItem(7), adminListItem(8)])));
+
+    fixture = TestBed.createComponent(AdminListComponent);
+    fixture.detectChanges();
+
+    const tableText = textWithoutResponsiveCards();
+
+    expect(countOccurrences(tableText, 'Admin 7')).toBe(1);
+    expect(countOccurrences(tableText, 'admin_7')).toBe(1);
+    expect(countOccurrences(tableText, 'Admin 8')).toBe(1);
+    expect(countOccurrences(tableText, 'admin_8')).toBe(1);
+  });
+
   function query(selector: string): Element | null {
     return fixture.nativeElement.querySelector(selector) as Element | null;
   }
 
   function text(): string {
     return (fixture.nativeElement as HTMLElement).textContent ?? '';
+  }
+
+  function textWithoutResponsiveCards(): string {
+    const clone = (fixture.nativeElement as HTMLElement).cloneNode(true) as HTMLElement;
+    clone.querySelectorAll('.data-table-cards').forEach((element) => element.remove());
+    return clone.textContent ?? '';
   }
 
   function buttonContaining(label: string): HTMLButtonElement | null {
@@ -178,6 +198,10 @@ describe('AdminListComponent', () => {
     );
   }
 });
+
+function countOccurrences(value: string, search: string): number {
+  return value.split(search).length - 1;
+}
 
 const ADMIN_PERMISSIONS = [
   'admins.show',

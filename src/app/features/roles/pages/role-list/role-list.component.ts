@@ -16,6 +16,7 @@ import { Paginated } from '@core/models/paginated.model';
 import { ToastService } from '@core/notifications/toast.service';
 import { RolePermissionType } from '@domain/enums/role-permission-type';
 import { Role } from '@domain/models/role.model';
+import { DataTableCellDirective } from '@shared/components/data-table/data-table-cell.directive';
 import { DataTableComponent, DataTableColumn } from '@shared/components/data-table/data-table.component';
 import { EmptyStateComponent } from '@shared/components/empty-state/empty-state.component';
 import { ErrorStateComponent } from '@shared/components/error-state/error-state.component';
@@ -24,6 +25,7 @@ import {
   ConfirmDialogComponent,
   ConfirmDialogData,
 } from '@shared/components/confirm-dialog/confirm-dialog.component';
+import { StatusChipComponent } from '@shared/components/status-chip/status-chip.component';
 import { ListQuery, readListQuery } from '@shared/utils/list-query';
 import { RolesApiService } from '../../services/roles-api.service';
 
@@ -44,9 +46,11 @@ type ListStatus = 'loading' | 'ready' | 'error';
     MatButtonModule,
     HasPermissionDirective,
     DataTableComponent,
+    DataTableCellDirective,
     EmptyStateComponent,
     ErrorStateComponent,
     FilterBarComponent,
+    StatusChipComponent,
   ],
   template: `
     <section class="app-panel tagus-card roles-list">
@@ -90,45 +94,44 @@ type ListStatus = 'loading' | 'ready' | 'error';
               [columns]="columns()"
               [data]="rolesPage"
               (pageChange)="applyPage($event)"
-            />
+            >
+              <ng-template appDataTableCell="permissionType" let-role>
+                <app-status-chip [value]="role.permission_type" [labelMap]="permissionTypeLabels()" />
+              </ng-template>
 
-            <div class="roles-list__actions" [attr.aria-label]="'roles.list.actions' | translate">
-              @for (role of rolesPage.items; track role.id) {
-                <div class="roles-list__action-row">
-                  <span>{{ role.name }}</span>
-                  <span class="roles-list__action-buttons">
-                    <a
-                      *appHasPermission="rolesShowPermission"
-                      [attr.data-testid]="'role-detail-' + role.id"
+              <ng-template appDataTableCell="actions" let-role>
+                <span class="roles-list__action-buttons">
+                  <a
+                    *appHasPermission="rolesShowPermission"
+                    [attr.data-testid]="'role-detail-' + role.id"
+                    mat-button
+                    [routerLink]="['/roles', role.id]"
+                  >
+                    {{ 'roles.actions.view' | translate }}
+                  </a>
+                  <a
+                    *appHasPermission="rolesUpdatePermission"
+                    [attr.data-testid]="'edit-role-' + role.id"
+                    mat-button
+                    [routerLink]="['/roles', role.id, 'edit']"
+                  >
+                    {{ 'roles.actions.edit' | translate }}
+                  </a>
+                  @if (role.id !== superAdminRoleId) {
+                    <button
+                      *appHasPermission="rolesDestroyPermission"
+                      [attr.data-testid]="'delete-role-' + role.id"
                       mat-button
-                      [routerLink]="['/roles', role.id]"
+                      color="warn"
+                      type="button"
+                      (click)="confirmDelete(role)"
                     >
-                      {{ 'roles.actions.view' | translate }}
-                    </a>
-                    <a
-                      *appHasPermission="rolesUpdatePermission"
-                      [attr.data-testid]="'edit-role-' + role.id"
-                      mat-button
-                      [routerLink]="['/roles', role.id, 'edit']"
-                    >
-                      {{ 'roles.actions.edit' | translate }}
-                    </a>
-                    @if (role.id !== superAdminRoleId) {
-                      <button
-                        *appHasPermission="rolesDestroyPermission"
-                        [attr.data-testid]="'delete-role-' + role.id"
-                        mat-button
-                        color="warn"
-                        type="button"
-                        (click)="confirmDelete(role)"
-                      >
-                        {{ 'roles.actions.delete' | translate }}
-                      </button>
-                    }
-                  </span>
-                </div>
-              }
-            </div>
+                      {{ 'roles.actions.delete' | translate }}
+                    </button>
+                  }
+                </span>
+              </ng-template>
+            </app-data-table>
           } @else if (isFiltered()) {
             <app-empty-state
               icon="ri-filter-off-line"
@@ -182,21 +185,6 @@ type ListStatus = 'loading' | 'ready' | 'error';
       color: var(--app-color-muted);
     }
 
-    .roles-list__actions {
-      display: grid;
-      gap: var(--app-space-2);
-    }
-
-    .roles-list__action-row {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: var(--app-space-3);
-      padding: var(--app-space-3);
-      border: 1px solid var(--app-color-border);
-      border-radius: var(--app-radius-sm);
-    }
-
     .roles-list__action-buttons {
       display: flex;
       flex-wrap: wrap;
@@ -205,8 +193,7 @@ type ListStatus = 'loading' | 'ready' | 'error';
     }
 
     @media (max-width: 767px) {
-      .roles-list__header,
-      .roles-list__action-row {
+      .roles-list__header {
         display: grid;
       }
 
@@ -249,6 +236,13 @@ export class RoleListComponent {
       ? this.i18n.instant('roles.actions.create')
       : null,
   );
+  readonly permissionTypeLabels = computed<Readonly<Record<RolePermissionType, string>>>(() => {
+    this.i18n.catalogueVersion();
+    return {
+      [RolePermissionType.ALL]: this.i18n.instant('roles.permissionType.all'),
+      [RolePermissionType.CUSTOM]: this.i18n.instant('roles.permissionType.custom'),
+    };
+  });
   readonly columns = computed<readonly DataTableColumn<Role>[]>(() => {
     this.i18n.catalogueVersion();
     return [
@@ -259,7 +253,7 @@ export class RoleListComponent {
         cell: (role) => role.description ?? this.i18n.instant('roles.list.noDescription'),
       },
       {
-        key: 'permission_type',
+        key: 'permissionType',
         header: this.i18n.instant('roles.list.columns.permissionType'),
         cell: (role) => this.permissionTypeLabel(role.permission_type),
       },
@@ -267,6 +261,10 @@ export class RoleListComponent {
         key: 'admins_count',
         header: this.i18n.instant('roles.list.columns.adminsCount'),
         cell: (role) => role.admins_count ?? 0,
+      },
+      {
+        key: 'actions',
+        header: this.i18n.instant('roles.list.actions'),
       },
     ];
   });

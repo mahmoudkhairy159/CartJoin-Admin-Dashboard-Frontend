@@ -1,7 +1,9 @@
+import { Component } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideNoopAnimations } from '@angular/platform-browser/animations';
 
 import { Paginated } from '@core/models/paginated.model';
+import { DataTableCellDirective } from './data-table-cell.directive';
 import { DataTableColumn, DataTableComponent } from './data-table.component';
 
 interface Row {
@@ -15,7 +17,7 @@ describe('DataTableComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [DataTableComponent],
+      imports: [DataTableComponent, DataTableHostComponent],
       providers: [provideNoopAnimations()],
     }).compileComponents();
 
@@ -50,6 +52,33 @@ describe('DataTableComponent', () => {
     expect(cards[0].textContent).toContain('Platform Admin');
     expect(cards[0].textContent).toContain('admin@example.com');
   });
+
+  it('renders custom markup for a templated column', () => {
+    const hostFixture = TestBed.createComponent(DataTableHostComponent);
+    hostFixture.detectChanges();
+
+    const customCells = hostFixture.nativeElement.querySelectorAll('.custom-name');
+
+    expect(customCells.length).toBe(2);
+    expect(customCells[0].textContent).toContain('Profile: Platform Admin');
+  });
+
+  it('keeps rendering text cell values for non-templated columns', () => {
+    const hostFixture = TestBed.createComponent(DataTableHostComponent);
+    hostFixture.detectChanges();
+
+    expect(hostFixture.nativeElement.textContent).toContain('Email: admin@example.com');
+  });
+
+  it('renders templated and text cells in the stacked-card layout', () => {
+    const hostFixture = TestBed.createComponent(DataTableHostComponent);
+    hostFixture.detectChanges();
+
+    const card = hostFixture.nativeElement.querySelector('.data-table-card');
+
+    expect(card.querySelector('.custom-name')?.textContent).toContain('Profile: Platform Admin');
+    expect(card.textContent).toContain('Email: admin@example.com');
+  });
 });
 
 const columns: readonly DataTableColumn<Row>[] = [
@@ -61,6 +90,25 @@ const page: Paginated<Row> = {
   items: [{ id: 1, name: 'Platform Admin', email: 'admin@example.com' }],
   pagination: { total: 1, per_page: 10, current_page: 1, last_page: 1, from: 1, to: 1 },
 };
+
+@Component({
+  standalone: true,
+  imports: [DataTableComponent, DataTableCellDirective],
+  template: `
+    <app-data-table [columns]="hostColumns" [data]="hostPage">
+      <ng-template appDataTableCell="name" let-row>
+        <strong class="custom-name">Profile: {{ row.name }}</strong>
+      </ng-template>
+    </app-data-table>
+  `,
+})
+class DataTableHostComponent {
+  readonly hostColumns: readonly DataTableColumn<Row>[] = [
+    { key: 'name', header: 'Name' },
+    { key: 'email', header: 'Email', cell: (row) => `Email: ${row.email}` },
+  ];
+  readonly hostPage = page;
+}
 
 function textContent(): string {
   return document.body.textContent ?? '';
