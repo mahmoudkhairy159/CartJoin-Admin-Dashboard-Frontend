@@ -20,4 +20,14 @@ describe('toQueryParams', () => {
     expect(params.has('none')).toBe(false);
     expect(params.getAll('tags')).toEqual(['a', 'b']);
   });
+
+  it('keeps numeric zero values in the query string', () => {
+    const params = toQueryParams({
+      isActive: 0,
+      blocked: 0,
+    });
+
+    expect(params.get('isActive')).toBe('0');
+    expect(params.get('blocked')).toBe('0');
+  });
 });

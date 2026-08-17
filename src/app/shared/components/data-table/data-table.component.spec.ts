@@ -1,0 +1,67 @@
+import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { provideNoopAnimations } from '@angular/platform-browser/animations';
+
+import { Paginated } from '@core/models/paginated.model';
+import { DataTableColumn, DataTableComponent } from './data-table.component';
+
+interface Row {
+  id: number;
+  name: string;
+  email: string;
+}
+
+describe('DataTableComponent', () => {
+  let fixture: ComponentFixture<DataTableComponent<Row>>;
+
+  beforeEach(async () => {
+    await TestBed.configureTestingModule({
+      imports: [DataTableComponent],
+      providers: [provideNoopAnimations()],
+    }).compileComponents();
+
+    fixture = TestBed.createComponent(DataTableComponent<Row>);
+    fixture.componentRef.setInput('columns', columns);
+    fixture.componentRef.setInput('data', page);
+    fixture.detectChanges();
+  });
+
+  it('renders configured columns and row values', () => {
+    const text = textContent();
+
+    expect(text).toContain('Name');
+    expect(text).toContain('Email');
+    expect(text).toContain('Platform Admin');
+    expect(text).toContain('admin@example.com');
+  });
+
+  it('emits server-side page and page-size changes from the paginator', () => {
+    const events: { page: number; per_page: number }[] = [];
+    fixture.componentInstance.pageChange.subscribe((event) => events.push(event));
+
+    fixture.componentInstance.onPage({ pageIndex: 1, pageSize: 25, length: 50 });
+
+    expect(events).toEqual([{ page: 2, per_page: 25 }]);
+  });
+
+  it('renders a stacked-card layout for the mobile breakpoint', () => {
+    const cards = fixture.nativeElement.querySelectorAll('.data-table-card');
+
+    expect(cards.length).toBe(1);
+    expect(cards[0].textContent).toContain('Platform Admin');
+    expect(cards[0].textContent).toContain('admin@example.com');
+  });
+});
+
+const columns: readonly DataTableColumn<Row>[] = [
+  { key: 'name', header: 'Name' },
+  { key: 'email', header: 'Email' },
+];
+
+const page: Paginated<Row> = {
+  items: [{ id: 1, name: 'Platform Admin', email: 'admin@example.com' }],
+  pagination: { total: 1, per_page: 10, current_page: 1, last_page: 1, from: 1, to: 1 },
+};
+
+function textContent(): string {
+  return document.body.textContent ?? '';
+}

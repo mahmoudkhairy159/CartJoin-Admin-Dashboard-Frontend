@@ -19,3 +19,18 @@ export interface Administrator {
   created_by?: Administrator;
   updated_by?: Administrator;
 }
+
+export type AdministratorListItem = Pick<
+  Administrator,
+  | 'id'
+  | 'email'
+  | 'username'
+  | 'phone'
+  | 'name'
+  | 'is_active'
+  | 'blocked'
+  | 'image_url'
+  | 'created_at'
+  | 'updated_at'
+  | 'role'
+>;

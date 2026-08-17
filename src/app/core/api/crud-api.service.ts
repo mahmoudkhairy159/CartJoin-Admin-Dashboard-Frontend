@@ -29,8 +29,13 @@ export abstract class CrudApiService<
     return this.api.post<TResource>(this.resourcePath, payload);
   }
 
-  update(id: TId, payload: Partial<TResource> | FormData): Observable<TResource | undefined> {
-    return this.api.post<TResource>(`${this.resourcePath}/${id}`, payload);
+  update(id: TId, payload: Partial<TResource>): Observable<TResource | undefined> {
+    return this.api.put<TResource>(`${this.resourcePath}/${id}`, payload);
+  }
+
+  updateMultipart(id: TId, formData: FormData): Observable<TResource | undefined> {
+    formData.set('_method', 'PUT');
+    return this.api.post<TResource>(`${this.resourcePath}/${id}`, formData);
   }
 
   destroy(id: TId): Observable<void | undefined> {
