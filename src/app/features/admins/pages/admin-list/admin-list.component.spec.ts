@@ -1,4 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { MatDialog } from '@angular/material/dialog';
 import { provideNoopAnimations } from '@angular/platform-browser/animations';
 import { ActivatedRoute, convertToParamMap, provideRouter, Router, UrlTree } from '@angular/router';
 import { BehaviorSubject, Subject, of, throwError } from 'rxjs';
@@ -22,9 +23,15 @@ describe('AdminListComponent', () => {
   let adminsApi: {
     list: ReturnType<typeof vi.fn>;
     destroy: ReturnType<typeof vi.fn>;
+    deactivate: ReturnType<typeof vi.fn>;
+    reactivate: ReturnType<typeof vi.fn>;
+    toggleStatus: ReturnType<typeof vi.fn>;
   };
   let rolesApi: {
     listDropdown: ReturnType<typeof vi.fn>;
+  };
+  let dialog: {
+    open: ReturnType<typeof vi.fn>;
   };
   let queryParamMap$: BehaviorSubject<ReturnType<typeof convertToParamMap>>;
 
@@ -33,9 +40,17 @@ describe('AdminListComponent', () => {
     adminsApi = {
       list: vi.fn(() => of(page([]))),
       destroy: vi.fn(() => of(undefined)),
+      deactivate: vi.fn(() => of(undefined)),
+      reactivate: vi.fn(() => of(undefined)),
+      toggleStatus: vi.fn(() => of(undefined)),
     };
     rolesApi = {
       listDropdown: vi.fn(() => of(roleOptions())),
+    };
+    dialog = {
+      open: vi.fn(() => ({
+        afterClosed: () => of(true),
+      })),
     };
 
     await TestBed.configureTestingModule({
@@ -46,6 +61,7 @@ describe('AdminListComponent', () => {
         provideTranslateStub(),
         { provide: AdminsApiService, useValue: adminsApi },
         { provide: RolesApiService, useValue: rolesApi },
+        { provide: MatDialog, useValue: dialog },
         {
           provide: ActivatedRoute,
           useValue: {
@@ -161,7 +177,75 @@ describe('AdminListComponent', () => {
     expect(query('[data-testid="create-admin"]')).toBeNull();
     expect(query('[data-testid="edit-admin-7"]')).toBeNull();
     expect(query('[data-testid="delete-admin-7"]')).toBeNull();
+    expect(query('[data-testid="deactivate-admin-7"]')).toBeNull();
+    expect(query('[data-testid="reactivate-admin-7"]')).toBeNull();
+    expect(query('[data-testid="toggle-admin-status-7"]')).toBeNull();
     expect(query('[data-testid="admin-detail-7"]')).not.toBeNull();
+  });
+
+  it('gates deactivate, reactivate, and active-state switch independently', () => {
+    adminsApi.list.mockReturnValue(of(page([adminListItem(7)])));
+
+    TestBed.inject(SessionStore).setAdmin(
+      adminWithPermissions([ADMINS_SHOW_PERMISSION, ADMINS_DEACTIVATE_PERMISSION]),
+    );
+    fixture = TestBed.createComponent(AdminListComponent);
+    fixture.detectChanges();
+
+    expect(query('[data-testid="deactivate-admin-7"]')).not.toBeNull();
+    expect(query('[data-testid="reactivate-admin-7"]')).toBeNull();
+    expect(query('[data-testid="toggle-admin-status-7"]')).toBeNull();
+
+    fixture.destroy();
+    TestBed.inject(SessionStore).setAdmin(
+      adminWithPermissions([ADMINS_SHOW_PERMISSION, ADMINS_REACTIVATE_PERMISSION]),
+    );
+    fixture = TestBed.createComponent(AdminListComponent);
+    fixture.detectChanges();
+
+    expect(query('[data-testid="deactivate-admin-7"]')).toBeNull();
+    expect(query('[data-testid="reactivate-admin-7"]')).not.toBeNull();
+    expect(query('[data-testid="toggle-admin-status-7"]')).toBeNull();
+
+    fixture.destroy();
+    TestBed.inject(SessionStore).setAdmin(
+      adminWithPermissions([ADMINS_SHOW_PERMISSION, ADMINS_UPDATE_PERMISSION]),
+    );
+    fixture = TestBed.createComponent(AdminListComponent);
+    fixture.detectChanges();
+
+    expect(query('[data-testid="deactivate-admin-7"]')).toBeNull();
+    expect(query('[data-testid="reactivate-admin-7"]')).toBeNull();
+    expect(query('[data-testid="toggle-admin-status-7"]')).not.toBeNull();
+  });
+
+  it('routes the active-state switch only to toggle-status and refreshes the list', () => {
+    adminsApi.list.mockReturnValue(of(page([adminListItem(7)])));
+    TestBed.inject(SessionStore).setAdmin(
+      adminWithPermissions([
+        ADMINS_SHOW_PERMISSION,
+        ADMINS_UPDATE_PERMISSION,
+        ADMINS_DEACTIVATE_PERMISSION,
+      ]),
+    );
+    fixture = TestBed.createComponent(AdminListComponent);
+    fixture.detectChanges();
+
+    (query('[data-testid="toggle-admin-status-7"] input') as HTMLInputElement | null)?.click();
+    fixture.detectChanges();
+
+    expect(dialog.open).toHaveBeenCalledWith(
+      expect.any(Function),
+      expect.objectContaining({
+        data: expect.objectContaining({
+          title: 'admins.statusActions.toggle.title',
+          confirmLabel: 'admins.actions.toggleStatus',
+        }),
+      }),
+    );
+    expect(adminsApi.toggleStatus).toHaveBeenCalledWith(7);
+    expect(adminsApi.deactivate).not.toHaveBeenCalled();
+    expect(adminsApi.list).toHaveBeenCalledTimes(2);
   });
 
   it('does not offer the empty-state create action to a view-only actor', () => {
@@ -258,11 +342,15 @@ const ADMINS_SHOW_PERMISSION = 'admins.show' satisfies PermissionKey;
 const ADMINS_CREATE_PERMISSION = 'admins.create' satisfies PermissionKey;
 const ADMINS_UPDATE_PERMISSION = 'admins.update' satisfies PermissionKey;
 const ADMINS_DESTROY_PERMISSION = 'admins.destroy' satisfies PermissionKey;
+const ADMINS_DEACTIVATE_PERMISSION = 'admins.deactivate' satisfies PermissionKey;
+const ADMINS_REACTIVATE_PERMISSION = 'admins.reactivate' satisfies PermissionKey;
 const ADMIN_PERMISSIONS = [
   ADMINS_SHOW_PERMISSION,
   ADMINS_CREATE_PERMISSION,
   ADMINS_UPDATE_PERMISSION,
   ADMINS_DESTROY_PERMISSION,
+  ADMINS_DEACTIVATE_PERMISSION,
+  ADMINS_REACTIVATE_PERMISSION,
 ] as const satisfies readonly PermissionKey[];
 
 function routeByPath(path: string) {

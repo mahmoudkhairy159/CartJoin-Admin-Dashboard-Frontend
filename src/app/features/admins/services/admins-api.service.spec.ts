@@ -174,6 +174,33 @@ describe('AdminsApiService', () => {
     expect(request.request.method).toBe('DELETE');
     request.flush({ success: true, statusCode: 200, message: 'deleted' });
   });
+
+  it('deactivates an admin through a bodyless POST to the idempotent endpoint', () => {
+    service.deactivate(7).subscribe();
+
+    const request = http.expectOne(apiUrl('/admins/7/deactivate'));
+    expect(request.request.method).toBe('POST');
+    expect(request.request.body).toBeNull();
+    request.flush({ success: true, statusCode: 200, message: 'deactivated' });
+  });
+
+  it('reactivates an admin through a bodyless POST to the idempotent endpoint', () => {
+    service.reactivate(7).subscribe();
+
+    const request = http.expectOne(apiUrl('/admins/7/reactivate'));
+    expect(request.request.method).toBe('POST');
+    expect(request.request.body).toBeNull();
+    request.flush({ success: true, statusCode: 200, message: 'reactivated' });
+  });
+
+  it('toggles active status through its distinct bodyless POST endpoint', () => {
+    service.toggleStatus(7).subscribe();
+
+    const request = http.expectOne(apiUrl('/admins/7/toggle-status'));
+    expect(request.request.method).toBe('POST');
+    expect(request.request.body).toBeNull();
+    request.flush({ success: true, statusCode: 200, message: 'toggled' });
+  });
 });
 
 const ADMINS_SHOW = 'admins.show' satisfies PermissionKey;

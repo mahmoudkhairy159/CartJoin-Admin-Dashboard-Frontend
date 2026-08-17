@@ -16,6 +16,9 @@ describe('AdminDetailComponent', () => {
   let adminsApi: {
     show: ReturnType<typeof vi.fn>;
     destroy: ReturnType<typeof vi.fn>;
+    deactivate: ReturnType<typeof vi.fn>;
+    reactivate: ReturnType<typeof vi.fn>;
+    toggleStatus: ReturnType<typeof vi.fn>;
   };
   let paramMap$: BehaviorSubject<ReturnType<typeof convertToParamMap>>;
 
@@ -24,6 +27,9 @@ describe('AdminDetailComponent', () => {
     adminsApi = {
       show: vi.fn(() => of(admin(7))),
       destroy: vi.fn(() => of(undefined)),
+      deactivate: vi.fn(() => of(undefined)),
+      reactivate: vi.fn(() => of(undefined)),
+      toggleStatus: vi.fn(() => of(undefined)),
     };
 
     await TestBed.configureTestingModule({
@@ -52,6 +58,9 @@ describe('AdminDetailComponent', () => {
 
     expect(query('[data-testid="edit-admin-7"]')).toBeNull();
     expect(query('[data-testid="delete-admin-7"]')).toBeNull();
+    expect(query('[data-testid="deactivate-admin-7"]')).toBeNull();
+    expect(query('[data-testid="reactivate-admin-7"]')).toBeNull();
+    expect(query('[data-testid="toggle-admin-status-7"]')).toBeNull();
   });
 
   it('shows permitted admin detail actions', () => {
@@ -60,6 +69,8 @@ describe('AdminDetailComponent', () => {
         ADMINS_SHOW_PERMISSION,
         ADMINS_UPDATE_PERMISSION,
         ADMINS_DESTROY_PERMISSION,
+        ADMINS_DEACTIVATE_PERMISSION,
+        ADMINS_REACTIVATE_PERMISSION,
       ]),
     );
 
@@ -68,6 +79,9 @@ describe('AdminDetailComponent', () => {
 
     expect(query('[data-testid="edit-admin-7"]')).not.toBeNull();
     expect(query('[data-testid="delete-admin-7"]')).not.toBeNull();
+    expect(query('[data-testid="deactivate-admin-7"]')).not.toBeNull();
+    expect(query('[data-testid="reactivate-admin-7"]')).not.toBeNull();
+    expect(query('[data-testid="toggle-admin-status-7"]')).not.toBeNull();
   });
 
   function query(selector: string): Element | null {
@@ -78,6 +92,8 @@ describe('AdminDetailComponent', () => {
 const ADMINS_SHOW_PERMISSION = 'admins.show' satisfies PermissionKey;
 const ADMINS_UPDATE_PERMISSION = 'admins.update' satisfies PermissionKey;
 const ADMINS_DESTROY_PERMISSION = 'admins.destroy' satisfies PermissionKey;
+const ADMINS_DEACTIVATE_PERMISSION = 'admins.deactivate' satisfies PermissionKey;
+const ADMINS_REACTIVATE_PERMISSION = 'admins.reactivate' satisfies PermissionKey;
 
 function admin(id: number): Administrator {
   return {

@@ -4,7 +4,7 @@ import { MatButtonModule } from '@angular/material/button';
 import { MatDialog } from '@angular/material/dialog';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
-import { filter, switchMap } from 'rxjs';
+import { Observable, filter, switchMap } from 'rxjs';
 
 import { HasPermissionDirective } from '@core/authorization/has-permission.directive';
 import { PermissionKey } from '@core/authorization/permission-keys';
@@ -16,6 +16,7 @@ import { Paginated } from '@core/models/paginated.model';
 import { ToastService } from '@core/notifications/toast.service';
 import { AdministratorListItem } from '@domain/models/admin.model';
 import { DropdownOption } from '@domain/models/dropdown-option.model';
+import { RolesApiService } from '@features/roles/services/roles-api.service';
 import {
   ConfirmDialogComponent,
   ConfirmDialogData,
@@ -31,13 +32,14 @@ import {
 } from '@shared/components/filter-bar/filter-bar.component';
 import { StatusChipComponent } from '@shared/components/status-chip/status-chip.component';
 import { ListQuery, readListQuery, toListQueryParams } from '@shared/utils/list-query';
-import { RolesApiService } from '@features/roles/services/roles-api.service';
 import { AdminsApiService } from '../../services/admins-api.service';
 
 const ADMINS_SHOW_PERMISSION = 'admins.show' satisfies PermissionKey;
 const ADMINS_CREATE_PERMISSION = 'admins.create' satisfies PermissionKey;
 const ADMINS_UPDATE_PERMISSION = 'admins.update' satisfies PermissionKey;
 const ADMINS_DESTROY_PERMISSION = 'admins.destroy' satisfies PermissionKey;
+const ADMINS_DEACTIVATE_PERMISSION = 'admins.deactivate' satisfies PermissionKey;
+const ADMINS_REACTIVATE_PERMISSION = 'admins.reactivate' satisfies PermissionKey;
 
 type ListStatus = 'loading' | 'ready' | 'error';
 
@@ -150,6 +152,45 @@ type ListStatus = 'loading' | 'ready' | 'error';
                   >
                     {{ 'admins.actions.delete' | translate }}
                   </button>
+                  <button
+                    *appHasPermission="adminsDeactivatePermission"
+                    [attr.data-testid]="'deactivate-admin-' + admin.id"
+                    mat-button
+                    color="warn"
+                    type="button"
+                    (click)="confirmDeactivate(admin)"
+                  >
+                    {{ 'admins.actions.deactivate' | translate }}
+                  </button>
+                  <button
+                    *appHasPermission="adminsReactivatePermission"
+                    [attr.data-testid]="'reactivate-admin-' + admin.id"
+                    mat-button
+                    type="button"
+                    (click)="confirmReactivate(admin)"
+                  >
+                    {{ 'admins.actions.reactivate' | translate }}
+                  </button>
+                  <label
+                    *appHasPermission="adminsUpdatePermission"
+                    class="admins-list__status-toggle"
+                    [attr.data-testid]="'toggle-admin-status-' + admin.id"
+                  >
+                    <input
+                      type="checkbox"
+                      role="switch"
+                      [checked]="admin.is_active === 1"
+                      [attr.aria-label]="'admins.actions.toggleStatus' | translate"
+                      (click)="confirmToggleStatus(admin, $event)"
+                    />
+                    <span class="admins-list__switch-track" aria-hidden="true">
+                      <span class="admins-list__switch-thumb"></span>
+                    </span>
+                    <span>
+                      {{ 'admins.actions.toggleStatus' | translate }}:
+                      {{ activeStateLabel(admin) }}
+                    </span>
+                  </label>
                 </span>
               </ng-template>
             </app-data-table>
@@ -244,6 +285,58 @@ type ListStatus = 'loading' | 'ready' | 'error';
       justify-content: flex-end;
     }
 
+    .admins-list__status-toggle {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      gap: var(--app-space-2);
+      min-height: 36px;
+      color: var(--app-color-heading);
+      font-size: 0.875rem;
+      cursor: pointer;
+    }
+
+    .admins-list__status-toggle input {
+      position: absolute;
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .admins-list__switch-track {
+      position: relative;
+      width: 38px;
+      height: 20px;
+      flex: 0 0 auto;
+      border-radius: 999px;
+      background: var(--app-color-border);
+      transition: background 160ms ease;
+    }
+
+    .admins-list__switch-thumb {
+      position: absolute;
+      top: 3px;
+      left: 3px;
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background: var(--app-color-surface);
+      box-shadow: var(--app-shadow-sm);
+      transition: transform 160ms ease;
+    }
+
+    .admins-list__status-toggle input:checked + .admins-list__switch-track {
+      background: var(--app-color-primary);
+    }
+
+    .admins-list__status-toggle input:checked + .admins-list__switch-track .admins-list__switch-thumb {
+      transform: translateX(18px);
+    }
+
+    .admins-list__status-toggle input:focus-visible + .admins-list__switch-track {
+      outline: 2px solid var(--app-color-primary);
+      outline-offset: 2px;
+    }
+
     @media (max-width: 767px) {
       .admins-list__header {
         display: grid;
@@ -272,6 +365,8 @@ export class AdminListComponent {
   readonly adminsCreatePermission = ADMINS_CREATE_PERMISSION;
   readonly adminsUpdatePermission = ADMINS_UPDATE_PERMISSION;
   readonly adminsDestroyPermission = ADMINS_DESTROY_PERMISSION;
+  readonly adminsDeactivatePermission = ADMINS_DEACTIVATE_PERMISSION;
+  readonly adminsReactivatePermission = ADMINS_REACTIVATE_PERMISSION;
 
   readonly query = signal<ListQuery>({});
   readonly status = signal<ListStatus>('loading');
@@ -458,6 +553,44 @@ export class AdminListComponent {
       });
   }
 
+  confirmDeactivate(admin: AdministratorListItem): void {
+    this.confirmStatusAction(
+      {
+        title: 'admins.statusActions.deactivate.title',
+        body: 'admins.statusActions.deactivate.body',
+        confirmLabel: 'admins.actions.deactivate',
+        destructive: true,
+      },
+      () => this.adminsApi.deactivate(admin.id),
+      'admins.statusActions.deactivate.success',
+    );
+  }
+
+  confirmReactivate(admin: AdministratorListItem): void {
+    this.confirmStatusAction(
+      {
+        title: 'admins.statusActions.reactivate.title',
+        body: 'admins.statusActions.reactivate.body',
+        confirmLabel: 'admins.actions.reactivate',
+      },
+      () => this.adminsApi.reactivate(admin.id),
+      'admins.statusActions.reactivate.success',
+    );
+  }
+
+  confirmToggleStatus(admin: AdministratorListItem, event: MouseEvent): void {
+    event.preventDefault();
+    this.confirmStatusAction(
+      {
+        title: 'admins.statusActions.toggle.title',
+        body: 'admins.statusActions.toggle.body',
+        confirmLabel: 'admins.actions.toggleStatus',
+      },
+      () => this.adminsApi.toggleStatus(admin.id),
+      'admins.statusActions.toggle.success',
+    );
+  }
+
   initials(name: string): string {
     const initials = name
       .trim()
@@ -466,6 +599,10 @@ export class AdminListComponent {
       .map((part) => part[0]?.toUpperCase() ?? '')
       .join('');
     return initials || '?';
+  }
+
+  activeStateLabel(admin: AdministratorListItem): string {
+    return this.activeLabels()[admin.is_active];
   }
 
   private load(query: ListQuery): void {
@@ -497,6 +634,30 @@ export class AdminListComponent {
       .subscribe({
         next: (page) => this.roleOptions.set(page?.items ?? []),
         error: () => this.roleOptions.set([]),
+      });
+  }
+
+  private confirmStatusAction(
+    data: ConfirmDialogData,
+    action: () => Observable<void | undefined>,
+    successMessage: string,
+  ): void {
+    this.dialog
+      .open<ConfirmDialogComponent, ConfirmDialogData, boolean>(ConfirmDialogComponent, { data })
+      .afterClosed()
+      .pipe(
+        filter((confirmed) => confirmed === true),
+        switchMap(() => action()),
+        takeUntilDestroyed(this.destroyRef),
+      )
+      .subscribe({
+        next: () => {
+          // Status endpoints return message-only envelopes. ApiClient.unwrap() discards the
+          // message, so "changed" and "already in that state" are indistinguishable here.
+          this.toast.success(successMessage);
+          this.load(this.query());
+        },
+        error: (error: ApiError) => this.toast.error(error.message),
       });
   }
 

@@ -83,6 +83,18 @@ export class AdminsApiService extends CrudApiService<Administrator, number, Admi
 
     return this.api.put<Administrator>(`${this.resourcePath}/${id}`, requestBody, options);
   }
+
+  deactivate(id: number): Observable<void | undefined> {
+    return this.api.post<void>(`${this.resourcePath}/${id}/deactivate`);
+  }
+
+  reactivate(id: number): Observable<void | undefined> {
+    return this.api.post<void>(`${this.resourcePath}/${id}/reactivate`);
+  }
+
+  toggleStatus(id: number): Observable<void | undefined> {
+    return this.api.post<void>(`${this.resourcePath}/${id}/toggle-status`);
+  }
 }
 
 function toAdminQueryRecord(query: AdminListQuery): Record<string, QueryParamValue> {

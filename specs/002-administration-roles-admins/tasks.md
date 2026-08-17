@@ -211,16 +211,16 @@ the admin never flips unexpectedly.
 
 ### Tests for User Story 4 ⚠️ Write first, confirm they fail
 
-- [ ] T070 [P] [US4] Extend `admins-api.service.spec.ts` to assert `POST admins/{id}/deactivate`, `POST admins/{id}/reactivate`, and `POST admins/{id}/toggle-status` are three distinct calls with **no request body**
-- [ ] T071 [P] [US4] Extend `admin-list.component.spec.ts` to assert the deactivate control is gated by `admins.deactivate`, reactivate by `admins.reactivate`, and the switch by `admins.update`, and that the switch calls **`toggle-status`** — never `deactivate`
+- [X] T070 [P] [US4] Extend `admins-api.service.spec.ts` to assert `POST admins/{id}/deactivate`, `POST admins/{id}/reactivate`, and `POST admins/{id}/toggle-status` are three distinct calls with **no request body**
+- [X] T071 [P] [US4] Extend `admin-list.component.spec.ts` to assert the deactivate control is gated by `admins.deactivate`, reactivate by `admins.reactivate`, and the switch by `admins.update`, and that the switch calls **`toggle-status`** — never `deactivate`
 
 ### Implementation for User Story 4
 
-- [ ] T072 [US4] Add `deactivate(id)`, `reactivate(id)`, and `toggleStatus(id)` to `src/app/features/admins/services/admins-api.service.ts`; make T070 pass
-- [ ] T073 [US4] Add deactivate and reactivate actions behind `ConfirmDialogComponent` to `admin-list.component.ts` and `admin-detail.component.ts`, each gated by its own permission key
-- [ ] T074 [US4] Add the labelled active-state switch gated by `admins.update`, calling `toggleStatus()`. **It must never call `deactivate()`** — the toggle is not idempotent and a double-click would reactivate (backend BUG-002); make T071 pass
-- [ ] T075 [US4] After any status action, refetch the affected record (or reload the list) and show the resulting state; do **not** attempt to distinguish "changed" from "already in that state" — the signal exists only in the discarded response `message` (research R9). Add a code comment recording this limitation
-- [ ] T076 [P] [US4] Add status-action copy and confirmation text to `public/i18n/en.json` and `public/i18n/ar.json`
+- [X] T072 [US4] Add `deactivate(id)`, `reactivate(id)`, and `toggleStatus(id)` to `src/app/features/admins/services/admins-api.service.ts`; make T070 pass
+- [X] T073 [US4] Add deactivate and reactivate actions behind `ConfirmDialogComponent` to `admin-list.component.ts` and `admin-detail.component.ts`, each gated by its own permission key
+- [X] T074 [US4] Add the labelled active-state switch gated by `admins.update`, calling `toggleStatus()`. **It must never call `deactivate()`** — the toggle is not idempotent and a double-click would reactivate (backend BUG-002); make T071 pass
+- [X] T075 [US4] After any status action, refetch the affected record (or reload the list) and show the resulting state; do **not** attempt to distinguish "changed" from "already in that state" — the signal exists only in the discarded response `message` (research R9). Add a code comment recording this limitation
+- [X] T076 [P] [US4] Add status-action copy and confirmation text to `public/i18n/en.json` and `public/i18n/ar.json`
 
 **Checkpoint**: Status management complete and repeat-safe.
 

@@ -4,7 +4,7 @@ import { MatButtonModule } from '@angular/material/button';
 import { MatDialog } from '@angular/material/dialog';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
-import { filter, switchMap } from 'rxjs';
+import { Observable, filter, switchMap } from 'rxjs';
 
 import { HasPermissionDirective } from '@core/authorization/has-permission.directive';
 import { PermissionKey } from '@core/authorization/permission-keys';
@@ -23,6 +23,8 @@ import { AdminsApiService } from '../../services/admins-api.service';
 
 const ADMINS_UPDATE_PERMISSION = 'admins.update' satisfies PermissionKey;
 const ADMINS_DESTROY_PERMISSION = 'admins.destroy' satisfies PermissionKey;
+const ADMINS_DEACTIVATE_PERMISSION = 'admins.deactivate' satisfies PermissionKey;
+const ADMINS_REACTIVATE_PERMISSION = 'admins.reactivate' satisfies PermissionKey;
 
 type DetailStatus = 'loading' | 'ready' | 'error' | 'not-found';
 
@@ -77,6 +79,45 @@ type DetailStatus = 'loading' | 'ready' | 'error' | 'not-found';
             >
               {{ 'admins.actions.delete' | translate }}
             </button>
+            <button
+              *appHasPermission="adminsDeactivatePermission"
+              [attr.data-testid]="'deactivate-admin-' + currentAdmin.id"
+              mat-flat-button
+              color="warn"
+              type="button"
+              (click)="confirmDeactivate(currentAdmin)"
+            >
+              {{ 'admins.actions.deactivate' | translate }}
+            </button>
+            <button
+              *appHasPermission="adminsReactivatePermission"
+              [attr.data-testid]="'reactivate-admin-' + currentAdmin.id"
+              mat-stroked-button
+              type="button"
+              (click)="confirmReactivate(currentAdmin)"
+            >
+              {{ 'admins.actions.reactivate' | translate }}
+            </button>
+            <label
+              *appHasPermission="adminsUpdatePermission"
+              class="admin-detail__status-toggle"
+              [attr.data-testid]="'toggle-admin-status-' + currentAdmin.id"
+            >
+              <input
+                type="checkbox"
+                role="switch"
+                [checked]="currentAdmin.is_active === 1"
+                [attr.aria-label]="'admins.actions.toggleStatus' | translate"
+                (click)="confirmToggleStatus(currentAdmin, $event)"
+              />
+              <span class="admin-detail__switch-track" aria-hidden="true">
+                <span class="admin-detail__switch-thumb"></span>
+              </span>
+              <span>
+                {{ 'admins.actions.toggleStatus' | translate }}:
+                {{ activeStateLabel(currentAdmin) }}
+              </span>
+            </label>
           </div>
         }
       </header>
@@ -225,6 +266,58 @@ type DetailStatus = 'loading' | 'ready' | 'error' | 'not-found';
       justify-content: flex-end;
     }
 
+    .admin-detail__status-toggle {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      gap: var(--app-space-2);
+      min-height: 36px;
+      color: var(--app-color-heading);
+      font-size: 0.875rem;
+      cursor: pointer;
+    }
+
+    .admin-detail__status-toggle input {
+      position: absolute;
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .admin-detail__switch-track {
+      position: relative;
+      width: 38px;
+      height: 20px;
+      flex: 0 0 auto;
+      border-radius: 999px;
+      background: var(--app-color-border);
+      transition: background 160ms ease;
+    }
+
+    .admin-detail__switch-thumb {
+      position: absolute;
+      top: 3px;
+      left: 3px;
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background: var(--app-color-surface);
+      box-shadow: var(--app-shadow-sm);
+      transition: transform 160ms ease;
+    }
+
+    .admin-detail__status-toggle input:checked + .admin-detail__switch-track {
+      background: var(--app-color-primary);
+    }
+
+    .admin-detail__status-toggle input:checked + .admin-detail__switch-track .admin-detail__switch-thumb {
+      transform: translateX(18px);
+    }
+
+    .admin-detail__status-toggle input:focus-visible + .admin-detail__switch-track {
+      outline: 2px solid var(--app-color-primary);
+      outline-offset: 2px;
+    }
+
     .admin-detail__summary {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
@@ -286,6 +379,8 @@ export class AdminDetailComponent {
 
   readonly adminsUpdatePermission = ADMINS_UPDATE_PERMISSION;
   readonly adminsDestroyPermission = ADMINS_DESTROY_PERMISSION;
+  readonly adminsDeactivatePermission = ADMINS_DEACTIVATE_PERMISSION;
+  readonly adminsReactivatePermission = ADMINS_REACTIVATE_PERMISSION;
   readonly status = signal<DetailStatus>('loading');
   readonly errorMessage = signal('errors.generic');
   readonly admin = signal<Administrator | null>(null);
@@ -370,6 +465,44 @@ export class AdminDetailComponent {
       });
   }
 
+  confirmDeactivate(admin: Administrator): void {
+    this.confirmStatusAction(
+      {
+        title: 'admins.statusActions.deactivate.title',
+        body: 'admins.statusActions.deactivate.body',
+        confirmLabel: 'admins.actions.deactivate',
+        destructive: true,
+      },
+      () => this.adminsApi.deactivate(admin.id),
+      'admins.statusActions.deactivate.success',
+    );
+  }
+
+  confirmReactivate(admin: Administrator): void {
+    this.confirmStatusAction(
+      {
+        title: 'admins.statusActions.reactivate.title',
+        body: 'admins.statusActions.reactivate.body',
+        confirmLabel: 'admins.actions.reactivate',
+      },
+      () => this.adminsApi.reactivate(admin.id),
+      'admins.statusActions.reactivate.success',
+    );
+  }
+
+  confirmToggleStatus(admin: Administrator, event: MouseEvent): void {
+    event.preventDefault();
+    this.confirmStatusAction(
+      {
+        title: 'admins.statusActions.toggle.title',
+        body: 'admins.statusActions.toggle.body',
+        confirmLabel: 'admins.actions.toggleStatus',
+      },
+      () => this.adminsApi.toggleStatus(admin.id),
+      'admins.statusActions.toggle.success',
+    );
+  }
+
   backToList(): void {
     void this.router.navigate(['/admins']);
   }
@@ -382,6 +515,40 @@ export class AdminDetailComponent {
       .map((part) => part[0]?.toUpperCase() ?? '')
       .join('');
     return initials || '?';
+  }
+
+  activeStateLabel(admin: Administrator): string {
+    return this.activeLabels()[admin.is_active];
+  }
+
+  private confirmStatusAction(
+    data: ConfirmDialogData,
+    action: () => Observable<void | undefined>,
+    successMessage: string,
+  ): void {
+    this.dialog
+      .open<ConfirmDialogComponent, ConfirmDialogData, boolean>(ConfirmDialogComponent, { data })
+      .afterClosed()
+      .pipe(
+        filter((confirmed) => confirmed === true),
+        switchMap(() => action()),
+        takeUntilDestroyed(this.destroyRef),
+      )
+      .subscribe({
+        next: () => {
+          // Status endpoints return message-only envelopes. ApiClient.unwrap() discards the
+          // message, so "changed" and "already in that state" are indistinguishable here.
+          this.toast.success(successMessage);
+          this.reload();
+        },
+        error: (error: ApiError) => {
+          if (error.statusCode === 404) {
+            this.status.set('not-found');
+            return;
+          }
+          this.toast.error(error.message);
+        },
+      });
   }
 }
 
