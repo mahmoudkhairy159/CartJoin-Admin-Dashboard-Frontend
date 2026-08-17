@@ -1,5 +1,5 @@
 import { Injectable, inject } from '@angular/core';
-import { Observable, map, shareReplay } from 'rxjs';
+import { Observable, catchError, map, shareReplay, throwError } from 'rxjs';
 
 import { ApiClient } from '@core/api/api-client.service';
 import {
@@ -17,6 +17,10 @@ export class PermissionsApiService {
   catalogue(): Observable<readonly PermissionGroupView[]> {
     this.catalogueRequest$ ??= this.api.get<PermissionCatalogue>('permissions').pipe(
       map((catalogue) => toPermissionGroupViews(catalogue ?? {})),
+      catchError((error: unknown) => {
+        this.catalogueRequest$ = undefined;
+        return throwError(() => error);
+      }),
       shareReplay({ bufferSize: 1, refCount: false }),
     );
 

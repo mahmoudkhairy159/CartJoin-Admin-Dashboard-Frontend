@@ -1,0 +1,203 @@
+import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { provideNoopAnimations } from '@angular/platform-browser/animations';
+import { ActivatedRoute, convertToParamMap, provideRouter, Router } from '@angular/router';
+import { BehaviorSubject, Subject, of, throwError } from 'rxjs';
+
+import { SessionStore } from '@core/auth/session.store';
+import { PermissionKey } from '@core/authorization/permission-keys';
+import { Pagination } from '@core/models/paginated.model';
+import { RolePermissionType } from '@domain/enums/role-permission-type';
+import { Administrator } from '@domain/models/admin.model';
+import { Role } from '@domain/models/role.model';
+import { RolesApiService } from '@features/roles/services/roles-api.service';
+import { provideTranslateStub } from '../../../../../testing/translate.stub';
+import { RoleListComponent } from './role-list.component';
+
+describe('RoleListComponent', () => {
+  let fixture: ComponentFixture<RoleListComponent>;
+  let rolesApi: {
+    list: ReturnType<typeof vi.fn>;
+    destroy: ReturnType<typeof vi.fn>;
+  };
+  let queryParamMap$: BehaviorSubject<ReturnType<typeof convertToParamMap>>;
+
+  beforeEach(async () => {
+    queryParamMap$ = new BehaviorSubject(convertToParamMap({}));
+    rolesApi = {
+      list: vi.fn(() => of(page([]))),
+      destroy: vi.fn(() => of(undefined)),
+    };
+
+    await TestBed.configureTestingModule({
+      imports: [RoleListComponent],
+      providers: [
+        provideRouter([]),
+        provideNoopAnimations(),
+        provideTranslateStub(),
+        { provide: RolesApiService, useValue: rolesApi },
+        {
+          provide: ActivatedRoute,
+          useValue: {
+            queryParamMap: queryParamMap$.asObservable(),
+            snapshot: { queryParamMap: queryParamMap$.value },
+          },
+        },
+      ],
+    }).compileComponents();
+
+    TestBed.inject(SessionStore).setAdmin(adminWithPermissions(ROLE_PERMISSIONS));
+  });
+
+  it('renders loading while the first page is in flight', () => {
+    rolesApi.list.mockReturnValueOnce(new Subject());
+    fixture = TestBed.createComponent(RoleListComponent);
+    fixture.detectChanges();
+
+    expect(text()).toContain('roles.list.loading');
+  });
+
+  it('renders an empty state with create affordance when no roles exist', () => {
+    rolesApi.list.mockReturnValueOnce(of(page([])));
+    fixture = TestBed.createComponent(RoleListComponent);
+    fixture.detectChanges();
+
+    expect(text()).toContain('roles.list.empty.title');
+    expect(query('[data-testid="create-role"]')).not.toBeNull();
+  });
+
+  it('renders a distinct filtered-empty state with clear filters', () => {
+    queryParamMap$.next(convertToParamMap({ search: 'missing' }));
+    rolesApi.list.mockReturnValueOnce(of(page([], { total: 0 })));
+
+    fixture = TestBed.createComponent(RoleListComponent);
+    fixture.detectChanges();
+
+    expect(text()).toContain('roles.list.filteredEmpty.title');
+    expect(text()).toContain('roles.list.filteredEmpty.action');
+  });
+
+  it('renders error with retry and refetches when retry is clicked', () => {
+    rolesApi.list
+      .mockReturnValueOnce(throwError(() => ({ statusCode: 500, message: 'errors.server' })))
+      .mockReturnValueOnce(of(page([role(2)])));
+
+    fixture = TestBed.createComponent(RoleListComponent);
+    fixture.detectChanges();
+
+    expect(text()).toContain('roles.list.error.title');
+    buttonContaining('actions.retry')?.click();
+    fixture.detectChanges();
+
+    expect(rolesApi.list).toHaveBeenCalledTimes(2);
+  });
+
+  it('derives search from the URL and writes filter changes back with page reset', () => {
+    queryParamMap$.next(convertToParamMap({ search: 'manager', page: '3', per_page: '25' }));
+    fixture = TestBed.createComponent(RoleListComponent);
+    fixture.detectChanges();
+
+    expect(rolesApi.list).toHaveBeenCalledWith({ search: 'manager', page: 3, per_page: 25 });
+
+    const router = TestBed.inject(Router);
+    const navigate = vi.spyOn(router, 'navigate').mockResolvedValue(true);
+
+    fixture.componentInstance.applyFilters({ search: 'catalog' });
+
+    expect(navigate).toHaveBeenCalledWith([], {
+      relativeTo: TestBed.inject(ActivatedRoute),
+      queryParams: { search: 'catalog', page: 1 },
+      queryParamsHandling: 'merge',
+      replaceUrl: true,
+    });
+  });
+
+  it('gates create, edit, and delete controls by generated permissions', () => {
+    TestBed.inject(SessionStore).setAdmin(adminWithPermissions(['roles.show']));
+    rolesApi.list.mockReturnValueOnce(of(page([role(2)])));
+
+    fixture = TestBed.createComponent(RoleListComponent);
+    fixture.detectChanges();
+
+    expect(query('[data-testid="create-role"]')).toBeNull();
+    expect(query('[data-testid="edit-role-2"]')).toBeNull();
+    expect(query('[data-testid="delete-role-2"]')).toBeNull();
+    expect(query('[data-testid="role-detail-2"]')).not.toBeNull();
+  });
+
+  function query(selector: string): Element | null {
+    return fixture.nativeElement.querySelector(selector) as Element | null;
+  }
+
+  function text(): string {
+    return (fixture.nativeElement as HTMLElement).textContent ?? '';
+  }
+
+  function buttonContaining(label: string): HTMLButtonElement | null {
+    return (
+      Array.from((fixture.nativeElement as HTMLElement).querySelectorAll('button')).find((button) =>
+        button.textContent?.includes(label),
+      ) ?? null
+    );
+  }
+});
+
+const ROLE_PERMISSIONS = [
+  'roles.show',
+  'roles.create',
+  'roles.update',
+  'roles.destroy',
+] as const satisfies readonly PermissionKey[];
+
+function role(id: number, overrides: Partial<Role> = {}): Role {
+  return {
+    id,
+    name: `Role ${id}`,
+    description: null,
+    permission_type: RolePermissionType.CUSTOM,
+    permissions: ['roles.show'],
+    admins_count: 0,
+    ...overrides,
+  };
+}
+
+function page(items: Role[], overrides: Partial<Pagination> = {}) {
+  return {
+    items,
+    pagination: {
+      total: items.length,
+      per_page: 10,
+      current_page: 1,
+      last_page: 1,
+      from: items.length ? 1 : null,
+      to: items.length || null,
+      ...overrides,
+    },
+  };
+}
+
+function adminWithPermissions(permissions: readonly PermissionKey[]): Administrator {
+  return {
+    id: 1,
+    email: 'admin@example.com',
+    username: 'admin',
+    phone: '+201001001001',
+    birth_date: null,
+    name: 'Admin',
+    is_active: 1,
+    blocked: 0,
+    login_attempts: 0,
+    last_failed_login_at: null,
+    last_login_at: null,
+    image_url: null,
+    created_at: '2026-08-17T00:00:00.000000Z',
+    updated_at: '2026-08-17T00:00:00.000000Z',
+    role: {
+      id: 99,
+      name: 'Operator',
+      description: null,
+      permission_type: RolePermissionType.CUSTOM,
+      permissions: [...permissions],
+      admins_count: 1,
+    },
+  };
+}

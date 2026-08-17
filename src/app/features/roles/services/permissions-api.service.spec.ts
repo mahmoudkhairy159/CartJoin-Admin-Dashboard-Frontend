@@ -85,6 +85,46 @@ describe('PermissionsApiService', () => {
     http.expectNone(apiUrl('/permissions'));
     expect(results.length).toBe(2);
   });
+
+  it('clears the cached observable after an error so a later call can retry', () => {
+    const errors: unknown[] = [];
+    const results: unknown[] = [];
+
+    service.catalogue().subscribe({
+      next: (value) => results.push(value),
+      error: (error: unknown) => errors.push(error),
+    });
+
+    http.expectOne(apiUrl('/permissions')).flush(
+      { success: false, statusCode: 500, message: 'Server failed' },
+      { status: 500, statusText: 'Server Error' },
+    );
+
+    service.catalogue().subscribe((value) => results.push(value));
+
+    http.expectOne(apiUrl('/permissions')).flush({
+      success: true,
+      statusCode: 200,
+      data: {
+        roles: {
+          name: 'Roles',
+          sort: 10,
+          permissions: [{ key: ROLES_SHOW, name: 'Show roles' }],
+        },
+      },
+    });
+
+    expect(errors.length).toBe(1);
+    expect(results).toEqual([
+      [
+        {
+          slug: 'roles',
+          label: 'Roles',
+          permissions: [{ key: ROLES_SHOW, label: 'Show roles' }],
+        },
+      ],
+    ]);
+  });
 });
 
 const ADMINS_SHOW = 'admins.show' satisfies PermissionKey;

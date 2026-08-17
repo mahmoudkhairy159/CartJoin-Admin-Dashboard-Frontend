@@ -1,3 +1,4 @@
+import { HttpContext } from '@angular/common/http';
 import { Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
 
@@ -16,6 +17,10 @@ export interface RoleFormPayloadValue {
   ar: RoleTranslationPayload;
   permission_type: RolePermissionType;
   permissions?: readonly string[] | null;
+}
+
+export interface RoleWriteOptions {
+  context?: HttpContext;
 }
 
 @Injectable({ providedIn: 'root' })
@@ -44,16 +49,27 @@ export class RolesApiService extends CrudApiService<Role> {
     return this.api.get<RoleDetail>(`${this.resourcePath}/${id}`);
   }
 
-  override create(payload: RolePayload): Observable<Role | undefined>;
+  override create(payload: RolePayload, options?: RoleWriteOptions): Observable<Role | undefined>;
   override create(payload: Partial<Role> | FormData): Observable<Role | undefined>;
-  override create(payload: RolePayload | Partial<Role> | FormData): Observable<Role | undefined> {
-    return this.api.post<Role>(this.resourcePath, payload);
+  override create(
+    payload: RolePayload | Partial<Role> | FormData,
+    options: RoleWriteOptions = {},
+  ): Observable<Role | undefined> {
+    return this.api.post<Role>(this.resourcePath, payload, options);
   }
 
-  override update(id: number, payload: RolePayload): Observable<Role | undefined>;
+  override update(
+    id: number,
+    payload: RolePayload,
+    options?: RoleWriteOptions,
+  ): Observable<Role | undefined>;
   override update(id: number, payload: Partial<Role>): Observable<Role | undefined>;
-  override update(id: number, payload: RolePayload | Partial<Role>): Observable<Role | undefined> {
-    return super.update(id, payload as unknown as Partial<Role>);
+  override update(
+    id: number,
+    payload: RolePayload | Partial<Role>,
+    options: RoleWriteOptions = {},
+  ): Observable<Role | undefined> {
+    return this.api.put<Role>(`${this.resourcePath}/${id}`, payload, options);
   }
 
   toRolePayload(value: RoleFormPayloadValue): RolePayload {
