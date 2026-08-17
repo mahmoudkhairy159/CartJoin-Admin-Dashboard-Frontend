@@ -4,6 +4,7 @@ import { DestroyRef, Injectable, computed, inject, signal } from '@angular/core'
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { TranslateService } from '@ngx-translate/core';
 
+import { PAGE_RELOADER } from '@core/platform/page-reloader';
 import { PreferenceStorage } from '@core/preferences/preference.storage';
 
 export type AppLanguage = 'en' | 'ar';
@@ -17,6 +18,7 @@ export class I18nService {
   private readonly preferences = inject(PreferenceStorage);
   private readonly document = inject(DOCUMENT);
   private readonly directionality = inject(Directionality);
+  private readonly reloadPage = inject(PAGE_RELOADER);
   private readonly destroyRef = inject(DestroyRef);
   private readonly languageSignal = signal<AppLanguage>(
     normalizeLanguage(this.preferences.read<string>('language', 'en')),
@@ -39,9 +41,26 @@ export class I18nService {
     this.applyLanguage(this.languageSignal());
   }
 
+  /**
+   * Switching language reloads the document.
+   *
+   * `Accept-Language` is applied per request by the locale interceptor, so it
+   * only affects calls made *after* the switch — everything already on screen
+   * (list rows, enum labels, server-side validation messages) stays in the old
+   * language until it is refetched. Reloading is what makes the whole surface
+   * agree, and it is safe because the credential lives in `localStorage`.
+   *
+   * Note this discards unsaved form input; the router's unsaved-changes guard
+   * cannot see a document reload.
+   */
   use(language: AppLanguage): void {
+    if (language === this.languageSignal()) {
+      return;
+    }
+
     this.languageSignal.set(language);
     this.applyLanguage(language);
+    this.reloadPage();
   }
 
   instant(key: string): string {
