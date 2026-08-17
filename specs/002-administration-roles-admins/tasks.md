@@ -151,8 +151,8 @@ changing the password, and delete one.
 
 - [X] T043 [P] [US2] Write `src/app/features/admins/services/admins-api.service.spec.ts` asserting every path and verb against `Modules/Admin/routes/admin-api.php:41-58` per contracts/admins-api.md, including **`PUT admins/{id}`** for a JSON update
 - [X] T044 [P] [US2] Extend that spec: an image-carrying update posts to `admins/{id}` as `FormData` containing **`_method=PUT`**; an update payload **never contains `username`**; `isActive`/`blocked` serialize as `1`/`0` and never `true`/`false`; empty filters are omitted from the query string
-- [ ] T045 [P] [US2] Write `src/app/features/admins/pages/admin-list/admin-list.component.spec.ts` covering loading, empty, filtered-empty, error+retry, all four URL-driven filters, page reset on filter change, and permission-gated actions
-- [ ] T046 [P] [US2] Write `src/app/features/admins/pages/admin-form/admin-form.component.spec.ts` covering name min 6, E.164 phone, password policy, optional password on edit, absent username field on edit, blank username omitted on create, and 422 mapping onto `email`/`phone`
+- [X] T045 [P] [US2] Write `src/app/features/admins/pages/admin-list/admin-list.component.spec.ts` covering loading, empty, filtered-empty, error+retry, all four URL-driven filters, page reset on filter change, and permission-gated actions
+- [X] T046 [P] [US2] Write `src/app/features/admins/pages/admin-form/admin-form.component.spec.ts` covering name min 6, E.164 phone, password policy, optional password on edit, absent username field on edit, blank username omitted on create, and 422 mapping onto `email`/`phone`
 - [X] T047 [P] [US2] Write `src/app/shared/components/entity-select/entity-select.component.spec.ts` covering option loading from a `/list-dropdown` source, search filtering, and required-field integration
 
 ### Implementation for User Story 2
@@ -163,16 +163,16 @@ changing the password, and delete one.
 - [X] T051 [US2] Implement `AdminsApiService` extending `CrudApiService<Administrator>` in `src/app/features/admins/services/admins-api.service.ts` with `resourcePath = 'admins'`, `list()` typed to `Paginated<AdministratorListItem>`, and `listDropdown()`; make T043 pass
 - [X] T052 [US2] Add `update()` transport selection to `admins-api.service.ts`: plain `PUT` with JSON when no image, `updateMultipart()` (`POST` + `_method=PUT`) when an image is attached, and strip `username` from every update payload; make T044 pass
 - [X] T053 [US2] Build `EntitySelectComponent` in `src/app/shared/components/entity-select/entity-select.component.ts` — autocomplete over a `Paginated<DropdownOption>` source, requesting `per_page=100` and passing `search` server-side; make T047 pass
-- [ ] T054 [US2] Implement `AdminListComponent` in `src/app/features/admins/pages/admin-list/admin-list.component.ts` with `DataTableComponent` + `FilterBarComponent`; columns identity (avatar + name + username) / email / phone / role / active chip / blocked chip / **`created_at`** / actions. **`last_login_at` is not available on the list response** — plan.md D-1; make T045 pass
-- [ ] T055 [US2] Wire all four filters plus `page`/`per_page` into the URL in `admin-list.component.ts` via `shared/utils/list-query.ts`, resetting `page` to 1 on any filter change, with `replaceUrl: true` on search input
-- [ ] T056 [US2] Implement `AdminFormComponent` in `src/app/features/admins/pages/admin-form/admin-form.component.ts` reusing `adminNameValidators`, `adminEmailValidators`, `adminPhoneValidators`, `adminPasswordValidators`, `optionalAdminBirthDateValidators`, and `adminUsernameValidators`; `is_active`/`blocked` as explicit `0|1` controls; role via `EntitySelectComponent`; make T046 pass
-- [ ] T057 [US2] Add create/edit mode differences to `admin-form.component.ts`: username rendered on create only and **omitted from the payload when blank**; password required on create, optional on edit with both password fields omitted when empty
-- [ ] T058 [US2] Integrate `AvatarFieldComponent` and `validateAdminAvatar()` into `admin-form.component.ts`, rejecting bad type or size **before any request is made** (`ADMIN_AVATAR_MAX_BYTES = 5000 * 1024`)
-- [ ] T059 [US2] Implement `AdminDetailComponent` in `src/app/features/admins/pages/admin-detail/admin-detail.component.ts` showing identity, contact, role, active/blocked chips, and sign-in history (`last_login_at`, `login_attempts`, `last_failed_login_at` — detail-only fields); not-found state on 404
-- [ ] T060 [US2] Add delete with `ConfirmDialogComponent` to the admins list and detail, gated by `admins.destroy`
-- [ ] T061 [US2] Create `src/app/features/admins/admins.routes.ts` with `''`, `'new'`, `':id'`, `':id/edit'`, each carrying `data.permission`, `data.breadcrumb`, and `canDeactivate: [unsavedChangesGuard]` on the form routes
-- [ ] T062 [US2] Add the **Admins** child to the Administration group in `src/app/layout/navigation/nav.config.ts` using the generated `admins.show` key
-- [ ] T063 [P] [US2] Add all `admins.*` copy to `public/i18n/en.json` and `public/i18n/ar.json`
+- [X] T054 [US2] Implement `AdminListComponent` in `src/app/features/admins/pages/admin-list/admin-list.component.ts` with `DataTableComponent` + `FilterBarComponent`; columns identity (avatar + name + username) / email / phone / role / active chip / blocked chip / **`created_at`** / actions. **`last_login_at` is not available on the list response** — plan.md D-1; make T045 pass
+- [X] T055 [US2] Wire all four filters plus `page`/`per_page` into the URL in `admin-list.component.ts` via `shared/utils/list-query.ts`, resetting `page` to 1 on any filter change, with `replaceUrl: true` on search input
+- [X] T056 [US2] Implement `AdminFormComponent` in `src/app/features/admins/pages/admin-form/admin-form.component.ts` reusing `adminNameValidators`, `adminEmailValidators`, `adminPhoneValidators`, `adminPasswordValidators`, `optionalAdminBirthDateValidators`, and `adminUsernameValidators`; `is_active`/`blocked` as explicit `0|1` controls; role via `EntitySelectComponent`; make T046 pass
+- [X] T057 [US2] Add create/edit mode differences to `admin-form.component.ts`: username rendered on create only and **omitted from the payload when blank**; password required on create, optional on edit with both password fields omitted when empty
+- [X] T058 [US2] Integrate `AvatarFieldComponent` and `validateAdminAvatar()` into `admin-form.component.ts`, rejecting bad type or size **before any request is made** (`ADMIN_AVATAR_MAX_BYTES = 5000 * 1024`)
+- [X] T059 [US2] Implement `AdminDetailComponent` in `src/app/features/admins/pages/admin-detail/admin-detail.component.ts` showing identity, contact, role, active/blocked chips, and sign-in history (`last_login_at`, `login_attempts`, `last_failed_login_at` — detail-only fields); not-found state on 404
+- [X] T060 [US2] Add delete with `ConfirmDialogComponent` to the admins list and detail, gated by `admins.destroy`
+- [X] T061 [US2] Create `src/app/features/admins/admins.routes.ts` with `''`, `'new'`, `':id'`, `':id/edit'`, each carrying `data.permission`, `data.breadcrumb`, and `canDeactivate: [unsavedChangesGuard]` on the form routes
+- [X] T062 [US2] Add the **Admins** child to the Administration group in `src/app/layout/navigation/nav.config.ts` using the generated `admins.show` key
+- [X] T063 [P] [US2] Add all `admins.*` copy to `public/i18n/en.json` and `public/i18n/ar.json`
 
 **Checkpoint**: Roles and Admins CRUD both work independently. Core MVP complete.
 
@@ -426,3 +426,4 @@ cleanly — US4 and US6 both touch `admin-list.component.ts`, so sequence those 
   implementation is expected
 - Never edit `Laravel-Multitenancy-Ecommerce-Single-DB/` or
   `tagus-angular-material-design-admin-dashboard-template/` — both are read-only references
+- Accepted test gap: this feature ships no automated integration/E2E layer because its navigation and permission-gating flows are provable at component level; manual quickstart run T115 is the compensating check

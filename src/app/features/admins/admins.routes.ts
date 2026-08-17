@@ -1,3 +1,55 @@
 import { Routes } from '@angular/router';
 
-export const adminsRoutes: Routes = [];
+import { PermissionKey } from '@core/authorization/permission-keys';
+import { unsavedChangesGuard } from '@core/guards/unsaved-changes.guard';
+
+const adminsShowPermission = 'admins.show' satisfies PermissionKey;
+const adminsCreatePermission = 'admins.create' satisfies PermissionKey;
+const adminsUpdatePermission = 'admins.update' satisfies PermissionKey;
+
+export const adminsRoutes: Routes = [
+  {
+    path: '',
+    loadComponent: () =>
+      import('./pages/admin-list/admin-list.component').then((module) => module.AdminListComponent),
+    data: {
+      permission: adminsShowPermission,
+      title: 'admins.list.title',
+      breadcrumb: 'admins.title',
+    },
+  },
+  {
+    path: 'new',
+    loadComponent: () =>
+      import('./pages/admin-form/admin-form.component').then((module) => module.AdminFormComponent),
+    canDeactivate: [unsavedChangesGuard],
+    data: {
+      permission: adminsCreatePermission,
+      title: 'admins.form.createTitle',
+      breadcrumb: 'admins.form.createTitle',
+    },
+  },
+  {
+    path: ':id',
+    loadComponent: () =>
+      import('./pages/admin-detail/admin-detail.component').then(
+        (module) => module.AdminDetailComponent,
+      ),
+    data: {
+      permission: adminsShowPermission,
+      title: 'admins.detail.title',
+      breadcrumb: 'admins.detail.title',
+    },
+  },
+  {
+    path: ':id/edit',
+    loadComponent: () =>
+      import('./pages/admin-form/admin-form.component').then((module) => module.AdminFormComponent),
+    canDeactivate: [unsavedChangesGuard],
+    data: {
+      permission: adminsUpdatePermission,
+      title: 'admins.form.editTitle',
+      breadcrumb: 'admins.form.editTitle',
+    },
+  },
+];

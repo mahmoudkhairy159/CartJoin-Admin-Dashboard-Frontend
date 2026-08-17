@@ -113,6 +113,7 @@
     "dashboard": "Dashboard",
     "administration": "Administration",
     "roles": "Roles",
+    "admins": "Admins",
     "footer": "Wardlin Admin",
     "language": "Language",
     "primary": "Primary navigation",
@@ -301,6 +302,115 @@
     "title": "Roles"
   },
   "admins": {
+    "actions": {
+      "backToList": "Back to admins",
+      "cancel": "Cancel",
+      "create": "Create admin",
+      "delete": "Delete",
+      "edit": "Edit",
+      "save": "Save admin",
+      "update": "Update admin",
+      "view": "View"
+    },
+    "delete": {
+      "body": "This administrator will be deleted if the platform allows it.",
+      "success": "Administrator deleted.",
+      "title": "Delete administrator?"
+    },
+    "detail": {
+      "emptyValue": "Not recorded",
+      "error": {
+        "title": "Unable to load administrator"
+      },
+      "fields": {
+        "active": "Active",
+        "birthDate": "Birth date",
+        "blocked": "Blocked",
+        "createdAt": "Created at",
+        "email": "Email",
+        "phone": "Phone",
+        "role": "Role",
+        "updatedAt": "Updated at"
+      },
+      "loading": "Loading administrator…",
+      "notFound": {
+        "description": "This administrator no longer exists or the address is incorrect.",
+        "title": "Administrator not found"
+      },
+      "signIn": {
+        "lastFailedLogin": "Last failed sign-in",
+        "lastLogin": "Last sign-in",
+        "loginAttempts": "Failed attempts",
+        "title": "Sign-in history"
+      },
+      "subtitle": "Review contact, role, status, and sign-in history.",
+      "title": "Administrator details"
+    },
+    "filters": {
+      "active": "Active state",
+      "blocked": "Blocked state",
+      "role": "Role"
+    },
+    "form": {
+      "created": "Administrator created.",
+      "createTitle": "Create administrator",
+      "editTitle": "Edit administrator",
+      "error": {
+        "title": "Unable to load administrator form"
+      },
+      "fields": {
+        "active": "Active",
+        "birthDate": "Birth date",
+        "blocked": "Blocked",
+        "email": "Email",
+        "name": "Name",
+        "newPassword": "New password",
+        "password": "Password",
+        "passwordConfirmation": "Confirm password",
+        "phone": "Phone",
+        "role": "Role",
+        "username": "Username"
+      },
+      "loading": "Loading administrator form…",
+      "placeholders": {
+        "role": "Search roles"
+      },
+      "subtitle": "Assign a role and manage account details for a platform operator.",
+      "updated": "Administrator updated."
+    },
+    "list": {
+      "actions": "Administrator actions",
+      "columns": {
+        "active": "Active",
+        "blocked": "Blocked",
+        "createdAt": "Created at",
+        "email": "Email",
+        "identity": "Identity",
+        "phone": "Phone",
+        "role": "Role"
+      },
+      "empty": {
+        "description": "Create the first administrator to delegate platform operation.",
+        "title": "No administrators yet"
+      },
+      "error": {
+        "title": "Unable to load administrators"
+      },
+      "filteredEmpty": {
+        "action": "Clear filters",
+        "description": "No administrator matches the current filters.",
+        "title": "No matching administrators"
+      },
+      "loading": "Loading administrators…",
+      "subtitle": "Manage platform operators, roles, and access status.",
+      "title": "Admins"
+    },
+    "status": {
+      "active": "Active",
+      "blocked": "Blocked",
+      "inactive": "Inactive",
+      "notBlocked": "Not blocked"
+    },
     "title": "Admins"
   },
   "table": {},

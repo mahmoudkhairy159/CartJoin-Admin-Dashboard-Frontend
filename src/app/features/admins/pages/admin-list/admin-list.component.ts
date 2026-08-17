@@ -1,0 +1,549 @@
+import { Component, DestroyRef, computed, inject, signal } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { MatButtonModule } from '@angular/material/button';
+import { MatDialog } from '@angular/material/dialog';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
+import { TranslatePipe } from '@ngx-translate/core';
+import { filter, switchMap } from 'rxjs';
+
+import { HasPermissionDirective } from '@core/authorization/has-permission.directive';
+import { PermissionKey } from '@core/authorization/permission-keys';
+import { PermissionService } from '@core/authorization/permission.service';
+import { SessionStore } from '@core/auth/session.store';
+import { I18nService } from '@core/i18n/i18n.service';
+import { ApiError } from '@core/models/api-error.model';
+import { Paginated } from '@core/models/paginated.model';
+import { ToastService } from '@core/notifications/toast.service';
+import { AdministratorListItem } from '@domain/models/admin.model';
+import { DropdownOption } from '@domain/models/dropdown-option.model';
+import {
+  ConfirmDialogComponent,
+  ConfirmDialogData,
+} from '@shared/components/confirm-dialog/confirm-dialog.component';
+import { DataTableComponent, DataTableColumn } from '@shared/components/data-table/data-table.component';
+import { EmptyStateComponent } from '@shared/components/empty-state/empty-state.component';
+import { ErrorStateComponent } from '@shared/components/error-state/error-state.component';
+import {
+  FilterBarComponent,
+  FilterBarQuery,
+  FilterDefinition,
+} from '@shared/components/filter-bar/filter-bar.component';
+import { ListQuery, readListQuery, toListQueryParams } from '@shared/utils/list-query';
+import { RolesApiService } from '@features/roles/services/roles-api.service';
+import { AdminsApiService } from '../../services/admins-api.service';
+
+const ADMINS_SHOW_PERMISSION = 'admins.show' satisfies PermissionKey;
+const ADMINS_CREATE_PERMISSION = 'admins.create' satisfies PermissionKey;
+const ADMINS_UPDATE_PERMISSION = 'admins.update' satisfies PermissionKey;
+const ADMINS_DESTROY_PERMISSION = 'admins.destroy' satisfies PermissionKey;
+
+type ListStatus = 'loading' | 'ready' | 'error';
+
+@Component({
+  selector: 'app-admin-list',
+  standalone: true,
+  imports: [
+    RouterLink,
+    TranslatePipe,
+    MatButtonModule,
+    HasPermissionDirective,
+    DataTableComponent,
+    EmptyStateComponent,
+    ErrorStateComponent,
+    FilterBarComponent,
+  ],
+  template: `
+    <section class="app-panel tagus-card admins-list">
+      <header class="admins-list__header">
+        <div>
+          <h1>{{ 'admins.list.title' | translate }}</h1>
+          <p class="app-muted">{{ 'admins.list.subtitle' | translate }}</p>
+        </div>
+
+        <a
+          *appHasPermission="adminsCreatePermission"
+          data-testid="create-admin"
+          mat-flat-button
+          color="primary"
+          routerLink="/admins/new"
+        >
+          {{ 'admins.actions.create' | translate }}
+        </a>
+      </header>
+
+      <div class="app-panel__body admins-list__body">
+        <app-filter-bar
+          [searchLabel]="'filters.search' | translate"
+          [clearLabel]="'filters.clearAll' | translate"
+          [filters]="filterDefinitions()"
+          [initialQuery]="filterQuery()"
+          (queryChange)="applyFilters($event)"
+        />
+
+        @if (status() === 'loading') {
+          <p class="admins-list__loading" role="status">{{ 'admins.list.loading' | translate }}</p>
+        } @else if (status() === 'error') {
+          <app-error-state
+            [title]="'admins.list.error.title' | translate"
+            [message]="errorMessage() | translate"
+            [retryLabel]="'actions.retry' | translate"
+            (retry)="retry()"
+          />
+        } @else if (page(); as adminsPage) {
+          @if (adminsPage.items.length > 0) {
+            <app-data-table
+              [columns]="columns()"
+              [data]="adminsPage"
+              (pageChange)="applyPage($event)"
+            />
+
+            <div class="admins-list__actions" [attr.aria-label]="'admins.list.actions' | translate">
+              @for (admin of adminsPage.items; track admin.id) {
+                <div class="admins-list__action-row">
+                  <span class="admins-list__identity">
+                    @if (admin.image_url; as imageUrl) {
+                      <img [src]="imageUrl" alt="" />
+                    } @else {
+                      <span class="admins-list__avatar" aria-hidden="true">{{ initials(admin.name) }}</span>
+                    }
+                    <span>
+                      <span class="admins-list__name">{{ admin.name }}</span>
+                      <span class="app-muted">{{ admin.username }}</span>
+                    </span>
+                  </span>
+                  <span class="admins-list__action-buttons">
+                    <a
+                      *appHasPermission="adminsShowPermission"
+                      [attr.data-testid]="'admin-detail-' + admin.id"
+                      mat-button
+                      [routerLink]="['/admins', admin.id]"
+                    >
+                      {{ 'admins.actions.view' | translate }}
+                    </a>
+                    <a
+                      *appHasPermission="adminsUpdatePermission"
+                      [attr.data-testid]="'edit-admin-' + admin.id"
+                      mat-button
+                      [routerLink]="['/admins', admin.id, 'edit']"
+                    >
+                      {{ 'admins.actions.edit' | translate }}
+                    </a>
+                    <button
+                      *appHasPermission="adminsDestroyPermission"
+                      [attr.data-testid]="'delete-admin-' + admin.id"
+                      mat-button
+                      color="warn"
+                      type="button"
+                      (click)="confirmDelete(admin)"
+                    >
+                      {{ 'admins.actions.delete' | translate }}
+                    </button>
+                  </span>
+                </div>
+              }
+            </div>
+          } @else if (isFiltered()) {
+            <app-empty-state
+              icon="ri-filter-off-line"
+              [title]="'admins.list.filteredEmpty.title' | translate"
+              [description]="'admins.list.filteredEmpty.description' | translate"
+              [actionLabel]="'admins.list.filteredEmpty.action' | translate"
+              (action)="clearFilters()"
+            />
+          } @else {
+            <app-empty-state
+              icon="ri-admin-line"
+              [title]="'admins.list.empty.title' | translate"
+              [description]="'admins.list.empty.description' | translate"
+              [actionLabel]="emptyActionLabel()"
+              (action)="goToCreate()"
+            />
+          }
+        }
+      </div>
+    </section>
+  `,
+  styles: `
+    .admins-list__header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: var(--app-space-4);
+      padding: var(--app-space-5) var(--app-space-6);
+      border-block-end: 1px solid var(--app-color-border);
+    }
+
+    h1 {
+      margin: 0;
+      font-size: 1.25rem;
+      font-weight: 700;
+    }
+
+    .admins-list__header p {
+      margin: 6px 0 0;
+    }
+
+    .admins-list__body {
+      display: grid;
+      gap: var(--app-space-5);
+    }
+
+    .admins-list__loading {
+      margin: 0;
+      padding: var(--app-space-8);
+      color: var(--app-color-muted);
+      text-align: center;
+    }
+
+    .admins-list__actions {
+      display: grid;
+      gap: var(--app-space-2);
+    }
+
+    .admins-list__action-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--app-space-3);
+      padding: var(--app-space-3);
+      border: 1px solid var(--app-color-border);
+      border-radius: var(--app-radius-sm);
+    }
+
+    .admins-list__identity,
+    .admins-list__action-buttons {
+      display: flex;
+      align-items: center;
+      gap: var(--app-space-2);
+    }
+
+    .admins-list__identity img,
+    .admins-list__avatar {
+      width: 36px;
+      height: 36px;
+      flex: 0 0 auto;
+      border-radius: 50%;
+    }
+
+    .admins-list__identity img {
+      object-fit: cover;
+    }
+
+    .admins-list__avatar {
+      display: grid;
+      place-items: center;
+      color: var(--app-color-muted);
+      background: var(--app-color-surface-muted);
+      border: 1px solid var(--app-color-border);
+      font-weight: 700;
+    }
+
+    .admins-list__name {
+      display: block;
+      font-weight: 700;
+    }
+
+    .admins-list__action-buttons {
+      flex-wrap: wrap;
+      justify-content: flex-end;
+    }
+
+    @media (max-width: 767px) {
+      .admins-list__header,
+      .admins-list__action-row {
+        display: grid;
+      }
+
+      .admins-list__action-buttons {
+        justify-content: flex-start;
+      }
+    }
+  `,
+})
+export class AdminListComponent {
+  private readonly adminsApi = inject(AdminsApiService);
+  private readonly rolesApi = inject(RolesApiService);
+  private readonly route = inject(ActivatedRoute);
+  private readonly router = inject(Router);
+  private readonly dialog = inject(MatDialog);
+  private readonly toast = inject(ToastService);
+  private readonly i18n = inject(I18nService);
+  private readonly permissions = inject(PermissionService);
+  private readonly session = inject(SessionStore);
+  private readonly destroyRef = inject(DestroyRef);
+  private recoveringPage = false;
+
+  readonly adminsShowPermission = ADMINS_SHOW_PERMISSION;
+  readonly adminsCreatePermission = ADMINS_CREATE_PERMISSION;
+  readonly adminsUpdatePermission = ADMINS_UPDATE_PERMISSION;
+  readonly adminsDestroyPermission = ADMINS_DESTROY_PERMISSION;
+
+  readonly query = signal<ListQuery>({});
+  readonly status = signal<ListStatus>('loading');
+  readonly page = signal<Paginated<AdministratorListItem> | null>(null);
+  readonly roleOptions = signal<readonly DropdownOption[]>([]);
+  readonly errorMessage = signal('errors.generic');
+
+  readonly filterQuery = computed<FilterBarQuery>(() => {
+    const query = this.query();
+    return {
+      search: query.search,
+      isActive: query.isActive,
+      roleId: query.roleId,
+      blocked: query.blocked,
+    };
+  });
+  readonly isFiltered = computed(() => {
+    const query = this.query();
+    return Boolean(query.search || query.isActive !== undefined || query.roleId || query.blocked !== undefined);
+  });
+  readonly emptyActionLabel = computed(() =>
+    this.permissions.has(this.session.admin()?.role, this.adminsCreatePermission)
+      ? this.i18n.instant('admins.actions.create')
+      : null,
+  );
+  readonly filterDefinitions = computed<readonly FilterDefinition[]>(() => {
+    this.i18n.catalogueVersion();
+    return [
+      {
+        key: 'isActive',
+        label: this.i18n.instant('admins.filters.active'),
+        options: [
+          { label: this.i18n.instant('admins.status.active'), value: 1 },
+          { label: this.i18n.instant('admins.status.inactive'), value: 0 },
+        ],
+      },
+      {
+        key: 'roleId',
+        label: this.i18n.instant('admins.filters.role'),
+        options: this.roleOptions().map((role) => ({ label: role.name, value: role.id })),
+      },
+      {
+        key: 'blocked',
+        label: this.i18n.instant('admins.filters.blocked'),
+        options: [
+          { label: this.i18n.instant('admins.status.blocked'), value: 1 },
+          { label: this.i18n.instant('admins.status.notBlocked'), value: 0 },
+        ],
+      },
+    ];
+  });
+  readonly columns = computed<readonly DataTableColumn<AdministratorListItem>[]>(() => {
+    this.i18n.catalogueVersion();
+    return [
+      {
+        key: 'identity',
+        header: this.i18n.instant('admins.list.columns.identity'),
+        cell: (admin) => `${admin.name} (${admin.username})`,
+      },
+      { key: 'email', header: this.i18n.instant('admins.list.columns.email') },
+      { key: 'phone', header: this.i18n.instant('admins.list.columns.phone') },
+      {
+        key: 'role',
+        header: this.i18n.instant('admins.list.columns.role'),
+        cell: (admin) => admin.role.name,
+      },
+      {
+        key: 'is_active',
+        header: this.i18n.instant('admins.list.columns.active'),
+        cell: (admin) => this.activeLabel(admin.is_active),
+      },
+      {
+        key: 'blocked',
+        header: this.i18n.instant('admins.list.columns.blocked'),
+        cell: (admin) => this.blockedLabel(admin.blocked),
+      },
+      {
+        key: 'created_at',
+        header: this.i18n.instant('admins.list.columns.createdAt'),
+        cell: (admin) => admin.created_at,
+      },
+    ];
+  });
+
+  constructor() {
+    this.loadRoleOptions();
+    this.route.queryParamMap.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((params) => {
+      const query = readListQuery(params);
+      this.query.set(query);
+      this.load(query);
+    });
+  }
+
+  applyFilters(query: FilterBarQuery): void {
+    const next: ListQuery = {
+      search: stringValue(query['search']),
+      isActive: zeroOrOneValue(query['isActive']),
+      roleId: positiveNumberValue(query['roleId']),
+      blocked: zeroOrOneValue(query['blocked']),
+      page: 1,
+    };
+    const params = toListQueryParams(next);
+
+    void this.router.navigate([], {
+      relativeTo: this.route,
+      queryParams: {
+        search: params['search'] ?? null,
+        isActive: params['isActive'] ?? null,
+        roleId: params['roleId'] ?? null,
+        blocked: params['blocked'] ?? null,
+        page: 1,
+      },
+      queryParamsHandling: 'merge',
+      replaceUrl: true,
+    });
+  }
+
+  applyPage(event: { page: number; per_page: number }): void {
+    void this.router.navigate([], {
+      relativeTo: this.route,
+      queryParams: toListQueryParams({ page: event.page, per_page: event.per_page }),
+      queryParamsHandling: 'merge',
+      replaceUrl: true,
+    });
+  }
+
+  clearFilters(): void {
+    void this.router.navigate([], {
+      relativeTo: this.route,
+      queryParams: { search: null, isActive: null, roleId: null, blocked: null, page: null },
+      queryParamsHandling: 'merge',
+      replaceUrl: true,
+    });
+  }
+
+  goToCreate(): void {
+    void this.router.navigate(['/admins/new']);
+  }
+
+  retry(): void {
+    this.load(this.query());
+  }
+
+  confirmDelete(admin: AdministratorListItem): void {
+    this.dialog
+      .open<ConfirmDialogComponent, ConfirmDialogData, boolean>(ConfirmDialogComponent, {
+        data: {
+          title: 'admins.delete.title',
+          body: 'admins.delete.body',
+          confirmLabel: 'admins.actions.delete',
+          destructive: true,
+        },
+      })
+      .afterClosed()
+      .pipe(
+        filter((confirmed) => confirmed === true),
+        switchMap(() => this.adminsApi.destroy(admin.id)),
+        takeUntilDestroyed(this.destroyRef),
+      )
+      .subscribe({
+        next: () => {
+          this.toast.success('admins.delete.success');
+          this.load(this.query());
+        },
+        error: (error: ApiError) => this.toast.error(error.message),
+      });
+  }
+
+  initials(name: string): string {
+    const initials = name
+      .trim()
+      .split(/\s+/)
+      .slice(0, 2)
+      .map((part) => part[0]?.toUpperCase() ?? '')
+      .join('');
+    return initials || '?';
+  }
+
+  private load(query: ListQuery): void {
+    this.status.set('loading');
+    this.adminsApi
+      .list(query)
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: (page) => {
+          const nextPage = page ?? emptyPage(query);
+          if (this.recoverOutOfRangePage(nextPage)) {
+            return;
+          }
+          this.recoveringPage = false;
+          this.page.set(nextPage);
+          this.status.set('ready');
+        },
+        error: (error: ApiError) => {
+          this.errorMessage.set(error.message || 'errors.generic');
+          this.status.set('error');
+        },
+      });
+  }
+
+  private loadRoleOptions(): void {
+    this.rolesApi
+      .listDropdown()
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: (page) => this.roleOptions.set(page?.items ?? []),
+        error: () => this.roleOptions.set([]),
+      });
+  }
+
+  private recoverOutOfRangePage(page: Paginated<AdministratorListItem>): boolean {
+    const currentQuery = this.query();
+    if (
+      this.recoveringPage ||
+      page.pagination.current_page <= page.pagination.last_page ||
+      !currentQuery.page
+    ) {
+      return false;
+    }
+
+    this.recoveringPage = true;
+    const targetPage = page.pagination.total === 0 ? null : Math.max(page.pagination.last_page, 1);
+    void this.router.navigate([], {
+      relativeTo: this.route,
+      queryParams: { page: targetPage },
+      queryParamsHandling: 'merge',
+      replaceUrl: true,
+    });
+    return true;
+  }
+
+  private activeLabel(value: 0 | 1): string {
+    return value === 1
+      ? this.i18n.instant('admins.status.active')
+      : this.i18n.instant('admins.status.inactive');
+  }
+
+  private blockedLabel(value: 0 | 1): string {
+    return value === 1
+      ? this.i18n.instant('admins.status.blocked')
+      : this.i18n.instant('admins.status.notBlocked');
+  }
+}
+
+function stringValue(value: unknown): string | undefined {
+  return typeof value === 'string' && value.trim() ? value.trim() : undefined;
+}
+
+function positiveNumberValue(value: unknown): number | undefined {
+  const parsed = typeof value === 'number' ? value : Number(value);
+  return Number.isInteger(parsed) && parsed > 0 ? parsed : undefined;
+}
+
+function zeroOrOneValue(value: unknown): 0 | 1 | undefined {
+  return value === 0 || value === '0' ? 0 : value === 1 || value === '1' ? 1 : undefined;
+}
+
+function emptyPage(query: ListQuery): Paginated<AdministratorListItem> {
+  return {
+    items: [],
+    pagination: {
+      total: 0,
+      per_page: query.per_page ?? 10,
+      current_page: query.page ?? 1,
+      last_page: 1,
+      from: null,
+      to: null,
+    },
+  };
+}

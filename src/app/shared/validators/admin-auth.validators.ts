@@ -1,4 +1,4 @@
-import { Validators } from '@angular/forms';
+import { AbstractControl, ValidationErrors, ValidatorFn, Validators } from '@angular/forms';
 
 import { phoneE164Validator } from './phone-e164.validator';
 import { passwordPolicyValidator } from './password-policy.validator';
@@ -74,6 +74,10 @@ export function adminUsernameValidators() {
   return adminNameValidators();
 }
 
+export function optionalAdminUsernameValidators(): ValidatorFn[] {
+  return [optionalTrimmedTextLengthValidator(ADMIN_NAME_MIN_LENGTH, ADMIN_TEXT_MAX_LENGTH)];
+}
+
 export function adminEmailValidators() {
   return [Validators.required, Validators.email];
 }
@@ -117,3 +121,34 @@ export function validateAdminImportFile(file: File): AdminImportFileValidationEr
 }
 
 type AdminImportExtension = (typeof ADMIN_IMPORT_EXTENSIONS)[number];
+
+function optionalTrimmedTextLengthValidator(minLength: number, maxLength: number): ValidatorFn {
+  return (control: AbstractControl): ValidationErrors | null => {
+    const rawValue = control.value;
+    const value = typeof rawValue === 'string' ? rawValue.trim() : '';
+
+    if (!value) {
+      return null;
+    }
+
+    if (value.length < minLength) {
+      return {
+        minlength: {
+          requiredLength: minLength,
+          actualLength: value.length,
+        },
+      };
+    }
+
+    if (value.length > maxLength) {
+      return {
+        maxlength: {
+          requiredLength: maxLength,
+          actualLength: value.length,
+        },
+      };
+    }
+
+    return null;
+  };
+}

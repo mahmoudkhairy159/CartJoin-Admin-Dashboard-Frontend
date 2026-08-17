@@ -9,6 +9,7 @@ import {
   adminPasswordValidators,
   adminPhoneValidators,
   loginIdentityValidators,
+  optionalAdminUsernameValidators,
   recoveryCodeValidators,
   recoveryEmailValidators,
   validateAdminAvatar,
@@ -48,6 +49,24 @@ describe('admin auth validator bundles', () => {
     expect(name.hasError('minlength')).toBe(true);
     expect(email.hasError('email')).toBe(true);
     expect(phone.hasError('e164')).toBe(true);
+  });
+
+  it('allows an omitted optional admin username', () => {
+    expect(control('', optionalAdminUsernameValidators()).valid).toBe(true);
+  });
+
+  it('allows a whitespace-only optional admin username', () => {
+    expect(control('   ', optionalAdminUsernameValidators()).valid).toBe(true);
+  });
+
+  it('rejects a 5-character optional admin username', () => {
+    const username = control('abcde', optionalAdminUsernameValidators());
+
+    expect(username.hasError('minlength')).toBe(true);
+  });
+
+  it('allows a 6-character optional admin username', () => {
+    expect(control('abcdef', optionalAdminUsernameValidators()).valid).toBe(true);
   });
 
   it('enforces the canonical admin password policy with confirmation', () => {
