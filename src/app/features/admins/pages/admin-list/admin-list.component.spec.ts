@@ -7,6 +7,7 @@ import { BehaviorSubject, Subject, of, throwError } from 'rxjs';
 import { PermissionKey } from '@core/authorization/permission-keys';
 import { SessionStore } from '@core/auth/session.store';
 import { Pagination } from '@core/models/paginated.model';
+import { ToastService } from '@core/notifications/toast.service';
 import { RolePermissionType } from '@domain/enums/role-permission-type';
 import { Administrator, AdministratorListItem } from '@domain/models/admin.model';
 import { DropdownOption } from '@domain/models/dropdown-option.model';
@@ -248,6 +249,63 @@ describe('AdminListComponent', () => {
     expect(adminsApi.list).toHaveBeenCalledTimes(2);
   });
 
+  it('toasts cannot-delete-self without navigating or removing the row optimistically', () => {
+    adminsApi.list.mockReturnValue(of(page([adminListItem(1)])));
+    adminsApi.destroy.mockReturnValueOnce(
+      throwError(() => ({
+        statusCode: 403,
+        message: 'You cannot delete your own administrator account.',
+      })),
+    );
+    const toastError = vi
+      .spyOn(TestBed.inject(ToastService), 'error')
+      .mockImplementation(() => undefined);
+    const navigate = vi.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(true);
+    const session = authenticatedSession();
+    fixture = TestBed.createComponent(AdminListComponent);
+    fixture.detectChanges();
+
+    query('[data-testid="delete-admin-1"]')?.dispatchEvent(new MouseEvent('click'));
+    fixture.detectChanges();
+
+    expect(adminsApi.destroy.mock.calls[0]).toEqual([1]);
+    expect(toastError).toHaveBeenCalledWith('You cannot delete your own administrator account.');
+    expect(textWithoutResponsiveCards()).toContain('Admin 1');
+    expect(adminsApi.list).toHaveBeenCalledTimes(1);
+    expect(navigate).not.toHaveBeenCalled();
+    expect(session.isAuthenticated()).toBe(true);
+  });
+
+  it('toasts cannot-disable-last-privileged-admin without navigating or changing the row', () => {
+    adminsApi.list.mockReturnValue(of(page([adminListItem(7)])));
+    adminsApi.deactivate.mockReturnValueOnce(
+      throwError(() => ({
+        statusCode: 403,
+        message: 'At least one fully privileged administrator must remain active.',
+      })),
+    );
+    const toastError = vi
+      .spyOn(TestBed.inject(ToastService), 'error')
+      .mockImplementation(() => undefined);
+    const navigate = vi.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(true);
+    const session = authenticatedSession();
+    fixture = TestBed.createComponent(AdminListComponent);
+    fixture.detectChanges();
+
+    query('[data-testid="deactivate-admin-7"]')?.dispatchEvent(new MouseEvent('click'));
+    fixture.detectChanges();
+
+    expect(adminsApi.deactivate.mock.calls[0]).toEqual([7]);
+    expect(toastError).toHaveBeenCalledWith(
+      'At least one fully privileged administrator must remain active.',
+    );
+    expect(textWithoutResponsiveCards()).toContain('Admin 7');
+    expect(textWithoutResponsiveCards()).toContain('admins.status.active');
+    expect(adminsApi.list).toHaveBeenCalledTimes(1);
+    expect(navigate).not.toHaveBeenCalled();
+    expect(session.isAuthenticated()).toBe(true);
+  });
+
   it('does not offer the empty-state create action to a view-only actor', () => {
     TestBed.inject(SessionStore).setAdmin(adminWithPermissions([ADMINS_SHOW_PERMISSION]));
     adminsApi.list.mockReturnValueOnce(of(page([])));
@@ -436,4 +494,15 @@ function adminWithPermissions(permissions: readonly PermissionKey[]): Administra
       permissions: [...permissions],
     },
   };
+}
+
+function authenticatedSession(): SessionStore {
+  const session = TestBed.inject(SessionStore);
+  session.setCredential({
+    token: 'token',
+    expiresAt: Date.now() + 60_000,
+    refreshableUntil: Date.now() + 60_000,
+  });
+  session.setAdmin(adminWithPermissions(ADMIN_PERMISSIONS));
+  return session;
 }

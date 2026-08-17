@@ -237,16 +237,16 @@ explanation and stays signed in.
 
 ### Tests for User Story 5 ⚠️ Write first, confirm they fail
 
-- [ ] T077 [P] [US5] Extend `role-form.component.spec.ts` to assert a 403 renders the server message inline, keeps the form populated, and does **not** navigate or sign out
-- [ ] T078 [P] [US5] Extend `admin-form.component.spec.ts` for the same, covering `cannot-assign-privileged-role`, `cannot-mutate-more-privileged-admin`, and `cannot-change-own-security-fields`
-- [ ] T079 [P] [US5] Extend `admin-list.component.spec.ts` to assert a 403 from a list action surfaces as a toast and leaves the row unchanged, covering `cannot-delete-self` and `cannot-disable-last-privileged-admin`
+- [X] T077 [P] [US5] Extend `role-form.component.spec.ts` to assert a 403 renders the server message inline, keeps the form populated, and does **not** navigate or sign out
+- [X] T078 [P] [US5] Extend `admin-form.component.spec.ts` for the same, covering `cannot-assign-privileged-role`, `cannot-mutate-more-privileged-admin`, and `cannot-change-own-security-fields`
+- [X] T079 [P] [US5] Extend `admin-list.component.spec.ts` to assert a 403 from a list action surfaces as a toast and leaves the row unchanged, covering `cannot-delete-self` and `cannot-disable-last-privileged-admin`
 
 ### Implementation for User Story 5
 
-- [ ] T080 [US5] Ensure every form submit path in `role-form.component.ts` and `admin-form.component.ts` sets `SKIP_FORBIDDEN_TOAST` and renders `error.message` inline, so a refusal never appears as both a toast and a banner; make T077–T078 pass
-- [ ] T081 [US5] Ensure list-level actions in `admin-list.component.ts` and `role-list.component.ts` leave the global 403 toast enabled and refetch rather than mutating local state optimistically; make T079 pass
-- [ ] T082 [US5] Confirm no route in this feature redirects to `/forbidden` or clears the session on a 403 — only `permissionGuard` (a route-level check) may route to `/forbidden`; action-level 403s stay in place
-- [ ] T083 [US5] Add a code comment in `admin-form.component.ts` recording that the self-security-field rule is **not** replicated client-side (it depends on server state the client cannot evaluate) and is surfaced from the server message per FR-005
+- [X] T080 [US5] Ensure every form submit path in `role-form.component.ts` and `admin-form.component.ts` sets `SKIP_FORBIDDEN_TOAST` and renders `error.message` inline, so a refusal never appears as both a toast and a banner; make T077–T078 pass
+- [X] T081 [US5] Ensure list-level actions in `admin-list.component.ts` and `role-list.component.ts` leave the global 403 toast enabled and refetch rather than mutating local state optimistically; make T079 pass
+- [X] T082 [US5] Confirm no route in this feature redirects to `/forbidden` or clears the session on a 403 — only `permissionGuard` (a route-level check) may route to `/forbidden`; action-level 403s stay in place
+- [X] T083 [US5] Add a code comment in `admin-form.component.ts` recording that the self-security-field rule is **not** replicated client-side (it depends on server state the client cannot evaluate) and is surfaced from the server message per FR-005
 
 **Checkpoint**: All privilege refusals handled without session loss.
 

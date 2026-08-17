@@ -4,6 +4,7 @@ import { provideNoopAnimations } from '@angular/platform-browser/animations';
 import { ActivatedRoute, convertToParamMap, provideRouter, Router } from '@angular/router';
 import { BehaviorSubject, of, throwError } from 'rxjs';
 
+import { SessionStore } from '@core/auth/session.store';
 import { SKIP_FORBIDDEN_TOAST } from '@core/interceptors/error.interceptor';
 import { ApiError } from '@core/models/api-error.model';
 import { RolePermissionType } from '@domain/enums/role-permission-type';
@@ -143,6 +144,106 @@ describe('AdminFormComponent', () => {
     );
   });
 
+  it('renders cannot-assign-privileged-role inline without clearing create input', () => {
+    adminsApi.create.mockImplementationOnce((_payload: unknown, options: { context: HttpContext }) => {
+      expect(options.context.get(SKIP_FORBIDDEN_TOAST)).toBe(true);
+      return throwError(() => forbidden('You cannot assign that privileged role.'));
+    });
+    const session = authenticatedSession();
+    fixture = TestBed.createComponent(AdminFormComponent);
+    fixture.detectChanges();
+    fillValidCreate(fixture.componentInstance);
+    fixture.componentInstance.form.controls.name.setValue('Privileged Assignment Attempt');
+    fixture.componentInstance.form.controls.name.markAsDirty();
+    const navigate = vi.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(true);
+
+    fixture.componentInstance.submit();
+    fixture.detectChanges();
+
+    expect(fixture.componentInstance.formError()).toBe('You cannot assign that privileged role.');
+    expect((fixture.nativeElement as HTMLElement).textContent).toContain(
+      'You cannot assign that privileged role.',
+    );
+    expect(fixture.componentInstance.form.controls.name.value).toBe(
+      'Privileged Assignment Attempt',
+    );
+    expect(fixture.componentInstance.form.controls.role_id.value).toBe(3);
+    expect(fixture.componentInstance.form.dirty).toBe(true);
+    expect(navigate).not.toHaveBeenCalled();
+    expect(session.isAuthenticated()).toBe(true);
+    expect(session.admin()).not.toBeNull();
+  });
+
+  it('renders cannot-mutate-more-privileged-admin inline without clearing edit input', () => {
+    paramMap$.next(convertToParamMap({ id: '7' }));
+    adminsApi.update.mockImplementationOnce(
+      (_id: number, _payload: unknown, options: { context: HttpContext }) => {
+        expect(options.context.get(SKIP_FORBIDDEN_TOAST)).toBe(true);
+        return throwError(() => forbidden('You cannot modify an administrator with broader access.'));
+      },
+    );
+    const session = authenticatedSession();
+    fixture = TestBed.createComponent(AdminFormComponent);
+    fixture.detectChanges();
+    fillValidEdit(fixture.componentInstance);
+    fixture.componentInstance.form.controls.email.setValue('more-privileged@example.com');
+    fixture.componentInstance.form.controls.email.markAsDirty();
+    const navigate = vi.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(true);
+
+    fixture.componentInstance.submit();
+    fixture.detectChanges();
+
+    expect(fixture.componentInstance.formError()).toBe(
+      'You cannot modify an administrator with broader access.',
+    );
+    expect((fixture.nativeElement as HTMLElement).textContent).toContain(
+      'You cannot modify an administrator with broader access.',
+    );
+    expect(fixture.componentInstance.form.controls.email.value).toBe(
+      'more-privileged@example.com',
+    );
+    expect(fixture.componentInstance.form.controls.role_id.value).toBe(3);
+    expect(fixture.componentInstance.form.dirty).toBe(true);
+    expect(navigate).not.toHaveBeenCalled();
+    expect(session.isAuthenticated()).toBe(true);
+    expect(session.admin()).not.toBeNull();
+  });
+
+  it('renders cannot-change-own-security-fields inline without clearing self-edit input', () => {
+    paramMap$.next(convertToParamMap({ id: '7' }));
+    adminsApi.update.mockImplementationOnce(
+      (_id: number, _payload: unknown, options: { context: HttpContext }) => {
+        expect(options.context.get(SKIP_FORBIDDEN_TOAST)).toBe(true);
+        return throwError(() => forbidden('You cannot change your own role or account status.'));
+      },
+    );
+    const session = authenticatedSession();
+    fixture = TestBed.createComponent(AdminFormComponent);
+    fixture.detectChanges();
+    fillValidEdit(fixture.componentInstance);
+    fixture.componentInstance.form.controls.role_id.setValue(4);
+    fixture.componentInstance.form.controls.role_id.markAsDirty();
+    fixture.componentInstance.form.controls.blocked.setValue(1);
+    fixture.componentInstance.form.controls.blocked.markAsDirty();
+    const navigate = vi.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(true);
+
+    fixture.componentInstance.submit();
+    fixture.detectChanges();
+
+    expect(fixture.componentInstance.formError()).toBe(
+      'You cannot change your own role or account status.',
+    );
+    expect((fixture.nativeElement as HTMLElement).textContent).toContain(
+      'You cannot change your own role or account status.',
+    );
+    expect(fixture.componentInstance.form.controls.role_id.value).toBe(4);
+    expect(fixture.componentInstance.form.controls.blocked.value).toBe(1);
+    expect(fixture.componentInstance.form.dirty).toBe(true);
+    expect(navigate).not.toHaveBeenCalled();
+    expect(session.isAuthenticated()).toBe(true);
+    expect(session.admin()).not.toBeNull();
+  });
+
   it('rejects an invalid avatar before any request is made', () => {
     fixture = TestBed.createComponent(AdminFormComponent);
     fixture.detectChanges();
@@ -197,6 +298,10 @@ function fillValidEdit(component: AdminFormComponent): void {
   });
 }
 
+function forbidden(message: string): ApiError {
+  return { statusCode: 403, message };
+}
+
 function role(id = 3): Role {
   return {
     id,
@@ -226,6 +331,17 @@ function adminDetail(): Administrator {
     updated_at: '2026-08-01T09:12:44+00:00',
     role: role(),
   };
+}
+
+function authenticatedSession(): SessionStore {
+  const session = TestBed.inject(SessionStore);
+  session.setCredential({
+    token: 'token',
+    expiresAt: Date.now() + 60_000,
+    refreshableUntil: Date.now() + 60_000,
+  });
+  session.setAdmin(adminDetail());
+  return session;
 }
 
 function roleOptions() {

@@ -502,6 +502,9 @@ export class AdminFormComponent implements CanLeaveWithUnsavedChanges {
 
   private toUpdatePayload(): AdminUpdatePayload {
     const value = this.form.getRawValue();
+    // Do not replicate the self-security-field privilege rule client-side: whether the actor may
+    // change their own role, active state, or blocked state depends on server-only grant state.
+    // Per FR-005, the form submits and renders the server's localized refusal message inline.
     const payload: AdminUpdatePayload = {
       name: value.name,
       email: value.email,

@@ -4,9 +4,11 @@ import { provideNoopAnimations } from '@angular/platform-browser/animations';
 import { ActivatedRoute, convertToParamMap, provideRouter, Router } from '@angular/router';
 import { BehaviorSubject, of, throwError } from 'rxjs';
 
+import { SessionStore } from '@core/auth/session.store';
 import { SKIP_FORBIDDEN_TOAST } from '@core/interceptors/error.interceptor';
 import { ApiError } from '@core/models/api-error.model';
 import { RolePermissionType } from '@domain/enums/role-permission-type';
+import { Administrator } from '@domain/models/admin.model';
 import { PermissionGroupView } from '@domain/models/permission-catalogue.model';
 import { RoleDetail } from '@domain/models/role.model';
 import { PermissionsApiService } from '@features/roles/services/permissions-api.service';
@@ -125,19 +127,38 @@ describe('RoleFormComponent', () => {
     );
   });
 
-  it('sets SKIP_FORBIDDEN_TOAST on form submissions and renders 403 inline', () => {
+  it('sets SKIP_FORBIDDEN_TOAST on form submissions and renders 403 inline without clearing state', () => {
     rolesApi.create.mockImplementationOnce((_payload: unknown, options: { context: HttpContext }) => {
       expect(options.context.get(SKIP_FORBIDDEN_TOAST)).toBe(true);
       return throwError(() => ({ statusCode: 403, message: 'Cannot grant all permissions.' }));
     });
+    const session = TestBed.inject(SessionStore);
+    session.setCredential({
+      token: 'token',
+      expiresAt: Date.now() + 60_000,
+      refreshableUntil: Date.now() + 60_000,
+    });
+    session.setAdmin(adminWithRole());
     fixture = TestBed.createComponent(RoleFormComponent);
     fixture.detectChanges();
     fillValidCustom(fixture.componentInstance);
+    fixture.componentInstance.form.get('en.name')?.setValue('Limited Grant Attempt');
+    fixture.componentInstance.form.get('en.name')?.markAsDirty();
+    const navigate = vi.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(true);
 
     fixture.componentInstance.submit();
+    fixture.detectChanges();
 
     expect(fixture.componentInstance.formError()).toBe('Cannot grant all permissions.');
-    expect(TestBed.inject(Router).url).toBe('/');
+    expect((fixture.nativeElement as HTMLElement).textContent).toContain(
+      'Cannot grant all permissions.',
+    );
+    expect(fixture.componentInstance.form.get('en.name')?.value).toBe('Limited Grant Attempt');
+    expect(fixture.componentInstance.form.controls.permissions.value).toEqual(['roles.show']);
+    expect(fixture.componentInstance.form.dirty).toBe(true);
+    expect(navigate).not.toHaveBeenCalled();
+    expect(session.isAuthenticated()).toBe(true);
+    expect(session.admin()).not.toBeNull();
   });
 
   it('reports unsaved changes only while the form is dirty', () => {
@@ -204,5 +225,25 @@ function detailRole(): RoleDetail {
         description: null,
       },
     ],
+  };
+}
+
+function adminWithRole(): Administrator {
+  return {
+    id: 1,
+    email: 'admin@example.com',
+    username: 'admin',
+    phone: '+201001001001',
+    birth_date: null,
+    name: 'Admin',
+    is_active: 1,
+    blocked: 0,
+    login_attempts: 0,
+    last_failed_login_at: null,
+    last_login_at: null,
+    image_url: null,
+    created_at: '2026-08-17T00:00:00.000000Z',
+    updated_at: '2026-08-17T00:00:00.000000Z',
+    role: detailRole(),
   };
 }
