@@ -1,4 +1,13 @@
-import { ChangeDetectionStrategy, Component, input } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  ChangeDetectorRef,
+  Component,
+  DestroyRef,
+  OnInit,
+  inject,
+  input,
+} from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormGroup, ReactiveFormsModule } from '@angular/forms';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
@@ -82,13 +91,33 @@ export interface TranslatableInputField {
     }
   `,
 })
-export class TranslatableInputComponent {
+export class TranslatableInputComponent implements OnInit {
+  private readonly changeDetector = inject(ChangeDetectorRef);
+  private readonly destroyRef = inject(DestroyRef);
+
   readonly form = input.required<FormGroup>();
   readonly locales = input.required<readonly TranslatableLocale[]>();
   readonly fields = input.required<readonly TranslatableInputField[]>();
 
+  ngOnInit(): void {
+    this.watchControlState();
+  }
+
   errorMessage(locale: string, controlName: string): string | null {
     const control = this.form().get(`${locale}.${controlName}`);
     return control ? fieldError(control) : null;
+  }
+
+  private watchControlState(): void {
+    const form = this.form();
+
+    this.locales().forEach((locale) => {
+      this.fields().forEach((field) => {
+        form
+          .get(`${locale.code}.${field.controlName}`)
+          ?.events.pipe(takeUntilDestroyed(this.destroyRef))
+          .subscribe(() => this.changeDetector.markForCheck());
+      });
+    });
   }
 }

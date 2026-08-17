@@ -1,8 +1,32 @@
+import { Component } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { provideNoopAnimations } from '@angular/platform-browser/animations';
 
 import { TranslatableInputComponent } from './translatable-input.component';
+
+@Component({
+  standalone: true,
+  imports: [ReactiveFormsModule, TranslatableInputComponent],
+  template: `
+    <app-translatable-input
+      [form]="form"
+      [locales]="locales"
+      [fields]="fields"
+    />
+  `,
+})
+class TranslatableInputHostComponent {
+  readonly form = createTranslatableForm();
+  readonly locales = [
+    { code: 'en', label: 'English' },
+    { code: 'ar', label: 'Arabic' },
+  ];
+  readonly fields = [
+    { controlName: 'name', label: 'Name', required: true },
+    { controlName: 'description', label: 'Description', multiline: true },
+  ];
+}
 
 describe('TranslatableInputComponent', () => {
   let fixture: ComponentFixture<TranslatableInputComponent>;
@@ -15,14 +39,8 @@ describe('TranslatableInputComponent', () => {
     }).compileComponents();
 
     form = new FormGroup({
-      en: new FormGroup({
-        name: new FormControl('', { nonNullable: true, validators: [Validators.required] }),
-        description: new FormControl<string | null>(null),
-      }),
-      ar: new FormGroup({
-        name: new FormControl('', { nonNullable: true, validators: [Validators.required] }),
-        description: new FormControl<string | null>(null),
-      }),
+      en: createLocaleForm(),
+      ar: createLocaleForm(),
     });
 
     fixture = TestBed.createComponent(TranslatableInputComponent);
@@ -61,4 +79,28 @@ describe('TranslatableInputComponent', () => {
     expect(text).toContain('English name already exists');
     expect(text).not.toContain('Arabic name already exists');
   });
+
+  it('renders a required error when a nested control is touched from outside the component', () => {
+    const hostFixture = TestBed.createComponent(TranslatableInputHostComponent);
+    hostFixture.detectChanges();
+
+    hostFixture.componentInstance.form.get('en.name')?.markAsTouched();
+    hostFixture.detectChanges();
+
+    expect(hostFixture.nativeElement.textContent).toContain('validation.required');
+  });
 });
+
+function createTranslatableForm(): FormGroup {
+  return new FormGroup({
+    en: createLocaleForm(),
+    ar: createLocaleForm(),
+  });
+}
+
+function createLocaleForm(): FormGroup {
+  return new FormGroup({
+    name: new FormControl('', { nonNullable: true, validators: [Validators.required] }),
+    description: new FormControl<string | null>(null),
+  });
+}
