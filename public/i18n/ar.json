@@ -383,6 +383,7 @@
     },
     "list": {
       "actions": "إجراءات المشرف",
+      "actionsFor": "إجراءات {{name}}",
       "columns": {
         "active": "نشط",
         "blocked": "محظور",
@@ -435,8 +436,17 @@
   },
   "table": {},
   "filters": {
+    "all": "الكل",
     "clearAll": "مسح الكل",
     "search": "بحث"
+  },
+  "paginator": {
+    "firstPage": "الصفحة الأولى",
+    "itemsPerPage": "عدد العناصر في كل صفحة:",
+    "lastPage": "الصفحة الأخيرة",
+    "nextPage": "الصفحة التالية",
+    "previousPage": "الصفحة السابقة",
+    "range": "{{start}} – {{end}} من {{total}}"
   },
   "export": {
     "actions": {

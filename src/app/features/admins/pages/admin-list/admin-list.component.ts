@@ -1,7 +1,9 @@
-import { Component, DestroyRef, computed, inject, signal } from '@angular/core';
+import { formatDate } from '@angular/common';
+import { Component, DestroyRef, LOCALE_ID, computed, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { MatButtonModule } from '@angular/material/button';
 import { MatDialog } from '@angular/material/dialog';
+import { MatMenuModule } from '@angular/material/menu';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
 import { Observable, filter, switchMap } from 'rxjs';
@@ -60,6 +62,7 @@ type ListStatus = 'loading' | 'ready' | 'error';
     RouterLink,
     TranslatePipe,
     MatButtonModule,
+    MatMenuModule,
     HasPermissionDirective,
     DataTableComponent,
     DataTableCellDirective,
@@ -155,53 +158,14 @@ type ListStatus = 'loading' | 'ready' | 'error';
                 <app-status-chip [value]="admin.blocked" [labelMap]="blockedLabels()" />
               </ng-template>
 
+              <ng-template appDataTableCell="phone" let-admin>
+                <!-- Phone numbers are strictly LTR; without the isolation the
+                     bidi algorithm moves the leading "+" to the end in RTL. -->
+                <bdi dir="ltr">{{ admin.phone }}</bdi>
+              </ng-template>
+
               <ng-template appDataTableCell="actions" let-admin>
                 <span class="admins-list__action-buttons">
-                  <a
-                    *appHasPermission="adminsShowPermission"
-                    [attr.data-testid]="'admin-detail-' + admin.id"
-                    mat-button
-                    [routerLink]="['/admins', admin.id]"
-                  >
-                    {{ 'admins.actions.view' | translate }}
-                  </a>
-                  <a
-                    *appHasPermission="adminsUpdatePermission"
-                    [attr.data-testid]="'edit-admin-' + admin.id"
-                    mat-button
-                    [routerLink]="['/admins', admin.id, 'edit']"
-                  >
-                    {{ 'admins.actions.edit' | translate }}
-                  </a>
-                  <button
-                    *appHasPermission="adminsDestroyPermission"
-                    [attr.data-testid]="'delete-admin-' + admin.id"
-                    mat-button
-                    color="warn"
-                    type="button"
-                    (click)="confirmDelete(admin)"
-                  >
-                    {{ 'admins.actions.delete' | translate }}
-                  </button>
-                  <button
-                    *appHasPermission="adminsDeactivatePermission"
-                    [attr.data-testid]="'deactivate-admin-' + admin.id"
-                    mat-button
-                    color="warn"
-                    type="button"
-                    (click)="confirmDeactivate(admin)"
-                  >
-                    {{ 'admins.actions.deactivate' | translate }}
-                  </button>
-                  <button
-                    *appHasPermission="adminsReactivatePermission"
-                    [attr.data-testid]="'reactivate-admin-' + admin.id"
-                    mat-button
-                    type="button"
-                    (click)="confirmReactivate(admin)"
-                  >
-                    {{ 'admins.actions.reactivate' | translate }}
-                  </button>
                   <label
                     *appHasPermission="adminsUpdatePermission"
                     class="admins-list__status-toggle"
@@ -217,11 +181,73 @@ type ListStatus = 'loading' | 'ready' | 'error';
                     <span class="admins-list__switch-track" aria-hidden="true">
                       <span class="admins-list__switch-thumb"></span>
                     </span>
-                    <span>
-                      {{ 'admins.actions.toggleStatus' | translate }}:
-                      {{ activeStateLabel(admin) }}
-                    </span>
                   </label>
+
+                  <!-- Tagus members-list row convention: the navigational and
+                       destructive actions live behind a single overflow trigger;
+                       the labelled status switch stays visible beside it. -->
+                  <button
+                    type="button"
+                    class="admins-list__menu-trigger"
+                    [attr.data-testid]="'admin-row-menu-' + admin.id"
+                    mat-icon-button
+                    [matMenuTriggerFor]="adminActionsMenu"
+                    [attr.aria-label]="'admins.list.actionsFor' | translate: { name: admin.name }"
+                  >
+                    <i class="ri-more-2-fill" aria-hidden="true"></i>
+                  </button>
+                  <mat-menu #adminActionsMenu="matMenu" class="app-menu-dropdown" xPosition="before">
+                    <a
+                      *appHasPermission="adminsShowPermission"
+                      [attr.data-testid]="'admin-detail-' + admin.id"
+                      mat-menu-item
+                      [routerLink]="['/admins', admin.id]"
+                    >
+                      <i class="ri-eye-line" aria-hidden="true"></i>
+                      <span>{{ 'admins.actions.view' | translate }}</span>
+                    </a>
+                    <a
+                      *appHasPermission="adminsUpdatePermission"
+                      [attr.data-testid]="'edit-admin-' + admin.id"
+                      mat-menu-item
+                      [routerLink]="['/admins', admin.id, 'edit']"
+                    >
+                      <i class="ri-pencil-line" aria-hidden="true"></i>
+                      <span>{{ 'admins.actions.edit' | translate }}</span>
+                    </a>
+                    <button
+                      *appHasPermission="adminsDestroyPermission"
+                      [attr.data-testid]="'delete-admin-' + admin.id"
+                      class="mat-mdc-menu-item--danger"
+                      mat-menu-item
+                      type="button"
+                      (click)="confirmDelete(admin)"
+                    >
+                      <i class="ri-delete-bin-line" aria-hidden="true"></i>
+                      <span>{{ 'admins.actions.delete' | translate }}</span>
+                    </button>
+                    <button
+                      *appHasPermission="adminsDeactivatePermission"
+                      [attr.data-testid]="'deactivate-admin-' + admin.id"
+                      class="mat-mdc-menu-item--danger"
+                      mat-menu-item
+                      type="button"
+                      (click)="confirmDeactivate(admin)"
+                    >
+                      <i class="ri-user-forbid-line" aria-hidden="true"></i>
+                      <span>{{ 'admins.actions.deactivate' | translate }}</span>
+                    </button>
+                    <button
+                      *appHasPermission="adminsReactivatePermission"
+                      [attr.data-testid]="'reactivate-admin-' + admin.id"
+                      mat-menu-item
+                      type="button"
+                      (click)="confirmReactivate(admin)"
+                    >
+                      <i class="ri-user-follow-line" aria-hidden="true"></i>
+                      <span>{{ 'admins.actions.reactivate' | translate }}</span>
+                    </button>
+                  </mat-menu>
                 </span>
               </ng-template>
             </app-data-table>
@@ -322,8 +348,22 @@ type ListStatus = 'loading' | 'ready' | 'error';
     }
 
     .admins-list__action-buttons {
-      flex-wrap: wrap;
+      display: flex;
+      align-items: center;
       justify-content: flex-end;
+      gap: var(--app-space-2);
+      /* Overflow-menu pattern: switch + trigger must share one line so the
+         row height stays driven by the identity cell, not the actions. */
+      flex-wrap: nowrap;
+      white-space: nowrap;
+    }
+
+    .admins-list__menu-trigger {
+      width: 36px;
+      height: 36px;
+      padding: 0;
+      flex: 0 0 auto;
+      color: var(--app-color-text);
     }
 
     .admins-list__status-toggle {
@@ -404,6 +444,7 @@ export class AdminListComponent {
   private readonly permissions = inject(PermissionService);
   private readonly session = inject(SessionStore);
   private readonly destroyRef = inject(DestroyRef);
+  private readonly locale = inject(LOCALE_ID);
   private recoveringPage = false;
 
   readonly adminsShowPermission = ADMINS_SHOW_PERMISSION;
@@ -526,7 +567,7 @@ export class AdminListComponent {
       {
         key: 'created_at',
         header: this.i18n.instant('admins.list.columns.createdAt'),
-        cell: (admin) => admin.created_at,
+        cell: (admin) => formatDate(admin.created_at, 'medium', this.locale),
       },
       {
         key: 'actions',
@@ -671,10 +712,6 @@ export class AdminListComponent {
       .map((part) => part[0]?.toUpperCase() ?? '')
       .join('');
     return initials || '?';
-  }
-
-  activeStateLabel(admin: AdministratorListItem): string {
-    return this.activeLabels()[admin.is_active];
   }
 
   private load(query: ListQuery): void {

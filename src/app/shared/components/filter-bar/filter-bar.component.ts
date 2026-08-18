@@ -12,6 +12,7 @@ import { MatButtonModule } from '@angular/material/button';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import { MatSelectModule } from '@angular/material/select';
+import { TranslatePipe } from '@ngx-translate/core';
 
 export type FilterValue = string | number;
 
@@ -24,6 +25,8 @@ export interface FilterDefinition {
   key: string;
   label: string;
   options: readonly FilterOption[];
+  /** Optional wording for the empty ("match everything") option; defaults to the translated `filters.all`. */
+  allLabel?: string;
 }
 
 export type FilterBarQuery = Record<string, FilterValue | undefined>;
@@ -32,7 +35,7 @@ export type FilterBarQuery = Record<string, FilterValue | undefined>;
   selector: 'app-filter-bar',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [MatButtonModule, MatFormFieldModule, MatInputModule, MatSelectModule],
+  imports: [MatButtonModule, MatFormFieldModule, MatInputModule, MatSelectModule, TranslatePipe],
   template: `
     <div class="filter-bar">
       <mat-form-field appearance="outline" class="filter-bar__search">
@@ -52,7 +55,7 @@ export type FilterBarQuery = Record<string, FilterValue | undefined>;
             [value]="query()[filter.key] ?? ''"
             (selectionChange)="onFilterChange(filter.key, $event.value)"
           >
-            <mat-option value="">All</mat-option>
+            <mat-option value="">{{ filter.allLabel ?? ('filters.all' | translate) }}</mat-option>
             @for (option of filter.options; track option.value) {
               <mat-option [value]="option.value">{{ option.label }}</mat-option>
             }

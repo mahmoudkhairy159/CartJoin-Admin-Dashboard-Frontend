@@ -1,5 +1,6 @@
 import { Component, DestroyRef, computed, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { DatePipe } from '@angular/common';
 import { MatButtonModule } from '@angular/material/button';
 import { MatDialog } from '@angular/material/dialog';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
@@ -33,6 +34,7 @@ type DetailStatus = 'loading' | 'ready' | 'error' | 'not-found';
   standalone: true,
   imports: [
     RouterLink,
+    DatePipe,
     TranslatePipe,
     MatButtonModule,
     HasPermissionDirective,
@@ -149,7 +151,11 @@ type DetailStatus = 'loading' | 'ready' | 'error' | 'not-found';
             </div>
             <div>
               <dt>{{ 'admins.detail.fields.phone' | translate }}</dt>
-              <dd>{{ currentAdmin.phone }}</dd>
+              <dd>
+                <!-- Strictly LTR value: isolate it so the leading "+" cannot be
+                     reordered to the end by the RTL paragraph direction. -->
+                <bdi dir="ltr">{{ currentAdmin.phone }}</bdi>
+              </dd>
             </div>
             <div>
               <dt>{{ 'admins.detail.fields.role' | translate }}</dt>
@@ -157,7 +163,15 @@ type DetailStatus = 'loading' | 'ready' | 'error' | 'not-found';
             </div>
             <div>
               <dt>{{ 'admins.detail.fields.birthDate' | translate }}</dt>
-              <dd>{{ currentAdmin.birth_date ?? ('admins.detail.emptyValue' | translate) }}</dd>
+              <dd>
+                <!-- Date-only ISO strings denote UTC midnight; pin the zone so
+                     the calendar day never shifts for local time. -->
+                @if (currentAdmin.birth_date; as birthDate) {
+                  {{ birthDate | date: 'mediumDate' : 'UTC' }}
+                } @else {
+                  {{ 'admins.detail.emptyValue' | translate }}
+                }
+              </dd>
             </div>
             <div>
               <dt>{{ 'admins.detail.fields.active' | translate }}</dt>
@@ -173,11 +187,11 @@ type DetailStatus = 'loading' | 'ready' | 'error' | 'not-found';
             </div>
             <div>
               <dt>{{ 'admins.detail.fields.createdAt' | translate }}</dt>
-              <dd>{{ currentAdmin.created_at }}</dd>
+              <dd>{{ currentAdmin.created_at | date: 'medium' }}</dd>
             </div>
             <div>
               <dt>{{ 'admins.detail.fields.updatedAt' | translate }}</dt>
-              <dd>{{ currentAdmin.updated_at }}</dd>
+              <dd>{{ currentAdmin.updated_at | date: 'medium' }}</dd>
             </div>
           </dl>
 
@@ -187,7 +201,11 @@ type DetailStatus = 'loading' | 'ready' | 'error' | 'not-found';
               <div>
                 <dt>{{ 'admins.detail.signIn.lastLogin' | translate }}</dt>
                 <dd>
-                  {{ currentAdmin.last_login_at ?? ('admins.detail.emptyValue' | translate) }}
+                  @if (currentAdmin.last_login_at; as lastLoginAt) {
+                    {{ lastLoginAt | date: 'medium' }}
+                  } @else {
+                    {{ 'admins.detail.emptyValue' | translate }}
+                  }
                 </dd>
               </div>
               <div>
@@ -197,9 +215,11 @@ type DetailStatus = 'loading' | 'ready' | 'error' | 'not-found';
               <div>
                 <dt>{{ 'admins.detail.signIn.lastFailedLogin' | translate }}</dt>
                 <dd>
-                  {{
-                    currentAdmin.last_failed_login_at ?? ('admins.detail.emptyValue' | translate)
-                  }}
+                  @if (currentAdmin.last_failed_login_at; as lastFailedLoginAt) {
+                    {{ lastFailedLoginAt | date: 'medium' }}
+                  } @else {
+                    {{ 'admins.detail.emptyValue' | translate }}
+                  }
                 </dd>
               </div>
             </dl>

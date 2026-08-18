@@ -383,6 +383,7 @@
     },
     "list": {
       "actions": "Administrator actions",
+      "actionsFor": "Actions for {{name}}",
       "columns": {
         "active": "Active",
         "blocked": "Blocked",
@@ -435,8 +436,17 @@
   },
   "table": {},
   "filters": {
+    "all": "All",
     "clearAll": "Clear all",
     "search": "Search"
+  },
+  "paginator": {
+    "firstPage": "First page",
+    "itemsPerPage": "Items per page:",
+    "lastPage": "Last page",
+    "nextPage": "Next page",
+    "previousPage": "Previous page",
+    "range": "{{start}} – {{end}} of {{total}}"
   },
   "export": {
     "actions": {

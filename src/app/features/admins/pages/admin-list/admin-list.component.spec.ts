@@ -186,16 +186,17 @@ describe('AdminListComponent', () => {
 
     fixture = TestBed.createComponent(AdminListComponent);
     fixture.detectChanges();
+    openRowMenu(7);
 
     expect(query('[data-testid="create-admin"]')).toBeNull();
-    expect(query('[data-testid="edit-admin-7"]')).toBeNull();
-    expect(query('[data-testid="delete-admin-7"]')).toBeNull();
-    expect(query('[data-testid="deactivate-admin-7"]')).toBeNull();
-    expect(query('[data-testid="reactivate-admin-7"]')).toBeNull();
+    expect(queryOverlay('[data-testid="edit-admin-7"]')).toBeNull();
+    expect(queryOverlay('[data-testid="delete-admin-7"]')).toBeNull();
+    expect(queryOverlay('[data-testid="deactivate-admin-7"]')).toBeNull();
+    expect(queryOverlay('[data-testid="reactivate-admin-7"]')).toBeNull();
     expect(query('[data-testid="toggle-admin-status-7"]')).toBeNull();
     expect(query('[data-testid="export-start"]')).toBeNull();
     expect(query('[data-testid="open-import-dialog"]')).toBeNull();
-    expect(query('[data-testid="admin-detail-7"]')).not.toBeNull();
+    expect(queryOverlay('[data-testid="admin-detail-7"]')).not.toBeNull();
   });
 
   it('gates the export and import toolbar controls by their own permissions', () => {
@@ -280,9 +281,10 @@ describe('AdminListComponent', () => {
     );
     fixture = TestBed.createComponent(AdminListComponent);
     fixture.detectChanges();
+    openRowMenu(7);
 
-    expect(query('[data-testid="deactivate-admin-7"]')).not.toBeNull();
-    expect(query('[data-testid="reactivate-admin-7"]')).toBeNull();
+    expect(queryOverlay('[data-testid="deactivate-admin-7"]')).not.toBeNull();
+    expect(queryOverlay('[data-testid="reactivate-admin-7"]')).toBeNull();
     expect(query('[data-testid="toggle-admin-status-7"]')).toBeNull();
 
     fixture.destroy();
@@ -291,9 +293,10 @@ describe('AdminListComponent', () => {
     );
     fixture = TestBed.createComponent(AdminListComponent);
     fixture.detectChanges();
+    openRowMenu(7);
 
-    expect(query('[data-testid="deactivate-admin-7"]')).toBeNull();
-    expect(query('[data-testid="reactivate-admin-7"]')).not.toBeNull();
+    expect(queryOverlay('[data-testid="deactivate-admin-7"]')).toBeNull();
+    expect(queryOverlay('[data-testid="reactivate-admin-7"]')).not.toBeNull();
     expect(query('[data-testid="toggle-admin-status-7"]')).toBeNull();
 
     fixture.destroy();
@@ -302,9 +305,10 @@ describe('AdminListComponent', () => {
     );
     fixture = TestBed.createComponent(AdminListComponent);
     fixture.detectChanges();
+    openRowMenu(7);
 
-    expect(query('[data-testid="deactivate-admin-7"]')).toBeNull();
-    expect(query('[data-testid="reactivate-admin-7"]')).toBeNull();
+    expect(queryOverlay('[data-testid="deactivate-admin-7"]')).toBeNull();
+    expect(queryOverlay('[data-testid="reactivate-admin-7"]')).toBeNull();
     expect(query('[data-testid="toggle-admin-status-7"]')).not.toBeNull();
   });
 
@@ -353,7 +357,8 @@ describe('AdminListComponent', () => {
     fixture = TestBed.createComponent(AdminListComponent);
     fixture.detectChanges();
 
-    query('[data-testid="delete-admin-1"]')?.dispatchEvent(new MouseEvent('click'));
+    openRowMenu(1);
+    queryOverlay('[data-testid="delete-admin-1"]')?.dispatchEvent(new MouseEvent('click'));
     fixture.detectChanges();
 
     expect(adminsApi.destroy.mock.calls[0]).toEqual([1]);
@@ -380,7 +385,8 @@ describe('AdminListComponent', () => {
     fixture = TestBed.createComponent(AdminListComponent);
     fixture.detectChanges();
 
-    query('[data-testid="deactivate-admin-7"]')?.dispatchEvent(new MouseEvent('click'));
+    openRowMenu(7);
+    queryOverlay('[data-testid="deactivate-admin-7"]')?.dispatchEvent(new MouseEvent('click'));
     fixture.detectChanges();
 
     expect(adminsApi.deactivate.mock.calls[0]).toEqual([7]);
@@ -502,6 +508,20 @@ describe('AdminListComponent', () => {
       replaceUrl: true,
     });
   });
+
+  /**
+   * Row actions live behind an overflow menu (Tagus members-list pattern), so
+   * a test that wants them must open the menu first; the items then render in
+   * the CDK overlay attached to `document.body`, outside the fixture element.
+   */
+  function openRowMenu(id: number): void {
+    (query(`[data-testid="admin-row-menu-${id}"]`) as HTMLButtonElement | null)?.click();
+    fixture.detectChanges();
+  }
+
+  function queryOverlay(selector: string): Element | null {
+    return document.querySelector(selector) as Element | null;
+  }
 
   function query(selector: string): Element | null {
     return fixture.nativeElement.querySelector(selector) as Element | null;

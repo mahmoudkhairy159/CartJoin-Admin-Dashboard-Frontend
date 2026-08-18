@@ -1,6 +1,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideNoopAnimations } from '@angular/platform-browser/animations';
 
+import { provideTranslateStub } from '../../../../testing/translate.stub';
 import { FilterBarComponent, FilterDefinition } from './filter-bar.component';
 
 describe('FilterBarComponent', () => {
@@ -12,7 +13,7 @@ describe('FilterBarComponent', () => {
     vi.useFakeTimers();
     await TestBed.configureTestingModule({
       imports: [FilterBarComponent],
-      providers: [provideNoopAnimations()],
+      providers: [provideNoopAnimations(), provideTranslateStub()],
     }).compileComponents();
 
     fixture = TestBed.createComponent(FilterBarComponent);

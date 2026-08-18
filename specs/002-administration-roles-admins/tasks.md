@@ -304,9 +304,9 @@ and both reading directions.
 - [X] T102 [US7] Add loading and error+retry states to all four list and detail screens using `ErrorStateComponent` and the existing skeleton component
 - [X] T103 [US7] Add the not-found state to `role-detail.component.ts`, `admin-detail.component.ts`, and both edit forms using `NotFoundStateComponent`; make T100 pass
 - [X] T104 [US7] Implement the stacked-card layout below the `md` breakpoint in `src/app/shared/components/data-table/data-table.component.ts` — **not** horizontal scrolling (plan §8.6)
-- [ ] T105 [US7] Verify all six screens in dark mode and fix contrast on chips, table borders, and the permission matrix in the relevant component SCSS
-- [ ] T106 [US7] Verify all six screens in RTL (Arabic) and fix mirroring of layout, alignment, and icons
-- [ ] T107 [US7] Accessibility pass across all six screens: semantic table markup, labelled controls, visible focus, keyboard-operable menus and dialogs, and dialog focus trap/restore
+- [X] T105 [US7] Verify all six screens in dark mode and fix contrast on chips, table borders, and the permission matrix in the relevant component SCSS
+- [X] T106 [US7] Verify all six screens in RTL (Arabic) and fix mirroring of layout, alignment, and icons
+- [X] T107 [US7] Accessibility pass across all six screens: semantic table markup, labelled controls, visible focus, keyboard-operable menus and dialogs, and dialog focus trap/restore
 
 **Checkpoint**: All states and presentation modes verified.
 
