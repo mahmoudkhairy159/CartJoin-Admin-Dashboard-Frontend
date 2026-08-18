@@ -438,7 +438,72 @@
     "clearAll": "Clear all",
     "search": "Search"
   },
-  "export": {},
+  "export": {
+    "actions": {
+      "download": "Download",
+      "export": "Export",
+      "import": "Import",
+      "reRun": "Run export again",
+      "recheck": "Check status",
+      "retry": "Try again"
+    },
+    "cooldown": {
+      "message": "Too many export requests. Wait a moment and try again."
+    },
+    "phase": {
+      "expired": "This export expired. Run it again for a fresh file.",
+      "failed": "Export failed.",
+      "polling": "Preparing your file",
+      "ready": "Your file is ready",
+      "starting": "Starting export…",
+      "timeout": "This export is taking longer than expected. Check its status in a moment."
+    },
+    "status": {
+      "COMPLETED": "Completed",
+      "EXPIRED": "Expired",
+      "FAILED": "Failed",
+      "PROCESSING": "Processing",
+      "QUEUED": "Queued"
+    },
+    "import": {
+      "actions": {
+        "close": "Close",
+        "import": "Import",
+        "validate": "Validate file"
+      },
+      "dispatched": {
+        "message": "The import was accepted and continues in the background. It may take a few minutes to finish."
+      },
+      "errors": {
+        "chunkSize": "Chunk size must be a whole number between 10 and 1000.",
+        "invalidExtension": "The file must be xlsx, xls or csv.",
+        "tooLarge": "The file must be 10 MB or smaller."
+      },
+      "fields": {
+        "chunkSize": "Chunk size (10–1000)",
+        "override": "Update existing administrators"
+      },
+      "file": {
+        "hint": "XLSX, XLS or CSV, up to 10 MB",
+        "label": "File",
+        "prompt": "Drop a spreadsheet here, or click to browse",
+        "remove": "Remove"
+      },
+      "phase": {
+        "expired": "This validation expired. Run it again.",
+        "failed": "Validation failed.",
+        "polling": "Checking the file",
+        "ready": "Validation finished",
+        "starting": "Validating file…",
+        "timeout": "This validation is taking longer than expected. Check its status in a moment."
+      },
+      "preview": {
+        "empty": "The preview returned no details.",
+        "title": "Dry-run preview"
+      },
+      "title": "Import administrators"
+    }
+  },
   "validation": {
     "e164": "Use + followed by 10 to 15 digits.",
     "email": "Enter a valid email.",

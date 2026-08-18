@@ -266,20 +266,20 @@ oversized or wrong-type file and confirm rejection before upload.
 - [X] T085 [P] [US6] Extend that spec: a `success: false` envelope carrying the `job_expired` message maps to the **expired** phase (expiry arrives two ways — research R12); a `400` empty-export response starts **no polling**
 - [X] T086 [P] [US6] Extend `admins-api.service.spec.ts` for `POST admins/export`, `GET admins/export/{job}/status`, `GET admins/export/{job}/download` (**`responseType: 'blob'`**), `POST admins/import`, `POST admins/import/validate`, and `GET admins/import/validate/{job}/status`
 - [X] T087 [P] [US6] Extend that spec to assert the status parser accepts the **string** `"COMPLETED"` and rejects the int `3`
-- [ ] T088 [P] [US6] Write `src/app/shared/components/import-dialog/import-dialog.component.spec.ts` covering rejection of a wrong extension and of a file over `10240 * 1024` bytes **with no request issued**, and `chunk_size` range validation (10–1000)
+- [X] T088 [P] [US6] Write `src/app/shared/components/import-dialog/import-dialog.component.spec.ts` covering rejection of a wrong extension and of a file over `10240 * 1024` bytes **with no request issued**, and `chunk_size` range validation (10–1000)
 
 ### Implementation for User Story 6
 
 - [X] T089 [US6] Implement `ExportJobService` in `src/app/core/api/export-job.service.ts` — `timer(0, 3000)` + `switchMap` + `takeWhile` on the terminal predicate + `takeUntilDestroyed`, with the 40-poll cap; make T084–T085 pass
 - [X] T090 [US6] Add `startExport(filters)`, `exportStatus(jobId)`, and `downloadExport(jobId)` (blob) to `src/app/features/admins/services/admins-api.service.ts`; make T086–T087 pass
 - [X] T091 [US6] Add `startImport(payload)`, `startImportValidation(payload)`, and `importValidationStatus(jobId)` to the same service, all sending `FormData`
-- [ ] T092 [US6] Build `ExportButtonComponent` in `src/app/shared/components/export-button/export-button.component.ts` covering all phases: starting → polling with progress → download on `COMPLETED`, **re-run on `EXPIRED` (never a dead link)**, error on `FAILED`, cooldown on `429`, and the `400` "no admins found" message with no polling
-- [ ] T093 [US6] Build `ImportDialogComponent` in `src/app/shared/components/import-dialog/import-dialog.component.ts` enforcing extension and size **before upload**, with `chunk_size` and `override` controls; make T088 pass
-- [ ] T094 [US6] Add the dry-run validation flow to `import-dialog.component.ts` — start the preview job, poll `import/validate/{job}/status`, and render the `preview` payload **defensively as labelled key/value rows** over whatever keys arrive (plan.md OPEN-3)
-- [ ] T095 [US6] Handle the real import as **fire-and-forget** in `import-dialog.component.ts`: confirm dispatch and report background processing with **no polling** — there is no import status route (research R12). Add a comment recording this
-- [ ] T096 [US6] Wire `ExportButtonComponent` and `ImportDialogComponent` into the `admin-list.component.ts` toolbar, gated by `admins.export` and `admins.import`, passing the current list filters to the export
-- [ ] T097 [US6] Confirm **no export control exists on any roles screen** — the backend provides none (FR-044)
-- [ ] T098 [P] [US6] Add export/import copy including every job-status label to `public/i18n/en.json` and `public/i18n/ar.json`
+- [X] T092 [US6] Build `ExportButtonComponent` in `src/app/shared/components/export-button/export-button.component.ts` covering all phases: starting → polling with progress → download on `COMPLETED`, **re-run on `EXPIRED` (never a dead link)**, error on `FAILED`, cooldown on `429`, and the `400` "no admins found" message with no polling
+- [X] T093 [US6] Build `ImportDialogComponent` in `src/app/shared/components/import-dialog/import-dialog.component.ts` enforcing extension and size **before upload**, with `chunk_size` and `override` controls; make T088 pass
+- [X] T094 [US6] Add the dry-run validation flow to `import-dialog.component.ts` — start the preview job, poll `import/validate/{job}/status`, and render the `preview` payload **defensively as labelled key/value rows** over whatever keys arrive (plan.md OPEN-3)
+- [X] T095 [US6] Handle the real import as **fire-and-forget** in `import-dialog.component.ts`: confirm dispatch and report background processing with **no polling** — there is no import status route (research R12). Add a comment recording this
+- [X] T096 [US6] Wire `ExportButtonComponent` and `ImportDialogComponent` into the `admin-list.component.ts` toolbar, gated by `admins.export` and `admins.import`, passing the current list filters to the export
+- [X] T097 [US6] Confirm **no export control exists on any roles screen** — the backend provides none (FR-044)
+- [X] T098 [P] [US6] Add export/import copy including every job-status label to `public/i18n/en.json` and `public/i18n/ar.json`
 
 **Checkpoint**: Export and import complete with bounded, torn-down polling.
 

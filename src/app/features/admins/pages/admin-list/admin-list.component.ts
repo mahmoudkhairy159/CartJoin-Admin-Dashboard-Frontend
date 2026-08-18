@@ -26,6 +26,14 @@ import { DataTableComponent, DataTableColumn } from '@shared/components/data-tab
 import { EmptyStateComponent } from '@shared/components/empty-state/empty-state.component';
 import { ErrorStateComponent } from '@shared/components/error-state/error-state.component';
 import {
+  ExportButtonApi,
+  ExportButtonComponent,
+} from '@shared/components/export-button/export-button.component';
+import {
+  ImportDialogComponent,
+  ImportDialogData,
+} from '@shared/components/import-dialog/import-dialog.component';
+import {
   FilterBarComponent,
   FilterBarQuery,
   FilterDefinition,
@@ -40,6 +48,8 @@ const ADMINS_UPDATE_PERMISSION = 'admins.update' satisfies PermissionKey;
 const ADMINS_DESTROY_PERMISSION = 'admins.destroy' satisfies PermissionKey;
 const ADMINS_DEACTIVATE_PERMISSION = 'admins.deactivate' satisfies PermissionKey;
 const ADMINS_REACTIVATE_PERMISSION = 'admins.reactivate' satisfies PermissionKey;
+const ADMINS_EXPORT_PERMISSION = 'admins.export' satisfies PermissionKey;
+const ADMINS_IMPORT_PERMISSION = 'admins.import' satisfies PermissionKey;
 
 type ListStatus = 'loading' | 'ready' | 'error';
 
@@ -55,7 +65,9 @@ type ListStatus = 'loading' | 'ready' | 'error';
     DataTableCellDirective,
     EmptyStateComponent,
     ErrorStateComponent,
+    ExportButtonComponent,
     FilterBarComponent,
+    ImportDialogComponent,
     StatusChipComponent,
   ],
   template: `
@@ -66,15 +78,34 @@ type ListStatus = 'loading' | 'ready' | 'error';
           <p class="app-muted">{{ 'admins.list.subtitle' | translate }}</p>
         </div>
 
-        <a
-          *appHasPermission="adminsCreatePermission"
-          data-testid="create-admin"
-          mat-flat-button
-          color="primary"
-          routerLink="/admins/new"
-        >
-          {{ 'admins.actions.create' | translate }}
-        </a>
+        <div class="admins-list__header-actions">
+          <app-export-button
+            *appHasPermission="adminsExportPermission"
+            [api]="exportApi"
+            filenamePrefix="admins_export"
+          />
+
+          <button
+            *appHasPermission="adminsImportPermission"
+            data-testid="open-import-dialog"
+            mat-stroked-button
+            type="button"
+            (click)="openImportDialog()"
+          >
+            <i class="ri-upload-2-line" aria-hidden="true"></i>
+            {{ 'export.actions.import' | translate }}
+          </button>
+
+          <a
+            *appHasPermission="adminsCreatePermission"
+            data-testid="create-admin"
+            mat-flat-button
+            color="primary"
+            routerLink="/admins/new"
+          >
+            {{ 'admins.actions.create' | translate }}
+          </a>
+        </div>
       </header>
 
       <div class="app-panel__body admins-list__body">
@@ -235,6 +266,16 @@ type ListStatus = 'loading' | 'ready' | 'error';
       margin: 6px 0 0;
     }
 
+    /* Tagus card-header action area: the export, import, and create controls
+     * sit together at the inline-end of the header row. */
+    .admins-list__header-actions {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: var(--app-space-2);
+      flex-wrap: wrap;
+    }
+
     .admins-list__body {
       display: grid;
       gap: var(--app-space-5);
@@ -342,6 +383,10 @@ type ListStatus = 'loading' | 'ready' | 'error';
         display: grid;
       }
 
+      .admins-list__header-actions {
+        justify-content: flex-start;
+      }
+
       .admins-list__action-buttons {
         justify-content: flex-start;
       }
@@ -367,6 +412,27 @@ export class AdminListComponent {
   readonly adminsDestroyPermission = ADMINS_DESTROY_PERMISSION;
   readonly adminsDeactivatePermission = ADMINS_DEACTIVATE_PERMISSION;
   readonly adminsReactivatePermission = ADMINS_REACTIVATE_PERMISSION;
+  readonly adminsExportPermission = ADMINS_EXPORT_PERMISSION;
+  readonly adminsImportPermission = ADMINS_IMPORT_PERMISSION;
+
+  /**
+   * The export always carries the CURRENT list filters so the downloaded file
+   * matches what the operator is looking at (contract: `exportFilters()` reads
+   * `$request->all()`).
+   */
+  readonly exportApi: ExportButtonApi = {
+    start: () => this.adminsApi.startExport(this.query()),
+    status: (jobId) => this.adminsApi.exportStatus(jobId),
+    download: (jobId) => this.adminsApi.downloadExport(jobId),
+  };
+
+  readonly importDialogData: ImportDialogData = {
+    api: {
+      startImport: (payload) => this.adminsApi.startImport(payload),
+      startImportValidation: (payload) => this.adminsApi.startImportValidation(payload),
+      importValidationStatus: (jobId) => this.adminsApi.importValidationStatus(jobId),
+    },
+  };
 
   readonly query = signal<ListQuery>({});
   readonly status = signal<ListStatus>('loading');
@@ -522,6 +588,12 @@ export class AdminListComponent {
 
   goToCreate(): void {
     void this.router.navigate(['/admins/new']);
+  }
+
+  openImportDialog(): void {
+    this.dialog.open<ImportDialogComponent, ImportDialogData, void>(ImportDialogComponent, {
+      data: this.importDialogData,
+    });
   }
 
   retry(): void {

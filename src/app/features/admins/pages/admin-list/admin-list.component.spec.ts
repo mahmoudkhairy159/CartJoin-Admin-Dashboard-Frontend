@@ -27,6 +27,12 @@ describe('AdminListComponent', () => {
     deactivate: ReturnType<typeof vi.fn>;
     reactivate: ReturnType<typeof vi.fn>;
     toggleStatus: ReturnType<typeof vi.fn>;
+    startExport: ReturnType<typeof vi.fn>;
+    exportStatus: ReturnType<typeof vi.fn>;
+    downloadExport: ReturnType<typeof vi.fn>;
+    startImport: ReturnType<typeof vi.fn>;
+    startImportValidation: ReturnType<typeof vi.fn>;
+    importValidationStatus: ReturnType<typeof vi.fn>;
   };
   let rolesApi: {
     listDropdown: ReturnType<typeof vi.fn>;
@@ -44,6 +50,12 @@ describe('AdminListComponent', () => {
       deactivate: vi.fn(() => of(undefined)),
       reactivate: vi.fn(() => of(undefined)),
       toggleStatus: vi.fn(() => of(undefined)),
+      startExport: vi.fn(() => new Subject()),
+      exportStatus: vi.fn(() => new Subject()),
+      downloadExport: vi.fn(() => new Subject()),
+      startImport: vi.fn(() => new Subject()),
+      startImportValidation: vi.fn(() => new Subject()),
+      importValidationStatus: vi.fn(() => new Subject()),
     };
     rolesApi = {
       listDropdown: vi.fn(() => of(roleOptions())),
@@ -181,7 +193,83 @@ describe('AdminListComponent', () => {
     expect(query('[data-testid="deactivate-admin-7"]')).toBeNull();
     expect(query('[data-testid="reactivate-admin-7"]')).toBeNull();
     expect(query('[data-testid="toggle-admin-status-7"]')).toBeNull();
+    expect(query('[data-testid="export-start"]')).toBeNull();
+    expect(query('[data-testid="open-import-dialog"]')).toBeNull();
     expect(query('[data-testid="admin-detail-7"]')).not.toBeNull();
+  });
+
+  it('gates the export and import toolbar controls by their own permissions', () => {
+    adminsApi.list.mockReturnValue(of(page([adminListItem(7)])));
+
+    TestBed.inject(SessionStore).setAdmin(
+      adminWithPermissions([
+        ADMINS_SHOW_PERMISSION,
+        ADMINS_EXPORT_PERMISSION,
+        ADMINS_IMPORT_PERMISSION,
+      ]),
+    );
+    fixture = TestBed.createComponent(AdminListComponent);
+    fixture.detectChanges();
+
+    expect(query('[data-testid="export-start"]')).not.toBeNull();
+    expect(query('[data-testid="open-import-dialog"]')).not.toBeNull();
+
+    fixture.destroy();
+    TestBed.inject(SessionStore).setAdmin(
+      adminWithPermissions([ADMINS_SHOW_PERMISSION, ADMINS_IMPORT_PERMISSION]),
+    );
+    fixture = TestBed.createComponent(AdminListComponent);
+    fixture.detectChanges();
+
+    expect(query('[data-testid="export-start"]')).toBeNull();
+    expect(query('[data-testid="open-import-dialog"]')).not.toBeNull();
+
+    fixture.destroy();
+    TestBed.inject(SessionStore).setAdmin(
+      adminWithPermissions([ADMINS_SHOW_PERMISSION, ADMINS_EXPORT_PERMISSION]),
+    );
+    fixture = TestBed.createComponent(AdminListComponent);
+    fixture.detectChanges();
+
+    expect(query('[data-testid="export-start"]')).not.toBeNull();
+    expect(query('[data-testid="open-import-dialog"]')).toBeNull();
+  });
+
+  it('starts the export with the current list filters so the file matches the screen', () => {
+    queryParamMap$.next(convertToParamMap({ search: 'ops', isActive: '1', page: '2' }));
+    TestBed.inject(SessionStore).setAdmin(
+      adminWithPermissions([ADMINS_SHOW_PERMISSION, ADMINS_EXPORT_PERMISSION]),
+    );
+    fixture = TestBed.createComponent(AdminListComponent);
+    fixture.detectChanges();
+
+    (query('[data-testid="export-start"]') as HTMLButtonElement).click();
+
+    expect(adminsApi.startExport).toHaveBeenCalledTimes(1);
+    expect(adminsApi.startExport).toHaveBeenCalledWith({
+      search: 'ops',
+      isActive: 1,
+      page: 2,
+    });
+  });
+
+  it('opens the import dialog through MatDialog for a permitted actor', () => {
+    adminsApi.list.mockReturnValue(of(page([adminListItem(7)])));
+    TestBed.inject(SessionStore).setAdmin(
+      adminWithPermissions([ADMINS_SHOW_PERMISSION, ADMINS_IMPORT_PERMISSION]),
+    );
+    fixture = TestBed.createComponent(AdminListComponent);
+    fixture.detectChanges();
+
+    (query('[data-testid="open-import-dialog"]') as HTMLButtonElement).click();
+
+    expect(dialog.open).toHaveBeenCalledTimes(1);
+    expect(dialog.open).toHaveBeenCalledWith(
+      expect.any(Function),
+      expect.objectContaining({
+        data: expect.objectContaining({ api: expect.any(Object) }),
+      }),
+    );
   });
 
   it('gates deactivate, reactivate, and active-state switch independently', () => {
@@ -402,6 +490,8 @@ const ADMINS_UPDATE_PERMISSION = 'admins.update' satisfies PermissionKey;
 const ADMINS_DESTROY_PERMISSION = 'admins.destroy' satisfies PermissionKey;
 const ADMINS_DEACTIVATE_PERMISSION = 'admins.deactivate' satisfies PermissionKey;
 const ADMINS_REACTIVATE_PERMISSION = 'admins.reactivate' satisfies PermissionKey;
+const ADMINS_EXPORT_PERMISSION = 'admins.export' satisfies PermissionKey;
+const ADMINS_IMPORT_PERMISSION = 'admins.import' satisfies PermissionKey;
 const ADMIN_PERMISSIONS = [
   ADMINS_SHOW_PERMISSION,
   ADMINS_CREATE_PERMISSION,
