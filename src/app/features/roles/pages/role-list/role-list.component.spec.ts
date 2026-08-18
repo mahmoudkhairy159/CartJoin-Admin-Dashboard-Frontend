@@ -187,6 +187,52 @@ describe('RoleListComponent', () => {
     expect(countOccurrences(tableText, 'Role 3')).toBe(1);
   });
 
+  it('renders the plain empty state and not the filtered-empty state when no filter is active', () => {
+    rolesApi.list.mockReturnValueOnce(of(page([])));
+    fixture = TestBed.createComponent(RoleListComponent);
+    fixture.detectChanges();
+
+    expect(text()).toContain('roles.list.empty.title');
+    expect(text()).toContain('roles.list.empty.description');
+    expect(text()).not.toContain('roles.list.filteredEmpty.title');
+    expect(text()).not.toContain('roles.list.filteredEmpty.description');
+    expect(text()).not.toContain('roles.list.filteredEmpty.action');
+  });
+
+  it('renders the filtered-empty state and not the plain empty state when search excludes all records', () => {
+    queryParamMap$.next(convertToParamMap({ search: 'missing' }));
+    rolesApi.list.mockReturnValueOnce(of(page([], { total: 0 })));
+
+    fixture = TestBed.createComponent(RoleListComponent);
+    fixture.detectChanges();
+
+    expect(text()).toContain('roles.list.filteredEmpty.title');
+    expect(text()).toContain('roles.list.filteredEmpty.description');
+    expect(text()).toContain('roles.list.filteredEmpty.action');
+    expect(text()).not.toContain('roles.list.empty.title');
+    expect(text()).not.toContain('roles.list.empty.description');
+  });
+
+  it('routes the filtered-empty action through clearFilters so the query loses the search filter', () => {
+    queryParamMap$.next(convertToParamMap({ search: 'missing', page: '2' }));
+    rolesApi.list.mockReturnValueOnce(of(page([], { total: 0 })));
+    const navigate = vi.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(true);
+
+    fixture = TestBed.createComponent(RoleListComponent);
+    fixture.detectChanges();
+
+    buttonContaining('roles.list.filteredEmpty.action')?.click();
+    fixture.detectChanges();
+
+    expect(navigate).toHaveBeenCalledTimes(1);
+    expect(navigate).toHaveBeenCalledWith([], {
+      relativeTo: TestBed.inject(ActivatedRoute),
+      queryParams: { search: null, page: null },
+      queryParamsHandling: 'merge',
+      replaceUrl: true,
+    });
+  });
+
   function query(selector: string): Element | null {
     return fixture.nativeElement.querySelector(selector) as Element | null;
   }

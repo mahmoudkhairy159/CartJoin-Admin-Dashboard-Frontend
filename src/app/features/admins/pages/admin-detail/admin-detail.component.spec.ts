@@ -1,7 +1,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideNoopAnimations } from '@angular/platform-browser/animations';
-import { ActivatedRoute, convertToParamMap, provideRouter } from '@angular/router';
-import { BehaviorSubject, of } from 'rxjs';
+import { ActivatedRoute, convertToParamMap, provideRouter, Router } from '@angular/router';
+import { BehaviorSubject, of, throwError } from 'rxjs';
 
 import { PermissionKey } from '@core/authorization/permission-keys';
 import { SessionStore } from '@core/auth/session.store';
@@ -84,8 +84,36 @@ describe('AdminDetailComponent', () => {
     expect(query('[data-testid="toggle-admin-status-7"]')).not.toBeNull();
   });
 
+  it('renders the not-found state on a 404 without navigating, erroring, or ending the session', () => {
+    adminsApi.show.mockReturnValueOnce(throwError(() => ({ statusCode: 404, message: 'Not found.' })));
+    const session = TestBed.inject(SessionStore);
+    session.setCredential({
+      token: 'token',
+      expiresAt: Date.now() + 60_000,
+      refreshableUntil: Date.now() + 60_000,
+    });
+    session.setAdmin(adminWithPermissions([ADMINS_SHOW_PERMISSION]));
+    const navigate = vi.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(true);
+
+    fixture = TestBed.createComponent(AdminDetailComponent);
+    fixture.detectChanges();
+
+    expect(query('app-not-found-state')).not.toBeNull();
+    expect(text()).toContain('admins.detail.notFound.title');
+    expect(text()).toContain('admins.detail.notFound.description');
+    expect(query('app-error-state')).toBeNull();
+    expect(text()).not.toContain('admins.detail.error.title');
+    expect(navigate).not.toHaveBeenCalled();
+    expect(session.isAuthenticated()).toBe(true);
+    expect(session.admin()).not.toBeNull();
+  });
+
   function query(selector: string): Element | null {
     return fixture.nativeElement.querySelector(selector) as Element | null;
+  }
+
+  function text(): string {
+    return (fixture.nativeElement as HTMLElement).textContent ?? '';
   }
 });
 

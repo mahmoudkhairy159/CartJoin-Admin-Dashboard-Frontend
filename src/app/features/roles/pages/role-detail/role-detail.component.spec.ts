@@ -1,7 +1,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideNoopAnimations } from '@angular/platform-browser/animations';
-import { ActivatedRoute, convertToParamMap, provideRouter } from '@angular/router';
-import { BehaviorSubject, of } from 'rxjs';
+import { ActivatedRoute, convertToParamMap, provideRouter, Router } from '@angular/router';
+import { BehaviorSubject, of, throwError } from 'rxjs';
 
 import { PermissionKey } from '@core/authorization/permission-keys';
 import { SessionStore } from '@core/auth/session.store';
@@ -79,8 +79,36 @@ describe('RoleDetailComponent', () => {
     expect(query('[data-testid="delete-role-2"]')).not.toBeNull();
   });
 
+  it('renders the not-found state on a 404 without navigating, erroring, or ending the session', () => {
+    rolesApi.show.mockReturnValueOnce(throwError(() => ({ statusCode: 404, message: 'Not found.' })));
+    const session = TestBed.inject(SessionStore);
+    session.setCredential({
+      token: 'token',
+      expiresAt: Date.now() + 60_000,
+      refreshableUntil: Date.now() + 60_000,
+    });
+    session.setAdmin(adminWithPermissions([ROLES_SHOW_PERMISSION]));
+    const navigate = vi.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(true);
+
+    fixture = TestBed.createComponent(RoleDetailComponent);
+    fixture.detectChanges();
+
+    expect(query('app-not-found-state')).not.toBeNull();
+    expect(text()).toContain('roles.detail.notFound.title');
+    expect(text()).toContain('roles.detail.notFound.description');
+    expect(query('app-error-state')).toBeNull();
+    expect(text()).not.toContain('roles.detail.error.title');
+    expect(navigate).not.toHaveBeenCalled();
+    expect(session.isAuthenticated()).toBe(true);
+    expect(session.admin()).not.toBeNull();
+  });
+
   function query(selector: string): Element | null {
     return fixture.nativeElement.querySelector(selector) as Element | null;
+  }
+
+  function text(): string {
+    return (fixture.nativeElement as HTMLElement).textContent ?? '';
   }
 });
 

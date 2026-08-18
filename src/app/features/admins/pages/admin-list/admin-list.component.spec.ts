@@ -457,6 +457,52 @@ describe('AdminListComponent', () => {
     expect(countOccurrences(tableText, 'admin_8')).toBe(1);
   });
 
+  it('renders the plain empty state and not the filtered-empty state when no filter is active', () => {
+    adminsApi.list.mockReturnValueOnce(of(page([])));
+    fixture = TestBed.createComponent(AdminListComponent);
+    fixture.detectChanges();
+
+    expect(text()).toContain('admins.list.empty.title');
+    expect(text()).toContain('admins.list.empty.description');
+    expect(text()).not.toContain('admins.list.filteredEmpty.title');
+    expect(text()).not.toContain('admins.list.filteredEmpty.description');
+    expect(text()).not.toContain('admins.list.filteredEmpty.action');
+  });
+
+  it('renders the filtered-empty state and not the plain empty state when filters exclude all records', () => {
+    queryParamMap$.next(convertToParamMap({ search: 'missing', isActive: '1', blocked: '0' }));
+    adminsApi.list.mockReturnValueOnce(of(page([], { total: 0 })));
+
+    fixture = TestBed.createComponent(AdminListComponent);
+    fixture.detectChanges();
+
+    expect(text()).toContain('admins.list.filteredEmpty.title');
+    expect(text()).toContain('admins.list.filteredEmpty.description');
+    expect(text()).toContain('admins.list.filteredEmpty.action');
+    expect(text()).not.toContain('admins.list.empty.title');
+    expect(text()).not.toContain('admins.list.empty.description');
+  });
+
+  it('routes the filtered-empty action through clearFilters so the query loses every filter', () => {
+    queryParamMap$.next(convertToParamMap({ search: 'missing', isActive: '1', roleId: '3', blocked: '0' }));
+    adminsApi.list.mockReturnValueOnce(of(page([], { total: 0 })));
+    const navigate = vi.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(true);
+
+    fixture = TestBed.createComponent(AdminListComponent);
+    fixture.detectChanges();
+
+    buttonContaining('admins.list.filteredEmpty.action')?.click();
+    fixture.detectChanges();
+
+    expect(navigate).toHaveBeenCalledTimes(1);
+    expect(navigate).toHaveBeenCalledWith([], {
+      relativeTo: TestBed.inject(ActivatedRoute),
+      queryParams: { search: null, isActive: null, roleId: null, blocked: null, page: null },
+      queryParamsHandling: 'merge',
+      replaceUrl: true,
+    });
+  });
+
   function query(selector: string): Element | null {
     return fixture.nativeElement.querySelector(selector) as Element | null;
   }
