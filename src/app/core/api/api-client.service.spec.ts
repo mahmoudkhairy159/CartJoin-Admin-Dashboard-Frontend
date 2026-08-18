@@ -80,4 +80,22 @@ describe('ApiClient', () => {
 
     expect(result).toBeUndefined();
   });
+
+  it('downloads raw blobs without envelope unwrapping', () => {
+    let result: Blob | undefined;
+    client.getBlob('/exports/7', { params: { token: 'abc' } }).subscribe((value) => {
+      result = value;
+    });
+
+    const request = http.expectOne(apiUrl('/exports/7?token=abc'));
+    expect(request.request.method).toBe('GET');
+    expect(request.request.responseType).toBe('blob');
+
+    const blob = new Blob(['xlsx'], {
+      type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+    });
+    request.flush(blob);
+
+    expect(result).toBe(blob);
+  });
 });

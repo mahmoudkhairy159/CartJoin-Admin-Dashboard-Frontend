@@ -262,17 +262,17 @@ oversized or wrong-type file and confirm rejection before upload.
 
 ### Tests for User Story 6 ⚠️ Write first, confirm they fail
 
-- [ ] T084 [P] [US6] Write `src/app/core/api/export-job.service.spec.ts` with fake timers asserting: polls every 3 s; stops on `COMPLETED`, `FAILED`, and `EXPIRED`; stops on destroy; caps at 40 polls then enters a timeout state
-- [ ] T085 [P] [US6] Extend that spec: a `success: false` envelope carrying the `job_expired` message maps to the **expired** phase (expiry arrives two ways — research R12); a `400` empty-export response starts **no polling**
-- [ ] T086 [P] [US6] Extend `admins-api.service.spec.ts` for `POST admins/export`, `GET admins/export/{job}/status`, `GET admins/export/{job}/download` (**`responseType: 'blob'`**), `POST admins/import`, `POST admins/import/validate`, and `GET admins/import/validate/{job}/status`
-- [ ] T087 [P] [US6] Extend that spec to assert the status parser accepts the **string** `"COMPLETED"` and rejects the int `3`
+- [X] T084 [P] [US6] Write `src/app/core/api/export-job.service.spec.ts` with fake timers asserting: polls every 3 s; stops on `COMPLETED`, `FAILED`, and `EXPIRED`; stops on destroy; caps at 40 polls then enters a timeout state
+- [X] T085 [P] [US6] Extend that spec: a `success: false` envelope carrying the `job_expired` message maps to the **expired** phase (expiry arrives two ways — research R12); a `400` empty-export response starts **no polling**
+- [X] T086 [P] [US6] Extend `admins-api.service.spec.ts` for `POST admins/export`, `GET admins/export/{job}/status`, `GET admins/export/{job}/download` (**`responseType: 'blob'`**), `POST admins/import`, `POST admins/import/validate`, and `GET admins/import/validate/{job}/status`
+- [X] T087 [P] [US6] Extend that spec to assert the status parser accepts the **string** `"COMPLETED"` and rejects the int `3`
 - [ ] T088 [P] [US6] Write `src/app/shared/components/import-dialog/import-dialog.component.spec.ts` covering rejection of a wrong extension and of a file over `10240 * 1024` bytes **with no request issued**, and `chunk_size` range validation (10–1000)
 
 ### Implementation for User Story 6
 
-- [ ] T089 [US6] Implement `ExportJobService` in `src/app/core/api/export-job.service.ts` — `timer(0, 3000)` + `switchMap` + `takeWhile` on the terminal predicate + `takeUntilDestroyed`, with the 40-poll cap; make T084–T085 pass
-- [ ] T090 [US6] Add `startExport(filters)`, `exportStatus(jobId)`, and `downloadExport(jobId)` (blob) to `src/app/features/admins/services/admins-api.service.ts`; make T086–T087 pass
-- [ ] T091 [US6] Add `startImport(payload)`, `startImportValidation(payload)`, and `importValidationStatus(jobId)` to the same service, all sending `FormData`
+- [X] T089 [US6] Implement `ExportJobService` in `src/app/core/api/export-job.service.ts` — `timer(0, 3000)` + `switchMap` + `takeWhile` on the terminal predicate + `takeUntilDestroyed`, with the 40-poll cap; make T084–T085 pass
+- [X] T090 [US6] Add `startExport(filters)`, `exportStatus(jobId)`, and `downloadExport(jobId)` (blob) to `src/app/features/admins/services/admins-api.service.ts`; make T086–T087 pass
+- [X] T091 [US6] Add `startImport(payload)`, `startImportValidation(payload)`, and `importValidationStatus(jobId)` to the same service, all sending `FormData`
 - [ ] T092 [US6] Build `ExportButtonComponent` in `src/app/shared/components/export-button/export-button.component.ts` covering all phases: starting → polling with progress → download on `COMPLETED`, **re-run on `EXPIRED` (never a dead link)**, error on `FAILED`, cooldown on `429`, and the `400` "no admins found" message with no polling
 - [ ] T093 [US6] Build `ImportDialogComponent` in `src/app/shared/components/import-dialog/import-dialog.component.ts` enforcing extension and size **before upload**, with `chunk_size` and `override` controls; make T088 pass
 - [ ] T094 [US6] Add the dry-run validation flow to `import-dialog.component.ts` — start the preview job, poll `import/validate/{job}/status`, and render the `preview` payload **defensively as labelled key/value rows** over whatever keys arrive (plan.md OPEN-3)

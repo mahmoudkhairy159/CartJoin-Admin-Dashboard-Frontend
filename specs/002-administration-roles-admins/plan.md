@@ -80,6 +80,10 @@ or accepted as-is with this note.
   are set by `GenerateAdminsImportPreviewJob`/`AdminsImportPreview` and are not pinned in a Resource.
   The preview renders defensively as labelled key/value rows over whatever arrives. Verify against a
   real preview during implementation and tighten the type if it proves stable.
+- **OPEN-4** (new): the Admin module's job-status endpoint returns 400 for both an expired job and
+  an unowned/missing job with no distinguishing code or field, so the client cannot tell them apart
+  and treats any polling error as terminal-with-re-run; recommend the backend add a distinguishing
+  code.
 
 ## Project Structure
 

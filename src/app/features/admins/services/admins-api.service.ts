@@ -1,15 +1,28 @@
 import { HttpContext } from '@angular/common/http';
 import { Injectable } from '@angular/core';
-import { Observable } from 'rxjs';
+import { Observable, map, throwError } from 'rxjs';
 
 import { ApiClient } from '@core/api/api-client.service';
 import { CrudApiService } from '@core/api/crud-api.service';
 import { QueryParamValue, toQueryParams } from '@core/api/query-params.util';
+import { ApiError } from '@core/models/api-error.model';
 import { Paginated } from '@core/models/paginated.model';
 import { Administrator, AdministratorListItem } from '@domain/models/admin.model';
 import { DropdownOption } from '@domain/models/dropdown-option.model';
+import {
+  ExportJobDispatch,
+  ExportJobStatus,
+  ExportJobStatusResponse,
+  ImportDispatch,
+  ImportPreviewDispatch,
+} from '@domain/models/export-job.model';
+import { validateAdminImportFile } from '@shared/validators/admin-auth.validators';
 import { AdminListQuery } from '../models/admin-filters.model';
-import { AdminCreatePayload, AdminUpdatePayload } from '../models/admin-payload.model';
+import {
+  AdminCreatePayload,
+  AdminUpdatePayload,
+  ImportAdminsPayload,
+} from '../models/admin-payload.model';
 
 export interface AdminWriteOptions {
   context?: HttpContext;
@@ -94,6 +107,54 @@ export class AdminsApiService extends CrudApiService<Administrator, number, Admi
 
   toggleStatus(id: number): Observable<void | undefined> {
     return this.api.post<void>(`${this.resourcePath}/${id}/toggle-status`);
+  }
+
+  startExport(filters: AdminListQuery = {}): Observable<ExportJobDispatch | undefined> {
+    return this.api
+      .post<unknown>(`${this.resourcePath}/export`, undefined, {
+        params: toQueryParams(toAdminQueryRecord(filters)),
+      })
+      .pipe(map((response) => parseExportJobDispatch(response)));
+  }
+
+  exportStatus(jobId: string): Observable<ExportJobStatusResponse | undefined> {
+    return this.api
+      .get<unknown>(`${this.resourcePath}/export/${jobId}/status`)
+      .pipe(map((response) => parseExportJobStatusResponse(response)));
+  }
+
+  downloadExport(jobId: string): Observable<Blob> {
+    return this.api.getBlob(`${this.resourcePath}/export/${jobId}/download`);
+  }
+
+  startImport(payload: ImportAdminsPayload): Observable<ImportDispatch | undefined> {
+    const validationError = validateAdminImportFile(payload.file);
+    if (validationError) {
+      return throwError(() => importFileApiError(validationError));
+    }
+
+    return this.api
+      .post<unknown>(`${this.resourcePath}/import`, toImportFormData(payload))
+      .pipe(map((response) => parseImportDispatch(response)));
+  }
+
+  startImportValidation(
+    payload: ImportAdminsPayload,
+  ): Observable<ImportPreviewDispatch | undefined> {
+    const validationError = validateAdminImportFile(payload.file);
+    if (validationError) {
+      return throwError(() => importFileApiError(validationError));
+    }
+
+    return this.api
+      .post<unknown>(`${this.resourcePath}/import/validate`, toImportFormData(payload))
+      .pipe(map((response) => parseImportPreviewDispatch(response)));
+  }
+
+  importValidationStatus(jobId: string): Observable<ExportJobStatusResponse | undefined> {
+    return this.api
+      .get<unknown>(`${this.resourcePath}/import/validate/${jobId}/status`)
+      .pipe(map((response) => parseExportJobStatusResponse(response)));
   }
 }
 
@@ -186,4 +247,151 @@ function hasImage(payload: object): payload is { image: File } {
 
 function hasText(value: string | null | undefined): boolean {
   return !!value?.trim();
+}
+
+function toImportFormData(payload: ImportAdminsPayload): FormData {
+  const formData = new FormData();
+  formData.append('file', payload.file);
+
+  if (payload.chunk_size !== undefined) {
+    formData.append('chunk_size', String(payload.chunk_size));
+  }
+
+  if (payload.override !== undefined) {
+    formData.append('override', payload.override === 1 ? '1' : '0');
+  }
+
+  return formData;
+}
+
+function parseExportJobDispatch(value: unknown): ExportJobDispatch | undefined {
+  if (value === undefined) {
+    return undefined;
+  }
+
+  const record = requireRecord(value, 'export job dispatch');
+  return {
+    job_id: requireString(record['job_id'], 'job_id'),
+    status: parseExportJobStatus(record['status']),
+    estimated_count: requireNumber(record['estimated_count'], 'estimated_count'),
+  };
+}
+
+function parseImportDispatch(value: unknown): ImportDispatch | undefined {
+  if (value === undefined) {
+    return undefined;
+  }
+
+  const record = requireRecord(value, 'import dispatch');
+  return {
+    job_id: requireString(record['job_id'], 'job_id'),
+    file_name: requireString(record['file_name'], 'file_name'),
+    file_size: requireString(record['file_size'], 'file_size'),
+  };
+}
+
+function parseImportPreviewDispatch(value: unknown): ImportPreviewDispatch | undefined {
+  if (value === undefined) {
+    return undefined;
+  }
+
+  const record = requireRecord(value, 'import preview dispatch');
+  return {
+    job_id: requireString(record['job_id'], 'job_id'),
+    status: parseExportJobStatus(record['status']),
+    file_name: requireString(record['file_name'], 'file_name'),
+    file_size: requireString(record['file_size'], 'file_size'),
+  };
+}
+
+function parseExportJobStatusResponse(value: unknown): ExportJobStatusResponse | undefined {
+  if (value === undefined) {
+    return undefined;
+  }
+
+  const record = requireRecord(value, 'export job status');
+  const response: ExportJobStatusResponse = {
+    job_id: requireString(record['job_id'], 'job_id'),
+    status: parseExportJobStatus(record['status']),
+    requested_at: requireString(record['requested_at'], 'requested_at'),
+    completed_at: readNullableString(record['completed_at'], 'completed_at'),
+  };
+
+  if (typeof record['expires_at'] === 'string') {
+    response.expires_at = record['expires_at'];
+  }
+
+  if (typeof record['row_count'] === 'number') {
+    response.row_count = record['row_count'];
+  }
+
+  if (isRecord(record['preview'])) {
+    response.preview = record['preview'];
+  }
+
+  if (typeof record['error'] === 'string') {
+    response.error = record['error'];
+  }
+
+  return response;
+}
+
+function parseExportJobStatus(value: unknown): ExportJobStatus {
+  if (
+    value === 'QUEUED' ||
+    value === 'PROCESSING' ||
+    value === 'COMPLETED' ||
+    value === 'FAILED' ||
+    value === 'EXPIRED'
+  ) {
+    return value;
+  }
+
+  throw new Error(`Invalid export job status: ${String(value)}`);
+}
+
+function importFileApiError(message: string): ApiError {
+  return {
+    statusCode: 422,
+    message,
+    errors: {
+      file: [message],
+    },
+  };
+}
+
+function requireRecord(value: unknown, label: string): Record<string, unknown> {
+  if (!isRecord(value)) {
+    throw new Error(`Invalid ${label} payload`);
+  }
+
+  return value;
+}
+
+function requireString(value: unknown, field: string): string {
+  if (typeof value !== 'string') {
+    throw new Error(`Invalid export job ${field}`);
+  }
+
+  return value;
+}
+
+function requireNumber(value: unknown, field: string): number {
+  if (typeof value !== 'number') {
+    throw new Error(`Invalid export job ${field}`);
+  }
+
+  return value;
+}
+
+function readNullableString(value: unknown, field: string): string | null {
+  if (value === null || typeof value === 'string') {
+    return value;
+  }
+
+  throw new Error(`Invalid export job ${field}`);
+}
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === 'object' && value !== null && !Array.isArray(value);
 }

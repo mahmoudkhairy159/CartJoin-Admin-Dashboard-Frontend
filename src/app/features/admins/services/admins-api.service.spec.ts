@@ -6,10 +6,20 @@ import { PermissionKey } from '@core/authorization/permission-keys';
 import { Paginated } from '@core/models/paginated.model';
 import { Administrator, AdministratorListItem } from '@domain/models/admin.model';
 import { DropdownOption } from '@domain/models/dropdown-option.model';
+import {
+  ExportJobDispatch,
+  ExportJobStatusResponse,
+  ImportDispatch,
+  ImportPreviewDispatch,
+} from '@domain/models/export-job.model';
 import { Role } from '@domain/models/role.model';
 import { RolePermissionType } from '@domain/enums/role-permission-type';
 import { apiUrl } from '../../../../testing/api-url';
-import { AdminCreatePayload, AdminUpdatePayload } from '../models/admin-payload.model';
+import {
+  AdminCreatePayload,
+  AdminUpdatePayload,
+  ImportAdminsPayload,
+} from '../models/admin-payload.model';
 import { AdminsApiService } from './admins-api.service';
 
 describe('AdminsApiService', () => {
@@ -201,6 +211,185 @@ describe('AdminsApiService', () => {
     expect(request.request.body).toBeNull();
     request.flush({ success: true, statusCode: 200, message: 'toggled' });
   });
+
+  it('starts an async export with the current list filters as query params', () => {
+    let result: ExportJobDispatch | undefined;
+
+    service.startExport({ search: 'ops', isActive: 1, blocked: 0 }).subscribe((value) => {
+      result = value;
+    });
+
+    const request = http.expectOne(apiUrl('/admins/export?search=ops&isActive=1&blocked=0'));
+    expect(request.request.method).toBe('POST');
+    expect(request.request.body).toBeNull();
+    request.flush({
+      success: true,
+      statusCode: 202,
+      data: {
+        job_id: 'export-job-1',
+        status: 'QUEUED',
+        estimated_count: 12,
+      },
+    });
+
+    expect(result).toEqual({
+      job_id: 'export-job-1',
+      status: 'QUEUED',
+      estimated_count: 12,
+    });
+  });
+
+  it('loads export status and accepts status enum name strings', () => {
+    let result: ExportJobStatusResponse | undefined;
+
+    service.exportStatus('export-job-1').subscribe((value) => {
+      result = value;
+    });
+
+    const request = http.expectOne(apiUrl('/admins/export/export-job-1/status'));
+    expect(request.request.method).toBe('GET');
+    request.flush({
+      success: true,
+      statusCode: 200,
+      data: {
+        job_id: 'export-job-1',
+        status: 'COMPLETED',
+        requested_at: '2026-08-17T10:00:00+00:00',
+        completed_at: '2026-08-17T10:00:05+00:00',
+        expires_at: '2026-08-17T11:00:05+00:00',
+        row_count: 12,
+      },
+    });
+
+    expect(result?.status).toBe('COMPLETED');
+    expect(result?.row_count).toBe(12);
+  });
+
+  it('rejects int-backed export job statuses from the wire', () => {
+    let receivedError: Error | undefined;
+
+    service.exportStatus('export-job-1').subscribe({
+      error: (error: Error) => {
+        receivedError = error;
+      },
+    });
+
+    const request = http.expectOne(apiUrl('/admins/export/export-job-1/status'));
+    request.flush({
+      success: true,
+      statusCode: 200,
+      data: {
+        job_id: 'export-job-1',
+        status: 3,
+        requested_at: '2026-08-17T10:00:00+00:00',
+        completed_at: '2026-08-17T10:00:05+00:00',
+      },
+    });
+
+    expect(receivedError?.message).toContain('Invalid export job status');
+  });
+
+  it('downloads an export as a raw blob from the download route', () => {
+    let result: Blob | undefined;
+
+    service.downloadExport('export-job-1').subscribe((value) => {
+      result = value;
+    });
+
+    const request = http.expectOne(apiUrl('/admins/export/export-job-1/download'));
+    expect(request.request.method).toBe('GET');
+    expect(request.request.responseType).toBe('blob');
+
+    const blob = new Blob(['xlsx']);
+    request.flush(blob);
+
+    expect(result).toBe(blob);
+  });
+
+  it('starts the real import as multipart FormData without polling status', () => {
+    let result: ImportDispatch | undefined;
+
+    service.startImport(importPayload).subscribe((value) => {
+      result = value;
+    });
+
+    const request = http.expectOne(apiUrl('/admins/import'));
+    expect(request.request.method).toBe('POST');
+    expect(request.request.body).toBeInstanceOf(FormData);
+    expect(request.request.body.get('file')).toBe(importPayload.file);
+    expect(request.request.body.get('chunk_size')).toBe('250');
+    expect(request.request.body.get('override')).toBe('0');
+    request.flush({
+      success: true,
+      statusCode: 200,
+      data: {
+        job_id: 'import-job-1',
+        file_name: 'admins.csv',
+        file_size: '18 KB',
+      },
+    });
+
+    expect(result).toEqual({
+      job_id: 'import-job-1',
+      file_name: 'admins.csv',
+      file_size: '18 KB',
+    });
+  });
+
+  it('starts import validation as multipart FormData', () => {
+    let result: ImportPreviewDispatch | undefined;
+
+    service.startImportValidation(importPayload).subscribe((value) => {
+      result = value;
+    });
+
+    const request = http.expectOne(apiUrl('/admins/import/validate'));
+    expect(request.request.method).toBe('POST');
+    expect(request.request.body).toBeInstanceOf(FormData);
+    expect(request.request.body.get('file')).toBe(importPayload.file);
+    request.flush({
+      success: true,
+      statusCode: 200,
+      data: {
+        job_id: 'preview-job-1',
+        status: 'QUEUED',
+        file_name: 'admins.csv',
+        file_size: '18 KB',
+      },
+    });
+
+    expect(result?.status).toBe('QUEUED');
+  });
+
+  it('loads import validation status with defensive preview stats', () => {
+    let result: ExportJobStatusResponse | undefined;
+
+    service.importValidationStatus('preview-job-1').subscribe((value) => {
+      result = value;
+    });
+
+    const request = http.expectOne(apiUrl('/admins/import/validate/preview-job-1/status'));
+    expect(request.request.method).toBe('GET');
+    request.flush({
+      success: true,
+      statusCode: 200,
+      data: {
+        job_id: 'preview-job-1',
+        status: 'COMPLETED',
+        requested_at: '2026-08-17T10:00:00+00:00',
+        completed_at: '2026-08-17T10:00:05+00:00',
+        preview: {
+          valid_rows: 11,
+          invalid_rows: 1,
+        },
+      },
+    });
+
+    expect(result?.preview).toEqual({
+      valid_rows: 11,
+      invalid_rows: 1,
+    });
+  });
 });
 
 const ADMINS_SHOW = 'admins.show' satisfies PermissionKey;
@@ -269,6 +458,12 @@ const updatePayload: AdminUpdatePayload = {
   is_active: 1,
   blocked: 0,
   role_id: 3,
+};
+
+const importPayload: ImportAdminsPayload = {
+  file: file('admins.csv', 'text/csv'),
+  chunk_size: 250,
+  override: 0,
 };
 
 function pageEnvelope(items: readonly AdministratorListItem[]) {
