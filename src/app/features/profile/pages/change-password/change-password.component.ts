@@ -1,6 +1,7 @@
-import { Component, inject } from '@angular/core';
+import { Component, computed, inject } from '@angular/core';
 import { NonNullableFormBuilder, ReactiveFormsModule } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
+import { MatCardModule } from '@angular/material/card';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import { TranslatePipe } from '@ngx-translate/core';
@@ -24,67 +25,100 @@ import {
     ReactiveFormsModule,
     TranslatePipe,
     MatButtonModule,
+    MatCardModule,
     MatFormFieldModule,
     MatInputModule,
     SettingsTabsComponent,
     PasswordFieldComponent,
   ],
   template: `
-    <form class="app-form app-panel tagus-card" [formGroup]="form" (ngSubmit)="submit()">
-      <div class="app-panel__body app-form">
+    <mat-card class="mb-25 tagus-card">
+      <mat-card-header class="border-bottom">
+        <h5 class="mb-0">{{ 'profile.settings' | translate }}</h5>
+      </mat-card-header>
+
+      <mat-card-content>
         <app-settings-tabs />
-        <div>
-          <h2>{{ 'profile.changePassword.title' | translate }}</h2>
-        </div>
-        @if (message(); as summary) {
-          <p class="app-form-summary" role="alert">{{ summary | translate }}</p>
-        }
-        <div class="tagus-form-group without-icon">
-          <label>{{ 'profile.changePassword.current' | translate }} <span>*</span></label>
-          <app-password-field
-            formControlName="old_password"
-            [label]="'profile.changePassword.placeholders.current' | translate"
-            [error]="oldPasswordError()"
-            autocomplete="current-password"
-            appearance="fill"
-          />
-        </div>
-        <div class="tagus-form-group without-icon">
-          <label>{{ 'profile.changePassword.next' | translate }} <span>*</span></label>
-          <app-password-field
-            formControlName="password"
-            [label]="'profile.changePassword.placeholders.next' | translate"
-            [confirmation]="form.controls.password_confirmation.value"
-            [error]="fieldError('password')"
-            [showPolicy]="true"
-            autocomplete="new-password"
-            appearance="fill"
-          />
-        </div>
-        <div class="tagus-form-group without-icon">
-          <label for="change-password-confirmation"
-            >{{ 'profile.changePassword.confirmation' | translate }} <span>*</span></label
+
+        <form autocomplete="off" [formGroup]="form" (ngSubmit)="submit()">
+          <h5 class="fw-semibold mb-8">{{ 'profile.changePassword.title' | translate }}</h5>
+
+          @if (message(); as summary) {
+            <div class="alert" [class.alert-success]="succeeded()" [class.alert-danger]="!succeeded()" role="alert">
+              <i
+                [class]="succeeded() ? 'ri-checkbox-circle-line' : 'ri-error-warning-line'"
+                aria-hidden="true"
+              ></i>
+              {{ summary | translate }}
+            </div>
+          }
+
+          <div class="row mt-20">
+            <div class="col-lg-6 col-md-6 col-sm-6">
+              <app-password-field
+                formControlName="old_password"
+                [label]="'profile.changePassword.current' | translate"
+                [error]="oldPasswordError()"
+                autocomplete="current-password"
+                appearance="fill"
+              />
+            </div>
+
+            <div class="col-lg-6 col-md-6 col-sm-6">
+              <app-password-field
+                formControlName="password"
+                [label]="'profile.changePassword.next' | translate"
+                [confirmation]="form.controls.password_confirmation.value"
+                [error]="fieldError('password')"
+                [showPolicy]="true"
+                autocomplete="new-password"
+                appearance="fill"
+              />
+            </div>
+
+            <div class="col-lg-12 col-md-12 col-sm-12">
+              <div class="tagus-form-group without-icon">
+                <label
+                  class="d-block mb-12 fw-semibold gray-color"
+                  for="change-password-confirmation"
+                >
+                  {{ 'profile.changePassword.confirmation' | translate }} <span>*</span>
+                </label>
+                <mat-form-field appearance="fill">
+                  <mat-label>
+                    {{ 'profile.changePassword.placeholders.confirmation' | translate }}
+                  </mat-label>
+                  <input
+                    id="change-password-confirmation"
+                    matInput
+                    type="password"
+                    formControlName="password_confirmation"
+                    autocomplete="new-password"
+                  />
+                  @if (fieldError('password_confirmation'); as failure) {
+                    <mat-error>{{ failure | translate }}</mat-error>
+                  }
+                </mat-form-field>
+              </div>
+            </div>
+          </div>
+
+          <button
+            mat-raised-button
+            class="tagus fw-semibold"
+            type="submit"
+            [disabled]="busy()"
           >
-          <mat-form-field appearance="fill">
-            <mat-label>{{ 'profile.changePassword.placeholders.confirmation' | translate }}</mat-label>
-            <input
-              id="change-password-confirmation"
-              matInput
-              type="password"
-              formControlName="password_confirmation"
-              autocomplete="new-password"
-            />
-            @if (fieldError('password_confirmation'); as failure) {
-              <mat-error>{{ failure | translate }}</mat-error>
-            }
-          </mat-form-field>
-        </div>
-        <button mat-flat-button color="primary" type="submit" [disabled]="busy()">
-          {{ 'profile.changePassword.submit' | translate }}
-        </button>
-      </div>
-    </form>
+            {{ 'profile.changePassword.submit' | translate }}
+          </button>
+        </form>
+      </mat-card-content>
+    </mat-card>
   `,
+  /* Structure ported from Tagus pages/security/security.component.html — the
+     settings card, nav pills and the old/new/confirm grid on .row/.col-lg-*
+     utilities. No local styles: everything renders through the global Tagus
+     layer. */
 })
 export class ChangePasswordComponent {
   private readonly fb = inject(NonNullableFormBuilder);
@@ -93,6 +127,8 @@ export class ChangePasswordComponent {
 
   readonly message = this.submitState.formError;
   readonly busy = this.submitState.busy;
+  /** The banner doubles as the success notice once the password is changed. */
+  readonly succeeded = computed(() => this.message() === 'profile.changePassword.changed');
   readonly form = this.fb.group({
     old_password: ['', currentAdminPasswordValidators()],
     password: ['', adminPasswordValidators('password_confirmation')],

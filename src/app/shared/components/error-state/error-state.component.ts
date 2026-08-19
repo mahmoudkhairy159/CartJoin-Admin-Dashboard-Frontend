@@ -1,29 +1,25 @@
 import { Component, input, output } from '@angular/core';
-import { MatButtonModule } from '@angular/material/button';
 
+import { InlineStateComponent } from '@shared/components/inline-state/inline-state.component';
+
+/**
+ * Failed-load state: Tagus blank-page composition with the danger accent
+ * limited to the warning icon (Tagus ships no red heading variant).
+ */
 @Component({
   selector: 'app-error-state',
   standalone: true,
-  imports: [MatButtonModule],
+  imports: [InlineStateComponent],
   template: `
-    <section class="error-state">
-      <i class="ri-error-warning-line" aria-hidden="true"></i>
-      <h2>{{ title() }}</h2>
-      <p>{{ message() }}</p>
-      @if (retryLabel()) {
-        <button mat-stroked-button type="button" (click)="retry.emit()">{{ retryLabel() }}</button>
-      }
-    </section>
-  `,
-  styles: `
-    .error-state {
-      display: grid;
-      justify-items: center;
-      gap: var(--app-space-3);
-      padding: var(--app-space-8);
-      text-align: center;
-      color: var(--app-color-danger);
-    }
+    <app-inline-state
+      icon="ri-error-warning-line"
+      tone="danger"
+      [title]="title()"
+      [message]="message()"
+      [actionLabel]="retryLabel()"
+      actionClass="gray"
+      (action)="retry.emit()"
+    />
   `,
 })
 export class ErrorStateComponent {

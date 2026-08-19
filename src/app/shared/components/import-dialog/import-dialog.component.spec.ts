@@ -1,4 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { MatCheckboxChange } from '@angular/material/checkbox';
 import { MAT_DIALOG_DATA, MatDialogRef } from '@angular/material/dialog';
 import { provideNoopAnimations } from '@angular/platform-browser/animations';
 import { of, throwError } from 'rxjs';
@@ -94,7 +95,7 @@ describe('ImportDialogComponent', () => {
   it('sends chunk_size and override as 1|0 with the file on the dry run', () => {
     component.onFileChange(changeEvent(file('administrators.xlsx', 1024)));
     component.onChunkSizeInput(inputEvent('250'));
-    component.onOverrideChange(checkedEvent(false));
+    component.onOverrideChange({ checked: false } as MatCheckboxChange);
     component.validateFile();
 
     expect(api.startImportValidation).toHaveBeenCalledTimes(1);
@@ -228,10 +229,6 @@ function changeEvent(file: File): Event {
 
 function inputEvent(value: string): Event {
   return { target: { value } } as unknown as Event;
-}
-
-function checkedEvent(checked: boolean): Event {
-  return { target: { checked } } as unknown as Event;
 }
 
 function statusResponse(status: ExportJobStatusResponse['status']): ExportJobStatusResponse {

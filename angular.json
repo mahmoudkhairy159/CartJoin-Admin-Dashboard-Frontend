@@ -19,6 +19,7 @@
           "options": {
             "browser": "src/main.ts",
             "tsConfig": "tsconfig.app.json",
+            "inlineStyleLanguage": "scss",
             "assets": [
               {
                 "glob": "**/*",
@@ -26,6 +27,12 @@
               }
             ],
             "styles": [
+              "node_modules/@fontsource/open-sans/400.css",
+              "node_modules/@fontsource/open-sans/500.css",
+              "node_modules/@fontsource/open-sans/600.css",
+              "node_modules/@fontsource/open-sans/700.css",
+              "node_modules/@fontsource/raleway/600.css",
+              "node_modules/@fontsource/raleway/700.css",
               "src/styles.scss"
             ],
             "security": {

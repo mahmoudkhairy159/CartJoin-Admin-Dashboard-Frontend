@@ -17,26 +17,65 @@ export interface ConfirmDialogData {
   destructive?: boolean;
 }
 
+/**
+ * Generic confirmation dialog in Tagus's `.create-dialog-box` chrome: title
+ * row with close button, body, and a right-aligned button row
+ * (`mat-flat-button.gray` cancel + `.tagus` confirm; destructive confirms use
+ * Tagus's danger color instead of hera blue).
+ */
 @Component({
   selector: 'app-confirm-dialog',
   standalone: true,
   imports: [MatButtonModule, MatDialogTitle, MatDialogContent, MatDialogActions, TranslatePipe],
   template: `
-    <h2 mat-dialog-title>{{ data.title | translate }}</h2>
-    <mat-dialog-content>{{ data.body | translate }}</mat-dialog-content>
-    <mat-dialog-actions align="end">
-      <button mat-button type="button" (click)="close(false)">
-        {{ data.cancelLabel ?? 'dialog.cancel' | translate }}
-      </button>
-      <button
-        mat-flat-button
-        type="button"
-        [color]="data.destructive ? 'warn' : 'primary'"
-        (click)="close(true)"
-      >
-        {{ data.confirmLabel ?? 'dialog.confirm' | translate }}
-      </button>
-    </mat-dialog-actions>
+    <div class="create-dialog-box app-dialog">
+      <div mat-dialog-title class="title d-flex align-items-center justify-content-space-between">
+        <h4 class="mb-0">{{ data.title | translate }}</h4>
+        <button
+          type="button"
+          class="close-btn bg-transparent p-0 border-none"
+          (click)="close(false)"
+        >
+          <i class="ri-close-fill" aria-hidden="true"></i>
+        </button>
+      </div>
+
+      <div mat-dialog-content>
+        <p class="mb-0">{{ data.body | translate }}</p>
+      </div>
+
+      <mat-dialog-actions align="end">
+        <button mat-flat-button class="gray" type="button" (click)="close(false)">
+          {{ data.cancelLabel ?? 'dialog.cancel' | translate }}
+        </button>
+        <button
+          mat-flat-button
+          class="tagus"
+          [class.app-dialog__destructive]="data.destructive"
+          type="button"
+          (click)="close(true)"
+        >
+          {{ data.confirmLabel ?? 'dialog.confirm' | translate }}
+        </button>
+      </mat-dialog-actions>
+    </div>
+  `,
+  styles: `
+    .app-dialog [mat-dialog-content] {
+      color: var(--paragraphColor);
+    }
+
+    /* Destructive confirms swap hera blue for Tagus's danger color. Specificity
+       outranks the global .tagus.mat-unthemed token mapping. */
+    .app-dialog .mat-mdc-unelevated-button.app-dialog__destructive {
+      --mdc-filled-button-container-color: var(--dangerColor);
+      --mat-button-filled-container-color: var(--dangerColor);
+
+      &:hover {
+        --mdc-filled-button-container-color: var(--dangerColor);
+        --mat-button-filled-container-color: var(--dangerColor);
+      }
+    }
   `,
 })
 export class ConfirmDialogComponent {

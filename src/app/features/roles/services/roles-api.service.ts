@@ -98,6 +98,8 @@ function toRoleQueryRecord(query: RoleListQuery): Record<string, QueryParamValue
     page: query.page,
     per_page: query.per_page,
     search: query.search,
+    sortBy: query.sort?.field,
+    sortDirection: query.sort?.direction,
   };
 }
 

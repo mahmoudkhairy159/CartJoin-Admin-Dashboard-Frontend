@@ -1,347 +1,692 @@
-.app-form {
-  display: grid;
-  gap: var(--app-space-4);
-}
-
-.app-form__row {
-  display: grid;
-  gap: var(--app-space-4);
-}
-
-@media (min-width: 760px) {
-  .app-form__row {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-}
-
-/* Rendered on a <p>, whose default 1em margins otherwise strand the message
- * well below the field it belongs to. */
-.app-field-error {
-  margin: 0;
-  color: var(--app-color-danger);
-  font-size: 0.875rem;
-}
-
-.app-form-summary {
-  border: 1px solid color-mix(in srgb, var(--app-color-danger) 45%, transparent);
-  border-radius: var(--app-radius-md);
-  padding: var(--app-space-3) var(--app-space-4);
-  color: var(--app-color-danger);
-  background: color-mix(in srgb, var(--app-color-danger) 9%, transparent);
-}
-
-.app-form-summary--warning {
-  border-color: color-mix(in srgb, var(--app-color-warning) 55%, transparent);
-  color: var(--app-color-warning);
-  background: color-mix(in srgb, var(--app-color-warning) 12%, transparent);
-}
-
-.tagus-form {
-  display: grid;
-  gap: 25px;
-  max-width: 510px;
-  margin-inline: auto;
-}
-
-.app-auth-form__title {
-  display: grid;
-  gap: var(--app-space-2);
-}
-
-/* The projected form owns the rhythm between summary, box, CTA and back link. */
-.app-auth-form__form {
-  display: grid;
-  gap: 25px;
-}
-
-.app-auth-form__heading {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--app-space-6);
-}
-
-.app-auth-form__heading h1 {
-  margin: 0;
-  color: var(--app-color-text);
-  font-size: clamp(1.75rem, 4vw, 2.25rem);
-  line-height: 1.2;
-}
-
-/* Tagus sets the subtitle to 18px and drops it to 15px under 992px. */
-.app-auth-form__title p {
-  margin: 0;
-  font-size: 1.125rem;
-}
-
-.app-auth-form__mark {
-  display: inline-grid;
-  width: 2.75rem;
-  height: 2.75rem;
-  place-items: center;
-  flex: 0 0 auto;
-  border-radius: var(--app-radius-md);
-  color: var(--app-color-primary-contrast);
-  background: var(--app-color-primary);
-}
-
-.app-auth-form__mark svg {
-  width: 1.5rem;
-  height: 1.5rem;
-  fill: none;
-  stroke: currentcolor;
-  stroke-width: 1.75;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-}
-
-/* Tagus: 20px side padding, 10px radius, matching the field radius. */
-.app-auth-form__box {
-  display: grid;
-  gap: var(--app-space-3);
-  padding: var(--app-space-5) var(--app-space-5) var(--app-space-3);
-  background: var(--app-color-surface);
-  border: 1px solid var(--app-color-border);
-  border-radius: 10px;
-  box-shadow: var(--app-shadow-sm);
-}
-
 .tagus-form-group {
-  display: grid;
-  gap: var(--app-space-3);
+    .mat-mdc-form-field {
+        display: block;
+
+        .mat-mdc-form-field-focus-overlay {
+            display: none;
+        }
+    }
+    .mdc-text-field--filled {
+        &:not(.mdc-text-field--disabled) {
+            background-color: transparent;
+        }
+    }
+    .mdc-text-field--focused {
+        &:not(.mdc-text-field--disabled) {
+            .mdc-floating-label {
+                color: var(--heraBlueColor) !important;
+            }
+        }
+    }
+    .mat-mdc-text-field-wrapper {
+        border: 1px solid #B1B5C3;
+        border-radius: 10px;
+        padding: 0 15px 0 60px;
+    }
+    .date-input {
+        .mat-mdc-text-field-wrapper {
+            padding: 0 15px 0 20px;
+        }
+        .mat-mdc-icon-button {
+            &.mat-mdc-button-base {
+                margin-right: -20px;
+            }
+        }
+    }
+    .mat-mdc-icon-button {
+        &.mat-mdc-button-base {
+            padding: 8px 0 12px 0;
+        }
+    }
+    .mdc-line-ripple {
+        display: none;
+    }
+    .mdc-text-field {
+        &:not(.mdc-text-field--disabled) {
+            .mdc-floating-label {
+                color: #A9A9C8;
+            }
+        }
+    }
+    i {
+        top: 15px;
+        left: -38px;
+        line-height: 1;
+        color: #A9A9C8;
+        position: absolute;
+        font: {
+            size: 25px;
+            weight: normal;
+        };
+        &.ri-facebook-fill {
+            color: #3b5998;
+        }
+        &.ri-twitter-fill {
+            color: #00acee;
+        }
+        &.ri-linkedin-fill {
+            color: #0072b1;
+        }
+    }
+    .mat-mdc-form-field-icon-suffix {
+        padding: {
+            left: 0;
+            right: 10px;
+        };
+        i {
+            position: unset;
+        }
+    }
+    input[type="file"] {
+        border: 1px solid #B1B5C3;
+        border-radius: 10px;
+        padding: 15px 25px;
+        cursor: pointer;
+        display: block;
+        width: 100%;
+    }
+    label {
+        span {
+            color: red;
+        }
+    }
+    &.without-icon {
+        .mat-mdc-text-field-wrapper {
+            padding-left: 15px;
+        }
+    }
+    .mat-mdc-checkbox {
+        margin-top: -5px;
+
+        .mdc-checkbox {
+            margin: 0 -5px 0 -10px;
+        }
+    }
+    &.custom-style {
+        .mat-mdc-text-field-wrapper {
+            border: none;
+            border-radius: 0 0 8px 8px;
+            border-bottom: 1px solid #D9D9D9;
+            background-color: var(--whiteColor);
+            padding: {
+                left: 0;
+                right: 0;
+            };
+            &:not(.mdc-text-field--outlined) {
+                .mat-mdc-form-field-infix {
+                    padding-top: 22px;
+                }
+            }
+        }
+        .mdc-text-field {
+            .mdc-floating-label {
+                margin-top: -5px;
+            }
+        }
+    }
+    .mdc-text-field--no-label {
+        &:not(.mdc-text-field--outlined) {
+            &:not(.mdc-text-field--textarea) {
+                .mat-mdc-form-field-infix {
+                    padding-top: 18px;
+                }
+            }
+        }
+    }
+    .mat-calendar {
+        .mat-calendar-header {
+            padding: 0;
+        }
+        .mat-calendar-controls {
+            margin: 0 0 15px;
+        }
+        .mat-calendar-period-button {
+            margin: 0;
+        }
+        .mdc-button {
+            padding: 0px !important;
+            border-radius: 0 !important;
+        }
+        .mat-mdc-icon-button {
+            &.mat-mdc-button-base {
+                padding: 12px;
+                margin-right: 0;
+            }
+        }
+        .mat-calendar-arrow {
+            margin: 0 0 0 6px;
+        }
+        .mat-calendar-content {
+            padding: 25px 10px 10px 10px;
+            background: #F4F5FA;
+        }
+        .mat-calendar-table-header {
+            th {
+                padding: 0 0 8px 0;
+                color: var(--blackColor);
+            }
+        }
+        .mat-calendar-body-cell {
+            font-weight: 500;
+        }
+        .mat-calendar-table-header-divider {
+            display: none;
+        }
+        .mat-calendar-body-today {
+            &:not(.mat-calendar-body-selected) {
+                &:not(.mat-calendar-body-comparison-identical) {
+                    background-color: var(--heraBlueColor) !important;
+                    border-color: var(--heraBlueColor) !important;
+                    color: var(--whiteColor) !important;
+                }
+            }
+        }
+    }
+}
+.tagus-search-box {
+    position: relative;
+
+    .input-search {
+        background-color: #F5F7FA;
+        font-size: var(--fontSize);
+        color: var(--blackColor);
+        outline: 0 !important;
+        border-radius: 30px;
+        display: block;
+        height: 50px;
+        border: none;
+        width: 100%;
+        padding: {
+            left: 22px;
+            right: 22px;
+        };
+        &::placeholder {
+            color: #A9A9C8;
+        }
+    }
+    button {
+        top: 50%;
+        border: 0;
+        padding: 0;
+        right: 22px;
+        cursor: pointer;
+        margin-top: 1px;
+        position: absolute;
+        font-size: 22px !important;
+        transform: translateY(-50%);
+        color: var(--heraBlueColor);
+        background-color: transparent;
+        transition: var(--transition);
+
+        &.bg-color {
+            right: 0;
+            width: 50px;
+            height: 50px;
+            margin-top: 0;
+            border-radius: 50%;
+            color: var(--whiteColor);
+            background-color: var(--heraBlueColor);
+
+            i {
+                left: 0;
+                right: 0;
+                top: 50%;
+                position: absolute;
+                transform: translateY(-50%);
+            }
+            &:hover {
+                color: var(--whiteColor);
+                background-color: var(--aareRiverColor);
+            }
+        }
+        &.mdc-button {
+            font-size: var(--fontSize) !important;
+            border-radius: 30px !important;
+            height: 50px !important;
+            margin-top: 0;
+            height: 50px;
+            right: 0;
+        }
+    }
+}
+.tagus-wizard {
+    .mat-horizontal-content-container {
+        padding: 0;
+    }
+    .mat-horizontal-stepper-header-container {
+        margin-bottom: 20px;
+    }
+    .mat-horizontal-stepper-header {
+        height: auto;
+        padding: 0;
+
+        .mat-step-icon {
+            background-color: #f3f3ff;
+            color: var(--heraBlueColor);
+            margin-right: 0;
+            height: 45px;
+            width: 45px;
+            font: {
+                size: 20px;
+                weight: 700;
+            };
+        }
+    }
+    .mat-step-icon-content {
+        line-height: 1;
+    }
+    .mat-step-text-label {
+        margin-left: 15px;
+        padding-right: 15px;
+        background: var(--whiteColor);
+        font: {
+            size: var(--fontSize);
+            weight: 700;
+        };
+    }
+    .mat-step-header {
+        &.cdk-keyboard-focused, &.cdk-program-focused, &:hover:not([aria-disabled]), &:hover[aria-disabled=false] {
+            background-color: transparent;
+        }
+        .mat-step-icon-selected, .mat-step-icon-state-done, .mat-step-icon-state-edit {
+            background-color: var(--heraBlueColor);
+            color: var(--whiteColor);
+        }
+    }
+    &.mat-stepper-vertical {
+        .mat-step-header {
+            .mat-step-header-ripple {
+                display: none;
+            }
+        }
+        .mat-step-text-label {
+            margin-left: 0;
+            padding-right: 0;
+        }
+        .mat-vertical-stepper-header {
+            height: auto;
+            padding: 20px 0;
+        }
+        .mat-vertical-content {
+            padding: 0 0 0 25px;
+        }
+        .mat-step-icon {
+            background-color: #f3f3ff;
+            color: var(--heraBlueColor);
+            height: 45px;
+            width: 45px;
+            font: {
+                size: 20px;
+                weight: 700;
+            };
+        }
+        .mat-step-icon-selected, .mat-step-icon-state-done, .mat-step-icon-state-edit {
+            background-color: var(--heraBlueColor);
+            color: var(--whiteColor);
+        }
+        .mat-stepper-vertical-line {
+            &::before {
+                left: -14px;
+            }
+        }
+    }
+}
+.tagus-form {
+    .mat-mdc-checkbox {
+        .mdc-checkbox {
+            margin: {
+                left: -10px;
+                right: -5px;
+            };
+        }
+        .mdc-form-field {
+            color: #A9A9C8;
+        }
+        .mdc-button__ripple, .mat-mdc-button-persistent-ripple, .mat-ripple {
+            display: none;
+        }
+    }
+    .login-with-socials {
+        .mdc-button {
+            &.gray {
+                &.mat-mdc-unelevated-button {
+                    .mat-mdc-button-persistent-ripple {
+                        &::before {
+                            display: none;
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+.tagus-form {
+    .login-with-socials {
+        .mdc-button {
+            .mdc-button__label {
+                position: unset;
+            }
+        }
+    }
 }
 
-/* Tagus: 15px / 600, 12px below the label. */
-.tagus-form-group label,
-.tagus-form-group > span {
-  display: block;
-  color: var(--app-color-muted);
-  font-size: 0.9375rem;
-  font-weight: 600;
+// Dark Mode
+.dark-theme {
+    .tagus-form-group {
+        .mat-mdc-text-field-wrapper {
+            border-color: rgba(255, 255, 255, .10);
+        }
+        .mdc-text-field {
+            &:not(.mdc-text-field--disabled) {
+                .mdc-floating-label {
+                    color: #A9A9C8;
+                }
+            }
+        }
+        i {
+            color: #A9A9C8;
+        }
+        input[type="file"] {
+            border-color: #1f2226;
+        }
+        &.custom-style {
+            .mat-mdc-text-field-wrapper {
+                border-bottom-color: #1f2226;
+                background-color: #14171c;
+            }
+        }
+        .mat-calendar {
+            .mat-calendar-content {
+                background: #1e2227;
+            }
+            .mat-calendar-table-header {
+                th {
+                    color: var(--whiteColor);
+                }
+            }
+        }
+    }
+    .tagus-search-box {
+        .input-search {
+            background-color: #1e2227;
+            color: var(--whiteColor);
+            
+            &::placeholder {
+                color: #828690;
+            }
+        }
+        button {
+            &.bg-color {
+                background-color: var(--heraBlueColor) !important;
+            }
+        }
+    }
+    .tagus-wizard {
+        &.mat-stepper-horizontal, &.mat-stepper-vertical {
+            background-color: #14171c;
+        }
+        .mat-horizontal-stepper-header {
+            .mat-step-icon {
+                background-color: #1e2227;
+            }
+        }
+        .mat-step-text-label {
+            background: #14171c;
+        }
+        &.mat-stepper-vertical {
+            .mat-step-icon {
+                background-color: #1e2227;
+            }
+        }
+    }
+    .tagus-form {
+        .mat-mdc-checkbox {
+            .mdc-checkbox {
+                margin: {
+                    left: -10px;
+                    right: -5px;
+                };
+            }
+            .mdc-form-field {
+                color: #A9A9C8;
+            }
+            .mdc-button__ripple, .mat-mdc-button-persistent-ripple, .mat-ripple {
+                display: none;
+            }
+        }
+        .login-with-socials {
+            .mdc-button {
+                &.gray {
+                    &.mat-mdc-unelevated-button {
+                        .mat-mdc-button-persistent-ripple {
+                            &::before {
+                                display: none;
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
 }
 
-.tagus-form-group label span {
-  color: var(--app-color-danger);
+// RTL CSS
+.rtl-enabled {
+    .tagus-form-group {
+        .mat-mdc-text-field-wrapper {
+            padding: {
+                left: 15px;
+                right: 60px;
+            };
+        }
+        .date-input {
+            .mat-mdc-text-field-wrapper {
+                padding: {
+                    left: 15px;
+                    right: 20px;
+                };
+            }
+            .mat-mdc-icon-button {
+                &.mat-mdc-button-base {
+                    margin: {
+                        right: 0;
+                        left: -20px;
+                    };
+                }
+            }
+        }
+        .mat-mdc-icon-button {
+            &.mat-mdc-button-base {
+                margin: {
+                    right: 0;
+                    left: 0;
+                };
+            }
+        }
+        i {
+            right: -38px;
+            left: auto;
+        }
+        .mat-mdc-form-field-icon-suffix {
+            padding: {
+                left: 10px;
+                right: 0;
+            };
+        }
+        &.without-icon {
+            .mat-mdc-text-field-wrapper {
+                padding: {
+                    left: 0;
+                    right: 15px;
+                };
+            }
+        }
+        .mat-mdc-checkbox {
+            .mdc-checkbox {
+                margin: {
+                    left: -5px;
+                    right: -10px;
+                };
+            }
+        }
+        &.custom-style {
+            .mat-mdc-text-field-wrapper {
+                padding: {
+                    left: 0;
+                    right: 0;
+                };
+            }
+        }
+        .mat-calendar {
+            .mat-mdc-icon-button {
+                &.mat-mdc-button-base {
+                    margin-left: 0;
+                }
+            }
+            .mat-calendar-arrow {
+                margin: 0 6px 0 0;
+            }
+        }
+    }
+    .tagus-search-box {
+        button {
+            right: auto;
+            left: 22px;
+    
+            &.bg-color {
+                right: auto;
+                left: 0;
+            }
+            &.mdc-button {
+                right: auto;
+                left: 0;
+            }
+        }
+    }
+    .tagus-wizard {
+        .mat-step-text-label {
+            padding: {
+                left: 15px;
+                right: 0;
+            };
+            margin: {
+                left: 0;
+                right: 15px;
+            };
+        }
+        &.mat-stepper-vertical {
+            .mat-step-text-label {
+                margin-right: 0;
+                padding-left: 0;
+            }
+            .mat-vertical-content {
+                padding: 0 25px 0 0;
+            }
+            .mat-stepper-vertical-line {
+                &::before {
+                    left: auto;
+                    right: -14px;
+                }
+            }
+        }
+        .mat-vertical-stepper-header {
+            .mat-step-icon {
+                margin: {
+                    right: 0;
+                    left: 12px;
+                };
+            }
+        }
+    }
+    .tagus-form {
+        .mat-mdc-checkbox {
+            .mdc-checkbox {
+                margin: {
+                    right: -10px;
+                    left: -5px;
+                };
+            }
+        }
+    }
 }
 
 /*
- * Tagus does not use Material's `fill` chrome as shipped — it strips the grey
- * tub, the focus overlay and the line ripple, then draws its own bordered,
- * rounded wrapper. Without these overrides the fields render as stock Material
- * (filled block + underline), which is nothing like the template.
+ * Auth CTAs and back-link, ported from Tagus authentication/{login,reset-password}
+ * so every `.tagus-form` screen shares one sizing/hover treatment.
  */
-.tagus-form-group .mat-mdc-form-field {
-  display: block;
+.tagus-form {
+    .mdc-button {
+        margin-top: 20px;
+        padding: 17px 35px !important;
+        font: {
+            size: 18px !important;
+            family: var(--headingFontFamily) !important;
+        }
+    }
+
+    .info {
+        margin-top: 15px;
+
+        a:hover {
+            color: var(--blackColor) !important;
+        }
+    }
+
+    .back-to-login {
+        margin-top: 25px;
+
+        a {
+            padding-inline-start: 20px;
+
+            i {
+                top: 50%;
+                inset-inline-start: -5px;
+                line-height: 1;
+                font-size: 18px;
+                margin-top: 2px;
+                position: absolute;
+                transform: translateY(-50%);
+            }
+
+            &:hover {
+                color: var(--blackColor) !important;
+            }
+        }
+    }
 }
 
-.tagus-form-group .mat-mdc-form-field-focus-overlay,
-.tagus-form-group .mdc-line-ripple {
-  display: none;
-}
-
-.tagus-form-group .mdc-text-field--filled:not(.mdc-text-field--disabled) {
-  background-color: transparent;
-}
-
-.tagus-form-group .mat-mdc-text-field-wrapper {
-  padding-inline: 15px;
-  background: transparent;
-  border: 1px solid var(--app-color-border);
-  border-radius: 10px; /* Tagus's field radius, verified against the demo. */
-  transition: border-color 0.15s ease;
-}
-
-/*
- * Chrome paints autofilled inputs with its own opaque background, which put a
- * solid bar inside the transparent wrapper on any prefilled field. The colour
- * cannot be overridden directly, so clip it to the glyphs and restate the text
- * colour; the absurd transition delay keeps it from flashing back on focus.
- */
-.tagus-form-group input:-webkit-autofill,
-.tagus-form-group input:-webkit-autofill:hover,
-.tagus-form-group input:-webkit-autofill:focus,
-.tagus-form-group input:-webkit-autofill:active {
-  -webkit-background-clip: text;
-  background-clip: text;
-  -webkit-text-fill-color: var(--app-color-text);
-  caret-color: var(--app-color-text);
-  transition: background-color 600000s 0s;
-}
-
-/*
- * Tagus carries the required marker on the outer label only. Material adds its
- * own asterisk to the floating label, which reads as a second marker.
- */
-.tagus-form-group .mat-mdc-form-field-required-marker {
-  display: none;
-}
-
-.tagus-form-group .mdc-text-field:not(.mdc-text-field--disabled) .mdc-floating-label {
-  color: var(--app-color-muted);
-}
-
-.tagus-form-group .mdc-text-field--focused:not(.mdc-text-field--disabled) .mdc-floating-label {
-  color: var(--app-color-primary);
-}
-
-/*
- * Tagus signals focus on the label alone. A border cue is added here because a
- * label colour change is too weak to serve as the only focus indicator.
- */
-.tagus-form-group .mat-mdc-form-field:has(.mdc-text-field--focused) .mat-mdc-text-field-wrapper {
-  border-color: var(--app-color-primary);
-}
-
-.tagus-form-group .mat-form-field-invalid .mat-mdc-text-field-wrapper {
-  border-color: var(--app-color-danger);
-}
-
-.tagus-form-group .mat-mdc-form-field-icon-suffix {
-  padding-inline: 0 10px;
-}
-
-/*
- * Tagus's account form uses the icon variant: the wrapper opens up a 60px
- * leading gutter and a Remix icon is absolutely placed inside it. Groups marked
- * `.without-icon` keep the plain 15px inset used on the auth screens.
- */
-.tagus-form-group:not(.without-icon) .mat-mdc-text-field-wrapper {
-  padding-inline-start: 60px;
-}
-
-/*
- * Material projects the icon into `.mat-mdc-form-field-infix`, so it anchors
- * there — Tagus's -38px pulls it back out of the infix and into the gutter the
- * wrapper just opened.
- */
-.tagus-form-group .mat-mdc-form-field-infix {
-  position: relative;
-}
-
-.tagus-form-group .mat-mdc-form-field-infix > i {
-  position: absolute;
-  inset-block-start: 15px;
-  inset-inline-start: -38px;
-  color: var(--app-color-muted);
-  font-size: 1.5rem;
-  line-height: 1;
-  pointer-events: none;
-}
-
-html.app-card-square .tagus-form-group .mat-mdc-text-field-wrapper {
-  border-radius: 0;
-}
-
-.tagus-form .mat-mdc-form-field,
-.tagus-card .mat-mdc-form-field,
-.tagus-form app-password-field,
-.tagus-card app-password-field {
-  width: 100%;
-}
-
-.tagus-form .mdc-button {
-  min-height: 3.25rem;
-  font-size: 1rem;
-  font-weight: 700;
-}
-
-.tagus-form a {
-  justify-self: center;
-  color: var(--app-color-primary);
-  font-weight: 600;
-  text-decoration: none;
-}
-
-.tagus-form a:hover {
-  text-decoration: underline;
-}
-
-/*
- * Tagus's `.back-to-login`: a centred link with a chevron hung off its leading
- * edge. The chevron is a CSS mask rather than the template's icon font, so it
- * mirrors automatically under RTL instead of needing a flipped rule.
- */
-.app-auth-form__back {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--app-space-2);
-  justify-self: center;
-}
-
-.app-auth-form__back::before {
-  content: '';
-  width: 1rem;
-  height: 1rem;
-  background: currentcolor;
-  clip-path: polygon(60% 0, 75% 15%, 40% 50%, 75% 85%, 60% 100%, 10% 50%);
-}
-
-[dir='rtl'] .app-auth-form__back::before {
-  scale: -1 1;
-}
-
-html.app-card-borderless .app-auth-form__box {
-  border-color: transparent;
-}
-
-html.app-card-square .app-auth-form__box,
-html.app-card-square .app-auth-form__mark {
-  border-radius: 0;
-}
-
-/*
- * The transitional/terminal auth screens (logout) use Tagus's `.logout-box`:
- * one centred card carrying the mark, a short heading and a single action.
- */
-.app-auth-notice {
-  display: grid;
-  gap: var(--app-space-4);
-  justify-items: center;
-  padding: 30px 25px;
-  text-align: center;
-  background: var(--app-color-surface);
-  border: 1px solid var(--app-color-border);
-  border-radius: var(--app-radius-md);
-  box-shadow: var(--app-shadow-sm);
-}
-
-.app-auth-notice h1 {
-  margin: 0;
-  color: var(--app-color-text);
-  font-size: 1.375rem;
-  font-weight: 700;
-}
-
-.app-auth-notice p {
-  margin: 0;
-}
-
-html.app-card-borderless .app-auth-notice {
-  border-color: transparent;
-}
-
-html.app-card-square .app-auth-notice {
-  border-radius: 0;
-}
-
-@media (max-width: 991px) {
-  .app-auth-form__title p {
-    font-size: 0.9375rem;
-  }
+body.dark-theme {
+    .tagus-form {
+        .info a:hover,
+        .back-to-login a:hover {
+            color: var(--whiteColor) !important;
+        }
+    }
 }
 
 @media (max-width: 767px) {
-  .tagus-form,
-  .app-auth-form__form {
-    gap: 20px;
-    max-width: 100%;
-  }
+    .tagus-form {
+        .mdc-button {
+            margin-top: 15px;
+            font-size: 15px !important;
+            padding: 17px 30px !important;
+        }
 
-  .app-auth-form__box {
-    padding: var(--app-space-4) var(--app-space-4) var(--app-space-2);
-  }
+        .back-to-login {
+            margin-top: 15px;
+        }
+    }
+}
 
-  .app-auth-form__heading h1 {
-    font-size: 1.5rem;
-  }
+@media (min-width: 768px) and (max-width: 991px) {
+    .tagus-form {
+        .mdc-button {
+            margin-top: 15px;
+            font-size: 16px !important;
+        }
+
+        .back-to-login {
+            margin-top: 20px;
+        }
+    }
 }

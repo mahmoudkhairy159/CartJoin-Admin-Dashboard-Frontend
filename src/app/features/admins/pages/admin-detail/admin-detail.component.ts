@@ -2,7 +2,9 @@ import { Component, DestroyRef, computed, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { DatePipe } from '@angular/common';
 import { MatButtonModule } from '@angular/material/button';
+import { MatCardModule } from '@angular/material/card';
 import { MatDialog } from '@angular/material/dialog';
+import { MatSlideToggleModule } from '@angular/material/slide-toggle';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
 import { Observable, filter, switchMap } from 'rxjs';
@@ -18,8 +20,10 @@ import {
   ConfirmDialogData,
 } from '@shared/components/confirm-dialog/confirm-dialog.component';
 import { ErrorStateComponent } from '@shared/components/error-state/error-state.component';
+import { LoadingBlockComponent } from '@shared/components/loading-block/loading-block.component';
 import { NotFoundStateComponent } from '@shared/components/not-found-state/not-found-state.component';
 import { StatusChipComponent } from '@shared/components/status-chip/status-chip.component';
+import { UserInfoComponent } from '@shared/components/user-info/user-info.component';
 import { AdminsApiService } from '../../services/admins-api.service';
 
 const ADMINS_UPDATE_PERMISSION = 'admins.update' satisfies PermissionKey;
@@ -37,36 +41,48 @@ type DetailStatus = 'loading' | 'ready' | 'error' | 'not-found';
     DatePipe,
     TranslatePipe,
     MatButtonModule,
+    MatCardModule,
+    MatSlideToggleModule,
     HasPermissionDirective,
     ErrorStateComponent,
+    LoadingBlockComponent,
     NotFoundStateComponent,
     StatusChipComponent,
+    UserInfoComponent,
   ],
   template: `
-    <section class="app-panel tagus-card admin-detail">
-      <header class="admin-detail__header">
-        <span class="admin-detail__identity">
-          @if (admin()?.image_url; as imageUrl) {
-            <img [src]="imageUrl" alt="" />
-          } @else {
-            <span class="admin-detail__avatar" aria-hidden="true">{{
-              initials(admin()?.name ?? '')
-            }}</span>
+    <!-- pages/profile card composition: a header card carrying the products-
+         customers .user-info identity block plus the record-level actions, then
+         definition rows in the Tagus personal-info list style. -->
+    <mat-card class="mb-25 tagus-card">
+      <mat-card-header class="admin-detail__header">
+        <app-user-info
+          [name]="admin()?.name ?? ('admins.detail.title' | translate)"
+          [subtitle]="admin()?.username ?? ('admins.detail.subtitle' | translate)"
+          [imageUrl]="admin()?.image_url ?? null"
+        >
+          @if (admin(); as currentAdmin) {
+            <app-status-chip
+              [value]="currentAdmin.is_active"
+              [labelMap]="activeLabels()"
+              class="admin-detail__chip"
+            />
+            <app-status-chip
+              [value]="currentAdmin.blocked"
+              [labelMap]="blockedLabels()"
+              [variant]="currentAdmin.blocked === 1 ? 'danger' : 'neutral'"
+              class="admin-detail__chip"
+            />
           }
-          <span>
-            <h1>{{ admin()?.name ?? ('admins.detail.title' | translate) }}</h1>
-            <p class="app-muted">
-              {{ admin()?.username ?? ('admins.detail.subtitle' | translate) }}
-            </p>
-          </span>
-        </span>
+        </app-user-info>
 
         @if (admin(); as currentAdmin) {
-          <div class="admin-detail__actions">
+          <div class="d-flex align-items-center flex-wrap admin-detail__actions">
             <a
               *appHasPermission="adminsUpdatePermission"
               [attr.data-testid]="'edit-admin-' + currentAdmin.id"
-              mat-stroked-button
+              mat-flat-button
+              class="gray"
               [routerLink]="['/admins', currentAdmin.id, 'edit']"
             >
               {{ 'admins.actions.edit' | translate }}
@@ -94,41 +110,30 @@ type DetailStatus = 'loading' | 'ready' | 'error' | 'not-found';
             <button
               *appHasPermission="adminsReactivatePermission"
               [attr.data-testid]="'reactivate-admin-' + currentAdmin.id"
-              mat-stroked-button
+              mat-flat-button
+              class="gray"
               type="button"
               (click)="confirmReactivate(currentAdmin)"
             >
               {{ 'admins.actions.reactivate' | translate }}
             </button>
-            <label
+            <mat-slide-toggle
               *appHasPermission="adminsUpdatePermission"
-              class="admin-detail__status-toggle"
               [attr.data-testid]="'toggle-admin-status-' + currentAdmin.id"
+              [checked]="currentAdmin.is_active === 1"
+              [ariaLabel]="'admins.actions.toggleStatus' | translate"
+              (click)="confirmToggleStatus(currentAdmin, $event)"
             >
-              <input
-                type="checkbox"
-                role="switch"
-                [checked]="currentAdmin.is_active === 1"
-                [attr.aria-label]="'admins.actions.toggleStatus' | translate"
-                (click)="confirmToggleStatus(currentAdmin, $event)"
-              />
-              <span class="admin-detail__switch-track" aria-hidden="true">
-                <span class="admin-detail__switch-thumb"></span>
-              </span>
-              <span>
-                {{ 'admins.actions.toggleStatus' | translate }}:
-                {{ activeStateLabel(currentAdmin) }}
-              </span>
-            </label>
+              {{ 'admins.actions.toggleStatus' | translate }}:
+              {{ activeStateLabel(currentAdmin) }}
+            </mat-slide-toggle>
           </div>
         }
-      </header>
+      </mat-card-header>
 
-      <div class="app-panel__body">
+      <mat-card-content>
         @if (status() === 'loading') {
-          <p class="admin-detail__loading" role="status">
-            {{ 'admins.detail.loading' | translate }}
-          </p>
+          <app-loading-block [label]="'admins.detail.loading' | translate" />
         } @else if (status() === 'not-found') {
           <app-not-found-state
             [title]="'admins.detail.notFound.title' | translate"
@@ -144,26 +149,28 @@ type DetailStatus = 'loading' | 'ready' | 'error' | 'not-found';
             (retry)="reload()"
           />
         } @else if (admin(); as currentAdmin) {
-          <dl class="admin-detail__summary">
-            <div>
-              <dt>{{ 'admins.detail.fields.email' | translate }}</dt>
-              <dd>{{ currentAdmin.email }}</dd>
+          <!-- personal-info .list rows: bold label, muted value, hairline
+               separators that swap with the dark surface. -->
+          <dl class="tagus-dl">
+            <div class="d-flex justify-content-space-between">
+              <dt class="fw-semibold">{{ 'admins.detail.fields.email' | translate }}:</dt>
+              <dd class="gray-color mb-0">{{ currentAdmin.email }}</dd>
             </div>
-            <div>
-              <dt>{{ 'admins.detail.fields.phone' | translate }}</dt>
-              <dd>
+            <div class="d-flex justify-content-space-between">
+              <dt class="fw-semibold">{{ 'admins.detail.fields.phone' | translate }}:</dt>
+              <dd class="gray-color mb-0">
                 <!-- Strictly LTR value: isolate it so the leading "+" cannot be
                      reordered to the end by the RTL paragraph direction. -->
                 <bdi dir="ltr">{{ currentAdmin.phone }}</bdi>
               </dd>
             </div>
-            <div>
-              <dt>{{ 'admins.detail.fields.role' | translate }}</dt>
-              <dd>{{ currentAdmin.role.name }}</dd>
+            <div class="d-flex justify-content-space-between">
+              <dt class="fw-semibold">{{ 'admins.detail.fields.role' | translate }}:</dt>
+              <dd class="gray-color mb-0">{{ currentAdmin.role.name }}</dd>
             </div>
-            <div>
-              <dt>{{ 'admins.detail.fields.birthDate' | translate }}</dt>
-              <dd>
+            <div class="d-flex justify-content-space-between">
+              <dt class="fw-semibold">{{ 'admins.detail.fields.birthDate' | translate }}:</dt>
+              <dd class="gray-color mb-0">
                 <!-- Date-only ISO strings denote UTC midnight; pin the zone so
                      the calendar day never shifts for local time. -->
                 @if (currentAdmin.birth_date; as birthDate) {
@@ -173,34 +180,38 @@ type DetailStatus = 'loading' | 'ready' | 'error' | 'not-found';
                 }
               </dd>
             </div>
-            <div>
-              <dt>{{ 'admins.detail.fields.active' | translate }}</dt>
-              <dd>
+            <div class="d-flex justify-content-space-between">
+              <dt class="fw-semibold">{{ 'admins.detail.fields.active' | translate }}:</dt>
+              <dd class="mb-0">
                 <app-status-chip [value]="currentAdmin.is_active" [labelMap]="activeLabels()" />
               </dd>
             </div>
-            <div>
-              <dt>{{ 'admins.detail.fields.blocked' | translate }}</dt>
-              <dd>
-                <app-status-chip [value]="currentAdmin.blocked" [labelMap]="blockedLabels()" />
+            <div class="d-flex justify-content-space-between">
+              <dt class="fw-semibold">{{ 'admins.detail.fields.blocked' | translate }}:</dt>
+              <dd class="mb-0">
+                <app-status-chip
+                  [value]="currentAdmin.blocked"
+                  [labelMap]="blockedLabels()"
+                  [variant]="currentAdmin.blocked === 1 ? 'danger' : 'neutral'"
+                />
               </dd>
             </div>
-            <div>
-              <dt>{{ 'admins.detail.fields.createdAt' | translate }}</dt>
-              <dd>{{ currentAdmin.created_at | date: 'medium' }}</dd>
+            <div class="d-flex justify-content-space-between">
+              <dt class="fw-semibold">{{ 'admins.detail.fields.createdAt' | translate }}:</dt>
+              <dd class="gray-color mb-0">{{ currentAdmin.created_at | date: 'medium' }}</dd>
             </div>
-            <div>
-              <dt>{{ 'admins.detail.fields.updatedAt' | translate }}</dt>
-              <dd>{{ currentAdmin.updated_at | date: 'medium' }}</dd>
+            <div class="d-flex justify-content-space-between">
+              <dt class="fw-semibold">{{ 'admins.detail.fields.updatedAt' | translate }}:</dt>
+              <dd class="gray-color mb-0">{{ currentAdmin.updated_at | date: 'medium' }}</dd>
             </div>
           </dl>
 
           <section class="admin-detail__history">
-            <h2>{{ 'admins.detail.signIn.title' | translate }}</h2>
-            <dl class="admin-detail__summary">
-              <div>
-                <dt>{{ 'admins.detail.signIn.lastLogin' | translate }}</dt>
-                <dd>
+            <h5 class="fw-semibold mb-0">{{ 'admins.detail.signIn.title' | translate }}</h5>
+            <dl class="tagus-dl">
+              <div class="d-flex justify-content-space-between">
+                <dt class="fw-semibold">{{ 'admins.detail.signIn.lastLogin' | translate }}:</dt>
+                <dd class="gray-color mb-0">
                   @if (currentAdmin.last_login_at; as lastLoginAt) {
                     {{ lastLoginAt | date: 'medium' }}
                   } @else {
@@ -208,13 +219,15 @@ type DetailStatus = 'loading' | 'ready' | 'error' | 'not-found';
                   }
                 </dd>
               </div>
-              <div>
-                <dt>{{ 'admins.detail.signIn.loginAttempts' | translate }}</dt>
-                <dd>{{ currentAdmin.login_attempts }}</dd>
+              <div class="d-flex justify-content-space-between">
+                <dt class="fw-semibold">{{ 'admins.detail.signIn.loginAttempts' | translate }}:</dt>
+                <dd class="gray-color mb-0">{{ currentAdmin.login_attempts }}</dd>
               </div>
-              <div>
-                <dt>{{ 'admins.detail.signIn.lastFailedLogin' | translate }}</dt>
-                <dd>
+              <div class="d-flex justify-content-space-between">
+                <dt class="fw-semibold">
+                  {{ 'admins.detail.signIn.lastFailedLogin' | translate }}:
+                </dt>
+                <dd class="gray-color mb-0">
                   @if (currentAdmin.last_failed_login_at; as lastFailedLoginAt) {
                     {{ lastFailedLoginAt | date: 'medium' }}
                   } @else {
@@ -225,161 +238,32 @@ type DetailStatus = 'loading' | 'ready' | 'error' | 'not-found';
             </dl>
           </section>
         }
-      </div>
-    </section>
+      </mat-card-content>
+    </mat-card>
   `,
   styles: `
     .admin-detail__header {
-      display: flex;
       align-items: flex-start;
-      justify-content: space-between;
-      gap: var(--app-space-4);
-      padding: var(--app-space-5) var(--app-space-6);
-      border-block-end: 1px solid var(--app-color-border);
     }
 
-    .admin-detail__identity,
-    .admin-detail__actions {
-      display: flex;
-      align-items: center;
-      gap: var(--app-space-3);
-    }
-
-    .admin-detail__identity img,
-    .admin-detail__avatar {
-      width: 64px;
-      height: 64px;
-      flex: 0 0 auto;
-      border-radius: 50%;
-    }
-
-    .admin-detail__identity img {
-      object-fit: cover;
-    }
-
-    .admin-detail__avatar {
-      display: grid;
-      place-items: center;
-      color: var(--app-color-muted);
-      background: var(--app-color-surface-muted);
-      border: 1px solid var(--app-color-border);
-      font-size: 1.25rem;
-      font-weight: 700;
-    }
-
-    h1,
-    h2 {
-      margin: 0;
-    }
-
-    h1 {
-      font-size: 1.25rem;
-      font-weight: 700;
-    }
-
-    .admin-detail__header p {
-      margin: 6px 0 0;
+    .admin-detail__chip {
+      margin-inline-start: 4px;
     }
 
     .admin-detail__actions {
-      flex-wrap: wrap;
-      justify-content: flex-end;
-    }
-
-    .admin-detail__status-toggle {
-      position: relative;
-      display: inline-flex;
-      align-items: center;
-      gap: var(--app-space-2);
-      min-height: 36px;
-      color: var(--app-color-heading);
-      font-size: 0.875rem;
-      cursor: pointer;
-    }
-
-    .admin-detail__status-toggle input {
-      position: absolute;
-      opacity: 0;
-      pointer-events: none;
-    }
-
-    .admin-detail__switch-track {
-      position: relative;
-      width: 38px;
-      height: 20px;
-      flex: 0 0 auto;
-      border-radius: 999px;
-      background: var(--app-color-border);
-      transition: background 160ms ease;
-    }
-
-    .admin-detail__switch-thumb {
-      position: absolute;
-      top: 3px;
-      left: 3px;
-      width: 14px;
-      height: 14px;
-      border-radius: 50%;
-      background: var(--app-color-surface);
-      box-shadow: var(--app-shadow-sm);
-      transition: transform 160ms ease;
-    }
-
-    .admin-detail__status-toggle input:checked + .admin-detail__switch-track {
-      background: var(--app-color-primary);
-    }
-
-    .admin-detail__status-toggle input:checked + .admin-detail__switch-track .admin-detail__switch-thumb {
-      transform: translateX(18px);
-    }
-
-    .admin-detail__status-toggle input:focus-visible + .admin-detail__switch-track {
-      outline: 2px solid var(--app-color-primary);
-      outline-offset: 2px;
-    }
-
-    .admin-detail__summary {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-      gap: var(--app-space-4);
-      margin: 0;
-    }
-
-    .admin-detail__summary div,
-    .admin-detail__history {
-      padding: var(--app-space-4);
-      border: 1px solid var(--app-color-border);
-      border-radius: var(--app-radius-sm);
-    }
-
-    dt {
-      color: var(--app-color-muted);
-      font-size: 0.8125rem;
-      font-weight: 700;
-      text-transform: uppercase;
-    }
-
-    dd {
-      margin: var(--app-space-2) 0 0;
-      overflow-wrap: anywhere;
+      gap: 10px;
     }
 
     .admin-detail__history {
       display: grid;
-      gap: var(--app-space-4);
-      margin-block-start: var(--app-space-5);
-    }
-
-    .admin-detail__loading {
-      margin: 0;
-      padding: var(--app-space-8);
-      color: var(--app-color-muted);
-      text-align: center;
+      gap: 12px;
+      margin-block-start: 25px;
     }
 
     @media (max-width: 767px) {
       .admin-detail__header {
         display: grid;
+        justify-content: stretch;
       }
 
       .admin-detail__actions {
@@ -525,16 +409,6 @@ export class AdminDetailComponent {
 
   backToList(): void {
     void this.router.navigate(['/admins']);
-  }
-
-  initials(name: string): string {
-    const initials = name
-      .trim()
-      .split(/\s+/)
-      .slice(0, 2)
-      .map((part) => part[0]?.toUpperCase() ?? '')
-      .join('');
-    return initials || '?';
   }
 
   activeStateLabel(admin: Administrator): string {

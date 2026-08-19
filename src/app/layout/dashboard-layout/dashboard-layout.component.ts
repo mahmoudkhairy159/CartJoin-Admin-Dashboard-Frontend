@@ -8,6 +8,7 @@ import { FooterComponent } from '@layout/footer/footer.component';
 import { HeaderComponent } from '@layout/header/header.component';
 import { PageHeaderComponent } from '@layout/page-header/page-header.component';
 import { SidebarComponent } from '@layout/sidebar/sidebar.component';
+import { SidebarCollapseService } from '@layout/sidebar/sidebar-collapse.service';
 
 @Component({
   selector: 'app-dashboard-layout',
@@ -24,14 +25,18 @@ import { SidebarComponent } from '@layout/sidebar/sidebar.component';
   template: `
     <a class="skip-link" href="#app-main-content">{{ 'actions.skipToContent' | translate }}</a>
     <div
-      class="dashboard-layout"
-      [class.dashboard-layout--right]="theme.state().sidebarRight"
-      [class.dashboard-layout--hidden]="theme.state().sidebarHidden"
+      [class.card-borderd-theme]="theme.state().cardBorder"
+      [class.card-border-radius]="!theme.state().cardRounded"
     >
       <app-sidebar />
-      <div class="dashboard-layout__main">
+      <div
+        class="main-content d-flex flex-column"
+        [class.active]="collapse.collapsed()"
+        [class.right-sidebar]="theme.state().sidebarRight"
+        [class.hide-sidebar]="theme.state().sidebarHidden"
+      >
         <app-header />
-        <main id="app-main-content" tabindex="-1" class="dashboard-layout__content">
+        <main id="app-main-content" tabindex="-1" class="flex-grow-1">
           <app-page-header />
           <router-outlet />
         </main>
@@ -41,85 +46,179 @@ import { SidebarComponent } from '@layout/sidebar/sidebar.component';
     </div>
   `,
   styles: `
+    /*
+     * Ported from Tagus's root app.scss: the shell is a padded content column
+     * beside a fixed sidebar; the burger collapse (".active"), right-sidebar and
+     * hide-sidebar states change its inline padding only. Logical properties
+     * collapse Tagus's mirrored ".rtl-enabled" copy into these single rules.
+     */
     .skip-link {
-      position: absolute;
-      inset-inline-start: var(--app-space-4);
+      position: fixed;
       inset-block-start: -100vh;
-      z-index: 100;
-      padding: var(--app-space-2) var(--app-space-4);
-      background: var(--app-color-surface);
-      border: 1px solid var(--app-color-border);
-      border-radius: var(--app-radius-md);
+      inset-inline-start: 25px;
+      z-index: 9999;
+      padding: 10px 20px;
+      color: var(--blackColor);
+      background: var(--whiteColor);
+      border-radius: 5px;
+      text-decoration: none;
     }
 
     .skip-link:focus-visible {
-      inset-block-start: var(--app-space-4);
+      inset-block-start: 20px;
     }
 
-    /*
-     * Tagus's shell is not a grid: the sidebar and header are 'position: fixed'
-     * and the content column simply indents past them with padding. Porting the
-     * geometry rather than approximating it with a grid is what makes the
-     * rounded sidebar edge, the floating header and the footer card line up.
-     *
-     * Tagus ships a mirrored copy of every offset under '.rtl-enabled'; logical
-     * properties collapse that to one rule, so only the sidebar *side* needs a
-     * modifier.
-     */
-    .dashboard-layout {
-      --shell-offset: var(--app-shell-offset);
-    }
-
-    .dashboard-layout--hidden {
-      --shell-offset: var(--app-shell-offset-collapsed);
-    }
-
-    .dashboard-layout__main {
-      display: flex;
-      min-height: 100vh;
-      flex-direction: column;
+    .main-content {
       overflow: hidden;
-      padding-block: calc(var(--app-header-height) + var(--app-space-6)) 0;
-      padding-inline: var(--shell-offset) var(--app-shell-gutter);
-      transition: padding 0.3s ease;
-    }
+      min-height: 100vh;
+      transition: var(--transition);
+      padding: {
+        block-start: 114px;
+        inline-start: 285px;
+        inline-end: 25px;
+      }
 
-    /* Sidebar on the trailing edge: swap which side carries the wide indent. */
-    .dashboard-layout--right .dashboard-layout__main {
-      padding-inline: var(--app-shell-gutter) var(--shell-offset);
-    }
+      &.active {
+        padding-inline-start: 85px;
+      }
 
-    .dashboard-layout__content {
-      display: grid;
-      align-content: start;
-      flex: 1;
-      gap: var(--app-space-6);
-    }
+      &.right-sidebar {
+        padding: {
+          inline-start: 25px;
+          inline-end: 285px;
+        }
 
-    @media (max-width: 1199px) {
-      .dashboard-layout,
-      .dashboard-layout--hidden {
-        --shell-offset: var(--app-shell-gutter);
+        &.active {
+          padding-inline-end: 85px;
+        }
+      }
+
+      &.hide-sidebar {
+        padding-inline-start: 85px;
+
+        &.right-sidebar {
+          padding: {
+            inline-start: 25px;
+            inline-end: 85px;
+          }
+        }
       }
     }
 
-    @media (max-width: 767px) {
-      .dashboard-layout,
-      .dashboard-layout--hidden {
-        --shell-offset: var(--app-space-4);
-      }
+    /* Tagus takes the sidebar off-canvas below 1200px; content goes full width. */
+    @media only screen and (max-width : 1199px) {
+      .main-content {
+        padding: {
+          block-start: 114px;
+          inline: 25px;
+        }
 
-      .dashboard-layout__main {
-        padding-block-start: calc(var(--app-header-height) + var(--app-space-4));
-        padding-inline: var(--app-space-4);
-      }
+        &.active,
+        &.hide-sidebar {
+          padding-inline: 25px;
+        }
 
-      .dashboard-layout--right .dashboard-layout__main {
-        padding-inline: var(--app-space-4);
+        &.right-sidebar {
+          padding-inline: 25px;
+
+          &.active {
+            padding-inline: 25px;
+          }
+        }
+      }
+    }
+
+    @media only screen and (max-width : 767px) {
+      .main-content {
+        padding: {
+          block-start: 145px;
+          inline: 15px;
+        }
+
+        &.active,
+        &.hide-sidebar {
+          padding-inline: 15px;
+        }
+
+        &.right-sidebar {
+          padding-inline: 15px;
+
+          &.active {
+            padding-inline: 15px;
+          }
+        }
+      }
+    }
+
+    @media only screen and (min-width : 1200px) and (max-width : 1399px) {
+      .main-content {
+        padding-inline-start: 265px;
+
+        &.active {
+          padding-inline-start: 85px;
+        }
+
+        &.right-sidebar {
+          padding: {
+            inline-start: 25px;
+            inline-end: 265px;
+          }
+
+          &.active {
+            padding-inline-end: 85px;
+          }
+        }
+
+        &.hide-sidebar {
+          padding-inline-start: 85px;
+
+          &.right-sidebar {
+            padding: {
+              inline-start: 25px;
+              inline-end: 85px;
+            }
+          }
+        }
+      }
+    }
+
+    @media only screen and (min-width : 1600px) {
+      .main-content {
+        padding: {
+          inline-start: 325px;
+          inline-end: 25px;
+        }
+
+        &.active {
+          padding-inline-start: 85px;
+        }
+
+        &.right-sidebar {
+          padding: {
+            inline-start: 25px;
+            inline-end: 325px;
+          }
+
+          &.active {
+            padding-inline-end: 85px;
+          }
+        }
+
+        &.hide-sidebar {
+          padding-inline-start: 85px;
+
+          &.right-sidebar {
+            padding: {
+              inline-start: 25px;
+              inline-end: 85px;
+            }
+          }
+        }
       }
     }
   `,
 })
 export class DashboardLayoutComponent {
   readonly theme = inject(ThemeService);
+  readonly collapse = inject(SidebarCollapseService);
 }

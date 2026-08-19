@@ -8,6 +8,7 @@ import {
   Validators,
 } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
+import { MatCardModule } from '@angular/material/card';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import { MatSelectModule } from '@angular/material/select';
@@ -22,9 +23,14 @@ import { ApiError } from '@core/models/api-error.model';
 import { ToastService } from '@core/notifications/toast.service';
 import { Administrator } from '@domain/models/admin.model';
 import { AvatarFieldComponent } from '@shared/components/avatar-field/avatar-field.component';
-import { EntitySelectComponent, EntitySelectSource } from '@shared/components/entity-select/entity-select.component';
+import {
+  EntitySelectComponent,
+  EntitySelectSource,
+} from '@shared/components/entity-select/entity-select.component';
 import { ErrorStateComponent } from '@shared/components/error-state/error-state.component';
+import { LoadingBlockComponent } from '@shared/components/loading-block/loading-block.component';
 import { NotFoundStateComponent } from '@shared/components/not-found-state/not-found-state.component';
+import { PasswordFieldComponent } from '@shared/components/password-field/password-field.component';
 import { createAsyncFormSubmit } from '@shared/forms/async-form-submit';
 import { fieldError } from '@shared/forms/form-errors';
 import {
@@ -53,26 +59,29 @@ type FormStatus = 'ready' | 'loading' | 'error' | 'not-found';
     ReactiveFormsModule,
     TranslatePipe,
     MatButtonModule,
+    MatCardModule,
     MatFormFieldModule,
     MatInputModule,
     MatSelectModule,
     AvatarFieldComponent,
     EntitySelectComponent,
+    PasswordFieldComponent,
     ErrorStateComponent,
+    LoadingBlockComponent,
     NotFoundStateComponent,
   ],
   template: `
-    <section class="app-panel tagus-card admin-form">
-      <header class="admin-form__header">
-        <div>
-          <h1>{{ titleKey() | translate }}</h1>
-          <p class="app-muted">{{ 'admins.form.subtitle' | translate }}</p>
-        </div>
-      </header>
+    <!-- forms/basic-form composition: one tagus-card with an h5 header and the
+         labelled .tagus-form-group fields on .row/.col-lg-6 columns inside
+         mat-card-content. -->
+    <mat-card class="mb-25 tagus-card">
+      <mat-card-header>
+        <h5 class="mb-0">{{ titleKey() | translate }}</h5>
+      </mat-card-header>
 
-      <div class="app-panel__body">
+      <mat-card-content>
         @if (status() === 'loading') {
-          <p class="admin-form__loading" role="status">{{ 'admins.form.loading' | translate }}</p>
+          <app-loading-block [label]="'admins.form.loading' | translate" />
         } @else if (status() === 'not-found') {
           <app-not-found-state
             [title]="'admins.detail.notFound.title' | translate"
@@ -90,7 +99,7 @@ type FormStatus = 'ready' | 'loading' | 'error' | 'not-found';
         } @else {
           <form class="admin-form__form" [formGroup]="form" (ngSubmit)="submit()">
             @if (formError(); as summary) {
-              <p class="app-form-summary" role="alert">{{ summary | translate }}</p>
+              <p class="admin-form__summary" role="alert">{{ summary | translate }}</p>
             }
 
             <app-avatar-field
@@ -101,156 +110,211 @@ type FormStatus = 'ready' | 'loading' | 'error' | 'not-found';
               (validationChange)="onAvatarValidation($event)"
             />
 
-            <div class="admin-form__grid">
-              <mat-form-field appearance="outline">
-                <mat-label>{{ 'admins.form.fields.name' | translate }}</mat-label>
-                <input matInput formControlName="name" />
-                @if (controlError('name'); as error) {
-                  <mat-error>{{ error | translate }}</mat-error>
-                }
-              </mat-form-field>
+            <div class="row">
+              <div class="col-lg-6 col-md-6">
+                <div class="tagus-form-group">
+                  <label class="d-block mb-12 fw-semibold gray-color" for="admin-name">
+                    {{ 'admins.form.fields.name' | translate }} <span>*</span>
+                  </label>
+                  <mat-form-field appearance="fill">
+                    <i class="ri-user-3-line" aria-hidden="true"></i>
+                    <mat-label>{{ 'admins.form.fields.name' | translate }}</mat-label>
+                    <input id="admin-name" matInput formControlName="name" autocomplete="name" />
+                    @if (controlError('name'); as error) {
+                      <mat-error>{{ error | translate }}</mat-error>
+                    }
+                  </mat-form-field>
+                </div>
+              </div>
 
               @if (isCreateMode()) {
-                <mat-form-field appearance="outline" data-testid="admin-username">
-                  <mat-label>{{ 'admins.form.fields.username' | translate }}</mat-label>
-                  <input matInput formControlName="username" />
-                  @if (controlError('username'); as error) {
-                    <mat-error>{{ error | translate }}</mat-error>
-                  }
-                </mat-form-field>
+                <div class="col-lg-6 col-md-6">
+                  <div class="tagus-form-group" data-testid="admin-username">
+                    <label class="d-block mb-12 fw-semibold gray-color" for="admin-username">
+                      {{ 'admins.form.fields.username' | translate }}
+                    </label>
+                    <mat-form-field appearance="fill">
+                      <i class="ri-at-line" aria-hidden="true"></i>
+                      <mat-label>{{ 'admins.form.fields.username' | translate }}</mat-label>
+                      <input
+                        id="admin-username"
+                        matInput
+                        formControlName="username"
+                        autocomplete="username"
+                      />
+                      @if (controlError('username'); as error) {
+                        <mat-error>{{ error | translate }}</mat-error>
+                      }
+                    </mat-form-field>
+                  </div>
+                </div>
               }
 
-              <mat-form-field appearance="outline">
-                <mat-label>{{ 'admins.form.fields.email' | translate }}</mat-label>
-                <input matInput type="email" formControlName="email" />
-                @if (controlError('email'); as error) {
-                  <mat-error>{{ error | translate }}</mat-error>
-                }
-              </mat-form-field>
+              <div class="col-lg-6 col-md-6">
+                <div class="tagus-form-group">
+                  <label class="d-block mb-12 fw-semibold gray-color" for="admin-email">
+                    {{ 'admins.form.fields.email' | translate }} <span>*</span>
+                  </label>
+                  <mat-form-field appearance="fill">
+                    <i class="ri-mail-line" aria-hidden="true"></i>
+                    <mat-label>{{ 'admins.form.fields.email' | translate }}</mat-label>
+                    <input
+                      id="admin-email"
+                      matInput
+                      type="email"
+                      formControlName="email"
+                      autocomplete="email"
+                    />
+                    @if (controlError('email'); as error) {
+                      <mat-error>{{ error | translate }}</mat-error>
+                    }
+                  </mat-form-field>
+                </div>
+              </div>
 
-              <mat-form-field appearance="outline">
-                <mat-label>{{ 'admins.form.fields.phone' | translate }}</mat-label>
-                <input matInput type="tel" formControlName="phone" />
-                @if (controlError('phone'); as error) {
-                  <mat-error>{{ error | translate }}</mat-error>
-                }
-              </mat-form-field>
+              <div class="col-lg-6 col-md-6">
+                <div class="tagus-form-group">
+                  <label class="d-block mb-12 fw-semibold gray-color" for="admin-phone">
+                    {{ 'admins.form.fields.phone' | translate }} <span>*</span>
+                  </label>
+                  <mat-form-field appearance="fill">
+                    <i class="ri-phone-line" aria-hidden="true"></i>
+                    <mat-label>{{ 'admins.form.fields.phone' | translate }}</mat-label>
+                    <input
+                      id="admin-phone"
+                      matInput
+                      type="tel"
+                      formControlName="phone"
+                      autocomplete="tel"
+                    />
+                    @if (controlError('phone'); as error) {
+                      <mat-error>{{ error | translate }}</mat-error>
+                    }
+                  </mat-form-field>
+                </div>
+              </div>
 
-              <mat-form-field appearance="outline">
-                <mat-label>{{ 'admins.form.fields.birthDate' | translate }}</mat-label>
-                <input matInput type="date" formControlName="birth_date" />
-                @if (controlError('birth_date'); as error) {
-                  <mat-error>{{ error | translate }}</mat-error>
-                }
-              </mat-form-field>
+              <div class="col-lg-6 col-md-6">
+                <div class="tagus-form-group without-icon">
+                  <label class="d-block mb-12 fw-semibold gray-color" for="admin-birth-date">
+                    {{ 'admins.form.fields.birthDate' | translate }}
+                  </label>
+                  <mat-form-field appearance="fill">
+                    <mat-label>{{ 'admins.form.fields.birthDate' | translate }}</mat-label>
+                    <input
+                      id="admin-birth-date"
+                      matInput
+                      type="date"
+                      formControlName="birth_date"
+                    />
+                    @if (controlError('birth_date'); as error) {
+                      <mat-error>{{ error | translate }}</mat-error>
+                    }
+                  </mat-form-field>
+                </div>
+              </div>
 
-              <app-entity-select
-                formControlName="role_id"
-                [label]="'admins.form.fields.role' | translate"
-                [placeholder]="'admins.form.placeholders.role' | translate"
-                [source]="roleSource"
-              />
+              <div class="col-lg-6 col-md-6">
+                <app-entity-select
+                  formControlName="role_id"
+                  [label]="'admins.form.fields.role' | translate"
+                  [placeholder]="'admins.form.placeholders.role' | translate"
+                  [source]="roleSource"
+                />
+              </div>
 
-              <mat-form-field appearance="outline">
-                <mat-label>{{ 'admins.form.fields.active' | translate }}</mat-label>
-                <mat-select formControlName="is_active">
-                  <mat-option [value]="1">{{ 'admins.status.active' | translate }}</mat-option>
-                  <mat-option [value]="0">{{ 'admins.status.inactive' | translate }}</mat-option>
-                </mat-select>
-                @if (controlError('is_active'); as error) {
-                  <mat-error>{{ error | translate }}</mat-error>
-                }
-              </mat-form-field>
+              <div class="col-lg-6 col-md-6">
+                <div class="tagus-form-group without-icon">
+                  <label class="d-block mb-12 fw-semibold gray-color" for="admin-active">
+                    {{ 'admins.form.fields.active' | translate }} <span>*</span>
+                  </label>
+                  <mat-form-field appearance="fill">
+                    <mat-label>{{ 'admins.form.fields.active' | translate }}</mat-label>
+                    <mat-select formControlName="is_active">
+                      <mat-option [value]="1">{{ 'admins.status.active' | translate }}</mat-option>
+                      <mat-option [value]="0">{{
+                        'admins.status.inactive' | translate
+                      }}</mat-option>
+                    </mat-select>
+                    @if (controlError('is_active'); as error) {
+                      <mat-error>{{ error | translate }}</mat-error>
+                    }
+                  </mat-form-field>
+                </div>
+              </div>
 
-              <mat-form-field appearance="outline">
-                <mat-label>{{ 'admins.form.fields.blocked' | translate }}</mat-label>
-                <mat-select formControlName="blocked">
-                  <mat-option [value]="0">{{ 'admins.status.notBlocked' | translate }}</mat-option>
-                  <mat-option [value]="1">{{ 'admins.status.blocked' | translate }}</mat-option>
-                </mat-select>
-                @if (controlError('blocked'); as error) {
-                  <mat-error>{{ error | translate }}</mat-error>
-                }
-              </mat-form-field>
+              <div class="col-lg-6 col-md-6">
+                <div class="tagus-form-group without-icon">
+                  <label class="d-block mb-12 fw-semibold gray-color" for="admin-blocked">
+                    {{ 'admins.form.fields.blocked' | translate }} <span>*</span>
+                  </label>
+                  <mat-form-field appearance="fill">
+                    <mat-label>{{ 'admins.form.fields.blocked' | translate }}</mat-label>
+                    <mat-select formControlName="blocked">
+                      <mat-option [value]="0">
+                        {{ 'admins.status.notBlocked' | translate }}
+                      </mat-option>
+                      <mat-option [value]="1">{{ 'admins.status.blocked' | translate }}</mat-option>
+                    </mat-select>
+                    @if (controlError('blocked'); as error) {
+                      <mat-error>{{ error | translate }}</mat-error>
+                    }
+                  </mat-form-field>
+                </div>
+              </div>
 
-              <mat-form-field appearance="outline">
-                <mat-label>{{ passwordLabelKey() | translate }}</mat-label>
-                <input matInput type="password" formControlName="password" />
-                @if (controlError('password'); as error) {
-                  <mat-error>{{ error | translate }}</mat-error>
-                }
-              </mat-form-field>
+              <div class="col-lg-6 col-md-6">
+                <app-password-field
+                  formControlName="password"
+                  [label]="passwordLabelKey() | translate"
+                  [error]="controlError('password')"
+                  [confirmation]="form.controls.password_confirmation.value"
+                  [showPolicy]="true"
+                  appearance="fill"
+                  autocomplete="new-password"
+                />
+              </div>
 
-              <mat-form-field appearance="outline">
-                <mat-label>{{ 'admins.form.fields.passwordConfirmation' | translate }}</mat-label>
-                <input matInput type="password" formControlName="password_confirmation" />
-                @if (controlError('password_confirmation'); as error) {
-                  <mat-error>{{ error | translate }}</mat-error>
-                }
-              </mat-form-field>
+              <div class="col-lg-6 col-md-6">
+                <app-password-field
+                  formControlName="password_confirmation"
+                  [label]="'admins.form.fields.passwordConfirmation' | translate"
+                  [error]="controlError('password_confirmation')"
+                  appearance="fill"
+                  autocomplete="new-password"
+                />
+              </div>
             </div>
 
-            <div class="admin-form__actions">
-              <button mat-flat-button color="primary" type="submit" [disabled]="busy()">
+            <div class="d-flex flex-wrap admin-form__actions">
+              <button mat-flat-button class="tagus" type="submit" [disabled]="busy()">
                 {{ submitLabelKey() | translate }}
               </button>
-              <button mat-stroked-button type="button" (click)="backToList()">
+              <button mat-flat-button class="gray" type="button" (click)="backToList()">
                 {{ 'admins.actions.cancel' | translate }}
               </button>
             </div>
           </form>
         }
-      </div>
-    </section>
+      </mat-card-content>
+    </mat-card>
   `,
   styles: `
-    .admin-form__header {
-      padding: var(--app-space-5) var(--app-space-6);
-      border-block-end: 1px solid var(--app-color-border);
-    }
-
-    h1 {
-      margin: 0;
-      font-size: 1.25rem;
-      font-weight: 700;
-    }
-
-    .admin-form__header p {
-      margin: 6px 0 0;
-    }
-
     .admin-form__form {
       display: grid;
-      gap: var(--app-space-5);
+      gap: 25px;
     }
 
-    .admin-form__grid {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: var(--app-space-4);
-    }
-
-    app-entity-select {
-      min-width: 0;
+    /* Tagus ships no form-level error row; composed from the danger token the
+       way the shared entity-select renders its field error. */
+    .admin-form__summary {
+      margin: 0;
+      color: var(--dangerColor);
+      font-size: 13px;
     }
 
     .admin-form__actions {
-      display: flex;
-      flex-wrap: wrap;
-      gap: var(--app-space-3);
-    }
-
-    .admin-form__loading {
-      margin: 0;
-      padding: var(--app-space-8);
-      color: var(--app-color-muted);
-      text-align: center;
-    }
-
-    @media (max-width: 767px) {
-      .admin-form__grid {
-        grid-template-columns: 1fr;
-      }
+      gap: 10px;
     }
   `,
 })
@@ -381,9 +445,10 @@ export class AdminFormComponent implements CanLeaveWithUnsavedChanges {
 
     const context = new HttpContext().set(SKIP_FORBIDDEN_TOAST, true);
     const id = this.adminId();
-    const request = id === null
-      ? this.adminsApi.create(this.toCreatePayload(), { context })
-      : this.adminsApi.update(id, this.toUpdatePayload(), { context });
+    const request =
+      id === null
+        ? this.adminsApi.create(this.toCreatePayload(), { context })
+        : this.adminsApi.update(id, this.toUpdatePayload(), { context });
 
     request.pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
       next: () => {
@@ -441,7 +506,9 @@ export class AdminFormComponent implements CanLeaveWithUnsavedChanges {
       const confirmation = this.form.controls.password_confirmation.value.trim();
       const changesPassword = Boolean(password || confirmation);
       this.form.controls.password.setValidators(
-        changesPassword ? adminPasswordValidators('password_confirmation') : optionalPasswordValidators(),
+        changesPassword
+          ? adminPasswordValidators('password_confirmation')
+          : optionalPasswordValidators(),
       );
       this.form.controls.password_confirmation.setValidators(
         changesPassword ? adminPasswordConfirmationValidators() : [],

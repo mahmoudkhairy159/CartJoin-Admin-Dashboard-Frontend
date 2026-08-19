@@ -166,6 +166,8 @@ function toAdminQueryRecord(query: AdminListQuery): Record<string, QueryParamVal
     isActive: query.isActive,
     roleId: query.roleId,
     blocked: query.blocked,
+    sortBy: query.sort?.field,
+    sortDirection: query.sort?.direction,
   };
 }
 

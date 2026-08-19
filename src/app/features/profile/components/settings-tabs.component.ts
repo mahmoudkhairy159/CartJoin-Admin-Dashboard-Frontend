@@ -14,8 +14,8 @@ import { TranslatePipe } from '@ngx-translate/core';
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [RouterLink, RouterLinkActive, TranslatePipe],
   template: `
-    <nav class="settings-tabs" [attr.aria-label]="'profile.title' | translate">
-      <ul>
+    <nav [attr.aria-label]="'profile.title' | translate">
+      <ul class="ps-0 mt-0">
         <li>
           <a
             routerLink="/profile"
@@ -39,38 +39,62 @@ import { TranslatePipe } from '@ngx-translate/core';
     </nav>
   `,
   styles: `
-    .settings-tabs ul {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 15px;
-      margin: 0 0 15px;
+    /* Ported from Tagus pages/account/account.component.scss (nav block).
+       Tagus ships .component-dark-theme / .component-rtl-enabled wrappers; the
+       ported ThemeService toggles body classes instead, and logical properties
+       collapse the mirrored RTL copy into one rule. */
+    ul {
+      list-style-type: none;
+      margin-block-end: 15px;
       padding: 0;
-      list-style: none;
     }
 
-    /* Tagus: 10px/25px pills, 5px radius, filling with primary when active. */
-    .settings-tabs a {
+    li {
+      display: inline-block;
+      margin-block-end: 15px;
+      margin-inline-end: 15px;
+
+      &:last-child {
+        margin-inline-end: 0;
+      }
+    }
+
+    a {
       display: inline-block;
       padding: 10px 25px;
-      color: var(--app-color-muted);
-      background: var(--app-color-surface-muted);
+      color: var(--paragraphColor);
+      background-color: #f4f4f4;
       border-radius: 5px;
-      font-size: 0.9375rem;
-      font-weight: 600;
+      font: {
+        size: var(--fontSize);
+        weight: 600;
+      }
       text-decoration: none;
-      transition: 0.3s;
+      transition: var(--transition);
+
+      &:hover,
+      &.active {
+        background-color: var(--heraBlueColor);
+        color: var(--whiteColor);
+      }
     }
 
-    .settings-tabs a:hover,
-    .settings-tabs a.active {
-      color: var(--app-color-primary-contrast);
-      background: var(--app-color-primary);
+    :host-context(body.dark-theme) {
+      a {
+        color: #828690;
+        background-color: #1e2227;
+
+        &:hover,
+        &.active {
+          background-color: var(--heraBlueColor);
+          color: var(--whiteColor);
+        }
+      }
     }
 
     @media (max-width: 767px) {
-      .settings-tabs a {
-        padding: 8px 16px;
-        font-size: 0.875rem;
+      a {
+        font-size: 14px;
       }
     }
   `,

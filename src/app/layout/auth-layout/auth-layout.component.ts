@@ -3,43 +3,40 @@ import { RouterOutlet } from '@angular/router';
 
 import { LanguageSwitcherComponent } from '@shared/components/language-switcher/language-switcher.component';
 
+/**
+ * Dedicated host for the Tagus `blank-page` surfaces (plan §8.2): no sidebar,
+ * header, footer or customizer — the shell is hidden by routing rather than by
+ * Tagus's `router.url` check. The auth screens themselves render Tagus's
+ * centered `.tagus-form` card (`h-100vh pt-50 pb-50` + `d-table` pattern).
+ */
 @Component({
   selector: 'app-auth-layout',
   standalone: true,
   imports: [RouterOutlet, LanguageSwitcherComponent],
   template: `
     <main class="auth-layout">
-      <section class="auth-layout__content">
-        <router-outlet />
-        <app-language-switcher />
-      </section>
+      <div class="d-table w-100 h-100vh pt-50 pb-50">
+        <div class="d-table-cell">
+          <div class="auth-layout__content">
+            <router-outlet />
+            <app-language-switcher />
+          </div>
+        </div>
+      </div>
     </main>
   `,
   styles: `
-    .auth-layout {
-      display: grid;
-      min-height: 100vh;
-      place-items: center;
-      padding: 50px var(--app-space-6);
-      background: var(--app-color-canvas);
-    }
-
     .auth-layout__content {
       width: min(100%, 510px);
+      margin-inline: auto;
     }
 
-    .auth-layout__content app-language-switcher {
+    app-language-switcher {
       display: flex;
       justify-content: center;
       margin-block-start: 25px;
-      padding-block-start: var(--app-space-4);
-      border-block-start: 1px solid var(--app-color-border);
-    }
-
-    @media (max-width: 767px) {
-      .auth-layout {
-        padding-inline: var(--app-space-4);
-      }
+      padding-block-start: 20px;
+      border-block-start: 1px solid #e9e9f0;
     }
   `,
 })

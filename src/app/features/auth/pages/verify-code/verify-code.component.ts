@@ -31,14 +31,19 @@ import { recoveryCodeValidators } from '@shared/validators/admin-auth.validators
       [title]="'auth.recovery.verify.title' | translate"
       [subtitle]="'auth.recovery.verify.copy' | translate"
     >
-      <form class="app-auth-form__form" [formGroup]="form" (ngSubmit)="submit()">
+      <form [formGroup]="form" (ngSubmit)="submit()">
         @if (message(); as summary) {
-          <p class="app-form-summary" role="alert">{{ summary | translate }}</p>
+          <div class="alert alert-danger" role="alert">
+            <i class="ri-error-warning-line" aria-hidden="true"></i>
+            {{ summary | translate }}
+          </div>
         }
 
-        <div class="app-auth-form__box">
+        <div class="bg-white border-radius pt-20 ps-20 pe-20">
           <div class="tagus-form-group without-icon">
-            <label for="recovery-code">{{ 'auth.recovery.code' | translate }} <span>*</span></label>
+            <label class="d-block mb-12 fw-semibold gray-color" for="recovery-code">
+              {{ 'auth.recovery.code' | translate }} <span>*</span>
+            </label>
             <mat-form-field appearance="fill">
               <mat-label>{{ 'auth.recovery.placeholders.code' | translate }}</mat-label>
               <input
@@ -58,14 +63,20 @@ import { recoveryCodeValidators } from '@shared/validators/admin-auth.validators
 
         <button
           mat-flat-button
-          color="primary"
+          class="tagus d-block fw-semibold"
           type="submit"
           [disabled]="cooldownRemaining() > 0 || busy()"
         >
           {{ 'auth.recovery.verify.submit' | translate }}
         </button>
 
-        <button mat-button type="button" [disabled]="cooldownRemaining() > 0" (click)="resend()">
+        <button
+          mat-flat-button
+          class="gray d-block fw-semibold resend"
+          type="button"
+          [disabled]="cooldownRemaining() > 0"
+          (click)="resend()"
+        >
           @if (cooldownRemaining() > 0) {
             {{ 'auth.recovery.throttled' | translate }} {{ cooldownRemaining() }}s
           } @else {
@@ -73,11 +84,25 @@ import { recoveryCodeValidators } from '@shared/validators/admin-auth.validators
           }
         </button>
 
-        <a class="app-auth-form__back" routerLink="/auth/login">
-          {{ 'auth.backToLogin' | translate }}
-        </a>
+        <div class="text-center back-to-login">
+          <a routerLink="/auth/login" class="d-inline-block main-color fw-medium position-relative">
+            <i class="ri-arrow-left-s-line" aria-hidden="true"></i>
+            {{ 'auth.backToLogin' | translate }}
+          </a>
+        </div>
       </form>
     </app-auth-card>
+  `,
+  styles: `
+    .mdc-button.resend {
+      margin-top: 15px;
+    }
+
+    @media (max-width: 767px) {
+      .mdc-button.resend {
+        margin-top: 10px;
+      }
+    }
   `,
 })
 export class VerifyCodeComponent {

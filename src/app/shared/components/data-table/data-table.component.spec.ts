@@ -1,10 +1,17 @@
 import { Component } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { Sort } from '@angular/material/sort';
 import { provideNoopAnimations } from '@angular/platform-browser/animations';
 
 import { Paginated } from '@core/models/paginated.model';
 import { DataTableCellDirective } from './data-table-cell.directive';
-import { DataTableColumn, DataTableComponent } from './data-table.component';
+import {
+  DataTableActionsDirective,
+  DataTableColumn,
+  DataTableComponent,
+  DataTableSort,
+  DataTableTitleDirective,
+} from './data-table.component';
 
 interface Row {
   id: number;
@@ -36,6 +43,26 @@ describe('DataTableComponent', () => {
     expect(text).toContain('admin@example.com');
   });
 
+  it('renders the Tagus table chrome without its own card when nothing is projected', () => {
+    expect(fixture.nativeElement.querySelector('.tagus-mat-table table[mat-table]')).not.toBeNull();
+    expect(fixture.nativeElement.querySelector('mat-card')).toBeNull();
+    expect(fixture.nativeElement.querySelector('mat-card-header')).toBeNull();
+  });
+
+  it('renders the projected header title and actions inside the Tagus card header', () => {
+    const hostFixture = TestBed.createComponent(DataTableHostComponent);
+    hostFixture.detectChanges();
+
+    expect(hostFixture.nativeElement.querySelector('mat-card.tagus-card')).not.toBeNull();
+    const header = hostFixture.nativeElement.querySelector('mat-card-header');
+    expect(header).not.toBeNull();
+    expect(header.textContent).toContain('Host table title');
+    expect(header.textContent).toContain('Export');
+    expect(
+      hostFixture.nativeElement.querySelector('.tagus-mat-table table[mat-table]'),
+    ).not.toBeNull();
+  });
+
   it('emits server-side page and page-size changes from the paginator', () => {
     const events: { page: number; per_page: number }[] = [];
     fixture.componentInstance.pageChange.subscribe((event) => events.push(event));
@@ -46,7 +73,7 @@ describe('DataTableComponent', () => {
   });
 
   it('renders a stacked-card layout for the mobile breakpoint', () => {
-    const cards = fixture.nativeElement.querySelectorAll('.data-table-card');
+    const cards = fixture.nativeElement.querySelectorAll('.tagus-table-card');
 
     expect(cards.length).toBe(1);
     expect(cards[0].textContent).toContain('Platform Admin');
@@ -74,10 +101,55 @@ describe('DataTableComponent', () => {
     const hostFixture = TestBed.createComponent(DataTableHostComponent);
     hostFixture.detectChanges();
 
-    const card = hostFixture.nativeElement.querySelector('.data-table-card');
+    const card = hostFixture.nativeElement.querySelector('.tagus-table-card');
 
     expect(card.querySelector('.custom-name')?.textContent).toContain('Profile: Platform Admin');
     expect(card.textContent).toContain('Email: admin@example.com');
+  });
+
+  it('renders sort headers only for the declared sortable columns', () => {
+    fixture.componentRef.setInput('sortableColumns', ['name']);
+    fixture.detectChanges();
+
+    const headers = Array.from(fixture.nativeElement.querySelectorAll('th')) as HTMLElement[];
+    // Enabled sort headers expose their container as a button and show the
+    // arrow; disabled ones render as plain column headers.
+    const nameHeader = headers.find((th) => th.textContent?.includes('Name'));
+    const emailHeader = headers.find((th) => th.textContent?.includes('Email'));
+
+    expect(nameHeader?.querySelector('.mat-sort-header-container')?.getAttribute('role')).toBe(
+      'button',
+    );
+    expect(
+      nameHeader?.querySelector('.mat-sort-header-container')?.querySelector('.mat-sort-header-arrow'),
+    ).not.toBeNull();
+    expect(emailHeader?.querySelector('.mat-sort-header-container')?.getAttribute('role')).toBeNull();
+    expect(
+      emailHeader?.querySelector('.mat-sort-header-container')?.querySelector('.mat-sort-header-arrow'),
+    ).toBeNull();
+  });
+
+  it('maps Material sort events to server-side sort state, emitting null when cleared', () => {
+    const events: (DataTableSort | null)[] = [];
+    fixture.componentInstance.sortChange.subscribe((event) => events.push(event));
+
+    fixture.componentInstance.onSort({ active: 'name', direction: 'asc' } as Sort);
+    fixture.componentInstance.onSort({ active: 'name', direction: 'desc' } as Sort);
+    fixture.componentInstance.onSort({ active: 'name', direction: '' } as Sort);
+
+    expect(events).toEqual([
+      { field: 'name', direction: 'asc' },
+      { field: 'name', direction: 'desc' },
+      null,
+    ]);
+  });
+
+  it('reflects the sort input as the active Material sort', () => {
+    fixture.componentRef.setInput('sortableColumns', ['name']);
+    fixture.componentRef.setInput('sort', { field: 'name', direction: 'desc' });
+    fixture.detectChanges();
+
+    expect(fixture.componentInstance.matSortDirection()).toBe('desc');
   });
 });
 
@@ -93,9 +165,16 @@ const page: Paginated<Row> = {
 
 @Component({
   standalone: true,
-  imports: [DataTableComponent, DataTableCellDirective],
+  imports: [
+    DataTableComponent,
+    DataTableCellDirective,
+    DataTableTitleDirective,
+    DataTableActionsDirective,
+  ],
   template: `
     <app-data-table [columns]="hostColumns" [data]="hostPage">
+      <h2 appDataTableTitle>Host table title</h2>
+      <button appDataTableActions type="button">Export</button>
       <ng-template appDataTableCell="name" let-row>
         <strong class="custom-name">Profile: {{ row.name }}</strong>
       </ng-template>

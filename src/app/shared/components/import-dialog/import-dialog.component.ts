@@ -8,6 +8,7 @@ import {
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { MatButtonModule } from '@angular/material/button';
+import { MatCheckboxChange, MatCheckboxModule } from '@angular/material/checkbox';
 import {
   MAT_DIALOG_DATA,
   MatDialogActions,
@@ -58,12 +59,19 @@ export interface ImportDialogData {
 
 const IMPORT_CHUNK_SIZE_DEFAULT = 500;
 
+/**
+ * Spreadsheet import in Tagus's `.create-dialog-box` chrome. The drop zone is
+ * composed from Tagus form tokens (input border, radius, icon); the state
+ * machine (dry-run validation → poll → preview → fire-and-forget import) is
+ * unchanged.
+ */
 @Component({
   selector: 'app-import-dialog',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
     MatButtonModule,
+    MatCheckboxModule,
     MatDialogTitle,
     MatDialogContent,
     MatDialogActions,
@@ -72,210 +80,231 @@ const IMPORT_CHUNK_SIZE_DEFAULT = 500;
     TranslatePipe,
   ],
   template: `
-    <h2 mat-dialog-title>{{ 'export.import.title' | translate }}</h2>
+    <div class="create-dialog-box app-dialog">
+      <div mat-dialog-title class="title d-flex align-items-center justify-content-space-between">
+        <h4 class="mb-0">{{ 'export.import.title' | translate }}</h4>
+        <button type="button" class="close-btn bg-transparent p-0 border-none" (click)="close()">
+          <i class="ri-close-fill" aria-hidden="true"></i>
+        </button>
+      </div>
 
-    <mat-dialog-content>
-      <div class="app-form import-dialog__form">
-        <div class="tagus-form-group">
-          <span>{{ 'export.import.file.label' | translate }}</span>
+      <div mat-dialog-content>
+        <div class="app-dialog__form">
+          <div class="tagus-form-group without-icon">
+            <label class="d-block mb-12 fw-semibold gray-color">
+              {{ 'export.import.file.label' | translate }}
+            </label>
 
-          <div
-            class="import-dialog__drop"
-            [class.is-invalid]="fileError()"
-            (dragover)="onDragOver($event)"
-            (dragleave)="onDragLeave($event)"
-            (drop)="onDrop($event)"
-          >
-            <input
-              type="file"
-              class="import-dialog__input"
-              data-testid="import-file-input"
-              [accept]="accept"
-              (change)="onFileChange($event)"
-            />
-            <i class="ri-upload-cloud-2-line" aria-hidden="true"></i>
-            <p class="import-dialog__prompt">{{ 'export.import.file.prompt' | translate }}</p>
-            <p class="import-dialog__hint">{{ 'export.import.file.hint' | translate }}</p>
+            <div
+              class="app-dialog__drop"
+              [class.is-invalid]="fileError()"
+              (dragover)="onDragOver($event)"
+              (dragleave)="onDragLeave($event)"
+              (drop)="onDrop($event)"
+            >
+              <input
+                type="file"
+                class="app-dialog__file-input"
+                data-testid="import-file-input"
+                [accept]="accept"
+                (change)="onFileChange($event)"
+              />
+              <i class="ri-upload-cloud-2-line" aria-hidden="true"></i>
+              <p class="app-dialog__prompt">{{ 'export.import.file.prompt' | translate }}</p>
+              <p class="app-dialog__hint">{{ 'export.import.file.hint' | translate }}</p>
+            </div>
+
+            @if (file(); as chosen) {
+              <p class="app-dialog__chosen">
+                <span class="app-dialog__chosen-name">{{ chosen.name }}</span>
+                <span class="app-dialog__chosen-size">{{ readableSize(chosen.size) }}</span>
+                <button
+                  type="button"
+                  class="app-dialog__remove"
+                  data-testid="import-file-remove"
+                  (click)="removeFile()"
+                >
+                  {{ 'export.import.file.remove' | translate }}
+                </button>
+              </p>
+            }
+
+            @if (fileError(); as failure) {
+              <p class="app-field-error" role="alert" data-testid="import-file-error">
+                {{ failure | translate }}
+              </p>
+            }
           </div>
 
-          @if (file(); as chosen) {
-            <p class="import-dialog__chosen">
-              <span class="import-dialog__chosen-name">{{ chosen.name }}</span>
-              <span class="import-dialog__chosen-size">{{ readableSize(chosen.size) }}</span>
-              <button
-                type="button"
-                class="import-dialog__remove"
-                data-testid="import-file-remove"
-                (click)="removeFile()"
-              >
-                {{ 'export.import.file.remove' | translate }}
-              </button>
-            </p>
-          }
+          <div class="app-dialog__options">
+            <div class="tagus-form-group without-icon app-dialog__chunk">
+              <mat-form-field appearance="fill">
+                <mat-label>{{ 'export.import.fields.chunkSize' | translate }}</mat-label>
+                <input
+                  matInput
+                  type="number"
+                  min="10"
+                  max="1000"
+                  [value]="chunkSize()"
+                  (input)="onChunkSizeInput($event)"
+                />
+              </mat-form-field>
+            </div>
 
-          @if (fileError(); as failure) {
-            <p class="app-field-error" role="alert" data-testid="import-file-error">
+            <mat-checkbox
+              class="gray-color"
+              [checked]="override()"
+              (change)="onOverrideChange($event)"
+            >
+              {{ 'export.import.fields.override' | translate }}
+            </mat-checkbox>
+          </div>
+
+          @if (chunkSizeError(); as failure) {
+            <p class="app-field-error" role="alert" data-testid="import-chunk-error">
               {{ failure | translate }}
             </p>
           }
-        </div>
 
-        <div class="import-dialog__options">
-          <mat-form-field appearance="outline" class="import-dialog__chunk">
-            <mat-label>{{ 'export.import.fields.chunkSize' | translate }}</mat-label>
-            <input
-              matInput
-              type="number"
-              min="10"
-              max="1000"
-              [value]="chunkSize()"
-              (input)="onChunkSizeInput($event)"
-            />
-          </mat-form-field>
-
-          <label class="import-dialog__override">
-            <input
-              type="checkbox"
-              [checked]="override()"
-              (change)="onOverrideChange($event)"
-            />
-            <span>{{ 'export.import.fields.override' | translate }}</span>
-          </label>
-        </div>
-
-        @if (chunkSizeError(); as failure) {
-          <p class="app-field-error" role="alert" data-testid="import-chunk-error">
-            {{ failure | translate }}
-          </p>
-        }
-
-        @if (validationState(); as state) {
-          <div class="import-dialog__status" data-testid="import-validation-status">
-            @switch (state.phase) {
-              @case ('starting') {
-                <span class="import-dialog__spinner" aria-hidden="true"></span>
-                <span>{{ 'export.import.phase.starting' | translate }}</span>
-              }
-              @case ('polling') {
-                <span class="import-dialog__spinner" aria-hidden="true"></span>
-                <span>
-                  {{ 'export.import.phase.polling' | translate }} —
-                  {{ statusLabel(state) | translate }}
-                </span>
-              }
-              @case ('ready') {
-                <span>
-                  <i class="ri-checkbox-circle-line" aria-hidden="true"></i>
-                  {{ 'export.import.phase.ready' | translate }}
-                </span>
-              }
-              @case ('failed') {
-                <span class="import-dialog__failure">{{ failureMessage(state) | translate }}</span>
-              }
-              @case ('expired') {
-                <span class="import-dialog__failure">{{ failureMessage(state) | translate }}</span>
-              }
-              @case ('timeout') {
-                <span class="import-dialog__failure">
-                  {{ 'export.import.phase.timeout' | translate }}
-                </span>
-                <button
-                  mat-stroked-button
-                  type="button"
-                  data-testid="import-validation-recheck"
-                  (click)="recheckValidation()"
-                >
-                  {{ 'export.actions.recheck' | translate }}
-                </button>
-              }
-            }
-          </div>
-        }
-
-        @if (previewRows(); as rows) {
-          @if (rows.length > 0) {
-            <div class="import-dialog__preview" data-testid="import-preview">
-              <h3>{{ 'export.import.preview.title' | translate }}</h3>
-              <dl class="import-dialog__preview-list">
-                @for (row of rows; track row.key) {
-                  <div class="import-dialog__preview-row">
-                    <dt>{{ row.label }}</dt>
-                    <dd>{{ row.value }}</dd>
-                  </div>
+          @if (validationState(); as state) {
+            <div class="app-dialog__status" data-testid="import-validation-status">
+              @switch (state.phase) {
+                @case ('starting') {
+                  <span class="app-dialog__spinner" aria-hidden="true"></span>
+                  <span>{{ 'export.import.phase.starting' | translate }}</span>
                 }
-              </dl>
+                @case ('polling') {
+                  <span class="app-dialog__spinner" aria-hidden="true"></span>
+                  <span>
+                    {{ 'export.import.phase.polling' | translate }} —
+                    {{ statusLabel(state) | translate }}
+                  </span>
+                }
+                @case ('ready') {
+                  <span>
+                    <i class="ri-checkbox-circle-line" aria-hidden="true"></i>
+                    {{ 'export.import.phase.ready' | translate }}
+                  </span>
+                }
+                @case ('failed') {
+                  <span class="app-field-error">{{ failureMessage(state) | translate }}</span>
+                }
+                @case ('expired') {
+                  <span class="app-field-error">{{ failureMessage(state) | translate }}</span>
+                }
+                @case ('timeout') {
+                  <span class="app-field-error">
+                    {{ 'export.import.phase.timeout' | translate }}
+                  </span>
+                  <button
+                    mat-flat-button
+                    class="gray"
+                    type="button"
+                    data-testid="import-validation-recheck"
+                    (click)="recheckValidation()"
+                  >
+                    {{ 'export.actions.recheck' | translate }}
+                  </button>
+                }
+              }
             </div>
-          } @else {
-            <p class="app-muted">{{ 'export.import.preview.empty' | translate }}</p>
           }
-        }
 
-        @if (importDispatch(); as dispatch) {
-          <p class="import-dialog__dispatched" data-testid="import-dispatched">
-            <i class="ri-information-line" aria-hidden="true"></i>
-            {{ 'export.import.dispatched.message' | translate }}
-          </p>
-        }
+          @if (previewRows(); as rows) {
+            @if (rows.length > 0) {
+              <div class="app-dialog__preview" data-testid="import-preview">
+                <h3>{{ 'export.import.preview.title' | translate }}</h3>
+                <dl class="app-dialog__preview-list">
+                  @for (row of rows; track row.key) {
+                    <div class="app-dialog__preview-row">
+                      <dt>{{ row.label }}</dt>
+                      <dd>{{ row.value }}</dd>
+                    </div>
+                  }
+                </dl>
+              </div>
+            } @else {
+              <p class="muted-color">{{ 'export.import.preview.empty' | translate }}</p>
+            }
+          }
 
-        @if (importError(); as failure) {
-          <p class="app-field-error" role="alert">{{ failure | translate }}</p>
-        }
+          @if (importDispatch(); as dispatch) {
+            <p class="app-dialog__dispatched" data-testid="import-dispatched">
+              <i class="ri-information-line" aria-hidden="true"></i>
+              {{ 'export.import.dispatched.message' | translate }}
+            </p>
+          }
+
+          @if (importError(); as failure) {
+            <p class="app-field-error" role="alert">{{ failure | translate }}</p>
+          }
+        </div>
       </div>
-    </mat-dialog-content>
 
-    <mat-dialog-actions align="end">
-      <button mat-button type="button" (click)="close()">
-        {{ 'export.import.actions.close' | translate }}
-      </button>
-      <button
-        mat-stroked-button
-        type="button"
-        data-testid="import-validate"
-        [disabled]="!canSubmit() || validationBusy()"
-        (click)="validateFile()"
-      >
-        <i class="ri-file-search-line" aria-hidden="true"></i>
-        {{ 'export.import.actions.validate' | translate }}
-      </button>
-      <button
-        mat-flat-button
-        color="primary"
-        type="button"
-        data-testid="import-submit"
-        [disabled]="!canSubmit() || importing()"
-        (click)="importFile()"
-      >
-        <i class="ri-upload-2-line" aria-hidden="true"></i>
-        {{ 'export.import.actions.import' | translate }}
-      </button>
-    </mat-dialog-actions>
+      <mat-dialog-actions align="end">
+        <button mat-flat-button class="gray" type="button" (click)="close()">
+          {{ 'export.import.actions.close' | translate }}
+        </button>
+        <button
+          mat-flat-button
+          class="gray"
+          type="button"
+          data-testid="import-validate"
+          [disabled]="!canSubmit() || validationBusy()"
+          (click)="validateFile()"
+        >
+          <i class="ri-file-search-line" aria-hidden="true"></i>
+          {{ 'export.import.actions.validate' | translate }}
+        </button>
+        <button
+          mat-flat-button
+          class="tagus"
+          type="button"
+          data-testid="import-submit"
+          [disabled]="!canSubmit() || importing()"
+          (click)="importFile()"
+        >
+          <i class="ri-upload-2-line" aria-hidden="true"></i>
+          {{ 'export.import.actions.import' | translate }}
+        </button>
+      </mat-dialog-actions>
+    </div>
   `,
   styles: `
-    .import-dialog__form {
+    .app-dialog__form {
+      display: grid;
+      gap: 20px;
       min-width: 0;
     }
 
-    .import-dialog__drop {
+    .app-field-error {
+      margin: 8px 0 0;
+      color: var(--dangerColor);
+      font-size: 13px;
+    }
+
+    /* Tagus input tokens: #B1B5C3 border, 10px radius, hera blue focus. */
+    .app-dialog__drop {
       position: relative;
       display: grid;
       justify-items: center;
       gap: 4px;
       padding: 20px 25px;
       text-align: center;
-      border: 1px dashed var(--app-color-border);
+      border: 1px dashed #b1b5c3;
       border-radius: 10px;
       transition:
         border-color 0.15s ease,
         background 0.15s ease;
     }
 
-    .import-dialog__drop i {
-      color: var(--app-color-primary);
+    .app-dialog__drop i {
+      color: var(--heraBlueColor);
       font-size: 1.75rem;
       line-height: 1;
     }
 
-    .import-dialog__input {
+    .app-dialog__file-input {
       position: absolute;
       inset: 0;
       width: 100%;
@@ -284,52 +313,52 @@ const IMPORT_CHUNK_SIZE_DEFAULT = 500;
       cursor: pointer;
     }
 
-    .import-dialog__drop:has(.import-dialog__input:focus-visible) {
-      border-color: var(--app-color-primary);
-      background: color-mix(in srgb, var(--app-color-primary) 6%, transparent);
+    .app-dialog__drop:has(.app-dialog__file-input:focus-visible) {
+      border-color: var(--heraBlueColor);
+      background: rgba(117, 127, 239, 0.06);
     }
 
-    .import-dialog__drop.is-invalid {
-      border-color: var(--app-color-danger);
+    .app-dialog__drop.is-invalid {
+      border-color: var(--dangerColor);
     }
 
-    .import-dialog__prompt {
+    .app-dialog__prompt {
       margin: 0;
-      color: var(--app-color-text);
+      color: var(--blackColor);
       font-size: 0.875rem;
       font-weight: 600;
     }
 
-    .import-dialog__hint {
+    .app-dialog__hint {
       margin: 0;
-      color: var(--app-color-muted);
+      color: var(--paragraphColor);
       font-size: 0.8125rem;
     }
 
-    .import-dialog__chosen {
+    .app-dialog__chosen {
       display: flex;
       align-items: center;
       gap: 10px;
-      margin: 0;
+      margin: 12px 0 0;
       font-size: 0.8125rem;
     }
 
-    .import-dialog__chosen-name {
+    .app-dialog__chosen-name {
       overflow: hidden;
-      color: var(--app-color-text);
+      color: var(--blackColor);
       font-weight: 600;
       text-overflow: ellipsis;
       white-space: nowrap;
     }
 
-    .import-dialog__chosen-size {
-      color: var(--app-color-muted);
+    .app-dialog__chosen-size {
+      color: var(--paragraphColor);
     }
 
-    .import-dialog__remove {
+    .app-dialog__remove {
       margin-inline-start: auto;
       padding: 0;
-      color: var(--app-color-danger);
+      color: var(--dangerColor);
       background: none;
       border: none;
       font: inherit;
@@ -337,106 +366,120 @@ const IMPORT_CHUNK_SIZE_DEFAULT = 500;
       cursor: pointer;
     }
 
-    .import-dialog__options {
+    .app-dialog__options {
       display: flex;
       align-items: center;
-      gap: var(--app-space-4);
+      gap: 20px;
       flex-wrap: wrap;
     }
 
-    .import-dialog__chunk {
+    .app-dialog__chunk {
       flex: 0 1 180px;
     }
 
-    .import-dialog__override {
-      display: inline-flex;
-      align-items: center;
-      gap: var(--app-space-2);
-      min-height: 40px;
-      color: var(--app-color-text);
-      font-size: 0.875rem;
-      cursor: pointer;
+    .app-dialog__chunk mat-form-field {
+      width: 100%;
     }
 
-    .import-dialog__status {
+    .app-dialog__status {
       display: flex;
       align-items: center;
-      gap: var(--app-space-2);
+      gap: 8px;
       flex-wrap: wrap;
-      padding: var(--app-space-3) var(--app-space-4);
-      border: 1px solid var(--app-color-border);
-      border-radius: var(--app-radius-md);
-      color: var(--app-color-muted);
+      padding: 12px 15px;
+      border: 1px solid #eef0f7;
+      border-radius: 10px;
+      color: var(--paragraphColor);
       font-size: 0.875rem;
     }
 
-    .import-dialog__status i {
-      color: var(--app-color-primary);
+    .app-dialog__status i {
+      color: var(--heraBlueColor);
     }
 
-    .import-dialog__failure {
-      color: var(--app-color-danger);
-    }
-
-    .import-dialog__spinner {
-      width: 14px;
-      height: 14px;
-      flex: 0 0 auto;
-      border: 2px solid var(--app-color-border);
-      border-top-color: var(--app-color-primary);
-      border-radius: 50%;
-      animation: import-dialog-spin 0.8s linear infinite;
-    }
-
-    .import-dialog__preview {
+    .app-dialog__preview {
       display: grid;
-      gap: var(--app-space-2);
-      padding: var(--app-space-4);
-      border: 1px solid var(--app-color-border);
-      border-radius: var(--app-radius-md);
+      gap: 8px;
+      padding: 15px 20px;
+      border: 1px solid #eef0f7;
+      border-radius: 10px;
     }
 
-    .import-dialog__preview h3 {
+    .app-dialog__preview h3 {
       margin: 0;
+      color: var(--blackColor);
       font-size: 0.9375rem;
       font-weight: 700;
     }
 
-    .import-dialog__preview-list {
+    .app-dialog__preview-list {
       display: grid;
-      gap: var(--app-space-1);
+      gap: 4px;
       margin: 0;
     }
 
-    .import-dialog__preview-row {
+    .app-dialog__preview-row {
       display: flex;
       justify-content: space-between;
-      gap: var(--app-space-4);
+      gap: 20px;
     }
 
-    .import-dialog__preview-row dt {
-      color: var(--app-color-muted);
+    .app-dialog__preview-row dt {
+      color: var(--paragraphColor);
     }
 
-    .import-dialog__preview-row dd {
+    .app-dialog__preview-row dd {
       margin: 0;
+      color: var(--blackColor);
       font-weight: 600;
     }
 
-    .import-dialog__dispatched {
+    .app-dialog__dispatched {
       display: flex;
       align-items: center;
-      gap: var(--app-space-2);
+      gap: 8px;
       margin: 0;
-      padding: var(--app-space-3) var(--app-space-4);
-      border: 1px solid color-mix(in srgb, var(--app-color-primary) 45%, transparent);
-      border-radius: var(--app-radius-md);
-      color: var(--app-color-primary);
-      background: color-mix(in srgb, var(--app-color-primary) 9%, transparent);
+      padding: 12px 15px;
+      border: 1px solid rgba(117, 127, 239, 0.45);
+      border-radius: 10px;
+      color: var(--heraBlueColor);
+      background: rgba(117, 127, 239, 0.09);
       font-size: 0.875rem;
     }
 
-    @keyframes import-dialog-spin {
+    .app-dialog__spinner {
+      width: 14px;
+      height: 14px;
+      flex: 0 0 auto;
+      border: 2px solid #eef0f7;
+      border-top-color: var(--heraBlueColor);
+      border-radius: 50%;
+      animation: app-dialog-spin 0.8s linear infinite;
+    }
+
+    :host-context(body.dark-theme) {
+      .app-dialog__prompt,
+      .app-dialog__chosen-name,
+      .app-dialog__preview h3,
+      .app-dialog__preview-row dd {
+        color: var(--whiteColor);
+      }
+
+      .app-dialog__drop {
+        border-color: #3c4452;
+      }
+
+      .app-dialog__status,
+      .app-dialog__preview {
+        border-color: #262b33;
+      }
+
+      .app-dialog__spinner {
+        border-color: #262b33;
+      }
+    }
+
+    @keyframes app-dialog-spin {
       to {
         transform: rotate(360deg);
       }
@@ -525,8 +568,8 @@ export class ImportDialogComponent {
     this.chunkSize.set((event.target as HTMLInputElement).value);
   }
 
-  onOverrideChange(event: Event): void {
-    this.override.set((event.target as HTMLInputElement).checked);
+  onOverrideChange(event: MatCheckboxChange): void {
+    this.override.set(event.checked);
   }
 
   /** Dry-run validation: start the preview job and poll `import/validate/{job}/status`. */

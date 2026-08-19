@@ -1,5 +1,10 @@
 import { Component, input } from '@angular/core';
 
+/**
+ * Loading placeholder shimmer. Tagus ships no skeleton widget, so this is
+ * composed purely from Tagus tokens: rgba tints of --paragraphColor on a
+ * 10px radius (the tagus-card radius).
+ */
 @Component({
   selector: 'app-skeleton',
   standalone: true,
@@ -13,18 +18,18 @@ import { Component, input } from '@angular/core';
   styles: `
     .skeleton {
       display: grid;
-      gap: var(--app-space-3);
+      gap: 12px;
     }
 
     span {
       display: block;
       height: 1rem;
-      border-radius: var(--app-radius-sm);
+      border-radius: 10px;
       background: linear-gradient(
         90deg,
-        var(--app-color-surface-muted),
-        var(--app-color-border),
-        var(--app-color-surface-muted)
+        rgba(171, 177, 200, 0.1),
+        rgba(171, 177, 200, 0.35),
+        rgba(171, 177, 200, 0.1)
       );
       background-size: 200% 100%;
       animation: app-skeleton 1.4s ease-in-out infinite;
@@ -34,6 +39,16 @@ import { Component, input } from '@angular/core';
       width: 3rem;
       height: 3rem;
       border-radius: 999px;
+    }
+
+    :host-context(body.dark-theme) span {
+      background: linear-gradient(
+        90deg,
+        rgba(130, 134, 144, 0.1),
+        rgba(130, 134, 144, 0.35),
+        rgba(130, 134, 144, 0.1)
+      );
+      background-size: 200% 100%;
     }
 
     @keyframes app-skeleton {

@@ -1,5 +1,6 @@
 import { Component, OnInit, inject, signal } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
+import { MatCardModule } from '@angular/material/card';
 import { TranslatePipe } from '@ngx-translate/core';
 
 import { ApiError } from '@core/models/api-error.model';
@@ -15,16 +16,22 @@ import { createAsyncFormSubmit } from '@shared/forms/async-form-submit';
   standalone: true,
   imports: [
     MatButtonModule,
+    MatCardModule,
     TranslatePipe,
     SettingsTabsComponent,
     EmptyStateComponent,
     ErrorStateComponent,
   ],
   template: `
-    <section class="app-panel">
-      <div class="app-panel__body app-stack">
+    <mat-card class="mb-25 tagus-card">
+      <mat-card-header class="border-bottom">
+        <h5 class="mb-0">{{ 'profile.settings' | translate }}</h5>
+      </mat-card-header>
+
+      <mat-card-content>
         <app-settings-tabs />
-        <h2>{{ 'profile.devices.title' | translate }}</h2>
+
+        <h5 class="fw-semibold mb-8">{{ 'profile.devices.title' | translate }}</h5>
 
         @if (loadError(); as failure) {
           <app-error-state
@@ -41,8 +48,10 @@ import { createAsyncFormSubmit } from '@shared/forms/async-form-submit';
             (action)="register()"
           />
         } @else {
-          <p>{{ 'profile.devices.count' | translate }}: {{ devices().length }}</p>
-          <p>
+          <p class="muted-color">
+            {{ 'profile.devices.count' | translate }}: {{ devices().length }}
+          </p>
+          <p class="muted-color">
             {{
               (isCurrentBrowserRegistered()
                 ? 'profile.devices.currentRegistered'
@@ -50,19 +59,22 @@ import { createAsyncFormSubmit } from '@shared/forms/async-form-submit';
               ) | translate
             }}
           </p>
-          <button mat-flat-button type="button" [disabled]="busy()" (click)="register()">
+          <button mat-flat-button class="tagus" type="button" [disabled]="busy()" (click)="register()">
             {{ 'profile.devices.register' | translate }}
           </button>
         }
 
-        <p aria-live="polite" class="app-muted">
+        <p aria-live="polite" class="muted-color">
           @if (status(); as message) {
             {{ message | translate }}
           }
         </p>
-      </div>
-    </section>
+      </mat-card-content>
+    </mat-card>
   `,
+  /* Card shell ported from Tagus pages/account/account.component.html; the
+     device list itself has no Tagus equivalent and is composed from the
+     muted-color typography utilities and the shared empty/error states. */
 })
 export class DevicesComponent implements OnInit {
   private readonly profileApi = inject(ProfileApiService);

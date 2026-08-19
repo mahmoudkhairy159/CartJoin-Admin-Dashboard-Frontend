@@ -324,7 +324,9 @@ describe('AdminListComponent', () => {
     fixture = TestBed.createComponent(AdminListComponent);
     fixture.detectChanges();
 
-    (query('[data-testid="toggle-admin-status-7"] input') as HTMLInputElement | null)?.click();
+    // mat-slide-toggle renders a button[role="switch"]; the click bubbles to
+    // the host's confirm interceptor.
+    (query('[data-testid="toggle-admin-status-7"] button') as HTMLElement | null)?.click();
     fixture.detectChanges();
 
     expect(dialog.open).toHaveBeenCalledWith(
@@ -490,7 +492,9 @@ describe('AdminListComponent', () => {
   });
 
   it('routes the filtered-empty action through clearFilters so the query loses every filter', () => {
-    queryParamMap$.next(convertToParamMap({ search: 'missing', isActive: '1', roleId: '3', blocked: '0' }));
+    queryParamMap$.next(
+      convertToParamMap({ search: 'missing', isActive: '1', roleId: '3', blocked: '0' }),
+    );
     adminsApi.list.mockReturnValueOnce(of(page([], { total: 0 })));
     const navigate = vi.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(true);
 
@@ -504,6 +508,40 @@ describe('AdminListComponent', () => {
     expect(navigate).toHaveBeenCalledWith([], {
       relativeTo: TestBed.inject(ActivatedRoute),
       queryParams: { search: null, isActive: null, roleId: null, blocked: null, page: null },
+      queryParamsHandling: 'merge',
+      replaceUrl: true,
+    });
+  });
+
+  it('derives the sort from the URL query and reflects sort changes back with a page reset', () => {
+    queryParamMap$.next(
+      convertToParamMap({ sortBy: 'created_at', sortDirection: 'desc', page: '3' }),
+    );
+    fixture = TestBed.createComponent(AdminListComponent);
+    fixture.detectChanges();
+
+    expect(fixture.componentInstance.sortState()).toEqual({
+      field: 'created_at',
+      direction: 'desc',
+    });
+
+    const router = TestBed.inject(Router);
+    const navigate = vi.spyOn(router, 'navigate').mockResolvedValue(true);
+
+    fixture.componentInstance.applySort({ field: 'email', direction: 'asc' });
+
+    expect(navigate).toHaveBeenCalledWith([], {
+      relativeTo: TestBed.inject(ActivatedRoute),
+      queryParams: { sortBy: 'email', sortDirection: 'asc', page: 1 },
+      queryParamsHandling: 'merge',
+      replaceUrl: true,
+    });
+
+    fixture.componentInstance.applySort(null);
+
+    expect(navigate).toHaveBeenLastCalledWith([], {
+      relativeTo: TestBed.inject(ActivatedRoute),
+      queryParams: { sortBy: null, sortDirection: null, page: 1 },
       queryParamsHandling: 'merge',
       replaceUrl: true,
     });
@@ -533,7 +571,7 @@ describe('AdminListComponent', () => {
 
   function textWithoutResponsiveCards(): string {
     const clone = (fixture.nativeElement as HTMLElement).cloneNode(true) as HTMLElement;
-    clone.querySelectorAll('.data-table-cards').forEach((element) => element.remove());
+    clone.querySelectorAll('.tagus-table-cards').forEach((element) => element.remove());
     return clone.textContent ?? '';
   }
 

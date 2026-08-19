@@ -30,43 +30,55 @@ export type EntitySelectSource = (
 
 let nextEntitySelectId = 0;
 
+/**
+ * Remote entity picker in the Tagus select wrapper (`.tagus-form-group
+ * without-icon`). The input stays a `mat-autocomplete`: options come from the
+ * backend's `list-dropdown` endpoints with server-side search, which a static
+ * `mat-select` cannot express.
+ */
 @Component({
   selector: 'app-entity-select',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [MatAutocompleteModule, MatFormFieldModule, MatInputModule],
   template: `
-    <mat-form-field appearance="outline" class="entity-select" subscriptSizing="dynamic">
-      <mat-label>{{ label() }}</mat-label>
-      <input
-        matInput
-        type="text"
-        [value]="searchText()"
-        [placeholder]="placeholder()"
-        [disabled]="disabled()"
-        [matAutocomplete]="autocomplete"
-        [attr.aria-describedby]="errorMessage() ? errorId : null"
-        [attr.aria-invalid]="errorMessage() ? 'true' : null"
-        (input)="onSearchInput($event)"
-        (blur)="markTouched()"
-      />
+    <div class="tagus-form-group without-icon entity-select">
+      <label class="d-block mb-12 fw-semibold gray-color" [attr.for]="inputId">
+        {{ label() }}
+      </label>
+      <mat-form-field appearance="fill" subscriptSizing="dynamic">
+        <mat-label>{{ placeholder() }}</mat-label>
+        <input
+          matInput
+          type="text"
+          [id]="inputId"
+          [value]="searchText()"
+          [placeholder]="placeholder()"
+          [disabled]="disabled()"
+          [matAutocomplete]="autocomplete"
+          [attr.aria-describedby]="errorMessage() ? errorId : null"
+          [attr.aria-invalid]="errorMessage() ? 'true' : null"
+          (input)="onSearchInput($event)"
+          (blur)="markTouched()"
+        />
 
-      <mat-autocomplete
-        #autocomplete="matAutocomplete"
-        (optionSelected)="selectOption($event.option.value)"
-      >
-        @for (option of options(); track option.id) {
-          <mat-option [value]="option">
-            <span class="entity-select__option">
-              @if (option.image_url; as imageUrl) {
-                <img [src]="imageUrl" alt="" />
-              }
-              <span>{{ option.name }}</span>
-            </span>
-          </mat-option>
-        }
-      </mat-autocomplete>
-    </mat-form-field>
+        <mat-autocomplete
+          #autocomplete="matAutocomplete"
+          (optionSelected)="selectOption($event.option.value)"
+        >
+          @for (option of options(); track option.id) {
+            <mat-option [value]="option">
+              <span class="entity-select__option">
+                @if (option.image_url; as imageUrl) {
+                  <img [src]="imageUrl" alt="" />
+                }
+                <span>{{ option.name }}</span>
+              </span>
+            </mat-option>
+          }
+        </mat-autocomplete>
+      </mat-form-field>
+    </div>
 
     @if (errorMessage(); as message) {
       <p class="entity-select__error" [id]="errorId" role="alert">{{ message }}</p>
@@ -77,7 +89,7 @@ let nextEntitySelectId = 0;
       display: block;
     }
 
-    .entity-select {
+    .entity-select mat-form-field {
       width: 100%;
     }
 
@@ -85,7 +97,7 @@ let nextEntitySelectId = 0;
       display: inline-flex;
       align-items: center;
       min-width: 0;
-      gap: var(--app-space-2);
+      gap: 8px;
     }
 
     .entity-select__option img {
@@ -97,9 +109,8 @@ let nextEntitySelectId = 0;
     }
 
     .entity-select__error {
-      margin: calc(var(--app-space-1) * -1) 0 0;
-      padding-inline: var(--app-space-4);
-      color: var(--app-color-danger);
+      margin: 4px 0 0;
+      color: var(--dangerColor);
       font-size: var(--mat-form-field-subscript-text-size, 0.75rem);
       font-weight: var(--mat-form-field-subscript-text-weight, 400);
       line-height: var(--mat-form-field-subscript-text-line-height, 1rem);
@@ -123,6 +134,7 @@ export class EntitySelectComponent implements ControlValueAccessor, OnInit {
   readonly selectedId = signal<number | null>(null);
   readonly searchText = signal('');
   readonly disabled = signal(false);
+  readonly inputId = `entity-select-${nextEntitySelectId}`;
   readonly errorId = `entity-select-error-${nextEntitySelectId++}`;
 
   private onChange: (value: number | null) => void = () => undefined;

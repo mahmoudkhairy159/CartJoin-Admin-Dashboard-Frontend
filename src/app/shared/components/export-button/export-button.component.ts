@@ -54,7 +54,7 @@ export interface ExportButtonApi {
           @case ('ready') {
             <button
               mat-flat-button
-              color="primary"
+              class="tagus"
               type="button"
               data-testid="export-download"
               [disabled]="downloading()"
@@ -73,7 +73,8 @@ export interface ExportButtonApi {
               {{ failureMessage(jobState) | translate }}
             </span>
             <button
-              mat-stroked-button
+              mat-flat-button
+              class="gray"
               type="button"
               data-testid="export-retry"
               (click)="start()"
@@ -92,7 +93,8 @@ export interface ExportButtonApi {
               {{ expiredMessage(jobState) | translate }}
             </span>
             <button
-              mat-stroked-button
+              mat-flat-button
+              class="gray"
               type="button"
               data-testid="export-retry"
               (click)="start()"
@@ -105,7 +107,8 @@ export interface ExportButtonApi {
               {{ 'export.phase.timeout' | translate }}
             </span>
             <button
-              mat-stroked-button
+              mat-flat-button
+              class="gray"
               type="button"
               data-testid="export-recheck"
               (click)="recheck()"
@@ -117,7 +120,7 @@ export interface ExportButtonApi {
       } @else {
         <button
           mat-flat-button
-          color="primary"
+          class="tagus"
           type="button"
           data-testid="export-start"
           (click)="start()"
@@ -132,20 +135,20 @@ export interface ExportButtonApi {
     .export-button {
       display: inline-flex;
       align-items: center;
-      gap: var(--app-space-2);
+      gap: 8px;
       flex-wrap: wrap;
     }
 
     .export-button__status {
       display: inline-flex;
       align-items: center;
-      gap: var(--app-space-2);
-      color: var(--app-color-muted);
+      gap: 8px;
+      color: var(--paragraphColor);
       font-size: 0.875rem;
     }
 
     .export-button__message {
-      color: var(--app-color-danger);
+      color: var(--dangerColor);
       font-size: 0.875rem;
     }
 
@@ -153,10 +156,14 @@ export interface ExportButtonApi {
       width: 14px;
       height: 14px;
       flex: 0 0 auto;
-      border: 2px solid var(--app-color-border);
-      border-top-color: var(--app-color-primary);
+      border: 2px solid #eef0f7;
+      border-top-color: var(--heraBlueColor);
       border-radius: 50%;
       animation: export-button-spin 0.8s linear infinite;
+    }
+
+    :host-context(body.dark-theme) .export-button__spinner {
+      border-color: #262b33;
     }
 
     @keyframes export-button-spin {

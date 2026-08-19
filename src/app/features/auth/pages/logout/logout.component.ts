@@ -4,29 +4,28 @@ import { Router, RouterLink } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
 
 import { AuthService } from '@core/auth/auth.service';
+import { AuthCardComponent } from '@shared/components/auth-card/auth-card.component';
 
 @Component({
   selector: 'app-logout',
   standalone: true,
-  imports: [TranslatePipe, MatButtonModule, RouterLink],
-  // Ported from Tagus's `authentication/logout` box. Unlike the template this
-  // screen is transitional — sign-out is already in flight — so the CTA is an
-  // escape hatch for a redirect that never lands, not the primary path.
+  imports: [TranslatePipe, MatButtonModule, RouterLink, AuthCardComponent],
+  // Ported from Tagus's `authentication/logout` box, reduced to the blank-page
+  // minimum: the demo logos and coffee illustration are licensed media and are
+  // not ported, and this screen is transitional — sign-out is already in
+  // flight — so the CTA is an escape hatch for a redirect that never lands,
+  // not the primary path.
   template: `
-    <div class="app-auth-notice" role="status">
-      <span class="app-auth-form__mark" aria-hidden="true">
-        <svg viewBox="0 0 24 24" focusable="false">
-          <path d="M16 17l5-5-5-5" />
-          <path d="M21 12H9" />
-          <path d="M12 19H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h7" />
-        </svg>
-      </span>
-      <h1>{{ 'auth.signingOut' | translate }}</h1>
-      <p class="app-muted">{{ 'auth.signedOutCopy' | translate }}</p>
-      <a mat-flat-button color="primary" routerLink="/auth/login">
-        {{ 'auth.login.submit' | translate }}
-      </a>
-    </div>
+    <app-auth-card
+      [title]="'auth.signingOut' | translate"
+      [subtitle]="'auth.signedOutCopy' | translate"
+    >
+      <div class="text-center" role="status">
+        <a mat-flat-button class="tagus d-block fw-semibold" routerLink="/auth/login">
+          {{ 'auth.login.submit' | translate }}
+        </a>
+      </div>
+    </app-auth-card>
   `,
 })
 export class LogoutComponent implements OnInit {

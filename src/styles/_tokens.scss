@@ -1,80 +1,17 @@
-:root {
-  --app-font-family: Inter, Roboto, Arial, sans-serif;
-  --app-color-canvas: #f6f8fb;
-  --app-color-surface: #ffffff;
-  --app-color-surface-muted: #eef3f8;
-  --app-color-text: #152033;
-  --app-color-muted: #617084;
-  --app-color-border: #d7e0ea;
-  --app-color-primary: #2251c9;
-  --app-color-primary-contrast: #ffffff;
-  --app-color-accent: #007d79;
-  --app-color-danger: #b42318;
-  --app-color-warning: #b76e00;
-  --app-color-success: #087443;
-  --app-color-focus: #1f7aec;
-  --app-space-1: 0.25rem;
-  --app-space-2: 0.5rem;
-  --app-space-3: 0.75rem;
-  --app-space-4: 1rem;
-  --app-space-5: 1.25rem;
-  --app-space-6: 1.5rem;
-  --app-space-8: 2rem;
-  --app-radius-sm: 0.375rem;
-  --app-radius-md: 0.5rem;
-  --app-radius-lg: 0.75rem;
-  --app-shadow-sm: 0 1px 2px rgb(21 32 51 / 10%);
-  --app-shadow-md: 0 10px 24px rgb(21 32 51 / 12%);
-  /*
-   * Shell geometry, measured from the Tagus demo. The sidebar is fixed and the
-   * header floats beside it, so `--app-shell-offset` is the single value both
-   * the header and the content column indent by: sidebar width + gutter.
-   */
-  --app-sidebar-width: 260px;
-  --app-sidebar-width-collapsed: 60px;
-  --app-header-height: 90px;
-  --app-shell-gutter: 25px;
-  --app-shell-offset: calc(var(--app-sidebar-width) + var(--app-shell-gutter));
-  --app-shell-offset-collapsed: calc(
-    var(--app-sidebar-width-collapsed) + var(--app-shell-gutter)
-  );
-  --app-radius-shell: 10px;
-  --app-shadow-shell: 0 4px 20px rgb(47 143 232 / 7%);
-}
-
-html.app-theme-dark {
-  --app-shadow-shell: 0 4px 20px rgb(0 0 0 / 25%);
-}
-
 /*
- * Tagus scales the sidebar by viewport: 300px on wide screens, 260px at its
- * default, 240px below 1400px. Driving it from one token keeps the header and
- * content offsets in step, since both derive from `--app-shell-offset`.
+ * Extension tokens on top of the ported Tagus theme (plan §8.1: "extend, don't
+ * replace"). The Tagus design tokens themselves (--fontFamily,
+ * --headingFontFamily, --heraBlueColor, --aareRiverColor, --blackColor,
+ * --paragraphColor, --whiteColor, --fontSize, --transition, box shadows) are
+ * defined in styles.scss exactly as Tagus ships them. Only the semantic
+ * status colors Tagus does not expose as variables live here; their values are
+ * taken from Tagus's own utility classes (.text-bg-success/danger/warning/info
+ * in _ui-kit.scss), not invented.
  */
-@media (min-width: 1600px) {
-  :root {
-    --app-sidebar-width: 300px;
-  }
-}
-
-@media (max-width: 1399px) {
-  :root {
-    --app-sidebar-width: 240px;
-  }
-}
-
-html.app-theme-dark {
-  --app-color-canvas: #101820;
-  --app-color-surface: #182331;
-  --app-color-surface-muted: #223044;
-  --app-color-text: #eef4fa;
-  --app-color-muted: #a6b3c3;
-  --app-color-border: #33445a;
-  --app-color-primary: #8db3ff;
-  --app-color-primary-contrast: #0c1422;
-  --app-color-accent: #76d7d0;
-  --app-color-danger: #ffb4ab;
-  --app-color-warning: #ffd08a;
-  --app-color-success: #8be0b2;
-  --app-color-focus: #98c1ff;
+:root {
+    --successColor: #198754;
+    --warningColor: #ffc107;
+    --dangerColor: #dc3545;
+    --infoColor: #0dcaf0;
+    --secondaryColor: #6c757d;
 }

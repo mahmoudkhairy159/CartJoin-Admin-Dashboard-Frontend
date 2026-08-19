@@ -36,33 +36,38 @@ import {
       [title]="'auth.recovery.reset.title' | translate"
       [subtitle]="'auth.recovery.reset.copy' | translate"
     >
-      <form class="app-auth-form__form" [formGroup]="form" (ngSubmit)="submit()">
+      <form [formGroup]="form" (ngSubmit)="submit()">
         @if (error(); as summary) {
-          <p class="app-form-summary" role="alert">{{ summary | translate }}</p>
+          <div class="alert alert-danger" role="alert">
+            <i class="ri-error-warning-line" aria-hidden="true"></i>
+            {{ summary | translate }}
+          </div>
         }
 
         @if (codeRejected()) {
-          <button mat-button type="button" (click)="restart()">
+          <button
+            mat-flat-button
+            class="gray d-block fw-semibold restart"
+            type="button"
+            (click)="restart()"
+          >
             {{ 'auth.recovery.reset.restart' | translate }}
           </button>
         }
 
-        <div class="app-auth-form__box">
-          <div class="tagus-form-group without-icon">
-            <label>{{ 'auth.recovery.reset.password' | translate }} <span>*</span></label>
-            <app-password-field
-              formControlName="password"
-              [label]="'auth.recovery.reset.placeholders.password' | translate"
-              [confirmation]="form.controls.password_confirmation.value"
-              [error]="fieldError('password')"
-              [showPolicy]="true"
-              autocomplete="new-password"
-              appearance="fill"
-            />
-          </div>
+        <div class="bg-white border-radius pt-20 ps-20 pe-20">
+          <app-password-field
+            formControlName="password"
+            [label]="'auth.recovery.reset.password' | translate"
+            [confirmation]="form.controls.password_confirmation.value"
+            [error]="fieldError('password')"
+            [showPolicy]="true"
+            autocomplete="new-password"
+            appearance="fill"
+          />
 
           <div class="tagus-form-group without-icon">
-            <label for="reset-confirmation">
+            <label class="d-block mb-12 fw-semibold gray-color" for="reset-confirmation">
               {{ 'auth.recovery.reset.confirmation' | translate }} <span>*</span>
             </label>
             <mat-form-field appearance="fill">
@@ -81,15 +86,28 @@ import {
           </div>
         </div>
 
-        <button mat-flat-button color="primary" type="submit" [disabled]="busy()">
+        <button
+          mat-flat-button
+          class="tagus d-block fw-semibold"
+          type="submit"
+          [disabled]="busy()"
+        >
           {{ 'auth.recovery.reset.submit' | translate }}
         </button>
 
-        <a class="app-auth-form__back" routerLink="/auth/login">
-          {{ 'auth.backToLogin' | translate }}
-        </a>
+        <div class="text-center back-to-login">
+          <a routerLink="/auth/login" class="d-inline-block main-color fw-medium position-relative">
+            <i class="ri-arrow-left-s-line" aria-hidden="true"></i>
+            {{ 'auth.backToLogin' | translate }}
+          </a>
+        </div>
       </form>
     </app-auth-card>
+  `,
+  styles: `
+    .mdc-button.restart {
+      margin-top: 0;
+    }
   `,
 })
 export class ResetPasswordComponent {

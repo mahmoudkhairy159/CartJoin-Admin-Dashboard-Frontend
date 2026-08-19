@@ -74,6 +74,8 @@ export class I18nService {
 
     const direction = directionForLanguage(language);
     this.document.documentElement.dir = direction;
+    // Tagus's SCSS keys every RTL override on body.rtl-enabled (plan §8.3).
+    this.document.body.classList.toggle('rtl-enabled', direction === 'rtl');
 
     /*
      * CDK overlays (menus, dialogs, tooltips) render outside the app root and

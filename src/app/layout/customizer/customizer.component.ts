@@ -1,17 +1,58 @@
 import { Component, inject, signal } from '@angular/core';
+import { MatButtonModule } from '@angular/material/button';
+import { MatDividerModule } from '@angular/material/divider';
 import { TranslatePipe } from '@ngx-translate/core';
 
 import { ThemePreferences, ThemeService } from '@core/preferences/theme.service';
 
+/**
+ * Ported from Tagus's theme customizer
+ * (`customizer-settings/customizer-settings.component.{html,scss}`): the gear
+ * fab plus `settings-sidebar` drawer with `switch-btn` rows per preference.
+ * Tagus's RTL switch is deliberately not ported — here RTL follows the UI
+ * language (plan §8.3), and the envato "Buy Tagus" link must not ship.
+ */
 @Component({
   selector: 'app-customizer',
   standalone: true,
-  imports: [TranslatePipe],
+  imports: [TranslatePipe, MatButtonModule, MatDividerModule],
   template: `
+    <div
+      class="settings-sidebar bg-white box-shadow"
+      [class.active]="open()"
+      [attr.aria-label]="'nav.appearance' | translate"
+      [attr.inert]="open() ? null : ''"
+    >
+      <div class="settings-header bg-gray p-20">
+        <div class="d-flex align-items-center justify-content-space-between">
+          <h5 class="m-0">{{ 'nav.appearance' | translate }}</h5>
+          <i class="ri-palette-line" aria-hidden="true"></i>
+        </div>
+      </div>
+      <div class="settings-body">
+        @for (option of options; track option.key) {
+          <div class="p-20">
+            <span class="sub-title d-block mb-12 fw-semibold">{{ option.label | translate }}</span>
+            <button
+              type="button"
+              class="switch-btn"
+              [class.active]="theme.state()[option.key]"
+              role="switch"
+              [attr.aria-checked]="theme.state()[option.key]"
+              [attr.aria-label]="option.label | translate"
+              (click)="toggle(option.key)"
+            ></button>
+          </div>
+          <mat-divider />
+        }
+      </div>
+    </div>
+
     <button
       type="button"
-      class="customizer__trigger"
-      [class.is-open]="open()"
+      mat-fab
+      class="tagus settings-btn"
+      [class.active]="open()"
       [attr.aria-expanded]="open()"
       aria-controls="app-customizer-panel"
       [attr.aria-label]="'nav.appearance' | translate"
@@ -19,105 +60,116 @@ import { ThemePreferences, ThemeService } from '@core/preferences/theme.service'
     >
       <i class="ri-settings-3-line" aria-hidden="true"></i>
     </button>
-
-    <aside
-      id="app-customizer-panel"
-      class="customizer"
-      [class.is-open]="open()"
-      [attr.aria-label]="'nav.appearance' | translate"
-      [attr.inert]="open() ? null : ''"
-    >
-      <h2>{{ 'nav.appearance' | translate }}</h2>
-      @for (option of booleanOptions; track option.key) {
-        <label>
-          <input
-            type="checkbox"
-            [checked]="theme.state()[option.key]"
-            (change)="setBoolean(option.key, $event)"
-          />
-          {{ option.label | translate }}
-        </label>
-      }
-    </aside>
   `,
   styles: `
     /*
-     * Tagus's customizer is a 300px drawer parked off-canvas behind a floating
-     * trigger, not a panel sitting on top of the content. The trigger slides
-     * inward with the drawer so it never ends up underneath it.
+     * Ported from Tagus's customizer-settings.component.scss. Tagus mirrors
+     * every offset under a component-scoped ".component-rtl-enabled" class;
+     * logical properties collapse that into one rule set each.
      */
-    .customizer {
-      position: fixed;
-      inset-block: 0;
+    .settings-sidebar {
+      bottom: 0;
+      opacity: 0;
       inset-inline-end: -100%;
-      z-index: 2221;
       width: 300px;
-      display: grid;
-      align-content: start;
-      gap: var(--app-space-3);
-      padding: var(--app-space-6);
-      overflow-y: auto;
-      background: var(--app-color-surface);
-      border-start-start-radius: var(--app-radius-shell);
-      border-end-start-radius: var(--app-radius-shell);
-      box-shadow: var(--app-shadow-md);
-      font-size: 0.875rem;
-      transition: inset-inline-end 0.3s ease;
-    }
-
-    .customizer.is-open {
-      inset-inline-end: 0;
-    }
-
-    h2 {
-      margin: 0 0 var(--app-space-2);
-      color: var(--app-color-text);
-      font-size: 1.125rem;
-      font-weight: 700;
-    }
-
-    label {
-      display: flex;
-      gap: var(--app-space-2);
-      align-items: center;
-    }
-
-    .customizer__trigger {
-      position: fixed;
-      inset-block-end: 20px;
-      inset-inline-end: 20px;
+      height: 100%;
       z-index: 2221;
-      display: grid;
-      width: 60px;
-      height: 60px;
-      place-items: center;
-      color: var(--app-color-primary-contrast);
-      background: var(--app-color-primary);
-      border: none;
-      border-radius: 50%;
-      box-shadow: var(--app-shadow-md);
-      font-size: 1.5rem;
-      cursor: pointer;
-      transition: inset-inline-end 0.3s ease;
+      position: fixed;
+      visibility: hidden;
+      border-radius: 10px 0 0 10px;
+      transition: var(--transition);
+
+      .settings-header {
+        top: 0;
+        inset-inline: 0;
+        z-index: 2;
+        position: absolute;
+      }
+
+      .settings-body {
+        padding-top: 80px;
+
+        .switch-btn {
+          width: 60px;
+          height: 30px;
+          cursor: pointer;
+          position: relative;
+          border-radius: 30px;
+          display: inline-block;
+          border: 1px solid #ededed;
+          background-color: transparent;
+
+          &::before {
+            inset-inline-start: 4px;
+            width: 22px;
+            content: '';
+            bottom: 3px;
+            height: 22px;
+            border-radius: 50%;
+            position: absolute;
+            background-color: #dad9d9;
+            transition: var(--transition);
+          }
+
+          &.active::before {
+            inset-inline-start: 31px;
+            background-color: var(--heraBlueColor) !important;
+          }
+        }
+      }
+
+      &.active {
+        inset-inline-end: 0;
+        opacity: 1;
+        visibility: visible;
+      }
     }
 
-    .customizer__trigger.is-open {
-      inset-inline-end: 320px;
+    .settings-btn {
+      inset-inline-end: 20px;
+      bottom: 20px;
+      z-index: 2221;
+      position: fixed;
+      color: var(--whiteColor);
+      transition: var(--transition);
+
+      &.active {
+        inset-inline-end: 320px;
+      }
     }
 
-    @media (max-width: 767px) {
-      .customizer {
+    :host-context(body.dark-theme) {
+      .settings-sidebar {
+        .settings-body {
+          .switch-btn {
+            border-color: #413e3e !important;
+
+            &::before {
+              background-color: var(--whiteColor);
+            }
+
+            &.active::before {
+              background-color: var(--heraBlueColor);
+            }
+          }
+        }
+      }
+    }
+
+    @media only screen and (max-width : 767px) {
+      .settings-sidebar {
         width: 260px;
       }
 
-      .customizer__trigger {
-        width: 50px;
-        height: 50px;
+      .settings-btn {
         inset-inline-end: 15px;
-      }
+        width: 50px;
+        bottom: 15px;
+        height: 50px;
 
-      .customizer__trigger.is-open {
-        inset-inline-end: 265px;
+        &.active {
+          inset-inline-end: 265px;
+        }
       }
     }
   `,
@@ -125,7 +177,8 @@ import { ThemePreferences, ThemeService } from '@core/preferences/theme.service'
 export class CustomizerComponent {
   readonly theme = inject(ThemeService);
   readonly open = signal(false);
-  readonly booleanOptions: readonly {
+
+  readonly options: readonly {
     key: Exclude<keyof ThemePreferences, 'appearance'>;
     label: string;
   }[] = [
@@ -137,7 +190,7 @@ export class CustomizerComponent {
     { key: 'cardRounded', label: 'appearance.cardRounded' },
   ];
 
-  setBoolean(key: Exclude<keyof ThemePreferences, 'appearance'>, event: Event): void {
-    this.theme.update(key, (event.target as HTMLInputElement).checked);
+  toggle(key: Exclude<keyof ThemePreferences, 'appearance'>): void {
+    this.theme.update(key, !this.theme.state()[key]);
   }
 }

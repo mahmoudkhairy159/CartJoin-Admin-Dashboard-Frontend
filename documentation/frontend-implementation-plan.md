@@ -1210,6 +1210,7 @@ keyboard-only navigation.
 | #          | Question                                                                                                         | Blocks  |
 | ---------- | ---------------------------------------------------------------------------------------------------------------- | ------- |
 | **OPEN-7** | Which ThemeForest license variant was purchased, and will this repo be public? Determines what may be committed. | Phase 0 |
+| **OPEN-8** | No admin-api list endpoint reads a sort/order query param (verified: `BaseController::handleIndex` forwards only `per_page` + each module's `indexFilters()`). The data-table, list pages and API services already serialize `sortBy`/`sortDirection` (matching the backend's internal `applySorting($sortBy, $sortDirection)` vocabulary), but the backend ignores them — column sorting is a UI-level no-op until the backend adds the params. | Server-side sorting (DoD) |
 
 ### 14.4 Risks
 

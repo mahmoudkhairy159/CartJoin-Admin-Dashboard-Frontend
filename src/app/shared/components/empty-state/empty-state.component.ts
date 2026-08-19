@@ -1,33 +1,24 @@
 import { Component, input, output } from '@angular/core';
-import { MatButtonModule } from '@angular/material/button';
 
+import { InlineStateComponent } from '@shared/components/inline-state/inline-state.component';
+
+/**
+ * Empty-list / no-result placeholder composed from Tagus primitives: a
+ * Remix icon, an `h5` heading, a `.muted-color` paragraph, and a Tagus
+ * primary button (blank-page typography, no invented illustration).
+ */
 @Component({
   selector: 'app-empty-state',
   standalone: true,
-  imports: [MatButtonModule],
+  imports: [InlineStateComponent],
   template: `
-    <section class="empty-state">
-      <i [class]="icon()" aria-hidden="true"></i>
-      <h2>{{ title() }}</h2>
-      <p>{{ description() }}</p>
-      @if (actionLabel()) {
-        <button mat-flat-button type="button" (click)="action.emit()">{{ actionLabel() }}</button>
-      }
-    </section>
-  `,
-  styles: `
-    .empty-state {
-      display: grid;
-      justify-items: center;
-      gap: var(--app-space-3);
-      padding: var(--app-space-8);
-      text-align: center;
-    }
-
-    i {
-      font-size: 2rem;
-      color: var(--app-color-muted);
-    }
+    <app-inline-state
+      [icon]="icon()"
+      [title]="title()"
+      [message]="description()"
+      [actionLabel]="actionLabel()"
+      (action)="action.emit()"
+    />
   `,
 })
 export class EmptyStateComponent {

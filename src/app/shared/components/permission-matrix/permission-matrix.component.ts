@@ -62,27 +62,44 @@ import { PermissionGroupView } from '@domain/models/permission-catalogue.model';
     </mat-accordion>
   `,
   styles: `
+    /* No Tagus equivalent (plan §8.5): composed from Tagus card tokens and the
+       globally styled mat-checkbox / mat-expansion-panel primitives. */
     .permission-matrix {
       display: grid;
-      gap: var(--app-space-3);
+      gap: 15px;
     }
 
     .permission-matrix__group-actions {
-      padding-block-end: var(--app-space-3);
-      border-bottom: 1px solid var(--app-color-border);
-      margin-block-end: var(--app-space-3);
+      padding-block-end: 15px;
+      border-bottom: 1px solid #eef0f7;
+      margin-block-end: 15px;
     }
 
     .permission-matrix__permissions {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-      gap: var(--app-space-3);
+      gap: 15px;
     }
 
     mat-expansion-panel {
-      border: 1px solid var(--app-color-border);
-      border-radius: var(--app-radius-sm);
+      border: 1px solid #eef0f7;
+      border-radius: 10px;
       box-shadow: none;
+    }
+
+    .permission-matrix mat-panel-description {
+      color: var(--paragraphColor);
+    }
+
+    :host-context(body.dark-theme) {
+      .permission-matrix__group-actions {
+        border-bottom-color: #262b33;
+      }
+
+      mat-expansion-panel {
+        border-color: #262b33;
+        background-color: #14171c;
+      }
     }
   `,
 })

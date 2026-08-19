@@ -1,0 +1,177 @@
+/*
+ * App additions for the shared data-table on top of Tagus's .tagus-mat-table
+ * (plan §8.6: below Tagus's mobile breakpoint, table rows collapse into
+ * stacked cards instead of horizontal scrolling). Composed from Tagus card
+ * tokens (tagus-card radius/shadow, dark-mode card color) only — no new
+ * design language.
+ */
+@media only screen and (max-width : 767px) {
+    .tagus-table-cards {
+        .tagus-table-card {
+            background-color: var(--whiteColor);
+            border-radius: 10px;
+            box-shadow: 0px 4px 20px rgba(47, 143, 232, 0.07);
+            padding: 15px;
+            margin-bottom: 15px;
+            text-align: start;
+
+            &:last-child {
+                margin-bottom: 0;
+            }
+
+            .tagus-table-card-label {
+                font-size: 13px;
+                color: var(--paragraphColor);
+                margin-bottom: 2px;
+            }
+            .tagus-table-card-value {
+                color: var(--blackColor);
+                margin-bottom: 10px;
+
+                &:last-child {
+                    margin-bottom: 0;
+                }
+            }
+        }
+    }
+}
+body.dark-theme {
+    .tagus-table-cards {
+        .tagus-table-card {
+            background-color: #14171c; // Tagus dark elevated-card container color
+
+            .tagus-table-card-value {
+                color: var(--whiteColor);
+            }
+        }
+    }
+}
+
+/*
+ * products-customers identity cell, lifted out of Tagus's nested table
+ * selectors so list/detail screens can share the same chrome.
+ */
+.user-info {
+    gap: 12px;
+    padding-inline-end: 15px;
+    min-width: 0;
+    color: var(--blackColor);
+    font: {
+        size: 16px;
+        weight: 600;
+        family: var(--headingFontFamily);
+    };
+
+    img,
+    .user-info__initials {
+        width: 47px;
+        height: 47px;
+        flex: 0 0 auto;
+        border-radius: 50%;
+        object-fit: cover;
+    }
+
+    .user-info__initials {
+        display: grid;
+        place-items: center;
+        color: var(--whiteColor);
+        background: var(--heraBlueColor);
+        font-weight: 700;
+    }
+
+    .title h5 {
+        font-size: 16px;
+    }
+
+    .title span {
+        font-size: 14px;
+        font-family: var(--fontFamily);
+    }
+}
+
+/*
+ * products-customers in-cell overflow trigger. Tagus also styles this nested
+ * under `.tagus-mat-table`; these rules cover the same look when the button
+ * sits in a projected cell or stacked mobile card.
+ */
+.dot-btn {
+    width: 30px;
+    height: 30px !important;
+    line-height: 30px;
+    padding: 0 !important;
+    min-width: unset !important;
+    display: inline-block !important;
+    color: var(--blackColor);
+    font-size: 18px !important;
+    border-radius: 4px !important;
+    background-color: #f3f6f9 !important;
+}
+
+.tagus-card-header-actions {
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+.app-loading-block {
+    padding: 25px;
+}
+
+.app-inline-state {
+    display: grid;
+    justify-items: center;
+    gap: 12px;
+    padding: 25px;
+
+    i {
+        color: var(--paragraphColor);
+        font-size: 2rem;
+        line-height: 1;
+    }
+
+    .app-inline-state__icon--danger {
+        color: var(--dangerColor);
+    }
+
+    h5 {
+        margin: 0;
+        color: var(--blackColor);
+    }
+}
+
+/*
+ * Tagus personal-info `.list`: hairline-separated definition rows.
+ */
+.tagus-dl {
+    margin: 0;
+
+    > div {
+        padding-block: 11px;
+        border-block-end: 1px solid #f7faff;
+        gap: 15px;
+
+        &:first-child {
+            padding-block-start: 0;
+        }
+
+        &:last-child {
+            border-block-end: none;
+            padding-block-end: 0;
+        }
+    }
+
+    dd {
+        overflow-wrap: anywhere;
+        text-align: end;
+    }
+}
+
+body.dark-theme {
+    .dot-btn {
+        color: var(--whiteColor);
+        background-color: #1d2024 !important;
+    }
+
+    .tagus-dl > div {
+        border-block-end-color: #1f2226;
+    }
+}

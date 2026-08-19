@@ -10,6 +10,7 @@ import {
 } from '@angular/core';
 import { TranslatePipe } from '@ngx-translate/core';
 
+import { personInitials } from '@shared/utils/person-initials';
 import { ADMIN_AVATAR_TYPES, validateAdminAvatar } from '@shared/validators/admin-auth.validators';
 
 /**
@@ -95,8 +96,8 @@ import { ADMIN_AVATAR_TYPES, validateAdminAvatar } from '@shared/validators/admi
       flex: 0 0 auto;
       place-items: center;
       overflow: hidden;
-      background: var(--app-color-surface-muted);
-      border: 1px solid var(--app-color-border);
+      background: var(--heraBlueColor);
+      border: 1px solid #b1b5c3;
       border-radius: 50%;
     }
 
@@ -107,7 +108,7 @@ import { ADMIN_AVATAR_TYPES, validateAdminAvatar } from '@shared/validators/admi
     }
 
     .avatar-field__initials {
-      color: var(--app-color-muted);
+      color: var(--whiteColor);
       font-size: 1.75rem;
       font-weight: 700;
     }
@@ -120,11 +121,12 @@ import { ADMIN_AVATAR_TYPES, validateAdminAvatar } from '@shared/validators/admi
     }
 
     .avatar-field__label {
-      color: var(--app-color-muted);
+      color: var(--paragraphColor);
       font-size: 0.9375rem;
       font-weight: 600;
     }
 
+    /* Tagus input tokens: dashed #B1B5C3 border, 10px radius, hera blue focus. */
     .avatar-field__drop {
       position: relative;
       display: grid;
@@ -133,7 +135,7 @@ import { ADMIN_AVATAR_TYPES, validateAdminAvatar } from '@shared/validators/admi
       padding: 20px 25px;
       text-align: center;
       background: transparent;
-      border: 1px dashed var(--app-color-border);
+      border: 1px dashed #b1b5c3;
       border-radius: 10px;
       transition:
         border-color 0.15s ease,
@@ -141,7 +143,7 @@ import { ADMIN_AVATAR_TYPES, validateAdminAvatar } from '@shared/validators/admi
     }
 
     .avatar-field__drop i {
-      color: var(--app-color-primary);
+      color: var(--heraBlueColor);
       font-size: 1.75rem;
       line-height: 1;
     }
@@ -162,24 +164,24 @@ import { ADMIN_AVATAR_TYPES, validateAdminAvatar } from '@shared/validators/admi
 
     .avatar-field__drop:has(.avatar-field__input:focus-visible),
     .avatar-field__drop.is-dragging {
-      border-color: var(--app-color-primary);
-      background: color-mix(in srgb, var(--app-color-primary) 6%, transparent);
+      border-color: var(--heraBlueColor);
+      background: rgba(117, 127, 239, 0.06);
     }
 
     .avatar-field__drop.is-invalid {
-      border-color: var(--app-color-danger);
+      border-color: var(--dangerColor);
     }
 
     .avatar-field__prompt {
       margin: 0;
-      color: var(--app-color-text);
+      color: var(--blackColor);
       font-size: 0.875rem;
       font-weight: 600;
     }
 
     .avatar-field__hint {
       margin: 0;
-      color: var(--app-color-muted);
+      color: var(--paragraphColor);
       font-size: 0.8125rem;
     }
 
@@ -193,25 +195,46 @@ import { ADMIN_AVATAR_TYPES, validateAdminAvatar } from '@shared/validators/admi
 
     .avatar-field__file-name {
       overflow: hidden;
-      color: var(--app-color-text);
+      color: var(--blackColor);
       font-weight: 600;
       text-overflow: ellipsis;
       white-space: nowrap;
     }
 
     .avatar-field__file-size {
-      color: var(--app-color-muted);
+      color: var(--paragraphColor);
     }
 
     .avatar-field__remove {
       margin-inline-start: auto;
       padding: 0;
-      color: var(--app-color-danger);
+      color: var(--dangerColor);
       background: none;
       border: none;
       font: inherit;
       font-weight: 600;
       cursor: pointer;
+    }
+
+    .app-field-error {
+      margin: 0;
+      color: var(--dangerColor);
+      font-size: 13px;
+    }
+
+    :host-context(body.dark-theme) {
+      .avatar-field__preview {
+        border-color: #3c4452;
+      }
+
+      .avatar-field__drop {
+        border-color: #3c4452;
+      }
+
+      .avatar-field__prompt,
+      .avatar-field__file-name {
+        color: var(--whiteColor);
+      }
     }
 
     @media (max-width: 767px) {
@@ -249,18 +272,7 @@ export class AvatarFieldComponent {
 
   readonly previewUrl = computed(() => this.objectUrl() ?? this.currentImageUrl());
 
-  readonly initials = computed(() => {
-    const name = this.displayName().trim();
-    if (!name) {
-      return '?';
-    }
-
-    return name
-      .split(/\s+/)
-      .slice(0, 2)
-      .map((part) => part[0]?.toUpperCase() ?? '')
-      .join('');
-  });
+  readonly initials = computed(() => personInitials(this.displayName()));
 
   constructor() {
     this.destroyRef.onDestroy(() => this.revoke());

@@ -19,32 +19,38 @@ import { evaluatePasswordPolicy } from '@shared/validators/password-policy.valid
     },
   ],
   template: `
-    <mat-form-field
-      [appearance]="appearance()"
-      subscriptSizing="dynamic"
-      [class.mat-form-field-invalid]="!!error()"
-    >
-      <mat-label>{{ label() }}</mat-label>
-      <input
-        matInput
-        [type]="visible() ? 'text' : 'password'"
-        [disabled]="disabled()"
-        [ngModel]="value()"
-        (ngModelChange)="setValue($event)"
-        [attr.autocomplete]="autocomplete()"
-        [attr.aria-describedby]="showPolicy() ? policyId : null"
-        (blur)="markTouched()"
-      />
-      <button
-        mat-icon-button
-        matSuffix
-        type="button"
-        [attr.aria-label]="(visible() ? 'passwordPolicy.hide' : 'passwordPolicy.show') | translate"
-        (click)="visible.set(!visible())"
+    <div class="tagus-form-group without-icon password-field">
+      <label class="d-block mb-12 fw-semibold gray-color" [attr.for]="inputId">
+        {{ label() }}
+      </label>
+      <mat-form-field
+        [appearance]="appearance()"
+        subscriptSizing="dynamic"
+        [class.mat-form-field-invalid]="!!error()"
       >
-        <i [class]="visible() ? 'ri-eye-off-line' : 'ri-eye-line'" aria-hidden="true"></i>
-      </button>
-    </mat-form-field>
+        <mat-label>{{ label() }}</mat-label>
+        <input
+          matInput
+          [id]="inputId"
+          [type]="visible() ? 'text' : 'password'"
+          [disabled]="disabled()"
+          [ngModel]="value()"
+          (ngModelChange)="setValue($event)"
+          [attr.autocomplete]="autocomplete()"
+          [attr.aria-describedby]="showPolicy() ? policyId : null"
+          (blur)="markTouched()"
+        />
+        <button
+          mat-icon-button
+          matSuffix
+          type="button"
+          [attr.aria-label]="(visible() ? 'passwordPolicy.hide' : 'passwordPolicy.show') | translate"
+          (click)="visible.set(!visible())"
+        >
+          <i [class]="visible() ? 'ri-eye-off-line' : 'ri-eye-line'" aria-hidden="true"></i>
+        </button>
+      </mat-form-field>
+    </div>
 
     @if (error(); as message) {
       <p class="app-field-error">{{ message | translate }}</p>
@@ -67,27 +73,37 @@ import { evaluatePasswordPolicy } from '@shared/validators/password-policy.valid
   styles: `
     :host {
       display: grid;
-      gap: var(--app-space-2);
+      gap: 8px;
+    }
+
+    .password-field mat-form-field {
+      width: 100%;
+    }
+
+    .app-field-error {
+      margin: 0;
+      color: var(--dangerColor);
+      font-size: 13px;
     }
 
     .policy {
       display: grid;
-      gap: var(--app-space-1);
+      gap: 4px;
       margin: 0;
       padding: 0;
       list-style: none;
-      color: var(--app-color-muted);
+      color: var(--paragraphColor);
       font-size: 0.875rem;
     }
 
     .policy li {
       display: flex;
-      gap: var(--app-space-2);
+      gap: 8px;
       align-items: center;
     }
 
     .policy__rule--met {
-      color: var(--app-color-success);
+      color: var(--successColor);
     }
   `,
 })
@@ -112,6 +128,7 @@ export class PasswordFieldComponent implements ControlValueAccessor {
    */
   readonly autocomplete = input<'current-password' | 'new-password'>('current-password');
   readonly policyId = `app-password-policy-${nextPolicyId++}`;
+  readonly inputId = `app-password-field-${nextPolicyId++}`;
   readonly value = signal('');
   readonly visible = signal(false);
   readonly disabled = signal(false);

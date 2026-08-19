@@ -1,6 +1,7 @@
 import { Routes } from '@angular/router';
 
 import { authGuard } from '@core/guards/auth.guard';
+import { devToolsGuard } from '@core/guards/dev-tools.guard';
 import { permissionGuard } from '@core/guards/permission.guard';
 import { PermissionKey } from '@core/authorization/permission-keys';
 
@@ -59,6 +60,15 @@ export const routes: Routes = [
           title: 'admins.title',
           breadcrumb: 'admins.title',
         },
+      },
+      {
+        path: 'dev/style-guide',
+        canMatch: [devToolsGuard],
+        loadComponent: () =>
+          import('@dev/style-guide/style-guide.component').then(
+            (module) => module.StyleGuideComponent,
+          ),
+        data: { title: 'Style guide' },
       },
     ],
   },

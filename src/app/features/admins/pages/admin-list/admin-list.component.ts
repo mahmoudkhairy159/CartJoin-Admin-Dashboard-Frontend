@@ -4,6 +4,7 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { MatButtonModule } from '@angular/material/button';
 import { MatDialog } from '@angular/material/dialog';
 import { MatMenuModule } from '@angular/material/menu';
+import { MatSlideToggleModule } from '@angular/material/slide-toggle';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
 import { Observable, filter, switchMap } from 'rxjs';
@@ -24,8 +25,13 @@ import {
   ConfirmDialogData,
 } from '@shared/components/confirm-dialog/confirm-dialog.component';
 import { DataTableCellDirective } from '@shared/components/data-table/data-table-cell.directive';
-import { DataTableComponent, DataTableColumn } from '@shared/components/data-table/data-table.component';
+import {
+  DataTableComponent,
+  DataTableColumn,
+  DataTableSort,
+} from '@shared/components/data-table/data-table.component';
 import { EmptyStateComponent } from '@shared/components/empty-state/empty-state.component';
+import { EntityCardComponent } from '@shared/components/entity-card/entity-card.component';
 import { ErrorStateComponent } from '@shared/components/error-state/error-state.component';
 import {
   ExportButtonApi,
@@ -40,8 +46,19 @@ import {
   FilterBarQuery,
   FilterDefinition,
 } from '@shared/components/filter-bar/filter-bar.component';
+import { LoadingBlockComponent } from '@shared/components/loading-block/loading-block.component';
 import { StatusChipComponent } from '@shared/components/status-chip/status-chip.component';
-import { ListQuery, readListQuery, toListQueryParams } from '@shared/utils/list-query';
+import { UserInfoComponent } from '@shared/components/user-info/user-info.component';
+import {
+  ListQuery,
+  emptyPaginated,
+  outOfRangePageParam,
+  positiveIntegerQueryValue,
+  readListQuery,
+  stringQueryValue,
+  toListQueryParams,
+  zeroOrOneQueryValue,
+} from '@shared/utils/list-query';
 import { AdminsApiService } from '../../services/admins-api.service';
 
 const ADMINS_SHOW_PERMISSION = 'admins.show' satisfies PermissionKey;
@@ -53,6 +70,13 @@ const ADMINS_REACTIVATE_PERMISSION = 'admins.reactivate' satisfies PermissionKey
 const ADMINS_EXPORT_PERMISSION = 'admins.export' satisfies PermissionKey;
 const ADMINS_IMPORT_PERMISSION = 'admins.import' satisfies PermissionKey;
 
+/**
+ * Column keys sent to the table as sortable (server-side sort headers). The
+ * keys are real resource columns; `sortBy`/`sortDirection` ride the URL query
+ * and the list request, forward-compatible with the backend filter.
+ */
+const SORTABLE_COLUMNS: readonly string[] = ['email', 'created_at'];
+
 type ListStatus = 'loading' | 'ready' | 'error';
 
 @Component({
@@ -63,65 +87,66 @@ type ListStatus = 'loading' | 'ready' | 'error';
     TranslatePipe,
     MatButtonModule,
     MatMenuModule,
+    MatSlideToggleModule,
     HasPermissionDirective,
     DataTableComponent,
     DataTableCellDirective,
     EmptyStateComponent,
+    EntityCardComponent,
     ErrorStateComponent,
     ExportButtonComponent,
     FilterBarComponent,
+    LoadingBlockComponent,
     StatusChipComponent,
+    UserInfoComponent,
   ],
   template: `
-    <section class="app-panel tagus-card admins-list">
-      <header class="admins-list__header">
-        <div>
-          <h1>{{ 'admins.list.title' | translate }}</h1>
-          <p class="app-muted">{{ 'admins.list.subtitle' | translate }}</p>
-        </div>
-
-        <div class="admins-list__header-actions">
-          <app-export-button
-            *appHasPermission="adminsExportPermission"
-            [api]="exportApi"
-            filenamePrefix="admins_export"
-          />
-
-          <button
-            *appHasPermission="adminsImportPermission"
-            data-testid="open-import-dialog"
-            mat-stroked-button
-            type="button"
-            (click)="openImportDialog()"
-          >
-            <i class="ri-upload-2-line" aria-hidden="true"></i>
-            {{ 'export.actions.import' | translate }}
-          </button>
-
-          <a
-            *appHasPermission="adminsCreatePermission"
-            data-testid="create-admin"
-            mat-flat-button
-            color="primary"
-            routerLink="/admins/new"
-          >
-            {{ 'admins.actions.create' | translate }}
-          </a>
-        </div>
-      </header>
-
-      <div class="app-panel__body admins-list__body">
+    <app-entity-card
+      [title]="'admins.list.title' | translate"
+      [count]="page()?.pagination.total ?? null"
+    >
+      <div entityCardActions class="d-flex align-items-center">
         <app-filter-bar
-          [searchLabel]="'filters.search' | translate"
+          class="me-15"
+          [searchLabel]="'nav.searchPlaceholder' | translate"
           [clearLabel]="'filters.clearAll' | translate"
           [filters]="filterDefinitions()"
           [initialQuery]="filterQuery()"
           (queryChange)="applyFilters($event)"
         />
 
-        @if (status() === 'loading') {
-          <p class="admins-list__loading" role="status">{{ 'admins.list.loading' | translate }}</p>
-        } @else if (status() === 'error') {
+        <app-export-button
+          *appHasPermission="adminsExportPermission"
+          [api]="exportApi"
+          filenamePrefix="admins_export"
+        />
+
+        <button
+          *appHasPermission="adminsImportPermission"
+          data-testid="open-import-dialog"
+          mat-flat-button
+          class="gray"
+          type="button"
+          (click)="openImportDialog()"
+        >
+          <i class="ri-upload-2-line" aria-hidden="true"></i>
+          {{ 'export.actions.import' | translate }}
+        </button>
+
+        <a
+          *appHasPermission="adminsCreatePermission"
+          data-testid="create-admin"
+          mat-flat-button
+          class="tagus"
+          routerLink="/admins/new"
+        >
+          {{ 'admins.actions.create' | translate }}
+        </a>
+      </div>
+
+      @if (status() === 'loading') {
+        <app-loading-block [label]="'admins.list.loading' | translate" />
+      } @else if (status() === 'error') {
           <app-error-state
             [title]="'admins.list.error.title' | translate"
             [message]="errorMessage() | translate"
@@ -133,20 +158,17 @@ type ListStatus = 'loading' | 'ready' | 'error';
             <app-data-table
               [columns]="columns()"
               [data]="adminsPage"
+              [sortableColumns]="sortableColumns"
+              [sort]="sortState()"
               (pageChange)="applyPage($event)"
+              (sortChange)="applySort($event)"
             >
               <ng-template appDataTableCell="identity" let-admin>
-                <span class="admins-list__identity">
-                  @if (admin.image_url; as imageUrl) {
-                    <img [src]="imageUrl" alt="" />
-                  } @else {
-                    <span class="admins-list__avatar" aria-hidden="true">{{ initials(admin.name) }}</span>
-                  }
-                  <span>
-                    <span class="admins-list__name">{{ admin.name }}</span>
-                    <span class="app-muted">{{ admin.username }}</span>
-                  </span>
-                </span>
+                <app-user-info
+                  [name]="admin.name"
+                  [subtitle]="admin.username"
+                  [imageUrl]="admin.image_url"
+                />
               </ng-template>
 
               <ng-template appDataTableCell="is_active" let-admin>
@@ -154,7 +176,12 @@ type ListStatus = 'loading' | 'ready' | 'error';
               </ng-template>
 
               <ng-template appDataTableCell="blocked" let-admin>
-                <app-status-chip [value]="admin.blocked" [labelMap]="blockedLabels()" />
+                <!-- Pin the polarity: blocked=1 is the negative state. -->
+                <app-status-chip
+                  [value]="admin.blocked"
+                  [labelMap]="blockedLabels()"
+                  [variant]="admin.blocked === 1 ? 'danger' : 'neutral'"
+                />
               </ng-template>
 
               <ng-template appDataTableCell="phone" let-admin>
@@ -164,42 +191,39 @@ type ListStatus = 'loading' | 'ready' | 'error';
               </ng-template>
 
               <ng-template appDataTableCell="actions" let-admin>
-                <span class="admins-list__action-buttons">
-                  <label
+                <span class="admins-list__actions d-inline-flex align-items-center">
+                  <mat-slide-toggle
                     *appHasPermission="adminsUpdatePermission"
                     class="admins-list__status-toggle"
                     [attr.data-testid]="'toggle-admin-status-' + admin.id"
-                  >
-                    <input
-                      type="checkbox"
-                      role="switch"
-                      [checked]="admin.is_active === 1"
-                      [attr.aria-label]="'admins.actions.toggleStatus' | translate"
-                      (click)="confirmToggleStatus(admin, $event)"
-                    />
-                    <span class="admins-list__switch-track" aria-hidden="true">
-                      <span class="admins-list__switch-thumb"></span>
-                    </span>
-                  </label>
+                    [checked]="admin.is_active === 1"
+                    [ariaLabel]="'admins.actions.toggleStatus' | translate"
+                    (click)="confirmToggleStatus(admin, $event)"
+                  />
 
-                  <!-- Tagus members-list row convention: the navigational and
-                       destructive actions live behind a single overflow trigger;
-                       the labelled status switch stays visible beside it. -->
+                  <!-- products-customers row convention: the navigational and
+                       destructive actions live behind a single .dot-btn
+                       trigger; the labelled status switch stays visible. -->
                   <button
                     type="button"
-                    class="admins-list__menu-trigger"
+                    mat-button
+                    class="dot-btn"
                     [attr.data-testid]="'admin-row-menu-' + admin.id"
-                    mat-icon-button
-                    [matMenuTriggerFor]="adminActionsMenu"
                     [attr.aria-label]="'admins.list.actionsFor' | translate: { name: admin.name }"
+                    [matMenuTriggerFor]="adminActionsMenu"
                   >
                     <i class="ri-more-2-fill" aria-hidden="true"></i>
                   </button>
-                  <mat-menu #adminActionsMenu="matMenu" class="app-menu-dropdown" xPosition="before">
+                  <mat-menu
+                    #adminActionsMenu="matMenu"
+                    class="dotMenu two monthMenu"
+                    xPosition="before"
+                  >
                     <a
                       *appHasPermission="adminsShowPermission"
                       [attr.data-testid]="'admin-detail-' + admin.id"
                       mat-menu-item
+                      class="position-relative"
                       [routerLink]="['/admins', admin.id]"
                     >
                       <i class="ri-eye-line" aria-hidden="true"></i>
@@ -209,6 +233,7 @@ type ListStatus = 'loading' | 'ready' | 'error';
                       *appHasPermission="adminsUpdatePermission"
                       [attr.data-testid]="'edit-admin-' + admin.id"
                       mat-menu-item
+                      class="position-relative"
                       [routerLink]="['/admins', admin.id, 'edit']"
                     >
                       <i class="ri-pencil-line" aria-hidden="true"></i>
@@ -217,8 +242,8 @@ type ListStatus = 'loading' | 'ready' | 'error';
                     <button
                       *appHasPermission="adminsDestroyPermission"
                       [attr.data-testid]="'delete-admin-' + admin.id"
-                      class="mat-mdc-menu-item--danger"
                       mat-menu-item
+                      class="position-relative"
                       type="button"
                       (click)="confirmDelete(admin)"
                     >
@@ -228,8 +253,8 @@ type ListStatus = 'loading' | 'ready' | 'error';
                     <button
                       *appHasPermission="adminsDeactivatePermission"
                       [attr.data-testid]="'deactivate-admin-' + admin.id"
-                      class="mat-mdc-menu-item--danger"
                       mat-menu-item
+                      class="position-relative"
                       type="button"
                       (click)="confirmDeactivate(admin)"
                     >
@@ -240,6 +265,7 @@ type ListStatus = 'loading' | 'ready' | 'error';
                       *appHasPermission="adminsReactivatePermission"
                       [attr.data-testid]="'reactivate-admin-' + admin.id"
                       mat-menu-item
+                      class="position-relative"
                       type="button"
                       (click)="confirmReactivate(admin)"
                     >
@@ -268,165 +294,20 @@ type ListStatus = 'loading' | 'ready' | 'error';
             />
           }
         }
-      </div>
-    </section>
+    </app-entity-card>
   `,
   styles: `
-    .admins-list__header {
-      display: flex;
-      align-items: flex-start;
-      justify-content: space-between;
-      gap: var(--app-space-4);
-      padding: var(--app-space-5) var(--app-space-6);
-      border-block-end: 1px solid var(--app-color-border);
-    }
-
-    h1 {
-      margin: 0;
-      font-size: 1.25rem;
-      font-weight: 700;
-    }
-
-    .admins-list__header p {
-      margin: 6px 0 0;
-    }
-
-    /* Tagus card-header action area: the export, import, and create controls
-     * sit together at the inline-end of the header row. */
-    .admins-list__header-actions {
-      display: flex;
-      align-items: center;
-      justify-content: flex-end;
-      gap: var(--app-space-2);
-      flex-wrap: wrap;
-    }
-
-    .admins-list__body {
-      display: grid;
-      gap: var(--app-space-5);
-    }
-
-    .admins-list__loading {
-      margin: 0;
-      padding: var(--app-space-8);
-      color: var(--app-color-muted);
-      text-align: center;
-    }
-
-    .admins-list__identity,
-    .admins-list__action-buttons {
-      display: flex;
-      align-items: center;
-      gap: var(--app-space-2);
-    }
-
-    .admins-list__identity img,
-    .admins-list__avatar {
-      width: 36px;
-      height: 36px;
-      flex: 0 0 auto;
-      border-radius: 50%;
-    }
-
-    .admins-list__identity img {
-      object-fit: cover;
-    }
-
-    .admins-list__avatar {
-      display: grid;
-      place-items: center;
-      color: var(--app-color-muted);
-      background: var(--app-color-surface-muted);
-      border: 1px solid var(--app-color-border);
-      font-weight: 700;
-    }
-
-    .admins-list__name {
-      display: block;
-      font-weight: 700;
-    }
-
-    .admins-list__action-buttons {
-      display: flex;
-      align-items: center;
-      justify-content: flex-end;
-      gap: var(--app-space-2);
-      /* Overflow-menu pattern: switch + trigger must share one line so the
-         row height stays driven by the identity cell, not the actions. */
-      flex-wrap: nowrap;
+    .admins-list__actions {
+      gap: 10px;
       white-space: nowrap;
     }
 
-    .admins-list__menu-trigger {
-      width: 36px;
-      height: 36px;
-      padding: 0;
-      flex: 0 0 auto;
-      color: var(--app-color-text);
-    }
-
     .admins-list__status-toggle {
-      position: relative;
-      display: inline-flex;
-      align-items: center;
-      gap: var(--app-space-2);
-      min-height: 36px;
-      color: var(--app-color-heading);
-      font-size: 0.875rem;
-      cursor: pointer;
-    }
-
-    .admins-list__status-toggle input {
-      position: absolute;
-      opacity: 0;
-      pointer-events: none;
-    }
-
-    .admins-list__switch-track {
-      position: relative;
-      width: 38px;
-      height: 20px;
-      flex: 0 0 auto;
-      border-radius: 999px;
-      background: var(--app-color-border);
-      transition: background 160ms ease;
-    }
-
-    .admins-list__switch-thumb {
-      position: absolute;
-      top: 3px;
-      left: 3px;
-      width: 14px;
-      height: 14px;
-      border-radius: 50%;
-      background: var(--app-color-surface);
-      box-shadow: var(--app-shadow-sm);
-      transition: transform 160ms ease;
-    }
-
-    .admins-list__status-toggle input:checked + .admins-list__switch-track {
-      background: var(--app-color-primary);
-    }
-
-    .admins-list__status-toggle input:checked + .admins-list__switch-track .admins-list__switch-thumb {
-      transform: translateX(18px);
-    }
-
-    .admins-list__status-toggle input:focus-visible + .admins-list__switch-track {
-      outline: 2px solid var(--app-color-primary);
-      outline-offset: 2px;
+      margin-inline-end: 5px;
     }
 
     @media (max-width: 767px) {
-      .admins-list__header {
-        display: grid;
-      }
-
-      .admins-list__header-actions {
-        justify-content: flex-start;
-      }
-
-      .admins-list__action-buttons {
+      .admins-list__actions {
         justify-content: flex-start;
       }
     }
@@ -454,6 +335,7 @@ export class AdminListComponent {
   readonly adminsReactivatePermission = ADMINS_REACTIVATE_PERMISSION;
   readonly adminsExportPermission = ADMINS_EXPORT_PERMISSION;
   readonly adminsImportPermission = ADMINS_IMPORT_PERMISSION;
+  readonly sortableColumns = SORTABLE_COLUMNS;
 
   /**
    * The export always carries the CURRENT list filters so the downloaded file
@@ -480,6 +362,7 @@ export class AdminListComponent {
   readonly roleOptions = signal<readonly DropdownOption[]>([]);
   readonly errorMessage = signal('errors.generic');
 
+  readonly sortState = computed<DataTableSort | null>(() => this.query().sort ?? null);
   readonly filterQuery = computed<FilterBarQuery>(() => {
     const query = this.query();
     return {
@@ -491,7 +374,9 @@ export class AdminListComponent {
   });
   readonly isFiltered = computed(() => {
     const query = this.query();
-    return Boolean(query.search || query.isActive !== undefined || query.roleId || query.blocked !== undefined);
+    return Boolean(
+      query.search || query.isActive !== undefined || query.roleId || query.blocked !== undefined,
+    );
   });
   readonly emptyActionLabel = computed(() =>
     this.permissions.has(this.session.admin()?.role, this.adminsCreatePermission)
@@ -586,10 +471,10 @@ export class AdminListComponent {
 
   applyFilters(query: FilterBarQuery): void {
     const next: ListQuery = {
-      search: stringValue(query['search']),
-      isActive: zeroOrOneValue(query['isActive']),
-      roleId: positiveNumberValue(query['roleId']),
-      blocked: zeroOrOneValue(query['blocked']),
+      search: stringQueryValue(query['search']),
+      isActive: zeroOrOneQueryValue(query['isActive']),
+      roleId: positiveIntegerQueryValue(query['roleId']),
+      blocked: zeroOrOneQueryValue(query['blocked']),
       page: 1,
     };
     const params = toListQueryParams(next);
@@ -612,6 +497,24 @@ export class AdminListComponent {
     void this.router.navigate([], {
       relativeTo: this.route,
       queryParams: toListQueryParams({ page: event.page, per_page: event.per_page }),
+      queryParamsHandling: 'merge',
+      replaceUrl: true,
+    });
+  }
+
+  /**
+   * Reflects the table's sort into the URL query (`sortBy`/`sortDirection`,
+   * cleared on the third header click). Sorting restarts at page 1; the params
+   * ride the list request forward-compatibly.
+   */
+  applySort(sort: DataTableSort | null): void {
+    void this.router.navigate([], {
+      relativeTo: this.route,
+      queryParams: {
+        sortBy: sort?.field ?? null,
+        sortDirection: sort?.direction ?? null,
+        page: 1,
+      },
       queryParamsHandling: 'merge',
       replaceUrl: true,
     });
@@ -703,16 +606,6 @@ export class AdminListComponent {
     );
   }
 
-  initials(name: string): string {
-    const initials = name
-      .trim()
-      .split(/\s+/)
-      .slice(0, 2)
-      .map((part) => part[0]?.toUpperCase() ?? '')
-      .join('');
-    return initials || '?';
-  }
-
   private load(query: ListQuery): void {
     this.status.set('loading');
     this.adminsApi
@@ -720,7 +613,7 @@ export class AdminListComponent {
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
         next: (page) => {
-          const nextPage = page ?? emptyPage(query);
+          const nextPage = page ?? emptyPaginated<AdministratorListItem>(query);
           if (this.recoverOutOfRangePage(nextPage)) {
             return;
           }
@@ -770,17 +663,12 @@ export class AdminListComponent {
   }
 
   private recoverOutOfRangePage(page: Paginated<AdministratorListItem>): boolean {
-    const currentQuery = this.query();
-    if (
-      this.recoveringPage ||
-      page.pagination.current_page <= page.pagination.last_page ||
-      !currentQuery.page
-    ) {
+    const targetPage = outOfRangePageParam(page, this.query().page);
+    if (this.recoveringPage || targetPage === undefined) {
       return false;
     }
 
     this.recoveringPage = true;
-    const targetPage = page.pagination.total === 0 ? null : Math.max(page.pagination.last_page, 1);
     void this.router.navigate([], {
       relativeTo: this.route,
       queryParams: { page: targetPage },
@@ -801,31 +689,4 @@ export class AdminListComponent {
       ? this.i18n.instant('admins.status.blocked')
       : this.i18n.instant('admins.status.notBlocked');
   }
-}
-
-function stringValue(value: unknown): string | undefined {
-  return typeof value === 'string' && value.trim() ? value.trim() : undefined;
-}
-
-function positiveNumberValue(value: unknown): number | undefined {
-  const parsed = typeof value === 'number' ? value : Number(value);
-  return Number.isInteger(parsed) && parsed > 0 ? parsed : undefined;
-}
-
-function zeroOrOneValue(value: unknown): 0 | 1 | undefined {
-  return value === 0 || value === '0' ? 0 : value === 1 || value === '1' ? 1 : undefined;
-}
-
-function emptyPage(query: ListQuery): Paginated<AdministratorListItem> {
-  return {
-    items: [],
-    pagination: {
-      total: 0,
-      per_page: query.per_page ?? 10,
-      current_page: query.page ?? 1,
-      last_page: 1,
-      from: null,
-      to: null,
-    },
-  };
 }

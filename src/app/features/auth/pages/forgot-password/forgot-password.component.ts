@@ -31,14 +31,17 @@ import { recoveryEmailValidators } from '@shared/validators/admin-auth.validator
       [title]="'auth.recovery.request.title' | translate"
       [subtitle]="'auth.recovery.request.copy' | translate"
     >
-      <form class="app-auth-form__form" [formGroup]="form" (ngSubmit)="submit()">
+      <form [formGroup]="form" (ngSubmit)="submit()">
         @if (error(); as summary) {
-          <p class="app-form-summary" role="alert">{{ summary | translate }}</p>
+          <div class="alert alert-danger" role="alert">
+            <i class="ri-error-warning-line" aria-hidden="true"></i>
+            {{ summary | translate }}
+          </div>
         }
 
-        <div class="app-auth-form__box">
+        <div class="bg-white border-radius pt-20 ps-20 pe-20">
           <div class="tagus-form-group without-icon">
-            <label for="recovery-email">
+            <label class="d-block mb-12 fw-semibold gray-color" for="recovery-email">
               {{ 'auth.recovery.email' | translate }} <span>*</span>
             </label>
             <mat-form-field appearance="fill">
@@ -59,7 +62,7 @@ import { recoveryEmailValidators } from '@shared/validators/admin-auth.validator
 
         <button
           mat-flat-button
-          color="primary"
+          class="tagus d-block fw-semibold"
           type="submit"
           [disabled]="busy() || cooldownRemaining() > 0"
         >
@@ -70,9 +73,12 @@ import { recoveryEmailValidators } from '@shared/validators/admin-auth.validator
           }
         </button>
 
-        <a class="app-auth-form__back" routerLink="/auth/login">
-          {{ 'auth.backToLogin' | translate }}
-        </a>
+        <div class="text-center back-to-login">
+          <a routerLink="/auth/login" class="d-inline-block main-color fw-medium position-relative">
+            <i class="ri-arrow-left-s-line" aria-hidden="true"></i>
+            {{ 'auth.backToLogin' | translate }}
+          </a>
+        </div>
       </form>
     </app-auth-card>
   `,

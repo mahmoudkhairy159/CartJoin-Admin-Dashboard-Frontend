@@ -1,268 +1,222 @@
 import { Component, computed, inject } from '@angular/core';
+import { MatButtonModule } from '@angular/material/button';
 import { MatMenuModule } from '@angular/material/menu';
 import { RouterLink } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
 
-import { LanguageSwitcherComponent } from '@shared/components/language-switcher/language-switcher.component';
-import { I18nService } from '@core/i18n/i18n.service';
-import { ThemeService } from '@core/preferences/theme.service';
+import { PermissionService } from '@core/authorization/permission.service';
 import { SessionStore } from '@core/auth/session.store';
+import { I18nService } from '@core/i18n/i18n.service';
+import { NavItem } from '@core/models/nav-item.model';
+import { ThemeService } from '@core/preferences/theme.service';
+import { NAV_ITEMS } from '@layout/navigation/nav.config';
+import { SidebarCollapseService } from '@layout/sidebar/sidebar-collapse.service';
+import { LanguageSwitcherComponent } from '@shared/components/language-switcher/language-switcher.component';
+import { personInitials } from '@shared/utils/person-initials';
 
+/**
+ * Tagus `common/header/header.component.html` — burger, apps launcher, search
+ * pill, circular icon buttons, date chip and stacked profile trigger. Demo
+ * photography, flag assets and fake email/notification rows are not ported;
+ * the dropdown chrome is Tagus's `.menu-dropdown`, filled with real routes or
+ * an empty state. Dark mode uses Tagus's `component-dark-theme` class on the
+ * header itself (`body.dark-theme` still drives the rest of the app).
+ */
 @Component({
   selector: 'app-header',
   standalone: true,
-  imports: [MatMenuModule, RouterLink, TranslatePipe, LanguageSwitcherComponent],
+  imports: [
+    MatMenuModule,
+    MatButtonModule,
+    RouterLink,
+    TranslatePipe,
+    LanguageSwitcherComponent,
+  ],
   template: `
-    <header [class.header--dark]="theme.state().headerDark">
-      <div class="header__left">
-        <button
-          type="button"
-          class="burger-menu"
-          [class.active]="theme.state().sidebarHidden"
-          [attr.aria-pressed]="theme.state().sidebarHidden"
-          [attr.aria-label]="'nav.toggleSidebar' | translate"
-          (click)="toggleSidebar()"
-        >
-          <span class="top-bar"></span>
-          <span class="middle-bar"></span>
-          <span class="bottom-bar"></span>
-        </button>
-      </div>
+    <header
+      class="header-area bg-white border-bottom-radius box-shadow"
+      [class.active]="collapse.collapsed()"
+      [class.right-sidebar]="theme.state().sidebarRight"
+      [class.hide-sidebar]="theme.state().sidebarHidden"
+      [class.dark-header]="theme.state().headerDark"
+      [class.component-dark-theme]="theme.state().appearance === 'dark'"
+      [class.card-borderd-theme]="theme.state().cardBorder"
+      [class.card-border-radius]="!theme.state().cardRounded"
+      [class.rtl-enabled]="i18n.direction() === 'rtl'"
+    >
+      <div class="d-md-flex align-items-center justify-content-space-between">
+        <div class="header-left-side d-flex align-items-center">
+          <button
+            type="button"
+            class="burger-menu"
+            [class.active]="collapse.collapsed()"
+            [attr.aria-pressed]="collapse.collapsed()"
+            [attr.aria-label]="'nav.toggleSidebar' | translate"
+            (click)="collapse.toggle()"
+          >
+            <span class="top-bar"></span>
+            <span class="middle-bar"></span>
+            <span class="bottom-bar"></span>
+          </button>
 
-      <nav class="header__right" [attr.aria-label]="'nav.account' | translate">
-        <app-language-switcher variant="menu" />
+          <button
+            type="button"
+            mat-icon-button
+            class="menu-btn rounded-circle p-0 border-none position-relative"
+            [matMenuTriggerFor]="appsMenu"
+            [attr.aria-label]="'nav.apps' | translate"
+          >
+            <i class="ri-apps-2-line" aria-hidden="true"></i>
+          </button>
+          <mat-menu class="menu-dropdown" #appsMenu="matMenu" xPosition="after">
+            <div class="menu-header d-flex align-items-center justify-content-space-between">
+              <h5 class="m-0">{{ 'nav.apps' | translate }}</h5>
+            </div>
+            <div class="menu-body">
+              <div class="d-flex flex-wrap align-items-center">
+                @for (item of appShortcuts(); track item.route) {
+                  <a class="dropdown-item" [routerLink]="item.route">
+                    <i [class]="item.icon" aria-hidden="true"></i>
+                    <span class="d-block mb-0 fw-medium">{{ item.label | translate }}</span>
+                  </a>
+                }
+              </div>
+            </div>
+            <div class="menu-footer">
+              <a routerLink="/dashboard" class="fw-medium position-relative">
+                {{ 'nav.viewAll' | translate }}
+                <i class="ri-arrow-right-s-line" aria-hidden="true"></i>
+              </a>
+            </div>
+          </mat-menu>
 
-        <button
-          type="button"
-          class="header-icon-btn"
-          (click)="theme.toggleAppearance()"
-          [attr.aria-label]="
-            (theme.state().appearance === 'dark' ? 'appearance.useLight' : 'appearance.useDark')
-              | translate
-          "
-        >
-          <i
-            [class]="theme.state().appearance === 'dark' ? 'ri-sun-line' : 'ri-moon-line'"
-            aria-hidden="true"
-          ></i>
-        </button>
-
-        <div class="date-btn">
-          <i class="ri-calendar-line" aria-hidden="true"></i>
-          {{ formattedDate() }}
+          <form class="search-box position-relative" role="search" (submit)="$event.preventDefault()">
+            <input
+              type="search"
+              class="input-search d-block"
+              [attr.aria-label]="'nav.search' | translate"
+              [placeholder]="'nav.searchPlaceholder' | translate"
+            />
+            <button type="submit" [attr.aria-label]="'nav.search' | translate">
+              <i class="ri-search-line" aria-hidden="true"></i>
+            </button>
+          </form>
         </div>
 
-        <button
-          type="button"
-          class="profile-btn"
-          [matMenuTriggerFor]="profileMenu"
-          [attr.aria-label]="'nav.account' | translate"
-        >
-          <span class="profile-btn__avatar" aria-hidden="true">
-            @if (imageUrl(); as url) {
-              <img [src]="url" alt="" />
-            } @else {
-              {{ initials() }}
-            }
-          </span>
-          <span class="profile-btn__text">
-            <span class="profile-btn__role">{{ roleName() }}</span>
-            <span class="profile-btn__name">{{ displayName() }}</span>
-          </span>
-          <i class="ri-arrow-down-s-line" aria-hidden="true"></i>
-        </button>
+        <ul class="header-right-side d-flex align-items-center mt-0 mb-0">
+          <li>
+            <app-language-switcher variant="menu" />
+          </li>
 
-        <mat-menu #profileMenu="matMenu" class="app-menu-dropdown" xPosition="before">
-          <a mat-menu-item routerLink="/profile">
-            <i class="ri-user-3-line" aria-hidden="true"></i>
-            <span>{{ 'profile.title' | translate }}</span>
-          </a>
-          <a mat-menu-item routerLink="/profile/change-password">
-            <i class="ri-lock-line" aria-hidden="true"></i>
-            <span>{{ 'profile.changePassword.title' | translate }}</span>
-          </a>
-          <a mat-menu-item routerLink="/profile/devices">
-            <i class="ri-settings-3-line" aria-hidden="true"></i>
-            <span>{{ 'profile.devices.title' | translate }}</span>
-          </a>
-          <a mat-menu-item class="mat-mdc-menu-item--danger" routerLink="/auth/logout">
-            <i class="ri-shut-down-line" aria-hidden="true"></i>
-            <span>{{ 'auth.logout' | translate }}</span>
-          </a>
-        </mat-menu>
-      </nav>
+          <li>
+            <button
+              type="button"
+              mat-icon-button
+              class="btn p-0 border-none rounded-circle position-relative"
+              [matMenuTriggerFor]="notificationMenu"
+              [attr.aria-label]="'nav.notifications' | translate"
+            >
+              <i class="ri-notification-3-line" aria-hidden="true"></i>
+            </button>
+            <mat-menu class="menu-dropdown" #notificationMenu="matMenu" xPosition="before">
+              <div class="menu-header d-flex align-items-center justify-content-space-between">
+                <h5 class="m-0">{{ 'nav.notifications' | translate }}</h5>
+              </div>
+              <ul class="menu-body">
+                <li class="position-relative">
+                  <div class="title">
+                    <h6>{{ 'nav.noNotifications' | translate }}</h6>
+                  </div>
+                </li>
+              </ul>
+            </mat-menu>
+          </li>
+
+          <li>
+            <button
+              type="button"
+              mat-icon-button
+              class="btn p-0 border-none rounded-circle position-relative"
+              (click)="theme.toggleAppearance()"
+              [attr.aria-label]="
+                (theme.state().appearance === 'dark' ? 'appearance.useLight' : 'appearance.useDark')
+                  | translate
+              "
+            >
+              <i
+                [class]="theme.state().appearance === 'dark' ? 'ri-sun-line' : 'ri-moon-line'"
+                aria-hidden="true"
+              ></i>
+            </button>
+          </li>
+
+          <li class="d-none d-lg-block">
+            <div class="date-btn main-color fw-semibold position-relative">
+              <i class="ri-calendar-line" aria-hidden="true"></i>
+              {{ formattedDate() }}
+            </div>
+          </li>
+
+          <li>
+            <button
+              type="button"
+              mat-icon-button
+              class="profile-btn main-color border-none bg-transparent position-relative"
+              [matMenuTriggerFor]="profileMenu"
+              [attr.aria-label]="'nav.account' | translate"
+            >
+              <span class="profile-avatar rounded-circle" aria-hidden="true">
+                @if (imageUrl(); as url) {
+                  <img [src]="url" alt="" />
+                } @else {
+                  {{ initials() }}
+                }
+              </span>
+              {{ roleName() }}
+              <span class="fw-semibold">{{ displayName() }}</span>
+            </button>
+
+            <mat-menu #profileMenu="matMenu" class="profile-menu-dropdown" xPosition="before">
+              <ul class="m-0">
+                <li>
+                  <a routerLink="/profile">
+                    <i class="ri-user-3-line" aria-hidden="true"></i>
+                    {{ 'profile.title' | translate }}
+                  </a>
+                </li>
+                <li>
+                  <a routerLink="/profile/change-password">
+                    <i class="ri-lock-line" aria-hidden="true"></i>
+                    {{ 'profile.changePassword.title' | translate }}
+                  </a>
+                </li>
+                <li>
+                  <a routerLink="/profile/devices">
+                    <i class="ri-settings-3-line" aria-hidden="true"></i>
+                    {{ 'profile.devices.title' | translate }}
+                  </a>
+                </li>
+                <li>
+                  <a routerLink="/auth/logout">
+                    <i class="ri-shut-down-line" aria-hidden="true"></i>
+                    {{ 'auth.logout' | translate }}
+                  </a>
+                </li>
+              </ul>
+            </mat-menu>
+          </li>
+        </ul>
+      </div>
     </header>
-  `,
-  styles: `
-    /*
-     * Tagus's '.header-area': fixed to the top, floating clear of the sidebar
-     * with the same gutter as the content, rounded on its bottom corners only.
-     * The inline offsets track '--shell-offset' from the layout so the header
-     * follows the sidebar when it collapses.
-     */
-    header {
-      position: fixed;
-      inset-block-start: 0;
-      inset-inline: var(--shell-offset, var(--app-shell-offset)) var(--app-shell-gutter);
-      z-index: 22;
-      display: flex;
-      min-height: var(--app-header-height);
-      align-items: center;
-      justify-content: space-between;
-      gap: var(--app-space-4);
-      padding: 20px 25px;
-      background: var(--app-color-surface);
-      border-end-start-radius: var(--app-radius-shell);
-      border-end-end-radius: var(--app-radius-shell);
-      box-shadow: var(--app-shadow-shell);
-      transition: inset-inline 0.3s ease;
-    }
-
-    :host-context(.dashboard-layout--right) header {
-      inset-inline: var(--app-shell-gutter) var(--shell-offset, var(--app-shell-offset));
-    }
-
-    .header--dark {
-      background: #0d1015;
-      color: #eef4fa;
-    }
-
-    @media (max-width: 767px) {
-      header {
-        inset-inline: var(--app-space-4);
-        padding: var(--app-space-3) var(--app-space-4);
-      }
-
-      :host-context(.dashboard-layout--right) header {
-        inset-inline: var(--app-space-4);
-      }
-    }
-
-    .header__left,
-    .header__right {
-      display: flex;
-      align-items: center;
-      gap: 15px;
-    }
-
-    /* Tagus's three-bar burger, which folds into an X while collapsed. */
-    .burger-menu {
-      padding: 0;
-      background: none;
-      border: none;
-      cursor: pointer;
-    }
-
-    .burger-menu span {
-      display: block;
-      width: 25px;
-      height: 1px;
-      margin: 6px 0;
-      background: currentcolor;
-      transition: 0.3s;
-    }
-
-    .burger-menu.active .top-bar {
-      transform: rotate(45deg);
-      transform-origin: 10% 10%;
-    }
-
-    .burger-menu.active .middle-bar {
-      opacity: 0;
-    }
-
-    .burger-menu.active .bottom-bar {
-      margin-top: 5px;
-      transform: rotate(-45deg);
-      transform-origin: 10% 90%;
-    }
-
-    .date-btn {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      padding: 11px 15px;
-      color: var(--app-color-primary);
-      border: 1px solid var(--app-color-border);
-      border-radius: 4px;
-      font-size: 0.9375rem;
-      font-weight: 600;
-      white-space: nowrap;
-    }
-
-    /* Tagus's '.profile-btn': avatar, stacked role/name, trailing chevron. */
-    .profile-btn {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      padding: 2px;
-      color: inherit;
-      background: none;
-      border: none;
-      text-align: start;
-      cursor: pointer;
-    }
-
-    .profile-btn__avatar {
-      display: grid;
-      width: 45px;
-      height: 45px;
-      flex: 0 0 auto;
-      place-items: center;
-      overflow: hidden;
-      color: var(--app-color-primary-contrast);
-      background: var(--app-color-primary);
-      border-radius: 50%;
-      font-size: 0.9375rem;
-      font-weight: 700;
-    }
-
-    .profile-btn__avatar img {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-    }
-
-    .profile-btn__text {
-      display: grid;
-      line-height: 1.3;
-    }
-
-    .profile-btn__role {
-      color: var(--app-color-muted);
-      font-size: 0.8125rem;
-    }
-
-    .profile-btn__name {
-      color: inherit;
-      font-size: 1rem;
-      font-weight: 600;
-    }
-
-    /* Tagus drops the date at lg and the name beside the avatar on mobile. */
-    @media (max-width: 1199px) {
-      .date-btn {
-        display: none;
-      }
-    }
-
-    @media (max-width: 767px) {
-      .header__left,
-      .header__right {
-        gap: 10px;
-      }
-
-      .profile-btn__text {
-        display: none;
-      }
-    }
   `,
 })
 export class HeaderComponent {
   readonly theme = inject(ThemeService);
+  readonly collapse = inject(SidebarCollapseService);
   readonly i18n = inject(I18nService);
   readonly session = inject(SessionStore);
 
+  private readonly permissions = inject(PermissionService);
   private readonly today = new Date();
 
   /**
@@ -282,20 +236,16 @@ export class HeaderComponent {
   readonly imageUrl = computed(() => this.session.admin()?.image_url ?? null);
   readonly roleName = computed(() => this.session.admin()?.role?.name ?? '');
 
-  readonly initials = computed(() => {
-    const name = this.displayName().trim();
-    if (!name) {
-      return '?';
-    }
-
-    return name
-      .split(/\s+/)
-      .slice(0, 2)
-      .map((part) => part[0]?.toUpperCase() ?? '')
-      .join('');
+  readonly appShortcuts = computed(() => {
+    const role = this.session.admin()?.role ?? null;
+    return flattenNav(NAV_ITEMS).filter(
+      (item) => item.route !== undefined && this.permissions.hasAny(role, item.permission),
+    );
   });
 
-  toggleSidebar(): void {
-    this.theme.update('sidebarHidden', !this.theme.state().sidebarHidden);
-  }
+  readonly initials = computed(() => personInitials(this.displayName()));
+}
+
+function flattenNav(items: readonly NavItem[]): readonly NavItem[] {
+  return items.flatMap((item) => (item.children?.length ? flattenNav(item.children) : [item]));
 }

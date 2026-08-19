@@ -15,13 +15,21 @@ export interface ThemePreferences {
   cardRounded: boolean;
 }
 
+/**
+ * Tagus customizer semantics (see /tagus customizer-settings.service and
+ * app.html): `dark-theme` and `rtl-enabled` live on <body>; `card-borderd-theme`
+ * (bordered cards instead of shadow), `card-border-radius` (square corners —
+ * the class name is Tagus's own, the effect is un-rounded), `right-sidebar` and
+ * `hide-sidebar` are bound by the dashboard layout on its shell root. Defaults
+ * match Tagus: shadowed, rounded cards; light sidebar and header.
+ */
 const DEFAULTS: ThemePreferences = {
   appearance: 'light',
   sidebarDark: false,
   headerDark: false,
   sidebarRight: false,
   sidebarHidden: false,
-  cardBorder: true,
+  cardBorder: false,
   cardRounded: true,
 };
 
@@ -61,8 +69,6 @@ export class ThemeService {
 
   private apply(state: ThemePreferences): void {
     this.preferences.write('theme', state);
-    this.document.documentElement.classList.toggle('app-theme-dark', state.appearance === 'dark');
-    this.document.documentElement.classList.toggle('app-card-borderless', !state.cardBorder);
-    this.document.documentElement.classList.toggle('app-card-square', !state.cardRounded);
+    this.document.body.classList.toggle('dark-theme', state.appearance === 'dark');
   }
 }

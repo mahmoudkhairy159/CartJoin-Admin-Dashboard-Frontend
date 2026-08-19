@@ -10,6 +10,7 @@ import {
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { NonNullableFormBuilder, ReactiveFormsModule } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
+import { MatCardModule } from '@angular/material/card';
 import { MatDialog } from '@angular/material/dialog';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
@@ -45,108 +46,124 @@ type ProfileField = 'name' | 'username' | 'email' | 'phone' | 'birth_date';
     ReactiveFormsModule,
     TranslatePipe,
     MatButtonModule,
+    MatCardModule,
     MatFormFieldModule,
     MatInputModule,
     SettingsTabsComponent,
     AvatarFieldComponent,
   ],
   template: `
-    <section class="app-panel tagus-card">
-      <header class="settings-card__header">
-        <h2>{{ 'profile.settings' | translate }}</h2>
-      </header>
+    <mat-card class="mb-25 tagus-card">
+      <mat-card-header class="border-bottom">
+        <h5 class="mb-0">{{ 'profile.settings' | translate }}</h5>
+      </mat-card-header>
 
-      <div class="app-panel__body">
+      <mat-card-content>
         <app-settings-tabs />
 
         <form autocomplete="off" [formGroup]="form" (ngSubmit)="submit()">
-          <h3 class="settings-card__title">{{ 'profile.title' | translate }}</h3>
-          <p class="app-muted settings-card__lede">{{ 'profile.copy' | translate }}</p>
+          <h5 class="fw-semibold mb-8">{{ 'profile.title' | translate }}</h5>
+          <p class="muted-color">{{ 'profile.copy' | translate }}</p>
 
           @if (formError(); as summary) {
-            <p class="app-form-summary" role="alert">{{ summary | translate }}</p>
+            <div class="alert alert-danger" role="alert">
+              <i class="ri-error-warning-line" aria-hidden="true"></i>
+              {{ summary | translate }}
+            </div>
           }
 
-          <div class="settings-grid">
-            <div class="tagus-form-group">
-              <label for="profile-name">
-                {{ 'profile.fields.name' | translate }} <span>*</span>
-              </label>
-              <mat-form-field appearance="fill">
-                <i class="ri-user-3-line" aria-hidden="true"></i>
-                <mat-label>{{ 'profile.placeholders.name' | translate }}</mat-label>
-                <input id="profile-name" matInput formControlName="name" autocomplete="off" />
-                @if (fieldError('name'); as error) {
-                  <mat-error>{{ error | translate }}</mat-error>
-                }
-              </mat-form-field>
+          <div class="row mt-20">
+            <div class="col-lg-6 col-md-6 col-sm-6">
+              <div class="tagus-form-group">
+                <label class="d-block mb-12 fw-semibold gray-color" for="profile-name">
+                  {{ 'profile.fields.name' | translate }} <span>*</span>
+                </label>
+                <mat-form-field appearance="fill">
+                  <i class="ri-user-3-line" aria-hidden="true"></i>
+                  <mat-label>{{ 'profile.placeholders.name' | translate }}</mat-label>
+                  <input id="profile-name" matInput formControlName="name" autocomplete="off" />
+                  @if (fieldError('name'); as error) {
+                    <mat-error>{{ error | translate }}</mat-error>
+                  }
+                </mat-form-field>
+              </div>
             </div>
 
-            <div class="tagus-form-group">
-              <label for="profile-username">
-                {{ 'profile.fields.username' | translate }} <span>*</span>
-              </label>
-              <mat-form-field appearance="fill">
-                <i class="ri-at-line" aria-hidden="true"></i>
-                <mat-label>{{ 'profile.placeholders.username' | translate }}</mat-label>
-                <input
-                  id="profile-username"
-                  matInput
-                  formControlName="username"
-                  autocomplete="off"
-                />
-                @if (fieldError('username'); as error) {
-                  <mat-error>{{ error | translate }}</mat-error>
-                }
-              </mat-form-field>
+            <div class="col-lg-6 col-md-6 col-sm-6">
+              <div class="tagus-form-group">
+                <label class="d-block mb-12 fw-semibold gray-color" for="profile-username">
+                  {{ 'profile.fields.username' | translate }} <span>*</span>
+                </label>
+                <mat-form-field appearance="fill">
+                  <i class="ri-at-line" aria-hidden="true"></i>
+                  <mat-label>{{ 'profile.placeholders.username' | translate }}</mat-label>
+                  <input
+                    id="profile-username"
+                    matInput
+                    formControlName="username"
+                    autocomplete="off"
+                  />
+                  @if (fieldError('username'); as error) {
+                    <mat-error>{{ error | translate }}</mat-error>
+                  }
+                </mat-form-field>
+              </div>
             </div>
 
-            <div class="tagus-form-group">
-              <label for="profile-email">
-                {{ 'profile.fields.email' | translate }} <span>*</span>
-              </label>
-              <mat-form-field appearance="fill">
-                <i class="ri-mail-line" aria-hidden="true"></i>
-                <mat-label>{{ 'profile.placeholders.email' | translate }}</mat-label>
-                <input
-                  id="profile-email"
-                  matInput
-                  type="email"
-                  formControlName="email"
-                  autocomplete="off"
-                />
-                @if (fieldError('email'); as error) {
-                  <mat-error>{{ error | translate }}</mat-error>
-                }
-              </mat-form-field>
+            <div class="col-lg-6 col-md-6 col-sm-6">
+              <div class="tagus-form-group">
+                <label class="d-block mb-12 fw-semibold gray-color" for="profile-email">
+                  {{ 'profile.fields.email' | translate }} <span>*</span>
+                </label>
+                <mat-form-field appearance="fill">
+                  <i class="ri-mail-line" aria-hidden="true"></i>
+                  <mat-label>{{ 'profile.placeholders.email' | translate }}</mat-label>
+                  <input
+                    id="profile-email"
+                    matInput
+                    type="email"
+                    formControlName="email"
+                    autocomplete="off"
+                  />
+                  @if (fieldError('email'); as error) {
+                    <mat-error>{{ error | translate }}</mat-error>
+                  }
+                </mat-form-field>
+              </div>
             </div>
 
-            <div class="tagus-form-group">
-              <label for="profile-phone">
-                {{ 'profile.fields.phone' | translate }} <span>*</span>
-              </label>
-              <mat-form-field appearance="fill">
-                <i class="ri-phone-line" aria-hidden="true"></i>
-                <mat-label>{{ 'profile.placeholders.phone' | translate }}</mat-label>
-                <input id="profile-phone" matInput formControlName="phone" autocomplete="off" />
-                @if (fieldError('phone'); as error) {
-                  <mat-error>{{ error | translate }}</mat-error>
-                }
-              </mat-form-field>
+            <div class="col-lg-6 col-md-6 col-sm-6">
+              <div class="tagus-form-group">
+                <label class="d-block mb-12 fw-semibold gray-color" for="profile-phone">
+                  {{ 'profile.fields.phone' | translate }} <span>*</span>
+                </label>
+                <mat-form-field appearance="fill">
+                  <i class="ri-phone-line" aria-hidden="true"></i>
+                  <mat-label>{{ 'profile.placeholders.phone' | translate }}</mat-label>
+                  <input id="profile-phone" matInput formControlName="phone" autocomplete="off" />
+                  @if (fieldError('phone'); as error) {
+                    <mat-error>{{ error | translate }}</mat-error>
+                  }
+                </mat-form-field>
+              </div>
             </div>
 
-            <div class="tagus-form-group">
-              <label for="profile-birth-date">{{ 'profile.fields.birthDate' | translate }}</label>
-              <mat-form-field appearance="fill">
-                <i class="ri-cake-2-line" aria-hidden="true"></i>
-                <mat-label>{{ 'profile.placeholders.birthDate' | translate }}</mat-label>
-                <input id="profile-birth-date" matInput type="date" formControlName="birth_date" />
-              </mat-form-field>
+            <div class="col-lg-6 col-md-6 col-sm-6">
+              <div class="tagus-form-group">
+                <label class="d-block mb-12 fw-semibold gray-color" for="profile-birth-date">
+                  {{ 'profile.fields.birthDate' | translate }}
+                </label>
+                <mat-form-field appearance="fill">
+                  <i class="ri-cake-2-line" aria-hidden="true"></i>
+                  <mat-label>{{ 'profile.placeholders.birthDate' | translate }}</mat-label>
+                  <input id="profile-birth-date" matInput type="date" formControlName="birth_date" />
+                </mat-form-field>
+              </div>
             </div>
           </div>
 
-          <h3 class="settings-card__title">{{ 'profile.avatar.title' | translate }}</h3>
-          <p class="app-muted settings-card__lede">{{ 'profile.avatar.copy' | translate }}</p>
+          <h5 class="fw-semibold mb-8 mt-25">{{ 'profile.avatar.title' | translate }}</h5>
+          <p class="muted-color">{{ 'profile.avatar.copy' | translate }}</p>
 
           <app-avatar-field
             [currentImageUrl]="currentImageUrl()"
@@ -156,55 +173,34 @@ type ProfileField = 'name' | 'username' | 'email' | 'phone' | 'birth_date';
             (validationChange)="avatarError.set($event)"
           />
 
-          <div class="settings-card__actions">
-            <button mat-flat-button color="primary" type="submit" [disabled]="busy()">
+          <div class="d-flex flex-wrap align-items-center mt-25">
+            <button
+              mat-raised-button
+              class="tagus fw-semibold"
+              type="submit"
+              [disabled]="busy()"
+            >
               {{ 'profile.actions.save' | translate }}
             </button>
-            <button mat-stroked-button color="warn" type="button" (click)="closeAccount()">
+            <button
+              mat-stroked-button
+              color="warn"
+              type="button"
+              class="ms-15"
+              (click)="closeAccount()"
+            >
               {{ 'profile.actions.closeAccount' | translate }}
             </button>
           </div>
         </form>
-      </div>
-    </section>
+      </mat-card-content>
+    </mat-card>
   `,
-  styles: `
-    .settings-card__header {
-      padding: var(--app-space-5) var(--app-space-6);
-      border-block-end: 1px solid var(--app-color-border);
-    }
-
-    .settings-card__header h2 {
-      margin: 0;
-      font-size: 1.125rem;
-      font-weight: 700;
-    }
-
-    .settings-card__title {
-      margin: var(--app-space-6) 0 8px;
-      color: var(--app-color-text);
-      font-size: 1.0625rem;
-      font-weight: 600;
-    }
-
-    .settings-card__lede {
-      margin: 0 0 20px;
-    }
-
-    /* Tagus lays the account fields out two-up from the small breakpoint. */
-    .settings-grid {
-      display: grid;
-      gap: var(--app-space-5);
-      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
-    }
-
-    .settings-card__actions {
-      display: flex;
-      flex-wrap: wrap;
-      gap: var(--app-space-3);
-      margin-block-start: var(--app-space-6);
-    }
-  `,
+  /* Structure ported from Tagus pages/account/account.component.html — the
+     card, nav pills and .row/.col-lg-* form grid all style themselves through
+     the global Tagus layer. Tagus ships no destructive secondary action, so
+     the close-account button keeps Material's warn stroked variant; spacing
+     between the actions comes from the ported `.ms-15` utility. */
 })
 export class ProfileComponent {
   private readonly fb = inject(NonNullableFormBuilder);

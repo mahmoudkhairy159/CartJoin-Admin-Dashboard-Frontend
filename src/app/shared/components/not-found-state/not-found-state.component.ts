@@ -1,45 +1,24 @@
 import { Component, input, output } from '@angular/core';
-import { MatButtonModule } from '@angular/material/button';
 
+import { InlineStateComponent } from '@shared/components/inline-state/inline-state.component';
+
+/**
+ * "Record not found" state (404 per hard rule 3): Tagus blank-page
+ * composition with a search Remix icon and a secondary Tagus button.
+ */
 @Component({
   selector: 'app-not-found-state',
   standalone: true,
-  imports: [MatButtonModule],
+  imports: [InlineStateComponent],
   template: `
-    <section class="not-found-state">
-      <i [class]="icon()" aria-hidden="true"></i>
-      <h2>{{ title() }}</h2>
-      <p>{{ description() }}</p>
-      @if (actionLabel()) {
-        <button mat-stroked-button type="button" (click)="action.emit()">
-          {{ actionLabel() }}
-        </button>
-      }
-    </section>
-  `,
-  styles: `
-    .not-found-state {
-      display: grid;
-      justify-items: center;
-      gap: var(--app-space-3);
-      padding: var(--app-space-8);
-      text-align: center;
-    }
-
-    i {
-      color: var(--app-color-muted);
-      font-size: 2rem;
-      line-height: 1;
-    }
-
-    h2,
-    p {
-      margin: 0;
-    }
-
-    p {
-      color: var(--app-color-muted);
-    }
+    <app-inline-state
+      [icon]="icon()"
+      [title]="title()"
+      [message]="description()"
+      [actionLabel]="actionLabel()"
+      actionClass="gray"
+      (action)="action.emit()"
+    />
   `,
 })
 export class NotFoundStateComponent {

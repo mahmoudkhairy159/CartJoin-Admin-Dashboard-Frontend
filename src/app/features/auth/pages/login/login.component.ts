@@ -36,20 +36,24 @@ import {
       [title]="'auth.login.title' | translate"
       [subtitle]="'auth.login.subtitle' | translate"
     >
-      <form class="app-auth-form__form" [formGroup]="form" (ngSubmit)="submit()">
+      <form [formGroup]="form" (ngSubmit)="submit()">
         @if (formError(); as error) {
-          <p class="app-form-summary" role="alert">{{ error | translate }}</p>
+          <div class="alert alert-danger" role="alert">
+            <i class="ri-error-warning-line" aria-hidden="true"></i>
+            {{ error | translate }}
+          </div>
         }
 
         @if (attemptWarning()) {
-          <p class="app-form-summary app-form-summary--warning" role="status">
+          <div class="alert alert-warning" role="status">
+            <i class="ri-alarm-warning-line" aria-hidden="true"></i>
             {{ 'auth.login.attemptWarning' | translate }}
-          </p>
+          </div>
         }
 
-        <div class="app-auth-form__box">
+        <div class="bg-white border-radius pt-20 ps-20 pe-20">
           <div class="tagus-form-group without-icon">
-            <label for="login-identity">
+            <label class="d-block mb-12 fw-semibold gray-color" for="login-identity">
               {{ 'auth.login.identity' | translate }} <span>*</span>
             </label>
             <mat-form-field appearance="fill">
@@ -66,21 +70,24 @@ import {
             </mat-form-field>
           </div>
 
-          <div class="tagus-form-group without-icon">
-            <label>{{ 'auth.login.password' | translate }} <span>*</span></label>
-            <app-password-field
-              formControlName="password"
-              [label]="'auth.login.placeholders.password' | translate"
-              [error]="fieldError('password')"
-              autocomplete="current-password"
-              appearance="fill"
-            />
-          </div>
+          <app-password-field
+            formControlName="password"
+            [label]="'auth.login.placeholders.password' | translate"
+            [error]="fieldError('password')"
+            autocomplete="current-password"
+            appearance="fill"
+          />
+        </div>
+
+        <div class="d-flex info align-items-center justify-content-end">
+          <a routerLink="/auth/forgot-password" class="d-inline-block main-color fw-medium">
+            {{ 'auth.login.forgotPassword' | translate }}
+          </a>
         </div>
 
         <button
           mat-flat-button
-          color="primary"
+          class="tagus d-block fw-semibold"
           type="submit"
           [disabled]="form.invalid || busy() || cooldownRemaining() > 0"
         >
@@ -90,8 +97,6 @@ import {
             {{ 'auth.login.submit' | translate }}
           }
         </button>
-
-        <a routerLink="/auth/forgot-password">{{ 'auth.login.forgotPassword' | translate }}</a>
       </form>
     </app-auth-card>
   `,

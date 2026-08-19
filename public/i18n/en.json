@@ -104,7 +104,8 @@
       "title": "Not found"
     },
     "offline": "Cannot reach the server. Check your connection and try again.",
-    "server": "The server could not complete the request. Try again shortly."
+    "server": "The server could not complete the request. Try again shortly.",
+    "backToDashboard": "Back to dashboard"
   },
   "nav": {
     "account": "Account",
@@ -116,8 +117,17 @@
     "admins": "Admins",
     "footer": "Wardlin Admin",
     "language": "Language",
+    "search": "Search",
+    "searchPlaceholder": "Search here..",
+    "apps": "Web Apps",
+    "notifications": "Notifications",
+    "noNotifications": "No notifications yet",
+    "viewAll": "View All",
     "primary": "Primary navigation",
-    "toggleSidebar": "Toggle sidebar"
+    "toggleSidebar": "Toggle sidebar",
+    "sections": {
+      "main": "Main"
+    }
   },
   "page": {
     "dashboard": {

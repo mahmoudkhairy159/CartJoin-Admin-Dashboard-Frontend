@@ -45,29 +45,37 @@ export interface TranslatableInputField {
               [attr.dir]="locale.dir"
             >
               @for (field of fields(); track field.controlName) {
-                <mat-form-field appearance="outline">
-                  <mat-label>{{ field.label }}</mat-label>
+                <div class="tagus-form-group without-icon">
+                  <label class="d-block mb-12 fw-semibold gray-color">
+                    {{ field.label }}
+                    @if (field.required) {
+                      <span>*</span>
+                    }
+                  </label>
+                  <mat-form-field appearance="fill">
+                    <mat-label>{{ field.label }}</mat-label>
 
-                  @if (field.multiline) {
-                    <textarea
-                      matInput
-                      [formControlName]="field.controlName"
-                      [required]="field.required ?? false"
-                      [rows]="field.rows ?? 4"
-                    ></textarea>
-                  } @else {
-                    <input
-                      matInput
-                      type="text"
-                      [formControlName]="field.controlName"
-                      [required]="field.required ?? false"
-                    />
-                  }
+                    @if (field.multiline) {
+                      <textarea
+                        matInput
+                        [formControlName]="field.controlName"
+                        [required]="field.required ?? false"
+                        [rows]="field.rows ?? 4"
+                      ></textarea>
+                    } @else {
+                      <input
+                        matInput
+                        type="text"
+                        [formControlName]="field.controlName"
+                        [required]="field.required ?? false"
+                      />
+                    }
 
-                  @if (errorMessage(locale.code, field.controlName); as message) {
-                    <mat-error>{{ message }}</mat-error>
-                  }
-                </mat-form-field>
+                    @if (errorMessage(locale.code, field.controlName); as message) {
+                      <mat-error>{{ message }}</mat-error>
+                    }
+                  </mat-form-field>
+                </div>
               }
             </div>
           </mat-tab>
@@ -82,11 +90,11 @@ export interface TranslatableInputField {
 
     .translatable-input__panel {
       display: grid;
-      gap: var(--app-space-4);
-      padding-block-start: var(--app-space-4);
+      gap: 20px;
+      padding-block-start: 20px;
     }
 
-    mat-form-field {
+    .translatable-input__panel mat-form-field {
       width: 100%;
     }
   `,

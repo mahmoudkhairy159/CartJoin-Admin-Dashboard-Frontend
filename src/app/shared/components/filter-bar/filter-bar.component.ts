@@ -2,15 +2,15 @@ import {
   ChangeDetectionStrategy,
   Component,
   DestroyRef,
-  OnInit,
+  effect,
   inject,
   input,
   output,
   signal,
+  untracked,
 } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
 import { MatFormFieldModule } from '@angular/material/form-field';
-import { MatInputModule } from '@angular/material/input';
 import { MatSelectModule } from '@angular/material/select';
 import { TranslatePipe } from '@ngx-translate/core';
 
@@ -31,65 +31,85 @@ export interface FilterDefinition {
 
 export type FilterBarQuery = Record<string, FilterValue | undefined>;
 
+/**
+ * List toolbar composed from Tagus primitives: the card-header `.search-box`
+ * (`styles.scss` `.tagus-card .mat-mdc-card-header .search-box`) and basic-form
+ * `.tagus-form-group.without-icon` selects. Place this inside a `mat-card-header`
+ * action row (Tagus products / products-orders) so the search pill inherits
+ * those styles; selects stay compact without a second design language.
+ */
 @Component({
   selector: 'app-filter-bar',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [MatButtonModule, MatFormFieldModule, MatInputModule, MatSelectModule, TranslatePipe],
+  imports: [MatButtonModule, MatFormFieldModule, MatSelectModule, TranslatePipe],
   template: `
-    <div class="filter-bar">
-      <mat-form-field appearance="outline" class="filter-bar__search">
-        <mat-label>{{ searchLabel() }}</mat-label>
+    <div class="filter-bar d-flex align-items-center flex-wrap">
+      <form class="search-box position-relative" role="search" (submit)="$event.preventDefault()">
         <input
-          matInput
+          class="input-search d-block"
           type="search"
+          [attr.aria-label]="searchLabel()"
+          [placeholder]="searchLabel()"
           [value]="query()['search'] ?? ''"
           (input)="onSearch(inputValue($event))"
         />
-      </mat-form-field>
+        <button type="submit" [attr.aria-label]="searchLabel()">
+          <i class="ri-search-line" aria-hidden="true"></i>
+        </button>
+      </form>
 
       @for (filter of filters(); track filter.key) {
-        <mat-form-field appearance="outline">
-          <mat-label>{{ filter.label }}</mat-label>
-          <mat-select
-            [value]="query()[filter.key] ?? ''"
-            (selectionChange)="onFilterChange(filter.key, $event.value)"
-          >
-            <mat-option value="">{{ filter.allLabel ?? ('filters.all' | translate) }}</mat-option>
-            @for (option of filter.options; track option.value) {
-              <mat-option [value]="option.value">{{ option.label }}</mat-option>
-            }
-          </mat-select>
-        </mat-form-field>
+        <div class="tagus-form-group without-icon filter-bar__filter">
+          <mat-form-field appearance="fill" subscriptSizing="dynamic">
+            <mat-select
+              [value]="query()[filter.key] ?? ''"
+              [attr.aria-label]="filter.label"
+              (selectionChange)="onFilterChange(filter.key, $event.value)"
+            >
+              <mat-select-trigger>
+                {{ selectedLabel(filter) }}
+              </mat-select-trigger>
+              <mat-option value="">{{ filter.allLabel ?? ('filters.all' | translate) }}</mat-option>
+              @for (option of filter.options; track option.value) {
+                <mat-option [value]="option.value">{{ option.label }}</mat-option>
+              }
+            </mat-select>
+          </mat-form-field>
+        </div>
       }
 
-      <button mat-stroked-button type="button" (click)="clearAll()">{{ clearLabel() }}</button>
+      @if (hasActiveFilters()) {
+        <button mat-flat-button class="gray" type="button" (click)="clearAll()">
+          {{ clearLabel() }}
+        </button>
+      }
     </div>
   `,
   styles: `
+    :host {
+      display: block;
+    }
+
     .filter-bar {
-      display: flex;
-      align-items: center;
-      gap: var(--app-space-3);
-      flex-wrap: wrap;
+      gap: 10px;
     }
 
-    .filter-bar__search {
-      flex: 1 1 260px;
+    .filter-bar__filter {
+      flex: 0 1 180px;
+      min-width: 140px;
+      margin-bottom: 0;
     }
 
-    mat-form-field {
-      flex: 0 1 220px;
-    }
-
-    button {
-      min-height: 40px;
+    .filter-bar__filter mat-form-field {
+      width: 100%;
     }
   `,
 })
-export class FilterBarComponent implements OnInit {
+export class FilterBarComponent {
   private readonly destroyRef = inject(DestroyRef);
   private searchTimer: ReturnType<typeof setTimeout> | null = null;
+  private lastIncoming: FilterBarQuery = {};
 
   readonly searchLabel = input('filters.search');
   readonly clearLabel = input('filters.clearAll');
@@ -101,10 +121,31 @@ export class FilterBarComponent implements OnInit {
 
   constructor() {
     this.destroyRef.onDestroy(() => this.clearTimer());
+
+    effect(() => {
+      const incoming = cleanQuery(this.initialQuery());
+      untracked(() => {
+        if (sameQuery(incoming, this.lastIncoming)) {
+          return;
+        }
+
+        this.lastIncoming = incoming;
+        this.query.set(incoming);
+      });
+    });
   }
 
-  ngOnInit(): void {
-    this.query.set(cleanQuery(this.initialQuery()));
+  hasActiveFilters(): boolean {
+    return Object.keys(this.query()).length > 0;
+  }
+
+  selectedLabel(filter: FilterDefinition): string {
+    const value = this.query()[filter.key];
+    if (value === undefined || value === '') {
+      return filter.label;
+    }
+
+    return filter.options.find((option) => option.value === value)?.label ?? filter.label;
   }
 
   onSearch(value: string): void {
@@ -120,6 +161,7 @@ export class FilterBarComponent implements OnInit {
 
   clearAll(): void {
     this.clearTimer();
+    this.lastIncoming = {};
     this.query.set({});
     this.queryChange.emit({});
   }
@@ -130,6 +172,7 @@ export class FilterBarComponent implements OnInit {
 
   private patchQuery(key: string, value: FilterValue | undefined): void {
     const next = cleanQuery({ ...this.query(), [key]: value });
+    this.lastIncoming = next;
     this.query.set(next);
     this.queryChange.emit(next);
   }
@@ -150,4 +193,14 @@ function cleanQuery(query: FilterBarQuery): FilterBarQuery {
     }
   });
   return next;
+}
+
+function sameQuery(left: FilterBarQuery, right: FilterBarQuery): boolean {
+  const leftKeys = Object.keys(left);
+  const rightKeys = Object.keys(right);
+  if (leftKeys.length !== rightKeys.length) {
+    return false;
+  }
+
+  return leftKeys.every((key) => left[key] === right[key]);
 }

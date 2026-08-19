@@ -1,5 +1,7 @@
-import { Component, computed, inject, input } from '@angular/core';
-import { RouterLink, RouterLinkActive } from '@angular/router';
+import { Component, DestroyRef, computed, inject, input, signal } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { MatExpansionModule } from '@angular/material/expansion';
+import { NavigationEnd, Router, RouterLink, RouterLinkActive } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
 
 import { PermissionService } from '@core/authorization/permission.service';
@@ -7,140 +9,146 @@ import { SessionStore } from '@core/auth/session.store';
 import { NavItem } from '@core/models/nav-item.model';
 import { ThemeService } from '@core/preferences/theme.service';
 import { NAV_ITEMS } from '@layout/navigation/nav.config';
+import { SidebarCollapseService } from '@layout/sidebar/sidebar-collapse.service';
 
+interface NavSection {
+  readonly section: string;
+  readonly items: readonly NavItem[];
+}
+
+/**
+ * Tagus's sidebar (`common/sidebar/sidebar.component.html`) re-implemented
+ * data-driven over `NavItem[]` with permission filtering (plan §8.3), instead
+ * of the template's ~900 lines of hand-written nav markup. The DOM keeps
+ * Tagus's structure — `.sidebar-area`, `.logo`, `.burger-menu`,
+ * `.sidebar-menu` > `mat-accordion` with `.sub-title` section headings,
+ * expansion panels for parents, `sidebar-menu-link` for leaf routes — so the
+ * ported `_sidebar.scss` styles it as-is. Icons are Remix Icon classes; Tagus
+ * mixes `flaticon-*` and `ri-*`, and the plan ships Remix Icon only.
+ */
 @Component({
   selector: 'app-sidebar',
   standalone: true,
-  imports: [RouterLink, RouterLinkActive, TranslatePipe],
+  imports: [
+    RouterLink,
+    RouterLinkActive,
+    TranslatePipe,
+    MatExpansionModule,
+  ],
   template: `
     <aside
-      class="app-sidebar"
-      [class.app-sidebar--dark]="theme.state().sidebarDark"
+      class="sidebar-area bg-white box-shadow"
+      [class.active]="collapse.collapsed()"
+      [class.dark-sidebar]="theme.state().sidebarDark"
+      [class.right-sidebar]="theme.state().sidebarRight"
+      [class.hide-sidebar]="theme.state().sidebarHidden"
       [attr.aria-label]="'nav.primary' | translate"
     >
-      <a class="sidebar-brand" routerLink="/dashboard">
-        <span class="sidebar-brand__mark" aria-hidden="true">
-          <svg viewBox="0 0 24 24" focusable="false">
-            <path d="M12 2 2 7l10 5 10-5-10-5Z" />
-            <path d="M2 12l10 5 10-5" opacity="0.7" />
-            <path d="M2 17l10 5 10-5" opacity="0.4" />
-          </svg>
-        </span>
-        <span>{{ 'nav.brand' | translate }}</span>
-      </a>
-      <nav>
-        @for (item of visibleItems(); track item.label) {
-          @if (item.route) {
-            <a
-              class="app-sidebar__link"
-              [routerLink]="item.route"
-              routerLinkActive="is-active"
-              [routerLinkActiveOptions]="{ exact: true }"
-              #active="routerLinkActive"
-              [attr.aria-current]="active.isActive ? 'page' : null"
-            >
-              <i [class]="item.icon" aria-hidden="true"></i>
-              <span>{{ item.label | translate }}</span>
-            </a>
-          } @else {
-            <section class="sidebar-group">
-              <h3>{{ item.label | translate }}</h3>
-              @for (child of item.children; track child.label) {
-                <a
-                  class="app-sidebar__link"
-                  [routerLink]="child.route"
-                  routerLinkActive="is-active"
-                  [routerLinkActiveOptions]="{ exact: true }"
-                  #childActive="routerLinkActive"
-                  [attr.aria-current]="childActive.isActive ? 'page' : null"
-                >
-                  <i [class]="child.icon" aria-hidden="true"></i>
-                  <span>{{ child.label | translate }}</span>
-                </a>
+      <div class="logo bg-white">
+        <a routerLink="/dashboard" class="d-flex align-items-center">
+          <span class="logo-mark" aria-hidden="true">
+            <svg viewBox="0 0 24 24" focusable="false">
+              <path d="M12 2 2 7l10 5 10-5-10-5Z" />
+              <path d="M2 12l10 5 10-5" opacity="0.7" />
+              <path d="M2 17l10 5 10-5" opacity="0.4" />
+            </svg>
+          </span>
+          <span>{{ 'nav.brand' | translate }}</span>
+        </a>
+      </div>
+      <button
+        type="button"
+        class="burger-menu"
+        [class.active]="collapse.collapsed()"
+        [attr.aria-pressed]="collapse.collapsed()"
+        [attr.aria-label]="'nav.toggleSidebar' | translate"
+        (click)="collapse.toggle()"
+      >
+        <span class="top-bar"></span>
+        <span class="middle-bar"></span>
+        <span class="bottom-bar"></span>
+      </button>
+      <div class="sidebar-scroll-area">
+        <div class="sidebar-inner">
+          <div class="sidebar-menu">
+            <mat-accordion [displayMode]="'flat'">
+              @for (group of navSections(); track group.section) {
+                <span class="sub-title gray-color">{{ group.section | translate }}</span>
+                @for (item of group.items; track item.label) {
+                  @if (item.route) {
+                    <a
+                      class="sidebar-menu-link"
+                      [routerLink]="item.route"
+                      routerLinkActive="active"
+                      [routerLinkActiveOptions]="{ exact: true }"
+                      #leafActive="routerLinkActive"
+                      [attr.aria-current]="leafActive.isActive ? 'page' : null"
+                    >
+                      <i [class]="item.icon" aria-hidden="true"></i>
+                      <span class="title">{{ item.label | translate }}</span>
+                    </a>
+                  } @else {
+                    <mat-expansion-panel
+                      [expanded]="isOpen(item)"
+                      (opened)="setOpen(item, true)"
+                      (closed)="setOpen(item, false)"
+                    >
+                      <mat-expansion-panel-header>
+                        <mat-panel-title>
+                          <i [class]="item.icon" aria-hidden="true"></i>
+                          <span class="title">{{ item.label | translate }}</span>
+                        </mat-panel-title>
+                      </mat-expansion-panel-header>
+                      <ul class="sidebar-sub-menu">
+                        @for (child of item.children; track child.label) {
+                          <li class="sidemenu-item">
+                            <a
+                              class="sidemenu-link"
+                              [routerLink]="child.route"
+                              routerLinkActive="active"
+                              [routerLinkActiveOptions]="{ exact: true }"
+                              #childActive="routerLinkActive"
+                              [attr.aria-current]="childActive.isActive ? 'page' : null"
+                            >
+                              {{ child.label | translate }}
+                            </a>
+                          </li>
+                        }
+                      </ul>
+                    </mat-expansion-panel>
+                  }
+                }
               }
-            </section>
-          }
-        }
-      </nav>
+            </mat-accordion>
+          </div>
+        </div>
+      </div>
     </aside>
   `,
   styles: `
+    /* ngx-scrollbar replacement: plain scrolling area over the fixed logo. */
+    .sidebar-scroll-area {
+      height: 100vh;
+      overflow-y: auto;
+      overscroll-behavior: contain;
+    }
+
     /*
-     * Ported from Tagus's '.sidebar-area': a fixed 260px panel whose outer edge
-     * is rounded and shadowed, with the brand pinned above an independently
-     * scrolling menu. Tagus rounds '0 10px 10px 0' and mirrors it for RTL; the
-     * logical radius properties below cover both directions in one rule.
+     * Tagus's logo is an <img>; our brand is an inline SVG mark, sized to the
+     * same 30px slot with Tagus's primary color.
      */
-    aside {
-      position: fixed;
-      inset-block: 0;
-      inset-inline-start: 0;
-      z-index: 222;
-      width: var(--app-sidebar-width);
-      overflow: hidden;
-      background: var(--app-color-surface);
-      border-start-end-radius: var(--app-radius-shell);
-      border-end-end-radius: var(--app-radius-shell);
-      box-shadow: var(--app-shadow-shell);
-      transition:
-        width 0.3s ease,
-        transform 0.3s ease;
-    }
-
-    :host-context(.dashboard-layout--right) aside {
-      inset-inline: auto 0;
-      border-radius: 0;
-      border-start-start-radius: var(--app-radius-shell);
-      border-end-start-radius: var(--app-radius-shell);
-    }
-
-    :host-context(.dashboard-layout--hidden) aside {
-      width: var(--app-sidebar-width-collapsed);
-    }
-
-    .app-sidebar--dark {
-      background: #0d1015;
-      color: #eef4fa;
-    }
-
-    /* Tagus pins the logo over the scroll area with 20px/15px padding. */
-    .sidebar-brand {
-      position: absolute;
-      inset-block-start: 0;
-      inset-inline: 0;
-      z-index: 2;
-      display: flex;
-      align-items: center;
-      height: 81px;
-      padding: 20px 15px;
-      background: inherit;
-      color: var(--app-color-text);
-      font-size: 1.5rem;
-      font-weight: 700;
-      text-decoration: none;
-      white-space: nowrap;
-      overflow: hidden;
-    }
-
-    .app-sidebar--dark .sidebar-brand {
-      color: #eef4fa;
-    }
-
-    .sidebar-brand__mark {
+    .logo-mark {
       display: inline-grid;
-      width: 2.25rem;
-      height: 2.25rem;
+      width: 30px;
+      height: 30px;
       flex: 0 0 auto;
       place-items: center;
-      margin-inline-end: 10px;
-      border-radius: var(--app-radius-md);
-      color: var(--app-color-primary-contrast);
-      background: var(--app-color-primary);
+      color: var(--heraBlueColor);
     }
 
-    .sidebar-brand__mark svg {
-      width: 1.25rem;
-      height: 1.25rem;
+    .logo-mark svg {
+      width: 26px;
+      height: 26px;
       fill: none;
       stroke: currentcolor;
       stroke-width: 1.75;
@@ -148,117 +156,88 @@ import { NAV_ITEMS } from '@layout/navigation/nav.config';
       stroke-linejoin: round;
     }
 
-    :host-context(.dashboard-layout--hidden) .sidebar-brand {
-      justify-content: center;
-      padding-inline: 0;
-    }
-
-    :host-context(.dashboard-layout--hidden) .sidebar-brand__mark {
-      margin-inline-end: 0;
-    }
-
-    nav {
-      display: block;
-      height: 100vh;
-      padding: 100px 15px 20px;
-      overflow-y: auto;
-      overscroll-behavior: contain;
-    }
-
-    .sidebar-group {
-      display: grid;
-      gap: 2px;
-    }
-
-    /* Tagus's '.sub-title': uppercase, 14px, with a 12px dash to its left. */
-    h3 {
-      position: relative;
-      margin: 20px 0 10px;
-      padding-inline-start: 20px;
-      color: var(--app-color-muted);
-      font-size: 0.875rem;
-      font-weight: 400;
-      text-transform: uppercase;
-    }
-
-    h3::before {
-      content: '';
-      position: absolute;
-      inset-block-start: 50%;
-      inset-inline-start: 0;
-      width: 12px;
-      height: 1px;
-      background: #a6acbe;
-      transform: translateY(-50%);
-    }
-
-    .app-sidebar__link {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      padding: 14px 15px;
-      border-radius: 5px;
-      color: inherit;
-      font-size: 0.875rem;
-      font-weight: 600;
-      text-decoration: none;
-      white-space: nowrap;
-      transition: 0.3s;
-    }
-
-    .app-sidebar__link i {
-      flex: 0 0 auto;
-      font-size: 1.25rem;
-      line-height: 1;
-    }
-
-    .app-sidebar__link:hover,
-    .is-active {
-      background: var(--app-color-primary);
-      color: var(--app-color-primary-contrast);
-    }
-
-    /* Collapsed rail: icons only, centred, labels and group headings dropped. */
-    :host-context(.dashboard-layout--hidden) nav {
-      padding-inline: 12px;
-    }
-
-    :host-context(.dashboard-layout--hidden) .app-sidebar__link {
-      justify-content: center;
-      padding-inline: 0;
-    }
-
-    :host-context(.dashboard-layout--hidden) .app-sidebar__link span,
-    :host-context(.dashboard-layout--hidden) h3,
-    :host-context(.dashboard-layout--hidden) .sidebar-brand > span:not(.sidebar-brand__mark) {
-      display: none;
-    }
-
-    /* Tagus takes the sidebar off-canvas below 1200px. */
-    @media (max-width: 1199px) {
-      aside {
-        transform: translateX(-100%);
-      }
-
-      :host-context([dir='rtl']) aside,
-      :host-context(.dashboard-layout--right) aside {
-        transform: translateX(100%);
-      }
-
-      :host-context([dir='rtl']).dashboard-layout--right aside {
-        transform: translateX(-100%);
-      }
+    .burger-menu {
+      padding: 0;
+      background: none;
+      border: none;
+      cursor: pointer;
     }
   `,
 })
 export class SidebarComponent {
   readonly items = input<readonly NavItem[]>(NAV_ITEMS);
   readonly theme = inject(ThemeService);
+  readonly collapse = inject(SidebarCollapseService);
 
   private readonly permissions = inject(PermissionService);
   private readonly session = inject(SessionStore);
+  private readonly router = inject(Router);
+  private readonly destroyRef = inject(DestroyRef);
+
+  private readonly expandedSignal = signal<ReadonlySet<string>>(new Set());
 
   readonly visibleItems = computed(() => this.items().flatMap((item) => this.filterItem(item)));
+
+  /** Consecutive permission-filtered items grouped under their Tagus `.sub-title`. */
+  readonly navSections = computed<readonly NavSection[]>(() => {
+    const sections: NavSection[] = [];
+
+    for (const item of this.visibleItems()) {
+      const label = item.section ?? '';
+      const current = sections[sections.length - 1];
+
+      if (current && current.section === label) {
+        sections[sections.length - 1] = { section: label, items: [...current.items, item] };
+      } else {
+        sections.push({ section: label, items: [item] });
+      }
+    }
+
+    return sections.filter((section) => section.section !== '' || sections.length === 1);
+  });
+
+  constructor() {
+    this.expandActiveGroup();
+
+    this.router.events.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((event) => {
+      if (event instanceof NavigationEnd) {
+        this.expandActiveGroup();
+      }
+    });
+  }
+
+  isOpen(item: NavItem): boolean {
+    return this.expandedSignal().has(item.label);
+  }
+
+  setOpen(item: NavItem, open: boolean): void {
+    this.expandedSignal.update((current) => {
+      const next = new Set(current);
+      if (open) {
+        next.add(item.label);
+      } else {
+        next.delete(item.label);
+      }
+      return next;
+    });
+  }
+
+  /** The group containing the active route starts expanded (Tagus marks it `.active`). */
+  private expandActiveGroup(): void {
+    const url = this.router.url;
+    const expanded = new Set<string>();
+
+    for (const item of this.visibleItems()) {
+      const hasActiveChild = item.children?.some(
+        (child) => child.route !== undefined && url.startsWith(child.route),
+      );
+      if (hasActiveChild) {
+        expanded.add(item.label);
+      }
+    }
+
+    this.expandedSignal.set(expanded);
+  }
 
   private filterItem(item: NavItem): readonly NavItem[] {
     const role = this.session.admin()?.role ?? null;

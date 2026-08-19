@@ -5,4 +5,5 @@
  */
 export const environment = {
   apiBaseUrl: '/api/admin/v1',
+  devTools: false as boolean,
 } as const;

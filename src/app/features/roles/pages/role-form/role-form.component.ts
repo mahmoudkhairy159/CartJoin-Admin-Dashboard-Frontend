@@ -9,6 +9,7 @@ import {
   Validators,
 } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
+import { MatCardModule } from '@angular/material/card';
 import { MatRadioModule } from '@angular/material/radio';
 import { ActivatedRoute, Router } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
@@ -22,6 +23,7 @@ import { RolePermissionType } from '@domain/enums/role-permission-type';
 import { PermissionGroupView } from '@domain/models/permission-catalogue.model';
 import { RoleDetail } from '@domain/models/role.model';
 import { ErrorStateComponent } from '@shared/components/error-state/error-state.component';
+import { LoadingBlockComponent } from '@shared/components/loading-block/loading-block.component';
 import { NotFoundStateComponent } from '@shared/components/not-found-state/not-found-state.component';
 import { PermissionMatrixComponent } from '@shared/components/permission-matrix/permission-matrix.component';
 import {
@@ -44,24 +46,25 @@ type FormStatus = 'ready' | 'loading' | 'error' | 'not-found';
     ReactiveFormsModule,
     TranslatePipe,
     MatButtonModule,
+    MatCardModule,
     MatRadioModule,
     TranslatableInputComponent,
     PermissionMatrixComponent,
     ErrorStateComponent,
+    LoadingBlockComponent,
     NotFoundStateComponent,
   ],
   template: `
-    <section class="app-panel tagus-card role-form">
-      <header class="role-form__header">
-        <div>
-          <h1>{{ titleKey() | translate }}</h1>
-          <p class="app-muted">{{ 'roles.form.subtitle' | translate }}</p>
-        </div>
-      </header>
+    <!-- forms/basic-form composition: one tagus-card with an h5 header and the
+         labelled fields inside mat-card-content. -->
+    <mat-card class="mb-25 tagus-card">
+      <mat-card-header>
+        <h5 class="mb-0">{{ titleKey() | translate }}</h5>
+      </mat-card-header>
 
-      <div class="app-panel__body">
+      <mat-card-content>
         @if (status() === 'loading') {
-          <p class="role-form__loading" role="status">{{ 'roles.form.loading' | translate }}</p>
+          <app-loading-block [label]="'roles.form.loading' | translate" />
         } @else if (status() === 'not-found') {
           <app-not-found-state
             [title]="'roles.detail.notFound.title' | translate"
@@ -79,13 +82,15 @@ type FormStatus = 'ready' | 'loading' | 'error' | 'not-found';
         } @else {
           <form class="role-form__form" [formGroup]="form" (ngSubmit)="submit()">
             @if (formError(); as summary) {
-              <p class="app-form-summary" role="alert">{{ summary | translate }}</p>
+              <p class="role-form__summary" role="alert">{{ summary | translate }}</p>
             }
 
             <app-translatable-input [form]="form" [locales]="locales()" [fields]="fields()" />
 
-            <fieldset class="role-form__fieldset">
-              <legend>{{ 'roles.form.permissionType.legend' | translate }}</legend>
+            <fieldset class="role-form__permission-type">
+              <legend class="d-block mb-12 fw-semibold gray-color">
+                {{ 'roles.form.permissionType.legend' | translate }}
+              </legend>
               <mat-radio-group formControlName="permission_type">
                 <mat-radio-button [value]="rolePermissionType.ALL">
                   {{ 'roles.permissionType.all' | translate }}
@@ -97,11 +102,13 @@ type FormStatus = 'ready' | 'loading' | 'error' | 'not-found';
             </fieldset>
 
             @if (isCustom()) {
-              <div class="role-form__matrix">
-                <h2>{{ 'roles.form.permissions.title' | translate }}</h2>
-                <p class="app-muted">{{ 'roles.form.permissions.description' | translate }}</p>
+              <section class="role-form__permissions">
+                <h5 class="fw-semibold mb-0">{{ 'roles.form.permissions.title' | translate }}</h5>
+                <p class="muted-color">
+                  {{ 'roles.form.permissions.description' | translate }}
+                </p>
                 @if (permissionError(); as error) {
-                  <p class="app-form-summary" role="alert">{{ error | translate }}</p>
+                  <p class="role-form__summary" role="alert">{{ error | translate }}</p>
                 }
                 <app-permission-matrix
                   [groups]="permissionGroups()"
@@ -110,87 +117,63 @@ type FormStatus = 'ready' | 'loading' | 'error' | 'not-found';
                   [unknownGroupLabel]="'roles.form.permissions.unknownGroup' | translate"
                   (selectionChange)="onPermissionSelection($event)"
                 />
-              </div>
+              </section>
             }
 
-            <div class="role-form__actions">
-              <button mat-flat-button color="primary" type="submit" [disabled]="busy()">
+            <div class="d-flex flex-wrap role-form__actions">
+              <button mat-flat-button class="tagus" type="submit" [disabled]="busy()">
                 {{ submitLabelKey() | translate }}
               </button>
-              <button mat-stroked-button type="button" (click)="backToList()">
+              <button mat-flat-button class="gray" type="button" (click)="backToList()">
                 {{ 'roles.actions.cancel' | translate }}
               </button>
             </div>
           </form>
         }
-      </div>
-    </section>
+      </mat-card-content>
+    </mat-card>
   `,
   styles: `
-    .role-form__header {
-      padding: var(--app-space-5) var(--app-space-6);
-      border-block-end: 1px solid var(--app-color-border);
-    }
-
-    h1,
-    h2,
-    p {
-      margin-top: 0;
-    }
-
-    h1 {
-      margin-bottom: 6px;
-      font-size: 1.25rem;
-      font-weight: 700;
-    }
-
     .role-form__form {
       display: grid;
-      gap: var(--app-space-5);
+      gap: 20px;
     }
 
-    .role-form__fieldset {
-      display: grid;
-      gap: var(--app-space-3);
+    /* Tagus ships no form-level error row; composed from the danger token the
+       way the shared entity-select renders its field error. */
+    .role-form__summary {
+      margin: 0;
+      color: var(--dangerColor);
+      font-size: 13px;
+    }
+
+    .role-form__permission-type {
       min-width: 0;
-      padding: var(--app-space-4);
-      border: 1px solid var(--app-color-border);
-      border-radius: var(--app-radius-sm);
+      padding: 0;
+      border: none;
     }
 
-    legend {
-      padding-inline: var(--app-space-2);
-      font-weight: 700;
+    .role-form__permission-type legend {
+      padding: 0;
     }
 
     mat-radio-group {
       display: flex;
       flex-wrap: wrap;
-      gap: var(--app-space-4);
+      gap: 15px;
     }
 
-    .role-form__matrix {
+    .role-form__permissions {
       display: grid;
-      gap: var(--app-space-3);
+      gap: 12px;
     }
 
-    .role-form__matrix h2 {
-      margin-bottom: 0;
-      font-size: 1.0625rem;
-      font-weight: 700;
+    .role-form__permissions p {
+      margin: 0;
     }
 
     .role-form__actions {
-      display: flex;
-      flex-wrap: wrap;
-      gap: var(--app-space-3);
-    }
-
-    .role-form__loading {
-      margin: 0;
-      padding: var(--app-space-8);
-      text-align: center;
-      color: var(--app-color-muted);
+      gap: 10px;
     }
   `,
 })
@@ -212,7 +195,9 @@ export class RoleFormComponent implements CanLeaveWithUnsavedChanges {
   readonly permissionGroups = signal<readonly PermissionGroupView[]>([]);
   readonly busy = this.submitState.busy;
   readonly formError = this.submitState.formError;
-  readonly titleKey = computed(() => (this.roleId() ? 'roles.form.editTitle' : 'roles.form.createTitle'));
+  readonly titleKey = computed(() =>
+    this.roleId() ? 'roles.form.editTitle' : 'roles.form.createTitle',
+  );
   readonly submitLabelKey = computed(() =>
     this.roleId() ? 'roles.actions.update' : 'roles.actions.save',
   );
@@ -258,7 +243,10 @@ export class RoleFormComponent implements CanLeaveWithUnsavedChanges {
 
   constructor() {
     this.form.controls.permission_type.valueChanges
-      .pipe(startWith(this.form.controls.permission_type.value), takeUntilDestroyed(this.destroyRef))
+      .pipe(
+        startWith(this.form.controls.permission_type.value),
+        takeUntilDestroyed(this.destroyRef),
+      )
       .subscribe((value) => {
         this.isCustom.set(value === RolePermissionType.CUSTOM);
         if (value === RolePermissionType.ALL) {
@@ -292,9 +280,10 @@ export class RoleFormComponent implements CanLeaveWithUnsavedChanges {
     const payload = this.rolesApi.toRolePayload(this.form.getRawValue());
     const context = new HttpContext().set(SKIP_FORBIDDEN_TOAST, true);
     const id = this.roleId();
-    const request = id === null
-      ? this.rolesApi.create(payload, { context })
-      : this.rolesApi.update(id, payload, { context });
+    const request =
+      id === null
+        ? this.rolesApi.create(payload, { context })
+        : this.rolesApi.update(id, payload, { context });
 
     request.pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
       next: () => {
@@ -420,7 +409,10 @@ function numericId(value: string | null): number | null {
   return Number.isInteger(parsed) && parsed > 0 ? parsed : null;
 }
 
-function translationValue(role: RoleDetail, locale: 'en' | 'ar'): { name: string; description: string } {
+function translationValue(
+  role: RoleDetail,
+  locale: 'en' | 'ar',
+): { name: string; description: string } {
   const translation = role.translations.find((item) => item.locale === locale);
   return {
     name: translation?.name ?? (locale === 'en' ? role.name : ''),

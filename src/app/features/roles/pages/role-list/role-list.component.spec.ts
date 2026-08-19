@@ -119,11 +119,12 @@ describe('RoleListComponent', () => {
 
     fixture = TestBed.createComponent(RoleListComponent);
     fixture.detectChanges();
+    openRowMenu(2);
 
     expect(query('[data-testid="create-role"]')).toBeNull();
-    expect(query('[data-testid="edit-role-2"]')).toBeNull();
-    expect(query('[data-testid="delete-role-2"]')).toBeNull();
-    expect(query('[data-testid="role-detail-2"]')).not.toBeNull();
+    expect(queryOverlay('[data-testid="edit-role-2"]')).toBeNull();
+    expect(queryOverlay('[data-testid="delete-role-2"]')).toBeNull();
+    expect(queryOverlay('[data-testid="role-detail-2"]')).not.toBeNull();
   });
 
   it('does not offer the empty-state create action to a view-only actor', () => {
@@ -233,6 +234,49 @@ describe('RoleListComponent', () => {
     });
   });
 
+  it('derives the sort from the URL query and reflects sort changes back with a page reset', () => {
+    queryParamMap$.next(convertToParamMap({ sortBy: 'name', sortDirection: 'desc', page: '3' }));
+    fixture = TestBed.createComponent(RoleListComponent);
+    fixture.detectChanges();
+
+    expect(fixture.componentInstance.sortState()).toEqual({ field: 'name', direction: 'desc' });
+
+    const router = TestBed.inject(Router);
+    const navigate = vi.spyOn(router, 'navigate').mockResolvedValue(true);
+
+    fixture.componentInstance.applySort({ field: 'admins_count', direction: 'asc' });
+
+    expect(navigate).toHaveBeenCalledWith([], {
+      relativeTo: TestBed.inject(ActivatedRoute),
+      queryParams: { sortBy: 'admins_count', sortDirection: 'asc', page: 1 },
+      queryParamsHandling: 'merge',
+      replaceUrl: true,
+    });
+
+    fixture.componentInstance.applySort(null);
+
+    expect(navigate).toHaveBeenLastCalledWith([], {
+      relativeTo: TestBed.inject(ActivatedRoute),
+      queryParams: { sortBy: null, sortDirection: null, page: 1 },
+      queryParamsHandling: 'merge',
+      replaceUrl: true,
+    });
+  });
+
+  /**
+   * Row actions live behind an overflow menu (Tagus members-list pattern), so
+   * a test that wants them must open the menu first; the items then render in
+   * the CDK overlay attached to `document.body`, outside the fixture element.
+   */
+  function openRowMenu(id: number): void {
+    (query(`[data-testid="role-row-menu-${id}"]`) as HTMLButtonElement | null)?.click();
+    fixture.detectChanges();
+  }
+
+  function queryOverlay(selector: string): Element | null {
+    return document.querySelector(selector) as Element | null;
+  }
+
   function query(selector: string): Element | null {
     return fixture.nativeElement.querySelector(selector) as Element | null;
   }
@@ -243,7 +287,7 @@ describe('RoleListComponent', () => {
 
   function textWithoutResponsiveCards(): string {
     const clone = (fixture.nativeElement as HTMLElement).cloneNode(true) as HTMLElement;
-    clone.querySelectorAll('.data-table-cards').forEach((element) => element.remove());
+    clone.querySelectorAll('.tagus-table-cards').forEach((element) => element.remove());
     return clone.textContent ?? '';
   }
 

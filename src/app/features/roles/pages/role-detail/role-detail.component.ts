@@ -1,6 +1,7 @@
 import { Component, DestroyRef, computed, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { MatButtonModule } from '@angular/material/button';
+import { MatCardModule } from '@angular/material/card';
 import { MatDialog } from '@angular/material/dialog';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
@@ -8,6 +9,7 @@ import { filter, switchMap } from 'rxjs';
 
 import { HasPermissionDirective } from '@core/authorization/has-permission.directive';
 import { PermissionKey } from '@core/authorization/permission-keys';
+import { I18nService } from '@core/i18n/i18n.service';
 import { ApiError } from '@core/models/api-error.model';
 import { ToastService } from '@core/notifications/toast.service';
 import { RolePermissionType } from '@domain/enums/role-permission-type';
@@ -18,7 +20,9 @@ import {
   ConfirmDialogData,
 } from '@shared/components/confirm-dialog/confirm-dialog.component';
 import { ErrorStateComponent } from '@shared/components/error-state/error-state.component';
+import { LoadingBlockComponent } from '@shared/components/loading-block/loading-block.component';
 import { NotFoundStateComponent } from '@shared/components/not-found-state/not-found-state.component';
+import { StatusChipComponent } from '@shared/components/status-chip/status-chip.component';
 import { PermissionsApiService } from '../../services/permissions-api.service';
 import { RolesApiService } from '../../services/roles-api.service';
 
@@ -35,24 +39,36 @@ type DetailStatus = 'loading' | 'ready' | 'error' | 'not-found';
     RouterLink,
     TranslatePipe,
     MatButtonModule,
+    MatCardModule,
     HasPermissionDirective,
     ErrorStateComponent,
+    LoadingBlockComponent,
     NotFoundStateComponent,
+    StatusChipComponent,
   ],
   template: `
-    <section class="app-panel tagus-card role-detail">
-      <header class="role-detail__header">
-        <div>
-          <h1>{{ role()?.name ?? ('roles.detail.title' | translate) }}</h1>
-          <p class="app-muted">{{ 'roles.detail.subtitle' | translate }}</p>
-        </div>
+    <!-- pages/profile card composition: a header card naming the record and
+         carrying the record-level actions, then definition rows in the Tagus
+         personal-info list style. -->
+    <mat-card class="mb-25 tagus-card">
+      <mat-card-header>
+        <h5 class="mb-0">
+          {{ role()?.name ?? ('roles.detail.title' | translate) }}
+          @if (role(); as currentRole) {
+            <app-status-chip
+              [value]="currentRole.permission_type"
+              [labelMap]="permissionTypeLabels()"
+            />
+          }
+        </h5>
 
         @if (role(); as currentRole) {
-          <div class="role-detail__actions">
+          <div class="d-flex align-items-center flex-wrap role-detail__actions">
             <a
               *appHasPermission="rolesUpdatePermission"
               [attr.data-testid]="'edit-role-' + currentRole.id"
-              mat-stroked-button
+              mat-flat-button
+              class="gray"
               [routerLink]="['/roles', currentRole.id, 'edit']"
             >
               {{ 'roles.actions.edit' | translate }}
@@ -71,11 +87,11 @@ type DetailStatus = 'loading' | 'ready' | 'error' | 'not-found';
             }
           </div>
         }
-      </header>
+      </mat-card-header>
 
-      <div class="app-panel__body">
+      <mat-card-content>
         @if (status() === 'loading') {
-          <p class="role-detail__loading" role="status">{{ 'roles.detail.loading' | translate }}</p>
+          <app-loading-block [label]="'roles.detail.loading' | translate" />
         } @else if (status() === 'not-found') {
           <app-not-found-state
             [title]="'roles.detail.notFound.title' | translate"
@@ -91,128 +107,71 @@ type DetailStatus = 'loading' | 'ready' | 'error' | 'not-found';
             (retry)="reload()"
           />
         } @else if (role(); as currentRole) {
-          <dl class="role-detail__summary">
-            <div>
-              <dt>{{ 'roles.detail.fields.name' | translate }}</dt>
-              <dd>{{ currentRole.name }}</dd>
+          <!-- personal-info .list rows: bold label, muted value, hairline
+               separators that swap with the dark surface. -->
+          <dl class="tagus-dl">
+            <div class="d-flex justify-content-space-between">
+              <dt class="fw-semibold">{{ 'roles.detail.fields.name' | translate }}:</dt>
+              <dd class="gray-color mb-0">{{ currentRole.name }}</dd>
             </div>
-            <div>
-              <dt>{{ 'roles.detail.fields.description' | translate }}</dt>
-              <dd>{{ currentRole.description ?? ('roles.detail.noDescription' | translate) }}</dd>
+            <div class="d-flex justify-content-space-between">
+              <dt class="fw-semibold">{{ 'roles.detail.fields.description' | translate }}:</dt>
+              <dd class="gray-color mb-0">
+                {{ currentRole.description ?? ('roles.detail.noDescription' | translate) }}
+              </dd>
             </div>
-            <div>
-              <dt>{{ 'roles.detail.fields.permissionType' | translate }}</dt>
-              <dd>{{ permissionTypeLabel(currentRole.permission_type) | translate }}</dd>
-            </div>
-            <div>
-              <dt>{{ 'roles.detail.fields.adminsCount' | translate }}</dt>
-              <dd>{{ currentRole.admins_count ?? 0 }}</dd>
+            <div class="d-flex justify-content-space-between">
+              <dt class="fw-semibold">{{ 'roles.detail.fields.adminsCount' | translate }}:</dt>
+              <dd class="gray-color mb-0">{{ currentRole.admins_count ?? 0 }}</dd>
             </div>
           </dl>
 
           <section class="role-detail__permissions">
-            <h2>{{ 'roles.detail.permissions.title' | translate }}</h2>
+            <h5 class="fw-semibold mb-0">{{ 'roles.detail.permissions.title' | translate }}</h5>
             @if (currentRole.permission_type === rolePermissionType.ALL) {
-              <p>{{ 'roles.detail.permissions.all' | translate }}</p>
+              <p class="muted-color">{{ 'roles.detail.permissions.all' | translate }}</p>
             } @else if (customPermissionLabels().length > 0) {
-              <ul>
-                @for (permission of customPermissionLabels(); track permission) {
-                  <li>{{ permission }}</li>
+              <ul class="role-detail__permission-chips">
+                @for (permission of customPermissionLabels(); track permission.key) {
+                  <li>
+                    <app-status-chip
+                      [value]="permission.key"
+                      [labelMap]="permissionLabelMap()"
+                      variant="neutral"
+                    />
+                  </li>
                 }
               </ul>
             } @else {
-              <p>{{ 'roles.detail.permissions.empty' | translate }}</p>
+              <p class="muted-color">{{ 'roles.detail.permissions.empty' | translate }}</p>
             }
           </section>
         }
-      </div>
-    </section>
+      </mat-card-content>
+    </mat-card>
   `,
   styles: `
-    .role-detail__header {
-      display: flex;
-      align-items: flex-start;
-      justify-content: space-between;
-      gap: var(--app-space-4);
-      padding: var(--app-space-5) var(--app-space-6);
-      border-block-end: 1px solid var(--app-color-border);
+    .role-detail__actions {
+      gap: 10px;
     }
 
-    h1,
-    h2 {
+    .role-detail__permissions {
+      display: grid;
+      gap: 12px;
+      margin-block-start: 25px;
+    }
+
+    .role-detail__permissions p {
       margin: 0;
     }
 
-    h1 {
-      font-size: 1.25rem;
-      font-weight: 700;
-    }
-
-    .role-detail__header p {
-      margin: 6px 0 0;
-    }
-
-    .role-detail__actions {
+    .role-detail__permission-chips {
       display: flex;
       flex-wrap: wrap;
-      justify-content: flex-end;
-      gap: var(--app-space-2);
-    }
-
-    .role-detail__summary {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-      gap: var(--app-space-4);
+      gap: 8px;
       margin: 0;
-    }
-
-    .role-detail__summary div,
-    .role-detail__permissions {
-      padding: var(--app-space-4);
-      border: 1px solid var(--app-color-border);
-      border-radius: var(--app-radius-sm);
-    }
-
-    dt {
-      color: var(--app-color-muted);
-      font-size: 0.8125rem;
-      font-weight: 700;
-      text-transform: uppercase;
-    }
-
-    dd {
-      margin: var(--app-space-2) 0 0;
-      overflow-wrap: anywhere;
-    }
-
-    .role-detail__permissions {
-      display: grid;
-      gap: var(--app-space-3);
-      margin-block-start: var(--app-space-5);
-    }
-
-    ul {
-      display: grid;
-      gap: var(--app-space-2);
-      margin: 0;
-      padding-inline-start: var(--app-space-5);
-    }
-
-    .role-detail__loading {
-      margin: 0;
-      padding: var(--app-space-8);
-      text-align: center;
-      color: var(--app-color-muted);
-    }
-
-    @media (max-width: 767px) {
-      .role-detail__header {
-        display: grid;
-      }
-
-      .role-detail__actions {
-        justify-content: flex-start;
-      }
+      padding: 0;
+      list-style: none;
     }
   `,
 })
@@ -223,6 +182,7 @@ export class RoleDetailComponent {
   private readonly router = inject(Router);
   private readonly dialog = inject(MatDialog);
   private readonly toast = inject(ToastService);
+  private readonly i18n = inject(I18nService);
   private readonly destroyRef = inject(DestroyRef);
 
   readonly rolePermissionType = RolePermissionType;
@@ -238,8 +198,19 @@ export class RoleDetailComponent {
     if (!currentRole?.permissions) {
       return [];
     }
-    const labels = permissionLabelMap(this.permissionGroups());
-    return currentRole.permissions.map((key) => labels.get(key) ?? key);
+    const labels = toPermissionLabelMap(this.permissionGroups());
+    return currentRole.permissions.map((key) => ({ key, label: labels.get(key) ?? key }));
+  });
+  readonly permissionTypeLabels = computed<Readonly<Record<RolePermissionType, string>>>(() => {
+    this.i18n.catalogueVersion();
+    return {
+      [RolePermissionType.ALL]: this.i18n.instant('roles.permissionType.all'),
+      [RolePermissionType.CUSTOM]: this.i18n.instant('roles.permissionType.custom'),
+    };
+  });
+  readonly permissionLabelMap = computed<Readonly<Record<string, string>>>(() => {
+    const labels = toPermissionLabelMap(this.permissionGroups());
+    return Object.fromEntries(labels);
   });
 
   constructor() {
@@ -280,12 +251,6 @@ export class RoleDetailComponent {
           this.status.set('error');
         },
       });
-  }
-
-  permissionTypeLabel(value: RolePermissionType): string {
-    return value === RolePermissionType.ALL
-      ? 'roles.permissionType.all'
-      : 'roles.permissionType.custom';
   }
 
   confirmDelete(role: RoleDetail): void {
@@ -332,7 +297,7 @@ function numericId(value: string | null): number | null {
   return Number.isInteger(parsed) && parsed > 0 ? parsed : null;
 }
 
-function permissionLabelMap(groups: readonly PermissionGroupView[]): ReadonlyMap<string, string> {
+function toPermissionLabelMap(groups: readonly PermissionGroupView[]): ReadonlyMap<string, string> {
   const labels = new Map<string, string>();
   groups.forEach((group) => {
     group.permissions.forEach((permission) => labels.set(permission.key, permission.label));

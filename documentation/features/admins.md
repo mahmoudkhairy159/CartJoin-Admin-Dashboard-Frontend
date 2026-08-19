@@ -303,3 +303,12 @@ component never touches `HttpClient`.
   but the form ships no validator and no `min` on the date input; a future date is caught only by
   the backend's 422, which then maps onto the field. Flagged as a deviation from the spec rather
   than papered over.
+
+## Tagus UI port
+
+All screens in this feature were re-skinned to the ported Tagus design system
+(see `documentation/design-system.md`): list = recent-orders/products-customers card chrome
+with `.dot-btn` overflow actions and `.user-info` identity cells; form = `forms/basic-form`
+`.tagus-form-group` fields; detail = `pages/profile` card composition; statuses = Tagus
+`.badge` variants. Server-side paging is unchanged; sortable columns now serialize
+`sortBy`/`sortDirection` (backend ignores them today — plan §14 OPEN-8).

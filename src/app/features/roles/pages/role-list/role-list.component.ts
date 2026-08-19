@@ -2,6 +2,7 @@ import { Component, DestroyRef, computed, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { MatButtonModule } from '@angular/material/button';
 import { MatDialog } from '@angular/material/dialog';
+import { MatMenuModule } from '@angular/material/menu';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
 import { filter, switchMap } from 'rxjs';
@@ -17,16 +18,31 @@ import { ToastService } from '@core/notifications/toast.service';
 import { RolePermissionType } from '@domain/enums/role-permission-type';
 import { Role } from '@domain/models/role.model';
 import { DataTableCellDirective } from '@shared/components/data-table/data-table-cell.directive';
-import { DataTableComponent, DataTableColumn } from '@shared/components/data-table/data-table.component';
+import {
+  DataTableComponent,
+  DataTableColumn,
+  DataTableSort,
+} from '@shared/components/data-table/data-table.component';
 import { EmptyStateComponent } from '@shared/components/empty-state/empty-state.component';
+import { EntityCardComponent } from '@shared/components/entity-card/entity-card.component';
 import { ErrorStateComponent } from '@shared/components/error-state/error-state.component';
-import { FilterBarComponent, FilterBarQuery } from '@shared/components/filter-bar/filter-bar.component';
+import {
+  FilterBarComponent,
+  FilterBarQuery,
+} from '@shared/components/filter-bar/filter-bar.component';
+import { LoadingBlockComponent } from '@shared/components/loading-block/loading-block.component';
 import {
   ConfirmDialogComponent,
   ConfirmDialogData,
 } from '@shared/components/confirm-dialog/confirm-dialog.component';
 import { StatusChipComponent } from '@shared/components/status-chip/status-chip.component';
-import { ListQuery, readListQuery } from '@shared/utils/list-query';
+import {
+  ListQuery,
+  emptyPaginated,
+  outOfRangePageParam,
+  readListQuery,
+  stringQueryValue,
+} from '@shared/utils/list-query';
 import { RolesApiService } from '../../services/roles-api.service';
 
 const ROLES_SHOW_PERMISSION = 'roles.show' satisfies PermissionKey;
@@ -34,6 +50,13 @@ const ROLES_CREATE_PERMISSION = 'roles.create' satisfies PermissionKey;
 const ROLES_UPDATE_PERMISSION = 'roles.update' satisfies PermissionKey;
 const ROLES_DESTROY_PERMISSION = 'roles.destroy' satisfies PermissionKey;
 const SUPER_ADMIN_ROLE_ID = 1;
+
+/**
+ * Column keys sent to the table as sortable (server-side sort headers). The
+ * keys are real resource columns; `sortBy`/`sortDirection` ride the URL query
+ * and the list request, forward-compatible with the backend filter.
+ */
+const SORTABLE_COLUMNS: readonly string[] = ['name', 'admins_count'];
 
 type ListStatus = 'loading' | 'ready' | 'error';
 
@@ -44,44 +67,44 @@ type ListStatus = 'loading' | 'ready' | 'error';
     RouterLink,
     TranslatePipe,
     MatButtonModule,
+    MatMenuModule,
     HasPermissionDirective,
     DataTableComponent,
     DataTableCellDirective,
     EmptyStateComponent,
+    EntityCardComponent,
     ErrorStateComponent,
     FilterBarComponent,
+    LoadingBlockComponent,
     StatusChipComponent,
   ],
   template: `
-    <section class="app-panel tagus-card roles-list">
-      <header class="roles-list__header">
-        <div>
-          <h1>{{ 'roles.list.title' | translate }}</h1>
-          <p class="app-muted">{{ 'roles.list.subtitle' | translate }}</p>
-        </div>
-
-        <a
-          *appHasPermission="rolesCreatePermission"
-          data-testid="create-role"
-          mat-flat-button
-          color="primary"
-          routerLink="/roles/new"
-        >
-          {{ 'roles.actions.create' | translate }}
-        </a>
-      </header>
-
-      <div class="app-panel__body roles-list__body">
+    <app-entity-card
+      [title]="'roles.list.title' | translate"
+      [count]="page()?.pagination.total ?? null"
+    >
+      <div entityCardActions class="d-flex align-items-center">
         <app-filter-bar
-          [searchLabel]="'filters.search' | translate"
+          class="me-15"
+          [searchLabel]="'nav.searchPlaceholder' | translate"
           [clearLabel]="'filters.clearAll' | translate"
           [initialQuery]="filterQuery()"
           (queryChange)="applyFilters($event)"
         />
+        <a
+          *appHasPermission="rolesCreatePermission"
+          data-testid="create-role"
+          mat-flat-button
+          class="tagus"
+          routerLink="/roles/new"
+        >
+          {{ 'roles.actions.create' | translate }}
+        </a>
+      </div>
 
-        @if (status() === 'loading') {
-          <p class="roles-list__loading" role="status">{{ 'roles.list.loading' | translate }}</p>
-        } @else if (status() === 'error') {
+      @if (status() === 'loading') {
+        <app-loading-block [label]="'roles.list.loading' | translate" />
+      } @else if (status() === 'error') {
           <app-error-state
             [title]="'roles.list.error.title' | translate"
             [message]="errorMessage() | translate"
@@ -93,43 +116,70 @@ type ListStatus = 'loading' | 'ready' | 'error';
             <app-data-table
               [columns]="columns()"
               [data]="rolesPage"
+              [sortableColumns]="sortableColumns"
+              [sort]="sortState()"
               (pageChange)="applyPage($event)"
+              (sortChange)="applySort($event)"
             >
               <ng-template appDataTableCell="permissionType" let-role>
-                <app-status-chip [value]="role.permission_type" [labelMap]="permissionTypeLabels()" />
+                <app-status-chip
+                  [value]="role.permission_type"
+                  [labelMap]="permissionTypeLabels()"
+                />
               </ng-template>
 
               <ng-template appDataTableCell="actions" let-role>
-                <span class="roles-list__action-buttons">
+                <!-- products-customers row convention: the row actions sit
+                     behind one Tagus .dot-btn overflow trigger. -->
+                <button
+                  type="button"
+                  mat-button
+                  class="dot-btn"
+                  [attr.data-testid]="'role-row-menu-' + role.id"
+                  [attr.aria-label]="'roles.list.actions' | translate"
+                  [matMenuTriggerFor]="roleActionsMenu"
+                >
+                  <i class="ri-more-2-fill" aria-hidden="true"></i>
+                </button>
+                <mat-menu
+                  #roleActionsMenu="matMenu"
+                  class="dotMenu two monthMenu"
+                  xPosition="before"
+                >
                   <a
                     *appHasPermission="rolesShowPermission"
                     [attr.data-testid]="'role-detail-' + role.id"
-                    mat-button
+                    mat-menu-item
+                    class="position-relative"
                     [routerLink]="['/roles', role.id]"
                   >
-                    {{ 'roles.actions.view' | translate }}
+                    <i class="ri-eye-line" aria-hidden="true"></i>
+                    <span>{{ 'roles.actions.view' | translate }}</span>
                   </a>
                   <a
                     *appHasPermission="rolesUpdatePermission"
                     [attr.data-testid]="'edit-role-' + role.id"
-                    mat-button
+                    mat-menu-item
+                    class="position-relative"
                     [routerLink]="['/roles', role.id, 'edit']"
                   >
-                    {{ 'roles.actions.edit' | translate }}
+                    <i class="ri-pencil-line" aria-hidden="true"></i>
+                    <span>{{ 'roles.actions.edit' | translate }}</span>
                   </a>
                   @if (role.id !== superAdminRoleId) {
                     <button
                       *appHasPermission="rolesDestroyPermission"
                       [attr.data-testid]="'delete-role-' + role.id"
-                      mat-button
-                      color="warn"
+                      mat-menu-item
+                      class="position-relative"
                       type="button"
                       (click)="confirmDelete(role)"
                     >
-                      {{ 'roles.actions.delete' | translate }}
+                      <i class="ri-delete-bin-line" aria-hidden="true"></i>
+                      <span>{{ 'roles.actions.delete' | translate }}</span>
                     </button>
                   }
-                </span>
+                </mat-menu>
               </ng-template>
             </app-data-table>
           } @else if (isFiltered()) {
@@ -150,57 +200,7 @@ type ListStatus = 'loading' | 'ready' | 'error';
             />
           }
         }
-      </div>
-    </section>
-  `,
-  styles: `
-    .roles-list__header {
-      display: flex;
-      align-items: flex-start;
-      justify-content: space-between;
-      gap: var(--app-space-4);
-      padding: var(--app-space-5) var(--app-space-6);
-      border-block-end: 1px solid var(--app-color-border);
-    }
-
-    h1 {
-      margin: 0;
-      font-size: 1.25rem;
-      font-weight: 700;
-    }
-
-    .roles-list__header p {
-      margin: 6px 0 0;
-    }
-
-    .roles-list__body {
-      display: grid;
-      gap: var(--app-space-5);
-    }
-
-    .roles-list__loading {
-      margin: 0;
-      padding: var(--app-space-8);
-      text-align: center;
-      color: var(--app-color-muted);
-    }
-
-    .roles-list__action-buttons {
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: flex-end;
-      gap: var(--app-space-2);
-    }
-
-    @media (max-width: 767px) {
-      .roles-list__header {
-        display: grid;
-      }
-
-      .roles-list__action-buttons {
-        justify-content: flex-start;
-      }
-    }
+    </app-entity-card>
   `,
 })
 export class RoleListComponent {
@@ -220,12 +220,14 @@ export class RoleListComponent {
   readonly rolesUpdatePermission = ROLES_UPDATE_PERMISSION;
   readonly rolesDestroyPermission = ROLES_DESTROY_PERMISSION;
   readonly superAdminRoleId = SUPER_ADMIN_ROLE_ID;
+  readonly sortableColumns = SORTABLE_COLUMNS;
 
   readonly query = signal<ListQuery>({});
   readonly status = signal<ListStatus>('loading');
   readonly page = signal<Paginated<Role> | null>(null);
   readonly errorMessage = signal('errors.generic');
 
+  readonly sortState = computed<DataTableSort | null>(() => this.query().sort ?? null);
   readonly filterQuery = computed<FilterBarQuery>(() => {
     const query = this.query();
     return { search: query.search };
@@ -278,7 +280,7 @@ export class RoleListComponent {
   }
 
   applyFilters(query: FilterBarQuery): void {
-    const search = stringValue(query['search']);
+    const search = stringQueryValue(query['search']);
     void this.router.navigate([], {
       relativeTo: this.route,
       queryParams: { search: search ?? null, page: 1 },
@@ -291,6 +293,24 @@ export class RoleListComponent {
     void this.router.navigate([], {
       relativeTo: this.route,
       queryParams: { page: event.page, per_page: event.per_page },
+      queryParamsHandling: 'merge',
+      replaceUrl: true,
+    });
+  }
+
+  /**
+   * Reflects the table's sort into the URL query (`sortBy`/`sortDirection`,
+   * cleared on the third header click). Sorting restarts at page 1; the params
+   * ride the list request forward-compatibly.
+   */
+  applySort(sort: DataTableSort | null): void {
+    void this.router.navigate([], {
+      relativeTo: this.route,
+      queryParams: {
+        sortBy: sort?.field ?? null,
+        sortDirection: sort?.direction ?? null,
+        page: 1,
+      },
       queryParamsHandling: 'merge',
       replaceUrl: true,
     });
@@ -341,11 +361,11 @@ export class RoleListComponent {
   private load(query: ListQuery): void {
     this.status.set('loading');
     this.rolesApi
-      .list({ page: query.page, per_page: query.per_page, search: query.search })
+      .list({ page: query.page, per_page: query.per_page, search: query.search, sort: query.sort })
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
         next: (page) => {
-          const nextPage = page ?? emptyPage(query);
+          const nextPage = page ?? emptyPaginated<Role>(query);
           if (this.recoverOutOfRangePage(nextPage)) {
             return;
           }
@@ -361,17 +381,12 @@ export class RoleListComponent {
   }
 
   private recoverOutOfRangePage(page: Paginated<Role>): boolean {
-    const currentQuery = this.query();
-    if (
-      this.recoveringPage ||
-      page.pagination.current_page <= page.pagination.last_page ||
-      !currentQuery.page
-    ) {
+    const targetPage = outOfRangePageParam(page, this.query().page);
+    if (this.recoveringPage || targetPage === undefined) {
       return false;
     }
 
     this.recoveringPage = true;
-    const targetPage = page.pagination.total === 0 ? null : Math.max(page.pagination.last_page, 1);
     void this.router.navigate([], {
       relativeTo: this.route,
       queryParams: { page: targetPage },
@@ -387,22 +402,4 @@ export class RoleListComponent {
     }
     return this.i18n.instant('roles.permissionType.custom');
   }
-}
-
-function stringValue(value: unknown): string | undefined {
-  return typeof value === 'string' && value.trim() ? value.trim() : undefined;
-}
-
-function emptyPage(query: ListQuery): Paginated<Role> {
-  return {
-    items: [],
-    pagination: {
-      total: 0,
-      per_page: query.per_page ?? 10,
-      current_page: query.page ?? 1,
-      last_page: 1,
-      from: null,
-      to: null,
-    },
-  };
 }

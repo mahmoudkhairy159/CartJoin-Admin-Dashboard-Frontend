@@ -6,6 +6,7 @@ describe('ThemeService', () => {
   beforeEach(() => {
     localStorage.clear();
     document.documentElement.className = '';
+    document.body.classList.remove('dark-theme');
     TestBed.configureTestingModule({});
   });
 
@@ -16,7 +17,8 @@ describe('ThemeService', () => {
     theme.update('sidebarHidden', true);
 
     expect(theme.state().appearance).toBe('dark');
-    expect(document.documentElement.classList.contains('app-theme-dark')).toBe(true);
+    // Tagus theme contract: dark mode is the body class, not an html class.
+    expect(document.body.classList.contains('dark-theme')).toBe(true);
     expect(localStorage.getItem('ui.theme')).toContain('sidebarHidden');
   });
 });
