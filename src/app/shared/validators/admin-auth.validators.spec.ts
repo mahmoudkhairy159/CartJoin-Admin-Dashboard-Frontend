@@ -9,6 +9,7 @@ import {
   adminPasswordValidators,
   adminPhoneValidators,
   loginIdentityValidators,
+  optionalAdminBirthDateValidators,
   optionalAdminUsernameValidators,
   recoveryCodeValidators,
   recoveryEmailValidators,
@@ -17,6 +18,22 @@ import {
 } from './admin-auth.validators';
 
 describe('admin auth validator bundles', () => {
+  it('accepts a blank birth date but rejects today or later', () => {
+    const birthDate = control('', optionalAdminBirthDateValidators());
+    expect(birthDate.valid).toBe(true);
+
+    const today = new Date().toISOString().slice(0, 10);
+    birthDate.setValue(today);
+    expect(birthDate.hasError('beforeToday')).toBe(true);
+
+    const future = new Date(Date.now() + 86_400_000).toISOString().slice(0, 10);
+    birthDate.setValue(future);
+    expect(birthDate.hasError('beforeToday')).toBe(true);
+
+    birthDate.setValue('1990-04-02');
+    expect(birthDate.valid).toBe(true);
+  });
+
   it('keeps login fields required only', () => {
     const identity = control('', loginIdentityValidators());
     identity.markAsTouched();

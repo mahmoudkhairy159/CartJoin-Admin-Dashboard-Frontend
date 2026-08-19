@@ -87,7 +87,29 @@ export function adminPhoneValidators() {
 }
 
 export function optionalAdminBirthDateValidators() {
-  return [];
+  return [beforeTodayValidator];
+}
+
+/**
+ * Mirrors the backend rule `nullable, date, before:today`. A blank value is valid — required-ness
+ * is the caller's job — but a supplied date must be strictly before today, matching the 422 the
+ * server would otherwise return on `birth_date`.
+ */
+function beforeTodayValidator(control: AbstractControl): ValidationErrors | null {
+  const value = control.value as string | null;
+  if (!value) {
+    return null;
+  }
+
+  const parsed = new Date(value);
+  if (Number.isNaN(parsed.getTime())) {
+    return { beforeToday: true };
+  }
+
+  const todayStart = new Date();
+  todayStart.setHours(0, 0, 0, 0);
+
+  return parsed.getTime() < todayStart.getTime() ? null : { beforeToday: true };
 }
 
 export function fcmTokenValidators() {

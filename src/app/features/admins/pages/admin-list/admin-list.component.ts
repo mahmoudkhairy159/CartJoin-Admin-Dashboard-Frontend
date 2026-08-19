@@ -70,7 +70,6 @@ type ListStatus = 'loading' | 'ready' | 'error';
     ErrorStateComponent,
     ExportButtonComponent,
     FilterBarComponent,
-    ImportDialogComponent,
     StatusChipComponent,
   ],
   template: `

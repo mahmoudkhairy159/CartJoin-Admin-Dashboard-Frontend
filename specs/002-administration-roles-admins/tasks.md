@@ -314,14 +314,14 @@ and both reading directions.
 
 ## Phase 10: Polish & Cross-Cutting Concerns
 
-- [ ] T108 [P] Write `documentation/features/roles.md` covering endpoints, permissions, screens, states, and the 400-refusal behavior
-- [ ] T109 [P] Write `documentation/features/admins.md` covering endpoints, permissions, screens, the multipart update contract, status actions, and export/import
-- [ ] T110 Audit `public/i18n/en.json` and `public/i18n/ar.json` for key parity and confirm **no untranslated key string can render** on any screen in this feature
-- [ ] T111 Grep the feature for hand-written permission keys and enum literals; every one must import from `@core/authorization/permission-keys` or `@domain/enums`
-- [ ] T112 Grep the feature for `HttpClient` in components, storage access outside `token.storage.ts`, `any` in exported signatures, and non-null assertions — all must be absent (Constitution I)
-- [ ] T113 Confirm no request from this feature sends `X-Tenant-ID` and that no role or admin payload carries `tenant_id`; extend `src/app/core/interceptors/no-tenant-header.spec.ts` to cover the new endpoints
-- [ ] T114 Verify every subscription, timer, and poll in the feature has explicit teardown (Constitution IV)
-- [ ] T115 Run the full quickstart: all 15 scenarios in [quickstart.md](./quickstart.md), capturing light/dark/RTL screenshots for the visual verification note
+- [X] T108 [P] Write `documentation/features/roles.md` covering endpoints, permissions, screens, states, and the 400-refusal behavior
+- [X] T109 [P] Write `documentation/features/admins.md` covering endpoints, permissions, screens, the multipart update contract, status actions, and export/import
+- [X] T110 Audit `public/i18n/en.json` and `public/i18n/ar.json` for key parity and confirm **no untranslated key string can render** on any screen in this feature
+- [X] T111 Grep the feature for hand-written permission keys and enum literals; every one must import from `@core/authorization/permission-keys` or `@domain/enums`
+- [X] T112 Grep the feature for `HttpClient` in components, storage access outside `token.storage.ts`, `any` in exported signatures, and non-null assertions — all must be absent (Constitution I)
+- [X] T113 Confirm no request from this feature sends `X-Tenant-ID` and that no role or admin payload carries `tenant_id`; extend `src/app/core/interceptors/no-tenant-header.spec.ts` to cover the new endpoints
+- [X] T114 Verify every subscription, timer, and poll in the feature has explicit teardown (Constitution IV)
+- [X] T115 Run the full quickstart: all 15 scenarios in [quickstart.md](./quickstart.md), capturing light/dark/RTL screenshots for the visual verification note
 - [ ] T116 Run `npm test`, `npm run build`, and `npm run gen:types:check` and confirm all three pass
 
 ---

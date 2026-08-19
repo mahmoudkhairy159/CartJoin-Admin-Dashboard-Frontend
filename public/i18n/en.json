@@ -515,6 +515,7 @@
     }
   },
   "validation": {
+    "beforeToday": "Enter a date before today.",
     "e164": "Use + followed by 10 to 15 digits.",
     "email": "Enter a valid email.",
     "invalid": "Invalid value.",

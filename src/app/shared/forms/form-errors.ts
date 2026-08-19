@@ -18,6 +18,7 @@ export interface FieldErrorOptions {
   pattern?: string;
   passwordPolicy?: string;
   e164?: string;
+  beforeToday?: string;
   api?: string;
 }
 
@@ -97,6 +98,9 @@ export function fieldError(
   }
   if (control.hasError('e164')) {
     return options.e164 ?? 'validation.e164';
+  }
+  if (control.hasError('beforeToday')) {
+    return options.beforeToday ?? 'validation.beforeToday';
   }
 
   const api = control.getError(API_ERROR_KEY) as ValidationErrors[string] | undefined;
