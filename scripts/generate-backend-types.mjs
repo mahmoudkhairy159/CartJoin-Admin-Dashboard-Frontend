@@ -12,11 +12,12 @@
  * `vendor_acl.php` belong to guards this dashboard does not target.
  *
  * Usage:
- *   node scripts/generate-backend-types.mjs [--backend <path>] [--check]
+ *   node scripts/generate-backend-types.mjs [--check]
  *
- *   --backend <path>  Backend repo root. Defaults to $BACKEND_REPO_PATH, then to the
- *                     in-repo ./Laravel-Multitenancy-Ecommerce-Single-DB, then to
- *                     ../Laravel-Multitenancy-Ecommerce-Single-DB
+ * Backend root is always the in-repo checkout:
+ *   ./Laravel-Multitenancy-Ecommerce-Single-DB
+ * There is no --backend flag, no BACKEND_REPO_PATH, and no sibling-folder fallback.
+ *
  *   --check           Verify committed output matches the backend; exit 1 on drift.
  *                     Writes nothing. Use this in CI.
  *
@@ -35,20 +36,8 @@ const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 
 const argv = process.argv.slice(2);
 const CHECK = argv.includes('--check');
-const backendArg = argv.indexOf('--backend');
 const BACKEND_DIR_NAME = 'Laravel-Multitenancy-Ecommerce-Single-DB';
-
-// The reference checkout normally lives inside this repo (git-ignored); fall back to a
-// sibling checkout for setups that keep it one level up.
-function defaultBackendPath() {
-  if (process.env.BACKEND_REPO_PATH) return process.env.BACKEND_REPO_PATH;
-  const inRepo = join(ROOT, BACKEND_DIR_NAME);
-  return existsSync(join(inRepo, 'Modules')) ? inRepo : join(ROOT, '..', BACKEND_DIR_NAME);
-}
-
-const BACKEND = resolve(
-  backendArg !== -1 && argv[backendArg + 1] ? argv[backendArg + 1] : defaultBackendPath(),
-);
+const BACKEND = join(ROOT, BACKEND_DIR_NAME);
 
 const MODULES_DIR = join(BACKEND, 'Modules');
 const ENUM_OUT = join(ROOT, 'src', 'app', 'domain', 'enums');
@@ -74,7 +63,7 @@ function listModules() {
   if (!existsSync(MODULES_DIR)) {
     fail(
       `Backend not found at ${BACKEND}\n` +
-        `       Pass --backend <path> or set BACKEND_REPO_PATH.`,
+        `       Place the Laravel checkout at ./${BACKEND_DIR_NAME} (git-ignored).`,
     );
   }
   return readdirSync(MODULES_DIR, { withFileTypes: true })
@@ -341,7 +330,7 @@ function flush() {
 const modules = listModules();
 
 const enums = collectEnums(modules);
-if (enums.length === 0) fail('No backed enums found. Is --backend pointing at the repo root?');
+if (enums.length === 0) fail('No backed enums found. Is Laravel-Multitenancy-Ecommerce-Single-DB checked out in this repo?');
 
 const collisions = resolveSymbols(enums);
 for (const e of enums) stage(join(ENUM_OUT, `${fileNameFor(e)}.ts`), emitEnum(e));

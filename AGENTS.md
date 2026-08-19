@@ -18,10 +18,15 @@ never commit them.
 
 | Reference | Path | Role |
 |---|---|---|
-| **Backend (Laravel)** | `Laravel-Multitenancy-Ecommerce-Single-DB/` | **The API contract.** Every endpoint, payload, field name, status code, enum, and permission key. |
+| **Backend (Laravel)** | `Laravel-Multitenancy-Ecommerce-Single-DB/` | **The only API contract.** Every endpoint, payload, field name, status code, enum, and permission key. No other clone, sibling path, or memory. |
 | **Tagus template** | `/tagus` | **The only design system.** Layout, SCSS tokens, cards, tables, forms, dialogs, dark mode, RTL. Nothing else. |
 
-### Rule 1 — Read the backend before writing any API-facing code
+### Rule 1 — The only backend is `Laravel-Multitenancy-Ecommerce-Single-DB/`
+
+That in-repo checkout (git-ignored, read-only) is the **sole** API source of truth. Do not read a
+sibling clone (`../Laravel-Multitenancy-Ecommerce-Single-DB`), do not follow `--backend` /
+`BACKEND_REPO_PATH` to some other tree, and do not invent endpoints from memory or from this
+frontend's prose.
 
 Before you write a service, a model, a payload, a filter, or an error path, open the module:
 
@@ -35,13 +40,15 @@ Laravel-Multitenancy-Ecommerce-Single-DB/Modules/<Name>/
   config/acl.php                       # permission keys — codegen input
 ```
 
-Also available: `Laravel-Multitenancy-Ecommerce-Single-DB/documentation/postman/Admin APIs.postman_collection.json`
-(58 folders, 377 requests) for feature grouping.
+Also available inside **that same folder**:
+`Laravel-Multitenancy-Ecommerce-Single-DB/documentation/postman/Admin APIs.postman_collection.json`
+(58 folders, 377 requests) for feature grouping — grouping only, not the contract.
 
-**Never invent backend behavior.** If it is not in a route file or the Admin collection, it does
-not exist — record it as an open question in `documentation/frontend-implementation-plan.md` §14
-instead of guessing. The backend's prose docs are wrong on four verified points (C1–C4 in
-`CLAUDE.md`); trust source over docs.
+**Never invent backend behavior.** If it is not in a route file or controller under
+`Laravel-Multitenancy-Ecommerce-Single-DB/`, it does not exist — record it as an open question in
+`documentation/frontend-implementation-plan.md` §14 instead of guessing. That checkout's prose
+docs are wrong on four verified points (C1–C4 in `CLAUDE.md`); trust its source files over its
+docs.
 
 ### Rule 2 — Design comes only from Tagus
 
@@ -106,7 +113,7 @@ pagination, permissions, export modes, presigned uploads), and the stack details
 9. **Components never call `HttpClient` directly.** Go through a feature API service extending
    `CrudApiService<T>`.
 10. **Never touch tokens or storage outside `core/auth/token.storage.ts`.**
-11. **Read the backend module before writing the frontend feature.** (Rule 1 above.)
+11. **Read only `Laravel-Multitenancy-Ecommerce-Single-DB/` before writing the frontend feature.** (Rule 1 above.)
 12. **Design only from Tagus.** (Rule 2 above.) No other visual source.
 13. **Verify the route file** — resource shapes are irregular (module prefixes like
     `/category/categories`, `/product/products`, `/area/*`; PATCH vs PUT toggles; oversight
@@ -122,10 +129,11 @@ npm run gen:types
 npm run gen:types:check
 ```
 
-`scripts/generate-backend-types.mjs` reads the backend reference (in-repo by default; override with
-`--backend <path>` or `BACKEND_REPO_PATH`) and emits `src/app/domain/enums/*.ts` (129 enums) and
+`scripts/generate-backend-types.mjs` reads **only**
+`Laravel-Multitenancy-Ecommerce-Single-DB/` and emits `src/app/domain/enums/*.ts` (129 enums) and
 `src/app/core/authorization/permission-keys.ts` (223 keys). **Committed; never hand-edit.** Re-run
-after any backend change.
+after any change in that checkout. If the folder is missing, clone/copy the backend there — do
+not point codegen at another path.
 
 ## Commands
 

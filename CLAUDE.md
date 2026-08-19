@@ -43,18 +43,19 @@ documentation files that were not requested or planned.
 
 ## External sources of truth
 
-Both references now live **inside this repository** (git-ignored, never committed). Read them
-directly with the file tools — no `../` hops, no guessing.
+Both references live **inside this repository** (git-ignored, never committed). Read them
+directly with the file tools. There is **no** sibling backend (`../Laravel-…`), no other clone,
+and no guessing.
 
 | Source | Location | Use for |
 |---|---|---|
-| **Backend repo** | `Laravel-Multitenancy-Ecommerce-Single-DB/` | **The API contract — every endpoint, payload, and behavior** |
+| **Backend (only)** | `Laravel-Multitenancy-Ecommerce-Single-DB/` | **The only API contract — every endpoint, payload, and behavior** |
 | **Route files** | `Laravel-Multitenancy-Ecommerce-Single-DB/Modules/<Name>/routes/admin-api.php` | **Ground truth — beats every doc** |
-| Controllers / Resources | `.../Modules/<Name>/App/Http/{Controllers,Resources}/**` | Exact response shape and field names |
-| Requests (validation) | `.../Modules/<Name>/App/Http/Requests/**` | Payload keys, required fields, 422 field names |
-| Admin Postman collection | `.../documentation/postman/Admin APIs.postman_collection.json` | Feature grouping (58 folders, 377 requests) |
-| Enums | `.../Modules/*/App/Enums/*.php` | Codegen input — never transcribe by hand |
-| ACL keys | `.../Modules/*/config/acl.php` | Codegen input (223 keys) |
+| Controllers / Resources | `Laravel-Multitenancy-Ecommerce-Single-DB/Modules/<Name>/App/Http/{Controllers,Resources}/**` | Exact response shape and field names |
+| Requests (validation) | `Laravel-Multitenancy-Ecommerce-Single-DB/Modules/<Name>/App/Http/Requests/**` | Payload keys, required fields, 422 field names |
+| Admin Postman collection | `Laravel-Multitenancy-Ecommerce-Single-DB/documentation/postman/Admin APIs.postman_collection.json` | Feature grouping only (58 folders, 377 requests) |
+| Enums | `Laravel-Multitenancy-Ecommerce-Single-DB/Modules/*/App/Enums/*.php` | Codegen input — never transcribe by hand |
+| ACL keys | `Laravel-Multitenancy-Ecommerce-Single-DB/Modules/*/config/acl.php` | Codegen input (223 keys) |
 | **Tagus template** | `/tagus` | **The only design system** — layout, SCSS tokens, component markup |
 | Tagus rendered demo | `/tagus/documentation/` | Built CSS/JS to inspect final visual output |
 
@@ -68,8 +69,8 @@ directly with the file tools — no `../` hops, no guessing.
   **only** design source. Do not invent a look and do not copy another template.
 
 **Never invent backend behavior.** If an endpoint, field, status code, enum value, or permission
-key is not in a route file or the Admin collection, it does not exist. Record it as an open
-question in the plan's §14 rather than guessing.
+key is not under `Laravel-Multitenancy-Ecommerce-Single-DB/`, it does not exist. Record it as an
+open question in the plan's §14 rather than guessing. Do not consult another checkout.
 
 **Never invent visual design.** If a screen or component exists in Tagus, port it. If there is no
 exact equivalent, **compose from Tagus primitives** (cards, tables, forms, dialogs, chips, tabs,
@@ -113,9 +114,9 @@ Verified by reading source. **Follow this table, not `api-reference.md`.**
 9. **Components never call `HttpClient` directly.** Everything goes through a feature API service
    extending `CrudApiService<T>`, mirroring the backend's Controller → Service → Repository split.
 10. **Never touch tokens or storage outside `core/auth/token.storage.ts`.**
-11. **Read the backend before you write the frontend.** Every feature starts by reading
-    `Laravel-Multitenancy-Ecommerce-Single-DB/Modules/<Name>/` — route file, controller, resource,
-    form request. Never write an API service from a doc, a memory, or an inference.
+11. **Read only `Laravel-Multitenancy-Ecommerce-Single-DB/` before you write the frontend.** Every
+    feature starts in `Modules/<Name>/` there — route file, controller, resource, form request.
+    Never write an API service from a doc, a memory, another clone, or an inference.
 12. **Design only from Tagus.** Layout, spacing, colors, cards, tables, forms, dialogs, and
     dark/RTL behavior come **only** from `/tagus`. Find the closest template screen (or compose
     from Tagus primitives) and port it before writing markup or SCSS. No other visual source.
@@ -131,9 +132,9 @@ npm run gen:types          # regenerate
 npm run gen:types:check    # CI drift gate
 ```
 
-`scripts/generate-backend-types.mjs` reads the backend repo (path via `--backend` or
-`BACKEND_REPO_PATH`, defaulting to the in-repo `Laravel-Multitenancy-Ecommerce-Single-DB/` and
-falling back to `../Laravel-Multitenancy-Ecommerce-Single-DB`) and emits:
+`scripts/generate-backend-types.mjs` reads **only** the in-repo
+`Laravel-Multitenancy-Ecommerce-Single-DB/` checkout (no `--backend` override, no sibling
+fallback) and emits:
 
 - `src/app/domain/enums/*.ts` — 129 enums, each with a const object, value union, label map, and
   type guard, preserving int vs string backing
