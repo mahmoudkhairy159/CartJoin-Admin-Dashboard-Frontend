@@ -55,8 +55,8 @@ directly with the file tools — no `../` hops, no guessing.
 | Admin Postman collection | `.../documentation/postman/Admin APIs.postman_collection.json` | Feature grouping (58 folders, 377 requests) |
 | Enums | `.../Modules/*/App/Enums/*.php` | Codegen input — never transcribe by hand |
 | ACL keys | `.../Modules/*/config/acl.php` | Codegen input (223 keys) |
-| **Tagus template** | `tagus-angular-material-design-admin-dashboard-template/tagus/` | **The design/theme reference — layout, SCSS tokens, component markup** |
-| Tagus rendered demo | `tagus-angular-material-design-admin-dashboard-template/documentation/` | Built CSS/JS to inspect final visual output |
+| **Tagus template** | `/tagus` | **The only design system** — layout, SCSS tokens, component markup |
+| Tagus rendered demo | `/tagus/documentation/` | Built CSS/JS to inspect final visual output |
 
 **These two directories are mandatory reading, not optional context.**
 
@@ -64,16 +64,17 @@ directly with the file tools — no `../` hops, no guessing.
   case — open the relevant module under `Laravel-Multitenancy-Ecommerce-Single-DB/Modules/` and
   read the route file, controller, resource, and form request. Do this *first*, every time.
 - **Before implementing any UI** — a page, layout, card, table, form, dialog, or theme token —
-  open the matching screen under `tagus-angular-material-design-admin-dashboard-template/tagus/src/`
-  and port its structure and SCSS. Do not invent a look; match Tagus.
+  open the matching screen under `/tagus/src/` and port its structure and SCSS. Tagus is the
+  **only** design source. Do not invent a look and do not copy another template.
 
 **Never invent backend behavior.** If an endpoint, field, status code, enum value, or permission
 key is not in a route file or the Admin collection, it does not exist. Record it as an open
 question in the plan's §14 rather than guessing.
 
-**Never invent visual design.** If a screen or component exists in Tagus, port it. Only design
-from scratch when Tagus has no equivalent — and then reuse Tagus's tokens, spacing, and card
-conventions so it still reads as the same system.
+**Never invent visual design.** If a screen or component exists in Tagus, port it. If there is no
+exact equivalent, **compose from Tagus primitives** (cards, tables, forms, dialogs, chips, tabs,
+charts, tokens). Do not design from scratch, do not introduce a second design language, and do
+not fall back to stock Angular Material, Tailwind, or generic admin UI.
 
 Neither directory is ever edited. They are read-only references and are listed in `.gitignore`
 (the Tagus source must not be committed — see [licensing](#tagus-template-usage) — and the backend
@@ -115,9 +116,9 @@ Verified by reading source. **Follow this table, not `api-reference.md`.**
 11. **Read the backend before you write the frontend.** Every feature starts by reading
     `Laravel-Multitenancy-Ecommerce-Single-DB/Modules/<Name>/` — route file, controller, resource,
     form request. Never write an API service from a doc, a memory, or an inference.
-12. **Build every screen against Tagus.** Layout, spacing, colors, cards, tables, forms, dialogs,
-    and dark/RTL behavior come from `tagus-angular-material-design-admin-dashboard-template/tagus/`.
-    Find the closest template screen and port it before writing custom markup or SCSS.
+12. **Design only from Tagus.** Layout, spacing, colors, cards, tables, forms, dialogs, and
+    dark/RTL behavior come **only** from `/tagus`. Find the closest template screen (or compose
+    from Tagus primitives) and port it before writing markup or SCSS. No other visual source.
 13. **Verify the route file before building a feature.** Resource shapes are irregular: Categories
     and Products sit under module prefixes (`/category/categories`, `/product/products`), Geo under
     `/area/*`; some resources use PATCH for `toggle-is-active` while Tenants/Vendors use PUT;
@@ -264,17 +265,18 @@ Do not run build or dev-server commands unless explicitly asked.
 
 ## Tagus template usage
 
-**Location:** `tagus-angular-material-design-admin-dashboard-template/tagus/` (source) and
-`.../documentation/` (rendered demo build).
+**Location:** `/tagus` (source) and `/tagus/documentation/` (rendered demo build).
 
-Tagus is **the** visual and UX reference for layout, sidebar/header behavior, cards, tables, forms,
-charts, modals, the theme customizer, and RTL. It is **Angular 20 + zone.js + Material 20 + SCSS +
-Karma** — incompatible with this project's stack.
+Tagus is the **only** visual and UX source — layout, sidebar/header, cards, tables, forms, charts,
+modals, theme customizer, dark mode, and RTL. Do not use any other admin template, design kit, or
+invented chrome. It is **Angular 20 + zone.js + Material 20 + SCSS + Karma** — incompatible with
+this project's stack; port the look, not the runtime.
 
-**Every UI task starts here.** Locate the closest screen or component under
-`.../tagus/src/app/` (and its SCSS), read it, then port it. Useful anchors:
+**Every UI task starts here.** Locate the closest screen or component under `/tagus/src/app/`
+(and its SCSS), read it, then port it. If nothing matches 1:1, assemble the screen from Tagus
+pieces listed below. Useful anchors:
 
-| Need | Where in the template (`.../tagus/src/`) |
+| Need | Where in the template (`/tagus/src/`) |
 |---|---|
 | Global theme, dark mode, RTL | `styles.scss` + partials `_sidebar.scss`, `_form.scss`, `_ui-kit.scss`, `_utilities.scss` |
 | Shell: sidebar, header, footer, breadcrumbs | `app/common/` |
@@ -290,11 +292,15 @@ Karma** — incompatible with this project's stack.
 **Port the design, rewrite the behavior.** Copy SCSS tokens, markup structure, and component
 patterns in as first-party code; re-implement stateful logic with signals. Rebuild the sidebar
 data-driven from `NavItem[]` with permission filtering rather than hand-writing the template's
-~900 lines of nav markup.
+~900 lines of nav markup. Keep Tagus table/form *appearance*; keep our server-side paging and
+API behavior.
+
+**Forbidden for UI:** designing from scratch; a second palette/type scale/radius/shadow system;
+stock Material look that is not how Tagus uses Material; copying another ThemeForest/admin kit.
 
 **Licensing (ThemeForest Regular License):**
 - ✅ Port markup/SCSS/patterns into this application as first-party code.
-- ❌ Do **not** commit the `tagus-angular-material-design-admin-dashboard-template/` folder — it is
+- ❌ Do **not** commit the `/tagus/` folder — it is
   git-ignored and must stay that way; do not publish the template source.
 - ❌ Do not copy demo photography or demo content into production.
 - ⚠️ Confirm the exact license variant before this repo is made public (plan OPEN-7 — the one live
@@ -319,6 +325,7 @@ service **with path and verbs verified against the module's route file**; list s
 server-side paging/filtering and empty/loading/error states; cross-tenant lists showing an owning-
 tenant column; reactive form with 422 field mapping and unsaved-changes guard; destructive actions
 behind a confirm dialog; every action gated by `*appHasPermission` with a **generated** key; enums
-rendered from **generated** maps; export wired with the **correct mode** (async vs sync); verified
-in light + dark + RTL on mobile and desktop; unit tests for the service and component tests for
-list and form; `documentation/features/<name>.md` written; no `X-Tenant-ID` anywhere.
+rendered from **generated** maps; export wired with the **correct mode** (async vs sync); UI
+**ported only from Tagus**; verified in light + dark + RTL on mobile and desktop; unit tests for
+the service and component tests for list and form; `documentation/features/<name>.md` written;
+no `X-Tenant-ID` anywhere.

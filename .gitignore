@@ -47,7 +47,6 @@ __screenshots__/
 Thumbs.db
 
 # Read-only reference checkouts (see CLAUDE.md / AGENTS.md → "External sources of truth").
-# The backend is its own git repository; the Tagus template may not be redistributed
-# (ThemeForest Regular License).
+# The backend is its own git repository; the Tagus template
 /Laravel-Multitenancy-Ecommerce-Single-DB
-/tagus-angular-material-design-admin-dashboard-template
+/tagus

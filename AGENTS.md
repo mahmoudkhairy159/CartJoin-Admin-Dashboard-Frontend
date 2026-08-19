@@ -19,7 +19,7 @@ never commit them.
 | Reference | Path | Role |
 |---|---|---|
 | **Backend (Laravel)** | `Laravel-Multitenancy-Ecommerce-Single-DB/` | **The API contract.** Every endpoint, payload, field name, status code, enum, and permission key. |
-| **Tagus template** | `tagus-angular-material-design-admin-dashboard-template/tagus/` | **The design system / theme.** Layout, SCSS tokens, cards, tables, forms, dialogs, dark mode, RTL. |
+| **Tagus template** | `/tagus` | **The only design system.** Layout, SCSS tokens, cards, tables, forms, dialogs, dark mode, RTL. Nothing else. |
 
 ### Rule 1 — Read the backend before writing any API-facing code
 
@@ -43,11 +43,21 @@ not exist — record it as an open question in `documentation/frontend-implement
 instead of guessing. The backend's prose docs are wrong on four verified points (C1–C4 in
 `CLAUDE.md`); trust source over docs.
 
-### Rule 2 — Build every screen against Tagus
+### Rule 2 — Design comes only from Tagus
 
-Before you write markup or SCSS, find the closest screen in the template and port it:
+Tagus is the **sole** visual and UX source. Do not invent a look, do not pull from other admin
+templates, Material defaults, Tailwind, or generic “dashboard” aesthetics. If it is not in Tagus,
+it is not the design.
 
-| Need | Where (`tagus-angular-material-design-admin-dashboard-template/tagus/src/`) |
+Before you write markup or SCSS:
+
+1. Open `/tagus/src/` and find the closest screen (or compose from the closest Tagus primitives:
+   card, table, form, dialog, chip, tab, chart).
+2. Port its structure, spacing, tokens, and SCSS.
+3. Rewrite only the behavior (signals, API, permissions). Demo tables in Tagus are client-side —
+   keep **server-side** paging from our API; keep the Tagus look.
+
+| Need | Where (`/tagus/src/`) |
 |---|---|
 | Theme, dark mode, RTL | `styles.scss`, `_sidebar.scss`, `_form.scss`, `_ui-kit.scss`, `_utilities.scss` |
 | Sidebar / header / footer / breadcrumbs | `app/common/` |
@@ -65,8 +75,9 @@ with this stack. Copy tokens, markup structure, and patterns as first-party code
 state with signals. Build the sidebar data-driven from `NavItem[]` with permission filtering, not
 from the template's ~900 lines of hand-written nav markup.
 
-**Never invent visual design.** Design from scratch only where Tagus has no equivalent, and then
-reuse its tokens, spacing, and card conventions.
+**No equivalent screen is not a license to invent.** Combine existing Tagus layouts and components
+until the feature fits. Do not introduce new palettes, type scales, radii, shadows, or layout
+conventions.
 
 **Licensing (ThemeForest Regular License):** porting markup/SCSS into this app is fine; committing
 or publishing the template source is not, and neither is shipping its demo photography or copy.
@@ -96,7 +107,7 @@ pagination, permissions, export modes, presigned uploads), and the stack details
    `CrudApiService<T>`.
 10. **Never touch tokens or storage outside `core/auth/token.storage.ts`.**
 11. **Read the backend module before writing the frontend feature.** (Rule 1 above.)
-12. **Build the screen against Tagus.** (Rule 2 above.)
+12. **Design only from Tagus.** (Rule 2 above.) No other visual source.
 13. **Verify the route file** — resource shapes are irregular (module prefixes like
     `/category/categories`, `/product/products`, `/area/*`; PATCH vs PUT toggles; oversight
     resources are index + show only).
@@ -136,8 +147,9 @@ global Bun preference. Do not run build or dev-server commands unless explicitly
 ## Definition of done
 
 See `documentation/frontend-implementation-plan.md` §15 and the summary in `CLAUDE.md`. Every
-feature needs: paths and verbs **verified against the module's route file**; a UI **ported from
-Tagus**; server-side paging/filtering with empty/loading/error states; 422 field mapping; actions
-gated by `*appHasPermission` with generated keys; enums from generated maps; the correct export
+feature needs: paths and verbs **verified against the module's route file**; a UI **ported only
+from Tagus** (no invented chrome); server-side paging/filtering with empty/loading/error states;
+422 field mapping; actions gated by `*appHasPermission` with generated keys; enums from generated
+maps; the correct export
 mode (async vs sync); verified in light + dark + RTL on mobile and desktop; unit and component
 tests; `documentation/features/<name>.md`; and no `X-Tenant-ID` anywhere.

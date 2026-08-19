@@ -13,7 +13,7 @@ Suggested short name: `administration-roles-admins`.
 5. `/speckit-analyze` — cross-check spec / plan / tasks / constitution. Fix drift before coding.
 6. `/speckit-implement` — execute `tasks.md`. Mark tasks `[X]` as they land.
 
-Do not skip to implement. Do not create extra docs beyond `documentation/features/admins.md` and `documentation/features/roles.md` (plan §13). Do not edit `Laravel-Multitenancy-Ecommerce-Single-DB/` or `tagus-angular-material-design-admin-dashboard-template/` — both are git-ignored read-only references.
+Do not skip to implement. Do not create extra docs beyond `documentation/features/admins.md` and `documentation/features/roles.md` (plan §13). Do not edit `Laravel-Multitenancy-Ecommerce-Single-DB/` or `/tagus/` — both are git-ignored read-only references.
 
 ---
 
@@ -105,7 +105,7 @@ Platform operators cannot manage the rest of the marketplace until they can mana
 | Module doc (business rules; verify vs source) | `Laravel-Multitenancy-Ecommerce-Single-DB/documentation/modules/admin.md` |
 | Postman grouping | `Laravel-Multitenancy-Ecommerce-Single-DB/documentation/postman/Admin APIs.postman_collection.json` folders **Permissions & Roles** and **Admins** |
 | Frontend plan feature docs | `documentation/` (this app) |
-| Design | `tagus-angular-material-design-admin-dashboard-template/tagus/src/` |
+| Design | `/tagus/src/` |
 
 **Never invent an endpoint, field, status, or permission key.** If it is not in the Admin route file or the Admin Postman collection, it does not exist — record an open question instead.
 

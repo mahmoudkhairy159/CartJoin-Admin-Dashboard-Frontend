@@ -425,5 +425,5 @@ cleanly — US4 and US6 both touch `admin-list.component.ts`, so sequence those 
 - Do not run `ng serve` or `ng build` unless asked; targeted `ng test --filter <pattern>` during
   implementation is expected
 - Never edit `Laravel-Multitenancy-Ecommerce-Single-DB/` or
-  `tagus-angular-material-design-admin-dashboard-template/` — both are read-only references
+  `/tagus/` — both are read-only references
 - Accepted test gap: this feature ships no automated integration/E2E layer because its navigation and permission-gating flows are provable at component level; manual quickstart run T115 is the compensating check

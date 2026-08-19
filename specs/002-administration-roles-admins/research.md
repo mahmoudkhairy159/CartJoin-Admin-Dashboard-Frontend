@@ -426,7 +426,7 @@ Confirmed present and reused as-is — no reimplementation:
 
 **Decision**: Port from these specific template files rather than inventing markup.
 
-| Screen | Tagus source under `tagus-angular-material-design-admin-dashboard-template/tagus/src/app/` |
+| Screen | Tagus source under `/tagus/src/app/` |
 |---|---|
 | Table chrome, `tagus-card`, header + overflow menu | `tables/data-table/` |
 | List row with avatar + title + subtitle | `pages/ecommerce-page/products-customers/` |
