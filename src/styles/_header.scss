@@ -83,6 +83,11 @@
                 padding: 0 20px 2px 20px;
                 color: var(--blackColor);
                 outline: 0 !important;
+                // Tagus strips the native outline; keep a visible keyboard
+                // focus ring that survives the dark surface.
+                &:focus-visible {
+                    box-shadow: 0 0 0 2px var(--heraBlueColor);
+                }
                 border-radius: 30px;
                 height: 45px;
                 width: 100%;
