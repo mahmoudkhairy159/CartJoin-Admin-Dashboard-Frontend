@@ -4,7 +4,6 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import {
   NonNullableFormBuilder,
   ReactiveFormsModule,
-  ValidatorFn,
   Validators,
 } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
@@ -45,6 +44,11 @@ import {
 } from '@shared/validators/admin-auth.validators';
 import { RolesApiService } from '@features/roles/services/roles-api.service';
 import { AdminCreatePayload, AdminUpdatePayload } from '../../models/admin-payload.model';
+import {
+  optionalAdminPasswordValidators,
+  toAdminCreatePayload,
+  toAdminUpdatePayload,
+} from './admin-form-payload';
 import { AdminsApiService } from '../../services/admins-api.service';
 
 const ADMINS_CREATE_PERMISSION = 'admins.create' satisfies PermissionKey;
@@ -264,7 +268,7 @@ export class AdminFormComponent implements CanLeaveWithUnsavedChanges {
       this.form.controls.password.setValidators(
         changesPassword
           ? adminPasswordValidators('password_confirmation')
-          : optionalPasswordValidators(),
+          : optionalAdminPasswordValidators(),
       );
       this.form.controls.password_confirmation.setValidators(
         changesPassword ? adminPasswordConfirmationValidators() : [],
@@ -300,54 +304,11 @@ export class AdminFormComponent implements CanLeaveWithUnsavedChanges {
   }
 
   private toCreatePayload(): AdminCreatePayload {
-    const value = this.form.getRawValue();
-    const payload: AdminCreatePayload = {
-      name: value.name,
-      email: value.email,
-      phone: value.phone,
-      birth_date: normalizeOptionalText(value.birth_date),
-      is_active: value.is_active,
-      blocked: value.blocked,
-      role_id: value.role_id ?? 0,
-      password: value.password,
-      password_confirmation: value.password_confirmation,
-    };
-    const username = value.username.trim();
-    if (username) {
-      payload.username = username;
-    }
-    const image = this.avatarFile();
-    if (image) {
-      payload.image = image;
-    }
-    return payload;
+    return toAdminCreatePayload(this.form.getRawValue(), this.avatarFile());
   }
 
   private toUpdatePayload(): AdminUpdatePayload {
-    const value = this.form.getRawValue();
-    // Do not replicate the self-security-field privilege rule client-side: whether the actor may
-    // change their own role, active state, or blocked state depends on server-only grant state.
-    // Per FR-005, the form submits and renders the server's localized refusal message inline.
-    const payload: AdminUpdatePayload = {
-      name: value.name,
-      email: value.email,
-      phone: value.phone,
-      birth_date: normalizeOptionalText(value.birth_date),
-      is_active: value.is_active,
-      blocked: value.blocked,
-      role_id: value.role_id ?? 0,
-    };
-    const password = value.password.trim();
-    const confirmation = value.password_confirmation.trim();
-    if (password || confirmation) {
-      payload.password = value.password;
-      payload.password_confirmation = value.password_confirmation;
-    }
-    const image = this.avatarFile();
-    if (image) {
-      payload.image = image;
-    }
-    return payload;
+    return toAdminUpdatePayload(this.form.getRawValue(), this.avatarFile());
   }
 }
 
@@ -357,28 +318,4 @@ function numericId(value: string | null): number | null {
   }
   const parsed = Number(value);
   return Number.isInteger(parsed) && parsed > 0 ? parsed : null;
-}
-
-function normalizeOptionalText(value: string | null | undefined): string | null {
-  const trimmed = value?.trim();
-  return trimmed ? trimmed : null;
-}
-
-function optionalPasswordValidators(): ValidatorFn[] {
-  const validators = adminPasswordValidators('password_confirmation').filter(
-    (validator) => validator !== Validators.required,
-  );
-
-  return [
-    (control) => {
-      if (!String(control.value ?? '').trim()) {
-        return null;
-      }
-
-      return validators.reduce(
-        (errors, validator) => ({ ...errors, ...(validator(control) ?? {}) }),
-        null as ReturnType<ValidatorFn>,
-      );
-    },
-  ];
 }

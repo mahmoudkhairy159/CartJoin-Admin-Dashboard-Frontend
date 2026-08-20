@@ -1,4 +1,3 @@
-import { formatDate } from '@angular/common';
 import { ChangeDetectionStrategy, Component, DestroyRef, LOCALE_ID, computed, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { MatButtonModule } from '@angular/material/button';
@@ -57,6 +56,12 @@ import {
   zeroOrOneQueryValue,
 } from '@shared/utils/list-query';
 import { ListPageController } from '@shared/utils/list-page';
+import {
+  adminActiveLabels,
+  adminBlockedLabels,
+  buildAdminColumns,
+  buildAdminFilterDefinitions,
+} from './admin-list-view';
 import { AdminsApiService } from '../../services/admins-api.service';
 
 const ADMINS_SHOW_PERMISSION = 'admins.show' satisfies PermissionKey;
@@ -175,84 +180,21 @@ export class AdminListComponent {
       ? this.i18n.instant('admins.actions.create')
       : null,
   );
-  readonly activeLabels = computed<Readonly<Record<0 | 1, string>>>(() => {
+  readonly activeLabels = computed(() => {
     this.i18n.catalogueVersion();
-    return {
-      0: this.i18n.instant('admins.status.inactive'),
-      1: this.i18n.instant('admins.status.active'),
-    };
+    return adminActiveLabels(this.i18n);
   });
-  readonly blockedLabels = computed<Readonly<Record<0 | 1, string>>>(() => {
+  readonly blockedLabels = computed(() => {
     this.i18n.catalogueVersion();
-    return {
-      0: this.i18n.instant('admins.status.notBlocked'),
-      1: this.i18n.instant('admins.status.blocked'),
-    };
+    return adminBlockedLabels(this.i18n);
   });
   readonly filterDefinitions = computed<readonly FilterDefinition[]>(() => {
     this.i18n.catalogueVersion();
-    return [
-      {
-        key: 'isActive',
-        label: this.i18n.instant('admins.filters.active'),
-        options: [
-          { label: this.i18n.instant('admins.status.active'), value: 1 },
-          { label: this.i18n.instant('admins.status.inactive'), value: 0 },
-        ],
-      },
-      {
-        key: 'roleId',
-        label: this.i18n.instant('admins.filters.role'),
-        options: this.roleOptions().map((role) => ({ label: role.name, value: role.id })),
-      },
-      {
-        key: 'blocked',
-        label: this.i18n.instant('admins.filters.blocked'),
-        options: [
-          { label: this.i18n.instant('admins.status.blocked'), value: 1 },
-          { label: this.i18n.instant('admins.status.notBlocked'), value: 0 },
-        ],
-      },
-    ];
+    return buildAdminFilterDefinitions(this.i18n, this.roleOptions());
   });
   readonly columns = computed<readonly DataTableColumn<AdministratorListItem>[]>(() => {
     this.i18n.catalogueVersion();
-    return [
-      // Every list leads with the record id: it is what operators quote in
-      // support threads and what the URL of the detail page is keyed on.
-      { key: 'id', header: this.i18n.instant('table.columns.id') },
-      {
-        key: 'identity',
-        header: this.i18n.instant('admins.list.columns.identity'),
-        cell: (admin) => `${admin.name} (${admin.username})`,
-      },
-      { key: 'email', header: this.i18n.instant('admins.list.columns.email') },
-      { key: 'phone', header: this.i18n.instant('admins.list.columns.phone') },
-      {
-        key: 'role',
-        header: this.i18n.instant('admins.list.columns.role'),
-        cell: (admin) => admin.role.name,
-      },
-      {
-        key: 'is_active',
-        header: this.i18n.instant('admins.list.columns.active'),
-        cell: (admin) => this.activeLabel(admin.is_active),
-      },
-      {
-        key: 'blocked',
-        header: this.i18n.instant('admins.list.columns.blocked'),
-        cell: (admin) => this.blockedLabel(admin.blocked),
-      },
-      {
-        key: 'created_at',
-        header: this.i18n.instant('admins.list.columns.createdAt'),
-        cell: (admin) => formatDate(admin.created_at, 'medium', this.locale),
-      },
-      {
-        key: 'actions',
-        header: this.i18n.instant('admins.list.actions'),
-      },
-    ];
+    return buildAdminColumns(this.i18n, this.locale, this.activeLabels(), this.blockedLabels());
   });
 
   constructor() {
@@ -404,17 +346,5 @@ export class AdminListComponent {
         },
         error: (error: ApiError) => this.toast.error(error.message),
       });
-  }
-
-  private activeLabel(value: 0 | 1): string {
-    return value === 1
-      ? this.i18n.instant('admins.status.active')
-      : this.i18n.instant('admins.status.inactive');
-  }
-
-  private blockedLabel(value: 0 | 1): string {
-    return value === 1
-      ? this.i18n.instant('admins.status.blocked')
-      : this.i18n.instant('admins.status.notBlocked');
   }
 }

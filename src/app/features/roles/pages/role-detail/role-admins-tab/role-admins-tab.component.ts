@@ -72,6 +72,12 @@ export class RoleAdminsTabComponent {
   });
   /** Mirrors `?tab=admins`; the pager params only concern this tab. */
   private readonly adminsTabActive = signal(false);
+  /**
+   * Constructor-time queryParamMap replays fire before the required `roleId`
+   * input is bound (input.required throws if read that early), so loads wait
+   * for ngOnInit, when inputs are guaranteed set.
+   */
+  private readonly inputsBound = signal(false);
 
   readonly activeLabels = computed<Readonly<Record<0 | 1, string>>>(() => {
     this.i18n.catalogueVersion();
@@ -109,9 +115,7 @@ export class RoleAdminsTabComponent {
       this.status.set('idle');
       this.totalChange.emit(null);
 
-      if (this.adminsTabActive()) {
-        this.load();
-      }
+      this.loadIfActive();
     });
 
     this.route.queryParamMap.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((params) => {
@@ -121,10 +125,13 @@ export class RoleAdminsTabComponent {
         per_page: positiveInteger(params.get('per_page')) ?? 10,
       });
 
-      if (this.adminsTabActive()) {
-        this.load();
-      }
+      this.loadIfActive();
     });
+  }
+
+  ngOnInit(): void {
+    this.inputsBound.set(true);
+    this.loadIfActive();
   }
 
   reload(): void {
@@ -143,6 +150,12 @@ export class RoleAdminsTabComponent {
   /** Hands off to the admins list with the same role filter already applied. */
   goToFilteredAdmins(): void {
     void this.router.navigate(['/admins'], { queryParams: { roleId: this.roleId() } });
+  }
+
+  private loadIfActive(): void {
+    if (this.inputsBound() && this.adminsTabActive()) {
+      this.load();
+    }
   }
 
   private load(): void {
