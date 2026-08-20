@@ -1,4 +1,4 @@
-import { Component, OnInit, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, OnInit, inject, signal } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
 import { Router, RouterLink } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
@@ -9,6 +9,7 @@ import { AuthCardComponent } from '@shared/components/auth-card/auth-card.compon
 @Component({
   selector: 'app-logout',
   standalone: true,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [TranslatePipe, MatButtonModule, RouterLink, AuthCardComponent],
   // Ported from Tagus's `authentication/logout` box, reduced to the blank-page
   // minimum: the demo logos and coffee illustration are licensed media and are

@@ -1,3 +1,4 @@
+import { NgTemplateOutlet } from '@angular/common';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -22,11 +23,24 @@ export type ActionButtonVariant = 'primary' | 'secondary' | 'danger';
   selector: 'app-action-button',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [MatButtonModule, RouterLink],
+  imports: [MatButtonModule, NgTemplateOutlet, RouterLink],
   host: {
     class: 'action-button-host',
   },
   template: `
+    <!--
+      One <ng-content> only. Content projection resolves once at creation, so a
+      second copy inside the other @if branch would leave whichever branch
+      renders with an empty label. The single declaration lives in a template
+      that both branches stamp out.
+    -->
+    <ng-template #label>
+      @if (icon(); as iconClass) {
+        <i [class]="iconClass" aria-hidden="true"></i>
+      }
+      <ng-content />
+    </ng-template>
+
     @if (link(); as route) {
       <a
         mat-flat-button
@@ -39,10 +53,7 @@ export type ActionButtonVariant = 'primary' | 'secondary' | 'danger';
         [class.is-disabled]="disabled()"
         (click)="onAnchorClick($event)"
       >
-        @if (icon(); as iconClass) {
-          <i [class]="iconClass" aria-hidden="true"></i>
-        }
-        <ng-content />
+        <ng-container [ngTemplateOutlet]="label" />
       </a>
     } @else {
       <button
@@ -54,10 +65,7 @@ export type ActionButtonVariant = 'primary' | 'secondary' | 'danger';
         [attr.aria-label]="ariaLabel() || null"
         (click)="clicked.emit($event)"
       >
-        @if (icon(); as iconClass) {
-          <i [class]="iconClass" aria-hidden="true"></i>
-        }
-        <ng-content />
+        <ng-container [ngTemplateOutlet]="label" />
       </button>
     }
   `,
