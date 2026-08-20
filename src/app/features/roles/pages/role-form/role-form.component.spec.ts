@@ -114,9 +114,13 @@ describe('RoleFormComponent', () => {
     fixture.componentInstance.form.controls.permission_type.setValue(RolePermissionType.ALL);
     fixture.detectChanges();
 
-    expect(
-      (fixture.nativeElement as HTMLElement).querySelector('app-permission-matrix'),
-    ).toBeNull();
+    const element = fixture.nativeElement as HTMLElement;
+    expect(element.querySelector('app-permission-matrix')).toBeNull();
+    // The ALL case must read differently from an exhaustively-checked custom
+    // role, not just hide the matrix.
+    const note = element.querySelector<HTMLElement>('.role-form__all-grant');
+    expect(note).not.toBeNull();
+    expect(note?.textContent).toContain('roles.form.permissions.allGrantNote');
 
     fixture.componentInstance.submit();
 

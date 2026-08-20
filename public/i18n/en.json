@@ -301,7 +301,8 @@
         "description": "Choose the exact platform permissions this role grants.",
         "selectAll": "Select all in group",
         "title": "Permissions",
-        "unknownGroup": "Other permissions"
+        "unknownGroup": "Other permissions",
+        "allGrantNote": "This role is granted every permission, including any added later — no key list is stored."
       },
       "subtitle": "Name the role in each language and choose the grant it provides.",
       "updated": "Role updated.",

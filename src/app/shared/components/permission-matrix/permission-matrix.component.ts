@@ -21,9 +21,13 @@ import { PermissionGroupView } from '@domain/models/permission-catalogue.model';
           </mat-expansion-panel-header>
 
           <div class="permission-matrix__group-actions">
+            <!-- aria-label carries the group name: every group renders the
+                 same visible "Select all" text, so the visible label alone
+                 cannot tell screen-reader users which group it toggles. -->
             <mat-checkbox
               [checked]="isGroupChecked(group)"
               [indeterminate]="isGroupIndeterminate(group)"
+              [aria-label]="selectAllLabel() + ' — ' + group.label"
               (change)="toggleGroup(group, $event.checked)"
             >
               {{ selectAllLabel() }}

@@ -55,3 +55,28 @@ mat-radio-group {
   border-block-start-color: rgba(255, 255, 255, 0.1);
 }
   
+
+/* Same recipe as the role-detail all-grant panel: a tinted hera-blue note,
+   not a status chip — it describes the grant, not a state. */
+.role-form__all-grant {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 15px;
+  border-radius: 10px;
+  background: rgba(85, 112, 241, 0.08);
+  color: var(--paragraphColor);
+  font-size: 14px;
+
+  i {
+    flex-shrink: 0;
+    font-size: 24px;
+    line-height: 1;
+    color: var(--heraBlueColor);
+  }
+}
+
+:host-context(body.dark-theme) .role-form__all-grant {
+  background: rgba(85, 112, 241, 0.16);
+  color: #828690;
+}

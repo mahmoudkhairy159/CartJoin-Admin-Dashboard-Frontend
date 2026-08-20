@@ -42,6 +42,16 @@ describe('PermissionMatrixComponent', () => {
     expect(text).toContain('Show admins');
   });
 
+  it('names each group select-all control after its group', () => {
+    const labels = fixture.nativeElement.querySelectorAll(
+      '.permission-matrix__group-actions mat-checkbox input',
+    );
+
+    expect(labels.length).toBeGreaterThan(1);
+    expect(labels[0].getAttribute('aria-label')).toBe('Select all — Roles');
+    expect(labels[1].getAttribute('aria-label')).toBe('Select all — Admins');
+  });
+
   it('selects all permissions in a group without parsing permission keys', () => {
     component.toggleGroup(rolesGroup, true);
 
