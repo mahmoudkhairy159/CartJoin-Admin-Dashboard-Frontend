@@ -15,11 +15,7 @@ export interface ConfirmActionOptions {
 }
 
 export interface ConfirmAction {
-  run<T>(
-    data: ConfirmDialogData,
-    action: () => Observable<T>,
-    options: ConfirmActionOptions,
-  ): void;
+  run<T>(data: ConfirmDialogData, action: () => Observable<T>, options: ConfirmActionOptions): void;
 }
 
 /**

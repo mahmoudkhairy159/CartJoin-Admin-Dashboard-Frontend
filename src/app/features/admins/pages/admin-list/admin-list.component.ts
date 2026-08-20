@@ -19,9 +19,9 @@ import { TranslatePipe } from '@ngx-translate/core';
 import { Observable } from 'rxjs';
 
 import { HasPermissionDirective } from '@core/authorization/has-permission.directive';
-import { PermissionKey } from '@core/authorization/permission-keys';
 import { PermissionService } from '@core/authorization/permission.service';
 import { SessionStore } from '@core/auth/session.store';
+import { ADMIN_PERMISSIONS } from '@features/admins/admins.permissions';
 import { I18nService } from '@core/i18n/i18n.service';
 import { translatedComputed } from '@core/i18n/translated-computed';
 import { AdministratorListItem } from '@domain/models/admin.model';
@@ -64,14 +64,6 @@ import {
   buildAdminFilterDefinitions,
 } from './admin-list-view';
 import { AdminsApiService } from '../../services/admins-api.service';
-
-const ADMINS_SHOW_PERMISSION = 'admins.show' satisfies PermissionKey;
-const ADMINS_CREATE_PERMISSION = 'admins.create' satisfies PermissionKey;
-const ADMINS_UPDATE_PERMISSION = 'admins.update' satisfies PermissionKey;
-const ADMINS_DESTROY_PERMISSION = 'admins.destroy' satisfies PermissionKey;
-const ADMINS_REACTIVATE_PERMISSION = 'admins.reactivate' satisfies PermissionKey;
-const ADMINS_EXPORT_PERMISSION = 'admins.export' satisfies PermissionKey;
-const ADMINS_IMPORT_PERMISSION = 'admins.import' satisfies PermissionKey;
 
 /**
  * Column keys sent to the table as sortable (server-side sort headers). The
@@ -125,13 +117,13 @@ export class AdminListComponent {
     filters: ADMIN_FILTER_SPEC,
   });
 
-  readonly adminsShowPermission = ADMINS_SHOW_PERMISSION;
-  readonly adminsCreatePermission = ADMINS_CREATE_PERMISSION;
-  readonly adminsUpdatePermission = ADMINS_UPDATE_PERMISSION;
-  readonly adminsDestroyPermission = ADMINS_DESTROY_PERMISSION;
-  readonly adminsReactivatePermission = ADMINS_REACTIVATE_PERMISSION;
-  readonly adminsExportPermission = ADMINS_EXPORT_PERMISSION;
-  readonly adminsImportPermission = ADMINS_IMPORT_PERMISSION;
+  readonly adminsShowPermission = ADMIN_PERMISSIONS.show;
+  readonly adminsCreatePermission = ADMIN_PERMISSIONS.create;
+  readonly adminsUpdatePermission = ADMIN_PERMISSIONS.update;
+  readonly adminsDestroyPermission = ADMIN_PERMISSIONS.destroy;
+  readonly adminsReactivatePermission = ADMIN_PERMISSIONS.reactivate;
+  readonly adminsExportPermission = ADMIN_PERMISSIONS.export;
+  readonly adminsImportPermission = ADMIN_PERMISSIONS.import;
   readonly sortableColumns = SORTABLE_COLUMNS;
 
   /**

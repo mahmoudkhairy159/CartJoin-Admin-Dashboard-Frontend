@@ -7,8 +7,8 @@ import { TranslatePipe } from '@ngx-translate/core';
 
 import { HasPermissionDirective } from '@core/authorization/has-permission.directive';
 import { PermissionService } from '@core/authorization/permission.service';
-import { PermissionKey } from '@core/authorization/permission-keys';
 import { SessionStore } from '@core/auth/session.store';
+import { ROLE_PERMISSIONS } from '@features/roles/roles.permissions';
 import { I18nService } from '@core/i18n/i18n.service';
 import { translatedComputed } from '@core/i18n/translated-computed';
 import { RolePermissionType } from '@domain/enums/role-permission-type';
@@ -33,10 +33,6 @@ import { StatusChipComponent } from '@shared/components/status-chip/status-chip.
 import { ListPageController } from '@shared/utils/list-page';
 import { RolesApiService } from '../../services/roles-api.service';
 
-const ROLES_SHOW_PERMISSION = 'roles.show' satisfies PermissionKey;
-const ROLES_CREATE_PERMISSION = 'roles.create' satisfies PermissionKey;
-const ROLES_UPDATE_PERMISSION = 'roles.update' satisfies PermissionKey;
-const ROLES_DESTROY_PERMISSION = 'roles.destroy' satisfies PermissionKey;
 const SUPER_ADMIN_ROLE_ID = 1;
 
 /**
@@ -89,10 +85,10 @@ export class RoleListComponent {
       }),
   });
 
-  readonly rolesShowPermission = ROLES_SHOW_PERMISSION;
-  readonly rolesCreatePermission = ROLES_CREATE_PERMISSION;
-  readonly rolesUpdatePermission = ROLES_UPDATE_PERMISSION;
-  readonly rolesDestroyPermission = ROLES_DESTROY_PERMISSION;
+  readonly rolesShowPermission = ROLE_PERMISSIONS.show;
+  readonly rolesCreatePermission = ROLE_PERMISSIONS.create;
+  readonly rolesUpdatePermission = ROLE_PERMISSIONS.update;
+  readonly rolesDestroyPermission = ROLE_PERMISSIONS.destroy;
   readonly superAdminRoleId = SUPER_ADMIN_ROLE_ID;
   readonly sortableColumns = SORTABLE_COLUMNS;
 

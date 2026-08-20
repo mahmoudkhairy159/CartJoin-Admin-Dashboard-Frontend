@@ -3,10 +3,8 @@ import { Routes } from '@angular/router';
 import { authGuard } from '@core/guards/auth.guard';
 import { devToolsGuard } from '@core/guards/dev-tools.guard';
 import { permissionGuard } from '@core/guards/permission.guard';
-import { PermissionKey } from '@core/authorization/permission-keys';
-
-const rolesShowPermission: PermissionKey = 'roles.show';
-const adminsShowPermission: PermissionKey = 'admins.show';
+import { ADMIN_PERMISSIONS } from '@features/admins/admins.permissions';
+import { ROLE_PERMISSIONS } from '@features/roles/roles.permissions';
 
 export const routes: Routes = [
   {
@@ -45,7 +43,7 @@ export const routes: Routes = [
         loadChildren: () =>
           import('@features/roles/roles.routes').then((module) => module.rolesRoutes),
         data: {
-          permission: rolesShowPermission,
+          permission: ROLE_PERMISSIONS.show,
           title: 'roles.title',
           breadcrumb: 'roles.title',
         },
@@ -56,7 +54,7 @@ export const routes: Routes = [
         loadChildren: () =>
           import('@features/admins/admins.routes').then((module) => module.adminsRoutes),
         data: {
-          permission: adminsShowPermission,
+          permission: ADMIN_PERMISSIONS.show,
           title: 'admins.title',
           breadcrumb: 'admins.title',
         },
