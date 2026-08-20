@@ -1,8 +1,11 @@
 import { ChangeDetectionStrategy, Component, DestroyRef, computed, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { DatePipe } from '@angular/common';
+import { MatButtonModule } from '@angular/material/button';
 import { MatCardModule } from '@angular/material/card';
 import { MatDialog } from '@angular/material/dialog';
+import { MatDividerModule } from '@angular/material/divider';
+import { MatMenuModule } from '@angular/material/menu';
 import { MatSlideToggleModule } from '@angular/material/slide-toggle';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
@@ -10,6 +13,8 @@ import { Observable, filter, switchMap } from 'rxjs';
 
 import { HasPermissionDirective } from '@core/authorization/has-permission.directive';
 import { PermissionKey } from '@core/authorization/permission-keys';
+import { PermissionService } from '@core/authorization/permission.service';
+import { SessionStore } from '@core/auth/session.store';
 import { I18nService } from '@core/i18n/i18n.service';
 import { ApiError } from '@core/models/api-error.model';
 import { ToastService } from '@core/notifications/toast.service';
@@ -28,7 +33,6 @@ import { AdminsApiService } from '../../services/admins-api.service';
 
 const ADMINS_UPDATE_PERMISSION = 'admins.update' satisfies PermissionKey;
 const ADMINS_DESTROY_PERMISSION = 'admins.destroy' satisfies PermissionKey;
-const ADMINS_DEACTIVATE_PERMISSION = 'admins.deactivate' satisfies PermissionKey;
 const ADMINS_REACTIVATE_PERMISSION = 'admins.reactivate' satisfies PermissionKey;
 
 type DetailStatus = 'loading' | 'ready' | 'error' | 'not-found';
@@ -41,7 +45,10 @@ type DetailStatus = 'loading' | 'ready' | 'error' | 'not-found';
     DatePipe,
     RouterLink,
     TranslatePipe,
+    MatButtonModule,
     MatCardModule,
+    MatDividerModule,
+    MatMenuModule,
     MatSlideToggleModule,
     ActionButtonComponent,
     HasPermissionDirective,
@@ -60,11 +67,12 @@ export class AdminDetailComponent {
   private readonly dialog = inject(MatDialog);
   private readonly toast = inject(ToastService);
   private readonly i18n = inject(I18nService);
+  private readonly permissions = inject(PermissionService);
+  private readonly session = inject(SessionStore);
   private readonly destroyRef = inject(DestroyRef);
 
   readonly adminsUpdatePermission = ADMINS_UPDATE_PERMISSION;
   readonly adminsDestroyPermission = ADMINS_DESTROY_PERMISSION;
-  readonly adminsDeactivatePermission = ADMINS_DEACTIVATE_PERMISSION;
   readonly adminsReactivatePermission = ADMINS_REACTIVATE_PERMISSION;
   readonly status = signal<DetailStatus>('loading');
   readonly errorMessage = signal('errors.generic');
@@ -84,6 +92,23 @@ export class AdminDetailComponent {
     };
   });
   readonly initials = computed(() => personInitials(this.admin()?.name ?? ''));
+  /**
+   * The toolbar's status switch doubles as the readout, so the identity chips
+   * only repeat the active state when this actor has no switch.
+   */
+  readonly canToggleStatus = computed(() =>
+    this.permissions.has(this.session.admin()?.role, ADMINS_UPDATE_PERMISSION),
+  );
+  /** Suppresses the overflow trigger when it would open an empty menu. */
+  readonly hasOverflowActions = computed(() => {
+    const role = this.session.admin()?.role;
+    // Reactivate is the only status entry in the menu, and it only applies
+    // to an inactive admin.
+    const canReactivate =
+      this.admin()?.is_active !== 1 &&
+      this.permissions.has(role, ADMINS_REACTIVATE_PERMISSION);
+    return canReactivate || this.permissions.has(role, ADMINS_DESTROY_PERMISSION);
+  });
 
   constructor() {
     this.route.paramMap.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(() => this.reload());
@@ -149,19 +174,6 @@ export class AdminDetailComponent {
           this.toast.error(error.message);
         },
       });
-  }
-
-  confirmDeactivate(admin: Administrator): void {
-    this.confirmStatusAction(
-      {
-        title: 'admins.statusActions.deactivate.title',
-        body: 'admins.statusActions.deactivate.body',
-        confirmLabel: 'admins.actions.deactivate',
-        destructive: true,
-      },
-      () => this.adminsApi.deactivate(admin.id),
-      'admins.statusActions.deactivate.success',
-    );
   }
 
   confirmReactivate(admin: Administrator): void {

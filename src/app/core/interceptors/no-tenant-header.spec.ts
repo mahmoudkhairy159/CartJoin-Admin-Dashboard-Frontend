@@ -83,14 +83,13 @@ describe('tenant header contract', () => {
     admins.list({ isActive: 1 }).subscribe();
     admins.show(7).subscribe();
     admins.destroy(7).subscribe();
-    admins.deactivate(7).subscribe();
     admins.reactivate(7).subscribe();
     admins.toggleStatus(7).subscribe();
     admins.startExport({}).subscribe();
     admins.exportStatus('job-1').subscribe();
 
     const pending = http.match(() => true);
-    expect(pending.length).toBe(14);
+    expect(pending.length).toBe(13);
     pending.forEach((request) => {
       expect(request.request.headers.has('X-Tenant-ID')).toBe(false);
 

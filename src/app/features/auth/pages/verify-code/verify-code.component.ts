@@ -1,6 +1,5 @@
-import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
+import { ChangeDetectionStrategy, Component, ElementRef, computed, inject } from '@angular/core';
 import { NonNullableFormBuilder, ReactiveFormsModule } from '@angular/forms';
-import { MatButtonModule } from '@angular/material/button';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import { Router, RouterLink } from '@angular/router';
@@ -9,9 +8,12 @@ import { TranslatePipe } from '@ngx-translate/core';
 import { PasswordRecoveryStore } from '@core/auth/password-recovery.store';
 import { ApiError } from '@core/models/api-error.model';
 import { AuthApiService } from '@features/auth/services/auth-api.service';
+import { AuthAlertComponent, AuthAlertTone } from '@features/auth/components/auth-alert/auth-alert.component';
+import { AuthSubmitButtonComponent } from '@features/auth/components/auth-submit-button/auth-submit-button.component';
 import { AuthCardComponent } from '@shared/components/auth-card/auth-card.component';
 import { createAsyncFormSubmit } from '@shared/forms/async-form-submit';
 import { fieldError } from '@shared/forms/form-errors';
+import { focusFirstInvalidControl } from '@shared/forms/focus-first-invalid';
 import { recoveryCodeValidators } from '@shared/validators/admin-auth.validators';
 
 @Component({
@@ -22,10 +24,11 @@ import { recoveryCodeValidators } from '@shared/validators/admin-auth.validators
     ReactiveFormsModule,
     RouterLink,
     TranslatePipe,
-    MatButtonModule,
     MatFormFieldModule,
     MatInputModule,
     AuthCardComponent,
+    AuthAlertComponent,
+    AuthSubmitButtonComponent,
   ],
   templateUrl: './verify-code.component.html',
   styleUrl: './verify-code.component.scss',
@@ -35,6 +38,7 @@ export class VerifyCodeComponent {
   private readonly api = inject(AuthApiService);
   private readonly recovery = inject(PasswordRecoveryStore);
   private readonly router = inject(Router);
+  private readonly host = inject(ElementRef<HTMLElement>);
 
   private readonly submitState = createAsyncFormSubmit();
 
@@ -45,15 +49,23 @@ export class VerifyCodeComponent {
     code: ['', recoveryCodeValidators()],
   });
 
+  /** The banner is success-toned only for the resend confirmation. */
+  readonly alertTone = computed<AuthAlertTone>(() =>
+    this.message() === 'auth.recovery.verify.resent' ? 'success' : 'danger',
+  );
+
   submit(): void {
     const email = this.recovery.email();
     if (!email) {
       this.form.markAllAsTouched();
+      focusFirstInvalidControl(this.form, this.host.nativeElement);
       return;
     }
 
     if (!this.submitState.begin(this.form)) {
-      this.form.markAllAsTouched();
+      if (this.form.invalid) {
+        focusFirstInvalidControl(this.form, this.host.nativeElement);
+      }
       return;
     }
 
@@ -105,9 +117,5 @@ export class VerifyCodeComponent {
     return fieldError(this.form.controls.code, {
       pattern: 'auth.recovery.verify.codeFormat',
     });
-  }
-
-  isSuccessMessage(summary: string): boolean {
-    return summary === 'auth.recovery.verify.resent';
   }
 }

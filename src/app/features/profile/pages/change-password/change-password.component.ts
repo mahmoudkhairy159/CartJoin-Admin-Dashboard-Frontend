@@ -57,6 +57,7 @@ import {
               <app-password-field
                 formControlName="old_password"
                 [label]="'profile.changePassword.current' | translate"
+                [placeholder]="'profile.changePassword.placeholders.current' | translate"
                 [error]="oldPasswordError()"
                 autocomplete="current-password"
                 appearance="fill"
@@ -67,6 +68,7 @@ import {
               <app-password-field
                 formControlName="password"
                 [label]="'profile.changePassword.next' | translate"
+                [placeholder]="'profile.changePassword.placeholders.next' | translate"
                 [confirmation]="form.controls.password_confirmation.value"
                 [error]="fieldError('password')"
                 [showPolicy]="true"
@@ -79,6 +81,7 @@ import {
               <app-password-field
                 formControlName="password_confirmation"
                 [label]="'profile.changePassword.confirmation' | translate"
+                [placeholder]="'profile.changePassword.placeholders.confirmation' | translate"
                 [error]="fieldError('password_confirmation')"
                 [required]="true"
                 autocomplete="new-password"

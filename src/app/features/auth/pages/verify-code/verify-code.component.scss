@@ -1,9 +1,23 @@
-.mdc-button.resend {
+.recovery-fields {
+  display: grid;
+  gap: 22px;
+  margin-block-end: 26px;
+}
+
+.recovery-fields mat-form-field {
+  width: 100%;
+}
+
+.resend {
   margin-top: 15px;
 }
 
 @media (max-width: 767px) {
-  .mdc-button.resend {
+  .recovery-fields {
+    margin-block-end: 22px;
+  }
+
+  .resend {
     margin-top: 10px;
   }
 }

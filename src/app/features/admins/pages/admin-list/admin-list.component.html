@@ -155,19 +155,9 @@
                   <i class="ri-delete-bin-line" aria-hidden="true"></i>
                   <span>{{ 'admins.actions.delete' | translate }}</span>
                 </button>
-                @if (admin.is_active === 1) {
-                  <button
-                    *appHasPermission="adminsDeactivatePermission"
-                    [attr.data-testid]="'deactivate-admin-' + admin.id"
-                    mat-menu-item
-                    class="position-relative menu-item--danger"
-                    type="button"
-                    (click)="confirmDeactivate(admin)"
-                  >
-                    <i class="ri-user-forbid-line" aria-hidden="true"></i>
-                    <span>{{ 'admins.actions.deactivate' | translate }}</span>
-                  </button>
-                } @else {
+                <!-- Reactivate only. Deactivating is done with the row's status
+                     switch, so a separate menu entry for it is not offered. -->
+                @if (admin.is_active !== 1) {
                   <button
                     *appHasPermission="adminsReactivatePermission"
                     [attr.data-testid]="'reactivate-admin-' + admin.id"

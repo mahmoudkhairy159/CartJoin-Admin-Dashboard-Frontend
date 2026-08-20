@@ -97,10 +97,8 @@ export class AdminsApiService extends CrudApiService<Administrator, number, Admi
     return this.api.put<Administrator>(`${this.resourcePath}/${id}`, requestBody, options);
   }
 
-  deactivate(id: number): Observable<void | undefined> {
-    return this.api.post<void>(`${this.resourcePath}/${id}/deactivate`);
-  }
-
+  // No deactivate(): POST /admins/{id}/deactivate is deliberately not called
+  // from this app. Deactivation goes through toggleStatus().
   reactivate(id: number): Observable<void | undefined> {
     return this.api.post<void>(`${this.resourcePath}/${id}/reactivate`);
   }

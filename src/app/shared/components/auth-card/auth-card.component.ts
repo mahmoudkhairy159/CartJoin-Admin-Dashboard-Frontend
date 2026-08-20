@@ -1,4 +1,13 @@
-import { ChangeDetectionStrategy, Component, computed, inject, input } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  ElementRef,
+  afterNextRender,
+  computed,
+  inject,
+  input,
+  viewChild,
+} from '@angular/core';
 
 import { I18nService } from '@core/i18n/i18n.service';
 
@@ -31,7 +40,11 @@ import { I18nService } from '@core/i18n/i18n.service';
       </div>
 
       <div class="title">
-        <h2 class="mb-0">{{ title() }}</h2>
+        <!-- Focus lands here on mount: every auth screen is a fresh route, so
+             moving focus to the new heading announces the step change instead
+             of leaving screen-reader attention on the previous screen's
+             submit button. -->
+        <h2 class="mb-0" tabindex="-1" #heading>{{ title() }}</h2>
         @if (subtitle()) {
           <p class="muted-color">{{ subtitle() }}</p>
         }
@@ -136,9 +149,14 @@ export class AuthCardComponent {
   readonly title = input.required<string>();
   readonly subtitle = input<string>('');
   private readonly i18n = inject(I18nService);
+  private readonly heading = viewChild.required<ElementRef<HTMLElement>>('heading');
 
   readonly brand = computed(() => {
     this.i18n.catalogueVersion();
     return this.i18n.instant('app.title');
   });
+
+  constructor() {
+    afterNextRender(() => this.heading().nativeElement.focus());
+  }
 }

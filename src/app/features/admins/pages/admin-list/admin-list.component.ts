@@ -68,7 +68,6 @@ const ADMINS_SHOW_PERMISSION = 'admins.show' satisfies PermissionKey;
 const ADMINS_CREATE_PERMISSION = 'admins.create' satisfies PermissionKey;
 const ADMINS_UPDATE_PERMISSION = 'admins.update' satisfies PermissionKey;
 const ADMINS_DESTROY_PERMISSION = 'admins.destroy' satisfies PermissionKey;
-const ADMINS_DEACTIVATE_PERMISSION = 'admins.deactivate' satisfies PermissionKey;
 const ADMINS_REACTIVATE_PERMISSION = 'admins.reactivate' satisfies PermissionKey;
 const ADMINS_EXPORT_PERMISSION = 'admins.export' satisfies PermissionKey;
 const ADMINS_IMPORT_PERMISSION = 'admins.import' satisfies PermissionKey;
@@ -128,7 +127,6 @@ export class AdminListComponent {
   readonly adminsCreatePermission = ADMINS_CREATE_PERMISSION;
   readonly adminsUpdatePermission = ADMINS_UPDATE_PERMISSION;
   readonly adminsDestroyPermission = ADMINS_DESTROY_PERMISSION;
-  readonly adminsDeactivatePermission = ADMINS_DEACTIVATE_PERMISSION;
   readonly adminsReactivatePermission = ADMINS_REACTIVATE_PERMISSION;
   readonly adminsExportPermission = ADMINS_EXPORT_PERMISSION;
   readonly adminsImportPermission = ADMINS_IMPORT_PERMISSION;
@@ -274,19 +272,6 @@ export class AdminListComponent {
         },
         error: (error: ApiError) => this.toast.error(error.message),
       });
-  }
-
-  confirmDeactivate(admin: AdministratorListItem): void {
-    this.confirmStatusAction(
-      {
-        title: 'admins.statusActions.deactivate.title',
-        body: 'admins.statusActions.deactivate.body',
-        confirmLabel: 'admins.actions.deactivate',
-        destructive: true,
-      },
-      () => this.adminsApi.deactivate(admin.id),
-      'admins.statusActions.deactivate.success',
-    );
   }
 
   confirmReactivate(admin: AdministratorListItem): void {

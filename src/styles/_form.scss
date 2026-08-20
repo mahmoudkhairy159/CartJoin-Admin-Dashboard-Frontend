@@ -682,6 +682,17 @@ body.dark-theme {
             color: var(--whiteColor) !important;
         }
     }
+    /* --blackColor inverts on the dark surface, but the autofill rule sets
+       -webkit-text-fill-color, which wins over `color` and so must be restated. */
+    .tagus-form-group input {
+        &:-webkit-autofill,
+        &:-webkit-autofill:hover,
+        &:-webkit-autofill:focus,
+        &:-webkit-autofill:active {
+            -webkit-text-fill-color: var(--whiteColor);
+            caret-color: var(--whiteColor);
+        }
+    }
 }
 
 @media (max-width: 767px) {
@@ -709,4 +720,12 @@ body.dark-theme {
             margin-top: 20px;
         }
     }
+}
+/* Field-level validation copy shared by every plain form-group field (auth
+   screens, plain inputs beside custom value accessors). Custom accessors
+   (password-field, entity-select) carry their own equivalent rule. */
+.app-field-error {
+    margin: 6px 0 0;
+    color: var(--dangerColor);
+    font-size: 13px;
 }

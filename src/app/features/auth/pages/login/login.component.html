@@ -3,26 +3,17 @@
   [subtitle]="'auth.login.subtitle' | translate"
 >
   <form [formGroup]="form" (ngSubmit)="submit()" [attr.aria-busy]="busy()">
-    @if (resetDone()) {
-      <div class="alert alert-success" role="status">
-        <i class="ri-checkbox-circle-line" aria-hidden="true"></i>
-        {{ 'auth.login.resetDone' | translate }}
-      </div>
-    }
+    <app-auth-alert
+      tone="success"
+      [message]="resetDone() ? 'auth.login.resetDone' : null"
+    />
 
-    @if (formError(); as error) {
-      <div class="alert alert-danger" role="alert">
-        <i class="ri-error-warning-line" aria-hidden="true"></i>
-        {{ error | translate }}
-      </div>
-    }
+    <app-auth-alert tone="danger" [message]="formError()" />
 
-    @if (attemptWarning()) {
-      <div class="alert alert-warning" role="status">
-        <i class="ri-alarm-warning-line" aria-hidden="true"></i>
-        {{ 'auth.login.attemptWarning' | translate }}
-      </div>
-    }
+    <app-auth-alert
+      tone="warning"
+      [message]="attemptWarning() ? 'auth.login.attemptWarning' : null"
+    />
 
     <div class="login-fields">
       <div class="tagus-form-group without-icon">
@@ -62,21 +53,15 @@
       </app-password-field>
     </div>
 
-    <button
-      mat-flat-button
-      class="tagus d-block fw-semibold login-submit"
-      type="submit"
-      [disabled]="busy() || cooldownRemaining() > 0"
-      [attr.aria-busy]="busy()"
-    >
-      @if (cooldownRemaining() > 0) {
-        {{ 'auth.login.cooldown' | translate: { seconds: cooldownRemaining() } }}
-      } @else if (busy()) {
-        <i class="ri-loader-4-line login-submit__spinner" aria-hidden="true"></i>
-        {{ 'auth.login.submitting' | translate }}
-      } @else {
-        {{ 'auth.login.submit' | translate }}
-      }
-    </button>
+    <app-auth-submit-button
+      [label]="'auth.login.submit' | translate"
+      [busyLabel]="'auth.login.submitting' | translate"
+      [busy]="busy()"
+      [cooldownLabel]="
+        cooldownRemaining() > 0
+          ? ('auth.login.cooldown' | translate: { seconds: cooldownRemaining() })
+          : null
+      "
+    />
   </form>
 </app-auth-card>

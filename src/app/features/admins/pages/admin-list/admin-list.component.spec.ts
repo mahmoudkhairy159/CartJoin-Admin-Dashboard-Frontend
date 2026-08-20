@@ -24,7 +24,6 @@ describe('AdminListComponent', () => {
   let adminsApi: {
     list: ReturnType<typeof vi.fn>;
     destroy: ReturnType<typeof vi.fn>;
-    deactivate: ReturnType<typeof vi.fn>;
     reactivate: ReturnType<typeof vi.fn>;
     toggleStatus: ReturnType<typeof vi.fn>;
     startExport: ReturnType<typeof vi.fn>;
@@ -47,7 +46,6 @@ describe('AdminListComponent', () => {
     adminsApi = {
       list: vi.fn(() => of(page([]))),
       destroy: vi.fn(() => of(undefined)),
-      deactivate: vi.fn(() => of(undefined)),
       reactivate: vi.fn(() => of(undefined)),
       toggleStatus: vi.fn(() => of(undefined)),
       startExport: vi.fn(() => new Subject()),
@@ -273,21 +271,10 @@ describe('AdminListComponent', () => {
     );
   });
 
-  it('gates deactivate, reactivate, and active-state switch independently', () => {
+  it('never offers deactivate, and gates reactivate and the active-state switch independently', () => {
+    // An active admin: reactivate does not apply and there is no deactivate
+    // entry at all, so the menu offers no status action.
     adminsApi.list.mockReturnValue(of(page([adminListItem(7)])));
-
-    TestBed.inject(SessionStore).setAdmin(
-      adminWithPermissions([ADMINS_SHOW_PERMISSION, ADMINS_DEACTIVATE_PERMISSION]),
-    );
-    fixture = TestBed.createComponent(AdminListComponent);
-    fixture.detectChanges();
-    openRowMenu(7);
-
-    expect(queryOverlay('[data-testid="deactivate-admin-7"]')).not.toBeNull();
-    expect(queryOverlay('[data-testid="reactivate-admin-7"]')).toBeNull();
-    expect(query('[data-testid="toggle-admin-status-7"]')).toBeNull();
-
-    fixture.destroy();
     TestBed.inject(SessionStore).setAdmin(
       adminWithPermissions([ADMINS_SHOW_PERMISSION, ADMINS_REACTIVATE_PERMISSION]),
     );
@@ -329,11 +316,7 @@ describe('AdminListComponent', () => {
   it('routes the active-state switch only to toggle-status and refreshes the list', () => {
     adminsApi.list.mockReturnValue(of(page([adminListItem(7)])));
     TestBed.inject(SessionStore).setAdmin(
-      adminWithPermissions([
-        ADMINS_SHOW_PERMISSION,
-        ADMINS_UPDATE_PERMISSION,
-        ADMINS_DEACTIVATE_PERMISSION,
-      ]),
+      adminWithPermissions([ADMINS_SHOW_PERMISSION, ADMINS_UPDATE_PERMISSION]),
     );
     fixture = TestBed.createComponent(AdminListComponent);
     fixture.detectChanges();
@@ -353,7 +336,6 @@ describe('AdminListComponent', () => {
       }),
     );
     expect(adminsApi.toggleStatus).toHaveBeenCalledWith(7);
-    expect(adminsApi.deactivate).not.toHaveBeenCalled();
     expect(adminsApi.list).toHaveBeenCalledTimes(2);
   });
 
@@ -387,7 +369,7 @@ describe('AdminListComponent', () => {
 
   it('toasts cannot-disable-last-privileged-admin without navigating or changing the row', () => {
     adminsApi.list.mockReturnValue(of(page([adminListItem(7)])));
-    adminsApi.deactivate.mockReturnValueOnce(
+    adminsApi.toggleStatus.mockReturnValueOnce(
       throwError(() => ({
         statusCode: 403,
         message: 'At least one fully privileged administrator must remain active.',
@@ -401,11 +383,10 @@ describe('AdminListComponent', () => {
     fixture = TestBed.createComponent(AdminListComponent);
     fixture.detectChanges();
 
-    openRowMenu(7);
-    queryOverlay('[data-testid="deactivate-admin-7"]')?.dispatchEvent(new MouseEvent('click'));
+    (query('[data-testid="toggle-admin-status-7"] button') as HTMLElement | null)?.click();
     fixture.detectChanges();
 
-    expect(adminsApi.deactivate.mock.calls[0]).toEqual([7]);
+    expect(adminsApi.toggleStatus.mock.calls[0]).toEqual([7]);
     expect(toastError).toHaveBeenCalledWith(
       'At least one fully privileged administrator must remain active.',
     );

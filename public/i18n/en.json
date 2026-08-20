@@ -344,7 +344,6 @@
       "backToList": "Back to admins",
       "cancel": "Cancel",
       "create": "Create admin",
-      "deactivate": "Deactivate",
       "delete": "Delete",
       "edit": "Edit",
       "reactivate": "Reactivate",
@@ -418,7 +417,9 @@
       },
       "loading": "Loading administrator form…",
       "placeholders": {
-        "role": "Search roles"
+        "role": "Search roles",
+        "password": "Enter a password",
+        "passwordConfirmation": "Re-enter the password"
       },
       "subtitle": "Assign a role and manage account details for a platform operator.",
       "updated": "Administrator updated.",
@@ -459,11 +460,6 @@
       "notBlocked": "Not blocked"
     },
     "statusActions": {
-      "deactivate": {
-        "body": "This administrator will be made inactive if the platform allows it. Repeating this action is safe.",
-        "success": "Administrator access is inactive.",
-        "title": "Deactivate administrator?"
-      },
       "reactivate": {
         "body": "This administrator will be made active if the platform allows it. Repeating this action is safe.",
         "success": "Administrator access is active.",

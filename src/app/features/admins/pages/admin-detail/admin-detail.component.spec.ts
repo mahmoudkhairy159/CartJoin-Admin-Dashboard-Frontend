@@ -16,7 +16,6 @@ describe('AdminDetailComponent', () => {
   let adminsApi: {
     show: ReturnType<typeof vi.fn>;
     destroy: ReturnType<typeof vi.fn>;
-    deactivate: ReturnType<typeof vi.fn>;
     reactivate: ReturnType<typeof vi.fn>;
     toggleStatus: ReturnType<typeof vi.fn>;
   };
@@ -27,7 +26,6 @@ describe('AdminDetailComponent', () => {
     adminsApi = {
       show: vi.fn(() => of(admin(7))),
       destroy: vi.fn(() => of(undefined)),
-      deactivate: vi.fn(() => of(undefined)),
       reactivate: vi.fn(() => of(undefined)),
       toggleStatus: vi.fn(() => of(undefined)),
     };
@@ -57,10 +55,12 @@ describe('AdminDetailComponent', () => {
     fixture.detectChanges();
 
     expect(query('[data-testid="edit-admin-7"]')).toBeNull();
-    expect(query('[data-testid="delete-admin-7"]')).toBeNull();
-    expect(query('[data-testid="deactivate-admin-7"]')).toBeNull();
-    expect(query('[data-testid="reactivate-admin-7"]')).toBeNull();
     expect(query('[data-testid="toggle-admin-status-7"]')).toBeNull();
+    // No permitted overflow action, so there is no trigger to open at all.
+    expect(query('[data-testid="admin-detail-menu-7"]')).toBeNull();
+    expect(queryOverlay('[data-testid="delete-admin-7"]')).toBeNull();
+    expect(queryOverlay('[data-testid="deactivate-admin-7"]')).toBeNull();
+    expect(queryOverlay('[data-testid="reactivate-admin-7"]')).toBeNull();
   });
 
   it('shows permitted admin detail actions', () => {
@@ -69,7 +69,6 @@ describe('AdminDetailComponent', () => {
         ADMINS_SHOW_PERMISSION,
         ADMINS_UPDATE_PERMISSION,
         ADMINS_DESTROY_PERMISSION,
-        ADMINS_DEACTIVATE_PERMISSION,
         ADMINS_REACTIVATE_PERMISSION,
       ]),
     );
@@ -78,10 +77,38 @@ describe('AdminDetailComponent', () => {
     fixture.detectChanges();
 
     expect(query('[data-testid="edit-admin-7"]')).not.toBeNull();
-    expect(query('[data-testid="delete-admin-7"]')).not.toBeNull();
-    expect(query('[data-testid="deactivate-admin-7"]')).not.toBeNull();
-    expect(query('[data-testid="reactivate-admin-7"]')).toBeNull();
     expect(query('[data-testid="toggle-admin-status-7"]')).not.toBeNull();
+
+    openActionsMenu(7);
+
+    expect(queryOverlay('[data-testid="delete-admin-7"]')).not.toBeNull();
+    // Deactivate is not offered anywhere; the fixture admin is active, so
+    // reactivate does not apply either.
+    expect(queryOverlay('[data-testid="deactivate-admin-7"]')).toBeNull();
+    expect(queryOverlay('[data-testid="reactivate-admin-7"]')).toBeNull();
+  });
+
+  it('drops the duplicated active chip for an actor who has the status switch', () => {
+    TestBed.inject(SessionStore).setAdmin(
+      adminWithPermissions([ADMINS_SHOW_PERMISSION, ADMINS_UPDATE_PERMISSION]),
+    );
+
+    fixture = TestBed.createComponent(AdminDetailComponent);
+    fixture.detectChanges();
+
+    // Switch present -> one active-state readout (the switch), not two.
+    expect(query('[data-testid="toggle-admin-status-7"]')).not.toBeNull();
+    expect(fixture.nativeElement.querySelectorAll('app-status-chip').length).toBe(1);
+  });
+
+  it('keeps the active chip for an actor with no status switch', () => {
+    TestBed.inject(SessionStore).setAdmin(adminWithPermissions([ADMINS_SHOW_PERMISSION]));
+
+    fixture = TestBed.createComponent(AdminDetailComponent);
+    fixture.detectChanges();
+
+    expect(query('[data-testid="toggle-admin-status-7"]')).toBeNull();
+    expect(fixture.nativeElement.querySelectorAll('app-status-chip').length).toBe(2);
   });
 
   it('renders the not-found state on a 404 without navigating, erroring, or ending the session', () => {
@@ -108,6 +135,21 @@ describe('AdminDetailComponent', () => {
     expect(session.admin()).not.toBeNull();
   });
 
+  /**
+   * The status and destructive actions live behind an overflow menu (Tagus
+   * products-customers pattern), so a test that wants them must open the menu
+   * first; the items then render in the CDK overlay on `document.body`,
+   * outside the fixture element.
+   */
+  function openActionsMenu(id: number): void {
+    (query(`[data-testid="admin-detail-menu-${id}"]`) as HTMLButtonElement | null)?.click();
+    fixture.detectChanges();
+  }
+
+  function queryOverlay(selector: string): Element | null {
+    return document.querySelector(selector) as Element | null;
+  }
+
   function query(selector: string): Element | null {
     return fixture.nativeElement.querySelector(selector) as Element | null;
   }
@@ -120,7 +162,6 @@ describe('AdminDetailComponent', () => {
 const ADMINS_SHOW_PERMISSION = 'admins.show' satisfies PermissionKey;
 const ADMINS_UPDATE_PERMISSION = 'admins.update' satisfies PermissionKey;
 const ADMINS_DESTROY_PERMISSION = 'admins.destroy' satisfies PermissionKey;
-const ADMINS_DEACTIVATE_PERMISSION = 'admins.deactivate' satisfies PermissionKey;
 const ADMINS_REACTIVATE_PERMISSION = 'admins.reactivate' satisfies PermissionKey;
 
 function admin(id: number): Administrator {

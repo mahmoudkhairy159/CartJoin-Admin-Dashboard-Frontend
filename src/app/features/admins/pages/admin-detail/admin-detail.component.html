@@ -48,10 +48,15 @@
               <bdi dir="ltr">{{ currentAdmin.email }}</bdi>
             </p>
             <div class="admin-detail__chips">
-              <app-status-chip
-                [value]="currentAdmin.is_active"
-                [labelMap]="activeLabels()"
-              />
+              <!-- The status toggle in the toolbar is both the control and the
+                   readout, so the chip would repeat it. Actors who cannot
+                   toggle get no toggle, and need the chip to see the state. -->
+              @if (!canToggleStatus()) {
+                <app-status-chip
+                  [value]="currentAdmin.is_active"
+                  [labelMap]="activeLabels()"
+                />
+              }
               <app-status-chip
                 [value]="currentAdmin.blocked"
                 [labelMap]="blockedLabels()"
@@ -81,6 +86,13 @@
             </span>
           </div>
 
+          <!--
+            One visible action plus an overflow trigger, matching the row
+            convention on the admins list (Tagus products-customers). Showing
+            Edit / Deactivate / Delete side by side gave three equal-weight
+            controls and two competing danger buttons, which buried the one
+            irreversible action among the routine ones.
+          -->
           <div class="admin-detail__actions-group">
             <app-action-button
               *appHasPermission="adminsUpdatePermission"
@@ -91,36 +103,50 @@
             >
               {{ 'admins.actions.edit' | translate }}
             </app-action-button>
-            @if (currentAdmin.is_active === 1) {
-              <app-action-button
-                *appHasPermission="adminsDeactivatePermission"
-                variant="danger"
-                icon="ri-user-forbid-line"
-                [testId]="'deactivate-admin-' + currentAdmin.id"
-                (clicked)="confirmDeactivate(currentAdmin)"
+
+            @if (hasOverflowActions()) {
+              <button
+                type="button"
+                mat-button
+                class="dot-btn"
+                #adminMenuTrigger="matMenuTrigger"
+                [class.is-open]="adminMenuTrigger.menuOpen"
+                [attr.data-testid]="'admin-detail-menu-' + currentAdmin.id"
+                [attr.aria-label]="'admins.list.actionsFor' | translate: { name: currentAdmin.name }"
+                [matMenuTriggerFor]="adminActionsMenu"
               >
-                {{ 'admins.actions.deactivate' | translate }}
-              </app-action-button>
-            } @else {
-              <app-action-button
-                *appHasPermission="adminsReactivatePermission"
-                variant="secondary"
-                icon="ri-user-follow-line"
-                [testId]="'reactivate-admin-' + currentAdmin.id"
-                (clicked)="confirmReactivate(currentAdmin)"
-              >
-                {{ 'admins.actions.reactivate' | translate }}
-              </app-action-button>
+                <i class="ri-more-2-fill" aria-hidden="true"></i>
+              </button>
+              <mat-menu #adminActionsMenu="matMenu" class="dotMenu two monthMenu" xPosition="before">
+                <!-- Reactivate only. Deactivating is done with the status
+                     switch, so a separate menu entry for it is not offered. -->
+                @if (currentAdmin.is_active !== 1) {
+                  <button
+                    *appHasPermission="adminsReactivatePermission"
+                    [attr.data-testid]="'reactivate-admin-' + currentAdmin.id"
+                    mat-menu-item
+                    class="position-relative"
+                    type="button"
+                    (click)="confirmReactivate(currentAdmin)"
+                  >
+                    <i class="ri-user-follow-line" aria-hidden="true"></i>
+                    <span>{{ 'admins.actions.reactivate' | translate }}</span>
+                  </button>
+                }
+                <mat-divider />
+                <button
+                  *appHasPermission="adminsDestroyPermission"
+                  [attr.data-testid]="'delete-admin-' + currentAdmin.id"
+                  mat-menu-item
+                  class="position-relative menu-item--danger"
+                  type="button"
+                  (click)="confirmDelete(currentAdmin)"
+                >
+                  <i class="ri-delete-bin-line" aria-hidden="true"></i>
+                  <span>{{ 'admins.actions.delete' | translate }}</span>
+                </button>
+              </mat-menu>
             }
-            <app-action-button
-              *appHasPermission="adminsDestroyPermission"
-              variant="danger"
-              icon="ri-delete-bin-line"
-              [testId]="'delete-admin-' + currentAdmin.id"
-              (clicked)="confirmDelete(currentAdmin)"
-            >
-              {{ 'admins.actions.delete' | translate }}
-            </app-action-button>
           </div>
         </div>
       </div>

@@ -1,7 +1,6 @@
-import { ChangeDetectionStrategy, Component, DestroyRef, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, DestroyRef, ElementRef, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { NonNullableFormBuilder, ReactiveFormsModule } from '@angular/forms';
-import { MatButtonModule } from '@angular/material/button';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
@@ -9,10 +8,13 @@ import { TranslatePipe } from '@ngx-translate/core';
 
 import { AuthService } from '@core/auth/auth.service';
 import { ApiError } from '@core/models/api-error.model';
+import { AuthAlertComponent } from '@features/auth/components/auth-alert/auth-alert.component';
+import { AuthSubmitButtonComponent } from '@features/auth/components/auth-submit-button/auth-submit-button.component';
 import { AuthCardComponent } from '@shared/components/auth-card/auth-card.component';
 import { PasswordFieldComponent } from '@shared/components/password-field/password-field.component';
 import { createAsyncFormSubmit } from '@shared/forms/async-form-submit';
 import { fieldError } from '@shared/forms/form-errors';
+import { focusFirstInvalidControl } from '@shared/forms/focus-first-invalid';
 import {
   loginIdentityValidators,
   loginPasswordValidators,
@@ -26,10 +28,11 @@ import {
     ReactiveFormsModule,
     RouterLink,
     TranslatePipe,
-    MatButtonModule,
     MatFormFieldModule,
     MatInputModule,
     AuthCardComponent,
+    AuthAlertComponent,
+    AuthSubmitButtonComponent,
     PasswordFieldComponent,
   ],
   templateUrl: './login.component.html',
@@ -41,6 +44,7 @@ export class LoginComponent {
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
   private readonly destroyRef = inject(DestroyRef);
+  private readonly host = inject(ElementRef<HTMLElement>);
   private readonly submitState = createAsyncFormSubmit();
 
   readonly form = this.fb.group({
@@ -62,6 +66,9 @@ export class LoginComponent {
     this.resetDone.set(false);
 
     if (!this.submitState.begin(this.form)) {
+      if (this.form.invalid) {
+        focusFirstInvalidControl(this.form, this.host.nativeElement);
+      }
       return;
     }
 

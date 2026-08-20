@@ -3,72 +3,55 @@
   [subtitle]="'auth.recovery.verify.copy' | translate"
 >
   <form [formGroup]="form" (ngSubmit)="submit()" [attr.aria-busy]="busy()">
-    @if (message(); as summary) {
-      <div
-        class="alert"
-        [class.alert-danger]="!isSuccessMessage(summary)"
-        [class.alert-success]="isSuccessMessage(summary)"
-        [attr.role]="isSuccessMessage(summary) ? 'status' : 'alert'"
-      >
-        <i
-          [class]="
-            isSuccessMessage(summary) ? 'ri-checkbox-circle-line' : 'ri-error-warning-line'
-          "
-          aria-hidden="true"
-        ></i>
-        {{ summary | translate }}
-      </div>
-    }
+    <app-auth-alert [tone]="alertTone()" [message]="message()" />
 
-    <div class="bg-white border-radius pt-20 ps-20 pe-20">
+    <div class="recovery-fields">
       <div class="tagus-form-group without-icon">
         <label class="d-block mb-12 fw-semibold gray-color" for="recovery-code">
           {{ 'auth.recovery.code' | translate }} <span>*</span>
         </label>
-        <mat-form-field appearance="fill">
-          <mat-label>{{ 'auth.recovery.placeholders.code' | translate }}</mat-label>
+        <mat-form-field appearance="fill" subscriptSizing="dynamic">
           <input
             id="recovery-code"
             matInput
             formControlName="code"
             inputmode="numeric"
             autocomplete="one-time-code"
+            [placeholder]="'auth.recovery.placeholders.code' | translate"
             [attr.aria-invalid]="form.controls.code.touched && form.controls.code.invalid"
+            [attr.aria-describedby]="fieldError() ? 'recovery-code-error' : null"
           />
-          @if (fieldError(); as failure) {
-            <mat-error>{{ failure | translate }}</mat-error>
-          }
         </mat-form-field>
+        @if (fieldError(); as failure) {
+          <p class="app-field-error" id="recovery-code-error">{{ failure | translate }}</p>
+        }
       </div>
     </div>
 
-    <button
-      mat-flat-button
-      class="tagus d-block fw-semibold"
-      type="submit"
-      [disabled]="cooldownRemaining() > 0 || busy()"
-      [attr.aria-busy]="busy()"
-    >
-      @if (busy()) {
-        {{ 'auth.recovery.verify.submitting' | translate }}
-      } @else {
-        {{ 'auth.recovery.verify.submit' | translate }}
-      }
-    </button>
+    <app-auth-submit-button
+      [label]="'auth.recovery.verify.submit' | translate"
+      [busyLabel]="'auth.recovery.verify.submitting' | translate"
+      [busy]="busy()"
+    />
 
-    <button
-      mat-flat-button
-      class="gray d-block fw-semibold resend"
-      type="button"
-      [disabled]="cooldownRemaining() > 0 || busy()"
-      (click)="resend()"
-    >
-      @if (cooldownRemaining() > 0) {
-        {{ 'auth.recovery.throttled' | translate: { seconds: cooldownRemaining() } }}
-      } @else {
-        {{ 'auth.recovery.verify.resend' | translate }}
-      }
-    </button>
+    <!-- The polite region announces the cooldown countdown and, when it
+         reaches zero, that the resend action is available again. -->
+    <div class="resend-region" aria-live="polite">
+      <app-auth-submit-button
+        type="button"
+        variant="secondary"
+        class="resend"
+        [label]="'auth.recovery.verify.resend' | translate"
+        [busy]="busy()"
+        [disabled]="cooldownRemaining() > 0"
+        [cooldownLabel]="
+          cooldownRemaining() > 0
+            ? ('auth.recovery.throttled' | translate: { seconds: cooldownRemaining() })
+            : null
+        "
+        (pressed)="resend()"
+      />
+    </div>
 
     <div class="text-center back-to-login">
       <a routerLink="/auth/login" class="d-inline-block main-color fw-medium position-relative">

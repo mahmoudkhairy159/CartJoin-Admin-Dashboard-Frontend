@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, ElementRef, inject, signal } from '@angular/core';
 import { NonNullableFormBuilder, ReactiveFormsModule } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
 import { Router, RouterLink } from '@angular/router';
@@ -7,10 +7,13 @@ import { TranslatePipe } from '@ngx-translate/core';
 import { PasswordRecoveryStore } from '@core/auth/password-recovery.store';
 import { ApiError } from '@core/models/api-error.model';
 import { AuthApiService } from '@features/auth/services/auth-api.service';
+import { AuthAlertComponent } from '@features/auth/components/auth-alert/auth-alert.component';
+import { AuthSubmitButtonComponent } from '@features/auth/components/auth-submit-button/auth-submit-button.component';
 import { AuthCardComponent } from '@shared/components/auth-card/auth-card.component';
 import { PasswordFieldComponent } from '@shared/components/password-field/password-field.component';
 import { createAsyncFormSubmit } from '@shared/forms/async-form-submit';
 import { fieldError } from '@shared/forms/form-errors';
+import { focusFirstInvalidControl } from '@shared/forms/focus-first-invalid';
 import {
   adminPasswordConfirmationValidators,
   adminPasswordValidators,
@@ -26,6 +29,8 @@ import {
     TranslatePipe,
     MatButtonModule,
     AuthCardComponent,
+    AuthAlertComponent,
+    AuthSubmitButtonComponent,
     PasswordFieldComponent,
   ],
   templateUrl: './reset-password.component.html',
@@ -36,6 +41,7 @@ export class ResetPasswordComponent {
   private readonly api = inject(AuthApiService);
   private readonly recovery = inject(PasswordRecoveryStore);
   private readonly router = inject(Router);
+  private readonly host = inject(ElementRef<HTMLElement>);
   private readonly submitState = createAsyncFormSubmit();
 
   readonly error = this.submitState.formError;
@@ -54,10 +60,14 @@ export class ResetPasswordComponent {
     const code = this.recovery.code();
     if (!email || !code) {
       this.form.markAllAsTouched();
+      focusFirstInvalidControl(this.form, this.host.nativeElement);
       return;
     }
 
     if (!this.submitState.begin(this.form)) {
+      if (this.form.invalid) {
+        focusFirstInvalidControl(this.form, this.host.nativeElement);
+      }
       return;
     }
 
