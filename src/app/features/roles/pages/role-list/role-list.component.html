@@ -40,6 +40,7 @@
           <app-data-table
             [columns]="columns()"
             [data]="rolesPage"
+            [tableLabel]="'roles.list.title' | translate"
             [sortableColumns]="sortableColumns"
             [sort]="sortState()"
             (pageChange)="applyPage($event)"

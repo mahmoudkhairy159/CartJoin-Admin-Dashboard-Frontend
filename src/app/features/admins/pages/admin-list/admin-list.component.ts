@@ -182,17 +182,13 @@ export class AdminListComponent {
     this.i18n.catalogueVersion();
     return adminActiveLabels(this.i18n);
   });
-  readonly blockedLabels = computed(() => {
-    this.i18n.catalogueVersion();
-    return adminBlockedLabels(this.i18n);
-  });
   readonly filterDefinitions = computed<readonly FilterDefinition[]>(() => {
     this.i18n.catalogueVersion();
     return buildAdminFilterDefinitions(this.i18n, this.roleOptions());
   });
   readonly columns = computed<readonly DataTableColumn<AdministratorListItem>[]>(() => {
     this.i18n.catalogueVersion();
-    return buildAdminColumns(this.i18n, this.locale, this.activeLabels(), this.blockedLabels());
+    return buildAdminColumns(this.i18n, this.locale, this.activeLabels());
   });
 
   constructor() {

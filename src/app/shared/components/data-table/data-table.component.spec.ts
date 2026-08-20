@@ -43,6 +43,30 @@ describe('DataTableComponent', () => {
     expect(text).toContain('admin@example.com');
   });
 
+  it('right-aligns columns declared with align=end, header and cells alike', () => {
+    fixture.componentRef.setInput(
+      'columns',
+      columns.map((column) => (column.key === 'id' ? { ...column, align: 'end' as const } : column)),
+    );
+    fixture.detectChanges();
+
+    const header = fixture.nativeElement.querySelector('th.mat-column-id');
+    const cell = fixture.nativeElement.querySelector('td.mat-column-id');
+    expect(header.classList).toContain('app-datatable__cell--end');
+    expect(cell.classList).toContain('app-datatable__cell--end');
+  });
+
+  it('names the table for screen readers and scopes its header cells', () => {
+    fixture.componentRef.setInput('tableLabel', 'Administrators');
+    fixture.detectChanges();
+
+    const table = fixture.nativeElement.querySelector('table[mat-table]');
+    expect(table.getAttribute('aria-label')).toBe('Administrators');
+    const headers = table.querySelectorAll('th[mat-header-cell]');
+    expect(headers.length).toBeGreaterThan(0);
+    headers.forEach((header: Element) => expect(header.getAttribute('scope')).toBe('col'));
+  });
+
   it('renders the Tagus table chrome without its own card when nothing is projected', () => {
     expect(fixture.nativeElement.querySelector('.tagus-mat-table table[mat-table]')).not.toBeNull();
     expect(fixture.nativeElement.querySelector('mat-card')).toBeNull();

@@ -21,6 +21,8 @@ export interface DataTableColumn<T extends object> {
   key: string;
   header: string;
   cell?: (row: T) => string | number | null | undefined;
+  /** Right-align the column; numerics scan better against a shared edge. */
+  align?: 'start' | 'end';
 }
 
 export interface DataTablePageEvent {
@@ -91,6 +93,7 @@ export class DataTableActionsDirective {}
         <table
           mat-table
           matSort
+          [attr.aria-label]="tableLabel() || null"
           [dataSource]="items()"
           [matSortActive]="sort()?.field ?? ''"
           [matSortDirection]="matSortDirection()"
@@ -103,11 +106,23 @@ export class DataTableActionsDirective {}
                 header cells render in the table's row outlet, whose views do
                 not re-create when an @if branch input flips after first
                 render, so two separate th templates would go stale.
+                mat-sort-header announces sort state via aria-sort.
               -->
-              <th mat-header-cell *matHeaderCellDef mat-sort-header [disabled]="!isSortable(column)">
+              <th
+                mat-header-cell
+                *matHeaderCellDef
+                mat-sort-header
+                scope="col"
+                [disabled]="!isSortable(column)"
+                [class.app-datatable__cell--end]="column.align === 'end'"
+              >
                 {{ column.header }}
               </th>
-              <td mat-cell *matCellDef="let row">
+              <td
+                mat-cell
+                *matCellDef="let row"
+                [class.app-datatable__cell--end]="column.align === 'end'"
+              >
                 @if (cellTemplate(column); as template) {
                   <ng-container
                     [ngTemplateOutlet]="template"
@@ -186,6 +201,8 @@ export class DataTableComponent<T extends object> {
   readonly columns = input.required<readonly DataTableColumn<T>[]>();
   readonly data = input<Paginated<T> | null>(null);
   readonly pageSizeOptions = input<readonly number[]>([10, 25, 50]);
+  /** Accessible name for the table; screen readers announce it on focus. */
+  readonly tableLabel = input<string>('');
   /** Column keys rendered with a `mat-sort-header` (server-side sorting). */
   readonly sortableColumns = input<readonly string[]>([]);
   /** Current sort state, restored from the URL query by the host list page. */

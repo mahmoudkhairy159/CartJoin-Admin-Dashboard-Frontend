@@ -9,7 +9,7 @@ import {
 import { MatButtonModule } from '@angular/material/button';
 import { RouterLink } from '@angular/router';
 
-/** Card-header / toolbar action look: primary = Create, secondary = Export/Import, danger = Delete/Deactivate. */
+/** Card-header / toolbar action look: primary = Create, secondary = Export/Import, danger = Delete and other destructive actions. */
 export type ActionButtonVariant = 'primary' | 'secondary' | 'danger';
 
 /**

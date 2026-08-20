@@ -26,19 +26,19 @@ export function buildAdminColumns(
   i18n: I18nService,
   locale: string,
   activeLabels: AdminStatusLabels,
-  blockedLabels: AdminStatusLabels,
 ): readonly DataTableColumn<AdministratorListItem>[] {
   return [
     // Every list leads with the record id: it is what operators quote in
     // support threads and what the URL of the detail page is keyed on.
-    { key: 'id', header: i18n.instant('table.columns.id') },
+    // Phone and blocked live in the detail view (blocked stays filterable
+    // here) — nine columns did not scan.
+    { key: 'id', header: i18n.instant('table.columns.id'), align: 'end' },
     {
       key: 'identity',
       header: i18n.instant('admins.list.columns.identity'),
       cell: (admin) => `${admin.name} (${admin.username})`,
     },
     { key: 'email', header: i18n.instant('admins.list.columns.email') },
-    { key: 'phone', header: i18n.instant('admins.list.columns.phone') },
     {
       key: 'role',
       header: i18n.instant('admins.list.columns.role'),
@@ -48,11 +48,6 @@ export function buildAdminColumns(
       key: 'is_active',
       header: i18n.instant('admins.list.columns.active'),
       cell: (admin) => activeLabels[admin.is_active],
-    },
-    {
-      key: 'blocked',
-      header: i18n.instant('admins.list.columns.blocked'),
-      cell: (admin) => blockedLabels[admin.blocked],
     },
     {
       key: 'created_at',

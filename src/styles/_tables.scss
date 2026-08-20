@@ -22,6 +22,12 @@
         color: var(--paragraphColor);
         font-weight: 500;
     }
+
+    /* Numeric columns share a trailing edge (logical value, so RTL flips it). */
+    .app-datatable__cell--end {
+        text-align: end;
+        font-variant-numeric: tabular-nums;
+    }
 }
 
 @media only screen and (max-width : 767px) {

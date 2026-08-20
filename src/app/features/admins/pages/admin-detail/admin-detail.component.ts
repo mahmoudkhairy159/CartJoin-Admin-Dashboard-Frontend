@@ -99,15 +99,19 @@ export class AdminDetailComponent {
   readonly canToggleStatus = computed(() =>
     this.permissions.has(this.session.admin()?.role, ADMINS_UPDATE_PERMISSION),
   );
+  /**
+   * Reactivate is the only status entry in the menu: it needs the permission
+   * and only applies to an admin that is currently inactive.
+   */
+  readonly canReactivate = computed(
+    () =>
+      this.admin()?.is_active !== 1 &&
+      this.permissions.has(this.session.admin()?.role, ADMINS_REACTIVATE_PERMISSION),
+  );
   /** Suppresses the overflow trigger when it would open an empty menu. */
   readonly hasOverflowActions = computed(() => {
     const role = this.session.admin()?.role;
-    // Reactivate is the only status entry in the menu, and it only applies
-    // to an inactive admin.
-    const canReactivate =
-      this.admin()?.is_active !== 1 &&
-      this.permissions.has(role, ADMINS_REACTIVATE_PERMISSION);
-    return canReactivate || this.permissions.has(role, ADMINS_DESTROY_PERMISSION);
+    return this.canReactivate() || this.permissions.has(role, ADMINS_DESTROY_PERMISSION);
   });
 
   constructor() {

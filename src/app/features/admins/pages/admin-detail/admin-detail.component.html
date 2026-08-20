@@ -88,10 +88,10 @@
 
           <!--
             One visible action plus an overflow trigger, matching the row
-            convention on the admins list (Tagus products-customers). Showing
-            Edit / Deactivate / Delete side by side gave three equal-weight
-            controls and two competing danger buttons, which buried the one
-            irreversible action among the routine ones.
+            convention on the admins list (Tagus products-customers). Laying
+            every record action out side by side gave equal-weight controls and
+            competing danger buttons, which buried the one irreversible action
+            among the routine ones.
           -->
           <div class="admin-detail__actions-group">
             <app-action-button
@@ -120,9 +120,8 @@
               <mat-menu #adminActionsMenu="matMenu" class="dotMenu two monthMenu" xPosition="before">
                 <!-- Reactivate only. Deactivating is done with the status
                      switch, so a separate menu entry for it is not offered. -->
-                @if (currentAdmin.is_active !== 1) {
+                @if (canReactivate()) {
                   <button
-                    *appHasPermission="adminsReactivatePermission"
                     [attr.data-testid]="'reactivate-admin-' + currentAdmin.id"
                     mat-menu-item
                     class="position-relative"
@@ -132,8 +131,9 @@
                     <i class="ri-user-follow-line" aria-hidden="true"></i>
                     <span>{{ 'admins.actions.reactivate' | translate }}</span>
                   </button>
+                  <!-- Separator only when there is something above it. -->
+                  <mat-divider />
                 }
-                <mat-divider />
                 <button
                   *appHasPermission="adminsDestroyPermission"
                   [attr.data-testid]="'delete-admin-' + currentAdmin.id"

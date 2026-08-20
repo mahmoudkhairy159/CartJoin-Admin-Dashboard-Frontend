@@ -587,7 +587,6 @@ const ADMINS_SHOW_PERMISSION = 'admins.show' satisfies PermissionKey;
 const ADMINS_CREATE_PERMISSION = 'admins.create' satisfies PermissionKey;
 const ADMINS_UPDATE_PERMISSION = 'admins.update' satisfies PermissionKey;
 const ADMINS_DESTROY_PERMISSION = 'admins.destroy' satisfies PermissionKey;
-const ADMINS_DEACTIVATE_PERMISSION = 'admins.deactivate' satisfies PermissionKey;
 const ADMINS_REACTIVATE_PERMISSION = 'admins.reactivate' satisfies PermissionKey;
 const ADMINS_EXPORT_PERMISSION = 'admins.export' satisfies PermissionKey;
 const ADMINS_IMPORT_PERMISSION = 'admins.import' satisfies PermissionKey;
@@ -596,7 +595,6 @@ const ADMIN_PERMISSIONS = [
   ADMINS_CREATE_PERMISSION,
   ADMINS_UPDATE_PERMISSION,
   ADMINS_DESTROY_PERMISSION,
-  ADMINS_DEACTIVATE_PERMISSION,
   ADMINS_REACTIVATE_PERMISSION,
 ] as const satisfies readonly PermissionKey[];
 

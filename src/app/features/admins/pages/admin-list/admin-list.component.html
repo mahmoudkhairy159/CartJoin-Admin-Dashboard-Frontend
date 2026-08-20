@@ -60,6 +60,7 @@
         <app-data-table
           [columns]="columns()"
           [data]="adminsPage"
+          [tableLabel]="'admins.list.title' | translate"
           [sortableColumns]="sortableColumns"
           [sort]="sortState()"
           (pageChange)="applyPage($event)"
@@ -75,21 +76,6 @@
 
           <ng-template appDataTableCell="is_active" let-admin>
             <app-status-chip [value]="admin.is_active" [labelMap]="activeLabels()" />
-          </ng-template>
-
-          <ng-template appDataTableCell="blocked" let-admin>
-            <!-- Pin the polarity: blocked=1 is the negative state. -->
-            <app-status-chip
-              [value]="admin.blocked"
-              [labelMap]="blockedLabels()"
-              [variant]="admin.blocked === 1 ? 'danger' : 'neutral'"
-            />
-          </ng-template>
-
-          <ng-template appDataTableCell="phone" let-admin>
-            <!-- Phone numbers are strictly LTR; without the isolation the
-                 bidi algorithm moves the leading "+" to the end in RTL. -->
-            <bdi dir="ltr">{{ admin.phone }}</bdi>
           </ng-template>
 
           <ng-template appDataTableCell="actions" let-admin>

@@ -17,6 +17,7 @@
         <app-data-table
           [columns]="columns()"
           [data]="adminsPage"
+          [tableLabel]="'roles.detail.tabs.admins' | translate"
           (pageChange)="applyPage($event)"
         >
           <ng-template appDataTableCell="identity" let-admin>

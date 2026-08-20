@@ -133,7 +133,7 @@ export class RoleListComponent {
     this.i18n.catalogueVersion();
     return [
       // Every list leads with the record id — see admin-list for the rationale.
-      { key: 'id', header: this.i18n.instant('table.columns.id') },
+      { key: 'id', header: this.i18n.instant('table.columns.id'), align: 'end' },
       { key: 'name', header: this.i18n.instant('roles.list.columns.name') },
       {
         key: 'description',
@@ -149,6 +149,7 @@ export class RoleListComponent {
         key: 'admins_count',
         header: this.i18n.instant('roles.list.columns.adminsCount'),
         cell: (role) => role.admins_count ?? 0,
+        align: 'end',
       },
       {
         key: 'actions',
