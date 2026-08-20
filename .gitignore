@@ -50,3 +50,6 @@ Thumbs.db
 # The backend is its own git repository; the Tagus template
 /Laravel-Multitenancy-Ecommerce-Single-DB
 /tagus
+
+# Agent tool scratch state — never belongs inside src/.
+.claude-flow/
