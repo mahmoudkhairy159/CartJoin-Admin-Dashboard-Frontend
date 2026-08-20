@@ -8,6 +8,7 @@ import { Observable, of } from 'rxjs';
 import { Paginated } from '@core/models/paginated.model';
 import { DropdownOption } from '@domain/models/dropdown-option.model';
 import { setControlApiError } from '@shared/forms/form-errors';
+import { provideTranslateStub } from '../../../../testing/translate.stub';
 import { EntitySelectComponent, EntitySelectQuery } from './entity-select.component';
 
 @Component({
@@ -51,7 +52,7 @@ describe('EntitySelectComponent', () => {
 
     await TestBed.configureTestingModule({
       imports: [EntitySelectHostComponent],
-      providers: [provideNoopAnimations()],
+      providers: [provideNoopAnimations(), provideTranslateStub()],
     }).compileComponents();
 
     fixture = TestBed.createComponent(EntitySelectHostComponent);

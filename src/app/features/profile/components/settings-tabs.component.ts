@@ -14,7 +14,7 @@ import { TranslatePipe } from '@ngx-translate/core';
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [RouterLink, RouterLinkActive, TranslatePipe],
   template: `
-    <nav [attr.aria-label]="'profile.title' | translate">
+    <nav [attr.aria-label]="'profile.settings' | translate">
       <ul class="ps-0 mt-0">
         <li>
           <a

@@ -23,7 +23,7 @@
     "backToLogin": "Back to sign in",
     "login": {
       "attemptWarning": "One more failed attempt can block this account. Contact another administrator if you need help.",
-      "cooldown": "Try again in",
+      "cooldown": "Try again in {{seconds}}s",
       "errors": {
         "blocked": "This account is blocked. Contact another administrator to restore access.",
         "inactive": "This account is inactive. Contact another administrator.",
@@ -39,7 +39,9 @@
       },
       "submit": "Sign in",
       "subtitle": "Use your email, username or phone to access the platform admin.",
-      "title": "Admin sign in"
+      "title": "Admin sign in",
+      "resetDone": "Password reset. Sign in with your new password.",
+      "submitting": "Signing in…"
     },
     "logout": "Sign out",
     "recovery": {
@@ -66,9 +68,10 @@
         "policyRejected": "That password does not meet the policy.",
         "restart": "Start over",
         "submit": "Reset password",
-        "title": "Set new password"
+        "title": "Set new password",
+        "submitting": "Resetting password…"
       },
-      "throttled": "Too many attempts. Try again in",
+      "throttled": "Too many attempts. Try again in {{seconds}}s",
       "verify": {
         "codeFormat": "Enter the code exactly as it was sent.",
         "copy": "Enter the code you received.",
@@ -76,11 +79,14 @@
         "resend": "Resend code",
         "resent": "A new code was sent if the address can receive one.",
         "submit": "Verify",
-        "title": "Verify code"
+        "title": "Verify code",
+        "submitting": "Verifying…"
       }
     },
     "signedOutCopy": "You have been signed out. Sign in again to return to the dashboard.",
-    "signingOut": "Signing out…"
+    "signingOut": "Signing out…",
+    "signedOut": "You are signed out",
+    "signingOutCopy": "Signing you out securely. You can return to sign in if this takes too long."
   },
   "dialog": {
     "cancel": "Cancel",
@@ -90,7 +96,8 @@
       "discard": "Discard changes",
       "stay": "Keep editing",
       "title": "Discard unsaved changes?"
-    }
+    },
+    "close": "Close dialog"
   },
   "errors": {
     "forbidden": {
@@ -173,7 +180,8 @@
         "next": "Enter a new password"
       },
       "submit": "Change password",
-      "title": "Change password"
+      "title": "Change password",
+      "submitting": "Updating password…"
     },
     "closure": {
       "prompt": "This is not self-reversible. Type your username exactly to continue.",
@@ -181,7 +189,7 @@
     },
     "copy": "Update your personal details and avatar for this administrator account.",
     "devices": {
-      "count": "Registered browsers",
+      "count": "{{count}} registered browsers",
       "currentMissing": "This browser is not registered.",
       "currentRegistered": "This browser is registered.",
       "emptyDescription": "Register this browser to receive notifications.",
@@ -190,7 +198,10 @@
       "register": "Register browser",
       "registerFailed": "Unable to register this browser.",
       "registered": "This browser is now registered.",
-      "title": "Notification devices"
+      "title": "Notification devices",
+      "loading": "Loading devices…",
+      "tokenLabel": "Device token",
+      "currentBadge": "This browser"
     },
     "fallbackName": "Administrator",
     "fields": {
@@ -247,7 +258,8 @@
       "permissions": {
         "all": "This role grants every platform permission.",
         "empty": "No permissions are assigned to this custom role.",
-        "title": "Granted permissions"
+        "title": "Granted permissions",
+        "catalogueFailed": "Permission labels could not be loaded."
       },
       "subtitle": "Review the grant and assigned administrator count.",
       "title": "Role details"
@@ -278,7 +290,8 @@
         "unknownGroup": "Other permissions"
       },
       "subtitle": "Name the role in each language and choose the grant it provides.",
-      "updated": "Role updated."
+      "updated": "Role updated.",
+      "submitting": "Saving…"
     },
     "list": {
       "actions": "Role actions",
@@ -303,7 +316,8 @@
       "loading": "Loading roles…",
       "noDescription": "No description",
       "subtitle": "Manage platform roles and the permissions they grant.",
-      "title": "Roles"
+      "title": "Roles",
+      "actionsFor": "Actions for {{name}}"
     },
     "permissionType": {
       "all": "All",
@@ -336,9 +350,7 @@
         "title": "Unable to load administrator"
       },
       "fields": {
-        "active": "Active",
         "birthDate": "Birth date",
-        "blocked": "Blocked",
         "createdAt": "Created at",
         "email": "Email",
         "phone": "Phone",
@@ -350,13 +362,13 @@
         "description": "This administrator no longer exists or the address is incorrect.",
         "title": "Administrator not found"
       },
+      "personalInfo": "Personal information",
       "signIn": {
         "lastFailedLogin": "Last failed sign-in",
         "lastLogin": "Last sign-in",
         "loginAttempts": "Failed attempts",
         "title": "Sign-in history"
       },
-      "subtitle": "Review contact, role, status, and sign-in history.",
       "title": "Administrator details"
     },
     "filters": {
@@ -389,7 +401,8 @@
         "role": "Search roles"
       },
       "subtitle": "Assign a role and manage account details for a platform operator.",
-      "updated": "Administrator updated."
+      "updated": "Administrator updated.",
+      "submitting": "Saving…"
     },
     "list": {
       "actions": "Administrator actions",
@@ -451,7 +464,10 @@
     "search": "Search",
     "selectPlaceholder": "Select value",
     "title": "Filters",
-    "viewOptions": "View Options"
+    "viewOptions": "View Options",
+    "active": "Active filters",
+    "clearChip": "Clear {{label}}",
+    "titleWithCount": "Filters ({{count}} active)"
   },
   "paginator": {
     "firstPage": "First page",
@@ -537,5 +553,11 @@
     "passwordPolicy": "Use a password that meets every rule.",
     "pattern": "Use the required format.",
     "required": "Required."
+  },
+  "loading": {
+    "skeleton": "Loading"
+  },
+  "entitySelect": {
+    "noMatches": "No matches"
   }
 }

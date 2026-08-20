@@ -56,13 +56,13 @@ export class FilterBarViewOptionsDirective {
  *
  * Left pills:
  * - **Filters** (rendered only while `filters` is non-empty) opens a MatMenu
- *   popover with one compact select per `FilterDefinition` and a footer
- *   "Clear all filters" action that stays visible but disabled while no query
- *   value is set. The pill carries a chevron that flips while the popover is
- *   open plus a count badge while any popover filter is active, because the
- *   selects are hidden behind the popover. MatMenu is used over a hand-rolled
- *   CDK overlay for its free click-outside/Escape dismissal, focus handling,
- *   and RTL-aware positioning.
+ *   popover with a Tagus create-dialog-style header, one stacked select per
+ *   `FilterDefinition`, and a footer "Clear all filters" action that stays
+ *   visible but disabled while no query value is set. The pill carries a
+ *   chevron that flips while the popover is open plus a count badge while any
+ *   popover filter is active, because the selects are hidden behind the
+ *   popover. MatMenu is used over a hand-rolled CDK overlay for its free
+ *   click-outside/Escape dismissal, focus handling, and RTL-aware positioning.
  * - **View Options** exists only as a projection slot: project
  *   `<mat-menu filterBarViewOptions>…</mat-menu>` into this component and the
  *   pill appears, triggering that menu. The component invents no view-option
@@ -83,69 +83,116 @@ export class FilterBarViewOptionsDirective {
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [MatFormFieldModule, MatMenuModule, MatSelectModule, TranslatePipe],
   template: `
-    <div class="filter-bar d-flex align-items-center flex-wrap">
-      <div class="filter-bar__group d-flex align-items-center">
-        @if (filters().length > 0) {
-          <button
-            type="button"
-            class="filter-bar__pill filter-bar__pill--filters"
-            [class.is-open]="filtersOpen()"
-            [matMenuTriggerFor]="filtersMenu"
-            (menuOpened)="filtersOpen.set(true)"
-            (menuClosed)="filtersOpen.set(false)"
-          >
-            <i class="ri-filter-3-line" aria-hidden="true"></i>
-            <span>{{ 'filters.title' | translate }}</span>
-            @if (activeFilterCount() > 0) {
-              <span class="filter-bar__count">{{ activeFilterCount() }}</span>
-            }
-            <i class="ri-arrow-down-s-line filter-bar__chevron" aria-hidden="true"></i>
-          </button>
-        }
+    <div class="filter-bar-shell">
+      <div class="filter-bar d-flex align-items-center flex-wrap">
+        <div class="filter-bar__group d-flex align-items-center">
+          @if (filters().length > 0) {
+            <button
+              type="button"
+              class="filter-bar__pill filter-bar__pill--filters"
+              [class.is-open]="filtersOpen()"
+              [attr.aria-label]="
+                activeFilterCount() > 0
+                  ? ('filters.titleWithCount' | translate: { count: activeFilterCount() })
+                  : ('filters.title' | translate)
+              "
+              [matMenuTriggerFor]="filtersMenu"
+              (menuOpened)="filtersOpen.set(true)"
+              (menuClosed)="filtersOpen.set(false)"
+            >
+              <i class="ri-filter-3-line" aria-hidden="true"></i>
+              <span class="filter-bar__pill-label">{{ 'filters.title' | translate }}</span>
+              @if (activeFilterCount() > 0) {
+                <span class="filter-bar__count" aria-hidden="true">{{ activeFilterCount() }}</span>
+              }
+              <i class="ri-arrow-down-s-line filter-bar__chevron" aria-hidden="true"></i>
+            </button>
+          }
 
-        @if (viewOptionsSlot(); as viewOptions) {
+          @if (viewOptionsSlot(); as viewOptions) {
+            <button
+              type="button"
+              class="filter-bar__pill filter-bar__pill--view-options"
+              [matMenuTriggerFor]="viewOptions.menu"
+            >
+              <i class="ri-apps-line" aria-hidden="true"></i>
+              <span class="filter-bar__pill-label">{{ 'filters.viewOptions' | translate }}</span>
+            </button>
+          }
+        </div>
+
+        <!-- Projected mat-menu (display: none) triggered by the View options pill. -->
+        <ng-content select="[filterBarViewOptions]" />
+
+        <form class="filter-bar__search" role="search" (submit)="$event.preventDefault()">
+          <input
+            class="filter-bar__search-input d-block"
+            type="search"
+            [attr.aria-label]="searchLabel() | translate"
+            [placeholder]="searchLabel() | translate"
+            [value]="query()['search'] ?? ''"
+            (input)="onSearch(inputValue($event))"
+          />
           <button
-            type="button"
-            class="filter-bar__pill filter-bar__pill--view-options"
-            [matMenuTriggerFor]="viewOptions.menu"
+            type="submit"
+            class="filter-bar__search-icon"
+            [attr.aria-label]="searchLabel() | translate"
           >
-            <i class="ri-apps-line" aria-hidden="true"></i>
-            <span>{{ 'filters.viewOptions' | translate }}</span>
+            <i class="ri-search-line" aria-hidden="true"></i>
           </button>
-        }
+        </form>
       </div>
 
-      <!-- Projected mat-menu (display: none) triggered by the View options pill. -->
-      <ng-content select="[filterBarViewOptions]" />
-
-      <form class="filter-bar__search" role="search" (submit)="$event.preventDefault()">
-        <input
-          class="filter-bar__search-input d-block"
-          type="search"
-          [attr.aria-label]="searchLabel()"
-          [placeholder]="searchLabel()"
-          [value]="query()['search'] ?? ''"
-          (input)="onSearch(inputValue($event))"
-        />
-        <button type="submit" class="filter-bar__search-icon" [attr.aria-label]="searchLabel()">
-          <i class="ri-search-line" aria-hidden="true"></i>
-        </button>
-      </form>
+      @if (activeChips().length > 0) {
+        <div class="filter-bar__chips" role="list" [attr.aria-label]="'filters.active' | translate">
+          @for (chip of activeChips(); track chip.key) {
+            <button
+              type="button"
+              class="filter-bar__chip"
+              role="listitem"
+              [attr.aria-label]="'filters.clearChip' | translate: { label: chip.label }"
+              (click)="clearChip(chip.key)"
+            >
+              <span>{{ chip.label }}</span>
+              <i class="ri-close-line" aria-hidden="true"></i>
+            </button>
+          }
+          <button type="button" class="filter-bar__chip filter-bar__chip--clear" (click)="clearAll()">
+            {{ clearLabel() | translate }}
+          </button>
+        </div>
+      }
     </div>
 
     <mat-menu #filtersMenu="matMenu" class="filter-bar-menu" [overlapTrigger]="false">
-      <div class="filter-bar__panel">
+      <div
+        class="filter-bar__panel"
+        role="group"
+        [attr.aria-label]="'filters.title' | translate"
+        (click)="$event.stopPropagation()"
+      >
+        <div class="filter-bar__header">
+          <div class="filter-bar__header-title">
+            <i class="ri-filter-3-line" aria-hidden="true"></i>
+            <span>{{ 'filters.title' | translate }}</span>
+            @if (activeFilterCount() > 0) {
+              <span class="filter-bar__header-count" aria-hidden="true">{{ activeFilterCount() }}</span>
+            }
+          </div>
+        </div>
         <div class="filter-bar__body">
           @for (filter of filters(); track filter.key) {
-            <div class="filter-bar__row">
-              <span class="filter-bar__label">{{ filter.label }}</span>
+            <div class="filter-bar__field" [class.is-active]="isFilterSet(filter.key)">
+              <label class="filter-bar__label">{{ filter.label }}</label>
               <div class="tagus-form-group without-icon filter-bar__control">
                 <mat-form-field appearance="fill" subscriptSizing="dynamic">
                   <mat-select
+                    panelClass="filter-bar-select-panel"
                     [value]="query()[filter.key] ?? null"
                     [aria-label]="filter.label"
                     [placeholder]="'filters.selectPlaceholder' | translate"
                     (selectionChange)="onFilterChange(filter.key, $event.value)"
+                    (click)="$event.stopPropagation()"
                   >
                     <mat-option value="">{{ filter.allLabel ?? ('filters.all' | translate) }}</mat-option>
                     @for (option of filter.options; track option.value) {
@@ -165,7 +212,7 @@ export class FilterBarViewOptionsDirective {
             (click)="clearAll()"
           >
             <i class="ri-delete-bin-line" aria-hidden="true"></i>
-            <span>{{ clearLabel() }}</span>
+            <span>{{ clearLabel() | translate }}</span>
           </button>
         </div>
       </div>
@@ -176,8 +223,14 @@ export class FilterBarViewOptionsDirective {
       display: block;
     }
 
+    .filter-bar-shell {
+      display: grid;
+      row-gap: 10px;
+    }
+
     .filter-bar {
       column-gap: 10px;
+      row-gap: 8px;
     }
 
     .filter-bar__group {
@@ -209,7 +262,8 @@ export class FilterBarViewOptionsDirective {
       line-height: 1;
     }
 
-    .filter-bar__pill:hover {
+    .filter-bar__pill:hover,
+    .filter-bar__pill.is-open {
       color: var(--heraBlueColor);
       border-color: var(--heraBlueColor);
     }
@@ -263,7 +317,7 @@ export class FilterBarViewOptionsDirective {
       transition: var(--transition);
     }
 
-    .filter-bar__search-input:focus {
+    .filter-bar__search-input:focus-visible {
       border-color: var(--heraBlueColor);
     }
 
@@ -287,40 +341,124 @@ export class FilterBarViewOptionsDirective {
       color: var(--blackColor);
     }
 
-    /* Popover content; renders inside the MatMenu overlay panel. */
+    .filter-bar__chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .filter-bar__chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      max-width: 100%;
+      min-height: 32px;
+      padding-inline: 10px;
+      border: 1px solid #b1b5c3;
+      border-radius: 8px;
+      background-color: var(--whiteColor);
+      color: var(--paragraphColor);
+      font-size: 13px;
+      line-height: 1.2;
+      cursor: pointer;
+      transition: var(--transition);
+    }
+
+    .filter-bar__chip span {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .filter-bar__chip:hover,
+    .filter-bar__chip--clear:hover {
+      color: var(--heraBlueColor);
+      border-color: var(--heraBlueColor);
+    }
+
+    .filter-bar__chip--clear {
+      border-style: dashed;
+      font-weight: 500;
+    }
+
+    /* Popover content; lives in the MatMenu overlay. Panel chrome
+       (radius, shadow, border, dark surface) is global .filter-bar-menu
+       — same pattern as Tagus .monthMenu — because the overlay sits
+       outside the host and host-context dark overrides are unreliable. */
     .filter-bar__panel {
       display: flex;
       flex-direction: column;
-      width: 320px;
+      width: 300px;
       max-width: calc(100vw - 48px);
-      /* Undo the ".mat-mdc-menu-content" vertical padding so the body and
-         footer control the panel's vertical rhythm entirely. */
-      margin-block: -8px;
+    }
+
+    /* Tagus create-dialog title bar: muted strip, title + icon. */
+    .filter-bar__header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 14px 18px;
+      background-color: #f7f8f7;
+      border-bottom: 1px solid #eef0f7;
+    }
+
+    .filter-bar__header-title {
+      display: inline-flex;
+      align-items: center;
+      column-gap: 8px;
+      color: var(--blackColor);
+      font-size: 14px;
+      font-weight: 600;
+      line-height: 1;
+    }
+
+    .filter-bar__header-title i {
+      font-size: 16px;
+      color: var(--heraBlueColor);
+    }
+
+    .filter-bar__header-count {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 18px;
+      height: 18px;
+      padding-inline: 5px;
+      border-radius: 9px;
+      background-color: var(--heraBlueColor);
+      color: var(--whiteColor);
+      font-size: 11px;
+      font-weight: 600;
     }
 
     .filter-bar__body {
       display: grid;
-      row-gap: 14px;
-      max-height: 320px;
+      row-gap: 16px;
+      max-height: 340px;
       overflow-y: auto;
       padding: 18px;
     }
 
-    .filter-bar__row {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      column-gap: 12px;
+    /* Stacked Tagus form-group: label above control (not cramped side-by-side). */
+    .filter-bar__field {
+      display: grid;
+      row-gap: 8px;
     }
 
     .filter-bar__label {
-      color: var(--paragraphColor);
-      font-weight: 400;
+      margin: 0;
+      color: var(--blackColor);
+      font-size: 13px;
+      font-weight: 500;
+      line-height: 1.2;
+    }
+
+    .filter-bar__field.is-active .filter-bar__label {
+      color: var(--heraBlueColor);
     }
 
     .filter-bar__control {
-      flex: 0 0 200px;
-      width: 200px;
+      width: 100%;
       margin-bottom: 0;
     }
 
@@ -329,7 +467,8 @@ export class FilterBarViewOptionsDirective {
     }
 
     .filter-bar__footer {
-      padding: 2px 18px 18px;
+      padding: 12px 18px 16px;
+      border-top: 1px solid #eef0f7;
     }
 
     .filter-bar__clear {
@@ -338,14 +477,21 @@ export class FilterBarViewOptionsDirective {
       justify-content: center;
       column-gap: 8px;
       width: 100%;
-      padding: 10px;
-      background-color: var(--whiteColor);
+      min-height: 40px;
+      padding: 8px 12px;
+      background-color: transparent;
       border: 1px solid #b1b5c3;
       border-radius: 8px;
       color: var(--paragraphColor);
       font-size: 14px;
+      font-weight: 500;
       cursor: pointer;
       transition: var(--transition);
+    }
+
+    .filter-bar__clear i {
+      font-size: 16px;
+      line-height: 1;
     }
 
     .filter-bar__clear:not(:disabled):hover {
@@ -354,19 +500,46 @@ export class FilterBarViewOptionsDirective {
     }
 
     .filter-bar__clear:disabled {
-      opacity: 0.5;
+      opacity: 0.45;
       cursor: not-allowed;
+    }
+
+    @media (max-width: 767px) {
+      .filter-bar {
+        width: 100%;
+      }
+
+      .filter-bar__group {
+        width: 100%;
+      }
+
+      .filter-bar__pill {
+        flex: 1 1 auto;
+        justify-content: center;
+      }
+
+      .filter-bar__pill-label {
+        display: none;
+      }
+
+      .filter-bar__search {
+        width: 100%;
+        margin-inline-start: 0;
+      }
     }
 
     /* Dark theme: same recipe as the language-switcher pills and the dark
        menu/select overrides in _ui-kit.scss. */
-    :host-context(body.dark-theme) .filter-bar__pill {
+    :host-context(body.dark-theme) .filter-bar__pill,
+    :host-context(body.dark-theme) .filter-bar__chip {
       background-color: #1e2227;
       border-color: rgba(255, 255, 255, 0.1);
       color: #828690;
     }
 
-    :host-context(body.dark-theme) .filter-bar__pill:hover {
+    :host-context(body.dark-theme) .filter-bar__pill:hover,
+    :host-context(body.dark-theme) .filter-bar__chip:hover,
+    :host-context(body.dark-theme) .filter-bar__chip--clear:hover {
       color: var(--heraBlueColor);
       border-color: var(--heraBlueColor);
     }
@@ -382,7 +555,7 @@ export class FilterBarViewOptionsDirective {
       color: #828690;
     }
 
-    :host-context(body.dark-theme) .filter-bar__search-input:focus {
+    :host-context(body.dark-theme) .filter-bar__search-input:focus-visible {
       border-color: var(--heraBlueColor);
     }
 
@@ -390,41 +563,55 @@ export class FilterBarViewOptionsDirective {
       color: var(--whiteColor);
     }
 
+    :host-context(body.dark-theme) .filter-bar__header {
+      background-color: #15181d;
+      border-bottom-color: rgba(255, 255, 255, 0.08);
+    }
+
+    :host-context(body.dark-theme) .filter-bar__header-title {
+      color: var(--whiteColor);
+    }
+
     :host-context(body.dark-theme) .filter-bar__label {
-      color: #828690;
+      color: #a9a9c8;
+    }
+
+    :host-context(body.dark-theme) .filter-bar__field.is-active .filter-bar__label {
+      color: var(--heraBlueColor);
+    }
+
+    :host-context(body.dark-theme) .filter-bar__footer {
+      border-top-color: rgba(255, 255, 255, 0.08);
     }
 
     :host-context(body.dark-theme) .filter-bar__clear {
-      background-color: #1e2227;
       border-color: rgba(255, 255, 255, 0.15);
       color: #828690;
+      background-color: transparent;
     }
 
     :host-context(body.dark-theme) .filter-bar__clear:not(:disabled):hover {
       border-color: var(--heraBlueColor);
       color: var(--heraBlueColor);
-      background-color: #1e2227;
     }
 
-    /* The overlay wrappers (.mat-mdc-menu-panel, the mat-form-field internals)
-       come from MatMenu's own templates inside the CDK overlay, so encapsulated
-       selectors cannot reach them. Pierce once, scoped to the class passed via
-       the mat-menu "filter-bar-menu" class; radius follows the toolbar family
-       (8px), border matches Tagus card borders (light) and the dark-theme
-       border overrides (dark). Surface color, elevation, and dismissal come
-       from the themed MatMenu itself. */
-    ::ng-deep .filter-bar-menu.mat-mdc-menu-panel {
-      border: 1px solid #eef0f7;
-      border-radius: 8px;
-    }
-
+    /* Compact select height inside the popover (toolbar family = 41px).
+       Overlay internals need ::ng-deep; scoped to filter-bar-menu only. */
     ::ng-deep .filter-bar-menu .tagus-form-group .mat-mdc-text-field-wrapper {
       border-radius: 8px;
       background-color: var(--whiteColor);
+      min-height: 41px;
     }
 
-    ::ng-deep body.dark-theme .filter-bar-menu.mat-mdc-menu-panel {
-      border-color: rgba(255, 255, 255, 0.15);
+    ::ng-deep .filter-bar-menu .tagus-form-group .mat-mdc-form-field-infix {
+      min-height: 41px;
+      padding-top: 10px;
+      padding-bottom: 10px;
+    }
+
+    ::ng-deep .filter-bar-menu .tagus-form-group .mat-mdc-select-value,
+    ::ng-deep .filter-bar-menu .tagus-form-group .mat-mdc-select-placeholder {
+      font-size: 14px;
     }
 
     ::ng-deep body.dark-theme .filter-bar-menu .tagus-form-group .mat-mdc-text-field-wrapper {
@@ -461,6 +648,30 @@ export class FilterBarComponent {
       }).length,
   );
 
+  readonly activeChips = computed(() => {
+    const chips: { key: string; label: string }[] = [];
+    const current = this.query();
+    const search = current['search'];
+    if (typeof search === 'string' && search !== '') {
+      chips.push({ key: 'search', label: search });
+    }
+
+    for (const filter of this.filters()) {
+      const value = current[filter.key];
+      if (value === undefined || value === '') {
+        continue;
+      }
+
+      const option = filter.options.find((entry) => entry.value === value);
+      chips.push({
+        key: filter.key,
+        label: `${filter.label}: ${option?.label ?? String(value)}`,
+      });
+    }
+
+    return chips;
+  });
+
   constructor() {
     this.destroyRef.onDestroy(() => this.clearTimer());
 
@@ -481,6 +692,12 @@ export class FilterBarComponent {
     return Object.keys(this.query()).length > 0;
   }
 
+  /** True when a popover filter key holds a non-empty value (for active-field chrome). */
+  isFilterSet(key: string): boolean {
+    const value = this.query()[key];
+    return value !== undefined && value !== '';
+  }
+
   onSearch(value: string): void {
     this.clearTimer();
     this.searchTimer = setTimeout(() => {
@@ -491,6 +708,10 @@ export class FilterBarComponent {
 
   onFilterChange(key: string, value: FilterValue | ''): void {
     this.patchQuery(key, value === '' ? undefined : value);
+  }
+
+  clearChip(key: string): void {
+    this.patchQuery(key, undefined);
   }
 
   clearAll(): void {

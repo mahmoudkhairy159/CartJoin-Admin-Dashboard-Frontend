@@ -234,12 +234,16 @@ html {
         &.mat-unthemed {
             --mdc-filled-button-container-color: var(--heraBlueColor);
             --mdc-filled-button-label-text-color: var(--whiteColor);
+            --mat-button-filled-container-color: var(--heraBlueColor);
+            --mat-button-filled-label-text-color: var(--whiteColor);
         }
     }
     &.gray {
         &.mat-unthemed {
             --mdc-filled-button-container-color: #EDEFF5;
             --mdc-filled-button-label-text-color: var(--blackColor);
+            --mat-button-filled-container-color: #EDEFF5;
+            --mat-button-filled-label-text-color: var(--blackColor);
         }
     }
 }
@@ -1848,17 +1852,23 @@ blockquote {
         &.mat-unthemed {
             --mdc-filled-button-container-color: #1c1c1c;
             --mdc-filled-button-label-text-color: var(--whiteColor);
+            --mat-button-filled-container-color: #1c1c1c;
+            --mat-button-filled-label-text-color: var(--whiteColor);
         }
         &.tagus {
             &.mat-unthemed {
                 --mdc-filled-button-container-color: var(--heraBlueColor);
                 --mdc-filled-button-label-text-color: var(--whiteColor);
+                --mat-button-filled-container-color: var(--heraBlueColor);
+                --mat-button-filled-label-text-color: var(--whiteColor);
             }
         }
         &.gray {
             &.mat-unthemed {
                 --mdc-filled-button-container-color: #0f100e;
                 --mdc-filled-button-label-text-color: var(--whiteColor);
+                --mat-button-filled-container-color: #0f100e;
+                --mat-button-filled-label-text-color: var(--whiteColor);
             }
         }
         &[disabled][disabled] {

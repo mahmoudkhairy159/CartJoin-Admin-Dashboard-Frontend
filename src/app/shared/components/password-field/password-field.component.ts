@@ -22,10 +22,14 @@ import { evaluatePasswordPolicy } from '@shared/validators/password-policy.valid
     <div class="tagus-form-group without-icon password-field">
       <label class="d-block mb-12 fw-semibold gray-color" [attr.for]="inputId">
         {{ label() }}
+        @if (required()) {
+          <span>*</span>
+        }
       </label>
       <mat-form-field
         [appearance]="appearance()"
         subscriptSizing="dynamic"
+        hideRequiredMarker
         [class.mat-form-field-invalid]="!!error()"
       >
         <mat-label>{{ label() }}</mat-label>
@@ -34,6 +38,7 @@ import { evaluatePasswordPolicy } from '@shared/validators/password-policy.valid
           [id]="inputId"
           [type]="visible() ? 'text' : 'password'"
           [disabled]="disabled()"
+          [required]="required()"
           [ngModel]="value()"
           (ngModelChange)="setValue($event)"
           [attr.autocomplete]="autocomplete()"
@@ -45,6 +50,7 @@ import { evaluatePasswordPolicy } from '@shared/validators/password-policy.valid
           matSuffix
           type="button"
           [attr.aria-label]="(visible() ? 'passwordPolicy.hide' : 'passwordPolicy.show') | translate"
+          [attr.aria-pressed]="visible()"
           (click)="visible.set(!visible())"
         >
           <i [class]="visible() ? 'ri-eye-off-line' : 'ri-eye-line'" aria-hidden="true"></i>
@@ -119,7 +125,8 @@ export class PasswordFieldComponent implements ControlValueAccessor {
   readonly error = input<string | null>(null);
   readonly confirmation = input('');
   readonly showPolicy = input(false);
-  readonly appearance = input<'fill' | 'outline'>('outline');
+  readonly required = input(false);
+  readonly appearance = input<'fill' | 'outline'>('fill');
   /**
    * Must be set per usage: `current-password` for sign-in and the old-password
    * field, `new-password` everywhere a password is being chosen. Getting this

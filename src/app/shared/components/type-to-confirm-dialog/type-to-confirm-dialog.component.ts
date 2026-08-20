@@ -44,6 +44,7 @@ export interface TypeToConfirmDialogData {
         <button
           type="button"
           class="close-btn bg-transparent p-0 border-none"
+          [attr.aria-label]="'dialog.close' | translate"
           (click)="close(false)"
         >
           <i class="ri-close-fill" aria-hidden="true"></i>
@@ -72,7 +73,7 @@ export interface TypeToConfirmDialogData {
 
       <mat-dialog-actions align="end">
         <button mat-flat-button class="gray" type="button" (click)="close(false)">
-          {{ data.cancelLabel ?? 'dialog.cancel' | translate }}
+          {{ (data.cancelLabel ?? 'dialog.cancel') | translate }}
         </button>
         <button
           mat-flat-button
@@ -81,7 +82,7 @@ export interface TypeToConfirmDialogData {
           [disabled]="typed() !== data.expectedValue"
           (click)="close(true)"
         >
-          {{ data.confirmLabel ?? 'profile.actions.closeAccount' | translate }}
+          {{ (data.confirmLabel ?? 'profile.actions.closeAccount') | translate }}
         </button>
       </mat-dialog-actions>
     </div>

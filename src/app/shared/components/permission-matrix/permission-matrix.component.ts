@@ -12,7 +12,7 @@ import { PermissionGroupView } from '@domain/models/permission-catalogue.model';
   template: `
     <mat-accordion class="permission-matrix" multi>
       @for (group of groups(); track group.slug) {
-        <mat-expansion-panel [expanded]="true">
+        <mat-expansion-panel [expanded]="$first">
           <mat-expansion-panel-header>
             <mat-panel-title>{{ group.label }}</mat-panel-title>
             <mat-panel-description
@@ -44,7 +44,7 @@ import { PermissionGroupView } from '@domain/models/permission-catalogue.model';
       }
 
       @if (unknownSelectedKeys().length > 0) {
-        <mat-expansion-panel [expanded]="true">
+        <mat-expansion-panel [expanded]="groups().length === 0">
           <mat-expansion-panel-header>
             <mat-panel-title>{{ unknownGroupLabel() }}</mat-panel-title>
             <mat-panel-description>{{ unknownSelectedKeys().length }}</mat-panel-description>

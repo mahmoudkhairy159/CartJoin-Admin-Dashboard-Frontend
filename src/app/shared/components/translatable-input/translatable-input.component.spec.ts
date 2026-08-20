@@ -3,6 +3,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { provideNoopAnimations } from '@angular/platform-browser/animations';
 
+import { provideTranslateStub } from '../../../../testing/translate.stub';
 import { TranslatableInputComponent } from './translatable-input.component';
 
 @Component({
@@ -35,7 +36,7 @@ describe('TranslatableInputComponent', () => {
   beforeEach(async () => {
     await TestBed.configureTestingModule({
       imports: [ReactiveFormsModule, TranslatableInputComponent],
-      providers: [provideNoopAnimations()],
+      providers: [provideNoopAnimations(), provideTranslateStub()],
     }).compileComponents();
 
     form = new FormGroup({

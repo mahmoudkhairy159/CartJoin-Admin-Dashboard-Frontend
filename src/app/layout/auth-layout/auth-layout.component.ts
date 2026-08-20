@@ -38,6 +38,10 @@ import { LanguageSwitcherComponent } from '@shared/components/language-switcher/
       padding-block-start: 20px;
       border-block-start: 1px solid #e9e9f0;
     }
+
+    :host-context(body.dark-theme) app-language-switcher {
+      border-block-start-color: rgba(255, 255, 255, 0.1);
+    }
   `,
 })
 export class AuthLayoutComponent {}

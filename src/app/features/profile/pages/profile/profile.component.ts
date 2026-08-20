@@ -157,6 +157,9 @@ type ProfileField = 'name' | 'username' | 'email' | 'phone' | 'birth_date';
                   <i class="ri-cake-2-line" aria-hidden="true"></i>
                   <mat-label>{{ 'profile.placeholders.birthDate' | translate }}</mat-label>
                   <input id="profile-birth-date" matInput type="date" formControlName="birth_date" />
+                  @if (fieldError('birth_date'); as error) {
+                    <mat-error>{{ error | translate }}</mat-error>
+                  }
                 </mat-form-field>
               </div>
             </div>

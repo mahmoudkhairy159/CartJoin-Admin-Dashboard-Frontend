@@ -13,13 +13,17 @@ import { MatButtonModule } from '@angular/material/button';
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [MatButtonModule],
   template: `
-    <section class="app-inline-state text-center">
+    <section
+      class="app-inline-state text-center"
+      [attr.role]="tone() === 'danger' ? 'alert' : 'status'"
+      [attr.aria-labelledby]="titleId"
+    >
       <i
         [class]="icon()"
         [class.app-inline-state__icon--danger]="tone() === 'danger'"
         aria-hidden="true"
       ></i>
-      <h5 class="mb-0">{{ title() }}</h5>
+      <h5 class="mb-0" [id]="titleId">{{ title() }}</h5>
       @if (message()) {
         <p class="muted-color mb-0">{{ message() }}</p>
       }
@@ -32,6 +36,8 @@ import { MatButtonModule } from '@angular/material/button';
   `,
 })
 export class InlineStateComponent {
+  private static nextId = 0;
+
   readonly icon = input.required<string>();
   readonly title = input.required<string>();
   readonly message = input('');
@@ -39,4 +45,5 @@ export class InlineStateComponent {
   readonly actionLabel = input<string | null>(null);
   readonly actionClass = input('tagus');
   readonly action = output<void>();
+  readonly titleId = `inline-state-title-${InlineStateComponent.nextId++}`;
 }

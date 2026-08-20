@@ -67,7 +67,7 @@ import { recoveryEmailValidators } from '@shared/validators/admin-auth.validator
           [disabled]="busy() || cooldownRemaining() > 0"
         >
           @if (cooldownRemaining() > 0) {
-            {{ 'auth.recovery.throttled' | translate }} {{ cooldownRemaining() }}s
+            {{ 'auth.recovery.throttled' | translate: { seconds: cooldownRemaining() } }}
           } @else {
             {{ 'auth.recovery.request.submit' | translate }}
           }

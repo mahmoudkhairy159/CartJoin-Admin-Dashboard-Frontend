@@ -1,4 +1,4 @@
-import { Component, OnInit, inject } from '@angular/core';
+import { Component, OnInit, inject, signal } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
 import { Router, RouterLink } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
@@ -12,15 +12,14 @@ import { AuthCardComponent } from '@shared/components/auth-card/auth-card.compon
   imports: [TranslatePipe, MatButtonModule, RouterLink, AuthCardComponent],
   // Ported from Tagus's `authentication/logout` box, reduced to the blank-page
   // minimum: the demo logos and coffee illustration are licensed media and are
-  // not ported, and this screen is transitional — sign-out is already in
-  // flight — so the CTA is an escape hatch for a redirect that never lands,
-  // not the primary path.
+  // not ported. Copy flips from in-flight to settled so the screen never
+  // contradicts itself while the redirect is pending.
   template: `
     <app-auth-card
-      [title]="'auth.signingOut' | translate"
-      [subtitle]="'auth.signedOutCopy' | translate"
+      [title]="(done() ? 'auth.signedOut' : 'auth.signingOut') | translate"
+      [subtitle]="(done() ? 'auth.signedOutCopy' : 'auth.signingOutCopy') | translate"
     >
-      <div class="text-center" role="status">
+      <div class="text-center" role="status" [attr.aria-busy]="!done()">
         <a mat-flat-button class="tagus d-block fw-semibold" routerLink="/auth/login">
           {{ 'auth.login.submit' | translate }}
         </a>
@@ -31,13 +30,19 @@ import { AuthCardComponent } from '@shared/components/auth-card/auth-card.compon
 export class LogoutComponent implements OnInit {
   private readonly auth = inject(AuthService);
   private readonly router = inject(Router);
+  readonly done = signal(false);
 
   ngOnInit(): void {
     // `logout()` swallows transport failures and always clears the session, so
     // the redirect must not be conditional on a successful server round-trip.
     this.auth.logout().subscribe({
-      next: () => void this.router.navigate(['/auth/login']),
-      error: () => void this.router.navigate(['/auth/login']),
+      next: () => this.finish(),
+      error: () => this.finish(),
     });
+  }
+
+  private finish(): void {
+    this.done.set(true);
+    void this.router.navigate(['/auth/login']);
   }
 }

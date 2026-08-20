@@ -12,6 +12,7 @@ import { FormGroup, ReactiveFormsModule } from '@angular/forms';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import { MatTabsModule } from '@angular/material/tabs';
+import { TranslatePipe } from '@ngx-translate/core';
 
 import { fieldError } from '@shared/forms/form-errors';
 
@@ -33,7 +34,7 @@ export interface TranslatableInputField {
   selector: 'app-translatable-input',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [MatFormFieldModule, MatInputModule, MatTabsModule, ReactiveFormsModule],
+  imports: [MatFormFieldModule, MatInputModule, MatTabsModule, ReactiveFormsModule, TranslatePipe],
   template: `
     <div class="translatable-input" [formGroup]="form()">
       <mat-tab-group>
@@ -46,7 +47,10 @@ export interface TranslatableInputField {
             >
               @for (field of fields(); track field.controlName) {
                 <div class="tagus-form-group without-icon">
-                  <label class="d-block mb-12 fw-semibold gray-color">
+                  <label
+                    class="d-block mb-12 fw-semibold gray-color"
+                    [attr.for]="fieldId(locale.code, field.controlName)"
+                  >
                     {{ field.label }}
                     @if (field.required) {
                       <span>*</span>
@@ -58,6 +62,7 @@ export interface TranslatableInputField {
                     @if (field.multiline) {
                       <textarea
                         matInput
+                        [id]="fieldId(locale.code, field.controlName)"
                         [formControlName]="field.controlName"
                         [required]="field.required ?? false"
                         [rows]="field.rows ?? 4"
@@ -66,13 +71,14 @@ export interface TranslatableInputField {
                       <input
                         matInput
                         type="text"
+                        [id]="fieldId(locale.code, field.controlName)"
                         [formControlName]="field.controlName"
                         [required]="field.required ?? false"
                       />
                     }
 
                     @if (errorMessage(locale.code, field.controlName); as message) {
-                      <mat-error>{{ message }}</mat-error>
+                      <mat-error>{{ message | translate }}</mat-error>
                     }
                   </mat-form-field>
                 </div>
@@ -109,6 +115,10 @@ export class TranslatableInputComponent implements OnInit {
 
   ngOnInit(): void {
     this.watchControlState();
+  }
+
+  fieldId(locale: string, controlName: string): string {
+    return `translatable-${locale}-${controlName}`;
   }
 
   errorMessage(locale: string, controlName: string): string | null {

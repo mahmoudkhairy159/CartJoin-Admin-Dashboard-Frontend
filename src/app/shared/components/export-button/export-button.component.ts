@@ -8,7 +8,6 @@ import {
   signal,
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { MatButtonModule } from '@angular/material/button';
 import { TranslatePipe } from '@ngx-translate/core';
 import { Observable, Subscription } from 'rxjs';
 
@@ -18,6 +17,7 @@ import {
   ExportJobDispatch,
   ExportJobStatusResponse,
 } from '@domain/models/export-job.model';
+import { ActionButtonComponent } from '@shared/components/action-button/action-button.component';
 
 /**
  * The transport the host supplies; backed by a feature API service
@@ -34,7 +34,7 @@ export interface ExportButtonApi {
   selector: 'app-export-button',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [MatButtonModule, TranslatePipe],
+  imports: [ActionButtonComponent, TranslatePipe],
   template: `
     <span class="export-button">
       @if (state(); as jobState) {
@@ -52,17 +52,15 @@ export interface ExportButtonApi {
             </span>
           }
           @case ('ready') {
-            <button
-              mat-flat-button
-              class="tagus"
-              type="button"
-              data-testid="export-download"
+            <app-action-button
+              variant="primary"
+              icon="ri-download-2-line"
+              testId="export-download"
               [disabled]="downloading()"
-              (click)="download()"
+              (clicked)="download()"
             >
-              <i class="ri-download-2-line" aria-hidden="true"></i>
               {{ 'export.actions.download' | translate }}
-            </button>
+            </app-action-button>
           }
           @case ('failed') {
             <span
@@ -72,15 +70,14 @@ export interface ExportButtonApi {
             >
               {{ failureMessage(jobState) | translate }}
             </span>
-            <button
-              mat-flat-button
-              class="gray"
-              type="button"
-              data-testid="export-retry"
-              (click)="start()"
+            <app-action-button
+              variant="secondary"
+              icon="ri-refresh-line"
+              testId="export-retry"
+              (clicked)="start()"
             >
               {{ 'export.actions.retry' | translate }}
-            </button>
+            </app-action-button>
           }
           @case ('expired') {
             <!-- EXPIRED must never render a download link: the file is gone and the
@@ -92,42 +89,38 @@ export interface ExportButtonApi {
             >
               {{ expiredMessage(jobState) | translate }}
             </span>
-            <button
-              mat-flat-button
-              class="gray"
-              type="button"
-              data-testid="export-retry"
-              (click)="start()"
+            <app-action-button
+              variant="secondary"
+              icon="ri-refresh-line"
+              testId="export-retry"
+              (clicked)="start()"
             >
               {{ 'export.actions.reRun' | translate }}
-            </button>
+            </app-action-button>
           }
           @case ('timeout') {
             <span class="export-button__message" data-testid="export-status">
               {{ 'export.phase.timeout' | translate }}
             </span>
-            <button
-              mat-flat-button
-              class="gray"
-              type="button"
-              data-testid="export-recheck"
-              (click)="recheck()"
+            <app-action-button
+              variant="secondary"
+              icon="ri-refresh-line"
+              testId="export-recheck"
+              (clicked)="recheck()"
             >
               {{ 'export.actions.recheck' | translate }}
-            </button>
+            </app-action-button>
           }
         }
       } @else {
-        <button
-          mat-flat-button
-          class="tagus"
-          type="button"
-          data-testid="export-start"
-          (click)="start()"
+        <app-action-button
+          variant="secondary"
+          icon="ri-download-2-line"
+          testId="export-start"
+          (clicked)="start()"
         >
-          <i class="ri-download-2-line" aria-hidden="true"></i>
           {{ 'export.actions.export' | translate }}
-        </button>
+        </app-action-button>
       }
     </span>
   `,
@@ -169,6 +162,14 @@ export interface ExportButtonApi {
     @keyframes export-button-spin {
       to {
         transform: rotate(360deg);
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .export-button__spinner {
+        animation: none;
+        border-top-color: var(--heraBlueColor);
+        opacity: 0.7;
       }
     }
   `,

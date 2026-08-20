@@ -220,6 +220,7 @@ type FormStatus = 'ready' | 'loading' | 'error' | 'not-found';
                   [label]="'admins.form.fields.role' | translate"
                   [placeholder]="'admins.form.placeholders.role' | translate"
                   [source]="roleSource"
+                  [required]="true"
                 />
               </div>
 
@@ -230,7 +231,7 @@ type FormStatus = 'ready' | 'loading' | 'error' | 'not-found';
                   </label>
                   <mat-form-field appearance="fill">
                     <mat-label>{{ 'admins.form.fields.active' | translate }}</mat-label>
-                    <mat-select formControlName="is_active">
+                    <mat-select id="admin-active" formControlName="is_active">
                       <mat-option [value]="1">{{ 'admins.status.active' | translate }}</mat-option>
                       <mat-option [value]="0">{{
                         'admins.status.inactive' | translate
@@ -250,7 +251,7 @@ type FormStatus = 'ready' | 'loading' | 'error' | 'not-found';
                   </label>
                   <mat-form-field appearance="fill">
                     <mat-label>{{ 'admins.form.fields.blocked' | translate }}</mat-label>
-                    <mat-select formControlName="blocked">
+                    <mat-select id="admin-blocked" formControlName="blocked">
                       <mat-option [value]="0">
                         {{ 'admins.status.notBlocked' | translate }}
                       </mat-option>
@@ -287,10 +288,22 @@ type FormStatus = 'ready' | 'loading' | 'error' | 'not-found';
             </div>
 
             <div class="d-flex flex-wrap admin-form__actions">
-              <button mat-flat-button class="tagus" type="submit" [disabled]="busy()">
-                {{ submitLabelKey() | translate }}
+              <button
+                mat-flat-button
+                class="tagus"
+                type="submit"
+                [disabled]="busy()"
+                [attr.aria-busy]="busy()"
+              >
+                {{ (busy() ? 'admins.form.submitting' : submitLabelKey()) | translate }}
               </button>
-              <button mat-flat-button class="gray" type="button" (click)="backToList()">
+              <button
+                mat-flat-button
+                class="gray"
+                type="button"
+                [disabled]="busy()"
+                (click)="backToList()"
+              >
                 {{ 'admins.actions.cancel' | translate }}
               </button>
             </div>

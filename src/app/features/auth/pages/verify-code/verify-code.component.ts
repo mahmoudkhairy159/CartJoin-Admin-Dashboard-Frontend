@@ -31,10 +31,20 @@ import { recoveryCodeValidators } from '@shared/validators/admin-auth.validators
       [title]="'auth.recovery.verify.title' | translate"
       [subtitle]="'auth.recovery.verify.copy' | translate"
     >
-      <form [formGroup]="form" (ngSubmit)="submit()">
+      <form [formGroup]="form" (ngSubmit)="submit()" [attr.aria-busy]="busy()">
         @if (message(); as summary) {
-          <div class="alert alert-danger" role="alert">
-            <i class="ri-error-warning-line" aria-hidden="true"></i>
+          <div
+            class="alert"
+            [class.alert-danger]="!isSuccessMessage(summary)"
+            [class.alert-success]="isSuccessMessage(summary)"
+            [attr.role]="isSuccessMessage(summary) ? 'status' : 'alert'"
+          >
+            <i
+              [class]="
+                isSuccessMessage(summary) ? 'ri-checkbox-circle-line' : 'ri-error-warning-line'
+              "
+              aria-hidden="true"
+            ></i>
             {{ summary | translate }}
           </div>
         }
@@ -66,19 +76,24 @@ import { recoveryCodeValidators } from '@shared/validators/admin-auth.validators
           class="tagus d-block fw-semibold"
           type="submit"
           [disabled]="cooldownRemaining() > 0 || busy()"
+          [attr.aria-busy]="busy()"
         >
-          {{ 'auth.recovery.verify.submit' | translate }}
+          @if (busy()) {
+            {{ 'auth.recovery.verify.submitting' | translate }}
+          } @else {
+            {{ 'auth.recovery.verify.submit' | translate }}
+          }
         </button>
 
         <button
           mat-flat-button
           class="gray d-block fw-semibold resend"
           type="button"
-          [disabled]="cooldownRemaining() > 0"
+          [disabled]="cooldownRemaining() > 0 || busy()"
           (click)="resend()"
         >
           @if (cooldownRemaining() > 0) {
-            {{ 'auth.recovery.throttled' | translate }} {{ cooldownRemaining() }}s
+            {{ 'auth.recovery.throttled' | translate: { seconds: cooldownRemaining() } }}
           } @else {
             {{ 'auth.recovery.verify.resend' | translate }}
           }
@@ -180,5 +195,9 @@ export class VerifyCodeComponent {
     return fieldError(this.form.controls.code, {
       pattern: 'auth.recovery.verify.codeFormat',
     });
+  }
+
+  isSuccessMessage(summary: string): boolean {
+    return summary === 'auth.recovery.verify.resent';
   }
 }

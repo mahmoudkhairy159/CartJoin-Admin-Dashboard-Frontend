@@ -9,7 +9,10 @@ import { SettingsTabsComponent } from '@features/profile/components/settings-tab
 import { ProfileApiService } from '@features/profile/services/profile-api.service';
 import { EmptyStateComponent } from '@shared/components/empty-state/empty-state.component';
 import { ErrorStateComponent } from '@shared/components/error-state/error-state.component';
+import { LoadingBlockComponent } from '@shared/components/loading-block/loading-block.component';
 import { createAsyncFormSubmit } from '@shared/forms/async-form-submit';
+
+type DevicesStatus = 'loading' | 'ready' | 'error';
 
 @Component({
   selector: 'app-devices',
@@ -21,6 +24,7 @@ import { createAsyncFormSubmit } from '@shared/forms/async-form-submit';
     SettingsTabsComponent,
     EmptyStateComponent,
     ErrorStateComponent,
+    LoadingBlockComponent,
   ],
   template: `
     <mat-card class="mb-25 tagus-card">
@@ -31,12 +35,28 @@ import { createAsyncFormSubmit } from '@shared/forms/async-form-submit';
       <mat-card-content>
         <app-settings-tabs />
 
-        <h5 class="fw-semibold mb-8">{{ 'profile.devices.title' | translate }}</h5>
+        <div class="devices__header d-flex align-items-center justify-content-space-between flex-wrap">
+          <h5 class="fw-semibold mb-0">{{ 'profile.devices.title' | translate }}</h5>
+          @if (status() === 'ready' && devices().length > 0) {
+            <button
+              mat-flat-button
+              class="tagus"
+              type="button"
+              [disabled]="busy() || isCurrentBrowserRegistered()"
+              [attr.aria-busy]="busy()"
+              (click)="register()"
+            >
+              {{ 'profile.devices.register' | translate }}
+            </button>
+          }
+        </div>
 
-        @if (loadError(); as failure) {
+        @if (status() === 'loading') {
+          <app-loading-block [label]="'profile.devices.loading' | translate" />
+        } @else if (status() === 'error') {
           <app-error-state
             [title]="'profile.devices.loadFailed' | translate"
-            [message]="failure"
+            [message]="(loadError() ?? 'errors.generic') | translate"
             [retryLabel]="'actions.retry' | translate"
             (retry)="load()"
           />
@@ -48,10 +68,10 @@ import { createAsyncFormSubmit } from '@shared/forms/async-form-submit';
             (action)="register()"
           />
         } @else {
-          <p class="muted-color">
-            {{ 'profile.devices.count' | translate }}: {{ devices().length }}
+          <p class="muted-color devices__summary">
+            {{ 'profile.devices.count' | translate: { count: devices().length } }}
           </p>
-          <p class="muted-color">
+          <p class="muted-color devices__summary">
             {{
               (isCurrentBrowserRegistered()
                 ? 'profile.devices.currentRegistered'
@@ -59,22 +79,109 @@ import { createAsyncFormSubmit } from '@shared/forms/async-form-submit';
               ) | translate
             }}
           </p>
-          <button mat-flat-button class="tagus" type="button" [disabled]="busy()" (click)="register()">
-            {{ 'profile.devices.register' | translate }}
-          </button>
+
+          <ul class="devices__list">
+            @for (deviceId of devices(); track deviceId) {
+              <li class="devices__item">
+                <div class="devices__meta">
+                  <span class="d-block mb-5 fw-semibold">
+                    {{ 'profile.devices.tokenLabel' | translate }}
+                    @if (deviceId === currentDeviceId) {
+                      <span class="devices__badge">{{
+                        'profile.devices.currentBadge' | translate
+                      }}</span>
+                    }
+                  </span>
+                  <code class="devices__token" [title]="deviceId">{{ truncateId(deviceId) }}</code>
+                </div>
+              </li>
+            }
+          </ul>
+
+          @if (!isCurrentBrowserRegistered()) {
+            <button
+              mat-flat-button
+              class="tagus"
+              type="button"
+              [disabled]="busy()"
+              [attr.aria-busy]="busy()"
+              (click)="register()"
+            >
+              {{ 'profile.devices.register' | translate }}
+            </button>
+          }
         }
 
         <p aria-live="polite" class="muted-color">
-          @if (status(); as message) {
+          @if (statusMessage(); as message) {
             {{ message | translate }}
           }
         </p>
       </mat-card-content>
     </mat-card>
   `,
-  /* Card shell ported from Tagus pages/account/account.component.html; the
-     device list itself has no Tagus equivalent and is composed from the
-     muted-color typography utilities and the shared empty/error states. */
+  styles: `
+    .devices__header {
+      gap: 12px;
+      margin-block-end: 16px;
+    }
+
+    .devices__summary {
+      margin-block: 0 8px;
+    }
+
+    .devices__list {
+      display: grid;
+      gap: 12px;
+      margin: 16px 0;
+      padding: 0;
+      list-style: none;
+    }
+
+    .devices__item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 14px 16px;
+      border: 1px solid #eef0f7;
+      border-radius: 10px;
+      background: var(--whiteColor);
+    }
+
+    .devices__meta {
+      min-width: 0;
+    }
+
+    .devices__token {
+      display: block;
+      overflow: hidden;
+      color: var(--paragraphColor);
+      font-size: 0.8125rem;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .devices__badge {
+      display: inline-block;
+      margin-inline-start: 8px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: rgba(117, 127, 239, 0.12);
+      color: var(--heraBlueColor);
+      font-size: 0.75rem;
+      font-weight: 600;
+      vertical-align: middle;
+    }
+
+    :host-context(body.dark-theme) .devices__item {
+      border-color: rgba(255, 255, 255, 0.1);
+      background: #1e2227;
+    }
+  `,
+  /* Card shell ported from Tagus pages/account + security Login History row
+     density. Backend returns opaque device id strings only — no name/location/
+     logout without a richer contract. */
 })
 export class DevicesComponent implements OnInit {
   private readonly profileApi = inject(ProfileApiService);
@@ -84,7 +191,9 @@ export class DevicesComponent implements OnInit {
   readonly devices = signal<readonly string[]>([]);
   readonly busy = this.submitState.busy;
   readonly loadError = signal<string | null>(null);
-  readonly status = this.submitState.formError;
+  readonly statusMessage = this.submitState.formError;
+  readonly status = signal<DevicesStatus>('loading');
+  readonly currentDeviceId = this.identity.deviceId;
 
   ngOnInit(): void {
     this.load();
@@ -92,6 +201,14 @@ export class DevicesComponent implements OnInit {
 
   isCurrentBrowserRegistered(): boolean {
     return this.devices().includes(this.identity.deviceId);
+  }
+
+  truncateId(deviceId: string): string {
+    if (deviceId.length <= 20) {
+      return deviceId;
+    }
+
+    return `${deviceId.slice(0, 10)}…${deviceId.slice(-6)}`;
   }
 
   register(): void {
@@ -114,10 +231,17 @@ export class DevicesComponent implements OnInit {
   }
 
   load(): void {
+    this.status.set(this.devices().length > 0 ? 'ready' : 'loading');
     this.loadError.set(null);
     this.profileApi.devices().subscribe({
-      next: (devices) => this.devices.set(devices ?? []),
-      error: (error: ApiError) => this.loadError.set(error.message),
+      next: (devices) => {
+        this.devices.set(devices ?? []);
+        this.status.set('ready');
+      },
+      error: (error: ApiError) => {
+        this.loadError.set(error.message || 'errors.generic');
+        this.status.set('error');
+      },
     });
   }
 }

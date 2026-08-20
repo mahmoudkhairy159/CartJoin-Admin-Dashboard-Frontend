@@ -13,7 +13,7 @@ import { RouterLink } from '@angular/router';
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [MatButtonModule, RouterLink],
   template: `
-    <div class="d-table w-100 h-100vh pt-50 pb-50">
+    <main class="d-table w-100 h-100vh pt-50 pb-50">
       <div class="d-table-cell">
         <div class="not-found text-center">
           <i [class]="icon() + ' display-1 gray-color'" aria-hidden="true"></i>
@@ -24,9 +24,13 @@ import { RouterLink } from '@angular/router';
           </a>
         </div>
       </div>
-    </div>
+    </main>
   `,
   styles: `
+    .not-found {
+      padding-block: 100px;
+    }
+
     .not-found p {
       max-width: 540px;
     }
@@ -36,6 +40,10 @@ import { RouterLink } from '@angular/router';
     }
 
     @media (max-width: 767px) {
+      .not-found {
+        padding-block: 50px;
+      }
+
       .not-found p {
         max-width: 100%;
       }

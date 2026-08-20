@@ -2,6 +2,7 @@ import { Component, DestroyRef, computed, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { MatButtonModule } from '@angular/material/button';
 import { MatDialog } from '@angular/material/dialog';
+import { MatDividerModule } from '@angular/material/divider';
 import { MatMenuModule } from '@angular/material/menu';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
@@ -17,6 +18,7 @@ import { Paginated } from '@core/models/paginated.model';
 import { ToastService } from '@core/notifications/toast.service';
 import { RolePermissionType } from '@domain/enums/role-permission-type';
 import { Role } from '@domain/models/role.model';
+import { ActionButtonComponent } from '@shared/components/action-button/action-button.component';
 import { DataTableCellDirective } from '@shared/components/data-table/data-table-cell.directive';
 import {
   DataTableComponent,
@@ -67,7 +69,9 @@ type ListStatus = 'loading' | 'ready' | 'error';
     RouterLink,
     TranslatePipe,
     MatButtonModule,
+    MatDividerModule,
     MatMenuModule,
+    ActionButtonComponent,
     HasPermissionDirective,
     DataTableComponent,
     DataTableCellDirective,
@@ -91,20 +95,20 @@ type ListStatus = 'loading' | 'ready' | 'error';
           [initialQuery]="filterQuery()"
           (queryChange)="applyFilters($event)"
         />
-        <a
+        <app-action-button
           *appHasPermission="rolesCreatePermission"
-          data-testid="create-role"
-          mat-flat-button
-          class="tagus"
+          variant="primary"
+          icon="ri-add-fill"
+          testId="create-role"
           routerLink="/roles/new"
         >
           {{ 'roles.actions.create' | translate }}
-        </a>
+        </app-action-button>
       </div>
 
-      @if (status() === 'loading') {
+      @if (status() === 'loading' && !page()) {
         <app-loading-block [label]="'roles.list.loading' | translate" />
-      } @else if (status() === 'error') {
+      } @else if (status() === 'error' && !page()) {
           <app-error-state
             [title]="'roles.list.error.title' | translate"
             [message]="errorMessage() | translate"
@@ -112,6 +116,11 @@ type ListStatus = 'loading' | 'ready' | 'error';
             (retry)="retry()"
           />
         } @else if (page(); as rolesPage) {
+          <div
+            class="roles-list__body"
+            [class.is-refreshing]="status() === 'loading'"
+            [attr.aria-busy]="status() === 'loading' ? 'true' : null"
+          >
           @if (rolesPage.items.length > 0) {
             <app-data-table
               [columns]="columns()"
@@ -135,8 +144,12 @@ type ListStatus = 'loading' | 'ready' | 'error';
                   type="button"
                   mat-button
                   class="dot-btn"
+                  #roleMenuTrigger="matMenuTrigger"
+                  [class.is-open]="roleMenuTrigger.menuOpen"
                   [attr.data-testid]="'role-row-menu-' + role.id"
-                  [attr.aria-label]="'roles.list.actions' | translate"
+                  [attr.aria-label]="
+                    'roles.list.actionsFor' | translate: { name: role.name }
+                  "
                   [matMenuTriggerFor]="roleActionsMenu"
                 >
                   <i class="ri-more-2-fill" aria-hidden="true"></i>
@@ -167,11 +180,12 @@ type ListStatus = 'loading' | 'ready' | 'error';
                     <span>{{ 'roles.actions.edit' | translate }}</span>
                   </a>
                   @if (role.id !== superAdminRoleId) {
+                    <mat-divider />
                     <button
                       *appHasPermission="rolesDestroyPermission"
                       [attr.data-testid]="'delete-role-' + role.id"
                       mat-menu-item
-                      class="position-relative"
+                      class="position-relative menu-item--danger"
                       type="button"
                       (click)="confirmDelete(role)"
                     >
@@ -199,8 +213,22 @@ type ListStatus = 'loading' | 'ready' | 'error';
               (action)="goToCreate()"
             />
           }
+          </div>
         }
     </app-entity-card>
+  `,
+  styles: `
+    .roles-list__body.is-refreshing {
+      opacity: 0.65;
+      pointer-events: none;
+      transition: opacity 0.2s ease;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .roles-list__body.is-refreshing {
+        transition: none;
+      }
+    }
   `,
 })
 export class RoleListComponent {

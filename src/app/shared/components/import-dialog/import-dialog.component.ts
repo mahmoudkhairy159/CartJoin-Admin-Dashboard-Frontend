@@ -83,7 +83,12 @@ const IMPORT_CHUNK_SIZE_DEFAULT = 500;
     <div class="create-dialog-box app-dialog">
       <div mat-dialog-title class="title d-flex align-items-center justify-content-space-between">
         <h4 class="mb-0">{{ 'export.import.title' | translate }}</h4>
-        <button type="button" class="close-btn bg-transparent p-0 border-none" (click)="close()">
+        <button
+          type="button"
+          class="close-btn bg-transparent p-0 border-none"
+          [attr.aria-label]="'dialog.close' | translate"
+          (click)="close()"
+        >
           <i class="ri-close-fill" aria-hidden="true"></i>
         </button>
       </div>
@@ -482,6 +487,13 @@ const IMPORT_CHUNK_SIZE_DEFAULT = 500;
     @keyframes app-dialog-spin {
       to {
         transform: rotate(360deg);
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .app-dialog__spinner {
+        animation: none;
+        opacity: 0.7;
       }
     }
   `,

@@ -80,7 +80,7 @@ describe('AdminDetailComponent', () => {
     expect(query('[data-testid="edit-admin-7"]')).not.toBeNull();
     expect(query('[data-testid="delete-admin-7"]')).not.toBeNull();
     expect(query('[data-testid="deactivate-admin-7"]')).not.toBeNull();
-    expect(query('[data-testid="reactivate-admin-7"]')).not.toBeNull();
+    expect(query('[data-testid="reactivate-admin-7"]')).toBeNull();
     expect(query('[data-testid="toggle-admin-status-7"]')).not.toBeNull();
   });
 

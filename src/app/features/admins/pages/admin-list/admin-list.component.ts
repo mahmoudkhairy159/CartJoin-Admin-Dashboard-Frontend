@@ -3,6 +3,7 @@ import { Component, DestroyRef, LOCALE_ID, computed, inject, signal } from '@ang
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { MatButtonModule } from '@angular/material/button';
 import { MatDialog } from '@angular/material/dialog';
+import { MatDividerModule } from '@angular/material/divider';
 import { MatMenuModule } from '@angular/material/menu';
 import { MatSlideToggleModule } from '@angular/material/slide-toggle';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
@@ -30,6 +31,7 @@ import {
   DataTableColumn,
   DataTableSort,
 } from '@shared/components/data-table/data-table.component';
+import { ActionButtonComponent } from '@shared/components/action-button/action-button.component';
 import { EmptyStateComponent } from '@shared/components/empty-state/empty-state.component';
 import { EntityCardComponent } from '@shared/components/entity-card/entity-card.component';
 import { ErrorStateComponent } from '@shared/components/error-state/error-state.component';
@@ -86,8 +88,10 @@ type ListStatus = 'loading' | 'ready' | 'error';
     RouterLink,
     TranslatePipe,
     MatButtonModule,
+    MatDividerModule,
     MatMenuModule,
     MatSlideToggleModule,
+    ActionButtonComponent,
     HasPermissionDirective,
     DataTableComponent,
     DataTableCellDirective,
@@ -105,9 +109,9 @@ type ListStatus = 'loading' | 'ready' | 'error';
       [title]="'admins.list.title' | translate"
       [count]="page()?.pagination.total ?? null"
     >
-      <div entityCardActions class="d-flex align-items-center">
+      <div entityCardActions class="d-flex align-items-center admins-list__toolbar">
         <app-filter-bar
-          class="me-15"
+          class="admins-list__filters"
           [searchLabel]="'nav.searchPlaceholder' | translate"
           [clearLabel]="'filters.clearAll' | translate"
           [filters]="filterDefinitions()"
@@ -115,38 +119,38 @@ type ListStatus = 'loading' | 'ready' | 'error';
           (queryChange)="applyFilters($event)"
         />
 
-        <app-export-button
-          *appHasPermission="adminsExportPermission"
-          [api]="exportApi"
-          filenamePrefix="admins_export"
-        />
+        <div class="admins-list__actions-group d-flex align-items-center">
+          <app-export-button
+            *appHasPermission="adminsExportPermission"
+            [api]="exportApi"
+            filenamePrefix="admins_export"
+          />
 
-        <button
-          *appHasPermission="adminsImportPermission"
-          data-testid="open-import-dialog"
-          mat-flat-button
-          class="gray"
-          type="button"
-          (click)="openImportDialog()"
-        >
-          <i class="ri-upload-2-line" aria-hidden="true"></i>
-          {{ 'export.actions.import' | translate }}
-        </button>
+          <app-action-button
+            *appHasPermission="adminsImportPermission"
+            variant="secondary"
+            icon="ri-upload-2-line"
+            testId="open-import-dialog"
+            (clicked)="openImportDialog()"
+          >
+            {{ 'export.actions.import' | translate }}
+          </app-action-button>
 
-        <a
-          *appHasPermission="adminsCreatePermission"
-          data-testid="create-admin"
-          mat-flat-button
-          class="tagus"
-          routerLink="/admins/new"
-        >
-          {{ 'admins.actions.create' | translate }}
-        </a>
+          <app-action-button
+            *appHasPermission="adminsCreatePermission"
+            variant="primary"
+            icon="ri-add-fill"
+            testId="create-admin"
+            routerLink="/admins/new"
+          >
+            {{ 'admins.actions.create' | translate }}
+          </app-action-button>
+        </div>
       </div>
 
-      @if (status() === 'loading') {
+      @if (status() === 'loading' && !page()) {
         <app-loading-block [label]="'admins.list.loading' | translate" />
-      } @else if (status() === 'error') {
+      } @else if (status() === 'error' && !page()) {
           <app-error-state
             [title]="'admins.list.error.title' | translate"
             [message]="errorMessage() | translate"
@@ -154,6 +158,11 @@ type ListStatus = 'loading' | 'ready' | 'error';
             (retry)="retry()"
           />
         } @else if (page(); as adminsPage) {
+          <div
+            class="admins-list__body"
+            [class.is-refreshing]="status() === 'loading'"
+            [attr.aria-busy]="status() === 'loading' ? 'true' : null"
+          >
           @if (adminsPage.items.length > 0) {
             <app-data-table
               [columns]="columns()"
@@ -208,6 +217,8 @@ type ListStatus = 'loading' | 'ready' | 'error';
                     type="button"
                     mat-button
                     class="dot-btn"
+                    #adminMenuTrigger="matMenuTrigger"
+                    [class.is-open]="adminMenuTrigger.menuOpen"
                     [attr.data-testid]="'admin-row-menu-' + admin.id"
                     [attr.aria-label]="'admins.list.actionsFor' | translate: { name: admin.name }"
                     [matMenuTriggerFor]="adminActionsMenu"
@@ -239,39 +250,43 @@ type ListStatus = 'loading' | 'ready' | 'error';
                       <i class="ri-pencil-line" aria-hidden="true"></i>
                       <span>{{ 'admins.actions.edit' | translate }}</span>
                     </a>
+                    <mat-divider />
                     <button
                       *appHasPermission="adminsDestroyPermission"
                       [attr.data-testid]="'delete-admin-' + admin.id"
                       mat-menu-item
-                      class="position-relative"
+                      class="position-relative menu-item--danger"
                       type="button"
                       (click)="confirmDelete(admin)"
                     >
                       <i class="ri-delete-bin-line" aria-hidden="true"></i>
                       <span>{{ 'admins.actions.delete' | translate }}</span>
                     </button>
-                    <button
-                      *appHasPermission="adminsDeactivatePermission"
-                      [attr.data-testid]="'deactivate-admin-' + admin.id"
-                      mat-menu-item
-                      class="position-relative"
-                      type="button"
-                      (click)="confirmDeactivate(admin)"
-                    >
-                      <i class="ri-user-forbid-line" aria-hidden="true"></i>
-                      <span>{{ 'admins.actions.deactivate' | translate }}</span>
-                    </button>
-                    <button
-                      *appHasPermission="adminsReactivatePermission"
-                      [attr.data-testid]="'reactivate-admin-' + admin.id"
-                      mat-menu-item
-                      class="position-relative"
-                      type="button"
-                      (click)="confirmReactivate(admin)"
-                    >
-                      <i class="ri-user-follow-line" aria-hidden="true"></i>
-                      <span>{{ 'admins.actions.reactivate' | translate }}</span>
-                    </button>
+                    @if (admin.is_active === 1) {
+                      <button
+                        *appHasPermission="adminsDeactivatePermission"
+                        [attr.data-testid]="'deactivate-admin-' + admin.id"
+                        mat-menu-item
+                        class="position-relative menu-item--danger"
+                        type="button"
+                        (click)="confirmDeactivate(admin)"
+                      >
+                        <i class="ri-user-forbid-line" aria-hidden="true"></i>
+                        <span>{{ 'admins.actions.deactivate' | translate }}</span>
+                      </button>
+                    } @else {
+                      <button
+                        *appHasPermission="adminsReactivatePermission"
+                        [attr.data-testid]="'reactivate-admin-' + admin.id"
+                        mat-menu-item
+                        class="position-relative"
+                        type="button"
+                        (click)="confirmReactivate(admin)"
+                      >
+                        <i class="ri-user-follow-line" aria-hidden="true"></i>
+                        <span>{{ 'admins.actions.reactivate' | translate }}</span>
+                      </button>
+                    }
                   </mat-menu>
                 </span>
               </ng-template>
@@ -293,10 +308,45 @@ type ListStatus = 'loading' | 'ready' | 'error';
               (action)="goToCreate()"
             />
           }
+          </div>
         }
     </app-entity-card>
   `,
   styles: `
+    /* Card-header action cluster: filter bar grows; Export/Import/Create stay
+       a Tagus products-style button row (gap from .tagus-card-header-actions). */
+    .admins-list__toolbar {
+      flex: 1 1 auto;
+      flex-wrap: wrap;
+      gap: 10px;
+      justify-content: flex-end;
+      min-width: 0;
+    }
+
+    .admins-list__filters {
+      flex: 1 1 240px;
+      min-width: 0;
+      margin-inline-end: 0;
+    }
+
+    .admins-list__actions-group {
+      flex: 0 0 auto;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .admins-list__body.is-refreshing {
+      opacity: 0.65;
+      pointer-events: none;
+      transition: opacity 0.2s ease;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .admins-list__body.is-refreshing {
+        transition: none;
+      }
+    }
+
     .admins-list__actions {
       gap: 10px;
       white-space: nowrap;
@@ -307,6 +357,19 @@ type ListStatus = 'loading' | 'ready' | 'error';
     }
 
     @media (max-width: 767px) {
+      .admins-list__toolbar {
+        justify-content: stretch;
+      }
+
+      .admins-list__filters,
+      .admins-list__actions-group {
+        width: 100%;
+      }
+
+      .admins-list__actions-group {
+        justify-content: flex-end;
+      }
+
       .admins-list__actions {
         justify-content: flex-start;
       }

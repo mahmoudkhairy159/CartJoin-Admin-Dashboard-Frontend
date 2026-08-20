@@ -1,4 +1,5 @@
 import { Component, input } from '@angular/core';
+import { TranslatePipe } from '@ngx-translate/core';
 
 /**
  * Loading placeholder shimmer. Tagus ships no skeleton widget, so this is
@@ -8,10 +9,16 @@ import { Component, input } from '@angular/core';
 @Component({
   selector: 'app-skeleton',
   standalone: true,
+  imports: [TranslatePipe],
   template: `
-    <div class="skeleton" [class.skeleton--circle]="shape() === 'circle'">
+    <div
+      class="skeleton"
+      role="status"
+      [attr.aria-label]="'loading.skeleton' | translate"
+      [class.skeleton--circle]="shape() === 'circle'"
+    >
       @for (_ of rows(); track $index) {
-        <span></span>
+        <span aria-hidden="true"></span>
       }
     </div>
   `,
@@ -54,6 +61,17 @@ import { Component, input } from '@angular/core';
     @keyframes app-skeleton {
       to {
         background-position-x: -200%;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      span {
+        animation: none;
+        background: rgba(171, 177, 200, 0.25);
+      }
+
+      :host-context(body.dark-theme) span {
+        background: rgba(130, 134, 144, 0.25);
       }
     }
   `,

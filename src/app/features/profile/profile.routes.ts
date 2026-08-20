@@ -16,6 +16,7 @@ export const profileRoutes: Routes = [
       import('./pages/change-password/change-password.component').then(
         (module) => module.ChangePasswordComponent,
       ),
+    canDeactivate: [unsavedChangesGuard],
     data: { title: 'profile.changePassword.title', breadcrumb: 'profile.changePassword.title' },
   },
   {

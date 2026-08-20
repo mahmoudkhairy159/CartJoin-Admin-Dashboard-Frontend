@@ -1,8 +1,6 @@
 import { Component, inject, signal } from '@angular/core';
 import { NonNullableFormBuilder, ReactiveFormsModule } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
-import { MatFormFieldModule } from '@angular/material/form-field';
-import { MatInputModule } from '@angular/material/input';
 import { Router, RouterLink } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
 
@@ -26,8 +24,6 @@ import {
     RouterLink,
     TranslatePipe,
     MatButtonModule,
-    MatFormFieldModule,
-    MatInputModule,
     AuthCardComponent,
     PasswordFieldComponent,
   ],
@@ -36,7 +32,7 @@ import {
       [title]="'auth.recovery.reset.title' | translate"
       [subtitle]="'auth.recovery.reset.copy' | translate"
     >
-      <form [formGroup]="form" (ngSubmit)="submit()">
+      <form [formGroup]="form" (ngSubmit)="submit()" [attr.aria-busy]="busy()">
         @if (error(); as summary) {
           <div class="alert alert-danger" role="alert">
             <i class="ri-error-warning-line" aria-hidden="true"></i>
@@ -61,38 +57,36 @@ import {
             [label]="'auth.recovery.reset.password' | translate"
             [confirmation]="form.controls.password_confirmation.value"
             [error]="fieldError('password')"
+            [required]="true"
             [showPolicy]="true"
             autocomplete="new-password"
             appearance="fill"
           />
 
-          <div class="tagus-form-group without-icon">
-            <label class="d-block mb-12 fw-semibold gray-color" for="reset-confirmation">
-              {{ 'auth.recovery.reset.confirmation' | translate }} <span>*</span>
-            </label>
-            <mat-form-field appearance="fill">
-              <mat-label>{{ 'auth.recovery.reset.placeholders.confirmation' | translate }}</mat-label>
-              <input
-                id="reset-confirmation"
-                matInput
-                type="password"
-                formControlName="password_confirmation"
-                autocomplete="new-password"
-              />
-              @if (fieldError('password_confirmation'); as failure) {
-                <mat-error>{{ failure | translate }}</mat-error>
-              }
-            </mat-form-field>
-          </div>
+          <app-password-field
+            formControlName="password_confirmation"
+            [label]="'auth.recovery.reset.confirmation' | translate"
+            [error]="fieldError('password_confirmation')"
+            [required]="true"
+            autocomplete="new-password"
+            appearance="fill"
+          />
         </div>
 
         <button
           mat-flat-button
           class="tagus d-block fw-semibold"
           type="submit"
-          [disabled]="busy()"
+          [disabled]="busy() || cooldownRemaining() > 0"
+          [attr.aria-busy]="busy()"
         >
-          {{ 'auth.recovery.reset.submit' | translate }}
+          @if (cooldownRemaining() > 0) {
+            {{ 'auth.recovery.throttled' | translate: { seconds: cooldownRemaining() } }}
+          } @else if (busy()) {
+            {{ 'auth.recovery.reset.submitting' | translate }}
+          } @else {
+            {{ 'auth.recovery.reset.submit' | translate }}
+          }
         </button>
 
         <div class="text-center back-to-login">
@@ -119,6 +113,7 @@ export class ResetPasswordComponent {
 
   readonly error = this.submitState.formError;
   readonly busy = this.submitState.busy;
+  readonly cooldownRemaining = this.submitState.cooldownRemaining;
   readonly codeRejected = signal(false);
   readonly form = this.fb.group({
     password: ['', adminPasswordValidators('password_confirmation')],

@@ -111,6 +111,22 @@ describe('FilterBarComponent', () => {
     expect(badge?.textContent?.trim()).toBe('1');
   });
 
+  it('renders dismissible chips for active search and filters', () => {
+    component.onSearch('admin');
+    vi.advanceTimersByTime(300);
+    component.onFilterChange('isActive', 0);
+    fixture.detectChanges();
+
+    const chips = Array.from(
+      fixture.nativeElement.querySelectorAll('.filter-bar__chip:not(.filter-bar__chip--clear)'),
+    ) as HTMLButtonElement[];
+    expect(chips.length).toBe(2);
+
+    chips[0]?.click();
+    fixture.detectChanges();
+    expect(emitted.at(-1)).toEqual({ isActive: 0 });
+  });
+
   it('does not count the visible search box as a popover filter', () => {
     component.onSearch('admin');
     vi.advanceTimersByTime(300);

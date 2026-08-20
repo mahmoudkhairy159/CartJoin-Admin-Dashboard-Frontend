@@ -36,7 +36,14 @@ import {
       [title]="'auth.login.title' | translate"
       [subtitle]="'auth.login.subtitle' | translate"
     >
-      <form [formGroup]="form" (ngSubmit)="submit()">
+      <form [formGroup]="form" (ngSubmit)="submit()" [attr.aria-busy]="busy()">
+        @if (resetDone()) {
+          <div class="alert alert-success" role="status">
+            <i class="ri-checkbox-circle-line" aria-hidden="true"></i>
+            {{ 'auth.login.resetDone' | translate }}
+          </div>
+        }
+
         @if (formError(); as error) {
           <div class="alert alert-danger" role="alert">
             <i class="ri-error-warning-line" aria-hidden="true"></i>
@@ -72,8 +79,9 @@ import {
 
           <app-password-field
             formControlName="password"
-            [label]="'auth.login.placeholders.password' | translate"
+            [label]="'auth.login.password' | translate"
             [error]="fieldError('password')"
+            [required]="true"
             autocomplete="current-password"
             appearance="fill"
           />
@@ -89,10 +97,13 @@ import {
           mat-flat-button
           class="tagus d-block fw-semibold"
           type="submit"
-          [disabled]="form.invalid || busy() || cooldownRemaining() > 0"
+          [disabled]="busy() || cooldownRemaining() > 0"
+          [attr.aria-busy]="busy()"
         >
           @if (cooldownRemaining() > 0) {
-            {{ 'auth.login.cooldown' | translate }} {{ cooldownRemaining() }}s
+            {{ 'auth.login.cooldown' | translate: { seconds: cooldownRemaining() } }}
+          } @else if (busy()) {
+            {{ 'auth.login.submitting' | translate }}
           } @else {
             {{ 'auth.login.submit' | translate }}
           }
@@ -114,12 +125,18 @@ export class LoginComponent {
     password: ['', loginPasswordValidators()],
   });
   readonly attemptWarning = signal(false);
+  readonly resetDone = signal(false);
   readonly formError = this.submitState.formError;
   readonly busy = this.submitState.busy;
   readonly cooldownRemaining = this.submitState.cooldownRemaining;
 
+  constructor() {
+    this.resetDone.set(this.route.snapshot.queryParamMap.get('reset') === 'done');
+  }
+
   submit(): void {
     this.attemptWarning.set(false);
+    this.resetDone.set(false);
 
     if (!this.submitState.begin(this.form)) {
       return;

@@ -130,18 +130,25 @@ type DetailStatus = 'loading' | 'ready' | 'error' | 'not-found';
             <h5 class="fw-semibold mb-0">{{ 'roles.detail.permissions.title' | translate }}</h5>
             @if (currentRole.permission_type === rolePermissionType.ALL) {
               <p class="muted-color">{{ 'roles.detail.permissions.all' | translate }}</p>
-            } @else if (customPermissionLabels().length > 0) {
-              <ul class="role-detail__permission-chips">
-                @for (permission of customPermissionLabels(); track permission.key) {
-                  <li>
-                    <app-status-chip
-                      [value]="permission.key"
-                      [labelMap]="permissionLabelMap()"
-                      variant="neutral"
-                    />
-                  </li>
+            } @else if (groupedCustomPermissions().length > 0) {
+              <div class="role-detail__permission-groups">
+                @for (group of groupedCustomPermissions(); track group.label) {
+                  <section class="role-detail__permission-group">
+                    <h6 class="fw-semibold mb-8">{{ group.label }}</h6>
+                    <ul class="role-detail__permission-chips">
+                      @for (permission of group.permissions; track permission.key) {
+                        <li>
+                          <app-status-chip
+                            [value]="permission.key"
+                            [labelMap]="permissionLabelMap()"
+                            variant="neutral"
+                          />
+                        </li>
+                      }
+                    </ul>
+                  </section>
                 }
-              </ul>
+              </div>
             } @else {
               <p class="muted-color">{{ 'roles.detail.permissions.empty' | translate }}</p>
             }
@@ -173,6 +180,16 @@ type DetailStatus = 'loading' | 'ready' | 'error' | 'not-found';
       padding: 0;
       list-style: none;
     }
+
+    .role-detail__permission-groups {
+      display: grid;
+      gap: 16px;
+    }
+
+    .role-detail__permission-group h6 {
+      margin: 0;
+      color: var(--paragraphColor);
+    }
   `,
 })
 export class RoleDetailComponent {
@@ -201,6 +218,36 @@ export class RoleDetailComponent {
     const labels = toPermissionLabelMap(this.permissionGroups());
     return currentRole.permissions.map((key) => ({ key, label: labels.get(key) ?? key }));
   });
+  readonly groupedCustomPermissions = computed(() => {
+    const currentRole = this.role();
+    const keys = new Set<string>(currentRole?.permissions ?? []);
+    if (keys.size === 0) {
+      return [];
+    }
+
+    const groups = this.permissionGroups();
+    const grouped = groups
+      .map((group) => ({
+        label: group.label,
+        permissions: group.permissions
+          .filter((permission) => keys.has(String(permission.key)))
+          .map((permission) => ({ key: permission.key, label: permission.label })),
+      }))
+      .filter((group) => group.permissions.length > 0);
+
+    const known = new Set(grouped.flatMap((group) => group.permissions.map((item) => String(item.key))));
+    const unknown = [...keys]
+      .filter((key) => !known.has(key))
+      .map((key) => ({ key, label: key }));
+    if (unknown.length > 0) {
+      grouped.push({
+        label: this.i18n.instant('roles.form.permissions.unknownGroup'),
+        permissions: unknown,
+      });
+    }
+
+    return grouped;
+  });
   readonly permissionTypeLabels = computed<Readonly<Record<RolePermissionType, string>>>(() => {
     this.i18n.catalogueVersion();
     return {
@@ -228,7 +275,13 @@ export class RoleDetailComponent {
     this.permissionsApi
       .catalogue()
       .pipe(takeUntilDestroyed(this.destroyRef))
-      .subscribe({ next: (groups) => this.permissionGroups.set(groups), error: () => undefined });
+      .subscribe({
+        next: (groups) => this.permissionGroups.set(groups),
+        error: () => {
+          this.permissionGroups.set([]);
+          this.toast.error('roles.detail.permissions.catalogueFailed');
+        },
+      });
 
     this.rolesApi
       .show(id)

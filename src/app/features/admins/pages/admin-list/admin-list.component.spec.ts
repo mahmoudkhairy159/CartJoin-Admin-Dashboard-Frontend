@@ -296,10 +296,24 @@ describe('AdminListComponent', () => {
     openRowMenu(7);
 
     expect(queryOverlay('[data-testid="deactivate-admin-7"]')).toBeNull();
+    expect(queryOverlay('[data-testid="reactivate-admin-7"]')).toBeNull();
+    expect(query('[data-testid="toggle-admin-status-7"]')).toBeNull();
+
+    fixture.destroy();
+    adminsApi.list.mockReturnValue(of(page([adminListItem(7, { is_active: 0 })])));
+    TestBed.inject(SessionStore).setAdmin(
+      adminWithPermissions([ADMINS_SHOW_PERMISSION, ADMINS_REACTIVATE_PERMISSION]),
+    );
+    fixture = TestBed.createComponent(AdminListComponent);
+    fixture.detectChanges();
+    openRowMenu(7);
+
+    expect(queryOverlay('[data-testid="deactivate-admin-7"]')).toBeNull();
     expect(queryOverlay('[data-testid="reactivate-admin-7"]')).not.toBeNull();
     expect(query('[data-testid="toggle-admin-status-7"]')).toBeNull();
 
     fixture.destroy();
+    adminsApi.list.mockReturnValue(of(page([adminListItem(7)])));
     TestBed.inject(SessionStore).setAdmin(
       adminWithPermissions([ADMINS_SHOW_PERMISSION, ADMINS_UPDATE_PERMISSION]),
     );
@@ -630,7 +644,10 @@ function role(id = 3): Role {
   };
 }
 
-function adminListItem(id: number): AdministratorListItem {
+function adminListItem(
+  id: number,
+  overrides: Partial<AdministratorListItem> = {},
+): AdministratorListItem {
   return {
     id,
     email: `admin${id}@example.com`,
@@ -643,6 +660,7 @@ function adminListItem(id: number): AdministratorListItem {
     created_at: '2026-08-01T09:12:44+00:00',
     updated_at: '2026-08-01T09:12:44+00:00',
     role: role(),
+    ...overrides,
   };
 }
 

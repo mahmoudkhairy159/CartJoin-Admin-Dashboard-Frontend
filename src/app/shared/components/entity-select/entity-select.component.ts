@@ -13,6 +13,8 @@ import { ControlValueAccessor, NgControl } from '@angular/forms';
 import { MatAutocompleteModule } from '@angular/material/autocomplete';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
+import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
+import { TranslatePipe } from '@ngx-translate/core';
 import { Observable, Subscription, finalize } from 'rxjs';
 
 import { Paginated } from '@core/models/paginated.model';
@@ -40,13 +42,22 @@ let nextEntitySelectId = 0;
   selector: 'app-entity-select',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [MatAutocompleteModule, MatFormFieldModule, MatInputModule],
+  imports: [
+    MatAutocompleteModule,
+    MatFormFieldModule,
+    MatInputModule,
+    MatProgressSpinnerModule,
+    TranslatePipe,
+  ],
   template: `
     <div class="tagus-form-group without-icon entity-select">
       <label class="d-block mb-12 fw-semibold gray-color" [attr.for]="inputId">
         {{ label() }}
+        @if (required()) {
+          <span>*</span>
+        }
       </label>
-      <mat-form-field appearance="fill" subscriptSizing="dynamic">
+      <mat-form-field appearance="fill" subscriptSizing="dynamic" hideRequiredMarker>
         <mat-label>{{ placeholder() }}</mat-label>
         <input
           matInput
@@ -55,17 +66,27 @@ let nextEntitySelectId = 0;
           [value]="searchText()"
           [placeholder]="placeholder()"
           [disabled]="disabled()"
+          [required]="required()"
           [matAutocomplete]="autocomplete"
+          [attr.aria-busy]="loading() ? 'true' : null"
           [attr.aria-describedby]="errorMessage() ? errorId : null"
           [attr.aria-invalid]="errorMessage() ? 'true' : null"
           (input)="onSearchInput($event)"
           (blur)="markTouched()"
         />
+        @if (loading()) {
+          <mat-spinner matSuffix diameter="18" />
+        }
 
         <mat-autocomplete
           #autocomplete="matAutocomplete"
           (optionSelected)="selectOption($event.option.value)"
         >
+          @if (!loading() && options().length === 0) {
+            <mat-option disabled>
+              {{ 'entitySelect.noMatches' | translate }}
+            </mat-option>
+          }
           @for (option of options(); track option.id) {
             <mat-option [value]="option">
               <span class="entity-select__option">
@@ -81,7 +102,7 @@ let nextEntitySelectId = 0;
     </div>
 
     @if (errorMessage(); as message) {
-      <p class="entity-select__error" [id]="errorId" role="alert">{{ message }}</p>
+      <p class="entity-select__error" [id]="errorId" role="alert">{{ message | translate }}</p>
     }
   `,
   styles: `
@@ -124,10 +145,12 @@ export class EntitySelectComponent implements ControlValueAccessor, OnInit {
   private searchTimer: ReturnType<typeof setTimeout> | null = null;
   private requestSubscription: Subscription | null = null;
   private initialized = false;
+  private pendingResolveId: number | null = null;
 
   readonly label = input.required<string>();
   readonly placeholder = input<string>('');
   readonly source = input.required<EntitySelectSource>();
+  readonly required = input(false);
 
   readonly options = signal<readonly DropdownOption[]>([]);
   readonly loading = signal(false);
@@ -159,6 +182,21 @@ export class EntitySelectComponent implements ControlValueAccessor, OnInit {
 
   writeValue(value: number | null): void {
     this.selectedId.set(value);
+    if (value == null) {
+      this.pendingResolveId = null;
+      this.searchText.set('');
+      return;
+    }
+
+    const known = this.options().find((option) => option.id === value);
+    if (known) {
+      this.pendingResolveId = null;
+      this.searchText.set(known.name);
+      return;
+    }
+
+    this.pendingResolveId = value;
+    this.resolveSelectedLabel(value);
   }
 
   registerOnChange(fn: (value: number | null) => void): void {
@@ -177,12 +215,14 @@ export class EntitySelectComponent implements ControlValueAccessor, OnInit {
     const inputElement = event.target as HTMLInputElement;
     this.searchText.set(inputElement.value);
     this.selectedId.set(null);
+    this.pendingResolveId = null;
     this.onChange(null);
     this.scheduleLoad();
   }
 
   selectOption(option: DropdownOption): void {
     this.selectedId.set(option.id);
+    this.pendingResolveId = null;
     this.searchText.set(option.name);
     this.onChange(option.id);
     this.markTouched();
@@ -218,8 +258,38 @@ export class EntitySelectComponent implements ControlValueAccessor, OnInit {
     this.requestSubscription = this.source()(query)
       .pipe(finalize(() => this.loading.set(false)))
       .subscribe((page) => {
-        this.options.set(page?.items ?? []);
+        const items = page?.items ?? [];
+        this.options.set(items);
+        this.applyPendingSelection(items);
       });
+  }
+
+  private resolveSelectedLabel(id: number): void {
+    this.requestSubscription?.unsubscribe();
+    this.loading.set(true);
+    this.requestSubscription = this.source()({ per_page: 100 })
+      .pipe(finalize(() => this.loading.set(false)))
+      .subscribe((page) => {
+        const items = page?.items ?? [];
+        this.options.set(items);
+        this.applyPendingSelection(items);
+        if (this.pendingResolveId === id && !items.some((item) => item.id === id)) {
+          this.searchText.set(`#${id}`);
+        }
+      });
+  }
+
+  private applyPendingSelection(items: readonly DropdownOption[]): void {
+    const pending = this.pendingResolveId;
+    if (pending == null) {
+      return;
+    }
+
+    const match = items.find((item) => item.id === pending);
+    if (match) {
+      this.searchText.set(match.name);
+      this.pendingResolveId = null;
+    }
   }
 
   private cancelSearchTimer(): void {

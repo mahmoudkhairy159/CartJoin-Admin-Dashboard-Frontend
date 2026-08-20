@@ -120,11 +120,23 @@ type FormStatus = 'ready' | 'loading' | 'error' | 'not-found';
               </section>
             }
 
-            <div class="d-flex flex-wrap role-form__actions">
-              <button mat-flat-button class="tagus" type="submit" [disabled]="busy()">
-                {{ submitLabelKey() | translate }}
+            <div class="d-flex flex-wrap role-form__actions role-form__actions--sticky">
+              <button
+                mat-flat-button
+                class="tagus"
+                type="submit"
+                [disabled]="busy()"
+                [attr.aria-busy]="busy()"
+              >
+                {{ (busy() ? 'roles.form.submitting' : submitLabelKey()) | translate }}
               </button>
-              <button mat-flat-button class="gray" type="button" (click)="backToList()">
+              <button
+                mat-flat-button
+                class="gray"
+                type="button"
+                [disabled]="busy()"
+                (click)="backToList()"
+              >
                 {{ 'roles.actions.cancel' | translate }}
               </button>
             </div>
@@ -174,6 +186,21 @@ type FormStatus = 'ready' | 'loading' | 'error' | 'not-found';
 
     .role-form__actions {
       gap: 10px;
+    }
+
+    .role-form__actions--sticky {
+      position: sticky;
+      bottom: 0;
+      z-index: 2;
+      margin-block-start: 8px;
+      padding-block: 12px;
+      background: var(--whiteColor);
+      border-block-start: 1px solid #eef0f7;
+    }
+
+    :host-context(body.dark-theme) .role-form__actions--sticky {
+      background: #1e2227;
+      border-block-start-color: rgba(255, 255, 255, 0.1);
     }
   `,
 })

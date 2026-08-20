@@ -7,6 +7,7 @@ import { MatInputModule } from '@angular/material/input';
 import { TranslatePipe } from '@ngx-translate/core';
 
 import { ApiError } from '@core/models/api-error.model';
+import { CanLeaveWithUnsavedChanges } from '@core/guards/unsaved-changes.guard';
 import { ProfileApiService } from '@features/profile/services/profile-api.service';
 import { SettingsTabsComponent } from '@features/profile/components/settings-tabs.component';
 import { PasswordFieldComponent } from '@shared/components/password-field/password-field.component';
@@ -26,8 +27,6 @@ import {
     TranslatePipe,
     MatButtonModule,
     MatCardModule,
-    MatFormFieldModule,
-    MatInputModule,
     SettingsTabsComponent,
     PasswordFieldComponent,
   ],
@@ -77,29 +76,14 @@ import {
             </div>
 
             <div class="col-lg-12 col-md-12 col-sm-12">
-              <div class="tagus-form-group without-icon">
-                <label
-                  class="d-block mb-12 fw-semibold gray-color"
-                  for="change-password-confirmation"
-                >
-                  {{ 'profile.changePassword.confirmation' | translate }} <span>*</span>
-                </label>
-                <mat-form-field appearance="fill">
-                  <mat-label>
-                    {{ 'profile.changePassword.placeholders.confirmation' | translate }}
-                  </mat-label>
-                  <input
-                    id="change-password-confirmation"
-                    matInput
-                    type="password"
-                    formControlName="password_confirmation"
-                    autocomplete="new-password"
-                  />
-                  @if (fieldError('password_confirmation'); as failure) {
-                    <mat-error>{{ failure | translate }}</mat-error>
-                  }
-                </mat-form-field>
-              </div>
+              <app-password-field
+                formControlName="password_confirmation"
+                [label]="'profile.changePassword.confirmation' | translate"
+                [error]="fieldError('password_confirmation')"
+                [required]="true"
+                autocomplete="new-password"
+                appearance="fill"
+              />
             </div>
           </div>
 
@@ -108,8 +92,12 @@ import {
             class="tagus fw-semibold"
             type="submit"
             [disabled]="busy()"
+            [attr.aria-busy]="busy()"
           >
-            {{ 'profile.changePassword.submit' | translate }}
+            {{
+              (busy() ? 'profile.changePassword.submitting' : 'profile.changePassword.submit')
+                | translate
+            }}
           </button>
         </form>
       </mat-card-content>
@@ -120,7 +108,7 @@ import {
      utilities. No local styles: everything renders through the global Tagus
      layer. */
 })
-export class ChangePasswordComponent {
+export class ChangePasswordComponent implements CanLeaveWithUnsavedChanges {
   private readonly fb = inject(NonNullableFormBuilder);
   private readonly profileApi = inject(ProfileApiService);
   private readonly submitState = createAsyncFormSubmit();
@@ -134,6 +122,10 @@ export class ChangePasswordComponent {
     password: ['', adminPasswordValidators('password_confirmation')],
     password_confirmation: ['', adminPasswordConfirmationValidators()],
   });
+
+  hasUnsavedChanges(): boolean {
+    return this.form.dirty && !this.succeeded();
+  }
 
   submit(): void {
     this.form.controls.password.updateValueAndValidity();

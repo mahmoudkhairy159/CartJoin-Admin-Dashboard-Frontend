@@ -100,16 +100,122 @@ body.dark-theme {
     line-height: 30px;
     padding: 0 !important;
     min-width: unset !important;
-    display: inline-block !important;
+    display: inline-flex !important;
+    align-items: center;
+    justify-content: center;
     color: var(--blackColor);
     font-size: 18px !important;
-    border-radius: 4px !important;
+    border-radius: 8px !important;
+    border: 1px solid transparent !important;
     background-color: #f3f6f9 !important;
+    transition: var(--transition);
+
+    &:hover,
+    &.is-open {
+        color: var(--heraBlueColor) !important;
+        border-color: var(--heraBlueColor) !important;
+        background-color: rgba(117, 127, 239, 0.08) !important;
+    }
 }
 
 .tagus-card-header-actions {
     flex-wrap: wrap;
     gap: 10px;
+}
+
+/*
+ * Shared toolbar action buttons (`app-action-button`). Primary = Create
+ * (Tagus `.default-btn.tagus.small`); secondary = Export / Import gray pills.
+ * Angular Material M3 paints from `--mat-button-filled-*` (not only the
+ * legacy `--mdc-filled-button-*` tokens Tagus mapped), so both are set.
+ */
+.action-button.mat-mdc-unelevated-button {
+    &.action-button--secondary,
+    &.gray.small {
+        --mdc-filled-button-container-color: #edeff5;
+        --mdc-filled-button-label-text-color: var(--blackColor);
+        --mat-button-filled-container-color: #edeff5;
+        --mat-button-filled-label-text-color: var(--blackColor);
+        min-height: 38px !important;
+        padding-inline: 14px !important;
+        border-radius: 5px !important;
+        font-weight: 600 !important;
+        border: 1px solid #b1b5c3;
+
+        i {
+            font-size: 16px;
+            line-height: 1;
+            margin-inline-end: 6px;
+            vertical-align: -2px;
+        }
+
+        &:hover:not(:disabled) {
+            --mdc-filled-button-label-text-color: var(--heraBlueColor);
+            --mat-button-filled-label-text-color: var(--heraBlueColor);
+            border-color: var(--heraBlueColor);
+        }
+    }
+
+    &.action-button--primary,
+    &.default-btn.tagus.small {
+        --mdc-filled-button-container-color: var(--heraBlueColor);
+        --mdc-filled-button-label-text-color: var(--whiteColor);
+        --mat-button-filled-container-color: var(--heraBlueColor);
+        --mat-button-filled-label-text-color: var(--whiteColor);
+        display: inline-flex !important;
+        align-items: center;
+        min-height: 38px !important;
+        padding-inline: 14px !important;
+        border-radius: 5px !important;
+        font-weight: 600 !important;
+
+        i {
+            position: static;
+            transform: none;
+            margin-top: 0;
+            margin-inline-end: 6px;
+            font-size: 16px;
+            line-height: 1;
+            vertical-align: -2px;
+        }
+
+        &:hover:not(:disabled) {
+            --mdc-filled-button-container-color: var(--aareRiverColor);
+            --mat-button-filled-container-color: var(--aareRiverColor);
+        }
+    }
+
+    &.action-button--danger {
+        --mdc-filled-button-container-color: transparent;
+        --mdc-filled-button-label-text-color: #ee368c;
+        --mat-button-filled-container-color: transparent;
+        --mat-button-filled-label-text-color: #ee368c;
+        display: inline-flex !important;
+        align-items: center;
+        min-height: 38px !important;
+        padding-inline: 14px !important;
+        border-radius: 5px !important;
+        font-weight: 600 !important;
+        border: 1px solid #ee368c;
+        background-color: transparent !important;
+
+        i {
+            position: static;
+            transform: none;
+            margin-top: 0;
+            margin-inline-end: 6px;
+            font-size: 16px;
+            line-height: 1;
+            vertical-align: -2px;
+            color: #ee368c;
+        }
+
+        &:hover:not(:disabled) {
+            --mdc-filled-button-container-color: rgba(238, 54, 140, 0.1);
+            --mat-button-filled-container-color: rgba(238, 54, 140, 0.1);
+            background-color: rgba(238, 54, 140, 0.1) !important;
+        }
+    }
 }
 
 .app-loading-block {
@@ -169,6 +275,50 @@ body.dark-theme {
     .dot-btn {
         color: var(--whiteColor);
         background-color: #1d2024 !important;
+        border-color: transparent !important;
+
+        &:hover,
+        &.is-open {
+            color: var(--heraBlueColor) !important;
+            border-color: var(--heraBlueColor) !important;
+            background-color: rgba(117, 127, 239, 0.12) !important;
+        }
+    }
+
+    /* Same surface recipe as filter-bar pills / language switcher in dark. */
+    .action-button.mat-mdc-unelevated-button.action-button--secondary,
+    .action-button.mat-mdc-unelevated-button.gray.small {
+        --mdc-filled-button-container-color: #1e2227;
+        --mdc-filled-button-label-text-color: #828690;
+        --mat-button-filled-container-color: #1e2227;
+        --mat-button-filled-label-text-color: #828690;
+        border-color: rgba(255, 255, 255, 0.1);
+
+        &:hover:not(:disabled) {
+            --mdc-filled-button-label-text-color: var(--heraBlueColor);
+            --mat-button-filled-label-text-color: var(--heraBlueColor);
+            border-color: var(--heraBlueColor);
+        }
+    }
+
+    .action-button.mat-mdc-unelevated-button.action-button--danger {
+        --mdc-filled-button-container-color: transparent;
+        --mdc-filled-button-label-text-color: #ee368c;
+        --mat-button-filled-container-color: transparent;
+        --mat-button-filled-label-text-color: #ee368c;
+        border-color: rgba(238, 54, 140, 0.55);
+        background-color: transparent !important;
+
+        i {
+            color: #ee368c;
+        }
+
+        &:hover:not(:disabled) {
+            --mdc-filled-button-container-color: rgba(238, 54, 140, 0.14);
+            --mat-button-filled-container-color: rgba(238, 54, 140, 0.14);
+            background-color: rgba(238, 54, 140, 0.14) !important;
+            border-color: #ee368c;
+        }
     }
 
     .tagus-dl > div {
