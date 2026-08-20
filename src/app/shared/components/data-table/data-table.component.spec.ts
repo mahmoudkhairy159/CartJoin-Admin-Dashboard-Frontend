@@ -44,10 +44,10 @@ describe('DataTableComponent', () => {
   });
 
   it('right-aligns columns declared with align=end, header and cells alike', () => {
-    fixture.componentRef.setInput(
-      'columns',
-      columns.map((column) => (column.key === 'id' ? { ...column, align: 'end' as const } : column)),
-    );
+    fixture.componentRef.setInput('columns', [
+      { key: 'id', header: 'ID', align: 'end' as const },
+      ...columns,
+    ]);
     fixture.detectChanges();
 
     const header = fixture.nativeElement.querySelector('th.mat-column-id');
