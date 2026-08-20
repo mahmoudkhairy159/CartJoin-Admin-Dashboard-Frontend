@@ -5,7 +5,8 @@
 **API surface:** **`admin-api` guard only** — `/api/admin/v1/**`
 **Visual/UX reference:** Tagus — Material Design Angular Admin Dashboard Template (ThemeForest `B5XFTUCx`)
 **Status:** Implementation started — `001-admin-auth` foundation and auth surface scaffolded
-**Last updated:** 2026-08-15 (rev 2 — scope narrowed to `admin-api`; contract corrections applied)
+**Last updated:** 2026-08-19 (rev 3 — §11 phases re-sequenced to the backend's `module_order`
+dependency layers; §10 flagged as nav-ordered, not build-ordered)
 
 ---
 
@@ -879,6 +880,12 @@ change, commit the output, and wire `--check` into CI.
 `documentation/postman/Admin APIs.postman_collection.json` and the module route files.
 Counts are Postman request counts.
 
+> **This section is grouped by nav section, not by build order.** Features are grouped here the way
+> the operator sees them in the sidebar (§3). They are **built** in the backend's `module_order`
+> sequence — see the layer→phase map in [§11](#11-implementation-phases). The two orderings differ
+> deliberately: Taxes, for example, appears under *Catalog* in the nav but is built in Phase 11
+> because `Tax` is a Layer 8 module.
+
 ### Identity & access
 
 | Feature             | #   | Notable endpoints                                                                                                                                                                                    |
@@ -986,7 +993,49 @@ Counts are Postman request counts.
 
 ## 11. Implementation phases
 
-Dependency-ordered. Each phase ends with a demoable increment.
+**Feature phases follow the backend's own module dependency order** — the `module_order` array in
+`config/modules.php`, consumed by `app/Console/Commands/MigrateOrderedModules.php` and
+`MigrateFreshOrderedModules.php` (`php artisan module:migrate-fresh-ordered`). That array is the
+authoritative statement
+of which module's data can exist before which other module's data, so building the admin UI in the
+same order guarantees that every screen has seedable, non-empty data by the time it is built, and
+that a foreign-key parent always has an admin CRUD screen before its child does.
+
+Phases 0–3 are frontend infrastructure and have no module dependency. Each phase ends with a
+demoable increment.
+
+> **One deliberate exception.** `Auth` sits at backend Layer 3 (it has no migrations, so its
+> position there is arbitrary), but the frontend cannot render a single authenticated screen
+> without it. Auth is therefore built at **Phase 3**, before any feature layer. No other module is
+> reordered.
+
+### Module layer → phase map
+
+| Backend layer | Modules                                                          | Phase   |
+| ------------- | ---------------------------------------------------------------- | ------- |
+| —             | (infrastructure)                                                  | 0–2     |
+| 3 (hoisted)   | `Auth`                                                            | 3       |
+| 0             | `Admin`, `Area`, `Currency`                                       | 4       |
+| 1             | `Tenant`                                                          | 5       |
+| 2             | `Core`, `Notification`, `User`                                    | 6       |
+| 3             | `Settings`, `Vendor`, `VendorAdmin`                               | 7       |
+| 4             | `Category`, `Brand`, `Cms`, `ContactMessage`, `Faqs`, `Seo`       | 8       |
+| 5–6           | `Product`, `Search`                                               | 9       |
+| 7             | `Banner`, `FlashSale`, `Storefront`, `Review`, `Coupon`           | 10      |
+| 8             | `Inventory`, `Shipping`, `Tax`, `Commission`                      | 11      |
+| 9             | `Loyalty`                                                         | 12      |
+| 10            | `Order`, `Wallet`, `OrderReturn`                                  | 13      |
+| 11            | `Payment`, `Refund`, `SettlementPayout`, `ShippingProvider`, `GiftCard`, `PriceList`, `SupportTicket`, `Webhook` | 14 |
+| 12            | `Reports`, `Dashboard`, `AuditLog`                                | 15      |
+| —             | (hardening)                                                       | 16      |
+
+**Modules in `module_order` with no `admin-api` surface — no phase, nothing to build:**
+`Pricing` (Layer 6), `Promotion` and `Wishlist` (Layer 7), `Cart` (Layer 9),
+`RecommendationEngine` (Layer 12). Each **does** ship a `routes/admin-api.php`, but every one of
+them declares **zero routes** — an empty file is not an endpoint. Re-check with
+`grep -cE 'Route::(get|post|put|patch|delete|apiResource)' Modules/<M>/routes/admin-api.php`
+before concluding a module was skipped in error; if that count becomes non-zero, the module joins
+the phase matching its `module_order` layer.
 
 ### Phase 0 — Project setup
 
@@ -1028,58 +1077,148 @@ refresh scheduling, session restore on reload, `returnUrl`, the full §4.1 error
 
 **Exit:** real login against a local backend.
 
-### Phase 4 — Identity & tenancy _(the CRUD blueprint)_
+### Phase 4 — Layer 0: `Admin`, `Area`, `Currency` _(the CRUD blueprint)_
 
-Admins, Roles & Permissions (**permission matrix over the 223 generated keys**), Users, Tenants
-(+ working hours, owners), Tenant Admins, Tenant Roles, Tenant Branches, Tenant Settings.
-Establishes list + filter + create/edit + delete + toggle + **async** export/import + job polling.
+The three modules with no database dependencies at all, so nothing can be blocked here.
 
-Also here: read `Modules/Dashboard/config/` to resolve the widget-key registry (no API for it) and
-stub the dashboard with placeholders.
+- **Admins** — CRUD, deactivate/reactivate/toggle-status, **async** export/import + job polling.
+- **Roles & Permissions** — the **permission matrix over the 223 generated keys**, plus
+  `/permissions`, `/roles/list-dropdown`.
+- **Geo / Areas** — countries → states → cities, the cascading `/area/states/country/{id}` and
+  `/area/cities/state/{id}` selects, `/list-dropdown`, **sync** export, `toggle-is-active`.
+- **Currencies** — CRUD, `/list-dropdown`, `/activate`, `/deactivate`.
 
-**Exit:** the identity and tenancy surface works end to end; every later feature clones it.
+This phase establishes the pattern every later feature clones: list + filter bar + server-side
+paging + create/edit + delete + toggle + permission gating + **both** export modes (Admins is
+async, Geo is sync). Build Admins first and treat its list/form/detail as the reference
+implementation.
 
-### Phase 5 — Marketplace
+Also here (cheap, unblocks nav): read `Modules/Dashboard/config/` to resolve the widget-key
+registry (there is no API for it) and stub `/dashboard` with placeholder tiles. Real widget data
+lands in Phase 15.
 
-Vendors, Vendor Admins, Vendor Roles, **Tenant-Vendors state machine** (approve/suspend/reject/
-pending/commission with 422 invalid-edge handling), Vendor Documents (approve/reject), Payout
-Accounts (verify/unverify, masking), Vendor Addresses.
+**Exit:** Admins/Roles/Geo/Currencies work end to end in light + dark + RTL; both export modes
+proven; `<app-entity-select>` and `<app-permission-matrix>` are real components.
 
-### Phase 6 — Reference data
+### Phase 5 — Layer 1: `Tenant`
 
-Geo (cascading country → state → city), Currencies, Core config, Tags, Colors, Import Templates,
-Presigned Upload wiring. Introduces the **synchronous** export pattern.
+Tenants (+ `/update-working-hours/{id}`, `/update-owners/{id}`, `toggle-is-active` via **PUT**),
+Tenant Admins, Tenant Permissions & Roles, Tenant Branches, Tenant Settings
+(`/settings/tenants/{id}` GET/PUT + export/import).
 
-### Phase 7 — Catalog
+First phase where `tenant_id` appears as a **legitimate request-body field** (§5) and where
+`<app-tenant-select>` becomes real — every later cross-tenant screen depends on it, which is
+exactly why Tenant sits this early in `module_order`.
 
-Products, Categories (tree UI), Brands, Taxes, Coupons (+ redemptions), Banners, Flash Sales.
+**Exit:** the tenancy surface is complete; `<app-tenant-select>` is fed by
+`GET /tenants/list-dropdown` and reused as both filter and form control.
 
-### Phase 8 — Commerce oversight
+### Phase 6 — Layer 2: `Core`, `Notification`, `User`
 
-Orders, Payments, Refunds, Returns, Shipments, Inventory Balances (read-only detail views),
-Shipping Providers (CRUD).
+- **Core** — `/configs` GET/PUT (+ `/tenant-terms`, `/client-terms`), Tags CRUD, Colors CRUD,
+  Import Templates, and the **Presigned Upload** wiring (§6.6).
+- **Notification** — inbox, `/me/notifications`, mark-as-read/mark-all, broadcast composer
+  (`/send-notification`, `/{id}/resend`), `/statistics/overview`. Note this module is one of the
+  **two `items[]` pagination outliers** (C1) — assert it against a real fixture here.
+- **Users** — CRUD, `/tenant/{tenantId}`, `toggle-is-active`, `/restore-account`, async
+  export/import. Depends on both `Admin` and `Tenant`, which is why it cannot precede Phase 5.
 
-### Phase 9 — Finance
+**Exit:** reference data caching (§6.7) is in place; the header notification bell is live behind
+`NotificationTransport` (D12); presigned upload is exercised by a real form.
 
-Commissions + adjustments, Settlements & Payouts (hold/release), Wallet (freeze/unfreeze,
-reconciliation cases), Gift Cards, Loyalty, Price Lists & User Groups.
+### Phase 7 — Layer 3: `Settings`, `Vendor`, `VendorAdmin`
 
-### Phase 10 — Content & support
+- **Platform Settings** (`/settings/platform` GET/PUT) and **Feature Flags**
+  (`/settings/feature-flags`, PUT `/{key}`).
+- **Vendors**, **Vendor Admins**, **Vendor Roles & Permissions**.
+- **Tenant-Vendors state machine** — approve / suspend / reject / pending / commission, with 422
+  invalid-edge handling. This is the phase's hardest screen and the reason `Vendor` must follow
+  `Tenant`.
+- **Vendor Documents** (approve/reject, multipart `path`), **Vendor Payout Accounts**
+  (verify/unverify, masked reference in lists), **Vendor Addresses**.
 
-CMS moderation, Reviews, SEO, Storefront Settings, FAQs, Contact Messages, Support Tickets.
+**Exit:** the full marketplace onboarding path is operable from the admin side.
 
-### Phase 11 — Ops
+### Phase 8 — Layer 4: `Category`, `Brand`, `Cms`, `ContactMessage`, `Faqs`, `Seo`
 
-Audit Logs, Webhooks + deliveries, Feature Flags, Platform Settings, Search Query Log,
-Notifications (inbox + broadcast composer + statistics), **Job Center** (a unified view over every
-async export/import job).
+Everything that hangs directly off `Tenant` and must exist before products can reference it.
 
-### Phase 12 — Analytics
+Categories (tree UI, `/category/categories` — **note the module prefix**, `toggle-is-active` via
+**PATCH**), Brands (server-generated slugs — never send `slug`), CMS moderation (pages /
+navigation-menus / content-blocks + `/moderate`), Contact Messages (+ `/reports/contact-messages`,
+`throttle:5,1`), FAQs + FAQ categories (`/reorder`), SEO redirects and meta.
 
-Dashboard widgets (real data replacing Phase 4 placeholders), Reports (+ the third export
-variant).
+All six are cross-tenant lists: each needs the owning-tenant column and `?tenantId=` support (§5).
+Categories, Brands, Contact Messages and FAQs all use the **sync** export pattern.
 
-### Phase 13 — Hardening
+**Exit:** the catalog's referenced entities and the tenant-facing content surfaces are complete.
+
+### Phase 9 — Layers 5–6: `Product`, `Search`
+
+Products (`/product/products` — **module prefix again**, index/show/store/update/destroy only) and
+the Search Query Log (`/search/query-log`, read-only).
+
+`Pricing` (Layer 6) has no admin surface — nothing to build.
+
+**Exit:** cross-tenant product moderation works; product screens correctly resolve category, brand
+and tax references built in Phase 8.
+
+### Phase 10 — Layer 7: `Banner`, `FlashSale`, `Storefront`, `Review`, `Coupon`
+
+Banners (CRUD + toggle), Flash Sales (index/show/update — moderation only), Storefront Settings,
+Reviews (index/show/destroy), Coupons (CRUD + `/{id}/redemptions`, **sync** export with
+`throttle:10,1`).
+
+`Promotion` and `Wishlist` have no admin surface — nothing to build.
+
+### Phase 11 — Layer 8: `Inventory`, `Shipping`, `Tax`, `Commission`
+
+Inventory Balances (`/inventory/balances`, read-only), Shipments (index/show), Taxes (CRUD +
+`/list-dropdown`, **sync** export, **PATCH** toggle), Commissions (index, show, `/reports`,
+`/commission-adjustments` index + store).
+
+Taxes lands here rather than with the catalog because `Tax` sits at Layer 8 in `module_order`;
+Phase 9's product forms must therefore treat the tax reference as read-only lookup data until this
+phase ships. Flag any product screen that needs tax editing earlier as a phase-ordering exception
+before deviating.
+
+### Phase 12 — Layer 9: `Loyalty`
+
+`/loyalty/overview`, `/reconciliation`, `/risk-alerts`. Note the user-facing
+`LoyaltyTransactionCollection` is the **second `items[]` outlier** (C1) — not on this surface, but
+worth asserting if any loyalty list is added later.
+
+`Cart` has no admin surface — nothing to build.
+
+### Phase 13 — Layer 10: `Order`, `Wallet`, `OrderReturn`
+
+Orders (index/show), Wallet (`/overview`, `/reconciliation-cases` + show,
+`/accounts/{id}/freeze`, `/unfreeze`), Returns (index/show).
+
+`Wallet` follows `Order` because of the `order_wallet_payments.order_id` FK (DATA-001) — the order
+detail screen must exist before wallet payments can be linked from a reconciliation case.
+
+### Phase 14 — Layer 11: post-order, finance, and platform services
+
+`Payment`, `Refund`, `SettlementPayout`, `ShippingProvider`, `GiftCard`, `PriceList`,
+`SupportTicket`, `Webhook`:
+
+Payments (index/show), Refunds (index/show), Settlements & Payouts (+ `/payouts/{id}/hold`,
+`/release`, invoice-style statement printing), Shipping Providers (**full CRUD** — the only
+writable resource in the commerce-oversight group), Gift Cards (overview / reconciliation /
+security alerts), Price Lists & User Groups, Support Tickets (+ **sync** export), Webhooks
+(+ deliveries, block/unblock).
+
+### Phase 15 — Layer 12: analytics and ops
+
+Reports (`/reports/{type}`, `POST /reports/{type}/export` → `GET /reports/exports/{jobId}` — the
+**third** export variant), Dashboard widgets (real data replacing the Phase 4 placeholders,
+`GET /dashboard/widgets/{key}`, one key per call), Audit Logs (+ **sync** export), and the
+**Job Center** — a unified view over every async export/import job introduced from Phase 4 onward.
+
+`RecommendationEngine` has no admin surface — nothing to build.
+
+### Phase 16 — Hardening
 
 Accessibility audit, performance/bundle audit, e2e coverage of critical paths, error/empty-state
 sweep, `ar` completeness + RTL QA, security review (CSP, XSS, token handling), documentation
@@ -1210,7 +1349,6 @@ keyboard-only navigation.
 | #          | Question                                                                                                         | Blocks  |
 | ---------- | ---------------------------------------------------------------------------------------------------------------- | ------- |
 | **OPEN-7** | Which ThemeForest license variant was purchased, and will this repo be public? Determines what may be committed. | Phase 0 |
-| **OPEN-8** | No admin-api list endpoint reads a sort/order query param (verified: `BaseController::handleIndex` forwards only `per_page` + each module's `indexFilters()`). The data-table, list pages and API services already serialize `sortBy`/`sortDirection` (matching the backend's internal `applySorting($sortBy, $sortDirection)` vocabulary), but the backend ignores them — column sorting is a UI-level no-op until the backend adds the params. | Server-side sorting (DoD) |
 
 ### 14.4 Risks
 
@@ -1257,3 +1395,6 @@ keyboard-only navigation.
 3. Execute **Phase 0** — mechanical, unblocks everything.
 4. Build **Phase 1**, ending with `generate-backend-types.mjs` and committed generated types.
 5. Use Phase 4's Admins screen as the reference CRUD implementation every later feature clones.
+6. When adding a feature not listed in §11, place it by looking up its module in the backend's
+   `module_order` array — not by where it appears in the sidebar. If the module is absent from
+   `module_order`, that is a backend gap; raise it rather than guessing a phase.

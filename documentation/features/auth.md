@@ -67,12 +67,3 @@ Automated coverage includes API envelope normalization, auth endpoint contract p
 preference storage boundaries, permission checks, guards, interceptors, refresh single-flight replay,
 session restore, shared form mappers, validators, login refusal mapping, profile avatar preflight,
 devices token secrecy, theme persistence, sidebar filtering, and type-to-confirm behavior.
-
-## Tagus UI port
-
-Auth, profile, dashboard-placeholder and error screens were re-skinned to the ported
-Tagus design system (see `documentation/design-system.md`): auth screens = Tagus
-`authentication/*` `.tagus-form` cards (no social buttons or demo copy); profile =
-`pages/profile` + `pages/account` cards/tabs; 403/404 = `common/not-found` composition
-with Remix icons instead of demo art. Theme/RTL now follow Tagus body classes
-(`dark-theme`, `rtl-enabled`). Behavior, guards and recovery flows are unchanged.
