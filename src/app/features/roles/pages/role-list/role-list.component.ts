@@ -1,27 +1,16 @@
-import {
-  ChangeDetectionStrategy,
-  Component,
-  DestroyRef,
-  Signal,
-  computed,
-  inject,
-} from '@angular/core';
-import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { ChangeDetectionStrategy, Component, Signal, computed, inject } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
-import { MatDialog } from '@angular/material/dialog';
 import { MatDividerModule } from '@angular/material/divider';
 import { MatMenuModule } from '@angular/material/menu';
 import { Router, RouterLink } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
-import { filter, switchMap } from 'rxjs';
 
 import { HasPermissionDirective } from '@core/authorization/has-permission.directive';
 import { PermissionService } from '@core/authorization/permission.service';
 import { PermissionKey } from '@core/authorization/permission-keys';
 import { SessionStore } from '@core/auth/session.store';
 import { I18nService } from '@core/i18n/i18n.service';
-import { ApiError } from '@core/models/api-error.model';
-import { ToastService } from '@core/notifications/toast.service';
+import { translatedComputed } from '@core/i18n/translated-computed';
 import { RolePermissionType } from '@domain/enums/role-permission-type';
 import { Role } from '@domain/models/role.model';
 import { ActionButtonComponent } from '@shared/components/action-button/action-button.component';
@@ -39,10 +28,7 @@ import {
   FilterBarQuery,
 } from '@shared/components/filter-bar/filter-bar.component';
 import { LoadingBlockComponent } from '@shared/components/loading-block/loading-block.component';
-import {
-  ConfirmDialogComponent,
-  ConfirmDialogData,
-} from '@shared/components/confirm-dialog/confirm-dialog.component';
+import { createConfirmAction } from '@shared/components/confirm-dialog/confirm-action';
 import { StatusChipComponent } from '@shared/components/status-chip/status-chip.component';
 import { ListPageController } from '@shared/utils/list-page';
 import { RolesApiService } from '../../services/roles-api.service';
@@ -87,12 +73,10 @@ const SORTABLE_COLUMNS: readonly string[] = ['name', 'admins_count'];
 export class RoleListComponent {
   private readonly rolesApi = inject(RolesApiService);
   private readonly router = inject(Router);
-  private readonly dialog = inject(MatDialog);
-  private readonly toast = inject(ToastService);
   private readonly i18n = inject(I18nService);
   private readonly permissions = inject(PermissionService);
   private readonly session = inject(SessionStore);
-  private readonly destroyRef = inject(DestroyRef);
+  private readonly confirm = createConfirmAction();
 
   /** URL-driven list pipeline shared with every other feature list page. */
   private readonly list = new ListPageController<Role>({
@@ -125,15 +109,13 @@ export class RoleListComponent {
       ? this.i18n.instant('roles.actions.create')
       : null,
   );
-  readonly permissionTypeLabels = computed<Readonly<Record<RolePermissionType, string>>>(() => {
-    this.i18n.catalogueVersion();
-    return {
+  readonly permissionTypeLabels = translatedComputed<Readonly<Record<RolePermissionType, string>>>(
+    () => ({
       [RolePermissionType.ALL]: this.i18n.instant('roles.permissionType.all'),
       [RolePermissionType.CUSTOM]: this.i18n.instant('roles.permissionType.custom'),
-    };
-  });
-  readonly columns = computed<readonly DataTableColumn<Role>[]>(() => {
-    this.i18n.catalogueVersion();
+    }),
+  );
+  readonly columns = translatedComputed<readonly DataTableColumn<Role>[]>(() => {
     return [
       // Every list leads with the record id — see admin-list for the rationale.
       { key: 'id', header: this.i18n.instant('table.columns.id'), align: 'end' },
@@ -186,28 +168,16 @@ export class RoleListComponent {
   }
 
   confirmDelete(role: Role): void {
-    this.dialog
-      .open<ConfirmDialogComponent, ConfirmDialogData, boolean>(ConfirmDialogComponent, {
-        data: {
-          title: 'roles.delete.title',
-          body: 'roles.delete.body',
-          confirmLabel: 'roles.actions.delete',
-          destructive: true,
-        },
-      })
-      .afterClosed()
-      .pipe(
-        filter((confirmed) => confirmed === true),
-        switchMap(() => this.rolesApi.destroy(role.id)),
-        takeUntilDestroyed(this.destroyRef),
-      )
-      .subscribe({
-        next: () => {
-          this.toast.success('roles.delete.success');
-          this.list.reload();
-        },
-        error: (error: ApiError) => this.toast.error(error.message),
-      });
+    this.confirm.run(
+      {
+        title: 'roles.delete.title',
+        body: 'roles.delete.body',
+        confirmLabel: 'roles.actions.delete',
+        destructive: true,
+      },
+      () => this.rolesApi.destroy(role.id),
+      { success: 'roles.delete.success', onSuccess: () => this.list.reload() },
+    );
   }
 
   private permissionTypeLabel(value: RolePermissionType): string {

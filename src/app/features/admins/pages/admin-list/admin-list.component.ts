@@ -16,22 +16,19 @@ import { MatMenuModule } from '@angular/material/menu';
 import { MatSlideToggleModule } from '@angular/material/slide-toggle';
 import { Router, RouterLink } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
-import { Observable, filter, switchMap } from 'rxjs';
+import { Observable } from 'rxjs';
 
 import { HasPermissionDirective } from '@core/authorization/has-permission.directive';
 import { PermissionKey } from '@core/authorization/permission-keys';
 import { PermissionService } from '@core/authorization/permission.service';
 import { SessionStore } from '@core/auth/session.store';
 import { I18nService } from '@core/i18n/i18n.service';
-import { ApiError } from '@core/models/api-error.model';
-import { ToastService } from '@core/notifications/toast.service';
+import { translatedComputed } from '@core/i18n/translated-computed';
 import { AdministratorListItem } from '@domain/models/admin.model';
 import { DropdownOption } from '@domain/models/dropdown-option.model';
 import { RolesApiService } from '@features/roles/services/roles-api.service';
-import {
-  ConfirmDialogComponent,
-  ConfirmDialogData,
-} from '@shared/components/confirm-dialog/confirm-dialog.component';
+import { createConfirmAction } from '@shared/components/confirm-dialog/confirm-action';
+import { ConfirmDialogData } from '@shared/components/confirm-dialog/confirm-dialog.component';
 import { DataTableCellDirective } from '@shared/components/data-table/data-table-cell.directive';
 import {
   DataTableComponent,
@@ -115,12 +112,12 @@ export class AdminListComponent {
   private readonly rolesApi = inject(RolesApiService);
   private readonly router = inject(Router);
   private readonly dialog = inject(MatDialog);
-  private readonly toast = inject(ToastService);
   private readonly i18n = inject(I18nService);
   private readonly permissions = inject(PermissionService);
   private readonly session = inject(SessionStore);
   private readonly destroyRef = inject(DestroyRef);
   private readonly locale = inject(LOCALE_ID);
+  private readonly confirm = createConfirmAction();
 
   /** URL-driven list pipeline shared with every other feature list page. */
   private readonly list = new ListPageController<AdministratorListItem, AdminFilters>({
@@ -170,18 +167,13 @@ export class AdminListComponent {
       ? this.i18n.instant('admins.actions.create')
       : null,
   );
-  readonly activeLabels = computed(() => {
-    this.i18n.catalogueVersion();
-    return adminActiveLabels(this.i18n);
-  });
-  readonly filterDefinitions = computed<readonly FilterDefinition[]>(() => {
-    this.i18n.catalogueVersion();
-    return buildAdminFilterDefinitions(this.i18n, this.roleOptions());
-  });
-  readonly columns = computed<readonly DataTableColumn<AdministratorListItem>[]>(() => {
-    this.i18n.catalogueVersion();
-    return buildAdminColumns(this.i18n, this.locale, this.activeLabels());
-  });
+  readonly activeLabels = translatedComputed(() => adminActiveLabels(this.i18n));
+  readonly filterDefinitions = translatedComputed<readonly FilterDefinition[]>(() =>
+    buildAdminFilterDefinitions(this.i18n, this.roleOptions()),
+  );
+  readonly columns = translatedComputed<readonly DataTableColumn<AdministratorListItem>[]>(() =>
+    buildAdminColumns(this.i18n, this.locale, this.activeLabels()),
+  );
 
   constructor() {
     this.loadRoleOptions();
@@ -218,28 +210,16 @@ export class AdminListComponent {
   }
 
   confirmDelete(admin: AdministratorListItem): void {
-    this.dialog
-      .open<ConfirmDialogComponent, ConfirmDialogData, boolean>(ConfirmDialogComponent, {
-        data: {
-          title: 'admins.delete.title',
-          body: 'admins.delete.body',
-          confirmLabel: 'admins.actions.delete',
-          destructive: true,
-        },
-      })
-      .afterClosed()
-      .pipe(
-        filter((confirmed) => confirmed === true),
-        switchMap(() => this.adminsApi.destroy(admin.id)),
-        takeUntilDestroyed(this.destroyRef),
-      )
-      .subscribe({
-        next: () => {
-          this.toast.success('admins.delete.success');
-          this.list.reload();
-        },
-        error: (error: ApiError) => this.toast.error(error.message),
-      });
+    this.confirm.run(
+      {
+        title: 'admins.delete.title',
+        body: 'admins.delete.body',
+        confirmLabel: 'admins.actions.delete',
+        destructive: true,
+      },
+      () => this.adminsApi.destroy(admin.id),
+      { success: 'admins.delete.success', onSuccess: () => this.list.reload() },
+    );
   }
 
   confirmReactivate(admin: AdministratorListItem): void {
@@ -282,22 +262,9 @@ export class AdminListComponent {
     action: () => Observable<void | undefined>,
     successMessage: string,
   ): void {
-    this.dialog
-      .open<ConfirmDialogComponent, ConfirmDialogData, boolean>(ConfirmDialogComponent, { data })
-      .afterClosed()
-      .pipe(
-        filter((confirmed) => confirmed === true),
-        switchMap(() => action()),
-        takeUntilDestroyed(this.destroyRef),
-      )
-      .subscribe({
-        next: () => {
-          // Status endpoints return message-only envelopes. ApiClient.unwrap() discards the
-          // message, so "changed" and "already in that state" are indistinguishable here.
-          this.toast.success(successMessage);
-          this.list.reload();
-        },
-        error: (error: ApiError) => this.toast.error(error.message),
-      });
+    this.confirm.run(data, action, {
+      success: successMessage,
+      onSuccess: () => this.list.reload(),
+    });
   }
 }
