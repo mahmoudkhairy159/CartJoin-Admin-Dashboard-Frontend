@@ -1,5 +1,11 @@
-import { HttpContext } from '@angular/common/http';
-import { ChangeDetectionStrategy, Component, DestroyRef, computed, inject, signal } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  DestroyRef,
+  computed,
+  inject,
+  signal,
+} from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import {
   AbstractControl,
@@ -15,7 +21,6 @@ import { ActivatedRoute, Router } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
 import { startWith } from 'rxjs';
 
-import { SKIP_FORBIDDEN_TOAST } from '@core/interceptors/error.interceptor';
 import { I18nService } from '@core/i18n/i18n.service';
 import { ApiError } from '@core/models/api-error.model';
 import { ToastService } from '@core/notifications/toast.service';
@@ -32,6 +37,7 @@ import {
   TranslatableLocale,
 } from '@shared/components/translatable-input/translatable-input.component';
 import { createAsyncFormSubmit } from '@shared/forms/async-form-submit';
+import { formWriteOptions } from '@shared/forms/form-write-options';
 import { fieldError } from '@shared/forms/form-errors';
 import { CanLeaveWithUnsavedChanges } from '@core/guards/unsaved-changes.guard';
 import { PermissionsApiService } from '../../services/permissions-api.service';
@@ -55,8 +61,8 @@ type FormStatus = 'ready' | 'loading' | 'error' | 'not-found';
     LoadingBlockComponent,
     NotFoundStateComponent,
   ],
-templateUrl: './role-form.component.html',
-styleUrl: './role-form.component.scss',
+  templateUrl: './role-form.component.html',
+  styleUrl: './role-form.component.scss',
 })
 export class RoleFormComponent implements CanLeaveWithUnsavedChanges {
   private readonly fb = inject(NonNullableFormBuilder);
@@ -159,12 +165,12 @@ export class RoleFormComponent implements CanLeaveWithUnsavedChanges {
     }
 
     const payload = this.rolesApi.toRolePayload(this.form.getRawValue());
-    const context = new HttpContext().set(SKIP_FORBIDDEN_TOAST, true);
+    const writeOptions = formWriteOptions();
     const id = this.roleId();
     const request =
       id === null
-        ? this.rolesApi.create(payload, { context })
-        : this.rolesApi.update(id, payload, { context });
+        ? this.rolesApi.create(payload, writeOptions)
+        : this.rolesApi.update(id, payload, writeOptions);
 
     request.pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
       next: () => {

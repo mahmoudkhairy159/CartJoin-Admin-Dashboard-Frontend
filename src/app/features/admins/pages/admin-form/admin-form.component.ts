@@ -1,11 +1,13 @@
-import { HttpContext } from '@angular/common/http';
-import { ChangeDetectionStrategy, Component, DestroyRef, computed, inject, signal } from '@angular/core';
-import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import {
-  NonNullableFormBuilder,
-  ReactiveFormsModule,
-  Validators,
-} from '@angular/forms';
+  ChangeDetectionStrategy,
+  Component,
+  DestroyRef,
+  computed,
+  inject,
+  signal,
+} from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
 import { MatCardModule } from '@angular/material/card';
 import { MatFormFieldModule } from '@angular/material/form-field';
@@ -17,7 +19,6 @@ import { TranslatePipe } from '@ngx-translate/core';
 import { PermissionKey } from '@core/authorization/permission-keys';
 import { CanLeaveWithUnsavedChanges } from '@core/guards/unsaved-changes.guard';
 import { I18nService } from '@core/i18n/i18n.service';
-import { SKIP_FORBIDDEN_TOAST } from '@core/interceptors/error.interceptor';
 import { ApiError } from '@core/models/api-error.model';
 import { ToastService } from '@core/notifications/toast.service';
 import { Administrator } from '@domain/models/admin.model';
@@ -31,6 +32,7 @@ import { LoadingBlockComponent } from '@shared/components/loading-block/loading-
 import { NotFoundStateComponent } from '@shared/components/not-found-state/not-found-state.component';
 import { PasswordFieldComponent } from '@shared/components/password-field/password-field.component';
 import { createAsyncFormSubmit } from '@shared/forms/async-form-submit';
+import { formWriteOptions } from '@shared/forms/form-write-options';
 import { fieldError } from '@shared/forms/form-errors';
 import {
   adminEmailValidators,
@@ -75,8 +77,8 @@ type FormStatus = 'ready' | 'loading' | 'error' | 'not-found';
     LoadingBlockComponent,
     NotFoundStateComponent,
   ],
-templateUrl: './admin-form.component.html',
-styleUrl: './admin-form.component.scss',
+  templateUrl: './admin-form.component.html',
+  styleUrl: './admin-form.component.scss',
 })
 export class AdminFormComponent implements CanLeaveWithUnsavedChanges {
   private readonly fb = inject(NonNullableFormBuilder);
@@ -203,12 +205,12 @@ export class AdminFormComponent implements CanLeaveWithUnsavedChanges {
       return;
     }
 
-    const context = new HttpContext().set(SKIP_FORBIDDEN_TOAST, true);
+    const writeOptions = formWriteOptions();
     const id = this.adminId();
     const request =
       id === null
-        ? this.adminsApi.create(this.toCreatePayload(), { context })
-        : this.adminsApi.update(id, this.toUpdatePayload(), { context });
+        ? this.adminsApi.create(this.toCreatePayload(), writeOptions)
+        : this.adminsApi.update(id, this.toUpdatePayload(), writeOptions);
 
     request.pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
       next: () => {
