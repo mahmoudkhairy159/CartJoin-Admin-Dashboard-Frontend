@@ -1,8 +1,6 @@
 import { NavItem } from '@core/models/nav-item.model';
-import { PermissionKey } from '@core/authorization/permission-keys';
-
-const rolesShowPermission = 'roles.show' satisfies PermissionKey;
-const adminsShowPermission = 'admins.show' satisfies PermissionKey;
+import { ADMIN_PERMISSIONS } from '@features/admins/admins.permissions';
+import { ROLE_PERMISSIONS } from '@features/roles/roles.permissions';
 
 const MAIN_SECTION = 'nav.sections.main';
 
@@ -23,13 +21,13 @@ export const NAV_ITEMS: readonly NavItem[] = [
         label: 'nav.roles',
         icon: 'ri-user-settings-line',
         route: '/roles',
-        permission: rolesShowPermission,
+        permission: ROLE_PERMISSIONS.show,
       },
       {
         label: 'nav.admins',
         icon: 'ri-admin-line',
         route: '/admins',
-        permission: adminsShowPermission,
+        permission: ADMIN_PERMISSIONS.show,
       },
     ],
   },

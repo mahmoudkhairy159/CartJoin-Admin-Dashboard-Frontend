@@ -1,9 +1,19 @@
-import { ChangeDetectionStrategy, Component, DestroyRef, computed, inject, input, output, signal } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  DestroyRef,
+  computed,
+  inject,
+  input,
+  output,
+  signal,
+} from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
 
 import { I18nService } from '@core/i18n/i18n.service';
+import { translatedComputed } from '@core/i18n/translated-computed';
 import { ApiError } from '@core/models/api-error.model';
 import { Paginated } from '@core/models/paginated.model';
 import { AdministratorListItem } from '@domain/models/admin.model';
@@ -17,7 +27,7 @@ import { ErrorStateComponent } from '@shared/components/error-state/error-state.
 import { LoadingBlockComponent } from '@shared/components/loading-block/loading-block.component';
 import { StatusChipComponent } from '@shared/components/status-chip/status-chip.component';
 import { UserInfoComponent } from '@shared/components/user-info/user-info.component';
-import { emptyPaginated } from '@shared/utils/list-query';
+import { emptyPaginated, positiveIntegerQueryValue } from '@shared/utils/list-query';
 import { AdminsApiService } from '@features/admins/services/admins-api.service';
 
 type AdminsStatus = 'idle' | 'loading' | 'ready' | 'error';
@@ -79,15 +89,11 @@ export class RoleAdminsTabComponent {
    */
   private readonly inputsBound = signal(false);
 
-  readonly activeLabels = computed<Readonly<Record<0 | 1, string>>>(() => {
-    this.i18n.catalogueVersion();
-    return {
-      0: this.i18n.instant('admins.status.inactive'),
-      1: this.i18n.instant('admins.status.active'),
-    };
-  });
-  readonly columns = computed<readonly DataTableColumn<AdministratorListItem>[]>(() => {
-    this.i18n.catalogueVersion();
+  readonly activeLabels = translatedComputed<Readonly<Record<0 | 1, string>>>(() => ({
+    0: this.i18n.instant('admins.status.inactive'),
+    1: this.i18n.instant('admins.status.active'),
+  }));
+  readonly columns = translatedComputed<readonly DataTableColumn<AdministratorListItem>[]>(() => {
     return [
       // Every list leads with the record id — see admin-list for the rationale.
       { key: 'id', header: this.i18n.instant('table.columns.id'), align: 'end' },
@@ -121,8 +127,8 @@ export class RoleAdminsTabComponent {
     this.route.queryParamMap.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((params) => {
       this.adminsTabActive.set(params.get('tab') === 'admins');
       this.pagerQuery.set({
-        page: positiveInteger(params.get('page')) ?? 1,
-        per_page: positiveInteger(params.get('per_page')) ?? 10,
+        page: positiveIntegerQueryValue(params.get('page')) ?? 1,
+        per_page: positiveIntegerQueryValue(params.get('per_page')) ?? 10,
       });
 
       this.loadIfActive();
@@ -166,8 +172,7 @@ export class RoleAdminsTabComponent {
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
         next: (result) => {
-          const nextPage =
-            result ?? emptyPaginated<AdministratorListItem>({ page, per_page });
+          const nextPage = result ?? emptyPaginated<AdministratorListItem>({ page, per_page });
           this.page.set(nextPage);
           this.totalChange.emit(nextPage.pagination.total);
           this.status.set('ready');
@@ -178,12 +183,4 @@ export class RoleAdminsTabComponent {
         },
       });
   }
-}
-
-function positiveInteger(value: string | null): number | undefined {
-  if (value === null) {
-    return undefined;
-  }
-  const parsed = Number(value);
-  return Number.isInteger(parsed) && parsed > 0 ? parsed : undefined;
 }
