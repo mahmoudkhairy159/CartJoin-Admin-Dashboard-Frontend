@@ -1,10 +1,11 @@
-import { Component } from '@angular/core';
+import { ChangeDetectionStrategy, Component } from '@angular/core';
 import { TranslatePipe } from '@ngx-translate/core';
 
 import { ErrorPageComponent } from '@shared/components/error-page/error-page.component';
 
 @Component({
   selector: 'app-forbidden',
+  changeDetection: ChangeDetectionStrategy.OnPush,
   standalone: true,
   imports: [TranslatePipe, ErrorPageComponent],
   template: `

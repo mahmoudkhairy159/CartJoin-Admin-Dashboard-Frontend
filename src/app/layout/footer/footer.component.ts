@@ -1,4 +1,4 @@
-import { Component, inject } from '@angular/core';
+import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import { TranslatePipe } from '@ngx-translate/core';
 
 import { ThemeService } from '@core/preferences/theme.service';
@@ -6,6 +6,7 @@ import { ThemeService } from '@core/preferences/theme.service';
 /** Ported from Tagus's `common/footer/footer.component.html` (`.footer-area`). */
 @Component({
   selector: 'app-footer',
+  changeDetection: ChangeDetectionStrategy.OnPush,
   standalone: true,
   imports: [TranslatePipe],
   template: `

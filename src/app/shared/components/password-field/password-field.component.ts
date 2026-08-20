@@ -1,4 +1,4 @@
-import { Component, forwardRef, input, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, forwardRef, input, signal } from '@angular/core';
 import { ControlValueAccessor, NG_VALUE_ACCESSOR, FormsModule } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
 import { MatFormFieldModule } from '@angular/material/form-field';
@@ -9,6 +9,7 @@ import { evaluatePasswordPolicy } from '@shared/validators/password-policy.valid
 
 @Component({
   selector: 'app-password-field',
+  changeDetection: ChangeDetectionStrategy.OnPush,
   standalone: true,
   imports: [FormsModule, MatButtonModule, MatFormFieldModule, MatInputModule, TranslatePipe],
   providers: [
@@ -59,7 +60,9 @@ import { evaluatePasswordPolicy } from '@shared/validators/password-policy.valid
           mat-icon-button
           matSuffix
           type="button"
-          [attr.aria-label]="(visible() ? 'passwordPolicy.hide' : 'passwordPolicy.show') | translate"
+          [attr.aria-label]="
+            (visible() ? 'passwordPolicy.hide' : 'passwordPolicy.show') | translate
+          "
           [attr.aria-pressed]="visible()"
           (click)="visible.set(!visible())"
         >

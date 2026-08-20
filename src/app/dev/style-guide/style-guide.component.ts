@@ -1,4 +1,4 @@
-import { Component, computed, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
 import { MatCardModule } from '@angular/material/card';
 import { MatDialog } from '@angular/material/dialog';
@@ -7,7 +7,11 @@ import { MatInputModule } from '@angular/material/input';
 import { MatSelectModule } from '@angular/material/select';
 
 import { ConfirmDialogComponent } from '@shared/components/confirm-dialog/confirm-dialog.component';
-import { DataTableComponent, DataTableColumn, DataTableSort } from '@shared/components/data-table/data-table.component';
+import {
+  DataTableComponent,
+  DataTableColumn,
+  DataTableSort,
+} from '@shared/components/data-table/data-table.component';
 import { DataTableCellDirective } from '@shared/components/data-table/data-table-cell.directive';
 import { EmptyStateComponent } from '@shared/components/empty-state/empty-state.component';
 import { ErrorStateComponent } from '@shared/components/error-state/error-state.component';
@@ -38,6 +42,7 @@ const STATUS_LABELS: Readonly<Record<string | number, string>> = { 0: 'Inactive'
  */
 @Component({
   selector: 'app-style-guide',
+  changeDetection: ChangeDetectionStrategy.OnPush,
   standalone: true,
   imports: [
     MatButtonModule,
@@ -62,7 +67,9 @@ const STATUS_LABELS: Readonly<Record<string | number, string>> = { 0: 'Inactive'
               <button mat-flat-button class="tagus fw-semibold">Primary</button>
               <button mat-flat-button class="gray fw-semibold">Secondary</button>
               <button class="default-btn">Default button</button>
-              <button mat-flat-button class="tagus" (click)="openDialog()">Open confirm dialog</button>
+              <button mat-flat-button class="tagus" (click)="openDialog()">
+                Open confirm dialog
+              </button>
             </div>
           </mat-card-content>
         </mat-card>

@@ -1,4 +1,4 @@
-import { Component, computed, inject } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
 import { MatMenuModule } from '@angular/material/menu';
 import { RouterLink } from '@angular/router';
@@ -24,14 +24,9 @@ import { personInitials } from '@shared/utils/person-initials';
  */
 @Component({
   selector: 'app-header',
+  changeDetection: ChangeDetectionStrategy.OnPush,
   standalone: true,
-  imports: [
-    MatMenuModule,
-    MatButtonModule,
-    RouterLink,
-    TranslatePipe,
-    LanguageSwitcherComponent,
-  ],
+  imports: [MatMenuModule, MatButtonModule, RouterLink, TranslatePipe, LanguageSwitcherComponent],
   template: `
     <header
       class="header-area bg-white border-bottom-radius box-shadow"
@@ -90,7 +85,11 @@ import { personInitials } from '@shared/utils/person-initials';
             </div>
           </mat-menu>
 
-          <form class="search-box position-relative" role="search" (submit)="$event.preventDefault()">
+          <form
+            class="search-box position-relative"
+            role="search"
+            (submit)="$event.preventDefault()"
+          >
             <input
               type="search"
               class="input-search d-block"

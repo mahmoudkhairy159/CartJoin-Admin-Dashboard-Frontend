@@ -1,4 +1,5 @@
 import {
+  ChangeDetectionStrategy,
   Component,
   DestroyRef,
   computed,
@@ -41,6 +42,7 @@ type ProfileField = 'name' | 'username' | 'email' | 'phone' | 'birth_date';
 
 @Component({
   selector: 'app-profile',
+  changeDetection: ChangeDetectionStrategy.OnPush,
   standalone: true,
   imports: [
     ReactiveFormsModule,
@@ -156,7 +158,12 @@ type ProfileField = 'name' | 'username' | 'email' | 'phone' | 'birth_date';
                 <mat-form-field appearance="fill">
                   <i class="ri-cake-2-line" aria-hidden="true"></i>
                   <mat-label>{{ 'profile.placeholders.birthDate' | translate }}</mat-label>
-                  <input id="profile-birth-date" matInput type="date" formControlName="birth_date" />
+                  <input
+                    id="profile-birth-date"
+                    matInput
+                    type="date"
+                    formControlName="birth_date"
+                  />
                   @if (fieldError('birth_date'); as error) {
                     <mat-error>{{ error | translate }}</mat-error>
                   }
@@ -177,12 +184,7 @@ type ProfileField = 'name' | 'username' | 'email' | 'phone' | 'birth_date';
           />
 
           <div class="d-flex flex-wrap align-items-center mt-25">
-            <button
-              mat-raised-button
-              class="tagus fw-semibold"
-              type="submit"
-              [disabled]="busy()"
-            >
+            <button mat-raised-button class="tagus fw-semibold" type="submit" [disabled]="busy()">
               {{ 'profile.actions.save' | translate }}
             </button>
             <button

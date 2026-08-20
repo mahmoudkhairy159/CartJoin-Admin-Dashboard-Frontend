@@ -1,4 +1,4 @@
-import { Component, inject } from '@angular/core';
+import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import { RouterOutlet } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
 
@@ -12,6 +12,7 @@ import { SidebarCollapseService } from '@layout/sidebar/sidebar-collapse.service
 
 @Component({
   selector: 'app-dashboard-layout',
+  changeDetection: ChangeDetectionStrategy.OnPush,
   standalone: true,
   imports: [
     RouterOutlet,
@@ -106,7 +107,7 @@ import { SidebarCollapseService } from '@layout/sidebar/sidebar-collapse.service
     }
 
     /* Tagus takes the sidebar off-canvas below 1200px; content goes full width. */
-    @media only screen and (max-width : 1199px) {
+    @media only screen and (max-width: 1199px) {
       .main-content {
         padding: {
           block-start: 114px;
@@ -128,7 +129,7 @@ import { SidebarCollapseService } from '@layout/sidebar/sidebar-collapse.service
       }
     }
 
-    @media only screen and (max-width : 767px) {
+    @media only screen and (max-width: 767px) {
       .main-content {
         padding: {
           block-start: 145px;
@@ -150,7 +151,7 @@ import { SidebarCollapseService } from '@layout/sidebar/sidebar-collapse.service
       }
     }
 
-    @media only screen and (min-width : 1200px) and (max-width : 1399px) {
+    @media only screen and (min-width: 1200px) and (max-width: 1399px) {
       .main-content {
         padding-inline-start: 265px;
 
@@ -182,7 +183,7 @@ import { SidebarCollapseService } from '@layout/sidebar/sidebar-collapse.service
       }
     }
 
-    @media only screen and (min-width : 1600px) {
+    @media only screen and (min-width: 1600px) {
       .main-content {
         padding: {
           inline-start: 325px;

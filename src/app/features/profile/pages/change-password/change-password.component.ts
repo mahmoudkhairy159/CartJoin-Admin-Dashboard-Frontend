@@ -1,4 +1,4 @@
-import { Component, computed, inject } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
 import { NonNullableFormBuilder, ReactiveFormsModule } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
 import { MatCardModule } from '@angular/material/card';
@@ -21,6 +21,7 @@ import {
 
 @Component({
   selector: 'app-change-password',
+  changeDetection: ChangeDetectionStrategy.OnPush,
   standalone: true,
   imports: [
     ReactiveFormsModule,
@@ -43,7 +44,12 @@ import {
           <h5 class="fw-semibold mb-8">{{ 'profile.changePassword.title' | translate }}</h5>
 
           @if (message(); as summary) {
-            <div class="alert" [class.alert-success]="succeeded()" [class.alert-danger]="!succeeded()" role="alert">
+            <div
+              class="alert"
+              [class.alert-success]="succeeded()"
+              [class.alert-danger]="!succeeded()"
+              role="alert"
+            >
               <i
                 [class]="succeeded() ? 'ri-checkbox-circle-line' : 'ri-error-warning-line'"
                 aria-hidden="true"

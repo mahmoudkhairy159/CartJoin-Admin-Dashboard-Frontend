@@ -1,4 +1,12 @@
-import { Component, DestroyRef, computed, inject, input, signal } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  DestroyRef,
+  computed,
+  inject,
+  input,
+  signal,
+} from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { MatExpansionModule } from '@angular/material/expansion';
 import { NavigationEnd, Router, RouterLink, RouterLinkActive } from '@angular/router';
@@ -28,13 +36,9 @@ interface NavSection {
  */
 @Component({
   selector: 'app-sidebar',
+  changeDetection: ChangeDetectionStrategy.OnPush,
   standalone: true,
-  imports: [
-    RouterLink,
-    RouterLinkActive,
-    TranslatePipe,
-    MatExpansionModule,
-  ],
+  imports: [RouterLink, RouterLinkActive, TranslatePipe, MatExpansionModule],
   template: `
     <aside
       class="sidebar-area bg-white box-shadow"

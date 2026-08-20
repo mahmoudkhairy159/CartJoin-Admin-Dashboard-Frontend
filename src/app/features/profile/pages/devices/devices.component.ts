@@ -1,4 +1,4 @@
-import { Component, OnInit, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, OnInit, inject, signal } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
 import { MatCardModule } from '@angular/material/card';
 import { TranslatePipe } from '@ngx-translate/core';
@@ -16,6 +16,7 @@ type DevicesStatus = 'loading' | 'ready' | 'error';
 
 @Component({
   selector: 'app-devices',
+  changeDetection: ChangeDetectionStrategy.OnPush,
   standalone: true,
   imports: [
     MatButtonModule,
@@ -35,7 +36,9 @@ type DevicesStatus = 'loading' | 'ready' | 'error';
       <mat-card-content>
         <app-settings-tabs />
 
-        <div class="devices__header d-flex align-items-center justify-content-space-between flex-wrap">
+        <div
+          class="devices__header d-flex align-items-center justify-content-space-between flex-wrap"
+        >
           <h5 class="fw-semibold mb-0">{{ 'profile.devices.title' | translate }}</h5>
           @if (status() === 'ready' && devices().length > 0) {
             <button
@@ -56,7 +59,7 @@ type DevicesStatus = 'loading' | 'ready' | 'error';
         } @else if (status() === 'error') {
           <app-error-state
             [title]="'profile.devices.loadFailed' | translate"
-            [message]="(loadError() ?? 'errors.generic') | translate"
+            [message]="loadError() ?? 'errors.generic' | translate"
             [retryLabel]="'actions.retry' | translate"
             (retry)="load()"
           />

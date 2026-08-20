@@ -1,4 +1,4 @@
-import { Component, input, output } from '@angular/core';
+import { ChangeDetectionStrategy, Component, input, output } from '@angular/core';
 
 import { InlineStateComponent } from '@shared/components/inline-state/inline-state.component';
 
@@ -8,6 +8,7 @@ import { InlineStateComponent } from '@shared/components/inline-state/inline-sta
  */
 @Component({
   selector: 'app-error-state',
+  changeDetection: ChangeDetectionStrategy.OnPush,
   standalone: true,
   imports: [InlineStateComponent],
   template: `

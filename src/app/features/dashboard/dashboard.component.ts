@@ -1,9 +1,10 @@
-import { Component } from '@angular/core';
+import { ChangeDetectionStrategy, Component } from '@angular/core';
 import { MatCardModule } from '@angular/material/card';
 import { TranslatePipe } from '@ngx-translate/core';
 
 @Component({
   selector: 'app-dashboard',
+  changeDetection: ChangeDetectionStrategy.OnPush,
   standalone: true,
   imports: [MatCardModule, TranslatePipe],
   // Placeholder only (plan Phase 12 owns the real widgets): the breadcrumb
@@ -18,7 +19,9 @@ import { TranslatePipe } from '@ngx-translate/core';
           <mat-card class="single-stats-box tagus-card mb-25">
             <div class="d-flex justify-content-space-between align-items-center">
               <div class="title">
-                <span class="d-block gray-color">{{ 'page.dashboard.placeholder' | translate }}</span>
+                <span class="d-block gray-color">{{
+                  'page.dashboard.placeholder' | translate
+                }}</span>
               </div>
               <div class="icon">
                 <i [class]="card.icon" aria-hidden="true"></i>

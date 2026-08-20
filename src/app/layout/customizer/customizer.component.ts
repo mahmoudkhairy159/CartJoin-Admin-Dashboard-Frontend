@@ -1,4 +1,4 @@
-import { Component, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
 import { MatDividerModule } from '@angular/material/divider';
 import { TranslatePipe } from '@ngx-translate/core';
@@ -14,6 +14,7 @@ import { ThemePreferences, ThemeService } from '@core/preferences/theme.service'
  */
 @Component({
   selector: 'app-customizer',
+  changeDetection: ChangeDetectionStrategy.OnPush,
   standalone: true,
   imports: [TranslatePipe, MatButtonModule, MatDividerModule],
   template: `
@@ -156,7 +157,7 @@ import { ThemePreferences, ThemeService } from '@core/preferences/theme.service'
       }
     }
 
-    @media only screen and (max-width : 767px) {
+    @media only screen and (max-width: 767px) {
       .settings-sidebar {
         width: 260px;
       }

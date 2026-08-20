@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { ChangeDetectionStrategy, Component } from '@angular/core';
 import { RouterOutlet } from '@angular/router';
 
 import { LanguageSwitcherComponent } from '@shared/components/language-switcher/language-switcher.component';
@@ -11,6 +11,7 @@ import { LanguageSwitcherComponent } from '@shared/components/language-switcher/
  */
 @Component({
   selector: 'app-auth-layout',
+  changeDetection: ChangeDetectionStrategy.OnPush,
   standalone: true,
   imports: [RouterOutlet, LanguageSwitcherComponent],
   template: `
