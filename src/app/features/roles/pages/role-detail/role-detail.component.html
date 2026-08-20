@@ -1,0 +1,286 @@
+<!-- Header card: identity + record actions, kept outside the tab strip so
+     Edit/Delete never move when the tab changes. Composed from the Tagus
+     pages/profile header recipe (hera-blue avatar tile + h4 + chips). -->
+<mat-card class="mb-25 tagus-card role-detail__hero">
+  <mat-card-content>
+    <div class="role-detail__identity">
+      <div class="role-detail__person">
+        <span class="role-detail__badge" aria-hidden="true">
+          @if (role(); as currentRole) {
+            {{ initials(currentRole.name) }}
+          } @else {
+            <i class="ri-shield-user-line"></i>
+          }
+        </span>
+
+        <div class="role-detail__headline">
+          <h4 class="fw-semibold mb-0">
+            {{ role()?.name ?? ('roles.detail.title' | translate) }}
+          </h4>
+          @if (role(); as currentRole) {
+            <p class="muted-color role-detail__description mb-0">
+              {{ currentRole.description ?? ('roles.detail.noDescription' | translate) }}
+            </p>
+            <div class="role-detail__chips">
+              <app-status-chip
+                [value]="currentRole.permission_type"
+                [labelMap]="permissionTypeLabels()"
+              />
+              <span class="role-detail__meta-chip">
+                <i class="ri-team-line" aria-hidden="true"></i>
+                {{
+                  'roles.detail.adminsChip'
+                    | translate: { count: currentRole.admins_count ?? 0 }
+                }}
+              </span>
+              <span class="role-detail__meta-chip">
+                <i class="ri-key-2-line" aria-hidden="true"></i>
+                <!-- An ALL grant has no key list to count, and the catalogue
+                     it would be counted against can fail to load — say
+                     "every permission" instead of a misleading 0. -->
+                @if (currentRole.permission_type === rolePermissionType.ALL) {
+                  {{ 'roles.detail.allPermissionsChip' | translate }}
+                } @else {
+                  {{ 'roles.detail.permissionsChip' | translate: { count: grantedCount() } }}
+                }
+              </span>
+            </div>
+          }
+        </div>
+      </div>
+
+      @if (role(); as currentRole) {
+        <div class="role-detail__actions">
+          <app-action-button
+            *appHasPermission="rolesUpdatePermission"
+            variant="secondary"
+            icon="ri-pencil-line"
+            [testId]="'edit-role-' + currentRole.id"
+            [routerLink]="['/roles', currentRole.id, 'edit']"
+          >
+            {{ 'roles.actions.edit' | translate }}
+          </app-action-button>
+          @if (currentRole.id !== superAdminRoleId) {
+            <app-action-button
+              *appHasPermission="rolesDestroyPermission"
+              variant="danger"
+              icon="ri-delete-bin-line"
+              [testId]="'delete-role-' + currentRole.id"
+              (clicked)="confirmDelete(currentRole)"
+            >
+              {{ 'roles.actions.delete' | translate }}
+            </app-action-button>
+          }
+        </div>
+      }
+    </div>
+  </mat-card-content>
+</mat-card>
+
+@if (status() === 'loading') {
+  <mat-card class="mb-25 tagus-card">
+    <mat-card-content>
+      <app-loading-block [label]="'roles.detail.loading' | translate" />
+    </mat-card-content>
+  </mat-card>
+} @else if (status() === 'not-found') {
+  <mat-card class="mb-25 tagus-card">
+    <mat-card-content>
+      <app-not-found-state
+        [title]="'roles.detail.notFound.title' | translate"
+        [description]="'roles.detail.notFound.description' | translate"
+        [actionLabel]="'roles.actions.backToList' | translate"
+        (action)="backToList()"
+      />
+    </mat-card-content>
+  </mat-card>
+} @else if (status() === 'error') {
+  <mat-card class="mb-25 tagus-card">
+    <mat-card-content>
+      <app-error-state
+        [title]="'roles.detail.error.title' | translate"
+        [message]="errorMessage() | translate"
+        [retryLabel]="'actions.retry' | translate"
+        (retry)="reload()"
+      />
+    </mat-card-content>
+  </mat-card>
+} @else if (role(); as currentRole) {
+  <!-- ui-kit/tabs: a mat-tab-group inside a tagus-card. The selected index
+       rides the tab query param, so the view is shareable and survives a
+       reload. -->
+  <mat-card class="mb-25 tagus-card role-detail__tabs">
+    <mat-card-content>
+      <mat-tab-group
+        mat-stretch-tabs="false"
+        mat-align-tabs="start"
+        data-testid="role-detail-tabs"
+        [selectedIndex]="selectedTabIndex()"
+        (selectedIndexChange)="selectTab($event)"
+      >
+        <mat-tab>
+          <ng-template mat-tab-label>
+            <i class="ri-information-line role-detail__tab-icon" aria-hidden="true"></i>
+            {{ 'roles.detail.tabs.details' | translate }}
+          </ng-template>
+
+          <div class="role-detail__tab-body">
+            <!-- personal-info .list rows: bold label, muted value, hairline
+                 separators that swap with the dark surface. -->
+            <dl class="tagus-dl mb-25">
+              <div>
+                <dt class="fw-semibold">{{ 'roles.detail.fields.name' | translate }}</dt>
+                <dd class="gray-color">{{ currentRole.name }}</dd>
+              </div>
+              <div>
+                <dt class="fw-semibold">{{ 'roles.detail.fields.description' | translate }}</dt>
+                <dd class="gray-color">
+                  {{ currentRole.description ?? ('roles.detail.noDescription' | translate) }}
+                </dd>
+              </div>
+              <div>
+                <dt class="fw-semibold">
+                  {{ 'roles.detail.fields.permissionType' | translate }}
+                </dt>
+                <dd class="gray-color">{{ permissionTypeLabel(currentRole) }}</dd>
+              </div>
+              <div>
+                <dt class="fw-semibold">{{ 'roles.detail.fields.adminsCount' | translate }}</dt>
+                <dd class="gray-color">{{ currentRole.admins_count ?? 0 }}</dd>
+              </div>
+            </dl>
+
+            <section class="role-detail__permissions">
+              <h5 class="fw-semibold mb-0">
+                {{ 'roles.detail.permissions.title' | translate }}
+              </h5>
+              @if (currentRole.permission_type === rolePermissionType.ALL) {
+                <!-- An ALL grant has no key list to render; say so with the
+                     same emphasis the chip groups would have carried. -->
+                <div class="role-detail__all-grant">
+                  <i class="ri-shield-check-line" aria-hidden="true"></i>
+                  <span>{{ 'roles.detail.permissions.all' | translate }}</span>
+                </div>
+              } @else if (groupedCustomPermissions().length > 0) {
+                <div class="role-detail__permission-groups">
+                  @for (group of groupedCustomPermissions(); track group.label) {
+                    <section class="role-detail__permission-group">
+                      <h6 class="fw-semibold mb-0">
+                        {{ group.label }}
+                        <span class="role-detail__group-count">
+                          {{ group.permissions.length }}
+                        </span>
+                      </h6>
+                      <ul class="role-detail__permission-chips">
+                        @for (permission of group.permissions; track permission.key) {
+                          <li>
+                            <app-status-chip
+                              [value]="permission.key"
+                              [labelMap]="permissionLabelMap()"
+                              variant="neutral"
+                            />
+                          </li>
+                        }
+                      </ul>
+                    </section>
+                  }
+                </div>
+              } @else {
+                <app-empty-state
+                  icon="ri-key-2-line"
+                  [title]="'roles.detail.permissions.empty' | translate"
+                />
+              }
+            </section>
+          </div>
+        </mat-tab>
+
+        @if (canViewAdmins()) {
+          <mat-tab>
+            <ng-template mat-tab-label>
+              <i class="ri-team-line role-detail__tab-icon" aria-hidden="true"></i>
+              {{ 'roles.detail.tabs.admins' | translate }}
+              @if (adminsTotal() !== null) {
+                <span class="role-detail__tab-count">{{ adminsTotal() }}</span>
+              }
+            </ng-template>
+
+            <!-- Deferred until the tab is first opened: the role admins are
+                 a separate GET /admins?roleId= request. -->
+            <ng-template matTabContent>
+              <div class="role-detail__tab-body" data-testid="role-admins-tab">
+                @if (adminsStatus() === 'loading' && !adminsPage()) {
+                  <app-loading-block [label]="'admins.list.loading' | translate" />
+                } @else if (adminsStatus() === 'error' && !adminsPage()) {
+                  <app-error-state
+                    [title]="'admins.list.error.title' | translate"
+                    [message]="adminsErrorMessage() | translate"
+                    [retryLabel]="'actions.retry' | translate"
+                    (retry)="reloadAdmins()"
+                  />
+                } @else if (adminsPage(); as page) {
+                  <div
+                    [class.is-refreshing]="adminsStatus() === 'loading'"
+                    [attr.aria-busy]="adminsStatus() === 'loading' ? 'true' : null"
+                  >
+                    @if (page.items.length > 0) {
+                      <app-data-table
+                        [columns]="adminColumns()"
+                        [data]="page"
+                        (pageChange)="applyAdminsPage($event)"
+                      >
+                        <ng-template appDataTableCell="identity" let-admin>
+                          <app-user-info
+                            [name]="admin.name"
+                            [subtitle]="admin.username"
+                            [imageUrl]="admin.image_url"
+                          />
+                        </ng-template>
+
+                        <ng-template appDataTableCell="phone" let-admin>
+                          <!-- Strictly LTR: isolate so the leading "+" is not
+                               reordered by the RTL paragraph direction. -->
+                          <bdi dir="ltr">{{ admin.phone }}</bdi>
+                        </ng-template>
+
+                        <ng-template appDataTableCell="is_active" let-admin>
+                          <app-status-chip
+                            [value]="admin.is_active"
+                            [labelMap]="activeLabels()"
+                          />
+                        </ng-template>
+
+                        <ng-template appDataTableCell="actions" let-admin>
+                          <a
+                            class="role-detail__row-link"
+                            [attr.data-testid]="'role-admin-detail-' + admin.id"
+                            [attr.aria-label]="
+                              'admins.list.actionsFor' | translate: { name: admin.name }
+                            "
+                            [routerLink]="['/admins', admin.id]"
+                          >
+                            <i class="ri-eye-line" aria-hidden="true"></i>
+                            <span>{{ 'admins.actions.view' | translate }}</span>
+                          </a>
+                        </ng-template>
+                      </app-data-table>
+                    } @else {
+                      <app-empty-state
+                        icon="ri-team-line"
+                        [title]="'roles.detail.admins.empty.title' | translate"
+                        [description]="'roles.detail.admins.empty.description' | translate"
+                        [actionLabel]="'roles.detail.admins.empty.action' | translate"
+                        (action)="goToFilteredAdmins()"
+                      />
+                    }
+                  </div>
+                }
+              </div>
+            </ng-template>
+          </mat-tab>
+        }
+      </mat-tab-group>
+    </mat-card-content>
+  </mat-card>
+}
+  

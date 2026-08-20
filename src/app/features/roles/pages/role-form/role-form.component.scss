@@ -1,0 +1,57 @@
+.role-form__form {
+  display: grid;
+  gap: 20px;
+}
+
+/* Tagus ships no form-level error row; composed from the danger token the
+   way the shared entity-select renders its field error. */
+.role-form__summary {
+  margin: 0;
+  color: var(--dangerColor);
+  font-size: 13px;
+}
+
+.role-form__permission-type {
+  min-width: 0;
+  padding: 0;
+  border: none;
+}
+
+.role-form__permission-type legend {
+  padding: 0;
+}
+
+mat-radio-group {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 15px;
+}
+
+.role-form__permissions {
+  display: grid;
+  gap: 12px;
+}
+
+.role-form__permissions p {
+  margin: 0;
+}
+
+.role-form__actions {
+  gap: 10px;
+}
+
+.role-form__actions--sticky {
+  position: sticky;
+  bottom: 0;
+  z-index: 2;
+  margin-block-start: 8px;
+  padding-block: 12px;
+  background: var(--whiteColor);
+  border-block-start: 1px solid #eef0f7;
+}
+
+:host-context(body.dark-theme) .role-form__actions--sticky {
+  background: #1e2227;
+  border-block-start-color: rgba(255, 255, 255, 0.1);
+}
+  

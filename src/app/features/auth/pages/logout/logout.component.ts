@@ -14,18 +14,7 @@ import { AuthCardComponent } from '@shared/components/auth-card/auth-card.compon
   // minimum: the demo logos and coffee illustration are licensed media and are
   // not ported. Copy flips from in-flight to settled so the screen never
   // contradicts itself while the redirect is pending.
-  template: `
-    <app-auth-card
-      [title]="(done() ? 'auth.signedOut' : 'auth.signingOut') | translate"
-      [subtitle]="(done() ? 'auth.signedOutCopy' : 'auth.signingOutCopy') | translate"
-    >
-      <div class="text-center" role="status" [attr.aria-busy]="!done()">
-        <a mat-flat-button class="tagus d-block fw-semibold" routerLink="/auth/login">
-          {{ 'auth.login.submit' | translate }}
-        </a>
-      </div>
-    </app-auth-card>
-  `,
+  templateUrl: './logout.component.html',
 })
 export class LogoutComponent implements OnInit {
   private readonly auth = inject(AuthService);

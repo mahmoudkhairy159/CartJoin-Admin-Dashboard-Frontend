@@ -1,0 +1,262 @@
+/* Header — pages/profile identity block, with a hera-blue initials tile
+   standing in for the avatar a role does not have. */
+.role-detail__identity {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.role-detail__person {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  min-width: 0;
+  flex: 1 1 280px;
+}
+
+.role-detail__badge {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 62px;
+  height: 62px;
+  border-radius: 12px;
+  background: rgba(85, 112, 241, 0.12);
+  color: var(--heraBlueColor);
+  font-size: 22px;
+  font-weight: 600;
+  line-height: 1;
+  text-transform: uppercase;
+
+  i {
+    font-size: 28px;
+  }
+}
+
+.role-detail__headline {
+  min-width: 0;
+
+  h4 {
+    font-size: 20px;
+    color: var(--blackColor);
+    overflow-wrap: anywhere;
+  }
+}
+
+.role-detail__description {
+  margin-block: 5px 10px;
+  font-size: 13.5px;
+  overflow-wrap: anywhere;
+}
+
+.role-detail__chips {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+/* ui-kit chip geometry on a neutral surface — factual counts, so they must
+   not read as a status. */
+.role-detail__meta-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 11px;
+  border-radius: 30px;
+  background-color: #f4f4f4;
+  color: var(--paragraphColor);
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 20px;
+
+  i {
+    font-size: 15px;
+    line-height: 1;
+  }
+}
+
+.role-detail__actions {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+  flex: 0 1 auto;
+}
+
+/* The tab header spans the card, so cancel the card-content padding at the
+   top and let the tab body carry it instead. */
+.role-detail__tabs mat-card-content {
+  padding-block-start: 0;
+}
+
+.role-detail__tab-icon {
+  margin-inline-end: 8px;
+  font-size: 16px;
+  line-height: 1;
+}
+
+.role-detail__tab-count {
+  margin-inline-start: 8px;
+  padding: 1px 8px;
+  border-radius: 30px;
+  background-color: rgba(85, 112, 241, 0.12);
+  color: var(--heraBlueColor);
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 18px;
+}
+
+.role-detail__tab-body {
+  padding-block-start: 25px;
+}
+
+.role-detail__tab-body .is-refreshing {
+  opacity: 0.65;
+  pointer-events: none;
+  transition: opacity 0.2s ease;
+}
+
+.role-detail__permissions {
+  display: grid;
+  gap: 15px;
+}
+
+.role-detail__all-grant {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 15px;
+  border-radius: 10px;
+  background: rgba(85, 112, 241, 0.08);
+  color: var(--paragraphColor);
+  font-size: 14px;
+
+  i {
+    flex-shrink: 0;
+    font-size: 24px;
+    line-height: 1;
+    color: var(--heraBlueColor);
+  }
+}
+
+.role-detail__permission-groups {
+  display: grid;
+  gap: 12px;
+}
+
+/* Each group reads as its own tile so a long custom grant scans by section
+   instead of as one undifferentiated chip field. */
+.role-detail__permission-group {
+  display: grid;
+  gap: 12px;
+  padding: 15px;
+  border: 1px solid #f7faff;
+  border-radius: 10px;
+
+  h6 {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 14px;
+    color: var(--blackColor);
+  }
+}
+
+.role-detail__group-count {
+  padding: 1px 8px;
+  border-radius: 30px;
+  background-color: rgba(85, 112, 241, 0.12);
+  color: var(--heraBlueColor);
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 18px;
+}
+
+.role-detail__permission-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.role-detail__row-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--heraBlueColor);
+  font-weight: 500;
+  text-decoration: none;
+  white-space: nowrap;
+
+  &:hover,
+  &:focus-visible {
+    text-decoration: underline;
+  }
+
+  i {
+    font-size: 16px;
+    line-height: 1;
+  }
+}
+
+:host-context(body.dark-theme) {
+  .role-detail__headline h4,
+  .role-detail__permission-group h6 {
+    color: var(--whiteColor);
+  }
+
+  .role-detail__meta-chip {
+    background-color: #1e2227;
+    color: #828690;
+  }
+
+  .role-detail__permission-group {
+    border-color: #1f2226;
+  }
+
+  .role-detail__all-grant {
+    background: rgba(85, 112, 241, 0.16);
+    color: #828690;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .role-detail__tab-body .is-refreshing {
+    transition: none;
+  }
+}
+
+@media (max-width: 991px) {
+  .role-detail__actions {
+    width: 100%;
+    justify-content: flex-start;
+  }
+}
+
+@media (max-width: 767px) {
+  .role-detail__person {
+    gap: 14px;
+  }
+
+  .role-detail__badge {
+    width: 52px;
+    height: 52px;
+    font-size: 18px;
+  }
+
+  .role-detail__headline h4 {
+    font-size: 17px;
+  }
+
+  .role-detail__tab-icon {
+    display: none;
+  }
+}
+  

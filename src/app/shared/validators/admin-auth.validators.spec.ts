@@ -22,11 +22,14 @@ describe('admin auth validator bundles', () => {
     const birthDate = control('', optionalAdminBirthDateValidators());
     expect(birthDate.valid).toBe(true);
 
-    const today = new Date().toISOString().slice(0, 10);
+    // The validator compares against local midnight, so the fixture dates must
+    // be local calendar days — a UTC ISO string is "yesterday" between local
+    // midnight and UTC midnight and flake-fails the assertions.
+    const today = localDateString(new Date());
     birthDate.setValue(today);
     expect(birthDate.hasError('beforeToday')).toBe(true);
 
-    const future = new Date(Date.now() + 86_400_000).toISOString().slice(0, 10);
+    const future = localDateString(new Date(Date.now() + 86_400_000));
     birthDate.setValue(future);
     expect(birthDate.hasError('beforeToday')).toBe(true);
 
@@ -147,4 +150,10 @@ function control(
   validators: ReturnType<typeof loginIdentityValidators>,
 ): FormControl<string> {
   return new FormControl(value, { nonNullable: true, validators });
+}
+
+function localDateString(date: Date): string {
+  const month = String(date.getMonth() + 1).padStart(2, '0');
+  const day = String(date.getDate()).padStart(2, '0');
+  return `${date.getFullYear()}-${month}-${day}`;
 }

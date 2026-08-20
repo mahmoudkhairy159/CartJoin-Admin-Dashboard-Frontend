@@ -1,0 +1,73 @@
+<app-auth-card
+  [title]="'auth.login.title' | translate"
+  [subtitle]="'auth.login.subtitle' | translate"
+>
+  <form [formGroup]="form" (ngSubmit)="submit()" [attr.aria-busy]="busy()">
+    @if (resetDone()) {
+      <div class="alert alert-success" role="status">
+        <i class="ri-checkbox-circle-line" aria-hidden="true"></i>
+        {{ 'auth.login.resetDone' | translate }}
+      </div>
+    }
+
+    @if (formError(); as error) {
+      <div class="alert alert-danger" role="alert">
+        <i class="ri-error-warning-line" aria-hidden="true"></i>
+        {{ error | translate }}
+      </div>
+    }
+
+    @if (attemptWarning()) {
+      <div class="alert alert-warning" role="status">
+        <i class="ri-alarm-warning-line" aria-hidden="true"></i>
+        {{ 'auth.login.attemptWarning' | translate }}
+      </div>
+    }
+
+    <div class="bg-white border-radius pt-20 ps-20 pe-20">
+      <div class="tagus-form-group without-icon">
+        <label class="d-block mb-12 fw-semibold gray-color" for="login-identity">
+          {{ 'auth.login.identity' | translate }} <span>*</span>
+        </label>
+        <mat-form-field appearance="fill">
+          <mat-label>{{ 'auth.login.placeholders.identity' | translate }}</mat-label>
+          <input id="login-identity" matInput formControlName="identity" autocomplete="username" />
+          @if (fieldError('identity'); as error) {
+            <mat-error>{{ error | translate }}</mat-error>
+          }
+        </mat-form-field>
+      </div>
+
+      <app-password-field
+        formControlName="password"
+        [label]="'auth.login.password' | translate"
+        [error]="fieldError('password')"
+        [required]="true"
+        autocomplete="current-password"
+        appearance="fill"
+      />
+    </div>
+
+    <div class="d-flex info align-items-center justify-content-end">
+      <a routerLink="/auth/forgot-password" class="d-inline-block main-color fw-medium">
+        {{ 'auth.login.forgotPassword' | translate }}
+      </a>
+    </div>
+
+    <button
+      mat-flat-button
+      class="tagus d-block fw-semibold"
+      type="submit"
+      [disabled]="busy() || cooldownRemaining() > 0"
+      [attr.aria-busy]="busy()"
+    >
+      @if (cooldownRemaining() > 0) {
+        {{ 'auth.login.cooldown' | translate: { seconds: cooldownRemaining() } }}
+      } @else if (busy()) {
+        {{ 'auth.login.submitting' | translate }}
+      } @else {
+        {{ 'auth.login.submit' | translate }}
+      }
+    </button>
+  </form>
+</app-auth-card>

@@ -26,62 +26,7 @@ import { recoveryEmailValidators } from '@shared/validators/admin-auth.validator
     MatInputModule,
     AuthCardComponent,
   ],
-  template: `
-    <app-auth-card
-      [title]="'auth.recovery.request.title' | translate"
-      [subtitle]="'auth.recovery.request.copy' | translate"
-    >
-      <form [formGroup]="form" (ngSubmit)="submit()">
-        @if (error(); as summary) {
-          <div class="alert alert-danger" role="alert">
-            <i class="ri-error-warning-line" aria-hidden="true"></i>
-            {{ summary | translate }}
-          </div>
-        }
-
-        <div class="bg-white border-radius pt-20 ps-20 pe-20">
-          <div class="tagus-form-group without-icon">
-            <label class="d-block mb-12 fw-semibold gray-color" for="recovery-email">
-              {{ 'auth.recovery.email' | translate }} <span>*</span>
-            </label>
-            <mat-form-field appearance="fill">
-              <mat-label>{{ 'auth.recovery.placeholders.email' | translate }}</mat-label>
-              <input
-                id="recovery-email"
-                matInput
-                type="email"
-                formControlName="email"
-                autocomplete="email"
-              />
-              @if (fieldError(); as failure) {
-                <mat-error>{{ failure | translate }}</mat-error>
-              }
-            </mat-form-field>
-          </div>
-        </div>
-
-        <button
-          mat-flat-button
-          class="tagus d-block fw-semibold"
-          type="submit"
-          [disabled]="busy() || cooldownRemaining() > 0"
-        >
-          @if (cooldownRemaining() > 0) {
-            {{ 'auth.recovery.throttled' | translate: { seconds: cooldownRemaining() } }}
-          } @else {
-            {{ 'auth.recovery.request.submit' | translate }}
-          }
-        </button>
-
-        <div class="text-center back-to-login">
-          <a routerLink="/auth/login" class="d-inline-block main-color fw-medium position-relative">
-            <i class="ri-arrow-left-s-line" aria-hidden="true"></i>
-            {{ 'auth.backToLogin' | translate }}
-          </a>
-        </div>
-      </form>
-    </app-auth-card>
-  `,
+  templateUrl: './forgot-password.component.html',
 })
 export class ForgotPasswordComponent {
   private readonly fb = inject(NonNullableFormBuilder);
