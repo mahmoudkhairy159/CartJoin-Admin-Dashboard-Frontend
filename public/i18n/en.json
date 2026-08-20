@@ -275,7 +275,8 @@
       "tabs": {
         "admins": "Administrators",
         "details": "Details"
-      }
+      },
+      "allPermissionsChip": "Every permission"
     },
     "form": {
       "created": "Role created.",

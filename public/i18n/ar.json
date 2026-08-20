@@ -275,7 +275,8 @@
       "tabs": {
         "admins": "المشرفون",
         "details": "التفاصيل"
-      }
+      },
+      "allPermissionsChip": "كل الصلاحيات"
     },
     "form": {
       "created": "تم إنشاء الدور.",
