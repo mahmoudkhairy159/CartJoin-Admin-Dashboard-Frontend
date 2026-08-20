@@ -35,12 +35,6 @@ export class RolesApiService extends CrudApiService<Role> {
     });
   }
 
-  listDropdown(search?: string): Observable<Paginated<DropdownOption> | undefined> {
-    return this.api.get<Paginated<DropdownOption>>(`${this.resourcePath}/list-dropdown`, {
-      params: toQueryParams({ search, per_page: 100 }),
-    });
-  }
-
   listAll(): Observable<Role[] | undefined> {
     return this.api.get<Role[]>(`${this.resourcePath}/list`);
   }
