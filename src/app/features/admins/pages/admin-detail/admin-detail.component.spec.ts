@@ -56,11 +56,9 @@ describe('AdminDetailComponent', () => {
 
     expect(query('[data-testid="edit-admin-7"]')).toBeNull();
     expect(query('[data-testid="toggle-admin-status-7"]')).toBeNull();
-    // No permitted overflow action, so there is no trigger to open at all.
-    expect(query('[data-testid="admin-detail-menu-7"]')).toBeNull();
-    expect(queryOverlay('[data-testid="delete-admin-7"]')).toBeNull();
-    expect(queryOverlay('[data-testid="deactivate-admin-7"]')).toBeNull();
-    expect(queryOverlay('[data-testid="reactivate-admin-7"]')).toBeNull();
+    expect(query('[data-testid="delete-admin-7"]')).toBeNull();
+    expect(query('[data-testid="deactivate-admin-7"]')).toBeNull();
+    expect(query('[data-testid="reactivate-admin-7"]')).toBeNull();
   });
 
   it('shows permitted admin detail actions', () => {
@@ -76,16 +74,14 @@ describe('AdminDetailComponent', () => {
     fixture = TestBed.createComponent(AdminDetailComponent);
     fixture.detectChanges();
 
+    // Actions render inline; there is no overflow menu to open.
     expect(query('[data-testid="edit-admin-7"]')).not.toBeNull();
     expect(query('[data-testid="toggle-admin-status-7"]')).not.toBeNull();
-
-    openActionsMenu(7);
-
-    expect(queryOverlay('[data-testid="delete-admin-7"]')).not.toBeNull();
+    expect(query('[data-testid="delete-admin-7"]')).not.toBeNull();
     // Deactivate is not offered anywhere; the fixture admin is active, so
     // reactivate does not apply either.
-    expect(queryOverlay('[data-testid="deactivate-admin-7"]')).toBeNull();
-    expect(queryOverlay('[data-testid="reactivate-admin-7"]')).toBeNull();
+    expect(query('[data-testid="deactivate-admin-7"]')).toBeNull();
+    expect(query('[data-testid="reactivate-admin-7"]')).toBeNull();
   });
 
   it('drops the duplicated active chip for an actor who has the status switch', () => {
@@ -134,21 +130,6 @@ describe('AdminDetailComponent', () => {
     expect(session.isAuthenticated()).toBe(true);
     expect(session.admin()).not.toBeNull();
   });
-
-  /**
-   * The status and destructive actions live behind an overflow menu (Tagus
-   * products-customers pattern), so a test that wants them must open the menu
-   * first; the items then render in the CDK overlay on `document.body`,
-   * outside the fixture element.
-   */
-  function openActionsMenu(id: number): void {
-    (query(`[data-testid="admin-detail-menu-${id}"]`) as HTMLButtonElement | null)?.click();
-    fixture.detectChanges();
-  }
-
-  function queryOverlay(selector: string): Element | null {
-    return document.querySelector(selector) as Element | null;
-  }
 
   function query(selector: string): Element | null {
     return fixture.nativeElement.querySelector(selector) as Element | null;

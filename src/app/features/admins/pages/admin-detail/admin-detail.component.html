@@ -87,11 +87,11 @@
           </div>
 
           <!--
-            One visible action plus an overflow trigger, matching the row
-            convention on the admins list (Tagus products-customers). Laying
-            every record action out side by side gave equal-weight controls and
-            competing danger buttons, which buried the one irreversible action
-            among the routine ones.
+            With deactivate gone the record has at most three actions, so they
+            sit inline. An overflow menu holding a single Delete was pure
+            indirection: an extra click to reach the one action that matters.
+            Hierarchy comes from weight, not from hiding — Edit reads as the
+            routine action, Delete as the outlined destructive one.
           -->
           <div class="admin-detail__actions-group">
             <app-action-button
@@ -104,49 +104,26 @@
               {{ 'admins.actions.edit' | translate }}
             </app-action-button>
 
-            @if (hasOverflowActions()) {
-              <button
-                type="button"
-                mat-button
-                class="dot-btn"
-                #adminMenuTrigger="matMenuTrigger"
-                [class.is-open]="adminMenuTrigger.menuOpen"
-                [attr.data-testid]="'admin-detail-menu-' + currentAdmin.id"
-                [attr.aria-label]="'admins.list.actionsFor' | translate: { name: currentAdmin.name }"
-                [matMenuTriggerFor]="adminActionsMenu"
+            @if (canReactivate()) {
+              <app-action-button
+                variant="secondary"
+                icon="ri-user-follow-line"
+                [testId]="'reactivate-admin-' + currentAdmin.id"
+                (clicked)="confirmReactivate(currentAdmin)"
               >
-                <i class="ri-more-2-fill" aria-hidden="true"></i>
-              </button>
-              <mat-menu #adminActionsMenu="matMenu" class="dotMenu two monthMenu" xPosition="before">
-                <!-- Reactivate only. Deactivating is done with the status
-                     switch, so a separate menu entry for it is not offered. -->
-                @if (canReactivate()) {
-                  <button
-                    [attr.data-testid]="'reactivate-admin-' + currentAdmin.id"
-                    mat-menu-item
-                    class="position-relative"
-                    type="button"
-                    (click)="confirmReactivate(currentAdmin)"
-                  >
-                    <i class="ri-user-follow-line" aria-hidden="true"></i>
-                    <span>{{ 'admins.actions.reactivate' | translate }}</span>
-                  </button>
-                  <!-- Separator only when there is something above it. -->
-                  <mat-divider />
-                }
-                <button
-                  *appHasPermission="adminsDestroyPermission"
-                  [attr.data-testid]="'delete-admin-' + currentAdmin.id"
-                  mat-menu-item
-                  class="position-relative menu-item--danger"
-                  type="button"
-                  (click)="confirmDelete(currentAdmin)"
-                >
-                  <i class="ri-delete-bin-line" aria-hidden="true"></i>
-                  <span>{{ 'admins.actions.delete' | translate }}</span>
-                </button>
-              </mat-menu>
+                {{ 'admins.actions.reactivate' | translate }}
+              </app-action-button>
             }
+
+            <app-action-button
+              *appHasPermission="adminsDestroyPermission"
+              variant="danger"
+              icon="ri-delete-bin-line"
+              [testId]="'delete-admin-' + currentAdmin.id"
+              (clicked)="confirmDelete(currentAdmin)"
+            >
+              {{ 'admins.actions.delete' | translate }}
+            </app-action-button>
           </div>
         </div>
       </div>

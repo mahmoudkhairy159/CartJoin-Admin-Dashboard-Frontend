@@ -4,8 +4,6 @@ import { DatePipe } from '@angular/common';
 import { MatButtonModule } from '@angular/material/button';
 import { MatCardModule } from '@angular/material/card';
 import { MatDialog } from '@angular/material/dialog';
-import { MatDividerModule } from '@angular/material/divider';
-import { MatMenuModule } from '@angular/material/menu';
 import { MatSlideToggleModule } from '@angular/material/slide-toggle';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
@@ -47,8 +45,6 @@ type DetailStatus = 'loading' | 'ready' | 'error' | 'not-found';
     TranslatePipe,
     MatButtonModule,
     MatCardModule,
-    MatDividerModule,
-    MatMenuModule,
     MatSlideToggleModule,
     ActionButtonComponent,
     HasPermissionDirective,
@@ -108,11 +104,6 @@ export class AdminDetailComponent {
       this.admin()?.is_active !== 1 &&
       this.permissions.has(this.session.admin()?.role, ADMINS_REACTIVATE_PERMISSION),
   );
-  /** Suppresses the overflow trigger when it would open an empty menu. */
-  readonly hasOverflowActions = computed(() => {
-    const role = this.session.admin()?.role;
-    return this.canReactivate() || this.permissions.has(role, ADMINS_DESTROY_PERMISSION);
-  });
 
   constructor() {
     this.route.paramMap.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(() => this.reload());

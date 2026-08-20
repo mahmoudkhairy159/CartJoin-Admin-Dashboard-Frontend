@@ -83,32 +83,33 @@
   }
 }
 
+/* Two groups on one line — current state, then what you can do about it —
+   separated by a hairline so they do not read as one undifferentiated row of
+   controls. */
 .admin-detail__actions {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   justify-content: flex-end;
-  gap: 12px;
+  gap: 14px;
   flex: 0 1 auto;
 }
 
-/* Compact status control — chips already show Active/Blocked; toggle is
-   the control, label is a short state word only. */
+/* The switch is a state control, not a button: no button chrome, so it never
+   competes with the real actions beside it. */
 .admin-detail__status {
   display: inline-flex;
   align-items: center;
   gap: 10px;
   min-height: 38px;
-  padding-inline: 12px;
-  border: 1px solid #b1b5c3;
-  border-radius: 8px;
-  background-color: var(--whiteColor);
+  padding-inline-end: 14px;
+  border-inline-end: 1px solid #edeff5;
 }
 
 .admin-detail__status-label {
   color: var(--paragraphColor);
-  font-size: 13px;
-  font-weight: 500;
+  font-size: 13.5px;
+  font-weight: 600;
   line-height: 1;
   white-space: nowrap;
 }
@@ -184,8 +185,7 @@
   }
 
   .admin-detail__status {
-    background-color: #1e2227;
-    border-color: rgba(255, 255, 255, 0.1);
+    border-inline-end-color: rgba(255, 255, 255, 0.1);
   }
 
   .admin-detail__status-label {
@@ -242,3 +242,10 @@
   }
 }
   
+
+@media (max-width: 991px) {
+  .admin-detail__status {
+    padding-inline-end: 0;
+    border-inline-end: none;
+  }
+}
