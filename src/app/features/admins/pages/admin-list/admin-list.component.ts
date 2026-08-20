@@ -6,7 +6,7 @@ import { MatDialog } from '@angular/material/dialog';
 import { MatDividerModule } from '@angular/material/divider';
 import { MatMenuModule } from '@angular/material/menu';
 import { MatSlideToggleModule } from '@angular/material/slide-toggle';
-import { ActivatedRoute, Router, RouterLink } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
 import { Observable, filter, switchMap } from 'rxjs';
 
@@ -16,7 +16,6 @@ import { PermissionService } from '@core/authorization/permission.service';
 import { SessionStore } from '@core/auth/session.store';
 import { I18nService } from '@core/i18n/i18n.service';
 import { ApiError } from '@core/models/api-error.model';
-import { Paginated } from '@core/models/paginated.model';
 import { ToastService } from '@core/notifications/toast.service';
 import { AdministratorListItem } from '@domain/models/admin.model';
 import { DropdownOption } from '@domain/models/dropdown-option.model';
@@ -52,15 +51,12 @@ import { LoadingBlockComponent } from '@shared/components/loading-block/loading-
 import { StatusChipComponent } from '@shared/components/status-chip/status-chip.component';
 import { UserInfoComponent } from '@shared/components/user-info/user-info.component';
 import {
-  ListQuery,
-  emptyPaginated,
-  outOfRangePageParam,
   positiveIntegerQueryValue,
-  readListQuery,
   stringQueryValue,
   toListQueryParams,
   zeroOrOneQueryValue,
 } from '@shared/utils/list-query';
+import { ListPageController } from '@shared/utils/list-page';
 import { AdminsApiService } from '../../services/admins-api.service';
 
 const ADMINS_SHOW_PERMISSION = 'admins.show' satisfies PermissionKey;
@@ -78,8 +74,6 @@ const ADMINS_IMPORT_PERMISSION = 'admins.import' satisfies PermissionKey;
  * and the list request, forward-compatible with the backend filter.
  */
 const SORTABLE_COLUMNS: readonly string[] = ['email', 'created_at'];
-
-type ListStatus = 'loading' | 'ready' | 'error';
 
 @Component({
   selector: 'app-admin-list',
@@ -105,13 +99,12 @@ type ListStatus = 'loading' | 'ready' | 'error';
     StatusChipComponent,
     UserInfoComponent,
   ],
-templateUrl: './admin-list.component.html',
-styleUrl: './admin-list.component.scss',
+  templateUrl: './admin-list.component.html',
+  styleUrl: './admin-list.component.scss',
 })
 export class AdminListComponent {
   private readonly adminsApi = inject(AdminsApiService);
   private readonly rolesApi = inject(RolesApiService);
-  private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
   private readonly dialog = inject(MatDialog);
   private readonly toast = inject(ToastService);
@@ -120,7 +113,11 @@ export class AdminListComponent {
   private readonly session = inject(SessionStore);
   private readonly destroyRef = inject(DestroyRef);
   private readonly locale = inject(LOCALE_ID);
-  private recoveringPage = false;
+
+  /** URL-driven list pipeline shared with every other feature list page. */
+  private readonly list = new ListPageController<AdministratorListItem>({
+    fetch: (query) => this.adminsApi.list(query),
+  });
 
   readonly adminsShowPermission = ADMINS_SHOW_PERMISSION;
   readonly adminsCreatePermission = ADMINS_CREATE_PERMISSION;
@@ -151,13 +148,13 @@ export class AdminListComponent {
     },
   };
 
-  readonly query = signal<ListQuery>({});
-  readonly status = signal<ListStatus>('loading');
-  readonly page = signal<Paginated<AdministratorListItem> | null>(null);
+  readonly query = this.list.query;
+  readonly status = this.list.status;
+  readonly page = this.list.page;
+  readonly errorMessage = this.list.errorMessage;
+  readonly sortState = this.list.sortState;
   readonly roleOptions = signal<readonly DropdownOption[]>([]);
-  readonly errorMessage = signal('errors.generic');
 
-  readonly sortState = computed<DataTableSort | null>(() => this.query().sort ?? null);
   readonly filterQuery = computed<FilterBarQuery>(() => {
     const query = this.query();
     return {
@@ -260,70 +257,41 @@ export class AdminListComponent {
 
   constructor() {
     this.loadRoleOptions();
-    this.route.queryParamMap.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((params) => {
-      const query = readListQuery(params);
-      this.query.set(query);
-      this.load(query);
-    });
   }
 
   applyFilters(query: FilterBarQuery): void {
-    const next: ListQuery = {
+    const params = toListQueryParams({
       search: stringQueryValue(query['search']),
       isActive: zeroOrOneQueryValue(query['isActive']),
       roleId: positiveIntegerQueryValue(query['roleId']),
       blocked: zeroOrOneQueryValue(query['blocked']),
       page: 1,
-    };
-    const params = toListQueryParams(next);
+    });
 
-    void this.router.navigate([], {
-      relativeTo: this.route,
-      queryParams: {
-        search: params['search'] ?? null,
-        isActive: params['isActive'] ?? null,
-        roleId: params['roleId'] ?? null,
-        blocked: params['blocked'] ?? null,
-        page: 1,
-      },
-      queryParamsHandling: 'merge',
-      replaceUrl: true,
+    this.list.updateQueryParams({
+      search: params['search'] ?? null,
+      isActive: params['isActive'] ?? null,
+      roleId: params['roleId'] ?? null,
+      blocked: params['blocked'] ?? null,
+      page: 1,
     });
   }
 
   applyPage(event: { page: number; per_page: number }): void {
-    void this.router.navigate([], {
-      relativeTo: this.route,
-      queryParams: toListQueryParams({ page: event.page, per_page: event.per_page }),
-      queryParamsHandling: 'merge',
-      replaceUrl: true,
-    });
+    this.list.applyPage(event);
   }
 
-  /**
-   * Reflects the table's sort into the URL query (`sortBy`/`sortDirection`,
-   * cleared on the third header click). Sorting restarts at page 1; the params
-   * ride the list request forward-compatibly.
-   */
   applySort(sort: DataTableSort | null): void {
-    void this.router.navigate([], {
-      relativeTo: this.route,
-      queryParams: {
-        sortBy: sort?.field ?? null,
-        sortDirection: sort?.direction ?? null,
-        page: 1,
-      },
-      queryParamsHandling: 'merge',
-      replaceUrl: true,
-    });
+    this.list.applySort(sort);
   }
 
   clearFilters(): void {
-    void this.router.navigate([], {
-      relativeTo: this.route,
-      queryParams: { search: null, isActive: null, roleId: null, blocked: null, page: null },
-      queryParamsHandling: 'merge',
-      replaceUrl: true,
+    this.list.updateQueryParams({
+      search: null,
+      isActive: null,
+      roleId: null,
+      blocked: null,
+      page: null,
     });
   }
 
@@ -338,7 +306,7 @@ export class AdminListComponent {
   }
 
   retry(): void {
-    this.load(this.query());
+    this.list.retry();
   }
 
   confirmDelete(admin: AdministratorListItem): void {
@@ -360,7 +328,7 @@ export class AdminListComponent {
       .subscribe({
         next: () => {
           this.toast.success('admins.delete.success');
-          this.load(this.query());
+          this.list.reload();
         },
         error: (error: ApiError) => this.toast.error(error.message),
       });
@@ -404,28 +372,6 @@ export class AdminListComponent {
     );
   }
 
-  private load(query: ListQuery): void {
-    this.status.set('loading');
-    this.adminsApi
-      .list(query)
-      .pipe(takeUntilDestroyed(this.destroyRef))
-      .subscribe({
-        next: (page) => {
-          const nextPage = page ?? emptyPaginated<AdministratorListItem>(query);
-          if (this.recoverOutOfRangePage(nextPage)) {
-            return;
-          }
-          this.recoveringPage = false;
-          this.page.set(nextPage);
-          this.status.set('ready');
-        },
-        error: (error: ApiError) => {
-          this.errorMessage.set(error.message || 'errors.generic');
-          this.status.set('error');
-        },
-      });
-  }
-
   private loadRoleOptions(): void {
     this.rolesApi
       .listDropdown()
@@ -454,26 +400,10 @@ export class AdminListComponent {
           // Status endpoints return message-only envelopes. ApiClient.unwrap() discards the
           // message, so "changed" and "already in that state" are indistinguishable here.
           this.toast.success(successMessage);
-          this.load(this.query());
+          this.list.reload();
         },
         error: (error: ApiError) => this.toast.error(error.message),
       });
-  }
-
-  private recoverOutOfRangePage(page: Paginated<AdministratorListItem>): boolean {
-    const targetPage = outOfRangePageParam(page, this.query().page);
-    if (this.recoveringPage || targetPage === undefined) {
-      return false;
-    }
-
-    this.recoveringPage = true;
-    void this.router.navigate([], {
-      relativeTo: this.route,
-      queryParams: { page: targetPage },
-      queryParamsHandling: 'merge',
-      replaceUrl: true,
-    });
-    return true;
   }
 
   private activeLabel(value: 0 | 1): string {

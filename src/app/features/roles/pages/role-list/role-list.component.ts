@@ -1,10 +1,10 @@
-import { ChangeDetectionStrategy, Component, DestroyRef, computed, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, DestroyRef, computed, inject } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { MatButtonModule } from '@angular/material/button';
 import { MatDialog } from '@angular/material/dialog';
 import { MatDividerModule } from '@angular/material/divider';
 import { MatMenuModule } from '@angular/material/menu';
-import { ActivatedRoute, Router, RouterLink } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
 import { filter, switchMap } from 'rxjs';
 
@@ -14,7 +14,6 @@ import { PermissionKey } from '@core/authorization/permission-keys';
 import { SessionStore } from '@core/auth/session.store';
 import { I18nService } from '@core/i18n/i18n.service';
 import { ApiError } from '@core/models/api-error.model';
-import { Paginated } from '@core/models/paginated.model';
 import { ToastService } from '@core/notifications/toast.service';
 import { RolePermissionType } from '@domain/enums/role-permission-type';
 import { Role } from '@domain/models/role.model';
@@ -38,13 +37,8 @@ import {
   ConfirmDialogData,
 } from '@shared/components/confirm-dialog/confirm-dialog.component';
 import { StatusChipComponent } from '@shared/components/status-chip/status-chip.component';
-import {
-  ListQuery,
-  emptyPaginated,
-  outOfRangePageParam,
-  readListQuery,
-  stringQueryValue,
-} from '@shared/utils/list-query';
+import { stringQueryValue } from '@shared/utils/list-query';
+import { ListPageController } from '@shared/utils/list-page';
 import { RolesApiService } from '../../services/roles-api.service';
 
 const ROLES_SHOW_PERMISSION = 'roles.show' satisfies PermissionKey;
@@ -59,8 +53,6 @@ const SUPER_ADMIN_ROLE_ID = 1;
  * and the list request, forward-compatible with the backend filter.
  */
 const SORTABLE_COLUMNS: readonly string[] = ['name', 'admins_count'];
-
-type ListStatus = 'loading' | 'ready' | 'error';
 
 @Component({
   selector: 'app-role-list',
@@ -88,7 +80,6 @@ type ListStatus = 'loading' | 'ready' | 'error';
 })
 export class RoleListComponent {
   private readonly rolesApi = inject(RolesApiService);
-  private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
   private readonly dialog = inject(MatDialog);
   private readonly toast = inject(ToastService);
@@ -96,7 +87,17 @@ export class RoleListComponent {
   private readonly permissions = inject(PermissionService);
   private readonly session = inject(SessionStore);
   private readonly destroyRef = inject(DestroyRef);
-  private recoveringPage = false;
+
+  /** URL-driven list pipeline shared with every other feature list page. */
+  private readonly list = new ListPageController<Role>({
+    fetch: (query) =>
+      this.rolesApi.list({
+        page: query.page,
+        per_page: query.per_page,
+        search: query.search,
+        sort: query.sort,
+      }),
+  });
 
   readonly rolesShowPermission = ROLES_SHOW_PERMISSION;
   readonly rolesCreatePermission = ROLES_CREATE_PERMISSION;
@@ -105,12 +106,12 @@ export class RoleListComponent {
   readonly superAdminRoleId = SUPER_ADMIN_ROLE_ID;
   readonly sortableColumns = SORTABLE_COLUMNS;
 
-  readonly query = signal<ListQuery>({});
-  readonly status = signal<ListStatus>('loading');
-  readonly page = signal<Paginated<Role> | null>(null);
-  readonly errorMessage = signal('errors.generic');
+  readonly query = this.list.query;
+  readonly status = this.list.status;
+  readonly page = this.list.page;
+  readonly errorMessage = this.list.errorMessage;
+  readonly sortState = this.list.sortState;
 
-  readonly sortState = computed<DataTableSort | null>(() => this.query().sort ?? null);
   readonly filterQuery = computed<FilterBarQuery>(() => {
     const query = this.query();
     return { search: query.search };
@@ -156,58 +157,21 @@ export class RoleListComponent {
     ];
   });
 
-  constructor() {
-    this.route.queryParamMap.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((params) => {
-      const query = readListQuery(params);
-      this.query.set(query);
-      this.load(query);
-    });
-  }
-
   applyFilters(query: FilterBarQuery): void {
     const search = stringQueryValue(query['search']);
-    void this.router.navigate([], {
-      relativeTo: this.route,
-      queryParams: { search: search ?? null, page: 1 },
-      queryParamsHandling: 'merge',
-      replaceUrl: true,
-    });
+    this.list.updateQueryParams({ search: search ?? null, page: 1 });
   }
 
   applyPage(event: { page: number; per_page: number }): void {
-    void this.router.navigate([], {
-      relativeTo: this.route,
-      queryParams: { page: event.page, per_page: event.per_page },
-      queryParamsHandling: 'merge',
-      replaceUrl: true,
-    });
+    this.list.applyPage(event);
   }
 
-  /**
-   * Reflects the table's sort into the URL query (`sortBy`/`sortDirection`,
-   * cleared on the third header click). Sorting restarts at page 1; the params
-   * ride the list request forward-compatibly.
-   */
   applySort(sort: DataTableSort | null): void {
-    void this.router.navigate([], {
-      relativeTo: this.route,
-      queryParams: {
-        sortBy: sort?.field ?? null,
-        sortDirection: sort?.direction ?? null,
-        page: 1,
-      },
-      queryParamsHandling: 'merge',
-      replaceUrl: true,
-    });
+    this.list.applySort(sort);
   }
 
   clearFilters(): void {
-    void this.router.navigate([], {
-      relativeTo: this.route,
-      queryParams: { search: null, page: null },
-      queryParamsHandling: 'merge',
-      replaceUrl: true,
-    });
+    this.list.updateQueryParams({ search: null, page: null });
   }
 
   goToCreate(): void {
@@ -215,7 +179,7 @@ export class RoleListComponent {
   }
 
   retry(): void {
-    this.load(this.query());
+    this.list.retry();
   }
 
   confirmDelete(role: Role): void {
@@ -237,48 +201,10 @@ export class RoleListComponent {
       .subscribe({
         next: () => {
           this.toast.success('roles.delete.success');
-          this.load(this.query());
+          this.list.reload();
         },
         error: (error: ApiError) => this.toast.error(error.message),
       });
-  }
-
-  private load(query: ListQuery): void {
-    this.status.set('loading');
-    this.rolesApi
-      .list({ page: query.page, per_page: query.per_page, search: query.search, sort: query.sort })
-      .pipe(takeUntilDestroyed(this.destroyRef))
-      .subscribe({
-        next: (page) => {
-          const nextPage = page ?? emptyPaginated<Role>(query);
-          if (this.recoverOutOfRangePage(nextPage)) {
-            return;
-          }
-          this.recoveringPage = false;
-          this.page.set(nextPage);
-          this.status.set('ready');
-        },
-        error: (error: ApiError) => {
-          this.errorMessage.set(error.message || 'errors.generic');
-          this.status.set('error');
-        },
-      });
-  }
-
-  private recoverOutOfRangePage(page: Paginated<Role>): boolean {
-    const targetPage = outOfRangePageParam(page, this.query().page);
-    if (this.recoveringPage || targetPage === undefined) {
-      return false;
-    }
-
-    this.recoveringPage = true;
-    void this.router.navigate([], {
-      relativeTo: this.route,
-      queryParams: { page: targetPage },
-      queryParamsHandling: 'merge',
-      replaceUrl: true,
-    });
-    return true;
   }
 
   private permissionTypeLabel(value: RolePermissionType): string {
