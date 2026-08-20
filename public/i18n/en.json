@@ -447,8 +447,11 @@
   "table": {},
   "filters": {
     "all": "All",
-    "clearAll": "Clear all",
-    "search": "Search"
+    "clearAll": "Clear all filters",
+    "search": "Search",
+    "selectPlaceholder": "Select value",
+    "title": "Filters",
+    "viewOptions": "View Options"
   },
   "paginator": {
     "firstPage": "First page",

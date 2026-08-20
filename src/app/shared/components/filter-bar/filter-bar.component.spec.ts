@@ -1,8 +1,15 @@
+import { Component } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { MatButtonModule } from '@angular/material/button';
+import { MatMenuModule } from '@angular/material/menu';
 import { provideNoopAnimations } from '@angular/platform-browser/animations';
 
 import { provideTranslateStub } from '../../../../testing/translate.stub';
-import { FilterBarComponent, FilterDefinition } from './filter-bar.component';
+import {
+  FilterBarComponent,
+  FilterBarViewOptionsDirective,
+  FilterDefinition,
+} from './filter-bar.component';
 
 describe('FilterBarComponent', () => {
   let fixture: ComponentFixture<FilterBarComponent>;
@@ -37,19 +44,25 @@ describe('FilterBarComponent', () => {
     expect(emitted).toEqual([{ search: 'admin' }]);
   });
 
-  it('renders the Tagus search-box and select toolbar', () => {
-    const searchInput = fixture.nativeElement.querySelector('.search-box .input-search');
+  it('renders the search control and hides the selects behind the filters popover', () => {
+    const searchInput = fixture.nativeElement.querySelector('.filter-bar__search-input');
     expect(searchInput).not.toBeNull();
     expect(searchInput.getAttribute('placeholder')).toBe('filters.search');
-    const select = fixture.nativeElement.querySelector('.tagus-form-group mat-select');
-    expect(select).not.toBeNull();
 
-    // mat-select renders its options in the overlay container, outside the
-    // fixture element — open it and read them from the document body.
-    const selectInstance = fixture.debugElement.query((element) =>
-      element.nativeElement === select,
-    )?.componentInstance as { open?: () => void } | undefined;
-    selectInstance?.open?.();
+    // The filter selects exist only while the popover is open; before that
+    // the toolbar shows just the pill triggers and the search box.
+    expect(fixture.nativeElement.querySelector('.tagus-form-group mat-select')).toBeNull();
+
+    openFiltersPopover();
+    const select = document.querySelector('.tagus-form-group mat-select') as HTMLElement | null;
+    expect(select).not.toBeNull();
+    expect(select?.getAttribute('aria-label')).toBe('Active');
+
+    // mat-select renders its options in a second overlay container, outside
+    // the popover — open it and read them from the document body.
+    (
+      document.querySelector('.mat-mdc-select-trigger') as HTMLElement | null
+    )?.click();
     fixture.detectChanges();
 
     const options = Array.from(document.body.querySelectorAll('mat-option')).map(
@@ -75,26 +88,121 @@ describe('FilterBarComponent', () => {
     expect(emitted).toEqual([{}]);
   });
 
-  it('hides the clear action until a filter is active', () => {
-    expect(fixture.nativeElement.querySelector('button.gray')).toBeNull();
+  it('keeps the popover clear action visible but disabled until a query value is set', () => {
+    openFiltersPopover();
+    const clear = document.querySelector('.filter-bar__clear') as HTMLButtonElement | null;
+    expect(clear).not.toBeNull();
+    expect(clear?.disabled).toBe(true);
 
     component.onSearch('admin');
     vi.advanceTimersByTime(300);
     fixture.detectChanges();
 
-    expect(fixture.nativeElement.querySelector('button.gray')).not.toBeNull();
+    expect(clear?.disabled).toBe(false);
+  });
+
+  it('shows the active filter count badge on the filters trigger', () => {
+    expect(fixture.nativeElement.querySelector('.filter-bar__count')).toBeNull();
+
+    component.onFilterChange('isActive', 0);
+    fixture.detectChanges();
+
+    const badge = fixture.nativeElement.querySelector('.filter-bar__count');
+    expect(badge?.textContent?.trim()).toBe('1');
+  });
+
+  it('does not count the visible search box as a popover filter', () => {
+    component.onSearch('admin');
+    vi.advanceTimersByTime(300);
+    fixture.detectChanges();
+
+    expect(fixture.nativeElement.querySelector('.filter-bar__count')).toBeNull();
+  });
+
+  it('flips the filters pill chevron while the popover is open', async () => {
+    const pill = fixture.nativeElement.querySelector(
+      '.filter-bar__pill--filters',
+    ) as HTMLButtonElement | null;
+    expect(pill?.querySelector('.filter-bar__chevron')).not.toBeNull();
+    expect(pill?.classList.contains('is-open')).toBe(false);
+
+    openFiltersPopover();
+    await fixture.whenStable();
+
+    expect(pill?.classList.contains('is-open')).toBe(true);
+  });
+
+  it('omits the view options pill when no menu is projected', () => {
+    expect(fixture.nativeElement.querySelector('.filter-bar__pill--view-options')).toBeNull();
   });
 
   it('syncs the toolbar when the URL-backed initial query changes', () => {
-    fixture.componentRef.setInput('initialQuery', { search: 'ops' });
+    fixture.componentRef.setInput('initialQuery', { search: 'ops', isActive: 1 });
     fixture.detectChanges();
 
     const searchInput = fixture.nativeElement.querySelector(
-      '.search-box .input-search',
+      '.filter-bar__search-input',
     ) as HTMLInputElement;
     expect(searchInput.value).toBe('ops');
+
+    openFiltersPopover();
+    const selected = document.querySelector('mat-select .mat-mdc-select-value-text');
+    expect(selected?.textContent?.trim()).toBe('Active');
+  });
+
+  /**
+   * The popover is a MatMenu attached to the CDK overlay on `document.body`,
+   * outside the fixture element — click the pill trigger, then query the
+   * document instead of the fixture.
+   */
+  function openFiltersPopover(): void {
+    (
+      fixture.nativeElement.querySelector('.filter-bar__pill--filters') as HTMLButtonElement | null
+    )?.click();
+    fixture.detectChanges();
+  }
+});
+
+describe('FilterBarComponent view options slot', () => {
+  beforeEach(async () => {
+    await TestBed.configureTestingModule({
+      imports: [FilterBarComponent, FilterBarViewOptionsDirective, MatMenuModule, ViewOptionsHost],
+      providers: [provideNoopAnimations(), provideTranslateStub()],
+    }).compileComponents();
+  });
+
+  it('renders the pill only when a menu is projected, and triggers it', () => {
+    const host = TestBed.createComponent(ViewOptionsHost);
+    host.detectChanges();
+
+    // No `filters` bound and no popover pill; the projected slot is what
+    // makes the View options pill appear.
+    expect(host.nativeElement.querySelector('.filter-bar__pill--filters')).toBeNull();
+    const pill = host.nativeElement.querySelector(
+      '.filter-bar__pill--view-options',
+    ) as HTMLButtonElement | null;
+    expect(pill).not.toBeNull();
+
+    pill?.click();
+    host.detectChanges();
+
+    expect(document.querySelector('[data-testid="view-option-item"]')).not.toBeNull();
   });
 });
+
+@Component({
+  selector: 'app-view-options-host',
+  standalone: true,
+  imports: [FilterBarComponent, FilterBarViewOptionsDirective, MatMenuModule, MatButtonModule],
+  template: `
+    <app-filter-bar>
+      <mat-menu filterBarViewOptions #viewMenu="matMenu">
+        <button mat-menu-item type="button" data-testid="view-option-item">Density</button>
+      </mat-menu>
+    </app-filter-bar>
+  `,
+})
+class ViewOptionsHost {}
 
 const filters: readonly FilterDefinition[] = [
   {

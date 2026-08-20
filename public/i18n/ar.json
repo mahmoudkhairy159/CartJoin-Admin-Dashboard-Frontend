@@ -447,8 +447,11 @@
   "table": {},
   "filters": {
     "all": "الكل",
-    "clearAll": "مسح الكل",
-    "search": "بحث"
+    "clearAll": "مسح كل الفلاتر",
+    "search": "بحث",
+    "selectPlaceholder": "اختر قيمة",
+    "title": "الفلاتر",
+    "viewOptions": "خيارات العرض"
   },
   "paginator": {
     "firstPage": "الصفحة الأولى",
