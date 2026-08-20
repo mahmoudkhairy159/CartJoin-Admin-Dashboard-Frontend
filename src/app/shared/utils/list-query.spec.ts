@@ -1,6 +1,27 @@
 import { convertToParamMap } from '@angular/router';
 
-import { emptyPaginated, outOfRangePageParam, readListQuery, toListQueryParams } from './list-query';
+import {
+  FilterSpec,
+  emptyPaginated,
+  outOfRangePageParam,
+  positiveIntegerQueryValue,
+  readFilterValues,
+  readListQuery,
+  toListQueryParams,
+  zeroOrOneQueryValue,
+} from './list-query';
+
+interface TestFilters {
+  isActive: 0 | 1;
+  roleId: number;
+  blocked: 0 | 1;
+}
+
+const TEST_FILTER_SPEC: FilterSpec<TestFilters> = {
+  isActive: zeroOrOneQueryValue,
+  roleId: positiveIntegerQueryValue,
+  blocked: zeroOrOneQueryValue,
+};
 
 describe('list query utilities', () => {
   it('coerces page and per_page to positive integers', () => {
@@ -9,11 +30,20 @@ describe('list query utilities', () => {
     expect(query).toEqual({ page: 3, per_page: 25 });
   });
 
-  it('narrows isActive and blocked to numeric 0 or 1', () => {
-    const query = readListQuery(convertToParamMap({ isActive: '0', blocked: '1' }));
+  it('narrows spec-declared filters to their parsed types', () => {
+    const query = readListQuery(
+      convertToParamMap({ isActive: '0', blocked: '1' }),
+      TEST_FILTER_SPEC,
+    );
 
     expect(query.isActive).toBe(0);
     expect(query.blocked).toBe(1);
+  });
+
+  it('ignores filters the resource has not declared', () => {
+    const query = readListQuery(convertToParamMap({ isActive: '1', roleId: '4' }));
+
+    expect(query).toEqual({});
   });
 
   it('discards invalid values instead of forwarding them', () => {
@@ -25,9 +55,16 @@ describe('list query utilities', () => {
         blocked: '2',
         roleId: 'abc',
       }),
+      TEST_FILTER_SPEC,
     );
 
     expect(query).toEqual({});
+  });
+
+  it('parses filter-bar emissions through the same spec as the URL', () => {
+    expect(
+      readFilterValues({ isActive: 1, roleId: 7, blocked: 'nope' }, TEST_FILTER_SPEC),
+    ).toEqual({ isActive: 1, roleId: 7 });
   });
 
   it('omits empty filters when writing query params', () => {

@@ -1,8 +1,7 @@
-import { ListQuerySort } from '@shared/utils/list-query';
+import { ListQuery } from '@shared/utils/list-query';
 
-export interface RoleListQuery {
-  page?: number;
-  per_page?: number;
-  search?: string;
-  sort?: ListQuerySort;
-}
+/**
+ * Roles index takes only the base paging/search/sort params — see
+ * Modules/Admin/routes/admin-api.php. No filter spec is needed.
+ */
+export type RoleListQuery = ListQuery;

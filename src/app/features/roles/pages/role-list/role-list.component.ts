@@ -1,4 +1,11 @@
-import { ChangeDetectionStrategy, Component, DestroyRef, computed, inject } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  DestroyRef,
+  Signal,
+  computed,
+  inject,
+} from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { MatButtonModule } from '@angular/material/button';
 import { MatDialog } from '@angular/material/dialog';
@@ -37,7 +44,6 @@ import {
   ConfirmDialogData,
 } from '@shared/components/confirm-dialog/confirm-dialog.component';
 import { StatusChipComponent } from '@shared/components/status-chip/status-chip.component';
-import { stringQueryValue } from '@shared/utils/list-query';
 import { ListPageController } from '@shared/utils/list-page';
 import { RolesApiService } from '../../services/roles-api.service';
 
@@ -112,11 +118,8 @@ export class RoleListComponent {
   readonly errorMessage = this.list.errorMessage;
   readonly sortState = this.list.sortState;
 
-  readonly filterQuery = computed<FilterBarQuery>(() => {
-    const query = this.query();
-    return { search: query.search };
-  });
-  readonly isFiltered = computed(() => Boolean(this.query().search));
+  readonly filterQuery: Signal<FilterBarQuery> = this.list.filterQuery;
+  readonly isFiltered = this.list.isFiltered;
   readonly emptyActionLabel = computed(() =>
     this.permissions.has(this.session.admin()?.role, this.rolesCreatePermission)
       ? this.i18n.instant('roles.actions.create')
@@ -159,8 +162,7 @@ export class RoleListComponent {
   });
 
   applyFilters(query: FilterBarQuery): void {
-    const search = stringQueryValue(query['search']);
-    this.list.updateQueryParams({ search: search ?? null, page: 1 });
+    this.list.applyFilters(query);
   }
 
   applyPage(event: { page: number; per_page: number }): void {
@@ -172,7 +174,7 @@ export class RoleListComponent {
   }
 
   clearFilters(): void {
-    this.list.updateQueryParams({ search: null, page: null });
+    this.list.clearFilters();
   }
 
   goToCreate(): void {

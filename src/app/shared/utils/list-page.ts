@@ -7,19 +7,32 @@ import { ApiError } from '@core/models/api-error.model';
 import { Paginated } from '@core/models/paginated.model';
 import { Observable } from 'rxjs';
 import {
+  FilterSpec,
+  ListFilterValues,
   ListQuery,
   ListQuerySort,
+  NoListFilters,
   emptyPaginated,
+  filterKeys,
   outOfRangePageParam,
+  readFilterValues,
   readListQuery,
+  stringQueryValue,
+  toFilterValue,
 } from './list-query';
 
 /** Lifecycle of one server-side list page load. */
 export type ListStatus = 'loading' | 'ready' | 'error';
 
-export interface ListPageControllerConfig<T> {
+export interface ListPageControllerConfig<T, TFilters extends object = NoListFilters> {
   /** Performs the paginated request for a query read from the URL. */
-  fetch: (query: ListQuery) => Observable<Paginated<T> | null | undefined>;
+  fetch: (query: ListQuery<TFilters>) => Observable<Paginated<T> | null | undefined>;
+  /**
+   * This resource's filters. Declaring them here is what lets the controller
+   * read them from the URL, expose them to the filter bar, and clear them —
+   * instead of each list page repeating its own key list five times.
+   */
+  filters?: FilterSpec<TFilters>;
 }
 
 /**
@@ -39,32 +52,88 @@ export interface ListPageControllerConfig<T> {
  * ```
  *
  * Feature-specific concerns stay in the component: columns, filter
- * definitions, confirm dialogs, exports/imports. Components keep their own
- * `applyFilters`/`clearFilters` (the filter keys differ per resource) and
- * merge their params through {@link updateQueryParams}.
+ * definitions, confirm dialogs, exports/imports. Filter *keys* come from the
+ * config's {@link ListPageControllerConfig.filters} spec, so `applyFilters`
+ * and `clearFilters` are shared rather than rewritten per feature.
  */
-export class ListPageController<T> {
+export class ListPageController<T, TFilters extends object = NoListFilters> {
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
   private readonly destroyRef = inject(DestroyRef);
-  private readonly config: ListPageControllerConfig<T>;
+  private readonly config: ListPageControllerConfig<T, TFilters>;
 
-  readonly query = signal<ListQuery>({});
+  readonly query = signal<ListQuery<TFilters>>({} as ListQuery<TFilters>);
   readonly status = signal<ListStatus>('loading');
   readonly page = signal<Paginated<T> | null>(null);
   readonly errorMessage = signal('errors.generic');
   readonly sortState = computed<ListQuerySort | null>(() => this.query().sort ?? null);
 
+  /** The current `search` + declared filters, shaped for the filter bar's `[query]`. */
+  readonly filterQuery = computed<ListFilterValues>(() => {
+    const query = this.query() as Record<string, unknown>;
+    const values: ListFilterValues = { search: toFilterValue(query['search']) };
+
+    this.filterKeys.forEach((key) => {
+      values[key] = toFilterValue(query[key]);
+    });
+
+    return values;
+  });
+
+  /** Whether any filter (including `search`) is narrowing the list. */
+  readonly isFiltered = computed<boolean>(() => {
+    const query = this.query() as Record<string, unknown>;
+    return (
+      Boolean(query['search']) || this.filterKeys.some((key) => query[key] !== undefined)
+    );
+  });
+
   private recoveringPage = false;
 
-  constructor(config: ListPageControllerConfig<T>) {
+  constructor(config: ListPageControllerConfig<T, TFilters>) {
     this.config = config;
 
     this.route.queryParamMap.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((params) => {
-      const query = readListQuery(params);
+      const query = readListQuery(params, this.config.filters);
       this.query.set(query);
       this.load(query);
     });
+  }
+
+  private get filterKeys(): readonly string[] {
+    return filterKeys(this.config.filters);
+  }
+
+  /**
+   * Reflects a filter-bar emission into the URL. Every declared filter is
+   * written — an absent one clears its param — and paging restarts at page 1.
+   */
+  applyFilters(raw: Readonly<Record<string, unknown>>): void {
+    const params: Record<string, QueryParamValue | null> = {
+      search: stringQueryValue(raw['search']) ?? null,
+      page: 1,
+    };
+
+    const spec = this.config.filters;
+    if (spec) {
+      const values = readFilterValues(raw, spec) as Record<string, QueryParamValue | undefined>;
+      this.filterKeys.forEach((key) => {
+        params[key] = values[key] ?? null;
+      });
+    }
+
+    this.updateQueryParams(params);
+  }
+
+  /** Clears `search`, every declared filter, and the page param. */
+  clearFilters(): void {
+    const params: Record<string, QueryParamValue | null> = { search: null, page: null };
+
+    this.filterKeys.forEach((key) => {
+      params[key] = null;
+    });
+
+    this.updateQueryParams(params);
   }
 
   applyPage(event: { page: number; per_page: number }): void {

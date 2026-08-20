@@ -1,4 +1,13 @@
-import { ChangeDetectionStrategy, Component, DestroyRef, LOCALE_ID, computed, inject, signal } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  DestroyRef,
+  LOCALE_ID,
+  Signal,
+  computed,
+  inject,
+  signal,
+} from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { MatButtonModule } from '@angular/material/button';
 import { MatDialog } from '@angular/material/dialog';
@@ -49,13 +58,8 @@ import {
 import { LoadingBlockComponent } from '@shared/components/loading-block/loading-block.component';
 import { StatusChipComponent } from '@shared/components/status-chip/status-chip.component';
 import { UserInfoComponent } from '@shared/components/user-info/user-info.component';
-import {
-  positiveIntegerQueryValue,
-  stringQueryValue,
-  toListQueryParams,
-  zeroOrOneQueryValue,
-} from '@shared/utils/list-query';
 import { ListPageController } from '@shared/utils/list-page';
+import { ADMIN_FILTER_SPEC, AdminFilters } from '../../models/admin-filters.model';
 import {
   adminActiveLabels,
   adminBlockedLabels,
@@ -119,8 +123,9 @@ export class AdminListComponent {
   private readonly locale = inject(LOCALE_ID);
 
   /** URL-driven list pipeline shared with every other feature list page. */
-  private readonly list = new ListPageController<AdministratorListItem>({
+  private readonly list = new ListPageController<AdministratorListItem, AdminFilters>({
     fetch: (query) => this.adminsApi.list(query),
+    filters: ADMIN_FILTER_SPEC,
   });
 
   readonly adminsShowPermission = ADMINS_SHOW_PERMISSION;
@@ -158,21 +163,8 @@ export class AdminListComponent {
   readonly sortState = this.list.sortState;
   readonly roleOptions = signal<readonly DropdownOption[]>([]);
 
-  readonly filterQuery = computed<FilterBarQuery>(() => {
-    const query = this.query();
-    return {
-      search: query.search,
-      isActive: query.isActive,
-      roleId: query.roleId,
-      blocked: query.blocked,
-    };
-  });
-  readonly isFiltered = computed(() => {
-    const query = this.query();
-    return Boolean(
-      query.search || query.isActive !== undefined || query.roleId || query.blocked !== undefined,
-    );
-  });
+  readonly filterQuery: Signal<FilterBarQuery> = this.list.filterQuery;
+  readonly isFiltered = this.list.isFiltered;
   readonly emptyActionLabel = computed(() =>
     this.permissions.has(this.session.admin()?.role, this.adminsCreatePermission)
       ? this.i18n.instant('admins.actions.create')
@@ -196,21 +188,7 @@ export class AdminListComponent {
   }
 
   applyFilters(query: FilterBarQuery): void {
-    const params = toListQueryParams({
-      search: stringQueryValue(query['search']),
-      isActive: zeroOrOneQueryValue(query['isActive']),
-      roleId: positiveIntegerQueryValue(query['roleId']),
-      blocked: zeroOrOneQueryValue(query['blocked']),
-      page: 1,
-    });
-
-    this.list.updateQueryParams({
-      search: params['search'] ?? null,
-      isActive: params['isActive'] ?? null,
-      roleId: params['roleId'] ?? null,
-      blocked: params['blocked'] ?? null,
-      page: 1,
-    });
+    this.list.applyFilters(query);
   }
 
   applyPage(event: { page: number; per_page: number }): void {
@@ -222,13 +200,7 @@ export class AdminListComponent {
   }
 
   clearFilters(): void {
-    this.list.updateQueryParams({
-      search: null,
-      isActive: null,
-      roleId: null,
-      blocked: null,
-      page: null,
-    });
+    this.list.clearFilters();
   }
 
   goToCreate(): void {

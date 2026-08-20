@@ -9,61 +9,111 @@ export interface ListQuerySort {
   direction: 'asc' | 'desc';
 }
 
-export interface ListQuery {
+/** The paging/search/sort contract every `admin-api` index endpoint shares. */
+export interface BaseListQuery {
   page?: number;
   per_page?: number;
   search?: string;
-  isActive?: 0 | 1;
-  roleId?: number;
-  blocked?: 0 | 1;
   sort?: ListQuerySort;
 }
 
-export function readListQuery(paramMap: ParamMap): ListQuery {
-  const query: ListQuery = {};
-  const page = positiveInteger(paramMap.get('page'));
-  const perPage = positiveInteger(paramMap.get('per_page'));
-  const search = nonEmptyString(paramMap.get('search'));
-  const isActive = zeroOrOne(paramMap.get('isActive'));
-  const roleId = positiveInteger(paramMap.get('roleId'));
-  const blocked = zeroOrOne(paramMap.get('blocked'));
-  const sort = readSort(paramMap);
+/** A resource with no filters beyond the base ones. */
+export type NoListFilters = Record<never, never>;
 
-  if (page !== undefined) {
-    query.page = page;
-  }
-  if (perPage !== undefined) {
-    query.per_page = perPage;
-  }
-  if (search !== undefined) {
-    query.search = search;
-  }
-  if (isActive !== undefined) {
-    query.isActive = isActive;
-  }
-  if (roleId !== undefined) {
-    query.roleId = roleId;
-  }
-  if (blocked !== undefined) {
-    query.blocked = blocked;
-  }
-  if (sort) {
-    query.sort = sort;
-  }
+/**
+ * One resource's list query: the shared base plus that resource's own filters.
+ *
+ * Feature filters are a **type parameter**, never members of the shared type —
+ * with 58 features to build, a single flat `ListQuery` would grow into the
+ * union of every filter in the application and be parsed on every list page.
+ */
+export type ListQuery<TFilters extends object = NoListFilters> = BaseListQuery & Partial<TFilters>;
 
-  return query;
+/**
+ * Reads one filter from an untyped source, returning `undefined` when the value
+ * is absent or invalid. The source is `unknown` because the same parser serves
+ * both URL params (`string | null`) and filter-bar emissions (native values).
+ */
+export type QueryValueParser<TValue> = (raw: unknown) => TValue | undefined;
+
+/**
+ * A resource's filter declaration: one parser per filter key. It is the single
+ * source of truth for which params a list page reads from the URL, sends to the
+ * API, shows in the filter bar, and clears — see {@link ListPageController}.
+ */
+export type FilterSpec<TFilters extends object> = {
+  readonly [K in keyof TFilters]-?: QueryValueParser<NonNullable<TFilters[K]>>;
+};
+
+/**
+ * Filter values in the shape the filter bar carries them. Structurally equal to
+ * `FilterBarQuery`, declared here so `shared/utils` stays free of a dependency
+ * on `shared/components`.
+ */
+export type ListFilterValues = Record<string, string | number | undefined>;
+
+/** Narrows an unknown query value to something the filter bar can render. */
+export function toFilterValue(value: unknown): string | number | undefined {
+  return typeof value === 'string' || typeof value === 'number' ? value : undefined;
 }
 
-export function toListQueryParams(query: ListQuery): Record<string, QueryParamValue> {
-  const params: Record<string, QueryParamValue> = {};
-  const { sort, ...scalars } = query;
+export function readListQuery<TFilters extends object = NoListFilters>(
+  paramMap: ParamMap,
+  filters?: FilterSpec<TFilters>,
+): ListQuery<TFilters> {
+  const query: Record<string, unknown> = {};
 
-  entries(scalars).forEach(([key, value]) => {
-    if (value !== undefined && value !== '') {
-      params[key] = value;
-    }
+  assign(query, 'page', positiveIntegerQueryValue(paramMap.get('page')));
+  assign(query, 'per_page', positiveIntegerQueryValue(paramMap.get('per_page')));
+  assign(query, 'search', stringQueryValue(paramMap.get('search')));
+
+  const sort = readSort(paramMap);
+  if (sort) {
+    query['sort'] = sort;
+  }
+
+  forEachFilter(filters, (key, parse) => {
+    assign(query, key, parse(paramMap.get(key)));
   });
 
+  return query as ListQuery<TFilters>;
+}
+
+/** Parses a filter-bar emission (or any untyped record) through the spec. */
+export function readFilterValues<TFilters extends object>(
+  source: Readonly<Record<string, unknown>>,
+  filters: FilterSpec<TFilters>,
+): Partial<TFilters> {
+  const values: Record<string, unknown> = {};
+
+  forEachFilter(filters, (key, parse) => {
+    assign(values, key, parse(source[key]));
+  });
+
+  return values as Partial<TFilters>;
+}
+
+/** The spec's keys, for building the "clear every filter" param patch. */
+export function filterKeys<TFilters extends object>(
+  filters: FilterSpec<TFilters> | undefined,
+): readonly string[] {
+  return filters ? Object.keys(filters) : [];
+}
+
+export function toListQueryParams(
+  query: Readonly<Record<string, unknown>>,
+): Record<string, QueryParamValue> {
+  const params: Record<string, QueryParamValue> = {};
+
+  Object.entries(query).forEach(([key, value]) => {
+    if (key === 'sort' || value === undefined || value === null || value === '') {
+      return;
+    }
+
+    params[key] = value as QueryParamValue;
+  });
+
+  const { sort } = query as BaseListQuery;
   if (sort) {
     params['sortBy'] = sort.field;
     params['sortDirection'] = sort.direction;
@@ -72,7 +122,7 @@ export function toListQueryParams(query: ListQuery): Record<string, QueryParamVa
   return params;
 }
 
-export function emptyPaginated<T>(query: Pick<ListQuery, 'page' | 'per_page'>): Paginated<T> {
+export function emptyPaginated<T>(query: Pick<BaseListQuery, 'page' | 'per_page'>): Paginated<T> {
   return {
     items: [],
     pagination: {
@@ -106,6 +156,10 @@ export function stringQueryValue(value: unknown): string | undefined {
 }
 
 export function positiveIntegerQueryValue(value: unknown): number | undefined {
+  if (value === null || value === undefined || value === '') {
+    return undefined;
+  }
+
   const parsed = typeof value === 'number' ? value : Number(value);
   return Number.isInteger(parsed) && parsed > 0 ? parsed : undefined;
 }
@@ -115,7 +169,7 @@ export function zeroOrOneQueryValue(value: unknown): 0 | 1 | undefined {
 }
 
 function readSort(paramMap: ParamMap): ListQuerySort | undefined {
-  const field = nonEmptyString(paramMap.get('sortBy'));
+  const field = stringQueryValue(paramMap.get('sortBy'));
   const direction = paramMap.get('sortDirection');
   if (!field || (direction !== 'asc' && direction !== 'desc')) {
     return undefined;
@@ -124,37 +178,22 @@ function readSort(paramMap: ParamMap): ListQuerySort | undefined {
   return { field, direction };
 }
 
-function positiveInteger(value: string | null): number | undefined {
-  if (value === null || value.trim() === '') {
-    return undefined;
+function forEachFilter<TFilters extends object>(
+  filters: FilterSpec<TFilters> | undefined,
+  visit: (key: string, parse: QueryValueParser<unknown>) => void,
+): void {
+  if (!filters) {
+    return;
   }
 
-  const parsed = Number(value);
-  return Number.isInteger(parsed) && parsed > 0 ? parsed : undefined;
+  Object.entries(filters).forEach(([key, parse]) => {
+    visit(key, parse as QueryValueParser<unknown>);
+  });
 }
 
-function zeroOrOne(value: string | null): 0 | 1 | undefined {
-  if (value === '0') {
-    return 0;
+/** Assigns only defined values, so an absent filter stays absent (not `undefined`). */
+function assign(target: Record<string, unknown>, key: string, value: unknown): void {
+  if (value !== undefined) {
+    target[key] = value;
   }
-  if (value === '1') {
-    return 1;
-  }
-  return undefined;
-}
-
-function nonEmptyString(value: string | null): string | undefined {
-  const trimmed = value?.trim() ?? '';
-  return trimmed ? trimmed : undefined;
-}
-
-type ListQueryScalars = Omit<ListQuery, 'sort'>;
-
-function entries(
-  query: ListQueryScalars,
-): [keyof ListQueryScalars, ListQueryScalars[keyof ListQueryScalars]][] {
-  return Object.entries(query) as [
-    keyof ListQueryScalars,
-    ListQueryScalars[keyof ListQueryScalars],
-  ][];
 }
