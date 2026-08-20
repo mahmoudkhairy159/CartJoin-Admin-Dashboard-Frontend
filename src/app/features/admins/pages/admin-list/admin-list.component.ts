@@ -489,6 +489,9 @@ export class AdminListComponent {
   readonly columns = computed<readonly DataTableColumn<AdministratorListItem>[]>(() => {
     this.i18n.catalogueVersion();
     return [
+      // Every list leads with the record id: it is what operators quote in
+      // support threads and what the URL of the detail page is keyed on.
+      { key: 'id', header: this.i18n.instant('table.columns.id') },
       {
         key: 'identity',
         header: this.i18n.instant('admins.list.columns.identity'),

@@ -276,6 +276,8 @@ export class RoleListComponent {
   readonly columns = computed<readonly DataTableColumn<Role>[]>(() => {
     this.i18n.catalogueVersion();
     return [
+      // Every list leads with the record id — see admin-list for the rationale.
+      { key: 'id', header: this.i18n.instant('table.columns.id') },
       { key: 'name', header: this.i18n.instant('roles.list.columns.name') },
       {
         key: 'description',

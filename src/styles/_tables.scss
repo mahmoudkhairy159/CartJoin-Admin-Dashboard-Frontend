@@ -5,6 +5,25 @@
  * tokens (tagus-card radius/shadow, dark-mode card color) only — no new
  * design language.
  */
+
+/*
+ * Leading id column. Every list puts `id` first, so pin it to its content
+ * width and give it tabular figures — ids are scanned as a column of numbers,
+ * not read as prose.
+ */
+.tagus-mat-table {
+    .mat-column-id {
+        width: 1%;
+        white-space: nowrap;
+        font-variant-numeric: tabular-nums;
+    }
+
+    td.mat-column-id {
+        color: var(--paragraphColor);
+        font-weight: 500;
+    }
+}
+
 @media only screen and (max-width : 767px) {
     .tagus-table-cards {
         .tagus-table-card {
@@ -246,14 +265,23 @@ body.dark-theme {
 
 /*
  * Tagus personal-info `.list`: hairline-separated definition rows.
+ *
+ * Tagus pins the label to a fixed leading column (115px, 150px at >=1600px)
+ * and lets the value sit right beside it — not pushed to the far edge. A grid
+ * reproduces that without the `span:nth-child(1) { width }` hack, and collapses
+ * to stacked rows below the template's mobile breakpoint.
  */
 .tagus-dl {
     margin: 0;
 
     > div {
+        display: grid;
+        grid-template-columns: 115px minmax(0, 1fr);
+        align-items: baseline;
+        column-gap: 15px;
         padding-block: 11px;
         border-block-end: 1px solid #f7faff;
-        gap: 15px;
+        font-size: 14px;
 
         &:first-child {
             padding-block-start: 0;
@@ -265,9 +293,43 @@ body.dark-theme {
         }
     }
 
+    dt {
+        margin: 0;
+    }
+
     dd {
+        margin: 0;
         overflow-wrap: anywhere;
-        text-align: end;
+        text-align: start;
+    }
+
+    a {
+        color: inherit;
+        text-decoration: none;
+        transition: var(--transition);
+
+        &:hover,
+        &:focus-visible {
+            color: var(--heraBlueColor);
+            text-decoration: underline;
+        }
+    }
+}
+
+@media only screen and (max-width: 767px) {
+    .tagus-dl > div {
+        grid-template-columns: minmax(0, 1fr);
+        row-gap: 4px;
+        padding-block: 10px;
+        font-size: 13.5px;
+    }
+}
+
+@media only screen and (min-width: 1600px) {
+    .tagus-dl > div {
+        grid-template-columns: 150px minmax(0, 1fr);
+        padding-block: 15px;
+        font-size: var(--fontSize);
     }
 }
 

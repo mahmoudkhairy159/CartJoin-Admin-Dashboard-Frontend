@@ -5,9 +5,11 @@ import { BehaviorSubject, of, throwError } from 'rxjs';
 
 import { PermissionKey } from '@core/authorization/permission-keys';
 import { SessionStore } from '@core/auth/session.store';
+import { Paginated } from '@core/models/paginated.model';
 import { RolePermissionType } from '@domain/enums/role-permission-type';
-import { Administrator } from '@domain/models/admin.model';
+import { Administrator, AdministratorListItem } from '@domain/models/admin.model';
 import { RoleDetail } from '@domain/models/role.model';
+import { AdminsApiService } from '@features/admins/services/admins-api.service';
 import { provideTranslateStub } from '../../../../../testing/translate.stub';
 import { PermissionsApiService } from '../../services/permissions-api.service';
 import { RolesApiService } from '../../services/roles-api.service';
@@ -22,16 +24,24 @@ describe('RoleDetailComponent', () => {
   let permissionsApi: {
     catalogue: ReturnType<typeof vi.fn>;
   };
+  let adminsApi: {
+    list: ReturnType<typeof vi.fn>;
+  };
   let paramMap$: BehaviorSubject<ReturnType<typeof convertToParamMap>>;
+  let queryParamMap$: BehaviorSubject<ReturnType<typeof convertToParamMap>>;
 
   beforeEach(async () => {
     paramMap$ = new BehaviorSubject(convertToParamMap({ id: '2' }));
+    queryParamMap$ = new BehaviorSubject(convertToParamMap({}));
     rolesApi = {
       show: vi.fn(() => of(roleDetail(2))),
       destroy: vi.fn(() => of(undefined)),
     };
     permissionsApi = {
       catalogue: vi.fn(() => of([])),
+    };
+    adminsApi = {
+      list: vi.fn(() => of(adminsPage())),
     };
 
     await TestBed.configureTestingModule({
@@ -42,10 +52,12 @@ describe('RoleDetailComponent', () => {
         provideTranslateStub(),
         { provide: RolesApiService, useValue: rolesApi },
         { provide: PermissionsApiService, useValue: permissionsApi },
+        { provide: AdminsApiService, useValue: adminsApi },
         {
           provide: ActivatedRoute,
           useValue: {
             paramMap: paramMap$.asObservable(),
+            queryParamMap: queryParamMap$.asObservable(),
             snapshot: { paramMap: paramMap$.value },
           },
         },
@@ -103,6 +115,47 @@ describe('RoleDetailComponent', () => {
     expect(session.admin()).not.toBeNull();
   });
 
+  it('defaults to the details tab and does not fetch the role admins until it is opened', () => {
+    TestBed.inject(SessionStore).setAdmin(
+      adminWithPermissions([ROLES_SHOW_PERMISSION, ADMINS_SHOW_PERMISSION]),
+    );
+
+    fixture = TestBed.createComponent(RoleDetailComponent);
+    fixture.detectChanges();
+
+    expect(query('[data-testid="role-detail-tabs"]')).not.toBeNull();
+    expect(query('[data-testid="role-admins-tab"]')).toBeNull();
+    expect(adminsApi.list).not.toHaveBeenCalled();
+  });
+
+  it('loads the role admins from /admins?roleId= when the admins tab is selected', () => {
+    TestBed.inject(SessionStore).setAdmin(
+      adminWithPermissions([ROLES_SHOW_PERMISSION, ADMINS_SHOW_PERMISSION]),
+    );
+
+    fixture = TestBed.createComponent(RoleDetailComponent);
+    fixture.detectChanges();
+
+    queryParamMap$.next(convertToParamMap({ tab: 'admins' }));
+    fixture.detectChanges();
+
+    expect(adminsApi.list).toHaveBeenCalledWith({ roleId: 2, page: 1, per_page: 10 });
+    expect(query('[data-testid="role-admin-detail-11"]')).not.toBeNull();
+  });
+
+  it('hides the admins tab from an actor who cannot list administrators', () => {
+    TestBed.inject(SessionStore).setAdmin(adminWithPermissions([ROLES_SHOW_PERMISSION]));
+
+    fixture = TestBed.createComponent(RoleDetailComponent);
+    fixture.detectChanges();
+
+    queryParamMap$.next(convertToParamMap({ tab: 'admins' }));
+    fixture.detectChanges();
+
+    expect(adminsApi.list).not.toHaveBeenCalled();
+    expect(query('[data-testid="role-admins-tab"]')).toBeNull();
+  });
+
   function query(selector: string): Element | null {
     return fixture.nativeElement.querySelector(selector) as Element | null;
   }
@@ -115,6 +168,42 @@ describe('RoleDetailComponent', () => {
 const ROLES_SHOW_PERMISSION = 'roles.show' satisfies PermissionKey;
 const ROLES_UPDATE_PERMISSION = 'roles.update' satisfies PermissionKey;
 const ROLES_DESTROY_PERMISSION = 'roles.destroy' satisfies PermissionKey;
+const ADMINS_SHOW_PERMISSION = 'admins.show' satisfies PermissionKey;
+
+function adminsPage(): Paginated<AdministratorListItem> {
+  return {
+    items: [
+      {
+        id: 11,
+        email: 'member@example.com',
+        username: 'member',
+        phone: '+201001001002',
+        name: 'Member',
+        is_active: 1,
+        blocked: 0,
+        image_url: null,
+        created_at: '2026-08-17T00:00:00.000000Z',
+        updated_at: '2026-08-17T00:00:00.000000Z',
+        role: {
+          id: 2,
+          name: 'Role 2',
+          description: null,
+          permission_type: RolePermissionType.CUSTOM,
+          permissions: [ROLES_SHOW_PERMISSION],
+          admins_count: 1,
+        },
+      },
+    ],
+    pagination: {
+      total: 1,
+      per_page: 10,
+      current_page: 1,
+      last_page: 1,
+      from: 1,
+      to: 1,
+    },
+  };
+}
 
 function roleDetail(id: number): RoleDetail {
   return {

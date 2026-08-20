@@ -262,7 +262,20 @@
         "catalogueFailed": "Permission labels could not be loaded."
       },
       "subtitle": "Review the grant and assigned administrator count.",
-      "title": "Role details"
+      "title": "Role details",
+      "admins": {
+        "empty": {
+          "action": "Open administrators",
+          "description": "Assign this role to an administrator to see them listed here.",
+          "title": "No administrators have this role"
+        }
+      },
+      "adminsChip": "{{count}} administrators",
+      "permissionsChip": "{{count}} permissions",
+      "tabs": {
+        "admins": "Administrators",
+        "details": "Details"
+      }
     },
     "form": {
       "created": "Role created.",
@@ -355,7 +368,10 @@
         "email": "Email",
         "phone": "Phone",
         "role": "Role",
-        "updatedAt": "Updated at"
+        "updatedAt": "Updated at",
+        "blocked": "Blocked",
+        "status": "Status",
+        "username": "Username"
       },
       "loading": "Loading administrator…",
       "notFound": {
@@ -369,7 +385,10 @@
         "loginAttempts": "Failed attempts",
         "title": "Sign-in history"
       },
-      "title": "Administrator details"
+      "title": "Administrator details",
+      "access": {
+        "title": "Access & audit"
+      }
     },
     "filters": {
       "active": "Active state",
@@ -457,7 +476,11 @@
     },
     "title": "Admins"
   },
-  "table": {},
+  "table": {
+    "columns": {
+      "id": "ID"
+    }
+  },
   "filters": {
     "all": "All",
     "clearAll": "Clear all filters",
