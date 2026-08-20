@@ -90,6 +90,26 @@
             color: red;
         }
     }
+    /*
+     * Autofilled inputs must look like typed ones. Chrome paints its own
+     * highlight over the input box, which shows through as a pale band inset
+     * inside our bordered wrapper. `background-clip: text` confines that paint
+     * to the glyphs (so nothing is visible), `text-fill-color` restores the
+     * theme text colour that the highlight would otherwise force, and the
+     * absurd transition delay keeps the highlight from flashing back on focus.
+     */
+    input {
+        &:-webkit-autofill,
+        &:-webkit-autofill:hover,
+        &:-webkit-autofill:focus,
+        &:-webkit-autofill:active {
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: var(--blackColor);
+            caret-color: var(--blackColor);
+            transition: background-color 100000s ease-in-out 0s;
+        }
+    }
     &.without-icon {
         .mat-mdc-text-field-wrapper {
             padding-left: 15px;
