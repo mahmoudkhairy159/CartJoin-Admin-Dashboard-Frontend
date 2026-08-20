@@ -137,6 +137,9 @@ describe('RoleDetailComponent', () => {
     fixture.detectChanges();
 
     queryParamMap$.next(convertToParamMap({ tab: 'admins' }));
+    // One pass moves the tab group's selection; a second instantiates the
+    // deferred matTabContent whose component owns the admins fetch.
+    fixture.detectChanges();
     fixture.detectChanges();
 
     expect(adminsApi.list).toHaveBeenCalledWith({ roleId: 2, page: 1, per_page: 10 });

@@ -115,12 +115,6 @@
   padding-block-start: 25px;
 }
 
-.role-detail__tab-body .is-refreshing {
-  opacity: 0.65;
-  pointer-events: none;
-  transition: opacity 0.2s ease;
-}
-
 .role-detail__permissions {
   display: grid;
   gap: 15px;
@@ -186,26 +180,6 @@
   list-style: none;
 }
 
-.role-detail__row-link {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  color: var(--heraBlueColor);
-  font-weight: 500;
-  text-decoration: none;
-  white-space: nowrap;
-
-  &:hover,
-  &:focus-visible {
-    text-decoration: underline;
-  }
-
-  i {
-    font-size: 16px;
-    line-height: 1;
-  }
-}
-
 :host-context(body.dark-theme) {
   .role-detail__headline h4,
   .role-detail__permission-group h6 {
@@ -224,12 +198,6 @@
   .role-detail__all-grant {
     background: rgba(85, 112, 241, 0.16);
     color: #828690;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .role-detail__tab-body .is-refreshing {
-    transition: none;
   }
 }
 

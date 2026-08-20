@@ -89,29 +89,63 @@ import { APP_LANGUAGES, AppLanguage, I18nService } from '@core/i18n/i18n.service
       line-height: 1;
     }
 
+    /* One segmented control rather than two loose outlined chips: the choices
+       are mutually exclusive, so they read better as segments of a single
+       track with the active one filled. */
     .language-switcher {
       display: inline-flex;
-      gap: 4px;
+      gap: 2px;
+      padding: 3px;
+      background-color: #f4f4f4;
+      border-radius: 8px;
     }
 
     .language-switcher button {
-      padding: 4px 15px;
-      color: inherit;
+      padding: 5px 16px;
+      color: var(--paragraphColor);
       background: transparent;
-      border: 1px solid #b1b5c3;
-      border-radius: 5px;
+      border: none;
+      border-radius: 6px;
+      font-size: 13.5px;
+      font-weight: 500;
       cursor: pointer;
       transition: var(--transition);
     }
 
-    .language-switcher .is-active {
-      color: var(--heraBlueColor);
-      border-color: var(--heraBlueColor);
-      font-weight: 600;
+    .language-switcher button:hover:not(.is-active) {
+      color: var(--blackColor);
     }
 
-    :host-context(body.dark-theme) .language-switcher button {
-      border-color: rgba(255, 255, 255, 0.1);
+    .language-switcher .is-active {
+      color: var(--heraBlueColor);
+      background-color: var(--whiteColor);
+      font-weight: 600;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+    }
+
+    :host-context(body.dark-theme) {
+      .language-switcher {
+        background-color: #1e2227;
+      }
+
+      .language-switcher button {
+        color: #828690;
+      }
+
+      .language-switcher button:hover:not(.is-active) {
+        color: var(--whiteColor);
+      }
+
+      .language-switcher .is-active {
+        color: var(--whiteColor);
+        background-color: var(--heraBlueColor);
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .language-switcher button {
+        transition: none;
+      }
     }
   `,
 })

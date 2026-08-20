@@ -20,22 +20,32 @@ import { evaluatePasswordPolicy } from '@shared/validators/password-policy.valid
   ],
   template: `
     <div class="tagus-form-group without-icon password-field">
-      <label class="d-block mb-12 fw-semibold gray-color" [attr.for]="inputId">
-        {{ label() }}
-        @if (required()) {
-          <span>*</span>
-        }
-      </label>
+      <!--
+        One visible label only. Tagus's demo pairs an outer <label> with a
+        <mat-label> carrying the same words, which floats into the field and
+        collides with the value once typed. The outer label stays (it is the
+        scannable one and owns the label/for pairing); the hint becomes a
+        placeholder that clears on input.
+      -->
+      <div class="password-field__label-row">
+        <label class="d-block fw-semibold gray-color" [attr.for]="inputId">
+          {{ label() }}
+          @if (required()) {
+            <span>*</span>
+          }
+        </label>
+        <ng-content select="[passwordFieldAction]" />
+      </div>
       <mat-form-field
         [appearance]="appearance()"
         subscriptSizing="dynamic"
         hideRequiredMarker
         [class.mat-form-field-invalid]="!!error()"
       >
-        <mat-label>{{ label() }}</mat-label>
         <input
           matInput
           [id]="inputId"
+          [attr.placeholder]="placeholder() || null"
           [type]="visible() ? 'text' : 'password'"
           [disabled]="disabled()"
           [required]="required()"
@@ -86,6 +96,20 @@ import { evaluatePasswordPolicy } from '@shared/validators/password-policy.valid
       width: 100%;
     }
 
+    /* Label on the leading edge, an optional action (e.g. "Forgot password?")
+       on the trailing edge — the pairing sign-in forms are expected to have. */
+    .password-field__label-row {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 12px;
+      margin-block-end: 12px;
+    }
+
+    .password-field__label-row label {
+      margin: 0;
+    }
+
     .app-field-error {
       margin: 0;
       color: var(--dangerColor);
@@ -115,6 +139,8 @@ import { evaluatePasswordPolicy } from '@shared/validators/password-policy.valid
 })
 export class PasswordFieldComponent implements ControlValueAccessor {
   readonly label = input.required<string>();
+  /** Hint shown inside the empty field; clears on input, unlike a floating label. */
+  readonly placeholder = input('');
   /**
    * Translation key for the field's error, rendered inside the component so a
    * password field fails exactly like a plain one: red border, message tight

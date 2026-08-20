@@ -1,12 +1,11 @@
 import { TestBed } from '@angular/core/testing';
 import { provideNoopAnimations } from '@angular/platform-browser/animations';
 import { ActivatedRoute, provideRouter } from '@angular/router';
-import { TranslateService } from '@ngx-translate/core';
-import { of } from 'rxjs';
 import { throwError } from 'rxjs';
 
 import { AuthService } from '@core/auth/auth.service';
 import { ApiError } from '@core/models/api-error.model';
+import { provideTranslateStub } from '../../../../../testing/translate.stub';
 import { LoginComponent } from './login.component';
 
 describe('LoginComponent', () => {
@@ -18,6 +17,7 @@ describe('LoginComponent', () => {
       providers: [
         provideRouter([]),
         provideNoopAnimations(),
+        provideTranslateStub(),
         {
           provide: AuthService,
           useValue: { login: vi.fn(() => throwError(() => ({ statusCode: 401 }))) },
@@ -25,14 +25,6 @@ describe('LoginComponent', () => {
         {
           provide: ActivatedRoute,
           useValue: { snapshot: { queryParamMap: { get: () => '/dashboard' } } },
-        },
-        {
-          provide: TranslateService,
-          useValue: {
-            translate: (key: string) => () => key,
-            instant: (key: string) => key,
-            onTranslationRefresh: of(undefined),
-          },
         },
       ],
     }).compileComponents();

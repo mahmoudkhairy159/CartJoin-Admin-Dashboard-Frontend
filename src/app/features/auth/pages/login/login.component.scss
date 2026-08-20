@@ -1,0 +1,95 @@
+/* The fields are the card's own content now, so they carry rhythm rather than
+   the nested white panel Tagus's demo wraps them in. */
+.login-fields {
+  display: grid;
+  gap: 22px;
+  margin-block-end: 26px;
+}
+
+.login-fields mat-form-field {
+  width: 100%;
+}
+
+.app-field-error {
+  margin: 6px 0 0;
+  color: var(--dangerColor);
+  font-size: 13px;
+}
+
+/* Tagus's `.tagus` button, forced full width — the single primary action on the
+   screen should span the form rather than sit at content width. */
+.login-submit {
+  width: 100%;
+  margin-top: 0 !important;
+  padding: 14px 25px !important;
+  font-size: 16px !important;
+}
+
+.login-submit__spinner {
+  margin-inline-end: 8px;
+  font-size: 17px;
+  line-height: 1;
+  vertical-align: -2px;
+  animation: login-submit-spin 0.9s linear infinite;
+}
+
+@keyframes login-submit-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .login-submit__spinner {
+    animation: none;
+  }
+}
+
+/* Status banners: a tinted rule on the leading edge instead of a full-bleed
+   block, so a message never outweighs the form it annotates. */
+.alert {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  margin-block-end: 20px;
+  padding: 12px 15px;
+  border-radius: 8px;
+  border-inline-start: 3px solid transparent;
+  font-size: 13.5px;
+  line-height: 1.55;
+
+  i {
+    flex-shrink: 0;
+    font-size: 17px;
+    line-height: 1.35;
+  }
+}
+
+.alert-success {
+  border-inline-start-color: var(--successColor);
+  background-color: rgba(0, 182, 155, 0.1);
+  color: var(--successColor);
+}
+
+.alert-danger {
+  border-inline-start-color: var(--dangerColor);
+  background-color: rgba(255, 84, 112, 0.1);
+  color: var(--dangerColor);
+}
+
+.alert-warning {
+  border-inline-start-color: #ffb264;
+  background-color: rgba(255, 178, 100, 0.12);
+  color: #b46b12;
+}
+
+:host-context(body.dark-theme) .alert-warning {
+  color: #ffb264;
+}
+
+@media (max-width: 767px) {
+  .login-fields {
+    gap: 18px;
+    margin-block-end: 22px;
+  }
+}

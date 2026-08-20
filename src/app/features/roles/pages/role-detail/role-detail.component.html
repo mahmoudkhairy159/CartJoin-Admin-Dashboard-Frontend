@@ -206,75 +206,13 @@
             </ng-template>
 
             <!-- Deferred until the tab is first opened: the role admins are
-                 a separate GET /admins?roleId= request. -->
+                 a separate GET /admins?roleId= request owned by the child. -->
             <ng-template matTabContent>
-              <div class="role-detail__tab-body" data-testid="role-admins-tab">
-                @if (adminsStatus() === 'loading' && !adminsPage()) {
-                  <app-loading-block [label]="'admins.list.loading' | translate" />
-                } @else if (adminsStatus() === 'error' && !adminsPage()) {
-                  <app-error-state
-                    [title]="'admins.list.error.title' | translate"
-                    [message]="adminsErrorMessage() | translate"
-                    [retryLabel]="'actions.retry' | translate"
-                    (retry)="reloadAdmins()"
-                  />
-                } @else if (adminsPage(); as page) {
-                  <div
-                    [class.is-refreshing]="adminsStatus() === 'loading'"
-                    [attr.aria-busy]="adminsStatus() === 'loading' ? 'true' : null"
-                  >
-                    @if (page.items.length > 0) {
-                      <app-data-table
-                        [columns]="adminColumns()"
-                        [data]="page"
-                        (pageChange)="applyAdminsPage($event)"
-                      >
-                        <ng-template appDataTableCell="identity" let-admin>
-                          <app-user-info
-                            [name]="admin.name"
-                            [subtitle]="admin.username"
-                            [imageUrl]="admin.image_url"
-                          />
-                        </ng-template>
-
-                        <ng-template appDataTableCell="phone" let-admin>
-                          <!-- Strictly LTR: isolate so the leading "+" is not
-                               reordered by the RTL paragraph direction. -->
-                          <bdi dir="ltr">{{ admin.phone }}</bdi>
-                        </ng-template>
-
-                        <ng-template appDataTableCell="is_active" let-admin>
-                          <app-status-chip
-                            [value]="admin.is_active"
-                            [labelMap]="activeLabels()"
-                          />
-                        </ng-template>
-
-                        <ng-template appDataTableCell="actions" let-admin>
-                          <a
-                            class="role-detail__row-link"
-                            [attr.data-testid]="'role-admin-detail-' + admin.id"
-                            [attr.aria-label]="
-                              'admins.list.actionsFor' | translate: { name: admin.name }
-                            "
-                            [routerLink]="['/admins', admin.id]"
-                          >
-                            <i class="ri-eye-line" aria-hidden="true"></i>
-                            <span>{{ 'admins.actions.view' | translate }}</span>
-                          </a>
-                        </ng-template>
-                      </app-data-table>
-                    } @else {
-                      <app-empty-state
-                        icon="ri-team-line"
-                        [title]="'roles.detail.admins.empty.title' | translate"
-                        [description]="'roles.detail.admins.empty.description' | translate"
-                        [actionLabel]="'roles.detail.admins.empty.action' | translate"
-                        (action)="goToFilteredAdmins()"
-                      />
-                    }
-                  </div>
-                }
+              <div class="role-detail__tab-body">
+                <app-role-admins-tab
+                  [roleId]="currentRole.id"
+                  (totalChange)="onAdminsTotal($event)"
+                />
               </div>
             </ng-template>
           </mat-tab>

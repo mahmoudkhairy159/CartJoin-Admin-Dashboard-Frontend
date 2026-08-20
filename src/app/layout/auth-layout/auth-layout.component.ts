@@ -15,32 +15,37 @@ import { LanguageSwitcherComponent } from '@shared/components/language-switcher/
   imports: [RouterOutlet, LanguageSwitcherComponent],
   template: `
     <main class="auth-layout">
-      <div class="d-table w-100 h-100vh pt-50 pb-50">
-        <div class="d-table-cell">
-          <div class="auth-layout__content">
-            <router-outlet />
-            <app-language-switcher />
-          </div>
-        </div>
+      <div class="auth-layout__content">
+        <router-outlet />
+
+        <footer class="auth-layout__footer">
+          <app-language-switcher />
+        </footer>
       </div>
     </main>
   `,
   styles: `
-    .auth-layout__content {
-      width: min(100%, 510px);
-      margin-inline: auto;
+    /* Flex centring rather than Tagus's d-table cell: the card must stay
+       centred yet scroll normally once a tall form (validation messages, the
+       password policy list) exceeds the viewport. */
+    .auth-layout {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 100vh;
+      min-height: 100dvh;
+      padding: 40px 20px;
     }
 
-    app-language-switcher {
+    .auth-layout__content {
+      width: min(100%, 460px);
+    }
+
+    /* Outside the card: a page-level preference, not part of signing in. */
+    .auth-layout__footer {
       display: flex;
       justify-content: center;
-      margin-block-start: 25px;
-      padding-block-start: 20px;
-      border-block-start: 1px solid #e9e9f0;
-    }
-
-    :host-context(body.dark-theme) app-language-switcher {
-      border-block-start-color: rgba(255, 255, 255, 0.1);
+      margin-block-start: 22px;
     }
   `,
 })
