@@ -45,7 +45,7 @@ import { evaluatePasswordPolicy } from '@shared/validators/password-policy.valid
         <input
           matInput
           [id]="inputId"
-          [attr.placeholder]="placeholder() || null"
+          [attr.placeholder]="hint() || null"
           [type]="visible() ? 'text' : 'password'"
           [disabled]="disabled()"
           [required]="required()"
@@ -86,61 +86,16 @@ import { evaluatePasswordPolicy } from '@shared/validators/password-policy.valid
       </ul>
     }
   `,
-  styles: `
-    :host {
-      display: grid;
-      gap: 8px;
-    }
-
-    .password-field mat-form-field {
-      width: 100%;
-    }
-
-    /* Label on the leading edge, an optional action (e.g. "Forgot password?")
-       on the trailing edge — the pairing sign-in forms are expected to have. */
-    .password-field__label-row {
-      display: flex;
-      align-items: baseline;
-      justify-content: space-between;
-      gap: 12px;
-      margin-block-end: 12px;
-    }
-
-    .password-field__label-row label {
-      margin: 0;
-    }
-
-    .app-field-error {
-      margin: 0;
-      color: var(--dangerColor);
-      font-size: 13px;
-    }
-
-    .policy {
-      display: grid;
-      gap: 4px;
-      margin: 0;
-      padding: 0;
-      list-style: none;
-      color: var(--paragraphColor);
-      font-size: 0.875rem;
-    }
-
-    .policy li {
-      display: flex;
-      gap: 8px;
-      align-items: center;
-    }
-
-    .policy__rule--met {
-      color: var(--successColor);
-    }
-  `,
+  styleUrl: './password-field.component.scss',
 })
 export class PasswordFieldComponent implements ControlValueAccessor {
   readonly label = input.required<string>();
-  /** Hint shown inside the empty field; clears on input, unlike a floating label. */
-  readonly placeholder = input('');
+  /**
+   * Hint shown inside the empty field (maps to the native placeholder attribute).
+   * Named `hint` rather than `placeholder` so templates that also bind
+   * `[placeholder]` on a sibling `matInput` do not confuse the checker.
+   */
+  readonly hint = input<string>('');
   /**
    * Translation key for the field's error, rendered inside the component so a
    * password field fails exactly like a plain one: red border, message tight

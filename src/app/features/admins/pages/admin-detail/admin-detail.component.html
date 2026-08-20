@@ -104,16 +104,7 @@
               {{ 'admins.actions.edit' | translate }}
             </app-action-button>
 
-            @if (canReactivate()) {
-              <app-action-button
-                variant="secondary"
-                icon="ri-user-follow-line"
-                [testId]="'reactivate-admin-' + currentAdmin.id"
-                (clicked)="confirmReactivate(currentAdmin)"
-              >
-                {{ 'admins.actions.reactivate' | translate }}
-              </app-action-button>
-            }
+
 
             <app-action-button
               *appHasPermission="adminsDestroyPermission"
@@ -289,4 +280,4 @@
     </div>
   </div>
 }
-  
+

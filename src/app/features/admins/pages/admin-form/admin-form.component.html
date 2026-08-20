@@ -195,7 +195,7 @@
             <app-password-field
               formControlName="password"
               [label]="passwordLabelKey() | translate"
-              [placeholder]="'admins.form.placeholders.password' | translate"
+              [hint]="'admins.form.placeholders.password' | translate"
               [error]="controlError('password')"
               [confirmation]="form.controls.password_confirmation.value"
               [showPolicy]="true"
@@ -208,7 +208,7 @@
             <app-password-field
               formControlName="password_confirmation"
               [label]="'admins.form.fields.passwordConfirmation' | translate"
-              [placeholder]="'admins.form.placeholders.passwordConfirmation' | translate"
+              [hint]="'admins.form.placeholders.passwordConfirmation' | translate"
               [error]="controlError('password_confirmation')"
               appearance="fill"
               autocomplete="new-password"

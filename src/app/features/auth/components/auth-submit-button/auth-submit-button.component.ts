@@ -36,38 +36,7 @@ import { MatButtonModule } from '@angular/material/button';
       }
     </button>
   `,
-  styles: `
-    /* Tagus's .tagus button, forced full width — the primary action on an
-       auth screen should span the form rather than sit at content width.
-       (No backticks in here: this is a template literal.) */
-    button {
-      width: 100%;
-      margin-top: 0 !important;
-      padding: 14px 25px !important;
-      font-size: 16px !important;
-    }
-
-    .auth-submit__spinner {
-      display: inline-block;
-      margin-inline-end: 8px;
-      font-size: 17px;
-      line-height: 1;
-      vertical-align: -2px;
-      animation: auth-submit-spin 0.9s linear infinite;
-    }
-
-    @keyframes auth-submit-spin {
-      to {
-        transform: rotate(360deg);
-      }
-    }
-
-    @media (prefers-reduced-motion: reduce) {
-      .auth-submit__spinner {
-        animation: none;
-      }
-    }
-  `,
+  styleUrl: './auth-submit-button.component.scss',
 })
 export class AuthSubmitButtonComponent {
   /** Idle label (already translated). */
