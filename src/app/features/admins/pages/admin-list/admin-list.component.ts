@@ -64,6 +64,7 @@ import {
   buildAdminFilterDefinitions,
 } from './admin-list-view';
 import { AdminsApiService } from '../../services/admins-api.service';
+import { exportButtonApi, importDialogApi } from '@shared/utils/crud-adapters';
 
 /**
  * Column keys sent to the table as sortable (server-side sort headers). The
@@ -131,18 +132,10 @@ export class AdminListComponent {
    * matches what the operator is looking at (contract: `exportFilters()` reads
    * `$request->all()`).
    */
-  readonly exportApi: ExportButtonApi = {
-    start: () => this.adminsApi.startExport(this.query()),
-    status: (jobId) => this.adminsApi.exportStatus(jobId),
-    download: (jobId) => this.adminsApi.downloadExport(jobId),
-  };
+  readonly exportApi: ExportButtonApi = exportButtonApi(this.adminsApi, () => this.query());
 
   readonly importDialogData: ImportDialogData = {
-    api: {
-      startImport: (payload) => this.adminsApi.startImport(payload),
-      startImportValidation: (payload) => this.adminsApi.startImportValidation(payload),
-      importValidationStatus: (jobId) => this.adminsApi.importValidationStatus(jobId),
-    },
+    api: importDialogApi(this.adminsApi),
   };
 
   readonly query = this.list.query;

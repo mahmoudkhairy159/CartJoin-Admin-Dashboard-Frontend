@@ -42,8 +42,9 @@ import { fieldError } from '@shared/forms/form-errors';
 import { CanLeaveWithUnsavedChanges } from '@core/guards/unsaved-changes.guard';
 import { PermissionsApiService } from '../../services/permissions-api.service';
 import { RolesApiService } from '../../services/roles-api.service';
+import { numericRouteId } from '@shared/utils/route-params';
+import { PageStatus } from '@shared/utils/page-status';
 
-type FormStatus = 'ready' | 'loading' | 'error' | 'not-found';
 
 @Component({
   selector: 'app-role-form',
@@ -76,7 +77,7 @@ export class RoleFormComponent implements CanLeaveWithUnsavedChanges {
   private readonly submitState = createAsyncFormSubmit();
 
   readonly rolePermissionType = RolePermissionType;
-  readonly status = signal<FormStatus>('loading');
+  readonly status = signal<PageStatus>('loading');
   readonly loadError = signal('errors.generic');
   readonly roleId = signal<number | null>(null);
   readonly permissionGroups = signal<readonly PermissionGroupView[]>([]);
@@ -142,7 +143,7 @@ export class RoleFormComponent implements CanLeaveWithUnsavedChanges {
       });
 
     this.route.paramMap.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((params) => {
-      const id = numericId(params.get('id'));
+      const id = numericRouteId(params.get('id'));
       this.roleId.set(id);
       this.reload();
     });
@@ -288,13 +289,6 @@ function optionalDescriptionValidator(control: AbstractControl): ValidationError
   return null;
 }
 
-function numericId(value: string | null): number | null {
-  if (value === null) {
-    return null;
-  }
-  const parsed = Number(value);
-  return Number.isInteger(parsed) && parsed > 0 ? parsed : null;
-}
 
 function translationValue(
   role: RoleDetail,

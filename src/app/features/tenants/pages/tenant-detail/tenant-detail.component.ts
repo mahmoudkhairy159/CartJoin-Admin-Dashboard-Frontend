@@ -36,8 +36,9 @@ import { createTenantActions } from '../../tenant-actions';
 import { tenantTypeLabels } from '../tenant-list/tenant-list-view';
 import { TenantsApiService } from '../../services/tenants-api.service';
 import { TenantBranchesTabComponent } from './tabs/tenant-branches-tab/tenant-branches-tab.component';
+import { numericRouteId } from '@shared/utils/route-params';
+import { PageStatus } from '@shared/utils/page-status';
 
-type DetailStatus = 'loading' | 'ready' | 'error' | 'not-found';
 
 /** Data-driven tab ids — feature 005 adds an Admins tab beside these. */
 export type TenantDetailTabId = 'overview' | 'branches';
@@ -86,7 +87,7 @@ export class TenantDetailComponent {
   readonly tenantsShowPermission = TENANT_PERMISSIONS.show;
   readonly tenantsUpdatePermission = TENANT_PERMISSIONS.update;
   readonly tenantsDestroyPermission = TENANT_PERMISSIONS.destroy;
-  readonly status = signal<DetailStatus>('loading');
+  readonly status = signal<PageStatus>('loading');
   readonly errorMessage = signal('errors.generic');
   readonly tenant = signal<Tenant | null>(null);
   readonly selectedTabIndex = signal(0);
@@ -129,7 +130,7 @@ export class TenantDetailComponent {
     this.route.paramMap
       .pipe(
         switchMap((params) => {
-          const id = numericId(params.get('id'));
+          const id = numericRouteId(params.get('id'));
           if (id === null) {
             this.status.set('not-found');
             this.tenant.set(null);
@@ -215,10 +216,3 @@ export class TenantDetailComponent {
   }
 }
 
-function numericId(value: string | null): number | null {
-  if (value === null) {
-    return null;
-  }
-  const parsed = Number(value);
-  return Number.isInteger(parsed) && parsed > 0 ? parsed : null;
-}

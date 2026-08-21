@@ -82,53 +82,80 @@
           <h5 class="mb-0">{{ 'tenantBranches.detail.address' | translate }}</h5>
         </mat-card-header>
         <mat-card-content>
-          <dl class="tagus-dl">
-            <div>
-              <dt class="fw-semibold">{{ 'tenantBranches.detail.fields.address' | translate }}</dt>
-              <dd class="gray-color">{{ currentBranch.address.address }}</dd>
-            </div>
-            <div>
-              <dt class="fw-semibold">{{ 'tenantBranches.detail.coordinates' | translate }}</dt>
-              <dd class="gray-color" data-testid="branch-coordinates">
-                <bdi dir="ltr"
-                  >{{ currentBranch.address.latitude }},
-                  {{ currentBranch.address.longitude }}</bdi
-                >
-              </dd>
-            </div>
-            @if (addressTypeLabel(); as typeLabel) {
+          @if (branch()?.address; as branchAddress) {
+            <dl class="tagus-dl">
+              @for (localized of localizedAddresses(); track localized.locale) {
+                <div>
+                  <dt class="fw-semibold">
+                    {{ 'tenantBranches.form.locales.' + localized.locale | translate }}
+                  </dt>
+                  <dd class="gray-color">
+                    <bdi [attr.dir]="localized.locale === 'ar' ? 'rtl' : 'ltr'">
+                      {{ localized.address }}
+                    </bdi>
+                    @if (localized.label; as addressLabel) {
+                      <span class="branch-detail__address-label">{{ addressLabel }}</span>
+                    }
+                  </dd>
+                </div>
+              } @empty {
+                <div>
+                  <dt class="fw-semibold">
+                    {{ 'tenantBranches.detail.fields.address' | translate }}
+                  </dt>
+                  <dd class="gray-color">{{ 'tenantBranches.detail.emptyValue' | translate }}</dd>
+                </div>
+              }
+
               <div>
-                <dt class="fw-semibold">
-                  {{ 'tenantBranches.detail.fields.addressType' | translate }}
-                </dt>
-                <dd class="gray-color">{{ typeLabel }}</dd>
-              </div>
-            }
-            @if (currentBranch.address.label; as label) {
-              <div>
-                <dt class="fw-semibold">{{ 'tenantBranches.detail.fields.label' | translate }}</dt>
-                <dd class="gray-color">{{ label }}</dd>
-              </div>
-            }
-            @if (currentBranch.address.phone; as addressPhone) {
-              <div>
-                <dt class="fw-semibold">
-                  {{ 'tenantBranches.detail.fields.addressPhone' | translate }}
-                </dt>
-                <dd class="gray-color">
-                  <bdi dir="ltr">{{ addressPhone }}</bdi>
+                <dt class="fw-semibold">{{ 'tenantBranches.detail.coordinates' | translate }}</dt>
+                <dd class="gray-color" data-testid="branch-coordinates">
+                  <bdi dir="ltr"
+                    >{{ branchAddress.latitude }}, {{ branchAddress.longitude }}</bdi
+                  >
+                  @if (branchAddress.latitude !== null && branchAddress.longitude !== null) {
+                    <app-location-map
+                      class="branch-detail__map"
+                      data-testid="branch-location-map"
+                      [latitude]="branchAddress.latitude"
+                      [longitude]="branchAddress.longitude"
+                    />
+                  }
                 </dd>
               </div>
-            }
-            @if (currentBranch.address.postal_code; as postalCode) {
-              <div>
-                <dt class="fw-semibold">
-                  {{ 'tenantBranches.detail.fields.postalCode' | translate }}
-                </dt>
-                <dd class="gray-color">{{ postalCode }}</dd>
-              </div>
-            }
-          </dl>
+
+              @if (addressTypeLabel(); as typeLabel) {
+                <div>
+                  <dt class="fw-semibold">
+                    {{ 'tenantBranches.detail.fields.addressType' | translate }}
+                  </dt>
+                  <dd class="gray-color">{{ typeLabel }}</dd>
+                </div>
+              }
+              @if (branchAddress.phone; as addressPhone) {
+                <div>
+                  <dt class="fw-semibold">
+                    {{ 'tenantBranches.detail.fields.addressPhone' | translate }}
+                  </dt>
+                  <dd class="gray-color">
+                    <bdi dir="ltr">{{ addressPhone }}</bdi>
+                  </dd>
+                </div>
+              }
+              @if (branchAddress.postal_code; as postalCode) {
+                <div>
+                  <dt class="fw-semibold">
+                    {{ 'tenantBranches.detail.fields.postalCode' | translate }}
+                  </dt>
+                  <dd class="gray-color">{{ postalCode }}</dd>
+                </div>
+              }
+            </dl>
+          } @else {
+            <p class="gray-color mb-0" data-testid="branch-address-missing">
+              {{ 'tenantBranches.detail.noAddress' | translate }}
+            </p>
+          }
         </mat-card-content>
       </mat-card>
     </div>
@@ -140,14 +167,14 @@
         </mat-card-header>
         <mat-card-content>
           <dl class="tagus-dl">
-            @for (translation of currentBranch.translations; track translation.locale) {
+            @for (entry of currentBranch.translations | keyvalue; track entry.key) {
               <div>
                 <dt class="fw-semibold">
-                  {{ 'tenantBranches.form.locales.' + translation.locale | translate }}
+                  {{ 'tenantBranches.form.locales.' + entry.key | translate }}
                 </dt>
                 <dd class="gray-color">
-                  <bdi [attr.dir]="translation.locale === 'ar' ? 'rtl' : 'ltr'">
-                    {{ translation.name }}
+                  <bdi [attr.dir]="entry.key === 'ar' ? 'rtl' : 'ltr'">
+                    {{ entry.value?.name }}
                   </bdi>
                 </dd>
               </div>

@@ -92,9 +92,13 @@ describe('TenantBranchDetailComponent', () => {
       of(
         branchDetail(4, {
           address: {
-            ...branchDetail(4).address,
+            ...branchDetail(4).address!,
             type: BranchAddressType.STORE,
             label: 'Front entrance',
+            translations: {
+              en: { address: '12 Main St', label: 'Front entrance' },
+              ar: { address: '12 Main St', label: null },
+            },
             phone: '+202222222222',
             postal_code: '11511',
           },
@@ -235,7 +239,7 @@ function branchDetail(id: number, overrides: Partial<TenantBranch> = {}): Tenant
       tenant_id: 7,
       branch_id: id,
       address: '12 Main St',
-      latitude: 30.0444,
+      translations: { en: { address: '12 Main St', label: null }, ar: { address: '12 Main St', label: null } },      latitude: 30.0444,
       longitude: 31.2357,
       type: null,
       label: null,
@@ -257,10 +261,10 @@ function branchDetail(id: number, overrides: Partial<TenantBranch> = {}): Tenant
     },
     created_by: { id: 1, name: 'Ops Admin', type: 'admin' },
     updated_by: { id: 1, name: 'Ops Admin', type: 'admin' },
-    translations: [
-      { locale: 'en', name: 'Downtown Store', slug: 'downtown-store' },
-      { locale: 'ar', name: 'متجر وسط المدينة', slug: 'متجر-وسط-المدينة' },
-    ],
+    translations: {
+      en: { name: 'Downtown Store', slug: 'downtown-store' },
+      ar: { name: 'متجر وسط المدينة', slug: 'متجر-وسط-المدينة' },
+    },
     ...overrides,
   };
 }

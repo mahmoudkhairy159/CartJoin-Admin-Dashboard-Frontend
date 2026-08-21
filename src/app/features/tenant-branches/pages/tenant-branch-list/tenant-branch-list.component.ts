@@ -23,7 +23,6 @@ import { DataTableCellDirective } from '@shared/components/data-table/data-table
 import {
   DataTableComponent,
   DataTableColumn,
-  DataTableSort,
 } from '@shared/components/data-table/data-table.component';
 import { EmptyStateComponent } from '@shared/components/empty-state/empty-state.component';
 import { EntityCardComponent } from '@shared/components/entity-card/entity-card.component';
@@ -57,9 +56,7 @@ import {
   buildTenantBranchFilterDefinitions,
 } from './tenant-branch-list-view';
 import { TenantBranchesApiService } from '../../services/tenant-branches-api.service';
-
-/** The branch index has no sort parameter (A-001). */
-const SORTABLE_COLUMNS: readonly string[] = [];
+import { exportButtonApi, importDialogApi } from '@shared/utils/crud-adapters';
 
 @Component({
   selector: 'app-tenant-branch-list',
@@ -94,7 +91,7 @@ export class TenantBranchListComponent {
   private readonly i18n = inject(I18nService);
   private readonly permissions = inject(PermissionService);
   private readonly session = inject(SessionStore);
-  private readonly actions = createTenantBranchActions(this.branchesApi, this.i18n);
+  private readonly actions = createTenantBranchActions(this.branchesApi);
 
   private readonly list = new ListPageController<TenantBranchListItem, TenantBranchFilters>({
     fetch: (query) => this.branchesApi.list(query),
@@ -107,20 +104,11 @@ export class TenantBranchListComponent {
   readonly branchesDestroyPermission = TENANT_BRANCH_PERMISSIONS.destroy;
   readonly branchesExportPermission = TENANT_BRANCH_PERMISSIONS.export;
   readonly branchesImportPermission = TENANT_BRANCH_PERMISSIONS.import;
-  readonly sortableColumns = SORTABLE_COLUMNS;
 
-  readonly exportApi: ExportButtonApi = {
-    start: () => this.branchesApi.startExport(this.query()),
-    status: (jobId) => this.branchesApi.exportStatus(jobId),
-    download: (jobId) => this.branchesApi.downloadExport(jobId),
-  };
+  readonly exportApi: ExportButtonApi = exportButtonApi(this.branchesApi, () => this.query());
 
   readonly importDialogData: ImportDialogData = {
-    api: {
-      startImport: (payload) => this.branchesApi.startImport(payload),
-      startImportValidation: (payload) => this.branchesApi.startImportValidation(payload),
-      importValidationStatus: (jobId) => this.branchesApi.importValidationStatus(jobId),
-    },
+    api: importDialogApi(this.branchesApi),
     titleKey: 'tenantBranches.import.title',
     overrideLabelKey: 'tenantBranches.import.overrideLabel',
     fileValidator: validateTenantBranchImportFile,
@@ -130,7 +118,6 @@ export class TenantBranchListComponent {
   readonly status = this.list.status;
   readonly page = this.list.page;
   readonly errorMessage = this.list.errorMessage;
-  readonly sortState = this.list.sortState;
 
   readonly filterQuery: Signal<FilterBarQuery> = this.list.filterQuery;
   readonly isFiltered = this.list.isFiltered;
@@ -154,10 +141,6 @@ export class TenantBranchListComponent {
 
   applyPage(event: { page: number; per_page: number }): void {
     this.list.applyPage(event);
-  }
-
-  applySort(sort: DataTableSort | null): void {
-    this.list.applySort(sort);
   }
 
   clearFilters(): void {

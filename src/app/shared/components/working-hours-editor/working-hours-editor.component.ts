@@ -13,7 +13,11 @@ import { MatSlideToggleModule } from '@angular/material/slide-toggle';
 import { TranslatePipe } from '@ngx-translate/core';
 
 import { WeekDay, WeekDayValues } from '@domain/enums/week-day';
-import { WorkingDay, WorkingSlot } from '@domain/models/working-hours.model';
+import { WorkingDay } from '@domain/models/working-hours.model';
+
+type DayError = 'slotRequired' | 'rangeInvalid' | 'rangeOverlap';
+
+let nextEditorId = 0;
 
 interface SlotControls {
   from: FormControl<string>;
@@ -45,12 +49,12 @@ interface DayControls {
     MatSlideToggleModule,
   ],
   template: `
-    <mat-accordion multi class="working-hours-editor" [attr.data-revision]="revisionView()">
-      @for (dayGroup of days.controls; track dayGroup.controls.day.value) {
-        @let day = dayGroup.controls.day.value;
+    <mat-accordion multi class="working-hours-editor">
+      @for (dayView of daysView(); track dayView.day) {
+        @let day = dayView.day;
         <mat-expansion-panel
           [attr.data-testid]="'working-day-' + day"
-          [expanded]="dayGroup.controls.is_open.value"
+          [expanded]="dayView.isOpen"
         >
           <mat-expansion-panel-header>
             <mat-panel-title>
@@ -58,13 +62,13 @@ interface DayControls {
             </mat-panel-title>
             <mat-panel-description>
               <mat-slide-toggle
-                [checked]="dayGroup.controls.is_open.value"
+                [checked]="dayView.isOpen"
                 [attr.data-testid]="'working-day-' + day + '-toggle'"
                 (click)="$event.stopPropagation()"
                 (change)="setDayOpen(day, $event.checked)"
               >
                 {{
-                  (dayGroup.controls.is_open.value
+                  (dayView.isOpen
                     ? 'workingHoursEditor.open'
                     : 'workingHoursEditor.closed'
                   ) | translate
@@ -73,37 +77,51 @@ interface DayControls {
             </mat-panel-description>
           </mat-expansion-panel-header>
 
-          @if (dayGroup.controls.is_open.value) {
+          @if (dayView.isOpen) {
             <div [attr.data-testid]="'working-day-' + day + '-slots'" class="working-hours-editor__slots">
-              @for (slot of dayGroup.controls.slots.controls; track $index; let index = $index) {
+              @for (slot of dayView.slots; track $index; let index = $index) {
                 <div class="working-hours-editor__slot row">
                   <div class="col-md-5">
                     <div class="tagus-form-group without-icon">
-                      <label class="d-block mb-12 fw-semibold gray-color">
+                      <label
+                        class="d-block mb-12 fw-semibold gray-color"
+                        [attr.for]="slotFieldId(day, index, 'from')"
+                      >
                         {{ 'workingHoursEditor.start' | translate }}
                       </label>
                       <mat-form-field appearance="fill" subscriptSizing="dynamic">
                         <input
                           matInput
                           type="time"
+                          [id]="slotFieldId(day, index, 'from')"
                           [formControl]="slot.controls.from"
                           (input)="onSlotChange()"
                         />
+                        @if (dayErrors()[day]; as dayError) {
+                          <mat-error>{{ 'workingHoursEditor.' + dayError | translate }}</mat-error>
+                        }
                       </mat-form-field>
                     </div>
                   </div>
                   <div class="col-md-5">
                     <div class="tagus-form-group without-icon">
-                      <label class="d-block mb-12 fw-semibold gray-color">
+                      <label
+                        class="d-block mb-12 fw-semibold gray-color"
+                        [attr.for]="slotFieldId(day, index, 'to')"
+                      >
                         {{ 'workingHoursEditor.end' | translate }}
                       </label>
                       <mat-form-field appearance="fill" subscriptSizing="dynamic">
                         <input
                           matInput
                           type="time"
+                          [id]="slotFieldId(day, index, 'to')"
                           [formControl]="slot.controls.to"
                           (input)="onSlotChange()"
                         />
+                        @if (dayErrors()[day]; as dayError) {
+                          <mat-error>{{ 'workingHoursEditor.' + dayError | translate }}</mat-error>
+                        }
                       </mat-form-field>
                     </div>
                   </div>
@@ -121,14 +139,9 @@ interface DayControls {
                 </div>
               }
 
-              @if (dayErrors()[day] === 'slotRequired') {
-                <p class="text-danger" role="alert">
-                  {{ 'workingHoursEditor.slotRequired' | translate }}
-                </p>
-              }
-              @if (dayErrors()[day] === 'rangeInvalid') {
-                <p class="text-danger" role="alert">
-                  {{ 'workingHoursEditor.rangeInvalid' | translate }}
+              @if (dayErrors()[day]; as dayError) {
+                <p class="cdk-visually-hidden" role="alert" [id]="dayErrorId(day)">
+                  {{ 'workingHoursEditor.' + dayError | translate }}
                 </p>
               }
 
@@ -165,18 +178,46 @@ export class WorkingHoursEditorComponent {
     WeekDayValues.map((day) => this.createDayGroup(day)),
   );
 
+  /**
+   * Bumped on every edit. The form array is not reactive, so this is what makes
+   * `dayErrors` and `isValid` recompute — and, because the template reads them,
+   * what re-renders this OnPush component.
+   */
   private readonly revision = signal(0);
-  /** Exposed so the template re-reads form state under OnPush. */
-  readonly revisionView = this.revision.asReadonly();
+  private readonly instanceId = nextEditorId++;
+
+  /**
+   * The template renders from this rather than reading `days.controls`
+   * directly. A `FormArray` is not reactive, so a template that touched it
+   * straight would never re-render under OnPush when `setDayOpen` or a slot
+   * edit changed it — every read has to go through `revision`.
+   */
+  readonly daysView = computed(() => {
+    this.revision();
+    return this.days.controls.map((group) => ({
+      day: group.controls.day.value,
+      isOpen: group.controls.is_open.value,
+      slots: group.controls.slots.controls,
+    }));
+  });
+
   readonly dayErrors = computed(() => {
     this.revision();
     return this.computeDayErrors();
   });
+
+  /** A signal, not a method: the host binds it, so it must not re-run per CD pass. */
+  readonly isValid = computed(() => Object.keys(this.dayErrors()).length === 0);
+
   readonly dirty = signal(false);
 
-  isValid(): boolean {
-    this.revision();
-    return Object.keys(this.computeDayErrors()).length === 0;
+  /** Unique per instance so two editors on one page cannot collide on ids. */
+  slotFieldId(day: WeekDay, index: number, bound: 'from' | 'to'): string {
+    return `working-hours-${this.instanceId}-${day}-${index}-${bound}`;
+  }
+
+  dayErrorId(day: WeekDay): string {
+    return `working-hours-${this.instanceId}-${day}-error`;
   }
 
   toWorkingDays(): WorkingDay[] {
@@ -203,21 +244,6 @@ export class WorkingHoursEditorComponent {
     this.markDirty();
   }
 
-  setSlot(day: WeekDay, index: number, slot: WorkingSlot): void {
-    const group = this.dayGroup(day);
-    while (group.controls.slots.length <= index) {
-      group.controls.slots.push(this.createSlotGroup());
-    }
-    const control = group.controls.slots.at(index);
-    control.controls.from.setValue(normalizeTime(slot.from));
-    control.controls.to.setValue(normalizeTime(slot.to));
-    this.markDirty();
-  }
-
-  slotCount(day: WeekDay): number {
-    return this.dayGroup(day).controls.slots.length;
-  }
-
   addSlot(day: WeekDay): void {
     this.dayGroup(day).controls.slots.push(this.createSlotGroup());
     this.markDirty();
@@ -228,6 +254,7 @@ export class WorkingHoursEditorComponent {
     this.markDirty();
   }
 
+  /** A slot input changed; bump the revision so validity and the view refresh. */
   onSlotChange(): void {
     this.markDirty();
   }
@@ -255,8 +282,8 @@ export class WorkingHoursEditorComponent {
     return group;
   }
 
-  private computeDayErrors(): Partial<Record<WeekDay, 'slotRequired' | 'rangeInvalid'>> {
-    const errors: Partial<Record<WeekDay, 'slotRequired' | 'rangeInvalid'>> = {};
+  private computeDayErrors(): Partial<Record<WeekDay, DayError>> {
+    const errors: Partial<Record<WeekDay, DayError>> = {};
     for (const group of this.days.controls) {
       const day = group.controls.day.value;
       if (!group.controls.is_open.value) {
@@ -272,6 +299,12 @@ export class WorkingHoursEditorComponent {
       }
       if (slots.some((slot) => !isRangeValid(slot.from, slot.to))) {
         errors[day] = 'rangeInvalid';
+        continue;
+      }
+      // Neither the platform nor `from < to` catches 09:00-12:00 overlapping
+      // 11:00-14:00, which would double-count a trading hour.
+      if (hasOverlap(slots)) {
+        errors[day] = 'rangeOverlap';
       }
     }
     return errors;
@@ -280,6 +313,30 @@ export class WorkingHoursEditorComponent {
   private markDirty(): void {
     this.dirty.set(true);
     this.revision.update((value) => value + 1);
+    this.syncControlErrors();
+  }
+
+  /**
+   * Day validity is a cross-slot rule, so it cannot live on a single control's
+   * validator. Push the result onto every slot control instead: that is what
+   * turns on `mat-form-field`'s error state, which in turn is what makes
+   * Material emit `aria-invalid` and wire `aria-describedby` to the message.
+   * Setting the attributes from the template does not work — `matInput` owns
+   * them via host bindings and overwrites anything bound alongside.
+   */
+  private syncControlErrors(): void {
+    const errors = this.computeDayErrors();
+
+    this.days.controls.forEach((group) => {
+      const dayError = errors[group.controls.day.value];
+
+      group.controls.slots.controls.forEach((slot) => {
+        [slot.controls.from, slot.controls.to].forEach((control) => {
+          control.setErrors(dayError ? { workingHours: dayError } : null);
+          control.markAsTouched();
+        });
+      });
+    });
   }
 }
 
@@ -300,4 +357,11 @@ function normalizeTime(value: string): string {
 
 function isRangeValid(from: string, to: string): boolean {
   return from < to;
+}
+
+/** `HH:mm` strings sort lexicographically, so a sorted sweep is enough. */
+function hasOverlap(slots: readonly { from: string; to: string }[]): boolean {
+  const sorted = [...slots].sort((left, right) => left.from.localeCompare(right.from));
+
+  return sorted.some((slot, index) => index > 0 && slot.from < (sorted[index - 1]?.to ?? ''));
 }

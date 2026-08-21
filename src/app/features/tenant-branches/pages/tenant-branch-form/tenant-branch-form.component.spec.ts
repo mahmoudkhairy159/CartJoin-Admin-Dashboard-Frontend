@@ -119,19 +119,16 @@ describe('TenantBranchFormComponent', () => {
     const component = fixture.componentInstance;
     fillValidCreate(component);
 
-    component.form.controls.address.controls.latitude.setValue(90);
-    component.form.controls.address.controls.longitude.setValue(-180);
-    expect(component.form.controls.address.controls.latitude.valid).toBe(true);
-    expect(component.form.controls.address.controls.longitude.valid).toBe(true);
+    // The map cannot produce an out-of-range point; the no-key manual
+    // fallback can, so the pair is range-checked as one value.
+    component.form.controls.location.setValue({ latitude: 90, longitude: -180 });
+    expect(component.form.controls.location.valid).toBe(true);
 
-    component.form.controls.address.controls.latitude.setValue(90.1);
-    component.form.controls.address.controls.longitude.setValue(-180.1);
-    component.form.controls.address.controls.latitude.markAsTouched();
-    component.form.controls.address.controls.longitude.markAsTouched();
+    component.form.controls.location.setValue({ latitude: 90.1, longitude: -180.1 });
+    component.form.controls.location.markAsTouched();
     component.submit();
 
-    expect(component.form.controls.address.controls.latitude.hasError('max')).toBe(true);
-    expect(component.form.controls.address.controls.longitude.hasError('min')).toBe(true);
+    expect(component.form.controls.location.hasError('latLngRange')).toBe(true);
     expect(branchesApi.create).not.toHaveBeenCalled();
   });
 
@@ -148,11 +145,11 @@ describe('TenantBranchFormComponent', () => {
     expect(branchesApi.create).not.toHaveBeenCalled();
   });
 
-  it('shows the FR-028 not-returned hint on both phone and email', () => {
+  it('shows the FR-028 write-only hint on both phone and email', () => {
     fixture = TestBed.createComponent(TenantBranchFormComponent);
     fixture.detectChanges();
 
-    expect(text()).toContain('tenantBranches.form.hints.notReturned');
+    expect(text()).toContain('tenantBranches.form.hints.writeOnly');
     expect(query('[data-testid="branch-phone"]')).not.toBeNull();
     expect(query('[data-testid="branch-email"]')).not.toBeNull();
   });
@@ -165,9 +162,55 @@ describe('TenantBranchFormComponent', () => {
     const value = fixture.componentInstance.form.getRawValue();
     expect(value.en.name).toBe('Downtown Store');
     expect(value.ar.name).toBe('متجر وسط المدينة');
-    expect(value.address.address).toBe('12 Main St');
-    expect(value.address.latitude).toBe(30.0444);
-    expect(value.address.longitude).toBe(31.2357);
+    expect(value.en.address).toBe('12 Main St');
+    expect(value.ar.address).toBe('شارع رئيسي');
+    expect(value.en.label).toBe('Main Store');
+    expect(value.location).toEqual({ latitude: 30.0444, longitude: 31.2357 });
+  });
+
+  it('reads translations from the locale-keyed map, not a list', () => {
+    paramMap$.next(convertToParamMap({ id: '4' }));
+    fixture = TestBed.createComponent(TenantBranchFormComponent);
+    fixture.detectChanges();
+
+    // The platform emits getTranslationsArray() - an object keyed by locale.
+    // Treating it as an array silently yields blank names (or throws).
+    expect(Array.isArray(branchDetail().translations)).toBe(false);
+    expect(fixture.componentInstance.form.getRawValue().ar.name).toBe(
+      'متجر وسط المدينة',
+    );
+  });
+
+  it('omits phone and email from the update payload when the operator did not type in them', () => {
+    paramMap$.next(convertToParamMap({ id: '4' }));
+    fixture = TestBed.createComponent(TenantBranchFormComponent);
+    fixture.detectChanges();
+
+    const component = fixture.componentInstance;
+    fillValidEdit(component);
+    component.submit();
+
+    // B-001: the platform never returns them, so a blank field means "unknown",
+    // not "empty" - sending null would erase a stored value (FR-028).
+    const [, payload] = branchesApi.update.mock.calls[0] as [number, Record<string, unknown>];
+    expect('phone' in payload).toBe(false);
+    expect('email' in payload).toBe(false);
+  });
+
+  it('sends phone and email on update once the operator edits them', () => {
+    paramMap$.next(convertToParamMap({ id: '4' }));
+    fixture = TestBed.createComponent(TenantBranchFormComponent);
+    fixture.detectChanges();
+
+    const component = fixture.componentInstance;
+    fillValidEdit(component);
+    component.form.controls.phone.setValue('+201111111111');
+    component.form.controls.phone.markAsDirty();
+    component.submit();
+
+    const [, payload] = branchesApi.update.mock.calls[0] as [number, Record<string, unknown>];
+    expect(payload['phone']).toBe('+201111111111');
+    expect('email' in payload).toBe(false);
   });
 
   it('strips tenant_id from the update payload even when the control holds a stale value', () => {
@@ -202,7 +245,8 @@ describe('TenantBranchFormComponent', () => {
         en: { name: 'Downtown Store' },
         ar: { name: 'متجر وسط المدينة' },
         address: {
-          address: '12 Main St',
+          en: { address: '12 Main St', label: 'Main Store' },
+          ar: { address: 'شارع رئيسي', label: null },
           latitude: 30.0444,
           longitude: 31.2357,
         },
@@ -211,6 +255,36 @@ describe('TenantBranchFormComponent', () => {
       },
       expect.objectContaining({ context: expect.any(HttpContext) }),
     );
+  });
+
+  it('prefills both locale addresses from a reverse-geocoded pin', () => {
+    fixture = TestBed.createComponent(TenantBranchFormComponent);
+    fixture.detectChanges();
+
+    const component = fixture.componentInstance;
+    component.applyGeocodedAddresses({
+      en: '7 Haret Abou Qedra, Abdeen, Cairo',
+      ar: 'حارة أبو قدرة، عابدين، القاهرة',
+    });
+
+    const value = component.form.getRawValue();
+    expect(value.en.address).toBe('7 Haret Abou Qedra, Abdeen, Cairo');
+    expect(value.ar.address).toBe('حارة أبو قدرة، عابدين، القاهرة');
+    // Marked dirty so the operator sees it as an edit they can still change.
+    expect(component.form.get('en.address')?.dirty).toBe(true);
+  });
+
+  it('leaves a locale address untouched when geocoding could not resolve it', () => {
+    fixture = TestBed.createComponent(TenantBranchFormComponent);
+    fixture.detectChanges();
+
+    const component = fixture.componentInstance;
+    fillValidCreate(component);
+    component.applyGeocodedAddresses({ en: 'Somewhere else' });
+
+    const value = component.form.getRawValue();
+    expect(value.en.address).toBe('Somewhere else');
+    expect(value.ar.address).toBe('شارع رئيسي');
   });
 
   it('maps a per-locale duplicate-name 422 onto the correct locale field', () => {
@@ -263,14 +337,14 @@ function fillValidCreate(
   options: { tenantId?: number } = {},
 ): void {
   component.form.patchValue({
-    en: { name: 'Downtown Store' },
-    ar: { name: 'متجر وسط المدينة' },
-    tenant_id: options.tenantId ?? 7,
-    address: {
-      address: '12 Main St',
-      latitude: 30.0444,
-      longitude: 31.2357,
+    en: { name: 'Downtown Store', address: '12 Main St', label: 'Main Store' },
+    ar: {
+      name: 'متجر وسط المدينة',
+      address: 'شارع رئيسي',
+      label: '',
     },
+    tenant_id: options.tenantId ?? 7,
+    location: { latitude: 30.0444, longitude: 31.2357 },
     phone: '+201234567890',
     email: 'downtown@acme.com',
   });
@@ -278,15 +352,13 @@ function fillValidCreate(
 
 function fillValidEdit(component: TenantBranchFormComponent): void {
   component.form.patchValue({
-    en: { name: 'Downtown Store' },
-    ar: { name: 'متجر وسط المدينة' },
-    address: {
-      address: '12 Main St',
-      latitude: 30.0444,
-      longitude: 31.2357,
+    en: { name: 'Downtown Store', address: '12 Main St', label: 'Main Store' },
+    ar: {
+      name: 'متجر وسط المدينة',
+      address: 'شارع رئيسي',
+      label: '',
     },
-    phone: '',
-    email: '',
+    location: { latitude: 30.0444, longitude: 31.2357 },
   });
 }
 
@@ -301,10 +373,14 @@ function branchDetail() {
       tenant_id: 7,
       branch_id: 4,
       address: '12 Main St',
+      label: 'Main Store',
+      translations: {
+        en: { address: '12 Main St', label: 'Main Store' },
+        ar: { address: 'شارع رئيسي', label: null },
+      },
       latitude: 30.0444,
       longitude: 31.2357,
       type: null,
-      label: null,
       phone: null,
       city_id: null,
       state_id: null,
@@ -323,9 +399,12 @@ function branchDetail() {
     },
     created_by: null,
     updated_by: null,
-    translations: [
-      { locale: 'en', name: 'Downtown Store', slug: 'downtown-store' },
-      { locale: 'ar', name: 'متجر وسط المدينة', slug: 'متجر-وسط-المدينة' },
-    ],
+    translations: {
+      en: { name: 'Downtown Store', slug: 'downtown-store' },
+      ar: {
+        name: 'متجر وسط المدينة',
+        slug: 'متجر-وسط-المدينة',
+      },
+    },
   } as const;
 }

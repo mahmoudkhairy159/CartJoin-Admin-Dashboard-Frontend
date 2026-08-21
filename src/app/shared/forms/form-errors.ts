@@ -15,6 +15,8 @@ export interface LaravelErrorMapResult {
 export interface FieldErrorOptions {
   minlength?: string;
   maxlength?: string;
+  min?: string;
+  max?: string;
   pattern?: string;
   passwordPolicy?: string;
   e164?: string;
@@ -89,6 +91,15 @@ export function fieldError(
   }
   if (control.hasError('maxlength')) {
     return options.maxlength ?? 'validation.maxLength';
+  }
+  // Numeric bounds — `Validators.min`/`max`, used by coordinate inputs and any
+  // other range-checked number. Distinct from minlength/maxlength, which are
+  // string lengths.
+  if (control.hasError('min')) {
+    return options.min ?? 'validation.min';
+  }
+  if (control.hasError('max')) {
+    return options.max ?? 'validation.max';
   }
   if (control.hasError('pattern')) {
     return options.pattern ?? 'validation.pattern';

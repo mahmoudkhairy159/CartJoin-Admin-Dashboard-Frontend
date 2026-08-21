@@ -11,6 +11,7 @@ import { DropdownOption } from '@domain/models/dropdown-option.model';
 import { Role, RoleDetail } from '@domain/models/role.model';
 import { RoleListQuery } from '../models/role-filters.model';
 import { RolePayload, RoleTranslationPayload } from '../models/role-payload.model';
+import { normalizeOptionalText } from '@shared/utils/text';
 
 export interface RoleFormPayloadValue {
   en: RoleTranslationPayload;
@@ -104,10 +105,6 @@ function normalizeTranslation(translation: RoleTranslationPayload): RoleTranslat
   };
 }
 
-function normalizeOptionalText(value: string | null | undefined): string | null {
-  const trimmed = value?.trim();
-  return trimmed ? trimmed : null;
-}
 
 function distinctKeys(keys: readonly string[]): string[] {
   return Array.from(new Set(keys));

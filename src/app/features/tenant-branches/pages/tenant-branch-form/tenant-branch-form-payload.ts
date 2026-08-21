@@ -1,44 +1,55 @@
 import {
+  TenantBranchAddressPayload,
   TenantBranchCreatePayload,
   TenantBranchUpdatePayload,
 } from '../../models/tenant-branch-payload.model';
+import { LatLng } from '@core/maps/geocoding.service';
+import { normalizeOptionalText } from '@shared/utils/text';
+
+/** One locale's text inputs, as the form group holds them. */
+export interface TenantBranchLocaleFormValue {
+  name: string;
+  address: string;
+  label: string;
+}
 
 /** Shape of `branchForm.getRawValue()` — the source every payload is built from. */
 export interface TenantBranchFormValue {
-  en: { name: string };
-  ar: { name: string };
+  en: TenantBranchLocaleFormValue;
+  ar: TenantBranchLocaleFormValue;
   tenant_id: number | null;
-  address: {
-    address: string;
-    latitude: number | null;
-    longitude: number | null;
-  };
+  /** Set as a pair by the map picker; `null` until a point is chosen. */
+  location: LatLng | null;
   phone: string;
   email: string;
 }
 
-export function toTenantBranchCreatePayload(value: TenantBranchFormValue): TenantBranchCreatePayload {
+/**
+ * Which write-only fields the operator actually touched.
+ *
+ * The platform never returns branch `phone`/`email` (B-001), so the edit form
+ * renders them blank whatever is stored. Sending the blank back would erase a
+ * real value the operator never saw — so on update they are sent only when
+ * dirty. See {@link toTenantBranchUpdatePayload}.
+ */
+export interface TenantBranchTouchedFields {
+  phone: boolean;
+  email: boolean;
+}
+
+export function toTenantBranchCreatePayload(
+  value: TenantBranchFormValue,
+): TenantBranchCreatePayload {
   return {
     tenant_id: requiredTenantId(value.tenant_id),
     en: { name: value.en.name },
     ar: { name: value.ar.name },
-    address: {
-      address: value.address.address,
-      latitude: requiredCoordinate(value.address.latitude, 'latitude'),
-      longitude: requiredCoordinate(value.address.longitude, 'longitude'),
-    },
+    address: toAddressPayload(value),
+    // On create there is nothing to preserve, so a blank field is an
+    // unambiguous "no phone" and is sent as null.
     phone: normalizeOptionalText(value.phone),
     email: normalizeOptionalText(value.email),
   };
-}
-
-/** Coerce HTML number-input strings before bounds checks reach the wire. */
-function asNumber(value: number | null | string): number | null {
-  if (value === null || value === '') {
-    return null;
-  }
-  const parsed = typeof value === 'number' ? value : Number(value);
-  return Number.isFinite(parsed) ? parsed : null;
 }
 
 /**
@@ -46,17 +57,39 @@ function asNumber(value: number | null | string): number | null {
  * after creation, so it is stripped here — a stale form model can never
  * submit it (FR-022). The service strips it again at its own boundary.
  */
-export function toTenantBranchUpdatePayload(value: TenantBranchFormValue): TenantBranchUpdatePayload {
-  return {
+export function toTenantBranchUpdatePayload(
+  value: TenantBranchFormValue,
+  touched: TenantBranchTouchedFields,
+): TenantBranchUpdatePayload {
+  const payload: TenantBranchUpdatePayload = {
     en: { name: value.en.name },
     ar: { name: value.ar.name },
-    address: {
-      address: value.address.address,
-      latitude: requiredCoordinate(value.address.latitude, 'latitude'),
-      longitude: requiredCoordinate(value.address.longitude, 'longitude'),
-    },
-    phone: normalizeOptionalText(value.phone),
-    email: normalizeOptionalText(value.email),
+    address: toAddressPayload(value),
+  };
+
+  // An absent key is left untouched by the platform's `update()`; a null key
+  // overwrites. Only send what the operator actually edited (B-001).
+  if (touched.phone) {
+    payload.phone = normalizeOptionalText(value.phone);
+  }
+
+  if (touched.email) {
+    payload.email = normalizeOptionalText(value.email);
+  }
+
+  return payload;
+}
+
+/**
+ * Per-locale `address`/`label` plus the two flat coordinates, exactly as
+ * `ValidatesBranchAddress` expects them.
+ */
+function toAddressPayload(value: TenantBranchFormValue): TenantBranchAddressPayload {
+  return {
+    en: { address: value.en.address, label: normalizeOptionalText(value.en.label) },
+    ar: { address: value.ar.address, label: normalizeOptionalText(value.ar.label) },
+    latitude: requiredCoordinate(value.location?.latitude ?? null, 'latitude'),
+    longitude: requiredCoordinate(value.location?.longitude ?? null, 'longitude'),
   };
 }
 
@@ -67,6 +100,7 @@ function requiredTenantId(tenantId: number | null): number {
   return tenantId;
 }
 
+/** Coerce HTML number-input strings before bounds checks reach the wire. */
 function requiredCoordinate(value: number | null | string, label: string): number {
   const parsed = asNumber(value);
   if (parsed === null) {
@@ -75,7 +109,10 @@ function requiredCoordinate(value: number | null | string, label: string): numbe
   return parsed;
 }
 
-function normalizeOptionalText(value: string | null | undefined): string | null {
-  const trimmed = value?.trim();
-  return trimmed ? trimmed : null;
+function asNumber(value: number | null | string): number | null {
+  if (value === null || value === '') {
+    return null;
+  }
+  const parsed = typeof value === 'number' ? value : Number(value);
+  return Number.isFinite(parsed) ? parsed : null;
 }

@@ -28,12 +28,13 @@ import { NotFoundStateComponent } from '@shared/components/not-found-state/not-f
 import { StatusChipComponent } from '@shared/components/status-chip/status-chip.component';
 import { personInitials } from '@shared/utils/person-initials';
 import { AdminsApiService } from '../../services/admins-api.service';
+import { numericRouteId } from '@shared/utils/route-params';
+import { PageStatus } from '@shared/utils/page-status';
 
 const ADMINS_UPDATE_PERMISSION = 'admins.update' satisfies PermissionKey;
 const ADMINS_DESTROY_PERMISSION = 'admins.destroy' satisfies PermissionKey;
 const ADMINS_REACTIVATE_PERMISSION = 'admins.reactivate' satisfies PermissionKey;
 
-type DetailStatus = 'loading' | 'ready' | 'error' | 'not-found';
 
 @Component({
   selector: 'app-admin-detail',
@@ -70,7 +71,7 @@ export class AdminDetailComponent {
   readonly adminsUpdatePermission = ADMINS_UPDATE_PERMISSION;
   readonly adminsDestroyPermission = ADMINS_DESTROY_PERMISSION;
   readonly adminsReactivatePermission = ADMINS_REACTIVATE_PERMISSION;
-  readonly status = signal<DetailStatus>('loading');
+  readonly status = signal<PageStatus>('loading');
   readonly errorMessage = signal('errors.generic');
   readonly admin = signal<Administrator | null>(null);
   readonly activeLabels = computed(() => {
@@ -110,7 +111,7 @@ export class AdminDetailComponent {
   }
 
   reload(): void {
-    const id = numericId(this.route.snapshot.paramMap.get('id'));
+    const id = numericRouteId(this.route.snapshot.paramMap.get('id'));
     if (id === null) {
       this.status.set('not-found');
       return;
@@ -239,10 +240,3 @@ export class AdminDetailComponent {
   }
 }
 
-function numericId(value: string | null): number | null {
-  if (value === null) {
-    return null;
-  }
-  const parsed = Number(value);
-  return Number.isInteger(parsed) && parsed > 0 ? parsed : null;
-}

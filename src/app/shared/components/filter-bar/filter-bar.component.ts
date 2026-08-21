@@ -12,6 +12,7 @@ import {
   signal,
   untracked,
 } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatMenu, MatMenuModule } from '@angular/material/menu';
@@ -79,6 +80,9 @@ export class FilterBarViewOptionsDirective {
 }
 
 let nextFilterBarId = 0;
+
+/** Matches `entity-select`'s own page size, so both resolve from the same window. */
+const ENTITY_LOOKUP_PAGE_SIZE = 100;
 
 /**
  * List toolbar: pill-shaped triggers on the left (surface background, 1px
@@ -240,7 +244,14 @@ let nextFilterBarId = 0;
           @for (filter of filters(); track filter.key) {
             <div class="filter-bar__field" [class.is-active]="isFilterSet(filter.key)">
               @if (filter.kind === 'entity') {
-                <div class="filter-bar__control">
+                <!-- MatMenu binds arrow-key navigation and letter typeahead on its
+                     panel; without this the autocomplete's own keystrokes would
+                     move menu focus instead of reaching the input. -->
+                <div
+                  class="filter-bar__control"
+                  (click)="$event.stopPropagation()"
+                  (keydown)="$event.stopPropagation()"
+                >
                   <app-entity-select
                     [label]="filter.label"
                     [placeholder]="filter.placeholder ?? ('filters.selectPlaceholder' | translate)"
@@ -714,6 +725,8 @@ export class FilterBarComponent {
   readonly searchHintId = `filter-bar-search-hint-${nextFilterBarId++}`;
   private searchTimer: ReturnType<typeof setTimeout> | null = null;
   private lastIncoming: FilterBarQuery = {};
+  /** Entity keys with a name lookup in flight, so an effect re-run cannot double-fetch. */
+  private readonly pendingEntityLookups = new Set<string>();
 
   readonly searchLabel = input('filters.search');
   readonly clearLabel = input('filters.clearAll');
@@ -798,6 +811,53 @@ export class FilterBarComponent {
         this.query.set(incoming);
       });
     });
+
+    // An entity filter's display name normally arrives from the picker's
+    // `selectedOptionChange`. But the picker lives inside the filters popover,
+    // which MatMenu does not instantiate until it is opened — so a filtered URL
+    // opened cold would show `Tenant: #5` until the operator clicked Filters.
+    // Resolve those labels up front instead (R-101).
+    effect(() => {
+      const filters = this.filters();
+      const query = this.query();
+
+      untracked(() => {
+        filters.forEach((filter) => {
+          if (filter.kind !== 'entity') {
+            return;
+          }
+
+          const value = query[filter.key];
+          if (typeof value !== 'number' || this.entityOptionNames()[filter.key] !== undefined) {
+            return;
+          }
+
+          this.resolveEntityName(filter, value);
+        });
+      });
+    });
+  }
+
+  /** One-shot lookup of an id's display name, for a chip the picker never rendered. */
+  private resolveEntityName(filter: EntityFilterDefinition, value: number): void {
+    if (this.pendingEntityLookups.has(filter.key)) {
+      return;
+    }
+    this.pendingEntityLookups.add(filter.key);
+
+    filter
+      .source({ per_page: ENTITY_LOOKUP_PAGE_SIZE })
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: (page) => {
+          this.pendingEntityLookups.delete(filter.key);
+          const match = page?.items.find((option) => option.id === value);
+          if (match) {
+            this.onEntityOptionChange(filter.key, match);
+          }
+        },
+        error: () => this.pendingEntityLookups.delete(filter.key),
+      });
   }
 
   hasActiveFilters(): boolean {

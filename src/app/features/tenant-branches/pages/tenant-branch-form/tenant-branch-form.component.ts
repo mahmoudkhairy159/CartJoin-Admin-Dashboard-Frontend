@@ -8,7 +8,12 @@ import {
   signal,
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
+import {
+  NonNullableFormBuilder,
+  ReactiveFormsModule,
+  ValidatorFn,
+  Validators,
+} from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
 import { MatCardModule } from '@angular/material/card';
 import { MatFormFieldModule } from '@angular/material/form-field';
@@ -18,6 +23,7 @@ import { TranslatePipe } from '@ngx-translate/core';
 import { combineLatest } from 'rxjs';
 
 import { CanLeaveWithUnsavedChanges } from '@core/guards/unsaved-changes.guard';
+import { LatLng } from '@core/maps/geocoding.service';
 import { I18nService } from '@core/i18n/i18n.service';
 import { translatedComputed } from '@core/i18n/translated-computed';
 import { ApiError } from '@core/models/api-error.model';
@@ -30,6 +36,7 @@ import {
 } from '@shared/components/entity-select/entity-select.component';
 import { ErrorStateComponent } from '@shared/components/error-state/error-state.component';
 import { LoadingBlockComponent } from '@shared/components/loading-block/loading-block.component';
+import { LocationPickerFieldComponent } from '@shared/components/location-picker/location-picker-field.component';
 import { NotFoundStateComponent } from '@shared/components/not-found-state/not-found-state.component';
 import {
   TranslatableInputComponent,
@@ -41,6 +48,7 @@ import { createAsyncFormSubmit } from '@shared/forms/async-form-submit';
 import { fieldError } from '@shared/forms/form-errors';
 import { focusFirstInvalidControl } from '@shared/forms/focus-first-invalid';
 import { formWriteOptions } from '@shared/forms/form-write-options';
+import { translationField } from '@shared/utils/translations';
 import { phoneE164Validator } from '@shared/validators/phone-e164.validator';
 import {
   optionalTenantEmailValidators,
@@ -51,14 +59,40 @@ import {
   TenantBranchUpdatePayload,
 } from '../../models/tenant-branch-payload.model';
 import {
+  TenantBranchFormValue,
   toTenantBranchCreatePayload,
   toTenantBranchUpdatePayload,
 } from './tenant-branch-form-payload';
 import { TenantBranchesApiService } from '../../services/tenant-branches-api.service';
+import { numericRouteId } from '@shared/utils/route-params';
+import { PageStatus } from '@shared/utils/page-status';
 
 const BRANCH_ADDRESS_MAX_LENGTH = 5000;
+const BRANCH_LABEL_MAX_LENGTH = 255;
 
-type FormStatus = 'ready' | 'loading' | 'error' | 'not-found';
+/** The locales the branch form edits, in render order. */
+const BRANCH_LOCALES = ['en', 'ar'] as const;
+
+/**
+ * Bounds the picked point to real coordinates. The map cannot produce an
+ * out-of-range value, but the manual fallback (no Maps key) can.
+ */
+function latLngRangeValidator(): ValidatorFn {
+  return (control) => {
+    const value = control.value as LatLng | null;
+    if (!value) {
+      return null;
+    }
+
+    const inRange =
+      value.latitude >= -90 &&
+      value.latitude <= 90 &&
+      value.longitude >= -180 &&
+      value.longitude <= 180;
+
+    return inRange ? null : { latLngRange: true };
+  };
+}
 
 @Component({
   selector: 'app-tenant-branch-form',
@@ -72,6 +106,7 @@ type FormStatus = 'ready' | 'loading' | 'error' | 'not-found';
     MatFormFieldModule,
     MatInputModule,
     EntitySelectComponent,
+    LocationPickerFieldComponent,
     TranslatableInputComponent,
     UserInfoComponent,
     ErrorStateComponent,
@@ -93,7 +128,7 @@ export class TenantBranchFormComponent implements CanLeaveWithUnsavedChanges {
   private readonly host = inject(ElementRef<HTMLElement>);
   private readonly submitState = createAsyncFormSubmit();
 
-  readonly status = signal<FormStatus>('loading');
+  readonly status = signal<PageStatus>('loading');
   readonly loadError = signal('errors.generic');
   readonly branchId = signal<number | null>(null);
   readonly fixedTenantId = signal<number | null>(null);
@@ -103,33 +138,35 @@ export class TenantBranchFormComponent implements CanLeaveWithUnsavedChanges {
   );
   readonly busy = this.submitState.busy;
   readonly formError = this.submitState.formError;
+  readonly isCreateMode = computed(() => this.branchId() === null);
   readonly titleKey = computed(() =>
-    this.branchId() ? 'tenantBranches.form.editTitle' : 'tenantBranches.form.createTitle',
+    this.isCreateMode() ? 'tenantBranches.form.createTitle' : 'tenantBranches.form.editTitle',
   );
   readonly submitLabelKey = computed(() =>
-    this.branchId() ? 'tenantBranches.actions.update' : 'tenantBranches.actions.save',
+    this.isCreateMode() ? 'tenantBranches.actions.save' : 'tenantBranches.actions.update',
   );
 
   readonly form = this.fb.group({
-    en: this.fb.group({
-      name: ['', tenantNameValidators()],
-    }),
-    ar: this.fb.group({
-      name: ['', tenantNameValidators()],
-    }),
+    en: this.localeGroup(),
+    ar: this.localeGroup(),
     tenant_id: this.fb.control<number | null>(null, { validators: [Validators.required] }),
-    address: this.fb.group({
-      address: ['', [Validators.required, Validators.maxLength(BRANCH_ADDRESS_MAX_LENGTH)]],
-      latitude: this.fb.control<number | null>(null, {
-        validators: [Validators.required, Validators.min(-90), Validators.max(90)],
-      }),
-      longitude: this.fb.control<number | null>(null, {
-        validators: [Validators.required, Validators.min(-180), Validators.max(180)],
-      }),
+    // One control for the pair: a half-picked location is not a location, and
+    // the map hands both numbers back together.
+    location: this.fb.control<LatLng | null>(null, {
+      validators: [Validators.required, latLngRangeValidator()],
     }),
     phone: ['', [phoneE164Validator()]],
     email: ['', optionalTenantEmailValidators()],
   });
+
+  readonly branchLocales = BRANCH_LOCALES;
+
+  /**
+   * What the location pill shows for an already-saved point: the branch's own
+   * address text, so an edit screen reads "12 Nile St, Cairo" rather than a
+   * pair of decimals. Recomputed on every address edit.
+   */
+  readonly locationLabel = signal<string | null>(null);
 
   readonly tenantSource: EntitySelectSource = (query) =>
     this.tenantsApi.listDropdown(query.search);
@@ -139,11 +176,26 @@ export class TenantBranchFormComponent implements CanLeaveWithUnsavedChanges {
     { code: 'ar', label: this.i18n.instant('tenantBranches.form.locales.ar'), dir: 'rtl' },
   ]);
 
-  readonly nameFields = translatedComputed<readonly TranslatableInputField[]>(() => [
+  /**
+   * Name, street address and label are all translatable, so all three go
+   * through the one shared per-locale control rather than a bespoke layout.
+   */
+  readonly translatableFields = translatedComputed<readonly TranslatableInputField[]>(() => [
     {
       controlName: 'name',
       label: this.i18n.instant('tenantBranches.form.fields.name'),
       required: true,
+    },
+    {
+      controlName: 'address',
+      label: this.i18n.instant('tenantBranches.form.fields.address'),
+      required: true,
+      multiline: true,
+      rows: 3,
+    },
+    {
+      controlName: 'label',
+      label: this.i18n.instant('tenantBranches.form.fields.addressLabel'),
     },
   ]);
 
@@ -151,9 +203,9 @@ export class TenantBranchFormComponent implements CanLeaveWithUnsavedChanges {
     combineLatest([this.route.paramMap, this.route.queryParamMap])
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe(([params, queryParams]) => {
-        const id = numericId(params.get('id'));
+        const id = numericRouteId(params.get('id'));
         this.branchId.set(id);
-        this.fixedTenantId.set(id === null ? numericId(queryParams.get('tenantId')) : null);
+        this.fixedTenantId.set(id === null ? numericRouteId(queryParams.get('tenantId')) : null);
         this.configureModeValidators();
         this.reload();
       });
@@ -163,14 +215,12 @@ export class TenantBranchFormComponent implements CanLeaveWithUnsavedChanges {
     return this.form.dirty;
   }
 
-  isCreateMode(): boolean {
-    return this.branchId() === null;
-  }
-
   reload(): void {
     const id = this.branchId();
     if (id === null) {
       this.owningTenant.set(null);
+      this.form.reset();
+      this.applyFixedTenant();
       this.status.set('ready');
       return;
     }
@@ -234,64 +284,111 @@ export class TenantBranchFormComponent implements CanLeaveWithUnsavedChanges {
     });
   }
 
-  controlError(
-    path:
-      | 'tenant_id'
-      | 'phone'
-      | 'email'
-      | 'address.address'
-      | 'address.latitude'
-      | 'address.longitude',
-  ): string | null {
+  controlError(path: 'tenant_id' | 'phone' | 'email' | 'location'): string | null {
     const control = this.form.get(path);
-    if (!control) {
-      return null;
-    }
-    if (control.hasError('min') || control.hasError('max')) {
-      if (!control.touched && !control.dirty) {
-        return null;
-      }
-      return 'validation.invalid';
-    }
-    return fieldError(control);
+    return control ? fieldError(control) : null;
   }
 
   backToList(): void {
     void this.router.navigate(['/tenant-branches']);
   }
 
+  /**
+   * The map reverse-geocodes the dropped pin once per locale. Each result is
+   * written into that locale's address field and marked dirty so the operator
+   * can see — and edit — exactly what will be saved.
+   */
+  applyGeocodedAddresses(addresses: Partial<Record<string, string>>): void {
+    for (const locale of BRANCH_LOCALES) {
+      const resolved = addresses[locale];
+      if (!resolved) {
+        continue;
+      }
+
+      const control = this.form.get(`${locale}.address`);
+      control?.setValue(resolved);
+      control?.markAsDirty();
+
+      if (locale === BRANCH_LOCALES[0]) {
+        this.locationLabel.set(resolved);
+      }
+    }
+  }
+
+  private localeGroup() {
+    return this.fb.group({
+      name: ['', tenantNameValidators()],
+      address: [
+        '',
+        [Validators.required, Validators.maxLength(BRANCH_ADDRESS_MAX_LENGTH)],
+      ],
+      label: ['', [Validators.maxLength(BRANCH_LABEL_MAX_LENGTH)]],
+    });
+  }
+
   private configureModeValidators(): void {
     const tenantControl = this.form.controls.tenant_id;
-    const fixedTenantId = this.fixedTenantId();
-    if (this.isCreateMode() && fixedTenantId !== null) {
-      tenantControl.setValue(fixedTenantId, { emitEvent: false });
-      tenantControl.disable({ emitEvent: false });
-      tenantControl.setValidators([Validators.required]);
-    } else if (this.isCreateMode()) {
-      tenantControl.enable({ emitEvent: false });
-      tenantControl.setValidators([Validators.required]);
-    } else {
+
+    if (!this.isCreateMode()) {
       tenantControl.clearValidators();
       tenantControl.disable({ emitEvent: false });
+      tenantControl.updateValueAndValidity({ emitEvent: false });
+      return;
     }
+
+    tenantControl.setValidators([Validators.required]);
+    this.applyFixedTenant();
     tenantControl.updateValueAndValidity({ emitEvent: false });
+  }
+
+  /**
+   * Arriving from a tenant's Branches tab (`?tenantId=`) fixes the owner:
+   * pre-selected and disabled, so the operator cannot file the branch under a
+   * different tenant by accident (FR-032).
+   */
+  private applyFixedTenant(): void {
+    const tenantControl = this.form.controls.tenant_id;
+    const fixedTenantId = this.fixedTenantId();
+
+    if (fixedTenantId === null) {
+      tenantControl.enable({ emitEvent: false });
+      return;
+    }
+
+    tenantControl.setValue(fixedTenantId, { emitEvent: false });
+    tenantControl.disable({ emitEvent: false });
   }
 
   /** Pre-fills from the detail payload; `translations` always arrives on show. */
   private patchBranch(branch: TenantBranch): void {
+    const addressTranslations = branch.address?.translations;
+
     this.form.reset({
-      en: { name: translationName(branch, 'en') },
-      ar: { name: translationName(branch, 'ar') },
-      tenant_id: branch.tenant_id,
-      address: {
-        address: branch.address.address,
-        latitude: branch.address.latitude,
-        longitude: branch.address.longitude,
+      en: {
+        name: translationField(branch.translations, 'en', 'name'),
+        address: translationField(addressTranslations, 'en', 'address'),
+        label: translationField(addressTranslations, 'en', 'label'),
       },
-      // Phone and email are never returned (B-001 / FR-028); leave blank.
+      ar: {
+        name: translationField(branch.translations, 'ar', 'name'),
+        address: translationField(addressTranslations, 'ar', 'address'),
+        label: translationField(addressTranslations, 'ar', 'label'),
+      },
+      tenant_id: branch.tenant_id,
+      location:
+        branch.address?.latitude != null && branch.address?.longitude != null
+          ? { latitude: branch.address.latitude, longitude: branch.address.longitude }
+          : null,
+      // Phone and email are never returned (B-001). They are left blank, and
+      // the update payload omits them unless the operator types — a blank
+      // field must not erase a stored number. See FR-028.
       phone: '',
       email: '',
     });
+
+    this.locationLabel.set(
+      translationField(addressTranslations, BRANCH_LOCALES[0], 'address') || null,
+    );
     this.owningTenant.set({
       name: branch.tenant.name,
       slug: branch.tenant.slug,
@@ -300,27 +397,21 @@ export class TenantBranchFormComponent implements CanLeaveWithUnsavedChanges {
     this.form.markAsPristine();
   }
 
-  private toCreatePayload(): TenantBranchCreatePayload {
+  private formValue(): TenantBranchFormValue {
     const value = this.form.getRawValue();
     const fixedTenantId = this.fixedTenantId();
-    return toTenantBranchCreatePayload(
-      fixedTenantId === null ? value : { ...value, tenant_id: fixedTenantId },
-    );
+
+    return fixedTenantId === null ? value : { ...value, tenant_id: fixedTenantId };
+  }
+
+  private toCreatePayload(): TenantBranchCreatePayload {
+    return toTenantBranchCreatePayload(this.formValue());
   }
 
   private toUpdatePayload(): TenantBranchUpdatePayload {
-    return toTenantBranchUpdatePayload(this.form.getRawValue());
+    return toTenantBranchUpdatePayload(this.formValue(), {
+      phone: this.form.controls.phone.dirty,
+      email: this.form.controls.email.dirty,
+    });
   }
-}
-
-function translationName(branch: TenantBranch, locale: 'en' | 'ar'): string {
-  return branch.translations.find((translation) => translation.locale === locale)?.name ?? '';
-}
-
-function numericId(value: string | null): number | null {
-  if (value === null) {
-    return null;
-  }
-  const parsed = Number(value);
-  return Number.isInteger(parsed) && parsed > 0 ? parsed : null;
 }

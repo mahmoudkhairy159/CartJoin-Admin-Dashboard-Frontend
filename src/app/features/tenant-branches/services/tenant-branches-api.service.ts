@@ -8,7 +8,6 @@ import { QueryParamValue, toQueryParams } from '@core/api/query-params.util';
 import { Paginated } from '@core/models/paginated.model';
 import { TenantBranch, TenantBranchListItem } from '@domain/models/tenant-branch.model';
 import { ExportJobDispatch } from '@domain/models/export-job.model';
-import { validateTenantBranchImportFile } from '@shared/validators/tenant.validators';
 import { TenantBranchListQuery } from '../models/tenant-branch-filters.model';
 import {
   TenantBranchCreatePayload,
@@ -27,8 +26,14 @@ export type TenantBranchUpdateInput = TenantBranchUpdatePayload & {
 /**
  * Branches have no active state and no `toggle-is-active` route (R-105), so —
  * unlike every resource cloned from the Admins blueprint — this service is
- * constructed **without** a `toggleActiveVerb`. Nothing in the feature may
- * call the inherited method; it would address an endpoint that does not exist.
+ * constructed **without** a `toggleActiveVerb`, and the inherited
+ * {@link toggleActive} is overridden to throw rather than address a route that
+ * does not exist.
+ *
+ * No `importFileValidator` is registered either: the base class turns whatever
+ * the validator returns into an error *message*, but the shared branch/tenant
+ * validator returns a failure *code* (`'tooLarge'`). The import dialog owns
+ * that mapping, so the check lives there and only there.
  */
 @Injectable({ providedIn: 'root' })
 export class TenantBranchesApiService extends CrudApiService<
@@ -37,9 +42,7 @@ export class TenantBranchesApiService extends CrudApiService<
   TenantBranchListItem
 > {
   constructor(api: ApiClient) {
-    super(api, 'tenant-branches', {
-      importFileValidator: validateTenantBranchImportFile,
-    });
+    super(api, 'tenant-branches');
   }
 
   override list(
@@ -100,8 +103,18 @@ export class TenantBranchesApiService extends CrudApiService<
     return this.api.put<TenantBranch>(`${this.resourcePath}/${id}`, rest, options);
   }
 
+  /**
+   * Not a route on this resource (R-105). Overridden to fail loudly at the
+   * call site instead of issuing a 404 that looks like a missing record.
+   */
+  override toggleActive(): never {
+    throw new Error('Tenant branches have no active state; there is no toggle-is-active route.');
+  }
+
   /** Carries the current list filters so the file matches the screen. */
-  override startExport(filters: TenantBranchListQuery = {}): Observable<ExportJobDispatch | undefined> {
+  override startExport(
+    filters: TenantBranchListQuery = {},
+  ): Observable<ExportJobDispatch | undefined> {
     return super.startExport(toBranchQueryRecord(filters));
   }
 }

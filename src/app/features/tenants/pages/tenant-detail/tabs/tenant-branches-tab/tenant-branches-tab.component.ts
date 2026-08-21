@@ -32,8 +32,8 @@ import {
 import { EmptyStateComponent } from '@shared/components/empty-state/empty-state.component';
 import { ErrorStateComponent } from '@shared/components/error-state/error-state.component';
 import { LoadingBlockComponent } from '@shared/components/loading-block/loading-block.component';
-import { TENANT_BRANCH_PERMISSIONS } from '../../../../../tenant-branches/tenant-branches.permissions';
-import { TenantBranchesApiService } from '../../../../../tenant-branches/services/tenant-branches-api.service';
+import { TENANT_BRANCH_PERMISSIONS } from '@features/tenant-branches/tenant-branches.permissions';
+import { TenantBranchesApiService } from '@features/tenant-branches/services/tenant-branches-api.service';
 
 type TabStatus = 'idle' | 'loading' | 'ready' | 'empty' | 'error';
 
@@ -135,7 +135,9 @@ export class TenantBranchesTabComponent {
     {
       key: 'address',
       header: this.i18n.instant('tenantBranches.list.columns.address'),
-      cell: (row) => row.address.address,
+      // The 1:1 address row is created by the API write path, but a branch
+      // seeded another way may not have one.
+      cell: (row) => row.address?.address ?? this.i18n.instant('tenantBranches.detail.emptyValue'),
     },
   ]);
 

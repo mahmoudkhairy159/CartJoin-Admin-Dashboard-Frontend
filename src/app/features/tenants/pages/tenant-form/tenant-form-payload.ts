@@ -1,5 +1,6 @@
 import { TenantTypeEnum } from '@domain/enums/tenant-type-enum';
 import { TenantCreatePayload, TenantUpdatePayload } from '../../models/tenant-payload.model';
+import { normalizeOptionalText } from '@shared/utils/text';
 
 /** Shape of `tenantForm.getRawValue()` — the source every payload is built from. */
 export interface TenantFormValue {
@@ -59,7 +60,3 @@ function requiredType(type: TenantTypeEnum | null): TenantTypeEnum {
   return type;
 }
 
-function normalizeOptionalText(value: string | null | undefined): string | null {
-  const trimmed = value?.trim();
-  return trimmed ? trimmed : null;
-}

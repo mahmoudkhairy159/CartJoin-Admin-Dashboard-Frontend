@@ -114,14 +114,22 @@ frontend can receive this value but effectively cannot set it today.
   "phone": "+201234567890",             // optional
   "email": "downtown@tenant.com",       // optional
   "address": {
-    "address": "12 Main St, Cairo",     // required
+    // `address` and `label` are TRANSLATABLE as of 2026-08-21 and arrive
+    // nested per locale; the coordinates are language-independent and stay flat.
+    "en": { "address": "12 Main St, Cairo", "label": "Main Store" },
+    "ar": { "address": "١٢ شارع رئيسي، القاهرة", "label": "المتجر الرئيسي" },
     "latitude": 30.0444,                // required, -90..90
     "longitude": 31.2357                // required, -180..180
-    // type, label, city_id, state_id, country_id, postal_code are accepted
-    // if present but validated by NOTHING — see Constraint 5
+    // type, phone, city_id, state_id, country_id, postal_code remain
+    // read-only from this surface — see Constraint 5
   }
 }
 ```
+
+Both requests build their address rules from the shared
+`Modules/Tenant/App/Http/Requests/Concerns/ValidatesBranchAddress` trait, so the admin and
+tenant surfaces cannot drift: `address.{locale}.address` is `required|string|max:5000` and
+`address.{locale}.label` is `nullable|string|max:255`, once per supported locale.
 
 `StoreTenantBranchRequest::rules()` (`StoreTenantBranchRequest.php:15-51`) builds one
 `{locale}.name` rule per `core()->getSupportedLanguagesKeys()` locale (translatable, like
@@ -137,6 +145,13 @@ Identical to create **except `tenant_id` is never sent and cannot be changed** �
 (`UpdateTenantBranchRequest.php:16-58`); the tenant is resolved server-side from the
 existing branch (`$tenantBranch->tenant_id`, line 27) purely to scope the name-uniqueness
 check. A branch can never move between tenants through this endpoint.
+
+**`phone` and `email` are omitted on update unless the operator edits them.** The platform
+never returns either field (Constraint B-001), so the edit form renders both blank whatever
+is stored. Sending the blank back would erase a real value the operator never saw, so
+`toTenantBranchUpdatePayload()` includes each key only when its control is `dirty` — an
+absent key is left untouched by Laravel's `update()`. The form field carries the
+`tenantBranches.form.hints.writeOnly` hint saying exactly that.
 
 ### List query and response
 
@@ -209,10 +224,21 @@ one of `'true'|'false'|'1'|'0'|1|0` (default true via `filter_var`, `getOverride
    populated by the current selected-column set and are intentionally absent from the screen.
 3. **List and detail resources are the same shape.** Unlike Admins (which hides sign-in
    fields from the list), `TenantBranchResource` and `BaseTenantBranchResource` render
-   identical field sets (compare `TenantBranchResource.php:16-53` to
-   `BaseTenantBranchResource.php:16-55`) — the only difference is how `translations` is
-   populated (`getTranslationsArray()` vs. raw `whenLoaded`), so do not special-case the
-   list row as a reduced type.
+   identical field sets, so do not special-case the list row as a reduced type. As of
+   2026-08-21 both emit `translations` through `getTranslationsArray()`.
+
+4. **`translations` is a locale-keyed OBJECT, not a list.** Astrotomic's
+   `getTranslationsArray()` emits `{"en": {"name": …, "slug": …}, "ar": {…}}`. Reading it
+   with `Array.prototype.find` throws at runtime. Use `translationField()` from
+   `@shared/utils/translations`. The same shape applies to `address.translations`
+   (`{"en": {"address": …, "label": …}}`).
+
+5. **The branch address is translatable.** `BranchAddress.address` and `.label` moved to
+   `branch_address_translations` on 2026-08-21. Reads carry both the current-locale
+   `address`/`label` values *and* the full `address.translations` map; writes take the
+   nested per-locale form shown above. `postal_code`, `phone`, the coordinates and the geo
+   foreign keys stayed on the base table — they are not language-dependent, and none of
+   them is writable from this surface.
 4. **Filters are effectively only `search` and `tenantId`.** The admin controller forwards
    `search`, `tenantId`, `tenant_id`, `createdBetween`, `createdBy`, `updatedBy`
    (`TenantBranchController.php:99-106`), but `TenantBranchFilter` implements only
@@ -324,8 +350,26 @@ per the Tenants feature — not documented here), `not-found-state`, and the asy
 machinery (`core/api/export-job.service.ts`, `shared/components/{export-button,import-dialog}`)
 carried over unchanged from admins.md, including its 3 s / 40-poll / terminal-stop /
 destroy-teardown polling contract. Feature 004 extends `filter-bar` with the reusable remote
-entity filter needed for the owning-tenant picker; the branch address form remains feature-local
-and writes only the three fields validated by the backend request.
+entity filter needed for the owning-tenant picker.
+
+Since the 2026-08-21 hardening pass the feature also consumes:
+
+| Block | Why |
+|---|---|
+| `shared/components/location-picker/location-picker-field` | The "Select location" control. Its form value is the `{latitude, longitude}` pair; it opens a Google Maps dialog and emits reverse-geocoded per-locale addresses separately. |
+| `shared/components/location-picker/location-map` | Read-only marker map on the detail screen. |
+| `shared/components/translatable-input` | Now carries `name`, `address` **and** `label` — all three are per-locale, so the branch form no longer hand-rolls an address layout. |
+| `shared/utils/crud-adapters` | `exportButtonApi()` / `importDialogApi()` replace the five-line adapters each list used to repeat. |
+| `shared/utils/route-params` | `numericRouteId()` — one definition, previously copied into ten components. |
+| `shared/utils/page-status` | `PageStatus` — replaces the eight local `DetailStatus`/`FormStatus` aliases. |
+| `shared/utils/text` | `normalizeOptionalText()`. |
+| `shared/utils/translations` | `translationField()` for the locale-keyed map. |
+
+**Maps configuration.** The picker reads `environment.googleMapsApiKey`, which ships blank.
+`GoogleMapsLoader` loads the SDK on demand (Maps JavaScript + Places + Geocoding) and
+reports `unconfigured` when the key is empty — in that state the picker degrades to two
+plain latitude/longitude number inputs so a branch can still be created. Nothing about the
+payload changes either way.
 
 ## Verification
 

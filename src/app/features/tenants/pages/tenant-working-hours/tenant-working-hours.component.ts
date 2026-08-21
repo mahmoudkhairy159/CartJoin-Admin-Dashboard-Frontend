@@ -2,9 +2,9 @@ import {
   ChangeDetectionStrategy,
   Component,
   DestroyRef,
-  ViewChild,
   inject,
   signal,
+  viewChild,
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { MatButtonModule } from '@angular/material/button';
@@ -24,8 +24,9 @@ import { NotFoundStateComponent } from '@shared/components/not-found-state/not-f
 import { WorkingHoursEditorComponent } from '@shared/components/working-hours-editor/working-hours-editor.component';
 import { TENANT_PERMISSIONS } from '../../tenants.permissions';
 import { TenantsApiService } from '../../services/tenants-api.service';
+import { numericRouteId } from '@shared/utils/route-params';
+import { PageStatus } from '@shared/utils/page-status';
 
-type PageStatus = 'loading' | 'ready' | 'error' | 'not-found';
 
 @Component({
   selector: 'app-tenant-working-hours',
@@ -90,7 +91,7 @@ type PageStatus = 'loading' | 'ready' | 'error' | 'not-found';
               variant="primary"
               icon="ri-save-line"
               testId="save-working-hours"
-              [disabled]="!editor?.isValid()"
+              [disabled]="!editor()?.isValid()"
               (clicked)="confirmSave()"
             >
               {{ 'tenants.workingHours.actions.save' | translate }}
@@ -105,7 +106,7 @@ type PageStatus = 'loading' | 'ready' | 'error' | 'not-found';
   `,
 })
 export class TenantWorkingHoursComponent implements CanLeaveWithUnsavedChanges {
-  @ViewChild(WorkingHoursEditorComponent) editor?: WorkingHoursEditorComponent;
+  readonly editor = viewChild(WorkingHoursEditorComponent);
 
   private readonly tenantsApi = inject(TenantsApiService);
   private readonly route = inject(ActivatedRoute);
@@ -124,7 +125,7 @@ export class TenantWorkingHoursComponent implements CanLeaveWithUnsavedChanges {
     this.route.paramMap
       .pipe(
         switchMap((params) => {
-          const id = numericId(params.get('id'));
+          const id = numericRouteId(params.get('id'));
           this.tenantId.set(id);
           if (id === null) {
             this.status.set('not-found');
@@ -142,7 +143,7 @@ export class TenantWorkingHoursComponent implements CanLeaveWithUnsavedChanges {
     if (this.saved) {
       return false;
     }
-    return this.editor?.dirty() ?? false;
+    return this.editor()?.dirty() ?? false;
   }
 
   reload(): void {
@@ -159,7 +160,7 @@ export class TenantWorkingHoursComponent implements CanLeaveWithUnsavedChanges {
 
   confirmSave(): void {
     const id = this.tenantId();
-    const editor = this.editor;
+    const editor = this.editor();
     if (id === null || !editor || !editor.isValid()) {
       return;
     }
@@ -208,10 +209,3 @@ export class TenantWorkingHoursComponent implements CanLeaveWithUnsavedChanges {
   }
 }
 
-function numericId(value: string | null): number | null {
-  if (value === null) {
-    return null;
-  }
-  const parsed = Number(value);
-  return Number.isInteger(parsed) && parsed > 0 ? parsed : null;
-}

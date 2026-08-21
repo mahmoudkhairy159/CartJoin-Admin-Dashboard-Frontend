@@ -31,6 +31,8 @@ import { personInitials } from '@shared/utils/person-initials';
 import { PermissionsApiService } from '../../services/permissions-api.service';
 import { RolesApiService } from '../../services/roles-api.service';
 import { RoleAdminsTabComponent } from './role-admins-tab/role-admins-tab.component';
+import { numericRouteId } from '@shared/utils/route-params';
+import { PageStatus } from '@shared/utils/page-status';
 
 const ROLES_UPDATE_PERMISSION = 'roles.update' satisfies PermissionKey;
 const ROLES_DESTROY_PERMISSION = 'roles.destroy' satisfies PermissionKey;
@@ -41,7 +43,6 @@ const SUPER_ADMIN_ROLE_ID = 1;
 const TABS = ['details', 'admins'] as const;
 type RoleDetailTab = (typeof TABS)[number];
 
-type DetailStatus = 'loading' | 'ready' | 'error' | 'not-found';
 
 @Component({
   selector: 'app-role-detail',
@@ -79,7 +80,7 @@ export class RoleDetailComponent {
   readonly rolesUpdatePermission = ROLES_UPDATE_PERMISSION;
   readonly rolesDestroyPermission = ROLES_DESTROY_PERMISSION;
   readonly superAdminRoleId = SUPER_ADMIN_ROLE_ID;
-  readonly status = signal<DetailStatus>('loading');
+  readonly status = signal<PageStatus>('loading');
   readonly errorMessage = signal('errors.generic');
   readonly role = signal<RoleDetail | null>(null);
   readonly roleId = signal<number | null>(null);
@@ -150,7 +151,7 @@ export class RoleDetailComponent {
 
   constructor() {
     this.route.paramMap.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((params) => {
-      this.roleId.set(numericId(params.get('id')));
+      this.roleId.set(numericRouteId(params.get('id')));
       this.reload();
     });
 
@@ -272,13 +273,6 @@ function readTab(value: string | null): RoleDetailTab {
   return TABS.includes(value as RoleDetailTab) ? (value as RoleDetailTab) : 'details';
 }
 
-function numericId(value: string | null): number | null {
-  if (value === null) {
-    return null;
-  }
-  const parsed = Number(value);
-  return Number.isInteger(parsed) && parsed > 0 ? parsed : null;
-}
 
 function toPermissionLabelMap(groups: readonly PermissionGroupView[]): ReadonlyMap<string, string> {
   const labels = new Map<string, string>();

@@ -50,8 +50,9 @@ import {
   toTenantUpdatePayload,
 } from './tenant-form-payload';
 import { TenantsApiService } from '../../services/tenants-api.service';
+import { numericRouteId } from '@shared/utils/route-params';
+import { PageStatus } from '@shared/utils/page-status';
 
-type FormStatus = 'ready' | 'loading' | 'error' | 'not-found';
 
 @Component({
   selector: 'app-tenant-form',
@@ -85,7 +86,7 @@ export class TenantFormComponent implements CanLeaveWithUnsavedChanges {
   private readonly host = inject(ElementRef<HTMLElement>);
   private readonly submitState = createAsyncFormSubmit();
 
-  readonly status = signal<FormStatus>('loading');
+  readonly status = signal<PageStatus>('loading');
   readonly loadError = signal('errors.generic');
   readonly tenantId = signal<number | null>(null);
   readonly currentImageUrl = signal<string | null>(null);
@@ -135,7 +136,7 @@ export class TenantFormComponent implements CanLeaveWithUnsavedChanges {
 
   constructor() {
     this.route.paramMap.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((params) => {
-      this.tenantId.set(numericId(params.get('id')));
+      this.tenantId.set(numericRouteId(params.get('id')));
       this.reload();
     });
   }
@@ -290,10 +291,3 @@ function translationName(tenant: Tenant, locale: 'en' | 'ar'): string {
   return tenant.translations.find((translation) => translation.locale === locale)?.name ?? '';
 }
 
-function numericId(value: string | null): number | null {
-  if (value === null) {
-    return null;
-  }
-  const parsed = Number(value);
-  return Number.isInteger(parsed) && parsed > 0 ? parsed : null;
-}

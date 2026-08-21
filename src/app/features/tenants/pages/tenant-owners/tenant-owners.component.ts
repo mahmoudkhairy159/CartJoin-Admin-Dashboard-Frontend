@@ -34,6 +34,7 @@ import { NotFoundStateComponent } from '@shared/components/not-found-state/not-f
 import { TenantAdminsApiService } from '../../../tenant-admins/services/tenant-admins-api.service';
 import { TENANT_PERMISSIONS } from '../../tenants.permissions';
 import { TenantsApiService } from '../../services/tenants-api.service';
+import { numericRouteId } from '@shared/utils/route-params';
 
 type PageStatus = 'loading' | 'ready' | 'error' | 'not-found';
 type AdminsStatus = 'loading' | 'ready' | 'empty' | 'forbidden' | 'error';
@@ -239,7 +240,7 @@ export class TenantOwnersComponent implements CanLeaveWithUnsavedChanges {
     this.route.paramMap
       .pipe(
         switchMap((params) => {
-          const id = numericId(params.get('id'));
+          const id = numericRouteId(params.get('id'));
           this.tenantId.set(id);
           this.selected.set([]);
           this.emptyBlocked.set(false);
@@ -382,10 +383,3 @@ export class TenantOwnersComponent implements CanLeaveWithUnsavedChanges {
   }
 }
 
-function numericId(value: string | null): number | null {
-  if (value === null) {
-    return null;
-  }
-  const parsed = Number(value);
-  return Number.isInteger(parsed) && parsed > 0 ? parsed : null;
-}

@@ -52,11 +52,12 @@ import {
   toAdminUpdatePayload,
 } from './admin-form-payload';
 import { AdminsApiService } from '../../services/admins-api.service';
+import { numericRouteId } from '@shared/utils/route-params';
+import { PageStatus } from '@shared/utils/page-status';
 
 const ADMINS_CREATE_PERMISSION = 'admins.create' satisfies PermissionKey;
 const ADMINS_UPDATE_PERMISSION = 'admins.update' satisfies PermissionKey;
 
-type FormStatus = 'ready' | 'loading' | 'error' | 'not-found';
 
 @Component({
   selector: 'app-admin-form',
@@ -93,7 +94,7 @@ export class AdminFormComponent implements CanLeaveWithUnsavedChanges {
 
   readonly adminsCreatePermission = ADMINS_CREATE_PERMISSION;
   readonly adminsUpdatePermission = ADMINS_UPDATE_PERMISSION;
-  readonly status = signal<FormStatus>('loading');
+  readonly status = signal<PageStatus>('loading');
   readonly loadError = signal('errors.generic');
   readonly adminId = signal<number | null>(null);
   readonly currentImageUrl = signal<string | null>(null);
@@ -132,7 +133,7 @@ export class AdminFormComponent implements CanLeaveWithUnsavedChanges {
       .subscribe(() => this.form.controls.password.updateValueAndValidity({ onlySelf: true }));
 
     this.route.paramMap.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((params) => {
-      const id = numericId(params.get('id'));
+      const id = numericRouteId(params.get('id'));
       this.adminId.set(id);
       this.configureModeValidators();
       this.reload();
@@ -314,10 +315,3 @@ export class AdminFormComponent implements CanLeaveWithUnsavedChanges {
   }
 }
 
-function numericId(value: string | null): number | null {
-  if (value === null) {
-    return null;
-  }
-  const parsed = Number(value);
-  return Number.isInteger(parsed) && parsed > 0 ? parsed : null;
-}

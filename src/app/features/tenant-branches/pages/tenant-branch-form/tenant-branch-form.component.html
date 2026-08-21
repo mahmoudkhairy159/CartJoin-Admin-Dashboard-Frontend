@@ -26,7 +26,11 @@
           <p class="branch-form__summary" role="alert">{{ summary | translate }}</p>
         }
 
-        <app-translatable-input [form]="form" [locales]="locales()" [fields]="nameFields()" />
+        <app-translatable-input
+          [form]="form"
+          [locales]="locales()"
+          [fields]="translatableFields()"
+        />
 
         <div class="row">
           @if (isCreateMode()) {
@@ -54,71 +58,16 @@
             </div>
           }
 
-          <div class="col-lg-12" formGroupName="address">
-            <div class="tagus-form-group">
-              <label class="d-block mb-12 fw-semibold gray-color" for="branch-address">
-                {{ 'tenantBranches.form.fields.address' | translate }} <span>*</span>
-              </label>
-              <mat-form-field appearance="fill">
-                <i class="ri-map-pin-line" aria-hidden="true"></i>
-                <mat-label>{{ 'tenantBranches.form.fields.address' | translate }}</mat-label>
-                <input
-                  id="branch-address"
-                  matInput
-                  formControlName="address"
-                  autocomplete="street-address"
-                />
-                @if (controlError('address.address'); as error) {
-                  <mat-error>{{ error | translate }}</mat-error>
-                }
-              </mat-form-field>
-            </div>
-          </div>
-
-          <div class="col-lg-6 col-md-6" formGroupName="address">
-            <div class="tagus-form-group without-icon">
-              <label class="d-block mb-12 fw-semibold gray-color" for="branch-latitude">
-                {{ 'tenantBranches.form.fields.latitude' | translate }} <span>*</span>
-              </label>
-              <mat-form-field appearance="fill">
-                <mat-label>{{ 'tenantBranches.form.fields.latitude' | translate }}</mat-label>
-                <input
-                  id="branch-latitude"
-                  matInput
-                  type="number"
-                  formControlName="latitude"
-                  step="any"
-                  min="-90"
-                  max="90"
-                />
-                @if (controlError('address.latitude'); as error) {
-                  <mat-error>{{ error | translate }}</mat-error>
-                }
-              </mat-form-field>
-            </div>
-          </div>
-
-          <div class="col-lg-6 col-md-6" formGroupName="address">
-            <div class="tagus-form-group without-icon">
-              <label class="d-block mb-12 fw-semibold gray-color" for="branch-longitude">
-                {{ 'tenantBranches.form.fields.longitude' | translate }} <span>*</span>
-              </label>
-              <mat-form-field appearance="fill">
-                <mat-label>{{ 'tenantBranches.form.fields.longitude' | translate }}</mat-label>
-                <input
-                  id="branch-longitude"
-                  matInput
-                  type="number"
-                  formControlName="longitude"
-                  step="any"
-                  min="-180"
-                  max="180"
-                />
-                @if (controlError('address.longitude'); as error) {
-                  <mat-error>{{ error | translate }}</mat-error>
-                }
-              </mat-form-field>
-            </div>
+          <div class="col-lg-6 col-md-6" data-testid="branch-location">
+            <app-location-picker-field
+              formControlName="location"
+              [label]="'tenantBranches.form.fields.location' | translate"
+              [placeholder]="'locationPicker.empty' | translate"
+              [displayLabel]="locationLabel()"
+              [locales]="branchLocales"
+              [required]="true"
+              (addressesResolved)="applyGeocodedAddresses($event)"
+            />
           </div>
 
           <div class="col-lg-6 col-md-6">
@@ -140,7 +89,7 @@
                 @if (controlError('phone'); as error) {
                   <mat-error>{{ error | translate }}</mat-error>
                 }
-                <mat-hint>{{ 'tenantBranches.form.hints.notReturned' | translate }}</mat-hint>
+                <mat-hint>{{ 'tenantBranches.form.hints.writeOnly' | translate }}</mat-hint>
               </mat-form-field>
             </div>
           </div>
@@ -164,7 +113,7 @@
                 @if (controlError('email'); as error) {
                   <mat-error>{{ error | translate }}</mat-error>
                 }
-                <mat-hint>{{ 'tenantBranches.form.hints.notReturned' | translate }}</mat-hint>
+                <mat-hint>{{ 'tenantBranches.form.hints.writeOnly' | translate }}</mat-hint>
               </mat-form-field>
             </div>
           </div>

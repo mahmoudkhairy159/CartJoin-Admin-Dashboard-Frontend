@@ -178,7 +178,14 @@ describe('TenantBranchListComponent', () => {
     fixture = TestBed.createComponent(TenantBranchListComponent);
     fixture.detectChanges();
 
-    expect(fixture.componentInstance.sortableColumns).toHaveLength(0);
+    // A-001: the branch index has no sort parameter. MatSort still renders a
+    // header wrapper, so assert every column is the *disabled* variant.
+    const headers = Array.from(
+      fixture.nativeElement.querySelectorAll('th.mat-sort-header'),
+    ) as HTMLElement[];
+    expect(headers.length).toBeGreaterThan(0);
+    expect(headers.every((th) => th.classList.contains('mat-sort-header-disabled'))).toBe(true);
+
     const firstCall = branchesApi.list.mock.calls[0]?.[0] as Record<string, unknown> | undefined;
     expect(firstCall?.['sort']).toBeUndefined();
   });
@@ -626,6 +633,10 @@ function branchListItem(
       tenant_id: 7,
       branch_id: id,
       address: `${id} Main St`,
+      translations: {
+        en: { address: `${id} Main St`, label: null },
+        ar: { address: `${id} Main St`, label: null },
+      },
       latitude: 30.0444,
       longitude: 31.2357,
       type: null,
@@ -639,6 +650,10 @@ function branchListItem(
       updated_at: '2026-08-01T09:12:44+00:00',
     },
     tenant: owningTenant(7, 'Acme Storefront'),
+    translations: {
+      en: { name: `Downtown ${id}`, slug: `downtown-${id}` },
+      ar: { name: 'وسط المدينة', slug: 'وسط-المدينة' },
+    },
     created_by: null,
     updated_by: null,
     ...overrides,
@@ -646,13 +661,7 @@ function branchListItem(
 }
 
 function branchDetail(id: number): TenantBranch {
-  return {
-    ...branchListItem(id),
-    translations: [
-      { locale: 'en', name: `Downtown ${id}`, slug: `downtown-${id}` },
-      { locale: 'ar', name: 'وسط المدينة', slug: 'وسط-المدينة' },
-    ],
-  };
+  return branchListItem(id);
 }
 
 function pagination(total: number, overrides: Partial<Pagination> = {}): Pagination {

@@ -8,6 +8,7 @@ import {
   adminPasswordConfirmationValidators,
   adminPasswordValidators,
 } from '@shared/validators/admin-auth.validators';
+import { normalizeOptionalText } from '@shared/utils/text';
 
 /** Shape of `adminForm.getRawValue()` — the source every payload is built from. */
 export interface AdminFormValue {
@@ -90,7 +91,3 @@ export function optionalAdminPasswordValidators(): ValidatorFn[] {
   ];
 }
 
-function normalizeOptionalText(value: string | null | undefined): string | null {
-  const trimmed = value?.trim();
-  return trimmed ? trimmed : null;
-}

@@ -57,6 +57,7 @@ import {
   tenantTypeLabels,
 } from './tenant-list-view';
 import { TenantsApiService } from '../../services/tenants-api.service';
+import { exportButtonApi, importDialogApi } from '@shared/utils/crud-adapters';
 
 /** The tenants index has no sort parameter (A-001). */
 const SORTABLE_COLUMNS: readonly string[] = [];
@@ -112,18 +113,10 @@ export class TenantListComponent {
   readonly sortableColumns = SORTABLE_COLUMNS;
   readonly togglingId = this.actions.togglingId;
 
-  readonly exportApi: ExportButtonApi = {
-    start: () => this.tenantsApi.startExport(this.query()),
-    status: (jobId) => this.tenantsApi.exportStatus(jobId),
-    download: (jobId) => this.tenantsApi.downloadExport(jobId),
-  };
+  readonly exportApi: ExportButtonApi = exportButtonApi(this.tenantsApi, () => this.query());
 
   readonly importDialogData: ImportDialogData = {
-    api: {
-      startImport: (payload) => this.tenantsApi.startImport(payload),
-      startImportValidation: (payload) => this.tenantsApi.startImportValidation(payload),
-      importValidationStatus: (jobId) => this.tenantsApi.importValidationStatus(jobId),
-    },
+    api: importDialogApi(this.tenantsApi),
     titleKey: 'tenants.import.title',
     overrideLabelKey: 'tenants.import.overrideLabel',
     fileValidator: validateTenantImportFile,

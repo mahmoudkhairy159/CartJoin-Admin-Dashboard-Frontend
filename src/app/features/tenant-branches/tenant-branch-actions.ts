@@ -1,4 +1,3 @@
-import { I18nService } from '@core/i18n/i18n.service';
 import { ApiError } from '@core/models/api-error.model';
 import { createConfirmAction } from '@shared/components/confirm-dialog/confirm-action';
 import { TenantBranchesApiService } from './services/tenant-branches-api.service';
@@ -27,7 +26,6 @@ export interface TenantBranchActionOutcome {
  */
 export function createTenantBranchActions(
   branchesApi: TenantBranchesApiService,
-  _i18n: I18nService,
 ): TenantBranchActions {
   const confirm = createConfirmAction();
 

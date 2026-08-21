@@ -1,5 +1,6 @@
 {
   "actions": {
+    "cancel": "Cancel",
     "dismiss": "Dismiss",
     "retry": "Try again",
     "skipToContent": "Skip to main content"
@@ -682,7 +683,8 @@
         "addressType": "Address type",
         "label": "Label",
         "addressPhone": "Address phone",
-        "postalCode": "Postal code"
+        "postalCode": "Postal code",
+        "addressLabel": "Address label"
       },
       "loading": "Loading branch…",
       "names": "Names by language",
@@ -691,7 +693,8 @@
         "title": "Branch not found"
       },
       "owningTenant": "Owning tenant",
-      "title": "Branch details"
+      "title": "Branch details",
+      "noAddress": "No address recorded for this branch."
     },
     "filters": {
       "searchHint": "Search also matches phone, email and address even though phone and email are not shown as columns.",
@@ -711,10 +714,12 @@
         "longitude": "Longitude",
         "name": "Name",
         "owningTenant": "Owning tenant",
-        "phone": "Phone"
+        "phone": "Phone",
+        "addressLabel": "Address label",
+        "location": "Location"
       },
       "hints": {
-        "notReturned": "Not returned by the platform after save — you will not be able to review this value later."
+        "writeOnly": "Not shown after save — the platform does not return it. Leave blank to keep the stored value."
       },
       "loading": "Loading branch form…",
       "locales": {
@@ -776,7 +781,8 @@
       "5": "Thursday",
       "6": "Friday",
       "7": "Saturday"
-    }
+    },
+    "rangeOverlap": "Time ranges on the same day cannot overlap."
   },
   "table": {
     "columns": {
@@ -877,12 +883,30 @@
     "minLength": "Use at least 6 characters.",
     "passwordPolicy": "Use a password that meets every rule.",
     "pattern": "Use the required format.",
-    "required": "Required."
+    "required": "Required.",
+    "min": "Value is below the allowed minimum.",
+    "max": "Value is above the allowed maximum.",
+    "latLngRange": "Coordinates are outside the valid range."
   },
   "loading": {
     "skeleton": "Loading"
   },
   "entitySelect": {
     "noMatches": "No matches"
+  },
+  "locationPicker": {
+    "clickToSelect": "Click on the map to select a location.",
+    "confirm": "Confirm location",
+    "empty": "Select location",
+    "keyMissing": "Map preview is off until a Google Maps key is configured — you can still set the coordinates.",
+    "keyMissingLong": "No Google Maps key is configured, so the map cannot be shown. Enter the coordinates below, or add googleMapsApiKey to the environment file to enable the map.",
+    "latitude": "Latitude",
+    "loading": "Loading map…",
+    "longitude": "Longitude",
+    "resolving": "Looking up the address…",
+    "searchLabel": "Search for a place",
+    "searchPlaceholder": "Search for a place…",
+    "title": "Select location",
+    "unavailable": "The map could not be loaded. Enter the coordinates manually, or check the Google Maps key."
   }
 }

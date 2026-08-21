@@ -10,11 +10,12 @@ import {
 import { TenantBranch, TenantBranchListItem } from '@domain/models/tenant-branch.model';
 import { apiUrl } from '../../../../testing/api-url';
 import {
-  ImportTenantBranchesPayload,
   TenantBranchCreatePayload,
   TenantBranchUpdatePayload,
 } from '../models/tenant-branch-payload.model';
 import { TenantBranchListQuery } from '../models/tenant-branch-filters.model';
+import { ImportPayload } from '@core/api/crud-api.service';
+import { validateTenantBranchImportFile } from '@shared/validators/tenant.validators';
 import { TenantBranchesApiService } from './tenant-branches-api.service';
 
 /**
@@ -180,15 +181,14 @@ describe('TenantBranchesApiService', () => {
     request.flush({ success: true, statusCode: 200, message: 'deleted' });
   });
 
-  it('declares no toggle-active route of its own — branches have no active state', () => {
-    // R-105: the tenant-branches group declares no toggle-is-active route, so
-    // the service must not grow one. The inherited CrudApiService method
-    // exists for resources that have the route; a branch-specific override
-    // would be a bug. The list and detail specs guard that nothing calls it.
-    const ownMethods = Object.getOwnPropertyNames(
-      Object.getPrototypeOf(service) as object,
-    ).filter((name) => name.includes('toggle'));
-    expect(ownMethods).toEqual([]);
+  it('refuses toggle-active outright — branches have no active state', () => {
+    // R-105: the tenant-branches group declares no toggle-is-active route.
+    // Inheriting CrudApiService's implementation would address a path that
+    // does not exist and surface as a confusing 404, so the override throws
+    // at the call site instead.
+    expect(() => service.toggleActive()).toThrow(/no toggle-is-active route/);
+    http.expectNone(apiUrl('/tenant-branches/4/toggle-is-active'));
+    http.verify();
   });
 
   it('starts an async export carrying the current list filters', () => {
@@ -368,24 +368,21 @@ describe('TenantBranchesApiService', () => {
     http.verify();
   });
 
-  it('rejects an oversized import file before any request is attempted', () => {
+  it('flags an oversized import file through the shared validator', () => {
+    // File rules are enforced by the import dialog, which maps these codes to
+    // i18n keys. The service deliberately registers no `importFileValidator`:
+    // CrudApiService would surface the raw code as the error message.
     const oversized = new File([new ArrayBuffer(10_485_761)], 'branches.csv', {
       type: 'text/csv',
     });
 
-    service.startImport({ file: oversized }).subscribe({ error: () => undefined });
-
-    http.expectNone(apiUrl('/tenant-branches/import'));
-    http.verify();
+    expect(validateTenantBranchImportFile(oversized)).toBe('tooLarge');
   });
 
-  it('rejects a wrong-type import file before any request is attempted', () => {
+  it('flags a wrong-type import file through the shared validator', () => {
     const wrongType = new File(['plain'], 'branches.txt', { type: 'text/plain' });
 
-    service.startImportValidation({ file: wrongType }).subscribe({ error: () => undefined });
-
-    http.expectNone(apiUrl('/tenant-branches/import/validate'));
-    http.verify();
+    expect(validateTenantBranchImportFile(wrongType)).toBe('invalidExtension');
   });
 });
 
@@ -399,7 +396,7 @@ const branchListItem: TenantBranchListItem = {
     tenant_id: 7,
     branch_id: 4,
     address: '12 Main St',
-    latitude: 30.0444,
+    translations: { en: { address: '12 Main St', label: null }, ar: { address: '12 Main St', label: null } },    latitude: 30.0444,
     longitude: 31.2357,
     type: null,
     label: null,
@@ -419,16 +416,20 @@ const branchListItem: TenantBranchListItem = {
     phone: '+201234567890',
     image_url: null,
   },
+  translations: {
+    en: { name: 'Downtown Store', slug: 'downtown-store' },
+    ar: { name: 'Downtown Store', slug: 'downtown-store' },
+  },
   created_by: null,
   updated_by: null,
 };
 
 const branchDetail: TenantBranch = {
   ...branchListItem,
-  translations: [
-    { locale: 'en', name: 'Downtown Store', slug: 'downtown-store' },
-    { locale: 'ar', name: 'متجر وسط المدينة', slug: 'متجر-وسط-المدينة' },
-  ],
+  translations: {
+    en: { name: 'Downtown Store', slug: 'downtown-store' },
+    ar: { name: 'متجر وسط المدينة', slug: 'متجر-وسط-المدينة' },
+  },
 };
 
 const createPayload: TenantBranchCreatePayload = {
@@ -436,7 +437,8 @@ const createPayload: TenantBranchCreatePayload = {
   en: { name: 'Downtown Store' },
   ar: { name: 'متجر وسط المدينة' },
   address: {
-    address: '12 Main St',
+    en: { address: '12 Main St', label: 'Main Store' },
+    ar: { address: '12 Main St', label: null },
     latitude: 30.0444,
     longitude: 31.2357,
   },
@@ -448,7 +450,8 @@ const updatePayload: TenantBranchUpdatePayload = {
   en: { name: 'Downtown Store' },
   ar: { name: 'متجر وسط المدينة' },
   address: {
-    address: '12 Main St',
+    en: { address: '12 Main St', label: 'Main Store' },
+    ar: { address: '12 Main St', label: null },
     latitude: 30.0444,
     longitude: 31.2357,
   },
@@ -456,7 +459,7 @@ const updatePayload: TenantBranchUpdatePayload = {
   email: 'downtown@acme.com',
 };
 
-const importPayload: ImportTenantBranchesPayload = {
+const importPayload: ImportPayload = {
   file: file('branches.csv', 'text/csv'),
   chunk_size: 250,
   override: 0,
