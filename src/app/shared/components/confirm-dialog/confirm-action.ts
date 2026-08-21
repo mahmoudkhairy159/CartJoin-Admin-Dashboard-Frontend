@@ -12,6 +12,11 @@ export interface ConfirmActionOptions {
   success: string;
   /** Runs after a successful action — usually the list controller's `reload()`. */
   onSuccess?: () => void;
+  /**
+   * Optional error handler. Return `true` when the caller handled the error
+   * (e.g. detail 404 → not-found); otherwise a toast is shown.
+   */
+  onError?: (error: ApiError) => boolean | void;
 }
 
 export interface ConfirmAction {
@@ -58,7 +63,12 @@ export function createConfirmAction(): ConfirmAction {
             toast.success(options.success);
             options.onSuccess?.();
           },
-          error: (error: ApiError) => toast.error(error.message),
+          error: (error: ApiError) => {
+            if (options.onError?.(error) === true) {
+              return;
+            }
+            toast.error(error.message);
+          },
         });
     },
   };

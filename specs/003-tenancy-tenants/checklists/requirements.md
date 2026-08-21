@@ -49,6 +49,12 @@
 2. **D-002 — deletion requires a typed name.** FR-030 rewritten to require an exact typed-name match with the accept control disabled until it matches, plus an explicit irreversible-and-unguarded warning. FR-063 and FR-057 updated to match. Story 2 gained three acceptance scenarios covering the match, the mismatch, and the disabled state (its remaining scenario renumbered), and two edge cases were added for near-matches and single-locale names.
 3. Re-validated the full checklist after both changes; all sixteen items pass.
 
+**Iteration 4 — amended by `/speckit-plan` Phase 0 verification:**
+
+1. **FR-012 and FR-014 amended (research finding R-001).** Reading `TenantController::indexSelected()` together with `BaseController:117` and the repository's `applyQueryOptions()` showed the tenant list query selects only `id, code, image, type, is_active, created_at` — so the `email`, `phone` and `updated_at` keys its resource emits are `null` on every row. Both requirements named phone and email as list columns. Amended to drop those columns and show them on the detail screen; Story 1's narrative and first acceptance scenario updated to match, with a note that search still matches both fields server-side. Raised as **OPEN-5**.
+2. **OPEN-3 closed (research finding R-003).** The shared write layer already implements `_method: 'PUT'` method spoofing for image-carrying updates, and the administration slice already uses it. No new mechanism needed.
+3. Re-validated the full checklist after both amendments; all sixteen items still pass.
+
 ## Notes
 
 - Both blocking decisions are recorded in the spec's **Resolved Decisions** section as **D-001** and **D-002**, each with the follow-up to raise with the platform team.

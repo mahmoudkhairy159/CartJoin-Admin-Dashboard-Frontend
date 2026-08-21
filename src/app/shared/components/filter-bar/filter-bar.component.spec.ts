@@ -72,6 +72,39 @@ describe('FilterBarComponent', () => {
     expect(options).toContain('Active');
   });
 
+  it('keeps optional search help inside the search control without adding visible toolbar text', () => {
+    fixture.componentRef.setInput('searchHint', 'tenants.filters.searchHint');
+    fixture.detectChanges();
+
+    const search = fixture.nativeElement.querySelector('.filter-bar__search') as HTMLElement;
+    const input = fixture.nativeElement.querySelector(
+      '.filter-bar__search-input',
+    ) as HTMLInputElement;
+    const helpIcon = fixture.nativeElement.querySelector(
+      '.filter-bar__search-hint-icon',
+    ) as HTMLElement;
+    const helpText = fixture.nativeElement.querySelector(
+      '.filter-bar__search-hint',
+    ) as HTMLElement;
+
+    expect(search.classList.contains('has-hint')).toBe(true);
+    expect(helpIcon.getAttribute('title')).toBe('tenants.filters.searchHint');
+    // The icon is a hover affordance only — describedby is the accessible
+    // path, so the icon must not add a second announcement or a tab stop.
+    expect(helpIcon.getAttribute('aria-hidden')).toBe('true');
+    expect(helpIcon.hasAttribute('tabindex')).toBe(false);
+    expect(input.getAttribute('aria-describedby')).toBe(helpText.id);
+    expect(helpText.textContent?.trim()).toBe('tenants.filters.searchHint');
+  });
+
+  it('omits the search help entirely when no hint is provided', () => {
+    expect(fixture.nativeElement.querySelector('.filter-bar__search-hint')).toBeNull();
+    expect(
+      (fixture.nativeElement.querySelector('.filter-bar__search-input') as HTMLInputElement)
+        .getAttribute('aria-describedby'),
+    ).toBeNull();
+  });
+
   it('emits immediately when a filter changes', () => {
     component.onFilterChange('isActive', 0);
 

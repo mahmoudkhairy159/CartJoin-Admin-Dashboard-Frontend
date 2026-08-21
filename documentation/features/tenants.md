@@ -1,11 +1,27 @@
 # Tenants — Tenancy
 
+## Feature status (implementation 003)
+
+- **R-001 — the list does not return `email`, `phone` or `updated_at`.** `indexSelected()` never selects
+  those columns, so every list row serializes them as `null`. They are detail-only fields; the list screen
+  renders neither column, and the search field carries a hint noting that search still matches both
+  server-side. Follow-up **OPEN-5** asks the backend to populate or stop advertising them.
+- **R-002 — the detail response always carries `translations`.** `TenantResource` emits `translations`
+  unconditionally (not behind a `whenLoaded()`), so the edit form pre-fills both locale names reliably.
+- **D-001 — the working-hours and owners editors are deferred.** No read path exists for either
+  (`showWith()` returns `[]`), so their editors are not built: no route, no screen, no panel or link on the
+  detail screen, and no request can be issued to `PUT /tenants/update-working-hours/{id}` or
+  `PUT /tenants/update-owners/{id}`. Their absence is a requirement (FR-035/FR-036), not a gap.
+- **D-002 — tenant deletion has no dependent-record safeguard on the backend.** The client guards it with a
+  typed-name confirmation whose copy states the deletion is irreversible and that no safeguard applies to the
+  tenant's users, branches or administrators. Follow-up filed with the backend team.
+
 ## Scope
 
 Platform-level CRUD over the tenant entity itself: each row is an independent storefront/business
 that the rest of the platform is scoped to. Screens cover list, create, edit, detail, active-status
-toggle, the two dedicated sub-resource editors (working hours, owners), and the async export/import
-workflow. Users are platform operators holding `tenants.*` permissions.
+toggle, and the async export/import workflow. Working-hours and owners editors are deferred (D-001).
+Users are platform operators holding `tenants.*` permissions.
 
 **Tenants is architecturally different from every cross-tenant-filtered resource** (Users, FAQs,
 Categories, …) described in plan.md §5. Those resources *carry* a `tenant_id` column and are
@@ -41,9 +57,9 @@ Base: `/api/admin/v1` · Guard: `admin-api` (JWT bearer) · Route source of trut
 | Show tenant                | `GET`  | `/tenants/{id}`                         | `tenants.show`         | `show(id)`                        |
 | Update tenant               | `PUT`  | `/tenants/{id}`                         | `tenants.update`       | `update(id, payload)`             |
 | Delete tenant               | `DELETE` | `/tenants/{id}`                       | `tenants.destroy`      | `destroy(id)`                     |
-| Toggle active status        | `PUT`  | `/tenants/{id}/toggle-is-active`        | `tenants.update`       | `toggleIsActive(id)`              |
-| Update working hours        | `PUT`  | `/tenants/update-working-hours/{id}`    | `tenants.update`       | `updateWorkingHours(id, payload)` |
-| Update owners                | `PUT`  | `/tenants/update-owners/{id}`           | `tenants.update`       | `updateOwners(id, payload)`       |
+| Toggle active status        | `PUT`  | `/tenants/{id}/toggle-is-active`        | `tenants.update`       | `toggleActive(id)`                |
+| ~~Update working hours~~   | `PUT`  | `/tenants/update-working-hours/{id}`    | `tenants.update`       | **deferred (D-001) — never called** |
+| ~~Update owners~~           | `PUT`  | `/tenants/update-owners/{id}`           | `tenants.update`       | **deferred (D-001) — never called** |
 | Start export                | `POST` | `/tenants/export`                       | `tenants.export`       | `startExport(filters)`            |
 | Export status                | `GET`  | `/tenants/export/{job}/status`          | `tenants.export`       | `exportStatus(jobId)`             |
 | Export download              | `GET`  | `/tenants/export/{job}/download`        | `tenants.export`       | `downloadExport(jobId)` (blob)    |
@@ -90,25 +106,24 @@ failure redirects to `/forbidden` and never ends the session.
 | `/tenants/new`                | Create form         | `tenants.create`  | `unsavedChangesGuard`    |
 | `/tenants/:id`                 | Detail              | `tenants.show`    | —                         |
 | `/tenants/:id/edit`             | Edit form           | `tenants.update`  | `unsavedChangesGuard`    |
-| `/tenants/:id/working-hours`    | Working-hours editor | `tenants.update`  | `unsavedChangesGuard`    |
-| `/tenants/:id/owners`            | Owners editor        | `tenants.update`  | `unsavedChangesGuard`    |
 
-The working-hours and owners editors are modeled as their own routed screens (or dialogs launched
-from detail — implementation's choice), gated identically since both share `tenants.update`
-(Endpoints, above).
+The working-hours and owners editors are **deferred under D-001** and have no route. When they return
+they will share `tenants.update` (Endpoints, above) and note the inverted segment order of their PUT
+paths.
 
 ## Models
 
-`Tenant` (list row — from `BaseTenantResource`: `id`, `code`, `type`, `is_active`, `email`,
-`phone`, `image_url`, `name`, `slug`, `created_at`, `updated_at`, `users_count`), `TenantDetail`
-(from `TenantResource` — see Verified Contract Constraints #1 for what actually arrives),
-`TenantTranslation`, `TenantCreatePayload` / `TenantUpdatePayload` (writes), `TenantListQuery`
-(filters), `WorkingHoursUpdatePayload` (`{ working_days: WorkingDayPayload[] }`), `WorkingHour`
-(response shape from `WorkingHourResource`: `id`, `day` (int), `day_name` (localized string),
-`is_open`, `slots: WorkingHourSlot[]`), `WorkingHourSlot` (`{ id, from, to }` — `H:i:s` strings),
-`TenantOwnersUpdatePayload` (`{ owner_ids: number[] }`), plus the job models shared with
+`TenantListItem` (list row — from `BaseTenantResource` constrained by `indexSelected()`:
+`id`, `code`, `type`, `is_active`, `image_url`, `name`, `slug`, `created_at`, `users_count`; **no
+`email`, `phone` or `updated_at` — they serialize as `null` on every row and are omitted from the
+type entirely, R-001**), `Tenant` (detail — from `TenantResource`, adds `email`, `phone`,
+`updated_at` and an always-present `translations` array, R-002), `TenantTranslation`,
+`TenantCreatePayload` / `TenantUpdatePayload` (writes — update never declares `code`, FR-021),
+`TenantListQuery` (filters), plus the job models shared with
 Admins/Roles: `ExportJobDispatch`, `ExportJobStatusResponse`, `ImportDispatch`,
-`ImportPreviewDispatch`, `ExportJobStatus`, `ExportJobPhase`.
+`ImportPreviewDispatch`, `ExportJobStatus`, `ExportJobPhase`. The deferred working-hours and owners
+payload models are deliberately **not** modelled (D-001) — adding types with no read path would
+invite a component to consume them.
 
 `permission_type`-style dual representation does **not** apply here — `type` (`TenantTypeEnum`,
 1–6, `RETAILER` default) is a plain int on both read and write; no string form exists (contrast
@@ -194,11 +209,13 @@ Query: `page`, `per_page` (snake_case, default 10) plus exactly the three filter
 `isActive` (`1`|`0`). **No `tenantId` filter** — see Scope. Empty filters are omitted from the
 query string.
 
-List row (`Paginated<Tenant>`, from `BaseTenantResource`): `id`, `code`, `type`, `is_active`,
-`email`, `phone`, `image_url`, `name`, `slug`, `created_at`, `updated_at`, `users_count`. Note the
-**list carries `users_count`** (`indexWithCount(): ['users']`, `TenantController.php:76-79`) — a
-column Admins' list does not have an equivalent of; wire it as a sortable-looking but
-**not actually sortable** column (no sort param exists — Constraint #9).
+List row (`Paginated<TenantListItem>`, from `BaseTenantResource`): `id`, `code`, `type`,
+`is_active`, `image_url`, `name`, `slug`, `created_at`, `users_count`. **The list does not carry
+`email`, `phone` or `updated_at`** — `indexSelected()` omits the columns, so the resource emits them
+as `null` on every row (R-001); they are detail-only. Note the **list carries `users_count`**
+(`indexWithCount(): ['users']`, `TenantController.php:76-79`) — a column Admins' list does not have
+an equivalent of; it renders as a plain, **not sortable** column (no sort param exists —
+Constraint #9).
 
 ### Export / import job payloads
 
@@ -319,11 +336,11 @@ endpoint as a generic failure, not a mapped business rule.
 
 | Screen                | States |
 | ---------------------- | ------- |
-| Tenant list             | loading · error + retry · ready: table (identity cell = logo/initials + name + code, type chip, phone, email, active chip, `users_count`, `created_at`, actions) · filtered-empty (search/type/isActive active → clear) · plain empty (→ create when permitted) · out-of-range page recovery · toolbar: export + import + create, each independently gated |
-| Tenant form              | loading (edit) · error + retry · not-found (bad id) · ready: per-locale name tabs, type select, active select, email/phone, image picker (15,360,000-byte preflight), `code` shown only on create · unsaved-changes confirm |
-| Tenant detail            | loading · error + retry · not-found · ready: identity header, contact/type/status/`created_at`/`updated_at`/`users_count` summary, **no** working-hours or owners panel rendered from this response (Constraint #1) — those are separate editor entry points, not inline sections; audit actors never rendered (Constraint #1) |
-| Working-hours editor     | loading only long enough to render 7 fixed day rows (no pre-fill possible — Constraint #1) · a day toggled closed hides/clears its slots · at least one slot required when open · submit is a full-array replace (Constraint #3) · unsaved-changes confirm |
-| Owners editor             | loading the tenant-admins picker (`GET /tenant-admins?tenantId={id}`) · **no admin arrives pre-checked** (Constraint #6) — the operator must know or re-select current owners from context · empty tenant-admins list → disabled submit with explanatory copy · submit is a full-set replace (Constraint #4), including clearing all owners via an empty selection · unsaved-changes confirm |
+| Tenant list             | loading · error + retry · ready: table (identity cell = logo/initials + name, code column, type chip, active chip, `users_count`, `created_at`, actions — **no email or phone column**, R-001) · filtered-empty (search/type/isActive active → clear) · plain empty (→ create when permitted) · out-of-range page recovery · search-field hint noting search also matches email and phone · toolbar: export + import + create, each independently gated |
+| Tenant form              | loading (edit) · error + retry · not-found (bad id) · ready: per-locale name tabs, type select, active select, email/phone, logo picker (15,360,000-byte preflight — **not** the admin avatar's 5,120,000), `code` shown only on create · unsaved-changes confirm |
+| Tenant detail            | loading · error + retry · not-found · ready: identity header, `users_count`/`created_at`/`updated_at` stats, then contact / classification (type, status, slug) / names-by-language cards, **no** working-hours or owners panel or link rendered (FR-036, D-001); phone wrapped in `<bdi dir="ltr">` and each locale name in a `<bdi>` carrying its own `dir`; audit actors never rendered (Constraint #1) |
+| ~~Working-hours editor~~ | **deferred (D-001)** — not built until a read path exists |
+| ~~Owners editor~~         | **deferred (D-001)** — not built until a read path exists |
 | Export button             | phases: `starting` → `polling` → `ready` (download) · `failed` (retry) · `expired` (re-run, no download) · `timeout` (manual re-check) |
 | Import dialog              | file rejected locally before any request · validation job phases as above · defensive preview rendering · dispatch confirmation ("processing in the background") |
 
@@ -345,41 +362,61 @@ endpoint as a generic failure, not a mapped business rule.
 
 ## Shared Building Blocks
 
-Consumes `data-table`, `filter-bar`, `translatable-input`, `entity-select`, `not-found-state`
-(roles.md), and the async-job machinery `export-job.service.ts`, `export-button`, `import-dialog`
-(admins.md). Also the source of `<app-tenant-select>` (plan.md §5.2 — fed by this feature's
-`/tenants/list-dropdown`, consumed by every cross-tenant feature elsewhere in the app). Introduces
-two feature-local components with no shared-block precedent: a **working-hours editor** (7 fixed
-day rows, each with an open/closed toggle and a repeatable from/to slot list) and an **owners
-editor** (a blind multi-select over tenant-admins, per Constraint #6 — cannot be a generic
-`entity-select` with pre-checked values since there is nothing to pre-check against).
+Consumes `data-table`, `filter-bar`, `translatable-input`, `avatar-field`, `not-found-state`
+(roles.md), `type-to-confirm-dialog` (D-002 delete), and the async-job machinery
+`export-job.service.ts`, `export-button`, `import-dialog` (admins.md). Also the source of
+`<app-tenant-select>` (plan.md §5.2 — fed by this feature's `/tenants/list-dropdown`, consumed by
+every cross-tenant feature elsewhere in the app).
+
+**Adds no new shared component (R-004)** — the feature is a clone of the Admins blueprint. It does
+add four *optional, defaulted* inputs to existing shared blocks, each because the block hard-coded
+an admins-only assumption: `avatar-field` takes a `validator` and a `hintKey` (the tenant logo
+ceiling is 15,000 KB, not the avatar's 5,000), `import-dialog` takes `titleKey`/`overrideLabelKey`
+(it said "administrators"), `confirm-dialog` takes `bodyParams` (the flip copy names the record),
+and `filter-bar` takes `searchHint` (search matches columns the tenants list does not show). It also
+adds `type-to-confirm-action.ts` beside the pre-existing `type-to-confirm-dialog`, mirroring
+`confirm-action.ts`. Every default preserves the previous behaviour, and the admins/profile/import
+call sites are unchanged.
+
+The two feature-local components with no shared-block precedent — the **working-hours editor** and
+the **owners editor** — are deferred under D-001.
+
+Feature-local shared code: `tenant-actions.ts` holds the confirmed delete and active-flip flows used
+by both the list and the detail screen, so the dialog copy, the in-flight guard and the toast keys
+cannot drift between them. Payload-to-body conversion lives in `@core/api/request-body.util.ts`,
+shared with Admins.
 
 ## Verification
 
-- `tenants-api.service.spec.ts` — asserts path **and verb** for every method, including: the two
-  sub-resource URLs are `/{action}/{id}` (action before id), not `/{id}/{action}`; `toggle-is-active`
-  is `PUT`; `isActive` serializes as `1`/`0`; `code` is omitted from the update payload even if
-  present on the form model; `owner_ids: []` is sent (not omitted) to support the "clear all owners"
-  case; working-hours submits the full 7-day array; message-only `undefined` results treated as
-  success for update/toggle/working-hours/owners; export carries current list filters; the 0-match
-  export `400` triggers no polling; job status parser accepts `TenantExportJobStatus` name strings.
+- `tenants-api.service.spec.ts` — asserts path **and verb** for every method, including:
+  `toggle-is-active` is `PUT` (not `PATCH`, not `POST`); a logo-carrying update method-spoofs with
+  `POST` + `_method=PUT`; `isActive` serializes as `1`/`0`; `code` is omitted from the update
+  payload even when present on the input; the list sends `per_page` snake_case and the three
+  filters camelCase, omits empty values, and never sends `sortBy`/`sortDirection`; export carries
+  current list filters; the 0-match export `400` surfaces the message with no job; job status
+  parser accepts `TenantExportJobStatus` name strings and rejects int-backed values; import files
+  are rejected client-side before any request.
 - `tenant-list.component.spec.ts` — all list states; three filters (`search`/`type`/`isActive`)
-  URL-derived with page reset; every mutating control gated by its own permission; toggle control
-  not wired to any other status action (there is only one); `users_count` column rendered but not
-  clickable-to-sort.
-- `tenant-form.component.spec.ts` — per-locale name validation; `code` field present only in create
-  mode; image size preflight at 15,360,000 bytes (not Admins' 5,120,000); 422 mapping onto
-  `email`/`phone`/`type`; unsaved-changes reporting.
-- `tenant-detail.component.spec.ts` — confirms no working-hours/owners section renders from the
-  detail payload; links out to the two dedicated editors instead; 404 renders not-found.
-- `working-hours-editor.component.spec.ts` — all 7 days always rendered with no pre-filled state;
-  closing a day clears/hides its slots; at least one slot enforced client-side when open;
-  `H:i`-format submission; full-array payload shape on submit.
-- `owners-editor.component.spec.ts` — tenant-admins list fetched via
-  `GET /tenant-admins?tenantId={id}`; no admin pre-selected; empty selection is a valid submit that
-  clears all owners; submit posts the full selected id set.
-- Export/import specs — carried over verbatim from `admins.md`'s pattern (3 s / 40-poll / terminal-
-  stop / destroy-teardown contract; expired-vs-failed-download both render the expired phase).
+  URL-derived with page reset; every mutating control gated by its own permission; `users_count`
+  column rendered but not sortable; **no email or phone column** (R-001 regression guard); the
+  search hint; typed-name delete dispatch; toggle confirm/dismiss/in-flight/failure; export phases
+  including expired, poll-budget exhaustion and destroy teardown; import dialog copy.
+- `tenant-form.component.spec.ts` — per-locale name validation; `code` present only in create mode;
+  edit pre-filled from `translations` (R-002); logo preflight at the 15,360,000-byte boundary (not
+  Admins' 5,120,000); 422 mapping onto `email`/`phone`/`type`/`{locale}.name`; unsaved-changes
+  reporting.
+- `tenant-detail.component.spec.ts` — renders identity/contact/type/state/count/timestamps, plus
+  the slug and both locale names with per-locale `dir`; 404
+  renders not-found without ending the session; **no working-hours or owners section or link**
+  (FR-036 regression guard); per-permission gating; toggle confirm/dismiss/in-flight/failure;
+  typed-name delete.
+- `type-to-confirm-dialog.component.spec.ts` — the confirm stays disabled on near-matches
+  (trailing space, case mismatch) and dispatches only on an exact match (D-002).
+- `tenants.routes.spec.ts` — all four routes carry `permissionGuard` with the correct key; both
+  form routes carry `unsavedChangesGuard`; the permission allowlist never references
+  `tenants.act-as` or `tenants.cross-tenant` (FR-067).
+- ~~`working-hours-editor.component.spec.ts`~~ / ~~`owners-editor.component.spec.ts`~~ — deferred
+  with their editors under D-001.
 
 ## Known Limitations and Open Questions
 

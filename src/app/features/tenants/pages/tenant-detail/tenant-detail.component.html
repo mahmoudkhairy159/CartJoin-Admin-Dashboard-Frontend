@@ -1,0 +1,236 @@
+@if (status() === 'loading') {
+  <mat-card class="mb-25 tagus-card">
+    <mat-card-content>
+      <app-loading-block [label]="'tenants.detail.loading' | translate" />
+    </mat-card-content>
+  </mat-card>
+} @else if (status() === 'not-found') {
+  <mat-card class="mb-25 tagus-card">
+    <mat-card-content>
+      <app-not-found-state
+        [title]="'tenants.detail.notFound.title' | translate"
+        [description]="'tenants.detail.notFound.description' | translate"
+        [actionLabel]="'tenants.actions.backToList' | translate"
+        (action)="backToList()"
+      />
+    </mat-card-content>
+  </mat-card>
+} @else if (status() === 'error') {
+  <mat-card class="mb-25 tagus-card">
+    <mat-card-content>
+      <app-error-state
+        [title]="'tenants.detail.error.title' | translate"
+        [message]="errorMessage() | translate"
+        [retryLabel]="'actions.retry' | translate"
+        (retry)="reload()"
+      />
+    </mat-card-content>
+  </mat-card>
+} @else if (tenant(); as currentTenant) {
+  <mat-card class="mb-25 tagus-card tenant-detail__hero">
+    <mat-card-content>
+      <div class="tenant-detail__identity">
+        <div class="tenant-detail__person">
+          <span class="tenant-detail__avatar">
+            @if (currentTenant.image_url; as imageUrl) {
+              <img [src]="imageUrl" alt="" />
+            } @else {
+              <span class="tenant-detail__initials" aria-hidden="true">{{ initials() }}</span>
+            }
+          </span>
+
+          <div class="tenant-detail__headline">
+            <h4 class="fw-semibold mb-0">{{ currentTenant.name }}</h4>
+            <p class="muted-color tenant-detail__code mb-0">
+              {{ currentTenant.code ?? ('tenants.detail.emptyCode' | translate) }}
+            </p>
+            <div class="tenant-detail__chips">
+              @if (!canToggleActive()) {
+                <app-status-chip
+                  [value]="currentTenant.is_active"
+                  [labelMap]="activeLabels()"
+                />
+              }
+              <app-status-chip
+                [value]="currentTenant.type"
+                [labelMap]="typeLabels()"
+                variant="neutral"
+              />
+            </div>
+          </div>
+        </div>
+
+        <div class="tenant-detail__actions">
+          <div *appHasPermission="tenantsUpdatePermission" class="tenant-detail__status">
+            <mat-slide-toggle
+              [attr.data-testid]="'toggle-tenant-active-' + currentTenant.id"
+              [checked]="currentTenant.is_active === 1"
+              [disabled]="togglingId() === currentTenant.id"
+              [ariaLabel]="'tenants.actions.toggleActive' | translate"
+              (click)="confirmToggleActive(currentTenant, $event)"
+            />
+            <span class="tenant-detail__status-label" aria-hidden="true">
+              {{ activeStateLabel(currentTenant) }}
+            </span>
+          </div>
+
+          <div class="tenant-detail__actions-group">
+            <app-action-button
+              *appHasPermission="tenantsUpdatePermission"
+              variant="secondary"
+              icon="ri-pencil-line"
+              [testId]="'edit-tenant-' + currentTenant.id"
+              [routerLink]="['/tenants', currentTenant.id, 'edit']"
+            >
+              {{ 'tenants.actions.edit' | translate }}
+            </app-action-button>
+
+            <app-action-button
+              *appHasPermission="tenantsDestroyPermission"
+              variant="danger"
+              icon="ri-delete-bin-line"
+              [testId]="'delete-tenant-' + currentTenant.id"
+              (clicked)="confirmDelete(currentTenant)"
+            >
+              {{ 'tenants.actions.delete' | translate }}
+            </app-action-button>
+          </div>
+        </div>
+      </div>
+    </mat-card-content>
+  </mat-card>
+
+  <div class="row">
+    <div class="col-xxl-4 col-md-4">
+      <mat-card class="mb-25 tagus-card single-stats-box">
+        <div class="d-flex align-items-center">
+          <div class="icon" aria-hidden="true"><i class="ri-group-line"></i></div>
+          <div class="title">
+            <span class="d-block gray-color">
+              {{ 'tenants.detail.fields.usersCount' | translate }}
+            </span>
+            <h3>{{ currentTenant.users_count }}</h3>
+          </div>
+        </div>
+      </mat-card>
+    </div>
+    <div class="col-xxl-4 col-md-4">
+      <mat-card class="mb-25 tagus-card single-stats-box">
+        <div class="d-flex align-items-center">
+          <div class="icon" aria-hidden="true"><i class="ri-calendar-line"></i></div>
+          <div class="title">
+            <span class="d-block gray-color">
+              {{ 'tenants.detail.fields.createdAt' | translate }}
+            </span>
+            <h3>{{ currentTenant.created_at | date: 'mediumDate' }}</h3>
+            <span class="d-block muted-color tenant-detail__stat-note">
+              {{ currentTenant.created_at | date: 'shortTime' }}
+            </span>
+          </div>
+        </div>
+      </mat-card>
+    </div>
+    <div class="col-xxl-4 col-md-4">
+      <mat-card class="mb-25 tagus-card single-stats-box">
+        <div class="d-flex align-items-center">
+          <div class="icon" aria-hidden="true"><i class="ri-refresh-line"></i></div>
+          <div class="title">
+            <span class="d-block gray-color">
+              {{ 'tenants.detail.fields.updatedAt' | translate }}
+            </span>
+            <h3>{{ currentTenant.updated_at | date: 'mediumDate' }}</h3>
+            <span class="d-block muted-color tenant-detail__stat-note">
+              {{ currentTenant.updated_at | date: 'shortTime' }}
+            </span>
+          </div>
+        </div>
+      </mat-card>
+    </div>
+  </div>
+
+  <div class="row">
+    <div class="col-xxl-4 col-md-6">
+      <mat-card class="mb-25 tagus-card">
+        <mat-card-header class="border-bottom">
+          <h5 class="mb-0">{{ 'tenants.detail.contact' | translate }}</h5>
+        </mat-card-header>
+        <mat-card-content>
+          <dl class="tagus-dl">
+            <div>
+              <dt class="fw-semibold">{{ 'tenants.detail.fields.phone' | translate }}</dt>
+              <dd class="gray-color">
+                <a [href]="'tel:' + currentTenant.phone">
+                  <bdi dir="ltr">{{ currentTenant.phone }}</bdi>
+                </a>
+              </dd>
+            </div>
+            <div>
+              <dt class="fw-semibold">{{ 'tenants.detail.fields.email' | translate }}</dt>
+              <dd class="gray-color">
+                @if (currentTenant.email; as email) {
+                  <a [href]="'mailto:' + email">{{ email }}</a>
+                } @else {
+                  {{ 'tenants.detail.emptyValue' | translate }}
+                }
+              </dd>
+            </div>
+            <div>
+              <dt class="fw-semibold">{{ 'tenants.detail.fields.code' | translate }}</dt>
+              <dd class="gray-color">
+                {{ currentTenant.code ?? ('tenants.detail.emptyCode' | translate) }}
+              </dd>
+            </div>
+          </dl>
+        </mat-card-content>
+      </mat-card>
+    </div>
+
+    <div class="col-xxl-4 col-md-6">
+      <mat-card class="mb-25 tagus-card">
+        <mat-card-header class="border-bottom">
+          <h5 class="mb-0">{{ 'tenants.detail.classification' | translate }}</h5>
+        </mat-card-header>
+        <mat-card-content>
+          <dl class="tagus-dl">
+            <div>
+              <dt class="fw-semibold">{{ 'tenants.detail.fields.type' | translate }}</dt>
+              <dd class="gray-color">{{ typeLabel(currentTenant) }}</dd>
+            </div>
+            <div>
+              <dt class="fw-semibold">{{ 'tenants.detail.fields.status' | translate }}</dt>
+              <dd class="gray-color">{{ activeStateLabel(currentTenant) }}</dd>
+            </div>
+            <div>
+              <dt class="fw-semibold">{{ 'tenants.detail.fields.slug' | translate }}</dt>
+              <dd class="gray-color">{{ currentTenant.slug }}</dd>
+            </div>
+          </dl>
+        </mat-card-content>
+      </mat-card>
+    </div>
+
+    <div class="col-xxl-4 col-md-6">
+      <mat-card class="mb-25 tagus-card">
+        <mat-card-header class="border-bottom">
+          <h5 class="mb-0">{{ 'tenants.detail.names' | translate }}</h5>
+        </mat-card-header>
+        <mat-card-content>
+          <dl class="tagus-dl">
+            @for (translation of currentTenant.translations; track translation.locale) {
+              <div>
+                <dt class="fw-semibold">
+                  {{ 'tenants.form.locales.' + translation.locale | translate }}
+                </dt>
+                <dd class="gray-color">
+                  <bdi [attr.dir]="translation.locale === 'ar' ? 'rtl' : 'ltr'">
+                    {{ translation.name }}
+                  </bdi>
+                </dd>
+              </div>
+            }
+          </dl>
+        </mat-card-content>
+      </mat-card>
+    </div>
+  </div>
+}

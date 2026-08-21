@@ -1,0 +1,62 @@
+/**
+ * Turns a write payload into the body `ApiClient` should send.
+ *
+ * Every admin-api write is JSON *unless* it carries a file, in which case the
+ * whole payload has to go as `multipart/form-data`. Both branches live here so
+ * a feature service never re-derives the rule — and so the multipart branch's
+ * two easy mistakes (dropping `undefined` vs `null`, and stringifying a nested
+ * locale bag to `"[object Object]"`) are fixed in one place.
+ */
+export function toRequestBody<TPayload extends object>(payload: TPayload): TPayload | FormData {
+  if (!hasFile(payload)) {
+    const { image: _image, ...jsonPayload } = payload as TPayload & { image?: File };
+    return jsonPayload as TPayload;
+  }
+
+  const formData = new FormData();
+  Object.entries(payload).forEach(([key, value]) => {
+    appendFormValue(formData, key, value);
+  });
+  return formData;
+}
+
+export function isFormData(value: unknown): value is FormData {
+  return value instanceof FormData;
+}
+
+/**
+ * `undefined` means "not submitted" and is omitted; `null` means "clear this
+ * field" and is sent as the empty string Laravel's `ConvertEmptyStringsToNull`
+ * turns back into `null`. Nested objects flatten to Laravel's bracket keys
+ * (`en[name]`, `ar[name]`) — a plain `String(value)` would 422 on the
+ * translatable payloads.
+ */
+function appendFormValue(formData: FormData, key: string, value: unknown): void {
+  if (value === undefined) {
+    return;
+  }
+
+  if (value === null) {
+    formData.append(key, '');
+    return;
+  }
+
+  if (value instanceof File) {
+    formData.append(key, value);
+    return;
+  }
+
+  if (typeof value === 'object' && !Array.isArray(value)) {
+    Object.entries(value as Record<string, unknown>).forEach(([childKey, childValue]) => {
+      appendFormValue(formData, `${key}[${childKey}]`, childValue);
+    });
+    return;
+  }
+
+  formData.append(key, String(value));
+}
+
+/** Only `image` is ever a file on this surface; presigned uploads send an s3 key. */
+function hasFile(payload: object): payload is { image: File } {
+  return 'image' in payload && (payload as { image?: unknown }).image instanceof File;
+}

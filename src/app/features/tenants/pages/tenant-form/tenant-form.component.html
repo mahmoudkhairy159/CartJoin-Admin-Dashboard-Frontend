@@ -1,0 +1,178 @@
+<mat-card class="mb-25 tagus-card">
+  <mat-card-header>
+    <h5 class="mb-0">{{ titleKey() | translate }}</h5>
+  </mat-card-header>
+
+  <mat-card-content>
+    @if (status() === 'loading') {
+      <app-loading-block [label]="'tenants.form.loading' | translate" />
+    } @else if (status() === 'not-found') {
+      <app-not-found-state
+        [title]="'tenants.detail.notFound.title' | translate"
+        [description]="'tenants.detail.notFound.description' | translate"
+        [actionLabel]="'tenants.actions.backToList' | translate"
+        (action)="backToList()"
+      />
+    } @else if (status() === 'error') {
+      <app-error-state
+        [title]="'tenants.form.error.title' | translate"
+        [message]="loadError() | translate"
+        [retryLabel]="'actions.retry' | translate"
+        (retry)="reload()"
+      />
+    } @else {
+      <form class="tenant-form__form" [formGroup]="form" (ngSubmit)="submit()">
+        @if (formError(); as summary) {
+          <p class="tenant-form__summary" role="alert">{{ summary | translate }}</p>
+        }
+
+        <app-avatar-field
+          [currentImageUrl]="currentImageUrl()"
+          [displayName]="form.controls.en.controls.name.value"
+          [disabled]="busy()"
+          [validator]="validateTenantLogo"
+          hintKey="tenants.logo.hint"
+          (fileChange)="onLogoFile($event)"
+          (validationChange)="onLogoValidation($event)"
+        />
+
+        <app-translatable-input
+          [form]="form"
+          [locales]="locales()"
+          [fields]="nameFields()"
+        />
+
+        <div class="row">
+          @if (isCreateMode()) {
+            <div class="col-lg-6 col-md-6">
+              <div class="tagus-form-group" data-testid="tenant-code">
+                <label class="d-block mb-12 fw-semibold gray-color" for="tenant-code-input">
+                  {{ 'tenants.form.fields.code' | translate }}
+                </label>
+                <mat-form-field appearance="fill">
+                  <i class="ri-barcode-line" aria-hidden="true"></i>
+                  <mat-label>{{ 'tenants.form.fields.code' | translate }}</mat-label>
+                  <input
+                    id="tenant-code-input"
+                    matInput
+                    formControlName="code"
+                    autocomplete="off"
+                  />
+                  @if (controlError('code'); as error) {
+                    <mat-error>{{ error | translate }}</mat-error>
+                  }
+                </mat-form-field>
+              </div>
+            </div>
+          }
+
+          <div class="col-lg-6 col-md-6">
+            <div class="tagus-form-group without-icon">
+              <label class="d-block mb-12 fw-semibold gray-color" for="tenant-type">
+                {{ 'tenants.form.fields.type' | translate }} <span>*</span>
+              </label>
+              <mat-form-field appearance="fill">
+                <mat-label>{{ 'tenants.form.fields.type' | translate }}</mat-label>
+                <mat-select id="tenant-type" formControlName="type">
+                  @for (option of typeOptions(); track option.value) {
+                    <mat-option [value]="option.value">{{ option.label }}</mat-option>
+                  }
+                </mat-select>
+                @if (controlError('type'); as error) {
+                  <mat-error>{{ error | translate }}</mat-error>
+                }
+              </mat-form-field>
+            </div>
+          </div>
+
+          <div class="col-lg-6 col-md-6">
+            <div class="tagus-form-group without-icon">
+              <label class="d-block mb-12 fw-semibold gray-color" for="tenant-active">
+                {{ 'tenants.form.fields.active' | translate }} <span>*</span>
+              </label>
+              <mat-form-field appearance="fill">
+                <mat-label>{{ 'tenants.form.fields.active' | translate }}</mat-label>
+                <mat-select id="tenant-active" formControlName="is_active">
+                  <mat-option [value]="1">{{ 'tenants.status.active' | translate }}</mat-option>
+                  <mat-option [value]="0">{{
+                    'tenants.status.inactive' | translate
+                  }}</mat-option>
+                </mat-select>
+                @if (controlError('is_active'); as error) {
+                  <mat-error>{{ error | translate }}</mat-error>
+                }
+              </mat-form-field>
+            </div>
+          </div>
+
+          <div class="col-lg-6 col-md-6">
+            <div class="tagus-form-group">
+              <label class="d-block mb-12 fw-semibold gray-color" for="tenant-phone">
+                {{ 'tenants.form.fields.phone' | translate }} <span>*</span>
+              </label>
+              <mat-form-field appearance="fill">
+                <i class="ri-phone-line" aria-hidden="true"></i>
+                <mat-label>{{ 'tenants.form.fields.phone' | translate }}</mat-label>
+                <input
+                  id="tenant-phone"
+                  matInput
+                  type="tel"
+                  formControlName="phone"
+                  autocomplete="tel"
+                  [placeholder]="'tenants.form.placeholders.phone' | translate"
+                />
+                @if (controlError('phone'); as error) {
+                  <mat-error>{{ error | translate }}</mat-error>
+                }
+              </mat-form-field>
+            </div>
+          </div>
+
+          <div class="col-lg-6 col-md-6">
+            <div class="tagus-form-group">
+              <label class="d-block mb-12 fw-semibold gray-color" for="tenant-email">
+                {{ 'tenants.form.fields.email' | translate }}
+              </label>
+              <mat-form-field appearance="fill">
+                <i class="ri-mail-line" aria-hidden="true"></i>
+                <mat-label>{{ 'tenants.form.fields.email' | translate }}</mat-label>
+                <input
+                  id="tenant-email"
+                  matInput
+                  type="email"
+                  formControlName="email"
+                  autocomplete="email"
+                  [placeholder]="'tenants.form.placeholders.email' | translate"
+                />
+                @if (controlError('email'); as error) {
+                  <mat-error>{{ error | translate }}</mat-error>
+                }
+              </mat-form-field>
+            </div>
+          </div>
+        </div>
+
+        <div class="d-flex flex-wrap tenant-form__actions">
+          <button
+            mat-flat-button
+            class="tagus"
+            type="submit"
+            [disabled]="busy()"
+            [attr.aria-busy]="busy()"
+          >
+            {{ (busy() ? 'tenants.form.submitting' : submitLabelKey()) | translate }}
+          </button>
+          <button
+            mat-flat-button
+            class="gray"
+            type="button"
+            [disabled]="busy()"
+            (click)="backToList()"
+          >
+            {{ 'tenants.actions.cancel' | translate }}
+          </button>
+        </div>
+      </form>
+    }
+  </mat-card-content>
+</mat-card>

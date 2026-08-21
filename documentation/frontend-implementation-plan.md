@@ -1349,6 +1349,10 @@ keyboard-only navigation.
 | #          | Question                                                                                                         | Blocks  |
 | ---------- | ---------------------------------------------------------------------------------------------------------------- | ------- |
 | **OPEN-7** | Which ThemeForest license variant was purchased, and will this repo be public? Determines what may be committed. | Phase 0 |
+| **OPEN-11** | *(Tenants, spec 003 — was D-001)* No admin-api read path for a tenant's working hours or owners: `TenantController::showWith()` returns `[]`, so `working_hours`/`owners` never serialize. The two editors are deferred until the backend eager-loads them (or adds dedicated GET routes) and adds an owner flag to the administrator record. | Tenants stories 4–5 |
+| **OPEN-12** | *(Tenants, spec 003 — was D-002)* Tenant deletion has no dependent-record check on the backend; cascades only `working_hours`. Client mitigates with a typed-name confirmation stating no safeguard applies; backend should add the check. | None (mitigated) |
+| **OPEN-13** | *(Tenants, spec 003 — was spec OPEN-5)* The tenant list's `indexSelected()` omits `email`/`phone`/`updated_at` while `BaseTenantResource` still emits them — three permanently-null fields on every row. Add the columns to `indexSelected()` or stop advertising them. | None (frontend ships without the columns) |
+| **OPEN-14** | *(Tenants, spec 003 — was spec OPEN-4, dormant)* Trading-hours range validation: `UpdateWorkingHoursRequest` checks `H:i` format and presence but not `from < to` or non-overlapping slots. Reopens with OPEN-11. | Tenants story 4 |
 
 ### 14.4 Risks
 

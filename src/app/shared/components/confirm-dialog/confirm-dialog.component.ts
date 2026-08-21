@@ -12,6 +12,8 @@ import { TranslatePipe } from '@ngx-translate/core';
 export interface ConfirmDialogData {
   title: string;
   body: string;
+  /** Interpolation params for the body key, when the copy names a record ({{name}}…). */
+  bodyParams?: Record<string, unknown>;
   confirmLabel?: string;
   cancelLabel?: string;
   destructive?: boolean;
@@ -43,12 +45,12 @@ export interface ConfirmDialogData {
       </div>
 
       <div mat-dialog-content>
-        <p class="mb-0">{{ data.body | translate }}</p>
+        <p class="mb-0">{{ data.body | translate: data.bodyParams }}</p>
       </div>
 
       <mat-dialog-actions align="end">
         <button mat-flat-button class="gray" type="button" (click)="close(false)">
-          {{ data.cancelLabel ?? 'dialog.cancel' | translate }}
+          {{ (data.cancelLabel ?? 'dialog.cancel') | translate }}
         </button>
         <button
           mat-flat-button
@@ -57,7 +59,7 @@ export interface ConfirmDialogData {
           type="button"
           (click)="close(true)"
         >
-          {{ data.confirmLabel ?? 'dialog.confirm' | translate }}
+          {{ (data.confirmLabel ?? 'dialog.confirm') | translate }}
         </button>
       </mat-dialog-actions>
     </div>

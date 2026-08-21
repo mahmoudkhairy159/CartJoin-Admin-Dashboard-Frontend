@@ -5,6 +5,7 @@ import { Observable } from 'rxjs';
 import { ApiClient } from '@core/api/api-client.service';
 import { CrudApiService } from '@core/api/crud-api.service';
 import { QueryParamValue, toQueryParams } from '@core/api/query-params.util';
+import { isFormData, toRequestBody } from '@core/api/request-body.util';
 import { Paginated } from '@core/models/paginated.model';
 import { Administrator, AdministratorListItem } from '@domain/models/admin.model';
 import { ExportJobDispatch } from '@domain/models/export-job.model';
@@ -147,32 +148,6 @@ function toUpdateRequestPayload(
   return requestPayload;
 }
 
-function toRequestBody<TPayload extends object>(payload: TPayload): TPayload | FormData {
-  if (!hasImage(payload)) {
-    const { image: _image, ...jsonPayload } = payload as TPayload & { image?: File };
-    return jsonPayload as TPayload;
-  }
-
-  const formData = new FormData();
-  Object.entries(payload).forEach(([key, value]) => {
-    appendFormValue(formData, key, value);
-  });
-  return formData;
-}
-
-function appendFormValue(formData: FormData, key: string, value: unknown): void {
-  if (value === undefined) {
-    return;
-  }
-
-  if (value === null) {
-    formData.append(key, '');
-    return;
-  }
-
-  formData.append(key, value instanceof File ? value : String(value));
-}
-
 function isAdminCreatePayload(payload: Partial<Administrator>): payload is AdminCreatePayload {
   return (
     typeof payload.name === 'string' &&
@@ -181,14 +156,6 @@ function isAdminCreatePayload(payload: Partial<Administrator>): payload is Admin
     typeof (payload as Partial<AdminCreatePayload>).password === 'string' &&
     typeof (payload as Partial<AdminCreatePayload>).password_confirmation === 'string'
   );
-}
-
-function isFormData(value: unknown): value is FormData {
-  return value instanceof FormData;
-}
-
-function hasImage(payload: object): payload is { image: File } {
-  return 'image' in payload && (payload as { image?: unknown }).image instanceof File;
 }
 
 function hasText(value: string | null | undefined): boolean {

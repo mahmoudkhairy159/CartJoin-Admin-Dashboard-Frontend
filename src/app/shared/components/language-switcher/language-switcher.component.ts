@@ -42,15 +42,16 @@ import { APP_LANGUAGES, AppLanguage, I18nService } from '@core/i18n/i18n.service
             <li>
               <button
                 type="button"
-                class="d-flex align-items-center border-none"
-                [attr.lang]="language"
+                class="border-none"
                 [attr.aria-current]="i18n.language() === language ? 'true' : null"
                 (click)="i18n.use(language)"
               >
-                @if (i18n.language() === language) {
-                  <i class="ri-check-line" aria-hidden="true"></i>
-                }
-                {{ label(language) | translate }}
+                <i class="ri-check-line" aria-hidden="true"></i>
+                <!-- Each endonym is written in its own script, so it carries its
+                     own lang and dir rather than inheriting the page's. -->
+                <bdi [attr.lang]="language" [attr.dir]="language === 'ar' ? 'rtl' : 'ltr'">
+                  {{ label(language) | translate }}
+                </bdi>
               </button>
             </li>
           }
@@ -73,22 +74,10 @@ import { APP_LANGUAGES, AppLanguage, I18nService } from '@core/i18n/i18n.service
     }
   `,
   styles: `
-    /* The check sits in the slot Tagus reserves for the flag image. These
-       selectors still match inside the menu overlay because the markup is
-       declared in this template (emulated encapsulation attributes). */
-    .language-menu-dropdown li {
-      position: relative;
-    }
-
-    .language-menu-dropdown button i {
-      position: absolute;
-      inset-inline-start: 13px;
-      inset-block-start: 50%;
-      transform: translateY(-50%);
-      color: var(--heraBlueColor);
-      font-size: 16px;
-      line-height: 1;
-    }
+    /* The menu variant renders in the CDK overlay, outside this component's
+       DOM, so its rules cannot live here — emulated encapsulation would scope
+       them to a panel element this component does not own. They are in
+       styles/_overlays.scss. */
 
     /* One segmented control rather than two loose outlined chips: the choices
        are mutually exclusive, so they read better as segments of a single

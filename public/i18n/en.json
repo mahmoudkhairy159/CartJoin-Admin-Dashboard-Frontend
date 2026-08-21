@@ -122,6 +122,8 @@
     "administration": "Administration",
     "roles": "Roles",
     "admins": "Admins",
+    "tenancy": "Tenancy",
+    "tenants": "Tenants",
     "footer": "Wardlin Admin",
     "language": "Language",
     "search": "Search",
@@ -473,6 +475,138 @@
       }
     },
     "title": "Admins"
+  },
+  "tenants": {
+    "actions": {
+      "backToList": "Back to tenants",
+      "cancel": "Cancel",
+      "create": "Create tenant",
+      "delete": "Delete",
+      "edit": "Edit",
+      "save": "Save tenant",
+      "toggleActive": "Active state",
+      "update": "Update tenant",
+      "view": "View"
+    },
+    "delete": {
+      "prompt": "This deletion is irreversible, and no safeguard applies to this tenant's users, branches or administrators. Type the tenant's name to confirm.",
+      "success": "Tenant deleted.",
+      "title": "Delete tenant?"
+    },
+    "detail": {
+      "classification": "Classification",
+      "contact": "Contact details",
+      "emptyCode": "No code",
+      "emptyValue": "Not recorded",
+      "error": {
+        "title": "Unable to load tenant"
+      },
+      "fields": {
+        "code": "Code",
+        "createdAt": "Created at",
+        "email": "Email",
+        "phone": "Phone",
+        "slug": "Slug",
+        "status": "Status",
+        "type": "Type",
+        "updatedAt": "Updated at",
+        "usersCount": "Users"
+      },
+      "loading": "Loading tenant…",
+      "names": "Names by language",
+      "notFound": {
+        "description": "This tenant no longer exists or the address is incorrect.",
+        "title": "Tenant not found"
+      },
+      "title": "Tenant details"
+    },
+    "filters": {
+      "active": "Active state",
+      "searchHint": "Search also matches email and phone.",
+      "type": "Type"
+    },
+    "form": {
+      "created": "Tenant created.",
+      "createTitle": "Create tenant",
+      "editTitle": "Edit tenant",
+      "error": {
+        "title": "Unable to load tenant form"
+      },
+      "fields": {
+        "active": "Active",
+        "code": "Code",
+        "email": "Email",
+        "name": "Name",
+        "phone": "Phone",
+        "type": "Type"
+      },
+      "loading": "Loading tenant form…",
+      "locales": {
+        "ar": "Arabic",
+        "en": "English"
+      },
+      "placeholders": {
+        "email": "Enter email address",
+        "phone": "Enter phone with country code"
+      },
+      "submitting": "Saving…",
+      "updated": "Tenant updated."
+    },
+    "import": {
+      "overrideLabel": "Update existing tenants",
+      "title": "Import tenants"
+    },
+    "list": {
+      "actions": "Tenant actions",
+      "actionsFor": "Actions for {{name}}",
+      "columns": {
+        "active": "Active",
+        "code": "Code",
+        "createdAt": "Created at",
+        "identity": "Tenant",
+        "type": "Type",
+        "usersCount": "Users"
+      },
+      "empty": {
+        "description": "Create the first tenant to start onboarding storefronts.",
+        "title": "No tenants yet"
+      },
+      "error": {
+        "title": "Unable to load tenants"
+      },
+      "filteredEmpty": {
+        "action": "Clear filters",
+        "description": "No tenant matches the current filters.",
+        "title": "No matching tenants"
+      },
+      "loading": "Loading tenants…",
+      "title": "Tenants"
+    },
+    "logo": {
+      "hint": "JPG, PNG or SVG, up to 15 MB",
+      "invalidType": "Logo must be jpeg, png, jpg or svg.",
+      "tooLarge": "Logo must be 15 MB or smaller."
+    },
+    "status": {
+      "active": "Active",
+      "inactive": "Inactive"
+    },
+    "statusActions": {
+      "toggle": {
+        "body": "{{name}} will become {{state}} if the platform allows it.",
+        "success": "Tenant active state updated.",
+        "title": "Change active state?"
+      }
+    },
+    "title": "Tenants",
+    "type": {
+      "DROPSHIPPER": "Dropshipper",
+      "FRANCHISE": "Franchise",
+      "MANUFACTURER": "Manufacturer",
+      "RETAILER": "Retailer",
+      "SERVICE_PROVIDER": "Service provider",
+      "WHOLESALER": "Wholesaler"
+    }
   },
   "table": {
     "columns": {

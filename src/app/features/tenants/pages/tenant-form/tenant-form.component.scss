@@ -1,0 +1,16 @@
+.tenant-form__form {
+  display: grid;
+  gap: 25px;
+}
+
+/* Tagus ships no form-level error row; composed from the danger token the
+   way the shared entity-select renders its field error. */
+.tenant-form__summary {
+  margin: 0;
+  color: var(--dangerColor);
+  font-size: 13px;
+}
+
+.tenant-form__actions {
+  gap: 10px;
+}

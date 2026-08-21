@@ -1,6 +1,7 @@
 import { NavItem } from '@core/models/nav-item.model';
 import { ADMIN_PERMISSIONS } from '@features/admins/admins.permissions';
 import { ROLE_PERMISSIONS } from '@features/roles/roles.permissions';
+import { TENANT_PERMISSIONS } from '@features/tenants/tenants.permissions';
 
 const MAIN_SECTION = 'nav.sections.main';
 
@@ -28,6 +29,19 @@ export const NAV_ITEMS: readonly NavItem[] = [
         icon: 'ri-admin-line',
         route: '/admins',
         permission: ADMIN_PERMISSIONS.show,
+      },
+    ],
+  },
+  {
+    label: 'nav.tenancy',
+    icon: 'ri-building-line',
+    section: MAIN_SECTION,
+    children: [
+      {
+        label: 'nav.tenants',
+        icon: 'ri-store-2-line',
+        route: '/tenants',
+        permission: TENANT_PERMISSIONS.show,
       },
     ],
   },

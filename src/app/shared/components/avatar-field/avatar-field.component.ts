@@ -13,6 +13,9 @@ import { TranslatePipe } from '@ngx-translate/core';
 import { personInitials } from '@shared/utils/person-initials';
 import { ADMIN_AVATAR_TYPES, validateAdminAvatar } from '@shared/validators/admin-auth.validators';
 
+/** Rejects a file before an upload is attempted; returns an i18n key or `null`. */
+export type AvatarFileValidator = (file: File) => string | null;
+
 /**
  * Avatar picker for the profile form.
  *
@@ -62,7 +65,7 @@ import { ADMIN_AVATAR_TYPES, validateAdminAvatar } from '@shared/validators/admi
 
           <i class="ri-image-add-line" aria-hidden="true"></i>
           <p class="avatar-field__prompt">{{ 'profile.avatar.prompt' | translate }}</p>
-          <p class="avatar-field__hint">{{ 'profile.avatar.hint' | translate }}</p>
+          <p class="avatar-field__hint">{{ hintKey() | translate }}</p>
         </div>
 
         @if (selected(); as file) {
@@ -253,8 +256,17 @@ export class AvatarFieldComponent {
   private readonly destroyRef = inject(DestroyRef);
 
   readonly currentImageUrl = input<string | null>(null);
-  readonly displayName = input<string>('');
+  readonly displayName = input('');
   readonly disabled = input<boolean>(false);
+  /**
+   * The client-side file checks to run. Defaults to the admin avatar rules;
+   * resources with a different ceiling (the tenant logo allows 15,000 KB
+   * where the avatar allows 5,000 KB) pass their own validator so the limit
+   * can never be silently inherited from the wrong feature.
+   */
+  readonly validator = input<AvatarFileValidator>(validateAdminAvatar);
+  /** i18n key for the hint under the drop zone. */
+  readonly hintKey = input('profile.avatar.hint');
 
   /** Emits the validated file, or `null` when the choice is cleared. */
   readonly fileChange = output<File | null>();
@@ -329,7 +341,7 @@ export class AvatarFieldComponent {
       return;
     }
 
-    const failure = validateAdminAvatar(file);
+    const failure = this.validator()(file);
     if (failure) {
       this.selected.set(null);
       this.error.set(failure);

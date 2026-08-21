@@ -12,9 +12,9 @@
 
 ### User Story 1 — Find and review the tenants on the platform (Priority: P1)
 
-A platform operator opens **Tenancy → Tenants** and sees every storefront business the marketplace hosts. Each row shows the tenant's logo (or its initials when no logo exists), its name, its short code, its business type, its phone and email, whether it is currently active, how many users belong to it, and when it was created.
+A platform operator opens **Tenancy → Tenants** and sees every storefront business the marketplace hosts. Each row shows the tenant's logo (or its initials when no logo exists), its name, its short code, its business type, whether it is currently active, how many users belong to it, and when it was created. Contact details live on the tenant's detail screen, because the platform does not return them with the list (**R-001**).
 
-The operator narrows the list three ways — a free-text search that matches name, code, email or phone; a business-type selector; and an active/inactive selector. Every chosen filter is reflected in the page address, so a filtered view survives a reload and can be pasted to a colleague. Paging is done by the platform: the operator only ever receives the page they are looking at.
+The operator narrows the list three ways — a free-text search that matches name, code, email or phone; a business-type selector; and an active/inactive selector. Search still matches on email and phone even though neither is a visible column, so a tenant can be found by an address the list does not display. Every chosen filter is reflected in the page address, so a filtered view survives a reload and can be pasted to a colleague. Paging is done by the platform: the operator only ever receives the page they are looking at.
 
 From any row the operator can open that tenant's detail screen, which presents the same identity and contact information in a readable summary alongside the actions their own grant permits.
 
@@ -24,7 +24,7 @@ From any row the operator can open that tenant's detail screen, which presents t
 
 **Acceptance Scenarios**:
 
-1. **Given** an operator permitted to view tenants, **When** they open the Tenants list, **Then** they see one server-supplied page of tenants showing identity, code, type, phone, email, active state, user count and creation date.
+1. **Given** an operator permitted to view tenants, **When** they open the Tenants list, **Then** they see one server-supplied page of tenants showing identity, code, type, active state, user count and creation date. Phone and email are not columns on this screen (**R-001**); they appear on the detail screen.
 2. **Given** the Tenants list, **When** the operator types a search term, **Then** the list re-queries the platform and shows only tenants whose name, code, email or phone matches, and the term appears in the page address.
 3. **Given** the Tenants list, **When** the operator selects a business type and an active state, **Then** both filters are applied together by the platform and both appear in the page address.
 4. **Given** a filtered list, **When** the operator reloads the browser, **Then** the same filters are applied and the same results are shown.
@@ -181,15 +181,15 @@ An operator only ever sees the parts of Tenancy their own grant covers. The **Te
 - **FR-009**: All active filters and the current page MUST be held in the page address so a filtered view survives a reload and can be shared.
 - **FR-010**: Changing any filter MUST reset the view to the first page.
 - **FR-011**: Empty filter values MUST be omitted from the request rather than sent as blanks.
-- **FR-012**: The list MUST present, per tenant: a logo or initials placeholder, name, short code, business type, phone, email, active state, user count, and creation date.
+- **FR-012**: The list MUST present, per tenant: a logo or initials placeholder, name, short code, business type, active state, user count, and creation date. It MUST NOT present phone or email columns, because the platform's list query never selects those columns and returns them as empty on every row (**R-001**); both are shown on the detail screen instead.
 - **FR-013**: No list column may be presented as sortable, because the platform accepts no sort instruction (see **A-001**).
-- **FR-014**: Phone numbers MUST render left-to-right regardless of the surrounding reading direction.
+- **FR-014**: Phone numbers MUST render left-to-right regardless of the surrounding reading direction, on the detail screen where they are shown.
 - **FR-015**: Business type and active state MUST be rendered from the platform's own defined value sets with translated labels, never from values written by hand.
 - **FR-016**: List results MUST NOT be retained across navigations and MUST be re-fetched after any change to a tenant.
 
 **Tenant detail**
 
-- **FR-017**: The detail screen MUST present the tenant's identity, contact details, business type, active state, user count, and creation and update dates.
+- **FR-017**: The detail screen MUST present the tenant's identity, contact details, business type, active state, slug, its name in each supported language, user count, and creation and update dates.
 - **FR-018**: The detail screen MUST NOT render a trading-hours panel, an owners panel, or audit attribution, because the platform does not supply them (see **A-002**).
 - **FR-019**: The detail screen MUST offer entry points to the edit form, the state switch, and deletion, each subject to its permission.
 
@@ -314,5 +314,6 @@ An operator only ever sees the parts of Tenancy their own grant covers. The **Te
 
 ## Open Items
 
-- **OPEN-3 — Submitting an update that carries a logo.** The platform declares the tenant update as a verb whose body cannot carry a file upload in the platform's framework. The submission mechanism for an update that includes a logo must be resolved during planning and recorded explicitly; the update must not silently fall back to sending a plain body without the image. This is the same unresolved point as the administration slice's OPEN-2 and should be resolved once for both.
+- **OPEN-3 — Submitting an update that carries a logo.** ***Closed 2026-08-21 by research finding R-003.*** The application's shared write layer already implements method spoofing for exactly this case, and the administration slice already uses it. The tenant update reuses it unchanged; no new mechanism is needed.
+- **OPEN-5 — The tenant list returns no contact details.** *(raised 2026-08-21 by research finding R-001)* The platform's list query selects only identifier, code, image, type, active state and creation date, yet its list representation still emits `email`, `phone` and `updated_at` — so all three arrive empty on every row. FR-012 and FR-014 were amended to drop the phone and email columns and show them on the detail screen instead. Recommend the platform either select those columns for the list or stop advertising fields it never fills. Non-blocking; search still matches on both fields server-side.
 - **OPEN-4 — Trading-hours range validation.** *(dormant — reopens with **D-001**)* The platform validates that each trading-hours time value is well-formed but does not check that a range's start precedes its end, nor that ranges within a day do not overlap. Not actionable while the trading-hours editor is out of scope; recorded here so it is not rediscovered when User Story 4 returns. Both checks should be raised with the platform team alongside the **D-001** read-path request.

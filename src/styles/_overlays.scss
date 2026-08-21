@@ -1,0 +1,189 @@
+// Styles for panels the CDK renders in the overlay container rather than
+// inside the component that owns them. They lived in `filter-bar.component.ts`
+// behind `::ng-deep`, which is exactly the smell this file removes: the markup
+// is never in the component's DOM, so the rules were global already — they just
+// counted against the component's style budget and pretended to be scoped.
+//
+// Keep every rule prefixed with the panel's own `panelClass`, so it can only
+// reach the overlay it was written for.
+
+// ---------------------------------------------------------------------------
+// Filter bar popover (`<mat-menu class="filter-bar-menu">`)
+// ---------------------------------------------------------------------------
+
+// Compact the selects to the toolbar family's 41px, matching the pill that
+// opens the popover.
+.filter-bar-menu {
+    .tagus-form-group {
+        .mat-mdc-text-field-wrapper {
+            border-radius: 8px;
+            background-color: var(--whiteColor);
+            min-height: 41px;
+        }
+
+        .mat-mdc-form-field-infix {
+            min-height: 41px;
+            padding: {
+                top: 10px;
+                bottom: 10px;
+            };
+        }
+
+        .mat-mdc-select-value,
+        .mat-mdc-select-placeholder {
+            font-size: 14px;
+        }
+    }
+
+    // Tagus reserves a 60px gutter on the icon side of every form group, and
+    // `.without-icon` hands it back — to 15px in LTR but to 0 in RTL
+    // (_form.scss). These selects carry no icon and no label, so in Arabic the
+    // arrow ends up flush against the border. One logical rule restores a
+    // symmetric inset in both directions.
+    .filter-bar__control.tagus-form-group.without-icon .mat-mdc-text-field-wrapper {
+        padding-inline: 15px;
+    }
+
+    // The `fill` appearance lifts the arrow 8px to clear a floating label.
+    // These selects have no label and a compact infix, so it just rides high.
+    .mat-mdc-select-arrow-wrapper {
+        --mat-select-arrow-transform: none;
+        height: auto;
+        align-self: center;
+        margin-inline-start: 8px;
+    }
+
+    // Arrow colour rides a custom property rather than three competing colour
+    // rules: the open state sets it on the select, which is nearer than the
+    // theme's value on the panel, so the accent wins by inheritance instead of
+    // by a specificity fight with the dark-theme override.
+    .mat-select-open {
+        --filter-bar-arrow-color: var(--heraBlueColor);
+    }
+
+    // MDC draws a solid triangle; the pill that opens this popover uses
+    // ri-arrow-down-s-line. Draw that chevron instead so the control matches
+    // its own trigger, and let Material's existing 180deg open-state rotation
+    // carry it. Borders stay physical — a down chevron is a down chevron in
+    // either direction, and logical ones would point it sideways in RTL.
+    .mat-mdc-select-arrow {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 12px;
+        height: 12px;
+        color: var(--filter-bar-arrow-color, var(--paragraphColor));
+        // Not var(--transition): .5s on all properties reads as lag here.
+        transition: transform .2s ease, color .2s ease;
+
+        svg {
+            display: none;
+        }
+
+        &::after {
+            content: '';
+            width: 7px;
+            height: 7px;
+            margin-top: -3px;
+            border-right: 2px solid currentColor;
+            border-bottom: 2px solid currentColor;
+            border-radius: 1px;
+            transform: rotate(45deg);
+        }
+    }
+}
+
+body.dark-theme {
+    .filter-bar-menu {
+        --filter-bar-arrow-color: #a9a9c8;
+
+        .tagus-form-group .mat-mdc-text-field-wrapper {
+            background-color: #1e2227;
+            border-color: rgba(255, 255, 255, .15);
+        }
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .filter-bar-menu .mat-mdc-select-arrow {
+        transition: none;
+    }
+}
+
+// ---------------------------------------------------------------------------
+// Language switcher menu (`<mat-menu class="language-menu-dropdown">`)
+// ---------------------------------------------------------------------------
+//
+// The base panel (width, radius, shadow, row padding, hover) comes from Tagus
+// in styles.scss, including its RTL and dark-theme blocks. What Tagus cannot
+// supply is the selected row: its menu marks the active language with a flag
+// image, and flags are demo assets we do not ship — and a flag is a country,
+// not a language. The active row is marked with a check in that same slot plus
+// the app's accent, so "which language am I in" is legible without colour
+// alone carrying it.
+//
+// These rules are global rather than component-scoped because the panel is
+// rendered by MatMenu into the CDK overlay: a component style would compile to
+// `.language-menu-dropdown[_ngcontent-…]` and never match.
+.language-menu-dropdown.mat-mdc-menu-panel.mat-mdc-menu-panel {
+    width: auto;
+    min-width: 168px;
+
+    ul li {
+        position: relative;
+    }
+
+    ul li button {
+        // Tagus sets the flag gutter physically and re-flips it in its RTL
+        // block; one logical pair covers both directions.
+        padding: {
+            block: 9px;
+            inline: 42px 14px;
+        };
+        border-radius: 6px;
+        // The row is a flex line so the endonym's own bdi cannot drag the
+        // check out of its gutter.
+        display: flex;
+        align-items: center;
+
+        // Reserved for the check: always present so rows never shift by a few
+        // pixels as the selection moves between them.
+        i {
+            position: absolute;
+            inset-inline-start: 14px;
+            inset-block-start: 50%;
+            transform: translateY(-50%);
+            color: var(--heraBlueColor);
+            font-size: 16px;
+            line-height: 1;
+            opacity: 0;
+        }
+
+        &[aria-current='true'] {
+            color: var(--heraBlueColor);
+            font-weight: 600;
+            background-color: rgba(117, 127, 239, .08);
+
+            i {
+                opacity: 1;
+            }
+        }
+    }
+
+    .mat-mdc-menu-content {
+        padding: 8px;
+    }
+}
+
+body.dark-theme {
+    .language-menu-dropdown.mat-mdc-menu-panel.mat-mdc-menu-panel ul li button {
+        &[aria-current='true'] {
+            color: var(--whiteColor);
+            background-color: var(--heraBlueColor);
+
+            i {
+                color: var(--whiteColor);
+            }
+        }
+    }
+}

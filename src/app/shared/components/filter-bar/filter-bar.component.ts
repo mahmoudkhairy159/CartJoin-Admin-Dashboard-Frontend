@@ -48,6 +48,8 @@ export class FilterBarViewOptionsDirective {
   readonly menu = inject(MatMenu);
 }
 
+let nextFilterBarId = 0;
+
 /**
  * List toolbar: pill-shaped triggers on the left (surface background, 1px
  * border, small icon + label) and a bordered search box on the right. All
@@ -124,11 +126,17 @@ export class FilterBarViewOptionsDirective {
         <!-- Projected mat-menu (display: none) triggered by the View options pill. -->
         <ng-content select="[filterBarViewOptions]" />
 
-        <form class="filter-bar__search" role="search" (submit)="$event.preventDefault()">
+        <form
+          class="filter-bar__search"
+          [class.has-hint]="searchHint()"
+          role="search"
+          (submit)="$event.preventDefault()"
+        >
           <input
             class="filter-bar__search-input d-block"
             type="search"
             [attr.aria-label]="searchLabel() | translate"
+            [attr.aria-describedby]="searchHint() ? searchHintId : null"
             [placeholder]="searchLabel() | translate"
             [value]="query()['search'] ?? ''"
             (input)="onSearch(inputValue($event))"
@@ -140,6 +148,17 @@ export class FilterBarViewOptionsDirective {
           >
             <i class="ri-search-line" aria-hidden="true"></i>
           </button>
+          @if (searchHint(); as hint) {
+            <!-- Sighted hover affordance only; the input's aria-describedby
+                 already carries the same text, so this stays out of the a11y
+                 tree instead of announcing it a second time. -->
+            <span class="filter-bar__search-hint-icon" aria-hidden="true" [attr.title]="hint | translate">
+              <i class="ri-information-line"></i>
+            </span>
+            <p class="filter-bar__search-hint" [attr.id]="searchHintId">
+              {{ hint | translate }}
+            </p>
+          }
         </form>
       </div>
 
@@ -299,6 +318,22 @@ export class FilterBarViewOptionsDirective {
       margin-inline-start: auto;
     }
 
+    .filter-bar__search.has-hint .filter-bar__search-input {
+      padding-inline-end: 38px;
+    }
+
+    .filter-bar__search-hint {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      margin: -1px;
+      padding: 0;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
+    }
+
     .filter-bar__search-input {
       width: 100%;
       height: 41px;
@@ -339,6 +374,28 @@ export class FilterBarViewOptionsDirective {
 
     .filter-bar__search-icon:hover {
       color: var(--blackColor);
+    }
+
+    .filter-bar__search-hint-icon {
+      position: absolute;
+      top: 50%;
+      inset-inline-end: 13px;
+      transform: translateY(-50%);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      color: #a9a9c8;
+      font-size: 15px;
+      line-height: 1;
+      cursor: help;
+      transition: var(--transition);
+    }
+
+    .filter-bar__search-hint-icon:hover {
+      color: var(--heraBlueColor);
     }
 
     .filter-bar__chips {
@@ -551,7 +608,8 @@ export class FilterBarViewOptionsDirective {
     }
 
     :host-context(body.dark-theme) .filter-bar__search-input::placeholder,
-    :host-context(body.dark-theme) .filter-bar__search-icon {
+    :host-context(body.dark-theme) .filter-bar__search-icon,
+    :host-context(body.dark-theme) .filter-bar__search-hint-icon {
       color: #828690;
     }
 
@@ -559,7 +617,8 @@ export class FilterBarViewOptionsDirective {
       border-color: var(--heraBlueColor);
     }
 
-    :host-context(body.dark-theme) .filter-bar__search-icon:hover {
+    :host-context(body.dark-theme) .filter-bar__search-icon:hover,
+    :host-context(body.dark-theme) .filter-bar__search-hint-icon:hover {
       color: var(--whiteColor);
     }
 
@@ -595,38 +654,25 @@ export class FilterBarViewOptionsDirective {
       color: var(--heraBlueColor);
     }
 
-    /* Compact select height inside the popover (toolbar family = 41px).
-       Overlay internals need ::ng-deep; scoped to filter-bar-menu only. */
-    ::ng-deep .filter-bar-menu .tagus-form-group .mat-mdc-text-field-wrapper {
-      border-radius: 8px;
-      background-color: var(--whiteColor);
-      min-height: 41px;
-    }
-
-    ::ng-deep .filter-bar-menu .tagus-form-group .mat-mdc-form-field-infix {
-      min-height: 41px;
-      padding-top: 10px;
-      padding-bottom: 10px;
-    }
-
-    ::ng-deep .filter-bar-menu .tagus-form-group .mat-mdc-select-value,
-    ::ng-deep .filter-bar-menu .tagus-form-group .mat-mdc-select-placeholder {
-      font-size: 14px;
-    }
-
-    ::ng-deep body.dark-theme .filter-bar-menu .tagus-form-group .mat-mdc-text-field-wrapper {
-      background-color: #1e2227;
-      border-color: rgba(255, 255, 255, 0.15);
-    }
+    /* The popover itself renders in the CDK overlay container, outside this
+       component's DOM — its rules live in styles/_overlays.scss. */
   `,
 })
 export class FilterBarComponent {
   private readonly destroyRef = inject(DestroyRef);
+  /** Unique per instance so several filter bars can coexist on one page. */
+  readonly searchHintId = `filter-bar-search-hint-${nextFilterBarId++}`;
   private searchTimer: ReturnType<typeof setTimeout> | null = null;
   private lastIncoming: FilterBarQuery = {};
 
   readonly searchLabel = input('filters.search');
   readonly clearLabel = input('filters.clearAll');
+  /**
+   * Optional i18n key rendered as a small hint under the search box — for
+   * resources whose search matches more than the visible columns suggest
+   * (the tenant list matches email and phone it does not display).
+   */
+  readonly searchHint = input<string | null>(null);
   readonly filters = input<readonly FilterDefinition[]>([]);
   readonly initialQuery = input<FilterBarQuery>({});
   readonly queryChange = output<FilterBarQuery>();

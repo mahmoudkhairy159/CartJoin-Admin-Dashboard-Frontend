@@ -1,0 +1,170 @@
+<app-entity-card
+  [title]="'tenants.list.title' | translate"
+  [count]="page()?.pagination.total ?? null"
+>
+  <div entityCardActions class="d-flex align-items-center tenants-list__toolbar">
+    <app-filter-bar
+      class="tenants-list__filters"
+      [searchLabel]="'nav.searchPlaceholder' | translate"
+      [searchHint]="'tenants.filters.searchHint' | translate"
+      [clearLabel]="'filters.clearAll' | translate"
+      [filters]="filterDefinitions()"
+      [initialQuery]="filterQuery()"
+      (queryChange)="applyFilters($event)"
+    />
+
+    <div class="tenants-list__actions-group d-flex align-items-center">
+      <app-export-button
+        *appHasPermission="tenantsExportPermission"
+        [api]="exportApi"
+        filenamePrefix="tenants_export"
+      />
+
+      <app-action-button
+        *appHasPermission="tenantsImportPermission"
+        variant="secondary"
+        icon="ri-upload-2-line"
+        testId="open-import-dialog"
+        (clicked)="openImportDialog()"
+      >
+        {{ 'export.actions.import' | translate }}
+      </app-action-button>
+
+      <app-action-button
+        *appHasPermission="tenantsCreatePermission"
+        variant="primary"
+        icon="ri-add-fill"
+        testId="create-tenant"
+        routerLink="/tenants/new"
+      >
+        {{ 'tenants.actions.create' | translate }}
+      </app-action-button>
+    </div>
+  </div>
+
+  @if (status() === 'loading' && !page()) {
+    <app-loading-block [label]="'tenants.list.loading' | translate" />
+  } @else if (status() === 'error' && !page()) {
+    <app-error-state
+      [title]="'tenants.list.error.title' | translate"
+      [message]="errorMessage() | translate"
+      [retryLabel]="'actions.retry' | translate"
+      (retry)="retry()"
+    />
+  } @else if (page(); as tenantsPage) {
+    <div
+      class="tenants-list__body"
+      [class.is-refreshing]="status() === 'loading'"
+      [attr.aria-busy]="status() === 'loading' ? 'true' : null"
+    >
+      @if (tenantsPage.items.length > 0) {
+        <app-data-table
+          [columns]="columns()"
+          [data]="tenantsPage"
+          [tableLabel]="'tenants.list.title' | translate"
+          [sortableColumns]="sortableColumns"
+          [sort]="sortState()"
+          (pageChange)="applyPage($event)"
+          (sortChange)="applySort($event)"
+        >
+          <ng-template appDataTableCell="identity" let-tenant>
+            <app-user-info [name]="tenant.name" [imageUrl]="tenant.image_url" />
+          </ng-template>
+
+          <ng-template appDataTableCell="type" let-tenant>
+            <app-status-chip
+              [value]="tenant.type"
+              [labelMap]="typeLabels()"
+              variant="neutral"
+            />
+          </ng-template>
+
+          <ng-template appDataTableCell="is_active" let-tenant>
+            <app-status-chip [value]="tenant.is_active" [labelMap]="activeLabels()" />
+          </ng-template>
+
+          <ng-template appDataTableCell="actions" let-tenant>
+            <span class="tenants-list__actions d-inline-flex align-items-center">
+              <mat-slide-toggle
+                *appHasPermission="tenantsUpdatePermission"
+                class="tenants-list__status-toggle"
+                [attr.data-testid]="'toggle-tenant-active-' + tenant.id"
+                [checked]="tenant.is_active === 1"
+                [disabled]="togglingId() === tenant.id"
+                [ariaLabel]="'tenants.actions.toggleActive' | translate"
+                (click)="confirmToggleActive(tenant, $event)"
+              />
+
+              <button
+                type="button"
+                mat-button
+                class="dot-btn"
+                #tenantMenuTrigger="matMenuTrigger"
+                [class.is-open]="tenantMenuTrigger.menuOpen"
+                [attr.data-testid]="'tenant-row-menu-' + tenant.id"
+                [attr.aria-label]="'tenants.list.actionsFor' | translate: { name: tenant.name }"
+                [matMenuTriggerFor]="tenantActionsMenu"
+              >
+                <i class="ri-more-2-fill" aria-hidden="true"></i>
+              </button>
+              <mat-menu
+                #tenantActionsMenu="matMenu"
+                class="dotMenu two monthMenu"
+                xPosition="before"
+              >
+                <a
+                  *appHasPermission="tenantsShowPermission"
+                  [attr.data-testid]="'tenant-detail-' + tenant.id"
+                  mat-menu-item
+                  class="position-relative"
+                  [routerLink]="['/tenants', tenant.id]"
+                >
+                  <i class="ri-eye-line" aria-hidden="true"></i>
+                  <span>{{ 'tenants.actions.view' | translate }}</span>
+                </a>
+                <a
+                  *appHasPermission="tenantsUpdatePermission"
+                  [attr.data-testid]="'edit-tenant-' + tenant.id"
+                  mat-menu-item
+                  class="position-relative"
+                  [routerLink]="['/tenants', tenant.id, 'edit']"
+                >
+                  <i class="ri-pencil-line" aria-hidden="true"></i>
+                  <span>{{ 'tenants.actions.edit' | translate }}</span>
+                </a>
+                <mat-divider />
+                <button
+                  *appHasPermission="tenantsDestroyPermission"
+                  [attr.data-testid]="'delete-tenant-' + tenant.id"
+                  mat-menu-item
+                  class="position-relative menu-item--danger"
+                  type="button"
+                  (click)="confirmDelete(tenant)"
+                >
+                  <i class="ri-delete-bin-line" aria-hidden="true"></i>
+                  <span>{{ 'tenants.actions.delete' | translate }}</span>
+                </button>
+              </mat-menu>
+            </span>
+          </ng-template>
+        </app-data-table>
+      } @else if (isFiltered()) {
+        <app-empty-state
+          icon="ri-filter-off-line"
+          [title]="'tenants.list.filteredEmpty.title' | translate"
+          [description]="'tenants.list.filteredEmpty.description' | translate"
+          [actionLabel]="'tenants.list.filteredEmpty.action' | translate"
+          (action)="clearFilters()"
+        />
+      } @else {
+        <app-empty-state
+          icon="ri-store-2-line"
+          [title]="'tenants.list.empty.title' | translate"
+          [description]="'tenants.list.empty.description' | translate"
+          [actionLabel]="emptyActionLabel()"
+          (action)="goToCreate()"
+        />
+      }
+    </div>
+  }
+</app-entity-card>

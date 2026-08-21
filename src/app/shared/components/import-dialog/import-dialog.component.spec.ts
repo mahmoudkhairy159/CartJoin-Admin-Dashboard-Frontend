@@ -211,6 +211,56 @@ describe('ImportDialogComponent', () => {
 
     expect(api.importValidationStatus).toHaveBeenCalledTimes(1);
   });
+
+  it('translates custom title and override labels when provided', async () => {
+    TestBed.resetTestingModule();
+    await TestBed.configureTestingModule({
+      imports: [ImportDialogComponent],
+      providers: [
+        provideNoopAnimations(),
+        provideTranslateStub(),
+        {
+          provide: MAT_DIALOG_DATA,
+          useValue: {
+            api,
+            titleKey: 'tenants.import.title',
+            overrideLabelKey: 'tenants.import.overrideLabel',
+          },
+        },
+        { provide: MatDialogRef, useValue: dialogRef },
+      ],
+    }).compileComponents();
+
+    fixture = TestBed.createComponent(ImportDialogComponent);
+    fixture.detectChanges();
+
+    const root = fixture.nativeElement as HTMLElement;
+    expect(root.textContent).toContain('tenants.import.title');
+    expect(root.textContent).toContain('tenants.import.overrideLabel');
+    expect(root.textContent).not.toContain('export.import.title');
+  });
+
+  it('runs the host-supplied file validator instead of the admins rules', async () => {
+    const fileValidator = vi.fn(() => 'tooLarge' as const);
+    TestBed.resetTestingModule();
+    await TestBed.configureTestingModule({
+      imports: [ImportDialogComponent],
+      providers: [
+        provideNoopAnimations(),
+        provideTranslateStub(),
+        { provide: MAT_DIALOG_DATA, useValue: { api, fileValidator } },
+        { provide: MatDialogRef, useValue: dialogRef },
+      ],
+    }).compileComponents();
+
+    fixture = TestBed.createComponent(ImportDialogComponent);
+    component = fixture.componentInstance;
+    // A file the admins validator would happily accept.
+    component.onFileChange(changeEvent(file('tenants.xlsx', 1024)));
+
+    expect(fileValidator).toHaveBeenCalledTimes(1);
+    expect(component.fileError()).toBe('export.import.errors.tooLarge');
+  });
 });
 
 function file(name: string, size: number): File {

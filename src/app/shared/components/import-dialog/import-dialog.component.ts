@@ -30,7 +30,6 @@ import {
 } from '@domain/models/export-job.model';
 import {
   ADMIN_IMPORT_EXTENSIONS,
-  AdminImportFileValidationError,
   validateAdminImportFile,
 } from '@shared/validators/admin-auth.validators';
 
@@ -53,8 +52,21 @@ export interface ImportDialogApi {
   importValidationStatus(jobId: string): Observable<ExportJobStatusResponse | undefined>;
 }
 
+/** What a client-side spreadsheet check can reject a file for. */
+export type ImportFileValidationFailure = 'invalidExtension' | 'tooLarge';
+
 export interface ImportDialogData {
   api: ImportDialogApi;
+  /** Dialog title; lets each feature name its own resource instead of "administrators". */
+  titleKey?: string;
+  /** Override-checkbox label, for the same reason as {@link titleKey}. */
+  overrideLabelKey?: string;
+  /**
+   * The client-side file check. Defaults to the admins rules; a resource whose
+   * `ImportRequest` allows a different size or extension set passes its own so
+   * the dialog can never silently enforce another feature's limits.
+   */
+  fileValidator?: (file: File) => ImportFileValidationFailure | null;
 }
 
 const IMPORT_CHUNK_SIZE_DEFAULT = 500;
@@ -82,7 +94,7 @@ const IMPORT_CHUNK_SIZE_DEFAULT = 500;
   template: `
     <div class="create-dialog-box app-dialog">
       <div mat-dialog-title class="title d-flex align-items-center justify-content-space-between">
-        <h4 class="mb-0">{{ 'export.import.title' | translate }}</h4>
+        <h4 class="mb-0">{{ (data.titleKey ?? 'export.import.title') | translate }}</h4>
         <button
           type="button"
           class="close-btn bg-transparent p-0 border-none"
@@ -161,7 +173,7 @@ const IMPORT_CHUNK_SIZE_DEFAULT = 500;
               [checked]="override()"
               (change)="onOverrideChange($event)"
             >
-              {{ 'export.import.fields.override' | translate }}
+              {{ (data.overrideLabelKey ?? 'export.import.fields.override') | translate }}
             </mat-checkbox>
           </div>
 
@@ -685,7 +697,7 @@ export class ImportDialogComponent {
 
     // Client-side checks run before any network call: a wrong extension or an
     // oversized file is rejected here, matching what the backend would 422 on.
-    const failure = validateAdminImportFile(file);
+    const failure = (this.data.fileValidator ?? validateAdminImportFile)(file);
     this.fileError.set(failure ? fileErrorKey(failure) : null);
   }
 
@@ -710,7 +722,7 @@ export class ImportDialogComponent {
   }
 }
 
-function fileErrorKey(failure: AdminImportFileValidationError): string {
+function fileErrorKey(failure: ImportFileValidationFailure): string {
   return failure === 'tooLarge'
     ? 'export.import.errors.tooLarge'
     : 'export.import.errors.invalidExtension';
