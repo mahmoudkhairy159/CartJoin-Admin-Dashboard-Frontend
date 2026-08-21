@@ -63,8 +63,15 @@ export interface BranchAddress {
   branch_id: number;
   /** Current-locale value; may be null before any translation is saved. */
   address: string | null;
-  latitude: number;
-  longitude: number;
+  /**
+   * `DECIMAL(10,7)` — serialised as a **string** by Laravel's `decimal:7` cast
+   * (`"30.0131000"`, trailing zeros and all), exactly like money. Typing these
+   * as `number` is what silently broke the map: `google.maps.Map` rejects a
+   * string `lat`/`lng` without throwing and simply renders no tiles. Coerce at
+   * the point of use.
+   */
+  latitude: string;
+  longitude: string;
   translations: BranchAddressTranslations;
   /** Display-only below this line — not writable from the platform admin. */
   label: string | null;

@@ -70,6 +70,24 @@ import { PageStatus } from '@shared/utils/page-status';
 const BRANCH_ADDRESS_MAX_LENGTH = 5000;
 const BRANCH_LABEL_MAX_LENGTH = 255;
 
+/**
+ * Coerces the API's `DECIMAL(10,7)` strings into the numeric pair the map
+ * picker holds, rejecting a half-present or unparseable coordinate.
+ */
+function toLatLng(
+  latitude: string | number | null | undefined,
+  longitude: string | number | null | undefined,
+): LatLng | null {
+  if (latitude == null || longitude == null) {
+    return null;
+  }
+
+  const lat = Number(latitude);
+  const lng = Number(longitude);
+
+  return Number.isFinite(lat) && Number.isFinite(lng) ? { latitude: lat, longitude: lng } : null;
+}
+
 /** The locales the branch form edits, in render order. */
 const BRANCH_LOCALES = ['en', 'ar'] as const;
 
@@ -309,7 +327,7 @@ export class TenantBranchFormComponent implements CanLeaveWithUnsavedChanges {
       control?.setValue(resolved);
       control?.markAsDirty();
 
-      if (locale === BRANCH_LOCALES[0]) {
+      if (locale === this.i18n.language()) {
         this.locationLabel.set(resolved);
       }
     }
@@ -375,10 +393,8 @@ export class TenantBranchFormComponent implements CanLeaveWithUnsavedChanges {
         label: translationField(addressTranslations, 'ar', 'label'),
       },
       tenant_id: branch.tenant_id,
-      location:
-        branch.address?.latitude != null && branch.address?.longitude != null
-          ? { latitude: branch.address.latitude, longitude: branch.address.longitude }
-          : null,
+      // Decimal strings off the wire; the picker's value is numeric.
+      location: toLatLng(branch.address?.latitude, branch.address?.longitude),
       // Phone and email are never returned (B-001). They are left blank, and
       // the update payload omits them unless the operator types — a blank
       // field must not erase a stored number. See FR-028.
@@ -386,8 +402,12 @@ export class TenantBranchFormComponent implements CanLeaveWithUnsavedChanges {
       email: '',
     });
 
+    // Read the location back in the UI language, falling back to the other
+    // locale so a half-translated branch still shows something.
     this.locationLabel.set(
-      translationField(addressTranslations, BRANCH_LOCALES[0], 'address') || null,
+      translationField(addressTranslations, this.i18n.language(), 'address') ||
+        translationField(addressTranslations, BRANCH_LOCALES[0], 'address') ||
+        null,
     );
     this.owningTenant.set({
       name: branch.tenant.name,

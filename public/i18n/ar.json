@@ -903,6 +903,7 @@
     "latitude": "خط العرض",
     "loading": "جارٍ تحميل الخريطة…",
     "longitude": "خط الطول",
+    "noMatches": "لا توجد أماكن مطابقة لهذا البحث.",
     "resolving": "جارٍ تحديد العنوان…",
     "searchLabel": "ابحث عن مكان",
     "searchPlaceholder": "ابحث عن مكان…",

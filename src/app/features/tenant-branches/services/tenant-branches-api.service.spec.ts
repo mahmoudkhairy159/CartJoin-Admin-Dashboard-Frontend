@@ -396,8 +396,13 @@ const branchListItem: TenantBranchListItem = {
     tenant_id: 7,
     branch_id: 4,
     address: '12 Main St',
-    translations: { en: { address: '12 Main St', label: null }, ar: { address: '12 Main St', label: null } },    latitude: 30.0444,
-    longitude: 31.2357,
+    translations: {
+      en: { address: '12 Main St', label: null },
+      ar: { address: '12 Main St', label: null },
+    },
+    // Decimal strings, exactly as Laravel's `decimal:7` cast emits them.
+    latitude: '30.0444000',
+    longitude: '31.2357000',
     type: null,
     label: null,
     phone: null,

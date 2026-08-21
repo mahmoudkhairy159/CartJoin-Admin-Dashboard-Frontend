@@ -47,15 +47,25 @@ import { GoogleMapsLoader } from '@core/maps/google-maps-loader.service';
 export class LocationMapComponent {
   readonly loader = inject(GoogleMapsLoader);
 
-  readonly latitude = input.required<number>();
-  readonly longitude = input.required<number>();
+  /** Accepts the API's decimal strings as well as plain numbers. */
+  readonly latitude = input.required<number | string>();
+  readonly longitude = input.required<number | string>();
   readonly height = input('220px');
   readonly zoom = input(15);
 
   private readonly loaded = signal(false);
 
-  readonly ready = computed(() => this.loaded());
-  readonly center = computed(() => ({ lat: this.latitude(), lng: this.longitude() }));
+  readonly ready = computed(() => this.loaded() && this.hasValidCentre());
+  readonly center = computed(() => ({
+    lat: Number(this.latitude()),
+    lng: Number(this.longitude()),
+  }));
+
+  /** A NaN centre would render an empty grey map; render nothing instead. */
+  readonly hasValidCentre = computed(() => {
+    const { lat, lng } = this.center();
+    return Number.isFinite(lat) && Number.isFinite(lng);
+  });
 
   readonly mapOptions: google.maps.MapOptions = {
     disableDefaultUI: true,

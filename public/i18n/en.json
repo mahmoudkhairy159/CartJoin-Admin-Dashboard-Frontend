@@ -903,6 +903,7 @@
     "latitude": "Latitude",
     "loading": "Loading map…",
     "longitude": "Longitude",
+    "noMatches": "No places match that search.",
     "resolving": "Looking up the address…",
     "searchLabel": "Search for a place",
     "searchPlaceholder": "Search for a place…",

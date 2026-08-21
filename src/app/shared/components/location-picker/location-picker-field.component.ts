@@ -17,6 +17,7 @@ import { DecimalPipe } from '@angular/common';
 import { TranslatePipe } from '@ngx-translate/core';
 
 import { GeocodedAddresses, LatLng } from '@core/maps/geocoding.service';
+import { I18nService } from '@core/i18n/i18n.service';
 import { GoogleMapsLoader } from '@core/maps/google-maps-loader.service';
 import { fieldError } from '@shared/forms/form-errors';
 import {
@@ -70,7 +71,9 @@ let nextLocationPickerId = 0;
         <i class="ri-focus-3-line location-picker__icon" aria-hidden="true"></i>
         <span class="location-picker__value">
           @if (displayText(); as text) {
-            {{ text }}
+            <!-- dir="auto" per address: a Latin address inside an RTL page
+                 otherwise has its leading house number flung to the end. -->
+            <bdi dir="auto">{{ text }}</bdi>
           } @else if (value(); as point) {
             <!-- A point with no resolved address: show the raw pair rather
                  than an empty pill, so the operator can see it is set. -->
@@ -185,6 +188,7 @@ let nextLocationPickerId = 0;
 export class LocationPickerFieldComponent implements ControlValueAccessor, OnInit {
   private readonly dialog = inject(MatDialog);
   private readonly loader = inject(GoogleMapsLoader);
+  private readonly i18n = inject(I18nService);
   private readonly changeDetector = inject(ChangeDetectorRef);
   private readonly destroyRef = inject(DestroyRef);
   private readonly ngControl = inject(NgControl, { optional: true, self: true });
@@ -272,6 +276,16 @@ export class LocationPickerFieldComponent implements ControlValueAccessor, OnIni
     this.onTouched();
   }
 
+  /**
+   * The locale the pill and preview should read in: the UI language when the
+   * field offers it, else the first declared locale.
+   */
+  private preferredLocale(): string {
+    const language = this.i18n.language();
+    const locales = this.locales();
+    return locales.includes(language) ? language : (locales[0] ?? 'en');
+  }
+
   errorMessage(): string | null {
     const control = this.ngControl?.control;
     return control ? fieldError(control) : null;
@@ -293,6 +307,7 @@ export class LocationPickerFieldComponent implements ControlValueAccessor, OnIni
     const data: LocationPickerDialogData = {
       initial: this.value(),
       locales: this.locales(),
+      previewLocale: this.preferredLocale(),
     };
 
     this.dialog
@@ -309,12 +324,9 @@ export class LocationPickerFieldComponent implements ControlValueAccessor, OnIni
         }
 
         this.commit({ latitude: result.latitude, longitude: result.longitude });
-        // Prefer the locale the operator is reading the form in.
-        const preferred = this.locales()[0];
+        const preferred = this.preferredLocale();
         this.pickedAddress.set(
-          (preferred ? result.addresses[preferred] : null) ??
-            Object.values(result.addresses)[0] ??
-            null,
+          result.addresses[preferred] ?? Object.values(result.addresses)[0] ?? null,
         );
         this.addressesResolved.emit(result.addresses);
       });

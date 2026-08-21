@@ -60,8 +60,8 @@
     </mat-card-content>
   </mat-card>
 
-  <div class="row">
-    <div class="col-xxl-4 col-md-6">
+  <div class="branch-detail__grid">
+    <div class="branch-detail__grid-item">
       <mat-card class="mb-25 tagus-card">
         <mat-card-header class="border-bottom">
           <h5 class="mb-0">{{ 'tenantBranches.detail.owningTenant' | translate }}</h5>
@@ -76,7 +76,7 @@
       </mat-card>
     </div>
 
-    <div class="col-xxl-4 col-md-6">
+    <div class="branch-detail__grid-item">
       <mat-card class="mb-25 tagus-card">
         <mat-card-header class="border-bottom">
           <h5 class="mb-0">{{ 'tenantBranches.detail.address' | translate }}</h5>
@@ -90,12 +90,16 @@
                     {{ 'tenantBranches.form.locales.' + localized.locale | translate }}
                   </dt>
                   <dd class="gray-color">
+                    @if (localized.label; as addressLabel) {
+                      <!-- Own line: run together with the street text this read
+                           as one string ("Flagship Store12 Teseen Street"). -->
+                      <span class="branch-detail__address-label">
+                        <bdi dir="auto">{{ addressLabel }}</bdi>
+                      </span>
+                    }
                     <bdi [attr.dir]="localized.locale === 'ar' ? 'rtl' : 'ltr'">
                       {{ localized.address }}
                     </bdi>
-                    @if (localized.label; as addressLabel) {
-                      <span class="branch-detail__address-label">{{ addressLabel }}</span>
-                    }
                   </dd>
                 </div>
               } @empty {
@@ -160,7 +164,7 @@
       </mat-card>
     </div>
 
-    <div class="col-xxl-4 col-md-6">
+    <div class="branch-detail__grid-item">
       <mat-card class="mb-25 tagus-card">
         <mat-card-header class="border-bottom">
           <h5 class="mb-0">{{ 'tenantBranches.detail.names' | translate }}</h5>
@@ -188,7 +192,7 @@
       </mat-card>
     </div>
 
-    <div class="col-xxl-4 col-md-6">
+    <div class="branch-detail__grid-item">
       <mat-card class="mb-25 tagus-card">
         <mat-card-header class="border-bottom">
           <h5 class="mb-0">{{ 'tenantBranches.detail.audit' | translate }}</h5>
