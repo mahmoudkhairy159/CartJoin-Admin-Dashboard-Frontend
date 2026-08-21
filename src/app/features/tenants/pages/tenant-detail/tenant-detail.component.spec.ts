@@ -93,19 +93,29 @@ describe('TenantDetailComponent', () => {
     expect(arabic?.getAttribute('dir')).toBe('rtl');
   });
 
-  it('renders no trading-hours or owners section, panel or link (FR-036)', () => {
+  it('renders no pre-filled trading-hours or owners data panels (D-003)', () => {
     fixture = TestBed.createComponent(TenantDetailComponent);
     fixture.detectChanges();
 
-    const rendered = text();
-    expect(rendered).not.toContain('workingHours');
-    expect(rendered).not.toContain('working_hours');
-    expect(rendered).not.toContain('owners');
-    expect(rendered).not.toContain('tenant_admins');
-    expect(
-      fixture.nativeElement.querySelectorAll('[data-testid^="tenant-working-hours"]').length,
-    ).toBe(0);
-    expect(fixture.nativeElement.querySelectorAll('[data-testid^="tenant-owners"]').length).toBe(0);
+    // Blind editors are linked from the detail hero; nothing is pre-filled
+    // from a read the platform does not supply.
+    expect(query('[data-testid="tenant-working-hours-7"]')).not.toBeNull();
+    expect(query('[data-testid="tenant-owners-7"]')).not.toBeNull();
+    expect(renderedHasWorkingHoursReadPanel()).toBe(false);
+  });
+
+  it('renders an Overview tab carrying the previous detail content (US3)', () => {
+    TestBed.inject(SessionStore).setAdmin(
+      adminWithPermissions([...TENANT_PERMISSIONS, BRANCHES_SHOW]),
+    );
+    fixture = TestBed.createComponent(TenantDetailComponent);
+    fixture.detectChanges();
+
+    expect(query('[data-testid="tenant-detail-tabs"]')).not.toBeNull();
+    expect(text()).toContain('tenants.tabs.overview');
+    expect(text()).toContain('tenants.tabs.branches');
+    expect(text()).toContain('tenants.detail.contact');
+    expect(text()).toContain('ops@acme7.com');
   });
 
   it('renders the not-found state on a 404 without navigating, erroring, or ending the session', () => {
@@ -292,11 +302,19 @@ describe('TenantDetailComponent', () => {
   function text(): string {
     return (fixture.nativeElement as HTMLElement).textContent ?? '';
   }
+
+  function renderedHasWorkingHoursReadPanel(): boolean {
+    // A read panel would list day names or slot times; editor links alone do not.
+    return Boolean(
+      fixture.nativeElement.querySelector('[data-testid="working-hours-read-panel"]'),
+    );
+  }
 });
 
 const TENANTS_SHOW_PERMISSION = 'tenants.show' satisfies PermissionKey;
 const TENANTS_UPDATE_PERMISSION = 'tenants.update' satisfies PermissionKey;
 const TENANTS_DESTROY_PERMISSION = 'tenants.destroy' satisfies PermissionKey;
+const BRANCHES_SHOW = 'tenant-branches.show' satisfies PermissionKey;
 const TENANT_PERMISSIONS = [
   TENANTS_SHOW_PERMISSION,
   TENANTS_UPDATE_PERMISSION,

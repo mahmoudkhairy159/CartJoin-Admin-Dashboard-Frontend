@@ -5,6 +5,7 @@ import { TestBed } from '@angular/core/testing';
 import { Paginated } from '@core/models/paginated.model';
 import { Tenant, TenantListItem } from '@domain/models/tenant.model';
 import { TenantTypeEnum } from '@domain/enums/tenant-type-enum';
+import { WeekDayValues } from '@domain/enums/week-day';
 import {
   ExportJobDispatch,
   ExportJobStatusResponse,
@@ -426,6 +427,48 @@ describe('TenantsApiService', () => {
     service.startImportValidation({ file: wrongType }).subscribe({ error: () => undefined });
 
     http.expectNone(apiUrl('/tenants/import/validate'));
+    http.verify();
+  });
+
+  it('updates working hours with PUT to tenants/update-working-hours/{id} (R-107)', () => {
+    const payload = {
+      working_days: WeekDayValues.map((day) => ({
+        day,
+        is_open: day === 1 ? (1 as const) : (0 as const),
+        slots: day === 1 ? [{ from: '09:00', to: '17:00' }] : [],
+      })),
+    };
+
+    service.updateWorkingHours(7, payload).subscribe();
+
+    const request = http.expectOne(apiUrl('/tenants/update-working-hours/7'));
+    expect(request.request.method).toBe('PUT');
+    expect(request.request.url).not.toContain('/tenants/7/update-working-hours');
+    expect(request.request.body.working_days).toHaveLength(7);
+    request.flush({ success: true, statusCode: 200, message: 'updated' });
+  });
+
+  it('updates owners with PUT to tenants/update-owners/{id} (R-107)', () => {
+    service.updateOwners(7, { owner_ids: [4, 9] }).subscribe();
+
+    const request = http.expectOne(apiUrl('/tenants/update-owners/7'));
+    expect(request.request.method).toBe('PUT');
+    expect(request.request.url).not.toContain('/tenants/7/update-owners');
+    expect(request.request.body).toEqual({ owner_ids: [4, 9] });
+    request.flush({ success: true, statusCode: 200, message: 'updated' });
+  });
+
+  it('rejects an empty owner_ids array before any request is attempted (B-003)', () => {
+    let receivedError: { statusCode?: number } | undefined;
+
+    service.updateOwners(7, { owner_ids: [] }).subscribe({
+      error: (error) => {
+        receivedError = error;
+      },
+    });
+
+    http.expectNone(apiUrl('/tenants/update-owners/7'));
+    expect(receivedError?.statusCode).toBe(422);
     http.verify();
   });
 });

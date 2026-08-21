@@ -1,6 +1,6 @@
 # Tenants — Tenancy
 
-## Feature status (implementation 003)
+## Feature status (implementation 003 → amended by 004)
 
 - **R-001 — the list does not return `email`, `phone` or `updated_at`.** `indexSelected()` never selects
   those columns, so every list row serializes them as `null`. They are detail-only fields; the list screen
@@ -8,20 +8,26 @@
   server-side. Follow-up **OPEN-5** asks the backend to populate or stop advertising them.
 - **R-002 — the detail response always carries `translations`.** `TenantResource` emits `translations`
   unconditionally (not behind a `whenLoaded()`), so the edit form pre-fills both locale names reliably.
-- **D-001 — the working-hours and owners editors are deferred.** No read path exists for either
-  (`showWith()` returns `[]`), so their editors are not built: no route, no screen, no panel or link on the
-  detail screen, and no request can be issued to `PUT /tenants/update-working-hours/{id}` or
-  `PUT /tenants/update-owners/{id}`. Their absence is a requirement (FR-035/FR-036), not a gap.
+- **D-001 superseded by D-003 (feature 004).** Feature 003 deferred the working-hours and owners editors
+  because the platform accepts writes but exposes no read path. Feature 004 ships both editors **blind**
+  by product decision **D-003**: nothing is pre-filled, a replace-not-amend notice appears before any
+  entry, and save requires an explicit confirmation. The owner set cannot be emptied (**B-003**) — an
+  empty `owner_ids` is blocked client-side before any request. Backend follow-up for a read path remains
+  **OPEN-7** (004).
 - **D-002 — tenant deletion has no dependent-record safeguard on the backend.** The client guards it with a
   typed-name confirmation whose copy states the deletion is irreversible and that no safeguard applies to the
   tenant's users, branches or administrators. Follow-up filed with the backend team.
+- **US3 (004) — tenant detail is tabbed.** Overview holds the previous content; a Branches tab lists that
+  tenant's branches via `GET /tenant-branches/tenant/{tenantId}` and defers its first fetch until selected.
+  Feature 005 adds an Admins tab beside it.
 
 ## Scope
 
 Platform-level CRUD over the tenant entity itself: each row is an independent storefront/business
 that the rest of the platform is scoped to. Screens cover list, create, edit, detail, active-status
-toggle, and the async export/import workflow. Working-hours and owners editors are deferred (D-001).
-Users are platform operators holding `tenants.*` permissions.
+toggle, the async export/import workflow, and (from feature 004) the blind working-hours and owners
+editors plus a Branches tab on the detail screen. Users are platform operators holding `tenants.*`
+permissions (branch tab also requires `tenant-branches.show`).
 
 **Tenants is architecturally different from every cross-tenant-filtered resource** (Users, FAQs,
 Categories, …) described in plan.md §5. Those resources *carry* a `tenant_id` column and are
@@ -58,8 +64,8 @@ Base: `/api/admin/v1` · Guard: `admin-api` (JWT bearer) · Route source of trut
 | Update tenant               | `PUT`  | `/tenants/{id}`                         | `tenants.update`       | `update(id, payload)`             |
 | Delete tenant               | `DELETE` | `/tenants/{id}`                       | `tenants.destroy`      | `destroy(id)`                     |
 | Toggle active status        | `PUT`  | `/tenants/{id}/toggle-is-active`        | `tenants.update`       | `toggleActive(id)`                |
-| ~~Update working hours~~   | `PUT`  | `/tenants/update-working-hours/{id}`    | `tenants.update`       | **deferred (D-001) — never called** |
-| ~~Update owners~~           | `PUT`  | `/tenants/update-owners/{id}`           | `tenants.update`       | **deferred (D-001) — never called** |
+| Update working hours          | `PUT`  | `/tenants/update-working-hours/{id}`    | `tenants.update`       | `updateWorkingHours(id, payload)` — blind write (**D-003**) |
+| Update owners                 | `PUT`  | `/tenants/update-owners/{id}`           | `tenants.update`       | `updateOwners(id, payload)` — blind write; empty set blocked (**B-003**) |
 | Start export                | `POST` | `/tenants/export`                       | `tenants.export`       | `startExport(filters)`            |
 | Export status                | `GET`  | `/tenants/export/{job}/status`          | `tenants.export`       | `exportStatus(jobId)`             |
 | Export download              | `GET`  | `/tenants/export/{job}/download`        | `tenants.export`       | `downloadExport(jobId)` (blob)    |
@@ -106,10 +112,12 @@ failure redirects to `/forbidden` and never ends the session.
 | `/tenants/new`                | Create form         | `tenants.create`  | `unsavedChangesGuard`    |
 | `/tenants/:id`                 | Detail              | `tenants.show`    | —                         |
 | `/tenants/:id/edit`             | Edit form           | `tenants.update`  | `unsavedChangesGuard`    |
+| `/tenants/:id/working-hours`    | Blind working-hours editor | `tenants.update` | `unsavedChangesGuard` |
+| `/tenants/:id/owners`           | Blind owners editor | `tenants.update` | `unsavedChangesGuard` |
 
-The working-hours and owners editors are **deferred under D-001** and have no route. When they return
-they will share `tenants.update` (Endpoints, above) and note the inverted segment order of their PUT
-paths.
+The working-hours and owners editors are built under **D-003** despite the missing read path. They
+share `tenants.update` (Endpoints, above), start empty on every visit, show a replace-not-amend
+notice, and save through the inverted action-before-id PUT paths.
 
 ## Models
 
@@ -121,9 +129,9 @@ type entirely, R-001**), `Tenant` (detail — from `TenantResource`, adds `email
 `TenantCreatePayload` / `TenantUpdatePayload` (writes — update never declares `code`, FR-021),
 `TenantListQuery` (filters), plus the job models shared with
 Admins/Roles: `ExportJobDispatch`, `ExportJobStatusResponse`, `ImportDispatch`,
-`ImportPreviewDispatch`, `ExportJobStatus`, `ExportJobPhase`. The deferred working-hours and owners
-payload models are deliberately **not** modelled (D-001) — adding types with no read path would
-invite a component to consume them.
+`ImportPreviewDispatch`, `ExportJobStatus`, `ExportJobPhase`. Feature 004 adds write-only payload
+models for working hours and owners; there is still deliberately no read model, because the platform
+does not return either current state.
 
 `permission_type`-style dual representation does **not** apply here — `type` (`TenantTypeEnum`,
 1–6, `RETAILER` default) is a plain int on both read and write; no string form exists (contrast
@@ -198,8 +206,9 @@ promoting an admin on the wrong tenant — do not rely on the 422 to catch a wro
 picker (see Constraints #6) is the actual guard.
 
 Response is message-only, same envelope as working hours. `replaceOwners()` is transactional:
-demote-all then promote-selected in one `DB::transaction` (`TenantAdminService.php:201-207`) — an
-`owner_ids: []` payload is valid and clears every owner on the tenant.
+demote-all then promote-selected in one `DB::transaction` (`TenantAdminService.php:201-207`).
+Feature 004 blocks `owner_ids: []` before dispatch; the operator cannot remove every owner from
+this screen.
 
 ### List query and response
 
@@ -276,8 +285,8 @@ integer 10–1000 (default 500); `override` accepted as `true`/`false`/`1`/`0`/`
    createOrUpdate()` is invoked with the whole `working_days` array every call
    (`TenantService.php:40-46`); the form must submit all 7 days each time, not just the one edited.
 4. **`updateOwners` fully replaces the owner set inside one transaction** — demote-all then
-   promote-selected (`TenantAdminService.php:201-207`). Sending `owner_ids: []` is valid and clears
-   every owner; there is no incremental add/remove endpoint.
+   promote-selected (`TenantAdminService.php:201-207`). There is no incremental add/remove
+   endpoint, and feature 004 blocks an empty owner set before any request leaves the client.
 5. **`exists:tenant_admins,id` on `owner_ids.*` is not tenant-scoped at the validation layer** — a
    cross-tenant admin id passes validation (422-safe) but has zero effect at the repository layer,
    which filters by `tenant_id` regardless (Payload section). Do not treat a 200 response as
@@ -338,9 +347,9 @@ endpoint as a generic failure, not a mapped business rule.
 | ---------------------- | ------- |
 | Tenant list             | loading · error + retry · ready: table (identity cell = logo/initials + name, code column, type chip, active chip, `users_count`, `created_at`, actions — **no email or phone column**, R-001) · filtered-empty (search/type/isActive active → clear) · plain empty (→ create when permitted) · out-of-range page recovery · search-field hint noting search also matches email and phone · toolbar: export + import + create, each independently gated |
 | Tenant form              | loading (edit) · error + retry · not-found (bad id) · ready: per-locale name tabs, type select, active select, email/phone, logo picker (15,360,000-byte preflight — **not** the admin avatar's 5,120,000), `code` shown only on create · unsaved-changes confirm |
-| Tenant detail            | loading · error + retry · not-found · ready: identity header, `users_count`/`created_at`/`updated_at` stats, then contact / classification (type, status, slug) / names-by-language cards, **no** working-hours or owners panel or link rendered (FR-036, D-001); phone wrapped in `<bdi dir="ltr">` and each locale name in a `<bdi>` carrying its own `dir`; audit actors never rendered (Constraint #1) |
-| ~~Working-hours editor~~ | **deferred (D-001)** — not built until a read path exists |
-| ~~Owners editor~~         | **deferred (D-001)** — not built until a read path exists |
+| Tenant detail            | loading · error + retry · not-found · ready: identity header, `users_count`/`created_at`/`updated_at` stats, contact / classification / names-by-language cards, a permission-gated Branches tab, and `tenants.update` actions for edit, working hours and owners; phone wrapped in `<bdi dir="ltr">` and each locale name in a `<bdi>` carrying its own `dir`; audit actors never rendered (Constraint #1) |
+| Working-hours editor | blind write under D-003: loading/error/not-found · replace-not-amend notice before entry · seven empty days · client-side slot/range validation · explicit replacement confirmation · unsaved-changes guard |
+| Owners editor         | blind write under D-003: loading/error/not-found · replace-not-amend notice before selection · candidates from `/tenant-admins/tenant/{tenantId}` · no preselection · empty selection blocked · no-admins/cannot-view-admins states · explicit replacement confirmation |
 | Export button             | phases: `starting` → `polling` → `ready` (download) · `failed` (retry) · `expired` (re-run, no download) · `timeout` (manual re-check) |
 | Import dialog              | file rejected locally before any request · validation job phases as above · defensive preview rendering · dispatch confirmation ("processing in the background") |
 
@@ -368,7 +377,7 @@ Consumes `data-table`, `filter-bar`, `translatable-input`, `avatar-field`, `not-
 `<app-tenant-select>` (plan.md §5.2 — fed by this feature's `/tenants/list-dropdown`, consumed by
 every cross-tenant feature elsewhere in the app).
 
-**Adds no new shared component (R-004)** — the feature is a clone of the Admins blueprint. It does
+Feature 003 added no new shared component (R-004) because it cloned the Admins blueprint. It does
 add four *optional, defaulted* inputs to existing shared blocks, each because the block hard-coded
 an admins-only assumption: `avatar-field` takes a `validator` and a `hintKey` (the tenant logo
 ceiling is 15,000 KB, not the avatar's 5,000), `import-dialog` takes `titleKey`/`overrideLabelKey`
@@ -380,6 +389,9 @@ call sites are unchanged.
 
 The two feature-local components with no shared-block precedent — the **working-hours editor** and
 the **owners editor** — are deferred under D-001.
+
+Feature 004 additionally adds the reusable `working-hours-editor` shared component and uses the
+existing autocomplete/chips primitives for the feature-local owners editor.
 
 Feature-local shared code: `tenant-actions.ts` holds the confirmed delete and active-flip flows used
 by both the list and the detail screen, so the dialog copy, the in-flight guard and the toast keys
@@ -407,16 +419,16 @@ shared with Admins.
   reporting.
 - `tenant-detail.component.spec.ts` — renders identity/contact/type/state/count/timestamps, plus
   the slug and both locale names with per-locale `dir`; 404
-  renders not-found without ending the session; **no working-hours or owners section or link**
-  (FR-036 regression guard); per-permission gating; toggle confirm/dismiss/in-flight/failure;
-  typed-name delete.
+  renders not-found without ending the session; renders Branches as a permission-gated tab and
+  working-hours/owners as `tenants.update` actions; per-permission gating; toggle
+  confirm/dismiss/in-flight/failure; typed-name delete.
 - `type-to-confirm-dialog.component.spec.ts` — the confirm stays disabled on near-matches
   (trailing space, case mismatch) and dispatches only on an exact match (D-002).
 - `tenants.routes.spec.ts` — all four routes carry `permissionGuard` with the correct key; both
   form routes carry `unsavedChangesGuard`; the permission allowlist never references
   `tenants.act-as` or `tenants.cross-tenant` (FR-067).
-- ~~`working-hours-editor.component.spec.ts`~~ / ~~`owners-editor.component.spec.ts`~~ — deferred
-  with their editors under D-001.
+- `working-hours-editor.component.spec.ts` and `tenant-owners.component.spec.ts` cover the D-003
+  blind-write behavior, client-side validation and replacement confirmations.
 
 ## Known Limitations and Open Questions
 

@@ -1349,10 +1349,14 @@ keyboard-only navigation.
 | #          | Question                                                                                                         | Blocks  |
 | ---------- | ---------------------------------------------------------------------------------------------------------------- | ------- |
 | **OPEN-7** | Which ThemeForest license variant was purchased, and will this repo be public? Determines what may be committed. | Phase 0 |
-| **OPEN-11** | *(Tenants, spec 003 — was D-001)* No admin-api read path for a tenant's working hours or owners: `TenantController::showWith()` returns `[]`, so `working_hours`/`owners` never serialize. The two editors are deferred until the backend eager-loads them (or adds dedicated GET routes) and adds an owner flag to the administrator record. | Tenants stories 4–5 |
+| **OPEN-11** | *(Tenants — was D-001; status amended by feature 004 **D-003**)* No admin-api *read* path for a tenant's working hours or owners. Feature 004 ships both editors as blind writes (replace-not-amend notice + confirm). Backend should eager-load them (or add dedicated GET routes) and add an owner flag to the administrator record so editors can pre-fill. | None (mitigated by D-003) |
 | **OPEN-12** | *(Tenants, spec 003 — was D-002)* Tenant deletion has no dependent-record check on the backend; cascades only `working_hours`. Client mitigates with a typed-name confirmation stating no safeguard applies; backend should add the check. | None (mitigated) |
 | **OPEN-13** | *(Tenants, spec 003 — was spec OPEN-5)* The tenant list's `indexSelected()` omits `email`/`phone`/`updated_at` while `BaseTenantResource` still emits them — three permanently-null fields on every row. Add the columns to `indexSelected()` or stop advertising them. | None (frontend ships without the columns) |
-| **OPEN-14** | *(Tenants, spec 003 — was spec OPEN-4, dormant)* Trading-hours range validation: `UpdateWorkingHoursRequest` checks `H:i` format and presence but not `from < to` or non-overlapping slots. Reopens with OPEN-11. | Tenants story 4 |
+| **OPEN-14** | *(Tenants)* Trading-hours range validation: `UpdateWorkingHoursRequest` checks `H:i` format and presence but not `from < to` or non-overlapping slots. Client enforces start-before-end; open-with-no-slots is also inert on the platform (see **OPEN-17**). | None (client-enforced) |
+| **OPEN-15** | *(004 / B-001)* Branch list **and** detail `*Selected()` return only `['id','tenant_id']`, so `phone`, `email`, `created_at`, `updated_at` are always null. Select the columns or stop emitting them. | None (fields omitted from UI; FR-028 notes on form) |
+| **OPEN-16** | *(004 / OPEN-7 in feature docs)* Same gap as OPEN-11, restated for the 004 track: trading-hours and owners remain write-only until a read path exists. | None (D-003) |
+| **OPEN-17** | *(004 / B-002)* Platform's "slots required when open" check never fires (compares open flag as boolean while validating as 0/1 int). Fix the request rule; client already enforces it. | None (client-enforced) |
+| **OPEN-18** | *(004 / B-004)* Branch controller accepts `createdBetween`/`createdBy`/`updatedBy` but `TenantBranchFilter` implements none of them — silently discarded. Implement the filters or remove them from the controller. | None (client never sends them) |
 
 ### 14.4 Risks
 

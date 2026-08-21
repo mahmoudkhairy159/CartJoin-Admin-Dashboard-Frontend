@@ -11,11 +11,13 @@ import { DatePipe } from '@angular/common';
 import { MatButtonModule } from '@angular/material/button';
 import { MatCardModule } from '@angular/material/card';
 import { MatSlideToggleModule } from '@angular/material/slide-toggle';
+import { MatTabsModule } from '@angular/material/tabs';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
 import { EMPTY, Subject, catchError, of, startWith, switchMap, tap } from 'rxjs';
 
 import { HasPermissionDirective } from '@core/authorization/has-permission.directive';
+import { PermissionKey } from '@core/authorization/permission-keys';
 import { PermissionService } from '@core/authorization/permission.service';
 import { SessionStore } from '@core/auth/session.store';
 import { I18nService } from '@core/i18n/i18n.service';
@@ -28,12 +30,24 @@ import { LoadingBlockComponent } from '@shared/components/loading-block/loading-
 import { NotFoundStateComponent } from '@shared/components/not-found-state/not-found-state.component';
 import { StatusChipComponent } from '@shared/components/status-chip/status-chip.component';
 import { personInitials } from '@shared/utils/person-initials';
+import { TENANT_BRANCH_PERMISSIONS } from '../../../tenant-branches/tenant-branches.permissions';
 import { TENANT_PERMISSIONS } from '../../tenants.permissions';
 import { createTenantActions } from '../../tenant-actions';
 import { tenantTypeLabels } from '../tenant-list/tenant-list-view';
 import { TenantsApiService } from '../../services/tenants-api.service';
+import { TenantBranchesTabComponent } from './tabs/tenant-branches-tab/tenant-branches-tab.component';
 
 type DetailStatus = 'loading' | 'ready' | 'error' | 'not-found';
+
+/** Data-driven tab ids — feature 005 adds an Admins tab beside these. */
+export type TenantDetailTabId = 'overview' | 'branches';
+
+export interface TenantDetailTab {
+  id: TenantDetailTabId;
+  labelKey: string;
+  /** When set, the tab is omitted unless the operator holds this permission. */
+  permission?: PermissionKey;
+}
 
 @Component({
   selector: 'app-tenant-detail',
@@ -46,12 +60,14 @@ type DetailStatus = 'loading' | 'ready' | 'error' | 'not-found';
     MatButtonModule,
     MatCardModule,
     MatSlideToggleModule,
+    MatTabsModule,
     ActionButtonComponent,
     HasPermissionDirective,
     ErrorStateComponent,
     LoadingBlockComponent,
     NotFoundStateComponent,
     StatusChipComponent,
+    TenantBranchesTabComponent,
   ],
   templateUrl: './tenant-detail.component.html',
   styleUrl: './tenant-detail.component.scss',
@@ -73,6 +89,7 @@ export class TenantDetailComponent {
   readonly status = signal<DetailStatus>('loading');
   readonly errorMessage = signal('errors.generic');
   readonly tenant = signal<Tenant | null>(null);
+  readonly selectedTabIndex = signal(0);
   readonly togglingId = this.actions.togglingId;
   readonly activeLabels = this.actions.activeLabels;
   readonly typeLabels = translatedComputed(() => tenantTypeLabels(this.i18n));
@@ -80,6 +97,33 @@ export class TenantDetailComponent {
   readonly canToggleActive = computed(() =>
     this.permissions.has(this.session.admin()?.role, this.tenantsUpdatePermission),
   );
+
+  /**
+   * Tab catalogue. Feature 005 inserts an Admins entry here — keep the list
+   * data-driven so that addition is a single row, not a template rewrite.
+   */
+  readonly allTabs: readonly TenantDetailTab[] = [
+    { id: 'overview', labelKey: 'tenants.tabs.overview' },
+    {
+      id: 'branches',
+      labelKey: 'tenants.tabs.branches',
+      permission: TENANT_BRANCH_PERMISSIONS.show,
+    },
+  ];
+
+  readonly visibleTabs = computed(() =>
+    this.allTabs.filter((tab) => {
+      if (!tab.permission) {
+        return true;
+      }
+      return this.permissions.has(this.session.admin()?.role, tab.permission);
+    }),
+  );
+
+  readonly selectedTabId = computed(() => {
+    const tabs = this.visibleTabs();
+    return tabs[this.selectedTabIndex()]?.id ?? 'overview';
+  });
 
   constructor() {
     this.route.paramMap
@@ -100,6 +144,10 @@ export class TenantDetailComponent {
         takeUntilDestroyed(this.destroyRef),
       )
       .subscribe();
+  }
+
+  onTabChange(index: number): void {
+    this.selectedTabIndex.set(index);
   }
 
   reload(): void {

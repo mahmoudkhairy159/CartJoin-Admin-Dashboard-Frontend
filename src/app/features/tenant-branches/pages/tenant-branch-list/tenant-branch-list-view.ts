@@ -1,0 +1,45 @@
+import { I18nService } from '@core/i18n/i18n.service';
+import { TenantBranchListItem } from '@domain/models/tenant-branch.model';
+import { DataTableColumn } from '@shared/components/data-table/data-table.component';
+import { EntitySelectSource } from '@shared/components/entity-select/entity-select.component';
+import { FilterDefinition } from '@shared/components/filter-bar/filter-bar.component';
+
+/**
+ * Columns for the cross-tenant branch list. Every row must surface the owning
+ * tenant (FR-012). Phone, email and timestamps are deliberately absent —
+ * the platform never populates them (B-001). No column is sortable (A-001).
+ */
+export function buildTenantBranchColumns(
+  i18n: I18nService,
+): readonly DataTableColumn<TenantBranchListItem>[] {
+  return [
+    { key: 'id', header: i18n.instant('table.columns.id'), align: 'end' },
+    { key: 'identity', header: i18n.instant('tenantBranches.list.columns.identity') },
+    { key: 'owningTenant', header: i18n.instant('tenantBranches.list.columns.owningTenant') },
+    {
+      key: 'address',
+      header: i18n.instant('tenantBranches.list.columns.address'),
+      cell: (branch) => branch.address.address,
+    },
+    { key: 'actions', header: i18n.instant('tenantBranches.list.actions') },
+  ];
+}
+
+/**
+ * Filter bar: search (shared) plus a remote owning-tenant picker. The three
+ * discarded filters (`createdBetween`/`createdBy`/`updatedBy`) are never
+ * declared (B-004).
+ */
+export function buildTenantBranchFilterDefinitions(
+  i18n: I18nService,
+  tenantSource: EntitySelectSource,
+): readonly FilterDefinition[] {
+  return [
+    {
+      kind: 'entity',
+      key: 'tenantId',
+      label: i18n.instant('tenantBranches.filters.tenant'),
+      source: tenantSource,
+    },
+  ];
+}

@@ -72,4 +72,11 @@ export function validateTenantImportFile(file: File): TenantImportFileValidation
   return null;
 }
 
+/**
+ * Tenant branches share the tenant import rules exactly — `xlsx`/`xls`/`csv` up
+ * to `max:10240` KB, verified in `ImportTenantBranchesRequest`. Aliased rather
+ * than re-declared so the two can never drift apart with a copied literal.
+ */
+export const validateTenantBranchImportFile = validateTenantImportFile;
+
 type TenantImportExtension = (typeof TENANT_IMPORT_EXTENSIONS)[number];

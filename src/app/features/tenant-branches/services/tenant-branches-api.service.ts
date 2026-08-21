@@ -1,3 +1,4 @@
+import { HttpContext } from '@angular/common/http';
 import { Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
 
@@ -13,6 +14,10 @@ import {
   TenantBranchCreatePayload,
   TenantBranchUpdatePayload,
 } from '../models/tenant-branch-payload.model';
+
+export interface TenantBranchWriteOptions {
+  context?: HttpContext;
+}
 
 /** Accepts a stale `tenant_id` so a form model can never resubmit it (FR-022). */
 export type TenantBranchUpdateInput = TenantBranchUpdatePayload & {
@@ -63,17 +68,22 @@ export class TenantBranchesApiService extends CrudApiService<
     );
   }
 
-  override create(payload: TenantBranchCreatePayload): Observable<TenantBranch | undefined>;
+  override create(
+    payload: TenantBranchCreatePayload,
+    options?: TenantBranchWriteOptions,
+  ): Observable<TenantBranch | undefined>;
   override create(payload: Partial<TenantBranch> | FormData): Observable<TenantBranch | undefined>;
   override create(
     payload: TenantBranchCreatePayload | Partial<TenantBranch> | FormData,
+    options: TenantBranchWriteOptions = {},
   ): Observable<TenantBranch | undefined> {
-    return this.api.post<TenantBranch>(this.resourcePath, payload);
+    return this.api.post<TenantBranch>(this.resourcePath, payload, options);
   }
 
   override update(
     id: number,
     payload: TenantBranchUpdateInput,
+    options?: TenantBranchWriteOptions,
   ): Observable<TenantBranch | undefined>;
   override update(
     id: number,
@@ -82,11 +92,12 @@ export class TenantBranchesApiService extends CrudApiService<
   override update(
     id: number,
     payload: TenantBranchUpdateInput | Partial<TenantBranch>,
+    options: TenantBranchWriteOptions = {},
   ): Observable<TenantBranch | undefined> {
     // The owning tenant is fixed at creation (FR-022); strip a stale value so
     // a recycled form model can never resubmit it.
     const { tenant_id: _tenantId, ...rest } = payload as TenantBranchUpdateInput;
-    return this.api.put<TenantBranch>(`${this.resourcePath}/${id}`, rest);
+    return this.api.put<TenantBranch>(`${this.resourcePath}/${id}`, rest, options);
   }
 
   /** Carries the current list filters so the file matches the screen. */

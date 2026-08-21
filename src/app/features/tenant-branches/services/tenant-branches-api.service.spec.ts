@@ -347,6 +347,46 @@ describe('TenantBranchesApiService', () => {
       invalid_rows: 1,
     });
   });
+
+  it('surfaces the zero-match export 400 as an error so no polling can start', () => {
+    let receivedError: { status?: number; error?: { message?: string } } | undefined;
+
+    service.startExport({ search: 'missing' }).subscribe({
+      error: (error) => {
+        receivedError = error;
+      },
+    });
+
+    const request = http.expectOne(apiUrl('/tenant-branches/export?search=missing'));
+    request.flush(
+      { success: false, statusCode: 400, message: 'tenant::app.export.no_branches_found' },
+      { status: 400, statusText: 'Bad Request' },
+    );
+
+    expect(receivedError?.status).toBe(400);
+    expect(receivedError?.error?.message).toBe('tenant::app.export.no_branches_found');
+    http.verify();
+  });
+
+  it('rejects an oversized import file before any request is attempted', () => {
+    const oversized = new File([new ArrayBuffer(10_485_761)], 'branches.csv', {
+      type: 'text/csv',
+    });
+
+    service.startImport({ file: oversized }).subscribe({ error: () => undefined });
+
+    http.expectNone(apiUrl('/tenant-branches/import'));
+    http.verify();
+  });
+
+  it('rejects a wrong-type import file before any request is attempted', () => {
+    const wrongType = new File(['plain'], 'branches.txt', { type: 'text/plain' });
+
+    service.startImportValidation({ file: wrongType }).subscribe({ error: () => undefined });
+
+    http.expectNone(apiUrl('/tenant-branches/import/validate'));
+    http.verify();
+  });
 });
 
 const branchListItem: TenantBranchListItem = {

@@ -86,6 +86,26 @@
             </app-action-button>
 
             <app-action-button
+              *appHasPermission="tenantsUpdatePermission"
+              variant="secondary"
+              icon="ri-time-line"
+              [testId]="'tenant-working-hours-' + currentTenant.id"
+              [routerLink]="['/tenants', currentTenant.id, 'working-hours']"
+            >
+              {{ 'tenants.actions.workingHours' | translate }}
+            </app-action-button>
+
+            <app-action-button
+              *appHasPermission="tenantsUpdatePermission"
+              variant="secondary"
+              icon="ri-user-star-line"
+              [testId]="'tenant-owners-' + currentTenant.id"
+              [routerLink]="['/tenants', currentTenant.id, 'owners']"
+            >
+              {{ 'tenants.actions.owners' | translate }}
+            </app-action-button>
+
+            <app-action-button
               *appHasPermission="tenantsDestroyPermission"
               variant="danger"
               icon="ri-delete-bin-line"
@@ -100,137 +120,165 @@
     </mat-card-content>
   </mat-card>
 
-  <div class="row">
-    <div class="col-xxl-4 col-md-4">
-      <mat-card class="mb-25 tagus-card single-stats-box">
-        <div class="d-flex align-items-center">
-          <div class="icon" aria-hidden="true"><i class="ri-group-line"></i></div>
-          <div class="title">
-            <span class="d-block gray-color">
-              {{ 'tenants.detail.fields.usersCount' | translate }}
-            </span>
-            <h3>{{ currentTenant.users_count }}</h3>
-          </div>
-        </div>
-      </mat-card>
-    </div>
-    <div class="col-xxl-4 col-md-4">
-      <mat-card class="mb-25 tagus-card single-stats-box">
-        <div class="d-flex align-items-center">
-          <div class="icon" aria-hidden="true"><i class="ri-calendar-line"></i></div>
-          <div class="title">
-            <span class="d-block gray-color">
-              {{ 'tenants.detail.fields.createdAt' | translate }}
-            </span>
-            <h3>{{ currentTenant.created_at | date: 'mediumDate' }}</h3>
-            <span class="d-block muted-color tenant-detail__stat-note">
-              {{ currentTenant.created_at | date: 'shortTime' }}
-            </span>
-          </div>
-        </div>
-      </mat-card>
-    </div>
-    <div class="col-xxl-4 col-md-4">
-      <mat-card class="mb-25 tagus-card single-stats-box">
-        <div class="d-flex align-items-center">
-          <div class="icon" aria-hidden="true"><i class="ri-refresh-line"></i></div>
-          <div class="title">
-            <span class="d-block gray-color">
-              {{ 'tenants.detail.fields.updatedAt' | translate }}
-            </span>
-            <h3>{{ currentTenant.updated_at | date: 'mediumDate' }}</h3>
-            <span class="d-block muted-color tenant-detail__stat-note">
-              {{ currentTenant.updated_at | date: 'shortTime' }}
-            </span>
-          </div>
-        </div>
-      </mat-card>
-    </div>
-  </div>
+  <mat-card class="mb-25 tagus-card">
+    <mat-card-content>
+      <mat-tab-group
+        animationDuration="0ms"
+        [selectedIndex]="selectedTabIndex()"
+        (selectedIndexChange)="onTabChange($event)"
+        data-testid="tenant-detail-tabs"
+      >
+        @for (tab of visibleTabs(); track tab.id) {
+          <mat-tab [label]="tab.labelKey | translate">
+            @if (tab.id === 'overview' && selectedTabId() === 'overview') {
+              <div class="tenant-detail__tab-panel pt-20">
+                <div class="row">
+                  <div class="col-xxl-4 col-md-4">
+                    <mat-card class="mb-25 tagus-card single-stats-box">
+                      <div class="d-flex align-items-center">
+                        <div class="icon" aria-hidden="true"><i class="ri-group-line"></i></div>
+                        <div class="title">
+                          <span class="d-block gray-color">
+                            {{ 'tenants.detail.fields.usersCount' | translate }}
+                          </span>
+                          <h3>{{ currentTenant.users_count }}</h3>
+                        </div>
+                      </div>
+                    </mat-card>
+                  </div>
+                  <div class="col-xxl-4 col-md-4">
+                    <mat-card class="mb-25 tagus-card single-stats-box">
+                      <div class="d-flex align-items-center">
+                        <div class="icon" aria-hidden="true"><i class="ri-calendar-line"></i></div>
+                        <div class="title">
+                          <span class="d-block gray-color">
+                            {{ 'tenants.detail.fields.createdAt' | translate }}
+                          </span>
+                          <h3>{{ currentTenant.created_at | date: 'mediumDate' }}</h3>
+                          <span class="d-block muted-color tenant-detail__stat-note">
+                            {{ currentTenant.created_at | date: 'shortTime' }}
+                          </span>
+                        </div>
+                      </div>
+                    </mat-card>
+                  </div>
+                  <div class="col-xxl-4 col-md-4">
+                    <mat-card class="mb-25 tagus-card single-stats-box">
+                      <div class="d-flex align-items-center">
+                        <div class="icon" aria-hidden="true"><i class="ri-refresh-line"></i></div>
+                        <div class="title">
+                          <span class="d-block gray-color">
+                            {{ 'tenants.detail.fields.updatedAt' | translate }}
+                          </span>
+                          <h3>{{ currentTenant.updated_at | date: 'mediumDate' }}</h3>
+                          <span class="d-block muted-color tenant-detail__stat-note">
+                            {{ currentTenant.updated_at | date: 'shortTime' }}
+                          </span>
+                        </div>
+                      </div>
+                    </mat-card>
+                  </div>
+                </div>
 
-  <div class="row">
-    <div class="col-xxl-4 col-md-6">
-      <mat-card class="mb-25 tagus-card">
-        <mat-card-header class="border-bottom">
-          <h5 class="mb-0">{{ 'tenants.detail.contact' | translate }}</h5>
-        </mat-card-header>
-        <mat-card-content>
-          <dl class="tagus-dl">
-            <div>
-              <dt class="fw-semibold">{{ 'tenants.detail.fields.phone' | translate }}</dt>
-              <dd class="gray-color">
-                <a [href]="'tel:' + currentTenant.phone">
-                  <bdi dir="ltr">{{ currentTenant.phone }}</bdi>
-                </a>
-              </dd>
-            </div>
-            <div>
-              <dt class="fw-semibold">{{ 'tenants.detail.fields.email' | translate }}</dt>
-              <dd class="gray-color">
-                @if (currentTenant.email; as email) {
-                  <a [href]="'mailto:' + email">{{ email }}</a>
-                } @else {
-                  {{ 'tenants.detail.emptyValue' | translate }}
-                }
-              </dd>
-            </div>
-            <div>
-              <dt class="fw-semibold">{{ 'tenants.detail.fields.code' | translate }}</dt>
-              <dd class="gray-color">
-                {{ currentTenant.code ?? ('tenants.detail.emptyCode' | translate) }}
-              </dd>
-            </div>
-          </dl>
-        </mat-card-content>
-      </mat-card>
-    </div>
+                <div class="row">
+                  <div class="col-xxl-4 col-md-6">
+                    <mat-card class="mb-25 tagus-card">
+                      <mat-card-header class="border-bottom">
+                        <h5 class="mb-0">{{ 'tenants.detail.contact' | translate }}</h5>
+                      </mat-card-header>
+                      <mat-card-content>
+                        <dl class="tagus-dl">
+                          <div>
+                            <dt class="fw-semibold">{{ 'tenants.detail.fields.phone' | translate }}</dt>
+                            <dd class="gray-color">
+                              <a [href]="'tel:' + currentTenant.phone">
+                                <bdi dir="ltr">{{ currentTenant.phone }}</bdi>
+                              </a>
+                            </dd>
+                          </div>
+                          <div>
+                            <dt class="fw-semibold">{{ 'tenants.detail.fields.email' | translate }}</dt>
+                            <dd class="gray-color">
+                              @if (currentTenant.email; as email) {
+                                <a [href]="'mailto:' + email">{{ email }}</a>
+                              } @else {
+                                {{ 'tenants.detail.emptyValue' | translate }}
+                              }
+                            </dd>
+                          </div>
+                          <div>
+                            <dt class="fw-semibold">{{ 'tenants.detail.fields.code' | translate }}</dt>
+                            <dd class="gray-color">
+                              {{ currentTenant.code ?? ('tenants.detail.emptyCode' | translate) }}
+                            </dd>
+                          </div>
+                        </dl>
+                      </mat-card-content>
+                    </mat-card>
+                  </div>
 
-    <div class="col-xxl-4 col-md-6">
-      <mat-card class="mb-25 tagus-card">
-        <mat-card-header class="border-bottom">
-          <h5 class="mb-0">{{ 'tenants.detail.classification' | translate }}</h5>
-        </mat-card-header>
-        <mat-card-content>
-          <dl class="tagus-dl">
-            <div>
-              <dt class="fw-semibold">{{ 'tenants.detail.fields.type' | translate }}</dt>
-              <dd class="gray-color">{{ typeLabel(currentTenant) }}</dd>
-            </div>
-            <div>
-              <dt class="fw-semibold">{{ 'tenants.detail.fields.status' | translate }}</dt>
-              <dd class="gray-color">{{ activeStateLabel(currentTenant) }}</dd>
-            </div>
-            <div>
-              <dt class="fw-semibold">{{ 'tenants.detail.fields.slug' | translate }}</dt>
-              <dd class="gray-color">{{ currentTenant.slug }}</dd>
-            </div>
-          </dl>
-        </mat-card-content>
-      </mat-card>
-    </div>
+                  <div class="col-xxl-4 col-md-6">
+                    <mat-card class="mb-25 tagus-card">
+                      <mat-card-header class="border-bottom">
+                        <h5 class="mb-0">{{ 'tenants.detail.classification' | translate }}</h5>
+                      </mat-card-header>
+                      <mat-card-content>
+                        <dl class="tagus-dl">
+                          <div>
+                            <dt class="fw-semibold">{{ 'tenants.detail.fields.type' | translate }}</dt>
+                            <dd class="gray-color">{{ typeLabel(currentTenant) }}</dd>
+                          </div>
+                          <div>
+                            <dt class="fw-semibold">{{ 'tenants.detail.fields.status' | translate }}</dt>
+                            <dd class="gray-color">{{ activeStateLabel(currentTenant) }}</dd>
+                          </div>
+                          <div>
+                            <dt class="fw-semibold">{{ 'tenants.detail.fields.slug' | translate }}</dt>
+                            <dd class="gray-color">{{ currentTenant.slug }}</dd>
+                          </div>
+                        </dl>
+                      </mat-card-content>
+                    </mat-card>
+                  </div>
 
-    <div class="col-xxl-4 col-md-6">
-      <mat-card class="mb-25 tagus-card">
-        <mat-card-header class="border-bottom">
-          <h5 class="mb-0">{{ 'tenants.detail.names' | translate }}</h5>
-        </mat-card-header>
-        <mat-card-content>
-          <dl class="tagus-dl">
-            @for (translation of currentTenant.translations; track translation.locale) {
-              <div>
-                <dt class="fw-semibold">
-                  {{ 'tenants.form.locales.' + translation.locale | translate }}
-                </dt>
-                <dd class="gray-color">
-                  <bdi [attr.dir]="translation.locale === 'ar' ? 'rtl' : 'ltr'">
-                    {{ translation.name }}
-                  </bdi>
-                </dd>
+                  <div class="col-xxl-4 col-md-6">
+                    <mat-card class="mb-25 tagus-card">
+                      <mat-card-header class="border-bottom">
+                        <h5 class="mb-0">{{ 'tenants.detail.names' | translate }}</h5>
+                      </mat-card-header>
+                      <mat-card-content>
+                        <dl class="tagus-dl">
+                          @for (translation of currentTenant.translations; track translation.locale) {
+                            <div>
+                              <dt class="fw-semibold">
+                                {{ 'tenants.form.locales.' + translation.locale | translate }}
+                              </dt>
+                              <dd class="gray-color">
+                                <bdi [attr.dir]="translation.locale === 'ar' ? 'rtl' : 'ltr'">
+                                  {{ translation.name }}
+                                </bdi>
+                              </dd>
+                            </div>
+                          }
+                        </dl>
+                      </mat-card-content>
+                    </mat-card>
+                  </div>
+                </div>
               </div>
             }
-          </dl>
-        </mat-card-content>
-      </mat-card>
-    </div>
-  </div>
+
+            @if (tab.id === 'branches') {
+              <div class="tenant-detail__tab-panel pt-20">
+                <app-tenant-branches-tab
+                  [tenantId]="currentTenant.id"
+                  [active]="selectedTabId() === 'branches'"
+                />
+              </div>
+            }
+          </mat-tab>
+        }
+      </mat-tab-group>
+    </mat-card-content>
+  </mat-card>
 }

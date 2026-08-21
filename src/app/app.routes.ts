@@ -5,6 +5,7 @@ import { devToolsGuard } from '@core/guards/dev-tools.guard';
 import { permissionGuard } from '@core/guards/permission.guard';
 import { ADMIN_PERMISSIONS } from '@features/admins/admins.permissions';
 import { ROLE_PERMISSIONS } from '@features/roles/roles.permissions';
+import { TENANT_BRANCH_PERMISSIONS } from '@features/tenant-branches/tenant-branches.permissions';
 import { TENANT_PERMISSIONS } from '@features/tenants/tenants.permissions';
 
 export const routes: Routes = [
@@ -69,6 +70,19 @@ export const routes: Routes = [
           permission: TENANT_PERMISSIONS.show,
           title: 'tenants.title',
           breadcrumb: 'tenants.title',
+        },
+      },
+      {
+        path: 'tenant-branches',
+        canMatch: [permissionGuard],
+        loadChildren: () =>
+          import('@features/tenant-branches/tenant-branches.routes').then(
+            (module) => module.tenantBranchesRoutes,
+          ),
+        data: {
+          permission: TENANT_BRANCH_PERMISSIONS.show,
+          title: 'tenantBranches.title',
+          breadcrumb: 'tenantBranches.title',
         },
       },
       {

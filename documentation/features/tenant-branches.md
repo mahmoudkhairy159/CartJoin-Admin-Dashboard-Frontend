@@ -1,5 +1,20 @@
 # Tenant Branches — Tenancy
 
+## Feature status (implementation 004)
+
+- **B-001 — phone, email and timestamps are never returned on list *or* detail.** Both
+  `indexSelected()` and `showSelected()` return only `['id', 'tenant_id']`, so the resource still
+  emits `phone`, `email`, `created_at` and `updated_at` as `null` everywhere. The list and detail
+  screens render none of those four fields. The create/edit forms still accept phone and email, and
+  each field carries a visible "not returned by the platform" note (FR-028). Backend follow-up
+  **OPEN-6** (004).
+- **B-004 — three of five accepted list filters do nothing.** The controller accepts
+  `createdBetween`, `createdBy` and `updatedBy`, but `TenantBranchFilter` implements only `search()`
+  and `tenantId()`. The client never builds, parses or sends the three discarded keys (FR-008).
+  Backend follow-up **OPEN-14** (004).
+- **R-105 — no active state.** Branches have no `is_active` and no `toggle-is-active` route. The API
+  service is constructed without `toggleActiveVerb`.
+
 ## Scope
 
 Platform-admin view of tenant physical locations (stores, warehouses, pickup counters,
@@ -74,7 +89,7 @@ session (project-wide convention, consistent with admins.md/roles.md).
 | `/tenant-branches/new`         | Create form         | `tenant-branches.create` | `unsavedChangesGuard`    |
 | `/tenant-branches/:id`         | Detail              | `tenant-branches.show`   | —                        |
 | `/tenant-branches/:id/edit`    | Edit form           | `tenant-branches.update` | `unsavedChangesGuard`    |
-| `/tenants/:tenantId/branches`  | Tenant-scoped list  | `tenant-branches.show`   | consumes `/tenant/{tenantId}` |
+| Tenant detail Branches tab     | Tenant-scoped list  | `tenant-branches.show`   | consumes `/tenant/{tenantId}` and opens `/tenant-branches/new?tenantId={id}` |
 
 ## Models
 
@@ -128,8 +143,8 @@ check. A branch can never move between tenants through this endpoint.
 Query: `page`, `per_page` (default 10) plus the filters the admin controller forwards
 (`TenantBranchController::indexFilters`, lines 97-107): `search`, `tenantId`, `tenant_id`,
 `createdBetween`, `createdBy`, `updatedBy`. **Only `search` and `tenantId` actually filter
-anything** — see Constraint 4. `sortBy`/`sortDirection` (or snake_case `sort_by`/
-`sort_direction`) are also accepted — see Constraint 2, a real difference from Admins/Roles.
+anything** — see Constraint 4. Feature 004 deliberately offers no sortable columns and sends no
+sort parameter.
 
 List row and detail (`TenantBranchResource` / `BaseTenantBranchResource`, both files are
 byte-for-byte identical field lists — `TenantBranchResource.php:16-53`,
@@ -189,13 +204,9 @@ one of `'true'|'false'|'1'|'0'|1|0` (default true via `filter_var`, `getOverride
    `tenant_id` rule at all — the tenant is resolved from the existing row
    (`UpdateTenantBranchRequest.php:26-27`), so a branch cannot be reassigned to a different
    tenant through this endpoint. The edit form must never render a tenant picker.
-2. **Server-side sorting exists here, unlike Admins/Roles.** `TenantBranchController` does
-   not override `indexSortableColumns()`, so the `BaseController` default whitelist applies:
-   `id`, `created_at`, `updated_at` (`BaseController.php:77-80`). Accepted as `sortBy`/
-   `sortDirection` or snake_case `sort_by`/`sort_direction`; an unrecognized or unwhitelisted
-   column silently falls back to the default sort rather than erroring
-   (`BaseController.php:86-99`). Do not assume "no sort" the way admins.md's OPEN-1 does —
-   verify per-controller.
+2. **No sort UI is shipped in feature 004.** The branch table presents name, owning tenant and
+   address only; the fields that would naturally be sorted (`created_at`, `updated_at`) are not
+   populated by the current selected-column set and are intentionally absent from the screen.
 3. **List and detail resources are the same shape.** Unlike Admins (which hides sign-in
    fields from the list), `TenantBranchResource` and `BaseTenantBranchResource` render
    identical field sets (compare `TenantBranchResource.php:16-53` to
@@ -283,10 +294,10 @@ link offered for an expired/failed export job (falls back to not-found treatment
 
 | Screen             | States |
 | -------------------- | ------ |
-| Branch list          | loading · error + retry · ready: table (name, tenant, phone/email, address summary, `created_at`, actions) · filtered-empty (search/tenant filter active → clear filters) · plain empty (→ create when permitted) · out-of-range page recovery · toolbar: export + import + create, each independently gated · `sortBy`/`sortDirection` wired to `id`/`created_at`/`updated_at` only (Constraint 2) |
-| Branch form          | loading (edit) · error + retry · not-found (bad id) · ready: translatable name (en/ar), tenant picker (create only, disabled/absent on edit — Constraint 1), address sub-form (address/lat/lng required; type/label/city/state/country/postal optional and client-validated only — Constraint 5), phone/email, inline summary + field errors · unsaved-changes confirm |
-| Branch detail        | loading · error + retry · not-found · ready: identity header, tenant summary, full address block, phone/email, `created_at`/`updated_at`, audit actors (`created_by`/`updated_by`, both loaded by the admin controller — unlike Admins' detail screen, no fields are held back here) |
-| Tenant-scoped branch list (`/tenant-branches/tenant/{tenantId}`) | same states as the main list, pre-filtered to one tenant, used from a Tenant detail screen |
+| Branch list          | loading · error + retry · ready: table (name, owning tenant, address summary, actions) · filtered-empty (search/tenant filter active → clear filters) · plain empty (→ create when permitted) · out-of-range page recovery · toolbar: export + import + create, each independently gated · no sortable columns and no phone/email/timestamp columns (B-001) |
+| Branch form          | loading (edit) · error + retry · not-found (bad id) · ready: translatable name (en/ar), tenant picker (create only; disabled and preselected when reached with `?tenantId=`; read-only context on edit — Constraint 1), address sub-form (address/lat/lng required), phone/email with "not returned" hints, inline summary + field errors · unsaved-changes confirm |
+| Branch detail        | loading · error + retry · not-found · ready: identity header, tenant summary, full address block, display-only address metadata when present, names by language, audit actors; no phone/email/timestamps (B-001) |
+| Tenant detail Branches tab (`GET /tenant-branches/tenant/{tenantId}`) | same states as the main list, no owning-tenant column, first fetch deferred until the tab is selected, add action opens create with the tenant fixed |
 | Export button         | phases: `starting` → `polling` (status label) → `ready` (download) · `failed` (server message + retry) · `expired`/`not-found` (message + re-run, no download — job ownership and expiry both present as 404, Constraint 14) · `timeout` (manual re-check resumes polling) |
 | Import dialog         | file rejected locally before any request (extension/size) · validation job phases as above · preview rendered defensively as labelled key/value rows (`stats_snapshot`, no fixed shape) · import dispatch confirmation ("processing in the background") · dispatch failure surfaced |
 
@@ -312,9 +323,9 @@ Consumes the blocks introduced by roles.md/admins.md: `data-table`, `filter-bar`
 per the Tenants feature — not documented here), `not-found-state`, and the async-job
 machinery (`core/api/export-job.service.ts`, `shared/components/{export-button,import-dialog}`)
 carried over unchanged from admins.md, including its 3 s / 40-poll / terminal-stop /
-destroy-teardown polling contract. No new shared component is introduced by this feature; the
-nested `address` sub-form (lat/lng + optional type/label/city/state/country/postal) is
-feature-local since no other current admin screen has an equivalent nested-object payload.
+destroy-teardown polling contract. Feature 004 extends `filter-bar` with the reusable remote
+entity filter needed for the owning-tenant picker; the branch address form remains feature-local
+and writes only the three fields validated by the backend request.
 
 ## Verification
 
@@ -333,9 +344,9 @@ Frontend spec coverage should mirror admins.md's list: `tenant-branches-api.serv
 (path + verb per endpoint; `tenant_id` present only on create; `address` object always sent
 on update; status parser accepts enum name strings; message-only writes treated as success),
 `tenant-branch-list.component.spec.ts` (all list states; only `search`/`tenantId` filters
-affect results — assert the other four query params are inert; `sortBy` whitelist), `
-tenant-branch-form.component.spec.ts` (tenant picker create-only and absent on edit; address
-required-subfield validation; 422 mapping onto nested `address.*` keys), `
+affect results — assert the discarded query params are absent; no sortable columns), `
+tenant-branch-form.component.spec.ts` (tenant picker create-only, fixed from `?tenantId=`, and absent
+on edit; address required-subfield validation; 422 mapping onto nested `address.*` keys), `
 tenant-branch-detail.component.spec.ts` (404 handling, no status controls rendered),
 `export-button`/`import-dialog` specs reused from admins.md's machinery.
 

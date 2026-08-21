@@ -20,7 +20,7 @@ Branches introduce something genuinely new to this application: the first **cros
 
 A platform operator opens **Tenancy → Branches** and sees the physical locations of every tenant on the marketplace. Because a branch belongs to exactly one tenant and the list spans all of them, **every row shows its owning tenant** — logo, name — so a branch's scope is never in doubt.
 
-The operator narrows the list by free-text search, by owning tenant, by who created or last updated the branch, and by a creation-date range. Every filter is held in the page address, so a filtered view survives a reload and can be shared. Paging is done by the platform.
+The operator narrows the list by free-text search and by owning tenant — the two filters the platform actually applies (**B-004**). Both are held in the page address, so a filtered view survives a reload and can be shared. Paging is done by the platform.
 
 From any row the operator can open the branch's detail screen, which shows its name, its full address with map coordinates, its owning tenant, and audit attribution.
 
@@ -32,7 +32,8 @@ From any row the operator can open the branch's detail screen, which shows its n
 
 1. **Given** an operator permitted to view branches, **When** they open the Branches list, **Then** they see one server-supplied page of branches, and **every row displays its owning tenant**.
 2. **Given** the Branches list, **When** the operator filters by owning tenant, **Then** only that tenant's branches are shown and the tenant appears in the page address.
-3. **Given** the Branches list, **When** the operator combines a search term, a tenant, and a creation-date range, **Then** all three are applied together by the platform and all three appear in the page address.
+3. **Given** the Branches list, **When** the operator combines a search term and a tenant, **Then** both are applied together by the platform and both appear in the page address.
+3a. **Given** the Branches list, **Then** no created-by, updated-by or creation-date-range control is offered, because the platform applies none of them (**B-004**).
 4. **Given** a filtered list, **When** the operator reloads, **Then** the same filters apply and the same results are shown.
 5. **Given** the operator is on a later page and applies a filter, **When** results are fetched, **Then** the view returns to the first page.
 6. **Given** a filter combination matching nothing, **Then** a "no matches" state offering to clear filters is shown, distinct from the "no branches exist yet" state.
@@ -203,7 +204,7 @@ An operator sees only what their grant covers. The Branches entry appears only w
 **Branch list**
 
 - **FR-007**: The list MUST retrieve exactly one page at a time from the platform.
-- **FR-008**: The list MUST offer exactly the filters the platform accepts — free-text search, owning tenant, created-by, updated-by, and a creation-date range — and MUST NOT offer any filter the platform does not accept.
+- **FR-008**: The list MUST offer exactly the filters the platform actually applies — free-text search and owning tenant — and MUST NOT offer, parse from the page address, or send any other filter. In particular it MUST NOT offer a created-by, updated-by or creation-date-range filter: the platform accepts those three but applies none of them, so a control bound to any of them would silently return unfiltered results (see **B-004**).
 - **FR-009**: All active filters and the current page MUST be held in the page address.
 - **FR-010**: Changing any filter MUST reset the view to the first page.
 - **FR-011**: Empty filter values MUST be omitted from the request.
@@ -334,6 +335,7 @@ These were established by reading the platform's source. They constrain the requ
 
 - **B-001 — Branch phone, email and timestamps are never returned.** The platform's branch queries select only the identifier and the owning-tenant reference, for **both** the list **and** the detail view, while its representations still emit `phone`, `email`, `created_at` and `updated_at`. All four are therefore empty on every branch, everywhere. The forms still accept a phone and an email, so an operator can *set* values they can never *see*. FR-015, FR-018 and FR-028 are the consequence. Recorded as **OPEN-6**.
 - **B-002 — The platform's "slots required when open" check does not fire.** Its conditional compares the open flag against a boolean while validating it as a 0/1 integer, so the two never match and slots are never actually required server-side. FR-035 makes this a client-side obligation.
+- **B-004 — Three of the branch list's five accepted filters do nothing.** *(added 2026-08-21 by plan research finding R-111)* The branch list controller accepts `search`, `tenantId`, `createdBetween`, `createdBy` and `updatedBy`, but the branch filter class implements only the first two. The platform's filter mechanism ignores any key with no matching method, so the other three are accepted and silently discarded — a filtered request returns the unfiltered collection. FR-008 is the consequence. Recorded as **OPEN-14**.
 - **B-003 — The owner set cannot be emptied.** The platform requires a non-empty owner list, so clearing all owners is impossible. This reverses the assumption carried in feature 003 that an empty selection was a valid "remove all owners" operation. FR-044 is the consequence.
 
 ## Resolved Decisions
@@ -344,4 +346,5 @@ These were established by reading the platform's source. They constrain the requ
 
 - **OPEN-6 — Branches return no contact details or timestamps.** The platform's branch queries select only two columns for both list and detail while advertising four more fields. The most damaging consequence is that a phone and email can be saved and never reviewed. Recommend selecting the remaining columns, or removing them from the representation so the contract stops advertising fields it never fills. Non-blocking; FR-015, FR-018 and FR-028 ship around it.
 - **OPEN-7 — No read path for trading hours or owners.** Carried forward from **D-001**. Recommended remediation: load the tenant's trading hours and owners on the tenant detail response, and add an owner flag to the administrator record. Until then, both editors remain blind overwrites by explicit decision (**D-003**).
+- **OPEN-14 — Three branch list filters are accepted but never applied.** The controller passes `createdBetween`, `createdBy` and `updatedBy` to a filter class that implements none of them (**B-004**). Recommend implementing them — a creation-date-range filter already exists on two other resources and can be copied — or removing them from the accepted set so the contract stops advertising filters that do nothing. Non-blocking; the interface ships the two that work.
 - **OPEN-8 — The platform's slots-required check is inert.** Its conditional compares against a boolean while the field is validated as a 0/1 integer (**B-002**). The interface enforces the rule client-side regardless, but the platform will accept an open day with no slots from any other caller. Recommend correcting the comparison.

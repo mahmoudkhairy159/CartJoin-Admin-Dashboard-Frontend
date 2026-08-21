@@ -42,6 +42,12 @@
 
 **Iteration 2**: re-validated all items; all pass.
 
+**Iteration 3 — amended by `/speckit-plan` Phase 0 verification:**
+
+1. **FR-008 amended (research finding R-111).** The branch list controller accepts five filter keys, but `TenantBranchFilter` implements only `search()` and `tenantId()` — and the platform's filter mechanism ignores any key with no matching method. `createdBetween`, `createdBy` and `updatedBy` are therefore accepted and silently discarded, so a request carrying them returns the unfiltered collection. FR-008 rewritten to the two filters that work, stated in the negative so the dead controls cannot reappear. Story 1's narrative, its scenario 3 and a new scenario 3a updated to match. Recorded as **B-004** and **OPEN-14**.
+2. This also removed the date-range filter control from the plan, since there was no working filter to bind it to — the feature's new shared components dropped from three to two.
+3. Re-validated the full checklist; all sixteen items still pass.
+
 ## Notes
 
 - **D-003** records that the trading-hours and owners editors are built by explicit product-owner decision despite the unchanged missing read path. It is a decision, not a resolution — the hazard is mitigated by FR-033, FR-040, FR-042, FR-043 and FR-047, not removed.

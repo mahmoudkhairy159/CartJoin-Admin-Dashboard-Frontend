@@ -1,0 +1,49 @@
+.branch-detail__identity {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+}
+
+.branch-detail__headline {
+  min-width: 0;
+
+  h4 {
+    font-size: 18px;
+    color: var(--blackColor);
+    overflow-wrap: anywhere;
+  }
+}
+
+.branch-detail__slug {
+  margin-block: 5px 0;
+  font-size: 13.5px;
+  overflow-wrap: anywhere;
+}
+
+.branch-detail__actions-group {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+:host-context(body.dark-theme) {
+  .branch-detail__headline h4 {
+    color: var(--whiteColor);
+  }
+}
+
+@media (max-width: 991px) {
+  .branch-detail__actions-group {
+    width: 100%;
+    justify-content: flex-start;
+  }
+}
+
+@media (max-width: 767px) {
+  .branch-detail__headline h4 {
+    font-size: 16px;
+  }
+}

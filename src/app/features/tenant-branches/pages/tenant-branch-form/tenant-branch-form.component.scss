@@ -1,0 +1,14 @@
+.branch-form__form {
+  display: grid;
+  gap: 25px;
+}
+
+.branch-form__summary {
+  margin: 0;
+  color: var(--dangerColor);
+  font-size: 13px;
+}
+
+.branch-form__actions {
+  gap: 10px;
+}

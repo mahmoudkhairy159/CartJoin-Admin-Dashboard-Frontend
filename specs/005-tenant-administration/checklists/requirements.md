@@ -48,6 +48,13 @@
 1. **D-004 — tenant-administrator export and import deferred.** Verified that the platform exposes `POST /export`, `POST /import` and `POST /import/validate` but none of the three corresponding status/download routes that Tenants and Tenant Branches both expose. User Story 7 restated as deferred with its rationale; FR-002 amended to drop the export and import permissions; FR-018a added to state the exclusion in the negative so the controls cannot reappear; **SC-014** added; **C-010** and **OPEN-12** updated to point at the decision.
 2. Re-validated the full checklist; all sixteen items pass.
 
+**Iteration 4 — amended by `/speckit-plan` Phase 0 verification:**
+
+1. **A-001 reversed (research finding R-201).** `BaseController::handleIndex()` now passes `sortBy` and `sortDirection` to the service, validated against a default whitelist of identifier, creation date and last-update date, direction defaulting to newest-first. All four tenancy controllers delegate to it. The original assumption was read from source and was correct when written — the backend has changed since. A-001 rewritten and **FR-025** inverted from "no column may be sortable" to "exactly these three are sortable". Features 003 and 004 carry the same now-false assumption and are raised as **OPEN-15** rather than silently changed under this spec.
+2. **C-007 sharpened and FR-008 redesigned (research finding R-203).** The spec recorded that the role *list* representation omits its owning tenant. Verification showed the *detail* representation omits it too, and that roles carry no tenant identifier either — so the owning tenant is unknowable from any role response, and no client-side derivation exists. FR-008 rewritten: the roles list now requires a tenant selection before rendering rows and names that tenant in the header, making scope unambiguous by construction. Story 1 gained two acceptance scenarios. Recorded as a Principle V deviation-in-mechanism in the plan's Constitution Check, with the stronger-outcome argument stated.
+3. **FR-021 made concrete (same finding).** Administrator rows *do* carry a tenant identifier but no tenant object, so the requirement now names the mechanism: a session-cached tenant lookup shared across the screen, never a request per row.
+4. Re-validated the full checklist after all three changes; all sixteen items still pass.
+
 ## Notes
 
 - Nine verified contract constraints (**C-001** through **C-010**) are recorded in the spec and must not be re-litigated during planning. Four of them (**C-001**, **C-004**, **C-007**, **C-010**) are probable backend defects rather than deliberate design, and each has a matching open item.

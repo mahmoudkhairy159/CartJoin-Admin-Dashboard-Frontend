@@ -124,6 +124,7 @@
     "admins": "Admins",
     "tenancy": "Tenancy",
     "tenants": "Tenants",
+    "branches": "Branches",
     "footer": "Wardlin Admin",
     "language": "Language",
     "search": "Search",
@@ -483,10 +484,12 @@
       "create": "Create tenant",
       "delete": "Delete",
       "edit": "Edit",
+      "owners": "Owners",
       "save": "Save tenant",
       "toggleActive": "Active state",
       "update": "Update tenant",
-      "view": "View"
+      "view": "View",
+      "workingHours": "Trading hours"
     },
     "delete": {
       "prompt": "This deletion is irreversible, and no safeguard applies to this tenant's users, branches or administrators. Type the tenant's name to confirm.",
@@ -606,6 +609,173 @@
       "RETAILER": "Retailer",
       "SERVICE_PROVIDER": "Service provider",
       "WHOLESALER": "Wholesaler"
+    },
+    "tabs": {
+      "overview": "Overview",
+      "branches": "Branches"
+    },
+    "workingHours": {
+      "title": "Trading hours",
+      "replaceNotice": "Saving replaces the entire trading week. Current hours are not shown — enter every day you intend to keep.",
+      "confirmSave": {
+        "title": "Replace trading hours?",
+        "body": "This overwrites the tenant's full seven-day schedule. Continue?"
+      },
+      "actions": {
+        "save": "Save trading hours",
+        "cancel": "Cancel"
+      },
+      "saved": "Trading hours updated.",
+      "unsaved": "You have unsaved trading-hour changes."
+    },
+    "owners": {
+      "title": "Tenant owners",
+      "replaceNotice": "Saving replaces the entire owner set. Current owners are not shown — select everyone who should remain an owner.",
+      "emptyBlocked": "Select at least one owner. Removing every owner is not allowed.",
+      "noAdmins": "This tenant has no administrators to assign as owners.",
+      "cannotViewAdmins": "You do not have permission to view this tenant's administrators, so owners cannot be assigned here.",
+      "confirmSave": {
+        "title": "Replace owners?",
+        "body": "This overwrites the tenant's owner set. Continue?"
+      },
+      "actions": {
+        "save": "Save owners",
+        "cancel": "Cancel"
+      },
+      "saved": "Owners updated. The resulting set is not shown here.",
+      "placeholder": "Search administrators"
+    }
+  },
+  "tenantBranches": {
+    "title": "Branches",
+    "actions": {
+      "backToList": "Back to branches",
+      "cancel": "Cancel",
+      "create": "Create branch",
+      "delete": "Delete",
+      "edit": "Edit",
+      "save": "Save branch",
+      "update": "Update branch",
+      "view": "View"
+    },
+    "delete": {
+      "prompt": "Delete {{name}}? This cannot be undone.",
+      "success": "Branch deleted.",
+      "title": "Delete branch?"
+    },
+    "detail": {
+      "address": "Address",
+      "audit": "Audit",
+      "coordinates": "Coordinates",
+      "emptyValue": "Not recorded",
+      "error": {
+        "title": "Unable to load branch"
+      },
+      "fields": {
+        "address": "Street address",
+        "createdBy": "Created by",
+        "latitude": "Latitude",
+        "longitude": "Longitude",
+        "owningTenant": "Owning tenant",
+        "slug": "Slug",
+        "updatedBy": "Updated by",
+        "addressType": "Address type",
+        "label": "Label",
+        "addressPhone": "Address phone",
+        "postalCode": "Postal code"
+      },
+      "loading": "Loading branch…",
+      "names": "Names by language",
+      "notFound": {
+        "description": "This branch no longer exists or the address is incorrect.",
+        "title": "Branch not found"
+      },
+      "owningTenant": "Owning tenant",
+      "title": "Branch details"
+    },
+    "filters": {
+      "searchHint": "Search also matches phone, email and address even though phone and email are not shown as columns.",
+      "tenant": "Owning tenant"
+    },
+    "form": {
+      "created": "Branch created.",
+      "createTitle": "Create branch",
+      "editTitle": "Edit branch",
+      "error": {
+        "title": "Unable to load branch form"
+      },
+      "fields": {
+        "address": "Street address",
+        "email": "Email",
+        "latitude": "Latitude",
+        "longitude": "Longitude",
+        "name": "Name",
+        "owningTenant": "Owning tenant",
+        "phone": "Phone"
+      },
+      "hints": {
+        "notReturned": "Not returned by the platform after save — you will not be able to review this value later."
+      },
+      "loading": "Loading branch form…",
+      "locales": {
+        "ar": "Arabic",
+        "en": "English"
+      },
+      "placeholders": {
+        "email": "Enter email address",
+        "phone": "Enter phone with country code (+…)"
+      },
+      "submitting": "Saving…",
+      "updated": "Branch updated."
+    },
+    "import": {
+      "overrideLabel": "Update existing branches",
+      "title": "Import branches"
+    },
+    "list": {
+      "actions": "Branch actions",
+      "actionsFor": "Actions for {{name}}",
+      "columns": {
+        "address": "Address",
+        "identity": "Branch",
+        "owningTenant": "Owning tenant"
+      },
+      "empty": {
+        "description": "Create the first branch to start locating storefronts.",
+        "title": "No branches yet"
+      },
+      "error": {
+        "title": "Unable to load branches"
+      },
+      "filteredEmpty": {
+        "action": "Clear filters",
+        "description": "No branch matches the current filters.",
+        "title": "No matching branches"
+      },
+      "loading": "Loading branches…",
+      "title": "Branches"
+    },
+    "states": {
+      "permissionDenied": "You do not have permission for this action."
+    }
+  },
+  "workingHoursEditor": {
+    "open": "Open",
+    "closed": "Closed",
+    "addSlot": "Add time range",
+    "removeSlot": "Remove range",
+    "start": "Opens",
+    "end": "Closes",
+    "slotRequired": "An open day needs at least one time range.",
+    "rangeInvalid": "Opening time must be before closing time.",
+    "days": {
+      "1": "Sunday",
+      "2": "Monday",
+      "3": "Tuesday",
+      "4": "Wednesday",
+      "5": "Thursday",
+      "6": "Friday",
+      "7": "Saturday"
     }
   },
   "table": {

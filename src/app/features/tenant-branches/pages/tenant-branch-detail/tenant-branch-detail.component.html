@@ -1,0 +1,198 @@
+@if (status() === 'loading') {
+  <mat-card class="mb-25 tagus-card">
+    <mat-card-content>
+      <app-loading-block [label]="'tenantBranches.detail.loading' | translate" />
+    </mat-card-content>
+  </mat-card>
+} @else if (status() === 'not-found') {
+  <mat-card class="mb-25 tagus-card">
+    <mat-card-content>
+      <app-not-found-state
+        [title]="'tenantBranches.detail.notFound.title' | translate"
+        [description]="'tenantBranches.detail.notFound.description' | translate"
+        [actionLabel]="'tenantBranches.actions.backToList' | translate"
+        (action)="backToList()"
+      />
+    </mat-card-content>
+  </mat-card>
+} @else if (status() === 'error') {
+  <mat-card class="mb-25 tagus-card">
+    <mat-card-content>
+      <app-error-state
+        [title]="'tenantBranches.detail.error.title' | translate"
+        [message]="errorMessage() | translate"
+        [retryLabel]="'actions.retry' | translate"
+        (retry)="reload()"
+      />
+    </mat-card-content>
+  </mat-card>
+} @else if (branch(); as currentBranch) {
+  <mat-card class="mb-25 tagus-card branch-detail__hero">
+    <mat-card-content>
+      <div class="branch-detail__identity">
+        <div class="branch-detail__headline">
+          <h4 class="fw-semibold mb-0">{{ currentBranch.name }}</h4>
+          <p class="muted-color branch-detail__slug mb-0">{{ currentBranch.slug }}</p>
+        </div>
+
+        <div class="branch-detail__actions-group">
+          <app-action-button
+            *appHasPermission="branchesUpdatePermission"
+            variant="secondary"
+            icon="ri-pencil-line"
+            [testId]="'edit-branch-' + currentBranch.id"
+            [routerLink]="['/tenant-branches', currentBranch.id, 'edit']"
+          >
+            {{ 'tenantBranches.actions.edit' | translate }}
+          </app-action-button>
+
+          <app-action-button
+            *appHasPermission="branchesDestroyPermission"
+            variant="danger"
+            icon="ri-delete-bin-line"
+            [testId]="'delete-branch-' + currentBranch.id"
+            (clicked)="confirmDelete(currentBranch)"
+          >
+            {{ 'tenantBranches.actions.delete' | translate }}
+          </app-action-button>
+        </div>
+      </div>
+    </mat-card-content>
+  </mat-card>
+
+  <div class="row">
+    <div class="col-xxl-4 col-md-6">
+      <mat-card class="mb-25 tagus-card">
+        <mat-card-header class="border-bottom">
+          <h5 class="mb-0">{{ 'tenantBranches.detail.owningTenant' | translate }}</h5>
+        </mat-card-header>
+        <mat-card-content>
+          <app-user-info
+            [name]="currentBranch.tenant.name"
+            [imageUrl]="currentBranch.tenant.image_url"
+            [subtitle]="currentBranch.tenant.slug"
+          />
+        </mat-card-content>
+      </mat-card>
+    </div>
+
+    <div class="col-xxl-4 col-md-6">
+      <mat-card class="mb-25 tagus-card">
+        <mat-card-header class="border-bottom">
+          <h5 class="mb-0">{{ 'tenantBranches.detail.address' | translate }}</h5>
+        </mat-card-header>
+        <mat-card-content>
+          <dl class="tagus-dl">
+            <div>
+              <dt class="fw-semibold">{{ 'tenantBranches.detail.fields.address' | translate }}</dt>
+              <dd class="gray-color">{{ currentBranch.address.address }}</dd>
+            </div>
+            <div>
+              <dt class="fw-semibold">{{ 'tenantBranches.detail.coordinates' | translate }}</dt>
+              <dd class="gray-color" data-testid="branch-coordinates">
+                <bdi dir="ltr"
+                  >{{ currentBranch.address.latitude }},
+                  {{ currentBranch.address.longitude }}</bdi
+                >
+              </dd>
+            </div>
+            @if (addressTypeLabel(); as typeLabel) {
+              <div>
+                <dt class="fw-semibold">
+                  {{ 'tenantBranches.detail.fields.addressType' | translate }}
+                </dt>
+                <dd class="gray-color">{{ typeLabel }}</dd>
+              </div>
+            }
+            @if (currentBranch.address.label; as label) {
+              <div>
+                <dt class="fw-semibold">{{ 'tenantBranches.detail.fields.label' | translate }}</dt>
+                <dd class="gray-color">{{ label }}</dd>
+              </div>
+            }
+            @if (currentBranch.address.phone; as addressPhone) {
+              <div>
+                <dt class="fw-semibold">
+                  {{ 'tenantBranches.detail.fields.addressPhone' | translate }}
+                </dt>
+                <dd class="gray-color">
+                  <bdi dir="ltr">{{ addressPhone }}</bdi>
+                </dd>
+              </div>
+            }
+            @if (currentBranch.address.postal_code; as postalCode) {
+              <div>
+                <dt class="fw-semibold">
+                  {{ 'tenantBranches.detail.fields.postalCode' | translate }}
+                </dt>
+                <dd class="gray-color">{{ postalCode }}</dd>
+              </div>
+            }
+          </dl>
+        </mat-card-content>
+      </mat-card>
+    </div>
+
+    <div class="col-xxl-4 col-md-6">
+      <mat-card class="mb-25 tagus-card">
+        <mat-card-header class="border-bottom">
+          <h5 class="mb-0">{{ 'tenantBranches.detail.names' | translate }}</h5>
+        </mat-card-header>
+        <mat-card-content>
+          <dl class="tagus-dl">
+            @for (translation of currentBranch.translations; track translation.locale) {
+              <div>
+                <dt class="fw-semibold">
+                  {{ 'tenantBranches.form.locales.' + translation.locale | translate }}
+                </dt>
+                <dd class="gray-color">
+                  <bdi [attr.dir]="translation.locale === 'ar' ? 'rtl' : 'ltr'">
+                    {{ translation.name }}
+                  </bdi>
+                </dd>
+              </div>
+            }
+            <div>
+              <dt class="fw-semibold">{{ 'tenantBranches.detail.fields.slug' | translate }}</dt>
+              <dd class="gray-color">{{ currentBranch.slug }}</dd>
+            </div>
+          </dl>
+        </mat-card-content>
+      </mat-card>
+    </div>
+
+    <div class="col-xxl-4 col-md-6">
+      <mat-card class="mb-25 tagus-card">
+        <mat-card-header class="border-bottom">
+          <h5 class="mb-0">{{ 'tenantBranches.detail.audit' | translate }}</h5>
+        </mat-card-header>
+        <mat-card-content>
+          <dl class="tagus-dl">
+            <div>
+              <dt class="fw-semibold">
+                {{ 'tenantBranches.detail.fields.createdBy' | translate }}
+              </dt>
+              <dd class="gray-color">
+                {{
+                  currentBranch.created_by?.name ??
+                    ('tenantBranches.detail.emptyValue' | translate)
+                }}
+              </dd>
+            </div>
+            <div>
+              <dt class="fw-semibold">
+                {{ 'tenantBranches.detail.fields.updatedBy' | translate }}
+              </dt>
+              <dd class="gray-color">
+                {{
+                  currentBranch.updated_by?.name ??
+                    ('tenantBranches.detail.emptyValue' | translate)
+                }}
+              </dd>
+            </div>
+          </dl>
+        </mat-card-content>
+      </mat-card>
+    </div>
+  </div>
+}

@@ -38,7 +38,8 @@ The owning tenant is chosen **only at creation** — the edit form does not offe
 6. **Given** the permission picker, **Then** permissions are grouped by area with readable labels and are never assembled or parsed by the interface.
 7. **Given** a role name already used in the same locale **by any tenant**, **When** the operator submits, **Then** the platform's uniqueness message is shown on that locale's name field (see **C-004**).
 8. **Given** a role held by administrators, **When** the operator deletes it, **Then** they are warned and must confirm.
-9. **Given** the roles list, **Then** each row shows its owning tenant, obtained without a separate request per row (see **C-007**).
+9. **Given** the roles list with no tenant selected, **Then** a "choose a tenant" prompt is shown and no rows are rendered.
+10. **Given** the roles list with a tenant selected, **Then** that tenant is named prominently in the screen header, only its roles are listed, and the selection appears in the page address (see **C-007**).
 
 ---
 
@@ -191,7 +192,7 @@ A platform operator would export the tenant-administrator list and import admini
 **Tenant roles**
 
 - **FR-007**: The roles list MUST retrieve exactly one page at a time and MUST offer exactly the filters the platform accepts, including an owning-tenant filter.
-- **FR-008**: Every row of the roles list MUST display its owning tenant. Because the platform's role representation omits it, the owning tenant MUST be resolved without issuing a request per row (see **C-007**).
+- **FR-008**: The roles list MUST make each role's owning tenant unambiguous. Because a role's owning tenant is unknowable from any role response (**C-007**), this MUST be achieved by requiring the operator to select a tenant before any rows are rendered, and by naming that tenant prominently in the screen header — so every row provably belongs to the selected tenant. Until a tenant is selected the screen MUST show a "choose a tenant" prompt rather than an empty table. The selection MUST live in the page address so the view is shareable and survives reload.
 - **FR-009**: The roles list MUST present name, description, grant type and the count of administrators holding the role.
 - **FR-010**: The create form MUST capture an owning tenant, a name and optional description per supported locale, a grant type, and — when the grant type is custom — a permission selection.
 - **FR-011**: The edit form MUST NOT present or submit an owning tenant.
@@ -208,11 +209,11 @@ A platform operator would export the tenant-administrator list and import admini
 
 - **FR-019**: The list MUST retrieve exactly one page at a time and MUST offer exactly the filters the platform accepts — free-text search, owning tenant, role, active state, blocked state, and self-deleted state — and no others.
 - **FR-020**: All active filters and the current page MUST be held in the page address; changing any filter MUST reset to the first page; empty values MUST be omitted from the request.
-- **FR-021**: **Every row MUST display its owning tenant.**
+- **FR-021**: **Every row of the administrator list MUST display its owning tenant by name.** The platform supplies only a tenant identifier on these rows, so the name MUST be resolved from a session-cached tenant lookup shared across the screen — never by a request per row (**SC-011**).
 - **FR-022**: The role filter's options MUST be scoped to the tenant currently filtered on; with no tenant filter active, options MUST span all tenants and each MUST be labelled with its owning tenant.
 - **FR-023**: The list MUST present avatar-or-initials, name, email, role, owning tenant, active state and blocked state. It MUST NOT present phone, username, sign-in history or timestamps as columns, because the platform does not return them for the list (see **C-001**).
 - **FR-024**: The detail screen MUST present the full record the platform returns there, including phone, username, address, verification state and sign-in history.
-- **FR-025**: No list column may be presented as sortable, because the platform accepts no sort instruction.
+- **FR-025**: Sorting MUST be offered on exactly the three columns the platform sorts by — the record's identifier, its creation date and its last-update date — carried in the page address alongside the filters, defaulting to newest-first. No other column header may be presented as sortable (**A-001**).
 - **FR-026**: Active and blocked states MUST be submitted in the platform's numeric boolean form and rendered as readable status indicators.
 
 **Tenant administrators — create and edit**
@@ -286,7 +287,7 @@ A platform operator would export the tenant-administrator list and import admini
 
 ## Assumptions
 
-- **A-001 — Sorting is not offered.** Neither list accepts a sort instruction; ordering is fixed by the platform.
+- **A-001 — Sorting is offered, but only on three columns.** *(amended 2026-08-21 by research finding R-201)* Both lists accept a sort instruction restricted to the record's identifier, its creation date and its last-update date, with the direction defaulting to newest-first. Name, email and role are **not** sortable, so those column headers MUST NOT appear sortable. This corrects the assumption carried by features 003 and 004, which were written when the platform did not yet support sorting; both are raised as **OPEN-15**.
 - **A-002 — Page size.** The platform accepts a caller-supplied page size, held in the page address alongside the filters.
 - **A-003 — Supported locales.** Exactly English and Arabic.
 - **A-004 — Owning tenant is fixed at creation for both resources.** Neither the role update rules nor any route offers a way to move a role between tenants. A tenant administrator's tenant *is* accepted on update, so it remains editable — but always correlated with the role.
@@ -305,7 +306,7 @@ Established by reading the platform's source. These MUST NOT be re-litigated dur
 - **C-004 — Role name uniqueness is global per locale, not per tenant.** Unlike administrators, the role name check is not scoped to the owning tenant, so two tenants cannot both hold a role of the same name in the same locale. This is inconsistent with roles being tenant-owned and is almost certainly unintended. The interface surfaces the refusal rather than reproducing the rule. Recorded as **OPEN-10**.
 - **C-005 — Grant type is written as a word and read as a number.** The platform accepts `all` or `custom` on write but reports an integer on read. Both forms must be handled; neither may be hard-coded. This matches the application-wide correction already recorded for the platform Roles feature.
 - **C-006 — A role's owning tenant is required at creation and absent on update.** The role create rules require a tenant; the update rules contain no tenant rule at all, so a role cannot be moved between tenants. An administrator's tenant, by contrast, *is* accepted on update and so remains editable — always correlated with the role under **C-002**. FR-010 and FR-011 are the consequence.
-- **C-007 — The role representation omits its owning tenant.** The list representation exposes no tenant field and the controller eager-loads no tenant relation, so the owning tenant required by FR-008 is not directly available on a role row. Resolving it without a request per row is a planning problem. Recorded as **OPEN-11**.
+- **C-007 — A role's owning tenant is unknowable from any role response.** *(sharpened 2026-08-21 by research finding R-203)* Neither the list nor the detail representation exposes a tenant object **or** a tenant identifier. The controller does eager-load the tenant relation — it simply discards it before serializing. There is therefore no second request that could recover it and no client-side derivation. FR-008 is satisfied instead by requiring a tenant selection before the list renders, so scope is unambiguous by construction. Recorded as **OPEN-11**.
 - **C-008 — Deactivate and restore are gated inconsistently.** Deactivating an administrator is governed by the **delete** permission while restoring one is governed by the **edit** permission. FR-003 requires matching the platform exactly rather than applying a more intuitive mapping.
 - **C-009 — The tenant permission catalogue is authentication-gated only.** It carries no permission middleware, so any signed-in operator can read it.
 - **C-010 — Administrator export and import have no retrieval path.** The platform accepts an export request and returns a job reference, and accepts an import dry-run, but exposes **no** status route and **no** download route for either. Tenants and Tenant Branches both expose the full set; tenant administrators do not. Resolved by **D-004**.
