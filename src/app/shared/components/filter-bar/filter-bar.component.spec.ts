@@ -3,7 +3,14 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { MatButtonModule } from '@angular/material/button';
 import { MatMenuModule } from '@angular/material/menu';
 import { provideNoopAnimations } from '@angular/platform-browser/animations';
+import { of } from 'rxjs';
 
+import { Paginated } from '@core/models/paginated.model';
+import { DropdownOption } from '@domain/models/dropdown-option.model';
+import {
+  EntitySelectQuery,
+  EntitySelectSource,
+} from '@shared/components/entity-select/entity-select.component';
 import { provideTranslateStub } from '../../../../testing/translate.stub';
 import {
   FilterBarComponent,
@@ -252,6 +259,184 @@ describe('FilterBarComponent view options slot', () => {
   `,
 })
 class ViewOptionsHost {}
+
+describe('FilterBarComponent entity filters', () => {
+  const acmeOption: DropdownOption = { id: 7, name: 'Acme Storefront', image_url: null };
+  const globexOption: DropdownOption = { id: 9, name: 'Globex Market', image_url: null };
+  const tenantOptions: readonly DropdownOption[] = [acmeOption, globexOption];
+
+  let fixture: ComponentFixture<FilterBarComponent>;
+  let component: FilterBarComponent;
+  let emitted: Record<string, string | number | undefined>[];
+  let sourceRequests: EntitySelectQuery[];
+
+  /**
+   * Cross-tenant lists need a remote, searchable picker for filters whose
+   * option set is too large for a static select (the owning tenant on the
+   * branch list, R-101). The definition carries an `EntitySelectSource` and
+   * the query stays scalar — the picker emits the selected id.
+   */
+  beforeEach(async () => {
+    vi.useFakeTimers();
+    sourceRequests = [];
+    const source: EntitySelectSource = (query) => {
+      sourceRequests.push(query);
+      return of(tenantPage(tenantOptions));
+    };
+
+    await TestBed.configureTestingModule({
+      imports: [FilterBarComponent],
+      providers: [provideNoopAnimations(), provideTranslateStub()],
+    }).compileComponents();
+
+    fixture = TestBed.createComponent(FilterBarComponent);
+    component = fixture.componentInstance;
+    emitted = [];
+    component.queryChange.subscribe((query) => emitted.push(query));
+    fixture.componentRef.setInput('filters', [
+      { key: 'tenantId', label: 'Owning tenant', kind: 'entity', source },
+      {
+        key: 'isActive',
+        label: 'Active',
+        kind: 'select',
+        options: [
+          { label: 'Inactive', value: 0 },
+          { label: 'Active', value: 1 },
+        ],
+      },
+    ] satisfies readonly FilterDefinition[]);
+    fixture.detectChanges();
+  });
+
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
+  it('renders a remote picker for entity filters beside a plain select for explicit select filters', () => {
+    openFiltersPopover();
+
+    expect(document.querySelector('app-entity-select input[matInput]')).not.toBeNull();
+    expect(document.querySelector('.filter-bar__panel mat-select')).not.toBeNull();
+  });
+
+  it('queries the entity source as the operator types in the picker', () => {
+    openFiltersPopover();
+
+    const input = document.querySelector('app-entity-select input[matInput]') as HTMLInputElement;
+    input.value = 'acme';
+    input.dispatchEvent(new Event('input'));
+    vi.advanceTimersByTime(300);
+    fixture.detectChanges();
+
+    expect(sourceRequests).toContainEqual({ search: 'acme', per_page: 100 });
+  });
+
+  it('emits the selected entity id as a scalar query value', () => {
+    openFiltersPopover();
+
+    selectEntityOption('Globex Market');
+
+    expect(emitted.at(-1)).toEqual({ tenantId: 9 });
+  });
+
+  it('labels the entity chip with the selected option name, not its id', () => {
+    openFiltersPopover();
+
+    selectEntityOption('Acme Storefront');
+
+    const chip = fixture.nativeElement.querySelector(
+      '.filter-bar__chip:not(.filter-bar__chip--clear)',
+    ) as HTMLElement | null;
+    expect(chip?.textContent).toContain('Acme Storefront');
+  });
+
+  it('clears the entity filter when its chip is dismissed', () => {
+    openFiltersPopover();
+
+    selectEntityOption('Acme Storefront');
+
+    (fixture.nativeElement.querySelector('.filter-bar__chip') as HTMLElement).click();
+    fixture.detectChanges();
+
+    expect(emitted.at(-1)).toEqual({});
+  });
+
+  it('resolves a URL-restored entity id to the option name for the chip', async () => {
+    fixture.componentRef.setInput('initialQuery', { tenantId: 7 });
+    fixture.detectChanges();
+    openFiltersPopover();
+    // The popover's projected bindings refresh on the scheduled zoneless tick,
+    // not the opening pass — settle, then render the resolved chip.
+    await fixture.whenStable();
+    fixture.detectChanges();
+
+    const chip = fixture.nativeElement.querySelector(
+      '.filter-bar__chip:not(.filter-bar__chip--clear)',
+    ) as HTMLElement | null;
+    expect(chip?.textContent).toContain('Acme Storefront');
+  });
+
+  it('treats a definition without a kind as a select and renders no entity picker', () => {
+    fixture.componentRef.setInput('filters', [
+      {
+        key: 'isActive',
+        label: 'Active',
+        options: [
+          { label: 'Inactive', value: 0 },
+          { label: 'Active', value: 1 },
+        ],
+      },
+    ] satisfies readonly FilterDefinition[]);
+    fixture.detectChanges();
+    openFiltersPopover();
+
+    expect(document.querySelector('app-entity-select')).toBeNull();
+    expect(document.querySelector('.filter-bar__panel mat-select')).not.toBeNull();
+  });
+
+  function openFiltersPopover(): void {
+    (
+      fixture.nativeElement.querySelector('.filter-bar__pill--filters') as HTMLButtonElement | null
+    )?.click();
+    fixture.detectChanges();
+  }
+
+  /**
+   * Drives the entity picker the way an operator does: focus the input, type
+   * into the autocomplete, let the 300 ms source debounce fire, then click the
+   * option as it renders in the overlay panel on `document.body`. The focus
+   * step matters — the autocomplete trigger only opens its panel from an input
+   * event on the focused element.
+   */
+  function selectEntityOption(name: string): void {
+    const input = document.querySelector('app-entity-select input[matInput]') as HTMLInputElement;
+    input.focus();
+    input.value = name;
+    input.dispatchEvent(new Event('input'));
+    vi.advanceTimersByTime(300);
+    fixture.detectChanges();
+
+    const option = Array.from(document.querySelectorAll('mat-option')).find((candidate) =>
+      candidate.textContent?.includes(name),
+    ) as HTMLElement;
+    option.click();
+    fixture.detectChanges();
+  }
+
+  function tenantPage(items: readonly DropdownOption[]): Paginated<DropdownOption> {
+    return {
+      items: [...items],
+      pagination: {
+        total: items.length,
+        per_page: 100,
+        current_page: 1,
+        last_page: 1,
+        from: items.length > 0 ? 1 : null,
+        to: items.length > 0 ? items.length : null,
+      },
+    };
+  }
+});
 
 const filters: readonly FilterDefinition[] = [
   {

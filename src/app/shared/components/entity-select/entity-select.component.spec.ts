@@ -9,7 +9,7 @@ import { Paginated } from '@core/models/paginated.model';
 import { DropdownOption } from '@domain/models/dropdown-option.model';
 import { setControlApiError } from '@shared/forms/form-errors';
 import { provideTranslateStub } from '../../../../testing/translate.stub';
-import { EntitySelectComponent, EntitySelectQuery } from './entity-select.component';
+import { EntitySelectComponent, EntitySelectQuery, EntitySelectSource } from './entity-select.component';
 
 @Component({
   standalone: true,
@@ -27,7 +27,14 @@ class EntitySelectHostComponent {
   readonly control = new FormControl<number | null>(null, Validators.required);
   readonly requests: EntitySelectQuery[] = [];
 
-  source = (query: EntitySelectQuery): Observable<Paginated<DropdownOption> | undefined> => {
+  /**
+   * `sourceImpl` is swappable so a test can change what the picker resolves
+   * without rebinding `[source]` — the bound wrapper stays referentially
+   * stable, and the component reads through it on every fetch.
+   */
+  sourceImpl: EntitySelectSource = (query: EntitySelectQuery): Observable<
+    Paginated<DropdownOption> | undefined
+  > => {
     this.requests.push(query);
     return of({
       items: [{ id: 3, name: query.search ? 'Operations' : 'Catalog Manager' }],
@@ -41,6 +48,8 @@ class EntitySelectHostComponent {
       },
     });
   };
+
+  source: EntitySelectSource = (query: EntitySelectQuery) => this.sourceImpl(query);
 }
 
 describe('EntitySelectComponent', () => {
@@ -107,6 +116,58 @@ describe('EntitySelectComponent', () => {
 
     expect(textContent()).toContain('Role is no longer available');
     expect(input.getAttribute('aria-describedby')).toBe(error.id);
+  });
+
+  /**
+   * The output below exists for consumers that must label an id they did not
+   * see selected — the filter bar's entity chips (R-101). Everything the id
+   * resolution paths emit flows through it, so a URL-restored filter value can
+   * carry a display name.
+   */
+  describe('selectedOptionChange', () => {
+    it('emits the option when the operator selects one', () => {
+      const received: (DropdownOption | null)[] = [];
+      entitySelect().selectedOptionChange.subscribe((option) => received.push(option));
+
+      entitySelect().selectOption({ id: 3, name: 'Operations' });
+
+      expect(received).toEqual([{ id: 3, name: 'Operations' }]);
+    });
+
+    it('emits the known option when a programmatic id is written', () => {
+      const received: (DropdownOption | null)[] = [];
+      entitySelect().selectedOptionChange.subscribe((option) => received.push(option));
+
+      entitySelect().writeValue(3); // id 3 is on the currently loaded page
+
+      expect(received).toEqual([{ id: 3, name: 'Catalog Manager' }]);
+    });
+
+    it('emits the resolved option once a pending id resolves from the source', () => {
+      const received: (DropdownOption | null)[] = [];
+      entitySelect().selectedOptionChange.subscribe((option) => received.push(option));
+
+      // 9 is not on the loaded page, so resolving it must go back to the source.
+      host.sourceImpl = () =>
+        of({
+          items: [{ id: 9, name: 'Globex Market' }],
+          pagination: { total: 1, per_page: 100, current_page: 1, last_page: 1, from: 1, to: 1 },
+        });
+
+      entitySelect().writeValue(9);
+
+      expect(received).toEqual([{ id: 9, name: 'Globex Market' }]);
+    });
+
+    it('emits null when a set value is cleared', () => {
+      const received: (DropdownOption | null)[] = [];
+      entitySelect().selectedOptionChange.subscribe((option) => received.push(option));
+
+      entitySelect().selectOption({ id: 3, name: 'Operations' });
+      entitySelect().writeValue(null);
+
+      expect(received).toEqual([{ id: 3, name: 'Operations' }, null]);
+    });
   });
 
   function entitySelect(): EntitySelectComponent {

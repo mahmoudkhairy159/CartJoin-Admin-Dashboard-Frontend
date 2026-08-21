@@ -12,10 +12,17 @@ import {
   signal,
   untracked,
 } from '@angular/core';
+import { FormsModule } from '@angular/forms';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatMenu, MatMenuModule } from '@angular/material/menu';
 import { MatSelectModule } from '@angular/material/select';
 import { TranslatePipe } from '@ngx-translate/core';
+
+import { DropdownOption } from '@domain/models/dropdown-option.model';
+import {
+  EntitySelectComponent,
+  EntitySelectSource,
+} from '@shared/components/entity-select/entity-select.component';
 
 export type FilterValue = string | number;
 
@@ -24,13 +31,36 @@ export interface FilterOption {
   value: FilterValue;
 }
 
-export interface FilterDefinition {
+/**
+ * A static-option select over a scalar — the original and default filter
+ * shape. `kind` is optional so every existing definition compiles unchanged;
+ * omitting it means exactly `kind: 'select'`.
+ */
+export interface SelectFilterDefinition {
+  kind?: 'select';
   key: string;
   label: string;
   options: readonly FilterOption[];
   /** Optional wording for the empty ("match everything") option; defaults to the translated `filters.all`. */
   allLabel?: string;
 }
+
+/**
+ * A remote, searchable picker for filters whose option set is too large for a
+ * static select — the owning tenant on cross-tenant lists, where hundreds of
+ * candidates rule out `options` (R-101). Backed by `entity-select` over a
+ * `list-dropdown` source; the emitted query value stays a scalar id.
+ */
+export interface EntityFilterDefinition {
+  kind: 'entity';
+  key: string;
+  label: string;
+  source: EntitySelectSource;
+  /** Search-field placeholder; defaults to the translated `filters.selectPlaceholder`. */
+  placeholder?: string;
+}
+
+export type FilterDefinition = SelectFilterDefinition | EntityFilterDefinition;
 
 export type FilterBarQuery = Record<string, FilterValue | undefined>;
 
@@ -83,7 +113,14 @@ let nextFilterBarId = 0;
   selector: 'app-filter-bar',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [MatFormFieldModule, MatMenuModule, MatSelectModule, TranslatePipe],
+  imports: [
+    EntitySelectComponent,
+    FormsModule,
+    MatFormFieldModule,
+    MatMenuModule,
+    MatSelectModule,
+    TranslatePipe,
+  ],
   template: `
     <div class="filter-bar-shell">
       <div class="filter-bar d-flex align-items-center flex-wrap">
@@ -202,24 +239,37 @@ let nextFilterBarId = 0;
         <div class="filter-bar__body">
           @for (filter of filters(); track filter.key) {
             <div class="filter-bar__field" [class.is-active]="isFilterSet(filter.key)">
-              <label class="filter-bar__label">{{ filter.label }}</label>
-              <div class="tagus-form-group without-icon filter-bar__control">
-                <mat-form-field appearance="fill" subscriptSizing="dynamic">
-                  <mat-select
-                    panelClass="filter-bar-select-panel"
-                    [value]="query()[filter.key] ?? null"
-                    [aria-label]="filter.label"
-                    [placeholder]="'filters.selectPlaceholder' | translate"
-                    (selectionChange)="onFilterChange(filter.key, $event.value)"
-                    (click)="$event.stopPropagation()"
-                  >
-                    <mat-option value="">{{ filter.allLabel ?? ('filters.all' | translate) }}</mat-option>
-                    @for (option of filter.options; track option.value) {
-                      <mat-option [value]="option.value">{{ option.label }}</mat-option>
-                    }
-                  </mat-select>
-                </mat-form-field>
-              </div>
+              @if (filter.kind === 'entity') {
+                <div class="filter-bar__control">
+                  <app-entity-select
+                    [label]="filter.label"
+                    [placeholder]="filter.placeholder ?? ('filters.selectPlaceholder' | translate)"
+                    [source]="filter.source"
+                    [ngModel]="entityFilterValue(filter.key)"
+                    (ngModelChange)="onFilterChange(filter.key, $event)"
+                    (selectedOptionChange)="onEntityOptionChange(filter.key, $event)"
+                  />
+                </div>
+              } @else {
+                <label class="filter-bar__label">{{ filter.label }}</label>
+                <div class="tagus-form-group without-icon filter-bar__control">
+                  <mat-form-field appearance="fill" subscriptSizing="dynamic">
+                    <mat-select
+                      panelClass="filter-bar-select-panel"
+                      [value]="query()[filter.key] ?? null"
+                      [aria-label]="filter.label"
+                      [placeholder]="'filters.selectPlaceholder' | translate"
+                      (selectionChange)="onFilterChange(filter.key, $event.value)"
+                      (click)="$event.stopPropagation()"
+                    >
+                      <mat-option value="">{{ filter.allLabel ?? ('filters.all' | translate) }}</mat-option>
+                      @for (option of filter.options; track option.value) {
+                        <mat-option [value]="option.value">{{ option.label }}</mat-option>
+                      }
+                    </mat-select>
+                  </mat-form-field>
+                </div>
+              }
             </div>
           }
         </div>
@@ -679,6 +729,14 @@ export class FilterBarComponent {
 
   readonly query = signal<FilterBarQuery>({});
 
+  /**
+   * Display names for the currently selected entity options, keyed by filter
+   * key. Entity definitions carry no static options to label a chip from, so
+   * the picker reports each selection through `selectedOptionChange` and the
+   * chip reads the name back here (R-101).
+   */
+  readonly entityOptionNames = signal<Record<string, string>>({});
+
   /** Whether the filters popover is open; flips the pill's chevron. */
   readonly filtersOpen = signal(false);
 
@@ -705,6 +763,14 @@ export class FilterBarComponent {
     for (const filter of this.filters()) {
       const value = current[filter.key];
       if (value === undefined || value === '') {
+        continue;
+      }
+
+      if (filter.kind === 'entity') {
+        // No static options — the resolved name comes from the picker; until
+        // it resolves (or when the id is unresolvable) fall back to the id.
+        const name = this.entityOptionNames()[filter.key];
+        chips.push({ key: filter.key, label: `${filter.label}: ${name ?? `#${value}`}` });
         continue;
       }
 
@@ -752,8 +818,29 @@ export class FilterBarComponent {
     }, 300);
   }
 
-  onFilterChange(key: string, value: FilterValue | ''): void {
-    this.patchQuery(key, value === '' ? undefined : value);
+  onFilterChange(key: string, value: FilterValue | '' | null): void {
+    // Entity pickers emit `null` while the operator types away a selection;
+    // that is "no filter", the same as the select's empty option.
+    this.patchQuery(key, value === '' || value === null ? undefined : value);
+  }
+
+  /** Records (or clears) an entity option's display name for chip labelling. */
+  onEntityOptionChange(key: string, option: DropdownOption | null): void {
+    this.entityOptionNames.update((names) => {
+      const next = { ...names };
+      if (option) {
+        next[key] = option.name;
+      } else {
+        delete next[key];
+      }
+      return next;
+    });
+  }
+
+  /** The scalar value an entity picker is bound to; only numeric ids apply. */
+  entityFilterValue(key: string): number | null {
+    const value = this.query()[key];
+    return typeof value === 'number' ? value : null;
   }
 
   clearChip(key: string): void {

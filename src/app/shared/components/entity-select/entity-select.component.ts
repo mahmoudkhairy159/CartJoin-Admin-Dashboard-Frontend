@@ -6,6 +6,7 @@ import {
   OnInit,
   inject,
   input,
+  output,
   signal,
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
@@ -146,11 +147,26 @@ export class EntitySelectComponent implements ControlValueAccessor, OnInit {
   private requestSubscription: Subscription | null = null;
   private initialized = false;
   private pendingResolveId: number | null = null;
+  /**
+   * The last value handed to `onChange` — picked, typed-away, or cleared here.
+   * `writeValue` echoes from a parent bound with `[ngModel]` carry this value
+   * back; re-applying them would wipe the text the operator is typing, so
+   * writes equal to it are dropped.
+   */
+  private lastEmittedValue: number | null = null;
 
   readonly label = input.required<string>();
   readonly placeholder = input<string>('');
   readonly source = input.required<EntitySelectSource>();
   readonly required = input(false);
+
+  /**
+   * Emits the `DropdownOption` behind every value this component settles on —
+   * picked by hand, resolved from a programmatic id, or `null` when cleared.
+   * Consumers that must label an id they never saw selected (the filter bar's
+   * entity chips, R-101) subscribe here instead of re-resolving it themselves.
+   */
+  readonly selectedOptionChange = output<DropdownOption | null>();
 
   readonly options = signal<readonly DropdownOption[]>([]);
   readonly loading = signal(false);
@@ -181,10 +197,16 @@ export class EntitySelectComponent implements ControlValueAccessor, OnInit {
   }
 
   writeValue(value: number | null): void {
+    if (value === this.lastEmittedValue) {
+      return;
+    }
+
+    this.lastEmittedValue = value;
     this.selectedId.set(value);
     if (value == null) {
       this.pendingResolveId = null;
       this.searchText.set('');
+      this.selectedOptionChange.emit(null);
       return;
     }
 
@@ -192,6 +214,7 @@ export class EntitySelectComponent implements ControlValueAccessor, OnInit {
     if (known) {
       this.pendingResolveId = null;
       this.searchText.set(known.name);
+      this.selectedOptionChange.emit(known);
       return;
     }
 
@@ -216,6 +239,7 @@ export class EntitySelectComponent implements ControlValueAccessor, OnInit {
     this.searchText.set(inputElement.value);
     this.selectedId.set(null);
     this.pendingResolveId = null;
+    this.lastEmittedValue = null;
     this.onChange(null);
     this.scheduleLoad();
   }
@@ -224,7 +248,9 @@ export class EntitySelectComponent implements ControlValueAccessor, OnInit {
     this.selectedId.set(option.id);
     this.pendingResolveId = null;
     this.searchText.set(option.name);
+    this.lastEmittedValue = option.id;
     this.onChange(option.id);
+    this.selectedOptionChange.emit(option);
     this.markTouched();
   }
 
@@ -289,6 +315,7 @@ export class EntitySelectComponent implements ControlValueAccessor, OnInit {
     if (match) {
       this.searchText.set(match.name);
       this.pendingResolveId = null;
+      this.selectedOptionChange.emit(match);
     }
   }
 
