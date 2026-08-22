@@ -104,6 +104,19 @@ describe('EntitySelectComponent', () => {
     expect(host.control.valid).toBe(true);
   });
 
+  it('maps a selected option object to its name for the autocomplete trigger', () => {
+    const option = { id: 3, name: 'Operations' };
+    expect(entitySelect().displayOption(option)).toBe('Operations');
+    expect(entitySelect().displayOption('[object Object]')).toBe('[object Object]');
+    expect(entitySelect().displayOption(null)).toBe('');
+  });
+
+  it('shows a select caret instead of stacking a placeholder on the value', () => {
+    const input = fixture.nativeElement.querySelector('input[matInput]') as HTMLInputElement;
+    expect(input.getAttribute('placeholder')).toBeNull();
+    expect(fixture.nativeElement.querySelector('.entity-select__chevron')).not.toBeNull();
+  });
+
   it('renders api errors set on the control from outside the component', () => {
     // A 422 arrives after the operator picked a role, so the control holds a value. Without one the
     // required error would fire and win — `fieldError` resolves `required` ahead of `api`.

@@ -64,13 +64,14 @@ const UNSET_RELOAD_TOKEN = Symbol('entity-select.reloadToken.unset');
         }
       </label>
       <mat-form-field appearance="fill" subscriptSizing="dynamic" hideRequiredMarker>
+        <!-- Floating label only — a matching input placeholder stacks on top of
+             the value when MatAutocomplete briefly writes a non-string selection. -->
         <mat-label>{{ placeholder() }}</mat-label>
         <input
           matInput
           type="text"
           [id]="inputId"
           [value]="searchText()"
-          [placeholder]="placeholder()"
           [disabled]="disabled()"
           [required]="required()"
           [matAutocomplete]="autocomplete"
@@ -82,10 +83,14 @@ const UNSET_RELOAD_TOKEN = Symbol('entity-select.reloadToken.unset');
         />
         @if (loading()) {
           <mat-spinner matSuffix diameter="18" />
+        } @else {
+          <!-- Same caret family as mat-select in the filter popover. -->
+          <i matSuffix class="ri-arrow-down-s-line entity-select__chevron" aria-hidden="true"></i>
         }
 
         <mat-autocomplete
           #autocomplete="matAutocomplete"
+          [displayWith]="displayOption"
           (optionSelected)="selectOption($event.option.value)"
         >
           @if (!loading() && options().length === 0) {
@@ -133,6 +138,13 @@ const UNSET_RELOAD_TOKEN = Symbol('entity-select.reloadToken.unset');
       flex: 0 0 auto;
       border-radius: 50%;
       object-fit: cover;
+    }
+
+    .entity-select__chevron {
+      color: var(--paragraphColor);
+      font-size: 18px;
+      line-height: 1;
+      pointer-events: none;
     }
 
     .entity-select__error {
@@ -288,6 +300,21 @@ export class EntitySelectComponent implements ControlValueAccessor, OnInit {
     this.selectedOptionChange.emit(option);
     this.markTouched();
   }
+
+  /**
+   * MatAutocomplete writes the selected `mat-option` value into the input.
+   * Options are full {@link DropdownOption} objects — without this mapper the
+   * trigger shows `[object Object]` (and leaves the floating label overlapping).
+   */
+  readonly displayOption = (value: DropdownOption | string | null): string => {
+    if (value == null || value === '') {
+      return '';
+    }
+    if (typeof value === 'string') {
+      return value;
+    }
+    return value.name;
+  };
 
   markTouched(): void {
     this.onTouched();
