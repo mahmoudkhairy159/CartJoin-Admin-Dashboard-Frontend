@@ -3,6 +3,7 @@ import {
   ChangeDetectorRef,
   Component,
   DestroyRef,
+  ElementRef,
   OnInit,
   effect,
   inject,
@@ -10,10 +11,14 @@ import {
   output,
   signal,
   untracked,
+  viewChild,
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ControlValueAccessor, NgControl } from '@angular/forms';
-import { MatAutocompleteModule } from '@angular/material/autocomplete';
+import {
+  MatAutocompleteModule,
+  MatAutocompleteTrigger,
+} from '@angular/material/autocomplete';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
@@ -75,6 +80,7 @@ const UNSET_RELOAD_TOKEN = Symbol('entity-select.reloadToken.unset');
           [disabled]="disabled()"
           [required]="required()"
           [matAutocomplete]="autocomplete"
+          #autocompleteTrigger="matAutocompleteTrigger"
           [attr.aria-busy]="loading() ? 'true' : null"
           [attr.aria-describedby]="errorMessage() ? errorId : null"
           [attr.aria-invalid]="errorMessage() ? 'true' : null"
@@ -84,13 +90,21 @@ const UNSET_RELOAD_TOKEN = Symbol('entity-select.reloadToken.unset');
         @if (loading()) {
           <mat-spinner matSuffix diameter="18" />
         } @else {
-          <!-- Same caret family as mat-select in the filter popover. -->
-          <i matSuffix class="ri-arrow-down-s-line entity-select__chevron" aria-hidden="true"></i>
+          <!-- Same caret family as mat-select; toggles the panel closed without a pick. -->
+          <i
+            matSuffix
+            class="ri-arrow-down-s-line entity-select__chevron"
+            aria-hidden="true"
+            (mousedown)="$event.preventDefault()"
+            (click)="togglePanel($event)"
+          ></i>
         }
 
         <mat-autocomplete
           #autocomplete="matAutocomplete"
           [displayWith]="displayOption"
+          (opened)="onAutocompleteOpened()"
+          (closed)="onAutocompleteClosed()"
           (optionSelected)="selectOption($event.option.value)"
         >
           @if (!loading() && options().length === 0) {
@@ -144,7 +158,7 @@ const UNSET_RELOAD_TOKEN = Symbol('entity-select.reloadToken.unset');
       color: var(--paragraphColor);
       font-size: 18px;
       line-height: 1;
-      pointer-events: none;
+      cursor: pointer;
     }
 
     .entity-select__error {
@@ -159,9 +173,13 @@ const UNSET_RELOAD_TOKEN = Symbol('entity-select.reloadToken.unset');
 export class EntitySelectComponent implements ControlValueAccessor, OnInit {
   private readonly changeDetector = inject(ChangeDetectorRef);
   private readonly destroyRef = inject(DestroyRef);
+  private readonly host = inject(ElementRef<HTMLElement>);
   private readonly ngControl = inject(NgControl, { optional: true, self: true });
+  private readonly autocompleteTrigger = viewChild.required(MatAutocompleteTrigger);
   private searchTimer: ReturnType<typeof setTimeout> | null = null;
   private requestSubscription: Subscription | null = null;
+  /** Removes the capture-phase outside listener attached while the panel is open. */
+  private detachOutsideClose: (() => void) | null = null;
   private initialized = false;
   private pendingResolveId: number | null = null;
   /**
@@ -234,6 +252,7 @@ export class EntitySelectComponent implements ControlValueAccessor, OnInit {
     this.destroyRef.onDestroy(() => {
       this.cancelSearchTimer();
       this.requestSubscription?.unsubscribe();
+      this.detachOutsideClose?.();
     });
   }
 
@@ -315,6 +334,65 @@ export class EntitySelectComponent implements ControlValueAccessor, OnInit {
     }
     return value.name;
   };
+
+  /**
+   * MatAutocomplete's outside-click stream ignores events while the input still
+   * has focus. Nested in a MatMenu (every filter-bar popover), clicks on
+   * non-focusable chrome leave focus on the input — so the panel never closes
+   * without a selection. Capture-phase pointerdown closes regardless of focus
+   * and does not dismiss the parent menu.
+   */
+  onAutocompleteOpened(): void {
+    this.detachOutsideClose?.();
+
+    const onPointerDown = (event: Event): void => {
+      const target = event.target;
+      if (!(target instanceof Node)) {
+        return;
+      }
+      if (this.host.nativeElement.contains(target)) {
+        return;
+      }
+      if (target instanceof Element && target.closest('.mat-mdc-autocomplete-panel')) {
+        return;
+      }
+      this.autocompleteTrigger().closePanel();
+    };
+
+    // Skip the same gesture that opened the panel.
+    queueMicrotask(() => {
+      document.addEventListener('mousedown', onPointerDown, true);
+      document.addEventListener('touchstart', onPointerDown, true);
+      this.detachOutsideClose = () => {
+        document.removeEventListener('mousedown', onPointerDown, true);
+        document.removeEventListener('touchstart', onPointerDown, true);
+        this.detachOutsideClose = null;
+      };
+    });
+  }
+
+  onAutocompleteClosed(): void {
+    this.detachOutsideClose?.();
+  }
+
+  /** Chevron mirrors mat-select: dismiss without picking, or open when closed. */
+  togglePanel(event: Event): void {
+    event.preventDefault();
+    event.stopPropagation();
+    if (this.disabled()) {
+      return;
+    }
+
+    const trigger = this.autocompleteTrigger();
+    if (trigger.panelOpen) {
+      trigger.closePanel();
+      return;
+    }
+
+    const input = this.host.nativeElement.querySelector(`#${this.inputId}`) as HTMLInputElement | null;
+    input?.focus();
+    trigger.openPanel();
+  }
 
   markTouched(): void {
     this.onTouched();

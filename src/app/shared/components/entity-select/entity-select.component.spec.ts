@@ -1,6 +1,7 @@
 import { Component } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { FormControl, ReactiveFormsModule, Validators } from '@angular/forms';
+import { MatAutocompleteTrigger } from '@angular/material/autocomplete';
 import { provideNoopAnimations } from '@angular/platform-browser/animations';
 import { By } from '@angular/platform-browser';
 import { Observable, of } from 'rxjs';
@@ -117,6 +118,38 @@ describe('EntitySelectComponent', () => {
     expect(fixture.nativeElement.querySelector('.entity-select__chevron')).not.toBeNull();
   });
 
+  it('closes the open panel on outside mousedown while the input keeps focus', async () => {
+    const input = fixture.nativeElement.querySelector('input[matInput]') as HTMLInputElement;
+    input.dispatchEvent(new FocusEvent('focusin'));
+    fixture.detectChanges();
+    await Promise.resolve();
+
+    expect(autocompleteTrigger().panelOpen).toBe(true);
+
+    // MatMenu-style chrome: click outside the host without blurring the input.
+    document.body.dispatchEvent(new MouseEvent('mousedown', { bubbles: true, cancelable: true }));
+    fixture.detectChanges();
+
+    expect(autocompleteTrigger().panelOpen).toBe(false);
+  });
+
+  it('toggles the panel closed from the chevron without selecting an option', async () => {
+    const input = fixture.nativeElement.querySelector('input[matInput]') as HTMLInputElement;
+    input.dispatchEvent(new FocusEvent('focusin'));
+    fixture.detectChanges();
+    await Promise.resolve();
+
+    expect(autocompleteTrigger().panelOpen).toBe(true);
+
+    const chevron = fixture.nativeElement.querySelector('.entity-select__chevron') as HTMLElement;
+    chevron.dispatchEvent(new MouseEvent('mousedown', { bubbles: true, cancelable: true }));
+    chevron.click();
+    fixture.detectChanges();
+
+    expect(autocompleteTrigger().panelOpen).toBe(false);
+    expect(host.control.value).toBeNull();
+  });
+
   it('renders api errors set on the control from outside the component', () => {
     // A 422 arrives after the operator picked a role, so the control holds a value. Without one the
     // required error would fire and win — `fieldError` resolves `required` ahead of `api`.
@@ -185,6 +218,12 @@ describe('EntitySelectComponent', () => {
 
   function entitySelect(): EntitySelectComponent {
     return fixture.debugElement.query(By.directive(EntitySelectComponent)).componentInstance;
+  }
+
+  function autocompleteTrigger(): MatAutocompleteTrigger {
+    return fixture.debugElement
+      .query(By.directive(MatAutocompleteTrigger))
+      .injector.get(MatAutocompleteTrigger);
   }
 });
 
