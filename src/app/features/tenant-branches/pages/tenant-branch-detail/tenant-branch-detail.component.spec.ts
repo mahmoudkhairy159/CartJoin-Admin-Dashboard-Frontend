@@ -2,7 +2,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { MatDialog } from '@angular/material/dialog';
 import { provideNoopAnimations } from '@angular/platform-browser/animations';
 import { ActivatedRoute, convertToParamMap, provideRouter, Router } from '@angular/router';
-import { BehaviorSubject, of, throwError } from 'rxjs';
+import { BehaviorSubject, Subject, of, throwError } from 'rxjs';
 
 import { PermissionKey } from '@core/authorization/permission-keys';
 import { SessionStore } from '@core/auth/session.store';
@@ -197,6 +197,27 @@ describe('TenantBranchDetailComponent', () => {
 
     expect(branchesApi.destroy).not.toHaveBeenCalled();
     expect(navigate).not.toHaveBeenCalled();
+  });
+
+  it('keeps the loaded branch content mounted while a refresh is pending', () => {
+    const refresh = new Subject<TenantBranch | null>();
+    fixture = TestBed.createComponent(TenantBranchDetailComponent);
+    fixture.detectChanges();
+    branchesApi.show.mockReturnValueOnce(refresh);
+
+    fixture.componentInstance.reload();
+    fixture.detectChanges();
+
+    expect(fixture.componentInstance.status()).toBe('ready');
+    expect(fixture.componentInstance.refreshing()).toBe(true);
+    expect(query('.app-detail-header')).not.toBeNull();
+    expect(query('.branch-detail__grid')).not.toBeNull();
+    expect(query('.app-detail-page')?.getAttribute('aria-busy')).toBe('true');
+
+    refresh.next(branchDetail(4));
+    refresh.complete();
+    fixture.detectChanges();
+    expect(fixture.componentInstance.refreshing()).toBe(false);
   });
 
   function query(selector: string): Element | null {

@@ -1,16 +1,19 @@
-import { ChangeDetectionStrategy, Component, DestroyRef, computed, inject, signal } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  DestroyRef,
+  computed,
+  inject,
+  signal,
+} from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { MatCardModule } from '@angular/material/card';
 import { MatDialog } from '@angular/material/dialog';
-import { MatTabsModule } from '@angular/material/tabs';
 import { ActivatedRoute, Router } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
-import { filter, switchMap } from 'rxjs';
+import { filter, finalize, switchMap } from 'rxjs';
 
 import { HasPermissionDirective } from '@core/authorization/has-permission.directive';
 import { PermissionKey } from '@core/authorization/permission-keys';
-import { PermissionService } from '@core/authorization/permission.service';
-import { SessionStore } from '@core/auth/session.store';
 import { I18nService } from '@core/i18n/i18n.service';
 import { ApiError } from '@core/models/api-error.model';
 import { ToastService } from '@core/notifications/toast.service';
@@ -23,11 +26,14 @@ import {
   ConfirmDialogData,
 } from '@shared/components/confirm-dialog/confirm-dialog.component';
 import { EmptyStateComponent } from '@shared/components/empty-state/empty-state.component';
-import { ErrorStateComponent } from '@shared/components/error-state/error-state.component';
-import { LoadingBlockComponent } from '@shared/components/loading-block/loading-block.component';
-import { NotFoundStateComponent } from '@shared/components/not-found-state/not-found-state.component';
+import { DetailHeaderComponent } from '@shared/components/detail-header/detail-header.component';
+import { DetailPageComponent } from '@shared/components/detail-page/detail-page.component';
+import {
+  DetailTabContentDirective,
+  DetailTabDescriptor,
+  DetailTabsComponent,
+} from '@shared/components/detail-tabs/detail-tabs.component';
 import { StatusChipComponent } from '@shared/components/status-chip/status-chip.component';
-import { personInitials } from '@shared/utils/person-initials';
 import { PermissionsApiService } from '../../services/permissions-api.service';
 import { RolesApiService } from '../../services/roles-api.service';
 import { RoleAdminsTabComponent } from './role-admins-tab/role-admins-tab.component';
@@ -39,25 +45,19 @@ const ROLES_DESTROY_PERMISSION = 'roles.destroy' satisfies PermissionKey;
 const ADMINS_SHOW_PERMISSION = 'admins.show' satisfies PermissionKey;
 const SUPER_ADMIN_ROLE_ID = 1;
 
-/** Tab identities, mirrored into `?tab=` so a tab is linkable and survives reload. */
-const TABS = ['details', 'admins'] as const;
-type RoleDetailTab = (typeof TABS)[number];
-
-
 @Component({
   selector: 'app-role-detail',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
     TranslatePipe,
-    MatCardModule,
-    MatTabsModule,
     ActionButtonComponent,
+    DetailHeaderComponent,
+    DetailPageComponent,
+    DetailTabsComponent,
+    DetailTabContentDirective,
     HasPermissionDirective,
     EmptyStateComponent,
-    ErrorStateComponent,
-    LoadingBlockComponent,
-    NotFoundStateComponent,
     StatusChipComponent,
     RoleAdminsTabComponent,
   ],
@@ -72,8 +72,6 @@ export class RoleDetailComponent {
   private readonly dialog = inject(MatDialog);
   private readonly toast = inject(ToastService);
   private readonly i18n = inject(I18nService);
-  private readonly permissions = inject(PermissionService);
-  private readonly session = inject(SessionStore);
   private readonly destroyRef = inject(DestroyRef);
 
   readonly rolePermissionType = RolePermissionType;
@@ -81,18 +79,15 @@ export class RoleDetailComponent {
   readonly rolesDestroyPermission = ROLES_DESTROY_PERMISSION;
   readonly superAdminRoleId = SUPER_ADMIN_ROLE_ID;
   readonly status = signal<PageStatus>('loading');
+  readonly refreshing = signal(false);
   readonly errorMessage = signal('errors.generic');
   readonly role = signal<RoleDetail | null>(null);
   readonly roleId = signal<number | null>(null);
   readonly permissionGroups = signal<readonly PermissionGroupView[]>([]);
-  readonly activeTab = signal<RoleDetailTab>('details');
 
   /** Total reported by the admins tab once it has fetched; null until then. */
   private readonly adminsLoadedTotal = signal<number | null>(null);
 
-  readonly canViewAdmins = computed(() =>
-    this.permissions.has(this.session.admin()?.role, ADMINS_SHOW_PERMISSION),
-  );
   /**
    * The role resource already carries `admins_count`; the tab badge prefers
    * the loaded page's total once the tab has actually been fetched.
@@ -100,9 +95,20 @@ export class RoleDetailComponent {
   readonly adminsTotal = computed(
     () => this.adminsLoadedTotal() ?? this.role()?.admins_count ?? null,
   );
-  readonly selectedTabIndex = computed(() =>
-    this.canViewAdmins() ? TABS.indexOf(this.activeTab()) : 0,
-  );
+  readonly detailTabs = computed<readonly DetailTabDescriptor[]>(() => [
+    {
+      id: 'details',
+      labelKey: 'roles.detail.tabs.details',
+      icon: 'ri-information-line',
+    },
+    {
+      id: 'admins',
+      labelKey: 'roles.detail.tabs.admins',
+      icon: 'ri-team-line',
+      permission: ADMINS_SHOW_PERMISSION,
+      count: this.adminsTotal(),
+    },
+  ]);
   /** Custom grants only — an ALL role is labelled, not counted. */
   readonly grantedCount = computed(() => this.role()?.permissions?.length ?? 0);
   readonly groupedCustomPermissions = computed(() => {
@@ -125,9 +131,7 @@ export class RoleDetailComponent {
     const known = new Set(
       grouped.flatMap((group) => group.permissions.map((item) => String(item.key))),
     );
-    const unknown = [...keys]
-      .filter((key) => !known.has(key))
-      .map((key) => ({ key, label: key }));
+    const unknown = [...keys].filter((key) => !known.has(key)).map((key) => ({ key, label: key }));
     if (unknown.length > 0) {
       grouped.push({
         label: this.i18n.instant('roles.form.permissions.unknownGroup'),
@@ -154,20 +158,24 @@ export class RoleDetailComponent {
       this.roleId.set(numericRouteId(params.get('id')));
       this.reload();
     });
-
-    this.route.queryParamMap.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((params) => {
-      this.activeTab.set(readTab(params.get('tab')));
-    });
   }
 
   reload(): void {
     const id = this.roleId();
     if (id === null) {
       this.status.set('not-found');
+      this.refreshing.set(false);
+      this.role.set(null);
       return;
     }
 
-    this.status.set('loading');
+    const isRefresh = this.role()?.id === id;
+    if (isRefresh) {
+      this.refreshing.set(true);
+    } else {
+      this.role.set(null);
+      this.status.set('loading');
+    }
     this.permissionsApi
       .catalogue()
       .pipe(takeUntilDestroyed(this.destroyRef))
@@ -181,11 +189,15 @@ export class RoleDetailComponent {
 
     this.rolesApi
       .show(id)
-      .pipe(takeUntilDestroyed(this.destroyRef))
+      .pipe(
+        finalize(() => this.refreshing.set(false)),
+        takeUntilDestroyed(this.destroyRef),
+      )
       .subscribe({
         next: (role) => {
           if (!role) {
             this.status.set('not-found');
+            this.role.set(null);
             return;
           }
           this.role.set(role);
@@ -194,31 +206,13 @@ export class RoleDetailComponent {
         error: (error: ApiError) => {
           if (error.statusCode === 404) {
             this.status.set('not-found');
+            this.role.set(null);
             return;
           }
           this.errorMessage.set(error.message || 'errors.generic');
           this.status.set('error');
         },
       });
-  }
-
-  /** Reflects the tab into `?tab=`, resetting the admin pager on every switch. */
-  selectTab(index: number): void {
-    const tab = TABS[index] ?? 'details';
-    if (tab === this.activeTab()) {
-      return;
-    }
-
-    void this.router.navigate([], {
-      relativeTo: this.route,
-      queryParams: {
-        tab: tab === 'details' ? null : tab,
-        page: null,
-        per_page: null,
-      },
-      queryParamsHandling: 'merge',
-      replaceUrl: true,
-    });
   }
 
   onAdminsTotal(total: number | null): void {
@@ -249,6 +243,7 @@ export class RoleDetailComponent {
         error: (error: ApiError) => {
           if (error.statusCode === 404) {
             this.status.set('not-found');
+            this.role.set(null);
             return;
           }
           this.toast.error(error.message);
@@ -260,19 +255,10 @@ export class RoleDetailComponent {
     void this.router.navigate(['/roles']);
   }
 
-  initials(name: string): string {
-    return personInitials(name);
-  }
-
   permissionTypeLabel(role: RoleDetail): string {
     return this.permissionTypeLabels()[role.permission_type];
   }
 }
-
-function readTab(value: string | null): RoleDetailTab {
-  return TABS.includes(value as RoleDetailTab) ? (value as RoleDetailTab) : 'details';
-}
-
 
 function toPermissionLabelMap(groups: readonly PermissionGroupView[]): ReadonlyMap<string, string> {
   const labels = new Map<string, string>();

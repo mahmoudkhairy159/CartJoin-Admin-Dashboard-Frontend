@@ -1,283 +1,208 @@
-@if (status() === 'loading') {
-  <mat-card class="mb-25 tagus-card">
-    <mat-card-content>
-      <app-loading-block [label]="'admins.detail.loading' | translate" />
-    </mat-card-content>
-  </mat-card>
-} @else if (status() === 'not-found') {
-  <mat-card class="mb-25 tagus-card">
-    <mat-card-content>
-      <app-not-found-state
-        [title]="'admins.detail.notFound.title' | translate"
-        [description]="'admins.detail.notFound.description' | translate"
-        [actionLabel]="'admins.actions.backToList' | translate"
-        (action)="backToList()"
-      />
-    </mat-card-content>
-  </mat-card>
-} @else if (status() === 'error') {
-  <mat-card class="mb-25 tagus-card">
-    <mat-card-content>
-      <app-error-state
-        [title]="'admins.detail.error.title' | translate"
-        [message]="errorMessage() | translate"
-        [retryLabel]="'actions.retry' | translate"
-        (retry)="reload()"
-      />
-    </mat-card-content>
-  </mat-card>
-} @else if (admin(); as currentAdmin) {
-  <!-- Identity header: the Tagus products-customers .user-info block scaled
-       up, with the record toolbar on the trailing edge — the same header
-       anatomy every Tagus card uses, no decorative banner. -->
-  <mat-card class="mb-25 tagus-card admin-detail__hero">
-    <mat-card-content>
-      <div class="admin-detail__identity">
-        <div class="admin-detail__person">
-          <span class="admin-detail__avatar">
-            @if (currentAdmin.image_url; as imageUrl) {
-              <img [src]="imageUrl" alt="" />
-            } @else {
-              <span class="admin-detail__initials" aria-hidden="true">{{ initials() }}</span>
-            }
+<app-detail-page
+  [status]="status()"
+  [refreshing]="refreshing()"
+  [loadingLabel]="'admins.detail.loading' | translate"
+  [notFoundTitle]="'admins.detail.notFound.title' | translate"
+  [notFoundDescription]="'admins.detail.notFound.description' | translate"
+  [notFoundActionLabel]="'admins.actions.backToList' | translate"
+  [errorTitle]="'admins.detail.error.title' | translate"
+  [errorMessage]="errorMessage() | translate"
+  [retryLabel]="'actions.retry' | translate"
+  (retry)="reload()"
+  (notFoundAction)="backToList()"
+>
+  @if (admin(); as currentAdmin) {
+    <app-detail-header
+      detailPageHeader
+      [title]="currentAdmin.name"
+      [subtitle]="currentAdmin.email"
+      [imageUrl]="currentAdmin.image_url"
+      [initials]="initials()"
+    >
+      <ng-container detailHeaderChips>
+        @if (!canToggleStatus()) {
+          <app-status-chip [value]="currentAdmin.is_active" [labelMap]="activeLabels()" />
+        }
+        <app-status-chip
+          [value]="currentAdmin.blocked"
+          [labelMap]="blockedLabels()"
+          [variant]="currentAdmin.blocked === 1 ? 'danger' : 'neutral'"
+        />
+        <span class="app-detail-header__meta-chip">
+          <i class="ri-shield-user-line" aria-hidden="true"></i>
+          {{ currentAdmin.role.name }}
+        </span>
+      </ng-container>
+
+      <ng-container detailHeaderActions>
+        <div *appHasPermission="adminsUpdatePermission" class="app-detail-header__status">
+          <mat-slide-toggle
+            [attr.data-testid]="'toggle-admin-status-' + currentAdmin.id"
+            [checked]="currentAdmin.is_active === 1"
+            [ariaLabel]="'admins.actions.toggleStatus' | translate"
+            (click)="confirmToggleStatus(currentAdmin, $event)"
+          />
+          <span class="app-detail-header__status-label" aria-hidden="true">
+            {{ activeStateLabel(currentAdmin) }}
           </span>
-
-          <div class="admin-detail__headline">
-            <h4 class="fw-semibold mb-0">{{ currentAdmin.name }}</h4>
-            <p class="muted-color admin-detail__username mb-0">
-              <bdi dir="ltr">{{ currentAdmin.email }}</bdi>
-            </p>
-            <div class="admin-detail__chips">
-              <!-- The status toggle in the toolbar is both the control and the
-                   readout, so the chip would repeat it. Actors who cannot
-                   toggle get no toggle, and need the chip to see the state. -->
-              @if (!canToggleStatus()) {
-                <app-status-chip
-                  [value]="currentAdmin.is_active"
-                  [labelMap]="activeLabels()"
-                />
-              }
-              <app-status-chip
-                [value]="currentAdmin.blocked"
-                [labelMap]="blockedLabels()"
-                [variant]="currentAdmin.blocked === 1 ? 'danger' : 'neutral'"
-              />
-              <span class="admin-detail__role-chip">
-                <i class="ri-shield-user-line" aria-hidden="true"></i>
-                {{ currentAdmin.role.name }}
-              </span>
-            </div>
-          </div>
         </div>
-
-        <div class="admin-detail__actions">
-          <div
-            *appHasPermission="adminsUpdatePermission"
-            class="admin-detail__status"
-          >
-            <mat-slide-toggle
-              [attr.data-testid]="'toggle-admin-status-' + currentAdmin.id"
-              [checked]="currentAdmin.is_active === 1"
-              [ariaLabel]="'admins.actions.toggleStatus' | translate"
-              (click)="confirmToggleStatus(currentAdmin, $event)"
-            />
-            <span class="admin-detail__status-label" aria-hidden="true">
-              {{ activeStateLabel(currentAdmin) }}
-            </span>
-          </div>
-
-          <!--
-            With deactivate gone the record has at most three actions, so they
-            sit inline. An overflow menu holding a single Delete was pure
-            indirection: an extra click to reach the one action that matters.
-            Hierarchy comes from weight, not from hiding — Edit reads as the
-            routine action, Delete as the outlined destructive one.
-          -->
-          <div class="admin-detail__actions-group">
-            <app-action-button
-              *appHasPermission="adminsUpdatePermission"
-              variant="secondary"
-              icon="ri-pencil-line"
-              [testId]="'edit-admin-' + currentAdmin.id"
-              [routerLink]="['/admins', currentAdmin.id, 'edit']"
-            >
-              {{ 'admins.actions.edit' | translate }}
-            </app-action-button>
-
-
-
-            <app-action-button
-              *appHasPermission="adminsDestroyPermission"
-              variant="danger"
-              icon="ri-delete-bin-line"
-              [testId]="'delete-admin-' + currentAdmin.id"
-              (clicked)="confirmDelete(currentAdmin)"
-            >
-              {{ 'admins.actions.delete' | translate }}
-            </app-action-button>
-          </div>
-        </div>
-      </div>
-    </mat-card-content>
-  </mat-card>
-
-  <!-- pages/profile stats row: the three sign-in facts as single-stats-box
-       tiles, so the numbers carry weight instead of hiding in a list. -->
-  <div class="row">
-    <div class="col-xxl-4 col-md-4">
-      <mat-card class="mb-25 tagus-card single-stats-box">
-        <div class="d-flex align-items-center">
-          <div class="icon" aria-hidden="true"><i class="ri-login-circle-line"></i></div>
-          <div class="title">
-            <span class="d-block gray-color">
-              {{ 'admins.detail.signIn.lastLogin' | translate }}
-            </span>
-            <h3>
-              @if (currentAdmin.last_login_at; as lastLoginAt) {
-                {{ lastLoginAt | date: 'mediumDate' }}
-              } @else {
-                {{ 'admins.detail.emptyValue' | translate }}
-              }
-            </h3>
-            @if (currentAdmin.last_login_at; as lastLoginAt) {
-              <span class="d-block muted-color admin-detail__stat-note">
-                {{ lastLoginAt | date: 'shortTime' }}
-              </span>
-            }
-          </div>
-        </div>
-      </mat-card>
-    </div>
-    <div class="col-xxl-4 col-md-4">
-      <mat-card class="mb-25 tagus-card single-stats-box">
-        <div
-          class="d-flex align-items-center"
-          [class.is-warning]="currentAdmin.login_attempts > 0"
+        <app-action-button
+          *appHasPermission="adminsUpdatePermission"
+          variant="secondary"
+          icon="ri-pencil-line"
+          [testId]="'edit-admin-' + currentAdmin.id"
+          [routerLink]="['/admins', currentAdmin.id, 'edit']"
         >
-          <div class="icon" aria-hidden="true"><i class="ri-error-warning-line"></i></div>
-          <div class="title">
-            <span class="d-block gray-color">
-              {{ 'admins.detail.signIn.loginAttempts' | translate }}
-            </span>
-            <h3>{{ currentAdmin.login_attempts }}</h3>
-          </div>
-        </div>
-      </mat-card>
-    </div>
-    <div class="col-xxl-4 col-md-4">
-      <mat-card class="mb-25 tagus-card single-stats-box">
-        <div class="d-flex align-items-center">
-          <div class="icon" aria-hidden="true"><i class="ri-close-circle-line"></i></div>
-          <div class="title">
-            <span class="d-block gray-color">
-              {{ 'admins.detail.signIn.lastFailedLogin' | translate }}
-            </span>
-            <h3>
-              @if (currentAdmin.last_failed_login_at; as lastFailedLoginAt) {
-                {{ lastFailedLoginAt | date: 'mediumDate' }}
-              } @else {
-                {{ 'admins.detail.emptyValue' | translate }}
-              }
-            </h3>
-            @if (currentAdmin.last_failed_login_at; as lastFailedLoginAt) {
-              <span class="d-block muted-color admin-detail__stat-note">
-                {{ lastFailedLoginAt | date: 'shortTime' }}
-              </span>
-            }
-          </div>
-        </div>
-      </mat-card>
-    </div>
-  </div>
+          {{ 'admins.actions.edit' | translate }}
+        </app-action-button>
+        <app-action-button
+          *appHasPermission="adminsDestroyPermission"
+          variant="danger"
+          icon="ri-delete-bin-line"
+          [testId]="'delete-admin-' + currentAdmin.id"
+          (clicked)="confirmDelete(currentAdmin)"
+        >
+          {{ 'admins.actions.delete' | translate }}
+        </app-action-button>
+      </ng-container>
+    </app-detail-header>
+  }
 
-  <!-- Member-profile grid: personal-information list beside access/audit. -->
-  <div class="row">
-    <div class="col-xxl-6 col-md-12">
-      <!-- mp-personal-info list: bold label, muted value, hairline
-           separators that swap with the dark surface (tagus-dl). -->
-      <mat-card class="mb-25 tagus-card">
-        <mat-card-header class="border-bottom">
-          <h5 class="mb-0">{{ 'admins.detail.personalInfo' | translate }}</h5>
-        </mat-card-header>
-        <mat-card-content>
-          <dl class="tagus-dl">
-            <div>
-              <dt class="fw-semibold">{{ 'admins.detail.fields.email' | translate }}</dt>
-              <dd class="gray-color">
-                <a [href]="'mailto:' + currentAdmin.email">{{ currentAdmin.email }}</a>
-              </dd>
-            </div>
-            <div>
-              <dt class="fw-semibold">{{ 'admins.detail.fields.phone' | translate }}</dt>
-              <dd class="gray-color">
-                <!-- Strictly LTR value: isolate it so the leading "+" cannot be
-                     reordered to the end by the RTL paragraph direction. -->
-                <a [href]="'tel:' + currentAdmin.phone">
-                  <bdi dir="ltr">{{ currentAdmin.phone }}</bdi>
-                </a>
-              </dd>
-            </div>
-            <div>
-              <dt class="fw-semibold">{{ 'admins.detail.fields.username' | translate }}</dt>
-              <dd class="gray-color"><bdi dir="ltr">{{ currentAdmin.username }}</bdi></dd>
-            </div>
-            <div>
-              <dt class="fw-semibold">{{ 'admins.detail.fields.birthDate' | translate }}</dt>
-              <dd class="gray-color">
-                <!-- Date-only ISO strings denote UTC midnight; pin the zone so
-                     the calendar day never shifts for local time. -->
-                @if (currentAdmin.birth_date; as birthDate) {
-                  {{ birthDate | date: 'mediumDate' : 'UTC' }}
+  @if (admin(); as currentAdmin) {
+    <div class="row">
+      <div class="col-xxl-4 col-md-4">
+        <mat-card class="mb-25 tagus-card single-stats-box">
+          <div class="d-flex align-items-center">
+            <div class="icon" aria-hidden="true"><i class="ri-login-circle-line"></i></div>
+            <div class="title">
+              <span class="d-block gray-color">
+                {{ 'admins.detail.signIn.lastLogin' | translate }}
+              </span>
+              <h3>
+                @if (currentAdmin.last_login_at; as lastLoginAt) {
+                  {{ lastLoginAt | date: 'mediumDate' }}
                 } @else {
                   {{ 'admins.detail.emptyValue' | translate }}
                 }
-              </dd>
+              </h3>
+              @if (currentAdmin.last_login_at; as lastLoginAt) {
+                <span class="d-block muted-color app-detail-stat-note">
+                  {{ lastLoginAt | date: 'shortTime' }}
+                </span>
+              }
             </div>
-          </dl>
-        </mat-card-content>
-      </mat-card>
+          </div>
+        </mat-card>
+      </div>
+      <div class="col-xxl-4 col-md-4">
+        <mat-card class="mb-25 tagus-card single-stats-box">
+          <div
+            class="d-flex align-items-center"
+            [class.is-warning]="currentAdmin.login_attempts > 0"
+          >
+            <div class="icon" aria-hidden="true"><i class="ri-error-warning-line"></i></div>
+            <div class="title">
+              <span class="d-block gray-color">
+                {{ 'admins.detail.signIn.loginAttempts' | translate }}
+              </span>
+              <h3>{{ currentAdmin.login_attempts }}</h3>
+            </div>
+          </div>
+        </mat-card>
+      </div>
+      <div class="col-xxl-4 col-md-4">
+        <mat-card class="mb-25 tagus-card single-stats-box">
+          <div class="d-flex align-items-center">
+            <div class="icon" aria-hidden="true"><i class="ri-close-circle-line"></i></div>
+            <div class="title">
+              <span class="d-block gray-color">
+                {{ 'admins.detail.signIn.lastFailedLogin' | translate }}
+              </span>
+              <h3>
+                @if (currentAdmin.last_failed_login_at; as lastFailedLoginAt) {
+                  {{ lastFailedLoginAt | date: 'mediumDate' }}
+                } @else {
+                  {{ 'admins.detail.emptyValue' | translate }}
+                }
+              </h3>
+              @if (currentAdmin.last_failed_login_at; as lastFailedLoginAt) {
+                <span class="d-block muted-color app-detail-stat-note">
+                  {{ lastFailedLoginAt | date: 'shortTime' }}
+                </span>
+              }
+            </div>
+          </div>
+        </mat-card>
+      </div>
     </div>
 
-    <div class="col-xxl-6 col-md-12">
-      <mat-card class="mb-25 tagus-card">
-        <mat-card-header class="border-bottom">
-          <h5 class="mb-0">{{ 'admins.detail.access.title' | translate }}</h5>
-        </mat-card-header>
-        <mat-card-content>
-          <dl class="tagus-dl">
-            <div>
-              <dt class="fw-semibold">{{ 'admins.detail.fields.role' | translate }}</dt>
-              <dd class="gray-color">
-                <!-- The role id travels on the admin resource, so the detail
-                     page can hand off to the role without another request. -->
-                <a
-                  [attr.data-testid]="'admin-role-link-' + currentAdmin.role.id"
-                  [routerLink]="['/roles', currentAdmin.role.id]"
-                >
-                  {{ currentAdmin.role.name }}
-                </a>
-              </dd>
-            </div>
-            <div>
-              <dt class="fw-semibold">{{ 'admins.detail.fields.status' | translate }}</dt>
-              <dd class="gray-color">{{ activeStateLabel(currentAdmin) }}</dd>
-            </div>
-            <div>
-              <dt class="fw-semibold">{{ 'admins.detail.fields.blocked' | translate }}</dt>
-              <dd class="gray-color">{{ blockedStateLabel(currentAdmin) }}</dd>
-            </div>
-            <div>
-              <dt class="fw-semibold">{{ 'admins.detail.fields.createdAt' | translate }}</dt>
-              <dd class="gray-color">{{ currentAdmin.created_at | date: 'medium' }}</dd>
-            </div>
-            <div>
-              <dt class="fw-semibold">{{ 'admins.detail.fields.updatedAt' | translate }}</dt>
-              <dd class="gray-color">{{ currentAdmin.updated_at | date: 'medium' }}</dd>
-            </div>
-          </dl>
-        </mat-card-content>
-      </mat-card>
-    </div>
-  </div>
-}
+    <div class="row">
+      <div class="col-xxl-6 col-md-12">
+        <app-info-card [title]="'admins.detail.personalInfo' | translate">
+          <div infoCardRow>
+            <dt class="fw-semibold">{{ 'admins.detail.fields.email' | translate }}</dt>
+            <dd class="gray-color">
+              <a [href]="'mailto:' + currentAdmin.email">{{ currentAdmin.email }}</a>
+            </dd>
+          </div>
+          <div infoCardRow>
+            <dt class="fw-semibold">{{ 'admins.detail.fields.phone' | translate }}</dt>
+            <dd class="gray-color">
+              <a [href]="'tel:' + currentAdmin.phone">
+                <bdi dir="ltr">{{ currentAdmin.phone }}</bdi>
+              </a>
+            </dd>
+          </div>
+          <div infoCardRow>
+            <dt class="fw-semibold">{{ 'admins.detail.fields.username' | translate }}</dt>
+            <dd class="gray-color">
+              <bdi dir="ltr">{{ currentAdmin.username }}</bdi>
+            </dd>
+          </div>
+          <div infoCardRow>
+            <dt class="fw-semibold">{{ 'admins.detail.fields.birthDate' | translate }}</dt>
+            <dd class="gray-color">
+              @if (currentAdmin.birth_date; as birthDate) {
+                {{ birthDate | date: 'mediumDate' : 'UTC' }}
+              } @else {
+                {{ 'admins.detail.emptyValue' | translate }}
+              }
+            </dd>
+          </div>
+        </app-info-card>
+      </div>
 
+      <div class="col-xxl-6 col-md-12">
+        <app-info-card [title]="'admins.detail.access.title' | translate">
+          <div infoCardRow>
+            <dt class="fw-semibold">{{ 'admins.detail.fields.role' | translate }}</dt>
+            <dd class="gray-color">
+              <a
+                [attr.data-testid]="'admin-role-link-' + currentAdmin.role.id"
+                [routerLink]="['/roles', currentAdmin.role.id]"
+              >
+                {{ currentAdmin.role.name }}
+              </a>
+            </dd>
+          </div>
+          <div infoCardRow>
+            <dt class="fw-semibold">{{ 'admins.detail.fields.status' | translate }}</dt>
+            <dd class="gray-color">{{ activeStateLabel(currentAdmin) }}</dd>
+          </div>
+          <div infoCardRow>
+            <dt class="fw-semibold">{{ 'admins.detail.fields.blocked' | translate }}</dt>
+            <dd class="gray-color">{{ blockedStateLabel(currentAdmin) }}</dd>
+          </div>
+          <div infoCardRow>
+            <dt class="fw-semibold">{{ 'admins.detail.fields.createdAt' | translate }}</dt>
+            <dd class="gray-color">{{ currentAdmin.created_at | date: 'medium' }}</dd>
+          </div>
+          <div infoCardRow>
+            <dt class="fw-semibold">{{ 'admins.detail.fields.updatedAt' | translate }}</dt>
+            <dd class="gray-color">{{ currentAdmin.updated_at | date: 'medium' }}</dd>
+          </div>
+        </app-info-card>
+      </div>
+    </div>
+  }
+</app-detail-page>

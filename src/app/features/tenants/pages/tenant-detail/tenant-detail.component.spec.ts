@@ -1,4 +1,5 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { By } from '@angular/platform-browser';
 import { MatDialog } from '@angular/material/dialog';
 import { provideNoopAnimations } from '@angular/platform-browser/animations';
 import { ActivatedRoute, convertToParamMap, provideRouter, Router } from '@angular/router';
@@ -11,6 +12,7 @@ import { TenantTypeEnum } from '@domain/enums/tenant-type-enum';
 import { Administrator } from '@domain/models/admin.model';
 import { Tenant } from '@domain/models/tenant.model';
 import { ToastService } from '@core/notifications/toast.service';
+import { DetailTabsComponent } from '@shared/components/detail-tabs/detail-tabs.component';
 import { provideTranslateStub } from '../../../../../testing/translate.stub';
 import { TenantsApiService } from '../../services/tenants-api.service';
 import { TenantDetailComponent } from './tenant-detail.component';
@@ -26,9 +28,11 @@ describe('TenantDetailComponent', () => {
     open: ReturnType<typeof vi.fn>;
   };
   let paramMap$: BehaviorSubject<ReturnType<typeof convertToParamMap>>;
+  let queryParamMap$: BehaviorSubject<ReturnType<typeof convertToParamMap>>;
 
   beforeEach(async () => {
     paramMap$ = new BehaviorSubject(convertToParamMap({ id: '7' }));
+    queryParamMap$ = new BehaviorSubject(convertToParamMap({}));
     tenantsApi = {
       show: vi.fn(() => of(tenantDetail(7))),
       destroy: vi.fn(() => of(undefined)),
@@ -52,7 +56,11 @@ describe('TenantDetailComponent', () => {
           provide: ActivatedRoute,
           useValue: {
             paramMap: paramMap$.asObservable(),
-            snapshot: { paramMap: paramMap$.value },
+            queryParamMap: queryParamMap$.asObservable(),
+            snapshot: {
+              paramMap: paramMap$.value,
+              queryParamMap: queryParamMap$.value,
+            },
           },
         },
       ],
@@ -87,21 +95,27 @@ describe('TenantDetailComponent', () => {
 
     // The Arabic name is isolated so it renders LTR-safely inside an English
     // page and vice versa.
-    const arabic = Array.from(
-      (fixture.nativeElement as HTMLElement).querySelectorAll('bdi'),
-    ).find((element) => element.textContent?.trim() === 'أكمي');
+    const arabic = Array.from((fixture.nativeElement as HTMLElement).querySelectorAll('bdi')).find(
+      (element) => element.textContent?.trim() === 'أكمي',
+    );
     expect(arabic?.getAttribute('dir')).toBe('rtl');
   });
 
-  it('renders no pre-filled trading-hours or owners data panels (D-003)', () => {
+  it('renders the current trading-hours and owners data panels from tenant show', () => {
     fixture = TestBed.createComponent(TenantDetailComponent);
     fixture.detectChanges();
 
-    // Blind editors are linked from the detail hero; nothing is pre-filled
-    // from a read the platform does not supply.
     expect(query('[data-testid="tenant-working-hours-7"]')).not.toBeNull();
     expect(query('[data-testid="tenant-owners-7"]')).not.toBeNull();
-    expect(renderedHasWorkingHoursReadPanel()).toBe(false);
+    expect(query('[data-testid="working-hours-read-panel"]')).not.toBeNull();
+    expect(query('[data-testid="owners-read-panel"]')).not.toBeNull();
+    // Slots render as locale clock readings, not as the stored `HH:mm` pair.
+    expect(text()).toContain('9:00');
+    expect(text()).toContain('5:00');
+    // The six days the tenant did not configure read as closed, not as blank.
+    expect(text()).toContain('workingHoursEditor.closed');
+    expect(text()).toContain('Owner 4');
+    expect(text()).toContain('owner4@acme.com');
   });
 
   it('renders an Overview tab carrying the previous detail content (US3)', () => {
@@ -116,6 +130,125 @@ describe('TenantDetailComponent', () => {
     expect(text()).toContain('tenants.tabs.branches');
     expect(text()).toContain('tenants.detail.contact');
     expect(text()).toContain('ops@acme7.com');
+  });
+
+  it('shows Roles only with tenant-roles.show and keeps it inside tenant detail', () => {
+    TestBed.inject(SessionStore).setAdmin(
+      adminWithPermissions([...TENANT_PERMISSIONS, TENANT_ROLES_SHOW]),
+    );
+    fixture = TestBed.createComponent(TenantDetailComponent);
+    fixture.detectChanges();
+
+    expect(text()).toContain('tenants.tabs.roles');
+    expect(
+      detailTabs()
+        .visibleTabs()
+        .map((tab) => tab.id),
+    ).toContain('roles');
+  });
+
+  it('restores a permitted deep-linked tab by id using the permission-filtered index', () => {
+    TestBed.inject(SessionStore).setAdmin(
+      adminWithPermissions([...TENANT_PERMISSIONS, TENANT_ROLES_SHOW]),
+    );
+    queryParamMap$.next(convertToParamMap({ tab: 'roles' }));
+
+    fixture = TestBed.createComponent(TenantDetailComponent);
+    fixture.detectChanges();
+
+    expect(detailTabs().selectedTabId()).toBe('roles');
+    expect(
+      detailTabs()
+        .visibleTabs()
+        .map((tab) => tab.id),
+    ).toEqual(['overview', 'roles']);
+    expect(detailTabs().selectedTabIndex()).toBe(1);
+  });
+
+  it('resolves a deep-linked tab that only becomes visible once the session restores', () => {
+    // Cold start: AuthService.restore() fetches the administrator over HTTP, so
+    // the route emits `?tab=roles` while visibleTabs() still holds Overview
+    // alone. The tab must resolve when permissions land, not stay pinned.
+    queryParamMap$.next(convertToParamMap({ tab: 'roles' }));
+    fixture = TestBed.createComponent(TenantDetailComponent);
+    fixture.detectChanges();
+    expect(detailTabs().selectedTabId()).toBe('overview');
+
+    TestBed.inject(SessionStore).setAdmin(
+      adminWithPermissions([...TENANT_PERMISSIONS, TENANT_ROLES_SHOW]),
+    );
+    fixture.detectChanges();
+
+    expect(detailTabs().selectedTabId()).toBe('roles');
+    expect(detailTabs().selectedTabIndex()).toBe(1);
+  });
+
+  it('falls back to Overview for unknown or unauthorized tab ids', () => {
+    queryParamMap$.next(convertToParamMap({ tab: 'roles' }));
+    fixture = TestBed.createComponent(TenantDetailComponent);
+    fixture.detectChanges();
+    expect(detailTabs().selectedTabId()).toBe('overview');
+
+    queryParamMap$.next(convertToParamMap({ tab: 'not-a-tab' }));
+    expect(detailTabs().selectedTabId()).toBe('overview');
+    expect(detailTabs().selectedTabIndex()).toBe(0);
+  });
+
+  it('writes the selected tab id and clears every embedded-list query param', () => {
+    TestBed.inject(SessionStore).setAdmin(
+      adminWithPermissions([
+        ...TENANT_PERMISSIONS,
+        BRANCHES_SHOW,
+        TENANT_ADMINS_SHOW,
+        TENANT_ROLES_SHOW,
+      ]),
+    );
+    const router = TestBed.inject(Router);
+    const navigate = vi.spyOn(router, 'navigate').mockResolvedValue(true);
+    fixture = TestBed.createComponent(TenantDetailComponent);
+    fixture.detectChanges();
+
+    detailTabs().selectTab(2);
+
+    expect(navigate).toHaveBeenCalledWith([], {
+      relativeTo: TestBed.inject(ActivatedRoute),
+      queryParams: {
+        page: null,
+        per_page: null,
+        search: null,
+        sortBy: null,
+        sortDirection: null,
+        tenantId: null,
+        roleId: null,
+        isActive: null,
+        blocked: null,
+        deletedByUser: null,
+        tab: 'admins',
+      },
+      queryParamsHandling: 'merge',
+      replaceUrl: true,
+    });
+  });
+
+  it('serializes Overview as a null tab while resetting list state', () => {
+    TestBed.inject(SessionStore).setAdmin(
+      adminWithPermissions([...TENANT_PERMISSIONS, TENANT_ADMINS_SHOW]),
+    );
+    const navigate = vi.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(true);
+    fixture = TestBed.createComponent(TenantDetailComponent);
+    fixture.detectChanges();
+    queryParamMap$.next(convertToParamMap({ tab: 'admins' }));
+
+    detailTabs().selectTab(0);
+
+    expect(navigate).toHaveBeenCalledWith(
+      [],
+      expect.objectContaining({
+        queryParams: expect.objectContaining({ tab: null, page: null, roleId: null }),
+        queryParamsHandling: 'merge',
+        replaceUrl: true,
+      }),
+    );
   });
 
   it('renders the not-found state on a 404 without navigating, erroring, or ending the session', () => {
@@ -256,6 +389,30 @@ describe('TenantDetailComponent', () => {
     expect(tenantsApi.show).toHaveBeenCalledTimes(2);
   });
 
+  it('keeps the loaded hero and tab group mounted while a refresh is pending', () => {
+    const refresh = new Subject<Tenant | null>();
+    fixture = TestBed.createComponent(TenantDetailComponent);
+    fixture.detectChanges();
+    tenantsApi.show.mockReturnValueOnce(refresh);
+
+    fixture.componentInstance.reload();
+    fixture.detectChanges();
+
+    expect(fixture.componentInstance.status()).toBe('ready');
+    expect(fixture.componentInstance.refreshing()).toBe(true);
+    expect(query('.app-detail-header')).not.toBeNull();
+    expect(query('[data-testid="tenant-detail-tabs"]')).not.toBeNull();
+    expect(query('.app-detail-page')?.getAttribute('aria-busy')).toBe('true');
+
+    refresh.next({ ...tenantDetail(7), name: 'Acme refreshed' });
+    refresh.complete();
+    fixture.detectChanges();
+
+    expect(fixture.componentInstance.refreshing()).toBe(false);
+    expect(text()).toContain('Acme refreshed');
+    expect(query('[data-testid="tenant-detail-tabs"]')).not.toBeNull();
+  });
+
   it('retains the prior state and surfaces the message when the flip is refused', () => {
     tenantsApi.toggleActive.mockReturnValueOnce(
       throwError(() => ({ statusCode: 400, message: 'tenant::app.tenants.toggle_failed' })),
@@ -299,15 +456,12 @@ describe('TenantDetailComponent', () => {
     return fixture.nativeElement.querySelector(selector) as Element | null;
   }
 
-  function text(): string {
-    return (fixture.nativeElement as HTMLElement).textContent ?? '';
+  function detailTabs(): DetailTabsComponent {
+    return fixture.debugElement.query(By.directive(DetailTabsComponent)).componentInstance;
   }
 
-  function renderedHasWorkingHoursReadPanel(): boolean {
-    // A read panel would list day names or slot times; editor links alone do not.
-    return Boolean(
-      fixture.nativeElement.querySelector('[data-testid="working-hours-read-panel"]'),
-    );
+  function text(): string {
+    return (fixture.nativeElement as HTMLElement).textContent ?? '';
   }
 });
 
@@ -315,6 +469,8 @@ const TENANTS_SHOW_PERMISSION = 'tenants.show' satisfies PermissionKey;
 const TENANTS_UPDATE_PERMISSION = 'tenants.update' satisfies PermissionKey;
 const TENANTS_DESTROY_PERMISSION = 'tenants.destroy' satisfies PermissionKey;
 const BRANCHES_SHOW = 'tenant-branches.show' satisfies PermissionKey;
+const TENANT_ADMINS_SHOW = 'tenant-admins.show' satisfies PermissionKey;
+const TENANT_ROLES_SHOW = 'tenant-roles.show' satisfies PermissionKey;
 const TENANT_PERMISSIONS = [
   TENANTS_SHOW_PERMISSION,
   TENANTS_UPDATE_PERMISSION,
@@ -338,6 +494,31 @@ function tenantDetail(id: number): Tenant {
     translations: [
       { locale: 'en', name: `Acme ${id}`, slug: `acme-${id}` },
       { locale: 'ar', name: 'أكمي', slug: 'اكمی' },
+    ],
+    working_hours: [
+      {
+        id: 1,
+        day: 1,
+        day_name: 'Sunday',
+        is_open: 1,
+        slots: [{ id: 11, from: '09:00', to: '17:00' }],
+      },
+    ],
+    owners: [
+      {
+        id: 4,
+        tenant_id: id,
+        role_id: 2,
+        name: 'Owner 4',
+        email: 'owner4@acme.com',
+        image_url: null,
+        is_active: 1,
+        blocked: 0,
+        is_owner: 1,
+        deleted_by_user_at: null,
+        created_at: '2026-08-01T09:12:44+00:00',
+        updated_at: '2026-08-01T09:12:44+00:00',
+      },
     ],
   };
 }

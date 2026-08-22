@@ -1,7 +1,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideNoopAnimations } from '@angular/platform-browser/animations';
 import { ActivatedRoute, convertToParamMap, provideRouter, Router } from '@angular/router';
-import { BehaviorSubject, of, throwError } from 'rxjs';
+import { BehaviorSubject, Subject, of, throwError } from 'rxjs';
 
 import { PermissionKey } from '@core/authorization/permission-keys';
 import { SessionStore } from '@core/auth/session.store';
@@ -92,7 +92,9 @@ describe('RoleDetailComponent', () => {
   });
 
   it('renders the not-found state on a 404 without navigating, erroring, or ending the session', () => {
-    rolesApi.show.mockReturnValueOnce(throwError(() => ({ statusCode: 404, message: 'Not found.' })));
+    rolesApi.show.mockReturnValueOnce(
+      throwError(() => ({ statusCode: 404, message: 'Not found.' })),
+    );
     const session = TestBed.inject(SessionStore);
     session.setCredential({
       token: 'token',
@@ -157,6 +159,28 @@ describe('RoleDetailComponent', () => {
 
     expect(adminsApi.list).not.toHaveBeenCalled();
     expect(query('[data-testid="role-admins-tab"]')).toBeNull();
+  });
+
+  it('keeps the loaded hero and tab body mounted while a refresh is pending', () => {
+    const refresh = new Subject<RoleDetail | null>();
+    TestBed.inject(SessionStore).setAdmin(adminWithPermissions([ROLES_SHOW_PERMISSION]));
+    fixture = TestBed.createComponent(RoleDetailComponent);
+    fixture.detectChanges();
+    rolesApi.show.mockReturnValueOnce(refresh);
+
+    fixture.componentInstance.reload();
+    fixture.detectChanges();
+
+    expect(fixture.componentInstance.status()).toBe('ready');
+    expect(fixture.componentInstance.refreshing()).toBe(true);
+    expect(query('.app-detail-header')).not.toBeNull();
+    expect(query('[data-testid="role-detail-tabs"]')).not.toBeNull();
+    expect(query('.app-detail-page')?.getAttribute('aria-busy')).toBe('true');
+
+    refresh.next(roleDetail(2));
+    refresh.complete();
+    fixture.detectChanges();
+    expect(fixture.componentInstance.refreshing()).toBe(false);
   });
 
   function query(selector: string): Element | null {

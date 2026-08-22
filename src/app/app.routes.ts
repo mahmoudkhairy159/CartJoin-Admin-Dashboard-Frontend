@@ -6,6 +6,8 @@ import { permissionGuard } from '@core/guards/permission.guard';
 import { ADMIN_PERMISSIONS } from '@features/admins/admins.permissions';
 import { ROLE_PERMISSIONS } from '@features/roles/roles.permissions';
 import { TENANT_BRANCH_PERMISSIONS } from '@features/tenant-branches/tenant-branches.permissions';
+import { TENANT_ADMIN_PERMISSIONS } from '@features/tenant-admins/tenant-admins.permissions';
+import { TENANT_ROLE_PERMISSIONS } from '@features/tenant-roles/tenant-roles.permissions';
 import { TENANT_PERMISSIONS } from '@features/tenants/tenants.permissions';
 
 export const routes: Routes = [
@@ -83,6 +85,32 @@ export const routes: Routes = [
           permission: TENANT_BRANCH_PERMISSIONS.show,
           title: 'tenantBranches.title',
           breadcrumb: 'tenantBranches.title',
+        },
+      },
+      {
+        path: 'tenant-roles',
+        canMatch: [permissionGuard],
+        loadChildren: () =>
+          import('@features/tenant-roles/tenant-roles.routes').then(
+            (module) => module.tenantRolesRoutes,
+          ),
+        data: {
+          permission: TENANT_ROLE_PERMISSIONS.show,
+          title: 'tenantRoles.title',
+          breadcrumb: 'tenantRoles.title',
+        },
+      },
+      {
+        path: 'tenant-admins',
+        canMatch: [permissionGuard],
+        loadChildren: () =>
+          import('@features/tenant-admins/tenant-admins.routes').then(
+            (module) => module.tenantAdminsRoutes,
+          ),
+        data: {
+          permission: TENANT_ADMIN_PERMISSIONS.show,
+          title: 'tenantAdmins.title',
+          breadcrumb: 'tenantAdmins.title',
         },
       },
       {

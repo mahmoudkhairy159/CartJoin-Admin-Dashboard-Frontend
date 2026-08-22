@@ -6,7 +6,8 @@ import { createCrudRoutes } from '@shared/utils/crud-routes';
 import { TENANT_PERMISSIONS } from './tenants.permissions';
 
 /**
- * Tenants CRUD plus the write-only working-hours and owners editors (D-003).
+ * Tenants CRUD plus replace-all working-hours and owners editors pre-filled
+ * from the tenant show response.
  * Both editors are gated on `tenants.update` and carry unsavedChangesGuard.
  */
 export const tenantsRoutes: Routes = [

@@ -1,4 +1,6 @@
 import { TenantTypeEnum } from '@domain/enums/tenant-type-enum';
+import { TenantOwner } from './tenant-admin.model';
+import { WorkingHour } from './working-hours.model';
 
 export interface TenantTranslation {
   locale: 'en' | 'ar';
@@ -25,10 +27,11 @@ export interface TenantListItem {
 }
 
 /**
- * `GET /tenants/{id}`. `showWith()` returns `[]`, so every `whenLoaded()`
- * branch of `TenantResource` is always absent — `working_hours`,
- * `working_days`, `day_off`, `owners`, `tenant_admins`, `created_by` and
- * `updated_by` are modelled as non-existent, not optional.
+ * `GET /tenants/{id}` eager-loads `workingHours.slots` and `owners`, so those
+ * two `whenLoaded()` branches arrive on show. They remain optional here because
+ * list payloads use the same base type without either relation. The remaining
+ * branches (`working_days`, `day_off`, `tenant_admins`, `created_by`, and
+ * `updated_by`) are still not loaded by the platform-admin controller.
  *
  * `translations` is NOT behind a `whenLoaded()` — it arrives unconditionally
  * (R-002) and is what lets the edit form pre-fill both locale names.
@@ -38,4 +41,6 @@ export interface Tenant extends TenantListItem {
   phone: string;
   updated_at: string;
   translations: TenantTranslation[];
+  working_hours?: WorkingHour[];
+  owners?: TenantOwner[];
 }

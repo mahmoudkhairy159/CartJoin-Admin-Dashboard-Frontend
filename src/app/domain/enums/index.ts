@@ -98,6 +98,8 @@ export * from './support-ticket-visibility';
 export * from './tax-mode';
 export * from './tax-treatment';
 export * from './tenant-admin-address-type';
+export * from './tenant-admin-export-job-status';
+export * from './tenant-admin-export-job-type';
 export * from './tenant-admin-gender';
 export * from './tenant-branch-export-job-status';
 export * from './tenant-branch-export-job-type';

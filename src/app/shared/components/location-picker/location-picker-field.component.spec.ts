@@ -35,6 +35,10 @@ describe('LocationPickerFieldComponent', () => {
   let loader: { isConfigured: boolean };
 
   function setup(configured = true): void {
+    // I18nService persists the selected language. Language-switcher specs may
+    // run in the same worker first, so pin this test host to its declared
+    // English expectation instead of inheriting order-dependent localStorage.
+    localStorage.setItem('ui.language', JSON.stringify('en'));
     loader = { isConfigured: configured };
     dialog = { open: vi.fn(() => ({ afterClosed: () => of(undefined) })) };
 
@@ -109,7 +113,7 @@ describe('LocationPickerFieldComponent', () => {
       en: 'Downtown Cairo',
       ar: 'وسط القاهرة',
     });
-    // The first declared locale wins for the pill's label.
+    // The active English UI locale wins for the pill's label.
     expect(text()).toContain('Downtown Cairo');
   });
 

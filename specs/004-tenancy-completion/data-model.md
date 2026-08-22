@@ -150,19 +150,23 @@ Submitted as `working_days`, always all seven entries (FR-038).
 | `from` | `string` | `HH:mm`, 24-hour, no seconds |
 | `to` | `string` | `HH:mm`; must be strictly later than `from` — **client-side only**, the platform does not check |
 
-**No read model.** The platform never returns trading hours, so there is no `WorkingWeek` response type. The
-editor's state starts empty on every visit (FR-033, **D-003**).
+### `WorkingHour` / `WorkingHourSlot` read shapes
+
+Tenant show returns `{ id, day, day_name, is_open, slots }`; each slot is `{ id, from, to }`. The
+read shape carries ids and `day_name`, while the replace-all write shape above does not. Closed days
+carry `slots: []`.
 
 ## `TenantOwnersPayload`
 
 | Field | Type | Rule |
 |---|---|---|
-| `owner_ids` | `number[]` | **Required and non-empty.** The platform rejects an empty array, so "remove all owners" is impossible (**B-003**, FR-044) |
+| `owner_ids` | `number[]` | Required array; may be empty to replace the tenant with a zero-owner set (corrected **B-003**, FR-044) |
 
 Each id must exist as a tenant administrator. The platform does **not** check that the administrator belongs to
 the tenant being edited, so a successful save is not evidence of correct scoping (FR-046).
 
-**No read model**, for the same reason as trading hours.
+Tenant show returns current owners as nested `BaseTenantAdminResource` rows, including at least id,
+name and email for identifiable preselection.
 
 ## `TenantAdminOption` — minimal, for the owners picker only
 

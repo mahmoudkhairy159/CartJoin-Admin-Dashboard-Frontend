@@ -734,3 +734,56 @@ body.dark-theme {
     color: var(--dangerColor);
     font-size: 13px;
 }
+
+// ── App date/time pickers ───────────────────────────────────────────────────
+//
+// Two Tagus rules fight these components:
+//
+//  1. `.tagus-form-group i` is a *leading* icon at `position:absolute;
+//     left:-38px` (mirrored to `right:-38px` under `.rtl-enabled`). Our picker
+//     icon is a suffix that lives *inside* the field, so it must opt out —
+//     inheriting that threw it outside the rounded border.
+//  2. `.rtl-enabled .tagus-form-group .mat-mdc-form-field-icon-suffix
+//     .mat-mdc-button-base` zeroes the suffix button's margins, which left the
+//     icon flush against the border. That selector is four classes deep, so
+//     the override below has to be deeper still — component styles cannot win
+//     this one, and the wrapper element is rendered by mat-form-field so it
+//     carries no component attribute to scope against.
+//
+// Logical properties throughout: one rule covers LTR and RTL.
+.tagus-form-group {
+  &.date-field,
+  &.time-field {
+    .mat-mdc-form-field-icon-suffix {
+      display: flex;
+      align-items: center;
+
+      i,
+      svg,
+      .mat-datepicker-toggle {
+        position: static;
+        inset: auto;
+      }
+    }
+  }
+}
+
+.tagus-form-group.date-field .mat-mdc-form-field-icon-suffix .mat-mdc-button-base,
+.tagus-form-group.time-field .mat-mdc-form-field-icon-suffix .mat-mdc-button-base,
+.rtl-enabled .tagus-form-group.date-field .mat-mdc-form-field-icon-suffix .mat-mdc-button-base,
+.rtl-enabled .tagus-form-group.time-field .mat-mdc-form-field-icon-suffix .mat-mdc-button-base {
+  margin-inline-end: 8px;
+}
+
+// The Material calendar defaults to a compact 296px grid, which reads cramped
+// next to this app's form density and beside the three-column time panel.
+// Sized through Material's own tokens rather than by overriding internals, so
+// the calendar keeps computing its own layout.
+.mat-datepicker-content {
+  --mat-datepicker-calendar-container-shape: 10px;
+
+  .mat-calendar {
+    width: 340px;
+    height: 380px;
+  }
+}

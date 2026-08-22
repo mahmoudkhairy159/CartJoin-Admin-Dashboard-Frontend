@@ -1,5 +1,9 @@
 # Implementation Plan: Tenancy — Branches, Trading Hours & Owners
 
+> **Contract correction (2026-08-22):** D-003's blind-editor premise is superseded. Tenant show now
+> eager-loads `workingHours.slots` and `owners`; both editors pre-fill. `owner_ids: []` is valid because
+> `UpdateTenantOwnerRequest` has no `min:1`. Historical planning statements below are amended accordingly.
+
 **Branch**: `004-tenancy-completion` | **Date**: 2026-08-21 | **Spec**: [spec.md](./spec.md)
 
 **Input**: Feature specification from `/specs/004-tenancy-completion/spec.md`
@@ -184,9 +188,9 @@ shape a tenant identity needs.
 7. **The Branches tab defers its first fetch until the tab is selected**, so opening a tenant to read its
    overview costs no branch request (Principle IV).
 
-8. **The owners editor's candidate list comes from the minimal `TenantAdminsApiService`** (**R-103**). When the
-   operator lacks the tenant-admin view permission, the editor is unavailable with the same "cannot populate"
-   remedy as the no-administrators case (FR-045).
+8. **Additional owner candidates come from `TenantAdminsApiService`** (**R-103**). Without tenant-admin view
+   permission, current embedded owners remain visible and removable, while only the add-candidate control is
+   unavailable with an explanation.
 
 9. **No sort is wired.** `readListQuery` parses sort generically, but no branch column is sortable and the
    branch query record omits both params (FR-014, **A-001**).
@@ -202,7 +206,7 @@ the enum name string.
 
 **`tenants-api.service.spec.ts` (extended)** — `updateWorkingHours` issues `PUT` to
 `tenants/update-working-hours/{id}` and **not** `tenants/{id}/update-working-hours`; `updateOwners` likewise;
-both send all seven days / the full owner array; an empty `owner_ids` never reaches the wire (**B-003**).
+both send all seven days / the full owner array; an empty `owner_ids` reaches the wire as a valid replacement.
 
 **`tenant-branch-list.component.spec.ts`** — five states; **both** filters round-trip through the URL with a
 page reset; **every row renders its owning tenant** (SC-001 guard); **no phone, email or timestamp column is
@@ -213,13 +217,14 @@ param is ever sent** (**R-111** guard); no column is sortable.
 bounds accepted at exactly ±90/±180 and rejected beyond; per-locale duplicate-name 422 maps onto the right
 locale field; the phone/email "not returned by the platform" note is present (FR-028); unsaved-changes.
 
-**`working-hours-editor.component.spec.ts`** — all seven days render unfilled; an open day with no slot blocks
+**`working-hours-editor.component.spec.ts`** — all seven days render in enum order with returned values
+pre-filled and missing days closed; an open day with no slot blocks
 save (**B-002** — the platform will not catch this); start-not-before-end blocked; closed day clears its slots;
 all seven days submitted; the replace-not-amend notice renders before any interaction.
 
-**`tenant-owners.component.spec.ts`** — nothing pre-selected; empty selection blocked before submission
-(**B-003**); no-administrators and cannot-view-administrators both render an explanatory unavailable state;
-success does not claim to show the resulting set (FR-046).
+**`tenant-owners.component.spec.ts`** — current owners pre-selected with name/email; explicit zero-owner
+state; removing the final owner submits an empty replacement; no-administrators and cannot-view-candidates
+states remain explanatory.
 
 **`filter-bar.component.spec.ts` (extended)** — the three filter kinds render and emit correctly, and existing
 select-only callers behave unchanged.
@@ -240,7 +245,7 @@ add action pre-selects and fixes the tenant.
 | ID | Status | Owner |
 |---|---|---|
 | **OPEN-6** — branch list *and detail* return no phone, email or timestamps | Open, non-blocking; FR-015/018/028 ship around it | Backend |
-| **OPEN-7** — no read path for trading hours or owners | Open; editors ship blind by decision **D-003** | Backend |
+| ~~**OPEN-7** — no read path for trading hours or owners~~ | Resolved 2026-08-22 by tenant-show eager loads; see corrected **D-003** | Backend |
 | **OPEN-8** — the platform's slots-required check is inert | Open; FR-035 enforces client-side | Backend |
 | **OPEN-13** *(new)* — feature 005 must extend, not replace, the minimal `TenantAdminsApiService` | Open; a note in the file plus a task in 005 | This repo |
 | **OPEN-14** *(new)* — `createdBetween`, `createdBy`, `updatedBy` accepted by the branch controller but implemented in no filter | Open, non-blocking; FR-008 amended to the two filters that work | Backend |

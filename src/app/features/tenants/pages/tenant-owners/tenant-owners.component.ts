@@ -102,6 +102,37 @@ const TENANT_ADMINS_SHOW = 'tenant-admins.show' satisfies PermissionKey;
 
           <p class="muted-color mb-20">{{ current.name }}</p>
 
+          @if (selected().length === 0) {
+            <div class="mb-20" data-testid="owners-none-assigned">
+              <app-empty-state
+                icon="ri-user-star-line"
+                [title]="'tenants.owners.noneAssigned.title' | translate"
+                [description]="'tenants.owners.noneAssigned.description' | translate"
+              />
+            </div>
+          } @else {
+            <mat-chip-set
+              class="mb-20"
+              data-testid="owners-selected-chips"
+              [attr.aria-label]="'tenants.owners.selectedLabel' | translate"
+            >
+              @for (owner of selected(); track owner.id) {
+                <mat-chip (removed)="removeOwner(owner.id)">
+                  {{ owner.name }} — {{ owner.email }}
+                  <button
+                    matChipRemove
+                    type="button"
+                    [attr.aria-label]="
+                      'tenants.owners.removeOwner' | translate: { name: owner.name }
+                    "
+                  >
+                    <i class="ri-close-line" aria-hidden="true"></i>
+                  </button>
+                </mat-chip>
+              }
+            </mat-chip-set>
+          }
+
           @if (adminsStatus() === 'loading') {
             <app-loading-block [label]="'tenants.detail.loading' | translate" />
           } @else if (adminsStatus() === 'forbidden') {
@@ -126,17 +157,6 @@ const TENANT_ADMINS_SHOW = 'tenant-admins.show' satisfies PermissionKey;
               (retry)="reloadAdmins()"
             />
           } @else {
-            <mat-chip-set class="mb-20" data-testid="owners-selected-chips" aria-label="Selected owners">
-              @for (owner of selected(); track owner.id) {
-                <mat-chip (removed)="removeOwner(owner.id)">
-                  {{ owner.name }}
-                  <button matChipRemove type="button" [attr.aria-label]="'Remove ' + owner.name">
-                    <i class="ri-close-line" aria-hidden="true"></i>
-                  </button>
-                </mat-chip>
-              }
-            </mat-chip-set>
-
             <div class="tagus-form-group without-icon mb-20">
               <mat-form-field appearance="fill" subscriptSizing="dynamic" class="w-100">
                 <mat-label>{{ 'tenants.owners.placeholder' | translate }}</mat-label>
@@ -159,28 +179,32 @@ const TENANT_ADMINS_SHOW = 'tenant-admins.show' satisfies PermissionKey;
                 </mat-autocomplete>
               </mat-form-field>
             </div>
+          }
 
-            @if (emptyBlocked()) {
-              <p class="text-danger mb-20" role="alert" data-testid="owners-empty-blocked">
-                {{ 'tenants.owners.emptyBlocked' | translate }}
-              </p>
-            }
-
-            <div class="d-flex flex-wrap gap-2">
-              <app-action-button
-                variant="primary"
-                icon="ri-save-line"
-                testId="save-owners"
-                [disabled]="selected().length === 0"
-                (clicked)="confirmSave()"
-              >
-                {{ 'tenants.owners.actions.save' | translate }}
-              </app-action-button>
-              <a mat-button [routerLink]="['/tenants', current.id]">
-                {{ 'tenants.owners.actions.cancel' | translate }}
-              </a>
+          @if (ownersChanged() && selected().length === 0) {
+            <div
+              class="alert alert-warning mb-20"
+              role="alert"
+              data-testid="owners-last-owner-blocked"
+            >
+              {{ 'tenants.owners.lastOwnerRequired' | translate }}
             </div>
           }
+
+          <div class="d-flex flex-wrap gap-2">
+            <app-action-button
+              variant="primary"
+              icon="ri-save-line"
+              testId="save-owners"
+              [disabled]="!canSave()"
+              (clicked)="confirmSave()"
+            >
+              {{ 'tenants.owners.actions.save' | translate }}
+            </app-action-button>
+            <a mat-button [routerLink]="['/tenants', current.id]">
+              {{ 'tenants.owners.actions.cancel' | translate }}
+            </a>
+          </div>
         </mat-card-content>
       </mat-card>
     }
@@ -211,9 +235,20 @@ export class TenantOwnersComponent implements CanLeaveWithUnsavedChanges {
   readonly tenantId = signal<number | null>(null);
   readonly candidates = signal<readonly TenantAdminOption[]>([]);
   readonly selected = signal<readonly TenantAdminOption[]>([]);
-  readonly emptyBlocked = signal(false);
+  private readonly initialOwnerIds = signal<readonly number[]>([]);
   readonly searchControl = new FormControl('', { nonNullable: true });
   readonly searchTerm = signal('');
+  readonly ownersChanged = computed(
+    () => ownerIdKey(this.selected()) !== ownerIdKey(this.initialOwnerIds()),
+  );
+
+  /**
+   * Saving replaces the whole owner set, so an empty selection would strip the
+   * tenant of every owner. `UpdateTenantOwnerRequest` rejects that with
+   * `min:1`; mirror the rule here so the operator is told before submitting
+   * rather than by a 422.
+   */
+  readonly canSave = computed(() => this.ownersChanged() && this.selected().length > 0);
 
   readonly filteredCandidates = computed(() => {
     const term = this.searchTerm().trim().toLowerCase();
@@ -226,8 +261,7 @@ export class TenantOwnersComponent implements CanLeaveWithUnsavedChanges {
         return true;
       }
       return (
-        candidate.name.toLowerCase().includes(term) ||
-        candidate.email.toLowerCase().includes(term)
+        candidate.name.toLowerCase().includes(term) || candidate.email.toLowerCase().includes(term)
       );
     });
   });
@@ -243,7 +277,7 @@ export class TenantOwnersComponent implements CanLeaveWithUnsavedChanges {
           const id = numericRouteId(params.get('id'));
           this.tenantId.set(id);
           this.selected.set([]);
-          this.emptyBlocked.set(false);
+          this.initialOwnerIds.set([]);
           this.saved = false;
           if (id === null) {
             this.status.set('not-found');
@@ -261,7 +295,7 @@ export class TenantOwnersComponent implements CanLeaveWithUnsavedChanges {
     if (this.saved) {
       return false;
     }
-    return this.selected().length > 0;
+    return this.ownersChanged();
   }
 
   reload(): void {
@@ -316,7 +350,6 @@ export class TenantOwnersComponent implements CanLeaveWithUnsavedChanges {
       return;
     }
     this.selected.update((current) => [...current, owner]);
-    this.emptyBlocked.set(false);
     this.searchControl.setValue('');
   }
 
@@ -332,11 +365,7 @@ export class TenantOwnersComponent implements CanLeaveWithUnsavedChanges {
   confirmSave(): void {
     const id = this.tenantId();
     const ownerIds = this.selected().map((owner) => owner.id);
-    if (id === null) {
-      return;
-    }
-    if (ownerIds.length === 0) {
-      this.emptyBlocked.set(true);
+    if (id === null || !this.canSave()) {
       return;
     }
 
@@ -366,7 +395,15 @@ export class TenantOwnersComponent implements CanLeaveWithUnsavedChanges {
           this.tenant.set(null);
           return;
         }
+        const owners = (tenant.owners ?? []).map<TenantAdminOption>((owner) => ({
+          id: owner.id,
+          name: owner.name,
+          email: owner.email,
+          image_url: owner.image_url,
+        }));
         this.tenant.set(tenant);
+        this.selected.set(owners);
+        this.initialOwnerIds.set(owners.map((owner) => owner.id));
         this.status.set('ready');
       }),
       catchError((error: ApiError) => {
@@ -383,3 +420,9 @@ export class TenantOwnersComponent implements CanLeaveWithUnsavedChanges {
   }
 }
 
+function ownerIdKey(owners: readonly TenantAdminOption[] | readonly number[]): string {
+  return owners
+    .map((owner) => (typeof owner === 'number' ? owner : owner.id))
+    .sort((left, right) => left - right)
+    .join(',');
+}

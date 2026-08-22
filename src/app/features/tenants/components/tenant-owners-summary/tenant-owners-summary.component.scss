@@ -1,0 +1,77 @@
+.tenant-owners-summary__list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.tenant-owners-summary__row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding-block: 12px;
+  border-block-end: 1px solid #f7faff;
+
+  &:first-child {
+    padding-block-start: 0;
+  }
+
+  &:last-child {
+    padding-block-end: 0;
+    border-block-end: none;
+  }
+}
+
+/* Chip projected into the identity cell's title row. */
+.tenant-owners-summary__flag {
+  display: inline-block;
+  margin-inline-start: 8px;
+  padding: 1px 8px;
+  border-radius: 30px;
+  background: rgba(85, 112, 241, 0.12);
+  color: var(--heraBlueColor);
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 18px;
+  vertical-align: middle;
+
+  &.is-danger {
+    background: rgba(238, 54, 140, 0.12);
+    color: #ee368c;
+  }
+}
+
+.tenant-owners-summary__email {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  color: var(--paragraphColor);
+  font-size: 13.5px;
+  text-decoration: none;
+  overflow-wrap: anywhere;
+  transition: var(--transition);
+
+  i {
+    flex: 0 0 auto;
+    font-size: 15px;
+    line-height: 1;
+  }
+
+  &:hover,
+  &:focus-visible {
+    color: var(--heraBlueColor);
+    text-decoration: underline;
+  }
+}
+
+:host-context(body.dark-theme) {
+  .tenant-owners-summary__row {
+    border-block-end-color: #1f2226;
+  }
+
+  .tenant-owners-summary__email {
+    color: #828690;
+  }
+}

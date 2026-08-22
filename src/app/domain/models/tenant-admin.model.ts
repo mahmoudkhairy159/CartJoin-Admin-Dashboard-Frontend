@@ -1,15 +1,8 @@
-/**
- * Minimal, read-only tenant-administrator shape.
- *
- * This exists only to populate the tenant **owners** picker (R-103): the owners
- * editor needs the administrators belonging to a tenant, and that data lives in
- * a different backend module — the subject of feature 005.
- *
- * ⚠️ Feature 005 **extends** this model and its service rather than replacing
- * them (OPEN-13). Adding a second `TenantAdmin` model or a second
- * `TenantAdminsApiService` would leave the application with two of each for one
- * resource. Keep this export when the full model lands.
- */
+import { TenantAdminAddressType } from '@domain/enums/tenant-admin-address-type';
+import { TenantTypeEnum } from '@domain/enums/tenant-type-enum';
+import { TenantRoleListItem } from './tenant-role.model';
+
+/** Compact row used by feature 004's tenant owners picker. */
 export interface TenantAdminOption {
   id: number;
   name: string;
@@ -17,14 +10,87 @@ export interface TenantAdminOption {
   image_url: string | null;
 }
 
-/**
- * Write-only owners payload. The platform never returns the current owner set
- * (D-003), so there is no read model — every visit starts with an empty
- * selection (FR-042).
- *
- * `owner_ids` must be non-empty (B-003). The service rejects an empty array
- * before any request leaves the client.
- */
+/** Nested owner row returned with `GET /tenants/{id}`. */
+export interface TenantOwner extends TenantAdminOption {
+  tenant_id: number;
+  role_id: number;
+  is_active: 0 | 1;
+  blocked: 0 | 1;
+  is_owner: 0 | 1;
+  deleted_by_user_at: string | null;
+  created_at: string;
+  updated_at: string;
+}
+
+/** One current `GET /tenant-admins` row (the detail resource adds relations below). */
+export interface TenantAdminListItem {
+  id: number;
+  tenant_id: number;
+  role_id: number;
+  name: string;
+  email: string;
+  image_url: string | null;
+  is_active: 0 | 1;
+  blocked: 0 | 1;
+  is_owner: 0 | 1;
+  deleted_by_user_at: string | null;
+  created_at: string;
+  updated_at: string;
+  role: TenantRoleListItem;
+  tenant: TenantAdminTenantSummary;
+}
+
+export interface TenantAdminTenantSummary {
+  id: number;
+  code: string | null;
+  type: TenantTypeEnum;
+  is_active: 0 | 1;
+  email: string | null;
+  phone: string;
+  image_url: string | null;
+  name: string;
+  slug: string;
+  created_at: string;
+  updated_at: string;
+  users_count?: number;
+}
+
+export interface TenantAdminAuditActor {
+  id: number;
+  name: string;
+  type: string;
+}
+
+export interface TenantAdminAddress {
+  type: TenantAdminAddressType;
+  label: string | null;
+  phone: string | null;
+  address: string;
+  latitude: number | null;
+  longitude: number | null;
+  city_id: number | null;
+  state_id: number | null;
+  country_id: number | null;
+  postal_code: string | null;
+}
+
+/** Full `GET /tenant-admins/{id}` response. */
+export interface TenantAdmin extends Omit<TenantAdminListItem, 'role'> {
+  username: string | null;
+  phone: string;
+  birth_date: string | null;
+  email_verified_at: string | null;
+  phone_verified_at: string | null;
+  last_login_at: string | null;
+  last_failed_login_at: string | null;
+  login_attempts: number;
+  address: TenantAdminAddress | null;
+  role: TenantRoleListItem;
+  created_by: TenantAdminAuditActor | null;
+  updated_by: TenantAdminAuditActor | null;
+}
+
+/** Replace-all owner payload; an empty array is a valid zero-owner set. */
 export interface TenantOwnersPayload {
   owner_ids: number[];
 }

@@ -5,8 +5,9 @@
 Verified against backend source under `Laravel-Multitenancy-Ecommerce-Single-DB/Modules/Tenant/` and the
 shipped frontend under `src/app/`. Nothing inferred from prose documentation.
 
-The spec's three contract constraints (**B-001**, **B-002**, **B-003**) were established during
-`/speckit-specify` and are not re-derived here.
+The original spec's B-003 conclusion was corrected on 2026-08-22: `required|array` does not imply
+`min:1`, so an empty owner set is valid. D-003 was also amended after tenant show began eager-loading
+`workingHours.slots` and `owners`.
 
 ---
 
@@ -98,15 +99,13 @@ edited. That data comes from `GET /tenant-admins/tenant/{tenantId}`, declared in
 `Modules/TenantAdmin/routes/admin-api.php` — a different backend module, and the subject of feature 005.
 
 **Rationale**: The alternative orderings are worse. Building the owners editor without candidate data is
-impossible; deferring the owners editor contradicts decision **D-003**; and reordering so feature 005 ships
+impossible; deferring the owners editor contradicted the original decision **D-003**; and reordering so feature 005 ships
 first would delay the entire Tenant module for a single dropdown. A read-only slice is small, and declaring it
 here with the explicit note that 005 owns the full service prevents a duplicate service appearing later.
 
-**Consequence**: this feature depends on a permission from another feature's namespace — the by-tenant
-administrator listing is gated on the tenant-admin **view** permission. An operator who may edit tenants but
-may not view tenant admins cannot populate the owners picker. FR-045's "no administrators" message must
-therefore also cover "you cannot see this tenant's administrators", which is a different cause with the same
-remedy: the editor is unavailable and says why.
+**Consequence (amended 2026-08-22)**: the by-tenant administrator listing still needs tenant-admin view
+permission, but tenant show independently supplies current owners. Without that permission, current owners
+remain visible/removable; only adding candidates is unavailable and explained.
 
 **Alternatives considered**:
 

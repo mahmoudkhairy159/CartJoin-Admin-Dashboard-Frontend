@@ -8,27 +8,26 @@ import {
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { KeyValuePipe } from '@angular/common';
-import { MatButtonModule } from '@angular/material/button';
-import { MatCardModule } from '@angular/material/card';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
-import { EMPTY, Subject, catchError, of, startWith, switchMap, tap } from 'rxjs';
+import { EMPTY, Subject, catchError, finalize, of, startWith, switchMap, tap } from 'rxjs';
 
 import { HasPermissionDirective } from '@core/authorization/has-permission.directive';
 import { ApiError } from '@core/models/api-error.model';
 import { BranchAddressTypeLabels } from '@domain/enums/branch-address-type';
 import { TenantBranch } from '@domain/models/tenant-branch.model';
 import { ActionButtonComponent } from '@shared/components/action-button/action-button.component';
-import { ErrorStateComponent } from '@shared/components/error-state/error-state.component';
-import { LoadingBlockComponent } from '@shared/components/loading-block/loading-block.component';
+import { DetailHeaderComponent } from '@shared/components/detail-header/detail-header.component';
+import { DetailPageComponent } from '@shared/components/detail-page/detail-page.component';
+import { InfoCardComponent } from '@shared/components/info-card/info-card.component';
 import { LocationMapComponent } from '@shared/components/location-picker/location-map.component';
-import { NotFoundStateComponent } from '@shared/components/not-found-state/not-found-state.component';
 import { UserInfoComponent } from '@shared/components/user-info/user-info.component';
 import { TENANT_BRANCH_PERMISSIONS } from '../../tenant-branches.permissions';
 import { createTenantBranchActions } from '../../tenant-branch-actions';
 import { TenantBranchesApiService } from '../../services/tenant-branches-api.service';
 import { numericRouteId } from '@shared/utils/route-params';
 import { PageStatus } from '@shared/utils/page-status';
+import { positiveIntegerQueryValue } from '@shared/utils/list-query';
 
 /** One locale's address text, ready to render. */
 interface LocalizedAddress {
@@ -45,14 +44,12 @@ interface LocalizedAddress {
     RouterLink,
     TranslatePipe,
     KeyValuePipe,
-    MatButtonModule,
-    MatCardModule,
     ActionButtonComponent,
+    DetailHeaderComponent,
+    DetailPageComponent,
     HasPermissionDirective,
-    ErrorStateComponent,
-    LoadingBlockComponent,
+    InfoCardComponent,
     LocationMapComponent,
-    NotFoundStateComponent,
     UserInfoComponent,
   ],
   templateUrl: './tenant-branch-detail.component.html',
@@ -68,8 +65,14 @@ export class TenantBranchDetailComponent {
   readonly branchesUpdatePermission = TENANT_BRANCH_PERMISSIONS.update;
   readonly branchesDestroyPermission = TENANT_BRANCH_PERMISSIONS.destroy;
   readonly status = signal<PageStatus>('loading');
+  readonly refreshing = signal(false);
   readonly errorMessage = signal('errors.generic');
   readonly branch = signal<TenantBranch | null>(null);
+  readonly contextTenantId = signal<number | null>(null);
+  readonly scopeQueryParams = computed(() => {
+    const tenantId = this.contextTenantId();
+    return tenantId ? { tenantId } : null;
+  });
 
   readonly addressTypeLabel = computed(() => {
     const type = this.branch()?.address?.type;
@@ -98,6 +101,9 @@ export class TenantBranchDetailComponent {
 
   constructor() {
     const destroyRef = inject(DestroyRef);
+    this.contextTenantId.set(
+      positiveIntegerQueryValue(this.route.snapshot?.queryParamMap?.get('tenantId')) ?? null,
+    );
 
     this.route.paramMap
       .pipe(
@@ -105,6 +111,7 @@ export class TenantBranchDetailComponent {
           const id = numericRouteId(params.get('id'));
           if (id === null) {
             this.status.set('not-found');
+            this.refreshing.set(false);
             this.branch.set(null);
             return EMPTY;
           }
@@ -125,17 +132,30 @@ export class TenantBranchDetailComponent {
 
   confirmDelete(branch: TenantBranch): void {
     this.actions.confirmDelete(branch, {
-      onSuccess: () => void this.router.navigate(['/tenant-branches']),
+      onSuccess: () => this.navigateToList(),
       onError: (error) => this.handleMutationNotFound(error),
     });
   }
 
   backToList(): void {
-    void this.router.navigate(['/tenant-branches']);
+    this.navigateToList();
+  }
+
+  private navigateToList(): void {
+    const queryParams = this.scopeQueryParams();
+    void (queryParams
+      ? this.router.navigate(['/tenant-branches'], { queryParams })
+      : this.router.navigate(['/tenant-branches']));
   }
 
   private loadBranch(id: number) {
-    this.status.set('loading');
+    const isRefresh = this.branch()?.id === id;
+    if (isRefresh) {
+      this.refreshing.set(true);
+    } else {
+      this.branch.set(null);
+      this.status.set('loading');
+    }
     return this.branchesApi.show(id).pipe(
       tap((branch) => {
         if (!branch) {
@@ -156,6 +176,7 @@ export class TenantBranchDetailComponent {
         this.status.set('error');
         return of(undefined);
       }),
+      finalize(() => this.refreshing.set(false)),
     );
   }
 

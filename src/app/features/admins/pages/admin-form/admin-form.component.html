@@ -122,23 +122,14 @@
           </div>
 
           <div class="col-lg-6 col-md-6">
-            <div class="tagus-form-group without-icon">
-              <label class="d-block mb-12 fw-semibold gray-color" for="admin-birth-date">
-                {{ 'admins.form.fields.birthDate' | translate }}
-              </label>
-              <mat-form-field appearance="fill">
-                <mat-label>{{ 'admins.form.fields.birthDate' | translate }}</mat-label>
-                <input
-                  id="admin-birth-date"
-                  matInput
-                  type="date"
-                  formControlName="birth_date"
-                />
-                @if (controlError('birth_date'); as error) {
-                  <mat-error>{{ error | translate }}</mat-error>
-                }
-              </mat-form-field>
-            </div>
+            <app-date-field
+              formControlName="birth_date"
+              inputId="admin-birth-date"
+              startView="multi-year"
+              [label]="'admins.form.fields.birthDate' | translate"
+              [max]="birthDateMax"
+              [error]="controlError('birth_date')"
+            />
           </div>
 
           <div class="col-lg-6 col-md-6">

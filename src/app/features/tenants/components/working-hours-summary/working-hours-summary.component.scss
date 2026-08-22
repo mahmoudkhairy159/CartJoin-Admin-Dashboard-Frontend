@@ -1,0 +1,177 @@
+/*
+ * Trading-week list. Everything directional uses logical properties so the
+ * today accent and slot rail mirror in `ar` without an RTL override block.
+ */
+
+.working-hours-summary__pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 4px 12px 5px;
+  border-radius: 30px;
+  background: rgba(238, 54, 140, 0.1);
+  color: #ee368c;
+  font-size: 13px;
+  font-weight: 500;
+  white-space: nowrap;
+
+  &.is-open {
+    background: rgba(0, 182, 155, 0.1);
+    color: #00b69b;
+  }
+}
+
+.working-hours-summary__dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: currentcolor;
+}
+
+.working-hours-summary__summary {
+  margin: 0 0 15px;
+  color: var(--paragraphColor);
+  font-size: 13.5px;
+}
+
+.working-hours-summary__sep {
+  margin-inline: 6px;
+  opacity: 0.6;
+}
+
+.working-hours-summary__list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.working-hours-summary__row {
+  display: grid;
+  grid-template-columns: 115px minmax(0, 1fr);
+  align-items: center;
+  column-gap: 15px;
+  padding-block: 10px;
+  padding-inline-start: 12px;
+  border-block-end: 1px solid #f7faff;
+  border-inline-start: 2px solid transparent;
+  font-size: 14px;
+
+  &:last-child {
+    border-block-end: none;
+  }
+
+  /* The one row an operator scans for first, so it gets the only accent. */
+  &.is-today {
+    border-inline-start-color: var(--heraBlueColor);
+    background: rgba(85, 112, 241, 0.05);
+    border-radius: 6px;
+  }
+
+  &.is-closed .working-hours-summary__day-name {
+    color: var(--paragraphColor);
+    font-weight: 500;
+  }
+}
+
+.working-hours-summary__day {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.working-hours-summary__day-name {
+  color: var(--blackColor);
+  font-weight: 600;
+}
+
+.working-hours-summary__today {
+  padding: 1px 7px;
+  border-radius: 30px;
+  background: rgba(85, 112, 241, 0.12);
+  color: var(--heraBlueColor);
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 17px;
+}
+
+.working-hours-summary__slots {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.working-hours-summary__slot {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 10px 4px;
+  border-radius: 6px;
+  background: rgba(85, 112, 241, 0.08);
+  color: var(--blackColor);
+  font-size: 13.5px;
+  /* Keeps ٩:٠٠–٥:٠٠ columns from jittering row to row. */
+  font-variant-numeric: tabular-nums;
+
+  /* The range the tenant is trading in right now. */
+  &.is-live {
+    background: rgba(0, 182, 155, 0.12);
+    color: #00b69b;
+    font-weight: 600;
+  }
+}
+
+.working-hours-summary__arrow {
+  opacity: 0.55;
+}
+
+.working-hours-summary__total {
+  color: var(--paragraphColor);
+  font-size: 12.5px;
+}
+
+/* A closed day is a deliberate state, not an error — muted, never red. */
+.working-hours-summary__closed {
+  color: var(--paragraphColor);
+  font-size: 13.5px;
+  opacity: 0.75;
+}
+
+@media only screen and (max-width: 767px) {
+  .working-hours-summary__row {
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: 5px;
+    font-size: 13.5px;
+  }
+}
+
+:host-context(body.dark-theme) {
+  .working-hours-summary__row {
+    border-block-end-color: #1f2226;
+  }
+
+  .working-hours-summary__row.is-today {
+    background: rgba(85, 112, 241, 0.14);
+  }
+
+  .working-hours-summary__day-name {
+    color: var(--whiteColor);
+  }
+
+  .working-hours-summary__slot {
+    background: #1e2227;
+    color: #d3d4d6;
+
+    &.is-live {
+      background: rgba(0, 182, 155, 0.16);
+      color: #00b69b;
+    }
+  }
+
+  .working-hours-summary__summary,
+  .working-hours-summary__total,
+  .working-hours-summary__closed {
+    color: #828690;
+  }
+}

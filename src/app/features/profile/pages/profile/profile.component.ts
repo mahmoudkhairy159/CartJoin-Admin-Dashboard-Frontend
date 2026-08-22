@@ -24,6 +24,8 @@ import { ToastService } from '@core/notifications/toast.service';
 import { SettingsTabsComponent } from '@features/profile/components/settings-tabs.component';
 import { ProfileApiService } from '@features/profile/services/profile-api.service';
 import { AvatarFieldComponent } from '@shared/components/avatar-field/avatar-field.component';
+import { DateFieldComponent } from '@shared/components/date-field/date-field.component';
+import { dateBeforeTodayMax } from '@shared/utils/picker-value';
 import {
   TypeToConfirmDialogComponent,
   TypeToConfirmDialogData,
@@ -53,6 +55,7 @@ type ProfileField = 'name' | 'username' | 'email' | 'phone' | 'birth_date';
     MatInputModule,
     SettingsTabsComponent,
     AvatarFieldComponent,
+    DateFieldComponent,
   ],
   template: `
     <mat-card class="mb-25 tagus-card">
@@ -151,24 +154,16 @@ type ProfileField = 'name' | 'username' | 'email' | 'phone' | 'birth_date';
             </div>
 
             <div class="col-lg-6 col-md-6 col-sm-6">
-              <div class="tagus-form-group">
-                <label class="d-block mb-12 fw-semibold gray-color" for="profile-birth-date">
-                  {{ 'profile.fields.birthDate' | translate }}
-                </label>
-                <mat-form-field appearance="fill">
-                  <i class="ri-cake-2-line" aria-hidden="true"></i>
-                  <mat-label>{{ 'profile.placeholders.birthDate' | translate }}</mat-label>
-                  <input
-                    id="profile-birth-date"
-                    matInput
-                    type="date"
-                    formControlName="birth_date"
-                  />
-                  @if (fieldError('birth_date'); as error) {
-                    <mat-error>{{ error | translate }}</mat-error>
-                  }
-                </mat-form-field>
-              </div>
+              <app-date-field
+                formControlName="birth_date"
+                inputId="profile-birth-date"
+                icon="ri-cake-2-line"
+                startView="multi-year"
+                [label]="'profile.fields.birthDate' | translate"
+                [placeholder]="'profile.placeholders.birthDate' | translate"
+                [max]="birthDateMax"
+                [error]="fieldError('birth_date')"
+              />
             </div>
           </div>
 
@@ -219,6 +214,7 @@ export class ProfileComponent {
   private selectedAvatar: File | null = null;
 
   readonly avatarError = signal<string | null>(null);
+  readonly birthDateMax = dateBeforeTodayMax();
   readonly formError = this.submitState.formError;
   readonly busy = this.submitState.busy;
   readonly currentImageUrl = computed(() => this.session.admin()?.image_url ?? null);

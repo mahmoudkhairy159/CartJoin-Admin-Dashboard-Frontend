@@ -6,7 +6,7 @@
     "skipToContent": "Skip to main content"
   },
   "app": {
-    "title": "Wardlin Admin"
+    "title": "CartJoin Admin"
   },
   "appearance": {
     "cardBorder": "Card borders",
@@ -118,7 +118,7 @@
   "nav": {
     "account": "Account",
     "appearance": "Appearance settings",
-    "brand": "Wardlin Admin",
+    "brand": "CartJoin Admin",
     "dashboard": "Dashboard",
     "administration": "Administration",
     "roles": "Roles",
@@ -126,7 +126,10 @@
     "tenancy": "Tenancy",
     "tenants": "Tenants",
     "branches": "Branches",
-    "footer": "Wardlin Admin",
+    "tenantAdministration": "Tenant Administration",
+    "tenantRoles": "Tenant Roles",
+    "tenantAdmins": "Tenant Admins",
+    "footer": "CartJoin Admin",
     "language": "Language",
     "search": "Search",
     "searchPlaceholder": "Search here..",
@@ -613,11 +616,16 @@
     },
     "tabs": {
       "overview": "Overview",
-      "branches": "Branches"
+      "branches": "Branches",
+      "roles": "Roles"
     },
     "workingHours": {
       "title": "Trading hours",
-      "replaceNotice": "Saving replaces the entire trading week. Current hours are not shown — enter every day you intend to keep.",
+      "replaceNotice": "Saving replaces the entire trading week with the values shown here.",
+      "notConfigured": {
+        "title": "No trading hours configured",
+        "description": "All seven days are shown as closed. Open the days this tenant trades before saving."
+      },
       "confirmSave": {
         "title": "Replace trading hours?",
         "body": "This overwrites the tenant's full seven-day schedule. Continue?"
@@ -627,12 +635,30 @@
         "cancel": "Cancel"
       },
       "saved": "Trading hours updated.",
-      "unsaved": "You have unsaved trading-hour changes."
+      "unsaved": "You have unsaved trading-hour changes.",
+      "units": {
+        "hour": "h",
+        "minute": "m"
+      },
+      "today": "Today",
+      "status": {
+        "openNow": "Open now",
+        "closedNow": "Closed now"
+      },
+      "summary": {
+        "openDays": "{{count}} trading days",
+        "weekly": "{{duration}} per week"
+      }
     },
     "owners": {
       "title": "Tenant owners",
-      "replaceNotice": "Saving replaces the entire owner set. Current owners are not shown — select everyone who should remain an owner.",
-      "emptyBlocked": "Select at least one owner. Removing every owner is not allowed.",
+      "replaceNotice": "Saving replaces the entire owner set with the people selected here.",
+      "noneAssigned": {
+        "title": "No owners assigned",
+        "description": "Choose an administrator below to add the first owner. Every tenant must have at least one."
+      },
+      "selectedLabel": "Selected owners",
+      "removeOwner": "Remove {{name}}",
       "noAdmins": "This tenant has no administrators to assign as owners.",
       "cannotViewAdmins": "You do not have permission to view this tenant's administrators, so owners cannot be assigned here.",
       "confirmSave": {
@@ -643,8 +669,328 @@
         "save": "Save owners",
         "cancel": "Cancel"
       },
-      "saved": "Owners updated. The resulting set is not shown here.",
-      "placeholder": "Search administrators"
+      "saved": "Owners updated.",
+      "placeholder": "Search administrators",
+      "lastOwnerRequired": "Every tenant must keep at least one owner. Select someone before saving."
+    }
+  },
+  "tenantRoles": {
+    "title": "Tenant roles",
+    "actions": {
+      "backToList": "Back to tenant roles",
+      "cancel": "Cancel",
+      "create": "Create role",
+      "delete": "Delete",
+      "edit": "Edit",
+      "save": "Save role",
+      "update": "Update role",
+      "view": "View"
+    },
+    "delete": {
+      "title": "Delete tenant role?",
+      "prompt": "Delete {{name}}? {{count}} administrators currently hold this role. This cannot be undone.",
+      "promptWithoutCount": "Delete {{name}}? This cannot be undone.",
+      "success": "Tenant role deleted."
+    },
+    "filters": {
+      "tenant": "Tenant"
+    },
+    "list": {
+      "title": "Tenant roles",
+      "subtitle": "Manage the roles available to a tenant's administrators.",
+      "selectedTenant": "Roles for {{tenant}}",
+      "actions": "Role actions",
+      "actionsFor": "Actions for {{name}}",
+      "columns": {
+        "id": "ID",
+        "name": "Role",
+        "description": "Description",
+        "permissionType": "Permission grant",
+        "adminsCount": "Administrators",
+        "createdAt": "Created",
+        "updatedAt": "Updated"
+      },
+      "chooseTenant": {
+        "title": "Choose a tenant",
+        "description": "Select a tenant to view and manage its roles."
+      },
+      "noDescription": "No description",
+      "sort": {
+        "field": "Sort by",
+        "direction": "Direction",
+        "none": "Default order",
+        "id": "ID",
+        "createdAt": "Creation date",
+        "updatedAt": "Last update",
+        "asc": "Oldest first",
+        "desc": "Newest first"
+      },
+      "loading": "Loading tenant roles…",
+      "empty": {
+        "title": "No roles yet",
+        "description": "Create the first role for this tenant."
+      },
+      "filteredEmpty": {
+        "title": "No matching roles",
+        "description": "No role matches the current filters.",
+        "action": "Clear filters"
+      },
+      "error": {
+        "title": "Unable to load tenant roles"
+      }
+    },
+    "detail": {
+      "title": "Tenant role details",
+      "loading": "Loading tenant role…",
+      "emptyValue": "Not recorded",
+      "error": {
+        "title": "Unable to load tenant role"
+      },
+      "notFound": {
+        "title": "Tenant role not found",
+        "description": "This role no longer exists or the address is incorrect."
+      },
+      "fields": {
+        "name": "Name",
+        "description": "Description",
+        "permissionType": "Permission grant",
+        "adminsCount": "Administrators",
+        "createdAt": "Created",
+        "updatedAt": "Updated"
+      },
+      "permissions": {
+        "title": "Granted permissions",
+        "all": "All tenant permissions are granted.",
+        "empty": "No permissions are granted.",
+        "catalogueFailed": "The permission catalogue could not be loaded."
+      }
+    },
+    "form": {
+      "createTitle": "Create tenant role",
+      "editTitle": "Edit tenant role",
+      "subtitle": "Define the role in both languages and choose its tenant permissions.",
+      "loading": "Loading tenant role form…",
+      "submitting": "Saving…",
+      "created": "Tenant role created.",
+      "updated": "Tenant role updated.",
+      "error": {
+        "title": "Unable to load tenant role form"
+      },
+      "fields": {
+        "tenant": "Tenant",
+        "name": "Name",
+        "description": "Description",
+        "permissionType": "Permission grant"
+      },
+      "locales": {
+        "en": "English",
+        "ar": "Arabic"
+      },
+      "permissionType": {
+        "all": "Grant everything",
+        "custom": "Choose permissions"
+      },
+      "permissions": {
+        "title": "Tenant permissions",
+        "description": "Choose at least one permission for a custom grant.",
+        "selectAll": "Select all",
+        "unknownGroup": "Other permissions",
+        "allGrantNote": "The role receives the complete tenant permission catalogue."
+      }
+    },
+    "states": {
+      "permissionDenied": "You do not have permission for this action."
+    }
+  },
+  "tenantAdmins": {
+    "title": "Tenant administrators",
+    "actions": {
+      "backToList": "Back to tenant administrators",
+      "activate": "Activate",
+      "cancel": "Cancel",
+      "create": "Create administrator",
+      "delete": "Delete",
+      "deactivate": "Deactivate",
+      "edit": "Edit",
+      "restore": "Restore account",
+      "save": "Save administrator",
+      "update": "Update administrator",
+      "view": "View"
+    },
+    "delete": {
+      "title": "Delete tenant administrator?",
+      "prompt": "Delete {{name}}? This cannot be undone.",
+      "success": "Tenant administrator deleted."
+    },
+    "filters": {
+      "tenant": "Tenant",
+      "role": "Role",
+      "active": "Active state",
+      "blocked": "Blocked state",
+      "selfDeleted": "Self-deleted state"
+    },
+    "list": {
+      "title": "Tenant administrators",
+      "subtitle": "Browse and manage tenant staff across the platform.",
+      "actions": "Administrator actions",
+      "actionsFor": "Actions for {{name}}",
+      "columns": {
+        "id": "ID",
+        "identity": "Administrator",
+        "email": "Email",
+        "role": "Role",
+        "tenant": "Tenant",
+        "active": "Active",
+        "blocked": "Blocked",
+        "createdAt": "Created",
+        "updatedAt": "Updated"
+      },
+      "loading": "Loading tenant administrators…",
+      "sort": {
+        "field": "Sort by",
+        "direction": "Direction",
+        "none": "Default order",
+        "id": "ID",
+        "createdAt": "Creation date",
+        "updatedAt": "Last update",
+        "asc": "Oldest first",
+        "desc": "Newest first"
+      },
+      "empty": {
+        "title": "No tenant administrators yet",
+        "description": "Create the first administrator to give a tenant access."
+      },
+      "filteredEmpty": {
+        "title": "No matching administrators",
+        "description": "No administrator matches the current filters.",
+        "action": "Clear filters"
+      },
+      "error": {
+        "title": "Unable to load tenant administrators"
+      }
+    },
+    "detail": {
+      "title": "Tenant administrator details",
+      "loading": "Loading tenant administrator…",
+      "emptyValue": "Not recorded",
+      "personalInfo": "Personal information",
+      "access": "Access",
+      "address": "Address",
+      "audit": "Audit",
+      "signIn": "Sign-in history",
+      "error": {
+        "title": "Unable to load tenant administrator"
+      },
+      "notFound": {
+        "title": "Tenant administrator not found",
+        "description": "This administrator no longer exists or the address is incorrect."
+      },
+      "fields": {
+        "tenant": "Tenant",
+        "name": "Name",
+        "email": "Email",
+        "phone": "Phone",
+        "username": "Username",
+        "birthDate": "Birth date",
+        "role": "Role",
+        "active": "Active",
+        "blocked": "Blocked",
+        "emailVerifiedAt": "Email verified",
+        "phoneVerifiedAt": "Phone verified",
+        "deletedByUser": "Self-deleted",
+        "lastLoginAt": "Last sign-in",
+        "lastLoginIp": "Last sign-in IP",
+        "lastFailedLoginAt": "Last failed sign-in",
+        "loginAttempts": "Failed sign-in attempts",
+        "createdAt": "Created",
+        "createdBy": "Created by",
+        "updatedAt": "Updated",
+        "updatedBy": "Updated by",
+        "address": "Street address",
+        "addressType": "Address type",
+        "label": "Label",
+        "addressPhone": "Address phone",
+        "postalCode": "Postal code"
+      }
+    },
+    "form": {
+      "createTitle": "Create tenant administrator",
+      "editTitle": "Edit tenant administrator",
+      "subtitle": "Assign the administrator to a tenant and one of that tenant's roles.",
+      "loading": "Loading tenant administrator form…",
+      "submitting": "Saving…",
+      "created": "Tenant administrator created.",
+      "updated": "Tenant administrator updated.",
+      "error": {
+        "title": "Unable to load tenant administrator form"
+      },
+      "fields": {
+        "tenant": "Tenant",
+        "role": "Role",
+        "name": "Name",
+        "email": "Email",
+        "phone": "Phone",
+        "username": "Username",
+        "birthDate": "Birth date",
+        "password": "Password",
+        "newPassword": "New password",
+        "passwordConfirmation": "Confirm password",
+        "avatar": "Avatar",
+        "active": "Active",
+        "blocked": "Blocked",
+        "address": "Street address",
+        "addressType": "Address type",
+        "addressLabel": "Address label",
+        "addressPhone": "Address phone",
+        "postalCode": "Postal code"
+      },
+      "roleNeedsTenant": "Choose a tenant before choosing a role.",
+      "rolesLoading": "Loading tenant roles…",
+      "noRoles": "This tenant has no roles. Create a role first.",
+      "createRoleFirst": "Create tenant role",
+      "roleUnavailable": "Roles could not be loaded. Viewing tenant roles is required to choose a role.",
+      "passwordOptional": "Leave blank to keep the current password.",
+      "avatarHint": "JPG, PNG or SVG, up to 15 MB",
+      "avatarInvalidType": "Choose a JPG, PNG or SVG image.",
+      "avatarTooLarge": "The avatar must not exceed 15,000 KB.",
+      "addressTypes": {
+        "home": "Home",
+        "work": "Work",
+        "office": "Office",
+        "other": "Other"
+      }
+    },
+    "status": {
+      "active": "Active",
+      "inactive": "Inactive",
+      "blocked": "Blocked",
+      "notBlocked": "Not blocked",
+      "verified": "Verified",
+      "unverified": "Unverified",
+      "owner": "Tenant owner",
+      "selfDeleted": "Self-deleted"
+    },
+    "lifecycle": {
+      "activateTitle": "Activate administrator?",
+      "activatePrompt": "Activate {{name}}? They will be able to sign in again.",
+      "activateSuccess": "Tenant administrator activated.",
+      "deactivateTitle": "Deactivate administrator?",
+      "deactivatePrompt": "Deactivate {{name}}? They will no longer be able to sign in.",
+      "deactivateSuccess": "Tenant administrator deactivated.",
+      "restoreTitle": "Restore administrator account?",
+      "restorePrompt": "Restore {{name}}'s self-deleted account?",
+      "restoreSuccess": "Tenant administrator account restored."
+    },
+    "tab": {
+      "title": "Admins",
+      "loading": "Loading tenant administrators…",
+      "emptyTitle": "No administrators yet",
+      "emptyDescription": "Add the first administrator for this tenant.",
+      "add": "Add administrator",
+      "error": "Unable to load tenant administrators"
+    },
+    "states": {
+      "permissionDenied": "You do not have permission for this action."
     }
   },
   "tenantBranches": {
@@ -782,7 +1128,9 @@
       "6": "Friday",
       "7": "Saturday"
     },
-    "rangeOverlap": "Time ranges on the same day cannot overlap."
+    "rangeOverlap": "Time ranges on the same day cannot overlap.",
+    "applyToOtherDays": "Apply these hours to other open days",
+    "removeSlotFor": "Remove slot {{index}} for {{day}}"
   },
   "table": {
     "columns": {
@@ -909,5 +1257,25 @@
     "searchPlaceholder": "Search for a place…",
     "title": "Select location",
     "unavailable": "The map could not be loaded. Enter the coordinates manually, or check the Google Maps key."
+  },
+  "pickers": {
+    "calendarLabel": "Calendar",
+    "openDate": "Open calendar",
+    "closeDate": "Close calendar",
+    "previousMonth": "Previous month",
+    "nextMonth": "Next month",
+    "previousYear": "Previous year",
+    "nextYear": "Next year",
+    "previousYears": "Previous 24 years",
+    "nextYears": "Next 24 years",
+    "switchToMonth": "Switch to month view",
+    "switchToYear": "Switch to year view",
+    "openTime": "Open time list",
+    "timeListLabel": "Time list",
+    "hours": "Hours",
+    "minutes": "Minutes",
+    "period": "AM/PM",
+    "now": "Now",
+    "clear": "Clear"
   }
 }

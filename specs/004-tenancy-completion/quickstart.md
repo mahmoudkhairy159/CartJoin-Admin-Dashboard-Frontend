@@ -85,26 +85,29 @@ Open **Tenancy → Branches**.
 
 ### 4. Trading hours — *User Story 4*
 
-- Open the editor. **Confirm the replace-not-amend notice appears before any data entry**, and that all seven
-  days are empty (SC-008).
+- Open a configured tenant. Confirm the replace-all notice appears and current values are pre-filled in
+  `WeekDay` order. If the API omits a weekday, it appears closed.
+- Open a never-configured tenant. Confirm an explanatory state and all seven days closed (SC-008).
 - Mark a day open but add no time range — saving is blocked. *(The platform will not catch this — **B-002**.)*
 - Enter a range whose start is not before its end — blocked before submit.
 - Mark a day closed — its ranges clear and hide.
 - Save a valid week. **Check the request carries all seven days**, not only the ones you touched.
 - Confirm an explicit confirmation is required on save (FR-040).
-- Re-open the editor — it is empty again. Expected: there is no read path (**D-003**).
+- Re-open the editor — the saved schedule is pre-filled from tenant show (corrected **D-003**).
 
 ### 5. Owners — *User Story 5*
 
-- Open the editor for a tenant with administrators. **Nothing is pre-selected**, and the replace-not-amend
-  notice is shown.
-- Deselect everything — **saving is blocked before submission** with "at least one owner required". Confirm no
-  request is sent (**B-003**).
+- Open the editor for a tenant with owners. Confirm each current owner is pre-selected and identifiable by
+  name and email, and the replace-all notice is shown.
+- Remove the final owner and save after confirmation. Confirm the request carries `owner_ids: []`
+  (corrected **B-003**).
 - Select two administrators and save behind its confirmation.
-- Confirm the success message does **not** claim to show the resulting owner set (FR-046).
-- Open the editor for a tenant with no administrators — unavailable, with an explanation.
-- **Sign in as the account without `tenant-admins.show`** and open the editor — unavailable, with an
-  explanation rather than an empty picker (**R-103**).
+- Re-open and confirm the resulting set is loaded from tenant show (FR-046).
+- Open a zero-owner tenant — the explicit zero-owner state appears, not a spinner or blank control.
+- Open the editor for a zero-owner tenant with no administrators — the zero-owner and no-candidate states
+  explain why no addition is possible.
+- **Sign in as the account without `tenant-admins.show`** — current embedded owners stay visible/removable,
+  while the add-candidate control is unavailable with an explanation (**R-103**).
 
 ### 6. Export and import — *User Story 6*
 
@@ -144,7 +147,6 @@ The `filter-bar` change touches every existing list.
 - [x] All nine sections above verified (code + automated tests; interactive §8 theme/RTL noted in visual-verification.md)
 - [x] Visual verification note recorded covering light, dark and RTL — see [visual-verification.md](./visual-verification.md)
 - [x] `documentation/features/tenant-branches.md` updated with **B-001** and **B-004**
-- [x] `documentation/features/tenants.md` updated to record that the working-hours and owners editors now
-      exist and why they are blind (**D-003**)
+- [x] `documentation/features/tenants.md` updated with corrected D-003 prefill and zero-owner behavior
 - [x] The minimal `TenantAdminsApiService` carries a comment pointing at **OPEN-13**
 - [x] No `X-Tenant-ID` header on any request

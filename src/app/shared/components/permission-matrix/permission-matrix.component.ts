@@ -27,6 +27,7 @@ import { PermissionGroupView } from '@domain/models/permission-catalogue.model';
             <mat-checkbox
               [checked]="isGroupChecked(group)"
               [indeterminate]="isGroupIndeterminate(group)"
+              [disabled]="readOnly()"
               [aria-label]="selectAllLabel() + ' — ' + group.label"
               (change)="toggleGroup(group, $event.checked)"
             >
@@ -38,6 +39,7 @@ import { PermissionGroupView } from '@domain/models/permission-catalogue.model';
             @for (permission of group.permissions; track permission.key) {
               <mat-checkbox
                 [checked]="isSelected(permission.key)"
+                [disabled]="readOnly()"
                 (change)="togglePermission(permission.key, $event.checked)"
               >
                 {{ permission.label }}
@@ -56,7 +58,7 @@ import { PermissionGroupView } from '@domain/models/permission-catalogue.model';
 
           <div class="permission-matrix__permissions">
             @for (key of unknownSelectedKeys(); track key) {
-              <mat-checkbox [checked]="true" (change)="togglePermission(key, $event.checked)">
+              <mat-checkbox [checked]="true" [disabled]="readOnly()" (change)="togglePermission(key, $event.checked)">
                 {{ key }}
               </mat-checkbox>
             }
@@ -112,6 +114,7 @@ export class PermissionMatrixComponent {
   readonly selectedKeys = input<readonly string[]>([]);
   readonly selectAllLabel = input.required<string>();
   readonly unknownGroupLabel = input.required<string>();
+  readonly readOnly = input(false);
   readonly selectionChange = output<readonly string[]>();
 
   private readonly selectedSet = computed(() => new Set(this.selectedKeys()));
@@ -148,12 +151,14 @@ export class PermissionMatrixComponent {
   }
 
   togglePermission(key: string, checked: boolean): void {
+    if (this.readOnly()) return;
     const keys = distinctKeys(this.selectedKeys());
     const next = checked ? addKey(keys, key) : keys.filter((selectedKey) => selectedKey !== key);
     this.selectionChange.emit(next);
   }
 
   toggleGroup(group: PermissionGroupView, checked: boolean): void {
+    if (this.readOnly()) return;
     const keys = distinctKeys(this.selectedKeys());
     const groupKeys = group.permissions.map((permission) => permission.key);
     const next = checked

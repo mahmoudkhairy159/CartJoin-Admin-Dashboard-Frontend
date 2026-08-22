@@ -79,6 +79,42 @@ describe('FilterBarComponent', () => {
     expect(options).toContain('Active');
   });
 
+  it('renders optional sorting inside the filters popover and emits sort changes', () => {
+    const sortChanges: unknown[] = [];
+    component.sortChange.subscribe((sort) => sortChanges.push(sort));
+    fixture.componentRef.setInput('filters', []);
+    fixture.componentRef.setInput('sortDefinition', {
+      fieldLabel: 'Sort by',
+      directionLabel: 'Direction',
+      noneLabel: 'Default order',
+      ascendingLabel: 'Oldest first',
+      descendingLabel: 'Newest first',
+      options: [
+        { value: 'id', label: 'ID' },
+        { value: 'updated_at', label: 'Updated at' },
+      ],
+    });
+    fixture.componentRef.setInput('sort', { field: 'id', direction: 'asc' });
+    fixture.detectChanges();
+
+    expect(fixture.nativeElement.querySelector('.filter-bar__pill--filters')).not.toBeNull();
+    expect(fixture.nativeElement.querySelector('[data-testid="filter-sort-field"]')).toBeNull();
+
+    openFiltersPopover();
+    expect(document.querySelector('[data-testid="filter-sort-field"]')).not.toBeNull();
+    expect(document.querySelector('[data-testid="filter-sort-direction"]')).not.toBeNull();
+
+    component.onSortFieldChange('updated_at');
+    component.onSortDirectionChange('desc');
+    component.onSortFieldChange('');
+
+    expect(sortChanges).toEqual([
+      { field: 'updated_at', direction: 'asc' },
+      { field: 'id', direction: 'desc' },
+      null,
+    ]);
+  });
+
   it('keeps optional search help inside the search control without adding visible toolbar text', () => {
     fixture.componentRef.setInput('searchHint', 'tenants.filters.searchHint');
     fixture.detectChanges();

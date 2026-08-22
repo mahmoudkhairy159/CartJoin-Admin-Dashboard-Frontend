@@ -14,28 +14,30 @@
     />
 
     <div class="branches-list__actions-group d-flex align-items-center">
-      <app-export-button
-        *appHasPermission="branchesExportPermission"
-        [api]="exportApi"
-        filenamePrefix="tenant_branches_export"
-      />
+      @if (!isScoped()) {
+        <app-export-button
+          *appHasPermission="branchesExportPermission"
+          [api]="exportApi"
+          filenamePrefix="tenant_branches_export"
+        />
 
-      <app-action-button
-        *appHasPermission="branchesImportPermission"
-        variant="secondary"
-        icon="ri-upload-2-line"
-        testId="open-import-dialog"
-        (clicked)="openImportDialog()"
-      >
-        {{ 'export.actions.import' | translate }}
-      </app-action-button>
+        <app-action-button
+          *appHasPermission="branchesImportPermission"
+          variant="secondary"
+          icon="ri-upload-2-line"
+          testId="open-import-dialog"
+          (clicked)="openImportDialog()"
+        >
+          {{ 'export.actions.import' | translate }}
+        </app-action-button>
+      }
 
       <app-action-button
         *appHasPermission="branchesCreatePermission"
         variant="primary"
         icon="ri-add-fill"
         testId="create-branch"
-        routerLink="/tenant-branches/new"
+        (clicked)="goToCreate()"
       >
         {{ 'tenantBranches.actions.create' | translate }}
       </app-action-button>
@@ -104,6 +106,7 @@
                   mat-menu-item
                   class="position-relative"
                   [routerLink]="['/tenant-branches', branch.id]"
+                  [queryParams]="scopeQueryParams()"
                 >
                   <i class="ri-eye-line" aria-hidden="true"></i>
                   <span>{{ 'tenantBranches.actions.view' | translate }}</span>
@@ -114,6 +117,7 @@
                   mat-menu-item
                   class="position-relative"
                   [routerLink]="['/tenant-branches', branch.id, 'edit']"
+                  [queryParams]="scopeQueryParams()"
                 >
                   <i class="ri-pencil-line" aria-hidden="true"></i>
                   <span>{{ 'tenantBranches.actions.edit' | translate }}</span>

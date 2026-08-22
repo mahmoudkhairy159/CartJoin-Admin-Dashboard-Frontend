@@ -1,13 +1,19 @@
-import { ChangeDetectionStrategy, Component, DestroyRef, computed, inject, signal } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  DestroyRef,
+  computed,
+  inject,
+  signal,
+} from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { DatePipe } from '@angular/common';
-import { MatButtonModule } from '@angular/material/button';
 import { MatCardModule } from '@angular/material/card';
 import { MatDialog } from '@angular/material/dialog';
 import { MatSlideToggleModule } from '@angular/material/slide-toggle';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
-import { Observable, filter, switchMap } from 'rxjs';
+import { Observable, filter, finalize, switchMap } from 'rxjs';
 
 import { HasPermissionDirective } from '@core/authorization/has-permission.directive';
 import { PermissionKey } from '@core/authorization/permission-keys';
@@ -22,9 +28,9 @@ import {
   ConfirmDialogComponent,
   ConfirmDialogData,
 } from '@shared/components/confirm-dialog/confirm-dialog.component';
-import { ErrorStateComponent } from '@shared/components/error-state/error-state.component';
-import { LoadingBlockComponent } from '@shared/components/loading-block/loading-block.component';
-import { NotFoundStateComponent } from '@shared/components/not-found-state/not-found-state.component';
+import { DetailHeaderComponent } from '@shared/components/detail-header/detail-header.component';
+import { DetailPageComponent } from '@shared/components/detail-page/detail-page.component';
+import { InfoCardComponent } from '@shared/components/info-card/info-card.component';
 import { StatusChipComponent } from '@shared/components/status-chip/status-chip.component';
 import { personInitials } from '@shared/utils/person-initials';
 import { AdminsApiService } from '../../services/admins-api.service';
@@ -35,7 +41,6 @@ const ADMINS_UPDATE_PERMISSION = 'admins.update' satisfies PermissionKey;
 const ADMINS_DESTROY_PERMISSION = 'admins.destroy' satisfies PermissionKey;
 const ADMINS_REACTIVATE_PERMISSION = 'admins.reactivate' satisfies PermissionKey;
 
-
 @Component({
   selector: 'app-admin-detail',
   standalone: true,
@@ -44,18 +49,16 @@ const ADMINS_REACTIVATE_PERMISSION = 'admins.reactivate' satisfies PermissionKey
     DatePipe,
     RouterLink,
     TranslatePipe,
-    MatButtonModule,
     MatCardModule,
     MatSlideToggleModule,
     ActionButtonComponent,
+    DetailHeaderComponent,
+    DetailPageComponent,
     HasPermissionDirective,
-    ErrorStateComponent,
-    LoadingBlockComponent,
-    NotFoundStateComponent,
+    InfoCardComponent,
     StatusChipComponent,
   ],
-templateUrl: './admin-detail.component.html',
-styleUrl: './admin-detail.component.scss',
+  templateUrl: './admin-detail.component.html',
 })
 export class AdminDetailComponent {
   private readonly adminsApi = inject(AdminsApiService);
@@ -72,6 +75,7 @@ export class AdminDetailComponent {
   readonly adminsDestroyPermission = ADMINS_DESTROY_PERMISSION;
   readonly adminsReactivatePermission = ADMINS_REACTIVATE_PERMISSION;
   readonly status = signal<PageStatus>('loading');
+  readonly refreshing = signal(false);
   readonly errorMessage = signal('errors.generic');
   readonly admin = signal<Administrator | null>(null);
   readonly activeLabels = computed(() => {
@@ -114,17 +118,29 @@ export class AdminDetailComponent {
     const id = numericRouteId(this.route.snapshot.paramMap.get('id'));
     if (id === null) {
       this.status.set('not-found');
+      this.refreshing.set(false);
+      this.admin.set(null);
       return;
     }
 
-    this.status.set('loading');
+    const isRefresh = this.admin()?.id === id;
+    if (isRefresh) {
+      this.refreshing.set(true);
+    } else {
+      this.admin.set(null);
+      this.status.set('loading');
+    }
     this.adminsApi
       .show(id)
-      .pipe(takeUntilDestroyed(this.destroyRef))
+      .pipe(
+        finalize(() => this.refreshing.set(false)),
+        takeUntilDestroyed(this.destroyRef),
+      )
       .subscribe({
         next: (admin) => {
           if (!admin) {
             this.status.set('not-found');
+            this.admin.set(null);
             return;
           }
           this.admin.set(admin);
@@ -133,6 +149,7 @@ export class AdminDetailComponent {
         error: (error: ApiError) => {
           if (error.statusCode === 404) {
             this.status.set('not-found');
+            this.admin.set(null);
             return;
           }
           this.errorMessage.set(error.message || 'errors.generic');
@@ -165,6 +182,7 @@ export class AdminDetailComponent {
         error: (error: ApiError) => {
           if (error.statusCode === 404) {
             this.status.set('not-found');
+            this.admin.set(null);
             return;
           }
           this.toast.error(error.message);
@@ -232,6 +250,7 @@ export class AdminDetailComponent {
         error: (error: ApiError) => {
           if (error.statusCode === 404) {
             this.status.set('not-found');
+            this.admin.set(null);
             return;
           }
           this.toast.error(error.message);
@@ -239,4 +258,3 @@ export class AdminDetailComponent {
       });
   }
 }
-

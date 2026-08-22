@@ -32,6 +32,26 @@ export interface FilterOption {
   value: FilterValue;
 }
 
+export interface FilterBarSortOption {
+  label: string;
+  value: string;
+}
+
+/** Optional server-sort controls rendered inside the filters popover. */
+export interface FilterBarSortDefinition {
+  fieldLabel: string;
+  directionLabel: string;
+  noneLabel: string;
+  ascendingLabel: string;
+  descendingLabel: string;
+  options: readonly FilterBarSortOption[];
+}
+
+export interface FilterBarSort {
+  field: string;
+  direction: 'asc' | 'desc';
+}
+
 /**
  * A static-option select over a scalar — the original and default filter
  * shape. `kind` is optional so every existing definition compiles unchanged;
@@ -129,7 +149,7 @@ const ENTITY_LOOKUP_PAGE_SIZE = 100;
     <div class="filter-bar-shell">
       <div class="filter-bar d-flex align-items-center flex-wrap">
         <div class="filter-bar__group d-flex align-items-center">
-          @if (filters().length > 0) {
+          @if (hasPopoverContent()) {
             <button
               type="button"
               class="filter-bar__pill filter-bar__pill--filters"
@@ -281,6 +301,50 @@ const ENTITY_LOOKUP_PAGE_SIZE = 100;
                   </mat-form-field>
                 </div>
               }
+            </div>
+          }
+          @if (sortDefinition(); as sortDefinition) {
+            @if (filters().length > 0) {
+              <div class="filter-bar__section-divider" aria-hidden="true"></div>
+            }
+            <div class="filter-bar__field" [class.is-active]="sort() !== null">
+              <label class="filter-bar__label">{{ sortDefinition.fieldLabel }}</label>
+              <div class="tagus-form-group without-icon filter-bar__control">
+                <mat-form-field appearance="fill" subscriptSizing="dynamic">
+                  <mat-select
+                    data-testid="filter-sort-field"
+                    panelClass="filter-bar-select-panel"
+                    [value]="sort()?.field ?? ''"
+                    [aria-label]="sortDefinition.fieldLabel"
+                    (selectionChange)="onSortFieldChange($event.value)"
+                    (click)="$event.stopPropagation()"
+                  >
+                    <mat-option value="">{{ sortDefinition.noneLabel }}</mat-option>
+                    @for (option of sortDefinition.options; track option.value) {
+                      <mat-option [value]="option.value">{{ option.label }}</mat-option>
+                    }
+                  </mat-select>
+                </mat-form-field>
+              </div>
+            </div>
+            <div class="filter-bar__field" [class.is-active]="sort() !== null">
+              <label class="filter-bar__label">{{ sortDefinition.directionLabel }}</label>
+              <div class="tagus-form-group without-icon filter-bar__control">
+                <mat-form-field appearance="fill" subscriptSizing="dynamic">
+                  <mat-select
+                    data-testid="filter-sort-direction"
+                    panelClass="filter-bar-select-panel"
+                    [value]="sort()?.direction ?? 'desc'"
+                    [disabled]="sort() === null"
+                    [aria-label]="sortDefinition.directionLabel"
+                    (selectionChange)="onSortDirectionChange($event.value)"
+                    (click)="$event.stopPropagation()"
+                  >
+                    <mat-option value="desc">{{ sortDefinition.descendingLabel }}</mat-option>
+                    <mat-option value="asc">{{ sortDefinition.ascendingLabel }}</mat-option>
+                  </mat-select>
+                </mat-form-field>
+              </div>
             </div>
           }
         </div>
@@ -557,6 +621,11 @@ const ENTITY_LOOKUP_PAGE_SIZE = 100;
       padding: 18px;
     }
 
+    .filter-bar__section-divider {
+      height: 1px;
+      background-color: #eef0f7;
+    }
+
     /* Stacked Tagus form-group: label above control (not cramped side-by-side). */
     .filter-bar__field {
       display: grid;
@@ -704,6 +773,10 @@ const ENTITY_LOOKUP_PAGE_SIZE = 100;
       border-top-color: rgba(255, 255, 255, 0.08);
     }
 
+    :host-context(body.dark-theme) .filter-bar__section-divider {
+      background-color: rgba(255, 255, 255, 0.08);
+    }
+
     :host-context(body.dark-theme) .filter-bar__clear {
       border-color: rgba(255, 255, 255, 0.15);
       color: #828690;
@@ -738,7 +811,10 @@ export class FilterBarComponent {
   readonly searchHint = input<string | null>(null);
   readonly filters = input<readonly FilterDefinition[]>([]);
   readonly initialQuery = input<FilterBarQuery>({});
+  readonly sortDefinition = input<FilterBarSortDefinition | null>(null);
+  readonly sort = input<FilterBarSort | null>(null);
   readonly queryChange = output<FilterBarQuery>();
+  readonly sortChange = output<FilterBarSort | null>();
 
   readonly query = signal<FilterBarQuery>({});
 
@@ -752,6 +828,10 @@ export class FilterBarComponent {
 
   /** Whether the filters popover is open; flips the pill's chevron. */
   readonly filtersOpen = signal(false);
+
+  readonly hasPopoverContent = computed(
+    () => this.filters().length > 0 || this.sortDefinition() !== null,
+  );
 
   /** The consumer's projected View options menu, if any. */
   readonly viewOptionsSlot = contentChild(FilterBarViewOptionsDirective);
@@ -882,6 +962,22 @@ export class FilterBarComponent {
     // Entity pickers emit `null` while the operator types away a selection;
     // that is "no filter", the same as the select's empty option.
     this.patchQuery(key, value === '' || value === null ? undefined : value);
+  }
+
+  onSortFieldChange(field: string): void {
+    if (!field) {
+      this.sortChange.emit(null);
+      return;
+    }
+
+    this.sortChange.emit({ field, direction: this.sort()?.direction ?? 'desc' });
+  }
+
+  onSortDirectionChange(direction: string): void {
+    const current = this.sort();
+    if (current && (direction === 'asc' || direction === 'desc')) {
+      this.sortChange.emit({ ...current, direction });
+    }
   }
 
   /** Records (or clears) an entity option's display name for chip labelling. */

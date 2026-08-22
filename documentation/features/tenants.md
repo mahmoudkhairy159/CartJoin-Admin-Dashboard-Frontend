@@ -1,6 +1,6 @@
 # Tenants — Tenancy
 
-## Feature status (implementation 003 → amended by 004)
+## Feature status (implementation 003 → amended by 004 → read-path correction)
 
 - **R-001 — the list does not return `email`, `phone` or `updated_at`.** `indexSelected()` never selects
   those columns, so every list row serializes them as `null`. They are detail-only fields; the list screen
@@ -8,24 +8,23 @@
   server-side. Follow-up **OPEN-5** asks the backend to populate or stop advertising them.
 - **R-002 — the detail response always carries `translations`.** `TenantResource` emits `translations`
   unconditionally (not behind a `whenLoaded()`), so the edit form pre-fills both locale names reliably.
-- **D-001 superseded by D-003 (feature 004).** Feature 003 deferred the working-hours and owners editors
-  because the platform accepts writes but exposes no read path. Feature 004 ships both editors **blind**
-  by product decision **D-003**: nothing is pre-filled, a replace-not-amend notice appears before any
-  entry, and save requires an explicit confirmation. The owner set cannot be emptied (**B-003**) — an
-  empty `owner_ids` is blocked client-side before any request. Backend follow-up for a read path remains
-  **OPEN-7** (004).
+- **D-003 corrected (2026-08-22).** Feature 004 shipped blind editors because
+  `TenantController::showWith()` then returned `[]`. `TenantResource` had always declared both relations;
+  the backend now eager-loads `workingHours.slots` and `owners`, so tenant show returns the current values
+  and both replace-all editors pre-fill. The old **B-003** conclusion was also false: the owners request
+  accepts an empty array, so a zero-owner set and removal of the last owner are supported.
 - **D-002 — tenant deletion has no dependent-record safeguard on the backend.** The client guards it with a
   typed-name confirmation whose copy states the deletion is irreversible and that no safeguard applies to the
   tenant's users, branches or administrators. Follow-up filed with the backend team.
-- **US3 (004) — tenant detail is tabbed.** Overview holds the previous content; a Branches tab lists that
-  tenant's branches via `GET /tenant-branches/tenant/{tenantId}` and defers its first fetch until selected.
-  Feature 005 adds an Admins tab beside it.
+- **US3 (004/005 follow-up) — tenant detail is tabbed.** Overview holds the previous content;
+  Branches, Admins, and Roles tabs lazily mount their canonical lists fixed to that tenant and
+  pre-fill tenant-scoped create flows.
 
 ## Scope
 
 Platform-level CRUD over the tenant entity itself: each row is an independent storefront/business
 that the rest of the platform is scoped to. Screens cover list, create, edit, detail, active-status
-toggle, the async export/import workflow, and (from feature 004) the blind working-hours and owners
+toggle, the async export/import workflow, and pre-filled replace-all working-hours and owners
 editors plus a Branches tab on the detail screen. Users are platform operators holding `tenants.*`
 permissions (branch tab also requires `tenant-branches.show`).
 
@@ -64,8 +63,8 @@ Base: `/api/admin/v1` · Guard: `admin-api` (JWT bearer) · Route source of trut
 | Update tenant               | `PUT`  | `/tenants/{id}`                         | `tenants.update`       | `update(id, payload)`             |
 | Delete tenant               | `DELETE` | `/tenants/{id}`                       | `tenants.destroy`      | `destroy(id)`                     |
 | Toggle active status        | `PUT`  | `/tenants/{id}/toggle-is-active`        | `tenants.update`       | `toggleActive(id)`                |
-| Update working hours          | `PUT`  | `/tenants/update-working-hours/{id}`    | `tenants.update`       | `updateWorkingHours(id, payload)` — blind write (**D-003**) |
-| Update owners                 | `PUT`  | `/tenants/update-owners/{id}`           | `tenants.update`       | `updateOwners(id, payload)` — blind write; empty set blocked (**B-003**) |
+| Update working hours          | `PUT`  | `/tenants/update-working-hours/{id}`    | `tenants.update`       | `updateWorkingHours(id, payload)` — replace-all |
+| Update owners                 | `PUT`  | `/tenants/update-owners/{id}`           | `tenants.update`       | `updateOwners(id, payload)` — replace-all; empty array valid |
 | Start export                | `POST` | `/tenants/export`                       | `tenants.export`       | `startExport(filters)`            |
 | Export status                | `GET`  | `/tenants/export/{job}/status`          | `tenants.export`       | `exportStatus(jobId)`             |
 | Export download              | `GET`  | `/tenants/export/{job}/download`        | `tenants.export`       | `downloadExport(jobId)` (blob)    |
@@ -102,8 +101,8 @@ Base: `/api/admin/v1` · Guard: `admin-api` (JWT bearer) · Route source of trut
 
 ## Screens
 
-Sidebar group **Tenancy → Tenants** (plan.md §3.2, alongside Tenant Admins, Tenant Roles, Tenant
-Branches, Tenant Settings — those are separate features/docs). All routes lazy-loaded; guard
+Sidebar group **Tenancy → Tenants** (alongside Tenant Branches and Tenant Admins; Tenant Roles is
+available only from tenant detail and direct deep links). All routes lazy-loaded; guard
 failure redirects to `/forbidden` and never ends the session.
 
 | Route                       | Screen             | Route permission | Other guards           |
@@ -112,12 +111,12 @@ failure redirects to `/forbidden` and never ends the session.
 | `/tenants/new`                | Create form         | `tenants.create`  | `unsavedChangesGuard`    |
 | `/tenants/:id`                 | Detail              | `tenants.show`    | —                         |
 | `/tenants/:id/edit`             | Edit form           | `tenants.update`  | `unsavedChangesGuard`    |
-| `/tenants/:id/working-hours`    | Blind working-hours editor | `tenants.update` | `unsavedChangesGuard` |
-| `/tenants/:id/owners`           | Blind owners editor | `tenants.update` | `unsavedChangesGuard` |
+| `/tenants/:id/working-hours`    | Pre-filled working-hours editor | `tenants.update` | `unsavedChangesGuard` |
+| `/tenants/:id/owners`           | Pre-filled owners editor | `tenants.update` | `unsavedChangesGuard` |
 
-The working-hours and owners editors are built under **D-003** despite the missing read path. They
-share `tenants.update` (Endpoints, above), start empty on every visit, show a replace-not-amend
-notice, and save through the inverted action-before-id PUT paths.
+The editors share `tenants.update`, initialize from the optional `working_hours` and `owners` fields
+on tenant show, retain an honest replace-all notice and confirmation, and save through the inverted
+action-before-id PUT paths. List payloads omit both optional relations.
 
 ## Models
 
@@ -127,11 +126,11 @@ notice, and save through the inverted action-before-id PUT paths.
 type entirely, R-001**), `Tenant` (detail — from `TenantResource`, adds `email`, `phone`,
 `updated_at` and an always-present `translations` array, R-002), `TenantTranslation`,
 `TenantCreatePayload` / `TenantUpdatePayload` (writes — update never declares `code`, FR-021),
-`TenantListQuery` (filters), plus the job models shared with
+`TenantListQuery` (filters), `WorkingHour`/`WorkingHourSlot` (show reads), `WorkingDay`/`WorkingSlot`
+(replace-all writes), `TenantOwner` (nested show read), plus the job models shared with
 Admins/Roles: `ExportJobDispatch`, `ExportJobStatusResponse`, `ImportDispatch`,
-`ImportPreviewDispatch`, `ExportJobStatus`, `ExportJobPhase`. Feature 004 adds write-only payload
-models for working hours and owners; there is still deliberately no read model, because the platform
-does not return either current state.
+`ImportPreviewDispatch`, `ExportJobStatus`, `ExportJobPhase`. Read hours include persistence fields
+(`id`, `day_name`, slot ids); write hours deliberately do not.
 
 `permission_type`-style dual representation does **not** apply here — `type` (`TenantTypeEnum`,
 1–6, `RETAILER` default) is a plain int on both read and write; no string form exists (contrast
@@ -269,36 +268,28 @@ integer 10–1000 (default 500); `override` accepted as `true`/`false`/`1`/`0`/`
 
 ## Verified Contract Constraints
 
-1. **The detail endpoint never returns `working_hours`, `owners`, `tenant_admins`, `created_by`,
-   or `updated_by` despite `TenantResource` defining all five.** `TenantController::showWith()`
-   returns `[]` (`TenantController.php:87-90`) and `showWithCount()` only adds `users`
-   (`:97-100`) — none of `workingHours`, `owners`, `tenantAdmins`, `createdBy`, `updatedBy` are
-   eager-loaded, so every `whenLoaded(...)` branch in `TenantResource::toArray()`
-   (`TenantResource.php:36-68`) is always absent from the JSON. **There is no way to read a
-   tenant's current working hours or current owners from any `admin-api` endpoint** — only to
-   write them (`updateWorkingHours`, `updateOwners`) or infer owners indirectly (see #6). This is
-   a genuine gap, not a frontend workaround problem: flag it rather than building a "pre-filled"
-   editor that silently shows nothing.
+1. **Tenant show returns `working_hours` and `owners`; list does not.**
+   `TenantController::showWith()` now returns `['workingHours.slots', 'owners']`, activating those
+   two `whenLoaded()` branches. `working_days`, `day_off`, `tenant_admins`, `created_by`, and
+   `updated_by` remain absent because their relations are not eager-loaded. The two returned fields
+   are therefore optional on the shared `Tenant` TypeScript model.
 2. **Both `updateWorkingHours` and `updateOwners` are message-only writes** — no `data` in the
    response envelope, same as every other Tenants mutation. `undefined` **is** success.
 3. **`updateWorkingHours` replaces the full set, not a per-day patch.** `WorkingHoursService::
    createOrUpdate()` is invoked with the whole `working_days` array every call
    (`TenantService.php:40-46`); the form must submit all 7 days each time, not just the one edited.
 4. **`updateOwners` fully replaces the owner set inside one transaction** — demote-all then
-   promote-selected (`TenantAdminService.php:201-207`). There is no incremental add/remove
-   endpoint, and feature 004 blocks an empty owner set before any request leaves the client.
+   promote-selected (`TenantAdminService.php:201-207`). There is no incremental endpoint.
+   `UpdateTenantOwnerRequest` has `required|array` but no `min:1`, so `owner_ids: []` is valid.
 5. **`exists:tenant_admins,id` on `owner_ids.*` is not tenant-scoped at the validation layer** — a
    cross-tenant admin id passes validation (422-safe) but has zero effect at the repository layer,
    which filters by `tenant_id` regardless (Payload section). Do not treat a 200 response as
    confirmation the selected ids belong to this tenant; the picker must source ids only from this
    tenant's admins.
-6. **No admin-api resource ever serializes `is_owner`.** `TenantAdminResource` (Admin surface,
-   `Modules/TenantAdmin/App/resources/Admin/TenantAdmin/TenantAdminResource.php`) omits it
-   entirely, and `TenantAdminFilter` has no `isOwner` filter. Combined with #1, **the owners editor
-   cannot determine which admins are currently owners from any documented endpoint.** The picker
-   can only be built as a blind multi-select over `GET /tenant-admins?tenantId={id}` (tenant-admins
-   feature) with no pre-checked state — flag this to the backend team rather than faking a
-   selection.
+6. **The nested owners relation uses `BaseTenantAdminResource`.** It identifies each current owner
+   with `id`, `tenant_id`, `role_id`, `name`, `email`, `image_url`, active/blocked/owner flags,
+   deletion marker, and timestamps. The owners editor uses those rows for preselection and the
+   tenant-admin list only for additional candidates.
 7. **`updateWorkingHours` and `updateOwners` are gated by the same `tenants.update` key as the
    plain `update` action** (`TenantController.php:50`) — there is no `tenants.update-working-hours`
    or `tenants.update-owners` key. An operator who can edit a tenant's name can always edit its
@@ -347,9 +338,9 @@ endpoint as a generic failure, not a mapped business rule.
 | ---------------------- | ------- |
 | Tenant list             | loading · error + retry · ready: table (identity cell = logo/initials + name, code column, type chip, active chip, `users_count`, `created_at`, actions — **no email or phone column**, R-001) · filtered-empty (search/type/isActive active → clear) · plain empty (→ create when permitted) · out-of-range page recovery · search-field hint noting search also matches email and phone · toolbar: export + import + create, each independently gated |
 | Tenant form              | loading (edit) · error + retry · not-found (bad id) · ready: per-locale name tabs, type select, active select, email/phone, logo picker (15,360,000-byte preflight — **not** the admin avatar's 5,120,000), `code` shown only on create · unsaved-changes confirm |
-| Tenant detail            | loading · error + retry · not-found · ready: identity header, `users_count`/`created_at`/`updated_at` stats, contact / classification / names-by-language cards, a permission-gated Branches tab, and `tenants.update` actions for edit, working hours and owners; phone wrapped in `<bdi dir="ltr">` and each locale name in a `<bdi>` carrying its own `dir`; audit actors never rendered (Constraint #1) |
-| Working-hours editor | blind write under D-003: loading/error/not-found · replace-not-amend notice before entry · seven empty days · client-side slot/range validation · explicit replacement confirmation · unsaved-changes guard |
-| Owners editor         | blind write under D-003: loading/error/not-found · replace-not-amend notice before selection · candidates from `/tenant-admins/tenant/{tenantId}` · no preselection · empty selection blocked · no-admins/cannot-view-admins states · explicit replacement confirmation |
+| Tenant detail            | loading · error + retry · not-found · ready: identity header, stats, contact/classification/names cards, current seven-day hours and current owners cards, permission-gated Branches/Admins/Roles tabs, and update actions; audit actors remain absent because they are not eager-loaded |
+| Working-hours editor | loading/error/not-found · replace-all notice · current values pre-filled in `WeekDay` order · missing API days filled closed · never-configured empty state with a seven-day closed editor · client slot/range validation · confirmation · unsaved guard |
+| Owners editor         | loading/error/not-found · replace-all notice · current owners pre-selected as name/email chips · zero-owner empty state · candidates from `/tenant-admins/tenant/{tenantId}` · existing-owner removal including the last owner · no-admins/cannot-view-candidates states · confirmation |
 | Export button             | phases: `starting` → `polling` → `ready` (download) · `failed` (retry) · `expired` (re-run, no download) · `timeout` (manual re-check) |
 | Import dialog              | file rejected locally before any request · validation job phases as above · defensive preview rendering · dispatch confirmation ("processing in the background") |
 
@@ -357,8 +348,8 @@ endpoint as a generic failure, not a mapped business rule.
 
 - All strings from `public/i18n/{en,ar}.json` (`tenants`, `export`, `filters`, `table`, `paginator`,
   `validation` trees); `WeekDay` labels are **not** taken from the backend's `day_name`
-  (server-localized string) since that field never reaches this controller's responses
-  (Constraint #1) — build the day-of-week labels client-side from the generated `WeekDay` enum and
+  because runtime language switching should not depend on the locale used for the earlier request —
+  build the labels client-side from the generated `WeekDay` enum and
   wire them through the app's own i18n, exactly as plan.md §9.3 prescribes for every enum
   ("Labels are not generated... wire it through the i18n service").
 - Phone numbers wrapped in `<bdi dir="ltr">` on list/detail, same rationale as Admins.
@@ -387,11 +378,8 @@ adds `type-to-confirm-action.ts` beside the pre-existing `type-to-confirm-dialog
 `confirm-action.ts`. Every default preserves the previous behaviour, and the admins/profile/import
 call sites are unchanged.
 
-The two feature-local components with no shared-block precedent — the **working-hours editor** and
-the **owners editor** — are deferred under D-001.
-
-Feature 004 additionally adds the reusable `working-hours-editor` shared component and uses the
-existing autocomplete/chips primitives for the feature-local owners editor.
+Feature 004 added the reusable `working-hours-editor` shared component and uses the existing
+autocomplete/chips primitives for the feature-local owners editor. Both now hydrate from tenant show.
 
 Feature-local shared code: `tenant-actions.ts` holds the confirmed delete and active-flip flows used
 by both the list and the detail screen, so the dialog copy, the in-flight guard and the toast keys
@@ -427,24 +415,16 @@ shared with Admins.
 - `tenants.routes.spec.ts` — all four routes carry `permissionGuard` with the correct key; both
   form routes carry `unsavedChangesGuard`; the permission allowlist never references
   `tenants.act-as` or `tenants.cross-tenant` (FR-067).
-- `working-hours-editor.component.spec.ts` and `tenant-owners.component.spec.ts` cover the D-003
-  blind-write behavior, client-side validation and replacement confirmations.
+- `working-hours-editor.component.spec.ts` and `tenant-working-hours.component.spec.ts` cover
+  populated prefill, seven-day enum ordering/gap fill, never-configured fallback, client-side
+  validation and replacement confirmation. `tenant-owners.component.spec.ts` covers populated
+  preselection, identifiable chips, zero-owner state, removal through an empty replacement, and additions.
 
 ## Known Limitations and Open Questions
 
-- **No admin-api endpoint returns a tenant's current working hours.** `TenantResource` defines a
-  `working_hours` field but `TenantController::showWith()` never loads it (Constraint #1). Until a
-  backend change adds the relation to `showWith()` (or a dedicated `GET` sub-route), the
-  working-hours editor cannot be pre-filled — it can only overwrite. Recommend filing this as a
-  backend gap before building the editor, so the UX ("edit" implying "starts from current state")
-  is set correctly with the user.
-- **No admin-api endpoint returns a tenant's current owners, or even which admins have `is_owner =
-  1`.** Same root cause (`showWith()`) plus `TenantAdminResource` never serializing `is_owner`
-  (Constraint #6). This is a stronger gap than working hours — even a workaround eager-load of
-  `owners` on `show()` would not help the *general* tenant-admins list distinguish owners from
-  non-owners elsewhere in the app. Recommend both: add `is_owner` to `TenantAdminResource`, and
-  either eager-load `owners`/`tenantAdmins` on `TenantController::showWith()` or add an
-  `isOwner` filter to `TenantAdminFilter`.
+- **D-003/OPEN-7 are resolved by the show eager loads.** The historical decision remains in
+  `specs/004-tenancy-completion/` with an explicit correction so the original false premise and
+  backend fix are auditable.
 - **`tenants.act-as` and `tenants.cross-tenant` are ACL keys with no implementation.** They likely
   correspond to planned-but-unbuilt features (an admin "acting as" a tenant, or a cross-tenant
   bulk-view mode). Do not build UI against them; flag to product/backend if their absence is a

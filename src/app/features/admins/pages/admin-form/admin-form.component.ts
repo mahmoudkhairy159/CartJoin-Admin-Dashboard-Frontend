@@ -23,6 +23,8 @@ import { ApiError } from '@core/models/api-error.model';
 import { ToastService } from '@core/notifications/toast.service';
 import { Administrator } from '@domain/models/admin.model';
 import { AvatarFieldComponent } from '@shared/components/avatar-field/avatar-field.component';
+import { DateFieldComponent } from '@shared/components/date-field/date-field.component';
+import { dateBeforeTodayMax } from '@shared/utils/picker-value';
 import {
   EntitySelectComponent,
   EntitySelectSource,
@@ -72,6 +74,7 @@ const ADMINS_UPDATE_PERMISSION = 'admins.update' satisfies PermissionKey;
     MatInputModule,
     MatSelectModule,
     AvatarFieldComponent,
+    DateFieldComponent,
     EntitySelectComponent,
     PasswordFieldComponent,
     ErrorStateComponent,
@@ -100,6 +103,7 @@ export class AdminFormComponent implements CanLeaveWithUnsavedChanges {
   readonly currentImageUrl = signal<string | null>(null);
   readonly avatarFile = signal<File | null>(null);
   readonly avatarError = signal<string | null>(null);
+  readonly birthDateMax = dateBeforeTodayMax();
   readonly busy = this.submitState.busy;
   readonly formError = this.submitState.formError;
   readonly titleKey = computed(() =>

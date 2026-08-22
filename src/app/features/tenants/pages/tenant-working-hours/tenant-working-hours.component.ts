@@ -19,6 +19,7 @@ import { Tenant } from '@domain/models/tenant.model';
 import { ActionButtonComponent } from '@shared/components/action-button/action-button.component';
 import { createConfirmAction } from '@shared/components/confirm-dialog/confirm-action';
 import { ErrorStateComponent } from '@shared/components/error-state/error-state.component';
+import { EmptyStateComponent } from '@shared/components/empty-state/empty-state.component';
 import { LoadingBlockComponent } from '@shared/components/loading-block/loading-block.component';
 import { NotFoundStateComponent } from '@shared/components/not-found-state/not-found-state.component';
 import { WorkingHoursEditorComponent } from '@shared/components/working-hours-editor/working-hours-editor.component';
@@ -26,7 +27,6 @@ import { TENANT_PERMISSIONS } from '../../tenants.permissions';
 import { TenantsApiService } from '../../services/tenants-api.service';
 import { numericRouteId } from '@shared/utils/route-params';
 import { PageStatus } from '@shared/utils/page-status';
-
 
 @Component({
   selector: 'app-tenant-working-hours',
@@ -38,6 +38,7 @@ import { PageStatus } from '@shared/utils/page-status';
     MatButtonModule,
     MatCardModule,
     ActionButtonComponent,
+    EmptyStateComponent,
     ErrorStateComponent,
     LoadingBlockComponent,
     NotFoundStateComponent,
@@ -78,13 +79,27 @@ import { PageStatus } from '@shared/utils/page-status';
           <h5 class="mb-0">{{ 'tenants.workingHours.title' | translate }}</h5>
         </mat-card-header>
         <mat-card-content>
-          <div class="alert alert-warning mb-25" role="status" data-testid="working-hours-replace-notice">
+          <div
+            class="alert alert-warning mb-25"
+            role="status"
+            data-testid="working-hours-replace-notice"
+          >
             {{ 'tenants.workingHours.replaceNotice' | translate }}
           </div>
 
           <p class="muted-color mb-20">{{ current.name }}</p>
 
-          <app-working-hours-editor />
+          @if ((current.working_hours?.length ?? 0) === 0) {
+            <div class="mb-20" data-testid="working-hours-never-configured">
+              <app-empty-state
+                icon="ri-time-line"
+                [title]="'tenants.workingHours.notConfigured.title' | translate"
+                [description]="'tenants.workingHours.notConfigured.description' | translate"
+              />
+            </div>
+          }
+
+          <app-working-hours-editor [initialDays]="current.working_hours ?? []" />
 
           <div class="d-flex flex-wrap gap-2 mt-25">
             <app-action-button
@@ -208,4 +223,3 @@ export class TenantWorkingHoursComponent implements CanLeaveWithUnsavedChanges {
     );
   }
 }
-

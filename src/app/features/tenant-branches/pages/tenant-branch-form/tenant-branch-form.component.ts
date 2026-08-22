@@ -223,7 +223,7 @@ export class TenantBranchFormComponent implements CanLeaveWithUnsavedChanges {
       .subscribe(([params, queryParams]) => {
         const id = numericRouteId(params.get('id'));
         this.branchId.set(id);
-        this.fixedTenantId.set(id === null ? numericRouteId(queryParams.get('tenantId')) : null);
+        this.fixedTenantId.set(numericRouteId(queryParams.get('tenantId')));
         this.configureModeValidators();
         this.reload();
       });
@@ -289,7 +289,9 @@ export class TenantBranchFormComponent implements CanLeaveWithUnsavedChanges {
         this.toast.success(
           id === null ? 'tenantBranches.form.created' : 'tenantBranches.form.updated',
         );
-        void this.router.navigate(['/tenant-branches']);
+        void this.router.navigate(['/tenant-branches'], {
+          queryParams: { tenantId: this.fixedTenantId() },
+        });
       },
       error: (error: ApiError) => {
         if (error.statusCode === 404) {
@@ -308,7 +310,9 @@ export class TenantBranchFormComponent implements CanLeaveWithUnsavedChanges {
   }
 
   backToList(): void {
-    void this.router.navigate(['/tenant-branches']);
+    void this.router.navigate(['/tenant-branches'], {
+      queryParams: { tenantId: this.fixedTenantId() },
+    });
   }
 
   /**

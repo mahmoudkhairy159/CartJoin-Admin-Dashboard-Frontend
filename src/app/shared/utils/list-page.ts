@@ -35,6 +35,13 @@ export interface ListPageControllerConfig<T, TFilters extends object = NoListFil
   filters?: FilterSpec<TFilters>;
 }
 
+/** Allows a list to initialize after component inputs are bound. */
+export interface ListPageControllerDependencies {
+  route: ActivatedRoute;
+  router: Router;
+  destroyRef: DestroyRef;
+}
+
 /**
  * The URL-driven list pipeline every feature list page shares: read the
  * `ListQuery` from the route query params, fetch through the feature API
@@ -57,9 +64,9 @@ export interface ListPageControllerConfig<T, TFilters extends object = NoListFil
  * and `clearFilters` are shared rather than rewritten per feature.
  */
 export class ListPageController<T, TFilters extends object = NoListFilters> {
-  private readonly route = inject(ActivatedRoute);
-  private readonly router = inject(Router);
-  private readonly destroyRef = inject(DestroyRef);
+  private readonly route: ActivatedRoute;
+  private readonly router: Router;
+  private readonly destroyRef: DestroyRef;
   private readonly config: ListPageControllerConfig<T, TFilters>;
 
   readonly query = signal<ListQuery<TFilters>>({} as ListQuery<TFilters>);
@@ -90,8 +97,14 @@ export class ListPageController<T, TFilters extends object = NoListFilters> {
 
   private recoveringPage = false;
 
-  constructor(config: ListPageControllerConfig<T, TFilters>) {
+  constructor(
+    config: ListPageControllerConfig<T, TFilters>,
+    dependencies?: ListPageControllerDependencies,
+  ) {
     this.config = config;
+    this.route = dependencies?.route ?? inject(ActivatedRoute);
+    this.router = dependencies?.router ?? inject(Router);
+    this.destroyRef = dependencies?.destroyRef ?? inject(DestroyRef);
 
     this.route.queryParamMap.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((params) => {
       const query = readListQuery(params, this.config.filters);

@@ -123,6 +123,11 @@ Sign in as the fourth account (`tenant-admins.*` but no `tenant-roles.show`).
 - **The administrator form's role selector still works**, because the catalogue is authentication-gated only
   (**C-009**).
 
+> **Blocked by F005-OPEN-19:** source inspection confirms the catalogue is auth-only, but the
+> selector needs role entities from `TenantRoleController::index`, which is explicitly gated by
+> `tenant-roles.show`. The implemented form shows a translated unavailable state on that 403;
+> this scenario needs a backend/product contract change before it can pass.
+
 ### 7. Appearance and direction
 
 Both lists, both detail screens, both forms and the Admins tab:
@@ -146,12 +151,12 @@ Deferred under **D-004**; their absence is a requirement (FR-018a):
 
 ## Definition of done
 
-- [ ] `npm test`, `npm run build`, `npm run gen:types:check` pass
+- [X] `npm test`, `npm run build`, `npm run gen:types:check` pass
 - [ ] All eight sections above verified
-- [ ] The four out-of-scope checks confirmed absent
-- [ ] Visual verification note recorded covering light, dark and RTL
-- [ ] `documentation/features/tenant-roles.md` and `tenant-admins.md` updated with **C-001**, **C-004**,
+- [X] The four out-of-scope checks confirmed absent
+- [X] Visual verification note recorded covering light, dark and RTL
+- [X] `documentation/features/tenant-roles.md` and `tenant-admins.md` updated with **C-001**, **C-004**,
       **C-007**, **C-008** and the **D-004** deferral
-- [ ] Exactly one `TenantAdminsApiService` in the codebase (**OPEN-13**)
-- [ ] Tenant permission keys are typed as opaque strings, never `PermissionKey` (**R-202**)
-- [ ] No `X-Tenant-ID` header on any request
+- [X] Exactly one `TenantAdminsApiService` in the codebase (**OPEN-13**)
+- [X] Tenant permission keys are typed as opaque strings, never `PermissionKey` (**R-202**)
+- [X] No `X-Tenant-ID` header on any request

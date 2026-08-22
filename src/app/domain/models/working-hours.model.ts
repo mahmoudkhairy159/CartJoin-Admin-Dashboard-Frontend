@@ -11,6 +11,23 @@ export interface WorkingSlot {
   to: string;
 }
 
+export interface WorkingHourSlot extends WorkingSlot {
+  id: number;
+}
+
+/**
+ * One stored day returned by `GET /tenants/{id}`. The read shape carries
+ * persistence/display fields (`id`, `day_name`, and slot ids); the replace-all
+ * write shape below deliberately omits them.
+ */
+export interface WorkingHour {
+  id: number;
+  day: WeekDay;
+  day_name: string;
+  is_open: 0 | 1;
+  slots: WorkingHourSlot[];
+}
+
 /**
  * One day of the trading week. All seven are always submitted together
  * (FR-038) — the platform replaces the whole week rather than merging.
@@ -29,13 +46,3 @@ export interface WorkingDay {
 export interface UpdateWorkingHoursPayload {
   working_days: WorkingDay[];
 }
-
-/**
- * There is deliberately NO read model here.
- *
- * The platform accepts trading hours but exposes no way to read them back
- * (D-003): the tenant detail controller eager-loads nothing, so every
- * `whenLoaded()` branch carrying working hours is always absent. Declaring a
- * response type would invite a component to consume state that never arrives.
- * The editor starts empty on every visit (FR-033).
- */

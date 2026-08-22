@@ -30,7 +30,7 @@ describe('WorkingHoursEditorComponent', () => {
     }
   });
 
-  it('starts with nothing pre-filled — every day closed and no slots (D-003)', () => {
+  it('uses a seven-day closed week when no stored hours are supplied', () => {
     const days = component.toWorkingDays();
     expect(days).toHaveLength(7);
     for (const day of days) {
@@ -109,15 +109,28 @@ describe('WorkingHoursEditorComponent', () => {
 
     expect(from.id).not.toBe('');
     expect(label).not.toBeNull();
-    // Material owns aria-invalid/aria-describedby on matInput; driving the
-    // control's error state is what makes it report them.
     expect(from.getAttribute('aria-invalid')).toBe('true');
-    expect(query('mat-error')).not.toBeNull();
+
+    /*
+     * The message is rendered by app-time-field itself, not as a <mat-error>.
+     * mat-form-field only shows subscript errors when the *input* reports
+     * errorState, and MatInput.ngDoCheck() only recomputes that when the input
+     * owns an NgControl. Here the control lives on the app-time-field wrapper
+     * (it is the ControlValueAccessor), so the inner input never has one and a
+     * <mat-error> would stay invisible no matter what. Same assertion, real
+     * element: the operator must see the reason, and it must be announced.
+     */
+    const fieldError = query('.time-field__error');
+    expect(fieldError).not.toBeNull();
+    expect(fieldError?.getAttribute('role')).toBe('alert');
+    expect(from.getAttribute('aria-describedby')).toBe(fieldError?.id);
+
+    // The day-scoped live region is still present and still linked by id.
     expect(query(`[id="${component.dayErrorId(WeekDay.Tuesday)}"]`)).not.toBeNull();
   });
 
-  // --- helpers: drive the DOM the way an operator does, so the (input)
-  // --- wiring and the rendered error state are both under test.
+  // --- helpers: drive the DOM the way an operator does, so the rendered
+  // --- state and the error wiring are both under test.
 
   // `setDayOpen` is the same method the slide toggle's (change) binding calls,
   // so this drives production code rather than Material's internals.
@@ -139,24 +152,29 @@ describe('WorkingHoursEditorComponent', () => {
     click(`[data-testid="working-day-${day}-remove-${index}"]`);
   }
 
+  /*
+   * The time inputs are read-only — app-time-field is panel-driven, so an
+   * operator can no longer type into them and dispatching an `input` event
+   * would assert against a path that does not exist. Writing the slot's
+   * FormControls is the same thing the ControlValueAccessor does when a value
+   * is picked, so this still drives production wiring: the editor's
+   * valueChanges subscription is what recomputes validity and re-renders.
+   */
   function typeSlot(day: WeekDay, index: number, from: string, to: string): void {
-    const inputs = slotInputs(day);
-    setValue(inputs[index * 2] as HTMLInputElement, from);
-    setValue(inputs[index * 2 + 1] as HTMLInputElement, to);
+    const slots = component.days.controls.find(
+      (group) => group.controls.day.value === day,
+    )!.controls.slots;
+    slots.at(index).controls.from.setValue(from);
+    slots.at(index).controls.to.setValue(to);
+    fixture.detectChanges();
   }
 
   function slotInputs(day: WeekDay): HTMLInputElement[] {
     return Array.from(
       fixture.nativeElement.querySelectorAll(
-        `[data-testid="working-day-${day}-slots"] input[type="time"]`,
+        `[data-testid="working-day-${day}-slots"] input`,
       ),
     );
-  }
-
-  function setValue(input: HTMLInputElement, value: string): void {
-    input.value = value;
-    input.dispatchEvent(new Event('input'));
-    fixture.detectChanges();
   }
 
   function click(selector: string): void {

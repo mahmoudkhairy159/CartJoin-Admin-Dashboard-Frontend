@@ -1,0 +1,71 @@
+<app-entity-card [title]="'tenants.workingHours.title' | translate">
+  @if (configured()) {
+    <span
+      entityCardActions
+      class="working-hours-summary__pill"
+      [class.is-open]="isOpenNow()"
+      data-testid="working-hours-now"
+    >
+      <span class="working-hours-summary__dot" aria-hidden="true"></span>
+      {{
+        (isOpenNow()
+          ? 'tenants.workingHours.status.openNow'
+          : 'tenants.workingHours.status.closedNow'
+        ) | translate
+      }}
+    </span>
+  }
+
+  @if (!configured()) {
+    <app-empty-state
+      icon="ri-time-line"
+      [title]="'tenants.workingHours.notConfigured.title' | translate"
+      [description]="'tenants.workingHours.notConfigured.description' | translate"
+    />
+  } @else {
+    <p class="working-hours-summary__summary">
+      {{ 'tenants.workingHours.summary.openDays' | translate: { count: openDayCount() } }}
+      <span class="working-hours-summary__sep" aria-hidden="true">&middot;</span>
+      {{ 'tenants.workingHours.summary.weekly' | translate: { duration: weeklyTotal() } }}
+    </p>
+
+    <ul class="working-hours-summary__list">
+      @for (day of days(); track day.day) {
+        <li
+          class="working-hours-summary__row"
+          [class.is-today]="day.isToday"
+          [class.is-closed]="!day.isOpen"
+          [attr.data-testid]="'working-hours-day-' + day.day"
+        >
+          <div class="working-hours-summary__day">
+            <span class="working-hours-summary__day-name">
+              {{ 'workingHoursEditor.days.' + day.day | translate }}
+            </span>
+            @if (day.isToday) {
+              <span class="working-hours-summary__today">
+                {{ 'tenants.workingHours.today' | translate }}
+              </span>
+            }
+          </div>
+
+          <div class="working-hours-summary__slots">
+            @if (day.isOpen) {
+              @for (slot of day.slots; track $index) {
+                <span class="working-hours-summary__slot" [class.is-live]="slot.live">
+                  <bdi>{{ slot.from }}</bdi>
+                  <span class="working-hours-summary__arrow" aria-hidden="true">&ndash;</span>
+                  <bdi>{{ slot.to }}</bdi>
+                </span>
+              }
+              <span class="working-hours-summary__total">{{ day.total }}</span>
+            } @else {
+              <span class="working-hours-summary__closed">
+                {{ 'workingHoursEditor.closed' | translate }}
+              </span>
+            }
+          </div>
+        </li>
+      }
+    </ul>
+  }
+</app-entity-card>

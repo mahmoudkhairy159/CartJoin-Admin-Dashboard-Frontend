@@ -49,7 +49,7 @@ interface NavSection {
       [attr.aria-label]="'nav.primary' | translate"
     >
       <div class="logo bg-white">
-        <a routerLink="/dashboard" class="d-flex align-items-center">
+        <a routerLink="/dashboard" class="logo-link d-flex align-items-center">
           <span class="logo-mark" aria-hidden="true">
             <svg viewBox="0 0 24 24" focusable="false">
               <path d="M12 2 2 7l10 5 10-5-10-5Z" />
@@ -57,7 +57,7 @@ interface NavSection {
               <path d="M2 17l10 5 10-5" opacity="0.4" />
             </svg>
           </span>
-          <span>{{ 'nav.brand' | translate }}</span>
+          <span class="logo-text">{{ 'nav.brand' | translate }}</span>
         </a>
       </div>
       <button
@@ -139,8 +139,14 @@ interface NavSection {
 
     /*
      * Tagus's logo is an <img>; our brand is an inline SVG mark, sized to the
-     * same 30px slot with Tagus's primary color.
+     * same 30px slot with Tagus's primary color. Gap replaces physical
+     * margin-left/right so LTR and RTL keep the same icon↔wordmark spacing.
      */
+    .logo-link {
+      gap: 10px;
+      min-width: 0;
+    }
+
     .logo-mark {
       display: inline-grid;
       width: 30px;
@@ -148,6 +154,7 @@ interface NavSection {
       flex: 0 0 auto;
       place-items: center;
       color: var(--heraBlueColor);
+      margin: 0 !important;
     }
 
     .logo-mark svg {
@@ -158,6 +165,28 @@ interface NavSection {
       stroke-width: 1.75;
       stroke-linecap: round;
       stroke-linejoin: round;
+    }
+
+    /*
+     * Keep the wordmark on one line like English "CartJoin Admin". Arabic
+     * glyphs are wider at 24px, so slightly tighten size/leading in RTL and
+     * align to the writing-mode start edge (right in Arabic).
+     */
+    .logo-text {
+      flex: 1 1 auto;
+      min-width: 0;
+      margin: 0 !important;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      text-align: start;
+      line-height: 1.25;
+    }
+
+    :host-context([dir='rtl']) .logo-text,
+    :host-context(.rtl-enabled) .logo-text {
+      font-size: 20px;
+      letter-spacing: 0;
     }
 
     .burger-menu {

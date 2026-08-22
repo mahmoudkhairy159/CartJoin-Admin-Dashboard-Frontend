@@ -1,329 +1,132 @@
-# Spec-kit prompt — Administration: Roles & Admins CRUD
+# Codex prompt — Tenant Administration follow-up (005)
 
-Use this file as the feature description for Spec Kit. Do **not** start coding until the spec-kit pipeline has produced `spec.md`, `plan.md`, and `tasks.md` for this feature. Follow the same quality bar as `specs/001-admin-auth/`.
+Implement the four tasks below in this Angular Platform Admin repo. Do **not** invent API behavior or UI chrome. Follow `CLAUDE.md` / `AGENTS.md`: backend contract only from in-repo `Laravel-Multitenancy-Ecommerce-Single-DB/`; design only from `/tagus`.
 
-Suggested short name: `administration-roles-admins`.
+**Spec / context:** `specs/005-tenant-administration/` (and related tenant detail / branches work from `specs/004-tenancy-completion/`).
 
-## Spec-kit pipeline (run in this order)
-
-1. `/speckit-specify` — paste **Feature description** below as the argument.
-2. `/speckit-clarify` — only if the spec still has material gaps. Prefer informed defaults from this prompt; do not invent backend behavior.
-3. `/speckit-plan` — technical design against the constitution, master plan, and verified Admin module routes.
-4. `/speckit-tasks` — dependency-ordered implementation tasks. Shared CRUD building blocks come before feature screens.
-5. `/speckit-analyze` — cross-check spec / plan / tasks / constitution. Fix drift before coding.
-6. `/speckit-implement` — execute `tasks.md`. Mark tasks `[X]` as they land.
-
-Do not skip to implement. Do not create extra docs beyond `documentation/features/admins.md` and `documentation/features/roles.md` (plan §13). Do not edit `Laravel-Multitenancy-Ecommerce-Single-DB/` or `/tagus/` — both are git-ignored read-only references.
+**Do not commit** unless explicitly asked. Prefer small, focused diffs. Update tests and i18n (`public/i18n/en.json`, `public/i18n/ar.json`) when behavior or nav labels change. Keep en/ar key sets identical.
 
 ---
 
-## Feature description
+## Task 1 — Retest live backend responses on implemented 005 pages
 
-Implement the first Phase 4 identity slice of the Platform Admin dashboard: an **Administration** sidebar group containing **Roles** and **Admins** CRUDs, wired to the live `admin-api` endpoints in the Laravel Admin module. This feature is the **reference CRUD blueprint** every later list/form feature clones.
+Re-verify every implemented **005 Tenant Administration** screen against **current** backend responses (not docs alone).
 
-A signed-in platform administrator with the matching permission keys must be able to:
+### Scope (pages to exercise)
 
-- Open **Administration** in the sidebar and navigate to Roles and Admins.
-- List, search/filter, view, create, edit, and delete **roles**, including a permission matrix over the generated 223 `PermissionKey` values.
-- List, search/filter, view, create, edit, delete, deactivate, reactivate, and toggle **platform administrators**, assign a role, upload an avatar, and run **async** export / import / import-validate jobs.
-
-Reuse the auth/profile foundation already shipped (`specs/001-admin-auth`): session, permission directive/guard, 422 mapping, confirm dialogs, avatar field, password validators, Tagus shell, i18n `en`/`ar`, light/dark/RTL.
-
-### Why this exists
-
-Platform operators cannot manage the rest of the marketplace until they can manage who else may operate it. Roles define the grant; admins are the actors. The master plan (`documentation/frontend-implementation-plan.md` §11 Phase 4 and §16) names the Admins screen as the clone-able CRUD reference.
-
----
-
-## Scope
-
-### In scope
-
-1. **Sidebar — Administration group**
-   - Add a permission-filtered `NavItem` group in `src/app/layout/navigation/nav.config.ts`.
-   - Label: Administration (`nav.administration`).
-   - Children:
-     - Roles → `/roles` (`roles.show`)
-     - Admins → `/admins` (`admins.show`)
-   - Hide the group when the actor has neither child permission. Match existing sidebar group markup (Tagus nested section already in `sidebar.component.ts`).
-   - Do **not** add Users, Configs, Tags, Geo, or other Platform items in this feature.
-
-2. **Roles feature** (`src/app/features/roles/`)
-   - List, create, edit, detail, delete.
-   - Permission catalog from `GET /permissions`.
-   - Role dropdown/list helpers for the Admins form.
-
-3. **Admins feature** (`src/app/features/admins/`)
-   - List, create, edit, detail, delete.
-   - Deactivate / reactivate (idempotent) and toggle-status.
-   - Async export, import, and import-validate with job polling and download.
-   - Role assignment via `GET /roles/list-dropdown`.
-
-4. **Shared CRUD building blocks that this blueprint needs and that do not exist yet**
-   Build them as first-party Tagus ports (signals, server-side paging), not one-off feature markup:
-   - `core/api/export-job.service.ts` — async job poll + download; status is the **enum name string** (`QUEUED` / `PROCESSING` / `COMPLETED` / `FAILED` / `EXPIRED`).
-   - `shared/components/data-table` — MatTable + paginator, **server-side** from `Paginated<T>`. Tagus `tables/data-table` is visual only; do not copy its client-side `MatTableDataSource`.
-   - `shared/components/filter-bar` — search + filters bound to URL query params.
-   - `shared/components/translatable-input` — `{locale}.name` / `{locale}.description` for `en` and `ar`.
-   - `shared/components/permission-matrix` — grouped checkboxes over generated keys; no Tagus equivalent — compose from Tagus `ui-kit/checkbox` + expansion panels.
-   - `shared/components/export-button` and `import-dialog` — **async mode** for admins.
-   - `shared/components/entity-select` — `/list-dropdown` autocomplete.
-   - Extend `CrudApiService` as needed so **verbs match the route file** (Roles/Admins `update` is `PUT`, not POST). Multipart admin create/update may use `FormData`; if Laravel cannot parse files on PUT, use POST + `_method=PUT` and document it. Do not silently POST JSON updates.
-
-5. **Routes, i18n, tests, feature docs**
-   - Lazy routes under the authenticated dashboard layout.
-   - `en.json` / `ar.json` for every user-visible string.
-   - Unit tests for both API services (paths and verbs vs the route file).
-   - Component tests for list + form screens (loading, empty, error, permission-gated actions, 422 mapping).
-   - `documentation/features/roles.md` and `documentation/features/admins.md`.
-
-### Out of scope
-
-- Tenant Admins, Tenant Roles, Vendor Admins, Vendor Roles, Users.
-- Other Platform nav items (Configs, Tags, Colors, Currencies, Geo, Feature Flags, Settings).
-- Backend or Tagus source edits.
-- Sending `X-Tenant-ID`. Admins and Roles are platform-scoped; there is no `tenant_id` on these payloads.
-- Impersonation (no routes exist).
-- Closing or editing *the signed-in admin's own profile* here — that remains `/profile`.
-
----
-
-## Sources of truth (read before specifying or coding)
-
-| Need | Path |
+| Area | Routes / surfaces |
 |---|---|
-| Master plan (Phase 4, DoD, C1–C4, folder shape) | `documentation/frontend-implementation-plan.md` |
-| Constitution | `.specify/memory/constitution.md` |
-| Prior feature pattern | `specs/001-admin-auth/` and `documentation/features/auth.md` |
-| **Ground truth routes** | `Laravel-Multitenancy-Ecommerce-Single-DB/Modules/Admin/routes/admin-api.php` |
-| Controllers / status codes | `.../Modules/Admin/App/Http/Controllers/{Admin,Role,Permissions}Controller.php` |
-| Resources (response fields) | `.../Modules/Admin/App/resources/{Admin,Role}/*` |
-| Validation / 422 keys | `.../Modules/Admin/App/Http/Requests/{Admin,Role}/*` |
-| Filters | `.../Modules/Admin/App/Filters/{Admins,Roles}Filter.php` |
-| ACL keys | `.../Modules/Admin/config/acl.php` |
-| Privilege / delete rules | `.../Modules/Admin/App/Services/{Admin,Role}Service.php`, `AdminPrivilegePolicy.php` |
-| Module doc (business rules; verify vs source) | `Laravel-Multitenancy-Ecommerce-Single-DB/documentation/modules/admin.md` |
-| Postman grouping | `Laravel-Multitenancy-Ecommerce-Single-DB/documentation/postman/Admin APIs.postman_collection.json` folders **Permissions & Roles** and **Admins** |
-| Frontend plan feature docs | `documentation/` (this app) |
-| Design | `/tagus/src/` |
+| Tenant roles | list, create, edit, detail under `/tenant-roles` |
+| Tenant admins | list, create, edit, detail under `/tenant-admins` |
+| Tenant detail | Admins tab (and any Roles entry you add in Task 4) |
 
-**Never invent an endpoint, field, status, or permission key.** If it is not in the Admin route file or the Admin Postman collection, it does not exist — record an open question instead.
+### What to do
 
-Backend prose docs are wrong on C1–C4. For this feature specifically:
+1. Open the Laravel module route files, resources, and form requests for tenant-roles / tenant-admins / tenant-permissions under `Laravel-Multitenancy-Ecommerce-Single-DB/` and confirm paths, verbs, and response field names.
+2. Hit the real endpoints (or inspect network while using the UI) and compare payloads to what each page binds/renders.
+3. Fix mismatches: wrong field names, missing columns, chips/labels for enums (`permission_type` int on read / string on write), pagination shape (`data.data` + `pagination`), empty/loading/error/not-found states, 422 field mapping, 404 vs 403 handling.
+4. Ensure list vs detail field rules still hold (e.g. admin list omits phone/username/sign-in history; detail shows them — see 005 non-negotiables C-001…C-008).
+5. Confirm UI presents the data clearly (readable columns, status chips, tenant name via lookup where needed, permission matrix, etc.) in light/dark and LTR/RTL where practical.
 
-- **C1** — paginated lists are `data.data[]` + `data.pagination{...}`, not `items`.
-- **C2** — `permission_type` is **int on read** (`RolePermissionType.ALL = 1`, `CUSTOM = 2`) and **string on write** (`'all' | 'custom'`).
-- **C4** — Admins export/import is the **async job** pattern (`202` + `job_id` + poll + download). Roles have **no** export.
+### Done when
+
+- Every 005 page correctly maps the **current** API shape with no invented fields.
+- Visual representation is coherent and Tagus-consistent; broken or blank bindings are fixed.
+- Specs/unit tests updated if contracts or view models change.
 
 ---
 
-## Verified API contract
+## Task 2 — Clean code: maintainable, DRY, shared components
 
-Base: `/api/admin/v1`. Guard: `admin-api` JWT. Envelope as already handled by `ApiClient`.
+Review the tenant-admins / tenant-roles / tenant-detail-tab code and harden it for maintainability.
 
-### Permissions
+### Goals
 
-| Method | Path | Permission middleware | Notes |
-|---|---|---|---|
-| `GET` | `/permissions` | auth only | Catalog of available ACL groups/keys for the role editor. **Not** the signed-in actor's grants (those live on `admin.role`). |
+- Apply clean-code principles: small focused components, clear naming, signals for UI state, RxJS only at the HTTP boundary.
+- Remove duplicated list/table/filter/action logic between:
+  - global sidebar list pages (`tenant-branch-list`, `tenant-admin-list`, …)
+  - tenant-detail tabs (`tenant-branches-tab`, `tenant-admins-tab`, …)
+- Prefer **reusable shared building blocks** already in `@shared/components` (data-table, filter-bar, empty/error/loading, status-chip, action-button, permission-matrix, etc.). Extract shared view helpers / column defs / row-action menus into shared modules or feature-level list-view factories rather than copy-paste templates.
+- Keep feature API services as the only HTTP layer (`CrudApiService`); components must not call `HttpClient` directly.
+- Do not hand-edit generated enums / `permission-keys.ts`.
+- No drive-by refactors outside tenancy / tenant-administration surfaces.
 
-### Roles — `Modules/Admin/routes/admin-api.php`
+### Done when
 
-| Method | Path | Permission | Notes |
-|---|---|---|---|
-| `GET` | `/roles` | `roles.show` | Paginated. Filter: `search` (translation name). |
-| `GET` | `/roles/list-dropdown` | auth (not in `only[]`) | Dropdown options for admin forms. |
-| `GET` | `/roles/list` | auth (not in `only[]`) | Unpaginated list. |
-| `GET` | `/roles/{id}` | `roles.show` | Includes `translations`, `admins_count`. |
-| `POST` | `/roles` | `roles.create` | `201` message-only success. |
-| `PUT` | `/roles/{id}` | `roles.update` | `200` message-only success. |
-| `DELETE` | `/roles/{id}` | `roles.destroy` | `200` message-only. |
-
-**Role write payload** (Store/Update):
-
-```jsonc
-{
-  "en": { "name": "string, required, max 255, unique per locale", "description": "nullable, min 6, max 5000" },
-  "ar": { "name": "…", "description": "…" },
-  "permission_type": "all" | "custom",   // STRING on write
-  "permissions": ["admins.show", "…"]    // required_if permission_type=custom; must be valid ACL keys
-}
-```
-
-**Role read shape** (`RoleResource` / `BaseRoleResource`): `id`, `name`, `description`, `permission_type` (**int 1\|2**), `permissions` (`PermissionKey[] | null`), `admins_count`, plus on show: `translations`, optional `created_by` / `updated_by`.
-
-**Role error UX (do not log out):**
-
-- `403` `AdminPrivilegeDeniedException` — actor cannot grant that permission set.
-- `400` cannot delete super-admin role (`Role::SUPER_ADMIN_ID = 1`).
-- `400` `RoleInUseException` — role still has administrators; message includes assignment count.
-- `404` unknown id — not-found state.
-- `422` field errors mapped onto the form (`en.name`, `ar.name`, `permissions`, …).
-
-### Admins
-
-| Method | Path | Permission | Notes |
-|---|---|---|---|
-| `GET` | `/admins` | `admins.show` | Filters: `search`, `isActive`, `roleId`, `blocked`. |
-| `GET` | `/admins/list-dropdown` | auth (not in `only[]`) | |
-| `GET` | `/admins/{id}` | `admins.show` | |
-| `POST` | `/admins` | `admins.create` | Multipart when `image` is sent. `201` message-only. |
-| `PUT` | `/admins/{id}` | `admins.update` | Multipart when `image` is sent. `200` message-only. |
-| `DELETE` | `/admins/{id}` | `admins.destroy` | Cannot delete self → `403`. |
-| `POST` | `/admins/{id}/deactivate` | `admins.deactivate` | Idempotent → `is_active = 0`. Distinct already-deactivated message. |
-| `POST` | `/admins/{id}/reactivate` | `admins.reactivate` | Idempotent → `is_active = 1`. |
-| `POST` | `/admins/{id}/toggle-status` | `admins.update` | **Not** idempotent. No `admins.toggle` key exists. |
-| `POST` | `/admins/export` | `admins.export` | `202` + `job_id`. |
-| `GET` | `/admins/export/{job}/status` | `admins.export` | Status = **name string**. |
-| `GET` | `/admins/export/{job}/download` | `admins.export` | Stream. `EXPIRED` → re-run, not a dead link. |
-| `POST` | `/admins/import` | `admins.import` | Multipart `file` (`xlsx,xls,csv`, max 10240 KB), optional `chunk_size` 10–1000, `override`. |
-| `POST` | `/admins/import/validate` | `admins.import` | Dry-run preview job. |
-| `GET` | `/admins/import/validate/{job}/status` | `admins.import` | |
-
-**Admin write payload** (`StoreAdminRequest` / `UpdateAdminRequest`):
-
-| Field | Create | Update |
-|---|---|---|
-| `name` | required, string, min 6, max 256 | same |
-| `username` | nullable, min 6, max 256, unique; **omit to let the server generate** | **not in Update request** — do not send |
-| `email` | required, email, unique | required, unique except self |
-| `phone` | required, E.164 `^\+\d{10,15}$`, unique | same |
-| `birth_date` | nullable, date, before today | same |
-| `is_active` | required `0\|1` | required `0\|1` |
-| `blocked` | required `0\|1` | required `0\|1` |
-| `role_id` | required, exists `roles,id` | same |
-| `password` / `password_confirmation` | required, `AdminPasswordRules` | optional; same policy when present |
-| `image` | nullable image jpeg/png/jpg/svg, max **5000 KB** | same |
-
-Reuse `shared/validators/admin-auth.validators.ts` for name/phone/password/avatar. Laravel `max:` on files is kilobytes: `5000 * 1024` bytes, not 5 MiB.
-
-**Admin read shape** (`Administrator` already in `src/app/domain/models/admin.model.ts`): `id`, `email`, `username`, `phone`, `birth_date`, `name`, `is_active`, `blocked`, `login_attempts`, `last_failed_login_at`, `last_login_at`, `image_url`, timestamps, nested `role`, optional `created_by` / `updated_by`.
-
-**Admin privilege UX (`AdminPrivilegeDeniedException` → 403, toast, stay signed in):**
-
-- Cannot assign a fully privileged (`permission_type = ALL`) role unless the actor is allowed to.
-- Cannot mutate a fully privileged admin, or one with a higher grant than the actor.
-- Cannot disable/delete the last active fully privileged admin.
-- Cannot delete self (`cannot-delete-self`).
-
-Frontend gating is UX only. Still hide/disable actions with `*appHasPermission` using **generated** keys from `@core/authorization/permission-keys`. Never hand-write key strings. Never parse keys.
-
-Generated keys for this feature:
-
-`roles.show` `roles.create` `roles.update` `roles.destroy`  
-`admins.show` `admins.create` `admins.update` `admins.destroy` `admins.deactivate` `admins.reactivate` `admins.export` `admins.import`
-
-There is **no** `admins.toggle` key — toggle-status uses `admins.update`.
+- Duplication between global lists and tenant-scoped tabs is eliminated or clearly shared.
+- Code is easier to read; dead code and one-off parallel implementations are gone.
+- Existing tests still pass; add/adjust tests for extracted shared helpers.
 
 ---
 
-## Screens and Tagus mapping
+## Task 3 — Tenant detail lists must mirror sidebar lists (scoped to that tenant)
 
-Port structure, spacing, cards, tables, forms, menus, and badges from Tagus. Rewrite behavior with signals and server-side data. Never commit template source or demo photography.
+On **tenant detail**, the embedded lists must match the **sidebar** feature list pages for table columns, row **id**, filters, sorting, pagination, row actions, and create CTAs — but **locked to the current tenant**.
 
-| Screen | Route | Tagus reference | Behavior |
-|---|---|---|---|
-| Roles list | `/roles` | `pages/ecommerce-page/products-customers` (list card + avatar/title row) **and** `tables/data-table` (MatTable chrome, `tagus-card`, header + overflow menu) | Server-side page/sort/filter. Columns: name, permission type chip, admins count, actions. Filter: `search` in URL. |
-| Role create | `/roles/new` | `forms/basic-form` + `ui-kit/dialog` patterns | Translatable name/description; permission type; matrix when Custom. Unsaved-changes guard. |
-| Role edit | `/roles/:id/edit` | same | Prefill from show. Super-admin role: follow backend (update may 403 / delete is 400) — disable delete in UI for id `1`. |
-| Role detail | `/roles/:id` | Tagus account/profile card + description | Read-only summary + permission chips/matrix. |
-| Admins list | `/admins` | `products-customers` (user-info cell: avatar, name, username) + `data-table` | Columns: admin (avatar+name+username), email, phone, role, active chip, blocked chip, last login, actions menu. Filters in URL: `search`, `isActive`, `roleId`, `blocked`. |
-| Admin create | `/admins/new` | `forms/basic-form`, `projects/p-users/create-user-dialog.html`, existing `avatar-field` | Multipart when image chosen. Role entity-select from `/roles/list-dropdown`. |
-| Admin edit | `/admins/:id/edit` | same | Password optional. Do not send `username`. |
-| Admin detail | `/admins/:id` | Tagus `pages/profile` / account header | Status, role, audit, last login. Actions: edit, deactivate/reactivate, delete (confirm). |
-| Confirm destroy / deactivate | dialogs | existing `confirm-dialog` / `type-to-confirm-dialog` | Destroy and deactivate behind confirm. |
-| Export / import | list toolbar | Tagus card header actions + `ui-kit/dialog` | Async job UI: poll, progress, download, `EXPIRED` → re-run, `FAILED` → error, `429` → cooldown. |
+### Branches tab
 
-Permission matrix: no Tagus page. Group keys by ACL resource (the `GET /permissions` payload groups). Checkboxes from `ui-kit/checkbox`. Selecting **All** clears/hides the matrix and sends `permission_type: "all"` with no `permissions` array requirement. Selecting **Custom** requires at least one key.
+- Match `tenant-branch-list` (sidebar `/tenant-branches`): same columns (including id), same filters (search, active, etc.), same row actions, same empty/loading/error behavior.
+- Always scope requests to the tenant being viewed (`tenantId` fixed from route / parent tenant).
+- **Do not show** a “filter by tenant” / tenant picker control on this tab.
 
-Lists below `md` use stacked cards (plan §8.6), not horizontal scroll. Empty, loading, error, and 404-not-found states are mandatory. `403` on a page load → forbidden/toast, not logout. `404` on show → not-found, not logout.
+### Admins tab
 
----
+- Match `tenant-admin-list` (sidebar `/tenant-admins`): same columns (including id), same filters (search, role, isActive, blocked, deletedByUser, etc.), same row actions (view/edit/deactivate/restore/delete as permitted), same states.
+- Always scope to the current tenant.
+- **Do not show** a tenant-id / tenant filter control.
 
-## Architecture constraints (non-negotiable)
+### Implementation guidance
 
-Follow `.specify/memory/constitution.md` and `CLAUDE.md` / `AGENTS.md`.
+- Prefer reusing the same list-view / filter-bar config as the global pages with a `scopedTenantId` (or equivalent) input that:
+  - forces `tenantId` in API queries
+  - hides the tenant filter UI
+  - pre-fills create navigation with that tenant (e.g. query `tenantId=`)
+- Avoid a stripped-down “preview” table that omits id, filters, or actions.
 
-- Feature API services extend `CrudApiService<T>` and own **all** HTTP. Components never inject `HttpClient`.
-- Models live in `src/app/domain/models/` (extend `Administrator` / `Role` as needed; add filter + payload types in the feature folder per plan §2).
-- Enums from `@domain/enums` (`RolePermissionType`, `AdminExportJobStatus`, `AdminExportJobType`). Permission keys from `@core/authorization/permission-keys`. Never hand-edit generated files.
-- Booleans on the wire are `0 | 1`.
-- Money N/A here. Still do not invent numeric money parsing elsewhere.
-- Filter state in the **URL query**, not a store.
-- Routes: `permission` + `breadcrumb`/`title` data; `permissionGuard`; lazy `loadChildren`.
-- Destructive actions: `ConfirmDialog`. Unsaved forms: existing unsaved-changes guard.
-- i18n: every string through ngx-translate. Verify light, dark, RTL, mobile, desktop.
-- Token/storage only via `core/auth/token.storage.ts`.
-- No `any`, no non-null assertions to silence types.
-- Reuse `shared/forms/async-form-submit.ts` and `form-errors.ts` for 422 mapping. Create/update successes are often **message-only** (`data` absent) — treat like auth N1; toast `message` and navigate back to the list.
-- Export job polling: declare interval and stop condition in the plan; tear down on destroy. Do not poll forever after `COMPLETED` / `FAILED` / `EXPIRED`.
-- Folder shape (plan §2):
+### Done when
 
-```
-features/roles/
-  roles.routes.ts
-  services/roles-api.service.ts
-  models/role-filters.model.ts, role-payload.model.ts
-  pages/role-list/ role-form/ role-detail/
-  components/   # permission-matrix may be shared instead
-
-features/admins/
-  admins.routes.ts
-  services/admins-api.service.ts
-  models/admin-filters.model.ts, admin-payload.model.ts
-  pages/admin-list/ admin-form/ admin-detail/
-```
-
-Service files are named after the **plural** resource (`admins-api.service.ts`, `roles-api.service.ts`) so they cannot be confused with `admin-api` / `tenant-api` guards.
+- Side-by-side, tenant-detail Branches/Admins tabs look and behave like the sidebar lists minus the tenant filter.
+- Creating/editing from the tab still lands on the correct feature routes with tenant preselected.
+- Permission gates (`*appHasPermission`) match the global lists.
 
 ---
 
-## User scenarios the spec MUST cover
+## Task 4 — Sidebar navigation adjustments
 
-P1 — List and open Roles; create a Custom role with a subset of keys; create an All role; edit; refuse delete of super-admin role and of a role still assigned to admins.
+### Required nav changes (`src/app/layout/navigation/nav.config.ts` + i18n)
 
-P1 — List Admins with search/role/active/blocked filters surviving reload (URL); create an admin with role + password + optional avatar; edit without sending username; 422 unique email/phone mapped to fields.
+1. **Remove** the top-level **Tenant Administration** dropdown (`nav.tenantAdministration` group) entirely.
+2. Under the existing **Tenancy** dropdown (`nav.tenancy`), **add** a **Tenant Admins** child linking to `/tenant-admins`, gated by `TENANT_ADMIN_PERMISSIONS.show` (same icon/label pattern as today).
+3. **Tenant Roles must not appear in the sidebar.** Access only from inside **tenant detail** (new tab, section, or in-page entry — follow Tagus tab patterns already used for Branches/Admins).
+   - From that tenant-detail entry, roles list/create/edit must be scoped to that tenant (no free-floating “pick any tenant” UX required for entry; URL may still carry `tenantId` for deep links).
+   - Keep `/tenant-roles` routes working for deep links / form redirects, but remove them from `NAV_ITEMS`.
+4. Clean up unused i18n keys only if nothing else references them; add any new tenant-detail “Roles” tab labels in en + ar.
 
-P1 — Permission-filtered nav and buttons: an actor with only `admins.show` can list but not create.
+### Done when
 
-P2 — Deactivate / reactivate are idempotent and show the backend’s already-deactivated / already-active messages; toggle-status is separate and gated by `admins.update`.
-
-P2 — Privilege denials (403) toast the server message and leave the session intact (cannot delete self, cannot assign ALL role, cannot mutate a more privileged admin, cannot disable last privileged admin).
-
-P2 — Async export: start job, poll status, download when `COMPLETED`, re-run when `EXPIRED`, surface `FAILED`. Import + validate preview with file type/size client checks before upload.
-
-P3 — Detail pages, empty/error/not-found, stacked mobile tables, RTL/dark, accessibility (labels, focus, `aria-current` on nav).
-
----
-
-## Definition of done (plan §15, applied to this slice)
-
-- [ ] `/roles` and `/admins` registered with `permission` + breadcrumb data and guarded
-- [ ] `RolesApiService` / `AdminsApiService` extend `CrudApiService` with paths and verbs verified against `Modules/Admin/routes/admin-api.php`
-- [ ] List screens: server-side pagination, sort, filter bar, empty/loading/error
-- [ ] Create/edit: reactive forms, 422 mapping, unsaved-changes guard, translatable role fields, multipart admin image
-- [ ] Destroy / deactivate behind confirm
-- [ ] Every action gated by `*appHasPermission` with generated keys
-- [ ] `permission_type` chips from generated `RolePermissionType` (read int, write string)
-- [ ] Admins export/import wired as **async** jobs; Roles have no export button
-- [ ] Light + dark + RTL, mobile + desktop
-- [ ] Unit tests for both services; component tests for both lists and both forms
-- [ ] `documentation/features/roles.md` and `documentation/features/admins.md`
-- [ ] No `X-Tenant-ID` anywhere
-- [ ] Administration sidebar group visible only when at least one child is permitted
+- Sidebar: Tenancy → Tenants, Branches, Tenant Admins (no Tenant Administration group; no Tenant Roles item).
+- Tenant Roles reachable only via tenant detail (plus direct URL if needed).
+- Nav permission filtering still works; nav tests / smoke checks updated if present.
 
 ---
 
-## Implementation notes for `/speckit-plan` and `/speckit-implement`
+## Suggested implementation order
 
-- Read the Admin module **before** writing services. Copy field names from Resources/Requests, not from memory.
-- `GET /permissions` response shape: read `PermissionService` / resource in the backend — do not assume. Group the matrix by that payload.
-- `CrudApiService.update` currently POSTs; this feature must make Role/Admin update match `PUT` (and document multipart).
-- Message-only create/update: after success, `show()` if the UI needs the new id, or navigate to list. Do not assume `data.id` is present.
-- `list-dropdown` is the correct source for the admin form role picker; do not paginate the full roles index inside the form.
-- Status chips: reuse `shared/components/status-chip`.
-- Avatar: reuse `shared/components/avatar-field`.
-- Tests: assert service URLs/verbs against the route file; assert write payloads use `'all'|'custom'` while read models use `1|2`.
-- Do not run `ng serve` / `ng build` unless asked; do run targeted `ng test --filter` for new specs if the environment allows.
+1. Task 4 (nav + tenant-detail Roles entry) — unlocks correct IA.
+2. Task 3 (parity of Branches/Admins tabs with global lists).
+3. Task 1 (live API/UI retest and data-binding fixes on 005 pages).
+4. Task 2 (dedupe / clean-up once parity is in place so you refactor the final shape, not temporary stubs).
 
-When `/speckit-specify` asks for clarifications, resolve from this prompt. Only ask the user if a choice would change product scope (for example: whether toggle-status is exposed in the UI vs deactivate/reactivate only). Default: expose **deactivate** and **reactivate** on the list/detail, and expose **toggle** only if it can be a single labeled switch that calls `/toggle-status` under `admins.update` — do not call toggle from the deactivate button (backend BUG-002).
+---
+
+## Verification checklist
+
+- [ ] Live responses for tenant-roles and tenant-admins match UI bindings on list/form/detail.
+- [ ] Tenant detail Branches tab ≡ sidebar branches list (minus tenant filter), including id + filters + actions.
+- [ ] Tenant detail Admins tab ≡ sidebar tenant-admins list (minus tenant filter), including id + filters + actions.
+- [ ] Sidebar has no “Tenant Administration” group; Tenant Admins under Tenancy; Tenant Roles not in sidebar.
+- [ ] Tenant Roles accessible from tenant detail only (scoped to that tenant).
+- [ ] Duplication reduced via shared list/filter/action building blocks.
+- [ ] Unit/component tests updated; `ng test` for touched specs green.
+- [ ] No `X-Tenant-ID` header; `tenant_id` / `tenantId` only where the admin-api contract allows.
+- [ ] Tagus-only visuals; generated permission keys / enums untouched by hand.

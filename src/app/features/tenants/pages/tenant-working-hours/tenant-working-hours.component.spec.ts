@@ -32,7 +32,10 @@ describe('TenantWorkingHoursComponent', () => {
     await TestBed.configureTestingModule({
       imports: [TenantWorkingHoursComponent],
       providers: [
-        provideRouter([]),
+        // Successful saves navigate back to the tenant detail. Keep that
+        // asynchronous navigation inside the test router instead of leaving
+        // an unhandled NG04002 rejection after the assertion completes.
+        provideRouter([{ path: 'tenants/:id', children: [] }]),
         provideNoopAnimations(),
         provideTranslateStub(),
         { provide: TenantsApiService, useValue: tenantsApi },
@@ -55,13 +58,47 @@ describe('TenantWorkingHoursComponent', () => {
     expect(text()).toContain('tenants.workingHours.replaceNotice');
   });
 
-  it('starts blind — the editor is empty and nothing is fetched for it (D-003)', () => {
+  it('pre-fills stored hours in weekday order and closes missing days', () => {
+    tenantsApi.show.mockReturnValueOnce(
+      of({
+        ...tenantDetail(7),
+        working_hours: [
+          workingHour(WeekDay.Wednesday, 1, [{ id: 30, from: '10:00:00', to: '18:00:00' }]),
+          workingHour(WeekDay.Monday, 1, [{ id: 10, from: '09:00', to: '17:00' }]),
+        ],
+      }),
+    );
     createComponent();
 
-    // The platform exposes no read path for trading hours, so every visit
-    // starts from a closed week rather than the stored schedule.
-    const editor = fixture.componentInstance.editor();
-    expect(editor?.toWorkingDays().every((day) => day.is_open === 0)).toBe(true);
+    const days = fixture.componentInstance.editor()?.toWorkingDays() ?? [];
+    expect(days.map((day) => day.day)).toEqual([
+      WeekDay.Sunday,
+      WeekDay.Monday,
+      WeekDay.Tuesday,
+      WeekDay.Wednesday,
+      WeekDay.Thursday,
+      WeekDay.Friday,
+      WeekDay.Saturday,
+    ]);
+    expect(days.find((day) => day.day === WeekDay.Monday)).toEqual({
+      day: WeekDay.Monday,
+      is_open: 1,
+      slots: [{ from: '09:00', to: '17:00' }],
+    });
+    expect(days.find((day) => day.day === WeekDay.Wednesday)?.slots).toEqual([
+      { from: '10:00', to: '18:00' },
+    ]);
+    expect(days.filter((day) => day.is_open === 0)).toHaveLength(5);
+    expect(fixture.componentInstance.hasUnsavedChanges()).toBe(false);
+  });
+
+  it('shows a never-configured state and a seven-day closed editor for an empty payload', () => {
+    createComponent();
+
+    expect(query('[data-testid="working-hours-never-configured"]')).not.toBeNull();
+    const days = fixture.componentInstance.editor()?.toWorkingDays() ?? [];
+    expect(days).toHaveLength(7);
+    expect(days.every((day) => day.is_open === 0 && day.slots.length === 0)).toBe(true);
   });
 
   it('requires an explicit confirmation before saving (FR-040)', () => {
@@ -146,7 +183,7 @@ describe('TenantWorkingHoursComponent', () => {
 
     const inputs = Array.from(
       fixture.nativeElement.querySelectorAll(
-        `[data-testid="working-day-${WeekDay.Monday}-slots"] input[type="time"]`,
+        `[data-testid="working-day-${WeekDay.Monday}-slots"] input`,
       ),
     ) as HTMLInputElement[];
 
@@ -187,7 +224,15 @@ function tenantDetail(id: number): Tenant {
     ],
     created_at: '2026-08-01T09:12:44+00:00',
     updated_at: '2026-08-01T09:12:44+00:00',
-    created_by: null,
-    updated_by: null,
-  } as unknown as Tenant;
+    working_hours: [],
+    owners: [],
+  };
+}
+
+function workingHour(
+  day: WeekDay,
+  is_open: 0 | 1,
+  slots: { id: number; from: string; to: string }[],
+) {
+  return { id: day, day, day_name: `day-${day}`, is_open, slots };
 }

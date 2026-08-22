@@ -56,7 +56,7 @@ describe('TenantOwnersComponent', () => {
     await TestBed.configureTestingModule({
       imports: [TenantOwnersComponent],
       providers: [
-        provideRouter([]),
+        provideRouter([{ path: 'tenants/:id', children: [] }]),
         provideNoopAnimations(),
         provideTranslateStub(),
         { provide: TenantsApiService, useValue: tenantsApi },
@@ -77,14 +77,16 @@ describe('TenantOwnersComponent', () => {
     );
   });
 
-  it('sources candidates only from the tenant\'s administrators and pre-selects nothing (FR-042)', () => {
+  it('pre-selects current owners by name and email while sourcing addable candidates by tenant', () => {
     fixture = TestBed.createComponent(TenantOwnersComponent);
     fixture.detectChanges();
 
     expect(tenantAdminsApi.listByTenant).toHaveBeenCalledWith(7, expect.any(Object));
     expect(fixture.componentInstance.candidates().map((admin) => admin.name)).toContain('Ali 4');
-    expect(fixture.componentInstance.selected()).toEqual([]);
-    expect(query('[data-testid="owners-selected-chips"]')?.textContent?.trim()).toBe('');
+    expect(fixture.componentInstance.selected()).toEqual([adminOption(4)]);
+    expect(query('[data-testid="owners-selected-chips"]')?.textContent).toContain('Ali 4');
+    expect(query('[data-testid="owners-selected-chips"]')?.textContent).toContain('ali4@acme.com');
+    expect(fixture.componentInstance.hasUnsavedChanges()).toBe(false);
   });
 
   it('shows the replace-not-amend notice before any selection (FR-043)', () => {
@@ -95,19 +97,38 @@ describe('TenantOwnersComponent', () => {
     expect(text()).toContain('tenants.owners.replaceNotice');
   });
 
-  it('blocks an empty selection before submission with no request sent (B-003)', () => {
+  it('blocks saving once the final owner is removed, mirroring the backend min:1 rule', () => {
+    // updateOwners replaces the whole set, so an empty selection would orphan
+    // the tenant. UpdateTenantOwnerRequest rejects it with `min:1`; the UI must
+    // say so up front instead of letting the operator earn a 422.
     fixture = TestBed.createComponent(TenantOwnersComponent);
     fixture.detectChanges();
 
-    fixture.componentInstance.confirmSave();
+    fixture.componentInstance.removeOwner(4);
     fixture.detectChanges();
 
-    expect(query('[data-testid="owners-empty-blocked"]')).not.toBeNull();
-    expect(tenantsApi.updateOwners).not.toHaveBeenCalled();
+    expect(query('[data-testid="owners-none-assigned"]')).not.toBeNull();
+    expect(query('[data-testid="owners-last-owner-blocked"]')).not.toBeNull();
+    expect(fixture.componentInstance.canSave()).toBe(false);
+
+    fixture.componentInstance.confirmSave();
+
     expect(dialog.open).not.toHaveBeenCalled();
+    expect(tenantsApi.updateOwners).not.toHaveBeenCalled();
   });
 
-  it('renders the no-administrators state when the tenant has none', () => {
+  it('renders a clear zero-owner state when no owners are configured', () => {
+    tenantsApi.show.mockReturnValueOnce(of(tenantDetail(7, [])));
+    fixture = TestBed.createComponent(TenantOwnersComponent);
+    fixture.detectChanges();
+
+    expect(query('[data-testid="owners-none-assigned"]')).not.toBeNull();
+    expect(text()).toContain('tenants.owners.noneAssigned.title');
+    expect(query('[data-testid="owners-search"]')).not.toBeNull();
+  });
+
+  it('renders the no-administrators state when the tenant has no owner or candidates', () => {
+    tenantsApi.show.mockReturnValueOnce(of(tenantDetail(7, [])));
     tenantAdminsApi.listByTenant.mockReturnValueOnce(
       of({
         items: [],
@@ -125,7 +146,7 @@ describe('TenantOwnersComponent', () => {
     fixture.detectChanges();
 
     expect(text()).toContain('tenants.owners.noAdmins');
-    expect(query('[data-testid="save-owners"]')).toBeNull();
+    expect(query('[data-testid="save-owners"]')).not.toBeNull();
   });
 
   it('renders cannot-view-administrators when the operator lacks tenant-admins.show (R-103)', () => {
@@ -137,12 +158,12 @@ describe('TenantOwnersComponent', () => {
     expect(text()).toContain('tenants.owners.cannotViewAdmins');
   });
 
-  it('toasts a success that does not claim to show the resulting set (FR-046)', () => {
+  it('saves additions alongside the current pre-selected owners', () => {
     const navigate = vi.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(true);
     fixture = TestBed.createComponent(TenantOwnersComponent);
     fixture.detectChanges();
 
-    fixture.componentInstance.selectOwner(adminOption(4));
+    fixture.componentInstance.selectOwner(adminOption(9));
     fixture.componentInstance.confirmSave();
     fixture.detectChanges();
 
@@ -154,7 +175,7 @@ describe('TenantOwnersComponent', () => {
         }),
       }),
     );
-    expect(tenantsApi.updateOwners).toHaveBeenCalledWith(7, { owner_ids: [4] });
+    expect(tenantsApi.updateOwners).toHaveBeenCalledWith(7, { owner_ids: [4, 9] });
     expect(navigate).toHaveBeenCalledWith(['/tenants', 7]);
   });
 
@@ -170,7 +191,7 @@ describe('TenantOwnersComponent', () => {
 const TENANTS_UPDATE = 'tenants.update' satisfies PermissionKey;
 const TENANT_ADMINS_SHOW = 'tenant-admins.show' satisfies PermissionKey;
 
-function tenantDetail(id: number): Tenant {
+function tenantDetail(id: number, owners = [tenantOwner(id, 4)]): Tenant {
   return {
     id,
     code: `acme-${id}`,
@@ -188,6 +209,22 @@ function tenantDetail(id: number): Tenant {
       { locale: 'en', name: `Acme ${id}`, slug: `acme-${id}` },
       { locale: 'ar', name: 'أكمي', slug: 'اكمی' },
     ],
+    working_hours: [],
+    owners,
+  };
+}
+
+function tenantOwner(tenantId: number, id: number) {
+  return {
+    ...adminOption(id),
+    tenant_id: tenantId,
+    role_id: 2,
+    is_active: 1 as const,
+    blocked: 0 as const,
+    is_owner: 1 as const,
+    deleted_by_user_at: null,
+    created_at: '2026-08-01T09:12:44+00:00',
+    updated_at: '2026-08-01T09:12:44+00:00',
   };
 }
 

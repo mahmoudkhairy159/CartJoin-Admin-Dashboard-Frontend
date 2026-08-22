@@ -14,11 +14,11 @@ import { FilterDefinition } from '@shared/components/filter-bar/filter-bar.compo
  */
 export function buildTenantBranchColumns(
   i18n: I18nService,
+  options: { includeTenant?: boolean } = {},
 ): readonly DataTableColumn<TenantBranchListItem>[] {
-  return [
+  const columns: DataTableColumn<TenantBranchListItem>[] = [
     { key: 'id', header: i18n.instant('table.columns.id'), align: 'end' },
     { key: 'identity', header: i18n.instant('tenantBranches.list.columns.identity') },
-    { key: 'owningTenant', header: i18n.instant('tenantBranches.list.columns.owningTenant') },
     {
       key: 'address',
       header: i18n.instant('tenantBranches.list.columns.address'),
@@ -29,6 +29,15 @@ export function buildTenantBranchColumns(
     },
     { key: 'actions', header: i18n.instant('tenantBranches.list.actions') },
   ];
+
+  if (options.includeTenant !== false) {
+    columns.splice(2, 0, {
+      key: 'owningTenant',
+      header: i18n.instant('tenantBranches.list.columns.owningTenant'),
+    });
+  }
+
+  return columns;
 }
 
 /**

@@ -28,6 +28,7 @@ describe('TenantBranchListComponent', () => {
   let fixture: ComponentFixture<TenantBranchListComponent>;
   let branchesApi: {
     list: ReturnType<typeof vi.fn>;
+    listByTenant: ReturnType<typeof vi.fn>;
     show: ReturnType<typeof vi.fn>;
     destroy: ReturnType<typeof vi.fn>;
     startExport: ReturnType<typeof vi.fn>;
@@ -49,6 +50,7 @@ describe('TenantBranchListComponent', () => {
     queryParamMap$ = new BehaviorSubject(convertToParamMap({}));
     branchesApi = {
       list: vi.fn(() => of(page([]))),
+      listByTenant: vi.fn(() => of(page([]))),
       show: vi.fn(() => of(branchDetail(4))),
       destroy: vi.fn(() => of(undefined)),
       startExport: vi.fn(() => new Subject()),
@@ -107,6 +109,23 @@ describe('TenantBranchListComponent', () => {
     fixture.detectChanges();
 
     expect(text()).toContain('tenantBranches.list.empty.title');
+    expect(query('[data-testid="create-branch"]')).not.toBeNull();
+  });
+
+  it('reuses the full list in fixed-tenant mode without tenant filter/column or bulk controls', () => {
+    branchesApi.listByTenant.mockReturnValueOnce(of(page([branchListItem(4)])));
+    fixture = TestBed.createComponent(TenantBranchListComponent);
+    fixture.componentRef.setInput('scopedTenantId', 7);
+    fixture.detectChanges();
+
+    expect(branchesApi.listByTenant).toHaveBeenCalledWith(7, expect.any(Object));
+    expect(branchesApi.list).not.toHaveBeenCalled();
+    expect(fixture.componentInstance.columns().map((column) => column.key)).toEqual([
+      'id', 'identity', 'address', 'actions',
+    ]);
+    expect(fixture.componentInstance.filterDefinitions()).toEqual([]);
+    expect(query('app-export-button')).toBeNull();
+    expect(query('[data-testid="open-import-dialog"]')).toBeNull();
     expect(query('[data-testid="create-branch"]')).not.toBeNull();
   });
 

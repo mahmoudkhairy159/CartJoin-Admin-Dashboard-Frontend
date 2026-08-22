@@ -6,10 +6,7 @@ import { Paginated } from '@core/models/paginated.model';
 import { Tenant, TenantListItem } from '@domain/models/tenant.model';
 import { TenantTypeEnum } from '@domain/enums/tenant-type-enum';
 import { WeekDayValues } from '@domain/enums/week-day';
-import {
-  ExportJobDispatch,
-  ExportJobStatusResponse,
-} from '@domain/models/export-job.model';
+import { ExportJobDispatch, ExportJobStatusResponse } from '@domain/models/export-job.model';
 import { apiUrl } from '../../../../testing/api-url';
 import {
   ImportTenantsPayload,
@@ -52,9 +49,7 @@ describe('TenantsApiService', () => {
   });
 
   it('omits empty tenant filters and preserves numeric zero filters', () => {
-    service
-      .list({ search: '', isActive: 0, type: undefined, page: 1, per_page: 10 })
-      .subscribe();
+    service.list({ search: '', isActive: 0, type: undefined, page: 1, per_page: 10 }).subscribe();
 
     const request = http.expectOne(apiUrl('/tenants?page=1&per_page=10&isActive=0'));
     expect(request.request.method).toBe('GET');
@@ -458,18 +453,13 @@ describe('TenantsApiService', () => {
     request.flush({ success: true, statusCode: 200, message: 'updated' });
   });
 
-  it('rejects an empty owner_ids array before any request is attempted (B-003)', () => {
-    let receivedError: { statusCode?: number } | undefined;
+  it('allows an empty owner_ids array to replace the tenant with a zero-owner set', () => {
+    service.updateOwners(7, { owner_ids: [] }).subscribe();
 
-    service.updateOwners(7, { owner_ids: [] }).subscribe({
-      error: (error) => {
-        receivedError = error;
-      },
-    });
-
-    http.expectNone(apiUrl('/tenants/update-owners/7'));
-    expect(receivedError?.statusCode).toBe(422);
-    http.verify();
+    const request = http.expectOne(apiUrl('/tenants/update-owners/7'));
+    expect(request.request.method).toBe('PUT');
+    expect(request.request.body).toEqual({ owner_ids: [] });
+    request.flush({ success: true, statusCode: 200, message: 'updated' });
   });
 });
 

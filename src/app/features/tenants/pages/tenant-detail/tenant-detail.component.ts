@@ -8,16 +8,13 @@ import {
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { DatePipe } from '@angular/common';
-import { MatButtonModule } from '@angular/material/button';
 import { MatCardModule } from '@angular/material/card';
 import { MatSlideToggleModule } from '@angular/material/slide-toggle';
-import { MatTabsModule } from '@angular/material/tabs';
-import { ActivatedRoute, Router, RouterLink } from '@angular/router';
+import { ActivatedRoute, Router } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
-import { EMPTY, Subject, catchError, of, startWith, switchMap, tap } from 'rxjs';
+import { EMPTY, Subject, catchError, finalize, of, startWith, switchMap, tap } from 'rxjs';
 
 import { HasPermissionDirective } from '@core/authorization/has-permission.directive';
-import { PermissionKey } from '@core/authorization/permission-keys';
 import { PermissionService } from '@core/authorization/permission.service';
 import { SessionStore } from '@core/auth/session.store';
 import { I18nService } from '@core/i18n/i18n.service';
@@ -25,30 +22,33 @@ import { translatedComputed } from '@core/i18n/translated-computed';
 import { ApiError } from '@core/models/api-error.model';
 import { Tenant } from '@domain/models/tenant.model';
 import { ActionButtonComponent } from '@shared/components/action-button/action-button.component';
-import { ErrorStateComponent } from '@shared/components/error-state/error-state.component';
-import { LoadingBlockComponent } from '@shared/components/loading-block/loading-block.component';
-import { NotFoundStateComponent } from '@shared/components/not-found-state/not-found-state.component';
+import { DetailHeaderComponent } from '@shared/components/detail-header/detail-header.component';
+import { DetailPageComponent } from '@shared/components/detail-page/detail-page.component';
+import {
+  DetailTabContentDirective,
+  DetailTabDescriptor,
+  DetailTabsComponent,
+} from '@shared/components/detail-tabs/detail-tabs.component';
+import { InfoCardComponent } from '@shared/components/info-card/info-card.component';
 import { StatusChipComponent } from '@shared/components/status-chip/status-chip.component';
+import { TenantOwnersSummaryComponent } from '../../components/tenant-owners-summary/tenant-owners-summary.component';
+import { WorkingHoursSummaryComponent } from '../../components/working-hours-summary/working-hours-summary.component';
 import { personInitials } from '@shared/utils/person-initials';
+import { TENANT_ADMIN_FILTER_SPEC } from '@features/tenant-admins/models/tenant-admin-filters.model';
+import { TENANT_BRANCH_FILTER_SPEC } from '@features/tenant-branches/models/tenant-branch-filters.model';
+import { TENANT_ROLE_FILTER_SPEC } from '@features/tenant-roles/models/tenant-role-filters.model';
 import { TENANT_BRANCH_PERMISSIONS } from '../../../tenant-branches/tenant-branches.permissions';
 import { TENANT_PERMISSIONS } from '../../tenants.permissions';
 import { createTenantActions } from '../../tenant-actions';
 import { tenantTypeLabels } from '../tenant-list/tenant-list-view';
 import { TenantsApiService } from '../../services/tenants-api.service';
 import { TenantBranchesTabComponent } from './tabs/tenant-branches-tab/tenant-branches-tab.component';
+import { TenantAdminsTabComponent } from './tabs/tenant-admins-tab/tenant-admins-tab.component';
+import { TENANT_ADMIN_PERMISSIONS } from '@features/tenant-admins/tenant-admins.permissions';
+import { TenantRolesTabComponent } from './tabs/tenant-roles-tab/tenant-roles-tab.component';
+import { TENANT_ROLE_PERMISSIONS } from '@features/tenant-roles/tenant-roles.permissions';
 import { numericRouteId } from '@shared/utils/route-params';
 import { PageStatus } from '@shared/utils/page-status';
-
-
-/** Data-driven tab ids — feature 005 adds an Admins tab beside these. */
-export type TenantDetailTabId = 'overview' | 'branches';
-
-export interface TenantDetailTab {
-  id: TenantDetailTabId;
-  labelKey: string;
-  /** When set, the tab is omitted unless the operator holds this permission. */
-  permission?: PermissionKey;
-}
 
 @Component({
   selector: 'app-tenant-detail',
@@ -56,22 +56,24 @@ export interface TenantDetailTab {
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
     DatePipe,
-    RouterLink,
     TranslatePipe,
-    MatButtonModule,
     MatCardModule,
     MatSlideToggleModule,
-    MatTabsModule,
     ActionButtonComponent,
+    DetailHeaderComponent,
+    DetailPageComponent,
+    DetailTabsComponent,
+    DetailTabContentDirective,
     HasPermissionDirective,
-    ErrorStateComponent,
-    LoadingBlockComponent,
-    NotFoundStateComponent,
+    InfoCardComponent,
     StatusChipComponent,
+    TenantOwnersSummaryComponent,
+    WorkingHoursSummaryComponent,
     TenantBranchesTabComponent,
+    TenantAdminsTabComponent,
+    TenantRolesTabComponent,
   ],
   templateUrl: './tenant-detail.component.html',
-  styleUrl: './tenant-detail.component.scss',
 })
 export class TenantDetailComponent {
   private readonly tenantsApi = inject(TenantsApiService);
@@ -88,9 +90,9 @@ export class TenantDetailComponent {
   readonly tenantsUpdatePermission = TENANT_PERMISSIONS.update;
   readonly tenantsDestroyPermission = TENANT_PERMISSIONS.destroy;
   readonly status = signal<PageStatus>('loading');
+  readonly refreshing = signal(false);
   readonly errorMessage = signal('errors.generic');
   readonly tenant = signal<Tenant | null>(null);
-  readonly selectedTabIndex = signal(0);
   readonly togglingId = this.actions.togglingId;
   readonly activeLabels = this.actions.activeLabels;
   readonly typeLabels = translatedComputed(() => tenantTypeLabels(this.i18n));
@@ -103,28 +105,32 @@ export class TenantDetailComponent {
    * Tab catalogue. Feature 005 inserts an Admins entry here — keep the list
    * data-driven so that addition is a single row, not a template rewrite.
    */
-  readonly allTabs: readonly TenantDetailTab[] = [
-    { id: 'overview', labelKey: 'tenants.tabs.overview' },
+  readonly detailTabs: readonly DetailTabDescriptor[] = [
+    { id: 'overview', labelKey: 'tenants.tabs.overview', icon: 'ri-store-2-line' },
     {
       id: 'branches',
       labelKey: 'tenants.tabs.branches',
+      icon: 'ri-map-pin-line',
       permission: TENANT_BRANCH_PERMISSIONS.show,
     },
+    {
+      id: 'admins',
+      labelKey: 'tenantAdmins.tab.title',
+      icon: 'ri-user-star-line',
+      permission: TENANT_ADMIN_PERMISSIONS.show,
+    },
+    {
+      id: 'roles',
+      labelKey: 'tenants.tabs.roles',
+      icon: 'ri-user-settings-line',
+      permission: TENANT_ROLE_PERMISSIONS.show,
+    },
   ];
-
-  readonly visibleTabs = computed(() =>
-    this.allTabs.filter((tab) => {
-      if (!tab.permission) {
-        return true;
-      }
-      return this.permissions.has(this.session.admin()?.role, tab.permission);
-    }),
-  );
-
-  readonly selectedTabId = computed(() => {
-    const tabs = this.visibleTabs();
-    return tabs[this.selectedTabIndex()]?.id ?? 'overview';
-  });
+  readonly embeddedListFilterSpecs = [
+    TENANT_BRANCH_FILTER_SPEC,
+    TENANT_ADMIN_FILTER_SPEC,
+    TENANT_ROLE_FILTER_SPEC,
+  ];
 
   constructor() {
     this.route.paramMap
@@ -133,6 +139,7 @@ export class TenantDetailComponent {
           const id = numericRouteId(params.get('id'));
           if (id === null) {
             this.status.set('not-found');
+            this.refreshing.set(false);
             this.tenant.set(null);
             return EMPTY;
           }
@@ -145,10 +152,6 @@ export class TenantDetailComponent {
         takeUntilDestroyed(this.destroyRef),
       )
       .subscribe();
-  }
-
-  onTabChange(index: number): void {
-    this.selectedTabIndex.set(index);
   }
 
   reload(): void {
@@ -182,7 +185,14 @@ export class TenantDetailComponent {
   }
 
   private loadTenant(id: number) {
-    this.status.set('loading');
+    const isRefresh = this.tenant()?.id === id;
+    if (isRefresh) {
+      this.refreshing.set(true);
+    } else {
+      this.tenant.set(null);
+      this.status.set('loading');
+    }
+
     return this.tenantsApi.show(id).pipe(
       tap((tenant) => {
         if (!tenant) {
@@ -203,6 +213,7 @@ export class TenantDetailComponent {
         this.status.set('error');
         return of(undefined);
       }),
+      finalize(() => this.refreshing.set(false)),
     );
   }
 
@@ -215,4 +226,3 @@ export class TenantDetailComponent {
     return false;
   }
 }
-

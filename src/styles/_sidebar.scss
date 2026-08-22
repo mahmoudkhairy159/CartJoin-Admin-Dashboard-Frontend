@@ -28,9 +28,6 @@
                 weight: 700;
                 size: 24px;
             };
-            span {
-                margin-left: 10px;
-            }
         }
     }
     .burger-menu {
@@ -373,7 +370,7 @@
                 right: 12px;
             };
             a {
-                span {
+                .logo-text {
                     display: none;
                 }
             }
@@ -448,7 +445,7 @@
                     right: 15px;
                 };
                 a {
-                    span {
+                    .logo-text {
                         display: inline-block;
                     }
                 }
@@ -533,7 +530,7 @@
                 right: 12px;
             };
             a {
-                span {
+                .logo-text {
                     display: none;
                 }
             }
@@ -608,7 +605,7 @@
                     right: 15px;
                 };
                 a {
-                    span {
+                    .logo-text {
                         display: inline-block;
                     }
                 }
@@ -954,16 +951,6 @@
         left: auto;
         right: 0;
     
-        .logo {
-            a {
-                span {
-                    margin: {
-                        left: 0;
-                        right: 10px;
-                    };
-                }
-            }
-        }
         .burger-menu {
             right: auto;
             left: 15px;
@@ -1207,11 +1194,6 @@
                 top: 15px;
                 bottom: 15px;
             };
-            a {
-                span {
-                    margin-left: 15px;
-                }
-            }
         }
         .sidebar-menu {
             .sub-title {
@@ -1309,7 +1291,7 @@
                     right: 12px;
                 };
                 a {
-                    span {
+                    .logo-text {
                         display: inline-block;
                     }
                 }
@@ -1392,7 +1374,7 @@
                         right: 12px;
                     };
                     a {
-                        span {
+                        .logo-text {
                             display: inline-block;
                         }
                     }
@@ -1485,16 +1467,6 @@
             left: auto;
             right: -100%;
         
-            .logo {
-                a {
-                    span {
-                        margin: {
-                            left: 0;
-                            right: 15px;
-                        };
-                    }
-                }
-            }
             .burger-menu {
                 right: auto;
                 left: 12px;
@@ -1661,7 +1633,7 @@
                     right: 15px;
                 };
                 a {
-                    span {
+                    .logo-text {
                         display: inline-block;
                     }
                 }
@@ -1827,7 +1799,7 @@
                     right: 15px;
                 };
                 a {
-                    span {
+                    .logo-text {
                         display: inline-block;
                     }
                 }

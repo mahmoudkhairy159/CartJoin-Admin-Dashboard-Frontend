@@ -2397,9 +2397,22 @@ blockquote {
 .rtl-enabled {
 
     // Mat Paginator
-    .mat-mdc-paginator-range-actions {
-        direction: ltr;
-    }
+    //
+    // Tagus forces `direction: ltr` on .mat-mdc-paginator-range-actions to stop
+    // the "1 – 2 of 2" range label bidi-scrambling. Do NOT port that here:
+    //
+    //  * It pins the first/prev/next/last buttons to LTR order, so "first page"
+    //    sits on the left in Arabic. Material's own
+    //    `[dir=rtl] .mat-mdc-paginator-icon { transform: rotate(180deg) }` keys
+    //    off the `dir` attribute on <html>, which a CSS `direction` declaration
+    //    does not change — so the glyphs mirror while the positions do not, and
+    //    every arrow ends up pointing away from the page it navigates to.
+    //  * The label problem it works around is already solved properly by
+    //    AppPaginatorIntl, which translates the joiner to the strong-RTL "من"
+    //    so the bidi algorithm orders the numerals correctly. Forcing an LTR
+    //    context around that Arabic string is what re-scrambles it.
+    //
+    // Leaving the row to inherit `rtl` mirrors buttons and glyphs together.
 
     // Mat Table
     .mat-mdc-table {

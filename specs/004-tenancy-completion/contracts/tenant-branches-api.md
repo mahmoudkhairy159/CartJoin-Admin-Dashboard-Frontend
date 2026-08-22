@@ -108,13 +108,13 @@ No `sortBy`/`sortDirection` (**A-001**).
 
 `from`/`to` are `HH:mm` — 24-hour, no seconds.
 
-**#15 Owners** — non-empty:
+**#15 Owners** — replace-all, empty allowed:
 
 ```jsonc
 { "owner_ids": [4, 9] }
 ```
 
-An empty array is rejected by the platform (**B-003**) and must be blocked client-side (FR-044).
+An empty array is accepted by the platform and represents a valid zero-owner set (corrected **B-003**).
 
 ## Response envelope
 

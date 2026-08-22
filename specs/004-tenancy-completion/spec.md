@@ -4,13 +4,13 @@
 
 **Created**: 2026-08-21
 
-**Status**: Draft
+**Status**: Implemented; D-003 contract premise corrected 2026-08-22
 
 **Input**: User description: "Tenant module completion for the Platform Admin dashboard (admin-api guard): (1) Tenant Branches — cross-tenant list with server-side paging and filtering plus an owning-tenant column and tenantId filter, detail, create, edit, delete, list-dropdown, by-tenant scoped view, async export/import; (2) the Tenant working-hours editor and Tenant owners editor previously deferred as D-001, now built with explicit replace-not-amend warnings by user decision even though the backend still exposes no read path; (3) a Branches tab on the tenant detail screen using the by-tenant endpoint. Contract from `Modules/Tenant` route files, controllers, resources and form requests. ALL UI ported from the Tagus template and the already-built shared blocks. No invented visual design."
 
 ## Context
 
-This feature completes the Tenant module. Feature 003 delivered the Tenants list, detail, forms, state flip and bulk tooling; it deferred the trading-hours and owners editors as **D-001** because the platform exposes no way to read either back. That gap is unchanged — verified again on 2026-08-21: the tenant detail controller still eager-loads nothing, and no administrator record anywhere carries an owner flag. **The decision to build them anyway is the product owner's, taken with the hazard stated.** It is recorded as **D-003** and is not a claim that the underlying problem was solved.
+This feature completes the Tenant module. Feature 003 deferred the trading-hours and owners editors as **D-001**, and feature 004 originally shipped them blind under **D-003** because `TenantController::showWith()` returned `[]` on 2026-08-21. That premise is now corrected, not erased: `TenantResource` had always declared the relations behind `whenLoaded()`, and the backend now eager-loads `workingHours.slots` and `owners`. Tenant show therefore supplies both current sets and the editors pre-fill while retaining replace-all warnings and confirmations.
 
 Branches introduce something genuinely new to this application: the first **cross-tenant** list, where each row belongs to a different tenant and the owning tenant must never be ambiguous.
 
@@ -94,15 +94,15 @@ A platform operator viewing a tenant opens its **Branches** tab and sees only th
 
 A platform operator opens a tenant's trading-hours editor and is presented with all seven days. Each day is marked open or closed; an open day carries one or more from/to time ranges, a closed day carries none. Saving submits the complete week, replacing whatever was recorded.
 
-**The platform provides no way to read a tenant's current hours, so the editor cannot show them.** Before the operator enters anything, a prominent notice states that saving **replaces** the whole week and that anything not entered will be cleared.
+The editor pre-fills the current `working_hours` returned by tenant show. A prominent notice still states that saving **replaces** the whole week.
 
-**Why this priority**: Genuinely useful, but the missing read path caps its value and makes it destructive by default (**D-003**).
+**Why this priority**: Genuinely useful and still a replace-all operation, now safe to edit from current values.
 
-**Independent Test**: Open the editor for any tenant, confirm the warning appears before any data entry and that nothing is pre-filled, mark some days open with ranges and others closed, save, and confirm the platform accepts the full week.
+**Independent Test**: Open a configured tenant and confirm current values are pre-filled in weekday order; open a never-configured tenant and confirm seven closed days plus an explanatory state; save and confirm the full week is sent.
 
 **Acceptance Scenarios**:
 
-1. **Given** the trading-hours editor, **When** it opens, **Then** all seven days are shown, none is pre-filled, and a prominent notice explains that saving replaces the entire week.
+1. **Given** the trading-hours editor, **When** it opens, **Then** all seven days are shown in `WeekDay` order, current returned values are pre-filled, missing days are closed, and a notice explains that saving replaces the entire week.
 2. **Given** a day marked open, **When** no time range has been entered for it, **Then** saving is blocked and the day is flagged.
 3. **Given** a day marked closed, **Then** any ranges entered for it are cleared and hidden.
 4. **Given** a time range whose start is not earlier than its end, **Then** it is flagged before submission.
@@ -117,21 +117,21 @@ A platform operator opens a tenant's trading-hours editor and is presented with 
 
 A platform operator opens a tenant's owners editor, sees the administrators belonging to that tenant, and selects which are owners. Saving replaces the tenant's entire owner set.
 
-As with trading hours, no administrator arrives pre-selected because the platform reports neither the owner set nor an owner flag anywhere. The same prominent replace-not-amend notice appears before any selection is made.
+Current owners arrive from tenant show and are pre-selected with name and email. The same prominent replace-all notice appears before the picker.
 
-**At least one owner must be selected.** The platform rejects an empty selection outright, so "remove all owners" is not an available operation and must not be presented as one.
+An empty owner array is valid. The operator can remove the final owner and save a legitimate zero-owner set.
 
-**Why this priority**: Same value and same hazard as Story 4, with the additional constraint that the set can be replaced but never emptied.
+**Why this priority**: Same value and replace-all semantics as Story 4.
 
-**Independent Test**: Open the editor for a tenant with administrators, confirm nothing is pre-selected and the warning is shown, confirm saving is blocked with nothing selected, select two administrators, and save.
+**Independent Test**: Open a tenant with owners, confirm name/email preselection, remove an existing owner, add another candidate, and save; also verify a zero-owner tenant renders an explicit empty state.
 
 **Acceptance Scenarios**:
 
-1. **Given** the owners editor, **When** it opens, **Then** the administrators listed are only those belonging to this tenant, none is pre-selected, and a prominent notice explains that saving replaces the entire owner set.
-2. **Given** the owners editor, **When** no administrator is selected, **Then** saving is blocked before submission with a message that at least one owner is required.
+1. **Given** the owners editor, **When** it opens, **Then** current owners are pre-selected and identifiable by name and email, additional candidates belong only to this tenant, and a notice explains that saving replaces the entire owner set.
+2. **Given** the final owner is removed, **When** the changed selection is saved, **Then** `owner_ids: []` is submitted after confirmation.
 3. **Given** a tenant with no administrators, **Then** saving is unavailable and the operator is told an administrator must exist for this tenant first.
 4. **Given** a selection, **When** the operator saves and confirms, **Then** the platform is called and a confirmation is shown.
-5. **Given** a successful save, **Then** the interface does **not** claim to display the resulting owner set, because it cannot read it back.
+5. **Given** a successful save, **Then** the interface reports success and a later visit reloads the resulting owner set from tenant show.
 6. **Given** unsaved changes, **When** the operator navigates away, **Then** they are asked to confirm.
 
 ---
@@ -183,8 +183,10 @@ An operator sees only what their grant covers. The Branches entry appears only w
 - Coordinates are entered at exactly −90/90 or −180/180 — accepted as inclusive bounds.
 - A branch is created with no phone and no email — accepted; both are optional.
 - Every day is marked closed in the trading-hours editor — accepted; the tenant records no trading hours.
-- The operator opens the owners editor for a tenant whose only administrator is already an owner — they must re-select that administrator, since nothing is pre-selected.
-- The operator deselects everyone in the owners editor — blocked before submission; the platform would reject it.
+- The API returns fewer than seven working-hour rows — missing weekdays render closed and remain present in the replacement payload.
+- The operator opens a tenant with no configured hours — an explanatory state appears above seven closed days.
+- The operator opens a tenant with zero owners — an explicit zero-owner state appears, not a spinner or blank control.
+- The operator deselects everyone in the owners editor — the changed empty set can be confirmed and submitted.
 - An export job started by a different operator is requested — reported as not found and presented as a not-found message, not a privilege refusal.
 - Progress reporting exceeds its retry budget without a final state — a manual re-check is offered rather than polling forever.
 
@@ -241,7 +243,7 @@ An operator sees only what their grant covers. The Branches entry appears only w
 
 **Trading hours**
 
-- **FR-033**: The editor MUST present all seven days on every visit, with no day pre-filled, and MUST display a prominent notice — before any data entry — that saving replaces the entire week.
+- **FR-033**: The editor MUST present all seven days in generated `WeekDay` order, pre-fill returned values, close missing days, and display a prominent notice that saving replaces the entire week.
 - **FR-034**: Day names MUST come from the application's own translation layer rather than any platform-supplied label.
 - **FR-035**: A day marked open MUST require at least one time range; a day marked closed MUST clear and hide its ranges. This MUST be enforced client-side, because the platform's own conditional check does not fire (see **B-002**).
 - **FR-036**: Time ranges MUST be captured and submitted as 24-hour hour-and-minute values without seconds.
@@ -253,11 +255,11 @@ An operator sees only what their grant covers. The Branches entry appears only w
 **Owners**
 
 - **FR-041**: The editor MUST source its candidate administrators only from the administrators belonging to the tenant being edited.
-- **FR-042**: No administrator may be shown as pre-selected, and the interface MUST NOT fabricate a selection.
+- **FR-042**: Current owners from tenant show MUST be pre-selected and identifiable by name and email; the interface MUST NOT infer owners from the candidate list.
 - **FR-043**: The editor MUST display a prominent notice — before any selection — that saving replaces the entire owner set.
-- **FR-044**: At least one administrator MUST be selected; an empty selection MUST be blocked before submission with an explanatory message, and "remove all owners" MUST NOT be offered as an operation (see **B-003**).
+- **FR-044**: A changed empty selection MUST be allowed and submitted as `owner_ids: []`; zero owners is a legitimate state.
 - **FR-045**: When the tenant has no administrators, saving MUST be unavailable with an explanatory message.
-- **FR-046**: A successful save MUST NOT be presented as confirmation of the resulting owner set, nor that the selected administrators belong to this tenant — the platform validates their existence without checking their tenant.
+- **FR-046**: A successful save MUST be reported plainly; candidate ids MUST still be sourced only from this tenant because validation existence is not tenant-scoped.
 - **FR-047**: Saving MUST require an explicit confirmation acknowledging that the whole owner set is being replaced.
 
 **Export and import**
@@ -290,8 +292,8 @@ An operator sees only what their grant covers. The Branches entry appears only w
 
 - **Tenant Branch**: A physical location belonging to exactly one tenant. Carries a translatable name and slug, an owning tenant fixed at creation, a required address with coordinates, an optional phone and email that the platform accepts but never returns, and audit attribution.
 - **Branch Address**: The location of a branch — street address, latitude and longitude, all required. The platform additionally reports an address type, label, city, state, country and postal code that it provides no way to set from this surface; these are display-only where present.
-- **Trading Week**: A tenant's opening schedule as all seven days, each closed or open with one or more start/end ranges. Written as a complete set; cannot be read back.
-- **Tenant Owner**: An administrator of a tenant additionally designated its owner. The owner set is written as a complete, non-empty replacement; cannot be read back.
+- **Trading Week**: A tenant's opening schedule as all seven days, each closed or open with one or more start/end ranges. Returned by tenant show and written as a complete set.
+- **Tenant Owner**: An administrator additionally designated as an owner. Tenant show returns the set; writes replace it completely and may be empty.
 - **Export/Import Job**: A background unit of work identified by a job reference, progressing through queued, processing, then completed, failed or expired. Visible only to the operator who started it.
 
 ## Success Criteria *(mandatory)*
@@ -305,8 +307,8 @@ An operator sees only what their grant covers. The Branches entry appears only w
 - **SC-005**: 100% of field-level validation failures returned by the platform are displayed against the correct field, including locale-scoped name duplicates.
 - **SC-006**: 100% of privilege refusals, not-found responses and rate-limit responses leave the operator signed in.
 - **SC-007**: An operator holding only view permissions is presented with zero controls that would fail on activation.
-- **SC-008**: 100% of operators reaching the trading-hours or owners editor are shown the replace-not-amend notice before entering any data, and zero of those screens display a pre-filled state the platform did not supply.
-- **SC-009**: Zero owner-set submissions are sent with an empty selection.
+- **SC-008**: 100% of operators reaching either editor see the replace-all notice and the current server-supplied state, or an explicit never-configured/zero-owner state.
+- **SC-009**: A changed zero-owner set can be submitted, and an unchanged selection sends no request.
 - **SC-010**: Every list and detail screen demonstrably renders all five of its defined states.
 - **SC-011**: Every user-visible string is available in both English and Arabic, with zero untranslated identifiers rendered.
 - **SC-012**: Every screen passes visual verification in light appearance, dark appearance and right-to-left direction, at narrow and wide widths.
@@ -336,15 +338,15 @@ These were established by reading the platform's source. They constrain the requ
 - **B-001 — Branch phone, email and timestamps are never returned.** The platform's branch queries select only the identifier and the owning-tenant reference, for **both** the list **and** the detail view, while its representations still emit `phone`, `email`, `created_at` and `updated_at`. All four are therefore empty on every branch, everywhere. The forms still accept a phone and an email, so an operator can *set* values they can never *see*. FR-015, FR-018 and FR-028 are the consequence. Recorded as **OPEN-6**.
 - **B-002 — The platform's "slots required when open" check does not fire.** Its conditional compares the open flag against a boolean while validating it as a 0/1 integer, so the two never match and slots are never actually required server-side. FR-035 makes this a client-side obligation.
 - **B-004 — Three of the branch list's five accepted filters do nothing.** *(added 2026-08-21 by plan research finding R-111)* The branch list controller accepts `search`, `tenantId`, `createdBetween`, `createdBy` and `updatedBy`, but the branch filter class implements only the first two. The platform's filter mechanism ignores any key with no matching method, so the other three are accepted and silently discarded — a filtered request returns the unfiltered collection. FR-008 is the consequence. Recorded as **OPEN-14**.
-- **B-003 — The owner set cannot be emptied.** The platform requires a non-empty owner list, so clearing all owners is impossible. This reverses the assumption carried in feature 003 that an empty selection was a valid "remove all owners" operation. FR-044 is the consequence.
+- **B-003 — Corrected: the owner set can be emptied.** The earlier reading treated `required|array` as non-empty. `UpdateTenantOwnerRequest` has no `min:1`; Laravel accepts `owner_ids: []`. FR-044 now permits removing the final owner.
 
 ## Resolved Decisions
 
-- **D-003 — Trading hours and owners are built despite the missing read path.** *(resolved 2026-08-21)* Feature 003 deferred both as **D-001** because the platform accepts writes but exposes no read path, making each editor a blind overwrite. That gap was re-verified on 2026-08-21 and is **unchanged**: the tenant detail controller eager-loads nothing, and no administrator record carries an owner flag. **The product owner directed that both be built now**, accepting the hazard. It is mitigated — not removed — by three requirements: a prominent replace-not-amend notice before any data entry (FR-033, FR-043), an explicit confirmation on save (FR-040, FR-047), and a prohibition on displaying any state the platform did not supply (FR-042). The backend follow-up from **D-001** remains open and is restated as **OPEN-7**.
+- **D-003 — Corrected after a false read-path premise.** *(original decision 2026-08-21; corrected 2026-08-22)* What was believed: tenant show could not return working hours or owners because `showWith()` eager-loaded nothing, so the editors had to be blind. What was actually true: `TenantResource` had always declared `working_hours` and `owners` behind `whenLoaded()`; only eager loading was missing. What changed: the backend now returns `['workingHours.slots', 'owners']` from `showWith()`, so show includes the full stored week (with slots) and current owners. The frontend now pre-fills both editors, fills missing weekdays closed, and shows explicit never-configured/zero-owner states. Replace-all notices and confirmations remain because write semantics did not change.
 
 ## Open Items
 
 - **OPEN-6 — Branches return no contact details or timestamps.** The platform's branch queries select only two columns for both list and detail while advertising four more fields. The most damaging consequence is that a phone and email can be saved and never reviewed. Recommend selecting the remaining columns, or removing them from the representation so the contract stops advertising fields it never fills. Non-blocking; FR-015, FR-018 and FR-028 ship around it.
-- **OPEN-7 — No read path for trading hours or owners.** Carried forward from **D-001**. Recommended remediation: load the tenant's trading hours and owners on the tenant detail response, and add an owner flag to the administrator record. Until then, both editors remain blind overwrites by explicit decision (**D-003**).
+- ~~**OPEN-7 — No read path for trading hours or owners.**~~ **Resolved 2026-08-22:** tenant show eager-loads `workingHours.slots` and `owners`; see corrected **D-003**.
 - **OPEN-14 — Three branch list filters are accepted but never applied.** The controller passes `createdBetween`, `createdBy` and `updatedBy` to a filter class that implements none of them (**B-004**). Recommend implementing them — a creation-date-range filter already exists on two other resources and can be copied — or removing them from the accepted set so the contract stops advertising filters that do nothing. Non-blocking; the interface ships the two that work.
 - **OPEN-8 — The platform's slots-required check is inert.** Its conditional compares against a boolean while the field is validated as a 0/1 integer (**B-002**). The interface enforces the rule client-side regardless, but the platform will accept an open day with no slots from any other caller. Recommend correcting the comparison.

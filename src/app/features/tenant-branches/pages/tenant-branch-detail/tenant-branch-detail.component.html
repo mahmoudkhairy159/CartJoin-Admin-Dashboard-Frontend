@@ -1,89 +1,63 @@
-@if (status() === 'loading') {
-  <mat-card class="mb-25 tagus-card">
-    <mat-card-content>
-      <app-loading-block [label]="'tenantBranches.detail.loading' | translate" />
-    </mat-card-content>
-  </mat-card>
-} @else if (status() === 'not-found') {
-  <mat-card class="mb-25 tagus-card">
-    <mat-card-content>
-      <app-not-found-state
-        [title]="'tenantBranches.detail.notFound.title' | translate"
-        [description]="'tenantBranches.detail.notFound.description' | translate"
-        [actionLabel]="'tenantBranches.actions.backToList' | translate"
-        (action)="backToList()"
-      />
-    </mat-card-content>
-  </mat-card>
-} @else if (status() === 'error') {
-  <mat-card class="mb-25 tagus-card">
-    <mat-card-content>
-      <app-error-state
-        [title]="'tenantBranches.detail.error.title' | translate"
-        [message]="errorMessage() | translate"
-        [retryLabel]="'actions.retry' | translate"
-        (retry)="reload()"
-      />
-    </mat-card-content>
-  </mat-card>
-} @else if (branch(); as currentBranch) {
-  <mat-card class="mb-25 tagus-card branch-detail__hero">
-    <mat-card-content>
-      <div class="branch-detail__identity">
-        <div class="branch-detail__headline">
-          <h4 class="fw-semibold mb-0">{{ currentBranch.name }}</h4>
-          <p class="muted-color branch-detail__slug mb-0">{{ currentBranch.slug }}</p>
-        </div>
+<app-detail-page
+  [status]="status()"
+  [refreshing]="refreshing()"
+  [loadingLabel]="'tenantBranches.detail.loading' | translate"
+  [notFoundTitle]="'tenantBranches.detail.notFound.title' | translate"
+  [notFoundDescription]="'tenantBranches.detail.notFound.description' | translate"
+  [notFoundActionLabel]="'tenantBranches.actions.backToList' | translate"
+  [errorTitle]="'tenantBranches.detail.error.title' | translate"
+  [errorMessage]="errorMessage() | translate"
+  [retryLabel]="'actions.retry' | translate"
+  (retry)="reload()"
+  (notFoundAction)="backToList()"
+>
+  @if (branch(); as currentBranch) {
+    <app-detail-header
+      detailPageHeader
+      [title]="currentBranch.name"
+      [subtitle]="currentBranch.slug"
+      icon="ri-map-pin-line"
+    >
+      <ng-container detailHeaderActions>
+        <app-action-button
+          *appHasPermission="branchesUpdatePermission"
+          variant="secondary"
+          icon="ri-pencil-line"
+          [testId]="'edit-branch-' + currentBranch.id"
+          [routerLink]="['/tenant-branches', currentBranch.id, 'edit']"
+          [queryParams]="scopeQueryParams()"
+        >
+          {{ 'tenantBranches.actions.edit' | translate }}
+        </app-action-button>
+        <app-action-button
+          *appHasPermission="branchesDestroyPermission"
+          variant="danger"
+          icon="ri-delete-bin-line"
+          [testId]="'delete-branch-' + currentBranch.id"
+          (clicked)="confirmDelete(currentBranch)"
+        >
+          {{ 'tenantBranches.actions.delete' | translate }}
+        </app-action-button>
+      </ng-container>
+    </app-detail-header>
+  }
 
-        <div class="branch-detail__actions-group">
-          <app-action-button
-            *appHasPermission="branchesUpdatePermission"
-            variant="secondary"
-            icon="ri-pencil-line"
-            [testId]="'edit-branch-' + currentBranch.id"
-            [routerLink]="['/tenant-branches', currentBranch.id, 'edit']"
-          >
-            {{ 'tenantBranches.actions.edit' | translate }}
-          </app-action-button>
-
-          <app-action-button
-            *appHasPermission="branchesDestroyPermission"
-            variant="danger"
-            icon="ri-delete-bin-line"
-            [testId]="'delete-branch-' + currentBranch.id"
-            (clicked)="confirmDelete(currentBranch)"
-          >
-            {{ 'tenantBranches.actions.delete' | translate }}
-          </app-action-button>
-        </div>
-      </div>
-    </mat-card-content>
-  </mat-card>
-
-  <div class="branch-detail__grid">
-    <div class="branch-detail__grid-item">
-      <mat-card class="mb-25 tagus-card">
-        <mat-card-header class="border-bottom">
-          <h5 class="mb-0">{{ 'tenantBranches.detail.owningTenant' | translate }}</h5>
-        </mat-card-header>
-        <mat-card-content>
+  @if (branch(); as currentBranch) {
+    <div class="branch-detail__grid">
+      <div class="branch-detail__grid-item">
+        <app-info-card [title]="'tenantBranches.detail.owningTenant' | translate">
           <app-user-info
             [name]="currentBranch.tenant.name"
             [imageUrl]="currentBranch.tenant.image_url"
             [subtitle]="currentBranch.tenant.slug"
           />
-        </mat-card-content>
-      </mat-card>
-    </div>
+        </app-info-card>
+      </div>
 
-    <div class="branch-detail__grid-item">
-      <mat-card class="mb-25 tagus-card">
-        <mat-card-header class="border-bottom">
-          <h5 class="mb-0">{{ 'tenantBranches.detail.address' | translate }}</h5>
-        </mat-card-header>
-        <mat-card-content>
-          @if (branch()?.address; as branchAddress) {
-            <dl class="tagus-dl">
+      <div class="branch-detail__grid-item">
+        <app-info-card [title]="'tenantBranches.detail.address' | translate">
+          @if (currentBranch.address; as branchAddress) {
+            <ng-container infoCardRow>
               @for (localized of localizedAddresses(); track localized.locale) {
                 <div>
                   <dt class="fw-semibold">
@@ -91,8 +65,6 @@
                   </dt>
                   <dd class="gray-color">
                     @if (localized.label; as addressLabel) {
-                      <!-- Own line: run together with the street text this read
-                           as one string ("Flagship Store12 Teseen Street"). -->
                       <span class="branch-detail__address-label">
                         <bdi dir="auto">{{ addressLabel }}</bdi>
                       </span>
@@ -107,16 +79,16 @@
                   <dt class="fw-semibold">
                     {{ 'tenantBranches.detail.fields.address' | translate }}
                   </dt>
-                  <dd class="gray-color">{{ 'tenantBranches.detail.emptyValue' | translate }}</dd>
+                  <dd class="gray-color">
+                    {{ 'tenantBranches.detail.emptyValue' | translate }}
+                  </dd>
                 </div>
               }
 
               <div>
                 <dt class="fw-semibold">{{ 'tenantBranches.detail.coordinates' | translate }}</dt>
                 <dd class="gray-color" data-testid="branch-coordinates">
-                  <bdi dir="ltr"
-                    >{{ branchAddress.latitude }}, {{ branchAddress.longitude }}</bdi
-                  >
+                  <bdi dir="ltr">{{ branchAddress.latitude }}, {{ branchAddress.longitude }}</bdi>
                   @if (branchAddress.latitude !== null && branchAddress.longitude !== null) {
                     <app-location-map
                       class="branch-detail__map"
@@ -154,23 +126,19 @@
                   <dd class="gray-color">{{ postalCode }}</dd>
                 </div>
               }
-            </dl>
-          } @else {
+            </ng-container>
+          }
+          @if (!currentBranch.address) {
             <p class="gray-color mb-0" data-testid="branch-address-missing">
               {{ 'tenantBranches.detail.noAddress' | translate }}
             </p>
           }
-        </mat-card-content>
-      </mat-card>
-    </div>
+        </app-info-card>
+      </div>
 
-    <div class="branch-detail__grid-item">
-      <mat-card class="mb-25 tagus-card">
-        <mat-card-header class="border-bottom">
-          <h5 class="mb-0">{{ 'tenantBranches.detail.names' | translate }}</h5>
-        </mat-card-header>
-        <mat-card-content>
-          <dl class="tagus-dl">
+      <div class="branch-detail__grid-item">
+        <app-info-card [title]="'tenantBranches.detail.names' | translate">
+          <ng-container infoCardRow>
             @for (entry of currentBranch.translations | keyvalue; track entry.key) {
               <div>
                 <dt class="fw-semibold">
@@ -187,26 +155,20 @@
               <dt class="fw-semibold">{{ 'tenantBranches.detail.fields.slug' | translate }}</dt>
               <dd class="gray-color">{{ currentBranch.slug }}</dd>
             </div>
-          </dl>
-        </mat-card-content>
-      </mat-card>
-    </div>
+          </ng-container>
+        </app-info-card>
+      </div>
 
-    <div class="branch-detail__grid-item">
-      <mat-card class="mb-25 tagus-card">
-        <mat-card-header class="border-bottom">
-          <h5 class="mb-0">{{ 'tenantBranches.detail.audit' | translate }}</h5>
-        </mat-card-header>
-        <mat-card-content>
-          <dl class="tagus-dl">
+      <div class="branch-detail__grid-item">
+        <app-info-card [title]="'tenantBranches.detail.audit' | translate">
+          <ng-container infoCardRow>
             <div>
               <dt class="fw-semibold">
                 {{ 'tenantBranches.detail.fields.createdBy' | translate }}
               </dt>
               <dd class="gray-color">
                 {{
-                  currentBranch.created_by?.name ??
-                    ('tenantBranches.detail.emptyValue' | translate)
+                  currentBranch.created_by?.name ?? ('tenantBranches.detail.emptyValue' | translate)
                 }}
               </dd>
             </div>
@@ -216,14 +178,13 @@
               </dt>
               <dd class="gray-color">
                 {{
-                  currentBranch.updated_by?.name ??
-                    ('tenantBranches.detail.emptyValue' | translate)
+                  currentBranch.updated_by?.name ?? ('tenantBranches.detail.emptyValue' | translate)
                 }}
               </dd>
             </div>
-          </dl>
-        </mat-card-content>
-      </mat-card>
+          </ng-container>
+        </app-info-card>
+      </div>
     </div>
-  </div>
-}
+  }
+</app-detail-page>

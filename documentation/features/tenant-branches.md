@@ -91,6 +91,11 @@ session (project-wide convention, consistent with admins.md/roles.md).
 | `/tenant-branches/:id/edit`    | Edit form           | `tenant-branches.update` | `unsavedChangesGuard`    |
 | Tenant detail Branches tab     | Tenant-scoped list  | `tenant-branches.show`   | consumes `/tenant/{tenantId}` and opens `/tenant-branches/new?tenantId={id}` |
 
+The tenant-detail tab lazily mounts the same canonical branch list as `/tenant-branches`, fixed
+to its parent tenant. It therefore retains id, identity/address columns, search, server paging,
+states, row actions, and create CTA while removing only the redundant tenant filter/column and
+bulk controls. Create/detail/edit/back navigation preserves the tenant context.
+
 ## Models
 
 `TenantBranch` (detail/list — identical shape, see Constraint 3), `BranchAddress` (nested

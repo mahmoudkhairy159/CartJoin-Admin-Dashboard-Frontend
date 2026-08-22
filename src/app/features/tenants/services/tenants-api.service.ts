@@ -1,12 +1,11 @@
 import { HttpContext } from '@angular/common/http';
 import { Injectable } from '@angular/core';
-import { Observable, throwError } from 'rxjs';
+import { Observable } from 'rxjs';
 
 import { ApiClient } from '@core/api/api-client.service';
 import { CrudApiService } from '@core/api/crud-api.service';
 import { QueryParamValue, toQueryParams } from '@core/api/query-params.util';
 import { isFormData, toRequestBody } from '@core/api/request-body.util';
-import { ApiError } from '@core/models/api-error.model';
 import { Paginated } from '@core/models/paginated.model';
 import { TenantOwnersPayload } from '@domain/models/tenant-admin.model';
 import { Tenant, TenantListItem } from '@domain/models/tenant.model';
@@ -36,9 +35,7 @@ export class TenantsApiService extends CrudApiService<Tenant, number, TenantList
     });
   }
 
-  override list(
-    query: TenantListQuery = {},
-  ): Observable<Paginated<TenantListItem> | undefined> {
+  override list(query: TenantListQuery = {}): Observable<Paginated<TenantListItem> | undefined> {
     return this.api.get<Paginated<TenantListItem>>(this.resourcePath, {
       params: toQueryParams(toTenantQueryRecord(query)),
     });
@@ -90,41 +87,21 @@ export class TenantsApiService extends CrudApiService<Tenant, number, TenantList
     return super.startExport(toTenantQueryRecord(filters));
   }
 
-  /**
-   * Blind overwrite of the tenant's trading week. Action-before-id path
-   * (R-107) — `CrudApiService` has no shape for it, so the path is written out.
-   */
-  updateWorkingHours(
-    id: number,
-    payload: UpdateWorkingHoursPayload,
-  ): Observable<undefined> {
+  /** Replace-all trading week using the action-before-id route (R-107). */
+  updateWorkingHours(id: number, payload: UpdateWorkingHoursPayload): Observable<undefined> {
     return this.api.put<undefined>(
       `${this.resourcePath}/update-working-hours/${id}`,
       payload,
     ) as Observable<undefined>;
   }
 
-  /**
-   * Blind overwrite of the tenant's owner set. Empty `owner_ids` never reaches
-   * the wire (B-003) — rejected here before dispatch.
-   */
+  /** Replace-all owner set; the backend accepts an empty array. */
   updateOwners(id: number, payload: TenantOwnersPayload): Observable<undefined> {
-    if (!payload.owner_ids.length) {
-      return throwError(() => emptyOwnersApiError());
-    }
     return this.api.put<undefined>(
       `${this.resourcePath}/update-owners/${id}`,
       payload,
     ) as Observable<undefined>;
   }
-}
-
-function emptyOwnersApiError(): ApiError {
-  return {
-    statusCode: 422,
-    message: 'tenants.owners.emptyBlocked',
-    errors: { owner_ids: ['tenants.owners.emptyBlocked'] },
-  };
 }
 
 /**

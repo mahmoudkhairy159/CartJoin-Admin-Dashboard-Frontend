@@ -15,6 +15,10 @@ description: "Task list for Tenancy — Branches, Trading Hours & Owners"
 
 ## Format: `[ID] [P?] [Story] Description`
 
+> **2026-08-22 correction:** Completed tasks below originally encoded D-003's blind-editor premise.
+> Tenant show now returns `working_hours` and `owners`, and `owner_ids: []` is valid. The task record
+> is amended in place so it describes the current implementation rather than reintroducing the old defect.
+
 - **[P]**: Can run in parallel (different files, no dependencies)
 - **[Story]**: US1–US7, matching spec.md
 - File paths are exact and relative to the repository root
@@ -25,7 +29,7 @@ Four verified constraints shape many tasks below. Re-deriving or "fixing" them i
 
 - **B-001** — Branch `phone`, `email`, `created_at`, `updated_at` are `null` on **both** list and detail. Never render them as columns or detail fields.
 - **B-002** — The platform's "slots required when open" check never fires. The client must enforce it.
-- **B-003** — `owner_ids` must be non-empty. "Remove all owners" is impossible.
+- **B-003 (corrected)** — `owner_ids` is a required array but may be empty; removing all owners is valid.
 - **B-004** — `createdBetween`, `createdBy`, `updatedBy` are accepted and silently discarded. Never build, parse or send them.
 
 ---
@@ -35,7 +39,7 @@ Four verified constraints shape many tasks below. Re-deriving or "fixing" them i
 **Purpose**: Typed foundations every later phase imports. No behaviour yet.
 
 - [X] T001 [P] Create `src/app/domain/models/tenant-branch.model.ts` with `TenantBranch`, `TenantBranchListItem`, `TenantBranchTranslation`, `BranchOwningTenant` and `BranchAddress` per [data-model.md](./data-model.md). Both `TenantBranch` and `TenantBranchListItem` MUST omit `phone`, `email`, `created_at` and `updated_at` entirely (**B-001**). `BranchAddress` MUST mark `type`, `label`, `phone`, `city_id`, `state_id`, `country_id` and `postal_code` as read-only display fields.
-- [X] T002 [P] Create `src/app/domain/models/working-hours.model.ts` with `WorkingDay` and `WorkingSlot` write types only. Declare **no** read/response type — the platform never returns trading hours (**D-003**), and a read type would invite a component to consume it.
+- [X] T002 [P] Create `src/app/domain/models/working-hours.model.ts` with distinct stored `WorkingHour`/`WorkingHourSlot` read types and `WorkingDay`/`WorkingSlot` replace-all write types.
 - [X] T003 [P] Create `src/app/domain/models/tenant-admin.model.ts` with a minimal `TenantAdminOption` (`id`, `name`, `email`, `image_url`). Add a file-header comment stating that feature 005 **extends** this model rather than replacing it (**OPEN-13**).
 - [X] T004 [P] Create `src/app/features/tenant-branches/tenant-branches.permissions.ts` exporting `TENANT_BRANCH_PERMISSIONS` with `show`, `create`, `update`, `destroy`, `export`, `import`, typed `as const satisfies Record<string, PermissionKey>`. Mirror `src/app/features/tenants/tenants.permissions.ts`.
 - [X] T005 [P] Create `src/app/features/tenant-branches/models/tenant-branch-filters.model.ts` with `TenantBranchListQuery` and a `FilterSpec` for exactly `search` and `tenantId`. Do **not** declare `createdBetween`, `createdBy` or `updatedBy` (**B-004**) and do not declare `sort` (**A-001**).
@@ -156,11 +160,11 @@ Four verified constraints shape many tasks below. Re-deriving or "fixing" them i
 
 **Goal**: An operator can write a tenant's full seven-day trading week, warned that it replaces rather than amends.
 
-**Independent Test**: Open the editor, confirm the warning appears before any entry and nothing is pre-filled, mark days open with ranges and others closed, save, and confirm all seven days are submitted.
+**Independent Test**: Open configured and never-configured tenants, verify prefill/gap-fill and the explanatory empty state, edit, save, and confirm all seven days are submitted.
 
 ### Tests for User Story 4 ⚠️
 
-- [X] T037 [P] [US4] Write `src/app/shared/components/working-hours-editor/working-hours-editor.component.spec.ts` covering: all seven days rendered from the generated `WeekDay` enum with names from i18n (FR-034); nothing pre-filled; an open day with no slot **blocking save** (**B-002** — the platform will not catch this); a range whose start is not before its end blocked before submission; a day marked closed clearing and hiding its slots; times emitted as `HH:mm` with no seconds. Tests MUST fail.
+- [X] T037 [P] [US4] Cover all seven generated weekdays, populated prefill, API-order independence, missing-day closed gap fill, never-configured fallback, open-without-slot validation (**B-002**), invalid ranges, closed-day clearing, and `HH:mm` normalization.
 - [X] T038 [P] [US4] Extend `src/app/features/tenants/services/tenants-api.service.spec.ts`: `updateWorkingHours` issues **`PUT`** to **`tenants/update-working-hours/{id}`** and **not** `tenants/{id}/update-working-hours` (**R-107**), and always submits all seven days. Tests MUST fail.
 
 ### Implementation for User Story 4
@@ -170,30 +174,30 @@ Four verified constraints shape many tasks below. Re-deriving or "fixing" them i
 - [X] T041 [US4] Implement `src/app/features/tenants/pages/tenant-working-hours/tenant-working-hours.component.ts` hosting the editor, gated on `tenants.update`, reached from the tenant detail screen. It MUST render the replace-not-amend notice **before any data entry** (FR-033) and require an explicit confirmation on save (FR-040). Report unsaved changes for `unsavedChangesGuard`.
 - [X] T042 [US4] Add the route for the working-hours editor to `src/app/features/tenants/tenants.routes.ts` with `permissionGuard` on `tenants.update` and `unsavedChangesGuard`, plus its i18n keys in `public/i18n/{en,ar}.json`.
 
-**Checkpoint**: Trading hours can be written, with the blind-overwrite hazard mitigated by notice and confirmation.
+**Checkpoint**: Trading hours pre-fill from show and can be replaced with notice and confirmation.
 
 ---
 
 ## Phase 8: User Story 5 — Assign a tenant's owners (Priority: P2)
 
-**Goal**: An operator can replace a tenant's owner set, warned that it replaces rather than amends and blocked from emptying it.
+**Goal**: An operator can replace a pre-filled tenant owner set, including removing the last owner.
 
-**Independent Test**: Open the editor for a tenant with administrators, confirm nothing is pre-selected and the warning shows, confirm an empty selection is blocked, select two and save.
+**Independent Test**: Confirm current owners are pre-selected by name/email, add and remove owners, save an empty replacement, and verify the zero-owner state.
 
 ### Tests for User Story 5 ⚠️
 
 - [X] T043 [P] [US5] Write `src/app/features/tenant-admins/services/tenant-admins-api.service.spec.ts` asserting `listByTenant` addresses `tenant-admins/tenant/{tenantId}` (**R-106**, literal segment before the identifier). Tests MUST fail.
-- [X] T044 [P] [US5] Write `src/app/features/tenants/pages/tenant-owners/tenant-owners.component.spec.ts` covering: candidates sourced only from the tenant's own administrators; **nothing pre-selected** (FR-042); the replace-not-amend notice before any selection; **an empty selection blocked before submission with no request sent** (**B-003**); the no-administrators state; the **cannot-view-administrators** state for an operator lacking `tenant-admins.show` (**R-103**); success not claiming to show the resulting set (FR-046). Tests MUST fail.
-- [X] T045 [P] [US5] Extend `tenants-api.service.spec.ts`: `updateOwners` issues **`PUT`** to **`tenants/update-owners/{id}`** and **not** `tenants/{id}/update-owners` (**R-107**), and an empty `owner_ids` array never reaches the wire (**B-003**). Tests MUST fail.
+- [X] T044 [P] [US5] Cover tenant-scoped candidates, current-owner name/email preselection, zero-owner state, removal of the last owner, no-administrators/cannot-view-candidates states, and replacement confirmation.
+- [X] T045 [P] [US5] Assert `updateOwners` issues **`PUT`** to **`tenants/update-owners/{id}`** and sends an empty array when removing every owner.
 
 ### Implementation for User Story 5
 
 - [X] T046 [P] [US5] Create `src/app/features/tenant-admins/services/tenant-admins-api.service.ts` exposing **only** `listByTenant(tenantId, query)`. Add a file-header comment stating that feature 005 **extends** this service with full CRUD rather than creating a second one (**OPEN-13**). T043 must now pass.
-- [X] T047 [US5] Add `updateOwners(id, payload)` to `src/app/features/tenants/services/tenants-api.service.ts` with the hand-written path `tenants/update-owners/{id}`, rejecting an empty `owner_ids` before dispatch. T045 must now pass.
-- [X] T048 [US5] Implement `src/app/features/tenants/pages/tenant-owners/tenant-owners.component.ts` using an autocomplete plus chips (`ui-kit/autocomplete`, `ui-kit/chips`) for the selection, gated on `tenants.update`. Render the replace-not-amend notice before any selection, block an empty selection with an explanatory message, and render distinct unavailable states for "tenant has no administrators" and "you cannot view this tenant's administrators". Require an explicit confirmation on save (FR-047). T044 must now pass.
+- [X] T047 [US5] Add `updateOwners(id, payload)` with the hand-written path `tenants/update-owners/{id}`, including valid empty arrays.
+- [X] T048 [US5] Implement name/email owner chips pre-filled from tenant show plus a tenant-scoped autocomplete for additions, zero-owner/no-candidates/cannot-view-candidates states, removals, replace-all notice, and confirmation.
 - [X] T049 [US5] Add the route for the owners editor to `src/app/features/tenants/tenants.routes.ts` with `permissionGuard` on `tenants.update` and `unsavedChangesGuard`, plus its i18n keys in `public/i18n/{en,ar}.json`.
 
-**Checkpoint**: All of decision **D-003**'s scope is delivered, hazard-mitigated.
+**Checkpoint**: Corrected **D-003** delivers visible current state with unchanged replace-all semantics.
 
 ---
 
@@ -226,8 +230,8 @@ Four verified constraints shape many tasks below. Re-deriving or "fixing" them i
 - [X] T058 [P] Confirm every subscription, poll and timer introduced by this feature has explicit teardown (FR-064, Principle IV).
 - [X] T059 [P] Confirm no request from this feature carries an `X-Tenant-ID` header, and that owning-tenant scope always comes from a typed route parameter or explicit selection — never from a display label (FR-063, SC-015, Principle V).
 - [X] T060 [P] Update `documentation/features/tenant-branches.md` to record **B-001** (no phone/email/timestamps on list **or** detail) and **B-004** (three filters accepted but discarded). The existing doc predates both findings.
-- [X] T061 [P] Update `documentation/features/tenants.md` to record that the working-hours and owners editors now exist, that they are blind by decision **D-003**, and that the owner set cannot be emptied (**B-003**).
-- [X] T062 File the backend follow-ups: **OPEN-6** (select the branch columns or stop emitting them), **OPEN-7** (read path for trading hours and owners), **OPEN-8** (the inert slots-required check), **OPEN-14** (implement or remove the three discarded filters).
+- [X] T061 [P] Update `documentation/features/tenants.md` with corrected D-003 prefill behavior and valid zero-owner handling.
+- [X] T062 Record **OPEN-7** resolved by eager loading; retain OPEN-6, OPEN-8, and OPEN-14.
 - [X] T063 Confirm the deferred and excluded scope is genuinely absent: no `toggle-is-active` call for branches (**R-105**), no `createdBetween`/`createdBy`/`updatedBy` param constructed anywhere (**B-004**), and no editable control bound to a read-only address field (**A-006**).
 - [X] T064 Run `npm test`, `npm run build` and `npm run gen:types:check`. All three must pass; `gen:types:check` should be a no-op.
 - [X] T065 Walk [quickstart.md](./quickstart.md) end to end, including its section 9 regression pass, and tick its definition-of-done list.

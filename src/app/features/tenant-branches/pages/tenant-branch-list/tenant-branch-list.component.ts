@@ -1,15 +1,18 @@
 import {
   ChangeDetectionStrategy,
   Component,
+  DestroyRef,
+  OnInit,
   Signal,
   computed,
   inject,
+  input,
 } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
 import { MatDialog } from '@angular/material/dialog';
 import { MatDividerModule } from '@angular/material/divider';
 import { MatMenuModule } from '@angular/material/menu';
-import { Router, RouterLink } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
 
 import { HasPermissionDirective } from '@core/authorization/has-permission.directive';
@@ -83,19 +86,26 @@ import { exportButtonApi, importDialogApi } from '@shared/utils/crud-adapters';
   templateUrl: './tenant-branch-list.component.html',
   styleUrl: './tenant-branch-list.component.scss',
 })
-export class TenantBranchListComponent {
+export class TenantBranchListComponent implements OnInit {
   private readonly branchesApi = inject(TenantBranchesApiService);
   private readonly tenantsApi = inject(TenantsApiService);
   private readonly router = inject(Router);
+  private readonly route = inject(ActivatedRoute);
+  private readonly destroyRef = inject(DestroyRef);
   private readonly dialog = inject(MatDialog);
   private readonly i18n = inject(I18nService);
   private readonly permissions = inject(PermissionService);
   private readonly session = inject(SessionStore);
   private readonly actions = createTenantBranchActions(this.branchesApi);
 
-  private readonly list = new ListPageController<TenantBranchListItem, TenantBranchFilters>({
-    fetch: (query) => this.branchesApi.list(query),
-    filters: TENANT_BRANCH_FILTER_SPEC,
+  private list!: ListPageController<TenantBranchListItem, TenantBranchFilters>;
+
+  /** Fixed by tenant-detail; null keeps the cross-tenant routed list. */
+  readonly scopedTenantId = input<number | null>(null);
+  readonly isScoped = computed(() => this.scopedTenantId() !== null);
+  readonly scopeQueryParams = computed(() => {
+    const tenantId = this.scopedTenantId();
+    return tenantId ? { tenantId } : null;
   });
 
   readonly branchesShowPermission = TENANT_BRANCH_PERMISSIONS.show;
@@ -114,26 +124,44 @@ export class TenantBranchListComponent {
     fileValidator: validateTenantBranchImportFile,
   };
 
-  readonly query = this.list.query;
-  readonly status = this.list.status;
-  readonly page = this.list.page;
-  readonly errorMessage = this.list.errorMessage;
-
-  readonly filterQuery: Signal<FilterBarQuery> = this.list.filterQuery;
-  readonly isFiltered = this.list.isFiltered;
+  get query() { return this.list.query; }
+  get status() { return this.list.status; }
+  get page() { return this.list.page; }
+  get errorMessage() { return this.list.errorMessage; }
+  get filterQuery(): Signal<FilterBarQuery> { return this.list.filterQuery; }
+  readonly isFiltered = computed(() =>
+    this.isScoped() ? Boolean(this.query().search) : this.list.isFiltered(),
+  );
   readonly emptyActionLabel = computed(() =>
     this.permissions.has(this.session.admin()?.role, this.branchesCreatePermission)
       ? this.i18n.instant('tenantBranches.actions.create')
       : null,
   );
   readonly filterDefinitions = translatedComputed<readonly FilterDefinition[]>(() =>
-    buildTenantBranchFilterDefinitions(this.i18n, (query) =>
-      this.tenantsApi.listDropdown(query.search),
-    ),
+    this.isScoped()
+      ? []
+      : buildTenantBranchFilterDefinitions(this.i18n, (query) =>
+          this.tenantsApi.listDropdown(query.search),
+        ),
   );
   readonly columns = translatedComputed<readonly DataTableColumn<TenantBranchListItem>[]>(() =>
-    buildTenantBranchColumns(this.i18n),
+    buildTenantBranchColumns(this.i18n, { includeTenant: !this.isScoped() }),
   );
+
+  ngOnInit(): void {
+    this.list = new ListPageController<TenantBranchListItem, TenantBranchFilters>(
+      {
+        fetch: (query) => {
+          const tenantId = this.scopedTenantId();
+          return tenantId
+            ? this.branchesApi.listByTenant(tenantId, query)
+            : this.branchesApi.list(query);
+        },
+        filters: TENANT_BRANCH_FILTER_SPEC,
+      },
+      { route: this.route, router: this.router, destroyRef: this.destroyRef },
+    );
+  }
 
   applyFilters(query: FilterBarQuery): void {
     this.list.applyFilters(query);
@@ -148,7 +176,9 @@ export class TenantBranchListComponent {
   }
 
   goToCreate(): void {
-    void this.router.navigate(['/tenant-branches/new']);
+    void this.router.navigate(['/tenant-branches/new'], {
+      queryParams: { tenantId: this.scopedTenantId() },
+    });
   }
 
   openImportDialog(): void {
