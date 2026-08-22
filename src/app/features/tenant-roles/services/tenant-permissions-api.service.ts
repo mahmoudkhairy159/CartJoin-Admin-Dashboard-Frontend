@@ -42,11 +42,24 @@ export class TenantPermissionsApiService {
   }
 }
 
+/**
+ * The catalogue is merged from every module's `config/tenant_acl.php`, so one
+ * module shipping the wrong shape used to take the whole tenant-role form
+ * down: `Inventory` grouped bare key strings under sub-headings instead of
+ * `{ name, sort, permissions }`, and `.map()` on the missing array threw
+ * before anything rendered.
+ *
+ * That config is fixed, but one malformed module must not be able to
+ * white-screen role editing again — a group with no usable permission list is
+ * skipped, and a missing `sort` sorts last rather than poisoning every
+ * comparison with `NaN`.
+ */
 function toPermissionGroupViews(
   catalogue: TenantPermissionCatalogue,
 ): readonly PermissionGroupView[] {
-  return Object.entries(catalogue)
-    .sort(([, left], [, right]) => left.sort - right.sort)
+  return Object.entries(catalogue ?? {})
+    .filter(([, group]) => Array.isArray(group?.permissions))
+    .sort(([, left], [, right]) => sortWeight(left) - sortWeight(right))
     .map(([slug, group]) => ({
       slug,
       label: displayGroupLabel(slug, group),
@@ -55,6 +68,10 @@ function toPermissionGroupViews(
         label: displayPermissionLabel(permission),
       })),
     }));
+}
+
+function sortWeight(group: TenantPermissionGroup): number {
+  return Number.isFinite(group?.sort) ? group.sort : Number.MAX_SAFE_INTEGER;
 }
 
 function displayGroupLabel(slug: string, group: TenantPermissionGroup): string {
