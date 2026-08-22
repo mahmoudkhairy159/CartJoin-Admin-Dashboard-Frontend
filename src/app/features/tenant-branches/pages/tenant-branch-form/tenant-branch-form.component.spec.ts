@@ -5,6 +5,7 @@ import { ActivatedRoute, convertToParamMap, provideRouter } from '@angular/route
 import { BehaviorSubject, of, throwError } from 'rxjs';
 
 import { ApiError } from '@core/models/api-error.model';
+import { BranchAddressType } from '@domain/enums/branch-address-type';
 import { TenantsApiService } from '@features/tenants/services/tenants-api.service';
 import { provideTranslateStub } from '../../../../../testing/translate.stub';
 import { TenantBranchesApiService } from '../../services/tenant-branches-api.service';
@@ -121,14 +122,17 @@ describe('TenantBranchFormComponent', () => {
 
     // The map cannot produce an out-of-range point; the no-key manual
     // fallback can, so the pair is range-checked as one value.
-    component.form.controls.location.setValue({ latitude: 90, longitude: -180 });
-    expect(component.form.controls.location.valid).toBe(true);
+    component.form.controls.address.controls.location.setValue({ latitude: 90, longitude: -180 });
+    expect(component.form.controls.address.controls.location.valid).toBe(true);
 
-    component.form.controls.location.setValue({ latitude: 90.1, longitude: -180.1 });
-    component.form.controls.location.markAsTouched();
+    component.form.controls.address.controls.location.setValue({
+      latitude: 90.1,
+      longitude: -180.1,
+    });
+    component.form.controls.address.controls.location.markAsTouched();
     component.submit();
 
-    expect(component.form.controls.location.hasError('latLngRange')).toBe(true);
+    expect(component.form.controls.address.controls.location.hasError('latLngRange')).toBe(true);
     expect(branchesApi.create).not.toHaveBeenCalled();
   });
 
@@ -162,10 +166,15 @@ describe('TenantBranchFormComponent', () => {
     const value = fixture.componentInstance.form.getRawValue();
     expect(value.en.name).toBe('Downtown Store');
     expect(value.ar.name).toBe('متجر وسط المدينة');
-    expect(value.en.address).toBe('12 Main St');
-    expect(value.ar.address).toBe('شارع رئيسي');
-    expect(value.en.label).toBe('Main Store');
-    expect(value.location).toEqual({ latitude: 30.0444, longitude: 31.2357 });
+    expect(value.address.en.address).toBe('12 Main St');
+    expect(value.address.ar.address).toBe('شارع رئيسي');
+    expect(value.address.type).toBe(BranchAddressType.WAREHOUSE);
+    expect(value.address.phone).toBe('+2025550100');
+    expect(value.address.postal_code).toBe('11511');
+    expect(value.address.country_id).toBe(1);
+    expect(value.address.state_id).toBe(2);
+    expect(value.address.city_id).toBe(3);
+    expect(value.address.location).toEqual({ latitude: 30.0444, longitude: 31.2357 });
   });
 
   it('reads translations from the locale-keyed map, not a list', () => {
@@ -245,8 +254,14 @@ describe('TenantBranchFormComponent', () => {
         en: { name: 'Downtown Store' },
         ar: { name: 'متجر وسط المدينة' },
         address: {
-          en: { address: '12 Main St', label: 'Main Store' },
-          ar: { address: 'شارع رئيسي', label: null },
+          en: { address: '12 Main St' },
+          ar: { address: 'شارع رئيسي' },
+          type: BranchAddressType.WAREHOUSE,
+          phone: '+2025550100',
+          country_id: 1,
+          state_id: 2,
+          city_id: 3,
+          postal_code: '11511',
           latitude: 30.0444,
           longitude: 31.2357,
         },
@@ -268,10 +283,10 @@ describe('TenantBranchFormComponent', () => {
     });
 
     const value = component.form.getRawValue();
-    expect(value.en.address).toBe('7 Haret Abou Qedra, Abdeen, Cairo');
-    expect(value.ar.address).toBe('حارة أبو قدرة، عابدين، القاهرة');
+    expect(value.address.en.address).toBe('7 Haret Abou Qedra, Abdeen, Cairo');
+    expect(value.address.ar.address).toBe('حارة أبو قدرة، عابدين، القاهرة');
     // Marked dirty so the operator sees it as an edit they can still change.
-    expect(component.form.get('en.address')?.dirty).toBe(true);
+    expect(component.form.get('address.en.address')?.dirty).toBe(true);
   });
 
   it('leaves a locale address untouched when geocoding could not resolve it', () => {
@@ -283,8 +298,8 @@ describe('TenantBranchFormComponent', () => {
     component.applyGeocodedAddresses({ en: 'Somewhere else' });
 
     const value = component.form.getRawValue();
-    expect(value.en.address).toBe('Somewhere else');
-    expect(value.ar.address).toBe('شارع رئيسي');
+    expect(value.address.en.address).toBe('Somewhere else');
+    expect(value.address.ar.address).toBe('شارع رئيسي');
   });
 
   it('maps a per-locale duplicate-name 422 onto the correct locale field', () => {
@@ -306,6 +321,32 @@ describe('TenantBranchFormComponent', () => {
     const form = fixture.componentInstance.form;
     expect(form.get('en.name')?.getError('api')).toBe('The en.name has already been taken.');
     expect(form.get('ar.name')?.getError('api')).toBe('The ar.name has already been taken.');
+  });
+
+  it('maps nested address validation errors to metadata and location controls', () => {
+    branchesApi.create.mockReturnValueOnce(
+      throwError((): ApiError => ({
+        statusCode: 422,
+        message: 'Invalid',
+        errors: {
+          'address.city_id': ['Choose a city from the selected state.'],
+          'address.latitude': ['The latitude must be between -90 and 90.'],
+        },
+      })),
+    );
+    fixture = TestBed.createComponent(TenantBranchFormComponent);
+    fixture.detectChanges();
+    fillValidCreate(fixture.componentInstance);
+
+    fixture.componentInstance.submit();
+
+    const address = fixture.componentInstance.form.controls.address;
+    expect(address.controls.city_id.getError('api')).toBe(
+      'Choose a city from the selected state.',
+    );
+    expect(address.controls.location.getError('api')).toBe(
+      'The latitude must be between -90 and 90.',
+    );
   });
 
   it('reports unsaved changes only while the form is dirty', () => {
@@ -337,14 +378,20 @@ function fillValidCreate(
   options: { tenantId?: number } = {},
 ): void {
   component.form.patchValue({
-    en: { name: 'Downtown Store', address: '12 Main St', label: 'Main Store' },
-    ar: {
-      name: 'متجر وسط المدينة',
-      address: 'شارع رئيسي',
-      label: '',
+    en: { name: 'Downtown Store' },
+    ar: { name: 'متجر وسط المدينة' },
+    address: {
+      en: { address: '12 Main St' },
+      ar: { address: 'شارع رئيسي' },
+      type: BranchAddressType.WAREHOUSE,
+      phone: '+2025550100',
+      country_id: 1,
+      state_id: 2,
+      city_id: 3,
+      postal_code: '11511',
+      location: { latitude: 30.0444, longitude: 31.2357 },
     },
     tenant_id: options.tenantId ?? 7,
-    location: { latitude: 30.0444, longitude: 31.2357 },
     phone: '+201234567890',
     email: 'downtown@acme.com',
   });
@@ -352,13 +399,19 @@ function fillValidCreate(
 
 function fillValidEdit(component: TenantBranchFormComponent): void {
   component.form.patchValue({
-    en: { name: 'Downtown Store', address: '12 Main St', label: 'Main Store' },
-    ar: {
-      name: 'متجر وسط المدينة',
-      address: 'شارع رئيسي',
-      label: '',
+    en: { name: 'Downtown Store' },
+    ar: { name: 'متجر وسط المدينة' },
+    address: {
+      en: { address: '12 Main St' },
+      ar: { address: 'شارع رئيسي' },
+      type: BranchAddressType.WAREHOUSE,
+      phone: '+2025550100',
+      country_id: 1,
+      state_id: 2,
+      city_id: 3,
+      postal_code: '11511',
+      location: { latitude: 30.0444, longitude: 31.2357 },
     },
-    location: { latitude: 30.0444, longitude: 31.2357 },
   });
 }
 
@@ -373,19 +426,22 @@ function branchDetail() {
       tenant_id: 7,
       branch_id: 4,
       address: '12 Main St',
-      label: 'Main Store',
       translations: {
-        en: { address: '12 Main St', label: 'Main Store' },
-        ar: { address: 'شارع رئيسي', label: null },
+        en: { address: '12 Main St' },
+        ar: { address: 'شارع رئيسي' },
       },
       latitude: '30.0444',
       longitude: '31.2357',
-      type: null,
-      phone: null,
-      city_id: null,
-      state_id: null,
-      country_id: null,
-      postal_code: null,
+      type: BranchAddressType.WAREHOUSE,
+      type_label: 'Warehouse',
+      phone: '+2025550100',
+      city_id: 3,
+      state_id: 2,
+      country_id: 1,
+      city: { id: 3, name: 'Cairo' },
+      state: { id: 2, name: 'Cairo Governorate' },
+      country: { id: 1, name: 'Egypt' },
+      postal_code: '11511',
       created_at: '2026-08-01T09:12:44+00:00',
       updated_at: '2026-08-01T09:12:44+00:00',
     },

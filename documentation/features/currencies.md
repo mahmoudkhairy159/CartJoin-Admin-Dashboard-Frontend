@@ -45,7 +45,7 @@ Base: `/api/admin/v1` · Guard: `admin-api` (JWT bearer) · Route source of trut
 | Deactivate        | `POST`   | `/currencies/{id}/deactivate` | `currencies.update`   | `deactivate(id)`        |
 
 - **Activate/deactivate are `POST`, not `PATCH`/`PUT`** (`admin-api.php:24-25`) — unlike Geo's
-  `PATCH …/toggle-is-active` (see `geo-areas.md`) and unlike Tenants/Vendors' `PUT` toggles
+  `PATCH …/toggle-is-active` (see `area.md`) and unlike Tenants/Vendors' `PUT` toggles
   (`frontend-implementation-plan.md:546-547`). They are also **two separate idempotent endpoints,
   not one toggle**: the frontend decides the target state, the server does not flip it
   (`CurrencyRepository.php:46-58`).
@@ -257,7 +257,7 @@ is no request class and no validated field (`CurrencyController.php:144-172`). S
    `shareReplay(1)` for the session. **Invalidate that cache after every one of the five mutations**
    (create, update, delete, activate, deactivate) — the backend does **no** cache busting of its own
    for currencies (there is no `deleteCache` call anywhere in `CurrencyController`/`CurrencyService`,
-   unlike Geo's `CacheKeysType` invalidation described in `geo-areas.md`). The paginated
+   unlike Geo's `CacheKeysType` invalidation described in `area.md`). The paginated
    `GET /currencies` **list is not cacheable** (`frontend-implementation-plan.md:628`).
 10. **Delete is a hard delete and can fail with a 500, not a 409.** `Currency` has no soft deletes
     (`Currency.php:18-23`, no `SoftDeletes`), so `destroy` removes the row. When a foreign-key

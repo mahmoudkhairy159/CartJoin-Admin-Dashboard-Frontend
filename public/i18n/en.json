@@ -141,7 +141,11 @@
     "toggleSidebar": "Toggle sidebar",
     "sections": {
       "main": "Main"
-    }
+    },
+    "geo": "Geography",
+    "countries": "Countries",
+    "states": "States",
+    "cities": "Cities"
   },
   "page": {
     "dashboard": {
@@ -908,9 +912,9 @@
         "updatedBy": "Updated by",
         "address": "Street address",
         "addressType": "Address type",
-        "label": "Label",
         "addressPhone": "Address phone",
-        "postalCode": "Postal code"
+        "postalCode": "Postal code",
+        "geography": "Geography"
       }
     },
     "form": {
@@ -940,7 +944,6 @@
         "blocked": "Blocked",
         "address": "Street address",
         "addressType": "Address type",
-        "addressLabel": "Address label",
         "addressPhone": "Address phone",
         "postalCode": "Postal code"
       },
@@ -1027,10 +1030,9 @@
         "slug": "Slug",
         "updatedBy": "Updated by",
         "addressType": "Address type",
-        "label": "Label",
         "addressPhone": "Address phone",
         "postalCode": "Postal code",
-        "addressLabel": "Address label"
+        "geography": "Geography"
       },
       "loading": "Loading branch…",
       "names": "Names by language",
@@ -1061,8 +1063,16 @@
         "name": "Name",
         "owningTenant": "Owning tenant",
         "phone": "Phone",
-        "addressLabel": "Address label",
+        "addressType": "Address type",
+        "addressPhone": "Address phone",
+        "postalCode": "Postal code",
         "location": "Location"
+      },
+      "addressTypes": {
+        "store": "Store",
+        "warehouse": "Warehouse",
+        "office": "Office",
+        "other": "Other"
       },
       "hints": {
         "writeOnly": "Not shown after save — the platform does not return it. Leave blank to keep the stored value."
@@ -1220,6 +1230,9 @@
         "title": "Dry-run preview"
       },
       "title": "Import administrators"
+    },
+    "empty": {
+      "message": "Nothing matches these filters, so there is no file to download."
     }
   },
   "validation": {
@@ -1277,5 +1290,280 @@
     "period": "AM/PM",
     "now": "Now",
     "clear": "Clear"
+  },
+  "geo": {
+    "actions": {
+      "activate": "Activate",
+      "backToList": "Back to the list",
+      "deactivate": "Deactivate",
+      "delete": "Delete",
+      "edit": "Edit",
+      "save": "Save",
+      "update": "Save changes",
+      "view": "View"
+    },
+    "cascade": {
+      "chooseCountryFirst": "Choose a country first.",
+      "chooseStateFirst": "Choose a state first.",
+      "city": "City",
+      "cityPlaceholder": "Search cities",
+      "country": "Country",
+      "countryPlaceholder": "Search countries",
+      "state": "State",
+      "statePlaceholder": "Search states"
+    },
+    "city": {
+      "actions": {
+        "create": "Add city"
+      },
+      "delete": {
+        "prompt": "Delete {{name}}? This cannot be undone.",
+        "promptCascade": "Delete {{name}}? This cannot be undone.",
+        "promptWithCounts": "Delete {{name}}? This cannot be undone.",
+        "success": "City deleted.",
+        "title": "Delete city"
+      },
+      "detail": {
+        "error": {
+          "title": "Could not load this city"
+        },
+        "loading": "Loading city…",
+        "notFound": {
+          "description": "This city no longer exists, or it never did.",
+          "title": "City not found"
+        },
+        "title": "City"
+      },
+      "filters": {
+        "searchHint": "Searches the name in either language."
+      },
+      "form": {
+        "createTitle": "Add city",
+        "created": "City created.",
+        "editTitle": "Edit city",
+        "error": {
+          "title": "Could not load this city"
+        },
+        "fields": {
+          "name": "Name"
+        },
+        "loading": "Loading city…",
+        "updated": "City updated."
+      },
+      "list": {
+        "actionsFor": "Actions for {{name}}",
+        "empty": {
+          "description": "Add a city to a state so addresses can reference it.",
+          "title": "No cities yet"
+        },
+        "error": {
+          "title": "Could not load cities"
+        },
+        "loading": "Loading cities…",
+        "title": "Cities"
+      },
+      "title": "Cities",
+      "toggle": {
+        "success": "City status updated."
+      },
+      "columns": {
+        "name": "Name"
+      }
+    },
+    "columns": {
+      "actions": "Actions",
+      "country": "Country",
+      "state": "State",
+      "status": "Status"
+    },
+    "country": {
+      "actions": {
+        "create": "Add country"
+      },
+      "delete": {
+        "prompt": "Delete {{name}}? This cannot be undone.",
+        "promptCascade": "Delete {{name}}? Every state and city inside it is deleted too. This cannot be undone.",
+        "promptWithCounts": "Delete {{name}}? This also deletes {{states}} state(s) and {{cities}} city/cities inside it. This cannot be undone.",
+        "success": "Country deleted.",
+        "title": "Delete country"
+      },
+      "detail": {
+        "error": {
+          "title": "Could not load this country"
+        },
+        "loading": "Loading country…",
+        "notFound": {
+          "description": "This country no longer exists, or it never did.",
+          "title": "Country not found"
+        },
+        "title": "Country"
+      },
+      "filters": {
+        "searchHint": "Searches the name in either language, and the country code."
+      },
+      "form": {
+        "createTitle": "Add country",
+        "created": "Country created.",
+        "editTitle": "Edit country",
+        "error": {
+          "title": "Could not load this country"
+        },
+        "fields": {
+          "code": "Country code",
+          "name": "Name",
+          "phoneCode": "Dialling code"
+        },
+        "hints": {
+          "code": "Must be unique across all countries.",
+          "phoneCode": "Include the leading plus sign."
+        },
+        "loading": "Loading country…",
+        "placeholders": {
+          "code": "SA",
+          "phoneCode": "+966"
+        },
+        "updated": "Country updated."
+      },
+      "list": {
+        "actionsFor": "Actions for {{name}}",
+        "empty": {
+          "description": "Add the first country to start building the geography tree.",
+          "title": "No countries yet"
+        },
+        "error": {
+          "title": "Could not load countries"
+        },
+        "loading": "Loading countries…",
+        "title": "Countries"
+      },
+      "title": "Countries",
+      "toggle": {
+        "success": "Country status updated."
+      },
+      "columns": {
+        "code": "Code",
+        "name": "Name",
+        "phoneCode": "Dialling code"
+      }
+    },
+    "detail": {
+      "coordinates": "Coordinates",
+      "createdAt": "Created",
+      "identity": "Details",
+      "location": "Location",
+      "names": "Names",
+      "timestamps": "History",
+      "updatedAt": "Last updated"
+    },
+    "emptyValue": "—",
+    "filters": {
+      "country": "Country",
+      "state": "State",
+      "status": "Status"
+    },
+    "form": {
+      "fields": {
+        "location": "Location",
+        "status": "Status"
+      },
+      "hints": {
+        "status": "Inactive records stay editable but are hidden from storefront surfaces."
+      },
+      "locales": {
+        "ar": "Arabic",
+        "en": "English"
+      },
+      "submitting": "Saving…"
+    },
+    "list": {
+      "filteredEmpty": {
+        "action": "Clear all filters",
+        "description": "No records match the current filters.",
+        "title": "No matches"
+      }
+    },
+    "sort": {
+      "ascending": "Ascending",
+      "descending": "Descending",
+      "direction": "Direction",
+      "field": "Sort by",
+      "none": "Default order",
+      "options": {
+        "createdAt": "Created",
+        "id": "ID",
+        "updatedAt": "Updated"
+      }
+    },
+    "state": {
+      "actions": {
+        "create": "Add state"
+      },
+      "delete": {
+        "prompt": "Delete {{name}}? This cannot be undone.",
+        "promptCascade": "Delete {{name}}? Every city inside it is deleted too. This cannot be undone.",
+        "promptWithCounts": "Delete {{name}}? This also deletes {{cities}} city/cities inside it. This cannot be undone.",
+        "success": "State deleted.",
+        "title": "Delete state"
+      },
+      "detail": {
+        "error": {
+          "title": "Could not load this state"
+        },
+        "loading": "Loading state…",
+        "notFound": {
+          "description": "This state no longer exists, or it never did.",
+          "title": "State not found"
+        },
+        "title": "State"
+      },
+      "filters": {
+        "searchHint": "Searches the name in either language, and the state code."
+      },
+      "form": {
+        "createTitle": "Add state",
+        "created": "State created.",
+        "editTitle": "Edit state",
+        "error": {
+          "title": "Could not load this state"
+        },
+        "fields": {
+          "code": "State code",
+          "name": "Name"
+        },
+        "hints": {
+          "code": "Optional."
+        },
+        "loading": "Loading state…",
+        "placeholders": {
+          "code": "01"
+        },
+        "updated": "State updated."
+      },
+      "list": {
+        "actionsFor": "Actions for {{name}}",
+        "empty": {
+          "description": "Add a state to a country to start grouping its cities.",
+          "title": "No states yet"
+        },
+        "error": {
+          "title": "Could not load states"
+        },
+        "loading": "Loading states…",
+        "title": "States"
+      },
+      "title": "States",
+      "toggle": {
+        "success": "State status updated."
+      },
+      "columns": {
+        "name": "Name",
+        "code": "Code"
+      }
+    },
+    "status": {
+      "active": "Active",
+      "inactive": "Inactive"
+    },
+    "title": "Geography"
   }
 }

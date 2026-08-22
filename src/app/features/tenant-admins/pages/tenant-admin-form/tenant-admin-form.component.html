@@ -184,14 +184,6 @@
             </div>
             <div class="col-lg-6 col-md-6">
               <div class="tagus-form-group without-icon">
-                <label class="d-block mb-12 fw-semibold gray-color" for="tenant-admin-address-label">{{ 'tenantAdmins.form.fields.addressLabel' | translate }}</label>
-                <mat-form-field appearance="fill"><input id="tenant-admin-address-label" matInput formControlName="label" />
-                  @if (addressError('label'); as error) { <mat-error>{{ error | translate }}</mat-error> }
-                </mat-form-field>
-              </div>
-            </div>
-            <div class="col-lg-6 col-md-6">
-              <div class="tagus-form-group without-icon">
                 <label class="d-block mb-12 fw-semibold gray-color" for="tenant-admin-address-phone">{{ 'tenantAdmins.form.fields.addressPhone' | translate }}</label>
                 <mat-form-field appearance="fill"><input id="tenant-admin-address-phone" matInput type="tel" formControlName="phone" />
                   @if (addressError('phone'); as error) { <mat-error>{{ error | translate }}</mat-error> }
@@ -207,6 +199,16 @@
               </div>
             </div>
           </div>
+
+          <!-- Geography. Optional, but correlated: the cascade clears every
+               level below a changed parent, which is what keeps the submitted
+               triple consistent with the platform's own rules. -->
+          <app-geo-cascade
+            data-testid="tenant-admin-geography"
+            [countryControl]="form.controls.address.controls.country_id"
+            [stateControl]="form.controls.address.controls.state_id"
+            [cityControl]="form.controls.address.controls.city_id"
+          />
         </fieldset>
 
         <div class="tenant-admin-form__actions">

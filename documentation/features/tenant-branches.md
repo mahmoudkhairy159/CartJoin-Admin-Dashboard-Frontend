@@ -105,7 +105,7 @@ models shared with the export/import machinery: `ExportJobDispatch`,
 `ExportJobStatusResponse`, `ImportDispatch`, `ImportPreviewDispatch`. `BranchAddressType`
 reads as the generated int enum (`1`=STORE, `2`=WAREHOUSE, `3`=OFFICE, `4`=OTHER,
 `Modules/Tenant/App/Enums/BranchAddressType.php:5-10`) — see Constraint 6 for why the
-frontend can receive this value but effectively cannot set it today.
+frontend imports it rather than hand-writing wire values.
 
 ## Payload and Response Shapes
 
@@ -119,22 +119,25 @@ frontend can receive this value but effectively cannot set it today.
   "phone": "+201234567890",             // optional
   "email": "downtown@tenant.com",       // optional
   "address": {
-    // `address` and `label` are TRANSLATABLE as of 2026-08-21 and arrive
-    // nested per locale; the coordinates are language-independent and stay flat.
-    "en": { "address": "12 Main St, Cairo", "label": "Main Store" },
-    "ar": { "address": "١٢ شارع رئيسي، القاهرة", "label": "المتجر الرئيسي" },
+    // Only the street address is translatable; metadata stays flat.
+    "en": { "address": "12 Main St, Cairo" },
+    "ar": { "address": "١٢ شارع رئيسي، القاهرة" },
+    "type": 1,
+    "phone": "+2025550100",
+    "country_id": 1,
+    "state_id": 2,
+    "city_id": 3,
+    "postal_code": "11511",
     "latitude": 30.0444,                // required, -90..90
     "longitude": 31.2357                // required, -180..180
-    // type, phone, city_id, state_id, country_id, postal_code remain
-    // read-only from this surface — see Constraint 5
   }
 }
 ```
 
 Both requests build their address rules from the shared
 `Modules/Tenant/App/Http/Requests/Concerns/ValidatesBranchAddress` trait, so the admin and
-tenant surfaces cannot drift: `address.{locale}.address` is `required|string|max:5000` and
-`address.{locale}.label` is `nullable|string|max:255`, once per supported locale.
+tenant surfaces cannot drift. It validates the per-locale `address`, coordinates, type,
+phone, geography ids and postal code; Laravel 422 keys map directly to the nested form.
 
 `StoreTenantBranchRequest::rules()` (`StoreTenantBranchRequest.php:15-51`) builds one
 `{locale}.name` rule per `core()->getSupportedLanguagesKeys()` locale (translatable, like
@@ -180,8 +183,10 @@ hooks always load `tenant`, `address`, `createdBy`, `updatedBy`
 carries all of these.
 
 `BranchAddressResource` (`BranchAddressResource.php:14-30`): `id`, `tenant_id`, `branch_id`,
-`type` (raw int, e.g. `1`), `label`, `phone`, `address`, `latitude`, `longitude`, `city_id`,
-`state_id`, `country_id`, `postal_code`, `created_at`, `updated_at`.
+`type` (raw int, e.g. `1`), `type_label`, `phone`, `address`, `latitude`, `longitude`,
+`city_id`, `state_id`, `country_id`, nested `country`/`state`/`city` resources when loaded,
+`postal_code`, `translations`, `created_at`, `updated_at`. `label` is not part of the model,
+translation, request, resource, filter, import/export or seed contract.
 
 ### Export / import job payloads
 
@@ -204,10 +209,10 @@ Mirrors `StoreTenantBranchRequest` / `UpdateTenantBranchRequest`
 | `en.name` / `ar.name`      | required, string, max 255, unique per tenant per locale | same, excludes current branch id | one rule per `core()->getSupportedLanguagesKeys()` locale |
 | `tenant_id`                | required, `exists:tenants,id`             | **never sent / not a field**         | immutable after create — Constraint 1 |
 | `address` (object)         | required, array                            | required, array                      | whole object required even when unchanged |
-| `address.address`          | required, string, max 5000                 | same                                  | |
+| `address.{locale}.address` | required, string, max 5000                 | same                                  | one entry per supported locale |
 | `address.latitude`         | required, numeric, between -90 and 90      | same                                  | DB column is nullable — mismatch, see Known Limitations |
 | `address.longitude`        | required, numeric, between -180 and 180    | same                                  | DB column is nullable — mismatch, see Known Limitations |
-| `address.type/label/city_id/state_id/country_id/postal_code` | **no rule exists** | **no rule exists** | silently pass through to `branch_addresses` if sent — Constraint 5 |
+| `address.type/phone/city_id/state_id/country_id/postal_code` | accepted and validated by `ValidatesBranchAddress` | same | writable metadata; 422 keys map to the nested address form |
 | `phone`                    | nullable, `^\+\d{10,15}$`, max 255          | same                                  | E.164-style, same pattern family as Admins' phone |
 | `email`                    | nullable, email, max 255                    | same                                  | |
 
@@ -236,14 +241,12 @@ one of `'true'|'false'|'1'|'0'|1|0` (default true via `filter_var`, `getOverride
    `getTranslationsArray()` emits `{"en": {"name": …, "slug": …}, "ar": {…}}`. Reading it
    with `Array.prototype.find` throws at runtime. Use `translationField()` from
    `@shared/utils/translations`. The same shape applies to `address.translations`
-   (`{"en": {"address": …, "label": …}}`).
+   (`{"en": {"address": …}}`).
 
-5. **The branch address is translatable.** `BranchAddress.address` and `.label` moved to
-   `branch_address_translations` on 2026-08-21. Reads carry both the current-locale
-   `address`/`label` values *and* the full `address.translations` map; writes take the
-   nested per-locale form shown above. `postal_code`, `phone`, the coordinates and the geo
-   foreign keys stayed on the base table — they are not language-dependent, and none of
-   them is writable from this surface.
+5. **Only the street address is translatable.** Reads carry the current-locale `address`
+   and the full `address.translations` map; writes take the nested per-locale form shown
+   above. `type`, `phone`, `postal_code`, coordinates and geo foreign keys stay on the base
+   table and are all writable. `label` was removed end-to-end.
 4. **Filters are effectively only `search` and `tenantId`.** The admin controller forwards
    `search`, `tenantId`, `tenant_id`, `createdBetween`, `createdBy`, `updatedBy`
    (`TenantBranchController.php:99-106`), but `TenantBranchFilter` implements only
@@ -252,18 +255,9 @@ one of `'true'|'false'|'1'|'0'|1|0` (default true via `filter_var`, `getOverride
    (snake_case duplicate), `createdBetween`, `createdBy`, `updatedBy` are accepted by the
    controller but have **zero effect** on the query. Build the filter bar with only `search`
    and `tenantId`; do not wire the other four to controls that imply they work.
-5. **`address.type`, `.label`, `.city_id`, `.state_id`, `.country_id`, `.postal_code` are
-   unvalidated pass-through fields.** Neither `StoreTenantBranchRequest` nor
-   `UpdateTenantBranchRequest` declares a rule for them, yet `TenantBranchService`
-   extracts and persists whichever of these keys are present
-   (`addressFields()`, `TenantBranchService.php:62-65`, via `array_intersect_key` in
-   `extractAddressData()`, lines 125-132). Sending an out-of-range `type` int, an
-   arbitrary string `city_id`, etc. reaches the database with no 422 — only the DB column
-   type constrains it (`type` is `tinyInteger`, `city_id`/`state_id`/`country_id` are
-   `unsignedBigInteger` with **no foreign key**, `documentation/modules/branch.md:81-83`).
-   The frontend must client-validate these fields itself (e.g. `type` against
-   `BranchAddressType.getValues()`, city/state/country against the Area module's live
-   lists) since the backend will not catch a mistake here.
+5. **The full branch address payload is writable.** `ValidatesBranchAddress` now covers
+   `type`, `phone`, `city_id`, `state_id`, `country_id` and `postal_code` in addition to
+   coordinates and per-locale address text. The service whitelist persists the same set.
 6. **Omitting `address.type` on create leaves the DB default (`STORE` = 1), not `null`.**
    Because `extractAddressData()` uses `array_intersect_key`, an absent key is dropped from
    the payload entirely rather than sent as `null`, so the migration's
@@ -326,8 +320,8 @@ link offered for an expired/failed export job (falls back to not-found treatment
 | Screen             | States |
 | -------------------- | ------ |
 | Branch list          | loading · error + retry · ready: table (name, owning tenant, address summary, actions) · filtered-empty (search/tenant filter active → clear filters) · plain empty (→ create when permitted) · out-of-range page recovery · toolbar: export + import + create, each independently gated · no sortable columns and no phone/email/timestamp columns (B-001) |
-| Branch form          | loading (edit) · error + retry · not-found (bad id) · ready: translatable name (en/ar), tenant picker (create only; disabled and preselected when reached with `?tenantId=`; read-only context on edit — Constraint 1), address sub-form (address/lat/lng required), phone/email with "not returned" hints, inline summary + field errors · unsaved-changes confirm |
-| Branch detail        | loading · error + retry · not-found · ready: identity header, tenant summary, full address block, display-only address metadata when present, names by language, audit actors; no phone/email/timestamps (B-001) |
+| Branch form          | loading (edit) · error + retry · not-found (bad id) · ready: translatable name (en/ar), tenant picker (create only; disabled and preselected when reached with `?tenantId=`; read-only context on edit — Constraint 1), full address sub-form (per-locale street, type, address phone, postal code, country/state/city cascade and required location), branch phone/email, inline summary + field errors · unsaved-changes confirm |
+| Branch detail        | loading · error + retry · not-found · ready: identity header, tenant summary, full address block with `type_label` and nested geography names, names by language, audit actors; no branch phone/email/timestamps (B-001) |
 | Tenant detail Branches tab (`GET /tenant-branches/tenant/{tenantId}`) | same states as the main list, no owning-tenant column, first fetch deferred until the tab is selected, add action opens create with the tenant fixed |
 | Export button         | phases: `starting` → `polling` (status label) → `ready` (download) · `failed` (server message + retry) · `expired`/`not-found` (message + re-run, no download — job ownership and expiry both present as 404, Constraint 14) · `timeout` (manual re-check resumes polling) |
 | Import dialog         | file rejected locally before any request (extension/size) · validation job phases as above · preview rendered defensively as labelled key/value rows (`stats_snapshot`, no fixed shape) · import dispatch confirmation ("processing in the background") · dispatch failure surfaced |
@@ -363,7 +357,8 @@ Since the 2026-08-21 hardening pass the feature also consumes:
 |---|---|
 | `shared/components/location-picker/location-picker-field` | The "Select location" control. Its form value is the `{latitude, longitude}` pair; it opens a Google Maps dialog and emits reverse-geocoded per-locale addresses separately. |
 | `shared/components/location-picker/location-map` | Read-only marker map on the detail screen. |
-| `shared/components/translatable-input` | Now carries `name`, `address` **and** `label` — all three are per-locale, so the branch form no longer hand-rolls an address layout. |
+| `shared/components/translatable-input` | Separate locale groups carry branch `name` and address `address`; the removed `label` control is no longer rendered or submitted. |
+| `features/geo/components/geo-cascade` | Correlated country/state/city selectors for the writable address ids. |
 | `shared/utils/crud-adapters` | `exportButtonApi()` / `importDialogApi()` replace the five-line adapters each list used to repeat. |
 | `shared/utils/route-params` | `numericRouteId()` — one definition, previously copied into ten components. |
 | `shared/utils/page-status` | `PageStatus` — replaces the eight local `DetailStatus`/`FormStatus` aliases. |
@@ -401,10 +396,6 @@ tenant-branch-detail.component.spec.ts` (404 handling, no status controls render
 
 ## Known Limitations and Open Questions
 
-- **Unvalidated address sub-fields (Constraint 5).** `address.type`, `.label`, `.city_id`,
-  `.state_id`, `.country_id`, `.postal_code` have no backend validation rule despite being
-  persisted. Recommend the frontend enforce `BranchAddressType` values and sane numeric
-  ranges client-side, since a malformed value will not produce a 422.
 - **Latitude/longitude are `required` in the form but nullable in the schema.** The DB
   columns (`create_branch_addresses_table.php:20-21`) allow `null`, but both Store and
   Update rules make them `required`. There is no code path today (through this admin

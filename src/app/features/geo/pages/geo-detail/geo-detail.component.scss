@@ -1,0 +1,14 @@
+.geo-detail__grid {
+  display: grid;
+  gap: 25px;
+  grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+}
+
+.geo-detail__grid-item {
+  min-width: 0;
+}
+
+.geo-detail__map {
+  display: block;
+  margin-block-start: 12px;
+}

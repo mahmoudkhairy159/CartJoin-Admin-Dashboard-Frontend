@@ -19,7 +19,6 @@ export type TenantBranchTranslations = TranslationMap<TenantBranchTranslationFie
 /** One locale's address text. */
 export interface BranchAddressTranslationFields {
   address: string | null;
-  label: string | null;
 }
 
 export type BranchAddressTranslations = TranslationMap<BranchAddressTranslationFields>;
@@ -48,15 +47,16 @@ export interface BranchOwningTenant {
 /**
  * A branch's address.
  *
- * `address` and `label` are **translatable** (`branch_address_translations`).
- * The top-level `address`/`label` fields carry the value resolved for the
- * request's locale — for display — while `translations` carries every locale,
- * which is what the edit form pre-fills from and what the write payload mirrors.
- *
- * `type`, `phone`, `postal_code` and the three geo ids are reported by the
- * platform but accepted from neither branch form request (A-006), so they are
- * display-only here.
+ * `address` is translatable. The top-level field carries the value resolved for
+ * the request locale, while `translations` carries every locale for editing.
+ * The complete metadata payload is writable, and eager-loaded country, state,
+ * and city relations arrive as nested resources for display.
  */
+export interface BranchAddressGeo {
+  id: number;
+  name: string;
+}
+
 export interface BranchAddress {
   id: number;
   tenant_id: number;
@@ -70,16 +70,18 @@ export interface BranchAddress {
    * string `lat`/`lng` without throwing and simply renders no tiles. Coerce at
    * the point of use.
    */
-  latitude: string;
-  longitude: string;
+  latitude: string | null;
+  longitude: string | null;
   translations: BranchAddressTranslations;
-  /** Display-only below this line — not writable from the platform admin. */
-  label: string | null;
   type: BranchAddressType | null;
+  type_label: string | null;
   phone: string | null;
   city_id: number | null;
   state_id: number | null;
   country_id: number | null;
+  city?: BranchAddressGeo | null;
+  state?: BranchAddressGeo | null;
+  country?: BranchAddressGeo | null;
   postal_code: string | null;
   created_at: string;
   updated_at: string;

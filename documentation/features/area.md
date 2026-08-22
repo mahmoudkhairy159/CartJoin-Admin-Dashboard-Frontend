@@ -1,4 +1,35 @@
-# Geo / Areas — Platform
+# Area (Geo) — Platform
+
+**Status: implemented.** Delivered by `specs/006-geo-areas`. This document is both the verified
+API contract and the record of what shipped; where the two could drift, the "As built" section
+below names the file that decides.
+
+## As built
+
+| What | Where |
+| --- | --- |
+| Feature code | `src/app/features/geo/` |
+| Types | `src/app/domain/models/geo.model.ts` |
+| API services | `services/{countries,states,cities}-api.service.ts` over `services/geo-api.service.ts` |
+| Level dispatch | `services/geo-resource.service.ts` |
+| Option cache | `services/geo-lookup.service.ts` |
+| Cascading picker | `components/geo-cascade/` |
+| Screens | `pages/geo-{list,form,detail}/` — **one component each, parameterised by the route's `geoLevel`** |
+| Per-level differences | `geo-level.config.ts` |
+| Routes | `geo.routes.ts` → `/geo/countries`, `/geo/states`, `/geo/cities` |
+| Permissions | `geo.permissions.ts` — 15 generated keys |
+| i18n | `geo.*` in `public/i18n/{en,ar}.json` |
+| Spec artefacts | `specs/006-geo-areas/` |
+
+Two decisions are worth stating up front because they differ from what a reader would expect:
+
+1. **Three resources, one set of screens.** Countries, states and cities are the same screen three
+   times over — same envelope, paging, filter mechanism, message-only writes, toggle and
+   synchronous export. Nine near-identical page components would have been the largest block of
+   copy-pasted feature logic in the application, so the list, form and detail screens are written
+   once and read their differences from `geo-level.config.ts`.
+2. **The parent-scoped read routes are deliberately unwired.** See Constraint 1 and the
+   Deviations section.
 
 ## Scope
 
@@ -111,6 +142,11 @@ Cross-cutting notes:
 
 Sidebar group **Platform → Geo**, with three children. Each child entry is hidden when its own
 `*.show` permission is missing; the group header hides when all three are missing.
+
+All twelve routes are served by three components (`GeoListComponent`, `GeoFormComponent`,
+`GeoDetailComponent`), each reading its level from the route's `geoLevel` data. The parent `/geo`
+route is gated on **any** of the three `*.show` keys, because the three are independent ACL groups
+and an operator may hold `cities.show` alone; each child route still enforces its own key.
 
 | Route                          | Screen      | Route permission    | Other guards          |
 | ------------------------------ | ----------- | ------------------- | --------------------- |
@@ -398,12 +434,14 @@ The toggle endpoints take **no body and no request class** (`CountryController.p
    round-tripping (same discipline as money, `frontend-implementation-plan.md:557`). Responses echo
    the DB precision, e.g. `"46.6753000"` — do not string-compare a submitted value against the
    response to detect changes.
-10. **`state_id` and `country_id` on a city are not cross-validated.** Both are checked only with
-    `exists:` (`StoreCityRequest.php:25-26`), so a city can be persisted with a `state_id` that
-    belongs to a **different** country and the API will accept it (201). The cascading select is the
-    only thing preventing this — the frontend must derive `country_id` from the selected state (or
-    re-validate locally before submit) and must never allow the two selects to drift out of sync.
-    Flagged for backend as a missing `Rule::exists('states','id')->where('country_id', …)`.
+10. **`state_id` and `country_id` on a city ARE now cross-validated.** ~~Both are checked only with
+    `exists:`~~ — that was true when this document was written, and a city could be persisted with
+    a `state_id` belonging to a different country for a 201. **Fixed by this feature**:
+    `Store`/`UpdateCityRequest` now use
+    `Rule::exists('states','id')->where('country_id', $this->input('country_id'))`, so a mismatched
+    pair is a 422 on `state_id`. Covered by
+    `Modules/Area/Tests/Feature/CityGeoIntegrityTest.php`. The cascading select still prevents the
+    mismatch client-side; it is no longer the *only* thing that does.
 11. **Deleting a country or state cascades in the database.** `states.country_id` and
     `cities.{state_id,country_id}` are all `constrained(...)->onDelete('cascade')`
     (`…create_states_table.php:52`, `…create_cities_table.php:94-95`). **Deleting one country
@@ -512,62 +550,129 @@ a cross-tenant 404 (no tenant dimension).
   country → state → city visual chain reverses correctly in RTL.
 - Verify light/dark, LTR/RTL, and narrow-width stacked-card tables.
 
+## Deviations from the master plan
+
+Two, both deliberate and both recorded in `frontend-implementation-plan.md` §14.
+
+1. **Cascading selects use `…/list-dropdown?countryId=` / `?stateId=`, not the parent-scoped
+   reads** that `frontend-implementation-plan.md:629` prescribes. The parent-scoped reads accept no
+   `search`, no `isActive` and no filters of any kind, and cap at ten rows without an explicit
+   `per_page` (Constraint 1). The dropdown feeds do everything a picker needs and return a tenth of
+   the payload. `GET /area/states/country/{id}`, `GET /area/cities/country/{id}` and
+   `GET /area/cities/state/{id}` are therefore **not called anywhere**; the services carry a comment
+   saying so, so the next reader does not assume they were forgotten.
+2. **Pickers do not pin `isActive=1`.** The admin guard is exempt from the global active scope
+   (Constraint 2), and this surface exists to manage inactive geography. Filtering it out would
+   make a record whose parent was later deactivated impossible to re-open for editing, because
+   `entity-select` could no longer resolve the stored id to a name and would render `#34`.
+
+## Backend changes made by this feature
+
+All three are additive; nothing an already-shipped screen reads was changed or removed.
+
+| # | Change | Files | Test |
+| --- | --- | --- | --- |
+| B1 | Resolved `country_name` / `state_name` / `city_name` on both address resources, plus the `country()` / `state()` / `city()` relations and the eager loads that populate them | `Modules/Tenant/App/Models/BranchAddress.php`, `Modules/TenantAdmin/App/Models/TenantAdminAddress.php`, the three address resources, `TenantBranchController::index/showWith()`, `TenantAdminController::showWith()` | `TenantBranchAddressGeographyTest`, `TenantAdminAddressGeographyTest` |
+| B2 | A city's `state_id` must belong to its `country_id` | `Store`/`UpdateCityRequest` | `CityGeoIntegrityTest` |
+| B3 | Tenant-admin `address.{country_id,state_id,city_id}` must exist, and must agree with their parent **when that parent was supplied** | `Store`/`UpdateTenantAdminRequest`, `Requests/Concerns/ValidatesAddressGeography.php` | `TenantAdminAddressGeographyTest` |
+
+B3's correlation is conditional on purpose: a caller that sends `city_id` alone is still validated
+for existence rather than rejected for omitting a field it never sent.
+
+## Consuming screens
+
+| Screen | What changed |
+| --- | --- |
+| Tenant branch detail | Renders "Country / State / City" from the resolved names. Read-only — `ValidatesBranchAddress` accepts none of the three ids from any surface, so no control is offered for a field the platform would ignore. |
+| Tenant admin detail | Same, read-only display of the stored chain. |
+| Tenant admin form | Gains the shared cascade. The three ids **are** writable here, are seeded from the stored address, and are re-sent unchanged when the operator edits something else — so an unrelated edit cannot erase them. A 422 on `address.city_id` lands on the city picker. |
+
+Unresolvable levels — an id whose record has since been deleted, where the relation loads empty
+and the name comes back `null` — are dropped from the chain rather than padded with placeholders,
+so a partially-filled address reads as "Egypt", never "Egypt / — / —".
+
 ## Shared Building Blocks
 
-Consumes `data-table`, `filter-bar`, `status-chip`, `confirm-dialog`, `not-found-state`,
-`translatable-input`, and `<app-export-button mode="sync">`
-(`frontend-implementation-plan.md:599-600`) — this feature is the **first sync-mode consumer**, so
-the button's blob-plus-JSON-error handling (Constraint 12) is introduced here and must be written
-generically for the other sync exports (Audit Logs, Brands, Categories, FAQs, Taxes …,
-`:592-593`). Contributes back the geo trio that later features depend on:
-`country-select`, `state-select` (country-scoped) and `city-select` (state-scoped) — one cohesive
-`<app-geo-cascade>` control with the reset/clear semantics of Constraint 1 and the caching of
-Constraint 15. Tenant Branches, Vendor Addresses and User addresses all need it; build it here and
-export it from `shared/`, not from the geo feature folder.
+Consumed unchanged: `entity-card`, `data-table`, `filter-bar` (both the static-select and remote
+`entity` filter kinds), `status-chip`, `confirm-dialog` via `createConfirmAction`,
+`empty-state`, `error-state`, `loading-block`, `not-found-state`, `detail-page`, `detail-header`,
+`info-card`, `translatable-input`, `location-picker-field`, `location-map`, `entity-select`,
+`ListPageController`, `createAsyncFormSubmit`, `permissionGuard`, `unsavedChangesGuard`,
+`*appHasPermission`, `translatedComputed`.
+
+Contributed back, three things:
+
+1. **`<app-export-button mode="sync">`** — this feature is the first synchronous-export consumer,
+   so the mode was added generically for the ~10 other resources that need it (Audit Logs, Brands,
+   Categories, FAQs, Taxes …). Its blob-plus-JSON-error handling is Constraint 12, and the
+   empty-result case renders as *information*, not as an error. The async path is untouched.
+2. **`ApiError.blob` + `readBlobErrorMessage()`** — a failed `responseType: 'blob'` request carries
+   its JSON envelope as an undecoded `Blob` that `mapHttpError` cannot read (`Blob.text()` is
+   async). Rather than discarding it, the blob rides on the error and the caller parses it.
+3. **`<app-geo-cascade>`** — the `country → state → city` control, with reset-on-parent-change,
+   parent-scoped refetch, disable-on-the-control (not just in the view), and the caching of
+   Constraint 15. It lives in `features/geo/components/`, **not** in `shared/`, because it is bound
+   to this feature's API services and option cache — the same reason a tenant picker would live
+   with tenants. Consumers import it across features exactly as the branch list already imports
+   `TenantsApiService`. Tenant admins consume it today; vendor and user addresses will.
+
+`entity-select` also gained an opt-in **`reloadToken`** input: options were previously loaded once
+on init and on each search keystroke, which is right for a fixed option set and wrong for one
+scoped to a parent. Left at its default the component behaves exactly as before.
 
 ## Verification
 
-- `geo-api.service.spec.ts` (or three sibling specs) should assert: path and verb for all 27
-  operations against `admin-api.php:14-61`, including that the toggle is **`PATCH`** and the
-  export is **`GET` + blob**; `/list-dropdown` and the parent-scoped reads are both unwrapped from
-  the paginated envelope; `per_page` is always explicitly sent on dropdown calls (Constraint 5);
-  lat/lng are serialized as **strings** and a numeric input is stringified before submit
-  (Constraint 9); only the whitelisted filters per resource are ever emitted (Constraint 6);
-  `sortBy` is only emitted for `id`/`created_at`/`updated_at` (Constraint 16); every mutating call
-  resolves `undefined` (Constraint 7).
-- Export spec: a 400 JSON-in-blob response is parsed and surfaced as the empty-result info state,
-  not as a generic error (Constraint 12); the current filter-bar state is forwarded as query params
-  (Constraint 13).
-- Cascade component spec: changing the country clears the state **and** the city; the state select
-  is disabled with no country; an empty children list renders the empty state, not an error;
-  edit-mode seeding fetches the parent's children before enabling the control; caches are keyed by
-  parent id + locale and are invalidated after a mutation of the parent (Constraint 15).
-- Delete spec: the country/state confirm dialog renders the cascade warning and the fetched child
-  counts (Constraint 11).
+Frontend specs (all green in `ng test`):
+
+| Spec | Covers |
+| --- | --- |
+| `services/geo-api.service.spec.ts` | Path and verb per level; the toggle is **PATCH**; the export is **GET + blob** with paging stripped; `per_page` always explicit on dropdown calls; `isActive` never pinned on a dropdown; only each level's whitelisted filters reach the wire, asserted against a hostile query object; `sortBy` emitted only for `id`/`created_at`/`updated_at`; coordinates stay strings; no async-export route is ever addressed. |
+| `pages/geo-list/geo-list.component.spec.ts` | Level-driven columns and filters; loading and level-specific empty states; every write affordance hidden from a view-only operator; export gated on the level's own `*.export`; a status flip refetches instead of guessing; the country delete dialog names the cascade and its counts, degrades to the count-free warning when the lookup fails, and skips the lookup for a city. |
+| `pages/geo-form/geo-form.component.spec.ts` | Per-level required fields; the state disabled until a country is chosen; seeding an existing record without the cascade clearing it; a `PUT` carrying every required field; dotted `ar.name` 422s mapped onto the translatable group; caches dropped after a write. |
+| `pages/geo-form/geo-form-payload.spec.ts` | Coordinates serialized as strings; `is_active` as a `0 \| 1`; an empty state code as `null`, not `''`; only each level's own keys emitted. |
+| `components/geo-cascade/geo-cascade.component.spec.ts` | Dependent levels disabled without a parent; children cleared on an operator change and **not** on a programmatic seed; child options refetched scoped to the new parent; `isActive` never pinned. |
+| `shared/components/export-button/export-button-sync.component.spec.ts` | One request, no job; a second click refused while in flight; a 400 JSON-in-blob rendered as information with the platform's own message and no `role="alert"`; any other status rendered as an error with a retry; a non-JSON body falling back to the generic message. |
+| `features/tenant-branches/.../tenant-branch-detail.component.spec.ts` | Geography rendered by name; an unresolvable level dropped; the row omitted entirely when nothing resolved. |
+| `features/tenant-admins/.../tenant-admin-detail.component.spec.ts` | The same, plus the empty case. |
+| `features/tenant-admins/.../tenant-admin-form.component.spec.ts` | Stored geography seeded without being cleared; re-sent untouched so an unrelated edit cannot erase it; an `address.city_id` 422 mapped onto the picker. |
+
+Backend feature tests: `Modules/Area/Tests/Feature/CityGeoIntegrityTest.php`,
+`Modules/TenantAdmin/Tests/Feature/TenantAdminAddressGeographyTest.php`,
+`Modules/Tenant/Tests/Feature/TenantBranchAddressGeographyTest.php` — 11 tests, all passing.
+
+Gates: `npm run gen:types:check` (no enum or ACL key moved — this feature adds neither),
+`ng build`, `ng test`, `./vendor/bin/pint`.
 
 ## Known Limitations and Open Questions
 
-- **The plan's prescribed cascading endpoints cannot filter or search** (Constraint 1). This doc
-  recommends `list-dropdown?countryId=` for form pickers, which deviates from
-  `frontend-implementation-plan.md:629`. Confirm the deviation before Phase 4 implementation, or
-  ask backend to accept `search`/`isActive`/`per_page` on the parent-scoped reads (the underlying
-  service methods already take a `$filters` array — `StateService.php:48-53`,
-  `CityService.php:48-60` — the admin controllers simply pass none, while the tenant/vendor/user
-  surfaces do pass `['isActive' => 1]`).
-- **`state_id` is not validated against `country_id`** (Constraint 10) — a genuine data-integrity
-  hole that only the UI currently closes. Raise with backend.
-- **Cascade deletes are invisible in the API contract** (Constraint 11). There is no dry-run or
-  impact-count endpoint; the child counts shown in the confirm dialog are best-effort from two
-  extra list calls. A backend "delete impact" endpoint would make this safe rather than careful.
-- **No `code` filter on countries despite the module doc claiming one** (Constraint 6) — code
-  followed, `documentation/modules/area.md:152` is stale.
-- **Dropdown ordering is `created_at desc`, not alphabetical** (Constraint 5), and the repositories
-  contain unused `listForDropdown()` helpers that would have sorted ascending and filtered to
-  active. Either the controllers should use them or they should be deleted; flagged as backend
-  cleanup, worked around client-side for now.
+Closed by this feature:
+
+- ~~`state_id` is not validated against `country_id`~~ — fixed (Constraint 10, backend change B2).
+- ~~The plan's prescribed cascading endpoints cannot filter or search~~ — resolved by deviating to
+  the dropdown feeds; see Deviations. The parent-scoped reads remain unwired and unfiltered.
+- ~~Address geography is unreadable on consuming screens~~ — fixed (backend change B1).
+- ~~Tenant-admin address geography accepts any integer~~ — fixed (backend change B3).
+
+Still open, and none of them blocking:
+
+- **Cascade deletes have no dry run.** There is no impact-preview endpoint, so the child counts in
+  the country/state confirm dialog are best-effort: two ordinary list reads with `per_page=1`. A
+  failed count degrades the dialog to a cascade warning without numbers rather than blocking a
+  legitimate deletion. A real "delete impact" endpoint would make this safe rather than careful.
+- **Dropdown ordering is `created_at desc`, not alphabetical** (Constraint 5). The repositories
+  ship unused `listForDropdown()` helpers that would have sorted ascending and filtered to active;
+  the controllers do not use them. Server-side `search` is the primary affordance, and options are
+  sorted by localized name within the fetched page. Either the controllers should use those helpers
+  or they should be deleted — backend cleanup, not a frontend bug.
 - **`COUNTRIES_CACHE_{locale}` and the global `STATES_CACHE` are never invalidated by admin writes**
-  (Constraint 14) — 5-day staleness on other read paths. Backend follow-up.
-- **No import**, unlike Admins/Users — bulk geography seeding is a `php artisan db:seed` operation
-  (`Modules/Area/Database/Seeders/`), not an API one. If ops need it, it does not exist.
-- **`phone_code` has no format validation** — the UI should still constrain it (leading `+`,
-  digits) but must expect legacy rows that do not match.
+  (Constraint 14). Those keys feed other read paths, not this one, but a country edited here can
+  remain stale elsewhere for up to five days. Backend follow-up; nothing the frontend can fix.
+- **No `code` filter on countries despite `documentation/modules/area.md:152` claiming one**
+  (Constraint 6). Code followed; the module doc is stale. `search` already matches the code.
+- **No import.** Unlike Admins and Users, bulk geography seeding is a `php artisan db:seed`
+  operation, not an API one. If operations need it, it does not exist.
+- **`phone_code` has no server-side format validation.** The form constrains it lightly rather than
+  strictly, because legacy rows exist that a stricter pattern would make un-editable.
+- **Coordinates are required by the request rules but nullable in the schema.** A legacy row with
+  null coordinates cannot be saved until the operator picks a point. That is the platform's rule,
+  not a frontend choice, but it is the one place an existing record can block its own edit.

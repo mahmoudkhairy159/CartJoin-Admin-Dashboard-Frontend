@@ -64,11 +64,6 @@
                     {{ 'tenantBranches.form.locales.' + localized.locale | translate }}
                   </dt>
                   <dd class="gray-color">
-                    @if (localized.label; as addressLabel) {
-                      <span class="branch-detail__address-label">
-                        <bdi dir="auto">{{ addressLabel }}</bdi>
-                      </span>
-                    }
                     <bdi [attr.dir]="localized.locale === 'ar' ? 'rtl' : 'ltr'">
                       {{ localized.address }}
                     </bdi>
@@ -99,6 +94,23 @@
                   }
                 </dd>
               </div>
+
+              <!-- Geography: the platform reports the three ids with their
+                   resolved names, so this renders "Egypt / Cairo Governorate /
+                   Cairo" without a lookup per identifier. The row is shown only
+                   when at least one level resolved — an address with no
+                   geography, or one pointing at a deleted record, gets nothing
+                   rather than a row of dashes. -->
+              @if (geographyLabel(); as geography) {
+                <div>
+                  <dt class="fw-semibold">
+                    {{ 'tenantBranches.detail.fields.geography' | translate }}
+                  </dt>
+                  <dd class="gray-color" data-testid="branch-geography">
+                    <bdi dir="auto">{{ geography }}</bdi>
+                  </dd>
+                </div>
+              }
 
               @if (addressTypeLabel(); as typeLabel) {
                 <div>

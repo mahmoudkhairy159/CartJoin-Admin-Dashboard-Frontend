@@ -18,6 +18,7 @@ import { MatButtonModule } from '@angular/material/button';
 import { MatCardModule } from '@angular/material/card';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
+import { MatSelectModule } from '@angular/material/select';
 import { ActivatedRoute, Router } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
 import { combineLatest } from 'rxjs';
@@ -29,6 +30,8 @@ import { translatedComputed } from '@core/i18n/translated-computed';
 import { ApiError } from '@core/models/api-error.model';
 import { ToastService } from '@core/notifications/toast.service';
 import { TenantBranch } from '@domain/models/tenant-branch.model';
+import { BranchAddressType } from '@domain/enums/branch-address-type';
+import { GeoCascadeComponent } from '@features/geo/components/geo-cascade/geo-cascade.component';
 import { TenantsApiService } from '@features/tenants/services/tenants-api.service';
 import {
   EntitySelectComponent,
@@ -68,7 +71,8 @@ import { numericRouteId } from '@shared/utils/route-params';
 import { PageStatus } from '@shared/utils/page-status';
 
 const BRANCH_ADDRESS_MAX_LENGTH = 5000;
-const BRANCH_LABEL_MAX_LENGTH = 255;
+const BRANCH_ADDRESS_PHONE_MAX_LENGTH = 255;
+const BRANCH_POSTAL_CODE_MAX_LENGTH = 255;
 
 /**
  * Coerces the API's `DECIMAL(10,7)` strings into the numeric pair the map
@@ -123,7 +127,9 @@ function latLngRangeValidator(): ValidatorFn {
     MatCardModule,
     MatFormFieldModule,
     MatInputModule,
+    MatSelectModule,
     EntitySelectComponent,
+    GeoCascadeComponent,
     LocationPickerFieldComponent,
     TranslatableInputComponent,
     UserInfoComponent,
@@ -168,16 +174,13 @@ export class TenantBranchFormComponent implements CanLeaveWithUnsavedChanges {
     en: this.localeGroup(),
     ar: this.localeGroup(),
     tenant_id: this.fb.control<number | null>(null, { validators: [Validators.required] }),
-    // One control for the pair: a half-picked location is not a location, and
-    // the map hands both numbers back together.
-    location: this.fb.control<LatLng | null>(null, {
-      validators: [Validators.required, latLngRangeValidator()],
-    }),
+    address: this.addressGroup(),
     phone: ['', [phoneE164Validator()]],
     email: ['', optionalTenantEmailValidators()],
   });
 
   readonly branchLocales = BRANCH_LOCALES;
+  readonly addressType = BranchAddressType;
 
   /**
    * What the location pill shows for an already-saved point: the branch's own
@@ -194,26 +197,21 @@ export class TenantBranchFormComponent implements CanLeaveWithUnsavedChanges {
     { code: 'ar', label: this.i18n.instant('tenantBranches.form.locales.ar'), dir: 'rtl' },
   ]);
 
-  /**
-   * Name, street address and label are all translatable, so all three go
-   * through the one shared per-locale control rather than a bespoke layout.
-   */
-  readonly translatableFields = translatedComputed<readonly TranslatableInputField[]>(() => [
+  readonly nameFields = translatedComputed<readonly TranslatableInputField[]>(() => [
     {
       controlName: 'name',
       label: this.i18n.instant('tenantBranches.form.fields.name'),
       required: true,
     },
+  ]);
+
+  readonly addressFields = translatedComputed<readonly TranslatableInputField[]>(() => [
     {
       controlName: 'address',
       label: this.i18n.instant('tenantBranches.form.fields.address'),
       required: true,
       multiline: true,
       rows: 3,
-    },
-    {
-      controlName: 'label',
-      label: this.i18n.instant('tenantBranches.form.fields.addressLabel'),
     },
   ]);
 
@@ -299,14 +297,25 @@ export class TenantBranchFormComponent implements CanLeaveWithUnsavedChanges {
           this.submitState.finish();
           return;
         }
-        this.submitState.fail(error, { form: this.form, defaultMessage: 'errors.generic' });
+        this.submitState.fail(error, {
+          form: this.form,
+          validationAliases: {
+            'address.latitude': 'address.location',
+            'address.longitude': 'address.location',
+          },
+          defaultMessage: 'errors.generic',
+        });
       },
     });
   }
 
-  controlError(path: 'tenant_id' | 'phone' | 'email' | 'location'): string | null {
+  controlError(path: 'tenant_id' | 'phone' | 'email'): string | null {
     const control = this.form.get(path);
     return control ? fieldError(control) : null;
+  }
+
+  addressError(controlName: keyof typeof this.form.controls.address.controls): string | null {
+    return fieldError(this.form.controls.address.controls[controlName]);
   }
 
   backToList(): void {
@@ -327,7 +336,7 @@ export class TenantBranchFormComponent implements CanLeaveWithUnsavedChanges {
         continue;
       }
 
-      const control = this.form.get(`${locale}.address`);
+      const control = this.form.get(`address.${locale}.address`);
       control?.setValue(resolved);
       control?.markAsDirty();
 
@@ -340,11 +349,33 @@ export class TenantBranchFormComponent implements CanLeaveWithUnsavedChanges {
   private localeGroup() {
     return this.fb.group({
       name: ['', tenantNameValidators()],
+    });
+  }
+
+  private addressLocaleGroup() {
+    return this.fb.group({
       address: [
         '',
         [Validators.required, Validators.maxLength(BRANCH_ADDRESS_MAX_LENGTH)],
       ],
-      label: ['', [Validators.maxLength(BRANCH_LABEL_MAX_LENGTH)]],
+    });
+  }
+
+  private addressGroup() {
+    return this.fb.group({
+      en: this.addressLocaleGroup(),
+      ar: this.addressLocaleGroup(),
+      type: this.fb.control<BranchAddressType | null>(null),
+      phone: ['', [Validators.maxLength(BRANCH_ADDRESS_PHONE_MAX_LENGTH)]],
+      postal_code: ['', [Validators.maxLength(BRANCH_POSTAL_CODE_MAX_LENGTH)]],
+      country_id: this.fb.control<number | null>(null),
+      state_id: this.fb.control<number | null>(null),
+      city_id: this.fb.control<number | null>(null),
+      // One control for the pair: a half-picked location is not a location, and
+      // the map hands both numbers back together.
+      location: this.fb.control<LatLng | null>(null, {
+        validators: [Validators.required, latLngRangeValidator()],
+      }),
     });
   }
 
@@ -388,17 +419,23 @@ export class TenantBranchFormComponent implements CanLeaveWithUnsavedChanges {
     this.form.reset({
       en: {
         name: translationField(branch.translations, 'en', 'name'),
-        address: translationField(addressTranslations, 'en', 'address'),
-        label: translationField(addressTranslations, 'en', 'label'),
       },
       ar: {
         name: translationField(branch.translations, 'ar', 'name'),
-        address: translationField(addressTranslations, 'ar', 'address'),
-        label: translationField(addressTranslations, 'ar', 'label'),
       },
       tenant_id: branch.tenant_id,
-      // Decimal strings off the wire; the picker's value is numeric.
-      location: toLatLng(branch.address?.latitude, branch.address?.longitude),
+      address: {
+        en: { address: translationField(addressTranslations, 'en', 'address') },
+        ar: { address: translationField(addressTranslations, 'ar', 'address') },
+        type: branch.address?.type ?? null,
+        phone: branch.address?.phone ?? '',
+        postal_code: branch.address?.postal_code ?? '',
+        country_id: branch.address?.country_id ?? null,
+        state_id: branch.address?.state_id ?? null,
+        city_id: branch.address?.city_id ?? null,
+        // Decimal strings off the wire; the picker's value is numeric.
+        location: toLatLng(branch.address?.latitude, branch.address?.longitude),
+      },
       // Phone and email are never returned (B-001). They are left blank, and
       // the update payload omits them unless the operator types — a blank
       // field must not erase a stored number. See FR-028.

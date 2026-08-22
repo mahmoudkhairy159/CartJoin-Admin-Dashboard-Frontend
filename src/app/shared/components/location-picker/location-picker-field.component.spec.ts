@@ -157,6 +157,17 @@ describe('LocationPickerFieldComponent', () => {
     expect(text()).toContain('locationPicker.empty');
   });
 
+  it('keeps the reticle inside the pill instead of Tagus leading-icon absolute offsets', () => {
+    setup();
+
+    const icon = query('.location-picker__icon') as HTMLElement;
+    expect(icon).not.toBeNull();
+    // Tagus `.tagus-form-group i` uses position:absolute; left/right:-38px. If
+    // that leaked through, clicks on the sidebar expansion chevron (RTL) would
+    // hit this icon and open the map dialog.
+    expect(getComputedStyle(icon).position).toBe('static');
+  });
+
   function click(selector: string): void {
     (query(selector) as HTMLElement).click();
     fixture.detectChanges();

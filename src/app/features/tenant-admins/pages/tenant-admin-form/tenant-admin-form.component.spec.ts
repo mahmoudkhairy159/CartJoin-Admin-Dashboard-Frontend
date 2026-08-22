@@ -102,7 +102,7 @@ describe('TenantAdminFormComponent', () => {
     const today = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
     fixture.componentInstance.form.controls.birth_date.setValue(today);
     expect(fixture.componentInstance.form.controls.birth_date.hasError('beforeToday')).toBe(true);
-    fixture.componentInstance.form.controls.address.controls.label.setValue('Office');
+    fixture.componentInstance.form.controls.address.controls.phone.setValue('+201002002002');
     expect(fixture.componentInstance.form.controls.address.controls.address.hasError('required')).toBe(true);
   });
 
@@ -129,8 +129,91 @@ describe('TenantAdminFormComponent', () => {
     fixture.componentInstance.form.controls.name.markAsDirty();
     const payload = toTenantAdminUpdatePayload(fixture.componentInstance.form.getRawValue(), null);
     expect(payload).toEqual(expect.objectContaining({ is_active: 1, blocked: 0 }));
+    expect(payload.address).not.toHaveProperty('label');
     expect(payload).not.toHaveProperty('password');
     expect(fixture.componentInstance.hasUnsavedChanges()).toBe(true);
+  });
+
+  it('seeds the stored address geography without the cascade clearing it', () => {
+    params$.next(convertToParamMap({ id: '3' }));
+    adminsApi.show.mockReturnValueOnce(
+      of(
+        admin({
+          address: {
+            type: TenantAdminAddressType.WORK,
+            phone: null,
+            address: '12 Market Street',
+            latitude: null,
+            longitude: null,
+            country_id: 12,
+            state_id: 34,
+            city_id: 77,
+            postal_code: null,
+          },
+        }),
+      ),
+    );
+    fixture = TestBed.createComponent(TenantAdminFormComponent);
+    fixture.detectChanges();
+
+    // `reset()` leaves the controls pristine, which is what tells the cascade
+    // this is a seed rather than an operator changing the country.
+    const address = fixture.componentInstance.form.controls.address.controls;
+    expect(address.country_id.value).toBe(12);
+    expect(address.state_id.value).toBe(34);
+    expect(address.city_id.value).toBe(77);
+  });
+
+  it('re-sends untouched geography so an unrelated edit cannot erase it', () => {
+    params$.next(convertToParamMap({ id: '3' }));
+    adminsApi.show.mockReturnValueOnce(
+      of(
+        admin({
+          address: {
+            type: TenantAdminAddressType.WORK,
+            phone: null,
+            address: '12 Market Street',
+            latitude: null,
+            longitude: null,
+            country_id: 12,
+            state_id: 34,
+            city_id: 77,
+            postal_code: null,
+          },
+        }),
+      ),
+    );
+    fixture = TestBed.createComponent(TenantAdminFormComponent);
+    fixture.detectChanges();
+    fixture.componentInstance.form.controls.name.setValue('Changed Name');
+
+    const payload = toTenantAdminUpdatePayload(
+      fixture.componentInstance.form.getRawValue(),
+      null,
+    );
+
+    expect(payload.address).toEqual(
+      expect.objectContaining({ country_id: 12, state_id: 34, city_id: 77 }),
+    );
+  });
+
+  it('maps an address geography 422 onto the level that failed', () => {
+    // The platform now correlates the triple: a city outside the submitted
+    // state is a 422 on `address.city_id`, not a silent accept.
+    const error: ApiError = {
+      statusCode: 422,
+      message: 'Invalid',
+      errors: { 'address.city_id': ['The selected city is invalid.'] },
+    };
+    adminsApi.create.mockReturnValueOnce(throwError(() => error));
+    fixture = TestBed.createComponent(TenantAdminFormComponent);
+    fixture.detectChanges();
+    fillValid(fixture.componentInstance);
+    fixture.componentInstance.submit();
+
+    expect(
+      fixture.componentInstance.form.get('address.city_id')?.getError('api'),
+    ).toBe('The selected city is invalid.');
   });
 
   function text(): string { return (fixture.nativeElement as HTMLElement).textContent ?? ''; }
@@ -147,14 +230,15 @@ function roleCollection() {
   return [{ id: 2, name: 'Support', description: null, permission_type: TenantRolePermissionType.CUSTOM, admins_count: 1 }];
 }
 
-function admin(): TenantAdmin {
+function admin(overrides: Partial<TenantAdmin> = {}): TenantAdmin {
   return {
     id: 3, tenant_id: 7, role_id: 2, name: 'Support Agent', email: 'support@example.com', username: 'support1', phone: '+201001001001', birth_date: '1990-01-01', image_url: null,
     is_active: 1, blocked: 0, is_owner: 0, email_verified_at: null, phone_verified_at: null, deleted_by_user_at: null, last_login_at: null, last_failed_login_at: null, login_attempts: 0,
-    created_at: '2026-01-01', updated_at: '2026-01-01', address: { type: TenantAdminAddressType.WORK, label: 'Office', phone: null, address: '12 Market Street', latitude: null, longitude: null, city_id: null, state_id: null, country_id: null, postal_code: null },
+    created_at: '2026-01-01', updated_at: '2026-01-01', address: { type: TenantAdminAddressType.WORK, phone: null, address: '12 Market Street', latitude: null, longitude: null, city_id: null, state_id: null, country_id: null, postal_code: null },
     role: { id: 2, name: 'Support', description: null, permission_type: TenantRolePermissionType.CUSTOM, admins_count: 1 },
     tenant: { id: 7, code: 'ACME', type: TenantTypeEnum.RETAILER, is_active: 1, email: null, phone: '+201000000000', image_url: null, name: 'Acme', slug: 'acme', created_at: '2026-01-01', updated_at: '2026-01-01' },
     created_by: null,
     updated_by: null,
+    ...overrides,
   };
 }

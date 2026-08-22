@@ -1,5 +1,10 @@
 import { NavItem } from '@core/models/nav-item.model';
 import { ADMIN_PERMISSIONS } from '@features/admins/admins.permissions';
+import {
+  CITY_PERMISSIONS,
+  COUNTRY_PERMISSIONS,
+  STATE_PERMISSIONS,
+} from '@features/geo/geo.permissions';
 import { ROLE_PERMISSIONS } from '@features/roles/roles.permissions';
 import { TENANT_BRANCH_PERMISSIONS } from '@features/tenant-branches/tenant-branches.permissions';
 import { TENANT_ADMIN_PERMISSIONS } from '@features/tenant-admins/tenant-admins.permissions';
@@ -56,6 +61,35 @@ export const NAV_ITEMS: readonly NavItem[] = [
         icon: 'ri-user-star-line',
         route: '/tenant-admins',
         permission: TENANT_ADMIN_PERMISSIONS.show,
+      },
+    ],
+  },
+  {
+    label: 'nav.geo',
+    icon: 'ri-earth-line',
+    section: MAIN_SECTION,
+    // No permission on the group itself: each child carries its own, and the
+    // sidebar hides a group whose children are all hidden. Countries, states
+    // and cities are three independent ACL groups, so an operator may hold one
+    // and not the others.
+    children: [
+      {
+        label: 'nav.countries',
+        icon: 'ri-earth-line',
+        route: '/geo/countries',
+        permission: COUNTRY_PERMISSIONS.show,
+      },
+      {
+        label: 'nav.states',
+        icon: 'ri-map-2-line',
+        route: '/geo/states',
+        permission: STATE_PERMISSIONS.show,
+      },
+      {
+        label: 'nav.cities',
+        icon: 'ri-building-2-line',
+        route: '/geo/cities',
+        permission: CITY_PERMISSIONS.show,
       },
     ],
   },

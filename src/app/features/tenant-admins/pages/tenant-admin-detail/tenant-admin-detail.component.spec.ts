@@ -159,6 +159,45 @@ describe('TenantAdminDetailComponent', () => {
     expect(fixture.componentInstance.refreshing()).toBe(false);
   });
 
+  it('renders the address geography by name, not by identifier', () => {
+    adminsApi.show.mockReturnValueOnce(
+      of(
+        admin({
+          address: {
+            type: TenantAdminAddressType.WORK,
+            phone: '+201002002002',
+            address: '12 Market Street',
+            latitude: null,
+            longitude: null,
+            city_id: 77,
+            state_id: 34,
+            country_id: 12,
+            country_name: 'Egypt',
+            state_name: 'Cairo Governorate',
+            city_name: 'Cairo',
+            postal_code: '12345',
+          },
+        }),
+      ),
+    );
+    fixture = TestBed.createComponent(TenantAdminDetailComponent);
+    fixture.detectChanges();
+
+    expect(
+      (fixture.nativeElement as HTMLElement).querySelector('[data-testid="tenant-admin-geography"]')
+        ?.textContent,
+    ).toContain('Egypt / Cairo Governorate / Cairo');
+    expect(text()).not.toContain('12 / 34 / 77');
+  });
+
+  it('falls back to the empty placeholder when no geography resolved', () => {
+    // The default fixture stores no geography at all.
+    fixture = TestBed.createComponent(TenantAdminDetailComponent);
+    fixture.detectChanges();
+
+    expect(fixture.componentInstance.geographyLabel()).toBeNull();
+  });
+
   function text(): string {
     return (fixture.nativeElement as HTMLElement).textContent ?? '';
   }
@@ -188,7 +227,6 @@ export function admin(overrides: Partial<TenantAdmin> = {}): TenantAdmin {
     updated_at: '2026-08-21T00:00:00Z',
     address: {
       type: TenantAdminAddressType.WORK,
-      label: 'Office',
       phone: '+201002002002',
       address: '12 Market Street',
       latitude: null,

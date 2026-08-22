@@ -4,6 +4,7 @@ import { authGuard } from '@core/guards/auth.guard';
 import { devToolsGuard } from '@core/guards/dev-tools.guard';
 import { permissionGuard } from '@core/guards/permission.guard';
 import { ADMIN_PERMISSIONS } from '@features/admins/admins.permissions';
+import { GEO_SHOW_PERMISSIONS } from '@features/geo/geo.permissions';
 import { ROLE_PERMISSIONS } from '@features/roles/roles.permissions';
 import { TENANT_BRANCH_PERMISSIONS } from '@features/tenant-branches/tenant-branches.permissions';
 import { TENANT_ADMIN_PERMISSIONS } from '@features/tenant-admins/tenant-admins.permissions';
@@ -85,6 +86,20 @@ export const routes: Routes = [
           permission: TENANT_BRANCH_PERMISSIONS.show,
           title: 'tenantBranches.title',
           breadcrumb: 'tenantBranches.title',
+        },
+      },
+      {
+        path: 'geo',
+        canMatch: [permissionGuard],
+        loadChildren: () => import('@features/geo/geo.routes').then((module) => module.geoRoutes),
+        data: {
+          // Any one of the three is enough to enter: countries, states and
+          // cities are independent ACL groups, and an operator granted only
+          // `cities.show` must still reach /geo/cities. The child routes each
+          // enforce their own key.
+          permission: GEO_SHOW_PERMISSIONS,
+          title: 'geo.title',
+          breadcrumb: 'geo.title',
         },
       },
       {

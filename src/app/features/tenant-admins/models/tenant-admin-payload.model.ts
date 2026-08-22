@@ -2,7 +2,6 @@ import { TenantAdminAddressType } from '@domain/enums/tenant-admin-address-type'
 
 export interface TenantAdminAddressPayload {
   type?: TenantAdminAddressType | null;
-  label?: string | null;
   phone?: string | null;
   address: string;
   latitude?: number | null;

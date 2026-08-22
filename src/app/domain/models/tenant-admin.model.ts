@@ -1,5 +1,6 @@
 import { TenantAdminAddressType } from '@domain/enums/tenant-admin-address-type';
 import { TenantTypeEnum } from '@domain/enums/tenant-type-enum';
+import { AddressGeoNames } from '@domain/models/geo.model';
 import { TenantRoleListItem } from './tenant-role.model';
 
 /** Compact row used by feature 004's tenant owners picker. */
@@ -61,9 +62,16 @@ export interface TenantAdminAuditActor {
   type: string;
 }
 
-export interface TenantAdminAddress {
+/**
+ * A tenant administrator's address.
+ *
+ * Unlike a branch address, the three geo ids **are** writable from this surface
+ * (`StoreTenantAdminRequest` accepts `address.country_id` / `state_id` /
+ * `city_id`), and they now arrive with their resolved names so the detail
+ * screen can render them without a lookup per identifier.
+ */
+export interface TenantAdminAddress extends AddressGeoNames {
   type: TenantAdminAddressType;
-  label: string | null;
   phone: string | null;
   address: string;
   latitude: number | null;

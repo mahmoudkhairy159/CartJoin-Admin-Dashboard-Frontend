@@ -4,10 +4,12 @@ import {
   Component,
   DestroyRef,
   OnInit,
+  effect,
   inject,
   input,
   output,
   signal,
+  untracked,
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ControlValueAccessor, NgControl } from '@angular/forms';
@@ -32,6 +34,9 @@ export type EntitySelectSource = (
 ) => Observable<Paginated<DropdownOption> | undefined>;
 
 let nextEntitySelectId = 0;
+
+/** Sentinel: `null` and `undefined` are both legitimate reload-token values. */
+const UNSET_RELOAD_TOKEN = Symbol('entity-select.reloadToken.unset');
 
 /**
  * Remote entity picker in the Tagus select wrapper (`.tagus-form-group
@@ -154,11 +159,23 @@ export class EntitySelectComponent implements ControlValueAccessor, OnInit {
    * writes equal to it are dropped.
    */
   private lastEmittedValue: number | null = null;
+  /** Distinguishes the reload effect's mount run from a genuine token change. */
+  private lastReloadToken: unknown = UNSET_RELOAD_TOKEN;
 
   readonly label = input.required<string>();
   readonly placeholder = input<string>('');
   readonly source = input.required<EntitySelectSource>();
   readonly required = input(false);
+  /**
+   * Opt-in refetch trigger. Options are otherwise loaded once on init and on
+   * every search keystroke, which is right for a picker whose option set is
+   * fixed — but wrong for one scoped to a parent selection: changing the
+   * country must reload the states.
+   *
+   * Pass any value that changes when the option set should change (a parent id
+   * works). Left at its default, this component behaves exactly as before.
+   */
+  readonly reloadToken = input<unknown>(null);
 
   /**
    * Emits the `DropdownOption` behind every value this component settles on —
@@ -183,6 +200,24 @@ export class EntitySelectComponent implements ControlValueAccessor, OnInit {
     if (this.ngControl) {
       this.ngControl.valueAccessor = this;
     }
+
+    effect(() => {
+      const token = this.reloadToken();
+      untracked(() => {
+        // ngOnInit owns the first load. This effect also runs once on mount,
+        // so the first token is recorded rather than acted on — otherwise
+        // every instance would issue the same request twice.
+        const isFirstRun = this.lastReloadToken === UNSET_RELOAD_TOKEN;
+        this.lastReloadToken = token;
+
+        if (isFirstRun || !this.initialized) {
+          return;
+        }
+
+        this.options.set([]);
+        this.loadOptions();
+      });
+    });
 
     this.destroyRef.onDestroy(() => {
       this.cancelSearchTimer();

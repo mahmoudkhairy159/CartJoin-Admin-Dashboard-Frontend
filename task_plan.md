@@ -4,7 +4,7 @@
 Replace every native date/time input with shared locale-aware Tagus-styled Material pickers, improve the seven-day trading-hours workflow without changing payload contracts or validation strength, and pass the four requested gates without committing.
 
 ## Current Phase
-Phase 16 — shared Tagus date/time fields and trading-hours UX
+Phase 18 — realign tenant-branch addresses with the full backend payload
 
 ## Phases
 
@@ -118,6 +118,22 @@ Phase 16 — shared Tagus date/time fields and trading-hours UX
 - [ ] Run the four exact requested gates, preserve verbatim output, review the scoped diff, and do not commit
 - **Status:** in progress
 
+### Phase 17: Tenant-admin address label removal
+- [x] Re-read binding repository guidance and verify the changed in-repo backend tenant-admin address request/resource contract
+- [x] Find every tenant-admin frontend model, payload, form, detail-page, fixture, and translation that assumes an address `label`
+- [x] Remove only the obsolete tenant-admin address field while preserving unrelated worktree edits and Tagus form/detail patterns
+- [x] Run focused tenant-admin tests and TypeScript/static contract checks permitted by repository instructions
+- [x] Review the scoped diff and record validation results without committing
+- **Status:** complete
+
+### Phase 18: Tenant-branch full address contract
+- [x] Verify the current in-repo branch routes, controllers, validation concern, resources, translations, enum, import/export, and eager-loaded geography contract
+- [x] Audit every tenant-branch read/write model, form control, mapper, detail/list consumer, fixture, translation, and feature document
+- [x] Remove obsolete branch-address `label` handling and add the complete writable address fields without disturbing staged geography/detail work
+- [x] Update focused tests for create/edit prefill, payload serialization, nested geography display, and dotted 422 mapping
+- [x] Run tenant-branch focused tests, both TypeScript checks, locale/static audits, and review the scoped semantic diff without build/serve/commit
+- **Status:** complete
+
 ## Key Questions
 1. Which parts of feature 005 already exist, and which tasks remain genuinely unimplemented?
 2. What exact paths, payloads, response shapes, permissions, and state rules does the in-repo backend enforce?
@@ -140,6 +156,12 @@ Phase 16 — shared Tagus date/time fields and trading-hours UX
 ## Errors Encountered
 | Error | Attempt | Resolution |
 |-------|---------|------------|
+| Initial Phase 17 findings patch expected a generic `# Findings` heading | 1 | Read the existing feature-specific heading and inserted the new section beneath it without disturbing prior findings |
+| A multi-path nested-backend `git diff` printed Windows `Filename too long` diagnostics for two paths after a useful status | 1 | Use direct current-source reads as the contract and inspect frontend diffs one file at a time; do not retry the malformed multi-path command |
+| First focused frontend `rg` used a PowerShell double-quoted regex whose embedded quotes were stripped, producing an unclosed group | 1 | Re-ran with simple single-quoted `-e` patterns and obtained the exact tenant-admin references |
+| Targeted Prettier check found four touched files not formatted | 1 | Ran Prettier write only on those four files, then re-check formatting after tests |
+| Angular `--filter tenant-admin-form.component.spec.ts` selected zero tests and reported all 780 skipped | 1 | Re-run using the Vitest suite name `TenantAdminFormComponent`, matching the repository's established filter behavior |
+| Prettier write expanded unrelated staged form/template/spec changes and an unrelated documentation table separator | 1 | Restored the three staged files exactly from the index, reapplied only the label removals/assertion through `apply_patch`, and restored the document's existing table formatting |
 | Windows `bash.exe` resolved to WSL without `/bin/bash` | 1 | Use the explicit Git Bash executable |
 | Prerequisite check initially resolved feature 004 | 1 | Set `SPECIFY_FEATURE_DIRECTORY=specs/005-tenant-administration` |
 | Required in-repo backend checkout is missing | 1 | Copied the sibling source into the mandated ignored in-repo path, excluding dependency/runtime directories |

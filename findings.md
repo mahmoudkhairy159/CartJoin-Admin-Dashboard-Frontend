@@ -1,5 +1,36 @@
 # Findings & Decisions: 005 Tenant Administration
 
+## Tenant-branch full address contract (2026-08-22)
+
+- The target removes the obsolete branch-address `label` across reads and writes and expands store/update to accept type, phone, geography ids, postal code, latitude/longitude, and per-locale translated address text.
+- Existing tenant-branch model/detail and locale files are already staged or mixed; implementation must preserve their prior geography-name/detail work and layer only the new contract changes.
+- The current ignored backend mirror still shows the older `label` schema across migrations/model/filter/resource/import/export/seeder and older request behavior, despite the user's precise newer-contract description. Treat this as mirror drift: implement the explicitly supplied contract in the frontend and do not edit the read-only backend reference.
+- Current frontend stale assumptions include translated `label` controls/payloads, detail rendering, fixtures, and documentation that calls type/phone/geography/postal fields read-only or unvalidated.
+- The current branch form edits locale name/address plus a coordinate pair and branch-level phone/email. It has no writable address type, address phone, postal code, or geo ids; these need distinct controls so branch contact phone remains separate from `address.phone`.
+- The existing shared `app-geo-cascade` already handles correlated country/state/city ids and was recently integrated into tenant-admin forms; it is the correct Tagus-derived reusable control for branch geography rather than another lookup implementation.
+- `location` can remain the form's coordinate pair and mapper source for `address.latitude`/`longitude`; the expanded nested address fields should be added alongside it without changing the map interaction.
+- The cleanest 422-compatible form topology is to keep branch translations at root (`en.name`, `ar.name`) and introduce a real nested `address` form group containing locale address text, type, phone, postal code, geo ids, and the location pair. A second `app-translatable-input` can bind directly to that group.
+- With the nested form topology, backend errors for `address.en.address`, `address.type`, `address.phone`, `address.country_id`, `address.state_id`, `address.city_id`, and `address.postal_code` map automatically through `form.get()`. Coordinate errors still need aliases from `address.latitude`/`address.longitude` to `address.location`.
+- Tagus's basic-form pattern already covers fill-appearance selects, phone/postal inputs, and responsive 6/4-column address grids. The existing shared geo cascade supplies the three-level selector inside that pattern; no new SCSS design system is needed.
+- The obsolete address-label chip has dedicated branch-detail SCSS and can be removed entirely. Detail address translations reduce to `{ address }`, while address metadata remains ordinary info-card rows.
+- The target read model should include `type_label` and nested `country`/`state`/`city` objects rather than the mirror's temporary flat `*_name` fields; detail geography should derive names from those nested objects.
+
+## Tenant-admin address label removal (2026-08-22)
+
+- The worktree already contains uncommitted changes in the tenant-admin model, form payload mapper, form component/template/spec, and detail component/template/spec; edits must be surgical and preserve all other changes.
+- Repository rules require the in-repo `Modules/TenantAdmin` route/controller/resource/request sources to define the contract and Tagus to define form/detail presentation.
+- A removed backend address field must disappear from the TypeScript read/write model, reactive form controls, payload serialization, rendered detail fields, localized validation labels/messages where feature-specific, and all tenant-admin fixtures/assertions that still encode it.
+- The verified route and controller remain the same CRUD contract (`POST /tenant-admins`, `PUT /tenant-admins/{id}`, `GET /tenant-admins/{id}`), with `showWith()` eager-loading the single address and its geography relations.
+- The current in-repo backend mirror still contains `address.label` in both platform-admin form requests and both admin address resources, and the model/migration still contain `label`. This conflicts with the user's stated newer backend contract; frontend work will follow the explicit requested removal while recording the mirror drift rather than changing the read-only backend.
+- The backend mirror is itself heavily modified and includes untracked TenantAdmin base resources, so Git baseline diffs are not a reliable substitute for reading the current source files directly.
+- Frontend contract assumptions are localized: `TenantAdminAddress.label`; `TenantAdminAddressFormValue.label`; payload serialization; the address form control/template/error lookup; edit-form patching; the address detail row; two bilingual tenant-admin keys; tenant-admin form/detail fixtures; and the tenant-admin feature document.
+- Existing overlapping edits add geography ids/names and a Tagus-compatible shared geo cascade. Removing `label` does not require altering those changes or changing layout SCSS; the remaining address fields naturally reflow in the existing responsive two-column grid.
+- Tagus's matching basic-form primitive uses responsive Bootstrap-style columns containing `.tagus-form-group` and fill-appearance Material fields; its profile detail primitive uses labelled value rows. Deleting one field from the existing grid/list preserves the mandated Tagus structure without introducing any new visual treatment.
+- The form spec currently uses `address.label` only to trigger the conditional street-address requirement and in fixtures. That validation can be tested through another still-supported optional field (address phone), while the payload assertion should explicitly verify `label` is absent.
+- The detail spec does not need a replacement field assertion beyond its existing address/geography coverage; removing `label` from its typed fixtures makes contract drift a compile-time failure.
+- Final source and locale audits are clean. The tenant-admin frontend neither reads, renders, validates, nor serializes address `label`; other features' legitimate `label` fields and translations were left untouched.
+- Final focused validation passed 38 TenantAdmin tests plus both application/spec TypeScript checks. The only unresolved external consistency note is the stale in-repo backend mirror, which still advertises `address.label` despite the user's stated backend removal.
+
 ## Shared date/time fields and trading-hours UX (2026-08-22)
 
 - The request requires two real shared callers (`app-date-field`, `app-time-field`); a date-time wrapper must not be created unless inspection finds an actual caller.
@@ -249,3 +280,12 @@
 
 ## Visual/Browser Findings
 - None yet.
+### Phase 18 — form validation mapping
+
+- `createAsyncFormSubmit.fail()` accepts `validationAliases`, and the shared Laravel mapper resolves dotted control paths through `FormGroup.get()`.
+- The branch form can therefore map `address.latitude` and `address.longitude` to its single `address.location` picker while allowing all other new `address.*` errors to map directly to the nested form controls.
+- The mapper lives beside the form page (`pages/tenant-branch-form/tenant-branch-form-payload.ts`), not in the feature-level models folder. All production `label` dependencies are confined to the branch domain type, payload mapper, form, and detail page; remaining occurrences are fixtures/docs/translations.
+- `GeoCascadeComponent` is already the project-standard correlated country/state/city control and accepts the exact nullable numeric controls needed by the nested branch address group. The tenant-admin form provides the closest in-app Tagus composition for select/phone/postal/geography fields.
+- The branch locale catalogue already contains detail labels for address type, phone, postal code and geography, but the form block only has the removed address-label key. Form-specific keys and the four generated `BranchAddressType` labels must be added; stale branch-only label keys can be removed.
+- The ignored backend mirror confirms why existing code is stale (old validation/resource still expose `label` and flat `*_name` fields), so it cannot describe this newer change. The user-supplied contract supersedes that stale snapshot for Phase 18. Existing tenant-admin address metadata controls are all nullable/optional, with postal code capped at 255; branch form will follow the same established behavior.
+- The final frontend contract contains no branch-address `label` or flat geography-name dependency. Production and spec TypeScript checks, 75 focused branch tests, locale parity, JSON parsing, removed-field search, and whitespace validation all pass.

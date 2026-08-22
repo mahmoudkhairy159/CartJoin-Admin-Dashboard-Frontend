@@ -8,10 +8,20 @@ import { normalizeOptionalText } from '@shared/utils/text';
 
 export interface TenantAdminAddressFormValue {
   type: TenantAdminAddressType | null;
-  label: string;
   phone: string;
   address: string;
   postal_code: string;
+  /**
+   * The three geography levels, chosen through the shared cascade.
+   *
+   * They are genuinely writable here — unlike on a branch address, where the
+   * form request accepts none of them — and the platform now correlates them:
+   * a state must belong to the submitted country and a city to the submitted
+   * state, or the write is a 422 on that field.
+   */
+  country_id: number | null;
+  state_id: number | null;
+  city_id: number | null;
 }
 
 export interface TenantAdminFormValue {
@@ -67,8 +77,13 @@ function toAddressPayload(value: TenantAdminAddressFormValue): TenantAdminAddres
   return {
     address: value.address,
     type: value.type,
-    label: normalizeOptionalText(value.label),
     phone: normalizeOptionalText(value.phone),
     postal_code: normalizeOptionalText(value.postal_code),
+    // Always sent, including as `null`. The form seeds these from the stored
+    // address, so an untouched field re-sends what was already there; sending
+    // `null` is how the operator clears a level they deliberately emptied.
+    country_id: value.country_id,
+    state_id: value.state_id,
+    city_id: value.city_id,
   };
 }

@@ -1,5 +1,44 @@
 # Progress Log: 005 Tenant Administration
 
+## Session: 2026-08-22 — tenant-branch full address contract
+
+### Phase 18: Branch address read/write realignment
+- **Status:** complete
+- Actions taken:
+  - Continued with the planning-with-files skill and restored the existing plan, findings, progress, and scoped worktree state.
+  - Confirmed tenant-branch model/detail files and both locale catalogues already contain staged or mixed changes that must be preserved.
+  - Removed `label` from the branch address read model, translation model, payload contracts, reactive form, detail view, fixtures, locale keys, and feature documentation.
+  - Added writable address type, phone, postal code, country/state/city ids, per-locale address text, and location serialization under the nested `address` form group.
+  - Reused the shared geo cascade and generated `BranchAddressType`; updated detail geography to read eager-loaded nested resources and display backend `type_label` with the generated label as fallback.
+  - Added direct dotted-422 mapping for the new address controls and coordinate aliases to the combined location control.
+- Validation:
+  - `node node_modules/typescript/bin/tsc -p tsconfig.app.json --noEmit` passed.
+  - `node node_modules/typescript/bin/tsc -p tsconfig.spec.json --noEmit` passed.
+  - Focused Angular/Vitest run passed: 5 test files, 75 tests (114 files / 706 tests skipped by the filter).
+  - English/Arabic JSON parsing and leaf-key parity passed; scoped removed-field/static search and `git diff --check` passed.
+  - No build, dev server, commit, or backend-reference edit was performed.
+
+## Session: 2026-08-22 — tenant-admin address label removal
+
+### Phase 17: Frontend contract and UI alignment
+- **Status:** complete
+- Actions taken:
+  - Loaded the planning-with-files skill and restored the existing planning context.
+  - Confirmed the worktree already contains unrelated and overlapping uncommitted changes that must be preserved.
+  - Re-read `CLAUDE.md` and the full master implementation plan, then inspected the TenantAdmin routes, controller, admin form requests, address resources, and matching Tagus form/profile primitives.
+  - Removed tenant-admin address `label` from the read model, write model, form value, payload mapper, reactive form, edit patching, create/edit template, detail template, English/Arabic keys, fixtures, and feature documentation.
+  - Reused address phone to retain the conditional nested-address validation test and added an explicit assertion that update payloads do not contain `label`.
+  - Restored the exact staged formatting of the three overlapping form files after Prettier expanded unrelated changes, then reapplied only the scoped label changes.
+- Validation:
+  - Scoped `git diff --check` passed; only the repository's existing LF-to-CRLF warnings were printed.
+  - `npx.cmd tsc -p tsconfig.app.json --noEmit` passed.
+  - `npx.cmd tsc -p tsconfig.spec.json --noEmit` passed.
+  - `node node_modules/@angular/cli/bin/ng.js test --filter TenantAdmin` passed: 6 files, 38 tests.
+  - English/Arabic JSON parsed with exact 1023/1023 key parity, and both removed tenant-admin label keys are absent.
+  - Static source audit found no `address.label`, `addressLabel`, address `controls.label`, or address `formControlName="label"` references under the tenant-admin model/feature.
+  - Whitespace-insensitive scoped diff is 11 files, 5 insertions and 28 deletions; unrelated staged changes remain preserved.
+  - No build or dev server was run; no commit was created.
+
 ## Session: 2026-08-22 — tenant hours/owners prefill
 
 ### Phase 15: Tenant hours/owners read-path correction

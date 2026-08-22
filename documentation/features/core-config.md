@@ -85,7 +85,7 @@ Routes `admin-api.php:51-58`; middleware `ColorController.php:32-36`.
 
 Cross-cutting: `/list-dropdown` is registered before `/{id}` on both collections
 (`admin-api.php:38-39`, `:53-54`), so it never resolves to `show`. **No export, no import, no
-toggle, no status actions** on any of the three resources — unlike Geo (`geo-areas.md`) and
+toggle, no status actions** on any of the three resources — unlike Geo (`area.md`) and
 Currencies (`currencies.md`).
 
 ---
@@ -474,7 +474,7 @@ locale keys (`en.title`, `ar.title`); config errors arrive keyed by **config key
       (`frontend-implementation-plan.md:628`).
     - The backend does **no** cache invalidation of its own for any of these three resources (no
       `deleteCache` calls anywhere in `CoreConfigRepository`, `TagService`, `ColorService`) — unlike
-      Geo (see `geo-areas.md`). The client cache is the only cache in play.
+      Geo (see `area.md`). The client cache is the only cache in play.
 18. **Terms documents are locale-resolved server-side and must be cached per locale.**
     `getTenantTermsConfigs()` / `getClientTermsConfigs()` pick
     `privacy_policy_{app()->getLocale()}` etc. (`CoreConfigRepository.php:214-254`), driven by the

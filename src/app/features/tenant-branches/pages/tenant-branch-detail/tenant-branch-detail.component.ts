@@ -33,7 +33,6 @@ import { positiveIntegerQueryValue } from '@shared/utils/list-query';
 interface LocalizedAddress {
   locale: string;
   address: string;
-  label: string | null;
 }
 
 @Component({
@@ -74,9 +73,40 @@ export class TenantBranchDetailComponent {
     return tenantId ? { tenantId } : null;
   });
 
+  /**
+   * "Country / State / City", from the names the platform now resolves
+   * alongside the ids.
+   *
+   * Levels that are unset — or that point at a record which has since been
+   * deleted, where the relation loads empty and the name comes back `null` —
+   * are dropped rather than rendered as a placeholder, so a partially-filled
+   * address reads as "Egypt" rather than "Egypt / — / —". Returns `null` when
+   * nothing resolved, which collapses the row entirely.
+   */
+  readonly geographyLabel = computed(() => {
+    const address = this.branch()?.address;
+    if (!address) {
+      return null;
+    }
+
+    const parts = [address.country?.name, address.state?.name, address.city?.name].filter(
+      (part): part is string => typeof part === 'string' && part.trim() !== '',
+    );
+
+    return parts.length > 0 ? parts.join(' / ') : null;
+  });
+
   readonly addressTypeLabel = computed(() => {
-    const type = this.branch()?.address?.type;
-    return type === null || type === undefined ? null : BranchAddressTypeLabels[type];
+    const address = this.branch()?.address;
+    if (!address) {
+      return null;
+    }
+    return (
+      address.type_label ??
+      (address.type === null || address.type === undefined
+        ? null
+        : BranchAddressTypeLabels[address.type])
+    );
   });
 
   /**
@@ -91,11 +121,10 @@ export class TenantBranchDetailComponent {
     }
 
     return Object.entries(translations)
-      .filter(([, fields]) => Boolean(fields?.address || fields?.label))
+      .filter(([, fields]) => Boolean(fields?.address))
       .map(([locale, fields]) => ({
         locale,
         address: fields?.address ?? '',
-        label: fields?.label ?? null,
       }));
   });
 

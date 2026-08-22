@@ -766,6 +766,16 @@ body.dark-theme {
       }
     }
   }
+
+  /* Location picker keeps its reticle *inside* the trigger pill. The Tagus
+     leading-icon rule (and its `.rtl-enabled` mirror at `right:-38px`) would
+     otherwise park the icon over the sidebar expansion chevron — clicks there
+     then open the map dialog. Must beat `.rtl-enabled .tagus-form-group i`
+     (0,2,1), so keep three classes here. */
+  &.location-picker.without-icon i {
+    position: static;
+    inset: auto;
+  }
 }
 
 .tagus-form-group.date-field .mat-mdc-form-field-icon-suffix .mat-mdc-button-base,

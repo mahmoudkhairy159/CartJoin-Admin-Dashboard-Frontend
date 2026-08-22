@@ -1,0 +1,180 @@
+<app-entity-card
+  [title]="config.namespace + '.list.title' | translate"
+  [count]="page()?.pagination.total ?? null"
+>
+  <div entityCardActions class="d-flex align-items-center geo-list__toolbar">
+    <app-filter-bar
+      class="geo-list__filters"
+      [searchLabel]="'nav.searchPlaceholder' | translate"
+      [searchHint]="config.namespace + '.filters.searchHint' | translate"
+      [clearLabel]="'filters.clearAll' | translate"
+      [filters]="filterDefinitions()"
+      [initialQuery]="filterQuery()"
+      [sortDefinition]="sortDefinition()"
+      [sort]="sortState()"
+      (queryChange)="applyFilters($event)"
+      (sortChange)="applySort($event)"
+    />
+
+    <div class="geo-list__actions-group d-flex align-items-center">
+      <app-export-button
+        *appHasPermission="config.permissions.export"
+        mode="sync"
+        [api]="exportApi"
+        [filenamePrefix]="config.exportPrefix"
+      />
+
+      <app-action-button
+        *appHasPermission="config.permissions.create"
+        variant="primary"
+        icon="ri-add-fill"
+        [testId]="'create-' + config.level"
+        (clicked)="goToCreate()"
+      >
+        {{ config.namespace + '.actions.create' | translate }}
+      </app-action-button>
+    </div>
+  </div>
+
+  @if (status() === 'loading' && !page()) {
+    <app-loading-block [label]="config.namespace + '.list.loading' | translate" />
+  } @else if (status() === 'error' && !page()) {
+    <app-error-state
+      [title]="config.namespace + '.list.error.title' | translate"
+      [message]="errorMessage() | translate"
+      [retryLabel]="'actions.retry' | translate"
+      (retry)="retry()"
+    />
+  } @else if (page(); as geoPage) {
+    <div
+      class="geo-list__body"
+      [class.is-refreshing]="status() === 'loading'"
+      [attr.aria-busy]="status() === 'loading' ? 'true' : null"
+    >
+      @if (geoPage.items.length > 0) {
+        <app-data-table
+          [columns]="columns()"
+          [data]="geoPage"
+          [tableLabel]="config.namespace + '.list.title' | translate"
+          [sortableColumns]="['id']"
+          [sort]="sortState()"
+          (pageChange)="applyPage($event)"
+          (sortChange)="applySort($event)"
+        >
+          <ng-template appDataTableCell="name" let-row>
+            <!-- Names are locale-resolved server-side and may be Arabic in an
+                 English UI (and vice versa); isolate so neighbouring Latin
+                 columns are not visually reordered. -->
+            <bdi dir="auto">{{ row.name }}</bdi>
+          </ng-template>
+
+          <ng-template appDataTableCell="code" let-row>
+            <bdi dir="ltr">{{ row.code ?? ('geo.emptyValue' | translate) }}</bdi>
+          </ng-template>
+
+          <ng-template appDataTableCell="phone_code" let-row>
+            <bdi dir="ltr">{{ row.phone_code ?? ('geo.emptyValue' | translate) }}</bdi>
+          </ng-template>
+
+          <ng-template appDataTableCell="country_name" let-row>
+            <bdi dir="auto">{{ row.country_name ?? ('geo.emptyValue' | translate) }}</bdi>
+          </ng-template>
+
+          <ng-template appDataTableCell="state_name" let-row>
+            <bdi dir="auto">{{ row.state_name ?? ('geo.emptyValue' | translate) }}</bdi>
+          </ng-template>
+
+          <ng-template appDataTableCell="is_active" let-row>
+            <app-status-chip [value]="row.is_active" [labelMap]="statusLabels()" />
+          </ng-template>
+
+          <ng-template appDataTableCell="actions" let-row>
+            <span class="geo-list__actions d-inline-flex align-items-center">
+              <button
+                type="button"
+                mat-button
+                class="dot-btn"
+                #rowMenuTrigger="matMenuTrigger"
+                [class.is-open]="rowMenuTrigger.menuOpen"
+                [attr.data-testid]="'geo-row-menu-' + row.id"
+                [attr.aria-label]="
+                  config.namespace + '.list.actionsFor' | translate: { name: row.name }
+                "
+                [matMenuTriggerFor]="rowActionsMenu"
+              >
+                <i class="ri-more-2-fill" aria-hidden="true"></i>
+              </button>
+              <mat-menu #rowActionsMenu="matMenu" class="dotMenu two monthMenu" xPosition="before">
+                <a
+                  *appHasPermission="config.permissions.show"
+                  mat-menu-item
+                  class="position-relative"
+                  [attr.data-testid]="'geo-detail-' + row.id"
+                  [routerLink]="detailLink(row)"
+                >
+                  <i class="ri-eye-line" aria-hidden="true"></i>
+                  <span>{{ 'geo.actions.view' | translate }}</span>
+                </a>
+                <a
+                  *appHasPermission="config.permissions.update"
+                  mat-menu-item
+                  class="position-relative"
+                  [attr.data-testid]="'geo-edit-' + row.id"
+                  [routerLink]="editLink(row)"
+                >
+                  <i class="ri-pencil-line" aria-hidden="true"></i>
+                  <span>{{ 'geo.actions.edit' | translate }}</span>
+                </a>
+                <button
+                  *appHasPermission="config.permissions.update"
+                  mat-menu-item
+                  class="position-relative"
+                  type="button"
+                  [attr.data-testid]="'geo-toggle-' + row.id"
+                  [disabled]="togglingId() !== null"
+                  (click)="toggleActive(row)"
+                >
+                  <i class="ri-toggle-line" aria-hidden="true"></i>
+                  <span>
+                    {{
+                      (row.is_active === 1 ? 'geo.actions.deactivate' : 'geo.actions.activate')
+                        | translate
+                    }}
+                  </span>
+                </button>
+                <mat-divider />
+                <button
+                  *appHasPermission="config.permissions.destroy"
+                  mat-menu-item
+                  class="position-relative menu-item--danger"
+                  type="button"
+                  [attr.data-testid]="'geo-delete-' + row.id"
+                  (click)="confirmDelete(row)"
+                >
+                  <i class="ri-delete-bin-line" aria-hidden="true"></i>
+                  <span>{{ 'geo.actions.delete' | translate }}</span>
+                </button>
+              </mat-menu>
+            </span>
+          </ng-template>
+        </app-data-table>
+      } @else if (isFiltered()) {
+        <app-empty-state
+          icon="ri-filter-off-line"
+          [title]="'geo.list.filteredEmpty.title' | translate"
+          [description]="'geo.list.filteredEmpty.description' | translate"
+          [actionLabel]="'geo.list.filteredEmpty.action' | translate"
+          (action)="clearFilters()"
+        />
+      } @else {
+        <app-empty-state
+          [icon]="config.icon"
+          [title]="config.namespace + '.list.empty.title' | translate"
+          [description]="config.namespace + '.list.empty.description' | translate"
+          [actionLabel]="emptyActionLabel()"
+          (action)="goToCreate()"
+        />
+      }
+    </div>
+  }
+</app-entity-card>

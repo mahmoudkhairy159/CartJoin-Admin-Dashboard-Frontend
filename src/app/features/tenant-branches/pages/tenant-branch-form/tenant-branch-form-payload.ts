@@ -4,13 +4,24 @@ import {
   TenantBranchUpdatePayload,
 } from '../../models/tenant-branch-payload.model';
 import { LatLng } from '@core/maps/geocoding.service';
+import { BranchAddressType } from '@domain/enums/branch-address-type';
 import { normalizeOptionalText } from '@shared/utils/text';
 
 /** One locale's text inputs, as the form group holds them. */
 export interface TenantBranchLocaleFormValue {
   name: string;
-  address: string;
-  label: string;
+}
+
+export interface TenantBranchAddressFormValue {
+  en: { address: string };
+  ar: { address: string };
+  type: BranchAddressType | null;
+  phone: string;
+  city_id: number | null;
+  state_id: number | null;
+  country_id: number | null;
+  postal_code: string;
+  location: LatLng | null;
 }
 
 /** Shape of `branchForm.getRawValue()` — the source every payload is built from. */
@@ -18,8 +29,7 @@ export interface TenantBranchFormValue {
   en: TenantBranchLocaleFormValue;
   ar: TenantBranchLocaleFormValue;
   tenant_id: number | null;
-  /** Set as a pair by the map picker; `null` until a point is chosen. */
-  location: LatLng | null;
+  address: TenantBranchAddressFormValue;
   phone: string;
   email: string;
 }
@@ -81,15 +91,21 @@ export function toTenantBranchUpdatePayload(
 }
 
 /**
- * Per-locale `address`/`label` plus the two flat coordinates, exactly as
- * `ValidatesBranchAddress` expects them.
+ * Per-locale address text plus the complete flat address metadata accepted by
+ * `ValidatesBranchAddress`.
  */
 function toAddressPayload(value: TenantBranchFormValue): TenantBranchAddressPayload {
   return {
-    en: { address: value.en.address, label: normalizeOptionalText(value.en.label) },
-    ar: { address: value.ar.address, label: normalizeOptionalText(value.ar.label) },
-    latitude: requiredCoordinate(value.location?.latitude ?? null, 'latitude'),
-    longitude: requiredCoordinate(value.location?.longitude ?? null, 'longitude'),
+    en: { address: value.address.en.address },
+    ar: { address: value.address.ar.address },
+    type: value.address.type,
+    phone: normalizeOptionalText(value.address.phone),
+    city_id: value.address.city_id,
+    state_id: value.address.state_id,
+    country_id: value.address.country_id,
+    postal_code: normalizeOptionalText(value.address.postal_code),
+    latitude: requiredCoordinate(value.address.location?.latitude ?? null, 'latitude'),
+    longitude: requiredCoordinate(value.address.location?.longitude ?? null, 'longitude'),
   };
 }
 

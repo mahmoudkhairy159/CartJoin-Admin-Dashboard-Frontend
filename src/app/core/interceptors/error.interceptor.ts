@@ -75,6 +75,11 @@ export function mapHttpError(error: unknown): ApiError {
     };
   }
 
+  // A failed blob request (synchronous exports) carries its JSON envelope as an
+  // undecoded Blob. Nothing here can read it — `Blob.text()` is async — so it
+  // rides along on the ApiError for the caller to parse rather than being
+  // silently flattened to `errors.generic`.
+  const blob = error.error instanceof Blob ? error.error : undefined;
   const body = isRecord(error.error) ? error.error : {};
   // Falls back to a translation key rather than English prose: this message is
   // rendered directly to the administrator, including in Arabic. A
@@ -89,6 +94,7 @@ export function mapHttpError(error: unknown): ApiError {
     message,
     ...(errors ? { errors } : {}),
     ...(retryAfter !== undefined ? { retryAfter } : {}),
+    ...(blob ? { blob } : {}),
   };
 }
 

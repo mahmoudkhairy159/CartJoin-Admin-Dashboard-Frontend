@@ -87,17 +87,17 @@ describe('TenantBranchDetailComponent', () => {
     expect(rendered).not.toContain('secret@branch.com');
   });
 
-  it('renders read-only address extras only when supplied and never as inputs (A-006)', () => {
+  it('renders the complete address resource without the removed label field', () => {
     branchesApi.show.mockReturnValueOnce(
       of(
         branchDetail(4, {
           address: {
             ...branchDetail(4).address!,
             type: BranchAddressType.STORE,
-            label: 'Front entrance',
+            type_label: 'Store',
             translations: {
-              en: { address: '12 Main St', label: 'Front entrance' },
-              ar: { address: '12 Main St', label: null },
+              en: { address: '12 Main St' },
+              ar: { address: '12 Main St' },
             },
             phone: '+202222222222',
             postal_code: '11511',
@@ -109,7 +109,7 @@ describe('TenantBranchDetailComponent', () => {
     fixture.detectChanges();
 
     const rendered = text();
-    expect(rendered).toContain('Front entrance');
+    expect(rendered).toContain('Store');
     expect(rendered).toContain('11511');
     expect(rendered).toContain('+202222222222');
     expect(fixture.nativeElement.querySelectorAll('input').length).toBe(0);
@@ -220,6 +220,57 @@ describe('TenantBranchDetailComponent', () => {
     expect(fixture.componentInstance.refreshing()).toBe(false);
   });
 
+  it('renders the address geography by name, not by identifier', () => {
+    // The platform resolves country/state/city alongside the ids, so the whole
+    // chain renders from the row already fetched — no lookup per identifier.
+    branchesApi.show.mockReturnValue(of(branchWithGeography()));
+    fixture = TestBed.createComponent(TenantBranchDetailComponent);
+    fixture.detectChanges();
+
+    expect(query('[data-testid="branch-geography"]')?.textContent).toContain(
+      'Egypt / Cairo Governorate / Cairo',
+    );
+    expect(text()).not.toContain('12 / 34 / 77');
+  });
+
+  it('drops a geography level the platform could not resolve', () => {
+    // A stored id whose record has since been deleted loads an empty relation
+    // and comes back null. The chain shows what resolved rather than padding
+    // the gap with placeholders.
+    branchesApi.show.mockReturnValue(of(branchWithGeography({ state: null, city: null })));
+    fixture = TestBed.createComponent(TenantBranchDetailComponent);
+    fixture.detectChanges();
+
+    expect(query('[data-testid="branch-geography"]')?.textContent?.trim()).toBe('Egypt');
+  });
+
+  it('omits the geography row entirely when nothing resolved', () => {
+    branchesApi.show.mockReturnValue(of(branchDetail(4)));
+    fixture = TestBed.createComponent(TenantBranchDetailComponent);
+    fixture.detectChanges();
+
+    expect(query('[data-testid="branch-geography"]')).toBeNull();
+  });
+
+  function branchWithGeography(
+    geo: Partial<Record<'country' | 'state' | 'city', { id: number; name: string } | null>> = {},
+  ): TenantBranch {
+    const branch = branchDetail(4);
+    return {
+      ...branch,
+      address: {
+        ...branch.address!,
+        country_id: 12,
+        state_id: 34,
+        city_id: 77,
+        country: { id: 12, name: 'Egypt' },
+        state: { id: 34, name: 'Cairo Governorate' },
+        city: { id: 77, name: 'Cairo' },
+        ...geo,
+      },
+    };
+  }
+
   function query(selector: string): Element | null {
     return fixture.nativeElement.querySelector(selector) as Element | null;
   }
@@ -261,13 +312,13 @@ function branchDetail(id: number, overrides: Partial<TenantBranch> = {}): Tenant
       branch_id: id,
       address: '12 Main St',
       translations: {
-        en: { address: '12 Main St', label: null },
-        ar: { address: '12 Main St', label: null },
+        en: { address: '12 Main St' },
+        ar: { address: '12 Main St' },
       },
       latitude: '30.0444000',
       longitude: '31.2357000',
       type: null,
-      label: null,
+      type_label: null,
       phone: null,
       city_id: null,
       state_id: null,

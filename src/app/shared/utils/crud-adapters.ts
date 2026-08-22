@@ -7,7 +7,10 @@ import {
   ImportDispatch,
   ImportPreviewDispatch,
 } from '@domain/models/export-job.model';
-import { ExportButtonApi } from '@shared/components/export-button/export-button.component';
+import {
+  ExportButtonApi,
+  SyncExportButtonApi,
+} from '@shared/components/export-button/export-button.component';
 import { ImportDialogApi } from '@shared/components/import-dialog/import-dialog.component';
 
 /**
@@ -48,6 +51,29 @@ export function exportButtonApi<TFilters>(
     start: () => service.startExport(filters()),
     status: (jobId) => service.exportStatus(jobId),
     download: (jobId) => service.downloadExport(jobId),
+  };
+}
+
+/** The export slice of a feature API service that streams the file directly (C4). */
+interface SyncExportCapable<TFilters> {
+  exportFile(filters?: TFilters): Observable<Blob>;
+}
+
+/**
+ * Binds a feature's API service to the synchronous export button's single
+ * method, for the ~10 resources whose `GET …/export` streams the file with no
+ * job to poll.
+ *
+ * ```ts
+ * readonly exportApi = syncExportButtonApi(this.countriesApi, () => this.query());
+ * ```
+ */
+export function syncExportButtonApi<TFilters>(
+  service: SyncExportCapable<TFilters>,
+  filters: () => TFilters,
+): SyncExportButtonApi {
+  return {
+    download: () => service.exportFile(filters()),
   };
 }
 

@@ -5,16 +5,16 @@ Platform-admin management of tenant staff accounts. Implemented by feature
 
 ## Routes, lifecycle, and permissions
 
-| UI/API operation | Method/path | Platform permission |
+| UI/API operation                | Method/path                                | Platform permission     |
 |---|---|---|
-| list | `GET /tenant-admins` | `tenant-admins.show` |
-| tenant tab | `GET /tenant-admins/tenant/{tenantId}` | `tenant-admins.show` |
-| detail | `GET /tenant-admins/{id}` | `tenant-admins.show` |
-| create | `POST /tenant-admins` | `tenant-admins.create` |
-| update | `PUT /tenant-admins/{id}` | `tenant-admins.update` |
-| delete | `DELETE /tenant-admins/{id}` | `tenant-admins.destroy` |
-| deactivate or activate (toggle) | `POST /tenant-admins/{id}/deactivate` | `tenant-admins.destroy` |
-| restore self-deleted account | `POST /tenant-admins/{id}/restore-account` | `tenant-admins.update` |
+| list                            | `GET /tenant-admins`                       | `tenant-admins.show`    |
+| tenant tab                      | `GET /tenant-admins/tenant/{tenantId}`     | `tenant-admins.show`    |
+| detail                          | `GET /tenant-admins/{id}`                  | `tenant-admins.show`    |
+| create                          | `POST /tenant-admins`                      | `tenant-admins.create`  |
+| update                          | `PUT /tenant-admins/{id}`                  | `tenant-admins.update`  |
+| delete                          | `DELETE /tenant-admins/{id}`               | `tenant-admins.destroy` |
+| deactivate or activate (toggle) | `POST /tenant-admins/{id}/deactivate`      | `tenant-admins.destroy` |
+| restore self-deleted account    | `POST /tenant-admins/{id}/restore-account` | `tenant-admins.update`  |
 
 The misleadingly named deactivate endpoint calls `toggleIsActive()`. Every lifecycle write
 confirms first, retains displayed state on refusal, and refreshes only after success. List and
@@ -52,6 +52,8 @@ and id. A 404 is a not-found state and never ends the session.
 - Avatar images use the backend's `max:15000` KB ceiling: exactly 15,360,000 bytes.
 - The address is one optional nested object. Once any address field is supplied,
   `address.address` becomes required.
+- Tenant-admin addresses no longer expose or accept a separate `label`; the form, payload, and
+  detail page omit it.
 - Boolean writes are numeric `0 | 1`; money parsing is not involved.
 
 ## Filters, sorting, and deferred bulk scope

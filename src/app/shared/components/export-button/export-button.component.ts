@@ -9,8 +9,9 @@ import {
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { TranslatePipe } from '@ngx-translate/core';
-import { Observable, Subscription } from 'rxjs';
+import { Observable, Subscription, catchError, map } from 'rxjs';
 
+import { readBlobErrorMessage } from '@core/api/blob-envelope';
 import { ExportJobService, ExportJobState } from '@core/api/export-job.service';
 import { ApiError } from '@core/models/api-error.model';
 import {
@@ -30,6 +31,34 @@ export interface ExportButtonApi {
   download(jobId: string): Observable<Blob>;
 }
 
+/**
+ * The transport a **synchronous** export needs: one call, one file, no job.
+ *
+ * C4: the platform ships two export patterns. Six resources queue a job
+ * (`202` → poll → download); roughly ten others — the whole Area module among
+ * them — stream the file straight out of `GET …/export`. Those cannot be
+ * driven through {@link ExportButtonApi} at all: there is no job id to poll and
+ * no second endpoint to download from.
+ */
+export interface SyncExportButtonApi {
+  /** Streams the file for the CURRENT list filters. */
+  download(): Observable<Blob>;
+}
+
+export type ExportButtonSource = ExportButtonApi | SyncExportButtonApi;
+
+/** Where a synchronous export has got to. */
+type SyncPhase = 'idle' | 'downloading' | 'empty' | 'failed';
+
+/** What one synchronous export attempt produced. */
+type SyncOutcome =
+  | { kind: 'file'; blob: Blob }
+  | { kind: 'empty' | 'failed'; message: string };
+
+function isAsyncApi(api: ExportButtonSource): api is ExportButtonApi {
+  return 'start' in api;
+}
+
 @Component({
   selector: 'app-export-button',
   standalone: true,
@@ -37,7 +66,55 @@ export interface ExportButtonApi {
   imports: [ActionButtonComponent, TranslatePipe],
   template: `
     <span class="export-button">
-      @if (state(); as jobState) {
+      @if (mode() === 'sync') {
+        @switch (syncPhase()) {
+          @case ('downloading') {
+            <span class="export-button__status" data-testid="export-status">
+              <span class="export-button__spinner" aria-hidden="true"></span>
+              {{ 'export.phase.starting' | translate }}
+            </span>
+          }
+          @case ('empty') {
+            <!-- Not an error: the filters simply match nothing. The platform's
+                 own localized message is shown, so "No cities found" reads the
+                 same here as it does in the API. -->
+            <span class="export-button__note" data-testid="export-status">
+              {{ syncMessage() | translate }}
+            </span>
+            <app-action-button
+              variant="secondary"
+              icon="ri-download-2-line"
+              testId="export-start"
+              (clicked)="start()"
+            >
+              {{ 'export.actions.export' | translate }}
+            </app-action-button>
+          }
+          @case ('failed') {
+            <span class="export-button__message" role="alert" data-testid="export-status">
+              {{ syncMessage() | translate }}
+            </span>
+            <app-action-button
+              variant="secondary"
+              icon="ri-refresh-line"
+              testId="export-retry"
+              (clicked)="start()"
+            >
+              {{ 'export.actions.retry' | translate }}
+            </app-action-button>
+          }
+          @default {
+            <app-action-button
+              variant="secondary"
+              icon="ri-download-2-line"
+              testId="export-start"
+              (clicked)="start()"
+            >
+              {{ 'export.actions.export' | translate }}
+            </app-action-button>
+          }
+        }
+      } @else if (state(); as jobState) {
         @switch (jobState.phase) {
           @case ('starting') {
             <span class="export-button__status" data-testid="export-status">
@@ -145,6 +222,13 @@ export interface ExportButtonApi {
       font-size: 0.875rem;
     }
 
+    /* Informational, not a failure — an empty filtered export is a legitimate
+       result, so it must not read as an error. */
+    .export-button__note {
+      color: var(--paragraphColor);
+      font-size: 0.875rem;
+    }
+
     .export-button__spinner {
       width: 14px;
       height: 14px;
@@ -180,22 +264,36 @@ export class ExportButtonComponent {
   private readonly document = inject(DOCUMENT);
   private subscription: Subscription | undefined;
 
-  readonly api = input.required<ExportButtonApi>();
+  readonly api = input.required<ExportButtonSource>();
+  /**
+   * Which export pattern this resource uses (C4). `async` is the default so
+   * every already-wired list keeps its behaviour unchanged.
+   */
+  readonly mode = input<'async' | 'sync'>('async');
   /** Download filename prefix; the job id and `.xlsx` extension are appended. */
   readonly filenamePrefix = input('export');
 
   readonly state = signal<ExportJobState | null>(null);
   readonly downloading = signal(false);
+  readonly syncPhase = signal<SyncPhase>('idle');
+  readonly syncMessage = signal('errors.generic');
 
   constructor() {
     this.destroyRef.onDestroy(() => this.subscription?.unsubscribe());
   }
 
   start(): void {
+    const api = this.api();
+
+    if (this.mode() === 'sync' || !isAsyncApi(api)) {
+      this.startSync(api as SyncExportButtonApi);
+      return;
+    }
+
     this.run(
       this.exportJobService.startAndPoll(
-        () => this.api().start(),
-        (jobId) => this.api().status(jobId),
+        () => api.start(),
+        (jobId) => this.asyncApi().status(jobId),
         { destroyRef: this.destroyRef },
       ),
     );
@@ -209,7 +307,7 @@ export class ExportButtonComponent {
     }
 
     this.run(
-      this.exportJobService.pollStatus(jobId, (id) => this.api().status(id), {
+      this.exportJobService.pollStatus(jobId, (id) => this.asyncApi().status(id), {
         destroyRef: this.destroyRef,
       }),
     );
@@ -222,7 +320,7 @@ export class ExportButtonComponent {
     }
 
     this.downloading.set(true);
-    this.api()
+    this.asyncApi()
       .download(jobId)
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
@@ -258,6 +356,74 @@ export class ExportButtonComponent {
 
   expiredMessage(jobState: ExportJobState): string {
     return jobState.message ?? 'export.phase.expired';
+  }
+
+  /**
+   * One request, one file. There is no job to poll, so success saves the blob
+   * immediately.
+   *
+   * The failure path is the interesting half. The request asked for a blob, so
+   * the platform's `{success:false, message}` envelope for an empty filtered
+   * set arrives as an undecoded `Blob` with HTTP 400 — never as a parsed body.
+   * It is read back as text and rendered as an **informational** state: nothing
+   * went wrong, the filters simply matched nothing. Any other status is a real
+   * failure and offers a retry.
+   */
+  private startSync(api: SyncExportButtonApi): void {
+    if (this.syncPhase() === 'downloading') {
+      return;
+    }
+
+    this.subscription?.unsubscribe();
+    this.syncPhase.set('downloading');
+
+    this.subscription = api
+      .download()
+      .pipe(
+        map((blob): SyncOutcome => ({ kind: 'file', blob })),
+        // Resolving the blob body is part of handling the failure, not a second
+        // subscription: catchError swaps the failed stream for the parsed
+        // message so there is exactly one subscriber.
+        catchError((error: ApiError) =>
+          readBlobErrorMessage(error).pipe(
+            map((parsed): SyncOutcome => {
+              const emptyResult = error.statusCode === 400;
+              return {
+                kind: emptyResult ? 'empty' : 'failed',
+                message:
+                  parsed ??
+                  (emptyResult
+                    ? 'export.empty.message'
+                    : error.message || 'errors.generic'),
+              };
+            }),
+          ),
+        ),
+        takeUntilDestroyed(this.destroyRef),
+      )
+      .subscribe((outcome) => {
+        if (outcome.kind === 'file') {
+          this.syncPhase.set('idle');
+          this.saveBlob(outcome.blob, `${this.filenamePrefix()}.xlsx`);
+          return;
+        }
+
+        this.syncMessage.set(outcome.message);
+        this.syncPhase.set(outcome.kind);
+      });
+  }
+
+  /**
+   * Narrows the source for the async path. Reached only when `mode` is
+   * `async`, which the template and {@link start} both enforce before any
+   * job-shaped call is made.
+   */
+  private asyncApi(): ExportButtonApi {
+    const api = this.api();
+    if (!isAsyncApi(api)) {
+      throw new Error('export-button: a job-based call was made against a synchronous export API.');
+    }
+    return api;
   }
 
   private saveBlob(blob: Blob, filename: string): void {

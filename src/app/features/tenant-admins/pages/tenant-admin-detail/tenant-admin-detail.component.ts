@@ -67,6 +67,29 @@ export class TenantAdminDetailComponent {
     return tenantId ? { tenantId } : null;
   });
   readonly initials = computed(() => personInitials(this.admin()?.name ?? ''));
+
+  /**
+   * "Country / State / City", from the names the platform resolves alongside
+   * the stored ids.
+   *
+   * Levels that are unset — or that point at a record which has since been
+   * deleted, where the relation loads empty and the name comes back `null` —
+   * are dropped rather than rendered as a placeholder, so a partially-filled
+   * address reads as "Egypt" rather than "Egypt / — / —". `null` here falls
+   * through to the screen's own empty-value copy.
+   */
+  readonly geographyLabel = computed<string | null>(() => {
+    const address = this.admin()?.address;
+    if (!address) {
+      return null;
+    }
+
+    const parts = [address.country_name, address.state_name, address.city_name].filter(
+      (part): part is string => typeof part === 'string' && part.trim() !== '',
+    );
+
+    return parts.length > 0 ? parts.join(' / ') : null;
+  });
   readonly activeLabels = computed<Readonly<Record<0 | 1, string>>>(() => {
     this.i18n.catalogueVersion();
     return {

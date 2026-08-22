@@ -148,8 +148,16 @@ let nextLocationPickerId = 0;
     }
 
     /* The target reticle from the design: always danger-red, filled once a
-       point is chosen. */
+       point is chosen.
+
+       Must opt out of Tagus leading-icon absolute offsets on form-group icons
+       (left/right -38px). Otherwise the reticle is yanked outside the pill
+       toward the sidebar in RTL and steals clicks from the nav expansion
+       chevron, opening this dialog instead. Same class of bug as the
+       date/time suffix fix in styles/_form.scss. */
     .location-picker__icon {
+      position: static;
+      inset: auto;
       flex: 0 0 auto;
       color: var(--dangerColor);
       font-size: 18px;

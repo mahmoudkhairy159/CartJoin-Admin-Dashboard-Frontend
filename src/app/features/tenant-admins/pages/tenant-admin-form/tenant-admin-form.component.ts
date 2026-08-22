@@ -40,6 +40,7 @@ import { AvatarFieldComponent } from '@shared/components/avatar-field/avatar-fie
 import { DateFieldComponent } from '@shared/components/date-field/date-field.component';
 import { dateBeforeTodayMax } from '@shared/utils/picker-value';
 import { EntitySelectComponent, EntitySelectSource } from '@shared/components/entity-select/entity-select.component';
+import { GeoCascadeComponent } from '@features/geo/components/geo-cascade/geo-cascade.component';
 import { ErrorStateComponent } from '@shared/components/error-state/error-state.component';
 import { LoadingBlockComponent } from '@shared/components/loading-block/loading-block.component';
 import { NotFoundStateComponent } from '@shared/components/not-found-state/not-found-state.component';
@@ -82,6 +83,7 @@ import {
     AvatarFieldComponent,
     DateFieldComponent,
     EntitySelectComponent,
+    GeoCascadeComponent,
     PasswordFieldComponent,
     ErrorStateComponent,
     LoadingBlockComponent,
@@ -146,10 +148,15 @@ export class TenantAdminFormComponent implements CanLeaveWithUnsavedChanges {
     blocked: this.fb.control<0 | 1>(0, { validators: [Validators.required] }),
     address: this.fb.group({
       type: this.fb.control<TenantAdminAddressType | null>(null),
-      label: ['', [Validators.maxLength(255)]],
       phone: [''],
       address: ['', [Validators.maxLength(5000)]],
       postal_code: ['', [Validators.maxLength(255)]],
+      // Geography. All three are optional to the platform, but they must agree
+      // with each other when supplied — the cascade enforces that by clearing
+      // every level below a changed parent.
+      country_id: this.fb.control<number | null>(null),
+      state_id: this.fb.control<number | null>(null),
+      city_id: this.fb.control<number | null>(null),
     }),
   });
 
@@ -343,10 +350,12 @@ export class TenantAdminFormComponent implements CanLeaveWithUnsavedChanges {
       blocked: admin.blocked,
       address: {
         type: admin.address?.type ?? null,
-        label: admin.address?.label ?? '',
         phone: admin.address?.phone ?? '',
         address: admin.address?.address ?? '',
         postal_code: admin.address?.postal_code ?? '',
+        country_id: admin.address?.country_id ?? null,
+        state_id: admin.address?.state_id ?? null,
+        city_id: admin.address?.city_id ?? null,
       },
     });
     this.patching = false;

@@ -190,10 +190,6 @@
                 <dd>{{ addressTypeLabel(address.type) }}</dd>
               </div>
               <div>
-                <dt>{{ 'tenantAdmins.detail.fields.label' | translate }}</dt>
-                <dd>{{ value(address.label) }}</dd>
-              </div>
-              <div>
                 <dt>{{ 'tenantAdmins.detail.fields.addressPhone' | translate }}</dt>
                 <dd>
                   <bdi dir="ltr">{{ value(address.phone) }}</bdi>
@@ -202,6 +198,16 @@
               <div>
                 <dt>{{ 'tenantAdmins.detail.fields.postalCode' | translate }}</dt>
                 <dd>{{ value(address.postal_code) }}</dd>
+              </div>
+              <!-- The platform resolves the three geography ids to names, so
+                   this reads "Egypt / Cairo Governorate / Cairo" rather than
+                   "12 / 34 / 77". Levels that are unset, or that point at a
+                   deleted record, are dropped rather than dashed. -->
+              <div>
+                <dt>{{ 'tenantAdmins.detail.fields.geography' | translate }}</dt>
+                <dd data-testid="tenant-admin-geography">
+                  <bdi dir="auto">{{ value(geographyLabel()) }}</bdi>
+                </dd>
               </div>
             </ng-container>
           }

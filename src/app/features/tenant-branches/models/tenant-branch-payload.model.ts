@@ -1,3 +1,5 @@
+import { BranchAddressType } from '@domain/enums/branch-address-type';
+
 /** `{locale}.name` — one entry per supported locale, mirrored from StoreTenantBranchRequest. */
 export interface TenantBranchLocaleNames {
   en: { name: string };
@@ -7,20 +9,23 @@ export interface TenantBranchLocaleNames {
 /** One locale's writable address text, per `ValidatesBranchAddress`. */
 export interface TenantBranchAddressLocaleFields {
   address: string;
-  label: string | null;
 }
 
 /**
  * The address object either branch form request accepts.
  *
- * `address` and `label` are translatable and arrive nested under a locale key;
- * the coordinates are language-independent and stay flat. The platform reports
- * several more address fields (type, phone, city, state, country, postal code)
- * but accepts none of them from this surface (A-006), so they are absent here.
+ * The street address is translatable and arrives nested under locale keys;
+ * metadata and coordinates are language-independent and stay flat.
  */
 export interface TenantBranchAddressPayload extends Record<string, unknown> {
   en: TenantBranchAddressLocaleFields;
   ar: TenantBranchAddressLocaleFields;
+  type: BranchAddressType | null;
+  phone: string | null;
+  city_id: number | null;
+  state_id: number | null;
+  country_id: number | null;
+  postal_code: string | null;
   latitude: number;
   longitude: number;
 }
