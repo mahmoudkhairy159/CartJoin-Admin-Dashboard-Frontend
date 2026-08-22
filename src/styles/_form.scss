@@ -112,7 +112,10 @@
     }
     &.without-icon {
         .mat-mdc-text-field-wrapper {
-            padding-left: 15px;
+            // Symmetric inset: mat-select's arrow sits on the inline-end edge,
+            // so a one-sided physical padding leaves it flush against the border
+            // in RTL (see filter-bar's same fix in _overlays.scss).
+            padding-inline: 15px;
         }
     }
     .mat-mdc-checkbox {
@@ -540,10 +543,10 @@
         }
         &.without-icon {
             .mat-mdc-text-field-wrapper {
-                padding: {
-                    left: 0;
-                    right: 15px;
-                };
+                // Keep both sides at 15px — do not zero the physical left.
+                // In RTL the select arrow lives on the left; padding-left: 0
+                // was Tagus's text-input default and parks the caret on the border.
+                padding-inline: 15px;
             }
         }
         .mat-mdc-checkbox {
