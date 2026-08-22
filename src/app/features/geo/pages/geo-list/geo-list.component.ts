@@ -22,6 +22,7 @@ import { SessionStore } from '@core/auth/session.store';
 import { I18nService } from '@core/i18n/i18n.service';
 import { translatedComputed } from '@core/i18n/translated-computed';
 import { GeoLevel } from '@domain/models/geo.model';
+import { CurrencyLookupService } from '../../../currencies/services/currency-lookup.service';
 import { ActionButtonComponent } from '@shared/components/action-button/action-button.component';
 import { DataTableCellDirective } from '@shared/components/data-table/data-table-cell.directive';
 import {
@@ -99,6 +100,7 @@ import {
 export class GeoListComponent implements OnInit {
   private readonly geoApi = inject(GeoResourceService);
   private readonly lookup = inject(GeoLookupService);
+  private readonly currencyLookup = inject(CurrencyLookupService);
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
   private readonly destroyRef = inject(DestroyRef);
@@ -177,6 +179,8 @@ export class GeoListComponent implements OnInit {
   readonly filterDefinitions = translatedComputed<readonly FilterDefinition[]>(() => {
     const countrySource = (query: { search?: string; per_page: number }) =>
       this.lookup.countries(query);
+    const currencySource = (query: { search?: string; per_page: number }) =>
+      this.currencyLookup.activeCurrencies(query);
     const stateSource = (query: { search?: string; per_page: number }) =>
       this.lookup.states({
         ...query,
@@ -185,7 +189,7 @@ export class GeoListComponent implements OnInit {
 
     switch (this.config.level) {
       case 'country':
-        return buildCountryFilters(this.i18n);
+        return buildCountryFilters(this.i18n, currencySource);
       case 'state':
         return this.scopedCountryId() !== null
           ? [geoStatusFilter(this.i18n)]

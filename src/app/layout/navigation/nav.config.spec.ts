@@ -1,4 +1,5 @@
 import { TENANT_ADMIN_PERMISSIONS } from '@features/tenant-admins/tenant-admins.permissions';
+import { CURRENCY_PERMISSIONS } from '@features/currencies/currencies.permissions';
 import { NAV_ITEMS } from './nav.config';
 
 describe('NAV_ITEMS tenancy information architecture', () => {
@@ -19,5 +20,13 @@ describe('NAV_ITEMS tenancy information architecture', () => {
 
     expect(allItems.some((item) => item.label === 'nav.tenantAdministration')).toBe(false);
     expect(allItems.some((item) => item.route === '/tenant-roles')).toBe(false);
+  });
+
+  it('places Currencies under the Platform group and gates it by currencies.show', () => {
+    const platform = NAV_ITEMS.find((item) => item.label === 'nav.platform');
+    const currencies = platform?.children?.find((item) => item.route === '/currencies');
+
+    expect(currencies?.label).toBe('nav.currencies');
+    expect(currencies?.permission).toBe(CURRENCY_PERMISSIONS.show);
   });
 });

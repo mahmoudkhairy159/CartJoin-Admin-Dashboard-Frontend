@@ -32,6 +32,7 @@ import { DetailHeaderComponent } from '@shared/components/detail-header/detail-h
 import { DetailPageComponent } from '@shared/components/detail-page/detail-page.component';
 import { InfoCardComponent } from '@shared/components/info-card/info-card.component';
 import { StatusChipComponent } from '@shared/components/status-chip/status-chip.component';
+import { LocalDateTimePipe } from '@shared/pipes/local-date-time.pipe';
 import { personInitials } from '@shared/utils/person-initials';
 import { AdminsApiService } from '../../services/admins-api.service';
 import { numericRouteId } from '@shared/utils/route-params';
@@ -56,6 +57,7 @@ const ADMINS_REACTIVATE_PERMISSION = 'admins.reactivate' satisfies PermissionKey
     DetailPageComponent,
     HasPermissionDirective,
     InfoCardComponent,
+    LocalDateTimePipe,
     StatusChipComponent,
   ],
   templateUrl: './admin-detail.component.html',

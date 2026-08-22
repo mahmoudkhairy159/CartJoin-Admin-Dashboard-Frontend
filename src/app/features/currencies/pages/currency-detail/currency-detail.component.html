@@ -1,0 +1,143 @@
+<app-detail-page
+  [status]="status()"
+  [refreshing]="refreshing()"
+  [loadingLabel]="'currencies.detail.loading' | translate"
+  [notFoundTitle]="'currencies.detail.notFound.title' | translate"
+  [notFoundDescription]="'currencies.detail.notFound.description' | translate"
+  [notFoundActionLabel]="'currencies.actions.backToList' | translate"
+  [errorTitle]="'currencies.detail.error.title' | translate"
+  [errorMessage]="errorMessage() | translate"
+  [retryLabel]="'actions.retry' | translate"
+  (retry)="reload()"
+  (notFoundAction)="backToList()"
+>
+  @if (record(); as current) {
+    <app-detail-header
+      detailPageHeader
+      [title]="current.name"
+      [subtitle]="current.code"
+      icon="ri-money-dollar-circle-line"
+    >
+      <ng-container detailHeaderChips>
+        <app-status-chip [value]="current.is_active" [labelMap]="statusLabels()" />
+      </ng-container>
+
+      <ng-container detailHeaderActions>
+        <app-action-button
+          *appHasPermission="permissions.update"
+          variant="secondary"
+          icon="ri-pencil-line"
+          [testId]="'currency-edit-' + current.id"
+          [routerLink]="editLink(current)"
+        >
+          {{ 'currencies.actions.edit' | translate }}
+        </app-action-button>
+        <app-action-button
+          *appHasPermission="permissions.update"
+          variant="secondary"
+          icon="ri-toggle-line"
+          [testId]="'currency-status-' + current.id"
+          [disabled]="statusChangingId() !== null"
+          (clicked)="changeStatus(current)"
+        >
+          {{
+            (current.is_active === 1
+              ? 'currencies.actions.deactivate'
+              : 'currencies.actions.activate'
+            ) | translate
+          }}
+        </app-action-button>
+        <app-action-button
+          *appHasPermission="permissions.destroy"
+          variant="danger"
+          icon="ri-delete-bin-line"
+          [testId]="'currency-delete-' + current.id"
+          (clicked)="confirmDelete(current)"
+        >
+          {{ 'currencies.actions.delete' | translate }}
+        </app-action-button>
+      </ng-container>
+    </app-detail-header>
+  }
+
+  @if (record(); as current) {
+    <div class="currency-detail__grid">
+      <div class="currency-detail__grid-item">
+        <app-info-card [title]="'currencies.detail.identity' | translate">
+          <ng-container infoCardRow>
+            <div>
+              <dt class="fw-semibold">{{ 'table.columns.id' | translate }}</dt>
+              <dd class="gray-color"><bdi dir="ltr">{{ current.id }}</bdi></dd>
+            </div>
+            <div>
+              <dt class="fw-semibold">{{ 'currencies.columns.code' | translate }}</dt>
+              <dd class="gray-color"><bdi dir="ltr">{{ current.code }}</bdi></dd>
+            </div>
+            <div>
+              <dt class="fw-semibold">{{ 'currencies.columns.symbol' | translate }}</dt>
+              <dd class="gray-color">
+                <bdi dir="ltr">{{ current.symbol ?? ('currencies.emptyValue' | translate) }}</bdi>
+              </dd>
+            </div>
+            <div>
+              <dt class="fw-semibold">{{ 'currencies.columns.exchangeRate' | translate }}</dt>
+              <dd class="gray-color">
+                <bdi dir="ltr">{{ current.exchange_rate ?? ('currencies.emptyValue' | translate) }}</bdi>
+              </dd>
+            </div>
+            <div>
+              <dt class="fw-semibold">{{ 'currencies.columns.status' | translate }}</dt>
+              <dd class="gray-color">
+                <app-status-chip [value]="current.is_active" [labelMap]="statusLabels()" />
+              </dd>
+            </div>
+          </ng-container>
+        </app-info-card>
+      </div>
+
+      <div class="currency-detail__grid-item">
+        <app-info-card [title]="'currencies.detail.names' | translate">
+          <ng-container infoCardRow>
+            @for (entry of translations(); track entry.locale) {
+              <div>
+                <dt class="fw-semibold">{{ localeLabel(entry.locale) }}</dt>
+                <dd class="gray-color">
+                  <bdi [attr.dir]="entry.locale === 'ar' ? 'rtl' : 'ltr'">
+                    {{ entry.name ?? ('currencies.emptyValue' | translate) }}
+                  </bdi>
+                </dd>
+              </div>
+            }
+          </ng-container>
+        </app-info-card>
+      </div>
+
+      <div class="currency-detail__grid-item">
+        <app-info-card [title]="'currencies.detail.audit' | translate">
+          <ng-container infoCardRow>
+            <div>
+              <dt class="fw-semibold">{{ 'currencies.detail.createdBy' | translate }}</dt>
+              <dd class="gray-color">
+                <bdi dir="auto">{{ adminName(current.created_by_admin, current.created_by) }}</bdi>
+              </dd>
+            </div>
+            <div>
+              <dt class="fw-semibold">{{ 'currencies.detail.updatedBy' | translate }}</dt>
+              <dd class="gray-color">
+                <bdi dir="auto">{{ adminName(current.updated_by_admin, current.updated_by) }}</bdi>
+              </dd>
+            </div>
+            <div>
+              <dt class="fw-semibold">{{ 'currencies.detail.createdAt' | translate }}</dt>
+              <dd class="gray-color"><bdi dir="ltr">{{ current.created_at | localDateTime }}</bdi></dd>
+            </div>
+            <div>
+              <dt class="fw-semibold">{{ 'currencies.detail.updatedAt' | translate }}</dt>
+              <dd class="gray-color"><bdi dir="ltr">{{ current.updated_at | localDateTime }}</bdi></dd>
+            </div>
+          </ng-container>
+        </app-info-card>
+      </div>
+    </div>
+  }
+</app-detail-page>

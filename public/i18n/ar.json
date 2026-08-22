@@ -145,7 +145,9 @@
     "geo": "الجغرافيا",
     "countries": "الدول",
     "states": "المحافظات",
-    "cities": "المدن"
+    "cities": "المدن",
+    "platform": "المنصة",
+    "currencies": "العملات"
   },
   "page": {
     "dashboard": {
@@ -1152,6 +1154,7 @@
     "clearAll": "مسح كل الفلاتر",
     "search": "بحث",
     "selectPlaceholder": "اختر قيمة",
+    "typeValue": "اكتب قيمة",
     "title": "الفلاتر",
     "viewOptions": "خيارات العرض",
     "active": "عوامل التصفية النشطة",
@@ -1291,6 +1294,121 @@
     "now": "الآن",
     "clear": "مسح"
   },
+  "currencies": {
+    "actions": {
+      "activate": "تفعيل",
+      "backToList": "العودة إلى العملات",
+      "create": "إضافة عملة",
+      "deactivate": "إلغاء التفعيل",
+      "delete": "حذف",
+      "edit": "تعديل",
+      "save": "حفظ العملة",
+      "update": "حفظ التغييرات",
+      "view": "عرض"
+    },
+    "columns": {
+      "actions": "الإجراءات",
+      "code": "الرمز",
+      "createdAt": "تاريخ الإنشاء",
+      "exchangeRate": "سعر الصرف",
+      "name": "الاسم",
+      "status": "الحالة",
+      "symbol": "الرمز المالي"
+    },
+    "delete": {
+      "inUse": "تعذر حذف هذه العملة. قد تكون مستخدمة في سجلات موجودة.",
+      "prompt": "سيتم حذف {{code}} نهائياً إذا سمحت المنصة بذلك.",
+      "success": "تم حذف العملة.",
+      "title": "حذف العملة؟"
+    },
+    "detail": {
+      "audit": "السجل",
+      "createdAt": "تاريخ الإنشاء",
+      "createdBy": "أنشأها",
+      "error": { "title": "تعذر تحميل العملة" },
+      "identity": "تفاصيل العملة",
+      "loading": "جارٍ تحميل العملة...",
+      "names": "الأسماء حسب اللغة",
+      "notFound": {
+        "description": "لم تعد هذه العملة موجودة، أو أن العنوان غير صحيح.",
+        "title": "العملة غير موجودة"
+      },
+      "title": "تفاصيل العملة",
+      "updatedAt": "آخر تحديث",
+      "updatedBy": "آخر تعديل بواسطة"
+    },
+    "emptyValue": "-",
+    "filters": {
+      "code": "الرمز",
+      "codePlaceholder": "USD",
+      "searchHint": "يبحث في الاسم والرمز والرمز المالي.",
+      "status": "الحالة"
+    },
+    "form": {
+      "created": "تم إنشاء العملة.",
+      "createTitle": "إضافة عملة",
+      "editTitle": "تعديل العملة",
+      "error": { "title": "تعذر تحميل نموذج العملة" },
+      "fields": {
+        "code": "رمز ISO",
+        "exchangeRate": "سعر الصرف",
+        "name": "الاسم",
+        "status": "الحالة",
+        "symbol": "الرمز المالي"
+      },
+      "hints": {
+        "code": "ثلاثة أحرف كبيرة بالضبط.",
+        "exchangeRate": "استخدم قيمة غير سالبة حتى ست خانات عشرية.",
+        "status": "تبقى العملات غير النشطة قابلة للإدارة من مشرفي المنصة."
+      },
+      "loading": "جارٍ تحميل نموذج العملة...",
+      "locales": { "ar": "العربية", "en": "الإنجليزية" },
+      "placeholders": {
+        "code": "USD",
+        "exchangeRate": "1.000000",
+        "symbol": "$"
+      },
+      "submitting": "جارٍ الحفظ...",
+      "updated": "تم تحديث العملة."
+    },
+    "list": {
+      "actionsFor": "إجراءات {{code}}",
+      "empty": {
+        "description": "أضف أول عملة لإكمال بيانات المنصة المرجعية.",
+        "title": "لا توجد عملات بعد"
+      },
+      "error": { "title": "تعذر تحميل العملات" },
+      "filteredEmpty": {
+        "action": "مسح الفلاتر",
+        "description": "لا توجد عملة تطابق الفلاتر الحالية.",
+        "title": "لا توجد عملات مطابقة"
+      },
+      "loading": "جارٍ تحميل العملات...",
+      "title": "العملات"
+    },
+    "select": {
+      "label": "العملة",
+      "placeholder": "ابحث عن عملة"
+    },
+    "sort": {
+      "ascending": "تصاعدي",
+      "descending": "تنازلي",
+      "direction": "الاتجاه",
+      "field": "الترتيب حسب",
+      "none": "الترتيب الافتراضي",
+      "options": {
+        "createdAt": "تاريخ الإنشاء",
+        "id": "المعرّف",
+        "updatedAt": "تاريخ التحديث"
+      }
+    },
+    "status": { "active": "نشط", "inactive": "غير نشط" },
+    "statusActions": {
+      "activate": { "success": "تم تفعيل العملة." },
+      "deactivate": { "success": "تم إلغاء تفعيل العملة." }
+    },
+    "title": "العملات"
+  },
   "geo": {
     "actions": {
       "activate": "تفعيل",
@@ -1415,6 +1533,7 @@
         },
         "fields": {
           "code": "رمز الدولة",
+          "currency": "العملة",
           "name": "الاسم",
           "phoneCode": "رمز الاتصال"
         },
@@ -1425,9 +1544,13 @@
         "loading": "جارٍ تحميل الدولة…",
         "placeholders": {
           "code": "SA",
+          "currency": "ابحث عن عملة",
           "phoneCode": "+966"
         },
         "updated": "تم تحديث الدولة."
+      },
+      "currency": {
+        "empty": "—"
       },
       "list": {
         "actionsFor": "إجراءات {{name}}",
@@ -1447,6 +1570,7 @@
       },
       "columns": {
         "code": "الرمز",
+        "currency": "العملة",
         "name": "الاسم",
         "phoneCode": "رمز الاتصال"
       }
@@ -1463,6 +1587,7 @@
     "emptyValue": "—",
     "filters": {
       "country": "الدولة",
+      "currency": "العملة",
       "state": "المنطقة",
       "status": "الحالة"
     },

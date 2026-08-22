@@ -167,11 +167,11 @@
             </div>
             <div>
               <dt>{{ 'tenantAdmins.detail.fields.createdAt' | translate }}</dt>
-              <dd>{{ currentAdmin.created_at | date: 'medium' }}</dd>
+              <dd>{{ currentAdmin.created_at | localDateTime }}</dd>
             </div>
             <div>
               <dt>{{ 'tenantAdmins.detail.fields.updatedAt' | translate }}</dt>
-              <dd>{{ currentAdmin.updated_at | date: 'medium' }}</dd>
+              <dd>{{ currentAdmin.updated_at | localDateTime }}</dd>
             </div>
           </ng-container>
         </app-info-card>
@@ -225,7 +225,7 @@
               <dd>
                 {{
                   currentAdmin.last_login_at
-                    ? (currentAdmin.last_login_at | date: 'medium')
+                    ? (currentAdmin.last_login_at | localDateTime)
                     : ('tenantAdmins.detail.emptyValue' | translate)
                 }}
               </dd>
@@ -235,7 +235,7 @@
               <dd>
                 {{
                   currentAdmin.last_failed_login_at
-                    ? (currentAdmin.last_failed_login_at | date: 'medium')
+                    ? (currentAdmin.last_failed_login_at | localDateTime)
                     : ('tenantAdmins.detail.emptyValue' | translate)
                 }}
               </dd>

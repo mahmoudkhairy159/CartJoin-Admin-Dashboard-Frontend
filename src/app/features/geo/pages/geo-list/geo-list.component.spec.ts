@@ -14,6 +14,7 @@ import { provideTranslateStub } from '../../../../../testing/translate.stub';
 import { GeoLookupService } from '../../services/geo-lookup.service';
 import { GeoResourceService } from '../../services/geo-resource.service';
 import { GeoListComponent } from './geo-list.component';
+import { CurrencyLookupService } from '../../../currencies/services/currency-lookup.service';
 
 /**
  * One component serves all three levels, so the level-parameterised behaviour
@@ -37,6 +38,7 @@ describe('GeoListComponent', () => {
     invalidate: ReturnType<typeof vi.fn>;
     childCounts: ReturnType<typeof vi.fn>;
   };
+  let currencyLookup: { activeCurrencies: ReturnType<typeof vi.fn> };
   let dialog: { open: ReturnType<typeof vi.fn> };
   let queryParamMap$: BehaviorSubject<ReturnType<typeof convertToParamMap>>;
 
@@ -61,6 +63,9 @@ describe('GeoListComponent', () => {
       invalidate: vi.fn(),
       childCounts: vi.fn(() => of({ states: 2, cities: 9 })),
     };
+    currencyLookup = {
+      activeCurrencies: vi.fn(() => of({ items: [], pagination: pagination(0) })),
+    };
     dialog = { open: vi.fn(() => ({ afterClosed: () => of(true) })) };
 
     TestBed.configureTestingModule({
@@ -71,6 +76,7 @@ describe('GeoListComponent', () => {
         provideTranslateStub(),
         { provide: GeoResourceService, useValue: geoApi },
         { provide: GeoLookupService, useValue: lookup },
+        { provide: CurrencyLookupService, useValue: currencyLookup },
         { provide: MatDialog, useValue: dialog },
         {
           provide: ActivatedRoute,
@@ -107,7 +113,7 @@ describe('GeoListComponent', () => {
     create();
 
     const keys = fixture.componentInstance.columns().map((column) => column.key);
-    expect(keys).toEqual(['id', 'code', 'name', 'phone_code', 'is_active', 'actions']);
+    expect(keys).toEqual(['id', 'code', 'name', 'currency', 'phone_code', 'is_active', 'actions']);
   });
 
   it('renders both parent columns for the city level', () => {
@@ -122,14 +128,14 @@ describe('GeoListComponent', () => {
     expect(text()).toContain('Riyadh Province');
   });
 
-  it('offers only the status filter on countries', () => {
+  it('offers status and currency filters on countries', () => {
     setup('country', ALL_COUNTRY_PERMISSIONS);
     create();
 
     // No `code` filter: `CountryFilter` implements none, and an unbacked key
     // is silently dropped rather than rejected.
     const keys = fixture.componentInstance.filterDefinitions().map((filter) => filter.key);
-    expect(keys).toEqual(['isActive']);
+    expect(keys).toEqual(['isActive', 'currencyId']);
   });
 
   it('offers both parent filters on cities', () => {
@@ -294,9 +300,11 @@ const ALL_CITY_PERMISSIONS: PermissionKey[] = [
 
 const countryRow: CountryListItem = {
   id: 12,
+  currencyId: null,
   code: 'SA',
   phone_code: '+966',
   name: 'Saudi Arabia',
+  currency: null,
   is_active: 1,
   created_at: '2026-08-01T10:00:00+00:00',
   translations: { en: { name: 'Saudi Arabia' }, ar: { name: 'السعودية' } },

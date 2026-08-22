@@ -145,7 +145,9 @@
     "geo": "Geography",
     "countries": "Countries",
     "states": "States",
-    "cities": "Cities"
+    "cities": "Cities",
+    "platform": "Platform",
+    "currencies": "Currencies"
   },
   "page": {
     "dashboard": {
@@ -1152,6 +1154,7 @@
     "clearAll": "Clear all filters",
     "search": "Search",
     "selectPlaceholder": "Select value",
+    "typeValue": "Type a value",
     "title": "Filters",
     "viewOptions": "View Options",
     "active": "Active filters",
@@ -1291,6 +1294,121 @@
     "now": "Now",
     "clear": "Clear"
   },
+  "currencies": {
+    "actions": {
+      "activate": "Activate",
+      "backToList": "Back to currencies",
+      "create": "Create currency",
+      "deactivate": "Deactivate",
+      "delete": "Delete",
+      "edit": "Edit",
+      "save": "Save currency",
+      "update": "Save changes",
+      "view": "View"
+    },
+    "columns": {
+      "actions": "Actions",
+      "code": "Code",
+      "createdAt": "Created at",
+      "exchangeRate": "Exchange rate",
+      "name": "Name",
+      "status": "Status",
+      "symbol": "Symbol"
+    },
+    "delete": {
+      "inUse": "This currency could not be deleted. It may still be referenced by existing records.",
+      "prompt": "{{code}} will be permanently deleted if the platform allows it.",
+      "success": "Currency deleted.",
+      "title": "Delete currency?"
+    },
+    "detail": {
+      "audit": "Audit",
+      "createdAt": "Created at",
+      "createdBy": "Created by",
+      "error": { "title": "Unable to load currency" },
+      "identity": "Currency details",
+      "loading": "Loading currency...",
+      "names": "Names by language",
+      "notFound": {
+        "description": "This currency no longer exists or the address is incorrect.",
+        "title": "Currency not found"
+      },
+      "title": "Currency details",
+      "updatedAt": "Updated at",
+      "updatedBy": "Updated by"
+    },
+    "emptyValue": "-",
+    "filters": {
+      "code": "Code",
+      "codePlaceholder": "USD",
+      "searchHint": "Search matches name, code, and symbol.",
+      "status": "Status"
+    },
+    "form": {
+      "created": "Currency created.",
+      "createTitle": "Create currency",
+      "editTitle": "Edit currency",
+      "error": { "title": "Unable to load currency form" },
+      "fields": {
+        "code": "ISO code",
+        "exchangeRate": "Exchange rate",
+        "name": "Name",
+        "status": "Status",
+        "symbol": "Symbol"
+      },
+      "hints": {
+        "code": "Exactly three uppercase letters.",
+        "exchangeRate": "Use a non-negative value with up to six decimal places.",
+        "status": "Inactive currencies remain manageable by platform admins."
+      },
+      "loading": "Loading currency form...",
+      "locales": { "ar": "Arabic", "en": "English" },
+      "placeholders": {
+        "code": "USD",
+        "exchangeRate": "1.000000",
+        "symbol": "$"
+      },
+      "submitting": "Saving...",
+      "updated": "Currency updated."
+    },
+    "list": {
+      "actionsFor": "Actions for {{code}}",
+      "empty": {
+        "description": "Create the first currency to populate platform reference data.",
+        "title": "No currencies yet"
+      },
+      "error": { "title": "Unable to load currencies" },
+      "filteredEmpty": {
+        "action": "Clear filters",
+        "description": "No currency matches the current filters.",
+        "title": "No matching currencies"
+      },
+      "loading": "Loading currencies...",
+      "title": "Currencies"
+    },
+    "select": {
+      "label": "Currency",
+      "placeholder": "Search currencies"
+    },
+    "sort": {
+      "ascending": "Ascending",
+      "descending": "Descending",
+      "direction": "Direction",
+      "field": "Sort by",
+      "none": "Default order",
+      "options": {
+        "createdAt": "Created at",
+        "id": "ID",
+        "updatedAt": "Updated at"
+      }
+    },
+    "status": { "active": "Active", "inactive": "Inactive" },
+    "statusActions": {
+      "activate": { "success": "Currency activated." },
+      "deactivate": { "success": "Currency deactivated." }
+    },
+    "title": "Currencies"
+  },
   "geo": {
     "actions": {
       "activate": "Activate",
@@ -1415,6 +1533,7 @@
         },
         "fields": {
           "code": "Country code",
+          "currency": "Currency",
           "name": "Name",
           "phoneCode": "Dialling code"
         },
@@ -1425,9 +1544,13 @@
         "loading": "Loading country…",
         "placeholders": {
           "code": "SA",
+          "currency": "Search currencies",
           "phoneCode": "+966"
         },
         "updated": "Country updated."
+      },
+      "currency": {
+        "empty": "—"
       },
       "list": {
         "actionsFor": "Actions for {{name}}",
@@ -1447,6 +1570,7 @@
       },
       "columns": {
         "code": "Code",
+        "currency": "Currency",
         "name": "Name",
         "phoneCode": "Dialling code"
       }
@@ -1463,6 +1587,7 @@
     "emptyValue": "—",
     "filters": {
       "country": "Country",
+      "currency": "Currency",
       "state": "State",
       "status": "Status"
     },

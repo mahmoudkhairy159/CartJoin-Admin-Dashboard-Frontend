@@ -28,6 +28,7 @@ import {
 import { InfoCardComponent } from '@shared/components/info-card/info-card.component';
 import { LocationMapComponent } from '@shared/components/location-picker/location-map.component';
 import { StatusChipComponent } from '@shared/components/status-chip/status-chip.component';
+import { LocalDateTimePipe } from '@shared/pipes/local-date-time.pipe';
 import { PageStatus } from '@shared/utils/page-status';
 import { numericRouteId } from '@shared/utils/route-params';
 import { CITY_FILTER_SPEC, STATE_FILTER_SPEC } from '../../models/geo-filters.model';
@@ -35,7 +36,7 @@ import { CITY_PERMISSIONS, STATE_PERMISSIONS } from '../../geo.permissions';
 import { GeoLevelConfig, geoLevelConfig } from '../../geo-level.config';
 import { createGeoActions } from '../../geo-actions';
 import { GeoRecord, GeoResourceService } from '../../services/geo-resource.service';
-import { geoStatusLabels } from '../geo-list-view';
+import { countryCurrencyLabel, geoStatusLabels } from '../geo-list-view';
 import { GeoCitiesTabComponent } from './tabs/geo-cities-tab/geo-cities-tab.component';
 import { GeoStatesTabComponent } from './tabs/geo-states-tab/geo-states-tab.component';
 
@@ -61,6 +62,7 @@ import { GeoStatesTabComponent } from './tabs/geo-states-tab/geo-states-tab.comp
     DetailTabContentDirective,
     HasPermissionDirective,
     InfoCardComponent,
+    LocalDateTimePipe,
     LocationMapComponent,
     StatusChipComponent,
     GeoStatesTabComponent,
@@ -96,6 +98,8 @@ export class GeoDetailComponent {
   readonly stateName = computed(() => (this.record() as Partial<City>)?.state_name ?? null);
   readonly code = computed(() => (this.record() as Partial<Country & State>)?.code ?? null);
   readonly phoneCode = computed(() => (this.record() as Partial<Country>)?.phone_code ?? null);
+  readonly currency = computed(() => (this.record() as Partial<Country>)?.currency ?? null);
+  readonly currencyLabel = computed(() => countryCurrencyLabel(this.currency(), this.i18n));
   readonly countryId = computed(() => (this.record() as Partial<State | City>)?.country_id ?? null);
   readonly stateId = computed(() => (this.record() as Partial<City>)?.state_id ?? null);
 

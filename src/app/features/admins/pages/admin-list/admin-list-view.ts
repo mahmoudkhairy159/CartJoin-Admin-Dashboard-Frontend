@@ -1,10 +1,9 @@
-import { formatDate } from '@angular/common';
-
 import { I18nService } from '@core/i18n/i18n.service';
 import { AdministratorListItem } from '@domain/models/admin.model';
 import { DropdownOption } from '@domain/models/dropdown-option.model';
 import { DataTableColumn } from '@shared/components/data-table/data-table.component';
 import { FilterDefinition } from '@shared/components/filter-bar/filter-bar.component';
+import { formatBackendUtcDateTime } from '@shared/pipes/local-date-time.pipe';
 
 export type AdminStatusLabels = Readonly<Record<0 | 1, string>>;
 
@@ -52,7 +51,7 @@ export function buildAdminColumns(
     {
       key: 'created_at',
       header: i18n.instant('admins.list.columns.createdAt'),
-      cell: (admin) => formatDate(admin.created_at, 'medium', locale),
+      cell: (admin) => formatBackendUtcDateTime(admin.created_at, locale),
     },
     { key: 'actions', header: i18n.instant('admins.list.actions') },
   ];

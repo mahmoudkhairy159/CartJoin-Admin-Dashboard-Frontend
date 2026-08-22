@@ -7,7 +7,6 @@ import {
   signal,
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { DatePipe } from '@angular/common';
 import { MatCardModule } from '@angular/material/card';
 import { MatSlideToggleModule } from '@angular/material/slide-toggle';
 import { ActivatedRoute, Router } from '@angular/router';
@@ -31,6 +30,7 @@ import {
 } from '@shared/components/detail-tabs/detail-tabs.component';
 import { InfoCardComponent } from '@shared/components/info-card/info-card.component';
 import { StatusChipComponent } from '@shared/components/status-chip/status-chip.component';
+import { LocalDateTimePipe } from '@shared/pipes/local-date-time.pipe';
 import { TenantOwnersSummaryComponent } from '../../components/tenant-owners-summary/tenant-owners-summary.component';
 import { WorkingHoursSummaryComponent } from '../../components/working-hours-summary/working-hours-summary.component';
 import { personInitials } from '@shared/utils/person-initials';
@@ -55,7 +55,6 @@ import { PageStatus } from '@shared/utils/page-status';
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
-    DatePipe,
     TranslatePipe,
     MatCardModule,
     MatSlideToggleModule,
@@ -66,6 +65,7 @@ import { PageStatus } from '@shared/utils/page-status';
     DetailTabContentDirective,
     HasPermissionDirective,
     InfoCardComponent,
+    LocalDateTimePipe,
     StatusChipComponent,
     TenantOwnersSummaryComponent,
     WorkingHoursSummaryComponent,

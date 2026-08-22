@@ -32,6 +32,16 @@
           [fields]="translatableFields()"
         />
 
+        @if (config.level === 'country') {
+          <app-entity-select
+            data-testid="geo-currency"
+            [label]="'geo.country.form.fields.currency' | translate"
+            [placeholder]="'geo.country.form.placeholders.currency' | translate"
+            [source]="currencySource"
+            [formControl]="form.controls.currency_id"
+          />
+        }
+
         @if (config.fields.country) {
           <app-geo-cascade
             [countryControl]="form.controls.country_id"

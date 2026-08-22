@@ -114,6 +114,25 @@
                       </div>
                     }
 
+                    @if (config.level === 'country') {
+                      <div>
+                        <dt class="fw-semibold">
+                          {{ 'geo.country.form.fields.currency' | translate }}
+                        </dt>
+                        <dd class="gray-color">
+                          @if (currency(); as linkedCurrency) {
+                            <a
+                              [routerLink]="['/currencies', linkedCurrency.id]"
+                            >
+                              <bdi dir="auto">{{ currencyLabel() }}</bdi>
+                            </a>
+                          } @else {
+                            {{ 'geo.country.currency.empty' | translate }}
+                          }
+                        </dd>
+                      </div>
+                    }
+
                     @if (config.fields.country) {
                       <div>
                         <dt class="fw-semibold">{{ 'geo.columns.country' | translate }}</dt>
@@ -170,11 +189,11 @@
                   <ng-container infoCardRow>
                     <div>
                       <dt class="fw-semibold">{{ 'geo.detail.createdAt' | translate }}</dt>
-                      <dd class="gray-color"><bdi dir="ltr">{{ current.created_at }}</bdi></dd>
+                      <dd class="gray-color"><bdi dir="ltr">{{ current.created_at | localDateTime }}</bdi></dd>
                     </div>
                     <div>
                       <dt class="fw-semibold">{{ 'geo.detail.updatedAt' | translate }}</dt>
-                      <dd class="gray-color"><bdi dir="ltr">{{ current.updated_at }}</bdi></dd>
+                      <dd class="gray-color"><bdi dir="ltr">{{ current.updated_at | localDateTime }}</bdi></dd>
                     </div>
                   </ng-container>
                 </app-info-card>
@@ -287,11 +306,11 @@
             <ng-container infoCardRow>
               <div>
                 <dt class="fw-semibold">{{ 'geo.detail.createdAt' | translate }}</dt>
-                <dd class="gray-color"><bdi dir="ltr">{{ current.created_at }}</bdi></dd>
+                <dd class="gray-color"><bdi dir="ltr">{{ current.created_at | localDateTime }}</bdi></dd>
               </div>
               <div>
                 <dt class="fw-semibold">{{ 'geo.detail.updatedAt' | translate }}</dt>
-                <dd class="gray-color"><bdi dir="ltr">{{ current.updated_at }}</bdi></dd>
+                <dd class="gray-color"><bdi dir="ltr">{{ current.updated_at | localDateTime }}</bdi></dd>
               </div>
             </ng-container>
           </app-info-card>

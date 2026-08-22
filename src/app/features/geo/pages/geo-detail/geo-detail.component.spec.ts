@@ -170,9 +170,11 @@ const COUNTRY_PERMISSIONS: PermissionKey[] = [
 function countryDetail(id: number): Country {
   return {
     id,
+    currencyId: null,
     code: 'EG',
     phone_code: '+20',
     name: 'Egypt',
+    currency: null,
     is_active: 1,
     longitude: '31.2357000',
     latitude: '30.0444000',

@@ -45,20 +45,20 @@ describe('geo API services', () => {
   afterEach(() => http.verify());
 
   describe('countries', () => {
-    it('lists with the route-file path and only the two whitelisted filters', () => {
+    it('lists with the route-file path and only the whitelisted country filters', () => {
       let result: Paginated<CountryListItem> | undefined;
 
       countries
-        .listRecords({ page: 2, per_page: 25, search: 'saudi', isActive: 1 })
+        .listRecords({ page: 2, per_page: 25, search: 'saudi', isActive: 1, currencyId: 3 })
         .subscribe((value) => {
           result = value;
         });
 
       const request = http.expectOne(
-        apiUrl('/area/countries?page=2&per_page=25&search=saudi&isActive=1'),
+        apiUrl('/area/countries?page=2&per_page=25&search=saudi&isActive=1&currencyId=3'),
       );
       expect(request.request.method).toBe('GET');
-      request.flush(pageEnvelope([countryRow]));
+      request.flush(pageEnvelope([rawCountryRow]));
 
       expect(result?.items[0]).toEqual(countryRow);
     });
@@ -79,6 +79,27 @@ describe('geo API services', () => {
       expect(request.request.params.has('countryId')).toBe(false);
       expect(request.request.params.has('stateId')).toBe(false);
       request.flush(pageEnvelope([]));
+    });
+
+    it('maps nullable backend currency_id to the frontend currencyId field', () => {
+      let result: Paginated<CountryListItem> | undefined;
+
+      countries.listRecords().subscribe((value) => {
+        result = value;
+      });
+
+      http.expectOne(apiUrl('/area/countries')).flush(
+        pageEnvelope([
+          {
+            ...rawCountryRow,
+            currency_id: null,
+            currency: null,
+          },
+        ]),
+      );
+
+      expect(result?.items[0]?.currencyId).toBeNull();
+      expect(result?.items[0]?.currency).toBeNull();
     });
 
     it('emits sortBy only for a column the platform honours', () => {
@@ -135,11 +156,15 @@ describe('geo API services', () => {
 
     it('exports synchronously as a blob, carrying the filters but not the paging', () => {
       let blob: Blob | undefined;
-      countries.exportFile({ page: 3, per_page: 50, search: 'sa', isActive: 0 }).subscribe((value) => {
-        blob = value;
-      });
+      countries
+        .exportFile({ page: 3, per_page: 50, search: 'sa', isActive: 0, currencyId: 3 })
+        .subscribe((value) => {
+          blob = value;
+        });
 
-      const request = http.expectOne(apiUrl('/area/countries/export?search=sa&isActive=0'));
+      const request = http.expectOne(
+        apiUrl('/area/countries/export?search=sa&isActive=0&currencyId=3'),
+      );
       expect(request.request.method).toBe('GET');
       expect(request.request.responseType).toBe('blob');
       // Exporting "page 3" is never what the operator meant.
@@ -248,12 +273,29 @@ describe('geo API services', () => {
 
 const countryRow: CountryListItem = {
   id: 12,
+  currencyId: 3,
   code: 'SA',
   phone_code: '+966',
   name: 'Saudi Arabia',
+  currency: {
+    id: 3,
+    name: 'Saudi Riyal',
+    code: 'SAR',
+    symbol: 'ر.س',
+    exchange_rate: '1.000000',
+    is_active: 1,
+    created_at: '2026-08-01T10:00:00+00:00',
+    updated_at: '2026-08-01T10:00:00+00:00',
+  },
   is_active: 1,
   created_at: '2026-08-01T10:00:00+00:00',
   translations: { en: { name: 'Saudi Arabia' }, ar: { name: 'المملكة العربية السعودية' } },
+};
+
+const { currencyId: rawCountryCurrencyId, ...rawCountryBase } = countryRow;
+const rawCountryRow = {
+  ...rawCountryBase,
+  currency_id: rawCountryCurrencyId,
 };
 
 const stateRow: StateListItem = {
@@ -286,6 +328,7 @@ const countryPayload = {
   ar: { name: 'المملكة العربية السعودية' },
   code: 'SA',
   phone_code: '+966',
+  currency_id: 3,
   longitude: '45.0792',
   latitude: '23.8859',
   is_active: 1 as const,

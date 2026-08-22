@@ -1,5 +1,6 @@
 import { NavItem } from '@core/models/nav-item.model';
 import { ADMIN_PERMISSIONS } from '@features/admins/admins.permissions';
+import { CURRENCY_PERMISSIONS } from '@features/currencies/currencies.permissions';
 import {
   CITY_PERMISSIONS,
   COUNTRY_PERMISSIONS,
@@ -90,6 +91,19 @@ export const NAV_ITEMS: readonly NavItem[] = [
         icon: 'ri-building-2-line',
         route: '/geo/cities',
         permission: CITY_PERMISSIONS.show,
+      },
+    ],
+  },
+  {
+    label: 'nav.platform',
+    icon: 'ri-apps-2-line',
+    section: MAIN_SECTION,
+    children: [
+      {
+        label: 'nav.currencies',
+        icon: 'ri-money-dollar-circle-line',
+        route: '/currencies',
+        permission: CURRENCY_PERMISSIONS.show,
       },
     ],
   },

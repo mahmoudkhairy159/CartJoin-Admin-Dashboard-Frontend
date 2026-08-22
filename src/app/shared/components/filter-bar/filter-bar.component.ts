@@ -15,6 +15,7 @@ import {
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
 import { MatFormFieldModule } from '@angular/material/form-field';
+import { MatInputModule } from '@angular/material/input';
 import { MatMenu, MatMenuModule } from '@angular/material/menu';
 import { MatSelectModule } from '@angular/material/select';
 import { TranslatePipe } from '@ngx-translate/core';
@@ -81,7 +82,18 @@ export interface EntityFilterDefinition {
   placeholder?: string;
 }
 
-export type FilterDefinition = SelectFilterDefinition | EntityFilterDefinition;
+export interface TextFilterDefinition {
+  kind: 'text';
+  key: string;
+  label: string;
+  placeholder?: string;
+  dir?: 'ltr' | 'rtl' | 'auto';
+}
+
+export type FilterDefinition =
+  | SelectFilterDefinition
+  | EntityFilterDefinition
+  | TextFilterDefinition;
 
 export type FilterBarQuery = Record<string, FilterValue | undefined>;
 
@@ -141,6 +153,7 @@ const ENTITY_LOOKUP_PAGE_SIZE = 100;
     EntitySelectComponent,
     FormsModule,
     MatFormFieldModule,
+    MatInputModule,
     MatMenuModule,
     MatSelectModule,
     TranslatePipe,
@@ -280,6 +293,26 @@ const ENTITY_LOOKUP_PAGE_SIZE = 100;
                     (ngModelChange)="onFilterChange(filter.key, $event)"
                     (selectedOptionChange)="onEntityOptionChange(filter.key, $event)"
                   />
+                </div>
+              } @else if (filter.kind === 'text') {
+                <label class="filter-bar__label" [attr.for]="filterInputId(filter.key)">
+                  {{ filter.label }}
+                </label>
+                <div class="tagus-form-group without-icon filter-bar__control">
+                  <mat-form-field appearance="fill" subscriptSizing="dynamic">
+                    <input
+                      matInput
+                      type="text"
+                      [id]="filterInputId(filter.key)"
+                      [attr.dir]="filter.dir ?? 'auto'"
+                      [value]="textFilterValue(filter.key)"
+                      [attr.aria-label]="filter.label"
+                      [placeholder]="filter.placeholder ?? ('filters.typeValue' | translate)"
+                      (input)="onTextFilterInput(filter.key, inputValue($event))"
+                      (click)="$event.stopPropagation()"
+                      (keydown)="$event.stopPropagation()"
+                    />
+                  </mat-form-field>
                 </div>
               } @else {
                 <label class="filter-bar__label">{{ filter.label }}</label>
@@ -867,6 +900,11 @@ export class FilterBarComponent {
         continue;
       }
 
+      if (filter.kind === 'text') {
+        chips.push({ key: filter.key, label: `${filter.label}: ${String(value)}` });
+        continue;
+      }
+
       const option = filter.options.find((entry) => entry.value === value);
       chips.push({
         key: filter.key,
@@ -964,6 +1002,10 @@ export class FilterBarComponent {
     this.patchQuery(key, value === '' || value === null ? undefined : value);
   }
 
+  onTextFilterInput(key: string, value: string): void {
+    this.patchQuery(key, value.trim() || undefined);
+  }
+
   onSortFieldChange(field: string): void {
     if (!field) {
       this.sortChange.emit(null);
@@ -1012,6 +1054,15 @@ export class FilterBarComponent {
 
   inputValue(event: Event): string {
     return (event.target as HTMLInputElement).value;
+  }
+
+  textFilterValue(key: string): string {
+    const value = this.query()[key];
+    return typeof value === 'string' ? value : '';
+  }
+
+  filterInputId(key: string): string {
+    return `${this.searchHintId}-${key}`;
   }
 
   private patchQuery(key: string, value: FilterValue | undefined): void {

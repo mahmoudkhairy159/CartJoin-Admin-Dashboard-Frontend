@@ -1,4 +1,5 @@
 import { TranslationMap } from '@shared/utils/translations';
+import { CurrencyListItem } from './currency.model';
 
 /** One locale's geography text. Every level translates exactly `name`. */
 export interface GeoTranslationFields {
@@ -29,17 +30,19 @@ export type GeoLevel = (typeof GEO_LEVELS)[number];
  * One row of `GET /area/countries`.
  *
  * `CountryController::indexSelected()` selects only
- * `id, code, phone_code, is_active, created_at`, so the `longitude`,
+ * `id, code, phone_code, currency_id, is_active, created_at`, so the `longitude`,
  * `latitude` and `updated_at` keys the resource declares serialize as `null` on
  * every list row. They are omitted from this type entirely — see {@link Country}
  * — so no list component can read a permanent null by accident.
  */
 export interface CountryListItem {
   id: number;
+  currencyId: number | null;
   code: string;
   phone_code: string | null;
   /** Resolved for the request's `Accept-Language`. */
   name: string;
+  currency?: CurrencyListItem | null;
   is_active: 0 | 1;
   created_at: string;
   translations: GeoTranslations;
@@ -129,6 +132,7 @@ export interface GeoLocaleNames {
 export interface CountryPayload extends GeoLocaleNames {
   code: string;
   phone_code: string;
+  currency_id: number | null;
   longitude: string;
   latitude: string;
   is_active: 0 | 1;

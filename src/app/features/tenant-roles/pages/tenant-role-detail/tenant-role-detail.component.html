@@ -74,11 +74,11 @@
         </div>
         <div>
           <dt>{{ 'tenantRoles.detail.fields.createdAt' | translate }}</dt>
-          <dd>{{ currentRole.created_at }}</dd>
+          <dd>{{ currentRole.created_at | localDateTime }}</dd>
         </div>
         <div>
           <dt>{{ 'tenantRoles.detail.fields.updatedAt' | translate }}</dt>
-          <dd>{{ currentRole.updated_at }}</dd>
+          <dd>{{ currentRole.updated_at | localDateTime }}</dd>
         </div>
       </ng-container>
 

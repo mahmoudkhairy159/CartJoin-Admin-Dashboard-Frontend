@@ -163,16 +163,17 @@ and an operator may hold `cities.show` alone; each child route still enforces it
 | `/geo/cities/:id`              | Detail      | `cities.show`       | —                     |
 | `/geo/cities/:id/edit`         | Edit form   | `cities.update`     | `unsavedChangesGuard` |
 
-Shape per `frontend-implementation-plan.md:663-668`. The states list supports a `countryId`
-filter and the cities list supports `countryId` + `stateId` (Constraint 6) — persist them in the
-URL query so a drill-down from a country detail page ("view states") is shareable.
+Shape per `frontend-implementation-plan.md:663-668`. The countries list supports `currencyId`,
+the states list supports a `countryId` filter and the cities list supports `countryId` + `stateId`
+(Constraint 6) — persist them in the URL query so a drill-down from a country detail page ("view
+states") is shareable.
 
 ## Models
 
 Three parallel models, all `astrotomic/laravel-translatable` with a single translated attribute
 `name` (`Country.php:31`, `State.php:32`, `City.php:32`).
 
-- `Country` — `{ id, code, phone_code, name, longitude, latitude, is_active, created_at, updated_at, translations }` (`CountryResource.php:12-28`).
+- `Country` — `{ id, currency_id, code, phone_code, name, currency?, longitude, latitude, is_active, created_at, updated_at, translations }` (`CountryResource.php:12-28`). The frontend maps `currency_id` to `currencyId`; `currency` is nullable and uses the admin base currency shape.
 - `State` — `{ id, country_id, country_name?, code, name, is_active, longitude, latitude, created_at, updated_at, translations }` (`StateResource.php:12-30`).
 - `City` — `{ id, country_id, state_id, country_name?, state_name?, longitude, latitude, name, is_active, created_at, updated_at, translations }` (`CityResource.php:12-33`).
 - `GeoDropdownOption` — `{ id, name }` for all three
@@ -198,6 +199,7 @@ per `frontend-implementation-plan.md:555` — render via `status-chip` with a lo
   "ar": { "name": "المملكة العربية السعودية" },
   "code": "SA",             // required, unique across countries
   "phone_code": "+966",     // required (no format rule)
+  "currency_id": 3,          // nullable, exists:currencies,id; send null or omit when unset
   "longitude": "45.0792",   // required STRING
   "latitude": "23.8859",    // required STRING
   "is_active": 1            // REQUIRED (0 | 1) — not optional, see Validation Rules

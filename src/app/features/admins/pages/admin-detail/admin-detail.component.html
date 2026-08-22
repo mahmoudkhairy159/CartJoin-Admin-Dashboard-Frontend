@@ -80,14 +80,14 @@
               </span>
               <h3>
                 @if (currentAdmin.last_login_at; as lastLoginAt) {
-                  {{ lastLoginAt | date: 'mediumDate' }}
+                  {{ lastLoginAt | localDateTime: 'mediumDate' }}
                 } @else {
                   {{ 'admins.detail.emptyValue' | translate }}
                 }
               </h3>
               @if (currentAdmin.last_login_at; as lastLoginAt) {
                 <span class="d-block muted-color app-detail-stat-note">
-                  {{ lastLoginAt | date: 'shortTime' }}
+                  {{ lastLoginAt | localDateTime: 'shortTime' }}
                 </span>
               }
             </div>
@@ -120,14 +120,14 @@
               </span>
               <h3>
                 @if (currentAdmin.last_failed_login_at; as lastFailedLoginAt) {
-                  {{ lastFailedLoginAt | date: 'mediumDate' }}
+                  {{ lastFailedLoginAt | localDateTime: 'mediumDate' }}
                 } @else {
                   {{ 'admins.detail.emptyValue' | translate }}
                 }
               </h3>
               @if (currentAdmin.last_failed_login_at; as lastFailedLoginAt) {
                 <span class="d-block muted-color app-detail-stat-note">
-                  {{ lastFailedLoginAt | date: 'shortTime' }}
+                  {{ lastFailedLoginAt | localDateTime: 'shortTime' }}
                 </span>
               }
             </div>
@@ -195,11 +195,11 @@
           </div>
           <div infoCardRow>
             <dt class="fw-semibold">{{ 'admins.detail.fields.createdAt' | translate }}</dt>
-            <dd class="gray-color">{{ currentAdmin.created_at | date: 'medium' }}</dd>
+            <dd class="gray-color">{{ currentAdmin.created_at | localDateTime }}</dd>
           </div>
           <div infoCardRow>
             <dt class="fw-semibold">{{ 'admins.detail.fields.updatedAt' | translate }}</dt>
-            <dd class="gray-color">{{ currentAdmin.updated_at | date: 'medium' }}</dd>
+            <dd class="gray-color">{{ currentAdmin.updated_at | localDateTime }}</dd>
           </div>
         </app-info-card>
       </div>

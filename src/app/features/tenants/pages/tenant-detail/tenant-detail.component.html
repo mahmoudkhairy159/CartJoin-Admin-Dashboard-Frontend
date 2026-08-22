@@ -123,9 +123,9 @@
                     <span class="d-block gray-color">
                       {{ 'tenants.detail.fields.createdAt' | translate }}
                     </span>
-                    <h3>{{ currentTenant.created_at | date: 'mediumDate' }}</h3>
+                    <h3>{{ currentTenant.created_at | localDateTime: 'mediumDate' }}</h3>
                     <span class="d-block muted-color app-detail-stat-note">
-                      {{ currentTenant.created_at | date: 'shortTime' }}
+                      {{ currentTenant.created_at | localDateTime: 'shortTime' }}
                     </span>
                   </div>
                 </div>
@@ -139,9 +139,9 @@
                     <span class="d-block gray-color">
                       {{ 'tenants.detail.fields.updatedAt' | translate }}
                     </span>
-                    <h3>{{ currentTenant.updated_at | date: 'mediumDate' }}</h3>
+                    <h3>{{ currentTenant.updated_at | localDateTime: 'mediumDate' }}</h3>
                     <span class="d-block muted-color app-detail-stat-note">
-                      {{ currentTenant.updated_at | date: 'shortTime' }}
+                      {{ currentTenant.updated_at | localDateTime: 'shortTime' }}
                     </span>
                   </div>
                 </div>

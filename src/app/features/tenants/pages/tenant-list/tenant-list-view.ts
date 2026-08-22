@@ -1,10 +1,9 @@
-import { formatDate } from '@angular/common';
-
 import { I18nService } from '@core/i18n/i18n.service';
 import { TenantTypeEnum, TenantTypeEnumValues } from '@domain/enums/tenant-type-enum';
 import { TenantListItem } from '@domain/models/tenant.model';
 import { DataTableColumn } from '@shared/components/data-table/data-table.component';
 import { FilterDefinition } from '@shared/components/filter-bar/filter-bar.component';
+import { formatBackendUtcDateTime } from '@shared/pipes/local-date-time.pipe';
 
 export type TenantStatusLabels = Readonly<Record<0 | 1, string>>;
 export type TenantTypeLabels = Readonly<Record<TenantTypeEnum, string>>;
@@ -54,7 +53,7 @@ export function buildTenantColumns(
     {
       key: 'created_at',
       header: i18n.instant('tenants.list.columns.createdAt'),
-      cell: (tenant) => formatDate(tenant.created_at, 'medium', locale),
+      cell: (tenant) => formatBackendUtcDateTime(tenant.created_at, locale),
     },
     { key: 'actions', header: i18n.instant('tenants.list.actions') },
   ];

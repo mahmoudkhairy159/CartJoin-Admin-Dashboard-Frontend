@@ -29,6 +29,7 @@ import { LatLng } from '@core/maps/geocoding.service';
 import { ApiError } from '@core/models/api-error.model';
 import { ToastService } from '@core/notifications/toast.service';
 import { City, Country, State } from '@domain/models/geo.model';
+import { EntitySelectComponent } from '@shared/components/entity-select/entity-select.component';
 import { ErrorStateComponent } from '@shared/components/error-state/error-state.component';
 import { LoadingBlockComponent } from '@shared/components/loading-block/loading-block.component';
 import { LocationPickerFieldComponent } from '@shared/components/location-picker/location-picker-field.component';
@@ -50,6 +51,7 @@ import { GeoLevelConfig, geoLevelConfig } from '../../geo-level.config';
 import { GeoLookupService } from '../../services/geo-lookup.service';
 import { GeoRecord, GeoResourceService } from '../../services/geo-resource.service';
 import { GeoFormValue, toGeoPayload } from './geo-form-payload';
+import { CurrencyLookupService } from '../../../currencies/services/currency-lookup.service';
 
 const NAME_MAX_LENGTH = 255;
 const CODE_MAX_LENGTH = 10;
@@ -101,6 +103,7 @@ function latLngRangeValidator(): ValidatorFn {
     MatFormFieldModule,
     MatInputModule,
     MatSlideToggleModule,
+    EntitySelectComponent,
     GeoCascadeComponent,
     LocationPickerFieldComponent,
     TranslatableInputComponent,
@@ -115,6 +118,7 @@ export class GeoFormComponent implements CanLeaveWithUnsavedChanges {
   private readonly fb = inject(NonNullableFormBuilder);
   private readonly geoApi = inject(GeoResourceService);
   private readonly lookup = inject(GeoLookupService);
+  private readonly currencyLookup = inject(CurrencyLookupService);
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
   private readonly toast = inject(ToastService);
@@ -142,6 +146,7 @@ export class GeoFormComponent implements CanLeaveWithUnsavedChanges {
     ar: this.fb.group({ name: this.nameControl() }),
     code: this.fb.control('', this.codeValidators()),
     phone_code: this.fb.control('', this.phoneCodeValidators()),
+    currency_id: this.fb.control<number | null>(null),
     country_id: this.fb.control<number | null>(null, this.parentValidators(this.config.fields.country)),
     state_id: this.fb.control<number | null>(null, this.parentValidators(this.config.fields.state)),
     // One control for the pair: a half-picked point is not a point, and the map
@@ -166,6 +171,9 @@ export class GeoFormComponent implements CanLeaveWithUnsavedChanges {
     },
   ]);
 
+  readonly currencySource = (query: { search?: string; per_page: number }) =>
+    this.currencyLookup.activeCurrencies(query);
+
   constructor() {
     this.route.paramMap.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((params) => {
       this.recordId.set(numericRouteId(params.get('id')));
@@ -180,7 +188,7 @@ export class GeoFormComponent implements CanLeaveWithUnsavedChanges {
   reload(): void {
     const id = this.recordId();
     if (id === null) {
-      this.form.reset({ is_active: true });
+      this.form.reset({ is_active: true, currency_id: null });
       this.status.set('ready');
       return;
     }
@@ -267,6 +275,7 @@ export class GeoFormComponent implements CanLeaveWithUnsavedChanges {
       ar: { name: translationField(record.translations, 'ar', 'name') },
       code: (record as Partial<Country & State>).code ?? '',
       phone_code: (record as Partial<Country>).phone_code ?? '',
+      currency_id: (record as Partial<Country>).currencyId ?? null,
       country_id: country.country_id ?? null,
       state_id: country.state_id ?? null,
       // Decimal strings off the wire; the picker's value is numeric.

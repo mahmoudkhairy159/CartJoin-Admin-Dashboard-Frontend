@@ -4,6 +4,7 @@ import { authGuard } from '@core/guards/auth.guard';
 import { devToolsGuard } from '@core/guards/dev-tools.guard';
 import { permissionGuard } from '@core/guards/permission.guard';
 import { ADMIN_PERMISSIONS } from '@features/admins/admins.permissions';
+import { CURRENCY_PERMISSIONS } from '@features/currencies/currencies.permissions';
 import { GEO_SHOW_PERMISSIONS } from '@features/geo/geo.permissions';
 import { ROLE_PERMISSIONS } from '@features/roles/roles.permissions';
 import { TENANT_BRANCH_PERMISSIONS } from '@features/tenant-branches/tenant-branches.permissions';
@@ -100,6 +101,17 @@ export const routes: Routes = [
           permission: GEO_SHOW_PERMISSIONS,
           title: 'geo.title',
           breadcrumb: 'geo.title',
+        },
+      },
+      {
+        path: 'currencies',
+        canMatch: [permissionGuard],
+        loadChildren: () =>
+          import('@features/currencies/currencies.routes').then((module) => module.currencyRoutes),
+        data: {
+          permission: CURRENCY_PERMISSIONS.show,
+          title: 'currencies.title',
+          breadcrumb: 'currencies.title',
         },
       },
       {

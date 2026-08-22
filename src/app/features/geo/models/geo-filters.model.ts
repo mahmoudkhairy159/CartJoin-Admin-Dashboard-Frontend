@@ -17,12 +17,13 @@ import {
  *
  * Notably absent: a `code` filter on countries. `documentation/modules/area.md`
  * advertises one; `CountryFilter` implements only `search` (which already
- * matches `code`) and `isActive`. The code wins.
+ * matches `code`), `isActive` and `currencyId`. The code wins.
  *
  * `search` comes from the shared base query at every level.
  */
 export interface CountryFilters {
   isActive: 0 | 1;
+  currencyId: number;
 }
 
 export interface StateFilters {
@@ -38,6 +39,7 @@ export interface CityFilters {
 
 export const COUNTRY_FILTER_SPEC: FilterSpec<CountryFilters> = {
   isActive: zeroOrOneQueryValue,
+  currencyId: positiveIntegerQueryValue,
 };
 
 export const STATE_FILTER_SPEC: FilterSpec<StateFilters> = {
@@ -64,7 +66,7 @@ export type GeoFilterSpec =
   | FilterSpec<CityFilters>;
 
 /** The widest of the three filter sets; the shared screens work in these terms. */
-export type GeoFilters = CityFilters;
+export type GeoFilters = CountryFilters & CityFilters;
 export type GeoListQuery = ListQuery<GeoFilters>;
 
 export type CountryListQuery = ListQuery<CountryFilters>;

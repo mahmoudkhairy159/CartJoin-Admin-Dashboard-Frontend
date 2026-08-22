@@ -10,6 +10,7 @@ import { provideTranslateStub } from '../../../../../testing/translate.stub';
 import { GeoLookupService } from '../../services/geo-lookup.service';
 import { GeoResourceService } from '../../services/geo-resource.service';
 import { GeoFormComponent } from './geo-form.component';
+import { CurrencyLookupService } from '../../../currencies/services/currency-lookup.service';
 
 /**
  * One form serves all three levels. What is worth pinning is the part that
@@ -27,6 +28,7 @@ describe('GeoFormComponent', () => {
     update: ReturnType<typeof vi.fn>;
   };
   let lookup: { countries: ReturnType<typeof vi.fn>; states: ReturnType<typeof vi.fn>; cities: ReturnType<typeof vi.fn>; invalidate: ReturnType<typeof vi.fn> };
+  let currencyLookup: { activeCurrencies: ReturnType<typeof vi.fn> };
   let toast: { success: ReturnType<typeof vi.fn>; error: ReturnType<typeof vi.fn> };
   let paramMap$: BehaviorSubject<ReturnType<typeof convertToParamMap>>;
 
@@ -45,6 +47,9 @@ describe('GeoFormComponent', () => {
       cities: vi.fn(() => of(emptyPage())),
       invalidate: vi.fn(),
     };
+    currencyLookup = {
+      activeCurrencies: vi.fn(() => of(emptyPage())),
+    };
     toast = { success: vi.fn(), error: vi.fn() };
 
     TestBed.configureTestingModule({
@@ -55,6 +60,7 @@ describe('GeoFormComponent', () => {
         provideTranslateStub(),
         { provide: GeoResourceService, useValue: geoApi },
         { provide: GeoLookupService, useValue: lookup },
+        { provide: CurrencyLookupService, useValue: currencyLookup },
         { provide: ToastService, useValue: toast },
         {
           provide: ActivatedRoute,
@@ -153,8 +159,18 @@ describe('GeoFormComponent', () => {
     const payload = geoApi.update.mock.calls[0]?.[2] as Record<string, unknown>;
     // No rule in the module is `sometimes`, so an omitted field is a 422.
     expect(Object.keys(payload).sort()).toEqual(
-      ['ar', 'code', 'en', 'is_active', 'latitude', 'longitude', 'phone_code'].sort(),
+      [
+        'ar',
+        'code',
+        'currency_id',
+        'en',
+        'is_active',
+        'latitude',
+        'longitude',
+        'phone_code',
+      ].sort(),
     );
+    expect(payload['currency_id']).toBe(3);
     expect(typeof payload['latitude']).toBe('string');
   });
 
@@ -204,6 +220,7 @@ describe('GeoFormComponent', () => {
       ar: { name: 'المملكة العربية السعودية' },
       code: 'SA',
       phone_code: '+966',
+      currency_id: 3,
       country_id: null,
       state_id: null,
       location: { latitude: 23.8859, longitude: 45.0792 },
@@ -214,9 +231,20 @@ describe('GeoFormComponent', () => {
 
 const countryRecord: Country = {
   id: 12,
+  currencyId: 3,
   code: 'SA',
   phone_code: '+966',
   name: 'Saudi Arabia',
+  currency: {
+    id: 3,
+    name: 'Saudi Riyal',
+    code: 'SAR',
+    symbol: 'ر.س',
+    exchange_rate: '1.000000',
+    is_active: 1,
+    created_at: '2026-08-01T10:00:00+00:00',
+    updated_at: '2026-08-01T10:00:00+00:00',
+  },
   is_active: 1,
   created_at: '2026-08-01T10:00:00+00:00',
   updated_at: '2026-08-01T10:00:00+00:00',

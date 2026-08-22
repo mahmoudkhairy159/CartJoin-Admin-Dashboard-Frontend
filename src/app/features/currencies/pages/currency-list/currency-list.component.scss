@@ -1,0 +1,52 @@
+.currency-list__toolbar {
+  flex: 1 1 auto;
+  flex-wrap: wrap;
+  gap: 10px;
+  justify-content: flex-end;
+  min-width: 0;
+}
+
+.currency-list__filters {
+  flex: 1 1 240px;
+  min-width: 0;
+  margin-inline-end: 0;
+}
+
+.currency-list__actions-group {
+  flex: 0 0 auto;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.currency-list__body.is-refreshing {
+  opacity: 0.65;
+  pointer-events: none;
+  transition: opacity 0.2s ease;
+}
+
+.currency-list__actions {
+  gap: 10px;
+  white-space: nowrap;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .currency-list__body.is-refreshing {
+    transition: none;
+  }
+}
+
+@media (max-width: 767px) {
+  .currency-list__toolbar {
+    justify-content: stretch;
+  }
+
+  .currency-list__filters,
+  .currency-list__actions-group {
+    width: 100%;
+  }
+
+  .currency-list__actions-group {
+    justify-content: flex-end;
+  }
+}
+

@@ -1,4 +1,5 @@
 import { I18nService } from '@core/i18n/i18n.service';
+import { CurrencyListItem } from '@domain/models/currency.model';
 import { CityListItem, CountryListItem, StateListItem } from '@domain/models/geo.model';
 import { DataTableColumn } from '@shared/components/data-table/data-table.component';
 import { EntitySelectSource } from '@shared/components/entity-select/entity-select.component';
@@ -63,6 +64,11 @@ export function buildCountryColumns(
     { key: 'id', header: i18n.instant('table.columns.id'), align: 'end' },
     { key: 'code', header: i18n.instant('geo.country.columns.code') },
     { key: 'name', header: i18n.instant('geo.country.columns.name') },
+    {
+      key: 'currency',
+      header: i18n.instant('geo.country.columns.currency'),
+      cell: (country) => countryCurrencyLabel(country.currency, i18n),
+    },
     { key: 'phone_code', header: i18n.instant('geo.country.columns.phoneCode') },
     { key: 'is_active', header: i18n.instant('geo.columns.status') },
     { key: 'actions', header: i18n.instant('geo.columns.actions') },
@@ -111,11 +117,21 @@ export function buildCityColumns(
   ];
 }
 
-export function buildCountryFilters(i18n: I18nService): readonly FilterDefinition[] {
-  // Deliberately status-only. `CountryFilter` implements `search` and
-  // `isActive` and nothing else; the `code` filter the module doc advertises
-  // does not exist, and `search` already matches the code.
-  return [geoStatusFilter(i18n)];
+export function buildCountryFilters(
+  i18n: I18nService,
+  currencySource: EntitySelectSource,
+): readonly FilterDefinition[] {
+  // Deliberately no `code` filter. `CountryFilter` implements `search`,
+  // `isActive` and `currencyId` only; `search` already matches the code.
+  return [
+    geoStatusFilter(i18n),
+    {
+      kind: 'entity',
+      key: 'currencyId',
+      label: i18n.instant('geo.filters.currency'),
+      source: currencySource,
+    },
+  ];
 }
 
 export function buildStateFilters(
@@ -153,4 +169,14 @@ export function buildCityFilters(
       source: stateSource,
     },
   ];
+}
+
+export function countryCurrencyLabel(
+  currency: CurrencyListItem | null | undefined,
+  i18n: I18nService,
+): string {
+  if (!currency) {
+    return i18n.instant('geo.country.currency.empty');
+  }
+  return currency.code ? `${currency.name} (${currency.code})` : currency.name;
 }
