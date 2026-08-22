@@ -69,7 +69,11 @@ export function buildCountryColumns(
   ];
 }
 
-export function buildStateColumns(i18n: I18nService): readonly DataTableColumn<StateListItem>[] {
+export function buildStateColumns(
+  i18n: I18nService,
+  options: { includeCountry?: boolean } = {},
+): readonly DataTableColumn<StateListItem>[] {
+  const includeCountry = options.includeCountry !== false;
   return [
     { key: 'id', header: i18n.instant('table.columns.id'), align: 'end' },
     { key: 'name', header: i18n.instant('geo.state.columns.name') },
@@ -79,18 +83,29 @@ export function buildStateColumns(i18n: I18nService): readonly DataTableColumn<S
       // The only nullable text field in the feature.
       cell: (state) => state.code ?? i18n.instant('geo.emptyValue'),
     },
-    { key: 'country_name', header: i18n.instant('geo.columns.country') },
+    ...(includeCountry
+      ? [{ key: 'country_name' as const, header: i18n.instant('geo.columns.country') }]
+      : []),
     { key: 'is_active', header: i18n.instant('geo.columns.status') },
     { key: 'actions', header: i18n.instant('geo.columns.actions') },
   ];
 }
 
-export function buildCityColumns(i18n: I18nService): readonly DataTableColumn<CityListItem>[] {
+export function buildCityColumns(
+  i18n: I18nService,
+  options: { includeCountry?: boolean; includeState?: boolean } = {},
+): readonly DataTableColumn<CityListItem>[] {
+  const includeCountry = options.includeCountry !== false;
+  const includeState = options.includeState !== false;
   return [
     { key: 'id', header: i18n.instant('table.columns.id'), align: 'end' },
     { key: 'name', header: i18n.instant('geo.city.columns.name') },
-    { key: 'state_name', header: i18n.instant('geo.columns.state') },
-    { key: 'country_name', header: i18n.instant('geo.columns.country') },
+    ...(includeState
+      ? [{ key: 'state_name' as const, header: i18n.instant('geo.columns.state') }]
+      : []),
+    ...(includeCountry
+      ? [{ key: 'country_name' as const, header: i18n.instant('geo.columns.country') }]
+      : []),
     { key: 'is_active', header: i18n.instant('geo.columns.status') },
     { key: 'actions', header: i18n.instant('geo.columns.actions') },
   ];

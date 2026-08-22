@@ -1302,6 +1302,11 @@
       "update": "Save changes",
       "view": "View"
     },
+    "tabs": {
+      "overview": "Overview",
+      "states": "States",
+      "cities": "Cities"
+    },
     "cascade": {
       "chooseCountryFirst": "Choose a country first.",
       "chooseStateFirst": "Choose a state first.",

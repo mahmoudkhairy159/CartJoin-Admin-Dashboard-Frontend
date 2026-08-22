@@ -214,8 +214,48 @@ describe('GeoListComponent', () => {
     expect(lookup.childCounts).not.toHaveBeenCalled();
   });
 
-  function create(): void {
+  it('forces countryId on the list request when scoped under a country', () => {
+    setup('state', ALL_STATE_PERMISSIONS);
+    create({ scopedCountryId: 250 });
+
+    expect(geoApi.list).toHaveBeenCalledWith(
+      'state',
+      expect.objectContaining({ countryId: 250 }),
+    );
+    expect(fixture.componentInstance.columns().map((column) => column.key)).not.toContain(
+      'country_name',
+    );
+    expect(fixture.componentInstance.filterDefinitions().map((filter) => filter.key)).toEqual([
+      'isActive',
+    ]);
+  });
+
+  it('honours an embedded level override instead of the route geoLevel', () => {
+    setup('country', ALL_CITY_PERMISSIONS);
+    create({ level: 'city', scopedCountryId: 12 });
+
+    expect(fixture.componentInstance.config.level).toBe('city');
+    expect(geoApi.list).toHaveBeenCalledWith(
+      'city',
+      expect.objectContaining({ countryId: 12 }),
+    );
+  });
+
+  function create(inputs?: {
+    level?: 'country' | 'state' | 'city';
+    scopedCountryId?: number;
+    scopedStateId?: number;
+  }): void {
     fixture = TestBed.createComponent(GeoListComponent);
+    if (inputs?.level) {
+      fixture.componentRef.setInput('level', inputs.level);
+    }
+    if (inputs?.scopedCountryId !== undefined) {
+      fixture.componentRef.setInput('scopedCountryId', inputs.scopedCountryId);
+    }
+    if (inputs?.scopedStateId !== undefined) {
+      fixture.componentRef.setInput('scopedStateId', inputs.scopedStateId);
+    }
     fixture.detectChanges();
   }
 
@@ -234,6 +274,14 @@ const ALL_COUNTRY_PERMISSIONS: PermissionKey[] = [
   'countries.update',
   'countries.destroy',
   'countries.export',
+];
+
+const ALL_STATE_PERMISSIONS: PermissionKey[] = [
+  'states.show',
+  'states.create',
+  'states.update',
+  'states.destroy',
+  'states.export',
 ];
 
 const ALL_CITY_PERMISSIONS: PermissionKey[] = [

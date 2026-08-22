@@ -1302,6 +1302,11 @@
       "update": "حفظ التغييرات",
       "view": "عرض"
     },
+    "tabs": {
+      "overview": "نظرة عامة",
+      "states": "المحافظات",
+      "cities": "المدن"
+    },
     "cascade": {
       "chooseCountryFirst": "اختر الدولة أولاً.",
       "chooseStateFirst": "اختر المنطقة أولاً.",

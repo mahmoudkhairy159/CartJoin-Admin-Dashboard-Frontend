@@ -20,23 +20,31 @@ import { City, Country, State } from '@domain/models/geo.model';
 import { ActionButtonComponent } from '@shared/components/action-button/action-button.component';
 import { DetailHeaderComponent } from '@shared/components/detail-header/detail-header.component';
 import { DetailPageComponent } from '@shared/components/detail-page/detail-page.component';
+import {
+  DetailTabContentDirective,
+  DetailTabDescriptor,
+  DetailTabsComponent,
+} from '@shared/components/detail-tabs/detail-tabs.component';
 import { InfoCardComponent } from '@shared/components/info-card/info-card.component';
 import { LocationMapComponent } from '@shared/components/location-picker/location-map.component';
 import { StatusChipComponent } from '@shared/components/status-chip/status-chip.component';
 import { PageStatus } from '@shared/utils/page-status';
 import { numericRouteId } from '@shared/utils/route-params';
+import { CITY_FILTER_SPEC, STATE_FILTER_SPEC } from '../../models/geo-filters.model';
+import { CITY_PERMISSIONS, STATE_PERMISSIONS } from '../../geo.permissions';
 import { GeoLevelConfig, geoLevelConfig } from '../../geo-level.config';
 import { createGeoActions } from '../../geo-actions';
 import { GeoRecord, GeoResourceService } from '../../services/geo-resource.service';
 import { geoStatusLabels } from '../geo-list-view';
+import { GeoCitiesTabComponent } from './tabs/geo-cities-tab/geo-cities-tab.component';
+import { GeoStatesTabComponent } from './tabs/geo-states-tab/geo-states-tab.component';
 
 /**
  * The single-record screen for all three geo levels.
  *
- * Reads its level from the route's `geoLevel` data, like the list and the form.
- * Everything the platform stores is shown here — including both language
- * variants of the name side by side, so an operator can see at a glance that
- * the Arabic name was actually filled in rather than only the English one.
+ * Countries and states wrap the overview in {@link DetailTabsComponent} so
+ * related children can be browsed without leaving the parent — the same shell
+ * tenant detail uses for branches/admins/roles. Cities stay overview-only.
  */
 @Component({
   selector: 'app-geo-detail',
@@ -49,10 +57,14 @@ import { geoStatusLabels } from '../geo-list-view';
     ActionButtonComponent,
     DetailHeaderComponent,
     DetailPageComponent,
+    DetailTabsComponent,
+    DetailTabContentDirective,
     HasPermissionDirective,
     InfoCardComponent,
     LocationMapComponent,
     StatusChipComponent,
+    GeoStatesTabComponent,
+    GeoCitiesTabComponent,
   ],
   templateUrl: './geo-detail.component.html',
   styleUrl: './geo-detail.component.scss',
@@ -84,6 +96,60 @@ export class GeoDetailComponent {
   readonly stateName = computed(() => (this.record() as Partial<City>)?.state_name ?? null);
   readonly code = computed(() => (this.record() as Partial<Country & State>)?.code ?? null);
   readonly phoneCode = computed(() => (this.record() as Partial<Country>)?.phone_code ?? null);
+  readonly countryId = computed(() => (this.record() as Partial<State | City>)?.country_id ?? null);
+  readonly stateId = computed(() => (this.record() as Partial<City>)?.state_id ?? null);
+
+  readonly showTabs = computed(() => this.config.level === 'country' || this.config.level === 'state');
+
+  readonly detailTabs = computed<readonly DetailTabDescriptor[]>(() => {
+    const overview: DetailTabDescriptor = {
+      id: 'overview',
+      labelKey: 'geo.tabs.overview',
+      icon: this.config.icon,
+    };
+
+    if (this.config.level === 'country') {
+      return [
+        overview,
+        {
+          id: 'states',
+          labelKey: 'geo.tabs.states',
+          icon: 'ri-map-2-line',
+          permission: STATE_PERMISSIONS.show,
+        },
+        {
+          id: 'cities',
+          labelKey: 'geo.tabs.cities',
+          icon: 'ri-building-2-line',
+          permission: CITY_PERMISSIONS.show,
+        },
+      ];
+    }
+
+    if (this.config.level === 'state') {
+      return [
+        overview,
+        {
+          id: 'cities',
+          labelKey: 'geo.tabs.cities',
+          icon: 'ri-building-2-line',
+          permission: CITY_PERMISSIONS.show,
+        },
+      ];
+    }
+
+    return [overview];
+  });
+
+  readonly embeddedListFilterSpecs = computed(() => {
+    if (this.config.level === 'country') {
+      return [STATE_FILTER_SPEC, CITY_FILTER_SPEC];
+    }
+    if (this.config.level === 'state') {
+      return [CITY_FILTER_SPEC];
+    }
+    return [];
+  });
 
   /**
    * The map is rendered only for a complete, finite pair. Coordinates are

@@ -2,9 +2,13 @@ import {
   ChangeDetectionStrategy,
   Component,
   DestroyRef,
+  EnvironmentInjector,
+  OnInit,
   Signal,
   computed,
   inject,
+  input,
+  runInInjectionContext,
 } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
 import { MatDividerModule } from '@angular/material/divider';
@@ -17,6 +21,7 @@ import { PermissionService } from '@core/authorization/permission.service';
 import { SessionStore } from '@core/auth/session.store';
 import { I18nService } from '@core/i18n/i18n.service';
 import { translatedComputed } from '@core/i18n/translated-computed';
+import { GeoLevel } from '@domain/models/geo.model';
 import { ActionButtonComponent } from '@shared/components/action-button/action-button.component';
 import { DataTableCellDirective } from '@shared/components/data-table/data-table-cell.directive';
 import {
@@ -54,17 +59,17 @@ import {
   buildStateColumns,
   buildStateFilters,
   geoSortDefinition,
+  geoStatusFilter,
   geoStatusLabels,
 } from '../geo-list-view';
 
 /**
  * The countries, states and cities list — one screen, three configurations.
  *
- * Which level it renders comes from the route's `geoLevel` data, so the three
- * routes share this component rather than cloning ~200 lines of identical
- * paging, filtering, permission-gating and empty-state handling three times.
- * Everything that genuinely differs (columns, filters, permissions, i18n
- * namespace) is read from {@link GeoLevelConfig}.
+ * Which level it renders comes from the route's `geoLevel` data, or from the
+ * optional {@link level} input when the same component is embedded on a parent
+ * detail tab. Scoped parent ids force the corresponding list filters so a
+ * country detail's States tab never shows another country's rows.
  */
 @Component({
   selector: 'app-geo-list',
@@ -91,7 +96,7 @@ import {
   templateUrl: './geo-list.component.html',
   styleUrl: './geo-list.component.scss',
 })
-export class GeoListComponent {
+export class GeoListComponent implements OnInit {
   private readonly geoApi = inject(GeoResourceService);
   private readonly lookup = inject(GeoLookupService);
   private readonly route = inject(ActivatedRoute);
@@ -100,32 +105,54 @@ export class GeoListComponent {
   private readonly i18n = inject(I18nService);
   private readonly permissions = inject(PermissionService);
   private readonly session = inject(SessionStore);
+  private readonly environmentInjector = inject(EnvironmentInjector);
 
-  readonly config: GeoLevelConfig = geoLevelConfig(this.route.snapshot.data['geoLevel'] as string);
+  /**
+   * Overrides the route's `geoLevel` when this list is embedded (e.g. states
+   * under `/geo/countries/:id`). Null keeps the routed configuration.
+   */
+  readonly level = input<GeoLevel | null>(null);
+  /** Fixed by a country detail tab; null keeps the cross-country list. */
+  readonly scopedCountryId = input<number | null>(null);
+  /** Fixed by a state detail tab; null keeps the cross-state list. */
+  readonly scopedStateId = input<number | null>(null);
 
-  private readonly actions = createGeoActions(
-    this.config.level,
-    this.geoApi.mutationsFor(this.config.level),
+  readonly isScoped = computed(
+    () => this.scopedCountryId() !== null || this.scopedStateId() !== null,
   );
 
-  private readonly list = new ListPageController<GeoListItem, GeoFilters>(
-    {
-      fetch: (query) => this.geoApi.list(this.config.level, query as GeoListQuery),
-      // Each level declares a different key set; the controller only iterates
-      // the spec's own keys, so widening the type here is safe and is the one
-      // place the three shapes meet.
-      filters: this.config.filterSpec as FilterSpec<GeoFilters>,
-    },
-    { route: this.route, router: this.router, destroyRef: this.destroyRef },
-  );
+  config!: GeoLevelConfig;
+  private actions!: ReturnType<typeof createGeoActions>;
+  private list!: ListPageController<GeoListItem, GeoFilters>;
 
-  readonly query = this.list.query;
-  readonly status = this.list.status;
-  readonly page = this.list.page;
-  readonly errorMessage = this.list.errorMessage;
-  readonly sortState = this.list.sortState;
-  readonly isFiltered = this.list.isFiltered;
-  readonly filterQuery: Signal<FilterBarQuery> = this.list.filterQuery;
+  get query() {
+    return this.list.query;
+  }
+  get status() {
+    return this.list.status;
+  }
+  get page() {
+    return this.list.page;
+  }
+  get errorMessage() {
+    return this.list.errorMessage;
+  }
+  get sortState() {
+    return this.list.sortState;
+  }
+  get filterQuery(): Signal<FilterBarQuery> {
+    return this.list.filterQuery;
+  }
+
+  readonly isFiltered = computed(() => {
+    if (!this.isScoped()) {
+      return this.list.isFiltered();
+    }
+    // Parent ids are forced by the host, not by the operator.
+    const current = this.query();
+    return Boolean(current.search) || current.isActive !== undefined;
+  });
+
   readonly togglingId = computed(() => this.actions.togglingId());
 
   readonly statusLabels = translatedComputed(() => geoStatusLabels(this.i18n));
@@ -136,9 +163,14 @@ export class GeoListComponent {
       case 'country':
         return buildCountryColumns(this.i18n) as readonly DataTableColumn<GeoListItem>[];
       case 'state':
-        return buildStateColumns(this.i18n) as readonly DataTableColumn<GeoListItem>[];
+        return buildStateColumns(this.i18n, {
+          includeCountry: this.scopedCountryId() === null,
+        }) as readonly DataTableColumn<GeoListItem>[];
       case 'city':
-        return buildCityColumns(this.i18n) as readonly DataTableColumn<GeoListItem>[];
+        return buildCityColumns(this.i18n, {
+          includeCountry: this.scopedCountryId() === null,
+          includeState: this.scopedStateId() === null,
+        }) as readonly DataTableColumn<GeoListItem>[];
     }
   });
 
@@ -146,20 +178,40 @@ export class GeoListComponent {
     const countrySource = (query: { search?: string; per_page: number }) =>
       this.lookup.countries(query);
     const stateSource = (query: { search?: string; per_page: number }) =>
-      this.lookup.states({ ...query, countryId: this.query().countryId });
+      this.lookup.states({
+        ...query,
+        countryId: this.scopedCountryId() ?? this.query().countryId,
+      });
 
     switch (this.config.level) {
       case 'country':
         return buildCountryFilters(this.i18n);
       case 'state':
-        return buildStateFilters(this.i18n, countrySource);
+        return this.scopedCountryId() !== null
+          ? [geoStatusFilter(this.i18n)]
+          : buildStateFilters(this.i18n, countrySource);
       case 'city':
+        if (this.scopedStateId() !== null) {
+          return [geoStatusFilter(this.i18n)];
+        }
+        if (this.scopedCountryId() !== null) {
+          // Country is fixed; still let the operator narrow by state.
+          return [
+            geoStatusFilter(this.i18n),
+            {
+              kind: 'entity',
+              key: 'stateId',
+              label: this.i18n.instant('geo.filters.state'),
+              source: stateSource,
+            },
+          ];
+        }
         return buildCityFilters(this.i18n, countrySource, stateSource);
     }
   });
 
   readonly exportApi: SyncExportButtonApi = {
-    download: () => this.geoApi.exportFile(this.config.level, this.query() as GeoListQuery),
+    download: () => this.geoApi.exportFile(this.config.level, this.scopedListQuery()),
   };
 
   readonly emptyActionLabel = computed(() =>
@@ -167,6 +219,22 @@ export class GeoListComponent {
       ? this.i18n.instant(`${this.config.namespace}.actions.create`)
       : null,
   );
+
+  ngOnInit(): void {
+    // Inputs are set before ngOnInit (including embedded `level` / scoped ids).
+    // createGeoActions uses inject(), so wrap it in the environment injector.
+    this.config = geoLevelConfig(this.level() ?? (this.route.snapshot.data['geoLevel'] as string));
+    this.actions = runInInjectionContext(this.environmentInjector, () =>
+      createGeoActions(this.config.level, this.geoApi.mutationsFor(this.config.level)),
+    );
+    this.list = new ListPageController<GeoListItem, GeoFilters>(
+      {
+        fetch: (query) => this.geoApi.list(this.config.level, this.mergeScope(query as GeoListQuery)),
+        filters: this.config.filterSpec as FilterSpec<GeoFilters>,
+      },
+      { route: this.route, router: this.router, destroyRef: this.destroyRef },
+    );
+  }
 
   applyFilters(query: FilterBarQuery): void {
     this.list.applyFilters(query);
@@ -189,7 +257,12 @@ export class GeoListComponent {
   }
 
   goToCreate(): void {
-    void this.router.navigate(['/geo', this.config.route, 'new']);
+    void this.router.navigate(['/geo', this.config.route, 'new'], {
+      queryParams: {
+        countryId: this.scopedCountryId(),
+        stateId: this.scopedStateId(),
+      },
+    });
   }
 
   detailLink(row: GeoListItem): (string | number)[] {
@@ -206,5 +279,19 @@ export class GeoListComponent {
 
   toggleActive(row: GeoListItem): void {
     this.actions.toggleActive(row, { onSuccess: () => this.list.reload() });
+  }
+
+  private scopedListQuery(): GeoListQuery {
+    return this.mergeScope(this.query() as GeoListQuery);
+  }
+
+  private mergeScope(query: GeoListQuery): GeoListQuery {
+    const countryId = this.scopedCountryId();
+    const stateId = this.scopedStateId();
+    return {
+      ...query,
+      ...(countryId !== null ? { countryId } : {}),
+      ...(stateId !== null ? { stateId } : {}),
+    };
   }
 }
