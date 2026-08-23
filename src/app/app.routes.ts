@@ -7,6 +7,7 @@ import { ADMIN_PERMISSIONS } from '@features/admins/admins.permissions';
 import { CURRENCY_PERMISSIONS } from '@features/currencies/currencies.permissions';
 import { GEO_SHOW_PERMISSIONS } from '@features/geo/geo.permissions';
 import { ROLE_PERMISSIONS } from '@features/roles/roles.permissions';
+import { TAX_PERMISSIONS } from '@features/taxes/taxes.permissions';
 import { TENANT_BRANCH_PERMISSIONS } from '@features/tenant-branches/tenant-branches.permissions';
 import { TENANT_ADMIN_PERMISSIONS } from '@features/tenant-admins/tenant-admins.permissions';
 import { TENANT_ROLE_PERMISSIONS } from '@features/tenant-roles/tenant-roles.permissions';
@@ -112,6 +113,16 @@ export const routes: Routes = [
           permission: CURRENCY_PERMISSIONS.show,
           title: 'currencies.title',
           breadcrumb: 'currencies.title',
+        },
+      },
+      {
+        path: 'taxes',
+        canMatch: [permissionGuard],
+        loadChildren: () => import('@features/taxes/taxes.routes').then((module) => module.taxRoutes),
+        data: {
+          permission: TAX_PERMISSIONS.show,
+          title: 'taxes.title',
+          breadcrumb: 'taxes.title',
         },
       },
       {

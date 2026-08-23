@@ -34,6 +34,8 @@ import { LocalDateTimePipe } from '@shared/pipes/local-date-time.pipe';
 import { TenantOwnersSummaryComponent } from '../../components/tenant-owners-summary/tenant-owners-summary.component';
 import { WorkingHoursSummaryComponent } from '../../components/working-hours-summary/working-hours-summary.component';
 import { personInitials } from '@shared/utils/person-initials';
+import { TAX_FILTER_SPEC } from '@features/taxes/models/tax-filters.model';
+import { TAX_PERMISSIONS } from '@features/taxes/taxes.permissions';
 import { TENANT_ADMIN_FILTER_SPEC } from '@features/tenant-admins/models/tenant-admin-filters.model';
 import { TENANT_BRANCH_FILTER_SPEC } from '@features/tenant-branches/models/tenant-branch-filters.model';
 import { TENANT_ROLE_FILTER_SPEC } from '@features/tenant-roles/models/tenant-role-filters.model';
@@ -47,6 +49,7 @@ import { TenantAdminsTabComponent } from './tabs/tenant-admins-tab/tenant-admins
 import { TENANT_ADMIN_PERMISSIONS } from '@features/tenant-admins/tenant-admins.permissions';
 import { TenantRolesTabComponent } from './tabs/tenant-roles-tab/tenant-roles-tab.component';
 import { TENANT_ROLE_PERMISSIONS } from '@features/tenant-roles/tenant-roles.permissions';
+import { TenantTaxesTabComponent } from './tabs/tenant-taxes-tab/tenant-taxes-tab.component';
 import { numericRouteId } from '@shared/utils/route-params';
 import { PageStatus } from '@shared/utils/page-status';
 
@@ -72,6 +75,7 @@ import { PageStatus } from '@shared/utils/page-status';
     TenantBranchesTabComponent,
     TenantAdminsTabComponent,
     TenantRolesTabComponent,
+    TenantTaxesTabComponent,
   ],
   templateUrl: './tenant-detail.component.html',
 })
@@ -125,11 +129,18 @@ export class TenantDetailComponent {
       icon: 'ri-user-settings-line',
       permission: TENANT_ROLE_PERMISSIONS.show,
     },
+    {
+      id: 'taxes',
+      labelKey: 'tenants.tabs.taxes',
+      icon: 'ri-percent-line',
+      permission: TAX_PERMISSIONS.show,
+    },
   ];
   readonly embeddedListFilterSpecs = [
     TENANT_BRANCH_FILTER_SPEC,
     TENANT_ADMIN_FILTER_SPEC,
     TENANT_ROLE_FILTER_SPEC,
+    TAX_FILTER_SPEC,
   ];
 
   constructor() {

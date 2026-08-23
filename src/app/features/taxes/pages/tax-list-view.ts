@@ -1,0 +1,94 @@
+import { I18nService } from '@core/i18n/i18n.service';
+import { TaxListItem } from '@domain/models/tax.model';
+import { DataTableColumn } from '@shared/components/data-table/data-table.component';
+import { EntitySelectSource } from '@shared/components/entity-select/entity-select.component';
+import {
+  FilterBarSortDefinition,
+  FilterDefinition,
+} from '@shared/components/filter-bar/filter-bar.component';
+
+export function taxStatusLabels(i18n: I18nService): Readonly<Record<string | number, string>> {
+  return {
+    1: i18n.instant('taxes.status.active'),
+    0: i18n.instant('taxes.status.inactive'),
+  };
+}
+
+export function taxSortDefinition(i18n: I18nService): FilterBarSortDefinition {
+  return {
+    fieldLabel: i18n.instant('taxes.sort.field'),
+    directionLabel: i18n.instant('taxes.sort.direction'),
+    noneLabel: i18n.instant('taxes.sort.none'),
+    ascendingLabel: i18n.instant('taxes.sort.ascending'),
+    descendingLabel: i18n.instant('taxes.sort.descending'),
+    options: [
+      { label: i18n.instant('taxes.sort.options.id'), value: 'id' },
+      { label: i18n.instant('taxes.sort.options.createdAt'), value: 'created_at' },
+      { label: i18n.instant('taxes.sort.options.updatedAt'), value: 'updated_at' },
+    ],
+  };
+}
+
+export function taxColumns(
+  i18n: I18nService,
+  options: { includeCountry?: boolean; includeTenant?: boolean } = {},
+): readonly DataTableColumn<TaxListItem>[] {
+  const includeCountry = options.includeCountry !== false;
+  const includeTenant = options.includeTenant !== false;
+
+  return [
+    { key: 'id', header: i18n.instant('table.columns.id'), align: 'end' },
+    { key: 'code', header: i18n.instant('taxes.columns.code') },
+    { key: 'name', header: i18n.instant('taxes.columns.name') },
+    { key: 'rate', header: i18n.instant('taxes.columns.rate') },
+    ...(includeCountry
+      ? [{ key: 'country_name' as const, header: i18n.instant('taxes.columns.country') }]
+      : []),
+    ...(includeTenant
+      ? [{ key: 'tenant_name' as const, header: i18n.instant('taxes.columns.tenant') }]
+      : []),
+    { key: 'is_active', header: i18n.instant('taxes.columns.status') },
+    { key: 'actions', header: i18n.instant('taxes.columns.actions') },
+  ];
+}
+
+export function taxFilters(
+  i18n: I18nService,
+  tenantSource: EntitySelectSource,
+  countrySource: EntitySelectSource,
+  options: { includeCountry?: boolean; includeTenant?: boolean } = {},
+): readonly FilterDefinition[] {
+  const includeCountry = options.includeCountry !== false;
+  const includeTenant = options.includeTenant !== false;
+
+  return [
+    ...(includeTenant
+      ? [
+          {
+            kind: 'entity' as const,
+            key: 'tenantId',
+            label: i18n.instant('taxes.filters.tenant'),
+            source: tenantSource,
+          },
+        ]
+      : []),
+    ...(includeCountry
+      ? [
+          {
+            kind: 'entity' as const,
+            key: 'countryId',
+            label: i18n.instant('taxes.filters.country'),
+            source: countrySource,
+          },
+        ]
+      : []),
+    {
+      key: 'isActive',
+      label: i18n.instant('taxes.filters.status'),
+      options: [
+        { label: i18n.instant('taxes.status.active'), value: 1 },
+        { label: i18n.instant('taxes.status.inactive'), value: 0 },
+      ],
+    },
+  ];
+}

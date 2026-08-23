@@ -7,6 +7,7 @@ import {
   STATE_PERMISSIONS,
 } from '@features/geo/geo.permissions';
 import { ROLE_PERMISSIONS } from '@features/roles/roles.permissions';
+import { TAX_PERMISSIONS } from '@features/taxes/taxes.permissions';
 import { TENANT_BRANCH_PERMISSIONS } from '@features/tenant-branches/tenant-branches.permissions';
 import { TENANT_ADMIN_PERMISSIONS } from '@features/tenant-admins/tenant-admins.permissions';
 import { TENANT_PERMISSIONS } from '@features/tenants/tenants.permissions';
@@ -104,6 +105,12 @@ export const NAV_ITEMS: readonly NavItem[] = [
         icon: 'ri-money-dollar-circle-line',
         route: '/currencies',
         permission: CURRENCY_PERMISSIONS.show,
+      },
+      {
+        label: 'nav.taxes',
+        icon: 'ri-percent-line',
+        route: '/taxes',
+        permission: TAX_PERMISSIONS.show,
       },
     ],
   },

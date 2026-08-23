@@ -147,7 +147,8 @@
     "states": "States",
     "cities": "Cities",
     "platform": "Platform",
-    "currencies": "Currencies"
+    "currencies": "Currencies",
+    "taxes": "Taxes"
   },
   "page": {
     "dashboard": {
@@ -623,7 +624,8 @@
     "tabs": {
       "overview": "Overview",
       "branches": "Branches",
-      "roles": "Roles"
+      "roles": "Roles",
+      "taxes": "Taxes"
     },
     "workingHours": {
       "title": "Trading hours",
@@ -1409,6 +1411,119 @@
     },
     "title": "Currencies"
   },
+  "taxes": {
+    "actions": {
+      "activate": "Activate",
+      "backToList": "Back to taxes",
+      "create": "Create tax",
+      "deactivate": "Deactivate",
+      "delete": "Delete",
+      "edit": "Edit",
+      "save": "Save tax",
+      "update": "Save changes",
+      "view": "View"
+    },
+    "columns": {
+      "actions": "Actions",
+      "code": "Code",
+      "country": "Country",
+      "name": "Name",
+      "rate": "Rate",
+      "status": "Status",
+      "tenant": "Tenant"
+    },
+    "delete": {
+      "prompt": "{{code}} will be permanently deleted if the platform allows it.",
+      "success": "Tax deleted.",
+      "title": "Delete tax?"
+    },
+    "detail": {
+      "createdAt": "Created at",
+      "error": { "title": "Unable to load tax" },
+      "identity": "Tax details",
+      "loading": "Loading tax...",
+      "names": "Names by language",
+      "notFound": {
+        "description": "This tax no longer exists or the address is incorrect.",
+        "title": "Tax not found"
+      },
+      "timestamps": "History",
+      "title": "Tax details",
+      "updatedAt": "Updated at"
+    },
+    "emptyValue": "—",
+    "filters": {
+      "country": "Country",
+      "searchHint": "Search matches the translated name and tax code.",
+      "status": "Status",
+      "tenant": "Tenant"
+    },
+    "form": {
+      "created": "Tax created.",
+      "createTitle": "Create tax",
+      "editTitle": "Edit tax",
+      "error": { "title": "Unable to load tax form" },
+      "fields": {
+        "code": "Tax code",
+        "country": "Country",
+        "isActive": "Active",
+        "name": "Name",
+        "rate": "Rate",
+        "tenant": "Tenant"
+      },
+      "hints": {
+        "code": "The backend currently validates this code globally across the platform.",
+        "rate": "Enter a percentage from 0 to 100 with up to four decimal places."
+      },
+      "loading": "Loading tax form...",
+      "locales": { "ar": "Arabic", "en": "English" },
+      "notFound": {
+        "description": "This tax no longer exists or the address is incorrect.",
+        "title": "Tax not found"
+      },
+      "placeholders": {
+        "country": "Search countries",
+        "tenant": "Search tenants"
+      },
+      "submitting": "Saving...",
+      "updated": "Tax updated.",
+      "validation": {
+        "rate": "Enter a value from 0 to 100 with up to four decimal places."
+      }
+    },
+    "list": {
+      "actionsFor": "Actions for {{code}}",
+      "empty": {
+        "description": "Create the first tax to start managing platform tax rules.",
+        "title": "No taxes yet"
+      },
+      "error": { "title": "Unable to load taxes" },
+      "filteredEmpty": {
+        "action": "Clear filters",
+        "description": "No tax matches the current filters.",
+        "title": "No matching taxes"
+      },
+      "loading": "Loading taxes...",
+      "title": "Taxes"
+    },
+    "sort": {
+      "ascending": "Ascending",
+      "descending": "Descending",
+      "direction": "Direction",
+      "field": "Sort by",
+      "none": "Default order",
+      "options": {
+        "createdAt": "Created at",
+        "id": "ID",
+        "updatedAt": "Updated at"
+      }
+    },
+    "status": { "active": "Active", "inactive": "Inactive" },
+    "title": "Taxes",
+    "toggle": {
+      "success": "Tax status updated."
+    }
+  },
   "geo": {
     "actions": {
       "activate": "Activate",
@@ -1423,7 +1538,8 @@
     "tabs": {
       "overview": "Overview",
       "states": "States",
-      "cities": "Cities"
+      "cities": "Cities",
+      "taxes": "Taxes"
     },
     "cascade": {
       "chooseCountryFirst": "Choose a country first.",

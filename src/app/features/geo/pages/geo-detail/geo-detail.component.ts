@@ -31,6 +31,8 @@ import { StatusChipComponent } from '@shared/components/status-chip/status-chip.
 import { LocalDateTimePipe } from '@shared/pipes/local-date-time.pipe';
 import { PageStatus } from '@shared/utils/page-status';
 import { numericRouteId } from '@shared/utils/route-params';
+import { TAX_FILTER_SPEC } from '@features/taxes/models/tax-filters.model';
+import { TAX_PERMISSIONS } from '@features/taxes/taxes.permissions';
 import { CITY_FILTER_SPEC, STATE_FILTER_SPEC } from '../../models/geo-filters.model';
 import { CITY_PERMISSIONS, STATE_PERMISSIONS } from '../../geo.permissions';
 import { GeoLevelConfig, geoLevelConfig } from '../../geo-level.config';
@@ -39,6 +41,7 @@ import { GeoRecord, GeoResourceService } from '../../services/geo-resource.servi
 import { countryCurrencyLabel, geoStatusLabels } from '../geo-list-view';
 import { GeoCitiesTabComponent } from './tabs/geo-cities-tab/geo-cities-tab.component';
 import { GeoStatesTabComponent } from './tabs/geo-states-tab/geo-states-tab.component';
+import { GeoTaxesTabComponent } from './tabs/geo-taxes-tab/geo-taxes-tab.component';
 
 /**
  * The single-record screen for all three geo levels.
@@ -67,6 +70,7 @@ import { GeoStatesTabComponent } from './tabs/geo-states-tab/geo-states-tab.comp
     StatusChipComponent,
     GeoStatesTabComponent,
     GeoCitiesTabComponent,
+    GeoTaxesTabComponent,
   ],
   templateUrl: './geo-detail.component.html',
   styleUrl: './geo-detail.component.scss',
@@ -127,6 +131,12 @@ export class GeoDetailComponent {
           icon: 'ri-building-2-line',
           permission: CITY_PERMISSIONS.show,
         },
+        {
+          id: 'taxes',
+          labelKey: 'geo.tabs.taxes',
+          icon: 'ri-percent-line',
+          permission: TAX_PERMISSIONS.show,
+        },
       ];
     }
 
@@ -147,7 +157,7 @@ export class GeoDetailComponent {
 
   readonly embeddedListFilterSpecs = computed(() => {
     if (this.config.level === 'country') {
-      return [STATE_FILTER_SPEC, CITY_FILTER_SPEC];
+      return [STATE_FILTER_SPEC, CITY_FILTER_SPEC, TAX_FILTER_SPEC];
     }
     if (this.config.level === 'state') {
       return [CITY_FILTER_SPEC];

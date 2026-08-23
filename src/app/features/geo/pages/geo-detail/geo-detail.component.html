@@ -213,6 +213,11 @@
               <app-geo-cities-tab [countryId]="current.id" />
             </div>
           </ng-template>
+          <ng-template appDetailTabContent="taxes">
+            <div class="app-detail-tabs__panel">
+              <app-geo-taxes-tab [countryId]="current.id" />
+            </div>
+          </ng-template>
         }
 
         @if (config.level === 'state') {

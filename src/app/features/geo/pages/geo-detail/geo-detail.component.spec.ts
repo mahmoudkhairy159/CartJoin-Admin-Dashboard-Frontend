@@ -78,7 +78,7 @@ describe('GeoDetailComponent', () => {
   }
 
   it('renders overview tabs for countries with states and cities when permitted', () => {
-    setup('country', [...COUNTRY_PERMISSIONS, 'states.show', 'cities.show']);
+    setup('country', [...COUNTRY_PERMISSIONS, 'states.show', 'cities.show', 'taxes.show']);
     fixture = TestBed.createComponent(GeoDetailComponent);
     fixture.detectChanges();
 
@@ -86,6 +86,7 @@ describe('GeoDetailComponent', () => {
     expect(text()).toContain('geo.tabs.overview');
     expect(text()).toContain('geo.tabs.states');
     expect(text()).toContain('geo.tabs.cities');
+    expect(text()).toContain('geo.tabs.taxes');
     expect(text()).toContain('Egypt');
   });
 
@@ -102,7 +103,7 @@ describe('GeoDetailComponent', () => {
   });
 
   it('writes the selected tab id and clears embedded list query params', () => {
-    setup('country', [...COUNTRY_PERMISSIONS, 'states.show', 'cities.show']);
+    setup('country', [...COUNTRY_PERMISSIONS, 'states.show', 'cities.show', 'taxes.show']);
     const navigate = vi.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(true);
     fixture = TestBed.createComponent(GeoDetailComponent);
     fixture.detectChanges();

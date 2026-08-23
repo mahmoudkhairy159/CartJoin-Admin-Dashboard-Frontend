@@ -241,6 +241,11 @@
           <app-tenant-roles-tab [tenantId]="currentTenant.id" [tenantName]="currentTenant.name" />
         </div>
       </ng-template>
+      <ng-template appDetailTabContent="taxes">
+        <div class="app-detail-tabs__panel">
+          <app-tenant-taxes-tab [tenantId]="currentTenant.id" />
+        </div>
+      </ng-template>
     </app-detail-tabs>
   }
 </app-detail-page>

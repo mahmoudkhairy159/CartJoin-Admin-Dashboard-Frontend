@@ -147,6 +147,19 @@ describe('TenantDetailComponent', () => {
     ).toContain('roles');
   });
 
+  it('shows Taxes only with taxes.show and keeps it inside tenant detail', () => {
+    TestBed.inject(SessionStore).setAdmin(adminWithPermissions([...TENANT_PERMISSIONS, TAXES_SHOW]));
+    fixture = TestBed.createComponent(TenantDetailComponent);
+    fixture.detectChanges();
+
+    expect(text()).toContain('tenants.tabs.taxes');
+    expect(
+      detailTabs()
+        .visibleTabs()
+        .map((tab) => tab.id),
+    ).toContain('taxes');
+  });
+
   it('restores a permitted deep-linked tab by id using the permission-filtered index', () => {
     TestBed.inject(SessionStore).setAdmin(
       adminWithPermissions([...TENANT_PERMISSIONS, TENANT_ROLES_SHOW]),
@@ -219,6 +232,7 @@ describe('TenantDetailComponent', () => {
         sortBy: null,
         sortDirection: null,
         tenantId: null,
+        countryId: null,
         roleId: null,
         isActive: null,
         blocked: null,
@@ -471,6 +485,7 @@ const TENANTS_DESTROY_PERMISSION = 'tenants.destroy' satisfies PermissionKey;
 const BRANCHES_SHOW = 'tenant-branches.show' satisfies PermissionKey;
 const TENANT_ADMINS_SHOW = 'tenant-admins.show' satisfies PermissionKey;
 const TENANT_ROLES_SHOW = 'tenant-roles.show' satisfies PermissionKey;
+const TAXES_SHOW = 'taxes.show' satisfies PermissionKey;
 const TENANT_PERMISSIONS = [
   TENANTS_SHOW_PERMISSION,
   TENANTS_UPDATE_PERMISSION,
