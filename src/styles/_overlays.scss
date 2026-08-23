@@ -30,15 +30,24 @@
         }
 
         .mat-mdc-select-value,
-        .mat-mdc-select-placeholder {
+        .mat-mdc-select-placeholder,
+        .mat-mdc-select-min-line,
+        input.mat-mdc-input-element {
+            color: var(--blackColor);
             font-size: 14px;
+        }
+
+        .mat-mdc-select-placeholder,
+        input.mat-mdc-input-element::placeholder {
+            color: #a9a9c8;
         }
     }
 
     // Form groups use padding-inline: 15px for `.without-icon` (_form.scss).
     // Keep the same inset here so the compact filter selects stay aligned with
     // the rest of the form family in both directions.
-    .filter-bar__control.tagus-form-group.without-icon .mat-mdc-text-field-wrapper {
+    .filter-bar__control.tagus-form-group.without-icon .mat-mdc-text-field-wrapper,
+    .filter-bar__control .entity-select.tagus-form-group.without-icon .mat-mdc-text-field-wrapper {
         padding-inline: 15px;
     }
 
@@ -98,6 +107,26 @@ body.dark-theme {
         .tagus-form-group .mat-mdc-text-field-wrapper {
             background-color: #1e2227;
             border-color: rgba(255, 255, 255, .15);
+        }
+
+        // Tagus sets `.mat-mdc-select-min-line { color: var(--blackColor) }` for
+        // paginator selects; that bleeds into this overlay and makes "Default
+        // order" / chosen values invisible on the dark field surface.
+        .tagus-form-group {
+            .mat-mdc-select-value,
+            .mat-mdc-select-min-line,
+            input.mat-mdc-input-element {
+                color: var(--whiteColor);
+            }
+
+            .mat-mdc-select-placeholder,
+            input.mat-mdc-input-element::placeholder {
+                color: #828690;
+            }
+
+            .entity-select__chevron {
+                color: #a9a9c8;
+            }
         }
     }
 }

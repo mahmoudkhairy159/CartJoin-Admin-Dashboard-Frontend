@@ -279,13 +279,17 @@ const ENTITY_LOOKUP_PAGE_SIZE = 100;
               @if (filter.kind === 'entity') {
                 <!-- MatMenu binds arrow-key navigation and letter typeahead on its
                      panel; without this the autocomplete's own keystrokes would
-                     move menu focus instead of reaching the input. -->
+                     move menu focus instead of reaching the input.
+                     Compact entity-select: external label + no floating mat-label,
+                     matching the static selects in this same 41px panel. -->
+                <label class="filter-bar__label">{{ filter.label }}</label>
                 <div
                   class="filter-bar__control"
                   (click)="$event.stopPropagation()"
                   (keydown)="$event.stopPropagation()"
                 >
                   <app-entity-select
+                    [compact]="true"
                     [label]="filter.label"
                     [placeholder]="filter.placeholder ?? ('filters.selectPlaceholder' | translate)"
                     [source]="filter.source"
@@ -396,21 +400,26 @@ const ENTITY_LOOKUP_PAGE_SIZE = 100;
     </mat-menu>
   `,
   styles: `
+    /* Participate in the parent list toolbar flex so chips can sit on a
+       full-width row under Filters/Search + Export/Create (see _list-toolbar.scss). */
     :host {
-      display: block;
+      display: contents;
     }
 
     .filter-bar-shell {
-      display: grid;
-      row-gap: 10px;
+      display: contents;
     }
 
     .filter-bar {
+      order: 1;
+      flex: 1 1 240px;
+      min-width: 0;
       column-gap: 10px;
       row-gap: 8px;
     }
 
     .filter-bar__group {
+      flex: 0 0 auto;
       column-gap: 8px;
     }
 
@@ -469,11 +478,16 @@ const ENTITY_LOOKUP_PAGE_SIZE = 100;
       transform: rotate(180deg);
     }
 
+    /* Grow into the toolbar's leftover width so Filters and Search are not
+       separated by a dead gap (margin-inline-start: auto used to push Search
+       to the far edge of the flexing filter-bar). */
     .filter-bar__search {
       position: relative;
-      width: 240px;
+      flex: 1 1 200px;
+      width: auto;
+      min-width: 160px;
       max-width: 100%;
-      margin-inline-start: auto;
+      margin-inline-start: 0;
     }
 
     .filter-bar__search.has-hint .filter-bar__search-input {
@@ -557,9 +571,16 @@ const ENTITY_LOOKUP_PAGE_SIZE = 100;
     }
 
     .filter-bar__chips {
+      order: 3;
       display: flex;
       flex-wrap: wrap;
+      align-items: center;
       gap: 8px;
+      flex: 1 0 100%;
+      width: 100%;
+      margin-block-start: 2px;
+      padding-block-start: 12px;
+      border-block-start: 1px solid #eef0f7;
     }
 
     .filter-bar__chip {
@@ -726,6 +747,7 @@ const ENTITY_LOOKUP_PAGE_SIZE = 100;
 
     @media (max-width: 767px) {
       .filter-bar {
+        flex: 1 1 100%;
         width: 100%;
       }
 
@@ -785,6 +807,10 @@ const ENTITY_LOOKUP_PAGE_SIZE = 100;
       color: var(--whiteColor);
     }
 
+    :host-context(body.dark-theme) .filter-bar__chips {
+      border-block-start-color: rgba(255, 255, 255, 0.08);
+    }
+
     :host-context(body.dark-theme) .filter-bar__header {
       background-color: #15181d;
       border-bottom-color: rgba(255, 255, 255, 0.08);
@@ -821,8 +847,10 @@ const ENTITY_LOOKUP_PAGE_SIZE = 100;
       color: var(--heraBlueColor);
     }
 
-    /* The popover itself renders in the CDK overlay container, outside this
-       component's DOM — its rules live in styles/_overlays.scss. */
+    /* Popover content lives in the CDK overlay (outside this host). With
+       display:contents on :host, :host-context dark overrides are unreliable
+       for chips — those borders live in styles/_list-toolbar.scss / dark theme
+       blocks that target .filter-bar__chips under body.dark-theme. */
   `,
 })
 export class FilterBarComponent {

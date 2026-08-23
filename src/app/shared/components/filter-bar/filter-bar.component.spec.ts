@@ -148,6 +148,16 @@ describe('FilterBarComponent', () => {
     ).toBeNull();
   });
 
+  it('renders active filter chips below the search controls', () => {
+    component.onFilterChange('isActive', 1);
+    fixture.detectChanges();
+
+    const chips = fixture.nativeElement.querySelector('.filter-bar__chips') as HTMLElement | null;
+    expect(chips).not.toBeNull();
+    expect(chips?.textContent).toContain('Active');
+    expect(chips?.querySelector('.filter-bar__chip--clear')).not.toBeNull();
+  });
+
   it('emits immediately when a filter changes', () => {
     component.onFilterChange('isActive', 0);
 
@@ -351,7 +361,17 @@ describe('FilterBarComponent entity filters', () => {
   it('renders a remote picker for entity filters beside a plain select for explicit select filters', () => {
     openFiltersPopover();
 
-    expect(document.querySelector('app-entity-select input[matInput]')).not.toBeNull();
+    const entity = document.querySelector('app-entity-select') as HTMLElement | null;
+    expect(entity).not.toBeNull();
+    expect(entity?.querySelector('.entity-select--compact')).not.toBeNull();
+    // Field label lives on the filter bar (not inside entity-select) so the
+    // compact 41px control can match the static selects without a floating label.
+    expect(
+      Array.from(document.querySelectorAll('.filter-bar__label')).some(
+        (label) => label.textContent?.trim() === 'Owning tenant',
+      ),
+    ).toBe(true);
+    expect(entity?.querySelector('mat-label')).toBeNull();
     expect(document.querySelector('.filter-bar__panel mat-select')).not.toBeNull();
   });
 

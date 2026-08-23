@@ -1,132 +1,141 @@
-# Codex prompt — Tenant Administration follow-up (005)
+Implement the full `Users` platform-admin feature in this Angular frontend, end to end, by following the repository rules and verifying everything against the in-repo backend source before writing code.
 
-Implement the four tasks below in this Angular Platform Admin repo. Do **not** invent API behavior or UI chrome. Follow `CLAUDE.md` / `AGENTS.md`: backend contract only from in-repo `Laravel-Multitenancy-Ecommerce-Single-DB/`; design only from `/tagus`.
+Primary objective:
+- Build the `Users` feature for the platform admin dashboard using the backend `admin-api` user endpoints.
+- Match backend routes, payloads, validation, response shapes, permissions, export/import flow, and error handling exactly.
+- Reuse existing shared components and the patterns already established in the repo, especially the `tenants` and `tenant-admins` features.
+- Reuse Tagus template pages/components already present in this project as the only visual source, while improving polish, clarity, hierarchy, and responsiveness through better composition of existing design primitives instead of inventing a new design language.
 
-**Spec / context:** `specs/005-tenant-administration/` (and related tenant detail / branches work from `specs/004-tenancy-completion/`).
+Non-negotiable repo rules:
+- Read `AGENTS.md`, `CLAUDE.md`, and `documentation/frontend-implementation-plan.md` before making changes.
+- The only backend source of truth is `C:/Users/mahmo/OneDrive - Wardlin/Desktop/My Projects/4-Personal Projects/Laravel-Multitenancy-Ecommerce-Single-DB/`.
+- The only design source is `C:/Users/mahmo/OneDrive - Wardlin/Desktop/My Projects/4-Personal Projects/Angular-Multitenancy-Ecommerce-Admin-Dashboard-Frontend/tagus/`.
+- Do not invent endpoints, fields, validation, status codes, enum values, or permission keys.
+- Do not invent a new UI style; compose from Tagus screens and existing app components.
+- Components must not call `HttpClient` directly. Go through a feature API service extending the existing CRUD patterns in the repo.
+- Never send `X-Tenant-ID`.
+- Treat `tenant_id` and `tenantId` as legitimate for this platform-level feature where the backend requires/supports them.
+- Use generated enums and permission keys only; never inline permission strings beyond the local feature permission map pattern already used in the app.
 
-**Do not commit** unless explicitly asked. Prefer small, focused diffs. Update tests and i18n (`public/i18n/en.json`, `public/i18n/ar.json`) when behavior or nav labels change. Keep en/ar key sets identical.
+Backend files you must inspect first:
+- `C:/Users/mahmo/OneDrive - Wardlin/Desktop/My Projects/4-Personal Projects/Laravel-Multitenancy-Ecommerce-Single-DB/Modules/User/routes/admin-api.php`
+- `C:/Users/mahmo/OneDrive - Wardlin/Desktop/My Projects/4-Personal Projects/Laravel-Multitenancy-Ecommerce-Single-DB/Modules/User/App/Http/Controllers/Admin/UserController.php`
+- `C:/Users/mahmo/OneDrive - Wardlin/Desktop/My Projects/4-Personal Projects/Laravel-Multitenancy-Ecommerce-Single-DB/Modules/User/App/Http/Requests/Admin/User/StoreUserRequest.php`
+- `C:/Users/mahmo/OneDrive - Wardlin/Desktop/My Projects/4-Personal Projects/Laravel-Multitenancy-Ecommerce-Single-DB/Modules/User/App/Http/Requests/Admin/User/UpdateUserRequest.php`
+- `C:/Users/mahmo/OneDrive - Wardlin/Desktop/My Projects/4-Personal Projects/Laravel-Multitenancy-Ecommerce-Single-DB/Modules/User/App/Http/Requests/Admin/User/ImportUsersRequest.php`
+- `C:/Users/mahmo/OneDrive - Wardlin/Desktop/My Projects/4-Personal Projects/Laravel-Multitenancy-Ecommerce-Single-DB/Modules/User/App/resources/Admin/User/`
+- `C:/Users/mahmo/OneDrive - Wardlin/Desktop/My Projects/4-Personal Projects/Laravel-Multitenancy-Ecommerce-Single-DB/Modules/User/App/Filters/UserFilter.php`
+- `C:/Users/mahmo/OneDrive - Wardlin/Desktop/My Projects/4-Personal Projects/Laravel-Multitenancy-Ecommerce-Single-DB/Modules/User/config/acl.php`
 
----
+Helpful existing frontend references to mirror:
+- `C:/Users/mahmo/OneDrive - Wardlin/Desktop/My Projects/4-Personal Projects/Angular-Multitenancy-Ecommerce-Admin-Dashboard-Frontend/src/app/features/tenant-admins/`
+- `C:/Users/mahmo/OneDrive - Wardlin/Desktop/My Projects/4-Personal Projects/Angular-Multitenancy-Ecommerce-Admin-Dashboard-Frontend/src/app/features/tenants/`
+- `C:/Users/mahmo/OneDrive - Wardlin/Desktop/My Projects/4-Personal Projects/Angular-Multitenancy-Ecommerce-Admin-Dashboard-Frontend/src/app/features/admins/`
+- `C:/Users/mahmo/OneDrive - Wardlin/Desktop/My Projects/4-Personal Projects/Angular-Multitenancy-Ecommerce-Admin-Dashboard-Frontend/documentation/features/users.md`
 
-## Task 1 — Retest live backend responses on implemented 005 pages
+Tagus references:
+- Start from the closest table, form, profile/detail, chips, cards, dialogs, and responsive layout examples under:
+  - `C:/Users/mahmo/OneDrive - Wardlin/Desktop/My Projects/4-Personal Projects/Angular-Multitenancy-Ecommerce-Admin-Dashboard-Frontend/tagus/src/app/tables/`
+  - `C:/Users/mahmo/OneDrive - Wardlin/Desktop/My Projects/4-Personal Projects/Angular-Multitenancy-Ecommerce-Admin-Dashboard-Frontend/tagus/src/app/forms/`
+  - `C:/Users/mahmo/OneDrive - Wardlin/Desktop/My Projects/4-Personal Projects/Angular-Multitenancy-Ecommerce-Admin-Dashboard-Frontend/tagus/src/app/pages/`
+  - `C:/Users/mahmo/OneDrive - Wardlin/Desktop/My Projects/4-Personal Projects/Angular-Multitenancy-Ecommerce-Admin-Dashboard-Frontend/tagus/src/app/ui-kit/`
+- Reuse Tagus spacing, card structure, section rhythm, filters layout, form grouping, states, dark mode, and RTL behavior.
 
-Re-verify every implemented **005 Tenant Administration** screen against **current** backend responses (not docs alone).
+Feature scope to implement:
+1. Routing
+- Add lazy-loaded `users` routes consistent with the existing feature route structure.
+- Provide list, create, detail, and edit routes.
+- Add route permission metadata and breadcrumbs in the same style as existing features.
 
-### Scope (pages to exercise)
+2. Permissions
+- Create a `users.permissions.ts` map consistent with other feature permission files.
+- Use generated permission keys from `@core/authorization/permission-keys`.
+- Gate list, create, edit, delete, export, import, toggle-active, and restore-account UI actions correctly.
 
-| Area | Routes / surfaces |
-|---|---|
-| Tenant roles | list, create, edit, detail under `/tenant-roles` |
-| Tenant admins | list, create, edit, detail under `/tenant-admins` |
-| Tenant detail | Admins tab (and any Roles entry you add in Task 4) |
+3. API layer
+- Create a dedicated `users-api.service.ts` and tests.
+- Match the backend route contract exactly for:
+  - `GET /users`
+  - `GET /users/list-dropdown`
+  - `GET /users/tenant/{tenantId}`
+  - `GET /users/{id}`
+  - `POST /users`
+  - `PUT /users/{id}`
+  - `DELETE /users/{id}`
+  - `POST /users/{id}/toggle-is-active`
+  - `POST /users/{id}/restore-account`
+  - `POST /users/export`
+  - `GET /users/export/{job}/status`
+  - `GET /users/export/{job}/download`
+  - `POST /users/import`
+  - `POST /users/import/validate`
+  - `GET /users/import/validate/{job}/status`
+- Follow the same export/import job handling patterns already used by comparable async-export features.
 
-### What to do
+4. Models and payloads
+- Add the domain-facing models and feature payload/query models needed for the list, detail, create/update, dropdown, and async job flows.
+- Keep the shapes aligned with the backend resource and request files.
+- Preserve exact field names from the backend.
 
-1. Open the Laravel module route files, resources, and form requests for tenant-roles / tenant-admins / tenant-permissions under `Laravel-Multitenancy-Ecommerce-Single-DB/` and confirm paths, verbs, and response field names.
-2. Hit the real endpoints (or inspect network while using the UI) and compare payloads to what each page binds/renders.
-3. Fix mismatches: wrong field names, missing columns, chips/labels for enums (`permission_type` int on read / string on write), pagination shape (`data.data` + `pagination`), empty/loading/error/not-found states, 422 field mapping, 404 vs 403 handling.
-4. Ensure list vs detail field rules still hold (e.g. admin list omits phone/username/sign-in history; detail shows them — see 005 non-negotiables C-001…C-008).
-5. Confirm UI presents the data clearly (readable columns, status chips, tenant name via lookup where needed, permission matrix, etc.) in light/dark and LTR/RTL where practical.
+5. Validation and form behavior
+- Implement client-side validation that mirrors backend rules where appropriate, without diverging from the backend contract.
+- Backend request validation remains the authority; map server-side `422` errors correctly to fields and summary UI.
+- Pay close attention to:
+  - required `tenant_id`
+  - per-tenant uniqueness semantics
+  - `is_active` and `blocked` as numeric 0/1 semantics, not ad-hoc booleans in the request payload
+  - image file constraints
+  - password and password confirmation rules
+  - update differences versus create
+  - any backend quirks such as fields accepted on create but ignored or handled differently on update
+- If multipart is required for image uploads, preserve the existing repo patterns for JSON vs `FormData` submission and `_method=PUT` spoofing when needed.
 
-### Done when
+6. Screens
+- Build:
+  - user list page
+  - user create/edit form page
+  - user detail page
+- The list page should support the backend-supported filters only, server-side pagination, server-side sorting where truly supported, loading/empty/error states, and a tenant column/filter where appropriate.
+- The form should clearly group identity, account, tenant, security, and media/avatar fields using reusable shared form components and existing layout patterns.
+- The detail page should present identity, status, tenant, audit-ish metadata, and account-related information in a clean Tagus-style composition using cards/sections/chips already used elsewhere in the app.
 
-- Every 005 page correctly maps the **current** API shape with no invented fields.
-- Visual representation is coherent and Tagus-consistent; broken or blank bindings are fixed.
-- Specs/unit tests updated if contracts or view models change.
+7. Design and UX expectations
+- Reuse existing app shared components first, then extend them only when there is a clear gap.
+- Use `tenant-admins` and `tenants` as the main implementation references for page composition, state handling, filters, page header actions, detail summaries, and form structure.
+- Use `admins` as a reference for account-management interactions where it fits.
+- Keep the interface visually stronger and more polished by improving hierarchy, spacing, alignment, empty states, action grouping, and responsive behavior, but do this through existing Tagus/app primitives only.
+- Avoid generic or flat CRUD layouts. Prefer a composed, production-quality admin experience grounded in the design system already present in the repo.
 
----
+8. Reuse targets
+- Reuse existing shared blocks such as page headers, data table patterns, filters, chips, dialogs, empty/error states, entity selectors, tenant selectors, export/import controls, and permission directives whenever available.
+- Prefer adapting existing components over creating brand new ones.
+- If a new shared helper/component is necessary, make it generally reusable and consistent with the existing architecture.
 
-## Task 2 — Clean code: maintainable, DRY, shared components
+9. Error handling and state handling
+- Respect repo rules:
+  - `404` means not found, never logout
+  - `403` means permission denied, never logout
+  - only `401` should participate in auth refresh/session handling
+- Provide robust loading, retry, empty, filtered-empty, validation-error, and destructive-action confirmation states.
+- Ensure export/import async states are clear and resilient.
 
-Review the tenant-admins / tenant-roles / tenant-detail-tab code and harden it for maintainability.
+10. Tests
+- Add or update unit/component/spec coverage in the same style as the surrounding features.
+- Cover API contract behavior, payload shaping, screen states, permission gating, validation mapping, and critical interaction flows.
 
-### Goals
+11. Documentation
+- Update or create the feature documentation needed by repo convention for `users`.
+- If you discover a backend ambiguity, contradiction, or missing behavior, record it in the appropriate project documentation instead of guessing.
 
-- Apply clean-code principles: small focused components, clear naming, signals for UI state, RxJS only at the HTTP boundary.
-- Remove duplicated list/table/filter/action logic between:
-  - global sidebar list pages (`tenant-branch-list`, `tenant-admin-list`, …)
-  - tenant-detail tabs (`tenant-branches-tab`, `tenant-admins-tab`, …)
-- Prefer **reusable shared building blocks** already in `@shared/components` (data-table, filter-bar, empty/error/loading, status-chip, action-button, permission-matrix, etc.). Extract shared view helpers / column defs / row-action menus into shared modules or feature-level list-view factories rather than copy-paste templates.
-- Keep feature API services as the only HTTP layer (`CrudApiService`); components must not call `HttpClient` directly.
-- Do not hand-edit generated enums / `permission-keys.ts`.
-- No drive-by refactors outside tenancy / tenant-administration surfaces.
+Implementation notes:
+- Treat `documentation/features/users.md` as a strong reference, but backend source files still win if anything differs.
+- Follow the current project architecture, naming, standalone-component patterns, signal usage, route organization, test style, and SCSS conventions already present in implemented features.
+- Preserve consistency with existing list/detail/form pages so the new feature feels native to this app.
+- Do not run build or dev-server commands unless explicitly requested, but do run targeted tests relevant to the feature when appropriate.
 
-### Done when
-
-- Duplication between global lists and tenant-scoped tabs is eliminated or clearly shared.
-- Code is easier to read; dead code and one-off parallel implementations are gone.
-- Existing tests still pass; add/adjust tests for extracted shared helpers.
-
----
-
-## Task 3 — Tenant detail lists must mirror sidebar lists (scoped to that tenant)
-
-On **tenant detail**, the embedded lists must match the **sidebar** feature list pages for table columns, row **id**, filters, sorting, pagination, row actions, and create CTAs — but **locked to the current tenant**.
-
-### Branches tab
-
-- Match `tenant-branch-list` (sidebar `/tenant-branches`): same columns (including id), same filters (search, active, etc.), same row actions, same empty/loading/error behavior.
-- Always scope requests to the tenant being viewed (`tenantId` fixed from route / parent tenant).
-- **Do not show** a “filter by tenant” / tenant picker control on this tab.
-
-### Admins tab
-
-- Match `tenant-admin-list` (sidebar `/tenant-admins`): same columns (including id), same filters (search, role, isActive, blocked, deletedByUser, etc.), same row actions (view/edit/deactivate/restore/delete as permitted), same states.
-- Always scope to the current tenant.
-- **Do not show** a tenant-id / tenant filter control.
-
-### Implementation guidance
-
-- Prefer reusing the same list-view / filter-bar config as the global pages with a `scopedTenantId` (or equivalent) input that:
-  - forces `tenantId` in API queries
-  - hides the tenant filter UI
-  - pre-fills create navigation with that tenant (e.g. query `tenantId=`)
-- Avoid a stripped-down “preview” table that omits id, filters, or actions.
-
-### Done when
-
-- Side-by-side, tenant-detail Branches/Admins tabs look and behave like the sidebar lists minus the tenant filter.
-- Creating/editing from the tab still lands on the correct feature routes with tenant preselected.
-- Permission gates (`*appHasPermission`) match the global lists.
-
----
-
-## Task 4 — Sidebar navigation adjustments
-
-### Required nav changes (`src/app/layout/navigation/nav.config.ts` + i18n)
-
-1. **Remove** the top-level **Tenant Administration** dropdown (`nav.tenantAdministration` group) entirely.
-2. Under the existing **Tenancy** dropdown (`nav.tenancy`), **add** a **Tenant Admins** child linking to `/tenant-admins`, gated by `TENANT_ADMIN_PERMISSIONS.show` (same icon/label pattern as today).
-3. **Tenant Roles must not appear in the sidebar.** Access only from inside **tenant detail** (new tab, section, or in-page entry — follow Tagus tab patterns already used for Branches/Admins).
-   - From that tenant-detail entry, roles list/create/edit must be scoped to that tenant (no free-floating “pick any tenant” UX required for entry; URL may still carry `tenantId` for deep links).
-   - Keep `/tenant-roles` routes working for deep links / form redirects, but remove them from `NAV_ITEMS`.
-4. Clean up unused i18n keys only if nothing else references them; add any new tenant-detail “Roles” tab labels in en + ar.
-
-### Done when
-
-- Sidebar: Tenancy → Tenants, Branches, Tenant Admins (no Tenant Administration group; no Tenant Roles item).
-- Tenant Roles reachable only via tenant detail (plus direct URL if needed).
-- Nav permission filtering still works; nav tests / smoke checks updated if present.
-
----
-
-## Suggested implementation order
-
-1. Task 4 (nav + tenant-detail Roles entry) — unlocks correct IA.
-2. Task 3 (parity of Branches/Admins tabs with global lists).
-3. Task 1 (live API/UI retest and data-binding fixes on 005 pages).
-4. Task 2 (dedupe / clean-up once parity is in place so you refactor the final shape, not temporary stubs).
-
----
-
-## Verification checklist
-
-- [ ] Live responses for tenant-roles and tenant-admins match UI bindings on list/form/detail.
-- [ ] Tenant detail Branches tab ≡ sidebar branches list (minus tenant filter), including id + filters + actions.
-- [ ] Tenant detail Admins tab ≡ sidebar tenant-admins list (minus tenant filter), including id + filters + actions.
-- [ ] Sidebar has no “Tenant Administration” group; Tenant Admins under Tenancy; Tenant Roles not in sidebar.
-- [ ] Tenant Roles accessible from tenant detail only (scoped to that tenant).
-- [ ] Duplication reduced via shared list/filter/action building blocks.
-- [ ] Unit/component tests updated; `ng test` for touched specs green.
-- [ ] No `X-Tenant-ID` header; `tenant_id` / `tenantId` only where the admin-api contract allows.
-- [ ] Tagus-only visuals; generated permission keys / enums untouched by hand.
+Definition of success:
+- The `Users` feature is fully implemented and integrated into the app.
+- It matches the backend contract exactly.
+- It handles validation and edge cases cleanly.
+- It feels visually consistent with Tagus and the rest of the app.
+- It reuses and elevates existing patterns from `tenants`, `tenant-admins`, and related pages rather than duplicating or inventing new systems.

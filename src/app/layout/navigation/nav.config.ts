@@ -1,6 +1,8 @@
 import { NavItem } from '@core/models/nav-item.model';
 import { ADMIN_PERMISSIONS } from '@features/admins/admins.permissions';
 import { CURRENCY_PERMISSIONS } from '@features/currencies/currencies.permissions';
+import { FAQ_CATEGORY_PERMISSIONS } from '@features/faqs/faq-categories.permissions';
+import { FAQ_PERMISSIONS } from '@features/faqs/faqs.permissions';
 import {
   CITY_PERMISSIONS,
   COUNTRY_PERMISSIONS,
@@ -67,6 +69,26 @@ export const NAV_ITEMS: readonly NavItem[] = [
     ],
   },
   {
+    label: 'nav.support',
+    icon: 'ri-customer-service-2-line',
+    section: MAIN_SECTION,
+    children: [
+      {
+        label: 'nav.faqCategories',
+        icon: 'ri-stack-line',
+        route: '/faq-categories',
+        permission: FAQ_CATEGORY_PERMISSIONS.show,
+      },
+      {
+        label: 'nav.faqs',
+        icon: 'ri-question-answer-line',
+        route: '/faqs',
+        permission: FAQ_PERMISSIONS.show,
+      },
+
+    ],
+  },
+  {
     label: 'nav.geo',
     icon: 'ri-earth-line',
     section: MAIN_SECTION,
@@ -114,4 +136,5 @@ export const NAV_ITEMS: readonly NavItem[] = [
       },
     ],
   },
+
 ] as const;

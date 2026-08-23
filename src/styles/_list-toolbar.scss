@@ -1,0 +1,44 @@
+// Shared list-card toolbar layout.
+//
+// `app-filter-bar` uses `display: contents` so its pill row and its active-chip
+// row participate in this flex container. Order keeps:
+//   row 1 — Filters/Search + Export/Create
+//   row 2 — active filter chips (full width)
+// without every feature re-declaring the grid.
+
+.tagus-card-header-actions > .d-flex {
+    flex: 1 1 auto;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    justify-content: flex-end;
+    gap: 10px;
+    min-width: 0;
+}
+
+// Same order value → document order among Export / Create is preserved.
+.tagus-card-header-actions > .d-flex > [class*='__actions-group'],
+.tagus-card-header-actions > .d-flex > app-action-button,
+.tagus-card-header-actions > .d-flex > app-export-button {
+    order: 2;
+    flex: 0 0 auto;
+}
+
+// Keep the card title top-aligned when the toolbar grows a chip row.
+.mat-mdc-card.tagus-card > .mat-mdc-card-header {
+    align-items: flex-start;
+}
+
+body.dark-theme .filter-bar__chips {
+    border-block-start-color: rgba(255, 255, 255, 0.08);
+}
+
+@media (max-width: 767px) {
+    .tagus-card-header-actions > .d-flex {
+        justify-content: stretch;
+    }
+
+    .tagus-card-header-actions > .d-flex > [class*='__actions-group'] {
+        width: 100%;
+        justify-content: flex-end;
+    }
+}

@@ -1,0 +1,122 @@
+@if (status() === 'loading') {
+  <app-loading-block [label]="'faqCategories.form.loading' | translate" />
+} @else if (status() === 'error') {
+  <app-error-state
+    [title]="'faqCategories.form.error.title' | translate"
+    [message]="loadError() | translate"
+    [retryLabel]="'actions.retry' | translate"
+    (retry)="reload()"
+  />
+} @else if (status() === 'not-found') {
+  <app-not-found-state
+    [title]="'faqCategories.form.notFound.title' | translate"
+    [description]="'faqCategories.form.notFound.description' | translate"
+    [actionLabel]="'faqCategories.actions.backToList' | translate"
+    (action)="backToList()"
+  />
+} @else {
+  <mat-card class="tagus-card">
+    <mat-card-header>
+      <h5 class="mb-0">{{ titleKey() | translate }}</h5>
+    </mat-card-header>
+
+    <mat-card-content>
+      <form class="faq-category-form__form" [formGroup]="form" (ngSubmit)="submit()">
+        <app-translatable-input
+          [form]="form"
+          [locales]="locales()"
+          [fields]="translatableFields()"
+        />
+
+        <div class="row">
+          <div class="col-lg-6">
+            @if (isCreateMode()) {
+              <app-entity-select
+                formControlName="tenant_id"
+                [label]="'faqCategories.form.fields.tenant' | translate"
+                [placeholder]="'faqCategories.form.placeholders.tenant' | translate"
+                [source]="tenantSource"
+                [required]="true"
+              />
+            } @else {
+              <div class="tagus-form-group without-icon">
+                <label class="d-block mb-12 fw-semibold gray-color">
+                  {{ 'faqCategories.form.fields.tenant' | translate }}
+                </label>
+                <div class="faq-category-form__static-field">
+                  <bdi dir="auto">{{ existingTenantLabel() ?? ('faqCategories.emptyValue' | translate) }}</bdi>
+                </div>
+              </div>
+            }
+          </div>
+
+          <div class="col-lg-6">
+            <div class="tagus-form-group without-icon">
+              <label class="d-block mb-12 fw-semibold gray-color">
+                {{ 'faqCategories.form.fields.slug' | translate }}
+              </label>
+              <div class="faq-category-form__static-field">
+                <bdi dir="auto">
+                  {{
+                    isCreateMode()
+                      ? ('faqCategories.form.slugGeneratedLater' | translate)
+                      : existingSlugLabel() ?? ('faqCategories.emptyValue' | translate)
+                  }}
+                </bdi>
+              </div>
+            </div>
+          </div>
+
+          <div class="col-lg-6">
+            <div class="tagus-form-group without-icon">
+              <label class="d-block mb-12 fw-semibold gray-color" for="faq-category-sort-order">
+                {{ 'faqCategories.form.fields.sortOrder' | translate }}
+              </label>
+              <mat-form-field appearance="fill" subscriptSizing="dynamic">
+                <mat-label>{{ 'faqCategories.form.fields.sortOrder' | translate }}</mat-label>
+                <input
+                  matInput
+                  id="faq-category-sort-order"
+                  type="number"
+                  min="1"
+                  formControlName="sort_order"
+                  inputmode="numeric"
+                />
+              </mat-form-field>
+            </div>
+            <p class="faq-category-form__hint">
+              {{ 'faqCategories.form.hints.sortOrder' | translate }}
+            </p>
+            @if (controlError('sort_order'); as error) {
+              <p class="faq-category-form__summary">{{ error | translate }}</p>
+            }
+          </div>
+        </div>
+
+        <mat-slide-toggle formControlName="is_active">
+          {{ 'faqCategories.form.fields.isActive' | translate }}
+        </mat-slide-toggle>
+
+        @if (formError(); as summary) {
+          <p class="faq-category-form__summary">{{ summary | translate }}</p>
+        }
+
+        <div class="faq-category-form__actions d-flex flex-wrap">
+          <button mat-flat-button color="primary" type="submit" [disabled]="busy()">
+            {{
+              (busy()
+                ? 'faqCategories.form.submitting'
+                : isCreateMode()
+                  ? 'faqCategories.actions.save'
+                  : 'faqCategories.actions.update'
+              ) | translate
+            }}
+          </button>
+          <button mat-stroked-button type="button" (click)="backToList()">
+            {{ 'actions.cancel' | translate }}
+          </button>
+        </div>
+      </form>
+    </mat-card-content>
+  </mat-card>
+}

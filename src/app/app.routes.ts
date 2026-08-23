@@ -5,6 +5,8 @@ import { devToolsGuard } from '@core/guards/dev-tools.guard';
 import { permissionGuard } from '@core/guards/permission.guard';
 import { ADMIN_PERMISSIONS } from '@features/admins/admins.permissions';
 import { CURRENCY_PERMISSIONS } from '@features/currencies/currencies.permissions';
+import { FAQ_CATEGORY_PERMISSIONS } from '@features/faqs/faq-categories.permissions';
+import { FAQ_PERMISSIONS } from '@features/faqs/faqs.permissions';
 import { GEO_SHOW_PERMISSIONS } from '@features/geo/geo.permissions';
 import { ROLE_PERMISSIONS } from '@features/roles/roles.permissions';
 import { TAX_PERMISSIONS } from '@features/taxes/taxes.permissions';
@@ -123,6 +125,27 @@ export const routes: Routes = [
           permission: TAX_PERMISSIONS.show,
           title: 'taxes.title',
           breadcrumb: 'taxes.title',
+        },
+      },
+      {
+        path: 'faqs',
+        canMatch: [permissionGuard],
+        loadChildren: () => import('@features/faqs/faqs.routes').then((module) => module.faqsRoutes),
+        data: {
+          permission: FAQ_PERMISSIONS.show,
+          title: 'faqs.title',
+          breadcrumb: 'faqs.title',
+        },
+      },
+      {
+        path: 'faq-categories',
+        canMatch: [permissionGuard],
+        loadChildren: () =>
+          import('@features/faqs/faq-categories.routes').then((module) => module.faqCategoryRoutes),
+        data: {
+          permission: FAQ_CATEGORY_PERMISSIONS.show,
+          title: 'faqCategories.title',
+          breadcrumb: 'faqCategories.title',
         },
       },
       {

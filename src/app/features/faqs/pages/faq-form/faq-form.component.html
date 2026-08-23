@@ -1,0 +1,125 @@
+@if (status() === 'loading') {
+  <app-loading-block [label]="'faqs.form.loading' | translate" />
+} @else if (status() === 'error') {
+  <app-error-state
+    [title]="'faqs.form.error.title' | translate"
+    [message]="loadError() | translate"
+    [retryLabel]="'actions.retry' | translate"
+    (retry)="reload()"
+  />
+} @else if (status() === 'not-found') {
+  <app-not-found-state
+    [title]="'faqs.form.notFound.title' | translate"
+    [description]="'faqs.form.notFound.description' | translate"
+    [actionLabel]="'faqs.actions.backToList' | translate"
+    (action)="backToList()"
+  />
+} @else {
+  <mat-card class="tagus-card">
+    <mat-card-header>
+      <h5 class="mb-0">{{ titleKey() | translate }}</h5>
+    </mat-card-header>
+
+    <mat-card-content>
+      <form class="faq-form__form" [formGroup]="form" (ngSubmit)="submit()">
+        <app-translatable-input
+          [form]="form"
+          [locales]="locales()"
+          [fields]="translatableFields()"
+        />
+
+        <div class="row">
+          <div class="col-lg-6">
+            @if (isCreateMode()) {
+              <app-entity-select
+                formControlName="tenant_id"
+                [label]="'faqs.form.fields.tenant' | translate"
+                [placeholder]="'faqs.form.placeholders.tenant' | translate"
+                [source]="tenantSource"
+                [required]="true"
+              />
+            } @else {
+              <div class="tagus-form-group without-icon">
+                <label class="d-block mb-12 fw-semibold gray-color">
+                  {{ 'faqs.form.fields.tenant' | translate }}
+                </label>
+                <div class="faq-form__static-field">
+                  <bdi dir="auto">{{ existingTenantLabel() ?? ('faqs.emptyValue' | translate) }}</bdi>
+                </div>
+              </div>
+            }
+          </div>
+
+          <div class="col-lg-6">
+            @if (categoryEditable()) {
+              <app-entity-select
+                formControlName="faq_category_id"
+                [label]="'faqs.form.fields.category' | translate"
+                [placeholder]="'faqs.form.placeholders.category' | translate"
+                [source]="categorySource"
+                [reloadToken]="form.controls.tenant_id.value"
+              />
+            } @else {
+              <div class="tagus-form-group without-icon">
+                <label class="d-block mb-12 fw-semibold gray-color">
+                  {{ 'faqs.form.fields.category' | translate }}
+                </label>
+                <div class="faq-form__static-field">
+                  <bdi dir="auto">{{ existingCategoryLabel() ?? ('faqs.emptyValue' | translate) }}</bdi>
+                </div>
+              </div>
+              <p class="faq-form__hint">{{ 'faqs.form.hints.categoryLocked' | translate }}</p>
+            }
+          </div>
+
+          <div class="col-lg-6">
+            <div class="tagus-form-group without-icon">
+              <label class="d-block mb-12 fw-semibold gray-color" for="faq-sort-order">
+                {{ 'faqs.form.fields.sortOrder' | translate }}
+              </label>
+              <mat-form-field appearance="fill" subscriptSizing="dynamic">
+                <mat-label>{{ 'faqs.form.fields.sortOrder' | translate }}</mat-label>
+                <input
+                  matInput
+                  id="faq-sort-order"
+                  type="number"
+                  min="1"
+                  formControlName="sort_order"
+                  inputmode="numeric"
+                />
+              </mat-form-field>
+            </div>
+            <p class="faq-form__hint">{{ 'faqs.form.hints.sortOrder' | translate }}</p>
+            @if (controlError('sort_order'); as error) {
+              <p class="faq-form__summary">{{ error | translate }}</p>
+            }
+          </div>
+        </div>
+
+        <mat-slide-toggle formControlName="is_active">
+          {{ 'faqs.form.fields.isActive' | translate }}
+        </mat-slide-toggle>
+
+        @if (formError(); as summary) {
+          <p class="faq-form__summary">{{ summary | translate }}</p>
+        }
+
+        <div class="faq-form__actions d-flex flex-wrap">
+          <button mat-flat-button color="primary" type="submit" [disabled]="busy()">
+            {{
+              (busy()
+                ? 'faqs.form.submitting'
+                : isCreateMode()
+                  ? 'faqs.actions.save'
+                  : 'faqs.actions.update'
+              ) | translate
+            }}
+          </button>
+          <button mat-stroked-button type="button" (click)="backToList()">
+            {{ 'actions.cancel' | translate }}
+          </button>
+        </div>
+      </form>
+    </mat-card-content>
+  </mat-card>
+}

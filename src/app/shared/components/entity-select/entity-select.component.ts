@@ -61,17 +61,36 @@ const UNSET_RELOAD_TOKEN = Symbol('entity-select.reloadToken.unset');
     TranslatePipe,
   ],
   template: `
-    <div class="tagus-form-group without-icon entity-select">
-      <label class="d-block mb-12 fw-semibold gray-color" [attr.for]="inputId">
-        {{ label() }}
-        @if (required()) {
-          <span>*</span>
+    <div
+      class="tagus-form-group without-icon entity-select"
+      [class.entity-select--compact]="compact()"
+    >
+      @if (!compact()) {
+        <label class="d-block mb-12 fw-semibold gray-color" [attr.for]="inputId">
+          {{ label() }}
+          @if (required()) {
+            <span>*</span>
+          }
+        </label>
+      }
+      <mat-form-field
+        appearance="fill"
+        subscriptSizing="dynamic"
+        hideRequiredMarker
+        [floatLabel]="searchText() ? 'always' : 'auto'"
+      >
+        <!-- Form mode: floating label only — a matching input placeholder stacks
+             on top of the value when MatAutocomplete briefly writes a non-string
+             selection. floatLabel is driven off the text signal because the
+             value arrives through a value binding: MatInput recomputes its empty
+             state from user events only, so a programmatic write (restoring a
+             filter from the URL, resolving a label by id) would otherwise leave
+             the label sitting on top of the value.
+             Compact / filter-bar mode: no mat-label (41px fields have no room to
+             float one). Placeholder shows only while empty, matching mat-select. -->
+        @if (!compact()) {
+          <mat-label>{{ placeholder() }}</mat-label>
         }
-      </label>
-      <mat-form-field appearance="fill" subscriptSizing="dynamic" hideRequiredMarker>
-        <!-- Floating label only — a matching input placeholder stacks on top of
-             the value when MatAutocomplete briefly writes a non-string selection. -->
-        <mat-label>{{ placeholder() }}</mat-label>
         <input
           matInput
           type="text"
@@ -79,6 +98,8 @@ const UNSET_RELOAD_TOKEN = Symbol('entity-select.reloadToken.unset');
           [value]="searchText()"
           [disabled]="disabled()"
           [required]="required()"
+          [attr.aria-label]="compact() ? label() : null"
+          [attr.placeholder]="compactPlaceholder()"
           [matAutocomplete]="autocomplete"
           #autocompleteTrigger="matAutocompleteTrigger"
           [attr.aria-busy]="loading() ? 'true' : null"
@@ -197,6 +218,13 @@ export class EntitySelectComponent implements ControlValueAccessor, OnInit {
   readonly source = input.required<EntitySelectSource>();
   readonly required = input(false);
   /**
+   * Filter-bar / toolbar mode: hide the outer label and mat-label, and use an
+   * input placeholder only while empty. Compact 41px fields (filter popover)
+   * have no room for a floating label, which otherwise stacks on the value.
+   * The parent supplies the visible field label (e.g. `filter-bar__label`).
+   */
+  readonly compact = input(false);
+  /**
    * Opt-in refetch trigger. Options are otherwise loaded once on init and on
    * every search keystroke, which is right for a picker whose option set is
    * fixed — but wrong for one scoped to a parent selection: changing the
@@ -222,6 +250,11 @@ export class EntitySelectComponent implements ControlValueAccessor, OnInit {
   readonly disabled = signal(false);
   readonly inputId = `entity-select-${nextEntitySelectId}`;
   readonly errorId = `entity-select-error-${nextEntitySelectId++}`;
+
+  /** Compact mode only: placeholder while empty; omit the attribute otherwise. */
+  compactPlaceholder(): string | null {
+    return this.compact() && !this.searchText() ? this.placeholder() || null : null;
+  }
 
   private onChange: (value: number | null) => void = () => undefined;
   private onTouched: () => void = () => undefined;

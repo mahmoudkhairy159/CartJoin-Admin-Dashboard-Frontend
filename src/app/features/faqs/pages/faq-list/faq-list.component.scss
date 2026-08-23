@@ -1,0 +1,68 @@
+.faq-list__toolbar {
+  flex: 1 1 auto;
+  flex-wrap: wrap;
+  gap: 10px;
+  justify-content: flex-end;
+  min-width: 0;
+}
+
+.faq-list__filters {
+  flex: 1 1 240px;
+  min-width: 0;
+  margin-inline-end: 0;
+}
+
+.faq-list__actions-group {
+  flex: 0 0 auto;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.faq-list__body {
+  position: relative;
+}
+
+.faq-list__body.is-refreshing {
+  opacity: 0.65;
+  pointer-events: none;
+  transition: opacity 0.2s ease;
+}
+
+.faq-list__actions {
+  gap: 10px;
+  white-space: nowrap;
+}
+
+.faq-list__reorder {
+  border-radius: 20px;
+  margin-top: 20px;
+}
+
+.faq-list__reorder-body {
+  padding: 24px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .faq-list__body.is-refreshing {
+    transition: none;
+  }
+}
+
+@media (max-width: 767px) {
+  .faq-list__toolbar {
+    justify-content: stretch;
+  }
+
+  .faq-list__filters,
+  .faq-list__actions-group {
+    width: 100%;
+  }
+
+  .faq-list__actions-group {
+    justify-content: flex-end;
+  }
+
+  .faq-list__actions {
+    justify-content: flex-start;
+  }
+}

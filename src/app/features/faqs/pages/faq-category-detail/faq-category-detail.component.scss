@@ -1,0 +1,9 @@
+.faq-category-detail__grid {
+  display: grid;
+  gap: 25px;
+  grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+}
+
+.faq-category-detail__grid-item {
+  min-width: 0;
+}

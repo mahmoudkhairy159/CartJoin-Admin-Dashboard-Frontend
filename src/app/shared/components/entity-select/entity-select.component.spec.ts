@@ -216,6 +216,26 @@ describe('EntitySelectComponent', () => {
     });
   });
 
+  it('uses an input placeholder instead of a floating label in compact mode', () => {
+    const entityFixture = TestBed.createComponent(EntitySelectComponent);
+    entityFixture.componentRef.setInput('label', 'Role');
+    entityFixture.componentRef.setInput('placeholder', 'Search roles');
+    entityFixture.componentRef.setInput('source', host.source);
+    entityFixture.componentRef.setInput('compact', true);
+    entityFixture.detectChanges();
+
+    const input = entityFixture.nativeElement.querySelector('input[matInput]') as HTMLInputElement;
+    expect(entityFixture.nativeElement.querySelector('.entity-select--compact')).not.toBeNull();
+    expect(entityFixture.nativeElement.querySelector('label.gray-color')).toBeNull();
+    expect(entityFixture.nativeElement.querySelector('mat-label')).toBeNull();
+    expect(input.getAttribute('placeholder')).toBe('Search roles');
+    expect(input.getAttribute('aria-label')).toBe('Role');
+
+    entityFixture.componentInstance.selectOption({ id: 3, name: 'Operations' });
+    entityFixture.detectChanges();
+    expect(input.getAttribute('placeholder')).toBeNull();
+  });
+
   function entitySelect(): EntitySelectComponent {
     return fixture.debugElement.query(By.directive(EntitySelectComponent)).componentInstance;
   }

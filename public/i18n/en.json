@@ -147,6 +147,9 @@
     "states": "States",
     "cities": "Cities",
     "platform": "Platform",
+    "support": "Support",
+    "faqs": "FAQs",
+    "faqCategories": "FAQ Categories",
     "currencies": "Currencies",
     "taxes": "Taxes"
   },
@@ -1148,7 +1151,8 @@
   },
   "table": {
     "columns": {
-      "id": "ID"
+      "id": "ID",
+      "actions": "Actions"
     }
   },
   "filters": {
@@ -1161,7 +1165,18 @@
     "viewOptions": "View Options",
     "active": "Active filters",
     "clearChip": "Clear {{label}}",
-    "titleWithCount": "Filters ({{count}} active)"
+    "titleWithCount": "Filters ({{count}} active)",
+    "sort": {
+      "field": "Sort by",
+      "direction": "Direction",
+      "none": "Default order",
+      "ascending": "Ascending",
+      "descending": "Descending"
+    }
+  },
+  "status": {
+    "active": "Active",
+    "inactive": "Inactive"
   },
   "paginator": {
     "firstPage": "First page",
@@ -1811,5 +1826,243 @@
       "inactive": "Inactive"
     },
     "title": "Geography"
+  },
+  "faqs": {
+    "title": "FAQs",
+    "emptyValue": "—",
+    "actions": {
+      "backToList": "Back to FAQs",
+      "create": "Create FAQ",
+      "save": "Save FAQ",
+      "update": "Update FAQ",
+      "edit": "Edit",
+      "view": "View",
+      "delete": "Delete",
+      "activate": "Activate",
+      "deactivate": "Deactivate",
+      "reorder": "Reorder"
+    },
+    "columns": {
+      "question": "Question",
+      "category": "Category",
+      "tenant": "Tenant",
+      "order": "Order",
+      "status": "Status",
+      "createdAt": "Created",
+      "updatedAt": "Updated"
+    },
+    "filters": {
+      "searchHint": "Searches questions, answers, and category names.",
+      "tenant": "Tenant",
+      "category": "Category",
+      "status": "Status"
+    },
+    "list": {
+      "title": "FAQs",
+      "loading": "Loading FAQs…",
+      "actionsFor": "Actions for {{question}}",
+      "empty": {
+        "title": "No FAQs yet",
+        "description": "Create the first FAQ to start answering common storefront questions."
+      },
+      "filteredEmpty": {
+        "title": "No matching FAQs",
+        "description": "No FAQs match the current search and filters.",
+        "action": "Clear all filters"
+      },
+      "error": {
+        "title": "Could not load FAQs"
+      }
+    },
+    "form": {
+      "createTitle": "Create FAQ",
+      "editTitle": "Edit FAQ",
+      "loading": "Loading FAQ…",
+      "submitting": "Saving FAQ…",
+      "created": "FAQ created.",
+      "updated": "FAQ updated.",
+      "notFound": {
+        "title": "FAQ not found",
+        "description": "This FAQ no longer exists, or it never did."
+      },
+      "error": {
+        "title": "Could not load this FAQ"
+      },
+      "fields": {
+        "tenant": "Tenant",
+        "category": "Category",
+        "question": "Question",
+        "answer": "Answer",
+        "sortOrder": "Sort order",
+        "isActive": "Active"
+      },
+      "placeholders": {
+        "tenant": "Search tenants",
+        "category": "Search categories"
+      },
+      "hints": {
+        "sortOrder": "Optional. Leave blank to let the backend keep the current ordering.",
+        "categoryLocked": "Category assignment is currently create-only on this admin surface."
+      },
+      "locales": {
+        "en": "English",
+        "ar": "Arabic"
+      }
+    },
+    "detail": {
+      "title": "FAQ details",
+      "loading": "Loading FAQ…",
+      "uncategorized": "Uncategorized",
+      "identity": "Details",
+      "questions": "Localized questions",
+      "preview": "FAQ preview",
+      "timestamps": "History",
+      "notFound": {
+        "title": "FAQ not found",
+        "description": "This FAQ no longer exists, or it never did."
+      },
+      "error": {
+        "title": "Could not load this FAQ"
+      }
+    },
+    "delete": {
+      "title": "Delete FAQ?",
+      "prompt": "Delete “{{question}}”? This cannot be undone.",
+      "success": "FAQ deleted."
+    },
+    "toggle": {
+      "success": "FAQ status updated."
+    },
+    "reorder": {
+      "title": "Reorder FAQs",
+      "description": "Drag FAQs into the order this tenant should see. Save sends the full ordered list to the backend.",
+      "save": "Save order",
+      "saving": "Saving order…",
+      "success": "FAQ order updated.",
+      "loading": "Loading FAQs for reorder…",
+      "handle": "Drag to reorder",
+      "tenant": "Tenant",
+      "tenantPlaceholder": "Search tenants",
+      "category": "Category (optional)",
+      "categoryPlaceholder": "All categories",
+      "categoryScope": "Saving now sets positions for this category's FAQs only. FAQs in other categories keep their current order.",
+      "chooseTenant": {
+        "title": "Choose a tenant",
+        "description": "FAQ order is stored per tenant. Pick one to load its FAQs."
+      },
+      "empty": {
+        "title": "Nothing to reorder",
+        "description": "This tenant has no FAQs yet."
+      },
+      "error": {
+        "title": "Could not load the reorder list"
+      }
+    }
+  },
+  "faqCategories": {
+    "title": "FAQ Categories",
+    "emptyValue": "—",
+    "tabs": {
+      "overview": "Overview",
+      "faqs": "FAQs"
+    },
+    "actions": {
+      "backToList": "Back to FAQ categories",
+      "create": "Create category",
+      "save": "Save category",
+      "update": "Update category",
+      "edit": "Edit",
+      "view": "View",
+      "delete": "Delete",
+      "activate": "Activate",
+      "deactivate": "Deactivate"
+    },
+    "columns": {
+      "name": "Name",
+      "slug": "Slug",
+      "tenant": "Tenant",
+      "faqCount": "FAQs",
+      "order": "Order",
+      "status": "Status",
+      "createdAt": "Created",
+      "updatedAt": "Updated"
+    },
+    "filters": {
+      "searchHint": "Searches names and generated slugs in both languages.",
+      "tenant": "Tenant",
+      "status": "Status"
+    },
+    "list": {
+      "title": "FAQ Categories",
+      "loading": "Loading FAQ categories…",
+      "empty": {
+        "title": "No FAQ categories yet",
+        "description": "Create the first category to group tenant FAQs."
+      },
+      "filteredEmpty": {
+        "title": "No matching FAQ categories",
+        "description": "No FAQ categories match the current search and filters.",
+        "action": "Clear all filters"
+      },
+      "error": {
+        "title": "Could not load FAQ categories"
+      }
+    },
+    "form": {
+      "createTitle": "Create FAQ category",
+      "editTitle": "Edit FAQ category",
+      "loading": "Loading FAQ category…",
+      "submitting": "Saving category…",
+      "created": "FAQ category created.",
+      "updated": "FAQ category updated.",
+      "slugGeneratedLater": "Generated automatically after save",
+      "notFound": {
+        "title": "FAQ category not found",
+        "description": "This category no longer exists, or it never did."
+      },
+      "error": {
+        "title": "Could not load this FAQ category"
+      },
+      "fields": {
+        "tenant": "Tenant",
+        "name": "Name",
+        "slug": "Slug",
+        "sortOrder": "Sort order",
+        "isActive": "Active"
+      },
+      "placeholders": {
+        "tenant": "Search tenants"
+      },
+      "hints": {
+        "sortOrder": "Optional. Lower values are shown first where the backend applies category order."
+      },
+      "locales": {
+        "en": "English",
+        "ar": "Arabic"
+      }
+    },
+    "detail": {
+      "title": "FAQ category details",
+      "loading": "Loading FAQ category…",
+      "identity": "Details",
+      "translations": "Localized names",
+      "slugs": "Localized slugs",
+      "timestamps": "History",
+      "notFound": {
+        "title": "FAQ category not found",
+        "description": "This category no longer exists, or it never did."
+      },
+      "error": {
+        "title": "Could not load this FAQ category"
+      }
+    },
+    "delete": {
+      "title": "Delete FAQ category?",
+      "prompt": "Delete “{{name}}”? {{count}} FAQ(s) will become uncategorized.",
+      "success": "FAQ category deleted."
+    },
+    "toggle": {
+      "success": "FAQ category status updated."
+    }
   }
 }

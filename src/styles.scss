@@ -2807,6 +2807,19 @@ quill-editor {
                     background-color: #1e2227;
                     border-color: rgba(255, 255, 255, 0.15);
                 }
+
+                .tagus-form-group {
+                    .mat-mdc-select-value,
+                    .mat-mdc-select-min-line,
+                    input.mat-mdc-input-element {
+                        color: var(--whiteColor);
+                    }
+
+                    .mat-mdc-select-placeholder,
+                    input.mat-mdc-input-element::placeholder {
+                        color: #828690;
+                    }
+                }
             }
         }
     }
@@ -5309,6 +5322,9 @@ body.dark-theme {
 
 // App table additions: server-side pagination toolbar + mobile stacked-card fallback
 @include meta.load-css("./styles/tables");
+
+// List card toolbars: Filters/Search + actions on row 1, filter chips on row 2
+@include meta.load-css("./styles/list-toolbar");
 
 // CDK-overlay panels (filter popover, language menu). Loaded last so a rule of
 // equal specificity here wins the tie against the Tagus blocks it refines.

@@ -1,0 +1,171 @@
+<app-detail-page
+  [status]="status()"
+  [refreshing]="refreshing()"
+  [loadingLabel]="'faqCategories.detail.loading' | translate"
+  [notFoundTitle]="'faqCategories.detail.notFound.title' | translate"
+  [notFoundDescription]="'faqCategories.detail.notFound.description' | translate"
+  [notFoundActionLabel]="'faqCategories.actions.backToList' | translate"
+  [errorTitle]="'faqCategories.detail.error.title' | translate"
+  [errorMessage]="errorMessage() | translate"
+  [retryLabel]="'actions.retry' | translate"
+  (retry)="reload()"
+  (notFoundAction)="backToList()"
+>
+  @if (record(); as current) {
+    <app-detail-header detailPageHeader [title]="current.name" [subtitle]="current.slug" icon="ri-stack-line">
+      <ng-container detailHeaderChips>
+        <app-status-chip [value]="current.is_active" [labelMap]="statusLabels()" />
+      </ng-container>
+
+      <ng-container detailHeaderActions>
+        <app-action-button
+          *appHasPermission="permissions.update"
+          variant="secondary"
+          icon="ri-pencil-line"
+          [routerLink]="editLink(current)"
+        >
+          {{ 'faqCategories.actions.edit' | translate }}
+        </app-action-button>
+        <app-action-button
+          *appHasPermission="permissions.update"
+          variant="secondary"
+          icon="ri-toggle-line"
+          [disabled]="togglingId() !== null"
+          (clicked)="toggleActive(current)"
+        >
+          {{
+            (current.is_active === 1
+              ? 'faqCategories.actions.deactivate'
+              : 'faqCategories.actions.activate') | translate
+          }}
+        </app-action-button>
+        <app-action-button
+          *appHasPermission="permissions.destroy"
+          variant="danger"
+          icon="ri-delete-bin-line"
+          (clicked)="confirmDelete(current)"
+        >
+          {{ 'faqCategories.actions.delete' | translate }}
+        </app-action-button>
+      </ng-container>
+    </app-detail-header>
+  }
+
+  @if (record(); as current) {
+    <app-detail-tabs
+      [tabs]="detailTabs()"
+      [filterSpecs]="embeddedListFilterSpecs"
+      testId="faq-category-detail-tabs"
+    >
+      <ng-template appDetailTabContent="overview">
+        <div class="app-detail-tabs__panel">
+          <div class="faq-category-detail__grid">
+            <div class="faq-category-detail__grid-item">
+              <app-info-card [title]="'faqCategories.detail.identity' | translate">
+                <ng-container infoCardRow>
+                  <div>
+                    <dt class="fw-semibold">{{ 'table.columns.id' | translate }}</dt>
+                    <dd class="gray-color"><bdi dir="ltr">{{ current.id }}</bdi></dd>
+                  </div>
+                  <div>
+                    <dt class="fw-semibold">{{ 'faqCategories.columns.tenant' | translate }}</dt>
+                    <dd class="gray-color">
+                      <bdi dir="auto">{{ current.tenant_name || '#' + current.tenant_id }}</bdi>
+                    </dd>
+                  </div>
+                  <div>
+                    <dt class="fw-semibold">{{ 'faqCategories.columns.faqCount' | translate }}</dt>
+                    <dd class="gray-color">
+                      <bdi dir="ltr">
+                        {{ current.faqs_count ?? ('faqCategories.emptyValue' | translate) }}
+                      </bdi>
+                    </dd>
+                  </div>
+                  <div>
+                    <dt class="fw-semibold">{{ 'faqCategories.columns.order' | translate }}</dt>
+                    <dd class="gray-color">
+                      <bdi dir="ltr">
+                        {{ current.sort_order ?? ('faqCategories.emptyValue' | translate) }}
+                      </bdi>
+                    </dd>
+                  </div>
+                </ng-container>
+              </app-info-card>
+            </div>
+
+            <div class="faq-category-detail__grid-item">
+              <app-info-card [title]="'faqCategories.detail.translations' | translate">
+                <ng-container infoCardRow>
+                  <div>
+                    <dt class="fw-semibold">{{ 'faqCategories.form.locales.en' | translate }}</dt>
+                    <dd class="gray-color">
+                      <bdi dir="ltr">
+                        {{ englishName() || ('faqCategories.emptyValue' | translate) }}
+                      </bdi>
+                    </dd>
+                  </div>
+                  <div>
+                    <dt class="fw-semibold">{{ 'faqCategories.form.locales.ar' | translate }}</dt>
+                    <dd class="gray-color">
+                      <bdi dir="rtl">
+                        {{ arabicName() || ('faqCategories.emptyValue' | translate) }}
+                      </bdi>
+                    </dd>
+                  </div>
+                </ng-container>
+              </app-info-card>
+            </div>
+
+            <div class="faq-category-detail__grid-item">
+              <app-info-card [title]="'faqCategories.detail.slugs' | translate">
+                <ng-container infoCardRow>
+                  <div>
+                    <dt class="fw-semibold">{{ 'faqCategories.form.locales.en' | translate }}</dt>
+                    <dd class="gray-color">
+                      <bdi dir="auto">
+                        {{ englishSlug() || ('faqCategories.emptyValue' | translate) }}
+                      </bdi>
+                    </dd>
+                  </div>
+                  <div>
+                    <dt class="fw-semibold">{{ 'faqCategories.form.locales.ar' | translate }}</dt>
+                    <dd class="gray-color">
+                      <bdi dir="auto">
+                        {{ arabicSlug() || ('faqCategories.emptyValue' | translate) }}
+                      </bdi>
+                    </dd>
+                  </div>
+                </ng-container>
+              </app-info-card>
+            </div>
+
+            <div class="faq-category-detail__grid-item">
+              <app-info-card [title]="'faqCategories.detail.timestamps' | translate">
+                <ng-container infoCardRow>
+                  <div>
+                    <dt class="fw-semibold">{{ 'faqCategories.columns.createdAt' | translate }}</dt>
+                    <dd class="gray-color">
+                      <bdi dir="ltr">{{ current.created_at | localDateTime }}</bdi>
+                    </dd>
+                  </div>
+                  <div>
+                    <dt class="fw-semibold">{{ 'faqCategories.columns.updatedAt' | translate }}</dt>
+                    <dd class="gray-color">
+                      <bdi dir="ltr">{{ current.updated_at | localDateTime }}</bdi>
+                    </dd>
+                  </div>
+                </ng-container>
+              </app-info-card>
+            </div>
+          </div>
+        </div>
+      </ng-template>
+
+      <ng-template appDetailTabContent="faqs">
+        <div class="app-detail-tabs__panel">
+          <app-faq-category-faqs-tab [categoryId]="current.id" [tenantId]="current.tenant_id" />
+        </div>
+      </ng-template>
+    </app-detail-tabs>
+  }
+</app-detail-page>
