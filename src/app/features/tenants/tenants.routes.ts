@@ -2,6 +2,7 @@ import { Routes } from '@angular/router';
 
 import { permissionGuard } from '@core/guards/permission.guard';
 import { unsavedChangesGuard } from '@core/guards/unsaved-changes.guard';
+import { TENANT_SETTINGS_PERMISSIONS } from '@features/tenant-settings/tenant-settings.permissions';
 import { createCrudRoutes } from '@shared/utils/crud-routes';
 import { TENANT_PERMISSIONS } from './tenants.permissions';
 
@@ -55,6 +56,20 @@ export const tenantsRoutes: Routes = [
       permission: TENANT_PERMISSIONS.update,
       title: 'tenants.owners.title',
       breadcrumb: 'tenants.owners.title',
+    },
+  },
+  {
+    path: ':id/settings',
+    loadComponent: () =>
+      import('@features/tenant-settings/pages/tenant-settings-editor/tenant-settings-editor.component').then(
+        (module) => module.TenantSettingsEditorComponent,
+      ),
+    canMatch: [permissionGuard],
+    canDeactivate: [unsavedChangesGuard],
+    data: {
+      permission: TENANT_SETTINGS_PERMISSIONS.show,
+      title: 'tenantSettings.title',
+      breadcrumb: 'tenantSettings.title',
     },
   },
 ];

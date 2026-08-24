@@ -3067,5 +3067,84 @@
       },
       "unnamedHint": "أدوار البائع بلا أسماء؛ تُعرّف بالمعرّف ومستوى الوصول."
     }
+  },
+  "tenantSettings": {
+    "title": "إعدادات المستأجر",
+    "subtitle": "إعدادات المستأجر رقم {{tenantId}}",
+    "emptyValue": "غير محدد",
+    "actions": {
+      "open": "الإعدادات",
+      "save": "حفظ الإعدادات",
+      "backToTenant": "العودة إلى المستأجر"
+    },
+    "fields": {
+      "currency": "العملة",
+      "timezone": "المنطقة الزمنية",
+      "taxRate": "معدل الضريبة",
+      "shippingOrigin": "منشأ الشحن",
+      "returnWindowDays": "مدة الإرجاع بالأيام",
+      "allowGuestCheckout": "السماح بالشراء كضيف",
+      "vendorMarketplaceEnabled": "تفعيل سوق البائعين",
+      "vendorProductAutoPublish": "نشر منتجات البائعين تلقائياً"
+    },
+    "placeholders": {
+      "currency": "اختر العملة"
+    },
+    "form": {
+      "loading": "جارٍ تحميل إعدادات المستأجر…",
+      "saving": "جارٍ الحفظ…",
+      "saved": "تم تحديث إعدادات المستأجر.",
+      "readOnly": "يمكنك عرض هذه الإعدادات، لكن لا تملك صلاحية تعديلها.",
+      "validationSummary": "راجع الإعدادات المميزة ثم حاول مرة أخرى."
+    },
+    "export": {
+      "title": "تصدير نسخة إعدادات",
+      "ready": "نسخة إعدادات المستأجر جاهزة.",
+      "copied": "تم نسخ الإعدادات.",
+      "exporting": "جارٍ الإنشاء…",
+      "actions": {
+        "generate": "إنشاء نسخة",
+        "copy": "نسخ JSON",
+        "download": "تنزيل JSON"
+      }
+    },
+    "import": {
+      "title": "استيراد أو نسخ",
+      "success": "تم استيراد إعدادات المستأجر.",
+      "validationSummary": "راجع بيانات الاستيراد ثم حاول مرة أخرى.",
+      "modes": {
+        "clone": "نسخ مستأجر آخر",
+        "snapshot": "لصق نسخة JSON"
+      },
+      "fields": {
+        "sourceTenant": "المستأجر المصدر",
+        "snapshot": "JSON الإعدادات"
+      },
+      "placeholders": {
+        "sourceTenant": "اختر المستأجر المصدر"
+      },
+      "actions": {
+        "import": "استيراد الإعدادات"
+      },
+      "confirm": {
+        "title": "استيراد إعدادات المستأجر؟",
+        "body": "سيؤدي ذلك إلى استبدال إعدادات المستأجر الحالية بالمصدر المحدد."
+      },
+      "errors": {
+        "invalidJson": "ملف JSON غير صالح.",
+        "emptySnapshot": "لا يمكن أن تكون إعدادات النسخة فارغة."
+      }
+    },
+    "tab": {
+      "title": "الإعدادات",
+      "route": "محرر الإعدادات"
+    },
+    "notFound": {
+      "title": "إعدادات المستأجر غير موجودة",
+      "description": "لا يملك هذا المستأجر صف إعدادات بعد."
+    },
+    "error": {
+      "title": "تعذّر تحميل إعدادات المستأجر"
+    }
   }
 }

@@ -1,5 +1,6 @@
 import { permissionGuard } from '@core/guards/permission.guard';
 import { unsavedChangesGuard } from '@core/guards/unsaved-changes.guard';
+import { TENANT_SETTINGS_PERMISSIONS } from '@features/tenant-settings/tenant-settings.permissions';
 import { TENANT_PERMISSIONS } from './tenants.permissions';
 import { tenantsRoutes } from './tenants.routes';
 
@@ -12,6 +13,7 @@ describe('tenantsRoutes', () => {
       ':id/edit',
       ':id/working-hours',
       ':id/owners',
+      ':id/settings',
     ]);
   });
 
@@ -22,6 +24,7 @@ describe('tenantsRoutes', () => {
     expectRouteGuard(':id/edit', TENANT_PERMISSIONS.update);
     expectRouteGuard(':id/working-hours', TENANT_PERMISSIONS.update);
     expectRouteGuard(':id/owners', TENANT_PERMISSIONS.update);
+    expectRouteGuard(':id/settings', TENANT_SETTINGS_PERMISSIONS.show);
   });
 
   it('guards form and editor routes against navigating away with unsaved changes', () => {
@@ -29,12 +32,13 @@ describe('tenantsRoutes', () => {
     expect(routeByPath(':id/edit').canDeactivate).toEqual([unsavedChangesGuard]);
     expect(routeByPath(':id/working-hours').canDeactivate).toEqual([unsavedChangesGuard]);
     expect(routeByPath(':id/owners').canDeactivate).toEqual([unsavedChangesGuard]);
+    expect(routeByPath(':id/settings').canDeactivate).toEqual([unsavedChangesGuard]);
     expect(routeByPath('').canDeactivate).toBeUndefined();
     expect(routeByPath(':id').canDeactivate).toBeUndefined();
   });
 
   it('derives every route permission from the feature allowlist, never a hand-written key', () => {
-    const declared = Object.values(TENANT_PERMISSIONS);
+    const declared = [...Object.values(TENANT_PERMISSIONS), TENANT_SETTINGS_PERMISSIONS.show];
     expect(declared).not.toContain('tenants.act-as');
     expect(declared).not.toContain('tenants.cross-tenant');
     tenantsRoutes.forEach((route) => {

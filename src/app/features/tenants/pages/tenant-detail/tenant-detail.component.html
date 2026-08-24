@@ -82,6 +82,16 @@
       </app-action-button>
       <app-action-button
         detailHeaderActions
+        *appHasPermission="tenantSettingsShowPermission"
+        variant="secondary"
+        icon="ri-settings-3-line"
+        [testId]="'tenant-settings-' + currentTenant.id"
+        [routerLink]="['/tenants', currentTenant.id, 'settings']"
+      >
+        {{ 'tenantSettings.actions.open' | translate }}
+      </app-action-button>
+      <app-action-button
+        detailHeaderActions
         *appHasPermission="tenantsDestroyPermission"
         variant="danger"
         icon="ri-delete-bin-line"
@@ -248,10 +258,21 @@
       </ng-template>
       <ng-template appDetailTabContent="tenant-vendors">
         <div class="app-detail-tabs__panel">
-          <app-tenant-vendors-tab
-            [tenantId]="currentTenant.id"
-            [tenantName]="currentTenant.name"
-          />
+          <app-tenant-vendors-tab [tenantId]="currentTenant.id" [tenantName]="currentTenant.name" />
+        </div>
+      </ng-template>
+      <ng-template appDetailTabContent="settings">
+        <div class="app-detail-tabs__panel">
+          <app-info-card [title]="'tenantSettings.tab.title' | translate">
+            <div infoCardRow>
+              <dt class="fw-semibold">{{ 'tenantSettings.tab.route' | translate }}</dt>
+              <dd class="gray-color">
+                <a [routerLink]="['/tenants', currentTenant.id, 'settings']">
+                  {{ 'tenantSettings.actions.open' | translate }}
+                </a>
+              </dd>
+            </div>
+          </app-info-card>
         </div>
       </ng-template>
     </app-detail-tabs>

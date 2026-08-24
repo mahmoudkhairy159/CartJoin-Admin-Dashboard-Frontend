@@ -3,11 +3,11 @@
 ## Scope
 
 The Platform Admin's read/write surface over one tenant's `tenant_settings` row — currency,
-timezone, tax, shipping origin, guest checkout, marketplace mode, low-stock/return-window
-thresholds, and the two commercial-terms keys (`payment_gateway`,
-`vendor_product_auto_publish`) that only a Platform Admin may touch. There is no list screen: the
-resource is one row per tenant, addressed by the tenant's own id. Plus a portable export/import
-pair used for tenant onboarding (clone or snapshot a tenant's configuration).
+shipping origin, guest checkout, vendor marketplace enablement, return-window threshold, and the
+commercial-terms key (`vendor_product_auto_publish`) that only a Platform Admin may touch.
+`timezone` and `tax_rate` are read-only derived values on the current backend. There is no list
+screen: the resource is one row per tenant, addressed by the tenant's own id. Plus a portable
+export/import pair used for tenant onboarding (clone or snapshot a tenant's configuration).
 
 Users: platform operators holding the `settings.tenant.*` permissions. This is the **one surface**
 where the target tenant is resolved from a route/body id rather than from the acting principal's
@@ -45,12 +45,12 @@ Brands, Taxes, etc. **That inference is wrong in one respect and right in anothe
 Base: `/api/admin/v1` · Guard: `admin-api` (JWT bearer) · Route source of truth:
 `Modules/Settings/routes/admin-api.php:30-40` · Middleware: `TenantSettingController.php:39-43`
 
-| Operation                | Method | Path                            | Permission middleware   | Frontend method            |
-| ------------------------ | ------ | -------------------------------- | ------------------------ | --------------------------- |
-| Show a tenant's settings | `GET`  | `/settings/tenants/{id}`         | `settings.tenant.show`   | `show(tenantId)`            |
-| Update a tenant's settings | `PUT` | `/settings/tenants/{id}`        | `settings.tenant.manage` | `update(tenantId, payload)` |
-| Export a snapshot        | `GET`  | `/settings/tenants/{id}/export`  | `settings.tenant.export` | `exportSnapshot(tenantId)`  |
-| Import/clone a snapshot  | `POST` | `/settings/tenants/{id}/import`  | `settings.tenant.import` | `importSnapshot(tenantId, payload)` |
+| Operation                  | Method | Path                            | Permission middleware    | Frontend method                     |
+| -------------------------- | ------ | ------------------------------- | ------------------------ | ----------------------------------- |
+| Show a tenant's settings   | `GET`  | `/settings/tenants/{id}`        | `settings.tenant.show`   | `show(tenantId)`                    |
+| Update a tenant's settings | `PUT`  | `/settings/tenants/{id}`        | `settings.tenant.manage` | `update(tenantId, payload)`         |
+| Export a snapshot          | `GET`  | `/settings/tenants/{id}/export` | `settings.tenant.export` | `exportSnapshot(tenantId)`          |
+| Import/clone a snapshot    | `POST` | `/settings/tenants/{id}/import` | `settings.tenant.import` | `importSnapshot(tenantId, payload)` |
 
 - `{id}` is constrained `whereNumber('id')` — a non-numeric id 404s at the route layer before the
   controller runs (`admin-api.php:34-39`).
@@ -71,9 +71,9 @@ Not a sidebar list route. Reached from a tenant's own detail/edit screen — mir
 "Tenants (+ working hours, owners), ... Tenant Settings" grouping under **Tenancy** (§3.2) — as a
 tab or sub-route scoped to that tenant's id:
 
-| Route                    | Screen          | Route permission          | Other guards           |
-| ------------------------- | --------------- | -------------------------- | ----------------------- |
-| `/tenants/:id/settings`  | Settings editor | `settings.tenant.show`     | `unsavedChangesGuard`   |
+| Route                   | Screen          | Route permission       | Other guards          |
+| ----------------------- | --------------- | ---------------------- | --------------------- |
+| `/tenants/:id/settings` | Settings editor | `settings.tenant.show` | `unsavedChangesGuard` |
 
 A single screen serves both read and write: it loads via `show(id)`, renders one form covering
 every registry key, and gates the save action separately on `settings.tenant.manage` (an operator
@@ -93,13 +93,14 @@ needs a mode toggle, not the generic `<app-import-dialog>` (which assumes a spre
 ## Models
 
 `TenantSettingDetail` — the flattened registry read shape (see below). `TenantSettingUpdatePayload`
-— a partial map of any subset of the ten writable-by-admin registry keys (see Validation Rules).
+— a partial map of any subset of the eight writable-by-admin registry keys (see Validation Rules).
 `TenantSettingExport` — `{ version, exported_at, source_tenant_id, settings }`.
 `TenantSettingImportPayload` — `{ version?, settings }` **or** `{ source_tenant_id }`, never both.
 
-Two of the ten fields (`tax_mode`, `marketplace_mode`) are plain strings on this surface, **not**
-generated int-backed enums, despite being backed by real PHP enums at the database column level —
-see Verified Contract Constraints #7.
+**Backend drift note (verified 2026-08-24):** the current registry no longer exposes `tax_mode`,
+`tax_percentage`, `marketplace_mode`, `payment_gateway`, or writable `timezone` on this surface.
+`timezone` is now a read-only derived column, `tax_rate` is a second read-only derived column, and
+`shipping_origin_state_id` is part of the writable shipping-origin trio.
 
 ## Payload and Response Shapes
 
@@ -112,30 +113,27 @@ plus audit fields added by `TenantSettingResource` (`.../TenantSettingResource.p
 {
   "id": 7,
   "tenant_id": 42,
+  "timezone": "Africa/Cairo", // derived, read-only
+  "tax_rate": 14, // derived, read-only
   "currency_id": 3,
-  "timezone": "Africa/Cairo",
-  "tax_mode": "inclusive",              // string, not an int enum — see #7
-  "tax_percentage": 14,                 // NUMBER type: int or float, never a decimal string
   "shipping_origin_country_id": 65,
+  "shipping_origin_state_id": 12,
   "shipping_origin_city_id": 210,
-  "allow_guest_checkout": false,        // real JSON boolean, not 0/1 — see #6
-  "marketplace_mode": "single_vendor",  // string, not an int enum — see #7
+  "allow_guest_checkout": false, // real JSON boolean, not 0/1 — see #6
   "vendor_marketplace_enabled": true,
-  "low_stock_threshold": 5,
   "return_window_days": 30,
-  "payment_gateway": "stripe",
   "vendor_product_auto_publish": true,
   "created_by_type": null,
   "created_by_id": null,
   "updated_by_type": null,
   "updated_by_id": null,
   "created_at": "2026-08-01T10:00:00.000000Z",
-  "updated_at": "2026-08-10T09:12:00.000000Z"
+  "updated_at": "2026-08-10T09:12:00.000000Z",
 }
 ```
 
 **This is a flat object, one key per registry field — not `{ tenant_id, settings: { key: {value,
-...} } }`.** The nested-with-metadata shape belongs to the *tenant-api* surface's own
+...} } }`.** The nested-with-metadata shape belongs to the _tenant-api_ surface's own
 `TenantSettingResource` (verified by `TenantSettingsControllerTest.php:98-99` asserting
 `data.settings.timezone.value` there vs. `TenantSettingsControllerTest.php:187-189` asserting the
 admin surface's flat `data.tenant_id` / implicit flat keys). Do not port that tenant-surface shape
@@ -151,10 +149,9 @@ structurally cannot emit them (`BaseTenantSettingResource.php:16-18`, by design,
 { "return_window_days": 21, "allow_guest_checkout": false }
 ```
 
-Any subset of the ten tenant-scope registry keys. A **platform admin may write all ten**,
-including the two keys (`payment_gateway`, `vendor_product_auto_publish`) a Tenant Admin cannot
-touch on the `tenant-api` surface (confirmed by `TenantSettingsControllerTest.php:184-202`). A
-stray `tenant_id` in the body is silently stripped and never applied
+Any subset of the eight tenant-scope registry keys. A **platform admin may write all eight**,
+including `vendor_product_auto_publish`, which a Tenant Admin cannot touch on the `tenant-api`
+surface. A stray `tenant_id` in the body is silently stripped and never applied
 (`UpdateTenantSettingRequest.php:62-65`; regression-tested at
 `TenantSettingsControllerTest.php:120-137`, which asserts tenant B's row is untouched even when
 `tenant_id` in the body points at it). Response is message-only (see Verified Contract Constraints
@@ -167,7 +164,7 @@ stray `tenant_id` in the body is silently stripped and never applied
   "version": 1,
   "exported_at": "2026-08-19T12:00:00+00:00",
   "source_tenant_id": 42,
-  "settings": { "timezone": "Africa/Cairo", "tax_mode": "inclusive", "...": "..." }
+  "settings": { "currency_id": 3, "return_window_days": 30, "...": "..." },
 }
 ```
 
@@ -183,13 +180,13 @@ Two mutually exclusive modes:
 
 ```jsonc
 // Mode A — replay a previous export
-{ "version": 1, "settings": { "timezone": "Africa/Cairo", "return_window_days": 30 } }
+{ "version": 1, "settings": { "currency_id": 3, "return_window_days": 30 } }
 
 // Mode B — clone another tenant directly (the actual onboarding flow)
 { "source_tenant_id": 7 }
 ```
 
-Success response: `{ "imported_keys": ["timezone", "return_window_days"] }` with message
+Success response: `{ "imported_keys": ["currency_id", "return_window_days"] }` with message
 `settings::app.tenant-settings.imported-successfully` — the **only** endpoint in this feature that
 returns data on write (`TenantSettingController.php:141-144`).
 
@@ -200,31 +197,31 @@ generated per-key from `SettingsRegistry`/`config/settings_registry.php:217-322`
 fixed list hand-written in the FormRequest, so a client-side mirror must be built from the same
 ten-key table, not inferred from the FormRequest class body itself.
 
-| Field                         | Type    | Rule                                          | Admin-writable | Tenant-writable |
-| ------------------------------ | ------- | ---------------------------------------------- | :---: | :---: |
-| `currency_id`                 | number  | nullable, integer, `exists:currencies,id`      | ✅ | ✅ |
-| `timezone`                    | string  | sometimes, string, valid timezone              | ✅ | ✅ |
-| `tax_mode`                    | string  | sometimes, string, `in:inclusive,exclusive,none` | ✅ | ✅ |
-| `tax_percentage`               | number  | sometimes, numeric, 0–100                       | ✅ | ✅ |
-| `shipping_origin_country_id`  | number  | nullable, integer, `exists:countries,id`        | ✅ | ✅ |
-| `shipping_origin_city_id`     | number  | nullable, integer, `exists:cities,id`           | ✅ | ✅ |
-| `allow_guest_checkout`        | boolean | sometimes, boolean                              | ✅ | ✅ |
-| `marketplace_mode`            | string  | sometimes, string, `in:single_vendor,multi_vendor` | ✅ | ✅ |
-| `vendor_marketplace_enabled`  | boolean | sometimes, boolean                              | ✅ | ✅ |
-| `low_stock_threshold`         | number  | sometimes, integer, min 0                       | ✅ | ✅ |
-| `return_window_days`          | number  | sometimes, integer, min 0                       | ✅ | ✅ |
-| `payment_gateway`             | string  | nullable, string, max 255                       | ✅ | ❌ commercial term |
-| `vendor_product_auto_publish` | boolean | sometimes, boolean                              | ✅ | ❌ commercial term |
+| Field                         | Type    | Rule                                      | Admin-writable |  Tenant-writable   |
+| ----------------------------- | ------- | ----------------------------------------- | :------------: | :----------------: |
+| `currency_id`                 | number  | nullable, integer, `exists:currencies,id` |       ✅       |         ✅         |
+| `timezone`                    | string  | derived/read-only; unknown-key if written |       ❌       |         ❌         |
+| `tax_rate`                    | number  | derived/read-only; unknown-key if written |       ❌       |         ❌         |
+| `shipping_origin_country_id`  | number  | nullable, integer, `exists:countries,id`  |       ✅       |         ✅         |
+| `shipping_origin_state_id`    | number  | nullable, integer, `exists:states,id`     |       ✅       |         ✅         |
+| `shipping_origin_city_id`     | number  | nullable, integer, `exists:cities,id`     |       ✅       |         ✅         |
+| `allow_guest_checkout`        | boolean | sometimes, boolean                        |       ✅       |         ✅         |
+| `vendor_marketplace_enabled`  | boolean | sometimes, boolean                        |       ✅       |         ✅         |
+| `return_window_days`          | number  | sometimes, integer, min 0                 |       ✅       |         ✅         |
+| `vendor_product_auto_publish` | boolean | sometimes, boolean                        |       ✅       | ❌ commercial term |
 
 Any key not in this table is rejected 422 with `settings::app.validation.unknown-key` — there is no
 free-form key/value path (`UpdateTenantSettingRequest.php:45-52`). An empty write body (after
 stripping `tenant_id`) is rejected 422 with `settings::app.validation.empty-payload`
-(`UpdateTenantSettingRequest.php:36-43`). `payment_gateway`/`vendor_product_auto_publish` are
-admin-only on write (writable here, refused on `tenant-api` — proven at
-`TenantSettingsControllerTest.php:170-182`), but they read the same as every other key on this
-admin surface — **no masking**. (There is a genuinely masked, encrypted field in this module,
+(`UpdateTenantSettingRequest.php:36-43`). `vendor_product_auto_publish` is admin-only on write
+(writable here, refused on `tenant-api`), but it reads the same as every other key on this admin
+surface — **no masking**. (There is a genuinely masked, encrypted field in this module,
 `payment_provider_shared_secret` — but it belongs to `settings.platform.*`/Platform Settings, a
 sibling feature, not this one; do not conflate the two.)
+
+When any `shipping_origin_*` key is present, the current backend requires all three keys together.
+The state must belong to the country, and the city must belong to both the selected state and
+country (`ValidatesShippingOrigin.php`). Clearing the origin also sends all three keys as `null`.
 
 Import's rules are additionally: `version` optional integer, rejected when greater than
 `TenantSettingService::EXPORT_VERSION` (currently `1`) with
@@ -266,15 +263,9 @@ normal write would refuse (tested at `TenantSettingsExportImportTest.php:267-287
    storage. Do not coerce `allow_guest_checkout` etc. to `0`/`1` before sending; either form works,
    but the read side will always give you a boolean. Regression-pinned at
    `TenantSettingsExportImportTest.php:176-225`.
-7. **`tax_mode` and `marketplace_mode` are plain strings on every consumer, not generated
-   int-backed enums** — despite `tax_mode` being persisted as a tinyint-backed
-   `Modules\Tenant\App\Enums\TaxMode` at the column level. A model cast
-   (`Modules/Tenant/App/Casts/TaxModeCast.php:18-27`) translates the int to the pre-migration
-   legacy string (`'inclusive'|'exclusive'|'none'`) on every read and back on every write, and the
-   registry's validation rule is `in:inclusive,exclusive,none` (string), not an int range. **The
-   D11 enum codegen must not emit a `TaxMode`/`MarketplaceMode` union for this field** — treat both
-   as free-form validated strings with a hand-written option list, or the generated type will not
-   match what the wire actually carries.
+7. **No enum-like settings are writable on this surface anymore.** The current registry removed
+   `tax_mode` and `marketplace_mode`; writing either key now returns 422 unknown-key. The frontend
+   must not import generated `TaxMode` or `MarketplaceMode` enums for Tenant Settings.
 8. **A stray `tenant_id` in the update body is stripped, never honored** —
    `UpdateTenantSettingRequest.php:62-65`, `TenantSettingRepository.php:63`. Confirmed
    cross-tenant-safe by `TenantSettingsControllerTest.php:120-137`.
@@ -309,12 +300,12 @@ normal write would refuse (tested at `TenantSettingsExportImportTest.php:267-287
 
 ## Error Handling
 
-| Status | Where it occurs                                                              | Rendering                                                                                       |
-| ------ | ------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------- |
+| Status | Where it occurs                                                                                                                      | Rendering                                                                                                                                                                                 |
+| ------ | ------------------------------------------------------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `422`  | update/import validation — unknown key, empty payload, bad enum-like string value, both/neither import source, unsupported `version` | Field-level mapping for dotted `settings.<key>` (import) and bare `<key>` (update) keys; `settings`-level errors (ambiguous source, empty payload) render as an inline form-level summary |
-| `403`  | any of the four actions without its specific permission key                    | Toast "You don't have permission" — never a logout                                                |
-| `404`  | tenant has no settings row (show/update/export/import-into), or the `import` source tenant has none | Not-found state on the settings screen; for import, surfaced as a dispatch failure, not a validation error — the request never reaches 422 |
-| `500`  | unexpected service exception (all four actions wrap in try/catch)              | Generic error state with retry; the raw exception message is included server-side but should not be trusted for user-facing copy |
+| `403`  | any of the four actions without its specific permission key                                                                          | Toast "You don't have permission" — never a logout                                                                                                                                        |
+| `404`  | tenant has no settings row (show/update/export/import-into), or the `import` source tenant has none                                  | Not-found state on the settings screen; for import, surfaced as a dispatch failure, not a validation error — the request never reaches 422                                                |
+| `500`  | unexpected service exception (all four actions wrap in try/catch)                                                                    | Generic error state with retry; the raw exception message is included server-side but should not be trusted for user-facing copy                                                          |
 
 Never happens here: a 403/404 ending the session (only 401 triggers renewal), a `tenant_id` in the
 body silently redirecting a write, or an import partially applying when validation fails (the
@@ -322,11 +313,11 @@ FormRequest validates every key before the service's single `DB::transaction()` 
 
 ## Screen States
 
-| Screen           | States                                                                                                                                                                                                                                                                          |
-| ------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Settings editor   | loading · error + retry · not-found (tenant has no row — offer nothing to provision from this screen; provisioning is automatic on tenant creation or via the backend backfill command, not a frontend action) · ready: read-only when `.show` but not `.manage`, editable form gated on `.manage`, per-field 422 mapping, save is message-only (no returned row — refetch or optimistically apply the sent diff) |
-| Export action     | idle → in-flight → result (JSON snapshot shown/offered as a copy or a client-built `.json` blob) — **no polling, no job phases** — · error (404 if the row somehow vanished mid-session, 403 if ungated by mistake)                                                            |
-| Import action      | mode toggle (paste/upload previous export vs. pick a source tenant via `<app-tenant-select>`) · in-flight · success (toast + `imported_keys` optionally listed) · 422 inline (unknown key / bad value / both-or-neither source) · 404 (target row missing, or clone source tenant has no settings) |
+| Screen          | States                                                                                                                                                                                                                                                                                                                                                                                                            |
+| --------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Settings editor | loading · error + retry · not-found (tenant has no row — offer nothing to provision from this screen; provisioning is automatic on tenant creation or via the backend backfill command, not a frontend action) · ready: read-only when `.show` but not `.manage`, editable form gated on `.manage`, per-field 422 mapping, save is message-only (no returned row — refetch or optimistically apply the sent diff) |
+| Export action   | idle → in-flight → result (JSON snapshot shown/offered as a copy or a client-built `.json` blob) — **no polling, no job phases** — · error (404 if the row somehow vanished mid-session, 403 if ungated by mistake)                                                                                                                                                                                               |
+| Import action   | mode toggle (paste/upload previous export vs. pick a source tenant via `<app-tenant-select>`) · in-flight · success (toast + `imported_keys` optionally listed) · 422 inline (unknown key / bad value / both-or-neither source) · 404 (target row missing, or clone source tenant has no settings)                                                                                                                |
 
 ## i18n and RTL
 
@@ -354,14 +345,13 @@ promoted to `shared/` until a second synchronous-JSON-snapshot feature exists to
 
 ## Verification
 
-- `tenant-settings-api.service.spec.ts` (to be written) should assert: path and verb for all four
+- `tenant-settings-api.service.spec.ts` should assert: path and verb for all four
   operations against the route file; the update payload never includes `tenant_id`; the read shape
   is asserted flat (no `data.settings.<key>.value` nesting); boolean fields round-trip as JS
-  `boolean`, not `0`/`1`; `tax_mode`/`marketplace_mode` are typed as string literal unions, not a
-  generated enum import; import builds exactly one of `{ settings }` / `{ source_tenant_id }`
+  `boolean`, not `0`/`1`; import builds exactly one of `{ settings }` / `{ source_tenant_id }`
   depending on the selected mode; a message-only update result (`undefined`) is treated as success;
   import's `{ imported_keys }` result is read and can drive a summary toast.
-- `tenant-settings-editor.component.spec.ts` (to be written) should cover: loading/error/not-found
+- `tenant-settings-editor.component.spec.ts` should cover: loading/error/not-found
   states; read-only rendering when only `.show` is granted; per-field 422 mapping for both the
   update and import (dotted `settings.<key>`) error shapes; the export action producing no polling
   UI; the import mode toggle enforcing mutual exclusivity client-side before dispatch (to avoid a
@@ -376,16 +366,13 @@ promoted to `shared/` until a second synchronous-JSON-snapshot feature exists to
   `settings:backfill-tenant-settings` artisan command, both operator/ops-only paths. The screen can
   only show not-found and point at support/ops, not fix it.
 - **`display_name` values are unlocalized English strings** at the registry source — building a
-  correct `ar` label set requires a hand-maintained i18n map keyed by the ten field names, which
-  will silently drift if the backend adds an eleventh tenant-scope key and nobody updates the
+  correct `ar` label set requires a hand-maintained i18n map keyed by the eight writable fields,
+  which will silently drift if the backend adds another tenant-scope key and nobody updates the
   frontend map. Unlike Roles' permission catalogue, there is no server-localized label to fall back
   on.
-- **No enum codegen coverage for `tax_mode`/`marketplace_mode`.** Because these are legacy-string
-  views over int-backed enums via a custom cast (Constraint #7), D11's `generate-backend-types.mjs`
-  — which reads `Modules/*/App/Enums/*.php` — would need an explicit exclusion or override for
-  `Tenant\TaxMode`/`Tenant\MarketplaceMode` so it does not emit a wire-incompatible int union for
-  this feature. Not yet verified whether the generator already special-cases this; flag for the
-  codegen script's own review.
+- **Derived setting drift risk.** `timezone` and `tax_rate` are read-only derived fields added
+  explicitly by the resource, while all writable keys come from `SettingsRegistry`. Future registry
+  additions need both the model/payload types and the form labels updated.
 - **Export is not literally exercised through `<app-export-button>` / `<app-import-dialog>` per
   the master plan's shared-component checklist (§9.1)** — those components assume a job/file
   contract this endpoint doesn't have. Whether a new shared "JSON snapshot" pair is worth

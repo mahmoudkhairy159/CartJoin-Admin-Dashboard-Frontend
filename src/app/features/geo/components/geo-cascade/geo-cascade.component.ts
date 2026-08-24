@@ -224,6 +224,10 @@ export class GeoCascadeComponent implements OnInit {
  * from `value` and cannot carry a stale id into a payload.
  */
 function setEnabled(control: FormControl<number | null>, enabled: boolean): void {
+  if (control.parent?.disabled) {
+    return;
+  }
+
   if (enabled === control.enabled) {
     return;
   }

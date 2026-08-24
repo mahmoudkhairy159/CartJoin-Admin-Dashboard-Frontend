@@ -1,0 +1,432 @@
+import {
+  ChangeDetectionStrategy,
+  Component,
+  DestroyRef,
+  ElementRef,
+  computed,
+  inject,
+  signal,
+} from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
+import { MatButtonModule } from '@angular/material/button';
+import { MatCardModule } from '@angular/material/card';
+import { MatFormFieldModule } from '@angular/material/form-field';
+import { MatInputModule } from '@angular/material/input';
+import { MatRadioModule } from '@angular/material/radio';
+import { MatSelectModule } from '@angular/material/select';
+import { MatSlideToggleModule } from '@angular/material/slide-toggle';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
+import { TranslatePipe } from '@ngx-translate/core';
+import { EMPTY, catchError, finalize, of, switchMap, tap } from 'rxjs';
+
+import { HasPermissionDirective } from '@core/authorization/has-permission.directive';
+import { PermissionService } from '@core/authorization/permission.service';
+import { SessionStore } from '@core/auth/session.store';
+import { CanLeaveWithUnsavedChanges } from '@core/guards/unsaved-changes.guard';
+import { ApiError } from '@core/models/api-error.model';
+import { ToastService } from '@core/notifications/toast.service';
+import { CurrencySelectComponent } from '@features/currencies/components/currency-select/currency-select.component';
+import { GeoCascadeComponent } from '@features/geo/components/geo-cascade/geo-cascade.component';
+import { TenantSelectComponent } from '@features/tenants/components/tenant-select/tenant-select.component';
+import { createConfirmAction } from '@shared/components/confirm-dialog/confirm-action';
+import { ErrorStateComponent } from '@shared/components/error-state/error-state.component';
+import { LoadingBlockComponent } from '@shared/components/loading-block/loading-block.component';
+import { NotFoundStateComponent } from '@shared/components/not-found-state/not-found-state.component';
+import { createAsyncFormSubmit } from '@shared/forms/async-form-submit';
+import { fieldError } from '@shared/forms/form-errors';
+import { focusFirstInvalidControl } from '@shared/forms/focus-first-invalid';
+import { numericRouteId } from '@shared/utils/route-params';
+import { PageStatus } from '@shared/utils/page-status';
+import { TENANT_SETTINGS_PERMISSIONS } from '../../tenant-settings.permissions';
+import {
+  TenantSettingDetail,
+  TenantSettingExport,
+  TenantSettingImportPayload,
+  TenantSettingUpdatePayload,
+  TenantSettingValues,
+} from '../../models/tenant-settings.model';
+import { TenantSettingsApiService } from '../../services/tenant-settings-api.service';
+
+type ImportMode = 'snapshot' | 'clone';
+
+@Component({
+  selector: 'app-tenant-settings-editor',
+  standalone: true,
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  imports: [
+    RouterLink,
+    ReactiveFormsModule,
+    TranslatePipe,
+    MatButtonModule,
+    MatCardModule,
+    MatFormFieldModule,
+    MatInputModule,
+    MatRadioModule,
+    MatSelectModule,
+    MatSlideToggleModule,
+    HasPermissionDirective,
+    CurrencySelectComponent,
+    GeoCascadeComponent,
+    TenantSelectComponent,
+    ErrorStateComponent,
+    LoadingBlockComponent,
+    NotFoundStateComponent,
+  ],
+  templateUrl: './tenant-settings-editor.component.html',
+  styleUrl: './tenant-settings-editor.component.scss',
+})
+export class TenantSettingsEditorComponent implements CanLeaveWithUnsavedChanges {
+  private readonly fb = inject(NonNullableFormBuilder);
+  private readonly api = inject(TenantSettingsApiService);
+  private readonly route = inject(ActivatedRoute);
+  private readonly router = inject(Router);
+  private readonly permissions = inject(PermissionService);
+  private readonly session = inject(SessionStore);
+  private readonly toast = inject(ToastService);
+  private readonly destroyRef = inject(DestroyRef);
+  private readonly host = inject(ElementRef<HTMLElement>);
+  private readonly submitState = createAsyncFormSubmit();
+  private readonly importState = createAsyncFormSubmit();
+  private readonly confirm = createConfirmAction();
+
+  readonly permissionsMap = TENANT_SETTINGS_PERMISSIONS;
+  readonly status = signal<PageStatus>('loading');
+  readonly errorMessage = signal('errors.generic');
+  readonly tenantId = signal<number | null>(null);
+  readonly settings = signal<TenantSettingDetail | null>(null);
+  readonly exportSnapshot = signal<TenantSettingExport | null>(null);
+  readonly exporting = signal(false);
+  readonly exportError = signal<string | null>(null);
+  readonly saved = signal(false);
+  readonly busy = this.submitState.busy;
+  readonly formError = this.submitState.formError;
+  readonly importBusy = this.importState.busy;
+  readonly importError = this.importState.formError;
+  readonly canManage = computed(() =>
+    this.permissions.has(this.session.admin()?.role, TENANT_SETTINGS_PERMISSIONS.manage),
+  );
+
+  readonly form = this.fb.group({
+    currency_id: this.fb.control<number | null>(null),
+    shipping_origin_country_id: this.fb.control<number | null>(null),
+    shipping_origin_state_id: this.fb.control<number | null>(null),
+    shipping_origin_city_id: this.fb.control<number | null>(null),
+    allow_guest_checkout: this.fb.control(false),
+    vendor_marketplace_enabled: this.fb.control(false),
+    return_window_days: this.fb.control<number | null>(null, {
+      validators: [Validators.min(0)],
+    }),
+    vendor_product_auto_publish: this.fb.control(false),
+  });
+
+  readonly importForm = this.fb.group({
+    mode: this.fb.control<ImportMode>('clone'),
+    source_tenant_id: this.fb.control<number | null>(null),
+    snapshot: this.fb.control(''),
+  });
+
+  constructor() {
+    this.route.paramMap
+      .pipe(
+        switchMap((params) => {
+          const id = numericRouteId(params.get('id'));
+          this.tenantId.set(id);
+          this.exportSnapshot.set(null);
+          this.saved.set(false);
+          if (id === null) {
+            this.status.set('not-found');
+            this.settings.set(null);
+            return EMPTY;
+          }
+          return this.loadSettings(id);
+        }),
+        takeUntilDestroyed(this.destroyRef),
+      )
+      .subscribe();
+  }
+
+  hasUnsavedChanges(): boolean {
+    return !this.saved() && this.form.dirty;
+  }
+
+  reload(): void {
+    const id = this.tenantId();
+    if (id !== null) {
+      this.loadSettings(id).pipe(takeUntilDestroyed(this.destroyRef)).subscribe();
+    }
+  }
+
+  fieldError(
+    field: keyof typeof this.form.controls | keyof typeof this.importForm.controls,
+    importForm = false,
+  ): string | null {
+    const control = importForm ? this.importForm.get(field) : this.form.get(field);
+    return control ? fieldError(control) : null;
+  }
+
+  save(): void {
+    const id = this.tenantId();
+    if (id === null) {
+      return;
+    }
+
+    if (!this.submitState.begin(this.form)) {
+      focusFirstInvalidControl(this.form, this.host.nativeElement);
+      return;
+    }
+
+    this.api
+      .update(id, this.toUpdatePayload())
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: () => {
+          this.submitState.finish();
+          this.saved.set(true);
+          this.form.markAsPristine();
+          this.toast.success('tenantSettings.form.saved');
+          this.reload();
+        },
+        error: (error: ApiError) => {
+          if (this.handleNotFound(error)) {
+            this.submitState.finish();
+            return;
+          }
+          this.submitState.fail(error, {
+            form: this.form,
+            defaultMessage: 'errors.generic',
+            validationSummary: 'tenantSettings.form.validationSummary',
+          });
+        },
+      });
+  }
+
+  runExport(): void {
+    const id = this.tenantId();
+    if (id === null || this.exporting()) {
+      return;
+    }
+
+    this.exportError.set(null);
+    this.exporting.set(true);
+    this.api
+      .exportSnapshot(id)
+      .pipe(
+        finalize(() => this.exporting.set(false)),
+        takeUntilDestroyed(this.destroyRef),
+      )
+      .subscribe({
+        next: (snapshot) => {
+          this.exportSnapshot.set(snapshot ?? null);
+          this.toast.success('tenantSettings.export.ready');
+        },
+        error: (error: ApiError) => {
+          if (this.handleNotFound(error)) {
+            return;
+          }
+          this.exportError.set(error.message || 'errors.generic');
+        },
+      });
+  }
+
+  copyExport(): void {
+    const snapshot = this.exportSnapshot();
+    if (!snapshot) {
+      return;
+    }
+
+    void navigator.clipboard?.writeText(this.snapshotText(snapshot));
+    this.toast.success('tenantSettings.export.copied');
+  }
+
+  downloadExport(): void {
+    const snapshot = this.exportSnapshot();
+    const id = this.tenantId();
+    if (!snapshot || id === null) {
+      return;
+    }
+
+    const blob = new Blob([this.snapshotText(snapshot)], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = `tenant-${id}-settings.json`;
+    link.click();
+    URL.revokeObjectURL(url);
+  }
+
+  confirmImport(): void {
+    const id = this.tenantId();
+    if (id === null) {
+      return;
+    }
+
+    const payload = this.toImportPayload();
+    if (payload === null) {
+      focusFirstInvalidControl(this.importForm, this.host.nativeElement);
+      return;
+    }
+
+    this.confirm.run(
+      {
+        title: 'tenantSettings.import.confirm.title',
+        body: 'tenantSettings.import.confirm.body',
+        confirmLabel: 'tenantSettings.import.actions.import',
+        destructive: true,
+      },
+      () => this.api.importSnapshot(id, payload),
+      {
+        success: 'tenantSettings.import.success',
+        onSuccess: () => {
+          this.importForm.reset({ mode: 'clone', source_tenant_id: null, snapshot: '' });
+          this.reload();
+        },
+        onError: (error) => {
+          if (this.handleNotFound(error)) {
+            return true;
+          }
+          if (error.statusCode === 422) {
+            this.importState.fail(error, {
+              form: this.importForm,
+              validationAliases: importValidationAliases(error),
+              validationSummary: 'tenantSettings.import.validationSummary',
+              defaultMessage: 'errors.generic',
+            });
+            return true;
+          }
+          this.importState.setFormError(error.message || 'errors.generic');
+          return true;
+        },
+      },
+    );
+  }
+
+  backToDetail(): void {
+    const id = this.tenantId();
+    void this.router.navigate(id !== null ? ['/tenants', id] : ['/tenants']);
+  }
+
+  snapshotText(snapshot: TenantSettingExport): string {
+    return JSON.stringify(snapshot, null, 2);
+  }
+
+  private loadSettings(id: number) {
+    this.status.set('loading');
+    return this.api.show(id).pipe(
+      tap((settings) => {
+        if (!settings) {
+          this.status.set('not-found');
+          this.settings.set(null);
+          return;
+        }
+        this.settings.set(settings);
+        this.patchForm(settings);
+        this.status.set('ready');
+      }),
+      catchError((error: ApiError) => {
+        if (error.statusCode === 404) {
+          this.status.set('not-found');
+          this.settings.set(null);
+          return of(undefined);
+        }
+        this.errorMessage.set(error.message || 'errors.generic');
+        this.status.set('error');
+        return of(undefined);
+      }),
+    );
+  }
+
+  private patchForm(settings: TenantSettingDetail): void {
+    this.form.reset({
+      currency_id: settings.currency_id,
+      shipping_origin_country_id: settings.shipping_origin_country_id,
+      shipping_origin_state_id: settings.shipping_origin_state_id,
+      shipping_origin_city_id: settings.shipping_origin_city_id,
+      allow_guest_checkout: settings.allow_guest_checkout,
+      vendor_marketplace_enabled: settings.vendor_marketplace_enabled,
+      return_window_days: settings.return_window_days,
+      vendor_product_auto_publish: settings.vendor_product_auto_publish,
+    });
+
+    if (this.canManage()) {
+      this.form.enable({ emitEvent: false });
+    } else {
+      this.form.disable({ emitEvent: false });
+    }
+    this.form.markAsPristine();
+  }
+
+  private toUpdatePayload(): TenantSettingUpdatePayload {
+    return this.form.getRawValue() satisfies TenantSettingValues;
+  }
+
+  private toImportPayload(): TenantSettingImportPayload | null {
+    this.importState.setFormError(null);
+    const mode = this.importForm.controls.mode.value;
+
+    if (mode === 'clone') {
+      const sourceTenantId = this.importForm.controls.source_tenant_id.value;
+      if (sourceTenantId === null) {
+        this.importForm.controls.source_tenant_id.setErrors({ required: true });
+        this.importForm.controls.source_tenant_id.markAsTouched();
+        return null;
+      }
+      return { source_tenant_id: sourceTenantId };
+    }
+
+    const raw = this.importForm.controls.snapshot.value.trim();
+    if (!raw) {
+      this.importForm.controls.snapshot.setErrors({ required: true });
+      this.importForm.controls.snapshot.markAsTouched();
+      return null;
+    }
+
+    try {
+      const parsed = JSON.parse(raw) as Partial<TenantSettingExport> | Partial<TenantSettingValues>;
+      const settings = isSnapshotEnvelope(parsed) ? parsed.settings : parsed;
+      if (!isObject(settings) || Object.keys(settings).length === 0) {
+        this.importState.setFormError('tenantSettings.import.errors.emptySnapshot');
+        return null;
+      }
+      return {
+        ...(isSnapshotEnvelope(parsed) ? { version: parsed.version ?? undefined } : {}),
+        settings: settings as Partial<TenantSettingValues>,
+      };
+    } catch {
+      this.importState.setFormError('tenantSettings.import.errors.invalidJson');
+      return null;
+    }
+  }
+
+  private handleNotFound(error: ApiError): boolean {
+    if (error.statusCode !== 404) {
+      return false;
+    }
+    this.status.set('not-found');
+    this.settings.set(null);
+    return true;
+  }
+}
+
+function isObject(value: unknown): value is Record<string, unknown> {
+  return typeof value === 'object' && value !== null && !Array.isArray(value);
+}
+
+function isSnapshotEnvelope(value: unknown): value is TenantSettingExport {
+  return isObject(value) && isObject(value['settings']);
+}
+
+function importValidationAliases(error: ApiError): Record<string, string> {
+  const aliases: Record<string, string> = {
+    settings: 'snapshot',
+    source_tenant_id: 'source_tenant_id',
+  };
+
+  Object.keys(error.errors ?? {}).forEach((key) => {
+    if (key.startsWith('settings.')) {
+      aliases[key] = 'snapshot';
+    }
+  });
+
+  return aliases;
+}

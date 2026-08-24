@@ -3067,5 +3067,84 @@
       },
       "unnamedHint": "Vendor roles have no name; they are identified by id and access level."
     }
+  },
+  "tenantSettings": {
+    "title": "Tenant settings",
+    "subtitle": "Tenant #{{tenantId}} configuration",
+    "emptyValue": "Not set",
+    "actions": {
+      "open": "Settings",
+      "save": "Save settings",
+      "backToTenant": "Back to tenant"
+    },
+    "fields": {
+      "currency": "Currency",
+      "timezone": "Timezone",
+      "taxRate": "Tax rate",
+      "shippingOrigin": "Shipping origin",
+      "returnWindowDays": "Return window days",
+      "allowGuestCheckout": "Allow guest checkout",
+      "vendorMarketplaceEnabled": "Vendor marketplace enabled",
+      "vendorProductAutoPublish": "Vendor product auto-publish"
+    },
+    "placeholders": {
+      "currency": "Choose currency"
+    },
+    "form": {
+      "loading": "Loading tenant settings…",
+      "saving": "Saving…",
+      "saved": "Tenant settings updated.",
+      "readOnly": "You can view these settings, but you do not have permission to change them.",
+      "validationSummary": "Check the highlighted settings and try again."
+    },
+    "export": {
+      "title": "Export snapshot",
+      "ready": "Tenant settings snapshot is ready.",
+      "copied": "Snapshot copied.",
+      "exporting": "Generating…",
+      "actions": {
+        "generate": "Generate snapshot",
+        "copy": "Copy JSON",
+        "download": "Download JSON"
+      }
+    },
+    "import": {
+      "title": "Import or clone",
+      "success": "Tenant settings imported.",
+      "validationSummary": "Check the import payload and try again.",
+      "modes": {
+        "clone": "Clone another tenant",
+        "snapshot": "Paste JSON snapshot"
+      },
+      "fields": {
+        "sourceTenant": "Source tenant",
+        "snapshot": "Snapshot JSON"
+      },
+      "placeholders": {
+        "sourceTenant": "Choose source tenant"
+      },
+      "actions": {
+        "import": "Import settings"
+      },
+      "confirm": {
+        "title": "Import tenant settings?",
+        "body": "This overwrites the current tenant settings with the selected source."
+      },
+      "errors": {
+        "invalidJson": "Snapshot JSON is invalid.",
+        "emptySnapshot": "Snapshot settings cannot be empty."
+      }
+    },
+    "tab": {
+      "title": "Settings",
+      "route": "Configuration editor"
+    },
+    "notFound": {
+      "title": "Tenant settings not found",
+      "description": "This tenant does not have a settings row yet."
+    },
+    "error": {
+      "title": "Unable to load tenant settings"
+    }
   }
 }

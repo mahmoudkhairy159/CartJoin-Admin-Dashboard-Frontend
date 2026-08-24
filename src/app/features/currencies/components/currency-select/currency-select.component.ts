@@ -51,7 +51,7 @@ export class CurrencySelectComponent implements ControlValueAccessor {
 
   writeValue(value: number | null): void {
     this.pendingValue = value;
-    this.picker()?.writeValue(value);
+    setTimeout(() => this.picker()?.writeValue(this.pendingValue));
   }
 
   registerOnChange(fn: (value: number | null) => void): void {

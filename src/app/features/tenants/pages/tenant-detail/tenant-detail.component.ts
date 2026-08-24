@@ -9,7 +9,7 @@ import {
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { MatCardModule } from '@angular/material/card';
 import { MatSlideToggleModule } from '@angular/material/slide-toggle';
-import { ActivatedRoute, Router } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
 import { EMPTY, Subject, catchError, finalize, of, startWith, switchMap, tap } from 'rxjs';
 
@@ -49,6 +49,7 @@ import { TenantsApiService } from '../../services/tenants-api.service';
 import { TenantBranchesTabComponent } from './tabs/tenant-branches-tab/tenant-branches-tab.component';
 import { TenantAdminsTabComponent } from './tabs/tenant-admins-tab/tenant-admins-tab.component';
 import { TENANT_ADMIN_PERMISSIONS } from '@features/tenant-admins/tenant-admins.permissions';
+import { TENANT_SETTINGS_PERMISSIONS } from '@features/tenant-settings/tenant-settings.permissions';
 import { TenantRolesTabComponent } from './tabs/tenant-roles-tab/tenant-roles-tab.component';
 import { TENANT_ROLE_PERMISSIONS } from '@features/tenant-roles/tenant-roles.permissions';
 import { TenantTaxesTabComponent } from './tabs/tenant-taxes-tab/tenant-taxes-tab.component';
@@ -62,6 +63,7 @@ import { PageStatus } from '@shared/utils/page-status';
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
     TranslatePipe,
+    RouterLink,
     MatCardModule,
     MatSlideToggleModule,
     ActionButtonComponent,
@@ -97,6 +99,7 @@ export class TenantDetailComponent {
   readonly tenantsShowPermission = TENANT_PERMISSIONS.show;
   readonly tenantsUpdatePermission = TENANT_PERMISSIONS.update;
   readonly tenantsDestroyPermission = TENANT_PERMISSIONS.destroy;
+  readonly tenantSettingsShowPermission = TENANT_SETTINGS_PERMISSIONS.show;
   readonly status = signal<PageStatus>('loading');
   readonly refreshing = signal(false);
   readonly errorMessage = signal('errors.generic');
@@ -144,6 +147,12 @@ export class TenantDetailComponent {
       labelKey: 'tenantVendors.tab.title',
       icon: 'ri-store-3-line',
       permission: TENANT_VENDOR_PERMISSIONS.show,
+    },
+    {
+      id: 'settings',
+      labelKey: 'tenantSettings.tab.title',
+      icon: 'ri-settings-3-line',
+      permission: TENANT_SETTINGS_PERMISSIONS.show,
     },
   ];
   readonly embeddedListFilterSpecs = [
