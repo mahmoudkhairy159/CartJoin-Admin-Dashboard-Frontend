@@ -1,5 +1,66 @@
 # Users — Platform
 
+## Implementation status
+
+**Implemented** (`src/app/features/users/`). Everything below in Endpoints / Payloads / Validation /
+Constraints is the verified contract the implementation follows; this section records the as-built
+frontend decisions on top of it:
+
+- **Routes** — `users.routes.ts` builds the four canonical routes through `createCrudRoutes()`
+  (`/users`, `/users/new`, `/users/:id`, `/users/:id/edit`), registered in `app.routes.ts` behind
+  `permissionGuard` with `users.show`. Sidebar entry lives in the **Platform** group
+  (`nav.config.ts`), gated by `users.show` — per the master plan's §3 nav map, which lists Users
+  under Platform.
+- **API layer** — `services/users-api.service.ts` extends `CrudApiService<User>` with
+  `toggleActiveVerb: 'POST'` (route file declares `POST /{id}/toggle-is-active`) and the shared
+  spreadsheet import validator (`xlsx/xls/csv`, 10 MB — `shared/validators/spreadsheet-import.validator.ts`,
+  aliased per feature so no copy can drift). `listByTenant()` drops `tenantId` (it is the path
+  segment) and never forwards `sortBy`/`sortDirection` — `indexTenantUsers()` does not read them.
+  `startExport()` sends only `search`/`tenantId`/`blocked`/`verified` — the filter-method names —
+  so the workbook matches the screen without paging noise. Writes are message-only envelopes:
+  `undefined` results are success.
+- **List screen** — exposes **search, tenant, blocked, verified** filters only. `createdBetween`,
+  `createdBy`, and `updatedBy` are reachable per Constraints §3 but have no filter-bar primitive in
+  this app and stay unused (documented decision, not an oversight). **No `isActive` filter exists**
+  (Constraints §3). Columns: id, identity (avatar + name + username), email, phone, tenant,
+  active chip, blocked chip, created (locale-formatted), actions. Toolbar: export + import +
+  create, each gated by its own key; the import dialog is handed `users.import.*` copy and the
+  users' own file validator rather than falling back to the admins defaults. Sorting:
+  `id`/`created_at`/`updated_at` via the filter-bar sort select.
+- **Row/detail actions** — `toggle-is-active` backs a single confirm-guarded **"Toggle active
+  state"** action (never a labelled deactivate — the endpoint flips `1 ⇄ 0` and a double-click
+  would reverse it, per the toggle note under Endpoints). `restore-account` renders only on rows
+  carrying `deleted_by_user_at`. Delete is a destructive confirm and navigates back to the
+  tenant-scoped list. All three are shared by list and detail through `user-actions.ts`.
+- **Form** — groups fields into Identity (tenant, name, email, phone, username) and Account &
+  security (password pair, is_active, blocked) Tagus fieldsets, avatar on top. Mode differences
+  mirrored client-side: name is required 6–256 on create but optional 3–255 on update (distinct
+  minlength messages per mode); **username is read-only on edit** with an explanatory hint (the
+  update request has no `username` rule — it is dropped server-side); a typed username is bounded
+  6–256 per `StoreUserRequest` while blank stays valid and is omitted on create so the observer
+  generates one; password required on create, optional-but-validated on edit once typed. The
+  tenant picker seeds from `?tenantId=` when arriving from a filtered list. Transport follows the
+  shared `toRequestBody()` rule: JSON unless an image rides along, and image-bearing updates go as
+  `POST` + `_method=PUT` multipart. Avatar rules: jpg/jpeg/png/gif (no svg), 10 MB
+  (`shared/validators/user.validators.ts`) — users are the only resource that accepts gif and
+  rejects svg, so the form passes its own `accept` list to `app-avatar-field` instead of
+  inheriting the admin default.
+- **Detail screen** — header chips (active, blocked, verified, self-deleted when present) and
+  four info cards: Account (name, username, email, phone, preferred language, registered from),
+  Tenant, Sign-in activity (last/failed sign-ins, attempts, verified_at, deleted_by_user_at),
+  and Timeline (created/updated, plus `created_by`/`updated_by` rows rendered only if the backend
+  ever eager-loads them — today it does not). `preferable_language` maps `en`/`ar` through the
+  appearance labels and falls back to the raw code. List and detail parse the same row shape
+  (Constraints §1) — no separate "detail adds fields" assumption. Both screens read their chip
+  copy from `user-status-labels.ts` through `translatedComputed()`, so the two can never disagree
+  and both survive a runtime language switch.
+- **i18n** — full `users.*` tree in `public/i18n/{en,ar}.json` plus `nav.users`; phone/email wrap
+  in `<bdi dir="ltr">` on list and detail.
+- **Tests** — `users-api.service.spec.ts` (paths + verbs + payload shaping against the route
+  file), `user-actions.spec.ts`, `users.routes.spec.ts`, and list/form/detail component specs
+  (states, permission gating, mode-different validators, 422 mapping, avatar boundaries,
+  unsaved-changes). `nav.config.spec.ts` asserts the Platform → Users placement.
+
 ## Scope
 
 Customer/end-user account management for the `admin-api` guard. A **User** here is a shopper

@@ -1,7 +1,14 @@
 import { AbstractControl, ValidationErrors, ValidatorFn, Validators } from '@angular/forms';
 
+import { optionalTrimmedTextLengthValidator } from './optional-trimmed-text.validator';
 import { phoneE164Validator } from './phone-e164.validator';
 import { passwordPolicyValidator } from './password-policy.validator';
+import {
+  SPREADSHEET_IMPORT_EXTENSIONS,
+  SPREADSHEET_IMPORT_MAX_BYTES,
+  SpreadsheetImportValidationError,
+  validateSpreadsheetImportFile,
+} from './spreadsheet-import.validator';
 
 export const ADMIN_NAME_MIN_LENGTH = 6;
 export const ADMIN_TEXT_MAX_LENGTH = 256;
@@ -19,10 +26,10 @@ export const ADMIN_AVATAR_TYPES = [
   'image/jpg',
   'image/svg+xml',
 ] as const;
-export const ADMIN_IMPORT_MAX_BYTES = 10240 * 1024;
-export const ADMIN_IMPORT_EXTENSIONS = ['xlsx', 'xls', 'csv'] as const;
+export const ADMIN_IMPORT_MAX_BYTES = SPREADSHEET_IMPORT_MAX_BYTES;
+export const ADMIN_IMPORT_EXTENSIONS = SPREADSHEET_IMPORT_EXTENSIONS;
 
-export type AdminImportFileValidationError = 'invalidExtension' | 'tooLarge';
+export type AdminImportFileValidationError = SpreadsheetImportValidationError;
 
 /**
  * Backend only requires `alpha_num`; the UI keeps the existing OTP-sized
@@ -128,49 +135,9 @@ export function validateAdminAvatar(file: File): string | null {
   return null;
 }
 
-export function validateAdminImportFile(file: File): AdminImportFileValidationError | null {
-  const extension = file.name.split('.').pop()?.toLowerCase();
-
-  if (!extension || !ADMIN_IMPORT_EXTENSIONS.includes(extension as AdminImportExtension)) {
-    return 'invalidExtension';
-  }
-
-  if (file.size > ADMIN_IMPORT_MAX_BYTES) {
-    return 'tooLarge';
-  }
-
-  return null;
-}
-
-type AdminImportExtension = (typeof ADMIN_IMPORT_EXTENSIONS)[number];
-
-function optionalTrimmedTextLengthValidator(minLength: number, maxLength: number): ValidatorFn {
-  return (control: AbstractControl): ValidationErrors | null => {
-    const rawValue = control.value;
-    const value = typeof rawValue === 'string' ? rawValue.trim() : '';
-
-    if (!value) {
-      return null;
-    }
-
-    if (value.length < minLength) {
-      return {
-        minlength: {
-          requiredLength: minLength,
-          actualLength: value.length,
-        },
-      };
-    }
-
-    if (value.length > maxLength) {
-      return {
-        maxlength: {
-          requiredLength: maxLength,
-          actualLength: value.length,
-        },
-      };
-    }
-
-    return null;
-  };
-}
+/**
+ * `ImportAdminsRequest` declares the canonical `xlsx`/`xls`/`csv` +
+ * `max:10240` KB pair, so it aliases the shared check rather than
+ * re-declaring it — a copied literal is how the copies would silently drift.
+ */
+export const validateAdminImportFile = validateSpreadsheetImportFile;

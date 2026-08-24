@@ -13,6 +13,7 @@ import { TAX_PERMISSIONS } from '@features/taxes/taxes.permissions';
 import { TENANT_BRANCH_PERMISSIONS } from '@features/tenant-branches/tenant-branches.permissions';
 import { TENANT_ADMIN_PERMISSIONS } from '@features/tenant-admins/tenant-admins.permissions';
 import { TENANT_PERMISSIONS } from '@features/tenants/tenants.permissions';
+import { USERS_PERMISSIONS } from '@features/users/users.permissions';
 
 const MAIN_SECTION = 'nav.sections.main';
 
@@ -118,8 +119,8 @@ export const NAV_ITEMS: readonly NavItem[] = [
     ],
   },
   {
-    label: 'nav.platform',
-    icon: 'ri-apps-2-line',
+    label: 'nav.configurations',
+    icon: 'ri-settings-2-line',
     section: MAIN_SECTION,
     children: [
       {
@@ -128,13 +129,25 @@ export const NAV_ITEMS: readonly NavItem[] = [
         route: '/currencies',
         permission: CURRENCY_PERMISSIONS.show,
       },
+    ],
+  },
+  {
+    label: 'nav.platform',
+    icon: 'ri-apps-2-line',
+    section: MAIN_SECTION,
+    children: [
       {
         label: 'nav.taxes',
         icon: 'ri-percent-line',
         route: '/taxes',
         permission: TAX_PERMISSIONS.show,
       },
+      {
+        label: 'nav.users',
+        icon: 'ri-group-line',
+        route: '/users',
+        permission: USERS_PERMISSIONS.show,
+      },
     ],
   },
-
 ] as const;

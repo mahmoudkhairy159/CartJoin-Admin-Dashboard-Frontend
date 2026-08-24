@@ -150,8 +150,10 @@
     "support": "Support",
     "faqs": "FAQs",
     "faqCategories": "FAQ Categories",
+    "configurations": "Configurations",
     "currencies": "Currencies",
-    "taxes": "Taxes"
+    "taxes": "Taxes",
+    "users": "Users"
   },
   "page": {
     "dashboard": {
@@ -1342,7 +1344,9 @@
       "audit": "Audit",
       "createdAt": "Created at",
       "createdBy": "Created by",
-      "error": { "title": "Unable to load currency" },
+      "error": {
+        "title": "Unable to load currency"
+      },
       "identity": "Currency details",
       "loading": "Loading currency...",
       "names": "Names by language",
@@ -1365,7 +1369,9 @@
       "created": "Currency created.",
       "createTitle": "Create currency",
       "editTitle": "Edit currency",
-      "error": { "title": "Unable to load currency form" },
+      "error": {
+        "title": "Unable to load currency form"
+      },
       "fields": {
         "code": "ISO code",
         "exchangeRate": "Exchange rate",
@@ -1379,7 +1385,10 @@
         "status": "Inactive currencies remain manageable by platform admins."
       },
       "loading": "Loading currency form...",
-      "locales": { "ar": "Arabic", "en": "English" },
+      "locales": {
+        "ar": "Arabic",
+        "en": "English"
+      },
       "placeholders": {
         "code": "USD",
         "exchangeRate": "1.000000",
@@ -1394,7 +1403,9 @@
         "description": "Create the first currency to populate platform reference data.",
         "title": "No currencies yet"
       },
-      "error": { "title": "Unable to load currencies" },
+      "error": {
+        "title": "Unable to load currencies"
+      },
       "filteredEmpty": {
         "action": "Clear filters",
         "description": "No currency matches the current filters.",
@@ -1419,10 +1430,17 @@
         "updatedAt": "Updated at"
       }
     },
-    "status": { "active": "Active", "inactive": "Inactive" },
+    "status": {
+      "active": "Active",
+      "inactive": "Inactive"
+    },
     "statusActions": {
-      "activate": { "success": "Currency activated." },
-      "deactivate": { "success": "Currency deactivated." }
+      "activate": {
+        "success": "Currency activated."
+      },
+      "deactivate": {
+        "success": "Currency deactivated."
+      }
     },
     "title": "Currencies"
   },
@@ -1454,7 +1472,9 @@
     },
     "detail": {
       "createdAt": "Created at",
-      "error": { "title": "Unable to load tax" },
+      "error": {
+        "title": "Unable to load tax"
+      },
       "identity": "Tax details",
       "loading": "Loading tax...",
       "names": "Names by language",
@@ -1477,7 +1497,9 @@
       "created": "Tax created.",
       "createTitle": "Create tax",
       "editTitle": "Edit tax",
-      "error": { "title": "Unable to load tax form" },
+      "error": {
+        "title": "Unable to load tax form"
+      },
       "fields": {
         "code": "Tax code",
         "country": "Country",
@@ -1491,7 +1513,10 @@
         "rate": "Enter a percentage from 0 to 100 with up to four decimal places."
       },
       "loading": "Loading tax form...",
-      "locales": { "ar": "Arabic", "en": "English" },
+      "locales": {
+        "ar": "Arabic",
+        "en": "English"
+      },
       "notFound": {
         "description": "This tax no longer exists or the address is incorrect.",
         "title": "Tax not found"
@@ -1512,7 +1537,9 @@
         "description": "Create the first tax to start managing platform tax rules.",
         "title": "No taxes yet"
       },
-      "error": { "title": "Unable to load taxes" },
+      "error": {
+        "title": "Unable to load taxes"
+      },
       "filteredEmpty": {
         "action": "Clear filters",
         "description": "No tax matches the current filters.",
@@ -1533,7 +1560,10 @@
         "updatedAt": "Updated at"
       }
     },
-    "status": { "active": "Active", "inactive": "Inactive" },
+    "status": {
+      "active": "Active",
+      "inactive": "Inactive"
+    },
     "title": "Taxes",
     "toggle": {
       "success": "Tax status updated."
@@ -1945,7 +1975,7 @@
       "tenantPlaceholder": "Search tenants",
       "category": "Category (optional)",
       "categoryPlaceholder": "All categories",
-      "categoryScope": "Saving now sets positions for this category's FAQs only. FAQs in other categories keep their current order.",
+      "categoryScope": "These FAQs are reordered among the positions they already hold. FAQs in other categories keep their place.",
       "chooseTenant": {
         "title": "Choose a tenant",
         "description": "FAQ order is stored per tenant. Pick one to load its FAQs."
@@ -2063,6 +2093,162 @@
     },
     "toggle": {
       "success": "FAQ category status updated."
+    }
+  },
+  "users": {
+    "title": "Users",
+    "actions": {
+      "backToList": "Back to users",
+      "cancel": "Cancel",
+      "create": "Create user",
+      "delete": "Delete",
+      "edit": "Edit",
+      "restore": "Restore account",
+      "save": "Save user",
+      "toggleActive": "Toggle active state",
+      "update": "Update user",
+      "view": "View"
+    },
+    "delete": {
+      "title": "Delete user?",
+      "prompt": "Delete {{name}}? This cannot be undone.",
+      "success": "User deleted."
+    },
+    "lifecycle": {
+      "toggleTitle": "Toggle active state?",
+      "togglePrompt": "Flip the active state of {{name}}'s account? The current state is reversed.",
+      "toggleSuccess": "Active state updated.",
+      "restoreTitle": "Restore account?",
+      "restorePrompt": "Restore {{name}}'s account after their self-delete request?",
+      "restoreSuccess": "Account restored."
+    },
+    "filters": {
+      "tenant": "Tenant",
+      "blocked": "Blocked state",
+      "verified": "Verification state"
+    },
+    "import": {
+      "title": "Import users",
+      "overrideLabel": "Update existing users"
+    },
+    "list": {
+      "title": "Users",
+      "actions": "User actions",
+      "actionsFor": "Actions for {{name}}",
+      "columns": {
+        "id": "ID",
+        "identity": "User",
+        "email": "Email",
+        "phone": "Phone",
+        "tenant": "Tenant",
+        "active": "Active",
+        "blocked": "Blocked",
+        "createdAt": "Created"
+      },
+      "loading": "Loading users…",
+      "sort": {
+        "field": "Sort by",
+        "direction": "Direction",
+        "none": "Default order",
+        "id": "ID",
+        "createdAt": "Creation date",
+        "updatedAt": "Last update",
+        "asc": "Oldest first",
+        "desc": "Newest first"
+      },
+      "empty": {
+        "title": "No users yet",
+        "description": "Create the first shopper account to get started."
+      },
+      "filteredEmpty": {
+        "title": "No matching users",
+        "description": "No user matches the current filters.",
+        "action": "Clear filters"
+      },
+      "error": {
+        "title": "Unable to load users"
+      }
+    },
+    "detail": {
+      "title": "User details",
+      "loading": "Loading user…",
+      "emptyValue": "Not recorded",
+      "account": "Account",
+      "tenant": "Tenant",
+      "signIn": "Sign-in activity",
+      "timeline": "Timeline",
+      "error": {
+        "title": "Unable to load user"
+      },
+      "notFound": {
+        "title": "User not found",
+        "description": "This user no longer exists or the address is incorrect."
+      },
+      "fields": {
+        "name": "Name",
+        "username": "Username",
+        "email": "Email",
+        "phone": "Phone",
+        "preferableLanguage": "Preferred language",
+        "registeredFrom": "Registered from",
+        "tenant": "Tenant",
+        "tenantEmail": "Tenant email",
+        "tenantId": "Tenant ID",
+        "lastLoginAt": "Last sign-in",
+        "lastFailedLoginAt": "Last failed sign-in",
+        "loginAttempts": "Failed sign-in attempts",
+        "verifiedAt": "Verified at",
+        "deletedByUser": "Self-deleted at",
+        "createdAt": "Created",
+        "updatedAt": "Updated",
+        "createdBy": "Created by",
+        "updatedBy": "Updated by"
+      }
+    },
+    "form": {
+      "createTitle": "Create user",
+      "editTitle": "Edit user",
+      "loading": "Loading user form…",
+      "submitting": "Saving…",
+      "created": "User created.",
+      "updated": "User updated.",
+      "sections": {
+        "identity": "Identity",
+        "account": "Account & security"
+      },
+      "usernameManaged": "Usernames are managed by the platform and cannot be changed here.",
+      "passwordOptional": "Leave blank to keep the current password.",
+      "avatarHint": "PNG, JPG or GIF up to 10 MB.",
+      "avatarInvalidType": "The image must be a JPG, PNG or GIF file.",
+      "avatarTooLarge": "The image exceeds 10 MB.",
+      "errors": {
+        "nameMinLengthCreate": "Use at least 6 characters.",
+        "nameMinLengthUpdate": "Use at least 3 characters."
+      },
+      "error": {
+        "title": "Unable to load user form"
+      },
+      "fields": {
+        "tenant": "Tenant",
+        "name": "Name",
+        "email": "Email",
+        "phone": "Phone",
+        "username": "Username",
+        "password": "Password",
+        "newPassword": "New password",
+        "passwordConfirmation": "Confirm password",
+        "active": "Active",
+        "blocked": "Blocked"
+      }
+    },
+    "status": {
+      "active": "Active",
+      "inactive": "Inactive",
+      "blocked": "Blocked",
+      "notBlocked": "Not blocked",
+      "verified": "Verified",
+      "unverified": "Unverified",
+      "selfDeleted": "Self-deleted"
     }
   }
 }

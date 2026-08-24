@@ -1,0 +1,160 @@
+import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { provideNoopAnimations } from '@angular/platform-browser/animations';
+import { MatDialog } from '@angular/material/dialog';
+import { ActivatedRoute, convertToParamMap, provideRouter, Router } from '@angular/router';
+import { of, throwError } from 'rxjs';
+
+import { PermissionService } from '@core/authorization/permission.service';
+import { User } from '@domain/models/user.model';
+import { provideTranslateStub } from '../../../../../testing/translate.stub';
+import { UsersApiService } from '../../services/users-api.service';
+import { UserDetailComponent } from './user-detail.component';
+
+describe('UserDetailComponent', () => {
+  let fixture: ComponentFixture<UserDetailComponent>;
+  let usersApi: {
+    show: ReturnType<typeof vi.fn>;
+    toggleActive: ReturnType<typeof vi.fn>;
+    restoreAccount: ReturnType<typeof vi.fn>;
+    destroy: ReturnType<typeof vi.fn>;
+  };
+  let grants: Set<string>;
+
+  beforeEach(async () => {
+    usersApi = {
+      show: vi.fn(() => of(user())),
+      toggleActive: vi.fn(() => of(undefined)),
+      restoreAccount: vi.fn(() => of(undefined)),
+      destroy: vi.fn(() => of(undefined)),
+    };
+    grants = new Set(['users.show', 'users.update', 'users.destroy']);
+    const paramMap = convertToParamMap({ id: '4' });
+    await TestBed.configureTestingModule({
+      imports: [UserDetailComponent],
+      providers: [
+        provideRouter([{ path: 'users', children: [] }]),
+        provideNoopAnimations(),
+        provideTranslateStub(),
+        { provide: UsersApiService, useValue: usersApi },
+        { provide: MatDialog, useValue: { open: vi.fn(() => ({ afterClosed: () => of(true) })) } },
+        {
+          provide: PermissionService,
+          useValue: {
+            has: (_role: unknown, permission: string) => grants.has(permission),
+            hasAny: (_role: unknown, permissions: string | readonly string[]) =>
+              (Array.isArray(permissions) ? permissions : [permissions]).some((permission) => grants.has(permission)),
+          },
+        },
+        { provide: ActivatedRoute, useValue: { paramMap: of(paramMap), snapshot: { paramMap } } },
+      ],
+    }).compileComponents();
+  });
+
+  it('renders the account, tenant, sign-in and timeline sections from the shared row shape', () => {
+    fixture = TestBed.createComponent(UserDetailComponent);
+    fixture.detectChanges();
+    const value = text();
+    expect(value).toContain('users.detail.account');
+    expect(value).toContain('users.detail.tenant');
+    expect(value).toContain('users.detail.signIn');
+    expect(value).toContain('users.detail.timeline');
+    expect(value).toContain('Jane Shopper');
+    expect(value).toContain('jane_doe');
+    expect(value).toContain('Acme');
+    expect(value).toContain('+201234567890');
+    expect(value).toContain('users.status.unverified');
+    expect(fixture.nativeElement.querySelector('bdi[dir="ltr"]')).not.toBeNull();
+  });
+
+  it('renders not-found on 404 without ending the session', () => {
+    usersApi.show.mockReturnValueOnce(throwError(() => ({ statusCode: 404, message: 'Not found' })));
+    fixture = TestBed.createComponent(UserDetailComponent);
+    fixture.detectChanges();
+    expect(fixture.componentInstance.status()).toBe('not-found');
+    expect(text()).toContain('users.detail.notFound.title');
+  });
+
+  it('renders an error state with the server message on non-404 failures', () => {
+    usersApi.show.mockReturnValueOnce(throwError(() => ({ statusCode: 500, message: 'errors.server' })));
+    fixture = TestBed.createComponent(UserDetailComponent);
+    fixture.detectChanges();
+    expect(fixture.componentInstance.status()).toBe('error');
+    expect(text()).toContain('users.detail.error.title');
+  });
+
+  it('offers the explicit toggle action for permitted actors and gates it for view-only ones', () => {
+    fixture = TestBed.createComponent(UserDetailComponent);
+    fixture.detectChanges();
+    expect(fixture.nativeElement.querySelector('[data-testid="toggle-user-active-4"]')).not.toBeNull();
+    expect(fixture.nativeElement.querySelector('[data-testid="delete-user-4"]')).not.toBeNull();
+
+    fixture.componentInstance.confirmToggleActive(fixture.componentInstance.user()!);
+    expect(usersApi.toggleActive).toHaveBeenCalledWith(4);
+
+    fixture.destroy();
+    grants = new Set(['users.show']);
+    fixture = TestBed.createComponent(UserDetailComponent);
+    fixture.detectChanges();
+    expect(fixture.nativeElement.querySelector('[data-testid="toggle-user-active-4"]')).toBeNull();
+    expect(fixture.nativeElement.querySelector('[data-testid="edit-user-4"]')).toBeNull();
+    expect(fixture.nativeElement.querySelector('[data-testid="delete-user-4"]')).toBeNull();
+  });
+
+  it('offers restore only while the account carries a self-delete marker', () => {
+    fixture = TestBed.createComponent(UserDetailComponent);
+    fixture.detectChanges();
+    expect(fixture.nativeElement.querySelector('[data-testid="restore-user-4"]')).toBeNull();
+
+    usersApi.show.mockReturnValueOnce(of({ ...user(), deleted_by_user_at: '2026-08-20T00:00:00Z' }));
+    fixture = TestBed.createComponent(UserDetailComponent);
+    fixture.detectChanges();
+    expect(fixture.nativeElement.querySelector('[data-testid="restore-user-4"]')).not.toBeNull();
+    expect(text()).toContain('users.status.selfDeleted');
+  });
+
+  it('returns to the tenant-scoped list after a confirmed delete', () => {
+    const navigate = vi.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(true);
+    fixture = TestBed.createComponent(UserDetailComponent);
+    fixture.detectChanges();
+    fixture.componentInstance.confirmDelete(fixture.componentInstance.user()!);
+    expect(usersApi.destroy).toHaveBeenCalledWith(4);
+    expect(navigate).toHaveBeenCalledWith(['/users'], { queryParams: { tenantId: 7 } });
+  });
+
+  it('maps locale codes to display names and falls back to the raw code', () => {
+    fixture = TestBed.createComponent(UserDetailComponent);
+    fixture.detectChanges();
+    expect(fixture.componentInstance.languageLabel('en')).toBe('appearance.languageEnglish');
+    expect(fixture.componentInstance.languageLabel('fr')).toBe('fr');
+    expect(fixture.componentInstance.languageLabel(null)).toBe('users.detail.emptyValue');
+  });
+
+  function text(): string {
+    return (fixture.nativeElement as HTMLElement).textContent ?? '';
+  }
+});
+
+function user(): User {
+  return {
+    id: 4,
+    name: 'Jane Shopper',
+    username: 'jane_doe',
+    phone: '+201234567890',
+    email: 'jane@example.com',
+    is_active: 1,
+    blocked: 0,
+    tenant_id: 7,
+    deleted_by_user_at: null,
+    login_attempts: 0,
+    last_failed_login_at: null,
+    verified_at: null,
+    image_url: null,
+    preferable_language: 'en',
+    dark_mode: 0,
+    registered_from: null,
+    created_at: '2026-01-01T00:00:00Z',
+    updated_at: '2026-08-01T00:00:00Z',
+    last_login_at: null,
+    tenant: { id: 7, name: 'Acme', email: null, image_url: null },
+  };
+}

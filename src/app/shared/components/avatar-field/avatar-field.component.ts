@@ -16,6 +16,9 @@ import { ADMIN_AVATAR_TYPES, validateAdminAvatar } from '@shared/validators/admi
 /** Rejects a file before an upload is attempted; returns an i18n key or `null`. */
 export type AvatarFileValidator = (file: File) => string | null;
 
+/** Matches {@link validateAdminAvatar}, the default validator. */
+const DEFAULT_ACCEPT = [...ADMIN_AVATAR_TYPES, '.jpg', '.jpeg', '.png', '.svg'].join(',');
+
 /**
  * Avatar picker for the profile form.
  *
@@ -58,7 +61,7 @@ export type AvatarFileValidator = (file: File) => string | null;
             [id]="inputId"
             type="file"
             class="avatar-field__input"
-            [accept]="accept"
+            [accept]="accept()"
             [disabled]="disabled()"
             (change)="onChange($event)"
           />
@@ -267,6 +270,13 @@ export class AvatarFieldComponent {
   readonly validator = input<AvatarFileValidator>(validateAdminAvatar);
   /** i18n key for the hint under the drop zone. */
   readonly hintKey = input('profile.avatar.hint');
+  /**
+   * The file dialog's `accept` list. Must be kept in step with {@link validator}
+   * — the users' avatar is the one resource that accepts `gif` and rejects
+   * `svg`, so a hardcoded admin list would both hide a legal file type and
+   * offer one the server rejects at 422.
+   */
+  readonly accept = input(DEFAULT_ACCEPT);
 
   /** Emits the validated file, or `null` when the choice is cleared. */
   readonly fileChange = output<File | null>();
@@ -274,7 +284,6 @@ export class AvatarFieldComponent {
   readonly validationChange = output<string | null>();
 
   readonly inputId = `avatar-${Math.random().toString(36).slice(2, 9)}`;
-  readonly accept = [...ADMIN_AVATAR_TYPES, '.jpg', '.jpeg', '.png', '.svg'].join(',');
 
   readonly selected = signal<File | null>(null);
   readonly error = signal<string | null>(null);

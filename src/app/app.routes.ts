@@ -14,6 +14,7 @@ import { TENANT_BRANCH_PERMISSIONS } from '@features/tenant-branches/tenant-bran
 import { TENANT_ADMIN_PERMISSIONS } from '@features/tenant-admins/tenant-admins.permissions';
 import { TENANT_ROLE_PERMISSIONS } from '@features/tenant-roles/tenant-roles.permissions';
 import { TENANT_PERMISSIONS } from '@features/tenants/tenants.permissions';
+import { USERS_PERMISSIONS } from '@features/users/users.permissions';
 
 export const routes: Routes = [
   {
@@ -172,6 +173,16 @@ export const routes: Routes = [
           permission: TENANT_ADMIN_PERMISSIONS.show,
           title: 'tenantAdmins.title',
           breadcrumb: 'tenantAdmins.title',
+        },
+      },
+      {
+        path: 'users',
+        canMatch: [permissionGuard],
+        loadChildren: () => import('@features/users/users.routes').then((module) => module.usersRoutes),
+        data: {
+          permission: USERS_PERMISSIONS.show,
+          title: 'users.title',
+          breadcrumb: 'users.title',
         },
       },
       {

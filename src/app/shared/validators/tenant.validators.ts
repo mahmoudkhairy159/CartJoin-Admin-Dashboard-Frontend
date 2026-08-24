@@ -1,6 +1,13 @@
 import { ValidatorFn, Validators } from '@angular/forms';
 
+import { optionalEmailValidators } from './optional-email.validator';
 import { phoneE164Validator } from './phone-e164.validator';
+import {
+  SPREADSHEET_IMPORT_EXTENSIONS,
+  SPREADSHEET_IMPORT_MAX_BYTES,
+  SpreadsheetImportValidationError,
+  validateSpreadsheetImportFile,
+} from './spreadsheet-import.validator';
 
 export const TENANT_TEXT_MAX_LENGTH = 255;
 
@@ -32,10 +39,10 @@ export function validateTenantAdminAvatar(file: File): string | null {
   return null;
 }
 
-export const TENANT_IMPORT_MAX_BYTES = 10240 * 1024;
-export const TENANT_IMPORT_EXTENSIONS = ['xlsx', 'xls', 'csv'] as const;
+export const TENANT_IMPORT_MAX_BYTES = SPREADSHEET_IMPORT_MAX_BYTES;
+export const TENANT_IMPORT_EXTENSIONS = SPREADSHEET_IMPORT_EXTENSIONS;
 
-export type TenantImportFileValidationError = 'invalidExtension' | 'tooLarge';
+export type TenantImportFileValidationError = SpreadsheetImportValidationError;
 
 export function tenantNameValidators(): ValidatorFn[] {
   return [Validators.required, Validators.maxLength(TENANT_TEXT_MAX_LENGTH)];
@@ -51,13 +58,7 @@ export function tenantPhoneValidators(): ValidatorFn[] {
 
 /** Backend rule is `nullable, email, max:255` — blank is valid, a value must be an email. */
 export function optionalTenantEmailValidators(): ValidatorFn[] {
-  return [
-    Validators.maxLength(TENANT_TEXT_MAX_LENGTH),
-    (control) => {
-      const value = String(control.value ?? '').trim();
-      return value === '' ? null : (Validators.email(control) ?? null);
-    },
-  ];
+  return optionalEmailValidators(TENANT_TEXT_MAX_LENGTH);
 }
 
 export function validateTenantLogo(file: File): string | null {
@@ -72,25 +73,11 @@ export function validateTenantLogo(file: File): string | null {
   return null;
 }
 
-export function validateTenantImportFile(file: File): TenantImportFileValidationError | null {
-  const extension = file.name.split('.').pop()?.toLowerCase();
-
-  if (!extension || !TENANT_IMPORT_EXTENSIONS.includes(extension as TenantImportExtension)) {
-    return 'invalidExtension';
-  }
-
-  if (file.size > TENANT_IMPORT_MAX_BYTES) {
-    return 'tooLarge';
-  }
-
-  return null;
-}
-
 /**
- * Tenant branches share the tenant import rules exactly — `xlsx`/`xls`/`csv` up
- * to `max:10240` KB, verified in `ImportTenantBranchesRequest`. Aliased rather
- * than re-declared so the two can never drift apart with a copied literal.
+ * `ImportTenantsRequest` and `ImportTenantBranchesRequest` both declare the
+ * canonical `xlsx`/`xls`/`csv` + `max:10240` KB pair, so both alias the shared
+ * check rather than re-declaring it — a copied literal is how the three would
+ * silently drift apart.
  */
-export const validateTenantBranchImportFile = validateTenantImportFile;
-
-type TenantImportExtension = (typeof TENANT_IMPORT_EXTENSIONS)[number];
+export const validateTenantImportFile = validateSpreadsheetImportFile;
+export const validateTenantBranchImportFile = validateSpreadsheetImportFile;
