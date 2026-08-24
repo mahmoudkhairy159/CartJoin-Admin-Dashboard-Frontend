@@ -148,12 +148,6 @@ export class TenantDetailComponent {
       icon: 'ri-store-3-line',
       permission: TENANT_VENDOR_PERMISSIONS.show,
     },
-    {
-      id: 'settings',
-      labelKey: 'tenantSettings.tab.title',
-      icon: 'ri-settings-3-line',
-      permission: TENANT_SETTINGS_PERMISSIONS.show,
-    },
   ];
   readonly embeddedListFilterSpecs = [
     TENANT_BRANCH_FILTER_SPEC,
