@@ -9,19 +9,21 @@
       [description]="'vendors.tenantVendors.empty.description' | translate"
     />
   } @else {
-    <ul class="vendor-tenants-summary__list">
+    <ul class="vendor-tenants-summary__grid">
       @for (relationship of ordered(); track relationship.id) {
         <li
-          class="vendor-tenants-summary__row"
+          class="vendor-tenants-summary__item"
           [attr.data-testid]="'vendor-tenant-' + relationship.id"
         >
-          <div class="vendor-tenants-summary__identity">
-            <a
-              class="vendor-tenants-summary__tenant"
-              [routerLink]="['/tenant-vendors', relationship.id]"
-            >
-              {{ tenantLabel(relationship) }}
-            </a>
+          <div class="vendor-tenants-summary__header">
+            <div class="vendor-tenants-summary__identity">
+              <a class="vendor-tenants-summary__tenant" [routerLink]="tenantLink(relationship)">
+                {{ tenantLabel(relationship) }}
+              </a>
+              <span class="vendor-tenants-summary__id">
+                {{ 'vendors.tenantVendors.associationId' | translate: { id: relationship.id } }}
+              </span>
+            </div>
             <span
               class="vendor-tenants-summary__status"
               [class]="statusTone(relationship.status)"
@@ -32,6 +34,12 @@
           </div>
 
           <dl class="vendor-tenants-summary__meta">
+            <div>
+              <dt>{{ 'vendors.tenantVendors.tenantId' | translate }}</dt>
+              <dd>
+                <bdi dir="ltr">#{{ relationship.tenant_id }}</bdi>
+              </dd>
+            </div>
             @if (commission(relationship); as percentage) {
               <div>
                 <dt>{{ 'vendors.tenantVendors.commission' | translate }}</dt>
@@ -46,11 +54,28 @@
                 <dd>{{ approvedAt | localDateTime: 'mediumDate' }}</dd>
               </div>
             }
+            @if (relationship.first_approved_at; as firstApprovedAt) {
+              <div>
+                <dt>{{ 'vendors.tenantVendors.firstApprovedAt' | translate }}</dt>
+                <dd>{{ firstApprovedAt | localDateTime: 'mediumDate' }}</dd>
+              </div>
+            }
+            <div>
+              <dt>{{ 'vendors.tenantVendors.updatedAt' | translate }}</dt>
+              <dd>{{ relationship.updated_at | localDateTime: 'mediumDate' }}</dd>
+            </div>
           </dl>
 
           @if (relationship.notes; as notes) {
             <p class="vendor-tenants-summary__notes">{{ notes }}</p>
           }
+
+          <div class="vendor-tenants-summary__actions">
+            <a [routerLink]="relationshipLink(relationship)">
+              <i class="ri-route-line" aria-hidden="true"></i>
+              <span>{{ 'vendors.tenantVendors.openWorkflow' | translate }}</span>
+            </a>
+          </div>
         </li>
       }
     </ul>

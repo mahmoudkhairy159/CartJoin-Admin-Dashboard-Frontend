@@ -325,7 +325,8 @@ function optionalDescriptionValidator(control: AbstractControl): ValidationError
   const value = typeof control.value === 'string' ? control.value.trim() : '';
   if (!value) return null;
   if (value.length < 3) return { minlength: { requiredLength: 3, actualLength: value.length } };
-  if (value.length > 5000) return { maxlength: { requiredLength: 5000, actualLength: value.length } };
+  if (value.length > 5000)
+    return { maxlength: { requiredLength: 5000, actualLength: value.length } };
   return null;
 }
 

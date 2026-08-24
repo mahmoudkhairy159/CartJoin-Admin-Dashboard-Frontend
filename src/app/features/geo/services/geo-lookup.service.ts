@@ -109,7 +109,9 @@ export class GeoLookupService {
    */
   childCounts(level: 'country' | 'state', id: number): Observable<GeoChildCounts | null> {
     const cities = this.citiesApi
-      .listRecords(level === 'country' ? { countryId: id, per_page: 1 } : { stateId: id, per_page: 1 })
+      .listRecords(
+        level === 'country' ? { countryId: id, per_page: 1 } : { stateId: id, per_page: 1 },
+      )
       .pipe(map(totalOf));
 
     if (level === 'state') {
@@ -134,7 +136,16 @@ export class GeoLookupService {
       return api.dropdown(query);
     }
 
-    const key = `${level}:${query.stateId ?? query.countryId ?? 'all'}:${this.i18n.language()}`;
+    // `per_page` belongs in the key: a caller asking for a wider page than the
+    // one already cached must not be handed the narrower answer. Resolving a
+    // stored id to its label does exactly that, and silently receiving the
+    // cached 100 rows is why a country outside them rendered as a bare id.
+    const key = [
+      level,
+      query.stateId ?? query.countryId ?? 'all',
+      query.per_page ?? 'default',
+      this.i18n.language(),
+    ].join(':');
     const cached = this.cache.get(key);
     if (cached) {
       return cached;

@@ -30,10 +30,9 @@ export interface VendorListItem {
  * The approval workflow and its own `tenant-vendors.*` permissions belong to
  * the separate Tenant-Vendors feature (vendors.md Constraint 7).
  *
- * `VendorController::showWith()` loads `['translations', 'tenantVendors']` and
- * **not** the nested `tenant`, so `tenant` is absent on this surface: the panel
- * identifies each row by `tenant_id` and links out rather than showing a name
- * the response never carries.
+ * `VendorController::showWith()` loads `['translations', 'tenantVendors.tenant']`,
+ * so the summary can show the tenant name when the relation is present. The id
+ * remains the fallback because sparse fixtures may omit it.
  *
  * `commission_percentage` is `DECIMAL` — a string end-to-end, never parsed.
  */
@@ -43,7 +42,11 @@ export interface VendorTenantRelationship {
   vendor_id: number;
   status: TenantVendorStatus;
   commission_percentage: string | null;
+  approved_by_id: number | null;
+  approved_by_type: number | null;
   approved_at: string | null;
+  first_approved_by_id: number | null;
+  first_approved_by_type: number | null;
   first_approved_at: string | null;
   notes: string | null;
   created_at: string;

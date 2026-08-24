@@ -34,7 +34,7 @@ describe('VendorTenantsSummaryComponent', () => {
     expect(all('li[data-testid^="vendor-tenant-"]')).toHaveLength(3);
   });
 
-  it('labels each row by tenant id, because showWith() never loads the nested tenant', () => {
+  it('falls back to tenant id when the nested tenant is absent', () => {
     render([relationship(1, { tenant_id: 11 })]);
 
     expect(text()).toContain('vendors.tenantVendors.tenantFallback');
@@ -47,11 +47,16 @@ describe('VendorTenantsSummaryComponent', () => {
     expect(text()).toContain('Acme Storefront');
   });
 
-  it('links out to the tenant instead of editing the approval inline', () => {
-    render([relationship(1, { tenant_id: 11 })]);
+  it('links to tenant detail and the approval workflow instead of editing inline', () => {
+    render([relationship(1, { tenant_id: 11, tenant: { id: 11, name: 'Acme Storefront' } })]);
 
-    const link = fixture.nativeElement.querySelector('a[href]') as HTMLAnchorElement;
-    expect(link.getAttribute('href')).toBe('/tenants/11');
+    const links = Array.from(
+      (fixture.nativeElement as HTMLElement).querySelectorAll('a[href]'),
+    ) as HTMLAnchorElement[];
+    expect(links.map((link) => link.getAttribute('href'))).toEqual([
+      '/tenants/11',
+      '/tenant-vendors/1',
+    ]);
     expect(fixture.nativeElement.querySelector('button')).toBeNull();
   });
 
@@ -106,7 +111,11 @@ function relationship(
     vendor_id: 7,
     status: TenantVendorStatus.APPROVED,
     commission_percentage: '10.00',
+    approved_by_id: 1,
+    approved_by_type: 1,
     approved_at: '2026-08-01T09:12:44+00:00',
+    first_approved_by_id: 1,
+    first_approved_by_type: 1,
     first_approved_at: '2026-07-01T09:12:44+00:00',
     notes: null,
     created_at: '2026-07-01T09:12:44+00:00',

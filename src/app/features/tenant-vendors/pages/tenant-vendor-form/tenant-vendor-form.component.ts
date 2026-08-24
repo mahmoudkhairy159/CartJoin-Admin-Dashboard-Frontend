@@ -12,7 +12,7 @@ import { MatButtonModule } from '@angular/material/button';
 import { MatCardModule } from '@angular/material/card';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
-import { Router } from '@angular/router';
+import { ActivatedRoute, Router } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
 
 import { CanLeaveWithUnsavedChanges } from '@core/guards/unsaved-changes.guard';
@@ -25,6 +25,7 @@ import { createAsyncFormSubmit } from '@shared/forms/async-form-submit';
 import { fieldError } from '@shared/forms/form-errors';
 import { focusFirstInvalidControl } from '@shared/forms/focus-first-invalid';
 import { formWriteOptions } from '@shared/forms/form-write-options';
+import { positiveIntegerQueryValue } from '@shared/utils/list-query';
 import { PageStatus } from '@shared/utils/page-status';
 import { TenantVendorsApiService } from '../../services/tenant-vendors-api.service';
 
@@ -49,6 +50,7 @@ export class TenantVendorFormComponent implements CanLeaveWithUnsavedChanges {
   private readonly tenantVendorsApi = inject(TenantVendorsApiService);
   private readonly tenantsApi = inject(TenantsApiService);
   private readonly vendorsApi = inject(VendorsApiService);
+  private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
   private readonly toast = inject(ToastService);
   private readonly destroyRef = inject(DestroyRef);
@@ -69,6 +71,19 @@ export class TenantVendorFormComponent implements CanLeaveWithUnsavedChanges {
     commission_percentage: ['', [commissionValidator]],
     notes: ['', [Validators.maxLength(5000)]],
   });
+
+  constructor() {
+    const tenantId =
+      positiveIntegerQueryValue(this.route.snapshot.queryParamMap.get('tenantId')) ?? null;
+    if (!tenantId) {
+      return;
+    }
+
+    this.form.controls.tenant_id.setValue(tenantId);
+    if (this.route.snapshot.queryParamMap.get('lockTenant') === '1') {
+      this.form.controls.tenant_id.disable({ emitEvent: false });
+    }
+  }
 
   hasUnsavedChanges(): boolean {
     return this.form.dirty;
@@ -114,7 +129,9 @@ export class TenantVendorFormComponent implements CanLeaveWithUnsavedChanges {
   }
 
   backToList(): void {
-    void this.router.navigate(['/tenant-vendors']);
+    void this.router.navigate(['/tenant-vendors'], {
+      queryParams: { tenantId: this.form.getRawValue().tenant_id },
+    });
   }
 }
 

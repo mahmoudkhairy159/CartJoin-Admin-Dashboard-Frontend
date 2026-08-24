@@ -7,6 +7,7 @@ import { CrudApiService } from '@core/api/crud-api.service';
 import { QueryParamValue, toQueryParams } from '@core/api/query-params.util';
 import { isFormData, toRequestBody } from '@core/api/request-body.util';
 import { Paginated } from '@core/models/paginated.model';
+import { DropdownOption } from '@domain/models/dropdown-option.model';
 import { TenantOwnersPayload } from '@domain/models/tenant-admin.model';
 import { Tenant, TenantListItem } from '@domain/models/tenant.model';
 import { UpdateWorkingHoursPayload } from '@domain/models/working-hours.model';
@@ -38,6 +39,15 @@ export class TenantsApiService extends CrudApiService<Tenant, number, TenantList
   override list(query: TenantListQuery = {}): Observable<Paginated<TenantListItem> | undefined> {
     return this.api.get<Paginated<TenantListItem>>(this.resourcePath, {
       params: toQueryParams(toTenantQueryRecord(query)),
+    });
+  }
+
+  listApprovedForVendorDropdown(
+    vendorId: number,
+    search?: string,
+  ): Observable<Paginated<DropdownOption> | undefined> {
+    return this.api.get<Paginated<DropdownOption>>(`${this.resourcePath}/list-dropdown`, {
+      params: toQueryParams({ search, per_page: 100, vendorId }),
     });
   }
 

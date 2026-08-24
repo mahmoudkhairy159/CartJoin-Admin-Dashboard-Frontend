@@ -17,12 +17,14 @@ import {
 describe('VendorPayoutAccountDialogComponent', () => {
   let fixture: ComponentFixture<VendorPayoutAccountDialogComponent>;
   let accountsApi: { create: ReturnType<typeof vi.fn>; update: ReturnType<typeof vi.fn> };
+  let tenantsApi: { listApprovedForVendorDropdown: ReturnType<typeof vi.fn> };
   let dialogRef: { close: ReturnType<typeof vi.fn> };
   let toast: { success: ReturnType<typeof vi.fn>; error: ReturnType<typeof vi.fn> };
   let data: VendorPayoutAccountDialogData;
 
   beforeEach(() => {
     accountsApi = { create: vi.fn(() => of(undefined)), update: vi.fn(() => of(undefined)) };
+    tenantsApi = { listApprovedForVendorDropdown: vi.fn(() => of(undefined)) };
     dialogRef = { close: vi.fn() };
     toast = { success: vi.fn(), error: vi.fn() };
     data = { vendorId: 7, vendorName: 'Acme', account: null };
@@ -36,7 +38,7 @@ describe('VendorPayoutAccountDialogComponent', () => {
           provideNoopAnimations(),
           provideTranslateStub(),
           { provide: VendorPayoutAccountsApiService, useValue: accountsApi },
-          { provide: TenantsApiService, useValue: { listDropdown: () => of(undefined) } },
+          { provide: TenantsApiService, useValue: tenantsApi },
           { provide: MatDialogRef, useValue: dialogRef },
           { provide: ToastService, useValue: toast },
           { provide: MAT_DIALOG_DATA, useValue: data },
@@ -79,6 +81,14 @@ describe('VendorPayoutAccountDialogComponent', () => {
       expect.anything(),
     );
     expect(dialogRef.close).toHaveBeenCalledWith(true);
+  });
+
+  it('loads only approved tenants for the fixed vendor in the tenant picker', async () => {
+    await create();
+
+    fixture.componentInstance.tenantSource({ search: 'central', per_page: 100 }).subscribe();
+
+    expect(tenantsApi.listApprovedForVendorDropdown).toHaveBeenCalledWith(7, 'central');
   });
 
   it('trims the provider and reference before sending them', async () => {

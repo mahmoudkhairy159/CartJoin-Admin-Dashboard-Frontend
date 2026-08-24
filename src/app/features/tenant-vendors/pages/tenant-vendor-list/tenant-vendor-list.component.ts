@@ -6,6 +6,7 @@ import {
   Signal,
   computed,
   inject,
+  input,
 } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
 import { MatMenuModule } from '@angular/material/menu';
@@ -86,6 +87,14 @@ export class TenantVendorListComponent implements OnInit {
   private readonly session = inject(SessionStore);
 
   private list!: ListPageController<TenantVendorListItem, TenantVendorFilters>;
+  readonly scopedTenantId = input<number | null>(null);
+  readonly scopedTenantName = input<string | null>(null);
+  readonly isScoped = computed(() => this.scopedTenantId() !== null);
+  readonly scopeQueryParams = computed(() => {
+    const tenantId = this.scopedTenantId();
+    return tenantId ? { tenantId } : null;
+  });
+
   readonly showPermission = TENANT_VENDOR_PERMISSIONS.show;
   readonly createPermission = TENANT_VENDOR_PERMISSIONS.create;
   readonly sortableColumns = TENANT_VENDOR_SORTABLE_COLUMNS;
@@ -96,37 +105,47 @@ export class TenantVendorListComponent implements OnInit {
   get sortState() { return this.list.sortState; }
   get filterQuery(): Signal<FilterBarQuery> { return this.list.filterQuery; }
   readonly isFiltered = computed(() => this.list.isFiltered());
+  readonly selectedTenantName = computed(() => this.scopedTenantName() ?? null);
   readonly emptyActionLabel = computed(() =>
     this.permissions.has(this.session.admin()?.role, this.createPermission)
       ? this.i18n.instant('tenantVendors.actions.create')
       : null,
   );
   readonly statusLabels = translatedComputed(() => tenantVendorStatusLabels(this.i18n));
-  readonly columns = translatedComputed(() => tenantVendorColumns(this.i18n));
-  readonly filters = translatedComputed<readonly FilterDefinition[]>(() => [
-    {
-      key: 'status',
-      label: this.i18n.instant('tenantVendors.filters.status'),
-      options: [
-        { label: this.i18n.instant('tenantVendors.status.pending'), value: TenantVendorStatus.PENDING },
-        { label: this.i18n.instant('tenantVendors.status.approved'), value: TenantVendorStatus.APPROVED },
-        { label: this.i18n.instant('tenantVendors.status.suspended'), value: TenantVendorStatus.SUSPENDED },
-        { label: this.i18n.instant('tenantVendors.status.rejected'), value: TenantVendorStatus.REJECTED },
-      ],
-    },
-    {
-      kind: 'entity',
-      key: 'tenantId',
-      label: this.i18n.instant('tenantVendors.filters.tenant'),
-      source: (query) => this.tenantsApi.listDropdown(query.search),
-    },
-    {
-      kind: 'entity',
-      key: 'vendorId',
-      label: this.i18n.instant('tenantVendors.filters.vendor'),
-      source: (query) => this.vendorsApi.listDropdown(query.search),
-    },
-  ]);
+  readonly columns = translatedComputed(() =>
+    tenantVendorColumns(this.i18n, { includeTenant: !this.isScoped() }),
+  );
+  readonly filters = translatedComputed<readonly FilterDefinition[]>(() => {
+    const filters: FilterDefinition[] = [
+      {
+        key: 'status',
+        label: this.i18n.instant('tenantVendors.filters.status'),
+        options: [
+          { label: this.i18n.instant('tenantVendors.status.pending'), value: TenantVendorStatus.PENDING },
+          { label: this.i18n.instant('tenantVendors.status.approved'), value: TenantVendorStatus.APPROVED },
+          { label: this.i18n.instant('tenantVendors.status.suspended'), value: TenantVendorStatus.SUSPENDED },
+          { label: this.i18n.instant('tenantVendors.status.rejected'), value: TenantVendorStatus.REJECTED },
+        ],
+      },
+      {
+        kind: 'entity',
+        key: 'vendorId',
+        label: this.i18n.instant('tenantVendors.filters.vendor'),
+        source: (query) => this.vendorsApi.listDropdown(query.search),
+      },
+    ];
+
+    if (!this.isScoped()) {
+      filters.splice(1, 0, {
+        kind: 'entity',
+        key: 'tenantId',
+        label: this.i18n.instant('tenantVendors.filters.tenant'),
+        source: (query) => this.tenantsApi.listDropdown(query.search),
+      });
+    }
+
+    return filters;
+  });
   readonly sortDefinition = translatedComputed<FilterBarSortDefinition>(() => ({
     fieldLabel: this.i18n.instant('tenantVendors.list.sort.field'),
     directionLabel: this.i18n.instant('tenantVendors.list.sort.direction'),
@@ -144,7 +163,10 @@ export class TenantVendorListComponent implements OnInit {
     this.list = new ListPageController<TenantVendorListItem, TenantVendorFilters>(
       {
         filters: TENANT_VENDOR_FILTER_SPEC,
-        fetch: (query) => this.tenantVendorsApi.list(query as TenantVendorListQuery),
+        fetch: (query) => {
+          const tenantId = this.scopedTenantId() ?? query.tenantId;
+          return this.tenantVendorsApi.list({ ...query, tenantId } as TenantVendorListQuery);
+        },
       },
       { route: this.route, router: this.router, destroyRef: this.destroyRef },
     );
@@ -171,6 +193,9 @@ export class TenantVendorListComponent implements OnInit {
   }
 
   goToCreate(): void {
-    void this.router.navigate(['/tenant-vendors/new']);
+    const tenantId = this.scopedTenantId() ?? this.query().tenantId ?? null;
+    void this.router.navigate(['/tenant-vendors/new'], {
+      queryParams: { tenantId, lockTenant: this.isScoped() ? 1 : null },
+    });
   }
 }

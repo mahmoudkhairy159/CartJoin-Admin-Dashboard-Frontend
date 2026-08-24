@@ -20,10 +20,7 @@ describe('vendorRoleLabel', () => {
 
   it('falls back to id and access level when name is missing', () => {
     expect(
-      vendorRoleLabel(
-        { id: 4, name: '', permission_type: VendorRolePermissionType.CUSTOM },
-        i18n,
-      ),
+      vendorRoleLabel({ id: 4, name: '', permission_type: VendorRolePermissionType.CUSTOM }, i18n),
     ).toBe(
       'vendorAdmins.role.label({"id":4,"permissionType":"vendorAdmins.role.permissionType.CUSTOM"})',
     );

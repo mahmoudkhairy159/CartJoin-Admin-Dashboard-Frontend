@@ -39,6 +39,8 @@ import { TAX_PERMISSIONS } from '@features/taxes/taxes.permissions';
 import { TENANT_ADMIN_FILTER_SPEC } from '@features/tenant-admins/models/tenant-admin-filters.model';
 import { TENANT_BRANCH_FILTER_SPEC } from '@features/tenant-branches/models/tenant-branch-filters.model';
 import { TENANT_ROLE_FILTER_SPEC } from '@features/tenant-roles/models/tenant-role-filters.model';
+import { TENANT_VENDOR_FILTER_SPEC } from '@features/tenant-vendors/models/tenant-vendor-filters.model';
+import { TENANT_VENDOR_PERMISSIONS } from '@features/tenant-vendors/tenant-vendors.permissions';
 import { TENANT_BRANCH_PERMISSIONS } from '../../../tenant-branches/tenant-branches.permissions';
 import { TENANT_PERMISSIONS } from '../../tenants.permissions';
 import { createTenantActions } from '../../tenant-actions';
@@ -50,6 +52,7 @@ import { TENANT_ADMIN_PERMISSIONS } from '@features/tenant-admins/tenant-admins.
 import { TenantRolesTabComponent } from './tabs/tenant-roles-tab/tenant-roles-tab.component';
 import { TENANT_ROLE_PERMISSIONS } from '@features/tenant-roles/tenant-roles.permissions';
 import { TenantTaxesTabComponent } from './tabs/tenant-taxes-tab/tenant-taxes-tab.component';
+import { TenantVendorsTabComponent } from './tabs/tenant-vendors-tab/tenant-vendors-tab.component';
 import { numericRouteId } from '@shared/utils/route-params';
 import { PageStatus } from '@shared/utils/page-status';
 
@@ -76,6 +79,7 @@ import { PageStatus } from '@shared/utils/page-status';
     TenantAdminsTabComponent,
     TenantRolesTabComponent,
     TenantTaxesTabComponent,
+    TenantVendorsTabComponent,
   ],
   templateUrl: './tenant-detail.component.html',
 })
@@ -135,12 +139,19 @@ export class TenantDetailComponent {
       icon: 'ri-percent-line',
       permission: TAX_PERMISSIONS.show,
     },
+    {
+      id: 'tenant-vendors',
+      labelKey: 'tenantVendors.tab.title',
+      icon: 'ri-store-3-line',
+      permission: TENANT_VENDOR_PERMISSIONS.show,
+    },
   ];
   readonly embeddedListFilterSpecs = [
     TENANT_BRANCH_FILTER_SPEC,
     TENANT_ADMIN_FILTER_SPEC,
     TENANT_ROLE_FILTER_SPEC,
     TAX_FILTER_SPEC,
+    TENANT_VENDOR_FILTER_SPEC,
   ];
 
   constructor() {

@@ -120,6 +120,8 @@ describe('VendorDetailComponent', () => {
 
     expect(fixture.nativeElement.querySelector('app-vendor-tenants-summary')).not.toBeNull();
     expect(text()).toContain('vendors.tenantVendors.title');
+    expect(text()).toContain('Central Market');
+    expect(text()).toContain('vendors.tenantVendors.openWorkflow');
   });
 
   it('mounts the vendor-admins tab with this vendor fixed', () => {
@@ -211,11 +213,16 @@ function vendorDetail(): Vendor {
         vendor_id: 7,
         status: TenantVendorStatus.APPROVED,
         commission_percentage: '10.00',
+        approved_by_id: 1,
+        approved_by_type: 1,
         approved_at: '2026-08-01T09:12:44+00:00',
+        first_approved_by_id: 1,
+        first_approved_by_type: 1,
         first_approved_at: '2026-07-01T09:12:44+00:00',
-        notes: null,
+        notes: 'Reviewed and approved.',
         created_at: '2026-07-01T09:12:44+00:00',
         updated_at: '2026-08-01T09:12:44+00:00',
+        tenant: { id: 11, name: 'Central Market' },
       },
     ],
   };

@@ -213,9 +213,7 @@ export class VendorRoleListComponent implements OnInit {
       {
         title: 'vendorRoles.delete.title',
         body: hasCount ? 'vendorRoles.delete.prompt' : 'vendorRoles.delete.promptWithoutCount',
-        bodyParams: hasCount
-          ? { name: role.name, count: role.admins_count }
-          : { name: role.name },
+        bodyParams: hasCount ? { name: role.name, count: role.admins_count } : { name: role.name },
         confirmLabel: 'vendorRoles.actions.delete',
         destructive: true,
       },

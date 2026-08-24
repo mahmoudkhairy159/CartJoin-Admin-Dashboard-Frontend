@@ -15,10 +15,7 @@ import {
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ControlValueAccessor, NgControl } from '@angular/forms';
-import {
-  MatAutocompleteModule,
-  MatAutocompleteTrigger,
-} from '@angular/material/autocomplete';
+import { MatAutocompleteModule, MatAutocompleteTrigger } from '@angular/material/autocomplete';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
@@ -40,7 +37,6 @@ export type EntitySelectSource = (
 
 let nextEntitySelectId = 0;
 
-/** Sentinel: `null` and `undefined` are both legitimate reload-token values. */
 /** First attempt when turning a stored id into a label. */
 const RESOLVE_PAGE_SIZE = 100;
 
@@ -51,6 +47,7 @@ const RESOLVE_PAGE_SIZE = 100;
  */
 const RESOLVE_MAX_PAGE_SIZE = 1000;
 
+/** Sentinel: `null` and `undefined` are both legitimate reload-token values. */
 const UNSET_RELOAD_TOKEN = Symbol('entity-select.reloadToken.unset');
 
 /**
@@ -209,6 +206,14 @@ export class EntitySelectComponent implements ControlValueAccessor, OnInit {
   private readonly autocompleteTrigger = viewChild.required(MatAutocompleteTrigger);
   private searchTimer: ReturnType<typeof setTimeout> | null = null;
   private requestSubscription: Subscription | null = null;
+  /**
+   * Kept apart from `requestSubscription`: the option-list load and the
+   * resolve-a-stored-id-to-its-label fetch race on mount, and sharing one
+   * handle let whichever started second cancel the other. When the resolve
+   * lost that race its `#id` fallback never ran either, so a picker holding an
+   * unresolvable id rendered blank instead of showing anything at all.
+   */
+  private resolveSubscription: Subscription | null = null;
   /** Removes the capture-phase outside listener attached while the panel is open. */
   private detachOutsideClose: (() => void) | null = null;
   private initialized = false;
@@ -432,7 +437,9 @@ export class EntitySelectComponent implements ControlValueAccessor, OnInit {
       return;
     }
 
-    const input = this.host.nativeElement.querySelector(`#${this.inputId}`) as HTMLInputElement | null;
+    const input = this.host.nativeElement.querySelector(
+      `#${this.inputId}`,
+    ) as HTMLInputElement | null;
     input?.focus();
     trigger.openPanel();
   }
@@ -485,9 +492,9 @@ export class EntitySelectComponent implements ControlValueAccessor, OnInit {
    * over a large entity list can never pull the whole table down.
    */
   private resolveSelectedLabel(id: number): void {
-    this.requestSubscription?.unsubscribe();
+    this.resolveSubscription?.unsubscribe();
     this.loading.set(true);
-    this.requestSubscription = this.source()({ per_page: RESOLVE_PAGE_SIZE })
+    this.resolveSubscription = this.source()({ per_page: RESOLVE_PAGE_SIZE })
       .pipe(
         switchMap((page) => {
           const items = page?.items ?? [];

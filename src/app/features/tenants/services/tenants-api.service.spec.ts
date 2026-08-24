@@ -85,6 +85,23 @@ describe('TenantsApiService', () => {
     });
   });
 
+  it('loads the tenant dropdown scoped to approved tenant-vendors for a vendor', () => {
+    service.listApprovedForVendorDropdown(7, 'acme').subscribe();
+
+    const request = http.expectOne(
+      apiUrl('/tenants/list-dropdown?search=acme&per_page=100&vendorId=7'),
+    );
+    expect(request.request.method).toBe('GET');
+    request.flush({
+      success: true,
+      statusCode: 200,
+      data: {
+        data: [{ id: 7, name: 'Acme Storefront', image_url: null }],
+        pagination: pagination(1, 100),
+      },
+    });
+  });
+
   it('shows a tenant by id from the full detail route', () => {
     service.show(7).subscribe();
 

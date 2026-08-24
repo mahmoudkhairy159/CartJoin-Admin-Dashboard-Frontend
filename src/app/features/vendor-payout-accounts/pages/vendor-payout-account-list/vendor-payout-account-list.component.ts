@@ -140,8 +140,9 @@ export class VendorPayoutAccountListComponent implements OnInit {
       query.tenantId !== undefined
     );
   });
-  /** Feeds the tenant filter; `vendorId` is fixed by the tab, so it is absent. */
-  readonly tenantSource: EntitySelectSource = (query) => this.tenantsApi.listDropdown(query.search);
+  /** Feeds the tenant filter with tenants approved for this fixed vendor only. */
+  readonly tenantSource: EntitySelectSource = (query) =>
+    this.tenantsApi.listApprovedForVendorDropdown(this.vendorId(), query.search);
   readonly verifiedLabels = translatedComputed(() => vendorPayoutAccountVerifiedLabels(this.i18n));
   readonly columns = translatedComputed(() => vendorPayoutAccountColumns(this.i18n));
   readonly filters = translatedComputed<readonly FilterDefinition[]>(() => [

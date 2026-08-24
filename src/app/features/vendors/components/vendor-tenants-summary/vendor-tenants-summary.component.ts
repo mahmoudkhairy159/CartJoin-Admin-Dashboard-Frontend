@@ -12,16 +12,16 @@ import { LocalDateTimePipe } from '@shared/pipes/local-date-time.pipe';
 
 /**
  * Read-only roster of the tenants a vendor is approved onto, from the
- * `tenant_vendors` rows `VendorController::showWith()` eager-loads.
+ * `tenant_vendors` rows `VendorController::showWith()` eager-loads with tenant
+ * names for a compact marketplace roster.
  *
  * Deliberately not editable: the approval state machine (approve / suspend /
  * reject / pending / commission) lives on `/tenant-vendors` behind its own
  * `tenant-vendors.*` permissions, so each row links out instead of mutating
  * here (vendors.md Constraint 7).
  *
- * `showWith()` loads `tenantVendors` **without** the nested `tenant`, so no
- * tenant name is available on this payload — rows are labelled by id and link
- * to the tenant's own detail screen.
+ * Mutations remain on the Tenant-Vendors feature; this panel is a high-signal
+ * read surface with links to both the association workflow and tenant detail.
  */
 @Component({
   selector: 'app-vendor-tenants-summary',
@@ -64,6 +64,14 @@ export class VendorTenantsSummaryComponent {
       relationship.tenant?.name ??
       this.i18n.instant('vendors.tenantVendors.tenantFallback', { id: relationship.tenant_id })
     );
+  }
+
+  tenantLink(relationship: VendorTenantRelationship): readonly unknown[] {
+    return ['/tenants', relationship.tenant?.id ?? relationship.tenant_id];
+  }
+
+  relationshipLink(relationship: VendorTenantRelationship): readonly unknown[] {
+    return ['/tenant-vendors', relationship.id];
   }
 
   /**

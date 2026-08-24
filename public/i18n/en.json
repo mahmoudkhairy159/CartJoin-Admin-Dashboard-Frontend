@@ -2381,9 +2381,14 @@
       "overview": "Overview"
     },
     "tenantVendors": {
-      "title": "Approved tenants",
+      "title": "Tenant marketplaces",
       "commission": "Commission",
       "approvedAt": "Approved",
+      "firstApprovedAt": "First approved",
+      "updatedAt": "Updated",
+      "tenantId": "Tenant ID",
+      "associationId": "Association #{{id}}",
+      "openWorkflow": "Open workflow",
       "tenantFallback": "Tenant #{{id}}",
       "readOnlyHint": "Approvals are managed from the Tenant-Vendors screen.",
       "empty": {
@@ -2772,6 +2777,9 @@
   },
   "tenantVendors": {
     "title": "Tenant vendors",
+    "tab": {
+      "title": "Tenant vendors"
+    },
     "actions": {
       "approve": "Approve",
       "backToList": "Back to tenant vendors",
@@ -2796,6 +2804,7 @@
     },
     "list": {
       "title": "Tenant vendors",
+      "selectedTenant": "Vendors for {{tenant}}",
       "actions": "Association actions",
       "actionsFor": "Actions for association #{{id}}",
       "columns": {

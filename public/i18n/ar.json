@@ -2381,9 +2381,14 @@
       "overview": "نظرة عامة"
     },
     "tenantVendors": {
-      "title": "المستأجرون المعتمدون",
+      "title": "أسواق المستأجرين",
       "commission": "العمولة",
       "approvedAt": "تاريخ الاعتماد",
+      "firstApprovedAt": "أول اعتماد",
+      "updatedAt": "آخر تحديث",
+      "tenantId": "معرف المستأجر",
+      "associationId": "الربط #{{id}}",
+      "openWorkflow": "فتح سير العمل",
       "tenantFallback": "المستأجر رقم {{id}}",
       "readOnlyHint": "تُدار الاعتمادات من شاشة مستأجري البائعين.",
       "empty": {
@@ -2772,6 +2777,9 @@
   },
   "tenantVendors": {
     "title": "بائعو المستأجرين",
+    "tab": {
+      "title": "بائعو المستأجر"
+    },
     "actions": {
       "approve": "اعتماد",
       "backToList": "العودة إلى بائعي المستأجرين",
@@ -2796,6 +2804,7 @@
     },
     "list": {
       "title": "بائعو المستأجرين",
+      "selectedTenant": "البائعون لدى {{tenant}}",
       "actions": "إجراءات الربط",
       "actionsFor": "إجراءات الربط #{{id}}",
       "columns": {

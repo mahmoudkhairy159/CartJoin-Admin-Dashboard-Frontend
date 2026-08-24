@@ -160,6 +160,21 @@ describe('TenantDetailComponent', () => {
     ).toContain('taxes');
   });
 
+  it('shows Tenant vendors only with tenant-vendors.show and keeps it inside tenant detail', () => {
+    TestBed.inject(SessionStore).setAdmin(
+      adminWithPermissions([...TENANT_PERMISSIONS, TENANT_VENDORS_SHOW]),
+    );
+    fixture = TestBed.createComponent(TenantDetailComponent);
+    fixture.detectChanges();
+
+    expect(text()).toContain('tenantVendors.tab.title');
+    expect(
+      detailTabs()
+        .visibleTabs()
+        .map((tab) => tab.id),
+    ).toContain('tenant-vendors');
+  });
+
   it('restores a permitted deep-linked tab by id using the permission-filtered index', () => {
     TestBed.inject(SessionStore).setAdmin(
       adminWithPermissions([...TENANT_PERMISSIONS, TENANT_ROLES_SHOW]),
@@ -237,6 +252,8 @@ describe('TenantDetailComponent', () => {
         isActive: null,
         blocked: null,
         deletedByUser: null,
+        status: null,
+        vendorId: null,
         tab: 'admins',
       },
       queryParamsHandling: 'merge',
@@ -486,6 +503,7 @@ const BRANCHES_SHOW = 'tenant-branches.show' satisfies PermissionKey;
 const TENANT_ADMINS_SHOW = 'tenant-admins.show' satisfies PermissionKey;
 const TENANT_ROLES_SHOW = 'tenant-roles.show' satisfies PermissionKey;
 const TAXES_SHOW = 'taxes.show' satisfies PermissionKey;
+const TENANT_VENDORS_SHOW = 'tenant-vendors.show' satisfies PermissionKey;
 const TENANT_PERMISSIONS = [
   TENANTS_SHOW_PERMISSION,
   TENANTS_UPDATE_PERMISSION,

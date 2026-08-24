@@ -10,7 +10,11 @@ import { Paginated } from '@core/models/paginated.model';
 import { DropdownOption } from '@domain/models/dropdown-option.model';
 import { setControlApiError } from '@shared/forms/form-errors';
 import { provideTranslateStub } from '../../../../testing/translate.stub';
-import { EntitySelectComponent, EntitySelectQuery, EntitySelectSource } from './entity-select.component';
+import {
+  EntitySelectComponent,
+  EntitySelectQuery,
+  EntitySelectSource,
+} from './entity-select.component';
 
 @Component({
   standalone: true,
@@ -33,9 +37,9 @@ class EntitySelectHostComponent {
    * without rebinding `[source]` — the bound wrapper stays referentially
    * stable, and the component reads through it on every fetch.
    */
-  sourceImpl: EntitySelectSource = (query: EntitySelectQuery): Observable<
-    Paginated<DropdownOption> | undefined
-  > => {
+  sourceImpl: EntitySelectSource = (
+    query: EntitySelectQuery,
+  ): Observable<Paginated<DropdownOption> | undefined> => {
     this.requests.push(query);
     return of({
       items: [{ id: 3, name: query.search ? 'Operations' : 'Catalog Manager' }],
@@ -205,6 +209,83 @@ describe('EntitySelectComponent', () => {
       expect(received).toEqual([{ id: 9, name: 'Globex Market' }]);
     });
 
+    it('widens the request once when a stored id sits past the first page', () => {
+      // Regression: a country picker holding Egypt (id 65) against a ~250-row
+      // table rendered a bare `#65`, because the id was simply not in the
+      // first hundred rows and the component gave up after one request.
+      const seen: EntitySelectQuery[] = [];
+      host.sourceImpl = (query) => {
+        seen.push(query);
+        const found = query.per_page > 100;
+        return of({
+          items: found ? [{ id: 65, name: 'Egypt' }] : [{ id: 3, name: 'Catalog Manager' }],
+          pagination: {
+            total: 250,
+            per_page: query.per_page,
+            current_page: 1,
+            last_page: found ? 1 : 3,
+            from: 1,
+            to: 1,
+          },
+        });
+      };
+
+      entitySelect().writeValue(65);
+      fixture.detectChanges();
+
+      expect(seen.map((query) => query.per_page)).toEqual([100, 250]);
+      expect(inputValue()).toBe('Egypt');
+    });
+
+    it('stops at one widened attempt and shows the raw id when it still misses', () => {
+      const seen: EntitySelectQuery[] = [];
+      host.sourceImpl = (query) => {
+        seen.push(query);
+        return of({
+          items: [{ id: 3, name: 'Catalog Manager' }],
+          pagination: {
+            total: 250,
+            per_page: query.per_page,
+            current_page: 1,
+            last_page: 3,
+            from: 1,
+            to: 1,
+          },
+        });
+      };
+
+      entitySelect().writeValue(99999);
+      fixture.detectChanges();
+
+      // Two calls, never a third — an unresolvable id must not loop.
+      expect(seen).toHaveLength(2);
+      expect(inputValue()).toBe('#99999');
+    });
+
+    it('does not widen when the first page already covers the whole table', () => {
+      const seen: EntitySelectQuery[] = [];
+      host.sourceImpl = (query) => {
+        seen.push(query);
+        return of({
+          items: [{ id: 3, name: 'Catalog Manager' }],
+          pagination: {
+            total: 4,
+            per_page: query.per_page,
+            current_page: 1,
+            last_page: 1,
+            from: 1,
+            to: 4,
+          },
+        });
+      };
+
+      entitySelect().writeValue(77);
+      fixture.detectChanges();
+
+      expect(seen).toHaveLength(1);
+      expect(inputValue()).toBe('#77');
+    });
+
     it('emits null when a set value is cleared', () => {
       const received: (DropdownOption | null)[] = [];
       entitySelect().selectedOptionChange.subscribe((option) => received.push(option));
@@ -238,6 +319,11 @@ describe('EntitySelectComponent', () => {
 
   function entitySelect(): EntitySelectComponent {
     return fixture.debugElement.query(By.directive(EntitySelectComponent)).componentInstance;
+  }
+
+  /** The resolved label lands in the input value, not in rendered text. */
+  function inputValue(): string {
+    return (fixture.nativeElement.querySelector('input[matInput]') as HTMLInputElement).value;
   }
 
   function autocompleteTrigger(): MatAutocompleteTrigger {

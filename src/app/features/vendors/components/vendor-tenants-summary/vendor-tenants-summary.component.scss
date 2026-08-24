@@ -1,21 +1,24 @@
-.vendor-tenants-summary__list {
+.vendor-tenants-summary__grid {
   margin: 0;
   padding: 0;
   list-style: none;
+  display: grid;
+  gap: 12px;
 }
 
-.vendor-tenants-summary__row {
-  padding-block: 12px;
-  border-block-end: 1px solid #f7faff;
+.vendor-tenants-summary__item {
+  padding: 14px;
+  border: 1px solid #f7faff;
+  border-radius: 8px;
+  background: #fcfdff;
+}
 
-  &:first-child {
-    padding-block-start: 0;
-  }
-
-  &:last-child {
-    padding-block-end: 0;
-    border-block-end: none;
-  }
+.vendor-tenants-summary__header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
 }
 
 .vendor-tenants-summary__identity {
@@ -23,6 +26,11 @@
   flex-wrap: wrap;
   align-items: center;
   gap: 8px;
+}
+
+.vendor-tenants-summary__id {
+  color: var(--paragraphColor);
+  font-size: 12px;
 }
 
 .vendor-tenants-summary__tenant {
@@ -93,10 +101,36 @@
 }
 
 .vendor-tenants-summary__notes {
-  margin: 6px 0 0;
+  margin: 10px 0 0;
+  padding: 9px 11px;
+  border-radius: 6px;
+  background: #f7faff;
   color: var(--paragraphColor);
   font-size: 12.5px;
+  line-height: 1.6;
   overflow-wrap: anywhere;
+}
+
+.vendor-tenants-summary__actions {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 12px;
+
+  a {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    color: var(--heraBlueColor);
+    font-size: 12.5px;
+    font-weight: 600;
+    text-decoration: none;
+    transition: var(--transition);
+
+    &:hover,
+    &:focus-visible {
+      text-decoration: underline;
+    }
+  }
 }
 
 .vendor-tenants-summary__hint {
@@ -106,8 +140,9 @@
 }
 
 :host-context(body.dark-theme) {
-  .vendor-tenants-summary__row {
-    border-block-end-color: #1f2226;
+  .vendor-tenants-summary__item {
+    border-color: #1f2226;
+    background: #17191c;
   }
 
   .vendor-tenants-summary__tenant {
@@ -120,7 +155,12 @@
 
   .vendor-tenants-summary__meta dt,
   .vendor-tenants-summary__notes,
+  .vendor-tenants-summary__id,
   .vendor-tenants-summary__hint {
     color: #828690;
+  }
+
+  .vendor-tenants-summary__notes {
+    background: #1f2226;
   }
 }

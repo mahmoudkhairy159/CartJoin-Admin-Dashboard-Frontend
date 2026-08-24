@@ -18,14 +18,18 @@ export function tenantVendorStatusLabels(
 
 export function tenantVendorColumns(
   i18n: I18nService,
+  options: { includeTenant?: boolean } = {},
 ): readonly DataTableColumn<TenantVendorListItem>[] {
+  const includeTenant = options.includeTenant ?? true;
   return [
     { key: 'id', header: i18n.instant('tenantVendors.list.columns.id'), align: 'end' },
-    {
-      key: 'tenant',
-      header: i18n.instant('tenantVendors.list.columns.tenant'),
-      cell: (row) => row.tenant?.name ?? `#${row.tenant_id}`,
-    },
+    ...(includeTenant
+      ? [{
+          key: 'tenant',
+          header: i18n.instant('tenantVendors.list.columns.tenant'),
+          cell: (row) => row.tenant?.name ?? `#${row.tenant_id}`,
+        } satisfies DataTableColumn<TenantVendorListItem>]
+      : []),
     {
       key: 'vendor',
       header: i18n.instant('tenantVendors.list.columns.vendor'),

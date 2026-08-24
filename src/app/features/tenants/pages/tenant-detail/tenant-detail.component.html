@@ -246,6 +246,14 @@
           <app-tenant-taxes-tab [tenantId]="currentTenant.id" />
         </div>
       </ng-template>
+      <ng-template appDetailTabContent="tenant-vendors">
+        <div class="app-detail-tabs__panel">
+          <app-tenant-vendors-tab
+            [tenantId]="currentTenant.id"
+            [tenantName]="currentTenant.name"
+          />
+        </div>
+      </ng-template>
     </app-detail-tabs>
   }
 </app-detail-page>
