@@ -90,6 +90,7 @@ export class VendorDocumentDialogComponent {
   readonly formError = this.submitState.formError;
   readonly file = signal<File | null>(null);
   readonly fileError = signal<string | null>(null);
+  readonly dragging = signal(false);
   readonly maxFileBytes = VENDOR_DOCUMENT_FILE_MAX_BYTES;
   readonly isEdit = computed(() => !!this.data.document);
   readonly titleKey = computed(() =>
@@ -97,7 +98,6 @@ export class VendorDocumentDialogComponent {
   );
   /** On edit the stored file stands in for a fresh pick, so none is required. */
   readonly fileRequired = computed(() => !this.isEdit());
-  readonly fileName = computed(() => this.file()?.name ?? null);
 
   readonly documentTypes = translatedComputed<
     readonly { value: VendorDocumentType; label: string }[]
@@ -156,20 +156,50 @@ export class VendorDocumentDialogComponent {
 
   onFileSelected(event: Event): void {
     const input = event.target as HTMLInputElement;
-    const selected = input.files?.[0] ?? null;
+    this.selectFile(input.files?.[0] ?? null);
+    // Allow re-picking the same file after clear.
+    input.value = '';
+  }
+
+  onDragOver(event: DragEvent): void {
+    event.preventDefault();
+    this.dragging.set(true);
+  }
+
+  onDragLeave(event: DragEvent): void {
+    event.preventDefault();
+    this.dragging.set(false);
+  }
+
+  onDrop(event: DragEvent): void {
+    event.preventDefault();
+    this.dragging.set(false);
+    this.selectFile(event.dataTransfer?.files?.[0] ?? null);
+  }
+
+  clearFile(): void {
+    this.file.set(null);
+    this.fileError.set(null);
+  }
+
+  readableSize(bytes: number): string {
+    const kb = bytes / 1024;
+    return kb >= 1024 ? `${(kb / 1024).toFixed(1)} MB` : `${Math.round(kb)} KB`;
+  }
+
+  close(): void {
+    this.dialogRef.close(false);
+  }
+
+  private selectFile(selected: File | null): void {
     if (!selected) {
-      this.file.set(null);
-      this.fileError.set(null);
+      this.clearFile();
       return;
     }
 
     const failure = validateVendorDocumentFile(selected);
     this.fileError.set(failure);
     this.file.set(failure ? null : selected);
-  }
-
-  close(): void {
-    this.dialogRef.close(false);
   }
 
   submit(): void {

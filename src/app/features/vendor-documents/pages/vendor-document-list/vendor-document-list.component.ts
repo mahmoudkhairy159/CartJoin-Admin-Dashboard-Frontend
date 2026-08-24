@@ -219,7 +219,7 @@ export class VendorDocumentListComponent implements OnInit {
     this.dialog
       .open<VendorDocumentDialogComponent, VendorDocumentDialogData, boolean>(
         VendorDocumentDialogComponent,
-        { data, width: '560px', maxWidth: '95vw', autoFocus: 'dialog' },
+        { data, width: '640px', maxWidth: '95vw', autoFocus: 'dialog' },
       )
       .afterClosed()
       .pipe(takeUntilDestroyed(this.destroyRef))

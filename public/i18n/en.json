@@ -2609,7 +2609,9 @@
       "file": "File"
     },
     "file": {
+      "prompt": "Drop a file here, or click to browse",
       "hint": "PDF, JPG, PNG or WEBP, up to 15 MB.",
+      "remove": "Remove",
       "required": "Choose a file to upload.",
       "invalidType": "File must be a PDF, JPG, PNG or WEBP.",
       "tooLarge": "File must be 15 MB or smaller."

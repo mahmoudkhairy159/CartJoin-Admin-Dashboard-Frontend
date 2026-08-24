@@ -65,29 +65,56 @@
             </span>
           }
         </label>
-        <input
-          id="vendor-document-file"
-          type="file"
-          class="app-dialog__file"
-          accept=".pdf,.jpg,.jpeg,.png,.webp"
-          data-testid="vendor-document-file"
-          (change)="onFileSelected($event)"
-        />
-        @if (fileName(); as name) {
-          <p class="mb-0 mt-8 gray-color" data-testid="vendor-document-file-name">{{ name }}</p>
-        } @else if (isEdit() && data.document?.url) {
-          <p class="mb-0 mt-8 gray-color">
-            <a [href]="data.document?.url" target="_blank" rel="noopener">
-              {{ 'vendorDocuments.dialog.currentFile' | translate }}
-            </a>
+
+        <div
+          class="app-dialog__drop"
+          [class.is-dragging]="dragging()"
+          [class.is-invalid]="fileError()"
+          (dragover)="onDragOver($event)"
+          (dragleave)="onDragLeave($event)"
+          (drop)="onDrop($event)"
+        >
+          <input
+            id="vendor-document-file"
+            type="file"
+            class="app-dialog__file-input"
+            accept=".pdf,.jpg,.jpeg,.png,.webp"
+            data-testid="vendor-document-file"
+            (change)="onFileSelected($event)"
+          />
+          <i class="ri-upload-cloud-2-line" aria-hidden="true"></i>
+          <p class="app-dialog__prompt">{{ 'vendorDocuments.file.prompt' | translate }}</p>
+          <p class="app-dialog__hint">{{ 'vendorDocuments.file.hint' | translate }}</p>
+        </div>
+
+        @if (file(); as chosen) {
+          <p class="app-dialog__chosen" data-testid="vendor-document-file-name">
+            <span class="app-dialog__chosen-name">{{ chosen.name }}</span>
+            <span class="app-dialog__chosen-size">{{ readableSize(chosen.size) }}</span>
+            <button
+              type="button"
+              class="app-dialog__remove"
+              data-testid="vendor-document-file-remove"
+              (click)="clearFile()"
+            >
+              {{ 'vendorDocuments.file.remove' | translate }}
+            </button>
           </p>
+        } @else if (isEdit() && data.document; as document) {
+          @if (document.url) {
+            <p class="mb-0 mt-12 gray-color">
+              <a [href]="document.url" target="_blank" rel="noopener">
+                {{ 'vendorDocuments.dialog.currentFile' | translate }}
+              </a>
+            </p>
+          }
         }
+
         @if (fileError(); as error) {
           <p class="mb-0 mt-8 app-dialog__error-text" data-testid="vendor-document-file-error">
             {{ error | translate }}
           </p>
         }
-        <p class="mb-0 mt-8 gray-color">{{ 'vendorDocuments.file.hint' | translate }}</p>
       </div>
     </div>
 

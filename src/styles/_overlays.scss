@@ -306,22 +306,98 @@ body.dark-theme {
   font-size: 12.5px;
 }
 
-.app-dialog__file {
-  display: block;
+/* Tagus drop zone — same tokens as avatar-field / import-dialog. */
+.app-dialog__drop {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  gap: 4px;
+  padding: 20px 25px;
+  text-align: center;
+  border: 1px dashed #b1b5c3;
+  border-radius: 10px;
+  transition:
+    border-color 0.15s ease,
+    background 0.15s ease;
+}
+
+.app-dialog__drop i {
+  color: var(--heraBlueColor);
+  font-size: 1.75rem;
+  line-height: 1;
+}
+
+.app-dialog__file-input {
+  position: absolute;
+  inset: 0;
   width: 100%;
-  padding: 10px 12px;
-  border: 1px dashed #d8dfe8;
-  border-radius: 5px;
-  background: #f7faff;
+  height: 100%;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.app-dialog__drop:has(.app-dialog__file-input:focus-visible),
+.app-dialog__drop.is-dragging {
+  border-color: var(--heraBlueColor);
+  background: rgba(117, 127, 239, 0.06);
+}
+
+.app-dialog__drop.is-invalid {
+  border-color: var(--dangerColor);
+}
+
+.app-dialog__prompt {
+  margin: 0;
+  color: var(--blackColor);
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+.app-dialog__hint {
+  margin: 0;
   color: var(--paragraphColor);
-  font-size: 13.5px;
+  font-size: 0.8125rem;
+}
+
+.app-dialog__chosen {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 12px 0 0;
+  font-size: 0.8125rem;
+}
+
+.app-dialog__chosen-name {
+  overflow: hidden;
+  color: var(--blackColor);
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.app-dialog__chosen-size {
+  color: var(--paragraphColor);
+  flex: 0 0 auto;
+}
+
+.app-dialog__remove {
+  margin-inline-start: auto;
+  padding: 0;
+  color: var(--dangerColor);
+  background: none;
+  border: none;
+  font: inherit;
+  font-weight: 600;
   cursor: pointer;
 }
 
 body.dark-theme {
-  .app-dialog__file {
-    border-color: #1f2226;
-    background: #14171c;
-    color: #828690;
+  .app-dialog__drop {
+    border-color: #3c4452;
+  }
+
+  .app-dialog__prompt,
+  .app-dialog__chosen-name {
+    color: var(--whiteColor);
   }
 }
