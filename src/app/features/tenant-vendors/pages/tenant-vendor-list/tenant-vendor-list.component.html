@@ -1,0 +1,94 @@
+<app-entity-card [title]="'tenantVendors.list.title' | translate" [count]="page()?.pagination?.total ?? null">
+  <div entityCardActions class="d-flex align-items-center tenant-vendor-list__toolbar">
+    <app-filter-bar
+      [searchLabel]="'nav.searchPlaceholder' | translate"
+      [clearLabel]="'filters.clearAll' | translate"
+      [filters]="filters()"
+      [initialQuery]="filterQuery()"
+      [sortDefinition]="sortDefinition()"
+      [sort]="sortState()"
+      (queryChange)="applyFilters($event)"
+      (sortChange)="applySort($event)"
+    />
+    <app-action-button
+      *appHasPermission="createPermission"
+      variant="primary"
+      icon="ri-add-fill"
+      testId="create-tenant-vendor"
+      (clicked)="goToCreate()"
+    >
+      {{ 'tenantVendors.actions.create' | translate }}
+    </app-action-button>
+  </div>
+
+  @if (status() === 'loading' && !page()) {
+    <app-loading-block [label]="'tenantVendors.list.loading' | translate" />
+  } @else if (status() === 'error' && !page()) {
+    <app-error-state
+      [title]="'tenantVendors.list.error.title' | translate"
+      [message]="errorMessage() | translate"
+      [retryLabel]="'actions.retry' | translate"
+      (retry)="retry()"
+    />
+  } @else if (page(); as tenantVendorsPage) {
+    <div class="tenant-vendor-list__body" [class.is-refreshing]="status() === 'loading'">
+      @if (tenantVendorsPage.items.length > 0) {
+        <app-data-table
+          [columns]="columns()"
+          [data]="tenantVendorsPage"
+          [tableLabel]="'tenantVendors.list.title' | translate"
+          [sortableColumns]="sortableColumns"
+          [sort]="sortState()"
+          (pageChange)="applyPage($event)"
+          (sortChange)="applySort($event)"
+        >
+          <ng-template appDataTableCell="status" let-row>
+            <app-status-chip [value]="row.status" [labelMap]="statusLabels()" />
+          </ng-template>
+          <ng-template appDataTableCell="created_at" let-row>
+            {{ row.created_at | localDateTime }}
+          </ng-template>
+          <ng-template appDataTableCell="actions" let-row>
+            <button
+              type="button"
+              mat-button
+              class="dot-btn"
+              [attr.data-testid]="'tenant-vendor-row-menu-' + row.id"
+              [attr.aria-label]="'tenantVendors.list.actionsFor' | translate: { id: row.id }"
+              [matMenuTriggerFor]="tenantVendorActions"
+            >
+              <i class="ri-more-2-fill" aria-hidden="true"></i>
+            </button>
+            <mat-menu #tenantVendorActions="matMenu" class="dotMenu two monthMenu" xPosition="before">
+              <a
+                *appHasPermission="showPermission"
+                mat-menu-item
+                [attr.data-testid]="'tenant-vendor-detail-' + row.id"
+                [routerLink]="['/tenant-vendors', row.id]"
+              >
+                <i class="ri-eye-line" aria-hidden="true"></i>
+                <span>{{ 'tenantVendors.actions.view' | translate }}</span>
+              </a>
+            </mat-menu>
+          </ng-template>
+        </app-data-table>
+      } @else if (isFiltered()) {
+        <app-empty-state
+          icon="ri-filter-off-line"
+          [title]="'tenantVendors.list.filteredEmpty.title' | translate"
+          [description]="'tenantVendors.list.filteredEmpty.description' | translate"
+          [actionLabel]="'tenantVendors.list.filteredEmpty.action' | translate"
+          (action)="clearFilters()"
+        />
+      } @else {
+        <app-empty-state
+          icon="ri-store-3-line"
+          [title]="'tenantVendors.list.empty.title' | translate"
+          [description]="'tenantVendors.list.empty.description' | translate"
+          [actionLabel]="emptyActionLabel()"
+          (action)="goToCreate()"
+        />
+      }
+    </div>
+  }
+</app-entity-card>

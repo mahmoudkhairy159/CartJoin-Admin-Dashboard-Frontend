@@ -82,9 +82,13 @@
             data-testid="vendor-document-file"
             (change)="onFileSelected($event)"
           />
-          <i class="ri-upload-cloud-2-line" aria-hidden="true"></i>
-          <p class="app-dialog__prompt">{{ 'vendorDocuments.file.prompt' | translate }}</p>
-          <p class="app-dialog__hint">{{ 'vendorDocuments.file.hint' | translate }}</p>
+          <div class="app-dialog__drop-inner">
+            <span class="app-dialog__drop-icon" aria-hidden="true">
+              <i class="ri-upload-cloud-2-line"></i>
+            </span>
+            <p class="app-dialog__prompt">{{ 'vendorDocuments.file.prompt' | translate }}</p>
+            <p class="app-dialog__hint">{{ 'vendorDocuments.file.hint' | translate }}</p>
+          </div>
         </div>
 
         @if (file(); as chosen) {

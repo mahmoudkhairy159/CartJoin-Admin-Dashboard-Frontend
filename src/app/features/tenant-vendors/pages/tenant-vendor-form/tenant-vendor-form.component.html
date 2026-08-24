@@ -1,0 +1,71 @@
+<mat-card class="mb-25 tagus-card">
+  <mat-card-header><h5 class="mb-0">{{ 'tenantVendors.form.createTitle' | translate }}</h5></mat-card-header>
+  <mat-card-content>
+    <form class="tenant-vendor-form__form" [formGroup]="form" (ngSubmit)="submit()">
+      @if (formError(); as summary) {
+        <p class="tenant-vendor-form__summary" role="alert">{{ summary | translate }}</p>
+      }
+
+      <div class="tenant-vendor-form__grid">
+        <app-entity-select
+          formControlName="tenant_id"
+          [label]="'tenantVendors.form.fields.tenant' | translate"
+          [placeholder]="'filters.selectPlaceholder' | translate"
+          [source]="tenantSource"
+        />
+
+        <app-entity-select
+          formControlName="vendor_id"
+          [label]="'tenantVendors.form.fields.vendor' | translate"
+          [placeholder]="'filters.selectPlaceholder' | translate"
+          [source]="vendorSource"
+        />
+      </div>
+
+      <div class="tagus-form-group without-icon">
+        <label class="d-block mb-12 fw-semibold gray-color" for="tenant-vendor-commission">
+          {{ 'tenantVendors.form.fields.commission' | translate }}
+        </label>
+        <mat-form-field appearance="fill">
+          <input
+            matInput
+            id="tenant-vendor-commission"
+            formControlName="commission_percentage"
+            inputmode="decimal"
+            dir="ltr"
+            [placeholder]="'tenantVendors.form.placeholders.commission' | translate"
+          />
+        </mat-form-field>
+        @if (controlError('commission_percentage'); as error) {
+          <p class="tenant-vendor-form__summary" role="alert">{{ error | translate }}</p>
+        }
+      </div>
+
+      <div class="tagus-form-group without-icon">
+        <label class="d-block mb-12 fw-semibold gray-color" for="tenant-vendor-notes">
+          {{ 'tenantVendors.form.fields.notes' | translate }}
+        </label>
+        <mat-form-field appearance="fill">
+          <textarea
+            matInput
+            id="tenant-vendor-notes"
+            formControlName="notes"
+            rows="5"
+          ></textarea>
+        </mat-form-field>
+        @if (controlError('notes'); as error) {
+          <p class="tenant-vendor-form__summary" role="alert">{{ error | translate }}</p>
+        }
+      </div>
+
+      <div class="d-flex flex-wrap tenant-vendor-form__actions tenant-vendor-form__actions--sticky">
+        <button mat-flat-button class="tagus" type="submit" [disabled]="busy()">
+          {{ (busy() ? 'tenantVendors.form.submitting' : 'tenantVendors.actions.save') | translate }}
+        </button>
+        <button mat-flat-button class="gray" type="button" [disabled]="busy()" (click)="backToList()">
+          {{ 'tenantVendors.actions.cancel' | translate }}
+        </button>
+      </div>
+    </form>
+  </mat-card-content>
+</mat-card>

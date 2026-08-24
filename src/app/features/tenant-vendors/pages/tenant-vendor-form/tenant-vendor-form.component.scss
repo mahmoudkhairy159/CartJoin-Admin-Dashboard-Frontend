@@ -1,0 +1,42 @@
+.tenant-vendor-form__form {
+  display: grid;
+  gap: 20px;
+}
+
+.tenant-vendor-form__grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px;
+}
+
+.tenant-vendor-form__summary {
+  margin: 0;
+  color: var(--dangerColor);
+  font-size: 13px;
+}
+
+.tenant-vendor-form__actions {
+  gap: 10px;
+}
+
+.tenant-vendor-form__actions--sticky {
+  position: sticky;
+  bottom: 0;
+  z-index: 2;
+  padding-block: 12px;
+  background: var(--whiteColor);
+  border-block-start: 1px solid #eef0f7;
+}
+
+@media (max-width: 767px) {
+  .tenant-vendor-form__grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+:host-context(body.dark-theme) {
+  .tenant-vendor-form__actions--sticky {
+    background: #1e2227;
+    border-block-start-color: rgba(255, 255, 255, 0.1);
+  }
+}

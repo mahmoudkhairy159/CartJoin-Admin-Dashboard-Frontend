@@ -309,29 +309,72 @@ body.dark-theme {
 /* Tagus drop zone — same tokens as avatar-field / import-dialog. */
 .app-dialog__drop {
   position: relative;
-  display: grid;
-  justify-items: center;
-  gap: 4px;
-  padding: 20px 25px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 148px;
+  padding: 24px 28px;
   text-align: center;
+  background: rgba(117, 127, 239, 0.04);
   border: 1px dashed #b1b5c3;
   border-radius: 10px;
   transition:
     border-color 0.15s ease,
-    background 0.15s ease;
+    background 0.15s ease,
+    box-shadow 0.15s ease;
 }
 
-.app-dialog__drop i {
+.app-dialog__drop-inner {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  width: 100%;
+  max-width: 100%;
+  pointer-events: none;
+}
+
+.app-dialog__drop-icon {
+  display: grid;
+  place-items: center;
+  width: 52px;
+  height: 52px;
+  margin-bottom: 4px;
+  border-radius: 50%;
+  background: rgba(117, 127, 239, 0.12);
   color: var(--heraBlueColor);
   font-size: 1.75rem;
+  line-height: 1;
+}
+
+/*
+ * Tagus parks every `.tagus-form-group i` as a leading glyph
+ * (`position:absolute; left:-38px`, RTL `right:-38px`). That throws the
+ * upload cloud outside the dashed drop zone — same trap as date/location
+ * pickers. Beat both LTR and RTL rules (0,2,1) so the icon stays centered.
+ */
+.tagus-form-group .app-dialog__drop i,
+.rtl-enabled .tagus-form-group .app-dialog__drop i {
+  position: static;
+  inset: auto;
+  top: auto;
+  right: auto;
+  left: auto;
+  display: block;
+  color: var(--heraBlueColor);
+  font-size: 1.75rem;
+  font-weight: normal;
   line-height: 1;
 }
 
 .app-dialog__file-input {
   position: absolute;
   inset: 0;
+  z-index: 1;
   width: 100%;
   height: 100%;
+  margin: 0;
   opacity: 0;
   cursor: pointer;
 }
@@ -339,24 +382,31 @@ body.dark-theme {
 .app-dialog__drop:has(.app-dialog__file-input:focus-visible),
 .app-dialog__drop.is-dragging {
   border-color: var(--heraBlueColor);
-  background: rgba(117, 127, 239, 0.06);
+  background: rgba(117, 127, 239, 0.08);
+  box-shadow: 0 0 0 3px rgba(117, 127, 239, 0.12);
 }
 
 .app-dialog__drop.is-invalid {
   border-color: var(--dangerColor);
+  background: rgba(238, 54, 140, 0.04);
+  box-shadow: none;
 }
 
 .app-dialog__prompt {
   margin: 0;
+  max-width: 28rem;
   color: var(--blackColor);
   font-size: 0.875rem;
   font-weight: 600;
+  line-height: 1.45;
 }
 
 .app-dialog__hint {
   margin: 0;
+  max-width: 28rem;
   color: var(--paragraphColor);
   font-size: 0.8125rem;
+  line-height: 1.45;
 }
 
 .app-dialog__chosen {
@@ -364,11 +414,17 @@ body.dark-theme {
   align-items: center;
   gap: 10px;
   margin: 12px 0 0;
+  padding: 10px 14px;
+  border: 1px solid #eef0f7;
+  border-radius: 8px;
+  background: #f7faff;
   font-size: 0.8125rem;
 }
 
 .app-dialog__chosen-name {
   overflow: hidden;
+  min-width: 0;
+  flex: 1 1 auto;
   color: var(--blackColor);
   font-weight: 600;
   text-overflow: ellipsis;
@@ -389,15 +445,30 @@ body.dark-theme {
   font: inherit;
   font-weight: 600;
   cursor: pointer;
+  flex: 0 0 auto;
+
+  &:hover {
+    text-decoration: underline;
+  }
 }
 
 body.dark-theme {
   .app-dialog__drop {
     border-color: #3c4452;
+    background: rgba(117, 127, 239, 0.08);
+  }
+
+  .app-dialog__drop-icon {
+    background: rgba(117, 127, 239, 0.18);
   }
 
   .app-dialog__prompt,
   .app-dialog__chosen-name {
     color: var(--whiteColor);
+  }
+
+  .app-dialog__chosen {
+    border-color: #1f2226;
+    background: #14171c;
   }
 }

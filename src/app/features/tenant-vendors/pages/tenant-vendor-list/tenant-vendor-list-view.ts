@@ -1,0 +1,47 @@
+import { I18nService } from '@core/i18n/i18n.service';
+import { TenantVendorStatus } from '@domain/enums/tenant-vendor-status';
+import { TenantVendorListItem } from '@domain/models/tenant-vendor.model';
+import { DataTableColumn } from '@shared/components/data-table/data-table.component';
+
+export const TENANT_VENDOR_SORTABLE_COLUMNS = ['id', 'created_at', 'updated_at'] as const;
+
+export function tenantVendorStatusLabels(
+  i18n: I18nService,
+): Readonly<Record<TenantVendorStatus, string>> {
+  return {
+    [TenantVendorStatus.PENDING]: i18n.instant('tenantVendors.status.pending'),
+    [TenantVendorStatus.APPROVED]: i18n.instant('tenantVendors.status.approved'),
+    [TenantVendorStatus.SUSPENDED]: i18n.instant('tenantVendors.status.suspended'),
+    [TenantVendorStatus.REJECTED]: i18n.instant('tenantVendors.status.rejected'),
+  };
+}
+
+export function tenantVendorColumns(
+  i18n: I18nService,
+): readonly DataTableColumn<TenantVendorListItem>[] {
+  return [
+    { key: 'id', header: i18n.instant('tenantVendors.list.columns.id'), align: 'end' },
+    {
+      key: 'tenant',
+      header: i18n.instant('tenantVendors.list.columns.tenant'),
+      cell: (row) => row.tenant?.name ?? `#${row.tenant_id}`,
+    },
+    {
+      key: 'vendor',
+      header: i18n.instant('tenantVendors.list.columns.vendor'),
+      cell: (row) => row.vendor?.name ?? `#${row.vendor_id}`,
+    },
+    { key: 'status', header: i18n.instant('tenantVendors.list.columns.status') },
+    {
+      key: 'commission_percentage',
+      header: i18n.instant('tenantVendors.list.columns.commission'),
+      cell: (row) =>
+        row.commission_percentage
+          ? `${row.commission_percentage}%`
+          : i18n.instant('tenantVendors.detail.emptyValue'),
+      align: 'end',
+    },
+    { key: 'created_at', header: i18n.instant('tenantVendors.list.columns.createdAt') },
+    { key: 'actions', header: i18n.instant('tenantVendors.list.actions') },
+  ];
+}
