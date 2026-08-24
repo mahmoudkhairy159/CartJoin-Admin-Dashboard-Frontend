@@ -137,6 +137,38 @@ export function emptyPaginated<T>(query: Pick<BaseListQuery, 'page' | 'per_page'
 }
 
 /**
+ * Presents an in-memory collection as the `Paginated<T>` an `entity-select`
+ * source expects, applying `search` locally.
+ *
+ * For the handful of pickers whose backing endpoint accepts neither a search
+ * term nor the scoping filter the screen needs — vendor roles being the case
+ * this exists for (vendor-admins.md Constraint 9) — so the filtering the user
+ * sees is honest about happening on the client.
+ */
+export function localPaginated<T extends { name: string }>(
+  items: readonly T[],
+  query: { search?: string; per_page: number },
+): Paginated<T> {
+  const search = query.search?.trim().toLocaleLowerCase();
+  const matches = search
+    ? items.filter((item) => item.name.toLocaleLowerCase().includes(search))
+    : items;
+  const visible = matches.slice(0, query.per_page);
+
+  return {
+    items: [...visible],
+    pagination: {
+      total: matches.length,
+      per_page: query.per_page,
+      current_page: 1,
+      last_page: Math.max(1, Math.ceil(matches.length / query.per_page)),
+      from: visible.length > 0 ? 1 : null,
+      to: visible.length > 0 ? visible.length : null,
+    },
+  };
+}
+
+/**
  * When the API reports a page past `last_page`, the next URL `page` value.
  * `undefined` means no recovery; `null` clears the param on an empty list.
  */

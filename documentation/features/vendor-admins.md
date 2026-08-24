@@ -1,5 +1,13 @@
 # Vendor Admins — Marketplace
 
+## Implementation status
+
+Implemented in `src/app/features/vendor-admins/` with lazy CRUD routes at `/vendor-admins`,
+Marketplace nav integration, cross-vendor and vendor-scoped list modes, URL-backed
+`search`/`vendorId`/`roleId`/`isActive`/`isOwner` filters, JSON create/update payloads with optional
+role/profile/address sections, `PUT` toggle-active, restore/delete actions, and explicit
+dispatch-only export handling because the backend exposes no status/download routes.
+
 ## Scope
 
 Platform-administrator **oversight** of vendor-organization admin accounts, via the `admin-api`
@@ -19,10 +27,11 @@ toggle-active action, one restore-account action, and export/import. Users are p
 holding `vendor-admins.*` permissions.
 
 Per plan.md §5, `vendor_id` is a real create/update payload field and a `/vendor/{vendorId}`
-sub-resource route exists (mirroring the tenant-admins `/tenant/{tenantId}` pattern), but — unlike
-Tenant Admins — **there is no `?vendorId=` filter on the paginated `GET /vendor-admins` list**;
-`vendorId` is one of exactly five whitelisted filters there (see Endpoints/Payload sections). No
-request carries `X-Tenant-ID`.
+sub-resource route exists (mirroring the tenant-admins `/tenant/{tenantId}` pattern). **`vendorId`
+is one of exactly five whitelisted filters on the paginated `GET /vendor-admins` list** (see
+Endpoints/Payload sections), so the cross-vendor list scopes itself through the query string and
+the `/vendor/{vendorId}` route is used only by the vendor-scoped detail tab. No request carries
+`X-Tenant-ID`.
 
 Source: `Modules/VendorAdmin/routes/admin-api.php`,
 `Modules/VendorAdmin/App/Http/Controllers/Admin/VendorAdminController.php`,
@@ -35,19 +44,19 @@ Base: `/api/admin/v1` · Guard: `admin-api` (JWT bearer) · Route source of trut
 `Modules/VendorAdmin/routes/admin-api.php:11-23` · Middleware:
 `VendorAdminController.php:33-39`
 
-| Operation                    | Method | Path                                  | Permission middleware      | Frontend method                    |
-| ----------------------------- | ------ | -------------------------------------- | ---------------------------- | ------------------------------------ |
-| List vendor admins (cross-vendor) | `GET`  | `/vendor-admins`                       | `vendor-admins.show`         | `list(query)`                       |
-| List for one vendor           | `GET`  | `/vendor-admins/vendor/{vendorId}`     | `vendor-admins.show`         | `listForVendor(vendorId, query)`    |
-| Show                          | `GET`  | `/vendor-admins/{id}`                  | `vendor-admins.show`         | `show(id)`                          |
-| Create                        | `POST` | `/vendor-admins`                       | `vendor-admins.create`       | `create(payload)`                   |
-| Update                        | `PUT`  | `/vendor-admins/{id}`                  | `vendor-admins.update`       | `update(id, payload)`               |
-| Delete (soft — sets `deleted_by_user_at`) | `DELETE` | `/vendor-admins/{id}`          | `vendor-admins.destroy`      | `destroy(id)`                       |
-| Toggle active status          | `PUT`  | `/vendor-admins/{id}/toggle-is-active` | **`vendor-admins.update`**   | `toggleIsActive(id)`                |
-| Restore self-deleted account  | `POST` | `/vendor-admins/{id}/restore-account`  | **`vendor-admins.update`**   | `restoreAccount(id)`                |
-| Start export                  | `POST` | `/vendor-admins/export`                | `vendor-admins.export`       | `startExport(filters)`              |
-| Import                        | `POST` | `/vendor-admins/import`                | `vendor-admins.import`       | `startImport(payload)`              |
-| Import validation (dry-run)   | `POST` | `/vendor-admins/import/validate`       | `vendor-admins.import`       | `startImportValidation(payload)`    |
+| Operation                                 | Method   | Path                                   | Permission middleware      | Frontend method                  |
+| ----------------------------------------- | -------- | -------------------------------------- | -------------------------- | -------------------------------- |
+| List vendor admins (cross-vendor)         | `GET`    | `/vendor-admins`                       | `vendor-admins.show`       | `list(query)`                    |
+| List for one vendor                       | `GET`    | `/vendor-admins/vendor/{vendorId}`     | `vendor-admins.show`       | `listByVendor(vendorId, query)`  |
+| Show                                      | `GET`    | `/vendor-admins/{id}`                  | `vendor-admins.show`       | `show(id)`                       |
+| Create                                    | `POST`   | `/vendor-admins`                       | `vendor-admins.create`     | `create(payload)`                |
+| Update                                    | `PUT`    | `/vendor-admins/{id}`                  | `vendor-admins.update`     | `update(id, payload)`            |
+| Delete (soft — sets `deleted_by_user_at`) | `DELETE` | `/vendor-admins/{id}`                  | `vendor-admins.destroy`    | `destroy(id)`                    |
+| Toggle active status                      | `PUT`    | `/vendor-admins/{id}/toggle-is-active` | **`vendor-admins.update`** | `toggleActive(id)`               |
+| Restore self-deleted account              | `POST`   | `/vendor-admins/{id}/restore-account`  | **`vendor-admins.update`** | `restoreAccount(id)`             |
+| Start export                              | `POST`   | `/vendor-admins/export`                | `vendor-admins.export`     | `startExport(filters)`           |
+| Import                                    | `POST`   | `/vendor-admins/import`                | `vendor-admins.import`     | `startImport(payload)`           |
+| Import validation (dry-run)               | `POST`   | `/vendor-admins/import/validate`       | `vendor-admins.import`     | `startImportValidation(payload)` |
 
 That is the module's **entire** admin-api route inventory
 (`Modules/VendorAdmin/routes/admin-api.php:11-23`) — 11 endpoints on this controller (matches
@@ -59,7 +68,7 @@ plan.md §10's count of 11 for "Vendor Admins"). There is:
   named `listDropdown` exist anywhere in `Modules/VendorAdmin/routes/admin-api.php`**. This is
   dead configuration with zero runtime effect on this guard (the string is inert unless a matching
   action method is later added); do not build a frontend call against it. (A `listDropdown` route
-  *does* exist on the `vendor-api` guard's own controller — out of scope, see Scope.)
+  _does_ exist on the `vendor-api` guard's own controller — out of scope, see Scope.)
 - **No export or import-validate status/download route** — see Constraint 6.
 - `Delete` routes through a **soft removal**, not a hard delete — see Constraint 3.
 - `toggle-is-active` is **`PUT`**, not `POST` like Admins'/TenantAdmin's status actions — verify
@@ -71,18 +80,18 @@ Sidebar group **Marketplace → Vendor Admins**; group hidden when no `vendor-ad
 is held. All routes lazy-loaded; guard failure redirects to `/forbidden` and never ends the
 session.
 
-| Route                     | Screen      | Route permission        | Other guards           |
-| -------------------------- | ----------- | ------------------------ | ----------------------- |
-| `/vendor-admins`           | List (cross-vendor) | `vendor-admins.show` | — |
-| `/vendor-admins/new`       | Create form | `vendor-admins.create`   | `unsavedChangesGuard`   |
-| `/vendor-admins/:id`       | Detail      | `vendor-admins.show`     | —                        |
-| `/vendor-admins/:id/edit`  | Edit form   | `vendor-admins.update`   | `unsavedChangesGuard`   |
+| Route                     | Screen              | Route permission       | Other guards          |
+| ------------------------- | ------------------- | ---------------------- | --------------------- |
+| `/vendor-admins`          | List (cross-vendor) | `vendor-admins.show`   | —                     |
+| `/vendor-admins/new`      | Create form         | `vendor-admins.create` | `unsavedChangesGuard` |
+| `/vendor-admins/:id`      | Detail              | `vendor-admins.show`   | —                     |
+| `/vendor-admins/:id/edit` | Edit form           | `vendor-admins.update` | `unsavedChangesGuard` |
 
 Per plan.md §5.2 (adapted: owning **vendor**, not tenant), every row on the cross-vendor list shows
 its owning vendor as a column so two rows from different vendors are distinguishable. **Unlike
 Tenant Admins, this list carries no `?vendorId=` URL-persisted filter option backed by a shared
 `<app-vendor-select>`** — `vendorId` is a real query filter on `GET /vendor-admins` (see Payload
-section), so the frontend *can* build one exactly the way `tenant-admins.md` built
+section), so the frontend _can_ build one exactly the way `tenant-admins.md` built
 `<app-tenant-select>`, but nothing in the plan or the route inventory mandates a distinct
 `/vendor/{vendorId}` screen the way `/tenant-admins/tenant/{tenantId}` was documented as a
 completeness-only route. `GET /vendor-admins/vendor/{vendorId}` (`indexVendorAdmins`,
@@ -97,9 +106,14 @@ Constraint 4 for what the list omits), `VendorAdminCreatePayload` / `VendorAdmin
 `ImportVendorAdminsPayload` (writes), `VendorAdminListQuery` (filters), `VendorAdminProfile`
 (nested 1:1, `profile` object — **loaded and writable on this admin surface, unlike the TenantAdmin
 sibling**, see Constraint 5), `VendorAdminAddress` (nested 1:1, `address` object), `VendorRole`
-(role picker source: `id`, `vendor_id`, `permission_type`, `permissions`, `admins_count`,
-`created_at`, `updated_at` — no `name`/`description`/`translations` fields, unlike the platform
-`Role` and `TenantRole` models, see Constraint 9).
+(role picker source: `id`, `vendor_id`, localized `name` / `description`,
+`permission_type`, `permissions`, `admins_count`, optional `translations` — same bilingual
+shape as Tenant Roles). Nested admin resources expose role `name` via `BaseVendorRoleResource`.
+
+Surfaces that render a role — list column, role filter, form picker, detail field — prefer
+`role.name` through `vendorRoleLabel()`
+(`src/app/features/vendor-roles/vendor-role-label.ts`), falling back to id + access level only
+when name is absent.
 
 `Gender` (`Modules/VendorAdmin/App/Enums/Gender.php`) is a **real, in-scope field on this
 screen** — `profile.gender` is accepted by both `StoreVendorAdminRequest` and
@@ -128,36 +142,38 @@ so create and update are always JSON `POST`/`PUT` with no `_method` spoofing eve
 
 ```jsonc
 {
-  "vendor_id": 7,                     // REQUIRED on both create and update
-  "role_id": 3,                       // nullable; must belong to vendor_id (server-validated)
+  "vendor_id": 7, // REQUIRED on both create and update
+  "role_id": 3, // nullable; must belong to vendor_id (server-validated)
   "name": "Regional Ops Lead",
   "email": "ops@vendor.com",
-  "password": "Str0ng!Pass",          // required on create, optional on update
+  "password": "Str0ng!Pass", // required on create, optional on update
   "password_confirmation": "Str0ng!Pass",
-  "is_active": 1,                     // optional, numeric 0|1
-  "is_owner": 0,                      // optional, numeric 0|1
-  "profile": {                        // optional nested object, written to vendor_admin_profiles
+  "is_active": 1, // optional, numeric 0|1
+  "is_owner": 0, // optional, numeric 0|1
+  "profile": {
+    // optional nested object, written to vendor_admin_profiles
     "preferred_locale": "en",
     "bio": "Handles regional fulfillment.",
     "preferences": { "theme": "dark" },
     "additional_information": {},
-    "date_of_birth": "1988-02-10",    // nullable, must be before today
-    "gender": 1,                      // 1=MALE, 2=FEMALE (VendorAdminGender)
+    "date_of_birth": "1988-02-10", // nullable, must be before today
+    "gender": 1, // 1=MALE, 2=FEMALE (VendorAdminGender)
     "nationality": "Egyptian",
-    "national_id": "29001010112233"
+    "national_id": "29001010112233",
   },
-  "address": {                        // optional nested object, written to vendor_admin_addresses
-    "type": 1,                        // 1=HOME, 2=WORK, 3=OFFICE, 4=OTHER
+  "address": {
+    // optional nested object, written to vendor_admin_addresses
+    "type": 1, // 1=HOME, 2=WORK, 3=OFFICE, 4=OTHER
     "label": "Warehouse office",
     "phone": "+201234567890",
-    "address": "12 Industrial Zone",  // required only if `address` is sent at all
+    "address": "12 Industrial Zone", // required only if `address` is sent at all
     "latitude": 30.0444,
     "longitude": 31.2357,
     "city_id": 3,
     "state_id": 1,
     "country_id": 1,
-    "postal_code": "11511"
-  }
+    "postal_code": "11511",
+  },
 }
 ```
 
@@ -239,24 +255,24 @@ validate.
 Mirrors `StoreVendorAdminRequest` / `UpdateVendorAdminRequest`
 (`Modules/VendorAdmin/App/Http/Requests/Admin/VendorAdmin/`).
 
-| Field                        | Create                                   | Update                              | Notes |
-| ------------------------------ | ------------------------------------------- | -------------------------------------- | ------- |
-| `vendor_id`                    | required, `exists:vendors,id`               | required, `exists:vendors,id`           | drives every other rule's scoping |
-| `role_id`                      | nullable, exists in `vendor_roles` **where `vendor_id` = submitted `vendor_id`** | same | **nullable, not required** — unlike Tenant Admins' required `role_id`; a vendor admin may be created with no role |
-| `name`                         | required, string, min 3, max 255            | same                                    | |
-| `email`                        | required, email, max 255, **unique globally** (`unique:vendor_admins,email`) | same, ignoring self | **not per-vendor unique** — unlike Tenant Admins' per-tenant `(tenant_id, email)` uniqueness, this is a bare global unique constraint; two different vendors cannot share an admin email |
-| `password`                     | `VendorAdminPasswordRules::rules(required: true, confirmed: true)`: required, string, min 8, max 256, regex ≥1 lower+upper+digit+special, confirmed | same but `required: false` (nullable) | shared policy constant also used by the vendor-api self-service surface and the importer (`VendorAdminPasswordRules.php`) |
-| `is_active`                    | nullable, `in:0,1`                          | same                                    | |
-| `is_owner`                     | nullable, `in:0,1`                          | same                                    | |
-| `profile.date_of_birth`        | nullable, date, `before:today`              | same                                    | same "no confirmed client-side check" caveat as `admins.md`/`tenant-admins.md` |
-| `profile.gender`                | nullable, integer, `Rule::enum(Gender::class)` | same                                | `VendorAdminGender`: 1 MALE, 2 FEMALE |
-| `profile.preferred_locale`      | nullable, string, max 10                    | same                                    | |
-| `profile.bio`                   | nullable, string, max 1000                  | same                                    | |
-| `profile.nationality`           | nullable, string, max 100                   | same                                    | |
-| `profile.national_id`           | nullable, string, max 50                    | same                                    | |
-| `address.type`                  | nullable, integer, `in:1,2,3,4`             | same                                    | `VendorAdminAddressType`: 1 HOME, 2 WORK, 3 OFFICE, 4 OTHER |
-| `address.address`               | required only if `address` object present (`required_with:address`) | same | every other `address.*` key is optional |
-| `address.latitude`/`longitude`  | nullable, numeric, `-90..90` / `-180..180`  | same                                    | |
+| Field                          | Create                                                                                                                                              | Update                                | Notes                                                                                                                                                                                    |
+| ------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `vendor_id`                    | required, `exists:vendors,id`                                                                                                                       | required, `exists:vendors,id`         | drives every other rule's scoping                                                                                                                                                        |
+| `role_id`                      | nullable, exists in `vendor_roles` **where `vendor_id` = submitted `vendor_id`**                                                                    | same                                  | **nullable, not required** — unlike Tenant Admins' required `role_id`; a vendor admin may be created with no role                                                                        |
+| `name`                         | required, string, min 3, max 255                                                                                                                    | same                                  |                                                                                                                                                                                          |
+| `email`                        | required, email, max 255, **unique globally** (`unique:vendor_admins,email`)                                                                        | same, ignoring self                   | **not per-vendor unique** — unlike Tenant Admins' per-tenant `(tenant_id, email)` uniqueness, this is a bare global unique constraint; two different vendors cannot share an admin email |
+| `password`                     | `VendorAdminPasswordRules::rules(required: true, confirmed: true)`: required, string, min 8, max 256, regex ≥1 lower+upper+digit+special, confirmed | same but `required: false` (nullable) | shared policy constant also used by the vendor-api self-service surface and the importer (`VendorAdminPasswordRules.php`)                                                                |
+| `is_active`                    | nullable, `in:0,1`                                                                                                                                  | same                                  |                                                                                                                                                                                          |
+| `is_owner`                     | nullable, `in:0,1`                                                                                                                                  | same                                  |                                                                                                                                                                                          |
+| `profile.date_of_birth`        | nullable, date, `before:today`                                                                                                                      | same                                  | same "no confirmed client-side check" caveat as `admins.md`/`tenant-admins.md`                                                                                                           |
+| `profile.gender`               | nullable, integer, `Rule::enum(Gender::class)`                                                                                                      | same                                  | `VendorAdminGender`: 1 MALE, 2 FEMALE                                                                                                                                                    |
+| `profile.preferred_locale`     | nullable, string, max 10                                                                                                                            | same                                  |                                                                                                                                                                                          |
+| `profile.bio`                  | nullable, string, max 1000                                                                                                                          | same                                  |                                                                                                                                                                                          |
+| `profile.nationality`          | nullable, string, max 100                                                                                                                           | same                                  |                                                                                                                                                                                          |
+| `profile.national_id`          | nullable, string, max 50                                                                                                                            | same                                  |                                                                                                                                                                                          |
+| `address.type`                 | nullable, integer, `in:1,2,3,4`                                                                                                                     | same                                  | `VendorAdminAddressType`: 1 HOME, 2 WORK, 3 OFFICE, 4 OTHER                                                                                                                              |
+| `address.address`              | required only if `address` object present (`required_with:address`)                                                                                 | same                                  | every other `address.*` key is optional                                                                                                                                                  |
+| `address.latitude`/`longitude` | nullable, numeric, `-90..90` / `-180..180`                                                                                                          | same                                  |                                                                                                                                                                                          |
 
 No `image`, `username`, `phone` (admin-level), `birth_date` (top-level), or `blocked` rule exists
 on either request — see Payload section.
@@ -282,7 +298,7 @@ Import file: `mimes:xlsx,xls,csv`, `max:10240` KB (same ceiling as Admins/Tenant
    `$isActive = $this->vendorAdminService->toggleIsActive($id);` — but
    `VendorAdminService::toggleIsActive()` returns the **boolean result of the repository update
    call** (`(bool) $this->vendorAdminRepository->updateOne(...)`), not the resulting `is_active`
-   column value. In practice this means: a successful toggle in *either* direction (activating or
+   column value. In practice this means: a successful toggle in _either_ direction (activating or
    deactivating) returns `200` with message key `is-active-updated-successfully`; only a failed DB
    write (should not normally occur after `findOrFail`) would hit the `400` "deactivated-failed"
    branch. **The i18n key name (`deactivated-failed`) is misleading regardless of which direction
@@ -317,7 +333,7 @@ Import file: `mimes:xlsx,xls,csv`, `max:10240` KB (same ceiling as Admins/Tenant
 6. **There is no export status/download route and no import-validate status route anywhere in this
    module** — `Modules/VendorAdmin/routes/admin-api.php:11-23` declares only `POST /export`,
    `POST /import`, `POST /import/validate`. Compare to the sibling `Vendors` feature in the same
-   Marketplace nav section (`Modules/Vendor/routes/admin-api.php:16-21`), which *does* declare
+   Marketplace nav section (`Modules/Vendor/routes/admin-api.php:16-21`), which _does_ declare
    `GET /export/{job}/status`, `GET /export/{job}/download`, and
    `GET /import/validate/{job}/status`. `ExportVendorAdminsJob` writes a real `.xlsx` to
    `vendor_admin_exports/{job_id}/…xlsx` (`ExportVendorAdminsJob.php:66-69`) with **no HTTP surface
@@ -337,17 +353,17 @@ Import file: `mimes:xlsx,xls,csv`, `max:10240` KB (same ceiling as Admins/Tenant
 8. **Import-validate is synchronous.** `VendorAdminService::validateImport()` runs `Excel::import()`
    inline and returns the parsed preview in the same response body
    (`VendorAdminService.php:360-389`) — no `job_id` worth polling. The real import (`POST /import`)
-   *is* dispatched to the `imports` queue and remains fire-and-forget with no status route.
+   _is_ dispatched to the `imports` queue and remains fire-and-forget with no status route.
 9. **The role picker cannot be filtered by vendor on either route — a strictly worse version of
    `tenant-admins.md` Constraint 10.** `VendorRoleController` does not override `indexFilters()`,
    so the paginated `GET /vendor-roles` inherits `BaseController`'s **default** filter whitelist
    (`search, status, blocked, tenantId, verified, createdBetween, createdBy, updatedBy,
-   deletedBy` — `BaseController.php:42-52`), which contains `tenantId`, not `vendorId`; and
+deletedBy` — `BaseController.php:42-52`), which contains `tenantId`, not `vendorId`; and
    `GET /vendor-roles/all` (`getAllWithoutPagination`) hardcodes its filter array to
    `['permissionType']` only (`VendorRoleController.php:88-98`). **Neither admin-api route for
    vendor roles accepts a `vendorId` filter at all**, even though `VendorRoleFilter::vendorId()`
    exists and is used by the vendor-portal surface (`VendorRoleFilter.php:16-19`). Contrast with
-   Tenant Admins, where the *paginated* `/tenant-roles` list at least honors `tenantId` (only
+   Tenant Admins, where the _paginated_ `/tenant-roles` list at least honors `tenantId` (only
    `/tenant-roles/all` was broken there). For this feature, `VendorRoleResource` does include
    `vendor_id` on every row (`VendorRoleResource.php:15`), so the only workable frontend strategy is
    to fetch the unfiltered role set (`GET /vendor-roles/all` or a large-`per_page`
@@ -389,12 +405,12 @@ Import file: `mimes:xlsx,xls,csv`, `max:10240` KB (same ceiling as Admins/Tenant
 
 ## Error Handling
 
-| Status | Where it occurs                          | Rendering                                                                                     |
-| ------ | ----------------------------------------- | ----------------------------------------------------------------------------------------------- |
-| `422`  | create/update validation                  | Field-level mapping (`vendor_id`, `role_id`, `name`, `email`, `password`, `profile.*`, `address.*`) |
-| `404`  | unknown id (show/update/destroy/toggle-is-active/restore-account); `handleNotFoundException` also catches `ModelNotFoundException` from `findOrFail` | Not-found state or toast; never a logout |
-| `400`  | zero-match export (`estimated_count: 0`, no `job_id`); import/import-validate failure envelopes (`handleImportResult` on `success: false`); the (effectively unreachable) toggle-is-active failure branch (Constraint 2) | Message shown; export starts no polling because there is nothing to poll (Constraint 6) |
-| `429`  | throttled requests                        | Cooldown with retry affordance                                                                  |
+| Status | Where it occurs                                                                                                                                                                                                          | Rendering                                                                                           |
+| ------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------- |
+| `422`  | create/update validation                                                                                                                                                                                                 | Field-level mapping (`vendor_id`, `role_id`, `name`, `email`, `password`, `profile.*`, `address.*`) |
+| `404`  | unknown id (show/update/destroy/toggle-is-active/restore-account); `handleNotFoundException` also catches `ModelNotFoundException` from `findOrFail`                                                                     | Not-found state or toast; never a logout                                                            |
+| `400`  | zero-match export (`estimated_count: 0`, no `job_id`); import/import-validate failure envelopes (`handleImportResult` on `success: false`); the (effectively unreachable) toggle-is-active failure branch (Constraint 2) | Message shown; export starts no polling because there is nothing to poll (Constraint 6)             |
+| `429`  | throttled requests                                                                                                                                                                                                       | Cooldown with retry affordance                                                                      |
 
 Never happens here: a `403` anywhere in this controller (no privilege-refusal exceptions are
 thrown by `VendorAdminService`/`VendorAdminRepository` on the admin-api path — the
@@ -405,14 +421,14 @@ supplies one); a session-ending redirect on `404`; an export "ready to download"
 
 ## Screen States
 
-| Screen                | States |
-| ------------------------ | -------- |
-| Vendor Admin list       | loading · error + retry · ready: table (identity cell = name + email — no avatar exists, active chip, owner chip, role, owning-vendor column per plan.md §5.2 adapted, actions) · filtered-empty (search/vendorId/roleId/isActive/isOwner active → clear filters) · plain empty (→ create when permitted) · out-of-range page recovery · toolbar: export + import + create, each gated |
-| Vendor Admin form       | loading (edit) · error + retry · not-found · ready: vendor picker (`GET /vendors/list-dropdown`) drives the role picker's client-side `vendor_id` filter (Constraint 9), no avatar control (Models section), optional profile sub-form (incl. gender/date-of-birth), optional address sub-form, password optional on edit, role re-selection prompted when vendor changes (Constraint 13) · unsaved-changes confirm |
-| Vendor Admin detail     | loading · error + retry · not-found · ready: identity header (this is the only place `created_at`/`updated_at` are trustworthy per Constraint on list restriction above), owning vendor, role, profile block (bio/gender/nationality/etc. — real here, unlike Tenant Admins), address block |
-| Toggle-active control    | single button; confirm-then-refetch (never optimistic) per Constraint 1/2 — no separate reactivate control exists |
-| Export button            | **cannot reach a "ready/download" phase** for this feature (Constraint 6) — realistic phases are `starting` → dispatched-confirmation (job id shown, no polling) · zero-match `400` message · `429` cooldown. Do not wire the shared `export-job.service.ts` polling state machine here without a status route to poll |
-| Import dialog            | file rejected locally (extension/size) · **validate is synchronous** — the defensive preview renders directly from the dispatch response, no polling phase (Constraint 8) · real import dispatch confirmation ("processing in the background", no status route) · dispatch failure surfaced |
+| Screen                | States                                                                                                                                                                                                                                                                                                                                                                                                              |
+| --------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Vendor Admin list     | loading · error + retry · ready: table (identity cell = name + email — no avatar exists, active chip, owner chip, role, owning-vendor column per plan.md §5.2 adapted, actions) · filtered-empty (search/vendorId/roleId/isActive/isOwner active → clear filters) · plain empty (→ create when permitted) · out-of-range page recovery · toolbar: create only — export/import are deferred per Constraint 6/D-004                              |
+| Vendor Admin form     | loading (edit) · error + retry · not-found · ready: vendor picker (`GET /vendors/list-dropdown`) drives the role picker's client-side `vendor_id` filter (Constraint 9), no avatar control (Models section), optional profile sub-form (incl. gender/date-of-birth), optional address sub-form, password optional on edit, role re-selection prompted when vendor changes (Constraint 13) · unsaved-changes confirm |
+| Vendor Admin detail   | loading · error + retry · not-found · ready: identity header (this is the only place `created_at`/`updated_at` are trustworthy per Constraint on list restriction above), owning vendor, role, profile block (bio/gender/nationality/etc. — real here, unlike Tenant Admins), address block                                                                                                                         |
+| Toggle-active control | single button; confirm-then-refetch (never optimistic) per Constraint 1/2 — no separate reactivate control exists                                                                                                                                                                                                                                                                                                   |
+| Export button         | **cannot reach a "ready/download" phase** for this feature (Constraint 6) — realistic phases are `starting` → dispatched-confirmation (job id shown, no polling) · zero-match `400` message · `429` cooldown. Do not wire the shared `export-job.service.ts` polling state machine here without a status route to poll                                                                                              |
+| Import dialog         | file rejected locally (extension/size) · **validate is synchronous** — the defensive preview renders directly from the dispatch response, no polling phase (Constraint 8) · real import dispatch confirmation ("processing in the background", no status route) · dispatch failure surfaced                                                                                                                         |
 
 ## i18n and RTL
 
@@ -441,8 +457,10 @@ already had to adopt for the same reason.
 
 ## Verification
 
-No frontend test suite exists yet for this feature (no `src/app/features/vendor-admins/` found in
-the repo at documentation time). When written, tests should assert, at minimum:
+Covered by `vendor-admins-api.service.spec.ts`, `vendor-admins.routes.spec.ts`,
+`vendor-admin-actions.spec.ts`, and component specs for the list, form and detail screens.
+What they assert:
+
 - `vendor-admins-api.service.spec.ts`: path/verb per the Endpoints table — in particular that
   `toggle-is-active` is a **`PUT`**, not a `POST` (Constraint 1); `/restore-account` clears
   `deleted_by_user_at` **and** sets `is_active = 1` in the same call, unlike the Tenant Admins
@@ -474,7 +492,7 @@ the repo at documentation time). When written, tests should assert, at minimum:
   across modules) rather than a one-off fix.
 - **The vendor-role picker has no server-side vendor scoping on either route** (Constraint 9) — a
   more severe version of the Tenant Admins role-picker gap, since Tenant Admins at least had a
-  working `tenantId` filter on its *paginated* role list. Recommend a backend fix adding `vendorId`
+  working `tenantId` filter on its _paginated_ role list. Recommend a backend fix adding `vendorId`
   to `VendorRoleController::indexFilters()` (override the `BaseController` default) and to
   `getAllWithoutPagination()`'s filter whitelist, rather than shipping the client-side-filter
   workaround indefinitely — especially since fetching every vendor's roles to filter client-side

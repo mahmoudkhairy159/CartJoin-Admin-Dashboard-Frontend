@@ -1,0 +1,336 @@
+<mat-card class="mb-25 tagus-card">
+  <mat-card-header
+    ><h5 class="mb-0">{{ titleKey() | translate }}</h5></mat-card-header
+  >
+  <mat-card-content>
+    @if (status() === 'loading') {
+      <app-loading-block [label]="'vendorAdmins.form.loading' | translate" />
+    } @else if (status() === 'not-found') {
+      <app-not-found-state
+        [title]="'vendorAdmins.detail.notFound.title' | translate"
+        [description]="'vendorAdmins.detail.notFound.description' | translate"
+        [actionLabel]="'vendorAdmins.actions.backToList' | translate"
+        (action)="backToList()"
+      />
+    } @else if (status() === 'error') {
+      <app-error-state
+        [title]="'vendorAdmins.form.error.title' | translate"
+        [message]="loadError() | translate"
+        [retryLabel]="'actions.retry' | translate"
+        (retry)="reload()"
+      />
+    } @else {
+      <form class="vendor-admin-form__form" [formGroup]="form" (ngSubmit)="submit()">
+        @if (formError(); as summary) {
+          <p class="vendor-admin-form__summary" role="alert">{{ summary | translate }}</p>
+        }
+
+        <div class="row">
+          <div class="col-lg-6 col-md-6">
+            <app-entity-select
+              formControlName="vendor_id"
+              [label]="'vendorAdmins.form.fields.vendor' | translate"
+              [placeholder]="'filters.selectPlaceholder' | translate"
+              [source]="vendorSource"
+              [required]="true"
+            />
+          </div>
+          <div class="col-lg-6 col-md-6">
+            @if (roleAvailability() === 'needs-vendor') {
+              <p class="vendor-admin-form__notice">
+                {{ 'vendorAdmins.form.roleNeedsVendor' | translate }}
+              </p>
+            } @else if (roleAvailability() === 'loading') {
+              <p class="vendor-admin-form__notice">
+                {{ 'vendorAdmins.form.rolesLoading' | translate }}
+              </p>
+            } @else if (roleAvailability() === 'empty') {
+              <p class="vendor-admin-form__notice">{{ 'vendorAdmins.form.noRoles' | translate }}</p>
+              <a
+                *appHasPermission="createRolePermission"
+                class="vendor-admin-form__role-link"
+                [routerLink]="['/vendor-roles/new']"
+                [queryParams]="{ vendorId: form.controls.vendor_id.value }"
+              >
+                {{ 'vendorAdmins.form.createRoleFirst' | translate }}
+              </a>
+            } @else if (roleAvailability() === 'error') {
+              <p class="vendor-admin-form__notice" role="alert">
+                {{ 'vendorAdmins.form.roleUnavailable' | translate }}
+              </p>
+            } @else {
+              <app-entity-select
+                formControlName="role_id"
+                [label]="'vendorAdmins.form.fields.role' | translate"
+                [placeholder]="'filters.selectPlaceholder' | translate"
+                [source]="roleSource"
+              />
+            }
+          </div>
+
+          <div class="col-lg-6 col-md-6">
+            <div class="tagus-form-group">
+              <label class="d-block mb-12 fw-semibold gray-color" for="vendor-admin-name"
+                >{{ 'vendorAdmins.form.fields.name' | translate }} <span>*</span></label
+              >
+              <mat-form-field appearance="fill"
+                ><i class="ri-user-3-line" aria-hidden="true"></i>
+                <input id="vendor-admin-name" matInput formControlName="name" autocomplete="name" />
+                @if (controlError('name'); as error) {
+                  <mat-error>{{ error | translate }}</mat-error>
+                }
+              </mat-form-field>
+            </div>
+          </div>
+          <div class="col-lg-6 col-md-6">
+            <div class="tagus-form-group">
+              <label class="d-block mb-12 fw-semibold gray-color" for="vendor-admin-email"
+                >{{ 'vendorAdmins.form.fields.email' | translate }} <span>*</span></label
+              >
+              <mat-form-field appearance="fill"
+                ><i class="ri-mail-line" aria-hidden="true"></i>
+                <input
+                  id="vendor-admin-email"
+                  matInput
+                  type="email"
+                  formControlName="email"
+                  autocomplete="email"
+                />
+                @if (controlError('email'); as error) {
+                  <mat-error>{{ error | translate }}</mat-error>
+                }
+              </mat-form-field>
+            </div>
+          </div>
+          <div class="col-lg-6 col-md-6">
+            <div class="tagus-form-group without-icon">
+              <label class="d-block mb-12 fw-semibold gray-color">{{
+                'vendorAdmins.form.fields.active' | translate
+              }}</label>
+              <mat-form-field appearance="fill"
+                ><mat-select formControlName="is_active">
+                  <mat-option [value]="1">{{
+                    'vendorAdmins.status.active' | translate
+                  }}</mat-option>
+                  <mat-option [value]="0">{{
+                    'vendorAdmins.status.inactive' | translate
+                  }}</mat-option>
+                </mat-select></mat-form-field
+              >
+            </div>
+          </div>
+          <div class="col-lg-6 col-md-6">
+            <div class="tagus-form-group without-icon">
+              <label class="d-block mb-12 fw-semibold gray-color">{{
+                'vendorAdmins.form.fields.owner' | translate
+              }}</label>
+              <mat-form-field appearance="fill"
+                ><mat-select formControlName="is_owner">
+                  <mat-option [value]="0">{{ 'vendorAdmins.status.staff' | translate }}</mat-option>
+                  <mat-option [value]="1">{{ 'vendorAdmins.status.owner' | translate }}</mat-option>
+                </mat-select></mat-form-field
+              >
+            </div>
+          </div>
+
+          <div class="col-lg-6 col-md-6">
+            <app-password-field
+              formControlName="password"
+              [label]="passwordLabelKey() | translate"
+              [hint]="isCreate() ? '' : ('vendorAdmins.form.passwordOptional' | translate)"
+              [error]="controlError('password')"
+              [confirmation]="form.controls.password_confirmation.value"
+              [showPolicy]="isCreate() || !!form.controls.password.value"
+              autocomplete="new-password"
+            />
+          </div>
+          <div class="col-lg-6 col-md-6">
+            <app-password-field
+              formControlName="password_confirmation"
+              [label]="'vendorAdmins.form.fields.passwordConfirmation' | translate"
+              [error]="controlError('password_confirmation')"
+              autocomplete="new-password"
+            />
+          </div>
+        </div>
+
+        <fieldset formGroupName="profile" class="vendor-admin-form__address">
+          <legend>{{ 'vendorAdmins.detail.profile' | translate }}</legend>
+          <div class="row">
+            <div class="col-lg-6 col-md-6">
+              <app-date-field
+                formControlName="date_of_birth"
+                inputId="vendor-admin-date-of-birth"
+                startView="multi-year"
+                [label]="'vendorAdmins.form.fields.dateOfBirth' | translate"
+                [max]="birthDateMax"
+                [error]="profileError('date_of_birth')"
+              />
+            </div>
+            <div class="col-lg-6 col-md-6">
+              <div class="tagus-form-group without-icon">
+                <label
+                  class="d-block mb-12 fw-semibold gray-color"
+                  for="vendor-admin-nationality"
+                  >{{ 'vendorAdmins.form.fields.nationality' | translate }}</label
+                >
+                <mat-form-field appearance="fill"
+                  ><input id="vendor-admin-nationality" matInput formControlName="nationality" />
+                  @if (profileError('nationality'); as error) {
+                    <mat-error>{{ error | translate }}</mat-error>
+                  }
+                </mat-form-field>
+              </div>
+            </div>
+            <div class="col-lg-6 col-md-6">
+              <div class="tagus-form-group without-icon">
+                <label
+                  class="d-block mb-12 fw-semibold gray-color"
+                  for="vendor-admin-national-id"
+                  >{{ 'vendorAdmins.form.fields.nationalId' | translate }}</label
+                >
+                <mat-form-field appearance="fill"
+                  ><input id="vendor-admin-national-id" matInput formControlName="national_id" />
+                  @if (profileError('national_id'); as error) {
+                    <mat-error>{{ error | translate }}</mat-error>
+                  }
+                </mat-form-field>
+              </div>
+            </div>
+            <div class="col-lg-6 col-md-6">
+              <div class="tagus-form-group without-icon">
+                <label class="d-block mb-12 fw-semibold gray-color" for="vendor-admin-bio">{{
+                  'vendorAdmins.form.fields.bio' | translate
+                }}</label>
+                <mat-form-field appearance="fill">
+                  <textarea id="vendor-admin-bio" matInput formControlName="bio"></textarea>
+                  @if (profileError('bio'); as error) {
+                    <mat-error>{{ error | translate }}</mat-error>
+                  }
+                </mat-form-field>
+              </div>
+            </div>
+          </div>
+        </fieldset>
+
+        <fieldset formGroupName="address" class="vendor-admin-form__address">
+          <legend>{{ 'vendorAdmins.detail.address' | translate }}</legend>
+          <div class="row">
+            <div class="col-lg-6 col-md-6">
+              <div class="tagus-form-group without-icon">
+                <label class="d-block mb-12 fw-semibold gray-color">{{
+                  'vendorAdmins.form.fields.addressType' | translate
+                }}</label>
+                <mat-form-field appearance="fill"
+                  ><mat-select formControlName="type">
+                    <mat-option [value]="null">—</mat-option>
+                    <mat-option [value]="addressType.HOME">{{
+                      'vendorAdmins.form.addressTypes.home' | translate
+                    }}</mat-option>
+                    <mat-option [value]="addressType.WORK">{{
+                      'vendorAdmins.form.addressTypes.work' | translate
+                    }}</mat-option>
+                    <mat-option [value]="addressType.OFFICE">{{
+                      'vendorAdmins.form.addressTypes.office' | translate
+                    }}</mat-option>
+                    <mat-option [value]="addressType.OTHER">{{
+                      'vendorAdmins.form.addressTypes.other' | translate
+                    }}</mat-option>
+                  </mat-select></mat-form-field
+                >
+              </div>
+            </div>
+            <div class="col-lg-6 col-md-6">
+              <div class="tagus-form-group without-icon">
+                <label
+                  class="d-block mb-12 fw-semibold gray-color"
+                  for="vendor-admin-address-label"
+                  >{{ 'vendorAdmins.form.fields.addressLabel' | translate }}</label
+                >
+                <mat-form-field appearance="fill"
+                  ><input id="vendor-admin-address-label" matInput formControlName="label" />
+                  @if (addressError('label'); as error) {
+                    <mat-error>{{ error | translate }}</mat-error>
+                  }
+                </mat-form-field>
+              </div>
+            </div>
+            <div class="col-lg-6 col-md-6">
+              <div class="tagus-form-group without-icon">
+                <label class="d-block mb-12 fw-semibold gray-color" for="vendor-admin-address">{{
+                  'vendorAdmins.form.fields.address' | translate
+                }}</label>
+                <mat-form-field appearance="fill"
+                  ><input id="vendor-admin-address" matInput formControlName="address" />
+                  @if (addressError('address'); as error) {
+                    <mat-error>{{ error | translate }}</mat-error>
+                  }
+                </mat-form-field>
+              </div>
+            </div>
+            <div class="col-lg-6 col-md-6">
+              <div class="tagus-form-group without-icon">
+                <label
+                  class="d-block mb-12 fw-semibold gray-color"
+                  for="vendor-admin-address-phone"
+                  >{{ 'vendorAdmins.form.fields.addressPhone' | translate }}</label
+                >
+                <mat-form-field appearance="fill"
+                  ><input
+                    id="vendor-admin-address-phone"
+                    matInput
+                    type="tel"
+                    formControlName="phone"
+                  />
+                  @if (addressError('phone'); as error) {
+                    <mat-error>{{ error | translate }}</mat-error>
+                  }
+                </mat-form-field>
+              </div>
+            </div>
+            <div class="col-lg-6 col-md-6">
+              <div class="tagus-form-group without-icon">
+                <label
+                  class="d-block mb-12 fw-semibold gray-color"
+                  for="vendor-admin-postal-code"
+                  >{{ 'vendorAdmins.form.fields.postalCode' | translate }}</label
+                >
+                <mat-form-field appearance="fill"
+                  ><input id="vendor-admin-postal-code" matInput formControlName="postal_code" />
+                  @if (addressError('postal_code'); as error) {
+                    <mat-error>{{ error | translate }}</mat-error>
+                  }
+                </mat-form-field>
+              </div>
+            </div>
+          </div>
+
+          <!-- Geography. Optional, but correlated: the cascade clears every
+               level below a changed parent, which is what keeps the submitted
+               triple consistent with the platform's own rules. -->
+          <app-geo-cascade
+            data-testid="vendor-admin-geography"
+            [countryControl]="form.controls.address.controls.country_id"
+            [stateControl]="form.controls.address.controls.state_id"
+            [cityControl]="form.controls.address.controls.city_id"
+          />
+        </fieldset>
+
+        <div class="vendor-admin-form__actions">
+          <button mat-flat-button class="tagus" type="submit" [disabled]="busy()">
+            {{ (busy() ? 'vendorAdmins.form.submitting' : submitLabelKey()) | translate }}
+          </button>
+          <button
+            mat-flat-button
+            class="gray"
+            type="button"
+            [disabled]="busy()"
+            (click)="backToList()"
+          >
+            {{ 'vendorAdmins.actions.cancel' | translate }}
+          </button>
+        </div>
+      </form>
+    }
+  </mat-card-content>
+</mat-card>

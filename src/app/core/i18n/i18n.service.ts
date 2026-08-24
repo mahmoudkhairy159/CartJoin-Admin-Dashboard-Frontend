@@ -63,8 +63,8 @@ export class I18nService {
     this.reloadPage();
   }
 
-  instant(key: string): string {
-    const translated = this.translate.instant(key);
+  instant(key: string, params?: Record<string, unknown>): string {
+    const translated = this.translate.instant(key, params);
     return typeof translated === 'string' ? translated : key;
   }
 

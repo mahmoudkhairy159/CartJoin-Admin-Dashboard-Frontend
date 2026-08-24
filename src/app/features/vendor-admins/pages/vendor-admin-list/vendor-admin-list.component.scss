@@ -1,0 +1,15 @@
+.vendor-admin-list__toolbar {
+  gap: 10px;
+}
+
+.vendor-admin-list__body.is-refreshing {
+  opacity: 0.65;
+  pointer-events: none;
+}
+
+@media (max-width: 767px) {
+  .vendor-admin-list__toolbar {
+    align-items: stretch !important;
+    flex-direction: column;
+  }
+}

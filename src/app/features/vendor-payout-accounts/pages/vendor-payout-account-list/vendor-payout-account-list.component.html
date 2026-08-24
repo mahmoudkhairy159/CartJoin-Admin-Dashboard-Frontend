@@ -1,0 +1,134 @@
+<app-entity-card [title]="title()" [count]="page()?.pagination?.total ?? null">
+  <div entityCardActions class="d-flex align-items-center">
+    <app-action-button
+      *appHasPermission="createPermission"
+      variant="primary"
+      icon="ri-add-fill"
+      testId="create-vendor-payout-account"
+      (clicked)="openDialog()"
+    >
+      {{ 'vendorPayoutAccounts.actions.create' | translate }}
+    </app-action-button>
+    <app-filter-bar
+      [searchLabel]="'nav.searchPlaceholder' | translate"
+      [clearLabel]="'filters.clearAll' | translate"
+      [filters]="filters()"
+      [initialQuery]="filterQuery()"
+      (queryChange)="applyFilters($event)"
+    />
+  </div>
+
+  @if (status() === 'loading' && !page()) {
+    <app-loading-block [label]="'vendorPayoutAccounts.list.loading' | translate" />
+  } @else if (status() === 'error' && !page()) {
+    <app-error-state
+      [title]="'vendorPayoutAccounts.list.error.title' | translate"
+      [message]="errorMessage() | translate"
+      [retryLabel]="'actions.retry' | translate"
+      (retry)="retry()"
+    />
+  } @else if (page(); as accountsPage) {
+    <div class="vendor-payout-account-list__body" [class.is-refreshing]="status() === 'loading'">
+      @if (accountsPage.items.length > 0) {
+        <app-data-table
+          [columns]="columns()"
+          [data]="accountsPage"
+          [tableLabel]="'vendorPayoutAccounts.list.title' | translate"
+          (pageChange)="applyPage($event)"
+        >
+          <ng-template appDataTableCell="tenant_id" let-account>
+            #{{ account.tenant_id }}
+          </ng-template>
+          <ng-template appDataTableCell="external_account_reference_masked" let-account>
+            <bdi dir="ltr">{{ account.external_account_reference_masked }}</bdi>
+          </ng-template>
+          <ng-template appDataTableCell="is_verified" let-account>
+            <app-status-chip
+              [value]="account.is_verified ? 'true' : 'false'"
+              [labelMap]="verifiedLabels()"
+            />
+          </ng-template>
+          <ng-template appDataTableCell="created_at" let-account>
+            {{ account.created_at | localDateTime }}
+          </ng-template>
+          <ng-template appDataTableCell="actions" let-account>
+            <button
+              type="button"
+              mat-button
+              class="dot-btn"
+              [attr.data-testid]="'vendor-payout-row-menu-' + account.id"
+              [attr.aria-label]="
+                'vendorPayoutAccounts.list.actionsFor' | translate: { id: account.id }
+              "
+              [matMenuTriggerFor]="accountActions"
+            >
+              <i class="ri-more-2-fill" aria-hidden="true"></i>
+            </button>
+            <mat-menu #accountActions="matMenu" class="dotMenu two monthMenu" xPosition="before">
+              <button
+                *appHasPermission="updatePermission"
+                mat-menu-item
+                type="button"
+                [attr.data-testid]="'edit-vendor-payout-account-' + account.id"
+                [disabled]="loadingId() === account.id"
+                (click)="openEdit(account)"
+              >
+                <i class="ri-pencil-line" aria-hidden="true"></i>
+                <span>{{ 'vendorPayoutAccounts.actions.edit' | translate }}</span>
+              </button>
+              <mat-divider />
+              @if (account.is_verified) {
+                <button
+                  *appHasPermission="verifyPermission"
+                  mat-menu-item
+                  type="button"
+                  (click)="unverify(account)"
+                >
+                  <i class="ri-close-circle-line" aria-hidden="true"></i>
+                  <span>{{ 'vendorPayoutAccounts.actions.unverify' | translate }}</span>
+                </button>
+              } @else {
+                <button
+                  *appHasPermission="verifyPermission"
+                  mat-menu-item
+                  type="button"
+                  (click)="verify(account)"
+                >
+                  <i class="ri-checkbox-circle-line" aria-hidden="true"></i>
+                  <span>{{ 'vendorPayoutAccounts.actions.verify' | translate }}</span>
+                </button>
+              }
+              <mat-divider />
+              <button
+                *appHasPermission="destroyPermission"
+                mat-menu-item
+                type="button"
+                class="menu-item--danger"
+                (click)="confirmDelete(account)"
+              >
+                <i class="ri-delete-bin-line" aria-hidden="true"></i>
+                <span>{{ 'vendorPayoutAccounts.actions.delete' | translate }}</span>
+              </button>
+            </mat-menu>
+          </ng-template>
+        </app-data-table>
+      } @else if (isFiltered()) {
+        <app-empty-state
+          icon="ri-filter-off-line"
+          [title]="'vendorPayoutAccounts.list.filteredEmpty.title' | translate"
+          [description]="'vendorPayoutAccounts.list.filteredEmpty.description' | translate"
+          [actionLabel]="'vendorPayoutAccounts.list.filteredEmpty.action' | translate"
+          (action)="clearFilters()"
+        />
+      } @else {
+        <app-empty-state
+          icon="ri-bank-card-line"
+          [title]="'vendorPayoutAccounts.list.empty.title' | translate"
+          [description]="'vendorPayoutAccounts.list.empty.description' | translate"
+          [actionLabel]="emptyActionLabel()"
+          (action)="openDialog()"
+        />
+      }
+    </div>
+  }
+</app-entity-card>

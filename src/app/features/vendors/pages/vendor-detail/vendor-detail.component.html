@@ -1,0 +1,249 @@
+<app-detail-page
+  [status]="status()"
+  [refreshing]="refreshing()"
+  [loadingLabel]="'vendors.detail.loading' | translate"
+  [notFoundTitle]="'vendors.detail.notFound.title' | translate"
+  [notFoundDescription]="'vendors.detail.notFound.description' | translate"
+  [notFoundActionLabel]="'vendors.actions.backToList' | translate"
+  [errorTitle]="'vendors.detail.error.title' | translate"
+  [errorMessage]="errorMessage() | translate"
+  [retryLabel]="'actions.retry' | translate"
+  (retry)="reload()"
+  (notFoundAction)="backToList()"
+>
+  @if (vendor(); as currentVendor) {
+    <app-detail-header
+      detailPageHeader
+      [title]="currentVendor.name"
+      [subtitle]="currentVendor.email"
+      [imageUrl]="currentVendor.logo_url"
+      [initials]="initials()"
+    >
+      @if (!canToggleActive()) {
+        <app-status-chip
+          detailHeaderChips
+          [value]="currentVendor.is_active"
+          [labelMap]="activeLabels()"
+        />
+      }
+
+      <div
+        detailHeaderActions
+        *appHasPermission="vendorsUpdatePermission"
+        class="app-detail-header__status"
+      >
+        <mat-slide-toggle
+          [attr.data-testid]="'toggle-vendor-active-' + currentVendor.id"
+          [checked]="currentVendor.is_active === 1"
+          [disabled]="togglingId() === currentVendor.id"
+          [ariaLabel]="'vendors.actions.toggleActive' | translate"
+          (click)="confirmToggleActive(currentVendor, $event)"
+        />
+        <span class="app-detail-header__status-label" aria-hidden="true">
+          {{ activeStateLabel(currentVendor) }}
+        </span>
+      </div>
+
+      <app-action-button
+        detailHeaderActions
+        *appHasPermission="vendorsUpdatePermission"
+        variant="secondary"
+        icon="ri-pencil-line"
+        [testId]="'edit-vendor-' + currentVendor.id"
+        [routerLink]="['/vendors', currentVendor.id, 'edit']"
+      >
+        {{ 'vendors.actions.edit' | translate }}
+      </app-action-button>
+      <app-action-button
+        detailHeaderActions
+        *appHasPermission="vendorsDestroyPermission"
+        variant="danger"
+        icon="ri-delete-bin-line"
+        [testId]="'delete-vendor-' + currentVendor.id"
+        (clicked)="confirmDelete(currentVendor)"
+      >
+        {{ 'vendors.actions.delete' | translate }}
+      </app-action-button>
+    </app-detail-header>
+  }
+
+  @if (vendor(); as currentVendor) {
+    <app-detail-tabs
+      [tabs]="detailTabs"
+      [filterSpecs]="embeddedListFilterSpecs"
+      testId="vendor-detail-tabs"
+    >
+      <ng-template appDetailTabContent="overview">
+        <div class="app-detail-tabs__panel">
+          <div class="row">
+            <div class="col-xxl-4 col-md-4">
+              <mat-card class="mb-25 tagus-card single-stats-box">
+                <div class="d-flex align-items-center">
+                  <div class="icon" aria-hidden="true"><i class="ri-calendar-line"></i></div>
+                  <div class="title">
+                    <span class="d-block gray-color">{{
+                      'vendors.detail.fields.createdAt' | translate
+                    }}</span>
+                    <h3>{{ currentVendor.created_at | localDateTime: 'mediumDate' }}</h3>
+                    <span class="d-block muted-color app-detail-stat-note">
+                      {{ currentVendor.created_at | localDateTime: 'shortTime' }}
+                    </span>
+                  </div>
+                </div>
+              </mat-card>
+            </div>
+            <div class="col-xxl-4 col-md-4">
+              <mat-card class="mb-25 tagus-card single-stats-box">
+                <div class="d-flex align-items-center">
+                  <div class="icon" aria-hidden="true"><i class="ri-refresh-line"></i></div>
+                  <div class="title">
+                    <span class="d-block gray-color">{{
+                      'vendors.detail.fields.updatedAt' | translate
+                    }}</span>
+                    <h3>
+                      {{
+                        currentVendor.updated_at
+                          ? (currentVendor.updated_at | localDateTime: 'mediumDate')
+                          : ('vendors.detail.emptyValue' | translate)
+                      }}
+                    </h3>
+                  </div>
+                </div>
+              </mat-card>
+            </div>
+            <div class="col-xxl-4 col-md-4">
+              <mat-card class="mb-25 tagus-card single-stats-box">
+                <div class="d-flex align-items-center">
+                  <div class="icon" aria-hidden="true"><i class="ri-toggle-line"></i></div>
+                  <div class="title">
+                    <span class="d-block gray-color">{{
+                      'vendors.detail.fields.status' | translate
+                    }}</span>
+                    <h3>{{ activeStateLabel(currentVendor) }}</h3>
+                  </div>
+                </div>
+              </mat-card>
+            </div>
+          </div>
+
+          <div class="row">
+            <div class="col-xxl-4 col-md-6">
+              <app-info-card [title]="'vendors.detail.contact' | translate">
+                <div infoCardRow>
+                  <dt class="fw-semibold">{{ 'vendors.detail.fields.email' | translate }}</dt>
+                  <dd class="gray-color">
+                    <a [href]="'mailto:' + currentVendor.email">{{ currentVendor.email }}</a>
+                  </dd>
+                </div>
+                <div infoCardRow>
+                  <dt class="fw-semibold">{{ 'vendors.detail.fields.phone' | translate }}</dt>
+                  <dd class="gray-color">
+                    @if (currentVendor.phone; as phone) {
+                      <a [href]="'tel:' + phone"
+                        ><bdi dir="ltr">{{ phone }}</bdi></a
+                      >
+                    } @else {
+                      {{ 'vendors.detail.emptyValue' | translate }}
+                    }
+                  </dd>
+                </div>
+                <div infoCardRow>
+                  <dt class="fw-semibold">{{ 'vendors.detail.fields.website' | translate }}</dt>
+                  <dd class="gray-color">
+                    @if (currentVendor.website; as website) {
+                      <a [href]="website" target="_blank" rel="noopener">{{ website }}</a>
+                    } @else {
+                      {{ 'vendors.detail.emptyValue' | translate }}
+                    }
+                  </dd>
+                </div>
+              </app-info-card>
+            </div>
+
+            <div class="col-xxl-4 col-md-6">
+              <app-info-card [title]="'vendors.detail.classification' | translate">
+                <div infoCardRow>
+                  <dt class="fw-semibold">{{ 'vendors.detail.fields.slug' | translate }}</dt>
+                  <dd class="gray-color">{{ value(currentVendor.slug) }}</dd>
+                </div>
+                <div infoCardRow>
+                  <dt class="fw-semibold">{{ 'vendors.detail.fields.status' | translate }}</dt>
+                  <dd class="gray-color">{{ activeStateLabel(currentVendor) }}</dd>
+                </div>
+              </app-info-card>
+            </div>
+
+            <div class="col-xxl-4 col-md-6">
+              <app-info-card [title]="'vendors.detail.names' | translate">
+                @for (translation of currentVendor.translations; track translation.locale) {
+                  <div infoCardRow>
+                    <dt class="fw-semibold">
+                      {{ 'vendors.form.locales.' + translation.locale | translate }}
+                    </dt>
+                    <dd class="gray-color">
+                      <bdi [attr.dir]="translation.locale === 'ar' ? 'rtl' : 'ltr'">{{
+                        translation.name
+                      }}</bdi>
+                      @if (translation.description) {
+                        <p class="mb-0 mt-5 muted-color">
+                          <bdi [attr.dir]="translation.locale === 'ar' ? 'rtl' : 'ltr'">{{
+                            translation.description
+                          }}</bdi>
+                        </p>
+                      }
+                    </dd>
+                  </div>
+                }
+              </app-info-card>
+            </div>
+          </div>
+
+          <div class="row">
+            <div class="col-12">
+              <app-vendor-tenants-summary [relationships]="currentVendor.tenant_vendors ?? []" />
+            </div>
+          </div>
+        </div>
+      </ng-template>
+
+      <ng-template appDetailTabContent="admins">
+        <div class="app-detail-tabs__panel">
+          <app-vendor-admins-tab [vendorId]="currentVendor.id" />
+        </div>
+      </ng-template>
+
+      <ng-template appDetailTabContent="roles">
+        <div class="app-detail-tabs__panel">
+          <app-vendor-roles-tab [vendorId]="currentVendor.id" [vendorName]="currentVendor.name" />
+        </div>
+      </ng-template>
+
+      <ng-template appDetailTabContent="documents">
+        <div class="app-detail-tabs__panel">
+          <app-vendor-documents-tab
+            [vendorId]="currentVendor.id"
+            [vendorName]="currentVendor.name"
+          />
+        </div>
+      </ng-template>
+
+      <ng-template appDetailTabContent="payout-accounts">
+        <div class="app-detail-tabs__panel">
+          <app-vendor-payout-accounts-tab
+            [vendorId]="currentVendor.id"
+            [vendorName]="currentVendor.name"
+          />
+        </div>
+      </ng-template>
+
+      <ng-template appDetailTabContent="addresses">
+        <div class="app-detail-tabs__panel">
+          <app-vendor-addresses-tab
+            [vendorId]="currentVendor.id"
+            [vendorName]="currentVendor.name"
+          />
+        </div>
+      </ng-template>
+    </app-detail-tabs>
+  }
+</app-detail-page>

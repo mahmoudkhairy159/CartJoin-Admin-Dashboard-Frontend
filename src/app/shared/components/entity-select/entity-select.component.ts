@@ -23,7 +23,7 @@ import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { TranslatePipe } from '@ngx-translate/core';
-import { Observable, Subscription, finalize } from 'rxjs';
+import { Observable, Subscription, finalize, of, switchMap } from 'rxjs';
 
 import { Paginated } from '@core/models/paginated.model';
 import { DropdownOption } from '@domain/models/dropdown-option.model';
@@ -41,6 +41,16 @@ export type EntitySelectSource = (
 let nextEntitySelectId = 0;
 
 /** Sentinel: `null` and `undefined` are both legitimate reload-token values. */
+/** First attempt when turning a stored id into a label. */
+const RESOLVE_PAGE_SIZE = 100;
+
+/**
+ * Ceiling for the widened second attempt. Reference tables (countries, states)
+ * sit well under this; it exists so a picker over a large entity list degrades
+ * to an unresolved `#id` rather than downloading the table.
+ */
+const RESOLVE_MAX_PAGE_SIZE = 1000;
+
 const UNSET_RELOAD_TOKEN = Symbol('entity-select.reloadToken.unset');
 
 /**
@@ -463,11 +473,37 @@ export class EntitySelectComponent implements ControlValueAccessor, OnInit {
       });
   }
 
+  /**
+   * Turns a stored id into its label for display.
+   *
+   * The first page is usually enough, but a stored value can sit outside it —
+   * a country picker holding Egypt against a ~250-row table resolved to a bare
+   * `#65`, because the id was simply not in the first hundred rows. So when the
+   * first page misses and the total says there is more to look at, widen the
+   * request **once** and try again. One extra call, only in the case that would
+   * otherwise render an id to the operator; the page size is capped so a picker
+   * over a large entity list can never pull the whole table down.
+   */
   private resolveSelectedLabel(id: number): void {
     this.requestSubscription?.unsubscribe();
     this.loading.set(true);
-    this.requestSubscription = this.source()({ per_page: 100 })
-      .pipe(finalize(() => this.loading.set(false)))
+    this.requestSubscription = this.source()({ per_page: RESOLVE_PAGE_SIZE })
+      .pipe(
+        switchMap((page) => {
+          const items = page?.items ?? [];
+          if (items.some((item) => item.id === id)) {
+            return of(page);
+          }
+
+          const total = page?.pagination.total ?? 0;
+          if (total <= RESOLVE_PAGE_SIZE) {
+            return of(page);
+          }
+
+          return this.source()({ per_page: Math.min(total, RESOLVE_MAX_PAGE_SIZE) });
+        }),
+        finalize(() => this.loading.set(false)),
+      )
       .subscribe((page) => {
         const items = page?.items ?? [];
         this.options.set(items);

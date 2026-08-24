@@ -1,0 +1,169 @@
+<div class="create-dialog-box app-dialog app-dialog--wide">
+  <div mat-dialog-title class="title d-flex align-items-center justify-content-space-between">
+    <h4 class="mb-0">{{ titleKey() | translate }}</h4>
+    <button
+      type="button"
+      class="close-btn bg-transparent p-0 border-none"
+      [attr.aria-label]="'actions.dismiss' | translate"
+      (click)="close()"
+    >
+      <i class="ri-close-fill" aria-hidden="true"></i>
+    </button>
+  </div>
+
+  <form [formGroup]="form" (ngSubmit)="submit()">
+    <div mat-dialog-content>
+      <p class="gray-color app-dialog__lede">
+        {{ 'vendorAddresses.dialog.subtitle' | translate: { vendor: data.vendorName ?? '' } }}
+      </p>
+
+      @if (formError(); as summary) {
+        <div class="app-dialog__error" role="alert" data-testid="vendor-address-form-error">
+          {{ summary | translate }}
+        </div>
+      }
+
+      <section class="app-dialog__section">
+        <h5 class="app-dialog__section-title">
+          {{ 'vendorAddresses.dialog.sections.details' | translate }}
+        </h5>
+
+        <div class="row">
+          <div class="col-md-6">
+            <div class="tagus-form-group without-icon">
+              <label class="d-block mb-12 fw-semibold gray-color" for="vendor-address-type">
+                {{ 'vendorAddresses.fields.type' | translate }}
+              </label>
+              <mat-form-field appearance="fill">
+                <mat-label>{{ 'vendorAddresses.fields.type' | translate }}</mat-label>
+                <mat-select
+                  id="vendor-address-type"
+                  formControlName="type"
+                  data-testid="vendor-address-type"
+                >
+                  @for (option of addressTypes(); track option.value) {
+                    <mat-option [value]="option.value">{{ option.label }}</mat-option>
+                  }
+                </mat-select>
+              </mat-form-field>
+            </div>
+          </div>
+
+          <div class="col-md-6">
+            <div class="tagus-form-group without-icon">
+              <label class="d-block mb-12 fw-semibold gray-color" for="vendor-address-phone">
+                {{ 'vendorAddresses.fields.phone' | translate }}
+              </label>
+              <mat-form-field appearance="fill">
+                <mat-label>{{ 'vendorAddresses.fields.phone' | translate }}</mat-label>
+                <input
+                  id="vendor-address-phone"
+                  matInput
+                  formControlName="phone"
+                  dir="ltr"
+                  autocomplete="tel"
+                  data-testid="vendor-address-phone"
+                />
+                @if (controlError('phone'); as error) {
+                  <mat-error>{{ error | translate }}</mat-error>
+                }
+              </mat-form-field>
+            </div>
+          </div>
+
+          <div class="col-12">
+            <div class="tagus-form-group without-icon">
+              <label class="d-block mb-12 fw-semibold gray-color" for="vendor-address-line1">
+                {{ 'vendorAddresses.fields.line1' | translate }}
+              </label>
+              <mat-form-field appearance="fill">
+                <mat-label>{{ 'vendorAddresses.fields.line1' | translate }}</mat-label>
+                <input
+                  id="vendor-address-line1"
+                  matInput
+                  formControlName="line1"
+                  autocomplete="address-line1"
+                  data-testid="vendor-address-line1"
+                />
+                @if (controlError('line1'); as error) {
+                  <mat-error>{{ error | translate }}</mat-error>
+                }
+              </mat-form-field>
+            </div>
+          </div>
+
+          <div class="col-md-8">
+            <div class="tagus-form-group without-icon">
+              <label class="d-block mb-12 fw-semibold gray-color" for="vendor-address-line2">
+                {{ 'vendorAddresses.fields.line2' | translate }}
+              </label>
+              <mat-form-field appearance="fill">
+                <mat-label>{{ 'vendorAddresses.fields.line2' | translate }}</mat-label>
+                <input
+                  id="vendor-address-line2"
+                  matInput
+                  formControlName="line2"
+                  autocomplete="address-line2"
+                  data-testid="vendor-address-line2"
+                />
+                @if (controlError('line2'); as error) {
+                  <mat-error>{{ error | translate }}</mat-error>
+                }
+              </mat-form-field>
+            </div>
+          </div>
+
+          <div class="col-md-4">
+            <div class="tagus-form-group without-icon">
+              <label class="d-block mb-12 fw-semibold gray-color" for="vendor-address-postal-code">
+                {{ 'vendorAddresses.fields.postalCode' | translate }}
+              </label>
+              <mat-form-field appearance="fill">
+                <mat-label>{{ 'vendorAddresses.fields.postalCode' | translate }}</mat-label>
+                <input
+                  id="vendor-address-postal-code"
+                  matInput
+                  formControlName="postal_code"
+                  dir="ltr"
+                  autocomplete="postal-code"
+                  data-testid="vendor-address-postal-code"
+                />
+                @if (controlError('postal_code'); as error) {
+                  <mat-error>{{ error | translate }}</mat-error>
+                }
+              </mat-form-field>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="app-dialog__section">
+        <h5 class="app-dialog__section-title">
+          {{ 'vendorAddresses.dialog.sections.location' | translate }}
+        </h5>
+
+        <app-geo-cascade
+          data-testid="vendor-address-geography"
+          [countryControl]="form.controls.country_id"
+          [stateControl]="form.controls.state_id"
+          [cityControl]="form.controls.city_id"
+        />
+      </section>
+    </div>
+
+    <mat-dialog-actions align="end">
+      <button mat-flat-button class="gray" type="button" (click)="close()">
+        {{ 'actions.cancel' | translate }}
+      </button>
+      <button
+        mat-flat-button
+        class="tagus"
+        type="submit"
+        data-testid="vendor-address-submit"
+        [disabled]="busy()"
+      >
+        {{ 'actions.save' | translate }}
+      </button>
+    </mat-dialog-actions>
+  </form>
+</div>

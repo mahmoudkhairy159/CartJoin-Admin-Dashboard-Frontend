@@ -3,7 +3,8 @@
     "cancel": "Cancel",
     "dismiss": "Dismiss",
     "retry": "Try again",
-    "skipToContent": "Skip to main content"
+    "skipToContent": "Skip to main content",
+    "save": "Save"
   },
   "app": {
     "title": "CartJoin Admin"
@@ -153,7 +154,11 @@
     "configurations": "Configurations",
     "currencies": "Currencies",
     "taxes": "Taxes",
-    "users": "Users"
+    "users": "Users",
+    "marketplace": "Marketplace",
+    "vendors": "Vendors",
+    "vendorRoles": "Vendor Roles",
+    "vendorAdmins": "Vendor Admins"
   },
   "page": {
     "dashboard": {
@@ -2249,6 +2254,669 @@
       "verified": "Verified",
       "unverified": "Unverified",
       "selfDeleted": "Self-deleted"
+    }
+  },
+  "vendors": {
+    "actions": {
+      "backToList": "Back to vendors",
+      "cancel": "Cancel",
+      "create": "Create vendor",
+      "delete": "Delete",
+      "edit": "Edit",
+      "save": "Save vendor",
+      "toggleActive": "Active state",
+      "update": "Update vendor",
+      "view": "View"
+    },
+    "delete": {
+      "prompt": "This deletion is irreversible, and no safeguard applies to this vendor's administrators or tenant approvals. Type the vendor's name to confirm.",
+      "success": "Vendor deleted.",
+      "title": "Delete vendor?"
+    },
+    "detail": {
+      "classification": "Classification",
+      "contact": "Contact details",
+      "emptyValue": "Not recorded",
+      "error": {
+        "title": "Unable to load vendor"
+      },
+      "fields": {
+        "createdAt": "Created at",
+        "email": "Email",
+        "phone": "Phone",
+        "slug": "Slug",
+        "status": "Status",
+        "updatedAt": "Updated at",
+        "website": "Website"
+      },
+      "loading": "Loading vendor…",
+      "names": "Names by language",
+      "notFound": {
+        "description": "This vendor no longer exists or the address is incorrect.",
+        "title": "Vendor not found"
+      },
+      "title": "Vendor details"
+    },
+    "filters": {
+      "active": "Active state",
+      "searchHint": "Search also matches email, phone and website."
+    },
+    "form": {
+      "created": "Vendor created.",
+      "createTitle": "Create vendor",
+      "editTitle": "Edit vendor",
+      "error": {
+        "title": "Unable to load vendor form"
+      },
+      "fields": {
+        "active": "Active",
+        "email": "Email",
+        "name": "Name",
+        "phone": "Phone",
+        "slug": "Slug",
+        "website": "Website",
+        "description": "Description"
+      },
+      "loading": "Loading vendor form…",
+      "locales": {
+        "ar": "Arabic",
+        "en": "English"
+      },
+      "placeholders": {
+        "email": "Enter email address",
+        "phone": "Enter phone with country code",
+        "website": "Enter the website URL"
+      },
+      "submitting": "Saving…",
+      "updated": "Vendor updated."
+    },
+    "import": {
+      "overrideLabel": "Update existing vendors",
+      "title": "Import vendors"
+    },
+    "list": {
+      "actions": "Vendor actions",
+      "actionsFor": "Actions for {{name}}",
+      "columns": {
+        "active": "Active",
+        "createdAt": "Created at",
+        "identity": "Vendor",
+        "email": "Email",
+        "phone": "Phone"
+      },
+      "empty": {
+        "description": "Create the first vendor to start onboarding sellers.",
+        "title": "No vendors yet"
+      },
+      "error": {
+        "title": "Unable to load vendors"
+      },
+      "filteredEmpty": {
+        "action": "Clear filters",
+        "description": "No vendor matches the current filters.",
+        "title": "No matching vendors"
+      },
+      "loading": "Loading vendors…",
+      "title": "Vendors"
+    },
+    "logo": {
+      "hint": "JPG, PNG, WEBP or SVG, up to 15 MB",
+      "invalidType": "Logo must be jpeg, png, jpg, webp or svg.",
+      "tooLarge": "Logo must be 15 MB or smaller."
+    },
+    "status": {
+      "active": "Active",
+      "inactive": "Inactive"
+    },
+    "statusActions": {
+      "toggle": {
+        "body": "{{name}} will become {{state}} if the platform allows it.",
+        "success": "Vendor active state updated.",
+        "title": "Change active state?"
+      }
+    },
+    "title": "Vendors",
+    "tabs": {
+      "overview": "Overview"
+    },
+    "tenantVendors": {
+      "title": "Approved tenants",
+      "commission": "Commission",
+      "approvedAt": "Approved",
+      "tenantFallback": "Tenant #{{id}}",
+      "readOnlyHint": "Approvals are managed from the Tenant-Vendors screen.",
+      "empty": {
+        "title": "Not approved onto any tenant",
+        "description": "This vendor has no tenant approvals yet."
+      },
+      "status": {
+        "PENDING": "Pending",
+        "APPROVED": "Approved",
+        "SUSPENDED": "Suspended",
+        "REJECTED": "Rejected"
+      }
+    }
+  },
+  "vendorRoles": {
+    "title": "Vendor roles",
+    "actions": {
+      "backToList": "Back to vendor roles",
+      "cancel": "Cancel",
+      "create": "Create role",
+      "delete": "Delete",
+      "edit": "Edit",
+      "save": "Save role",
+      "update": "Update role",
+      "view": "View"
+    },
+    "delete": {
+      "title": "Delete vendor role?",
+      "prompt": "Delete {{name}}? {{count}} administrators currently hold this role. This cannot be undone.",
+      "promptWithoutCount": "Delete {{name}}? This cannot be undone.",
+      "success": "Vendor role deleted."
+    },
+    "filters": {
+      "vendor": "Vendor"
+    },
+    "list": {
+      "title": "Vendor roles",
+      "subtitle": "Manage the roles available to a vendor's administrators.",
+      "selectedVendor": "Roles for {{vendor}}",
+      "actions": "Role actions",
+      "actionsFor": "Actions for {{name}}",
+      "columns": {
+        "id": "ID",
+        "name": "Role",
+        "description": "Description",
+        "permissionType": "Permission type",
+        "adminsCount": "Administrators"
+      },
+      "chooseVendor": {
+        "title": "Choose a vendor",
+        "description": "Select a vendor to view and manage its roles."
+      },
+      "noDescription": "No description",
+      "sort": {
+        "field": "Sort by",
+        "direction": "Direction",
+        "none": "Default order",
+        "id": "ID",
+        "createdAt": "Creation date",
+        "updatedAt": "Last update",
+        "asc": "Oldest first",
+        "desc": "Newest first"
+      },
+      "loading": "Loading vendor roles…",
+      "empty": {
+        "title": "No roles yet",
+        "description": "Create the first role for this vendor."
+      },
+      "filteredEmpty": {
+        "title": "No matching roles",
+        "description": "No role matches the current filters.",
+        "action": "Clear filters"
+      },
+      "error": {
+        "title": "Unable to load vendor roles"
+      }
+    },
+    "detail": {
+      "title": "Vendor role details",
+      "subtitle": "Vendor #{{vendor}}",
+      "loading": "Loading vendor role…",
+      "emptyValue": "Not recorded",
+      "error": {
+        "title": "Unable to load vendor role"
+      },
+      "notFound": {
+        "title": "Vendor role not found",
+        "description": "This role no longer exists or the address is incorrect."
+      },
+      "fields": {
+        "name": "Name",
+        "description": "Description",
+        "vendor": "Vendor",
+        "permissionType": "Permission type",
+        "adminsCount": "Administrators",
+        "createdAt": "Created",
+        "updatedAt": "Updated"
+      },
+      "permissions": {
+        "title": "Granted permissions",
+        "all": "All vendor permissions are granted.",
+        "empty": "No permissions are granted.",
+        "catalogueFailed": "The permission catalogue could not be loaded."
+      }
+    },
+    "form": {
+      "createTitle": "Create vendor role",
+      "editTitle": "Edit vendor role",
+      "subtitle": "Define the role in both languages and choose its vendor permissions.",
+      "loading": "Loading vendor role form…",
+      "submitting": "Saving…",
+      "created": "Vendor role created.",
+      "updated": "Vendor role updated.",
+      "error": {
+        "title": "Unable to load vendor role form"
+      },
+      "fields": {
+        "vendor": "Vendor",
+        "name": "Name",
+        "description": "Description",
+        "permissionType": "Permission type"
+      },
+      "locales": {
+        "en": "English",
+        "ar": "Arabic"
+      },
+      "permissionType": {
+        "all": "All",
+        "custom": "Custom"
+      },
+      "permissions": {
+        "title": "Permissions",
+        "description": "Choose the exact vendor permissions this role grants.",
+        "selectAll": "Select all",
+        "unknownGroup": "Other permissions",
+        "allGrantNote": "This role is granted every vendor permission, including any added later — no key list is stored."
+      }
+    },
+    "tab": {
+      "title": "Vendor roles"
+    }
+  },
+  "vendorDocuments": {
+    "title": "Vendor documents",
+    "actions": {
+      "approve": "Approve",
+      "delete": "Delete",
+      "openFile": "Open file",
+      "reject": "Reject",
+      "create": "Upload document",
+      "edit": "Edit"
+    },
+    "filters": {
+      "status": "Status",
+      "type": "Document type"
+    },
+    "types": {
+      "tradeLicense": "Trade license",
+      "taxCertificate": "Tax certificate",
+      "bankStatement": "Bank statement",
+      "identityDocument": "Identity document",
+      "other": "Other"
+    },
+    "status": {
+      "pending": "Pending",
+      "approved": "Approved",
+      "rejected": "Rejected"
+    },
+    "list": {
+      "title": "Vendor documents",
+      "scopedTitle": "Documents for {{vendor}}",
+      "actions": "Document actions",
+      "actionsFor": "Actions for document #{{id}}",
+      "previewUnavailable": "Preview unavailable",
+      "columns": {
+        "id": "ID",
+        "type": "Type",
+        "status": "Status",
+        "preview": "Preview",
+        "createdAt": "Created"
+      },
+      "loading": "Loading vendor documents…",
+      "empty": {
+        "title": "No documents yet",
+        "description": "Documents uploaded for this vendor will appear here."
+      },
+      "filteredEmpty": {
+        "title": "No matching documents",
+        "description": "No document matches the current filters.",
+        "action": "Clear filters"
+      },
+      "error": {
+        "title": "Unable to load vendor documents"
+      }
+    },
+    "review": {
+      "approveTitle": "Approve document?",
+      "approvePrompt": "Approve document #{{id}}?",
+      "approveSuccess": "Document approved.",
+      "rejectTitle": "Reject document?",
+      "rejectPrompt": "Reject document #{{id}}?",
+      "rejectSuccess": "Document rejected."
+    },
+    "delete": {
+      "title": "Delete document?",
+      "prompt": "Delete document #{{id}}? This cannot be undone.",
+      "success": "Document deleted."
+    },
+    "tab": {
+      "title": "Documents"
+    },
+    "dialog": {
+      "createTitle": "Upload vendor document",
+      "editTitle": "Edit vendor document",
+      "subtitle": "This document belongs to {{vendor}}.",
+      "created": "Document uploaded.",
+      "updated": "Document updated.",
+      "fileOptionalOnEdit": "leave empty to keep the current file",
+      "currentFile": "View the current file"
+    },
+    "fields": {
+      "type": "Document type",
+      "status": "Status",
+      "file": "File"
+    },
+    "file": {
+      "hint": "PDF, JPG, PNG or WEBP, up to 15 MB.",
+      "required": "Choose a file to upload.",
+      "invalidType": "File must be a PDF, JPG, PNG or WEBP.",
+      "tooLarge": "File must be 15 MB or smaller."
+    }
+  },
+  "vendorPayoutAccounts": {
+    "title": "Vendor payout accounts",
+    "actions": {
+      "delete": "Delete",
+      "verify": "Verify",
+      "unverify": "Unverify",
+      "create": "Add payout account",
+      "edit": "Edit"
+    },
+    "filters": {
+      "verified": "Verification",
+      "tenant": "Tenant",
+      "provider": "Provider"
+    },
+    "status": {
+      "verified": "Verified",
+      "unverified": "Unverified"
+    },
+    "list": {
+      "title": "Vendor payout accounts",
+      "scopedTitle": "Payout accounts for {{vendor}}",
+      "actions": "Payout account actions",
+      "actionsFor": "Actions for payout account #{{id}}",
+      "columns": {
+        "id": "ID",
+        "tenant": "Tenant",
+        "provider": "Provider",
+        "reference": "Reference",
+        "verified": "Verified",
+        "createdAt": "Created"
+      },
+      "loading": "Loading payout accounts…",
+      "empty": {
+        "title": "No payout accounts yet",
+        "description": "Settlement destinations for this vendor will appear here."
+      },
+      "filteredEmpty": {
+        "title": "No matching payout accounts",
+        "description": "No payout account matches the current filters.",
+        "action": "Clear filters"
+      },
+      "error": {
+        "title": "Unable to load payout accounts"
+      }
+    },
+    "verify": {
+      "title": "Verify payout account?",
+      "prompt": "Verify payout account #{{id}}?",
+      "success": "Payout account verified."
+    },
+    "unverify": {
+      "title": "Unverify payout account?",
+      "prompt": "Remove verification from payout account #{{id}}?",
+      "success": "Payout account unverified."
+    },
+    "delete": {
+      "title": "Delete payout account?",
+      "prompt": "Delete payout account #{{id}}? This cannot be undone.",
+      "success": "Payout account deleted."
+    },
+    "tab": {
+      "title": "Payout accounts"
+    },
+    "dialog": {
+      "createTitle": "Add payout account",
+      "editTitle": "Edit payout account",
+      "subtitle": "This payout account belongs to {{vendor}}.",
+      "created": "Payout account added.",
+      "updated": "Payout account updated.",
+      "referenceHint": "Stored encrypted, and shown masked everywhere except this form."
+    },
+    "fields": {
+      "tenant": "Tenant",
+      "provider": "Provider",
+      "reference": "Account reference",
+      "verified": "Verified"
+    }
+  },
+  "vendorAddresses": {
+    "title": "Vendor addresses",
+    "actions": {
+      "delete": "Delete",
+      "create": "Add address",
+      "edit": "Edit"
+    },
+    "filters": {
+      "type": "Address type"
+    },
+    "types": {
+      "legal": "Legal",
+      "warehouse": "Warehouse",
+      "office": "Office",
+      "returns": "Returns"
+    },
+    "list": {
+      "title": "Vendor addresses",
+      "scopedTitle": "Addresses for {{vendor}}",
+      "actions": "Address actions",
+      "actionsFor": "Actions for address #{{id}}",
+      "globalAddress": "Global",
+      "columns": {
+        "id": "ID",
+        "type": "Type",
+        "address": "Address",
+        "tenant": "Tenant",
+        "phone": "Phone",
+        "createdAt": "Created"
+      },
+      "loading": "Loading vendor addresses…",
+      "empty": {
+        "title": "No addresses yet",
+        "description": "Addresses recorded for this vendor will appear here."
+      },
+      "filteredEmpty": {
+        "title": "No matching addresses",
+        "description": "No address matches the current filters.",
+        "action": "Clear filters"
+      },
+      "error": {
+        "title": "Unable to load vendor addresses"
+      }
+    },
+    "detail": {
+      "emptyValue": "Not recorded"
+    },
+    "delete": {
+      "title": "Delete address?",
+      "prompt": "Delete address #{{id}}? This cannot be undone.",
+      "success": "Address deleted."
+    },
+    "tab": {
+      "title": "Addresses"
+    },
+    "dialog": {
+      "createTitle": "Add vendor address",
+      "editTitle": "Edit vendor address",
+      "subtitle": "This address belongs to {{vendor}}.",
+      "created": "Address added.",
+      "updated": "Address updated.",
+      "sections": {
+        "details": "Address details",
+        "location": "Location"
+      }
+    },
+    "fields": {
+      "type": "Address type",
+      "line1": "Address line 1",
+      "line2": "Address line 2",
+      "postalCode": "Postal code",
+      "phone": "Phone"
+    }
+  },
+  "vendorAdmins": {
+    "title": "Vendor Admins",
+    "actions": {
+      "backToList": "Back to vendor administrators",
+      "activate": "Activate",
+      "cancel": "Cancel",
+      "create": "Create administrator",
+      "delete": "Delete",
+      "deactivate": "Deactivate",
+      "edit": "Edit",
+      "restore": "Restore account",
+      "save": "Save administrator",
+      "update": "Update administrator",
+      "view": "View"
+    },
+    "delete": {
+      "title": "Delete vendor administrator?",
+      "prompt": "Delete {{name}}? This cannot be undone.",
+      "success": "Vendor administrator deleted."
+    },
+    "filters": {
+      "role": "Role",
+      "active": "Active state",
+      "vendor": "Vendor",
+      "owner": "Owner"
+    },
+    "list": {
+      "title": "Vendor administrators",
+      "actions": "Administrator actions",
+      "actionsFor": "Actions for {{name}}",
+      "columns": {
+        "id": "ID",
+        "identity": "Administrator",
+        "email": "Email",
+        "role": "Role",
+        "active": "Active",
+        "vendor": "Vendor",
+        "owner": "Owner"
+      },
+      "loading": "Loading vendor administrators…",
+      "empty": {
+        "title": "No vendor administrators yet",
+        "description": "Create the first administrator to give a vendor access."
+      },
+      "filteredEmpty": {
+        "title": "No matching administrators",
+        "description": "No administrator matches the current filters.",
+        "action": "Clear filters"
+      },
+      "error": {
+        "title": "Unable to load vendor administrators"
+      }
+    },
+    "detail": {
+      "loading": "Loading vendor administrator…",
+      "emptyValue": "Not recorded",
+      "personalInfo": "Personal information",
+      "address": "Address",
+      "error": {
+        "title": "Unable to load vendor administrator"
+      },
+      "notFound": {
+        "title": "Vendor administrator not found",
+        "description": "This administrator no longer exists or the address is incorrect."
+      },
+      "fields": {
+        "email": "Email",
+        "role": "Role",
+        "createdAt": "Created",
+        "updatedAt": "Updated",
+        "address": "Street address",
+        "addressPhone": "Address phone",
+        "postalCode": "Postal code",
+        "dateOfBirth": "Date of birth",
+        "bio": "Bio",
+        "nationality": "Nationality",
+        "nationalId": "National ID",
+        "addressLabel": "Address label"
+      },
+      "profile": "Profile",
+      "title": "Vendor administrator details"
+    },
+    "form": {
+      "createTitle": "Create vendor administrator",
+      "editTitle": "Edit vendor administrator",
+      "loading": "Loading vendor administrator form…",
+      "submitting": "Saving…",
+      "created": "Vendor administrator created.",
+      "updated": "Vendor administrator updated.",
+      "error": {
+        "title": "Unable to load vendor administrator form"
+      },
+      "fields": {
+        "role": "Role",
+        "name": "Name",
+        "email": "Email",
+        "password": "Password",
+        "newPassword": "New password",
+        "passwordConfirmation": "Confirm password",
+        "active": "Active",
+        "address": "Street address",
+        "addressType": "Address type",
+        "addressPhone": "Address phone",
+        "postalCode": "Postal code",
+        "owner": "Owner",
+        "dateOfBirth": "Date of birth",
+        "bio": "Bio",
+        "nationality": "Nationality",
+        "nationalId": "National ID",
+        "addressLabel": "Address label"
+      },
+      "rolesLoading": "Loading vendor roles…",
+      "noRoles": "This vendor has no roles. Create a role first.",
+      "createRoleFirst": "Create vendor role",
+      "roleUnavailable": "Roles could not be loaded. Viewing vendor roles is required to choose a role.",
+      "passwordOptional": "Leave blank to keep the current password.",
+      "addressTypes": {
+        "home": "Home",
+        "work": "Work",
+        "office": "Office",
+        "other": "Other"
+      }
+    },
+    "status": {
+      "active": "Active",
+      "inactive": "Inactive",
+      "owner": "Owner",
+      "staff": "Staff"
+    },
+    "lifecycle": {
+      "activateTitle": "Activate administrator?",
+      "activatePrompt": "Activate {{name}}? They will be able to sign in again.",
+      "activateSuccess": "Vendor administrator activated.",
+      "deactivateTitle": "Deactivate administrator?",
+      "deactivatePrompt": "Deactivate {{name}}? They will no longer be able to sign in.",
+      "deactivateSuccess": "Vendor administrator deactivated.",
+      "restoreTitle": "Restore administrator account?",
+      "restorePrompt": "Restore {{name}}'s self-deleted account?",
+      "restoreSuccess": "Vendor administrator account restored."
+    },
+    "tab": {
+      "title": "Vendor admins"
+    },
+    "role": {
+      "label": "Role #{{id}} · {{permissionType}}",
+      "permissionType": {
+        "ALL": "All",
+        "CUSTOM": "Custom"
+      },
+      "unnamedHint": "Vendor roles have no name; they are identified by id and access level."
     }
   }
 }

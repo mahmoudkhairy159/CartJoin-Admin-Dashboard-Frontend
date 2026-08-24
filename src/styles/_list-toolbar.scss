@@ -5,6 +5,16 @@
 //   row 1 — Filters/Search + Export/Create
 //   row 2 — active filter chips (full width)
 // without every feature re-declaring the grid.
+//
+// `.tagus-card-header-actions` must claim the leftover header width. Without
+// that, shrink-to-fit + flex-wrap sizes the cluster to the search box alone and
+// drops Create/Export onto a second line (roles and other search-only lists).
+
+.tagus-card-header-actions {
+    flex: 1 1 auto;
+    min-width: 0;
+    justify-content: flex-end;
+}
 
 .tagus-card-header-actions > .d-flex {
     flex: 1 1 auto;
@@ -13,6 +23,7 @@
     justify-content: flex-end;
     gap: 10px;
     min-width: 0;
+    width: 100%;
 }
 
 // Same order value → document order among Export / Create is preserved.
@@ -26,6 +37,10 @@
 // Keep the card title top-aligned when the toolbar grows a chip row.
 .mat-mdc-card.tagus-card > .mat-mdc-card-header {
     align-items: flex-start;
+}
+
+.mat-mdc-card.tagus-card > .mat-mdc-card-header > h5 {
+    flex: 0 0 auto;
 }
 
 body.dark-theme .filter-bar__chips {

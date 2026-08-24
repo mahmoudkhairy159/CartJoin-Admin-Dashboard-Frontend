@@ -1,5 +1,26 @@
 # Vendor Payout Accounts — Marketplace
 
+## Implementation status
+
+Implemented as a **vendor-scoped tab on the Vendor detail page**
+(`src/app/features/vendor-payout-accounts/`), with create/edit in
+`VendorPayoutAccountDialogComponent` and verify/unverify as row actions.
+
+**Editing fetches the record before opening the dialog.** `VendorPayoutAccountCollection` masks
+`external_account_reference` on every list row (`external_account_reference_masked`); only a
+single-record `show` returns it in full. Pre-filling the form from a list row would put a masked
+string in a required field and save it back, so the row action calls `show(id)` first and opens the
+dialog with that.
+
+`tenant_id` is **required** here — unlike a vendor address, where it is nullable — because a payout
+destination is per-(vendor, tenant) and that pair is uniquely constrained. The dialog therefore
+carries a tenant picker.
+
+A duplicate pair arrives two ways and both are handled: as a validation error on `vendor_id` from
+the form request's composite `Rule::unique`, aliased onto the tenant control (the only half of the
+pair the operator can change from a vendor-scoped tab); and as a bare `422` carrying only a message
+from `DuplicatePayoutAccountException`, which falls through to the dialog summary.
+
 ## Scope
 
 Platform-admin management of vendor bank/settlement destinations for the `admin-api` guard:

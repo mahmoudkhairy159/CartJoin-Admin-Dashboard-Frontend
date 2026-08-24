@@ -1,5 +1,15 @@
 # Vendors — Marketplace
 
+## Implementation status
+
+Implemented in `src/app/features/vendors/` with lazy CRUD routes at `/vendors`, Marketplace nav
+integration, URL-backed `search`/`isActive` filters, Tagus-derived list/form/detail screens,
+multipart logo create/update handling, `PUT` active-toggle, async export/import wiring, a
+read-only approved-tenants panel on detail, and a vendor-scoped Vendor Admins tab on detail.
+
+Covered by `vendors-api.service.spec.ts`, `vendors.routes.spec.ts`, `vendor-actions.spec.ts`, and
+component specs for the list, form, detail and approved-tenants panel.
+
 ## Scope
 
 Platform-admin CRUD over the **vendor organization entity itself**: the global businesses (e.g.
@@ -44,21 +54,21 @@ Source: `Modules/Vendor/routes/admin-api.php`,
 Base: `/api/admin/v1` · Guard: `admin-api` (JWT bearer) · Route source of truth:
 `Modules/Vendor/routes/admin-api.php:13-27` · Middleware: `VendorController.php:37-43`
 
-| Operation                | Method   | Path                             | Permission middleware | Frontend method                   |
-| ------------------------ | -------- | --------------------------------- | ---------------------- | ---------------------------------- |
-| List vendors              | `GET`    | `/vendors`                       | `vendors.show`         | `list(query)`                      |
-| Vendor dropdown           | `GET`    | `/vendors/list-dropdown`         | `vendors.show`         | `listDropdown(search?)`            |
-| Start export               | `POST`   | `/vendors/export`                | `vendors.export`       | `startExport(filters)`             |
-| Export status               | `GET`    | `/vendors/export/{job}/status`   | `vendors.export`       | `exportStatus(jobId)`              |
-| Export download              | `GET`    | `/vendors/export/{job}/download` | `vendors.export`       | `downloadExport(jobId)` (blob)     |
-| Import                       | `POST`   | `/vendors/import`                | `vendors.import`       | `startImport(payload)`             |
-| Import validation             | `POST`   | `/vendors/import/validate`       | `vendors.import`       | `startImportValidation(payload)`   |
-| Import validation status      | `GET`    | `/vendors/import/validate/{job}/status` | `vendors.import` | `importValidationStatus(jobId)`   |
-| Create vendor                | `POST`   | `/vendors`                       | `vendors.create`       | `create(payload)`                  |
-| Update vendor                 | `PUT`    | `/vendors/{id}`                  | `vendors.update`       | `update(id, payload)`              |
-| Delete vendor                  | `DELETE` | `/vendors/{id}`                  | `vendors.destroy`      | `destroy(id)`                      |
-| Toggle active status            | `PUT`    | `/vendors/{id}/toggle-is-active` | **`vendors.update`**   | `toggleIsActive(id)`               |
-| Show vendor                      | `GET`    | `/vendors/{id}`                  | `vendors.show`         | `show(id)`                         |
+| Operation                | Method   | Path                                    | Permission middleware | Frontend method                  |
+| ------------------------ | -------- | --------------------------------------- | --------------------- | -------------------------------- |
+| List vendors             | `GET`    | `/vendors`                              | `vendors.show`        | `list(query)`                    |
+| Vendor dropdown          | `GET`    | `/vendors/list-dropdown`                | `vendors.show`        | `listDropdown(search?)`          |
+| Start export             | `POST`   | `/vendors/export`                       | `vendors.export`      | `startExport(filters)`           |
+| Export status            | `GET`    | `/vendors/export/{job}/status`          | `vendors.export`      | `exportStatus(jobId)`            |
+| Export download          | `GET`    | `/vendors/export/{job}/download`        | `vendors.export`      | `downloadExport(jobId)` (blob)   |
+| Import                   | `POST`   | `/vendors/import`                       | `vendors.import`      | `startImport(payload)`           |
+| Import validation        | `POST`   | `/vendors/import/validate`              | `vendors.import`      | `startImportValidation(payload)` |
+| Import validation status | `GET`    | `/vendors/import/validate/{job}/status` | `vendors.import`      | `importValidationStatus(jobId)`  |
+| Create vendor            | `POST`   | `/vendors`                              | `vendors.create`      | `create(payload)`                |
+| Update vendor            | `PUT`    | `/vendors/{id}`                         | `vendors.update`      | `update(id, payload)`            |
+| Delete vendor            | `DELETE` | `/vendors/{id}`                         | `vendors.destroy`     | `destroy(id)`                    |
+| Toggle active status     | `PUT`    | `/vendors/{id}/toggle-is-active`        | **`vendors.update`**  | `toggleIsActive(id)`             |
+| Show vendor              | `GET`    | `/vendors/{id}`                         | `vendors.show`        | `show(id)`                       |
 
 - **`toggle-is-active` is `PUT`, gated by `vendors.update`.** There is no `vendors.toggle` key
   (`VendorController.php:40`: `permission:vendors.update` covers both `update` and
@@ -97,11 +107,11 @@ features/docs). All routes lazy-loaded; guard failure redirects to `/forbidden` 
 session.
 
 | Route               | Screen      | Route permission | Other guards          |
-| -------------------- | ----------- | ----------------- | ----------------------- |
-| `/vendors`           | Vendor list  | `vendors.show`    | —                        |
-| `/vendors/new`        | Create form  | `vendors.create`  | `unsavedChangesGuard`   |
-| `/vendors/:id`         | Detail       | `vendors.show`    | —                        |
-| `/vendors/:id/edit`     | Edit form    | `vendors.update`  | `unsavedChangesGuard`   |
+| ------------------- | ----------- | ---------------- | --------------------- |
+| `/vendors`          | Vendor list | `vendors.show`   | —                     |
+| `/vendors/new`      | Create form | `vendors.create` | `unsavedChangesGuard` |
+| `/vendors/:id`      | Detail      | `vendors.show`   | —                     |
+| `/vendors/:id/edit` | Edit form   | `vendors.update` | `unsavedChangesGuard` |
 
 Tenant-Vendors approval is reached from elsewhere (its own nav entry / the vendor detail screen may
 link out to "tenants this vendor is on"), never edited inline here.
@@ -127,12 +137,12 @@ Vendor entity itself** — `is_active` is a plain `0|1` tinyint, same as Tenants
 
 ### Write transport — the same multipart exception as Admins/Tenants
 
-| Scenario              | Request                    | Body                                     | Why |
-| ---------------------- | --------------------------- | ------------------------------------------ | ---- |
-| Create, no logo         | `POST /vendors`             | JSON                                       | Default transport |
-| Create, with logo       | `POST /vendors`             | `multipart/form-data` (`logo` appended)    | Only multipart carries files |
-| Update, no logo          | `PUT /vendors/{id}`         | JSON                                       | The route's declared verb |
-| Update, with logo         | `POST /vendors/{id}` + `_method=PUT` in the form data | `multipart/form-data` | Laravel's global `_method` override matches the request to the same `PUT` route (`admin-api.php:23` declares only `PUT`; no separate POST route exists — the spoofing works against it regardless), but PHP does not populate `$_FILES` for a true `PUT` body, so `request()->hasFile('logo')` (`VendorService.php:104`) would be false and the logo silently dropped without spoofing |
+| Scenario          | Request                                               | Body                                    | Why                                                                                                                                                                                                                                                                                                                                                                                    |
+| ----------------- | ----------------------------------------------------- | --------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Create, no logo   | `POST /vendors`                                       | JSON                                    | Default transport                                                                                                                                                                                                                                                                                                                                                                      |
+| Create, with logo | `POST /vendors`                                       | `multipart/form-data` (`logo` appended) | Only multipart carries files                                                                                                                                                                                                                                                                                                                                                           |
+| Update, no logo   | `PUT /vendors/{id}`                                   | JSON                                    | The route's declared verb                                                                                                                                                                                                                                                                                                                                                              |
+| Update, with logo | `POST /vendors/{id}` + `_method=PUT` in the form data | `multipart/form-data`                   | Laravel's global `_method` override matches the request to the same `PUT` route (`admin-api.php:23` declares only `PUT`; no separate POST route exists — the spoofing works against it regardless), but PHP does not populate `$_FILES` for a true `PUT` body, so `request()->hasFile('logo')` (`VendorService.php:104`) would be false and the logo silently dropped without spoofing |
 
 ### Create / update payload
 
@@ -141,12 +151,12 @@ Vendor entity itself** — `is_active` is a plain `0|1` tinyint, same as Tenants
 {
   "en": { "name": "Nike", "description": "Athletic apparel and footwear" },
   "ar": { "name": "نايكي", "description": null },
-  "slug": "nike",              // optional; server-generated from the name when omitted
-  "email": "partners@nike.example",   // required, unique
-  "phone": "+201234567890",           // optional, ^\+\d{10,15}$, unique when present
-  "website": "https://nike.example",  // optional, url
-  "is_active": 1,                     // optional, 0|1 — see note below
-  "logo": "<file>"                    // sometimes; multipart only when present
+  "slug": "nike", // optional; server-generated from the name when omitted
+  "email": "partners@nike.example", // required, unique
+  "phone": "+201234567890", // optional, ^\+\d{10,15}$, unique when present
+  "website": "https://nike.example", // optional, url
+  "is_active": 1, // optional, 0|1 — see note below
+  "logo": "<file>", // sometimes; multipart only when present
 }
 ```
 
@@ -226,22 +236,36 @@ job's `stats_snapshot`, shape not pinned — same caveat as Admins' OPEN-3). Job
 Mirrors `StoreVendorRequest` / `UpdateVendorRequest` / `ImportVendorsRequest`; client validators
 run before any request.
 
-| Field                | Create                                    | Update                                    | Notes |
-| --------------------- | ------------------------------------------ | -------------------------------------------- | ----- |
-| `{locale}.name`         | required, string, max 255 (per active locale) | same                                       | one control per supported locale (`en`/`ar`) |
-| `{locale}.description`  | nullable, string, max 5000                 | same                                          | |
-| `slug`                   | nullable, string, max 255, unique          | nullable, string, max 255, unique ignoring self | accepted on **both** create and update — unlike Tenants' create-only `code` |
-| `email`                  | required, valid email, max 255, unique     | required, valid email, max 255, unique ignoring self | |
-| `phone`                  | nullable, `^\+\d{10,15}$`, max 255, unique | same ignoring self                            | optional here — Admins/Tenants require phone |
-| `website`                | nullable, string, max 255, `url`           | same                                          | |
-| `is_active`              | nullable, `0`\|`1`                          | nullable, `0`\|`1`                            | **not required** on either verb, unlike Admins/Tenants |
-| `logo`                   | sometimes, image, `jpeg,png,jpg,svg,webp`, max `15000` KB = 15,360,000 bytes | same | matches Tenants' 15,000 KB limit; **3× Admins' 5,000 KB avatar limit** — do not reuse the Admins avatar validator's max unmodified. `webp` is accepted here (and on Tenants) but not on Admins' avatar rule — confirm the allowed-MIME set per feature |
+| Field                  | Create                                                                       | Update                                               | Notes                                                                                                                                                                                                                                                  |
+| ---------------------- | ---------------------------------------------------------------------------- | ---------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `{locale}.name`        | required, string, max 255 (per active locale)                                | same                                                 | one control per supported locale (`en`/`ar`)                                                                                                                                                                                                           |
+| `{locale}.description` | nullable, string, max 5000                                                   | same                                                 |                                                                                                                                                                                                                                                        |
+| `slug`                 | nullable, string, max 255, unique                                            | nullable, string, max 255, unique ignoring self      | accepted on **both** create and update — unlike Tenants' create-only `code`                                                                                                                                                                            |
+| `email`                | required, valid email, max 255, unique                                       | required, valid email, max 255, unique ignoring self |                                                                                                                                                                                                                                                        |
+| `phone`                | nullable, `^\+\d{10,15}$`, max 255, unique                                   | same ignoring self                                   | optional here — Admins/Tenants require phone                                                                                                                                                                                                           |
+| `website`              | nullable, string, max 255, `url`                                             | same                                                 |                                                                                                                                                                                                                                                        |
+| `is_active`            | nullable, `0`\|`1`                                                           | nullable, `0`\|`1`                                   | **not required** on either verb, unlike Admins/Tenants                                                                                                                                                                                                 |
+| `logo`                 | sometimes, image, `jpeg,png,jpg,svg,webp`, max `15000` KB = 15,360,000 bytes | same                                                 | matches Tenants' 15,000 KB limit; **3× Admins' 5,000 KB avatar limit** — do not reuse the Admins avatar validator's max unmodified. `webp` is accepted here (and on Tenants) but not on Admins' avatar rule — confirm the allowed-MIME set per feature |
 
 Import file: extension `xlsx`/`xls`/`csv`, max `10240` KB = 10,485,760 bytes
 (`ImportVendorsRequest.php:16-21`); `chunk_size` optional integer 10–1000 (default 500);
 `override` accepted as `true`/`false`/`1`/`0`/`1`(int)/`0`(int)
 (`ImportVendorsRequest.php:28` — matches Tenants' wider accepted set, not Admins' plain `1`/`0`),
 default `true` (`getOverride()` at `:45-48`).
+
+## Approved-tenants panel
+
+`VendorController::showWith()` returns `['translations', 'tenantVendors']`, so the detail response
+carries the vendor's `tenant_vendors` rows but **not** the nested `tenant` — `TenantVendorResource`
+only emits `tenant` under `whenLoaded`, and this controller never loads it. The panel therefore
+labels each row by `tenant_id` and links to `/tenants/{id}` rather than rendering a name the
+payload does not contain.
+
+Every field it shows comes from `TenantVendorResource`: `status` (the generated
+`TenantVendorStatus`), `commission_percentage` (a `DECIMAL` string, rendered verbatim and never
+parsed), `approved_at`, and `notes`. It is strictly read-only: approve / suspend / reject /
+pending / commission all live on `/tenant-vendors` behind `tenant-vendors.*` permissions and are
+documented in `tenant-vendors.md`.
 
 ## Verified Contract Constraints
 
@@ -265,7 +289,7 @@ default `true` (`getOverride()` at `:45-48`).
    `addresses` is never eager-loaded, so `whenLoaded('addresses', …)` always resolves to absent.
    There is no way to read a vendor's addresses from this endpoint; use the separate Vendor
    Addresses feature (`GET /vendor-addresses?vendorId={id}`, out of scope here).
-7. **Detail *does* return `tenant_vendors`**, read-only, via the eager-loaded `tenantVendors`
+7. **Detail _does_ return `tenant_vendors`**, read-only, via the eager-loaded `tenantVendors`
    relation — useful for an "approved on N tenants" summary panel, but mutating any entry (approve/
    suspend/reject/pending/commission) must go through the `tenant-vendors.*` endpoints, not this
    feature's `update`.
@@ -303,25 +327,25 @@ default `true` (`getOverride()` at `:45-48`).
 
 ## Error Handling
 
-| Status | Where it occurs                                            | Rendering |
-| ------ | ------------------------------------------------------------ | ---------- |
-| `422`  | create/update validation                                     | Field-level mapping onto `email`/`phone`/`website`/`slug`/`is_active`/`{locale}.name`/`{locale}.description`; unmapped keys (e.g. `logo`) become the inline summary |
-| `404`  | unknown id (`show`, `update`/`destroy`/`toggleIsActive` via `handleNotFoundException`) | Not-found state or toast; never a logout |
-| `400`  | empty export (`no_vendors_found`); failed `toggleIsActive` (repository's `findOrFail` throws before the flip, or the service otherwise returns falsy) | Message shown; for export, no polling starts |
-| `429`  | throttled requests (no resource-specific `throttle:` decorator was found on this controller, unlike Coupons/Contact-Messages) | Cooldown affordance if the server does throttle upstream |
+| Status | Where it occurs                                                                                                                                       | Rendering                                                                                                                                                           |
+| ------ | ----------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `422`  | create/update validation                                                                                                                              | Field-level mapping onto `email`/`phone`/`website`/`slug`/`is_active`/`{locale}.name`/`{locale}.description`; unmapped keys (e.g. `logo`) become the inline summary |
+| `404`  | unknown id (`show`, `update`/`destroy`/`toggleIsActive` via `handleNotFoundException`)                                                                | Not-found state or toast; never a logout                                                                                                                            |
+| `400`  | empty export (`no_vendors_found`); failed `toggleIsActive` (repository's `findOrFail` throws before the flip, or the service otherwise returns falsy) | Message shown; for export, no polling starts                                                                                                                        |
+| `429`  | throttled requests (no resource-specific `throttle:` decorator was found on this controller, unlike Coupons/Contact-Messages)                         | Cooldown affordance if the server does throttle upstream                                                                                                            |
 
 Never happens here: a 404 ending the session, an optimistic list-row update after a refused
 toggle, a download link offered for an expired job.
 
 ## Screen States
 
-| Screen         | States |
-| --------------- | ------- |
-| Vendor list      | loading · error + retry · ready: table (identity cell = logo/initials + name + slug, email, phone, website, active chip, `created_at`, actions — **no usable `updated_at` column**, Constraint #5) · filtered-empty (search/isActive active → clear) · plain empty (→ create when permitted) · out-of-range page recovery · toolbar: export + import + create, each independently gated |
-| Vendor form       | loading (edit) · error + retry · not-found (bad id) · ready: per-locale name/description tabs, slug input (pre-filled on edit — Constraint #8), email, phone, website, `is_active` toggle (optional — Constraint #9), logo picker (15,360,000-byte preflight) · unsaved-changes confirm |
-| Vendor detail      | loading · error + retry · not-found · ready: identity header, contact/status/`created_at`/`updated_at` summary, translations, and a read-only "approved tenants" panel from `tenant_vendors` (Constraint #7) — **no addresses panel** (Constraint #6); links out to the separate Vendor Addresses / Tenant-Vendors features rather than rendering them inline |
-| Export button       | phases: `starting` → `polling` (status label) → `ready` (download) · `failed` (server message + retry; 429 → cooldown copy) · `expired` (message + re-run, no download) · `timeout` (manual re-check resumes polling) |
-| Import dialog         | file rejected locally before any request (extension/size) · validation job phases as above · preview rendered defensively as labelled key/value rows · import dispatch confirmation ("processing in the background") · dispatch failure surfaced |
+| Screen        | States                                                                                                                                                                                                                                                                                                                                                                                  |
+| ------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Vendor list   | loading · error + retry · ready: table (identity cell = logo/initials + name + slug, email, phone, website, active chip, `created_at`, actions — **no usable `updated_at` column**, Constraint #5) · filtered-empty (search/isActive active → clear) · plain empty (→ create when permitted) · out-of-range page recovery · toolbar: export + import + create, each independently gated |
+| Vendor form   | loading (edit) · error + retry · not-found (bad id) · ready: per-locale name/description tabs, slug input (pre-filled on edit — Constraint #8), email, phone, website, `is_active` toggle (optional — Constraint #9), logo picker (15,360,000-byte preflight) · unsaved-changes confirm                                                                                                 |
+| Vendor detail | loading · error + retry · not-found · ready: identity header, contact/status/`created_at`/`updated_at` summary, translations, and a read-only "approved tenants" panel from `tenant_vendors` (Constraint #7) — **no addresses panel** (Constraint #6); links out to the separate Vendor Addresses / Tenant-Vendors features rather than rendering them inline                           |
+| Export button | phases: `starting` → `polling` (status label) → `ready` (download) · `failed` (server message + retry; 429 → cooldown copy) · `expired` (message + re-run, no download) · `timeout` (manual re-check resumes polling)                                                                                                                                                                   |
+| Import dialog | file rejected locally before any request (extension/size) · validation job phases as above · preview rendered defensively as labelled key/value rows · import dispatch confirmation ("processing in the background") · dispatch failure surfaced                                                                                                                                        |
 
 ## i18n and RTL
 

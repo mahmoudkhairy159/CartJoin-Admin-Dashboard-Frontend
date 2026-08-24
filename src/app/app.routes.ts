@@ -15,6 +15,9 @@ import { TENANT_ADMIN_PERMISSIONS } from '@features/tenant-admins/tenant-admins.
 import { TENANT_ROLE_PERMISSIONS } from '@features/tenant-roles/tenant-roles.permissions';
 import { TENANT_PERMISSIONS } from '@features/tenants/tenants.permissions';
 import { USERS_PERMISSIONS } from '@features/users/users.permissions';
+import { VENDOR_ADMIN_PERMISSIONS } from '@features/vendor-admins/vendor-admins.permissions';
+import { VENDOR_ROLE_PERMISSIONS } from '@features/vendor-roles/vendor-roles.permissions';
+import { VENDOR_PERMISSIONS } from '@features/vendors/vendors.permissions';
 
 export const routes: Routes = [
   {
@@ -121,7 +124,8 @@ export const routes: Routes = [
       {
         path: 'taxes',
         canMatch: [permissionGuard],
-        loadChildren: () => import('@features/taxes/taxes.routes').then((module) => module.taxRoutes),
+        loadChildren: () =>
+          import('@features/taxes/taxes.routes').then((module) => module.taxRoutes),
         data: {
           permission: TAX_PERMISSIONS.show,
           title: 'taxes.title',
@@ -131,7 +135,8 @@ export const routes: Routes = [
       {
         path: 'faqs',
         canMatch: [permissionGuard],
-        loadChildren: () => import('@features/faqs/faqs.routes').then((module) => module.faqsRoutes),
+        loadChildren: () =>
+          import('@features/faqs/faqs.routes').then((module) => module.faqsRoutes),
         data: {
           permission: FAQ_PERMISSIONS.show,
           title: 'faqs.title',
@@ -176,9 +181,47 @@ export const routes: Routes = [
         },
       },
       {
+        path: 'vendors',
+        canMatch: [permissionGuard],
+        loadChildren: () =>
+          import('@features/vendors/vendors.routes').then((module) => module.vendorsRoutes),
+        data: {
+          permission: VENDOR_PERMISSIONS.show,
+          title: 'vendors.title',
+          breadcrumb: 'vendors.title',
+        },
+      },
+      {
+        path: 'vendor-admins',
+        canMatch: [permissionGuard],
+        loadChildren: () =>
+          import('@features/vendor-admins/vendor-admins.routes').then(
+            (module) => module.vendorAdminsRoutes,
+          ),
+        data: {
+          permission: VENDOR_ADMIN_PERMISSIONS.show,
+          title: 'vendorAdmins.title',
+          breadcrumb: 'vendorAdmins.title',
+        },
+      },
+      {
+        path: 'vendor-roles',
+        canMatch: [permissionGuard],
+        loadChildren: () =>
+          import('@features/vendor-roles/vendor-roles.routes').then(
+            (module) => module.vendorRolesRoutes,
+          ),
+        data: {
+          permission: VENDOR_ROLE_PERMISSIONS.show,
+          title: 'vendorRoles.title',
+          breadcrumb: 'vendorRoles.title',
+        },
+      },
+      {
         path: 'users',
         canMatch: [permissionGuard],
-        loadChildren: () => import('@features/users/users.routes').then((module) => module.usersRoutes),
+        loadChildren: () =>
+          import('@features/users/users.routes').then((module) => module.usersRoutes),
         data: {
           permission: USERS_PERMISSIONS.show,
           title: 'users.title',

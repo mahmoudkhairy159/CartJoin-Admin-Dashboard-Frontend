@@ -1,5 +1,25 @@
 # Vendor Documents — Marketplace
 
+## Implementation status
+
+Implemented as a **vendor-scoped tab on the Vendor detail page**
+(`src/app/features/vendor-documents/`). Upload and edit both run in
+`VendorDocumentDialogComponent`; approve, reject and delete stay row actions.
+
+**The write path is always multipart on create.** `path` is a `required|file` rule
+(`mimes:pdf,jpg,jpeg,png,webp`, `max:15000` → 15,360,000 bytes), so unlike a vendor logo there is
+no JSON branch. On update every rule is `sometimes`: attaching no replacement leaves the stored
+file in place, and the request stays a plain JSON `PUT`. When a replacement *is* attached the
+service sends `POST` + `_method=PUT`, because PHP does not populate `$_FILES` for a real `PUT`
+body and the file would otherwise be dropped silently.
+
+`status` is accepted on both write requests, but the dialog gates that control on
+`vendor-documents.approve`: an operator who may upload but not review cannot self-approve through
+the create form. Omitted on create, so the column default (`PENDING`) wins.
+
+A `422` on `path` has no matching control — the file input is not a form control — so it is
+aliased onto `type` and also surfaces in the dialog summary.
+
 ## Scope
 
 Platform-admin management of vendor compliance/verification documents (trade license, tax

@@ -9,7 +9,14 @@
  */
 export function toRequestBody<TPayload extends object>(payload: TPayload): TPayload | FormData {
   if (!hasFile(payload)) {
-    const { image: _image, ...jsonPayload } = payload as TPayload & { image?: File };
+    const {
+      image: _image,
+      logo: _logo,
+      ...jsonPayload
+    } = payload as TPayload & {
+      image?: File;
+      logo?: File;
+    };
     return jsonPayload as TPayload;
   }
 
@@ -56,7 +63,8 @@ function appendFormValue(formData: FormData, key: string, value: unknown): void 
   formData.append(key, String(value));
 }
 
-/** Only `image` is ever a file on this surface; presigned uploads send an s3 key. */
-function hasFile(payload: object): payload is { image: File } {
-  return 'image' in payload && (payload as { image?: unknown }).image instanceof File;
+/** Only direct `image`/`logo` fields are multipart here; presigned uploads send s3 keys. */
+function hasFile(payload: object): payload is { image?: File; logo?: File } {
+  const candidate = payload as { image?: unknown; logo?: unknown };
+  return candidate.image instanceof File || candidate.logo instanceof File;
 }

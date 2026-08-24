@@ -1,0 +1,175 @@
+<app-detail-page
+  [status]="status()"
+  [refreshing]="refreshing()"
+  [loadingLabel]="'vendorAdmins.detail.loading' | translate"
+  [notFoundTitle]="'vendorAdmins.detail.notFound.title' | translate"
+  [notFoundDescription]="'vendorAdmins.detail.notFound.description' | translate"
+  [notFoundActionLabel]="'vendorAdmins.actions.backToList' | translate"
+  [errorTitle]="'vendorAdmins.detail.error.title' | translate"
+  [errorMessage]="errorMessage() | translate"
+  [retryLabel]="'actions.retry' | translate"
+  (retry)="reload()"
+  (notFoundAction)="backToList()"
+>
+  @if (admin(); as currentAdmin) {
+    <app-detail-header
+      detailPageHeader
+      [title]="currentAdmin.name"
+      [subtitle]="currentAdmin.email"
+      [initials]="initials()"
+    >
+      <ng-container detailHeaderChips>
+        <app-status-chip [value]="currentAdmin.is_active" [labelMap]="activeLabels()" />
+        @if (currentAdmin.is_owner === 1) {
+          <app-status-chip
+            value="owner"
+            [labelMap]="{ owner: ('vendorAdmins.status.owner' | translate) }"
+            variant="neutral"
+          />
+        }
+      </ng-container>
+
+      <ng-container detailHeaderActions>
+        <app-action-button
+          *appHasPermission="updatePermission"
+          variant="secondary"
+          icon="ri-pencil-line"
+          [testId]="'edit-vendor-admin-' + currentAdmin.id"
+          [routerLink]="['/vendor-admins', currentAdmin.id, 'edit']"
+          [queryParams]="scopeQueryParams()"
+        >
+          {{ 'vendorAdmins.actions.edit' | translate }}
+        </app-action-button>
+        <app-action-button
+          *appHasPermission="updatePermission"
+          variant="secondary"
+          icon="ri-toggle-line"
+          [testId]="'toggle-vendor-admin-' + currentAdmin.id"
+          (clicked)="confirmToggle(currentAdmin)"
+        >
+          {{
+            (currentAdmin.is_active === 1
+              ? 'vendorAdmins.actions.deactivate'
+              : 'vendorAdmins.actions.activate'
+            ) | translate
+          }}
+        </app-action-button>
+        <app-action-button
+          *appHasPermission="updatePermission"
+          variant="secondary"
+          icon="ri-user-follow-line"
+          [testId]="'restore-vendor-admin-' + currentAdmin.id"
+          (clicked)="confirmRestore(currentAdmin)"
+        >
+          {{ 'vendorAdmins.actions.restore' | translate }}
+        </app-action-button>
+        <app-action-button
+          *appHasPermission="destroyPermission"
+          variant="danger"
+          icon="ri-delete-bin-line"
+          [testId]="'delete-vendor-admin-' + currentAdmin.id"
+          (clicked)="confirmDelete(currentAdmin)"
+        >
+          {{ 'vendorAdmins.actions.delete' | translate }}
+        </app-action-button>
+      </ng-container>
+    </app-detail-header>
+  }
+
+  @if (admin(); as currentAdmin) {
+    <div class="row">
+      <div class="col-xxl-6 col-md-12">
+        <app-info-card [title]="'vendorAdmins.detail.personalInfo' | translate">
+          <ng-container infoCardRow>
+            <div>
+              <dt>{{ 'vendorAdmins.detail.fields.vendor' | translate }}</dt>
+              <dd>
+                {{ currentAdmin.vendor?.name ?? ('vendorAdmins.detail.emptyValue' | translate) }}
+              </dd>
+            </div>
+            <div>
+              <dt>{{ 'vendorAdmins.detail.fields.email' | translate }}</dt>
+              <dd>
+                <bdi dir="ltr">{{ currentAdmin.email }}</bdi>
+              </dd>
+            </div>
+            <div>
+              <dt>{{ 'vendorAdmins.detail.fields.role' | translate }}</dt>
+              <dd>{{ roleLabel(currentAdmin.role) }}</dd>
+            </div>
+            <div>
+              <dt>{{ 'vendorAdmins.detail.fields.createdAt' | translate }}</dt>
+              <dd>{{ currentAdmin.created_at | localDateTime }}</dd>
+            </div>
+            <div>
+              <dt>{{ 'vendorAdmins.detail.fields.updatedAt' | translate }}</dt>
+              <dd>{{ currentAdmin.updated_at | localDateTime }}</dd>
+            </div>
+          </ng-container>
+        </app-info-card>
+      </div>
+
+      <div class="col-xxl-6 col-md-12">
+        <app-info-card [title]="'vendorAdmins.detail.profile' | translate">
+          @if (currentAdmin.profile; as profile) {
+            <ng-container infoCardRow>
+              <div>
+                <dt>{{ 'vendorAdmins.detail.fields.bio' | translate }}</dt>
+                <dd>{{ value(profile.bio) }}</dd>
+              </div>
+              <div>
+                <dt>{{ 'vendorAdmins.detail.fields.dateOfBirth' | translate }}</dt>
+                <dd>
+                  {{
+                    profile.date_of_birth
+                      ? (profile.date_of_birth | date: 'mediumDate' : 'UTC')
+                      : ('vendorAdmins.detail.emptyValue' | translate)
+                  }}
+                </dd>
+              </div>
+              <div>
+                <dt>{{ 'vendorAdmins.detail.fields.nationality' | translate }}</dt>
+                <dd>{{ value(profile.nationality) }}</dd>
+              </div>
+              <div>
+                <dt>{{ 'vendorAdmins.detail.fields.nationalId' | translate }}</dt>
+                <dd>{{ value(profile.national_id) }}</dd>
+              </div>
+            </ng-container>
+          } @else {
+            <p class="muted-color">{{ 'vendorAdmins.detail.emptyValue' | translate }}</p>
+          }
+        </app-info-card>
+      </div>
+
+      <div class="col-xxl-6 col-md-12">
+        <app-info-card [title]="'vendorAdmins.detail.address' | translate">
+          @if (currentAdmin.address; as address) {
+            <ng-container infoCardRow>
+              <div>
+                <dt>{{ 'vendorAdmins.detail.fields.addressLabel' | translate }}</dt>
+                <dd>{{ value(address.label) }}</dd>
+              </div>
+              <div>
+                <dt>{{ 'vendorAdmins.detail.fields.address' | translate }}</dt>
+                <dd>{{ address.address }}</dd>
+              </div>
+              <div>
+                <dt>{{ 'vendorAdmins.detail.fields.addressPhone' | translate }}</dt>
+                <dd>
+                  <bdi dir="ltr">{{ value(address.phone) }}</bdi>
+                </dd>
+              </div>
+              <div>
+                <dt>{{ 'vendorAdmins.detail.fields.postalCode' | translate }}</dt>
+                <dd>{{ value(address.postal_code) }}</dd>
+              </div>
+            </ng-container>
+          } @else {
+            <p class="muted-color">{{ 'vendorAdmins.detail.emptyValue' | translate }}</p>
+          }
+        </app-info-card>
+      </div>
+    </div>
+  }
+</app-detail-page>

@@ -17,17 +17,11 @@ tenants via `tenant_vendors`. A vendor role therefore belongs to exactly one **v
 tenant — the `owning entity` for this feature is `vendor_id`, analogous to but distinct from
 `tenant_id` on `tenant-roles.md`.
 
-**Structural note — this is NOT a clone of `roles.md`/`tenant-roles.md`.** Unlike platform Roles
-and Tenant Roles, a `VendorRole` carries **no name, no description, and no translations at all**.
-The `vendor_roles` table (`2026_06_20_040150_create_vendor_roles_table.php:12-28`) has exactly
-five business columns: `id`, `vendor_id`, `permission_type`, `permissions`, `created_by`/
-`updated_by`. There is no `vendor_role_translations` table, no `astrotomic/laravel-translatable`
-usage, and the model
-(`Modules/VendorAdmin/App/Models/VendorRole.php`) has no `translations()` relation. Consequently:
-this feature has **no `translatable-input` screen block**, **no name-uniqueness validation rule
-of any kind** (there is no name field to be unique), and list rows are identified only by id +
-permission summary — there is no human-readable role name anywhere in this contract. Do not port
-`roles.md`'s translatable-input pattern into this feature's form.
+**Structural note — VendorRole is now Astrotomic-translatable like TenantRole.** A
+`vendor_role_translations` table stores per-locale `name` / `description`. Responses expose
+localized `name` and `description` plus `translations[]` when loaded. Create/update payloads
+send `en` / `ar` locale objects (required `*.name`, optional descriptions). List search filters
+by translated name/description. Form UI reuses the Tenant Roles `translatable-input` pattern.
 
 Users: platform operators holding `vendor-roles.*` permissions.
 
@@ -60,7 +54,7 @@ Base: `/api/admin/v1` · Guard: `admin-api` (JWT bearer) · Route source of trut
 | ----------------------------- | -------- | ---------------------- | ---------------------- | --------------------------------------- |
 | Vendor permission catalogue   | `GET`    | `/vendor-permissions`  | auth only               | `VendorPermissionsApiService.catalogue()` |
 | List vendor roles             | `GET`    | `/vendor-roles`        | `vendor-roles.show`     | `VendorRolesApiService.list(query)`     |
-| Vendor role list (unpaged)    | `GET`    | `/vendor-roles/all`    | `vendor-roles.show`     | `VendorRolesApiService.listAll(permissionType?)` |
+| Vendor role list (unpaged)    | `GET`    | `/vendor-roles/all`    | `vendor-roles.show`     | `VendorRolesApiService.listAll(vendorId)` |
 | Show vendor role              | `GET`    | `/vendor-roles/{id}`   | `vendor-roles.show`     | `VendorRolesApiService.show(id)`        |
 | Create vendor role            | `POST`   | `/vendor-roles`        | `vendor-roles.create`   | `VendorRolesApiService.create(payload)` |
 | Update vendor role            | `PUT`    | `/vendor-roles/{id}`   | `vendor-roles.update`   | `VendorRolesApiService.update(id, payload)` |
@@ -88,6 +82,9 @@ confirmed against the route file, no drift.
   model, the filter class, and the response resource all support/expose `vendor_id`. Unlike
   `tenant-roles.md` (where the paginated list's `?tenantId=` at least works as a fallback for the
   broken `/all`), this feature has **no working server-side vendor filter anywhere**.
+  The frontend therefore calls `/vendor-roles/all`, sends `vendorId` as an intentional no-op
+  breadcrumb, then filters the returned collection by each row's `vendor_id` before rendering or
+  building Vendor Admin role-picker options.
 - **No export endpoint** — confirmed absent from both the route file and the Marketplace table in
   `frontend-implementation-plan.md` §10 (no `/vendor-roles/export` listed, unlike Vendor Admins'
   export/import pair one row above it in the same table).
@@ -115,23 +112,22 @@ result set that the backend already returns unfiltered, or the frontend must pag
 entire cross-vendor list and filter in memory. Document this as a known limitation on the list
 screen, not a working filter.
 
-Because there is no name field, the list/detail/form screens render **no name/description
-column or field anywhere** — see Scope. The list's primary identifying columns are `id`,
-`vendor_id` (rendered as the owning vendor), permission-type chip, and `admins_count`.
+List/detail/form screens show localized **name** and **description**, matching Tenant Roles.
+The list's primary identifying columns are `id`, `name`, `description`, permission-type chip,
+and `admins_count`. Search is wired to `?search=` (server + local fallback on `/all`).
 
-**Every read action on this surface is currently broken — see Verified Contract Constraint #1.**
-`GET /vendor-roles` and `GET /vendor-roles/{id}` both throw `RelationNotFoundException` server-side
-and return `500`. Build the list/detail screens against the documented contract shape (so the
-frontend is ready once the backend bug is fixed), but do not expect a live demo against this
-backend to render data on those two screens without the fix.
+The canonical list screen uses `/vendor-roles/all` and local vendor filtering/pagination to avoid
+the paginated index relation bug and the missing server-side `vendorId` filter. Detail/edit still
+use `GET /vendor-roles/{id}` like the tenant role feature; if the backend relation bug is present,
+those screens render the normal error state with retry.
 
 ## Models
 
-`VendorRole` (list row and detail — **one shape serves both**, unlike `roles.md`/
-`tenant-roles.md`'s split `Role`/`RoleDetail`, because there is no `translations[]` to add on
-detail), `VendorRolePayload` (writes — create additionally carries `vendor_id`),
-`VendorRoleListQuery` (list params: `permissionType` only — see Constraints), and the catalogue
-models `VendorPermissionCatalogue` / `VendorPermissionCatalogueGroup` (`domain/models/`).
+`VendorRoleListItem` / `VendorRole` (detail adds `translations[]`), `VendorRoleCreatePayload` /
+`VendorRoleUpdatePayload` (locale-keyed `en`/`ar` plus permission fields; create additionally
+carries `vendor_id`), `VendorRoleListQuery` (list params include `search` and `vendorId`), and the
+catalogue models `VendorPermissionCatalogue` / `VendorPermissionCatalogueGroup`
+(`domain/models/`).
 `permission_type` reads as a **third, independently generated** int enum,
 `VendorRolePermissionType` (`1` = ALL, `2` = CUSTOM) — see Verified Contract Constraints #4 for why
 this is a sibling of, not the same type as, `RolePermissionType` and `TenantRolePermissionType`.
@@ -146,46 +142,47 @@ and are treated as opaque strings outside the catalogue boundary.
 
 ```jsonc
 {
+  "vendor_id": 14,                             // REQUIRED on create only
+  "en": { "name": "Owner", "description": "Full access…" },
+  "ar": { "name": "المالك", "description": "…" },
   "permission_type": "custom",                 // STRING on write
-  "permissions": ["vendor-staff.show", "vendor-staff.update"],
-  "vendor_id": 14                               // REQUIRED — see Constraint #6
+  "permissions": ["vendor-staff.show", "vendor-staff.update"]
 }
 ```
 
-Per `StoreVendorRoleRequest.php:22-30` — no `en`/`ar`/name/description keys exist because there is
-nothing to send; sending them has no effect (not validated, not persisted).
+`en.name` and `ar.name` are required; descriptions are optional (nullable, min 3 / max 5000 when
+present). Name uniqueness is per vendor + locale.
 
 **Update** (`PUT /vendor-roles/{id}` — JSON): identical shape, **minus `vendor_id`** —
-`UpdateVendorRoleRequest.php:13-20` has no `vendor_id` rule, so a role's owning vendor cannot be
-reassigned after creation (same immutability pattern as `tenant-roles.md` Constraint #3).
+a role's owning vendor cannot be reassigned after creation (same immutability pattern as
+`tenant-roles.md`).
 
-Built by `VendorRolesApiService.toVendorRolePayload()`: permission keys de-duplicated,
-`permissions` omitted (not sent as `[]`) when `permission_type` is `all` — mirrors
-`RolesApiService.toRolePayload()`/`TenantRolesApiService.toTenantRolePayload()` minus the
-translation-trimming step, which does not apply here.
+Built by `VendorRolesApiService.toCreatePayload()` / `toUpdatePayload()`: translations normalized,
+permission keys de-duplicated, `permissions` omitted when `permission_type` is `all`.
 
-**List row / Detail** (`GET /vendor-roles` → `Paginated<VendorRole>`; `GET /vendor-roles/{id}` →
-`VendorRole`; both via the single `VendorRoleResource`,
-`VendorRoleResource.php:11-22`):
+**List row / Detail** (`GET /vendor-roles` → `Paginated<VendorRoleListItem>`;
+`GET /vendor-roles/{id}` → `VendorRole`; translations loaded on index/show):
 
 ```jsonc
 { "id": 12,
-  "vendor_id": 14,                      // present on BOTH list and detail — see below
+  "vendor_id": 14,
+  "name": "Owner",                      // current locale
+  "description": "Full access…",        // current locale, nullable
   "permission_type": 2,                 // INT on read
   "permissions": ["…"],                 // null for an ALL role
-  "admins_count": 3,                    // from vendor_admins_count (indexWithCount/showWithCount: ['vendorAdmins'])
+  "admins_count": 3,
   "created_at": "…",
-  "updated_at": "…" }
+  "updated_at": "…",
+  "translations": [                     // when eager-loaded
+    { "locale": "en", "name": "Owner", "description": "Full access…" },
+    { "locale": "ar", "name": "المالك", "description": "…" }
+  ] }
 ```
 
 > **Unlike `tenant-roles.md`'s `BaseTenantRoleResource`/`TenantRoleResource` (both of which omit
 > `tenant_id`), `VendorRoleResource` DOES expose `vendor_id`** on every response — list, detail,
-> and the `/all` collection (all three routes share this one resource class). This closes the
-> equivalent of `tenant-roles.md`'s GAP-B for this feature: **the owning-vendor column can be
-> rendered directly from the list response**, no per-row detail fetch or backend Resource change
-> needed. This is a real difference from the tenant-roles pattern, not a documentation
-> simplification — confirmed by reading the resource file, which has no conditional/`when()`
-> wrapper around `vendor_id`.
+> and the `/all` collection. Nested vendor-admin resources also expose role `name` /
+> `description` via `BaseVendorRoleResource`.
 
 **Catalogue** (`GET /vendor-permissions`) — an object keyed by resource slug, same shape as the
 platform and tenant catalogues:
@@ -233,11 +230,13 @@ Mirrors `StoreVendorRoleRequest` / `UpdateVendorRoleRequest`
 
 | Field              | Backend rule                                                                                   | Client enforcement |
 | -------------------- | -------------------------------------------------------------------------------------------------- | ------------------- |
-| `permission_type`   | required, `in:all,custom` (`StoreVendorRoleRequest.php:26`, `UpdateVendorRoleRequest.php:16`)      | radio bound to the int enum; converted to string on submit |
-| `permissions`       | array, `required_if:permission_type,custom`; **each element must be a known vendor ACL key** — `permissions.*` uses `Rule::in(VendorAclPermissionKeys::all())` (`StoreVendorRoleRequest.php:28`, `UpdateVendorRoleRequest.php:18`) — see Constraint #5 | `applyPermissionRequirement()` sets `required` on submit when Custom and empty; matrix restricted to catalogue keys |
-| `vendor_id`         | **create only**: required, integer, `exists:vendors,id` (`StoreVendorRoleRequest.php:25`); **absent** on update | required select (`<app-vendor-select>`) on create; not rendered/sent on edit |
+| `en.name` / `ar.name` | required, string, max 255; unique per vendor + locale | `Validators.required` + `maxLength(255)` on each locale group |
+| `en.description` / `ar.description` | nullable; when present min 3 / max 5000 | optional description validator |
+| `permission_type`   | required, `in:all,custom`      | radio bound to the int enum; converted to string on submit |
+| `permissions`       | array, `required_if:permission_type,custom`; each element a known vendor ACL key | `applyPermissionRequirement()` sets `required` on submit when Custom and empty; matrix restricted to catalogue keys |
+| `vendor_id`         | **create only**: required, integer, `exists:vendors,id`; **absent** on update | required select on create; not rendered/sent on edit |
 
-There is **no name/description field on this form at all** — do not add one; see Scope.
+Form uses `<app-translatable-input>` for EN/AR name + description, matching Tenant Roles.
 
 ## Verified Contract Constraints
 
@@ -360,11 +359,11 @@ There is **no name/description field on this form at all** — do not add one; s
 12. **Writes are message-only.** Create/update/delete return an envelope with no `data`; an
     `undefined` unwrap result **is** success. Toast local i18n copy and navigate; never read a
     returned id.
-13. **`?vendorId=` is NOT sent by this surface's list calls, because it cannot be — see Constraints
-    #2/#3.** This is a distinct situation from `tenant-roles.md` Constraint #12 (where `?tenantId=`
-    IS sent and does work on the paginated list): here there is no working filter param to send at
-    all. `X-Tenant-ID` is never sent either — that header belongs to the vendor/guest-storefront
-    surfaces only (plan.md §4.4), and this is an `admin-api` surface regardless.
+13. **`?vendorId=` is sent only as a client-side breadcrumb, not as a trusted server filter — see
+    Constraints #2/#3.** The backend currently drops it, so `VendorRolesApiService.listAll()`
+    filters returned rows by `vendor_id` in memory. `X-Tenant-ID` is never sent — that header
+    belongs to the vendor/guest-storefront surfaces only (plan.md §4.4), and this is an
+    `admin-api` surface regardless.
 14. **Gating is UX only.** Every mutating control is behind `*appHasPermission` with generated
     `vendor-roles.*` keys; the server re-checks and the UI must still render a refusal correctly.
 
@@ -386,7 +385,7 @@ triggers renewal).
 
 | Screen             | States |
 | -------------------- | -------- |
-| Vendor role list    | **Currently always the error state**, per Constraint #1 — document loading → error + retry as the only reachable states until the backend fix ships. Once fixed: loading · error + retry · ready: table rows (`id`, owning-vendor column populated directly from `vendor_id` — see Payload Shapes) · plain empty (→ "create" only when permitted) · out-of-range page recovery. **No functional filtered-empty state** — no filter on this list currently narrows results server-side (Constraint #2), so a client-side vendor filter (if built) must operate on the already-fetched page, not the query string |
+| Vendor role list    | loading · error + retry · choose-vendor prompt · ready: table rows from `/vendor-roles/all`, locally filtered by `vendor_id`, sorted/paginated in memory · plain empty (→ "create" only when permitted). **No trusted server-side vendor filter** — Constraint #2/#3 remains a backend gap |
 | Vendor role form    | loading (catalogue, then role on edit) · error + retry · not-found (bad id on edit) · ready: form with `vendor_id` select shown **only on create** and disabled/absent on edit, permission-type radio, permission matrix — **no name/description field anywhere** (Scope) · inline summary + per-field errors (all top-level, no dotted keys) · unsaved-changes confirm on navigate away |
 | Vendor role detail  | **Currently always the error state**, per Constraint #1. Once fixed: loading · error + retry · not-found · ready: summary (`vendor_id` as owning vendor, permission type, `admins_count`) + permission list ("grants everything" for ALL; labelled keys for custom) — no name/description to render |
 
@@ -424,12 +423,10 @@ prior feature has built a vendor picker yet.
 
 ## Verification
 
-- `vendor-roles-api.service.spec.ts` (to be written, mirroring `roles-api.service.spec.ts` and
-  `tenant-roles-api.service.spec.ts`) should assert: path/verb per endpoint against the route file;
+- `vendor-roles-api.service.spec.ts` asserts: path/verb per endpoint against the route file;
   `permission_type` string-on-write vs int-on-read; an All payload omits `permissions`; `vendor_id`
-  is sent on create and never on update; `list()`/`listAll()` never send a `vendorId` param even
-  when a client-side vendor filter is active in the UI (there is nowhere for the backend to receive
-  it — Constraints #2/#3); a payload has no `en`/`ar`/name/description keys under any circumstance.
+  is sent on create and stripped on update; no export helpers are callable; `listAll()` calls
+  `/vendor-roles/all` and filters the response in memory by `vendor_id`.
 - `vendor-permissions-api.service.spec.ts` should mirror
   `permissions-api.service.spec.ts`/`tenant-permissions-api.service.spec.ts` (keyed-object parsing,
   session caching, cache clearing after error).
@@ -472,13 +469,9 @@ prior feature has built a vendor picker yet.
   reveals even within the codebase: platform Roles uses `400` for delete-in-use, the `vendor-api`
   vendor-roles surface uses `422` for the identical situation — there is no single project-wide
   convention for this status code to point future backend work at.
-- **GAP-D — no name/description on `VendorRole` at all.** Not a bug — this is the shipped schema
-  (Scope) — but it is a real product-level open question: every list row and detail screen for this
-  feature will read as bare permission summaries with no human-readable label
-  ("Role #12 — Custom — 3 admins" is the most descriptive string available). Worth confirming with
-  product whether a future migration should add translatable naming to `vendor_roles`, mirroring
-  `tenant_roles`/`roles`, before building the UI — if that lands later, this entire document's
-  Payload/Validation/Screens sections would need a substantial rewrite, not a patch.
+- **GAP-D — bilingual name/description now shipped.** Backend added `vendor_role_translations`
+  (Astrotomic) with EN/AR labels; frontend mirrors Tenant Roles forms, list columns, search, and
+  dropdown labels. Historical notes about "no name field" in older audits no longer apply.
 - **Privilege-ceiling policy is architecturally unreachable here, not merely untested** —
   Constraint #8. If a future change ever threads an acting admin through this controller, every
   assumption in this doc about "no 403 from this surface" would need re-verification.

@@ -410,9 +410,12 @@ const ENTITY_LOOKUP_PAGE_SIZE = 100;
       display: contents;
     }
 
+    /* Grow enough to sit Filters + Search on one row, but cap so a
+       search-only toolbar (e.g. roles) does not stretch edge-to-edge. */
     .filter-bar {
       order: 1;
       flex: 1 1 240px;
+      max-width: 480px;
       min-width: 0;
       column-gap: 10px;
       row-gap: 8px;
@@ -478,15 +481,14 @@ const ENTITY_LOOKUP_PAGE_SIZE = 100;
       transform: rotate(180deg);
     }
 
-    /* Grow into the toolbar's leftover width so Filters and Search are not
-       separated by a dead gap (margin-inline-start: auto used to push Search
-       to the far edge of the flexing filter-bar). */
+    /* Fill leftover space inside .filter-bar (next to Filters pills) without
+       exceeding a comfortable control width on wide headers. */
     .filter-bar__search {
       position: relative;
       flex: 1 1 200px;
       width: auto;
       min-width: 160px;
-      max-width: 100%;
+      max-width: 280px;
       margin-inline-start: 0;
     }
 
@@ -749,6 +751,7 @@ const ENTITY_LOOKUP_PAGE_SIZE = 100;
       .filter-bar {
         flex: 1 1 100%;
         width: 100%;
+        max-width: none;
       }
 
       .filter-bar__group {
@@ -766,6 +769,7 @@ const ENTITY_LOOKUP_PAGE_SIZE = 100;
 
       .filter-bar__search {
         width: 100%;
+        max-width: none;
         margin-inline-start: 0;
       }
     }

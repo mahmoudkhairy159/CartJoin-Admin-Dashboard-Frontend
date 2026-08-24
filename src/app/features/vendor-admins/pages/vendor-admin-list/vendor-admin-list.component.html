@@ -1,0 +1,145 @@
+<app-entity-card
+  [title]="'vendorAdmins.list.title' | translate"
+  [count]="page()?.pagination?.total ?? null"
+>
+  <div entityCardActions class="d-flex align-items-center vendor-admin-list__toolbar">
+    <app-filter-bar
+      [searchLabel]="'nav.searchPlaceholder' | translate"
+      [clearLabel]="'filters.clearAll' | translate"
+      [filters]="filters()"
+      [initialQuery]="filterQuery()"
+      (queryChange)="applyFilters($event)"
+    />
+    <app-action-button
+      *appHasPermission="createPermission"
+      variant="primary"
+      icon="ri-add-fill"
+      testId="create-vendor-admin"
+      (clicked)="goToCreate()"
+      >{{ 'vendorAdmins.actions.create' | translate }}</app-action-button
+    >
+  </div>
+
+  @if (status() === 'loading' && !page()) {
+    <app-loading-block [label]="'vendorAdmins.list.loading' | translate" />
+  } @else if (status() === 'error' && !page()) {
+    <app-error-state
+      [title]="'vendorAdmins.list.error.title' | translate"
+      [message]="errorMessage() | translate"
+      [retryLabel]="'actions.retry' | translate"
+      (retry)="retry()"
+    />
+  } @else if (page(); as adminsPage) {
+    <div class="vendor-admin-list__body" [class.is-refreshing]="status() === 'loading'">
+      @if (adminsPage.items.length > 0) {
+        <app-data-table
+          [columns]="columns()"
+          [data]="adminsPage"
+          [tableLabel]="'vendorAdmins.list.title' | translate"
+          [sortableColumns]="sortableColumns"
+          [sort]="sortState()"
+          (pageChange)="applyPage($event)"
+        >
+          <ng-template appDataTableCell="identity" let-admin>
+            <app-user-info [name]="admin.name" [subtitle]="admin.email" />
+          </ng-template>
+          <ng-template appDataTableCell="is_active" let-admin>
+            <app-status-chip [value]="admin.is_active" [labelMap]="activeLabels()" />
+          </ng-template>
+          <ng-template appDataTableCell="is_owner" let-admin>
+            <app-status-chip
+              [value]="admin.is_owner"
+              [labelMap]="ownerLabels()"
+              variant="neutral"
+            />
+          </ng-template>
+          <ng-template appDataTableCell="actions" let-admin>
+            <button
+              type="button"
+              mat-button
+              class="dot-btn"
+              [attr.data-testid]="'vendor-admin-row-menu-' + admin.id"
+              [attr.aria-label]="'vendorAdmins.list.actionsFor' | translate: { name: admin.name }"
+              [matMenuTriggerFor]="adminActions"
+            >
+              <i class="ri-more-2-fill" aria-hidden="true"></i>
+            </button>
+            <mat-menu #adminActions="matMenu" class="dotMenu two monthMenu" xPosition="before">
+              <a
+                *appHasPermission="showPermission"
+                [attr.data-testid]="'vendor-admin-detail-' + admin.id"
+                mat-menu-item
+                [routerLink]="['/vendor-admins', admin.id]"
+                [queryParams]="scopeQueryParams()"
+              >
+                <i class="ri-eye-line" aria-hidden="true"></i
+                ><span>{{ 'vendorAdmins.actions.view' | translate }}</span>
+              </a>
+              <a
+                *appHasPermission="updatePermission"
+                [attr.data-testid]="'edit-vendor-admin-' + admin.id"
+                mat-menu-item
+                [routerLink]="['/vendor-admins', admin.id, 'edit']"
+                [queryParams]="scopeQueryParams()"
+              >
+                <i class="ri-pencil-line" aria-hidden="true"></i
+                ><span>{{ 'vendorAdmins.actions.edit' | translate }}</span>
+              </a>
+              @if (admin.is_active === 1) {
+                <button
+                  *appHasPermission="destroyPermission"
+                  [attr.data-testid]="'deactivate-vendor-admin-' + admin.id"
+                  mat-menu-item
+                  type="button"
+                  (click)="confirmDeactivate(admin)"
+                >
+                  <i class="ri-user-unfollow-line" aria-hidden="true"></i
+                  ><span>{{ 'vendorAdmins.actions.deactivate' | translate }}</span>
+                </button>
+              } @else {
+                <button
+                  *appHasPermission="destroyPermission"
+                  [attr.data-testid]="'activate-vendor-admin-' + admin.id"
+                  mat-menu-item
+                  type="button"
+                  (click)="confirmActivate(admin)"
+                >
+                  <i class="ri-user-add-line" aria-hidden="true"></i
+                  ><span>{{ 'vendorAdmins.actions.activate' | translate }}</span>
+                </button>
+              }
+              <mat-divider />
+              <button
+                *appHasPermission="destroyPermission"
+                [attr.data-testid]="'delete-vendor-admin-' + admin.id"
+                mat-menu-item
+                type="button"
+                class="menu-item--danger"
+                (click)="confirmDelete(admin)"
+              >
+                <i class="ri-delete-bin-line" aria-hidden="true"></i
+                ><span>{{ 'vendorAdmins.actions.delete' | translate }}</span>
+              </button>
+            </mat-menu>
+          </ng-template>
+        </app-data-table>
+      } @else if (isFiltered()) {
+        <app-empty-state
+          icon="ri-filter-off-line"
+          [title]="'vendorAdmins.list.filteredEmpty.title' | translate"
+          [description]="'vendorAdmins.list.filteredEmpty.description' | translate"
+          [actionLabel]="'vendorAdmins.list.filteredEmpty.action' | translate"
+          (action)="clearFilters()"
+        />
+      } @else {
+        <app-empty-state
+          icon="ri-admin-line"
+          [title]="'vendorAdmins.list.empty.title' | translate"
+          [description]="'vendorAdmins.list.empty.description' | translate"
+          [actionLabel]="emptyActionLabel()"
+          (action)="goToCreate()"
+        />
+      }
+    </div>
+  }
+</app-entity-card>

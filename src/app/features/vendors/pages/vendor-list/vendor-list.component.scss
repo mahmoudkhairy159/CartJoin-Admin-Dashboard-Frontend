@@ -1,0 +1,61 @@
+/* Card-header action cluster: filter bar grows; Export/Import/Create stay
+   a Tagus products-style button row (gap from .tagus-card-header-actions). */
+.vendors-list__toolbar {
+  flex: 1 1 auto;
+  flex-wrap: wrap;
+  gap: 10px;
+  justify-content: flex-end;
+  min-width: 0;
+}
+
+.vendors-list__filters {
+  flex: 1 1 240px;
+  min-width: 0;
+  margin-inline-end: 0;
+}
+
+.vendors-list__actions-group {
+  flex: 0 0 auto;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.vendors-list__body.is-refreshing {
+  opacity: 0.65;
+  pointer-events: none;
+  transition: opacity 0.2s ease;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .vendors-list__body.is-refreshing {
+    transition: none;
+  }
+}
+
+.vendors-list__actions {
+  gap: 10px;
+  white-space: nowrap;
+}
+
+.vendors-list__status-toggle {
+  margin-inline-end: 5px;
+}
+
+@media (max-width: 767px) {
+  .vendors-list__toolbar {
+    justify-content: stretch;
+  }
+
+  .vendors-list__filters,
+  .vendors-list__actions-group {
+    width: 100%;
+  }
+
+  .vendors-list__actions-group {
+    justify-content: flex-end;
+  }
+
+  .vendors-list__actions {
+    justify-content: flex-start;
+  }
+}

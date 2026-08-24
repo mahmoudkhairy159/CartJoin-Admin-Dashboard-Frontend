@@ -270,6 +270,17 @@ body.dark-theme {
 }
 
 /*
+ * `--blackColor` is a dark purple defined once in `:root` and never restated
+ * for the dark theme, so the inline-state heading rendered near-invisible on
+ * the dark surface — the icon and body copy use `--paragraphColor`, which does
+ * adapt, which is why only the title was affected. Every empty, filtered-empty,
+ * error and not-found placeholder shares this heading.
+ */
+body.dark-theme .app-inline-state h5 {
+  color: var(--whiteColor);
+}
+
+/*
  * Shared detail-screen vocabulary, composed from Tagus profile identity,
  * personal-info, stats and ui-kit tabs. Logical properties keep the same
  * rules valid in LTR and `.rtl-enabled` mode.

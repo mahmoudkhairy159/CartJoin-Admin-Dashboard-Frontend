@@ -14,127 +14,129 @@
 // Compact the selects to the toolbar family's 41px, matching the pill that
 // opens the popover.
 .filter-bar-menu {
-    .tagus-form-group {
-        .mat-mdc-text-field-wrapper {
-            border-radius: 8px;
-            background-color: var(--whiteColor);
-            min-height: 41px;
-        }
-
-        .mat-mdc-form-field-infix {
-            min-height: 41px;
-            padding: {
-                top: 10px;
-                bottom: 10px;
-            };
-        }
-
-        .mat-mdc-select-value,
-        .mat-mdc-select-placeholder,
-        .mat-mdc-select-min-line,
-        input.mat-mdc-input-element {
-            color: var(--blackColor);
-            font-size: 14px;
-        }
-
-        .mat-mdc-select-placeholder,
-        input.mat-mdc-input-element::placeholder {
-            color: #a9a9c8;
-        }
+  .tagus-form-group {
+    .mat-mdc-text-field-wrapper {
+      border-radius: 8px;
+      background-color: var(--whiteColor);
+      min-height: 41px;
     }
 
-    // Form groups use padding-inline: 15px for `.without-icon` (_form.scss).
-    // Keep the same inset here so the compact filter selects stay aligned with
-    // the rest of the form family in both directions.
-    .filter-bar__control.tagus-form-group.without-icon .mat-mdc-text-field-wrapper,
-    .filter-bar__control .entity-select.tagus-form-group.without-icon .mat-mdc-text-field-wrapper {
-        padding-inline: 15px;
+    .mat-mdc-form-field-infix {
+      min-height: 41px;
+      padding: {
+        top: 10px;
+        bottom: 10px;
+      }
     }
 
-    // The `fill` appearance lifts the arrow 8px to clear a floating label.
-    // These selects have no label and a compact infix, so it just rides high.
-    .mat-mdc-select-arrow-wrapper {
-        --mat-select-arrow-transform: none;
-        height: auto;
-        align-self: center;
-        margin-inline-start: 8px;
+    .mat-mdc-select-value,
+    .mat-mdc-select-placeholder,
+    .mat-mdc-select-min-line,
+    input.mat-mdc-input-element {
+      color: var(--blackColor);
+      font-size: 14px;
     }
 
-    // Arrow colour rides a custom property rather than three competing colour
-    // rules: the open state sets it on the select, which is nearer than the
-    // theme's value on the panel, so the accent wins by inheritance instead of
-    // by a specificity fight with the dark-theme override.
-    .mat-select-open {
-        --filter-bar-arrow-color: var(--heraBlueColor);
+    .mat-mdc-select-placeholder,
+    input.mat-mdc-input-element::placeholder {
+      color: #a9a9c8;
+    }
+  }
+
+  // Form groups use padding-inline: 15px for `.without-icon` (_form.scss).
+  // Keep the same inset here so the compact filter selects stay aligned with
+  // the rest of the form family in both directions.
+  .filter-bar__control.tagus-form-group.without-icon .mat-mdc-text-field-wrapper,
+  .filter-bar__control .entity-select.tagus-form-group.without-icon .mat-mdc-text-field-wrapper {
+    padding-inline: 15px;
+  }
+
+  // The `fill` appearance lifts the arrow 8px to clear a floating label.
+  // These selects have no label and a compact infix, so it just rides high.
+  .mat-mdc-select-arrow-wrapper {
+    --mat-select-arrow-transform: none;
+    height: auto;
+    align-self: center;
+    margin-inline-start: 8px;
+  }
+
+  // Arrow colour rides a custom property rather than three competing colour
+  // rules: the open state sets it on the select, which is nearer than the
+  // theme's value on the panel, so the accent wins by inheritance instead of
+  // by a specificity fight with the dark-theme override.
+  .mat-select-open {
+    --filter-bar-arrow-color: var(--heraBlueColor);
+  }
+
+  // MDC draws a solid triangle; the pill that opens this popover uses
+  // ri-arrow-down-s-line. Draw that chevron instead so the control matches
+  // its own trigger, and let Material's existing 180deg open-state rotation
+  // carry it. Borders stay physical — a down chevron is a down chevron in
+  // either direction, and logical ones would point it sideways in RTL.
+  .mat-mdc-select-arrow {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 12px;
+    height: 12px;
+    color: var(--filter-bar-arrow-color, var(--paragraphColor));
+    // Not var(--transition): .5s on all properties reads as lag here.
+    transition:
+      transform 0.2s ease,
+      color 0.2s ease;
+
+    svg {
+      display: none;
     }
 
-    // MDC draws a solid triangle; the pill that opens this popover uses
-    // ri-arrow-down-s-line. Draw that chevron instead so the control matches
-    // its own trigger, and let Material's existing 180deg open-state rotation
-    // carry it. Borders stay physical — a down chevron is a down chevron in
-    // either direction, and logical ones would point it sideways in RTL.
-    .mat-mdc-select-arrow {
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        width: 12px;
-        height: 12px;
-        color: var(--filter-bar-arrow-color, var(--paragraphColor));
-        // Not var(--transition): .5s on all properties reads as lag here.
-        transition: transform .2s ease, color .2s ease;
-
-        svg {
-            display: none;
-        }
-
-        &::after {
-            content: '';
-            width: 7px;
-            height: 7px;
-            margin-top: -3px;
-            border-right: 2px solid currentColor;
-            border-bottom: 2px solid currentColor;
-            border-radius: 1px;
-            transform: rotate(45deg);
-        }
+    &::after {
+      content: '';
+      width: 7px;
+      height: 7px;
+      margin-top: -3px;
+      border-right: 2px solid currentColor;
+      border-bottom: 2px solid currentColor;
+      border-radius: 1px;
+      transform: rotate(45deg);
     }
+  }
 }
 
 body.dark-theme {
-    .filter-bar-menu {
-        --filter-bar-arrow-color: #a9a9c8;
+  .filter-bar-menu {
+    --filter-bar-arrow-color: #a9a9c8;
 
-        .tagus-form-group .mat-mdc-text-field-wrapper {
-            background-color: #1e2227;
-            border-color: rgba(255, 255, 255, .15);
-        }
-
-        // Tagus sets `.mat-mdc-select-min-line { color: var(--blackColor) }` for
-        // paginator selects; that bleeds into this overlay and makes "Default
-        // order" / chosen values invisible on the dark field surface.
-        .tagus-form-group {
-            .mat-mdc-select-value,
-            .mat-mdc-select-min-line,
-            input.mat-mdc-input-element {
-                color: var(--whiteColor);
-            }
-
-            .mat-mdc-select-placeholder,
-            input.mat-mdc-input-element::placeholder {
-                color: #828690;
-            }
-
-            .entity-select__chevron {
-                color: #a9a9c8;
-            }
-        }
+    .tagus-form-group .mat-mdc-text-field-wrapper {
+      background-color: #1e2227;
+      border-color: rgba(255, 255, 255, 0.15);
     }
+
+    // Tagus sets `.mat-mdc-select-min-line { color: var(--blackColor) }` for
+    // paginator selects; that bleeds into this overlay and makes "Default
+    // order" / chosen values invisible on the dark field surface.
+    .tagus-form-group {
+      .mat-mdc-select-value,
+      .mat-mdc-select-min-line,
+      input.mat-mdc-input-element {
+        color: var(--whiteColor);
+      }
+
+      .mat-mdc-select-placeholder,
+      input.mat-mdc-input-element::placeholder {
+        color: #828690;
+      }
+
+      .entity-select__chevron {
+        color: #a9a9c8;
+      }
+    }
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
-    .filter-bar-menu .mat-mdc-select-arrow {
-        transition: none;
-    }
+  .filter-bar-menu .mat-mdc-select-arrow {
+    transition: none;
+  }
 }
 
 // ---------------------------------------------------------------------------
@@ -153,65 +155,173 @@ body.dark-theme {
 // rendered by MatMenu into the CDK overlay: a component style would compile to
 // `.language-menu-dropdown[_ngcontent-…]` and never match.
 .language-menu-dropdown.mat-mdc-menu-panel.mat-mdc-menu-panel {
-    width: auto;
-    min-width: 168px;
+  width: auto;
+  min-width: 168px;
 
-    ul li {
-        position: relative;
+  ul li {
+    position: relative;
+  }
+
+  ul li button {
+    // Tagus sets the flag gutter physically and re-flips it in its RTL
+    // block; one logical pair covers both directions.
+    padding: {
+      block: 9px;
+      inline: 42px 14px;
+    }
+    border-radius: 6px;
+    // The row is a flex line so the endonym's own bdi cannot drag the
+    // check out of its gutter.
+    display: flex;
+    align-items: center;
+
+    // Reserved for the check: always present so rows never shift by a few
+    // pixels as the selection moves between them.
+    i {
+      position: absolute;
+      inset-inline-start: 14px;
+      inset-block-start: 50%;
+      transform: translateY(-50%);
+      color: var(--heraBlueColor);
+      font-size: 16px;
+      line-height: 1;
+      opacity: 0;
     }
 
-    ul li button {
-        // Tagus sets the flag gutter physically and re-flips it in its RTL
-        // block; one logical pair covers both directions.
-        padding: {
-            block: 9px;
-            inline: 42px 14px;
-        };
-        border-radius: 6px;
-        // The row is a flex line so the endonym's own bdi cannot drag the
-        // check out of its gutter.
-        display: flex;
-        align-items: center;
+    &[aria-current='true'] {
+      color: var(--heraBlueColor);
+      font-weight: 600;
+      background-color: rgba(117, 127, 239, 0.08);
 
-        // Reserved for the check: always present so rows never shift by a few
-        // pixels as the selection moves between them.
-        i {
-            position: absolute;
-            inset-inline-start: 14px;
-            inset-block-start: 50%;
-            transform: translateY(-50%);
-            color: var(--heraBlueColor);
-            font-size: 16px;
-            line-height: 1;
-            opacity: 0;
-        }
-
-        &[aria-current='true'] {
-            color: var(--heraBlueColor);
-            font-weight: 600;
-            background-color: rgba(117, 127, 239, .08);
-
-            i {
-                opacity: 1;
-            }
-        }
+      i {
+        opacity: 1;
+      }
     }
+  }
 
-    .mat-mdc-menu-content {
-        padding: 8px;
-    }
+  .mat-mdc-menu-content {
+    padding: 8px;
+  }
 }
 
 body.dark-theme {
-    .language-menu-dropdown.mat-mdc-menu-panel.mat-mdc-menu-panel ul li button {
-        &[aria-current='true'] {
-            color: var(--whiteColor);
-            background-color: var(--heraBlueColor);
+  .language-menu-dropdown.mat-mdc-menu-panel.mat-mdc-menu-panel ul li button {
+    &[aria-current='true'] {
+      color: var(--whiteColor);
+      background-color: var(--heraBlueColor);
 
-            i {
-                color: var(--whiteColor);
-            }
-        }
+      i {
+        color: var(--whiteColor);
+      }
     }
+  }
 }
 
+/*
+ * Shared chrome for the record-editing dialogs (vendor addresses, documents,
+ * payout accounts). These live in the CDK overlay, outside any feature's
+ * component tree, so the rules are global rather than repeated per dialog.
+ */
+.app-dialog {
+  .tagus-form-group {
+    margin-bottom: 20px;
+
+    &:last-child {
+      margin-bottom: 0;
+    }
+  }
+
+  mat-form-field {
+    width: 100%;
+  }
+
+  /*
+   * `mat-dialog-content` caps its own height; without this a two-section form
+   * scrolls inside a box barely taller than one field on a short viewport.
+   */
+  [mat-dialog-content] {
+    max-height: min(70vh, 640px);
+  }
+}
+
+.app-dialog__lede {
+  margin-bottom: 20px;
+}
+
+/*
+ * Grouping related fields under a rule keeps a longer record form scannable —
+ * the address dialog splits into "details" and "location".
+ */
+.app-dialog__section + .app-dialog__section {
+  margin-top: 8px;
+  padding-top: 20px;
+  border-top: 1px solid #f0f3f9;
+}
+
+.app-dialog__section-title {
+  margin: 0 0 16px;
+  color: var(--blackColor);
+  font-size: 14px;
+  font-weight: 700;
+}
+
+/*
+ * `geo-cascade` lays itself out on the full-page grid (`col-lg-4`), which
+ * collapses each picker to ~140px inside a dialog and clips its placeholder.
+ * Inside a dialog the three levels flex instead, wrapping to two-up rather
+ * than shrinking below a usable width.
+ */
+.app-dialog .geo-cascade {
+  display: flex;
+  flex-wrap: wrap;
+
+  > [class*='col-'] {
+    flex: 1 1 200px;
+    max-width: 100%;
+  }
+}
+
+body.dark-theme {
+  .app-dialog__section + .app-dialog__section {
+    border-top-color: #1f2226;
+  }
+
+  .app-dialog__section-title {
+    color: var(--whiteColor);
+  }
+}
+
+.app-dialog__error {
+  margin-bottom: 20px;
+  padding: 10px 14px;
+  border-radius: 5px;
+  background: rgba(238, 54, 140, 0.1);
+  color: #ee368c;
+  font-size: 13.5px;
+  font-weight: 500;
+}
+
+.app-dialog__error-text {
+  color: #ee368c;
+  font-size: 12.5px;
+}
+
+.app-dialog__file {
+  display: block;
+  width: 100%;
+  padding: 10px 12px;
+  border: 1px dashed #d8dfe8;
+  border-radius: 5px;
+  background: #f7faff;
+  color: var(--paragraphColor);
+  font-size: 13.5px;
+  cursor: pointer;
+}
+
+body.dark-theme {
+  .app-dialog__file {
+    border-color: #1f2226;
+    background: #14171c;
+    color: #828690;
+  }
+}

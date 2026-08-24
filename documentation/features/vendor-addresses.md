@@ -1,5 +1,25 @@
 # Vendor Addresses — Marketplace
 
+## Implementation status
+
+Implemented as a **vendor-scoped tab on the Vendor detail page**
+(`src/app/features/vendor-addresses/`), not as a top-level route: an address is a wholly-owned
+child of the vendor the operator is already viewing.
+
+Create and edit both run in `VendorAddressDialogComponent`, a modal in Tagus's
+`.create-dialog-box` chrome. `vendor_id` is fixed by the tab and re-sent on **both** verbs —
+`UpdateVendorAddressRequest` marks it `required`, not `sometimes`. `tenant_id` is never sent from
+this surface; the tab manages the vendor's own addresses, and tying one to a tenant belongs to the
+tenant-scoped surface. Every other field is `nullable`, so the form has no required control at all
+— only the length caps the rules declare (`line1`/`line2` 500, `postal_code`/`phone` 50). Blank
+text is sent as `null` rather than `""`; the three geography ids are always sent, `null` included,
+because that is how a level gets cleared.
+
+**Permissions are `vendors.*`, not `vendor-addresses.*`.** `VendorAddressController` gates on
+`vendors.show` / `vendors.create` / `vendors.update` / `vendors.destroy`, and no
+`vendor-addresses.*` key exists in `config/acl.php` or the generated `PermissionKey` union.
+`VENDOR_ADDRESS_PERMISSIONS` aliases the vendor keys so no screen hand-writes one.
+
 ## Scope
 
 Platform-admin CRUD over a vendor's physical addresses (legal, warehouse, office, returns) for

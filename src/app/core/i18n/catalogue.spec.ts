@@ -28,6 +28,29 @@ function lookup(catalogue: Catalogue, key: string): string | Catalogue | undefin
     );
 }
 
+/** Drops block and line comments so illustrative snippets are not scanned. */
+function stripComments(source: string): string {
+  return source.replace(/\/\*[\s\S]*?\*\//g, '').replace(/(^|[^:])\/\/.*$/gm, '$1');
+}
+
+/**
+ * The five keys `createCrudRoutes` derives from a feature's namespace.
+ *
+ * These are built with a template literal at runtime, so the literal-key
+ * patterns below cannot see them. A namespace declared here but missing a key
+ * would otherwise ship a raw `vendorAdmins.detail.title` into the page title
+ * and breadcrumb — which is exactly what happened once.
+ */
+function crudRouteKeys(namespace: string): string[] {
+  return [
+    `${namespace}.title`,
+    `${namespace}.list.title`,
+    `${namespace}.detail.title`,
+    `${namespace}.form.createTitle`,
+    `${namespace}.form.editTitle`,
+  ];
+}
+
 /** Keys referenced through the pipe, through `instant()`, or as route data. */
 function referencedKeys(): string[] {
   const patterns = [
@@ -35,18 +58,30 @@ function referencedKeys(): string[] {
     /instant\('([a-z][a-zA-Z0-9]*(?:\.[a-zA-Z0-9_-]+){1,4})'\)/g,
     /(?:title|breadcrumb):\s*'([a-z][a-zA-Z0-9]*(?:\.[a-zA-Z0-9_-]+){1,4})'/g,
   ];
+  /** `createCrudRoutes({ namespace: 'vendorAdmins', … })`. */
+  const namespacePattern = /namespace:\s*'([a-zA-Z][a-zA-Z0-9]*)'/g;
 
   const found = new Set<string>();
-  for (const [path, source] of Object.entries(sources)) {
+  for (const [path, rawSource] of Object.entries(sources)) {
     if (path.endsWith('.spec.ts')) {
       continue;
     }
+
+    // Comments hold illustrative snippets — `crud-routes.ts` documents itself
+    // with a `namespace: 'brands'` example for a feature that does not exist.
+    const source = stripComments(rawSource);
 
     for (const pattern of patterns) {
       for (const match of source.matchAll(pattern)) {
         if (match[1]) {
           found.add(match[1]);
         }
+      }
+    }
+
+    for (const match of source.matchAll(namespacePattern)) {
+      if (match[1]) {
+        crudRouteKeys(match[1]).forEach((key) => found.add(key));
       }
     }
   }

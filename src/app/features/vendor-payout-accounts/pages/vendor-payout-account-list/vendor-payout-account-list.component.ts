@@ -1,0 +1,290 @@
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  DestroyRef,
+  OnInit,
+  Signal,
+  computed,
+  inject,
+  signal,
+  input,
+} from '@angular/core';
+import { MatButtonModule } from '@angular/material/button';
+import { MatDialog } from '@angular/material/dialog';
+import { MatDividerModule } from '@angular/material/divider';
+import { MatMenuModule } from '@angular/material/menu';
+import { ActivatedRoute, Router } from '@angular/router';
+import { TranslatePipe } from '@ngx-translate/core';
+import { finalize } from 'rxjs';
+
+import { HasPermissionDirective } from '@core/authorization/has-permission.directive';
+import { PermissionService } from '@core/authorization/permission.service';
+import { SessionStore } from '@core/auth/session.store';
+import { I18nService } from '@core/i18n/i18n.service';
+import { translatedComputed } from '@core/i18n/translated-computed';
+import { ApiError } from '@core/models/api-error.model';
+import { TenantsApiService } from '@features/tenants/services/tenants-api.service';
+import { ToastService } from '@core/notifications/toast.service';
+import {
+  VendorPayoutAccount,
+  VendorPayoutAccountListItem,
+} from '@domain/models/vendor-payout-account.model';
+import { ActionButtonComponent } from '@shared/components/action-button/action-button.component';
+import { createConfirmAction } from '@shared/components/confirm-dialog/confirm-action';
+import { DataTableCellDirective } from '@shared/components/data-table/data-table-cell.directive';
+import { DataTableComponent } from '@shared/components/data-table/data-table.component';
+import { EmptyStateComponent } from '@shared/components/empty-state/empty-state.component';
+import { EntityCardComponent } from '@shared/components/entity-card/entity-card.component';
+import { ErrorStateComponent } from '@shared/components/error-state/error-state.component';
+import {
+  FilterBarComponent,
+  FilterBarQuery,
+  FilterDefinition,
+} from '@shared/components/filter-bar/filter-bar.component';
+import { LoadingBlockComponent } from '@shared/components/loading-block/loading-block.component';
+import { StatusChipComponent } from '@shared/components/status-chip/status-chip.component';
+import { LocalDateTimePipe } from '@shared/pipes/local-date-time.pipe';
+import { EntitySelectSource } from '@shared/components/entity-select/entity-select.component';
+import { ListPageController } from '@shared/utils/list-page';
+import {
+  VendorPayoutAccountFilters,
+  VendorPayoutAccountListQuery,
+  VENDOR_PAYOUT_ACCOUNT_FILTER_SPEC,
+} from '../../models/vendor-payout-account-filters.model';
+import { VendorPayoutAccountsApiService } from '../../services/vendor-payout-accounts-api.service';
+import {
+  VendorPayoutAccountDialogComponent,
+  VendorPayoutAccountDialogData,
+} from '../../components/vendor-payout-account-dialog/vendor-payout-account-dialog.component';
+import { VENDOR_PAYOUT_ACCOUNT_PERMISSIONS } from '../../vendor-payout-accounts.permissions';
+import {
+  vendorPayoutAccountColumns,
+  vendorPayoutAccountVerifiedLabels,
+} from './vendor-payout-account-list-view';
+
+@Component({
+  selector: 'app-vendor-payout-account-list',
+  standalone: true,
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  imports: [
+    TranslatePipe,
+    MatButtonModule,
+    MatDividerModule,
+    MatMenuModule,
+    HasPermissionDirective,
+    ActionButtonComponent,
+    DataTableComponent,
+    DataTableCellDirective,
+    EmptyStateComponent,
+    EntityCardComponent,
+    ErrorStateComponent,
+    FilterBarComponent,
+    LoadingBlockComponent,
+    StatusChipComponent,
+    LocalDateTimePipe,
+  ],
+  templateUrl: './vendor-payout-account-list.component.html',
+  styleUrl: './vendor-payout-account-list.component.scss',
+})
+export class VendorPayoutAccountListComponent implements OnInit {
+  private readonly payoutApi = inject(VendorPayoutAccountsApiService);
+  private readonly router = inject(Router);
+  private readonly route = inject(ActivatedRoute);
+  private readonly destroyRef = inject(DestroyRef);
+  private readonly i18n = inject(I18nService);
+  private readonly dialog = inject(MatDialog);
+  private readonly permissions = inject(PermissionService);
+  private readonly session = inject(SessionStore);
+  private readonly toast = inject(ToastService);
+  private readonly tenantsApi = inject(TenantsApiService);
+  /** Row whose full record is being fetched before its dialog opens. */
+  readonly loadingId = signal<number | null>(null);
+  private readonly confirm = createConfirmAction();
+
+  private list!: ListPageController<VendorPayoutAccountListItem, VendorPayoutAccountFilters>;
+  readonly vendorId = input.required<number>();
+  readonly vendorName = input<string | null>(null);
+  readonly verifyPermission = VENDOR_PAYOUT_ACCOUNT_PERMISSIONS.verify;
+  readonly destroyPermission = VENDOR_PAYOUT_ACCOUNT_PERMISSIONS.destroy;
+  readonly createPermission = VENDOR_PAYOUT_ACCOUNT_PERMISSIONS.create;
+  readonly updatePermission = VENDOR_PAYOUT_ACCOUNT_PERMISSIONS.update;
+  readonly emptyActionLabel = computed(() =>
+    this.permissions.has(this.session.admin()?.role, this.createPermission)
+      ? this.i18n.instant('vendorPayoutAccounts.actions.create')
+      : null,
+  );
+  get status() {
+    return this.list.status;
+  }
+  get page() {
+    return this.list.page;
+  }
+  get errorMessage() {
+    return this.list.errorMessage;
+  }
+  get filterQuery(): Signal<FilterBarQuery> {
+    return this.list.filterQuery;
+  }
+  readonly title = computed(() =>
+    this.i18n.instant('vendorPayoutAccounts.list.scopedTitle', {
+      vendor: this.vendorName() ?? `#${this.vendorId()}`,
+    }),
+  );
+  readonly isFiltered = computed(() => {
+    const query = this.list.query();
+    return (
+      Boolean(query.search) ||
+      query.provider !== undefined ||
+      query.isVerified !== undefined ||
+      query.tenantId !== undefined
+    );
+  });
+  /** Feeds the tenant filter; `vendorId` is fixed by the tab, so it is absent. */
+  readonly tenantSource: EntitySelectSource = (query) => this.tenantsApi.listDropdown(query.search);
+  readonly verifiedLabels = translatedComputed(() => vendorPayoutAccountVerifiedLabels(this.i18n));
+  readonly columns = translatedComputed(() => vendorPayoutAccountColumns(this.i18n));
+  readonly filters = translatedComputed<readonly FilterDefinition[]>(() => [
+    {
+      kind: 'entity',
+      key: 'tenantId',
+      label: this.i18n.instant('vendorPayoutAccounts.filters.tenant'),
+      source: this.tenantSource,
+    },
+    {
+      kind: 'text',
+      key: 'provider',
+      label: this.i18n.instant('vendorPayoutAccounts.filters.provider'),
+      dir: 'ltr',
+    },
+    {
+      key: 'isVerified',
+      label: this.i18n.instant('vendorPayoutAccounts.filters.verified'),
+      options: [
+        { label: this.i18n.instant('vendorPayoutAccounts.status.verified'), value: 1 },
+        { label: this.i18n.instant('vendorPayoutAccounts.status.unverified'), value: 0 },
+      ],
+    },
+  ]);
+
+  ngOnInit(): void {
+    this.list = new ListPageController<VendorPayoutAccountListItem, VendorPayoutAccountFilters>(
+      {
+        filters: VENDOR_PAYOUT_ACCOUNT_FILTER_SPEC,
+        fetch: (query) =>
+          this.payoutApi.list({
+            ...query,
+            vendorId: this.vendorId(),
+          } as VendorPayoutAccountListQuery),
+      },
+      { route: this.route, router: this.router, destroyRef: this.destroyRef },
+    );
+  }
+
+  applyFilters(query: FilterBarQuery): void {
+    this.list.applyFilters(query);
+  }
+
+  applyPage(event: { page: number; per_page: number }): void {
+    this.list.applyPage(event);
+  }
+
+  clearFilters(): void {
+    this.list.clearFilters();
+  }
+
+  retry(): void {
+    this.list.retry();
+  }
+
+  verify(account: VendorPayoutAccountListItem): void {
+    this.confirm.run(
+      {
+        title: 'vendorPayoutAccounts.verify.title',
+        body: 'vendorPayoutAccounts.verify.prompt',
+        bodyParams: { id: account.id },
+        confirmLabel: 'vendorPayoutAccounts.actions.verify',
+      },
+      () => this.payoutApi.verify(account.id),
+      { success: 'vendorPayoutAccounts.verify.success', onSuccess: () => this.list.reload() },
+    );
+  }
+
+  unverify(account: VendorPayoutAccountListItem): void {
+    this.confirm.run(
+      {
+        title: 'vendorPayoutAccounts.unverify.title',
+        body: 'vendorPayoutAccounts.unverify.prompt',
+        bodyParams: { id: account.id },
+        confirmLabel: 'vendorPayoutAccounts.actions.unverify',
+      },
+      () => this.payoutApi.unverify(account.id),
+      { success: 'vendorPayoutAccounts.unverify.success', onSuccess: () => this.list.reload() },
+    );
+  }
+
+  /** Create opens straight away; the toolbar button passes no row. */
+  openDialog(): void {
+    this.openWith(null);
+  }
+
+  /**
+   * Editing needs the **unmasked** `external_account_reference`, which list
+   * rows never carry (`VendorPayoutAccountCollection` masks it — only a
+   * single-record `show` returns it in full). So the row action fetches the
+   * record first and opens the dialog with that, rather than pre-filling the
+   * form with a masked string the operator would unknowingly save back.
+   */
+  openEdit(row: VendorPayoutAccountListItem): void {
+    this.loadingId.set(row.id);
+    this.payoutApi
+      .show(row.id)
+      .pipe(
+        finalize(() => this.loadingId.set(null)),
+        takeUntilDestroyed(this.destroyRef),
+      )
+      .subscribe({
+        next: (account: VendorPayoutAccount | undefined) => {
+          if (account) {
+            this.openWith(account);
+          }
+        },
+        error: (error: ApiError) => this.toast.error(error.message || 'errors.generic'),
+      });
+  }
+
+  private openWith(account: VendorPayoutAccount | null): void {
+    const data: VendorPayoutAccountDialogData = {
+      vendorId: this.vendorId(),
+      vendorName: this.vendorName(),
+      account,
+    };
+
+    this.dialog
+      .open<VendorPayoutAccountDialogComponent, VendorPayoutAccountDialogData, boolean>(
+        VendorPayoutAccountDialogComponent,
+        { data, width: '560px', maxWidth: '95vw', autoFocus: 'dialog' },
+      )
+      .afterClosed()
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe((saved) => {
+        if (saved) {
+          this.list.reload();
+        }
+      });
+  }
+
+  confirmDelete(account: VendorPayoutAccountListItem): void {
+    this.confirm.run(
+      {
+        title: 'vendorPayoutAccounts.delete.title',
+        body: 'vendorPayoutAccounts.delete.prompt',
+        bodyParams: { id: account.id },
+        confirmLabel: 'vendorPayoutAccounts.actions.delete',
+        destructive: true,
+      },
+      () => this.payoutApi.destroy(account.id),
+      { success: 'vendorPayoutAccounts.delete.success', onSuccess: () => this.list.reload() },
+    );
+  }
+}

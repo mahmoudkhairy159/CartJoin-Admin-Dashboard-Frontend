@@ -14,6 +14,8 @@ import { TENANT_BRANCH_PERMISSIONS } from '@features/tenant-branches/tenant-bran
 import { TENANT_ADMIN_PERMISSIONS } from '@features/tenant-admins/tenant-admins.permissions';
 import { TENANT_PERMISSIONS } from '@features/tenants/tenants.permissions';
 import { USERS_PERMISSIONS } from '@features/users/users.permissions';
+import { VENDOR_ADMIN_PERMISSIONS } from '@features/vendor-admins/vendor-admins.permissions';
+import { VENDOR_PERMISSIONS } from '@features/vendors/vendors.permissions';
 
 const MAIN_SECTION = 'nav.sections.main';
 
@@ -70,6 +72,25 @@ export const NAV_ITEMS: readonly NavItem[] = [
     ],
   },
   {
+    label: 'nav.marketplace',
+    icon: 'ri-store-3-line',
+    section: MAIN_SECTION,
+    children: [
+      {
+        label: 'nav.vendors',
+        icon: 'ri-store-2-line',
+        route: '/vendors',
+        permission: VENDOR_PERMISSIONS.show,
+      },
+      {
+        label: 'nav.vendorAdmins',
+        icon: 'ri-user-star-line',
+        route: '/vendor-admins',
+        permission: VENDOR_ADMIN_PERMISSIONS.show,
+      },
+    ],
+  },
+  {
     label: 'nav.support',
     icon: 'ri-customer-service-2-line',
     section: MAIN_SECTION,
@@ -86,7 +107,6 @@ export const NAV_ITEMS: readonly NavItem[] = [
         route: '/faqs',
         permission: FAQ_PERMISSIONS.show,
       },
-
     ],
   },
   {

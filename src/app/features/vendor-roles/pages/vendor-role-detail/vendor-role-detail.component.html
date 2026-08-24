@@ -1,0 +1,122 @@
+<app-detail-page
+  [status]="status()"
+  [refreshing]="refreshing()"
+  [loadingLabel]="'vendorRoles.detail.loading' | translate"
+  [notFoundTitle]="'vendorRoles.detail.notFound.title' | translate"
+  [notFoundDescription]="'vendorRoles.detail.notFound.description' | translate"
+  [notFoundActionLabel]="'vendorRoles.actions.backToList' | translate"
+  [errorTitle]="'vendorRoles.detail.error.title' | translate"
+  [errorMessage]="errorMessage() | translate"
+  [retryLabel]="'actions.retry' | translate"
+  (retry)="reload()"
+  (notFoundAction)="backToList()"
+>
+  @if (role(); as currentRole) {
+    <app-detail-header
+      detailPageHeader
+      [title]="currentRole.name"
+      [subtitle]="currentRole.description ?? ('vendorRoles.list.noDescription' | translate)"
+      icon="ri-user-settings-line"
+    >
+      <ng-container detailHeaderChips>
+        <app-status-chip
+          [value]="currentRole.permission_type"
+          [labelMap]="permissionTypeLabels()"
+        />
+      </ng-container>
+      <ng-container detailHeaderActions>
+        <app-action-button
+          *appHasPermission="updatePermission"
+          variant="secondary"
+          icon="ri-pencil-line"
+          [testId]="'edit-vendor-role-' + currentRole.id"
+          [routerLink]="['/vendor-roles', currentRole.id, 'edit']"
+          [queryParams]="scopeQueryParams()"
+        >
+          {{ 'vendorRoles.actions.edit' | translate }}
+        </app-action-button>
+        <app-action-button
+          *appHasPermission="destroyPermission"
+          variant="danger"
+          icon="ri-delete-bin-line"
+          [testId]="'delete-vendor-role-' + currentRole.id"
+          (clicked)="confirmDelete(currentRole)"
+        >
+          {{ 'vendorRoles.actions.delete' | translate }}
+        </app-action-button>
+      </ng-container>
+    </app-detail-header>
+  }
+
+  @if (role(); as currentRole) {
+    <app-info-card [title]="currentRole.name">
+      <ng-container infoCardRow>
+        <div>
+          <dt>{{ 'vendorRoles.detail.fields.name' | translate }}</dt>
+          <dd>{{ currentRole.name }}</dd>
+        </div>
+        <div>
+          <dt>{{ 'vendorRoles.detail.fields.description' | translate }}</dt>
+          <dd>{{ currentRole.description ?? ('vendorRoles.list.noDescription' | translate) }}</dd>
+        </div>
+        <div>
+          <dt>{{ 'vendorRoles.detail.fields.vendor' | translate }}</dt>
+          <dd>#{{ currentRole.vendor_id }}</dd>
+        </div>
+        <div>
+          <dt>{{ 'vendorRoles.detail.fields.permissionType' | translate }}</dt>
+          <dd>
+            <app-status-chip
+              [value]="currentRole.permission_type"
+              [labelMap]="permissionTypeLabels()"
+            />
+          </dd>
+        </div>
+        <div>
+          <dt>{{ 'vendorRoles.detail.fields.adminsCount' | translate }}</dt>
+          <dd>{{ currentRole.admins_count ?? ('vendorRoles.detail.emptyValue' | translate) }}</dd>
+        </div>
+        <div>
+          <dt>{{ 'vendorRoles.detail.fields.createdAt' | translate }}</dt>
+          <dd>
+            {{
+              currentRole.created_at
+                ? (currentRole.created_at | localDateTime)
+                : ('vendorRoles.detail.emptyValue' | translate)
+            }}
+          </dd>
+        </div>
+        <div>
+          <dt>{{ 'vendorRoles.detail.fields.updatedAt' | translate }}</dt>
+          <dd>
+            {{
+              currentRole.updated_at
+                ? (currentRole.updated_at | localDateTime)
+                : ('vendorRoles.detail.emptyValue' | translate)
+            }}
+          </dd>
+        </div>
+      </ng-container>
+
+      <section class="vendor-role-detail__permissions">
+        <h5>{{ 'vendorRoles.detail.permissions.title' | translate }}</h5>
+        @if (currentRole.permission_type === rolePermissionType.ALL) {
+          <p class="vendor-role-detail__all-grant">
+            <i class="ri-shield-check-line" aria-hidden="true"></i>
+            {{ 'vendorRoles.detail.permissions.all' | translate }}
+          </p>
+        } @else if ((currentRole.permissions?.length ?? 0) > 0) {
+          <app-permission-matrix
+            [groups]="permissionGroups()"
+            [selectedKeys]="currentRole.permissions ?? []"
+            [selectAllLabel]="'vendorRoles.form.permissions.selectAll' | translate"
+            [unknownGroupLabel]="'vendorRoles.form.permissions.unknownGroup' | translate"
+            [readOnly]="true"
+          />
+        } @else {
+          <p class="muted-color">{{ 'vendorRoles.detail.permissions.empty' | translate }}</p>
+        }
+      </section>
+    </app-info-card>
+  }
+</app-detail-page>

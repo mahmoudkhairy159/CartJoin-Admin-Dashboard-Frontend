@@ -1,0 +1,62 @@
+<app-entity-card
+  [title]="'vendors.tenantVendors.title' | translate"
+  [count]="ordered().length > 0 ? ordered().length : null"
+>
+  @if (ordered().length === 0) {
+    <app-empty-state
+      icon="ri-store-2-line"
+      [title]="'vendors.tenantVendors.empty.title' | translate"
+      [description]="'vendors.tenantVendors.empty.description' | translate"
+    />
+  } @else {
+    <ul class="vendor-tenants-summary__list">
+      @for (relationship of ordered(); track relationship.id) {
+        <li
+          class="vendor-tenants-summary__row"
+          [attr.data-testid]="'vendor-tenant-' + relationship.id"
+        >
+          <div class="vendor-tenants-summary__identity">
+            <a
+              class="vendor-tenants-summary__tenant"
+              [routerLink]="['/tenants', relationship.tenant_id]"
+            >
+              {{ tenantLabel(relationship) }}
+            </a>
+            <span
+              class="vendor-tenants-summary__status"
+              [class]="statusTone(relationship.status)"
+              [attr.data-testid]="'vendor-tenant-status-' + relationship.id"
+            >
+              {{ statusLabel(relationship.status) }}
+            </span>
+          </div>
+
+          <dl class="vendor-tenants-summary__meta">
+            @if (commission(relationship); as percentage) {
+              <div>
+                <dt>{{ 'vendors.tenantVendors.commission' | translate }}</dt>
+                <dd>
+                  <bdi dir="ltr">{{ percentage }}%</bdi>
+                </dd>
+              </div>
+            }
+            @if (relationship.approved_at; as approvedAt) {
+              <div>
+                <dt>{{ 'vendors.tenantVendors.approvedAt' | translate }}</dt>
+                <dd>{{ approvedAt | localDateTime: 'mediumDate' }}</dd>
+              </div>
+            }
+          </dl>
+
+          @if (relationship.notes; as notes) {
+            <p class="vendor-tenants-summary__notes">{{ notes }}</p>
+          }
+        </li>
+      }
+    </ul>
+
+    <p class="vendor-tenants-summary__hint">
+      {{ 'vendors.tenantVendors.readOnlyHint' | translate }}
+    </p>
+  }
+</app-entity-card>

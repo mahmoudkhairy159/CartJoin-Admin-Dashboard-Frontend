@@ -1,0 +1,133 @@
+<app-entity-card [title]="title()" [count]="page()?.pagination?.total ?? null">
+  <div entityCardActions class="d-flex align-items-center">
+    <app-action-button
+      *appHasPermission="createPermission"
+      variant="primary"
+      icon="ri-add-fill"
+      testId="create-vendor-document"
+      (clicked)="openDialog()"
+    >
+      {{ 'vendorDocuments.actions.create' | translate }}
+    </app-action-button>
+    <app-filter-bar
+      [searchLabel]="'nav.searchPlaceholder' | translate"
+      [clearLabel]="'filters.clearAll' | translate"
+      [filters]="filters()"
+      [initialQuery]="filterQuery()"
+      (queryChange)="applyFilters($event)"
+    />
+  </div>
+
+  @if (status() === 'loading' && !page()) {
+    <app-loading-block [label]="'vendorDocuments.list.loading' | translate" />
+  } @else if (status() === 'error' && !page()) {
+    <app-error-state
+      [title]="'vendorDocuments.list.error.title' | translate"
+      [message]="errorMessage() | translate"
+      [retryLabel]="'actions.retry' | translate"
+      (retry)="retry()"
+    />
+  } @else if (page(); as documentsPage) {
+    <div class="vendor-document-list__body" [class.is-refreshing]="status() === 'loading'">
+      @if (documentsPage.items.length > 0) {
+        <app-data-table
+          [columns]="columns()"
+          [data]="documentsPage"
+          [tableLabel]="'vendorDocuments.list.title' | translate"
+          (pageChange)="applyPage($event)"
+        >
+          <ng-template appDataTableCell="type" let-document>
+            <app-status-chip [value]="document.type" [labelMap]="typeLabels()" variant="neutral" />
+          </ng-template>
+          <ng-template appDataTableCell="status" let-document>
+            <app-status-chip [value]="document.status" [labelMap]="statusLabels()" />
+          </ng-template>
+          <ng-template appDataTableCell="preview" let-document>
+            @if (document.url) {
+              <a [href]="document.url" target="_blank" rel="noopener">
+                {{ 'vendorDocuments.actions.openFile' | translate }}
+              </a>
+            } @else {
+              {{ 'vendorDocuments.list.previewUnavailable' | translate }}
+            }
+          </ng-template>
+          <ng-template appDataTableCell="created_at" let-document>
+            {{ document.created_at | localDateTime }}
+          </ng-template>
+          <ng-template appDataTableCell="actions" let-document>
+            <button
+              type="button"
+              mat-button
+              class="dot-btn"
+              [attr.data-testid]="'vendor-document-row-menu-' + document.id"
+              [attr.aria-label]="'vendorDocuments.list.actionsFor' | translate: { id: document.id }"
+              [matMenuTriggerFor]="documentActions"
+            >
+              <i class="ri-more-2-fill" aria-hidden="true"></i>
+            </button>
+            <mat-menu #documentActions="matMenu" class="dotMenu two monthMenu" xPosition="before">
+              <button
+                *appHasPermission="updatePermission"
+                mat-menu-item
+                type="button"
+                [attr.data-testid]="'edit-vendor-document-' + document.id"
+                (click)="openDialog(document)"
+              >
+                <i class="ri-pencil-line" aria-hidden="true"></i>
+                <span>{{ 'vendorDocuments.actions.edit' | translate }}</span>
+              </button>
+              <mat-divider />
+              @if (document.status === documentStatus.PENDING) {
+                <button
+                  *appHasPermission="approvePermission"
+                  mat-menu-item
+                  type="button"
+                  (click)="approve(document)"
+                >
+                  <i class="ri-check-line" aria-hidden="true"></i>
+                  <span>{{ 'vendorDocuments.actions.approve' | translate }}</span>
+                </button>
+                <button
+                  *appHasPermission="rejectPermission"
+                  mat-menu-item
+                  type="button"
+                  (click)="reject(document)"
+                >
+                  <i class="ri-close-line" aria-hidden="true"></i>
+                  <span>{{ 'vendorDocuments.actions.reject' | translate }}</span>
+                </button>
+                <mat-divider />
+              }
+              <button
+                *appHasPermission="destroyPermission"
+                mat-menu-item
+                type="button"
+                class="menu-item--danger"
+                (click)="confirmDelete(document)"
+              >
+                <i class="ri-delete-bin-line" aria-hidden="true"></i>
+                <span>{{ 'vendorDocuments.actions.delete' | translate }}</span>
+              </button>
+            </mat-menu>
+          </ng-template>
+        </app-data-table>
+      } @else if (isFiltered()) {
+        <app-empty-state
+          icon="ri-filter-off-line"
+          [title]="'vendorDocuments.list.filteredEmpty.title' | translate"
+          [description]="'vendorDocuments.list.filteredEmpty.description' | translate"
+          [actionLabel]="'vendorDocuments.list.filteredEmpty.action' | translate"
+          (action)="clearFilters()"
+        />
+      } @else {
+        <app-empty-state
+          icon="ri-file-list-3-line"
+          [title]="'vendorDocuments.list.empty.title' | translate"
+          [description]="'vendorDocuments.list.empty.description' | translate"
+          [actionLabel]="emptyActionLabel()"
+          (action)="openDialog()"
+        />
+      }
+    </div>
+  }
+</app-entity-card>

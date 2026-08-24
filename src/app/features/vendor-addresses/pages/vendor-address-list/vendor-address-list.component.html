@@ -1,0 +1,120 @@
+<app-entity-card [title]="title()" [count]="page()?.pagination?.total ?? null">
+  <div entityCardActions class="d-flex align-items-center vendor-address-list__toolbar">
+    <app-action-button
+      *appHasPermission="createPermission"
+      variant="primary"
+      icon="ri-add-fill"
+      testId="create-vendor-address"
+      (clicked)="openDialog()"
+    >
+      {{ 'vendorAddresses.actions.create' | translate }}
+    </app-action-button>
+    <app-filter-bar
+      [searchLabel]="'nav.searchPlaceholder' | translate"
+      [clearLabel]="'filters.clearAll' | translate"
+      [filters]="filters()"
+      [initialQuery]="filterQuery()"
+      (queryChange)="applyFilters($event)"
+    />
+  </div>
+
+  @if (status() === 'loading' && !page()) {
+    <app-loading-block [label]="'vendorAddresses.list.loading' | translate" />
+  } @else if (status() === 'error' && !page()) {
+    <app-error-state
+      [title]="'vendorAddresses.list.error.title' | translate"
+      [message]="errorMessage() | translate"
+      [retryLabel]="'actions.retry' | translate"
+      (retry)="retry()"
+    />
+  } @else if (page(); as addressesPage) {
+    <div class="vendor-address-list__body" [class.is-refreshing]="status() === 'loading'">
+      @if (addressesPage.items.length > 0) {
+        <app-data-table
+          [columns]="columns()"
+          [data]="addressesPage"
+          [tableLabel]="'vendorAddresses.list.title' | translate"
+          (pageChange)="applyPage($event)"
+        >
+          <ng-template appDataTableCell="type" let-address>
+            @if (address.type !== null) {
+              <app-status-chip [value]="address.type" [labelMap]="typeLabels()" variant="neutral" />
+            } @else {
+              {{ 'vendorAddresses.detail.emptyValue' | translate }}
+            }
+          </ng-template>
+          <ng-template appDataTableCell="address" let-address>
+            {{ addressLine(address) }}
+          </ng-template>
+          <ng-template appDataTableCell="tenant_id" let-address>
+            @if (address.tenant_id) {
+              #{{ address.tenant_id }}
+            } @else {
+              {{ 'vendorAddresses.list.globalAddress' | translate }}
+            }
+          </ng-template>
+          <ng-template appDataTableCell="phone" let-address>
+            @if (address.phone) {
+              <bdi dir="ltr">{{ address.phone }}</bdi>
+            } @else {
+              {{ 'vendorAddresses.detail.emptyValue' | translate }}
+            }
+          </ng-template>
+          <ng-template appDataTableCell="created_at" let-address>
+            {{ address.created_at | localDateTime }}
+          </ng-template>
+          <ng-template appDataTableCell="actions" let-address>
+            <button
+              type="button"
+              mat-button
+              class="dot-btn"
+              [attr.data-testid]="'vendor-address-row-menu-' + address.id"
+              [attr.aria-label]="'vendorAddresses.list.actionsFor' | translate: { id: address.id }"
+              [matMenuTriggerFor]="addressActions"
+            >
+              <i class="ri-more-2-fill" aria-hidden="true"></i>
+            </button>
+            <mat-menu #addressActions="matMenu" class="dotMenu two monthMenu" xPosition="before">
+              <button
+                *appHasPermission="updatePermission"
+                mat-menu-item
+                type="button"
+                [attr.data-testid]="'edit-vendor-address-' + address.id"
+                (click)="openDialog(address)"
+              >
+                <i class="ri-pencil-line" aria-hidden="true"></i>
+                <span>{{ 'vendorAddresses.actions.edit' | translate }}</span>
+              </button>
+              <button
+                *appHasPermission="destroyPermission"
+                mat-menu-item
+                type="button"
+                class="menu-item--danger"
+                (click)="confirmDelete(address)"
+              >
+                <i class="ri-delete-bin-line" aria-hidden="true"></i>
+                <span>{{ 'vendorAddresses.actions.delete' | translate }}</span>
+              </button>
+            </mat-menu>
+          </ng-template>
+        </app-data-table>
+      } @else if (isFiltered()) {
+        <app-empty-state
+          icon="ri-filter-off-line"
+          [title]="'vendorAddresses.list.filteredEmpty.title' | translate"
+          [description]="'vendorAddresses.list.filteredEmpty.description' | translate"
+          [actionLabel]="'vendorAddresses.list.filteredEmpty.action' | translate"
+          (action)="clearFilters()"
+        />
+      } @else {
+        <app-empty-state
+          icon="ri-map-pin-line"
+          [title]="'vendorAddresses.list.empty.title' | translate"
+          [description]="'vendorAddresses.list.empty.description' | translate"
+          [actionLabel]="emptyActionLabel()"
+          (action)="openDialog()"
+        />
+      }
+    </div>
+  }
+</app-entity-card>

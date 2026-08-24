@@ -1,0 +1,166 @@
+<app-entity-card
+  [title]="'vendors.list.title' | translate"
+  [count]="page()?.pagination.total ?? null"
+>
+  <div entityCardActions class="d-flex align-items-center vendors-list__toolbar">
+    <app-filter-bar
+      class="vendors-list__filters"
+      [searchLabel]="'nav.searchPlaceholder' | translate"
+      [searchHint]="'vendors.filters.searchHint' | translate"
+      [clearLabel]="'filters.clearAll' | translate"
+      [filters]="filterDefinitions()"
+      [initialQuery]="filterQuery()"
+      (queryChange)="applyFilters($event)"
+    />
+
+    <div class="vendors-list__actions-group d-flex align-items-center">
+      <app-export-button
+        *appHasPermission="vendorsExportPermission"
+        [api]="exportApi"
+        filenamePrefix="vendors_export"
+      />
+
+      <app-action-button
+        *appHasPermission="vendorsImportPermission"
+        variant="secondary"
+        icon="ri-upload-2-line"
+        testId="open-import-dialog"
+        (clicked)="openImportDialog()"
+      >
+        {{ 'export.actions.import' | translate }}
+      </app-action-button>
+
+      <app-action-button
+        *appHasPermission="vendorsCreatePermission"
+        variant="primary"
+        icon="ri-add-fill"
+        testId="create-vendor"
+        routerLink="/vendors/new"
+      >
+        {{ 'vendors.actions.create' | translate }}
+      </app-action-button>
+    </div>
+  </div>
+
+  @if (status() === 'loading' && !page()) {
+    <app-loading-block [label]="'vendors.list.loading' | translate" />
+  } @else if (status() === 'error' && !page()) {
+    <app-error-state
+      [title]="'vendors.list.error.title' | translate"
+      [message]="errorMessage() | translate"
+      [retryLabel]="'actions.retry' | translate"
+      (retry)="retry()"
+    />
+  } @else if (page(); as vendorsPage) {
+    <div
+      class="vendors-list__body"
+      [class.is-refreshing]="status() === 'loading'"
+      [attr.aria-busy]="status() === 'loading' ? 'true' : null"
+    >
+      @if (vendorsPage.items.length > 0) {
+        <app-data-table
+          [columns]="columns()"
+          [data]="vendorsPage"
+          [tableLabel]="'vendors.list.title' | translate"
+          [sortableColumns]="sortableColumns"
+          [sort]="sortState()"
+          (pageChange)="applyPage($event)"
+          (sortChange)="applySort($event)"
+        >
+          <ng-template appDataTableCell="identity" let-vendor>
+            <app-user-info
+              [name]="vendor.name"
+              [subtitle]="vendor.website"
+              [imageUrl]="vendor.logo_url"
+            />
+          </ng-template>
+
+          <ng-template appDataTableCell="is_active" let-vendor>
+            <app-status-chip [value]="vendor.is_active" [labelMap]="activeLabels()" />
+          </ng-template>
+
+          <ng-template appDataTableCell="actions" let-vendor>
+            <span class="vendors-list__actions d-inline-flex align-items-center">
+              <mat-slide-toggle
+                *appHasPermission="vendorsUpdatePermission"
+                class="vendors-list__status-toggle"
+                [attr.data-testid]="'toggle-vendor-active-' + vendor.id"
+                [checked]="vendor.is_active === 1"
+                [disabled]="togglingId() === vendor.id"
+                [ariaLabel]="'vendors.actions.toggleActive' | translate"
+                (click)="confirmToggleActive(vendor, $event)"
+              />
+
+              <button
+                type="button"
+                mat-button
+                class="dot-btn"
+                #vendorMenuTrigger="matMenuTrigger"
+                [class.is-open]="vendorMenuTrigger.menuOpen"
+                [attr.data-testid]="'vendor-row-menu-' + vendor.id"
+                [attr.aria-label]="'vendors.list.actionsFor' | translate: { name: vendor.name }"
+                [matMenuTriggerFor]="vendorActionsMenu"
+              >
+                <i class="ri-more-2-fill" aria-hidden="true"></i>
+              </button>
+              <mat-menu
+                #vendorActionsMenu="matMenu"
+                class="dotMenu two monthMenu"
+                xPosition="before"
+              >
+                <a
+                  *appHasPermission="vendorsShowPermission"
+                  [attr.data-testid]="'vendor-detail-' + vendor.id"
+                  mat-menu-item
+                  class="position-relative"
+                  [routerLink]="['/vendors', vendor.id]"
+                >
+                  <i class="ri-eye-line" aria-hidden="true"></i>
+                  <span>{{ 'vendors.actions.view' | translate }}</span>
+                </a>
+                <a
+                  *appHasPermission="vendorsUpdatePermission"
+                  [attr.data-testid]="'edit-vendor-' + vendor.id"
+                  mat-menu-item
+                  class="position-relative"
+                  [routerLink]="['/vendors', vendor.id, 'edit']"
+                >
+                  <i class="ri-pencil-line" aria-hidden="true"></i>
+                  <span>{{ 'vendors.actions.edit' | translate }}</span>
+                </a>
+                <mat-divider />
+                <button
+                  *appHasPermission="vendorsDestroyPermission"
+                  [attr.data-testid]="'delete-vendor-' + vendor.id"
+                  mat-menu-item
+                  class="position-relative menu-item--danger"
+                  type="button"
+                  (click)="confirmDelete(vendor)"
+                >
+                  <i class="ri-delete-bin-line" aria-hidden="true"></i>
+                  <span>{{ 'vendors.actions.delete' | translate }}</span>
+                </button>
+              </mat-menu>
+            </span>
+          </ng-template>
+        </app-data-table>
+      } @else if (isFiltered()) {
+        <app-empty-state
+          icon="ri-filter-off-line"
+          [title]="'vendors.list.filteredEmpty.title' | translate"
+          [description]="'vendors.list.filteredEmpty.description' | translate"
+          [actionLabel]="'vendors.list.filteredEmpty.action' | translate"
+          (action)="clearFilters()"
+        />
+      } @else {
+        <app-empty-state
+          icon="ri-store-2-line"
+          [title]="'vendors.list.empty.title' | translate"
+          [description]="'vendors.list.empty.description' | translate"
+          [actionLabel]="emptyActionLabel()"
+          (action)="goToCreate()"
+        />
+      }
+    </div>
+  }
+</app-entity-card>

@@ -1,0 +1,109 @@
+<div class="create-dialog-box app-dialog">
+  <div mat-dialog-title class="title d-flex align-items-center justify-content-space-between">
+    <h4 class="mb-0">{{ titleKey() | translate }}</h4>
+    <button
+      type="button"
+      class="close-btn bg-transparent p-0 border-none"
+      [attr.aria-label]="'actions.dismiss' | translate"
+      (click)="close()"
+    >
+      <i class="ri-close-fill" aria-hidden="true"></i>
+    </button>
+  </div>
+
+  <form [formGroup]="form" (ngSubmit)="submit()">
+    <div mat-dialog-content>
+      <p class="gray-color mb-20">
+        {{ 'vendorDocuments.dialog.subtitle' | translate: { vendor: data.vendorName ?? '' } }}
+      </p>
+
+      @if (formError(); as summary) {
+        <div class="app-dialog__error mb-20" role="alert" data-testid="vendor-document-form-error">
+          {{ summary | translate }}
+        </div>
+      }
+
+      <div class="tagus-form-group without-icon">
+        <label class="d-block mb-12 fw-semibold gray-color">
+          {{ 'vendorDocuments.fields.type' | translate }}
+        </label>
+        <mat-form-field appearance="fill">
+          <mat-label>{{ 'vendorDocuments.fields.type' | translate }}</mat-label>
+          <mat-select formControlName="type" data-testid="vendor-document-type">
+            @for (option of documentTypes(); track option.value) {
+              <mat-option [value]="option.value">{{ option.label }}</mat-option>
+            }
+          </mat-select>
+          @if (controlError('type'); as error) {
+            <mat-error>{{ error | translate }}</mat-error>
+          }
+        </mat-form-field>
+      </div>
+
+      <!-- Reviewing is a separate grant from uploading, so an operator without
+           it cannot set a status at all — approve/reject stay row actions. -->
+      <div class="tagus-form-group without-icon" *appHasPermission="approvePermission">
+        <label class="d-block mb-12 fw-semibold gray-color">
+          {{ 'vendorDocuments.fields.status' | translate }}
+        </label>
+        <mat-form-field appearance="fill">
+          <mat-label>{{ 'vendorDocuments.fields.status' | translate }}</mat-label>
+          <mat-select formControlName="status" data-testid="vendor-document-status">
+            @for (option of statuses(); track option.value) {
+              <mat-option [value]="option.value">{{ option.label }}</mat-option>
+            }
+          </mat-select>
+        </mat-form-field>
+      </div>
+
+      <div class="tagus-form-group without-icon">
+        <label class="d-block mb-12 fw-semibold gray-color" for="vendor-document-file">
+          {{ 'vendorDocuments.fields.file' | translate }}
+          @if (!fileRequired()) {
+            <span class="gray-color fw-normal">
+              — {{ 'vendorDocuments.dialog.fileOptionalOnEdit' | translate }}
+            </span>
+          }
+        </label>
+        <input
+          id="vendor-document-file"
+          type="file"
+          class="app-dialog__file"
+          accept=".pdf,.jpg,.jpeg,.png,.webp"
+          data-testid="vendor-document-file"
+          (change)="onFileSelected($event)"
+        />
+        @if (fileName(); as name) {
+          <p class="mb-0 mt-8 gray-color" data-testid="vendor-document-file-name">{{ name }}</p>
+        } @else if (isEdit() && data.document?.url) {
+          <p class="mb-0 mt-8 gray-color">
+            <a [href]="data.document?.url" target="_blank" rel="noopener">
+              {{ 'vendorDocuments.dialog.currentFile' | translate }}
+            </a>
+          </p>
+        }
+        @if (fileError(); as error) {
+          <p class="mb-0 mt-8 app-dialog__error-text" data-testid="vendor-document-file-error">
+            {{ error | translate }}
+          </p>
+        }
+        <p class="mb-0 mt-8 gray-color">{{ 'vendorDocuments.file.hint' | translate }}</p>
+      </div>
+    </div>
+
+    <mat-dialog-actions align="end">
+      <button mat-flat-button class="gray" type="button" (click)="close()">
+        {{ 'actions.cancel' | translate }}
+      </button>
+      <button
+        mat-flat-button
+        class="tagus"
+        type="submit"
+        data-testid="vendor-document-submit"
+        [disabled]="busy()"
+      >
+        {{ 'actions.save' | translate }}
+      </button>
+    </mat-dialog-actions>
+  </form>
+</div>
