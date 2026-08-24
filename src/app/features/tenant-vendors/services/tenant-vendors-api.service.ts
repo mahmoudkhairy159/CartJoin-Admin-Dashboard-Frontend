@@ -1,3 +1,4 @@
+import { HttpContext } from '@angular/common/http';
 import { Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
 
@@ -13,6 +14,10 @@ import {
   TenantVendorCreatePayload,
   TenantVendorTransitionPayload,
 } from '../models/tenant-vendor-payload.model';
+
+export interface TenantVendorWriteOptions {
+  context?: HttpContext;
+}
 
 @Injectable({ providedIn: 'root' })
 export class TenantVendorsApiService extends CrudApiService<
@@ -39,8 +44,11 @@ export class TenantVendorsApiService extends CrudApiService<
     });
   }
 
-  override create(payload: TenantVendorCreatePayload): Observable<TenantVendor | undefined> {
-    return this.api.post<TenantVendor>(this.resourcePath, toCreatePayload(payload));
+  override create(
+    payload: TenantVendorCreatePayload,
+    options: TenantVendorWriteOptions = {},
+  ): Observable<TenantVendor | undefined> {
+    return this.api.post<TenantVendor>(this.resourcePath, toCreatePayload(payload), options);
   }
 
   approve(id: number, payload: TenantVendorTransitionPayload = {}): Observable<void | undefined> {
@@ -62,8 +70,9 @@ export class TenantVendorsApiService extends CrudApiService<
   updateCommission(
     id: number,
     payload: TenantVendorCommissionPayload,
+    options: TenantVendorWriteOptions = {},
   ): Observable<void | undefined> {
-    return this.api.post<void>(`${this.resourcePath}/${id}/commission`, payload);
+    return this.api.post<void>(`${this.resourcePath}/${id}/commission`, payload, options);
   }
 
   private transition(

@@ -1,0 +1,22 @@
+.tenant-vendor-detail__notes {
+  margin: 0;
+  color: var(--paragraphColor);
+  white-space: pre-wrap;
+}
+
+.tenant-vendor-detail__form {
+  display: grid;
+  gap: 18px;
+}
+
+.tenant-vendor-detail__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.tenant-vendor-detail__summary {
+  margin: 0;
+  color: var(--dangerColor);
+  font-size: 13px;
+}

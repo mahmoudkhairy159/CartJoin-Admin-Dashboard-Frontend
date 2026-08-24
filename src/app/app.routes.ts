@@ -13,6 +13,7 @@ import { TAX_PERMISSIONS } from '@features/taxes/taxes.permissions';
 import { TENANT_BRANCH_PERMISSIONS } from '@features/tenant-branches/tenant-branches.permissions';
 import { TENANT_ADMIN_PERMISSIONS } from '@features/tenant-admins/tenant-admins.permissions';
 import { TENANT_ROLE_PERMISSIONS } from '@features/tenant-roles/tenant-roles.permissions';
+import { TENANT_VENDOR_PERMISSIONS } from '@features/tenant-vendors/tenant-vendors.permissions';
 import { TENANT_PERMISSIONS } from '@features/tenants/tenants.permissions';
 import { USERS_PERMISSIONS } from '@features/users/users.permissions';
 import { VENDOR_ADMIN_PERMISSIONS } from '@features/vendor-admins/vendor-admins.permissions';
@@ -202,6 +203,19 @@ export const routes: Routes = [
           permission: VENDOR_ADMIN_PERMISSIONS.show,
           title: 'vendorAdmins.title',
           breadcrumb: 'vendorAdmins.title',
+        },
+      },
+      {
+        path: 'tenant-vendors',
+        canMatch: [permissionGuard],
+        loadChildren: () =>
+          import('@features/tenant-vendors/tenant-vendors.routes').then(
+            (module) => module.tenantVendorsRoutes,
+          ),
+        data: {
+          permission: TENANT_VENDOR_PERMISSIONS.show,
+          title: 'tenantVendors.title',
+          breadcrumb: 'tenantVendors.title',
         },
       },
       {

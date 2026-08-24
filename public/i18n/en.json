@@ -157,6 +157,7 @@
     "users": "Users",
     "marketplace": "Marketplace",
     "vendors": "Vendors",
+    "tenantVendors": "Tenant Vendors",
     "vendorRoles": "Vendor Roles",
     "vendorAdmins": "Vendor Admins"
   },
@@ -2767,6 +2768,139 @@
       "line2": "Address line 2",
       "postalCode": "Postal code",
       "phone": "Phone"
+    }
+  },
+  "tenantVendors": {
+    "title": "Tenant vendors",
+    "actions": {
+      "approve": "Approve",
+      "backToList": "Back to tenant vendors",
+      "cancel": "Cancel",
+      "create": "Onboard vendor",
+      "pending": "Reset to pending",
+      "reject": "Reject",
+      "save": "Onboard vendor",
+      "suspend": "Suspend",
+      "view": "View"
+    },
+    "status": {
+      "pending": "Pending",
+      "approved": "Approved",
+      "suspended": "Suspended",
+      "rejected": "Rejected"
+    },
+    "filters": {
+      "status": "Status",
+      "tenant": "Tenant",
+      "vendor": "Vendor"
+    },
+    "list": {
+      "title": "Tenant vendors",
+      "actions": "Association actions",
+      "actionsFor": "Actions for association #{{id}}",
+      "columns": {
+        "id": "ID",
+        "tenant": "Tenant",
+        "vendor": "Vendor",
+        "status": "Status",
+        "commission": "Commission",
+        "createdAt": "Created"
+      },
+      "sort": {
+        "field": "Sort by",
+        "direction": "Direction",
+        "none": "Default order",
+        "id": "ID",
+        "createdAt": "Creation date",
+        "updatedAt": "Last update",
+        "asc": "Oldest first",
+        "desc": "Newest first"
+      },
+      "loading": "Loading tenant vendors…",
+      "empty": {
+        "title": "No vendor onboarding yet",
+        "description": "Onboard a vendor onto a tenant marketplace to begin approval."
+      },
+      "filteredEmpty": {
+        "title": "No matching tenant vendors",
+        "description": "No association matches the current filters.",
+        "action": "Clear filters"
+      },
+      "error": {
+        "title": "Unable to load tenant vendors"
+      }
+    },
+    "form": {
+      "createTitle": "Onboard vendor onto tenant",
+      "submitting": "Saving…",
+      "created": "Vendor onboarding created.",
+      "fields": {
+        "tenant": "Tenant",
+        "vendor": "Vendor",
+        "commission": "Commission percentage",
+        "notes": "Notes"
+      },
+      "placeholders": {
+        "commission": "0.00"
+      }
+    },
+    "detail": {
+      "title": "Tenant vendor details",
+      "titleFor": "{{vendor}} on {{tenant}}",
+      "subtitle": "Association #{{id}}",
+      "loading": "Loading tenant vendor…",
+      "emptyValue": "Not recorded",
+      "cards": {
+        "association": "Association",
+        "timeline": "Timeline",
+        "notes": "Notes"
+      },
+      "fields": {
+        "tenant": "Tenant",
+        "vendor": "Vendor",
+        "status": "Status",
+        "commission": "Commission",
+        "approvedAt": "Approved",
+        "firstApprovedAt": "First approved",
+        "createdAt": "Created",
+        "updatedAt": "Updated",
+        "notes": "Notes"
+      },
+      "error": {
+        "title": "Unable to load tenant vendor"
+      },
+      "notFound": {
+        "title": "Tenant vendor not found",
+        "description": "This association no longer exists or the address is incorrect."
+      }
+    },
+    "transitions": {
+      "title": "Approval workflow",
+      "approve": {
+        "title": "Approve vendor?",
+        "prompt": "Approve {{vendor}} for {{tenant}}?",
+        "success": "Vendor approved."
+      },
+      "suspend": {
+        "title": "Suspend vendor?",
+        "prompt": "Suspend {{vendor}} on {{tenant}}?",
+        "success": "Vendor suspended."
+      },
+      "reject": {
+        "title": "Reject vendor?",
+        "prompt": "Reject {{vendor}} for {{tenant}}?",
+        "success": "Vendor rejected."
+      },
+      "pending": {
+        "title": "Reset to pending?",
+        "prompt": "Reset {{vendor}} on {{tenant}} to pending review?",
+        "success": "Vendor reset to pending."
+      }
+    },
+    "commission": {
+      "title": "Commission",
+      "save": "Update commission",
+      "success": "Commission updated."
     }
   },
   "vendorAdmins": {

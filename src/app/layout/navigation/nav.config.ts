@@ -12,6 +12,7 @@ import { ROLE_PERMISSIONS } from '@features/roles/roles.permissions';
 import { TAX_PERMISSIONS } from '@features/taxes/taxes.permissions';
 import { TENANT_BRANCH_PERMISSIONS } from '@features/tenant-branches/tenant-branches.permissions';
 import { TENANT_ADMIN_PERMISSIONS } from '@features/tenant-admins/tenant-admins.permissions';
+import { TENANT_VENDOR_PERMISSIONS } from '@features/tenant-vendors/tenant-vendors.permissions';
 import { TENANT_PERMISSIONS } from '@features/tenants/tenants.permissions';
 import { USERS_PERMISSIONS } from '@features/users/users.permissions';
 import { VENDOR_ADMIN_PERMISSIONS } from '@features/vendor-admins/vendor-admins.permissions';
@@ -87,6 +88,12 @@ export const NAV_ITEMS: readonly NavItem[] = [
         icon: 'ri-user-star-line',
         route: '/vendor-admins',
         permission: VENDOR_ADMIN_PERMISSIONS.show,
+      },
+      {
+        label: 'nav.tenantVendors',
+        icon: 'ri-links-line',
+        route: '/tenant-vendors',
+        permission: TENANT_VENDOR_PERMISSIONS.show,
       },
     ],
   },

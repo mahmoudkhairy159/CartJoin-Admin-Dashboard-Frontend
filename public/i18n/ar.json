@@ -157,6 +157,7 @@
     "users": "المستخدمون",
     "marketplace": "السوق",
     "vendors": "البائعون",
+    "tenantVendors": "بائعو المستأجرين",
     "vendorRoles": "أدوار البائعين",
     "vendorAdmins": "مسؤولو البائعين"
   },
@@ -2767,6 +2768,139 @@
       "line2": "العنوان — السطر الثاني",
       "postalCode": "الرمز البريدي",
       "phone": "الهاتف"
+    }
+  },
+  "tenantVendors": {
+    "title": "بائعو المستأجرين",
+    "actions": {
+      "approve": "اعتماد",
+      "backToList": "العودة إلى بائعي المستأجرين",
+      "cancel": "إلغاء",
+      "create": "إلحاق بائع",
+      "pending": "إعادة إلى قيد المراجعة",
+      "reject": "رفض",
+      "save": "إلحاق البائع",
+      "suspend": "إيقاف",
+      "view": "عرض"
+    },
+    "status": {
+      "pending": "قيد المراجعة",
+      "approved": "معتمد",
+      "suspended": "موقوف",
+      "rejected": "مرفوض"
+    },
+    "filters": {
+      "status": "الحالة",
+      "tenant": "المستأجر",
+      "vendor": "البائع"
+    },
+    "list": {
+      "title": "بائعو المستأجرين",
+      "actions": "إجراءات الربط",
+      "actionsFor": "إجراءات الربط #{{id}}",
+      "columns": {
+        "id": "المعرف",
+        "tenant": "المستأجر",
+        "vendor": "البائع",
+        "status": "الحالة",
+        "commission": "العمولة",
+        "createdAt": "تاريخ الإنشاء"
+      },
+      "sort": {
+        "field": "ترتيب حسب",
+        "direction": "الاتجاه",
+        "none": "الترتيب الافتراضي",
+        "id": "المعرف",
+        "createdAt": "تاريخ الإنشاء",
+        "updatedAt": "آخر تحديث",
+        "asc": "الأقدم أولاً",
+        "desc": "الأحدث أولاً"
+      },
+      "loading": "جارٍ تحميل بائعي المستأجرين…",
+      "empty": {
+        "title": "لا توجد عمليات إلحاق بعد",
+        "description": "ألحق بائعاً بسوق مستأجر لبدء المراجعة."
+      },
+      "filteredEmpty": {
+        "title": "لا توجد روابط مطابقة",
+        "description": "لا يوجد ربط يطابق عوامل التصفية الحالية.",
+        "action": "مسح عوامل التصفية"
+      },
+      "error": {
+        "title": "تعذر تحميل بائعي المستأجرين"
+      }
+    },
+    "form": {
+      "createTitle": "إلحاق بائع بمستأجر",
+      "submitting": "جارٍ الحفظ…",
+      "created": "تم إنشاء عملية إلحاق البائع.",
+      "fields": {
+        "tenant": "المستأجر",
+        "vendor": "البائع",
+        "commission": "نسبة العمولة",
+        "notes": "ملاحظات"
+      },
+      "placeholders": {
+        "commission": "0.00"
+      }
+    },
+    "detail": {
+      "title": "تفاصيل بائع المستأجر",
+      "titleFor": "{{vendor}} على {{tenant}}",
+      "subtitle": "الربط #{{id}}",
+      "loading": "جارٍ تحميل بائع المستأجر…",
+      "emptyValue": "غير مسجل",
+      "cards": {
+        "association": "الربط",
+        "timeline": "الجدول الزمني",
+        "notes": "ملاحظات"
+      },
+      "fields": {
+        "tenant": "المستأجر",
+        "vendor": "البائع",
+        "status": "الحالة",
+        "commission": "العمولة",
+        "approvedAt": "تاريخ الاعتماد",
+        "firstApprovedAt": "أول اعتماد",
+        "createdAt": "تاريخ الإنشاء",
+        "updatedAt": "آخر تحديث",
+        "notes": "ملاحظات"
+      },
+      "error": {
+        "title": "تعذر تحميل بائع المستأجر"
+      },
+      "notFound": {
+        "title": "لم يتم العثور على بائع المستأجر",
+        "description": "هذا الربط لم يعد موجوداً أو أن العنوان غير صحيح."
+      }
+    },
+    "transitions": {
+      "title": "سير الاعتماد",
+      "approve": {
+        "title": "اعتماد البائع؟",
+        "prompt": "اعتماد {{vendor}} لدى {{tenant}}؟",
+        "success": "تم اعتماد البائع."
+      },
+      "suspend": {
+        "title": "إيقاف البائع؟",
+        "prompt": "إيقاف {{vendor}} لدى {{tenant}}؟",
+        "success": "تم إيقاف البائع."
+      },
+      "reject": {
+        "title": "رفض البائع؟",
+        "prompt": "رفض {{vendor}} لدى {{tenant}}؟",
+        "success": "تم رفض البائع."
+      },
+      "pending": {
+        "title": "إعادة إلى قيد المراجعة؟",
+        "prompt": "إعادة {{vendor}} لدى {{tenant}} إلى قيد المراجعة؟",
+        "success": "تمت إعادة البائع إلى قيد المراجعة."
+      }
+    },
+    "commission": {
+      "title": "العمولة",
+      "save": "تحديث العمولة",
+      "success": "تم تحديث العمولة."
     }
   },
   "vendorAdmins": {
