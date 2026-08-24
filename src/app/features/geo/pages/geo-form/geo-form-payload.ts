@@ -8,6 +8,7 @@ export interface GeoFormValue {
   ar: { name: string };
   code: string;
   phone_code: string;
+  timezone: string;
   currency_id: number | null;
   country_id: number | null;
   state_id: number | null;
@@ -45,7 +46,8 @@ export function toGeoPayload(level: GeoLevel, value: GeoFormValue): GeoPayload {
         ...shared,
         code: value.code.trim(),
         phone_code: value.phone_code.trim(),
-        currency_id: value.currency_id ?? null,
+        timezone: value.timezone.trim(),
+        currency_id: value.currency_id as number,
       };
     case 'state':
       return {

@@ -73,13 +73,15 @@ describe('GeoFormComponent', () => {
     });
   }
 
-  it('requires a code and a dialling code on a country, and no parent', () => {
+  it('requires a code, dialling code, currency and timezone on a country, and no parent', () => {
     setup('country');
     create();
 
     expect(component.config.fields.code).toBe('required');
     expect(component.form.controls.code.hasError('required')).toBe(true);
     expect(component.form.controls.phone_code.hasError('required')).toBe(true);
+    expect(component.form.controls.currency_id.hasError('required')).toBe(true);
+    expect(component.form.controls.timezone.hasError('required')).toBe(true);
     expect(component.form.controls.country_id.hasError('required')).toBe(false);
   });
 
@@ -168,9 +170,11 @@ describe('GeoFormComponent', () => {
         'latitude',
         'longitude',
         'phone_code',
+        'timezone',
       ].sort(),
     );
     expect(payload['currency_id']).toBe(3);
+    expect(payload['timezone']).toBe('Asia/Riyadh');
     expect(typeof payload['latitude']).toBe('string');
   });
 
@@ -220,6 +224,7 @@ describe('GeoFormComponent', () => {
       ar: { name: 'المملكة العربية السعودية' },
       code: 'SA',
       phone_code: '+966',
+      timezone: 'Asia/Riyadh',
       currency_id: 3,
       country_id: null,
       state_id: null,
@@ -234,6 +239,7 @@ const countryRecord: Country = {
   currencyId: 3,
   code: 'SA',
   phone_code: '+966',
+  timezone: 'Asia/Riyadh',
   name: 'Saudi Arabia',
   currency: {
     id: 3,

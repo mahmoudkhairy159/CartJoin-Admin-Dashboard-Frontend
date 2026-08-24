@@ -33,13 +33,26 @@
         />
 
         @if (config.level === 'country') {
-          <app-entity-select
-            data-testid="geo-currency"
-            [label]="'geo.country.form.fields.currency' | translate"
-            [placeholder]="'geo.country.form.placeholders.currency' | translate"
-            [source]="currencySource"
-            [formControl]="form.controls.currency_id"
-          />
+          <div class="row">
+            <div class="col-lg-6 col-md-6">
+              <app-entity-select
+                data-testid="geo-currency"
+                [label]="'geo.country.form.fields.currency' | translate"
+                [placeholder]="'geo.country.form.placeholders.currency' | translate"
+                [source]="currencySource"
+                [required]="true"
+                [formControl]="form.controls.currency_id"
+              />
+            </div>
+            <div class="col-lg-6 col-md-6">
+              <app-timezone-select
+                [label]="'geo.country.form.fields.timezone' | translate"
+                [placeholder]="'geo.country.form.placeholders.timezone' | translate"
+                [required]="true"
+                [formControl]="form.controls.timezone"
+              />
+            </div>
+          </div>
         }
 
         @if (config.fields.country) {

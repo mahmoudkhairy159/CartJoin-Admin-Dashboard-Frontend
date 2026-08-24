@@ -41,6 +41,7 @@ import {
 } from '@shared/components/translatable-input/translatable-input.component';
 import { createAsyncFormSubmit } from '@shared/forms/async-form-submit';
 import { fieldError } from '@shared/forms/form-errors';
+import { timezoneValidator } from '@shared/forms/timezone.validator';
 import { focusFirstInvalidControl } from '@shared/forms/focus-first-invalid';
 import { formWriteOptions } from '@shared/forms/form-write-options';
 import { PageStatus } from '@shared/utils/page-status';
@@ -52,9 +53,11 @@ import { GeoLookupService } from '../../services/geo-lookup.service';
 import { GeoRecord, GeoResourceService } from '../../services/geo-resource.service';
 import { GeoFormValue, toGeoPayload } from './geo-form-payload';
 import { CurrencyLookupService } from '../../../currencies/services/currency-lookup.service';
+import { TimezoneSelectComponent } from '@shared/components/timezone-select/timezone-select.component';
 
 const NAME_MAX_LENGTH = 255;
 const CODE_MAX_LENGTH = 10;
+const TIMEZONE_MAX_LENGTH = 64;
 
 /** Bounds a manually-entered point; the map itself cannot produce an invalid one. */
 function latLngRangeValidator(): ValidatorFn {
@@ -106,6 +109,7 @@ function latLngRangeValidator(): ValidatorFn {
     EntitySelectComponent,
     GeoCascadeComponent,
     LocationPickerFieldComponent,
+    TimezoneSelectComponent,
     TranslatableInputComponent,
     ErrorStateComponent,
     LoadingBlockComponent,
@@ -146,7 +150,8 @@ export class GeoFormComponent implements CanLeaveWithUnsavedChanges {
     ar: this.fb.group({ name: this.nameControl() }),
     code: this.fb.control('', this.codeValidators()),
     phone_code: this.fb.control('', this.phoneCodeValidators()),
-    currency_id: this.fb.control<number | null>(null),
+    timezone: this.fb.control('', this.timezoneValidators()),
+    currency_id: this.fb.control<number | null>(null, this.currencyValidators()),
     country_id: this.fb.control<number | null>(null, this.parentValidators(this.config.fields.country)),
     state_id: this.fb.control<number | null>(null, this.parentValidators(this.config.fields.state)),
     // One control for the pair: a half-picked point is not a point, and the map
@@ -188,7 +193,7 @@ export class GeoFormComponent implements CanLeaveWithUnsavedChanges {
   reload(): void {
     const id = this.recordId();
     if (id === null) {
-      this.form.reset({ is_active: true, currency_id: null });
+      this.form.reset({ is_active: true, currency_id: null, timezone: '' });
       this.status.set('ready');
       return;
     }
@@ -275,6 +280,7 @@ export class GeoFormComponent implements CanLeaveWithUnsavedChanges {
       ar: { name: translationField(record.translations, 'ar', 'name') },
       code: (record as Partial<Country & State>).code ?? '',
       phone_code: (record as Partial<Country>).phone_code ?? '',
+      timezone: (record as Partial<Country>).timezone ?? '',
       currency_id: (record as Partial<Country>).currencyId ?? null,
       country_id: country.country_id ?? null,
       state_id: country.state_id ?? null,
@@ -311,6 +317,16 @@ export class GeoFormComponent implements CanLeaveWithUnsavedChanges {
     return this.config.fields.phoneCode
       ? [Validators.required, Validators.maxLength(CODE_MAX_LENGTH)]
       : [];
+  }
+
+  private timezoneValidators(): ValidatorFn[] {
+    return this.config.level === 'country'
+      ? [Validators.required, Validators.maxLength(TIMEZONE_MAX_LENGTH), timezoneValidator()]
+      : [];
+  }
+
+  private currencyValidators(): ValidatorFn[] {
+    return this.config.level === 'country' ? [Validators.required] : [];
   }
 
   private parentValidators(present: boolean): ValidatorFn[] {

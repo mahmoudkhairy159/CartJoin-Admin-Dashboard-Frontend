@@ -40,6 +40,7 @@ export interface CountryListItem {
   currencyId: number | null;
   code: string;
   phone_code: string | null;
+  timezone: string | null;
   /** Resolved for the request's `Accept-Language`. */
   name: string;
   currency?: CurrencyListItem | null;
@@ -132,7 +133,8 @@ export interface GeoLocaleNames {
 export interface CountryPayload extends GeoLocaleNames {
   code: string;
   phone_code: string;
-  currency_id: number | null;
+  timezone: string;
+  currency_id: number;
   longitude: string;
   latitude: string;
   is_active: 0 | 1;

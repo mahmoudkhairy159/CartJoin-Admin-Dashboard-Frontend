@@ -102,6 +102,7 @@ export class GeoDetailComponent {
   readonly stateName = computed(() => (this.record() as Partial<City>)?.state_name ?? null);
   readonly code = computed(() => (this.record() as Partial<Country & State>)?.code ?? null);
   readonly phoneCode = computed(() => (this.record() as Partial<Country>)?.phone_code ?? null);
+  readonly timezone = computed(() => (this.record() as Partial<Country>)?.timezone ?? null);
   readonly currency = computed(() => (this.record() as Partial<Country>)?.currency ?? null);
   readonly currencyLabel = computed(() => countryCurrencyLabel(this.currency(), this.i18n));
   readonly countryId = computed(() => (this.record() as Partial<State | City>)?.country_id ?? null);

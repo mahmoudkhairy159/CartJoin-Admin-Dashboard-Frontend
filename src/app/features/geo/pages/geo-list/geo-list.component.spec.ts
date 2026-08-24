@@ -303,6 +303,7 @@ const countryRow: CountryListItem = {
   currencyId: null,
   code: 'SA',
   phone_code: '+966',
+  timezone: 'Asia/Riyadh',
   name: 'Saudi Arabia',
   currency: null,
   is_active: 1,

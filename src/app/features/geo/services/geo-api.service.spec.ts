@@ -276,6 +276,7 @@ const countryRow: CountryListItem = {
   currencyId: 3,
   code: 'SA',
   phone_code: '+966',
+  timezone: 'Asia/Riyadh',
   name: 'Saudi Arabia',
   currency: {
     id: 3,
@@ -328,6 +329,7 @@ const countryPayload = {
   ar: { name: 'المملكة العربية السعودية' },
   code: 'SA',
   phone_code: '+966',
+  timezone: 'Asia/Riyadh',
   currency_id: 3,
   longitude: '45.0792',
   latitude: '23.8859',

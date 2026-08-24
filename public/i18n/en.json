@@ -1275,7 +1275,8 @@
     "required": "Required.",
     "min": "Value is below the allowed minimum.",
     "max": "Value is above the allowed maximum.",
-    "latLngRange": "Coordinates are outside the valid range."
+    "latLngRange": "Coordinates are outside the valid range.",
+    "timezone": "Enter a valid IANA timezone."
   },
   "loading": {
     "skeleton": "Loading"
@@ -1702,7 +1703,8 @@
           "code": "Country code",
           "currency": "Currency",
           "name": "Name",
-          "phoneCode": "Dialling code"
+          "phoneCode": "Dialling code",
+          "timezone": "Timezone"
         },
         "hints": {
           "code": "Must be unique across all countries.",
@@ -1712,7 +1714,8 @@
         "placeholders": {
           "code": "SA",
           "currency": "Search currencies",
-          "phoneCode": "+966"
+          "phoneCode": "+966",
+          "timezone": "Africa/Cairo"
         },
         "updated": "Country updated."
       },
@@ -1739,7 +1742,8 @@
         "code": "Code",
         "currency": "Currency",
         "name": "Name",
-        "phoneCode": "Dialling code"
+        "phoneCode": "Dialling code",
+        "timezone": "Timezone"
       }
     },
     "detail": {

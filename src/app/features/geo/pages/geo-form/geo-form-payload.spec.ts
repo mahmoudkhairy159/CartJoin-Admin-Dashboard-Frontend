@@ -19,23 +19,24 @@ describe('toGeoPayload', () => {
     expect(toGeoPayload('country', formValue({ is_active: false })).is_active).toBe(0);
   });
 
-  it('emits code, phone_code and nullable currency_id for a country and no parent ids', () => {
+  it('emits code, phone_code, timezone and currency_id for a country and no parent ids', () => {
     const payload = toGeoPayload('country', formValue()) as unknown as Record<string, unknown>;
 
     expect(payload['code']).toBe('SA');
     expect(payload['phone_code']).toBe('+966');
+    expect(payload['timezone']).toBe('Asia/Riyadh');
     expect(payload['currency_id']).toBe(3);
     expect(payload['country_id']).toBeUndefined();
     expect(payload['state_id']).toBeUndefined();
   });
 
-  it('keeps country currency optional', () => {
-    const payload = toGeoPayload('country', formValue({ currency_id: null })) as unknown as Record<
-      string,
-      unknown
-    >;
+  it('trims the country timezone', () => {
+    const payload = toGeoPayload(
+      'country',
+      formValue({ timezone: '  Asia/Riyadh  ' }),
+    ) as unknown as Record<string, unknown>;
 
-    expect(payload['currency_id']).toBeNull();
+    expect(payload['timezone']).toBe('Asia/Riyadh');
   });
 
   it('emits the owning country and a nullable code for a state', () => {
@@ -80,6 +81,7 @@ function formValue(overrides: Partial<GeoFormValue> = {}): GeoFormValue {
     ar: { name: 'الرياض' },
     code: 'SA',
     phone_code: '+966',
+    timezone: 'Asia/Riyadh',
     currency_id: 3,
     country_id: 12,
     state_id: 34,

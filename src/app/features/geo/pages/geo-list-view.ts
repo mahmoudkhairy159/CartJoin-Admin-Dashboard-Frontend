@@ -65,6 +65,11 @@ export function buildCountryColumns(
     { key: 'code', header: i18n.instant('geo.country.columns.code') },
     { key: 'name', header: i18n.instant('geo.country.columns.name') },
     {
+      key: 'timezone',
+      header: i18n.instant('geo.country.columns.timezone'),
+      cell: (country) => country.timezone ?? i18n.instant('geo.emptyValue'),
+    },
+    {
       key: 'currency',
       header: i18n.instant('geo.country.columns.currency'),
       cell: (country) => countryCurrencyLabel(country.currency, i18n),

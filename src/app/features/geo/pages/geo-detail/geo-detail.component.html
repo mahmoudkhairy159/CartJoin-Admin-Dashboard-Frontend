@@ -117,6 +117,14 @@
                     @if (config.level === 'country') {
                       <div>
                         <dt class="fw-semibold">
+                          {{ 'geo.country.form.fields.timezone' | translate }}
+                        </dt>
+                        <dd class="gray-color">
+                          <bdi dir="ltr">{{ timezone() ?? ('geo.emptyValue' | translate) }}</bdi>
+                        </dd>
+                      </div>
+                      <div>
+                        <dt class="fw-semibold">
                           {{ 'geo.country.form.fields.currency' | translate }}
                         </dt>
                         <dd class="gray-color">

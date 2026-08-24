@@ -21,6 +21,7 @@ export interface FieldErrorOptions {
   passwordPolicy?: string;
   e164?: string;
   beforeToday?: string;
+  timezone?: string;
   api?: string;
 }
 
@@ -112,6 +113,9 @@ export function fieldError(
   }
   if (control.hasError('beforeToday')) {
     return options.beforeToday ?? 'validation.beforeToday';
+  }
+  if (control.hasError('timezone')) {
+    return options.timezone ?? 'validation.timezone';
   }
 
   const api = control.getError(API_ERROR_KEY) as ValidationErrors[string] | undefined;

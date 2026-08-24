@@ -174,6 +174,7 @@ function countryDetail(id: number): Country {
     currencyId: null,
     code: 'EG',
     phone_code: '+20',
+    timezone: 'Africa/Cairo',
     name: 'Egypt',
     currency: null,
     is_active: 1,
