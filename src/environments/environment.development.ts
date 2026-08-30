@@ -7,7 +7,7 @@
  * Swapped in for `environment.ts` via `fileReplacements` in angular.json.
  */
 export const environment = {
-  apiBaseUrl: 'http://localhost:80/api/admin/v1',
+  apiBaseUrl: 'https://app-join-cart.mahmoud-khairy.com/api/admin/v1',
   devTools: true as boolean,
   /**
    * Google Maps JavaScript API key for the branch location picker.

@@ -2,7 +2,7 @@ import { HttpRequest } from '@angular/common/http';
 
 import { environment } from '../../../environments/environment';
 
-const FALLBACK_ORIGIN = 'http://localhost';
+const FALLBACK_ORIGIN = 'https://app-join-cart.mahmoud-khairy.com';
 
 /**
  * The configured API root, resolved to an absolute URL so a relative
