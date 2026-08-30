@@ -3084,6 +3084,10 @@
     "file": {
       "empty": "لا يوجد ملف",
       "readOnly": "إعدادات الملفات للعرض فقط حتى توفر الواجهة البرمجية مسار رفع."
+    },
+    "locales": {
+      "en": "English",
+      "ar": "العربية"
     }
   },
   "configs": {
@@ -3109,6 +3113,14 @@
       "restrictions": "القيود",
       "terms": "شروط المستأجر",
       "client_terms": "شروط العميل",
+      "terms_privacy": "الشروط والخصوصية"
+    },
+    "panels": {
+      "general": "عام",
+      "contact": "التواصل",
+      "social_media": "الروابط",
+      "mobile_app": "تطبيق الجوال",
+      "restrictions": "القيود",
       "terms_privacy": "الشروط والخصوصية"
     },
     "keys": {

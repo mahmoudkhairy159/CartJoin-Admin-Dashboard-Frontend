@@ -3084,6 +3084,10 @@
     "file": {
       "empty": "No file set",
       "readOnly": "File settings are read-only until the API exposes an upload flow."
+    },
+    "locales": {
+      "en": "English",
+      "ar": "Arabic"
     }
   },
   "configs": {
@@ -3109,6 +3113,14 @@
       "restrictions": "Restrictions",
       "terms": "Tenant terms",
       "client_terms": "Client terms",
+      "terms_privacy": "Terms & Privacy"
+    },
+    "panels": {
+      "general": "General",
+      "contact": "Contact",
+      "social_media": "Links",
+      "mobile_app": "Mobile App",
+      "restrictions": "Restrictions",
       "terms_privacy": "Terms & Privacy"
     },
     "keys": {

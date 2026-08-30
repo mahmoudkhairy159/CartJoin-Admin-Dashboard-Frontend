@@ -1,5 +1,7 @@
+import { NgTemplateOutlet } from '@angular/common';
 import {
   ChangeDetectionStrategy,
+  ChangeDetectorRef,
   Component,
   DestroyRef,
   OnChanges,
@@ -19,7 +21,6 @@ import {
   Validators,
 } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
-import { MatCardModule } from '@angular/material/card';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import { MatSelectModule } from '@angular/material/select';
@@ -42,265 +43,57 @@ export interface SettingsFormEntry {
 export interface SettingsFormSection {
   key: string;
   label: string;
+  panelTitle: string;
   entries: readonly SettingsFormEntry[];
 }
+
+export interface SettingsFormLocaleLabels {
+  en: string;
+  ar: string;
+}
+
+const LOCALE_KEY_PATTERN = /_(en|ar)$/;
+
+const LOCALE_FIELD_ORDER = [
+  'title',
+  'slogan',
+  'summary',
+  'privacy_policy',
+  'cancellation_policy',
+  'terms_of_services',
+  'privacy_policy_client',
+  'cancellation_policy_client',
+  'terms_of_services_client',
+] as const;
 
 @Component({
   selector: 'app-settings-form',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    NgTemplateOutlet,
     ReactiveFormsModule,
     TranslatePipe,
     MatButtonModule,
-    MatCardModule,
     MatFormFieldModule,
     MatInputModule,
     MatSelectModule,
     MatSlideToggleModule,
     MatTabsModule,
   ],
-  template: `
-    <form class="settings-form" [formGroup]="form" (ngSubmit)="submit()">
-      <mat-tab-group
-        class="settings-form__tabs"
-        mat-stretch-tabs="false"
-        mat-align-tabs="start"
-        animationDuration="0ms"
-      >
-        @for (section of sections(); track section.key) {
-          <mat-tab [label]="section.label">
-            <ng-template matTabContent>
-              <mat-card class="mb-25 tagus-card settings-form__section">
-                <mat-card-header>
-                  <h5 class="mb-0">{{ section.label }}</h5>
-                </mat-card-header>
-                <mat-card-content>
-                  <div class="row">
-                    @for (entry of section.entries; track entry.key) {
-                      <div class="col-lg-6 col-md-6" [class.col-lg-12]="largeControl(entry)">
-                        @if (entry.type === 'boolean') {
-                          <div
-                            class="tagus-form-group without-icon"
-                            [attr.data-testid]="'config-' + entry.key"
-                          >
-                            <label
-                              class="d-block mb-12 fw-semibold gray-color"
-                              [attr.for]="controlId(entry.key)"
-                            >
-                              {{ labelFor(entry) }}
-                            </label>
-                            <mat-slide-toggle
-                              [id]="controlId(entry.key)"
-                              [formControlName]="entry.key"
-                            >
-                              {{
-                                (booleanValue(entry.key)
-                                  ? 'settingsForm.boolean.enabled'
-                                  : 'settingsForm.boolean.disabled'
-                                ) | translate
-                              }}
-                            </mat-slide-toggle>
-                          </div>
-                        } @else if (entry.type === 'file') {
-                          <div
-                            class="tagus-form-group without-icon settings-form__file"
-                            [attr.data-testid]="'config-' + entry.key"
-                          >
-                            <label class="d-block mb-12 fw-semibold gray-color">{{
-                              labelFor(entry)
-                            }}</label>
-                            @if (entry.value) {
-                              <a [href]="entry.value" target="_blank" rel="noreferrer" dir="ltr">
-                                {{ entry.value }}
-                              </a>
-                            } @else {
-                              <span class="gray-color">{{
-                                'settingsForm.file.empty' | translate
-                              }}</span>
-                            }
-                            <p class="settings-form__hint">
-                              {{ 'settingsForm.file.readOnly' | translate }}
-                            </p>
-                          </div>
-                        } @else {
-                          <div
-                            class="tagus-form-group without-icon"
-                            [attr.data-testid]="'config-' + entry.key"
-                          >
-                            <label
-                              class="d-block mb-12 fw-semibold gray-color"
-                              [attr.for]="controlId(entry.key)"
-                            >
-                              {{ labelFor(entry) }}
-                              @if (required(entry)) {
-                                <span>*</span>
-                              }
-                            </label>
-                            <mat-form-field appearance="fill">
-                              <mat-label>{{ labelFor(entry) }}</mat-label>
-                              @if (selectOptions(entry); as options) {
-                                <mat-select
-                                  [id]="controlId(entry.key)"
-                                  [formControlName]="entry.key"
-                                >
-                                  @for (option of options; track option.value) {
-                                    <mat-option [value]="option.value">{{
-                                      option.label
-                                    }}</mat-option>
-                                  }
-                                </mat-select>
-                              } @else if (largeControl(entry)) {
-                                <textarea
-                                  matInput
-                                  [id]="controlId(entry.key)"
-                                  [formControlName]="entry.key"
-                                  [required]="required(entry)"
-                                  [rows]="richTextControl(entry) ? 8 : 4"
-                                  [attr.dir]="textDirection(entry.key)"
-                                ></textarea>
-                              } @else {
-                                <input
-                                  matInput
-                                  [id]="controlId(entry.key)"
-                                  [type]="entry.type === 'number' ? 'number' : 'text'"
-                                  [formControlName]="entry.key"
-                                  [required]="required(entry)"
-                                  [attr.dir]="textDirection(entry.key)"
-                                />
-                              }
-                              @if (errorMessage(entry.key); as message) {
-                                <mat-error>{{ message | translate }}</mat-error>
-                              }
-                            </mat-form-field>
-                          </div>
-                        }
-                      </div>
-                    }
-                  </div>
-                </mat-card-content>
-              </mat-card>
-            </ng-template>
-          </mat-tab>
-        }
-      </mat-tab-group>
-
-      @if (!readOnly()) {
-        <div class="settings-form__actions d-flex flex-wrap">
-          <button
-            mat-flat-button
-            class="tagus"
-            type="submit"
-            [disabled]="submitting() || !hasDirtyKeys()"
-            [attr.aria-busy]="submitting()"
-          >
-            {{
-              (submitting() ? 'settingsForm.actions.saving' : 'settingsForm.actions.save')
-                | translate
-            }}
-          </button>
-          <button
-            mat-flat-button
-            class="gray"
-            type="button"
-            [disabled]="submitting() || !hasDirtyKeys()"
-            (click)="resetToInitial()"
-          >
-            {{ 'settingsForm.actions.reset' | translate }}
-          </button>
-        </div>
-      }
-    </form>
-  `,
-  styles: `
-    :host {
-      display: block;
-    }
-
-    .settings-form__section mat-form-field {
-      width: 100%;
-    }
-
-    .settings-form__tabs {
-      display: block;
-    }
-
-    .settings-form__tabs ::ng-deep .mat-mdc-tab-header {
-      margin-block-end: 22px;
-      border-bottom: 1px solid #eef0f7;
-    }
-
-    .settings-form__tabs ::ng-deep .mat-mdc-tab {
-      min-width: auto;
-      padding: 0 18px;
-    }
-
-    .settings-form__tabs ::ng-deep .mdc-tab__text-label {
-      color: var(--paragraphColor);
-      font-weight: 600;
-    }
-
-    .settings-form__tabs ::ng-deep .mdc-tab--active .mdc-tab__text-label {
-      color: var(--blackColor);
-    }
-
-    .settings-form__tabs ::ng-deep .mdc-tab-indicator__content--underline {
-      border-color: var(--blackColor);
-      border-width: 2px;
-    }
-
-    .settings-form__file {
-      min-height: 97px;
-      padding: 16px;
-      border: 1px solid #eef0f7;
-      border-radius: 8px;
-      background-color: #f7f8f7;
-    }
-
-    .settings-form__file a {
-      display: inline-block;
-      max-width: 100%;
-      color: var(--heraBlueColor);
-      overflow-wrap: anywhere;
-      unicode-bidi: isolate;
-    }
-
-    .settings-form__hint {
-      margin: 8px 0 0;
-      color: var(--paragraphColor);
-      font-size: 13px;
-      line-height: 1.5;
-    }
-
-    .settings-form__actions {
-      gap: 10px;
-      margin-block-start: 5px;
-    }
-
-    :host-context(body.dark-theme) .settings-form__file {
-      background-color: #1e2227;
-      border-color: rgba(255, 255, 255, 0.08);
-    }
-
-    :host-context(body.dark-theme) .settings-form__tabs ::ng-deep .mat-mdc-tab-header {
-      border-color: rgba(255, 255, 255, 0.08);
-    }
-
-    :host-context(body.dark-theme) .settings-form__tabs ::ng-deep .mdc-tab--active .mdc-tab__text-label {
-      color: var(--whiteColor);
-    }
-
-    :host-context(body.dark-theme) .settings-form__tabs ::ng-deep .mdc-tab-indicator__content--underline {
-      border-color: var(--whiteColor);
-    }
-  `,
+  templateUrl: './settings-form.component.html',
+  styleUrl: './settings-form.component.scss',
 })
 export class SettingsFormComponent implements OnChanges {
   private readonly destroyRef = inject(DestroyRef);
+  private readonly changeDetector = inject(ChangeDetectorRef);
   private initialValues: Record<string, unknown> = {};
 
   readonly entries = input.required<readonly SettingsFormEntry[]>();
   readonly sectionLabels = input<Record<string, string>>({});
+  readonly panelTitles = input<Record<string, string>>({});
+  readonly sectionOrder = input<readonly string[]>([]);
+  readonly localeLabels = input<SettingsFormLocaleLabels>({ en: 'English', ar: 'Arabic' });
   readonly labels = input<Record<string, string>>({});
   readonly readOnly = input(false);
   readonly submitting = input(false);
@@ -312,23 +105,31 @@ export class SettingsFormComponent implements OnChanges {
 
   readonly sections = computed<readonly SettingsFormSection[]>(() => {
     const labels = this.sectionLabels();
+    const panels = this.panelTitles();
+    const order = this.sectionOrder();
     const groups = new Map<string, SettingsFormEntry[]>();
+
     this.entries().forEach((entry) => {
       const section = groups.get(entry.section) ?? [];
       section.push(entry);
       groups.set(entry.section, section);
     });
 
-    return [...groups.entries()].map(([key, entries]) => ({
+    const keys =
+      order.length > 0 ? order.filter((key) => groups.has(key)) : [...groups.keys()];
+
+    return keys.map((key) => ({
       key,
       label: labels[key] ?? key,
-      entries,
+      panelTitle: panels[key] ?? labels[key] ?? key,
+      entries: groups.get(key) ?? [],
     }));
   });
 
   constructor() {
     this.form.events.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(() => {
       this.dirtyChange.emit(this.hasDirtyKeys());
+      this.changeDetector.markForCheck();
     });
   }
 
@@ -360,6 +161,7 @@ export class SettingsFormComponent implements OnChanges {
     summary = 'validation.invalid',
   ): string | null {
     const mapped = mapLaravelErrorsToForm(this.form, errors, { fallbackMessage: summary });
+    this.changeDetector.markForCheck();
     return mapped.unmapped[0] ?? (mapped.mapped.length ? null : summary);
   }
 
@@ -399,6 +201,33 @@ export class SettingsFormComponent implements OnChanges {
     return this.labels()[entry.key] ?? entry.display_name;
   }
 
+  localeFieldLabel(entry: SettingsFormEntry): string {
+    return this.labelFor(entry)
+      .replace(/\s*\(English\)$/i, '')
+      .replace(/\s*\(Arabic\)$/i, '')
+      .replace(/\s*بالإنجليزية$/u, '')
+      .replace(/\s*بالعربية$/u, '')
+      .trim();
+  }
+
+  fieldLabelDirection(entry: SettingsFormEntry): 'ltr' | 'rtl' {
+    const label = this.localeFieldLabel(entry);
+    return containsArabicScript(label) ? 'rtl' : 'ltr';
+  }
+
+  fieldInputDirection(
+    entry: SettingsFormEntry,
+    contentLocale?: 'en' | 'ar',
+  ): 'ltr' | 'rtl' | 'auto' {
+    if (contentLocale === 'ar') {
+      return 'rtl';
+    }
+    if (contentLocale === 'en') {
+      return 'ltr';
+    }
+    return this.textDirection(entry.key);
+  }
+
   controlId(key: string): string {
     return `config-${key}`;
   }
@@ -411,11 +240,30 @@ export class SettingsFormComponent implements OnChanges {
     return this.form.get(key)?.value === true;
   }
 
+  hasLocaleEntries(entries: readonly SettingsFormEntry[]): boolean {
+    return entries.some(isLocaleEntry);
+  }
+
+  localeEntries(
+    entries: readonly SettingsFormEntry[],
+    locale: 'en' | 'ar',
+  ): readonly SettingsFormEntry[] {
+    return sortLocaleEntries(entries.filter((entry) => localeCode(entry.key) === locale));
+  }
+
+  standaloneEntries(entries: readonly SettingsFormEntry[]): readonly SettingsFormEntry[] {
+    return entries.filter((entry) => !isLocaleEntry(entry));
+  }
+
+  localeInvalid(entries: readonly SettingsFormEntry[], locale: 'en' | 'ar'): boolean {
+    return this.localeEntries(entries, locale).some((entry) => {
+      const control = this.form.get(entry.key);
+      return Boolean(control?.invalid && control.touched);
+    });
+  }
+
   richTextControl(entry: SettingsFormEntry): boolean {
-    return (
-      (entry.section === 'terms' || entry.section === 'client_terms') &&
-      (entry.key.includes('policy') || entry.key.includes('terms_of_services'))
-    );
+    return entry.key.includes('policy') || entry.key.includes('terms_of_services');
   }
 
   largeControl(entry: SettingsFormEntry): boolean {
@@ -482,6 +330,35 @@ export class SettingsFormComponent implements OnChanges {
         .forEach((entry) => this.form.get(entry.key)?.disable({ emitEvent: false }));
     }
   }
+}
+
+function isLocaleEntry(entry: SettingsFormEntry): boolean {
+  return entry.type === 'string' && LOCALE_KEY_PATTERN.test(entry.key);
+}
+
+function localeCode(key: string): 'en' | 'ar' | null {
+  const match = key.match(/_(en|ar)$/);
+  return match ? (match[1] as 'en' | 'ar') : null;
+}
+
+function localeBaseKey(key: string): string {
+  return key.replace(/_(en|ar)$/, '');
+}
+
+function sortLocaleEntries(entries: readonly SettingsFormEntry[]): SettingsFormEntry[] {
+  return [...entries].sort((left, right) => {
+    const leftBase = localeBaseKey(left.key);
+    const rightBase = localeBaseKey(right.key);
+    const leftIndex = LOCALE_FIELD_ORDER.indexOf(leftBase as (typeof LOCALE_FIELD_ORDER)[number]);
+    const rightIndex = LOCALE_FIELD_ORDER.indexOf(rightBase as (typeof LOCALE_FIELD_ORDER)[number]);
+
+    if (leftIndex !== -1 || rightIndex !== -1) {
+      return (leftIndex === -1 ? Number.MAX_SAFE_INTEGER : leftIndex) -
+        (rightIndex === -1 ? Number.MAX_SAFE_INTEGER : rightIndex);
+    }
+
+    return leftBase.localeCompare(rightBase);
+  });
 }
 
 function controlValue(entry: SettingsFormEntry): string | number | boolean | null {
@@ -567,3 +444,7 @@ const urlValidator: ValidatorFn = (control: AbstractControl) => {
     return { pattern: true };
   }
 };
+
+function containsArabicScript(value: string): boolean {
+  return /[\u0600-\u06FF]/.test(value);
+}

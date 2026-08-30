@@ -87,6 +87,22 @@ export class ConfigsPageComponent implements CanLeaveWithUnsavedChanges {
     ),
   );
 
+  readonly panelTitles = translatedComputed(() =>
+    Object.fromEntries(
+      CONFIG_EDITOR_SECTION_ORDER.map((section) => [
+        section,
+        this.i18n.instant(`configs.panels.${section}`),
+      ]),
+    ),
+  );
+
+  readonly localeLabels = translatedComputed(() => ({
+    en: this.i18n.instant('settingsForm.locales.en'),
+    ar: this.i18n.instant('settingsForm.locales.ar'),
+  }));
+
+  readonly sectionOrder = CONFIG_EDITOR_SECTION_ORDER;
+
   readonly labels = translatedComputed(() =>
     Object.fromEntries(
       this.entries().map((entry) => [

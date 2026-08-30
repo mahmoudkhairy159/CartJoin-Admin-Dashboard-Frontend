@@ -58,6 +58,10 @@ describe('SettingsFormComponent', () => {
       general: 'General',
       social_media: 'Social Media',
     });
+    fixture.componentRef.setInput('panelTitles', {
+      general: 'General',
+      social_media: 'Links',
+    });
     fixture.componentRef.setInput('entries', [
       entry('title_en', 'string', 'CartJoin'),
       { ...entry('facebook_link', 'string', ''), section: 'social_media' },
@@ -74,6 +78,53 @@ describe('SettingsFormComponent', () => {
     component.submit();
 
     expect(saves).toEqual([{ facebook_link: 'https://example.test/cartjoin' }]);
+  });
+
+  it('groups locale-suffixed string fields under English and Arabic tabs', () => {
+    fixture.componentRef.setInput('sectionLabels', { general: 'General' });
+    fixture.componentRef.setInput('panelTitles', { general: 'General' });
+    fixture.componentRef.setInput('labels', {
+      title_en: 'Title (English)',
+      title_ar: 'Title (Arabic)',
+      slogan_en: 'Slogan (English)',
+      slogan_ar: 'Slogan (Arabic)',
+      default_theme: 'Platform default theme',
+    });
+    fixture.componentRef.setInput('entries', [
+      entry('title_en', 'string', 'English title'),
+      entry('title_ar', 'string', 'Arabic title'),
+      entry('slogan_en', 'string', 'English slogan'),
+      entry('slogan_ar', 'string', 'Arabic slogan'),
+      {
+        ...entry('default_theme', 'string', 'light'),
+        validation: ['required', 'string', 'in:light,dark'],
+      },
+    ]);
+    fixture.detectChanges();
+
+    expect(fixture.nativeElement.textContent).toContain('English');
+    expect(fixture.nativeElement.textContent).toContain('Arabic');
+    const section = component.sections()[0];
+    expect(section).toBeDefined();
+    expect(component.localeEntries(section!.entries, 'en').map((item) => item.key)).toEqual([
+      'title_en',
+      'slogan_en',
+    ]);
+    expect(component.standaloneEntries(section!.entries).map((item) => item.key)).toEqual([
+      'default_theme',
+    ]);
+  });
+
+  it('keeps Latin field labels LTR on the Arabic content tab', () => {
+    fixture.componentRef.setInput('labels', {
+      title_ar: 'Title (Arabic)',
+      summary_ar: 'الملخص',
+    });
+
+    expect(component.fieldLabelDirection(entry('title_ar', 'string', ''))).toBe('ltr');
+    expect(component.fieldLabelDirection(entry('summary_ar', 'string', ''))).toBe('rtl');
+    expect(component.fieldInputDirection(entry('title_ar', 'string', ''), 'ar')).toBe('rtl');
+    expect(component.fieldInputDirection(entry('title_en', 'string', ''), 'en')).toBe('ltr');
   });
 });
 
