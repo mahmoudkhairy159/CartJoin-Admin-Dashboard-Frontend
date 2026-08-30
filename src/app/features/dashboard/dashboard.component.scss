@@ -8,8 +8,7 @@
   padding: 30px;
   border-radius: 10px;
   background:
-    radial-gradient(circle at 85% 15%, rgba(0, 182, 155, 0.16), transparent 34%),
-    linear-gradient(135deg, rgba(117, 127, 239, 0.14), var(--whiteColor) 55%);
+    var(--appHeroGradient);
   box-shadow: var(--borderBoxShadow);
 }
 
@@ -50,7 +49,7 @@
   border: 1px solid #b1b5c3;
   border-radius: 5px;
   color: var(--blackColor);
-  background: rgba(255, 255, 255, 0.66);
+  background: color-mix(in srgb, var(--appSurfaceColor) 84%, transparent);
   font-weight: 600;
 }
 
@@ -162,17 +161,17 @@
   align-items: center;
   gap: 12px;
   padding: 15px;
-  border: 1px solid #eef0f7;
+  border: 1px solid var(--appBorderColor);
   border-radius: 10px;
   color: var(--blackColor);
-  background-color: #f7f8f7;
+  background-color: var(--appMutedSurfaceColor);
   transition: var(--transition);
 }
 
 .dashboard-quick-link:hover {
   border-color: rgba(117, 127, 239, 0.45);
-  background-color: var(--whiteColor);
-  box-shadow: 0 10px 30px rgba(47, 143, 232, 0.08);
+  background-color: var(--appElevatedSurfaceColor);
+  box-shadow: var(--appHoverShadow);
   transform: translateY(-2px);
 }
 
@@ -183,7 +182,7 @@
   place-items: center;
   border-radius: 10px;
   color: var(--heraBlueColor);
-  background: rgba(117, 127, 239, 0.1);
+  background: var(--appPrimarySoftColor);
   font-size: 22px;
 }
 
@@ -213,17 +212,26 @@
 }
 
 :host-context(body.dark-theme) .dashboard-hero {
-  background:
-    radial-gradient(circle at 85% 15%, rgba(0, 182, 155, 0.12), transparent 34%),
-    linear-gradient(135deg, rgba(117, 127, 239, 0.16), #14171c 55%);
   box-shadow: var(--borderWhiteBoxShadow);
 }
 
 :host-context(body.dark-theme) .dashboard-hero__secondary,
 :host-context(body.dark-theme) .dashboard-quick-link {
   color: var(--whiteColor);
-  background-color: #1e2227;
-  border-color: rgba(255, 255, 255, 0.08);
+  background-color: var(--appMutedSurfaceColor);
+  border-color: var(--appBorderColor);
+}
+
+
+@media (min-width: 1600px) {
+  .dashboard-hero {
+    grid-template-columns: minmax(0, 1fr) 320px;
+    padding: 36px;
+  }
+
+  .dashboard-quick-links__grid {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
 }
 
 @media (max-width: 1199px) {

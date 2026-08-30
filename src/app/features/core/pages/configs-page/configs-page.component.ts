@@ -103,6 +103,12 @@ export class ConfigsPageComponent implements CanLeaveWithUnsavedChanges {
 
   readonly sectionOrder = CONFIG_EDITOR_SECTION_ORDER;
 
+  readonly pageStats = computed(() => ({
+    settings: this.entries().length,
+    sections: new Set(this.entries().map((entry) => entry.section)).size,
+    richText: this.entries().filter((entry) => entry.key.includes('policy') || entry.key.includes('terms_of_services')).length,
+  }));
+
   readonly labels = translatedComputed(() =>
     Object.fromEntries(
       this.entries().map((entry) => [

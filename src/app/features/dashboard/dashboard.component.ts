@@ -5,15 +5,8 @@ import { TranslatePipe } from '@ngx-translate/core';
 
 import { PermissionService } from '@core/authorization/permission.service';
 import { SessionStore } from '@core/auth/session.store';
-import { NavItem } from '@core/models/nav-item.model';
 import { NAV_ITEMS } from '@layout/navigation/nav.config';
-
-interface DashboardLink {
-  readonly label: string;
-  readonly icon: string;
-  readonly route: string;
-  readonly section: string;
-}
+import { FlatNavLink, flattenNavLinks } from '@layout/navigation/nav-tree.utils';
 
 interface DashboardSignal {
   readonly icon: string;
@@ -21,6 +14,12 @@ interface DashboardSignal {
   readonly value: string;
   readonly translateValue?: boolean;
 }
+
+const QUICK_LINK_LIMIT = 8;
+
+const SHELL_SIGNAL = { icon: 'ri-dashboard-2-line', label: 'page.dashboard.signals.shell' } as const;
+const MODULES_SIGNAL = { icon: 'ri-apps-2-line', label: 'page.dashboard.signals.modules' } as const;
+const GUARD_SIGNAL = { icon: 'ri-shield-check-line', label: 'page.dashboard.signals.guard' } as const;
 
 @Component({
   selector: 'app-dashboard',
@@ -34,45 +33,30 @@ export class DashboardComponent {
   private readonly permissions = inject(PermissionService);
   private readonly session = inject(SessionStore);
 
-  protected readonly quickLinks = computed<readonly DashboardLink[]>(() =>
-    flattenLinks(NAV_ITEMS)
+  protected readonly quickLinks = computed(() =>
+    flattenNavLinks(NAV_ITEMS)
       .filter((link) => link.route !== '/dashboard')
-      .filter((link) => this.permissions.hasAny(this.session.admin()?.role ?? null, link.permission))
-      .slice(0, 8)
-      .map(({ label, icon, route, section }) => ({ label, icon, route, section })),
+      .filter((link) => this.canSee(link))
+      .slice(0, QUICK_LINK_LIMIT),
   );
 
   protected readonly signals = computed<readonly DashboardSignal[]>(() => [
     {
-      icon: 'ri-dashboard-2-line',
-      label: 'page.dashboard.signals.shell',
+      ...SHELL_SIGNAL,
       value: 'page.dashboard.signals.ready',
       translateValue: true,
     },
     {
-      icon: 'ri-apps-2-line',
-      label: 'page.dashboard.signals.modules',
+      ...MODULES_SIGNAL,
       value: String(this.quickLinks().length),
     },
     {
-      icon: 'ri-shield-check-line',
-      label: 'page.dashboard.signals.guard',
+      ...GUARD_SIGNAL,
       value: 'admin-api',
     },
   ]);
-}
 
-interface FlatNavItem extends NavItem {
-  readonly route: string;
-  readonly section: string;
-}
-
-function flattenLinks(items: readonly NavItem[], section = 'nav.sections.main'): readonly FlatNavItem[] {
-  return items.flatMap((item) => {
-    const itemSection = item.section ?? section;
-    if (item.route) {
-      return [{ ...item, route: item.route, section: itemSection }];
-    }
-    return item.children ? flattenLinks(item.children, itemSection) : [];
-  });
+  private canSee(link: FlatNavLink): boolean {
+    return this.permissions.hasAny(this.session.admin()?.role ?? null, link.permission);
+  }
 }

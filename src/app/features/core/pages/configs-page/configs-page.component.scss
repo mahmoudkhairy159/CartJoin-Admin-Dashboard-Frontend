@@ -12,3 +12,23 @@
   color: var(--dangerColor);
   font-size: 0.875rem;
 }
+
+
+.configs-page__stats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-bottom: 25px;
+
+  span {
+    display: inline-flex;
+    align-items: center;
+    min-height: 34px;
+    padding: 7px 12px;
+    border-radius: 999px;
+    color: var(--heraBlueColor);
+    background-color: var(--appPrimarySoftColor);
+    font-size: 13px;
+    font-weight: 600;
+  }
+}

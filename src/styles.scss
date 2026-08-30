@@ -5314,6 +5314,9 @@ body.dark-theme {
     color-scheme: dark;
 }
 
+// App semantic tokens: derived from Tagus palette, shared by feature SCSS
+@include meta.load-css("./styles/tokens");
+
 // Keyboard focus ring (DoD a11y; Tagus does not define one globally)
 :focus-visible {
     outline: 2px solid var(--heraBlueColor);

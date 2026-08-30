@@ -1,12 +1,7 @@
 /*
  * Extension tokens on top of the ported Tagus theme (plan §8.1: "extend, don't
- * replace"). The Tagus design tokens themselves (--fontFamily,
- * --headingFontFamily, --heraBlueColor, --aareRiverColor, --blackColor,
- * --paragraphColor, --whiteColor, --fontSize, --transition, box shadows) are
- * defined in styles.scss exactly as Tagus ships them. Only the semantic
- * status colors Tagus does not expose as variables live here; their values are
- * taken from Tagus's own utility classes (.text-bg-success/danger/warning/info
- * in _ui-kit.scss), not invented.
+ * replace"). Values are derived from Tagus's existing Hera blue / Aare river /
+ * card surfaces so feature SCSS can avoid repeated hard-coded color literals.
  */
 :root {
     --successColor: #198754;
@@ -14,4 +9,28 @@
     --dangerColor: #dc3545;
     --infoColor: #0dcaf0;
     --secondaryColor: #6c757d;
+
+    --appSurfaceColor: var(--whiteColor);
+    --appMutedSurfaceColor: #f7f8f7;
+    --appElevatedSurfaceColor: var(--whiteColor);
+    --appBorderColor: #eef0f7;
+    --appSubtleBorderColor: rgba(117, 127, 239, 0.16);
+    --appPrimarySoftColor: rgba(117, 127, 239, 0.10);
+    --appSuccessSoftColor: rgba(0, 182, 155, 0.12);
+    --appHeroGradient: radial-gradient(circle at 85% 15%, rgba(0, 182, 155, 0.16), transparent 34%),
+        linear-gradient(135deg, rgba(117, 127, 239, 0.14), var(--whiteColor) 55%);
+    --appHoverShadow: 0 10px 30px rgba(47, 143, 232, 0.08);
+}
+
+body.dark-theme {
+    --appSurfaceColor: #14171c;
+    --appMutedSurfaceColor: #1e2227;
+    --appElevatedSurfaceColor: #1e2227;
+    --appBorderColor: rgba(255, 255, 255, 0.08);
+    --appSubtleBorderColor: rgba(255, 255, 255, 0.12);
+    --appPrimarySoftColor: rgba(117, 127, 239, 0.16);
+    --appSuccessSoftColor: rgba(0, 182, 155, 0.14);
+    --appHeroGradient: radial-gradient(circle at 85% 15%, rgba(0, 182, 155, 0.12), transparent 34%),
+        linear-gradient(135deg, rgba(117, 127, 239, 0.16), #14171c 55%);
+    --appHoverShadow: 0 10px 30px rgba(0, 0, 0, 0.22);
 }

@@ -126,6 +126,21 @@ describe('SettingsFormComponent', () => {
     expect(component.fieldInputDirection(entry('title_ar', 'string', ''), 'ar')).toBe('rtl');
     expect(component.fieldInputDirection(entry('title_en', 'string', ''), 'en')).toBe('ltr');
   });
+
+  it('renders rich text editors for policy and terms fields', () => {
+    fixture.componentRef.setInput('entries', [
+      entry('terms_of_services_en', 'string', '<p>Terms</p>'),
+      entry('privacy_policy_en', 'string', '<p>Privacy</p>'),
+      entry('summary_en', 'string', 'Plain summary'),
+    ]);
+    fixture.detectChanges();
+
+    expect(component.richTextControl(entry('terms_of_services_en', 'string', ''))).toBe(true);
+    expect(component.richTextControl(entry('privacy_policy_en', 'string', ''))).toBe(true);
+    expect(component.richTextControl(entry('summary_en', 'string', ''))).toBe(false);
+    expect(fixture.nativeElement.querySelectorAll('quill-editor').length).toBe(2);
+  });
+
 });
 
 function entry(

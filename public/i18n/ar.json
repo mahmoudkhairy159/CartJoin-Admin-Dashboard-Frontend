@@ -3107,6 +3107,10 @@
     "locales": {
       "en": "الإنجليزية",
       "ar": "العربية"
+    },
+    "editor": {
+      "placeholder": "اكتب ونسّق الشروط أو السياسات أو المحتوى الغني…",
+      "placeholderAr": "اكتب ونسّق المحتوى العربي…"
     }
   },
   "configs": {
@@ -3189,6 +3193,11 @@
       "terms_of_services_client_ar": "شروط خدمة العميل بالعربية",
       "auto_delete_notifications": "تنظيف الإشعارات",
       "auto_delete_notifications_days": "تنظيف الإشعارات بعد عدد أيام"
+    },
+    "stats": {
+      "settings": "{{count}} إعدادًا",
+      "sections": "{{count}} أقسام",
+      "richText": "{{count}} محررات نص منسق"
     }
   },
   "tags": {

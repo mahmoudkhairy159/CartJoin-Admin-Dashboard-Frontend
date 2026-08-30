@@ -20,7 +20,7 @@
 .settings-form__tabs ::ng-deep .mat-mdc-tab-header,
 .settings-form__locale-tabs ::ng-deep .mat-mdc-tab-header {
   margin-block-end: 22px;
-  border-bottom: 1px solid #eef0f7;
+  border-bottom: 1px solid var(--appBorderColor);
 }
 
 .settings-form__locale-tabs ::ng-deep .mat-mdc-tab-header {
@@ -67,9 +67,9 @@
   gap: 20px;
   padding: 20px;
   margin-block-end: 22px;
-  border: 1px solid #eef0f7;
+  border: 1px solid var(--appBorderColor);
   border-radius: 8px;
-  background-color: #f7f8f7;
+  background-color: var(--appMutedSurfaceColor);
 }
 
 .settings-form__field-label {
@@ -93,9 +93,9 @@
 .settings-form__file {
   min-height: 97px;
   padding: 16px;
-  border: 1px solid #eef0f7;
+  border: 1px solid var(--appBorderColor);
   border-radius: 8px;
-  background-color: #f7f8f7;
+  background-color: var(--appMutedSurfaceColor);
 }
 
 .settings-form__file a {
@@ -144,4 +144,81 @@
   ::ng-deep
   .mdc-tab-indicator__content--underline {
   border-color: var(--whiteColor);
+}
+
+
+.settings-form__editor {
+  display: block;
+  width: 100%;
+
+  ::ng-deep .ql-toolbar.ql-snow {
+    border-color: var(--appBorderColor);
+    background-color: var(--appMutedSurfaceColor);
+  }
+
+  ::ng-deep .ql-container.ql-snow {
+    min-height: 220px;
+    border-color: var(--appBorderColor);
+    background-color: var(--appSurfaceColor);
+  }
+
+  ::ng-deep .ql-editor {
+    min-height: 220px;
+    color: var(--blackColor);
+    line-height: 1.8;
+  }
+
+  ::ng-deep .ql-editor.ql-blank::before {
+    color: var(--paragraphColor);
+    font-style: normal;
+  }
+}
+
+:host-context(body.dark-theme) .settings-form__editor {
+  ::ng-deep .ql-toolbar.ql-snow,
+  ::ng-deep .ql-container.ql-snow {
+    border-color: var(--appBorderColor);
+  }
+
+  ::ng-deep .ql-toolbar.ql-snow {
+    background-color: var(--appMutedSurfaceColor);
+  }
+
+  ::ng-deep .ql-container.ql-snow {
+    background-color: var(--appSurfaceColor);
+  }
+
+  ::ng-deep .ql-editor {
+    color: var(--whiteColor);
+  }
+
+  ::ng-deep .ql-picker,
+  ::ng-deep .ql-stroke {
+    color: var(--paragraphColor);
+    stroke: var(--paragraphColor);
+  }
+}
+
+@media (max-width: 767px) {
+  .settings-form__locale-panel {
+    padding: 15px;
+  }
+
+  .settings-form__tabs ::ng-deep .mat-mdc-tab,
+  .settings-form__locale-tabs ::ng-deep .mat-mdc-tab {
+    padding: 0 12px;
+  }
+
+  .settings-form__actions {
+    button {
+      width: 100%;
+    }
+  }
+}
+
+
+.settings-form__error {
+  margin: 6px 0 0;
+  color: var(--dangerColor);
+  font-size: 12px;
 }

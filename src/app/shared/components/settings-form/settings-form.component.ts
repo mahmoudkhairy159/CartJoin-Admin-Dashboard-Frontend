@@ -27,6 +27,7 @@ import { MatSelectModule } from '@angular/material/select';
 import { MatSlideToggleModule } from '@angular/material/slide-toggle';
 import { MatTabsModule } from '@angular/material/tabs';
 import { TranslatePipe } from '@ngx-translate/core';
+import { QuillEditorComponent, QuillModules } from 'ngx-quill';
 
 import { fieldError } from '@shared/forms/form-errors';
 import { LaravelValidationErrors, mapLaravelErrorsToForm } from '@shared/forms/form-errors';
@@ -54,6 +55,29 @@ export interface SettingsFormLocaleLabels {
 
 const LOCALE_KEY_PATTERN = /_(en|ar)$/;
 
+
+const RICH_TEXT_FORMATS = [
+  'header',
+  'bold',
+  'italic',
+  'underline',
+  'strike',
+  'blockquote',
+  'list',
+  'link',
+  'clean',
+] as const;
+
+const RICH_TEXT_MODULES: QuillModules = {
+  toolbar: [
+    [{ header: [2, 3, false] }],
+    ['bold', 'italic', 'underline', 'strike'],
+    [{ list: 'ordered' }, { list: 'bullet' }],
+    ['blockquote', 'link'],
+    ['clean'],
+  ],
+};
+
 const LOCALE_FIELD_ORDER = [
   'title',
   'slogan',
@@ -80,6 +104,7 @@ const LOCALE_FIELD_ORDER = [
     MatSelectModule,
     MatSlideToggleModule,
     MatTabsModule,
+    QuillEditorComponent,
   ],
   templateUrl: './settings-form.component.html',
   styleUrl: './settings-form.component.scss',
@@ -102,6 +127,8 @@ export class SettingsFormComponent implements OnChanges {
   readonly dirtyChange = output<boolean>();
 
   readonly form = new FormGroup({});
+  readonly richTextModules = RICH_TEXT_MODULES;
+  readonly richTextFormats = [...RICH_TEXT_FORMATS];
 
   readonly sections = computed<readonly SettingsFormSection[]>(() => {
     const labels = this.sectionLabels();
@@ -263,7 +290,11 @@ export class SettingsFormComponent implements OnChanges {
   }
 
   richTextControl(entry: SettingsFormEntry): boolean {
-    return entry.key.includes('policy') || entry.key.includes('terms_of_services');
+    return isRichTextEntry(entry);
+  }
+
+  richTextPlaceholder(entry: SettingsFormEntry): string {
+    return `settingsForm.editor.${entry.key.endsWith('_ar') ? 'placeholderAr' : 'placeholder'}`;
   }
 
   largeControl(entry: SettingsFormEntry): boolean {
@@ -330,6 +361,10 @@ export class SettingsFormComponent implements OnChanges {
         .forEach((entry) => this.form.get(entry.key)?.disable({ emitEvent: false }));
     }
   }
+}
+
+function isRichTextEntry(entry: SettingsFormEntry): boolean {
+  return entry.key.includes('policy') || entry.key.includes('terms_of_services');
 }
 
 function isLocaleEntry(entry: SettingsFormEntry): boolean {
