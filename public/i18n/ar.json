@@ -153,6 +153,9 @@
     "faqCategories": "تصنيفات الأسئلة الشائعة",
     "configurations": "الإعدادات",
     "currencies": "العملات",
+    "configs": "إعدادات المنصة",
+    "tags": "الوسوم",
+    "colors": "الألوان",
     "taxes": "الضرائب",
     "users": "المستخدمون",
     "marketplace": "السوق",
@@ -3066,6 +3069,263 @@
         "CUSTOM": "مخصص"
       },
       "unnamedHint": "أدوار البائع بلا أسماء؛ تُعرّف بالمعرّف ومستوى الوصول."
+    }
+  },
+  "settingsForm": {
+    "actions": {
+      "reset": "إعادة التعيين",
+      "save": "حفظ التغييرات",
+      "saving": "جار الحفظ..."
+    },
+    "boolean": {
+      "disabled": "معطل",
+      "enabled": "مفعل"
+    },
+    "file": {
+      "empty": "لا يوجد ملف",
+      "readOnly": "إعدادات الملفات للعرض فقط حتى توفر الواجهة البرمجية مسار رفع."
+    }
+  },
+  "configs": {
+    "title": "إعدادات المنصة",
+    "form": {
+      "loading": "جار تحميل إعدادات المنصة...",
+      "updated": "تم تحديث إعدادات المنصة.",
+      "readOnly": "يمكنك عرض هذه الإعدادات، لكن ليس لديك صلاحية تعديلها.",
+      "error": {
+        "title": "تعذر تحميل إعدادات المنصة"
+      }
+    },
+    "sections": {
+      "general": "عام",
+      "contacts": "بيانات التواصل",
+      "mobile": "تطبيق الجوال",
+      "client_mobile": "تطبيق العميل",
+      "credentials": "بيانات الاعتماد",
+      "terms": "شروط المستأجر",
+      "client_terms": "شروط العميل"
+    },
+    "keys": {
+      "title_en": "العنوان بالإنجليزية",
+      "title_ar": "العنوان بالعربية",
+      "slogan_en": "الشعار النصي بالإنجليزية",
+      "slogan_ar": "الشعار النصي بالعربية",
+      "summary_en": "الملخص بالإنجليزية",
+      "summary_ar": "الملخص بالعربية",
+      "maintenance_mode": "وضع الصيانة",
+      "auth_user_phone_login_enabled": "تسجيل دخول المستخدم بالهاتف",
+      "auth_user_dual_login_enabled": "تسجيل دخول المستخدم المزدوج",
+      "auth_user_sms_otp_enabled": "رمز تحقق المستخدم عبر الرسائل",
+      "auth_user_otp_ttl_minutes": "مدة صلاحية رمز المستخدم بالدقائق",
+      "auth_user_otp_max_attempts": "الحد الأقصى لمحاولات رمز المستخدم",
+      "auth_user_otp_resend_cooldown_seconds": "مهلة إعادة إرسال رمز المستخدم بالثواني",
+      "default_theme": "المظهر الافتراضي للمنصة",
+      "logo": "الشعار",
+      "logo_light": "الشعار الفاتح",
+      "map_latitude": "خط عرض الخريطة",
+      "map_longitude": "خط طول الخريطة",
+      "contact_email": "بريد التواصل",
+      "contact_phone_number": "هاتف التواصل",
+      "support_phone_number": "هاتف الدعم",
+      "contact_whatsapp_phone_number": "رقم واتساب للتواصل",
+      "facebook_link": "رابط فيسبوك",
+      "instagram_link": "رابط إنستغرام",
+      "twitter_link": "رابط تويتر",
+      "linkedin_link": "رابط لينكدإن",
+      "tiktok_link": "رابط تيك توك",
+      "mobile_app_client_google_store_link": "رابط تطبيق العميل على جوجل بلاي",
+      "mobile_app_client_apple_store_link": "رابط تطبيق العميل على آب ستور",
+      "mobile_app_client_android_version": "إصدار أندرويد لتطبيق العميل",
+      "mobile_app_client_ios_version": "إصدار iOS لتطبيق العميل",
+      "mobile_app_client_android_minimum_version": "الحد الأدنى لإصدار أندرويد",
+      "mobile_app_client_ios_minimum_version": "الحد الأدنى لإصدار iOS",
+      "mobile_app_client_guest_mode": "وضع الضيف لتطبيق العميل",
+      "privacy_policy_en": "سياسة الخصوصية بالإنجليزية",
+      "privacy_policy_ar": "سياسة الخصوصية بالعربية",
+      "cancellation_policy_en": "سياسة الإلغاء بالإنجليزية",
+      "cancellation_policy_ar": "سياسة الإلغاء بالعربية",
+      "terms_of_services_en": "شروط الخدمة بالإنجليزية",
+      "terms_of_services_ar": "شروط الخدمة بالعربية",
+      "privacy_policy_client_en": "سياسة خصوصية العميل بالإنجليزية",
+      "privacy_policy_client_ar": "سياسة خصوصية العميل بالعربية",
+      "cancellation_policy_client_en": "سياسة إلغاء العميل بالإنجليزية",
+      "cancellation_policy_client_ar": "سياسة إلغاء العميل بالعربية",
+      "terms_of_services_client_en": "شروط خدمة العميل بالإنجليزية",
+      "terms_of_services_client_ar": "شروط خدمة العميل بالعربية",
+      "auto_delete_notifications": "تنظيف الإشعارات",
+      "auto_delete_notifications_days": "تنظيف الإشعارات بعد عدد أيام"
+    }
+  },
+  "tags": {
+    "title": "الوسوم",
+    "actions": {
+      "backToList": "العودة إلى الوسوم",
+      "create": "إنشاء وسم",
+      "delete": "حذف",
+      "edit": "تعديل",
+      "save": "حفظ الوسم",
+      "update": "حفظ التغييرات",
+      "view": "عرض"
+    },
+    "columns": {
+      "actions": "الإجراءات",
+      "createdAt": "تاريخ الإنشاء",
+      "name": "الاسم",
+      "status": "الحالة",
+      "updatedAt": "تاريخ التحديث"
+    },
+    "delete": {
+      "inUse": "تعذر حذف هذا الوسم. قد يكون مستخدماً في سجلات أخرى.",
+      "prompt": "سيتم حذف {{name}} نهائياً إذا سمحت المنصة بذلك.",
+      "success": "تم حذف الوسم.",
+      "title": "حذف الوسم؟"
+    },
+    "detail": {
+      "error": {
+        "title": "تعذر تحميل الوسم"
+      },
+      "identity": "تفاصيل الوسم",
+      "loading": "جار تحميل الوسم...",
+      "notFound": {
+        "description": "هذا الوسم لم يعد موجوداً أو أن العنوان غير صحيح.",
+        "title": "الوسم غير موجود"
+      },
+      "title": "تفاصيل الوسم"
+    },
+    "filters": {
+      "searchHint": "البحث يطابق اسم الوسم.",
+      "status": "الحالة"
+    },
+    "form": {
+      "created": "تم إنشاء الوسم.",
+      "createTitle": "إنشاء وسم",
+      "editTitle": "تعديل وسم",
+      "error": {
+        "title": "تعذر تحميل نموذج الوسم"
+      },
+      "fields": {
+        "name": "الاسم",
+        "status": "الحالة"
+      },
+      "loading": "جار تحميل نموذج الوسم...",
+      "submitting": "جار الحفظ...",
+      "updated": "تم تحديث الوسم."
+    },
+    "list": {
+      "actionsFor": "إجراءات {{name}}",
+      "empty": {
+        "description": "أنشئ وسوماً قابلة لإعادة الاستخدام للفهرس والتسويق.",
+        "title": "لا توجد وسوم بعد"
+      },
+      "error": {
+        "title": "تعذر تحميل الوسوم"
+      },
+      "filteredEmpty": {
+        "action": "مسح الفلاتر",
+        "description": "لا يوجد وسم يطابق الفلاتر الحالية.",
+        "title": "لا توجد وسوم مطابقة"
+      },
+      "loading": "جار تحميل الوسوم...",
+      "title": "الوسوم"
+    },
+    "sort": {
+      "ascending": "تصاعدي",
+      "descending": "تنازلي",
+      "direction": "الاتجاه",
+      "field": "ترتيب حسب",
+      "none": "افتراضي",
+      "options": {
+        "createdAt": "تاريخ الإنشاء",
+        "id": "المعرف",
+        "updatedAt": "تاريخ التحديث"
+      }
+    },
+    "status": {
+      "active": "نشط",
+      "inactive": "غير نشط"
+    }
+  },
+  "colors": {
+    "title": "الألوان",
+    "actions": {
+      "backToList": "العودة إلى الألوان",
+      "create": "إنشاء لون",
+      "delete": "حذف",
+      "edit": "تعديل",
+      "save": "حفظ اللون",
+      "update": "حفظ التغييرات"
+    },
+    "columns": {
+      "code": "الكود",
+      "title": "العنوان"
+    },
+    "delete": {
+      "inUse": "تعذر حذف هذا اللون. قد يكون مستخدماً في سجلات أخرى.",
+      "prompt": "سيتم حذف {{title}} ({{code}}) نهائياً إذا سمحت المنصة بذلك.",
+      "success": "تم حذف اللون.",
+      "title": "حذف اللون؟"
+    },
+    "detail": {
+      "error": {
+        "title": "تعذر تحميل اللون"
+      },
+      "identity": "تفاصيل اللون",
+      "loading": "جار تحميل اللون...",
+      "notFound": {
+        "description": "هذا اللون لم يعد موجوداً أو أن العنوان غير صحيح.",
+        "title": "اللون غير موجود"
+      },
+      "title": "تفاصيل اللون",
+      "translations": "العناوين حسب اللغة"
+    },
+    "emptyValue": "-",
+    "filters": {
+      "code": "الكود",
+      "codePlaceholder": "#FF5733",
+      "searchHint": "البحث الرئيسي يرسل إلى فلتر العنوان؛ وللكود فلتر مستقل.",
+      "title": "العنوان",
+      "titlePlaceholder": "برتقالي الغروب",
+      "titleSearch": "بحث بالعنوان"
+    },
+    "form": {
+      "created": "تم إنشاء اللون.",
+      "createTitle": "إنشاء لون",
+      "editTitle": "تعديل لون",
+      "error": {
+        "title": "تعذر تحميل نموذج اللون"
+      },
+      "fields": {
+        "code": "كود اللون",
+        "title": "العنوان"
+      },
+      "hints": {
+        "code": "استخدم قيمة سداسية من 3 أو 6 خانات مثل #FF5733."
+      },
+      "loading": "جار تحميل نموذج اللون...",
+      "locales": {
+        "ar": "العربية",
+        "en": "الإنجليزية"
+      },
+      "preview": "معاينة",
+      "submitting": "جار الحفظ...",
+      "updated": "تم تحديث اللون."
+    },
+    "list": {
+      "empty": {
+        "description": "أنشئ عينات ألوان لخيارات الفهرس والمتغيرات.",
+        "title": "لا توجد ألوان بعد"
+      },
+      "error": {
+        "title": "تعذر تحميل الألوان"
+      },
+      "filteredEmpty": {
+        "action": "مسح الفلاتر",
+        "description": "لا يوجد لون يطابق الفلاتر الحالية.",
+        "title": "لا توجد ألوان مطابقة"
+      },
+      "loading": "جار تحميل الألوان...",
+      "pagination": "صفحات الألوان",
+      "title": "الألوان"
     }
   },
   "tenantSettings": {

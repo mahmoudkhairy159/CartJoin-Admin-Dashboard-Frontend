@@ -1,5 +1,10 @@
 import { NavItem } from '@core/models/nav-item.model';
 import { ADMIN_PERMISSIONS } from '@features/admins/admins.permissions';
+import {
+  COLOR_PERMISSIONS,
+  CONFIG_PERMISSIONS,
+  TAG_PERMISSIONS,
+} from '@features/core/core.permissions';
 import { CURRENCY_PERMISSIONS } from '@features/currencies/currencies.permissions';
 import { FAQ_CATEGORY_PERMISSIONS } from '@features/faqs/faq-categories.permissions';
 import { FAQ_PERMISSIONS } from '@features/faqs/faqs.permissions';
@@ -168,6 +173,24 @@ export const NAV_ITEMS: readonly NavItem[] = [
         icon: 'ri-percent-line',
         route: '/taxes',
         permission: TAX_PERMISSIONS.show,
+      },
+      {
+        label: 'nav.configs',
+        icon: 'ri-settings-4-line',
+        route: '/configs',
+        permission: CONFIG_PERMISSIONS.show,
+      },
+      {
+        label: 'nav.tags',
+        icon: 'ri-price-tag-3-line',
+        route: '/tags',
+        permission: TAG_PERMISSIONS.show,
+      },
+      {
+        label: 'nav.colors',
+        icon: 'ri-palette-line',
+        route: '/colors',
+        permission: COLOR_PERMISSIONS.show,
       },
       {
         label: 'nav.users',

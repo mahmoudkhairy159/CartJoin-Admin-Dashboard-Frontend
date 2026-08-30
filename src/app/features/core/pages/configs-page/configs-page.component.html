@@ -1,0 +1,34 @@
+<mat-card class="mb-25 tagus-card configs-page__intro">
+  <mat-card-header>
+    <h5 class="mb-0">{{ 'configs.title' | translate }}</h5>
+  </mat-card-header>
+  <mat-card-content>
+    @if (readOnly()) {
+      <p class="configs-page__notice">{{ 'configs.form.readOnly' | translate }}</p>
+    }
+    @if (formError(); as summary) {
+      <p class="configs-page__summary" role="alert">{{ summary | translate }}</p>
+    }
+  </mat-card-content>
+</mat-card>
+
+@if (status() === 'loading') {
+  <app-loading-block [label]="'configs.form.loading' | translate" />
+} @else if (status() === 'error') {
+  <app-error-state
+    [title]="'configs.form.error.title' | translate"
+    [message]="loadError() | translate"
+    [retryLabel]="'actions.retry' | translate"
+    (retry)="reload()"
+  />
+} @else {
+  <app-settings-form
+    [entries]="entries()"
+    [sectionLabels]="sectionLabels()"
+    [labels]="labels()"
+    [readOnly]="readOnly()"
+    [submitting]="submitting()"
+    (dirtyChange)="dirty.set($event)"
+    (save)="save($event)"
+  />
+}

@@ -1,5 +1,18 @@
 # Findings & Decisions: 005 Tenant Administration
 
+## Core admin API integration (2026-08-30)
+
+- The frontend-relative backend path `Laravel-Multitenancy-Ecommerce-Single-DB/` is absent in this checkout, but the same required backend source is available as the sibling workspace root `C:\Users\mahmo\OneDrive - Wardlin\Desktop\My Projects\4-Personal Projects\Laravel-Multitenancy-Ecommerce-Single-DB`. Contract reads for Phase 19 use that source tree only.
+- The Core feature documentation exists at `frontend-documentation/features/core-config.md` and defines configs as a singleton sparse-patch settings document, tags as flat CRUD, and colors as translatable swatch CRUD.
+- Verified routes: configs expose `GET /configs`, `PUT /configs`, `GET /configs/tenant-terms`, and `GET /configs/client-terms`; tags expose list, dropdown, show, create, update, destroy under `/tags`; colors expose the same under `/colors`.
+- Verified ACL keys are exactly `configs.show`, `configs.update`, `tags.show`, `tags.create`, `tags.update`, `tags.destroy`, `colors.show`, `colors.create`, `colors.update`, and `colors.destroy`.
+- `core_config.php` currently contains seven config sections and 45 registered keys. The form must remain registry-driven rather than key-hardcoded, with file keys read-only.
+- Final local validation passed app TypeScript, spec TypeScript, focused Core Vitest, locale key parity, and `git diff --check` with line-ending warnings only.
+- `npm run gen:types:check` could not be treated as a valid Phase 19 gate in this environment: the required frontend-relative backend checkout was initially absent, and copying the sibling backend into that ignored path exposed generated-file drift against the existing committed frontend types. The generated files were restored to their pre-task committed state.
+- Live API smoke remains unverified because localhost ports were not serving the backend and the configured development host did not resolve from this environment.
+- Follow-up Core audit on 2026-08-30 confirmed the implemented request/response bindings against the current source tree: tag filters/payload/resource match `search`, `isActive`, `name`, `is_active`; color filters/payload/resource match `title`, `code`, localized `{locale}.title`, and `{ id, code, title, translations }`; config updates remain sparse registry-key payloads. The current backend has `ColorRepository::applyDefaultSorting()` sorting colors by primary key, so the frontend's no-color-sort behavior fits the source.
+- Full Vitest is still blocked by unrelated existing failures outside Core: `geo.country.form.placeholders.timezone` is untranslated in Arabic, and the geo country list spec expects no `timezone` column while the component includes one. Several unrelated suites also attempt real network dropdown calls and fail DNS in this environment.
+
 ## Tenant-branch full address contract (2026-08-22)
 
 - The target removes the obsolete branch-address `label` across reads and writes and expands store/update to accept type, phone, geography ids, postal code, latitude/longitude, and per-locale translated address text.
@@ -48,7 +61,6 @@
 - Picker implementation decision: native adapter with custom `MatDateFormats` that keep locale-aware dates but force Material time inputs/options to the required 24-hour `h23` presentation. External CVA values stay strings; strict converters produce local-calendar `YYYY-MM-DD` and `HH:mm` without timezone arithmetic.
 - The global Tagus port already styles datepicker overlays for light/dark and reverses calendar navigation under `.rtl-enabled`; Material 22 timepicker overlays inherit CDK direction but need the analogous Tagus background/shape/elevation variables added to `_ui-kit.scss`.
 
-
 ## Tenant hours/owners read-path correction (2026-08-22)
 
 - The user reports that the in-repo backend mirror now eager-loads `workingHours.slots` and `owners` for tenant show. This must be verified from source before model or component changes.
@@ -65,7 +77,6 @@
 - `UpdateTenantOwnerRequest` uses `required|array` without `min:1`; the old frontend B-003 empty-array rejection contradicted source. The editor/service must permit `owner_ids: []` so the last owner can be removed and a legitimate zero-owner set can be saved.
 - The existing Tagus chips-autocomplete composition and the application's Tagus-derived `InfoCardComponent`/`EmptyStateComponent` cover all new UI states without new visual tokens or bespoke state markup.
 - Implementation approach: the shared working-hours editor takes a signal input and resets seven enum-ordered form groups without marking them dirty; missing API days are closed. Owners are projected from embedded owner resources into name/email options, compared by sorted ids against a baseline, and remain removable even when the operator cannot load additional administrator candidates.
-
 
 ## Current-backend realignment task (2026-08-22)
 
@@ -174,6 +185,7 @@
 - Final validation is green: app and spec TypeScript checks pass, all four focused gates pass, the full suite passes 104 files / 661 tests, and locale parity is 828/828 with no differing keys.
 
 ## Follow-up Scope (2026-08-22)
+
 - `prompt.md` requests four repository changes: navigation/tenant-detail Roles access; exact parity between global and tenant-scoped Branches/Admins lists; current backend/live-response validation for all feature-005 pages; and focused deduplication/cleanup.
 - Sidebar target is exactly `Tenancy → Tenants, Branches, Tenant Admins`; Tenant Roles must remain deep-linkable but have no sidebar item.
 - Tenant-detail tabs must retain the global columns (including `id`), filters, sorting, pagination, states, actions, and create CTA while forcing the parent tenant and hiding tenant selection.
@@ -228,6 +240,7 @@
   656 tests. Locale catalogues parse and have identical 828-key sets; generated type drift is clean.
 
 ## Requirements
+
 - Implement tenant roles and tenant administrators from `specs/005-tenant-administration/`.
 - Preserve feature 004's entity filter, tenant-detail tabs, owners editor, and single tenant-admin service.
 - Use only the in-repo Laravel backend for API truth and Tagus for visual design.
@@ -235,6 +248,7 @@
 - Deliberately exclude tenant-admin export/import and tenant-role export.
 
 ## Research Findings
+
 - Feature 004 is present in the repository and its minimal `TenantAdminsApiService` exists.
 - Feature 005 checklist passed 16/16.
 - The task graph contains 62 unchecked tasks across setup, roles, administrator screens, lifecycle, integration, and polish.
@@ -253,23 +267,26 @@
 - The `/tenant-admins/{id}/deactivate` action is a bidirectional `toggleIsActive()` call but is authorized with `tenant-admins.destroy`; the frontend must use that permission for both directions until the backend is corrected.
 
 ## Technical Decisions
-| Decision | Rationale |
-|----------|-----------|
-| Use the feature task phases as implementation checkpoints | Keeps dependencies and TDD ordering explicit |
-| Resolve tenant names through a session-cached dropdown projection | Avoids one request per administrator row and satisfies SC-011 |
-| Scope role selectors by chosen tenant and clear stale roles on tenant changes | Enforces the backend's tenant/role correlation before submission |
-| Omit bulk job methods entirely for tenant admins | Dispatch-only backend routes cannot deliver a status, preview, or download |
-| Do not simulate C-009 role-selector access | The verified backend denies every role-entity list without `tenant-roles.show`; the form exposes a translated unavailable state and the contract conflict remains open |
+
+| Decision                                                                      | Rationale                                                                                                                                                              |
+| ----------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Use the feature task phases as implementation checkpoints                     | Keeps dependencies and TDD ordering explicit                                                                                                                           |
+| Resolve tenant names through a session-cached dropdown projection             | Avoids one request per administrator row and satisfies SC-011                                                                                                          |
+| Scope role selectors by chosen tenant and clear stale roles on tenant changes | Enforces the backend's tenant/role correlation before submission                                                                                                       |
+| Omit bulk job methods entirely for tenant admins                              | Dispatch-only backend routes cannot deliver a status, preview, or download                                                                                             |
+| Do not simulate C-009 role-selector access                                    | The verified backend denies every role-entity list without `tenant-roles.show`; the form exposes a translated unavailable state and the contract conflict remains open |
 
 ## Issues Encountered
-| Issue | Resolution |
-|-------|------------|
-| The persisted Spec Kit feature pointed to 004 | Re-pinned `.specify/feature.json` through the prerequisite script to feature 005 |
-| Required backend reference checkout was absent | Restored source directories at the mandated in-repo path before any backend-facing edit |
-| C-009 conflates the auth-only permission catalogue with the permission-gated role list | Left T039 blocked, recorded F005-OPEN-19, and handled the role-list failure without bypassing backend authorization |
-| Initial resource enumeration used `App/Http/Resources`, but this Laravel module uses lowercase `App/resources` | Corrected the path for the next targeted contract read |
+
+| Issue                                                                                                          | Resolution                                                                                                          |
+| -------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------- |
+| The persisted Spec Kit feature pointed to 004                                                                  | Re-pinned `.specify/feature.json` through the prerequisite script to feature 005                                    |
+| Required backend reference checkout was absent                                                                 | Restored source directories at the mandated in-repo path before any backend-facing edit                             |
+| C-009 conflates the auth-only permission catalogue with the permission-gated role list                         | Left T039 blocked, recorded F005-OPEN-19, and handled the role-list failure without bypassing backend authorization |
+| Initial resource enumeration used `App/Http/Resources`, but this Laravel module uses lowercase `App/resources` | Corrected the path for the next targeted contract read                                                              |
 
 ## Resources
+
 - `specs/005-tenant-administration/`
 - `Laravel-Multitenancy-Ecommerce-Single-DB/Modules/TenantAdmin/`
 - `Laravel-Multitenancy-Ecommerce-Single-DB/Modules/Tenant/`
@@ -279,7 +296,9 @@
 - `.specify/memory/constitution.md`
 
 ## Visual/Browser Findings
+
 - None yet.
+
 ### Phase 18 — form validation mapping
 
 - `createAsyncFormSubmit.fail()` accepts `validationAliases`, and the shared Laravel mapper resolves dotted control paths through `FormGroup.get()`.

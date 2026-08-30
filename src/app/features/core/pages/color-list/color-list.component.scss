@@ -1,0 +1,62 @@
+.color-list__toolbar {
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.color-list__body.is-refreshing {
+  opacity: 0.65;
+  pointer-events: none;
+}
+
+.color-list__grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 16px;
+}
+
+.color-list__item {
+  display: grid;
+  gap: 14px;
+  padding: 16px;
+  border: 1px solid #eef0f7;
+  border-radius: 8px;
+  background-color: var(--whiteColor);
+}
+
+.color-list__main {
+  display: grid;
+  gap: 10px;
+  color: inherit;
+  text-decoration: none;
+}
+
+.color-list__title {
+  color: var(--blackColor);
+  font-weight: 600;
+}
+
+.color-list__actions,
+.color-list__pager {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.color-list__delete {
+  color: var(--dangerColor);
+}
+
+.color-list__pager {
+  justify-content: flex-end;
+  margin-block-start: 18px;
+}
+
+:host-context(body.dark-theme) .color-list__item {
+  background-color: #1e2227;
+  border-color: rgba(255, 255, 255, 0.08);
+}
+
+:host-context(body.dark-theme) .color-list__title {
+  color: var(--whiteColor);
+}

@@ -1,0 +1,13 @@
+.tag-list__toolbar {
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.tag-list__filters {
+  min-width: 0;
+}
+
+.tag-list__body.is-refreshing {
+  opacity: 0.65;
+  pointer-events: none;
+}

@@ -46,12 +46,12 @@ Base: `/api/admin/v1` · Guard: `admin-api` (JWT bearer) · Route source of trut
 
 ### Configs — 4 (singleton, not CRUD)
 
-| Operation                | Method | Path                     | Permission middleware | Frontend method   |
-| ------------------------ | ------ | ------------------------ | --------------------- | ----------------- |
-| Read all configs         | `GET`  | `/configs`               | `configs.show`        | `getConfigs()`    |
-| Patch configs (bulk)     | `PUT`  | `/configs`               | `configs.update`      | `saveConfigs(patch)` |
-| Tenant terms document    | `GET`  | `/configs/tenant-terms`  | **none — unauthenticated** | `getTenantTerms()` |
-| Client terms document    | `GET`  | `/configs/client-terms`  | **none — unauthenticated** | `getClientTerms()` |
+| Operation             | Method | Path                    | Permission middleware      | Frontend method      |
+| --------------------- | ------ | ----------------------- | -------------------------- | -------------------- |
+| Read all configs      | `GET`  | `/configs`              | `configs.show`             | `getConfigs()`       |
+| Patch configs (bulk)  | `PUT`  | `/configs`              | `configs.update`           | `saveConfigs(patch)` |
+| Tenant terms document | `GET`  | `/configs/tenant-terms` | **none — unauthenticated** | `getTenantTerms()`   |
+| Client terms document | `GET`  | `/configs/client-terms` | **none — unauthenticated** | `getClientTerms()`   |
 
 Routes `admin-api.php:24-29`; middleware `CoreConfigController.php:29-31`.
 There is **no `POST`, no `DELETE`, and no `{id}`** — configs are addressed by key inside the body,
@@ -59,27 +59,27 @@ never by URL. See Constraint 1.
 
 ### Tags — 6
 
-| Operation      | Method   | Path                   | Permission middleware | Frontend method       |
-| -------------- | -------- | ---------------------- | --------------------- | --------------------- |
-| List           | `GET`    | `/tags`                | `tags.show`           | `list(query)`         |
-| Dropdown feed  | `GET`    | `/tags/list-dropdown`  | `tags.show`           | `listDropdown(query)` |
-| Show           | `GET`    | `/tags/{id}`           | `tags.show`           | `show(id)`            |
-| Create         | `POST`   | `/tags`                | `tags.create`         | `create(payload)`     |
-| Update         | `PUT`    | `/tags/{id}`           | `tags.update`         | `update(id, payload)` |
-| Delete         | `DELETE` | `/tags/{id}`           | `tags.destroy`        | `destroy(id)`         |
+| Operation     | Method   | Path                  | Permission middleware | Frontend method       |
+| ------------- | -------- | --------------------- | --------------------- | --------------------- |
+| List          | `GET`    | `/tags`               | `tags.show`           | `list(query)`         |
+| Dropdown feed | `GET`    | `/tags/list-dropdown` | `tags.show`           | `listDropdown(query)` |
+| Show          | `GET`    | `/tags/{id}`          | `tags.show`           | `show(id)`            |
+| Create        | `POST`   | `/tags`               | `tags.create`         | `create(payload)`     |
+| Update        | `PUT`    | `/tags/{id}`          | `tags.update`         | `update(id, payload)` |
+| Delete        | `DELETE` | `/tags/{id}`          | `tags.destroy`        | `destroy(id)`         |
 
 Routes `admin-api.php:36-43`; middleware `TagController.php:32-36`.
 
 ### Colors — 6
 
-| Operation      | Method   | Path                     | Permission middleware | Frontend method       |
-| -------------- | -------- | ------------------------ | --------------------- | --------------------- |
-| List           | `GET`    | `/colors`                | `colors.show`         | `list(query)`         |
-| Dropdown feed  | `GET`    | `/colors/list-dropdown`  | `colors.show`         | `listDropdown(query)` |
-| Show           | `GET`    | `/colors/{id}`           | `colors.show`         | `show(id)`            |
-| Create         | `POST`   | `/colors`                | `colors.create`       | `create(payload)`     |
-| Update         | `PUT`    | `/colors/{id}`           | `colors.update`       | `update(id, payload)` |
-| Delete         | `DELETE` | `/colors/{id}`           | `colors.destroy`      | `destroy(id)`         |
+| Operation     | Method   | Path                    | Permission middleware | Frontend method       |
+| ------------- | -------- | ----------------------- | --------------------- | --------------------- |
+| List          | `GET`    | `/colors`               | `colors.show`         | `list(query)`         |
+| Dropdown feed | `GET`    | `/colors/list-dropdown` | `colors.show`         | `listDropdown(query)` |
+| Show          | `GET`    | `/colors/{id}`          | `colors.show`         | `show(id)`            |
+| Create        | `POST`   | `/colors`               | `colors.create`       | `create(payload)`     |
+| Update        | `PUT`    | `/colors/{id}`          | `colors.update`       | `update(id, payload)` |
+| Delete        | `DELETE` | `/colors/{id}`          | `colors.destroy`      | `destroy(id)`         |
 
 Routes `admin-api.php:51-58`; middleware `ColorController.php:32-36`.
 
@@ -95,17 +95,17 @@ Currencies (`currencies.md`).
 Sidebar group **Platform**, three separate entries. Each is hidden without its own `*.show`
 permission.
 
-| Route            | Screen               | Route permission | Other guards          |
-| ---------------- | -------------------- | ---------------- | --------------------- |
-| `/configs`       | **Settings form** (single page, sectioned) | `configs.show`   | `unsavedChangesGuard` |
-| `/tags`          | List                 | `tags.show`      | —                     |
-| `/tags/new`      | Create form          | `tags.create`    | `unsavedChangesGuard` |
-| `/tags/:id`      | Detail (optional — the list row already carries every field) | `tags.show` | — |
-| `/tags/:id/edit` | Edit form            | `tags.update`    | `unsavedChangesGuard` |
-| `/colors`        | List (swatch grid)   | `colors.show`    | —                     |
-| `/colors/new`    | Create form          | `colors.create`  | `unsavedChangesGuard` |
-| `/colors/:id`    | Detail (optional)    | `colors.show`    | —                     |
-| `/colors/:id/edit` | Edit form          | `colors.update`  | `unsavedChangesGuard` |
+| Route              | Screen                                                       | Route permission | Other guards          |
+| ------------------ | ------------------------------------------------------------ | ---------------- | --------------------- |
+| `/configs`         | **Settings form** (single page, sectioned)                   | `configs.show`   | `unsavedChangesGuard` |
+| `/tags`            | List                                                         | `tags.show`      | —                     |
+| `/tags/new`        | Create form                                                  | `tags.create`    | `unsavedChangesGuard` |
+| `/tags/:id`        | Detail (optional — the list row already carries every field) | `tags.show`      | —                     |
+| `/tags/:id/edit`   | Edit form                                                    | `tags.update`    | `unsavedChangesGuard` |
+| `/colors`          | List (swatch grid)                                           | `colors.show`    | —                     |
+| `/colors/new`      | Create form                                                  | `colors.create`  | `unsavedChangesGuard` |
+| `/colors/:id`      | Detail (optional)                                            | `colors.show`    | —                     |
+| `/colors/:id/edit` | Edit form                                                    | `colors.update`  | `unsavedChangesGuard` |
 
 **Configs deliberately breaks the standard child-route shape**
 (`frontend-implementation-plan.md:663-668`): there is no list, no `:id`, no create. It is one
@@ -120,22 +120,22 @@ on `configs.show`. Section tabs/accordions come from the response's own `section
 ### Configs
 
 ```ts
-type CoreConfigType = 'string' | 'boolean' | 'number' | 'file';   // CoreConfig.php:13-19
+type CoreConfigType = 'string' | 'boolean' | 'number' | 'file'; // CoreConfig.php:13-19
 type CoreConfigSection =
-  | 'general' | 'contacts' | 'mobile' | 'client_mobile'
-  | 'credentials' | 'terms' | 'client_terms';                     // CoreConfig.php:29-41
+  'general' | 'contacts' | 'mobile' | 'client_mobile' | 'credentials' | 'terms' | 'client_terms'; // CoreConfig.php:29-41
 
 interface CoreConfigEntry {
   key: string;
   type: CoreConfigType;
-  value: string | number | null;   // heterogeneous — see Constraint 4
-  validation: string[];            // raw Laravel rules, e.g. ['nullable','in:1,0']
+  value: string | number | null; // heterogeneous — see Constraint 4
+  validation: string[]; // raw Laravel rules, e.g. ['nullable','in:1,0']
   section: CoreConfigSection;
   display_name: string;
 }
-type CoreConfigMap = Record<string, CoreConfigEntry>;             // keyed by config key
+type CoreConfigMap = Record<string, CoreConfigEntry>; // keyed by config key
 
-interface TermsDocument {          // /tenant-terms and /client-terms
+interface TermsDocument {
+  // /tenant-terms and /client-terms
   privacy_policy: string;
   terms_of_services: string;
   cancellation_policy: string;
@@ -161,8 +161,9 @@ interface TermsDocument {          // /tenant-terms and /client-terms
 (`ColorDropdownResource.php:14-17`).
 **There is no `is_active`, no `created_at` and no `updated_at` on colors** — the table holds only
 `id` and `code` (`2025_06_03_121920_create_colors_table.php:14-17`) and the model sets
-`$timestamps = false` (`Color.php:37`). This has a hard consequence for the list endpoint —
-Constraint 12.
+`$timestamps = false` (`Color.php:37`). The current backend source compensates for this in
+`ColorRepository::applyDefaultSorting()`, so the frontend still must not display or request
+timestamp fields for colors.
 
 ---
 
@@ -180,28 +181,41 @@ wrapped in a Resource — the raw array goes straight into `successResponse()`
 {
   "data": {
     "title_en": {
-      "key": "title_en", "type": "string", "value": "Acme Marketplace",
-      "validation": ["nullable", "string"], "section": "general",
-      "display_name": "Title (English)"
+      "key": "title_en",
+      "type": "string",
+      "value": "Acme Marketplace",
+      "validation": ["nullable", "string"],
+      "section": "general",
+      "display_name": "Title (English)",
     },
     "maintenance_mode": {
-      "key": "maintenance_mode", "type": "boolean", "value": 0,   // int after a save, "0" before — Constraint 4
-      "validation": ["nullable", "in:1,0"], "section": "general",
-      "display_name": "Maintenance Mode"
+      "key": "maintenance_mode",
+      "type": "boolean",
+      "value": 0, // int after a save, "0" before — Constraint 4
+      "validation": ["nullable", "in:1,0"],
+      "section": "general",
+      "display_name": "Maintenance Mode",
     },
     "auth_user_otp_ttl_minutes": {
-      "key": "auth_user_otp_ttl_minutes", "type": "number", "value": 5,
-      "validation": ["required", "numeric", "min:1"], "section": "general",
-      "display_name": "Auth (User) — OTP TTL (minutes)"
+      "key": "auth_user_otp_ttl_minutes",
+      "type": "number",
+      "value": 5,
+      "validation": ["required", "numeric", "min:1"],
+      "section": "general",
+      "display_name": "Auth (User) — OTP TTL (minutes)",
     },
     "logo": {
-      "key": "logo", "type": "file",
-      "value": "https://…s3…/configs/abc.png",   // a URL on read, an UploadedFile on write — Constraint 6
-      "validation": ["nullable", "image"], "section": "general", "display_name": "Logo"
-    }
+      "key": "logo",
+      "type": "file",
+      "value": "https://…s3…/configs/abc.png", // a URL on read, an UploadedFile on write — Constraint 6
+      "validation": ["nullable", "image"],
+      "section": "general",
+      "display_name": "Logo",
+    },
     // … 45 keys total
   },
-  "success": true, "statusCode": 200
+  "success": true,
+  "statusCode": 200,
 }
 ```
 
@@ -216,7 +230,7 @@ A **sparse patch**: send only the keys being changed. Keys absent from the body 
   "title_en": "Acme Marketplace",
   "maintenance_mode": 0,
   "auth_user_otp_ttl_minutes": 5,
-  "contact_email": "support@acme.test"
+  "contact_email": "support@acme.test",
 }
 // → 200 { "message": "Config updated successfully", "statusCode": 200, "success": true }
 ```
@@ -228,8 +242,15 @@ document, resolved for the **current request locale**
 (`CoreConfigRepository.php:214-254`):
 
 ```jsonc
-{ "data": { "privacy_policy": "<p>…</p>", "terms_of_services": "<p>…</p>",
-            "cancellation_policy": "" }, "success": true, "statusCode": 200 }
+{
+  "data": {
+    "privacy_policy": "<p>…</p>",
+    "terms_of_services": "<p>…</p>",
+    "cancellation_policy": "",
+  },
+  "success": true,
+  "statusCode": 200,
+}
 ```
 
 Values are raw HTML strings (authored via the config form's rich-text fields) and default to `""`
@@ -288,22 +309,22 @@ so **the form can be generated and pre-validated entirely from the read response
 
 Representative rules from `Modules/Core/config/core_config.php`:
 
-| Key group | Type | Rule | Line |
-| --------- | ---- | ---- | ---- |
-| `title_{en,ar}`, `slogan_{en,ar}`, `summary_{en,ar}` | string | `nullable,string` | `core_config.php:6-53` |
-| `maintenance_mode`, `auth_user_phone_login_enabled`, `auth_user_dual_login_enabled`, `auth_user_sms_otp_enabled`, `auto_delete_notifications`, `mobile_app_client_guest_mode`, `mobile_app_client_test_mode` | boolean | `nullable,in:1,0` | `:55-86`, `:316-331`, `:454-461` |
-| `auth_user_otp_ttl_minutes`, `auth_user_otp_max_attempts` | number | `required,numeric,min:1` | `:87-102` |
-| `auth_user_otp_resend_cooldown_seconds` | number | `required,numeric,min:0` | `:103-110` |
-| `auto_delete_notifications_days` | number | `nullable,numeric,min:1` | `:463-470` |
-| `default_theme` | string | `required,string,in:light,dark` | `:111-118` |
-| `logo`, `logo_light` | file | `nullable,image` | `:120-135` |
-| `map_iframe`, `map_latitude`, `map_longitude`, `contact_phone_number`, `support_phone_number`, `contact_whatsapp_phone_number`, `facebook_link`, `instagram_link`, `twitter_link`, `linkedin_link`, `tiktok_link` | string | `nullable,string` | `:136-231` |
-| `contact_email` | string | `nullable,email` | `:160-167` |
-| `google_maps_api_key`, `google_recaptcha_api_key`, `google_analytics_clint_id` | string (credentials) | `nullable,string` | `:232-255` |
-| `mobile_app_client_google_store_link`, `mobile_app_client_apple_store_link` | string | `nullable,url` | `:260-275` |
-| `mobile_app_client_{android,ios}_version`, `…_minimum_version`, `…_test_version` | string | `nullable,string` | `:276-347` |
-| `privacy_policy_{en,ar}`, `cancellation_policy_{en,ar}`, `terms_of_services_{en,ar}` | string (terms) | `nullable,string` | `:349-397` |
-| `privacy_policy_client_{en,ar}`, `cancellation_policy_client_{en,ar}`, `terms_of_services_client_{en,ar}` | string (client_terms) | `nullable,string` | `:402-449` |
+| Key group                                                                                                                                                                                                         | Type                  | Rule                            | Line                             |
+| ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------- | ------------------------------- | -------------------------------- |
+| `title_{en,ar}`, `slogan_{en,ar}`, `summary_{en,ar}`                                                                                                                                                              | string                | `nullable,string`               | `core_config.php:6-53`           |
+| `maintenance_mode`, `auth_user_phone_login_enabled`, `auth_user_dual_login_enabled`, `auth_user_sms_otp_enabled`, `auto_delete_notifications`, `mobile_app_client_guest_mode`, `mobile_app_client_test_mode`      | boolean               | `nullable,in:1,0`               | `:55-86`, `:316-331`, `:454-461` |
+| `auth_user_otp_ttl_minutes`, `auth_user_otp_max_attempts`                                                                                                                                                         | number                | `required,numeric,min:1`        | `:87-102`                        |
+| `auth_user_otp_resend_cooldown_seconds`                                                                                                                                                                           | number                | `required,numeric,min:0`        | `:103-110`                       |
+| `auto_delete_notifications_days`                                                                                                                                                                                  | number                | `nullable,numeric,min:1`        | `:463-470`                       |
+| `default_theme`                                                                                                                                                                                                   | string                | `required,string,in:light,dark` | `:111-118`                       |
+| `logo`, `logo_light`                                                                                                                                                                                              | file                  | `nullable,image`                | `:120-135`                       |
+| `map_iframe`, `map_latitude`, `map_longitude`, `contact_phone_number`, `support_phone_number`, `contact_whatsapp_phone_number`, `facebook_link`, `instagram_link`, `twitter_link`, `linkedin_link`, `tiktok_link` | string                | `nullable,string`               | `:136-231`                       |
+| `contact_email`                                                                                                                                                                                                   | string                | `nullable,email`                | `:160-167`                       |
+| `google_maps_api_key`, `google_recaptcha_api_key`, `google_analytics_clint_id`                                                                                                                                    | string (credentials)  | `nullable,string`               | `:232-255`                       |
+| `mobile_app_client_google_store_link`, `mobile_app_client_apple_store_link`                                                                                                                                       | string                | `nullable,url`                  | `:260-275`                       |
+| `mobile_app_client_{android,ios}_version`, `…_minimum_version`, `…_test_version`                                                                                                                                  | string                | `nullable,string`               | `:276-347`                       |
+| `privacy_policy_{en,ar}`, `cancellation_policy_{en,ar}`, `terms_of_services_{en,ar}`                                                                                                                              | string (terms)        | `nullable,string`               | `:349-397`                       |
+| `privacy_policy_client_{en,ar}`, `cancellation_policy_client_{en,ar}`, `terms_of_services_client_{en,ar}`                                                                                                         | string (client_terms) | `nullable,string`               | `:402-449`                       |
 
 **Unregistered keys are rejected with 422**, one error per offending key, message
 `The config key ":key" is not registered.`
@@ -316,17 +337,17 @@ sending it as empty. A partial save is therefore safe.
 
 ### Tags (`StoreTagRequest.php:14-20`, `UpdateTagRequest.php:15-21`)
 
-| Field       | Create                                       | Update                                                     | Notes |
-| ----------- | --------------------------------------------- | ----------------------------------------------------------- | ----- |
+| Field       | Create                                          | Update                                                                            | Notes                                                                                                           |
+| ----------- | ----------------------------------------------- | --------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------- |
 | `name`      | required, string, `max:255`, `unique:tags,name` | required, string, `max:255`, `Rule::unique('tags','name')->ignore(request('id'))` | Global uniqueness, DB-enforced (`…create_tags_table.php:16`). See Constraint 9 for the `request('id')` subtlety |
-| `is_active` | **required**, `in:1,0`                        | **required**, `in:1,0`                                       | Not nullable — always submit an explicit `0`/`1` |
+| `is_active` | **required**, `in:1,0`                          | **required**, `in:1,0`                                                            | Not nullable — always submit an explicit `0`/`1`                                                                |
 
 ### Colors (`StoreColorRequest.php:17-33`, `UpdateColorRequest.php:18-33`)
 
-| Field            | Create / Update (identical)          | Notes |
-| ---------------- | ------------------------------------- | ----- |
-| `code`           | required, string, `max:255`           | **No hex/format rule and no uniqueness** — Constraint 10 |
-| `{locale}.title` | required, string, `max:255`, per supported locale (`en`, `ar`) | Note `title`, not `name` |
+| Field            | Create / Update (identical)                                    | Notes                                                    |
+| ---------------- | -------------------------------------------------------------- | -------------------------------------------------------- |
+| `code`           | required, string, `max:255`                                    | **No hex/format rule and no uniqueness** — Constraint 10 |
+| `{locale}.title` | required, string, `max:255`, per supported locale (`en`, `ar`) | Note `title`, not `name`                                 |
 
 All 422 bodies use `BaseFormRequest::failedValidation()`
 (`Modules/BaseModule/App/Http/Requests/BaseFormRequest.php:18-25`). Color errors arrive as dotted
@@ -340,7 +361,7 @@ locale keys (`en.title`, `ar.title`); config errors arrive keyed by **config key
 1. **Configs is a singleton settings document, not a CRUD collection.** One `GET` returns every
    key; one `PUT` patches an arbitrary subset; there is no create, no delete, no per-key route
    (`admin-api.php:24-29`). Model it as `SettingsApiService { getConfigs(): Observable<CoreConfigMap>;
-   saveConfigs(patch: Record<string, unknown>): Observable<void> }` — **do not** extend
+saveConfigs(patch: Record<string, unknown>): Observable<void> }` — **do not** extend
    `CrudApiService` (`frontend-implementation-plan.md:531-541`), which assumes `{id}` routes.
 2. **`PUT /configs` is a sparse patch and unknown keys hard-fail with 422.** Only keys present in
    the body are written (`CoreConfigRepository.php:57-84`), and any key not in the registry adds a
@@ -425,19 +446,12 @@ locale keys (`en.title`, `ar.title`); config errors arrive keyed by **config key
     `ColorResource` returns only `{ id, code, title, translations }`
     (`ColorResource.php:14-22`). There is no way to retire a color except deleting it, and no
     "created" column to sort or display. Do not design a color list around status chips or dates.
-12. **`GET /colors` and `GET /colors/list-dropdown` order by a column that does not exist.** Both go
-    through `BaseService::getAll()` → `CustomBaseRepository::getAll()` → `applySorting()` with a
-    null `sortBy`, which falls back to `applyDefaultSorting()` → `orderBy(colors.created_at)`
-    (`CustomBaseRepository.php:211-247`; `ColorController.php:84-103`). `colors` has no
-    `created_at`, so this raises a `QueryException`, which the controller catches and reports as a
-    **500 "Something went wrong"** (`BaseController.php:166-185`, `:312-319`;
-    `ColorController.php:100-102`). **Both color read-lists are expected to fail; `GET /colors/{id}`
-    is unaffected** (`getOneById()` applies no sorting, `CustomBaseRepository.php:60-66`).
-    Verify against a live backend as the very first integration step of this feature, and if
-    confirmed, raise it as a **blocking backend bug** — the fix is either timestamps on `colors` or
-    a `applyDefaultSorting()`/`indexSortableColumns()` override in `ColorController`. Do not attempt
-    a client-side workaround (there is no alternative endpoint), and do not ship a Colors screen
-    against a 500.
+12. **Color default sorting is backend-overridden to avoid the missing timestamp columns.** Color
+    still has no `created_at`/`updated_at`, but the current source tree overrides
+    `ColorRepository::applyDefaultSorting()` to sort by the primary key instead of the inherited
+    `created_at` fallback. The frontend therefore renders a swatch grid without timestamp columns
+    and does not send color `sortBy` params; live smoke should still confirm `GET /colors` and
+    `GET /colors/list-dropdown` once a reachable backend is available.
 13. **Filter whitelists.**
     - Tags: `search`, `isActive` (`TagController.php:54-57`), both implemented
       (`TagFilter.php:9-19`); `search` is a `LIKE` on `name`. `isActive` is passed through
@@ -456,9 +470,11 @@ locale keys (`en.title`, `ar.title`); config errors arrive keyed by **config key
     branch (`TagController.php:90-94`, `ColorController.php:95-99`) — `getAll()` always returns a
     `LengthAwarePaginator` (`BaseService.php:26-38`), so the response is **always** the paginated
     collection shape. Always pass an explicit `per_page` for pickers.
-15. **Tag/color sorting is whitelisted to `id`, `created_at`, `updated_at`** (neither controller
-    overrides `indexSortableColumns()`, `BaseController.php:77-80`). For colors, two of those three
-    columns do not exist (Constraint 11) — **never send `sortBy` on colors**.
+15. **Tag sorting is whitelisted to `id`, `created_at`, `updated_at`; colors should not expose
+    client-side sorting.** Neither controller overrides `indexSortableColumns()`
+    (`BaseController.php:77-80`). For colors, two of those inherited sort columns do not exist
+    (Constraint 11), so the frontend lets the backend default to primary-key ordering and never
+    sends color `sortBy`.
 16. **Every write is message-only.** Tags, colors and the config `PUT` return
     `{ message, statusCode, success }` with no `data` (`BaseController.php:211-248`,
     `CoreConfigController.php:62-68`). Treat `undefined` as success; refetch afterwards.
@@ -496,13 +512,13 @@ locale keys (`en.title`, `ar.title`); config errors arrive keyed by **config key
 
 ## Error Handling
 
-| Status | Where it occurs                                                                                   | Rendering                                                                                                              |
-| ------ | --------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------- |
-| `422`  | `PUT /configs` (per-key rule failure **or** unregistered key, Constraint 2); tag/color create/update | Configs: map errors by config key onto the generated control, and surface an unregistered-key error as a **developer-level** form-summary error (it means the client sent a stale key). Colors: dotted `en.title`/`ar.title` into the translatable group |
-| `404`  | tag/color `show`/`update`/`destroy` with an unknown id                                              | `handleNotFoundException` (`BaseController.php:321-336`) → not-found state, never a logout (`frontend-implementation-plan.md:420`). **Note** tags/colors do not override `notFoundMessage()`, so the copy is the generic `basemodule::app.not-found`, not a resource-specific string |
-| `403`  | permission denied (`configs.update` missing while `configs.show` granted is a real, expected state) | Render the settings form **read-only** rather than hiding it; `/forbidden` on route entry for `*.show`                  |
-| `500`  | **`GET /colors` and `GET /colors/list-dropdown` (Constraint 12)**; config save failure (Constraint 7); a delete blocked by a foreign key | Colors list: this is the expected failure mode until the backend bug is fixed — show an error state and do not silently retry-loop. Config save: error state that preserves form state |
-| `401`  | expired/invalid token                                                                               | One refresh + replay, else session clear (`frontend-implementation-plan.md:418`). **Does not apply** to the two terms endpoints (Constraint 5) |
+| Status | Where it occurs                                                                                                                          | Rendering                                                                                                                                                                                                                                                                            |
+| ------ | ---------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `422`  | `PUT /configs` (per-key rule failure **or** unregistered key, Constraint 2); tag/color create/update                                     | Configs: map errors by config key onto the generated control, and surface an unregistered-key error as a **developer-level** form-summary error (it means the client sent a stale key). Colors: dotted `en.title`/`ar.title` into the translatable group                             |
+| `404`  | tag/color `show`/`update`/`destroy` with an unknown id                                                                                   | `handleNotFoundException` (`BaseController.php:321-336`) → not-found state, never a logout (`frontend-implementation-plan.md:420`). **Note** tags/colors do not override `notFoundMessage()`, so the copy is the generic `basemodule::app.not-found`, not a resource-specific string |
+| `403`  | permission denied (`configs.update` missing while `configs.show` granted is a real, expected state)                                      | Render the settings form **read-only** rather than hiding it; `/forbidden` on route entry for `*.show`                                                                                                                                                                               |
+| `500`  | **`GET /colors` and `GET /colors/list-dropdown` (Constraint 12)**; config save failure (Constraint 7); a delete blocked by a foreign key | Colors list: this is the expected failure mode until the backend bug is fixed — show an error state and do not silently retry-loop. Config save: error state that preserves form state                                                                                               |
+| `401`  | expired/invalid token                                                                                                                    | One refresh + replay, else session clear (`frontend-implementation-plan.md:418`). **Does not apply** to the two terms endpoints (Constraint 5)                                                                                                                                       |
 
 Never happens here: 400 on a config save (dead branch, Constraint 7); a 429 (no throttles on these
 routes); a 413 (the only file keys are unreachable, Constraint 6); a cross-tenant 404.
@@ -511,15 +527,15 @@ routes); a 413 (the only file keys are unreachable, Constraint 6); a cross-tenan
 
 ## Screen States
 
-| Screen               | States                                                                                                                                                                                                                                          |
-| -------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Configs (settings)   | loading · error + retry · **read-only** (has `configs.show`, lacks `configs.update` — all controls disabled, save hidden) · ready: sections rendered from `section`, controls from `type`, validators from `validation` (Constraint 3) · dirty-tracking per key so the patch contains only changed keys (Constraint 2) · submitting · 422 per-key mapping · 500 preserving form state · unsaved-changes confirm · **file keys rendered read-only with a preview + note** (Constraint 6) |
-| Terms preview        | loading · ready: three HTML documents rendered sanitized (server content — never `innerHTML` raw, per the CSP posture at `frontend-implementation-plan.md:386-387`) · empty (`""`) documents render an explicit "not set" state, not a blank panel |
-| Tags list            | loading · error + retry · ready: table (`name`, active chip, `created_at`, actions) · filter bar (`search`, `isActive`) · empty (→ create when permitted) · out-of-range page recovery                                                            |
-| Tag form             | loading (edit) · not-found · ready: `name`, required active switch · submitting · 422 (`name` uniqueness is the common case) · unsaved-changes confirm                                                                                            |
-| Colors list          | loading · **error + retry (the expected state until Constraint 12 is fixed)** · ready: swatch grid (color chip from `code`, translated `title`, `code` text) · filter bar (`title`, `code` — **no generic search**, Constraint 13) · empty        |
-| Color form           | loading (edit) · not-found · ready: color picker bound to `code` (client-side hex enforcement, Constraint 10) + translatable `title` tabs · submitting · 422 dotted-locale mapping · unsaved-changes confirm                                       |
-| Delete (tag/color)   | `ConfirmDialog` (`frontend-implementation-plan.md:1380`) → submitting → success (refetch + dropdown-cache invalidation, Constraint 17) → 500 "may still be in use"                                                                                |
+| Screen             | States                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  |
+| ------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Configs (settings) | loading · error + retry · **read-only** (has `configs.show`, lacks `configs.update` — all controls disabled, save hidden) · ready: sections rendered from `section`, controls from `type`, validators from `validation` (Constraint 3) · dirty-tracking per key so the patch contains only changed keys (Constraint 2) · submitting · 422 per-key mapping · 500 preserving form state · unsaved-changes confirm · **file keys rendered read-only with a preview + note** (Constraint 6) |
+| Terms preview      | loading · ready: three HTML documents rendered sanitized (server content — never `innerHTML` raw, per the CSP posture at `frontend-implementation-plan.md:386-387`) · empty (`""`) documents render an explicit "not set" state, not a blank panel                                                                                                                                                                                                                                      |
+| Tags list          | loading · error + retry · ready: table (`name`, active chip, `created_at`, actions) · filter bar (`search`, `isActive`) · empty (→ create when permitted) · out-of-range page recovery                                                                                                                                                                                                                                                                                                  |
+| Tag form           | loading (edit) · not-found · ready: `name`, required active switch · submitting · 422 (`name` uniqueness is the common case) · unsaved-changes confirm                                                                                                                                                                                                                                                                                                                                  |
+| Colors list        | loading · error + retry · ready: swatch grid (color chip from `code`, translated `title`, `code` text) · filter bar (`title`, `code` — **no generic search**, Constraint 13) · empty                                                                                                                                                                                                                                                                                                  |
+| Color form         | loading (edit) · not-found · ready: color picker bound to `code` (client-side hex enforcement, Constraint 10) + translatable `title` tabs · submitting · 422 dotted-locale mapping · unsaved-changes confirm                                                                                                                                                                                                                                                                            |
+| Delete (tag/color) | `ConfirmDialog` (`frontend-implementation-plan.md:1380`) → submitting → success (refetch + dropdown-cache invalidation, Constraint 17) → 500 "may still be in use"                                                                                                                                                                                                                                                                                                                      |
 
 ---
 
@@ -568,6 +584,30 @@ blocks worth generalizing:
 
 No export button, no import dialog, no file uploader on this feature (Constraint 6).
 
+## Frontend Implementation Status
+
+- Routes are registered at `/configs`, `/tags`, and `/colors` under the authenticated dashboard
+  shell. Each route and Platform sidebar item is permission-gated with the generated keys from
+  `Modules/Core/config/acl.php`.
+- `CoreConfigApiService` is intentionally **not** a `CrudApiService`; it caches `GET /configs`,
+  normalizes values by registry `type`, strips file keys from patches, and invalidates config and
+  terms caches after every save.
+- `TagsApiService` and `ColorsApiService` extend the shared CRUD base but expose contract-specific
+  list/dropdown/write methods. Tag update bodies contain only `{ name, is_active }`; color list
+  and dropdown calls serialize `title`/`code` and never send `search` or `sortBy`.
+- Tags use the same Tagus-derived `entity-card`, `filter-bar`, `data-table`, `status-chip`,
+  confirm-dialog, form-submit, and detail primitives as the existing reference-data pages.
+- Colors use a swatch grid with `app-color-swatch`, not a plain table. The form binds
+  `translatable-input` to `title` and rejects non-hex codes client-side.
+- Configs render through reusable `app-settings-form`, which groups by backend `section`, derives
+  controls/validators from each registry entry, emits sparse dirty-key patches, and keeps file
+  entries read-only.
+- Live smoke limitation on 2026-08-30: `localhost:8000` refused connections, `localhost:80`
+  timed out, and the configured development host did not resolve from this environment. The
+  requested authenticated `GET /colors`/`GET /configs` smoke test therefore remains unverified
+  here; source review confirms the current backend defaults color list sorting to primary-key
+  ordering.
+
 ---
 
 ## Verification
@@ -584,9 +624,9 @@ No export button, no import dialog, no file uploader on this feature (Constraint
   (Constraint 14).
 - `colors-api.service.spec.ts`: paths/verbs against `admin-api.php:51-58`; the filter keys are
   `title`/`code` and **never** `search` (Constraint 13); `sortBy` is never sent (Constraint 15);
-  payload uses `{locale}.title` (not `.name`); **an integration check that `GET /colors` returns
-  200 — this is the guard against Constraint 12 and should be the first thing run against a live
-  backend.**
+  payload uses `{locale}.title` (not `.name`); source review confirms the current backend's
+  `ColorRepository` sorts lists by primary key, while live `GET /colors` smoke still needs a
+  reachable backend.
 - Component specs: settings form renders read-only under `configs.show` without `configs.update`;
   a boolean key whose value arrives as the string `"0"` renders as off (Constraint 4); the
   unsaved-changes guard fires on a single dirty key; the color form rejects a non-hex `code` before
@@ -596,9 +636,9 @@ No export button, no import dialog, no file uploader on this feature (Constraint
 
 ## Known Limitations and Open Questions
 
-- **BLOCKING (colors): `GET /colors` and `GET /colors/list-dropdown` order by a non-existent
-  `created_at` column and are expected to 500** (Constraint 12). Confirm against a live backend and
-  raise as a backend bug before the Colors screen is scheduled. There is no client-side workaround.
+- **Live color list smoke is still pending** (Constraint 12). Source review confirms the current
+  backend has the `ColorRepository::applyDefaultSorting()` primary-key override, but a reachable
+  backend should still verify `GET /colors` and `GET /colors/list-dropdown` before release.
 - **File-typed configs (`logo`, `logo_light`) appear editable in the registry but are not reachable
   through `PUT /configs`** (Constraint 6). Needs a backend route change (method-spoofed `POST`) or a
   presigned-upload path before the platform logo can be changed from this dashboard. Until then the

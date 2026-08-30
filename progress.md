@@ -3,6 +3,7 @@
 ## Session: 2026-08-22 — tenant-branch full address contract
 
 ### Phase 18: Branch address read/write realignment
+
 - **Status:** complete
 - Actions taken:
   - Continued with the planning-with-files skill and restored the existing plan, findings, progress, and scoped worktree state.
@@ -21,6 +22,7 @@
 ## Session: 2026-08-22 — tenant-admin address label removal
 
 ### Phase 17: Frontend contract and UI alignment
+
 - **Status:** complete
 - Actions taken:
   - Loaded the planning-with-files skill and restored the existing planning context.
@@ -42,6 +44,7 @@
 ## Session: 2026-08-22 — tenant hours/owners prefill
 
 ### Phase 15: Tenant hours/owners read-path correction
+
 - **Status:** complete
 - Actions taken:
   - Loaded the planning skill and re-read `AGENTS.md` and `CLAUDE.md`.
@@ -65,10 +68,10 @@
   - `documentation/frontend-implementation-plan.md`
   - `specs/004-tenancy-completion/**/*.md` relevant to D-003/B-003
 
-
 ## Session: 2026-08-22 — current-backend tenant-admin / tenant-role realignment
 
 ### Phase 14: contract drift, dropdowns, lifecycle, and detail data
+
 - **Status:** complete
 - Actions taken:
   - Loaded the `planning-with-files` skill and recovered the existing Phase 1–13 context.
@@ -105,6 +108,7 @@
 ## Session: 2026-08-22 — shared detail-page primitives
 
 ### Phase 13: shared primitives and six-page migration
+
 - **Status:** in progress
 - Actions taken:
   - Loaded the `planning-with-files` skill and recovered the existing planning context.
@@ -136,10 +140,10 @@
   - `npx ng test` — 108 test files / 676 tests passed; the terminal printed four known jsdom `Not implemented: navigation to another Document` notices after the green summary.
 - **Status:** complete; no commit created.
 
-
 ## Session: 2026-08-22 — prompt.md follow-up
 
 ### Phase 7: Follow-up requirements and implementation audit
+
 - **Status:** complete
 - Actions taken:
   - Read `prompt.md` and identified the required navigation, tenant-detail parity, live-contract validation, and cleanup work.
@@ -149,6 +153,7 @@
   - Audited the global lists, stripped-down tabs, forms, navigation, models, i18n, and tests; selected reusable list components with fixed tenant inputs as the implementation shape.
 
 ### Phase 8: Navigation and reusable tenant-scoped lists
+
 - **Status:** complete
 - Actions taken:
   - Removed the Tenant Administration sidebar group and moved Tenant Admins under Tenancy; kept role routes but removed role navigation.
@@ -169,6 +174,7 @@
   - `progress.md`
 
 ### Phases 9–11: parity, contract retest, and final validation
+
 - **Status:** complete, with authenticated live payload exercise externally constrained
 - Actions taken:
   - Canonical global Branches/Admins/Roles lists now power the tenant-detail tabs with fixed tenant inputs, so columns, filters, sorting, paging, states, row actions, and create actions cannot drift.
@@ -190,6 +196,7 @@
 ## Session: 2026-08-21
 
 ### Phase 1: Requirements and repository audit
+
 - **Status:** complete
 - **Started:** 2026-08-21
 - Actions taken:
@@ -208,6 +215,7 @@
   - `progress.md`
 
 ### Phase 2: Setup and foundational services
+
 - **Status:** complete
 - Actions taken:
   - Completed T001–T008: domain models, opaque tenant permission catalogue types, permission constants, filters, payloads, and avatar limits.
@@ -223,29 +231,32 @@
   - `src/app/shared/validators/tenant.validators.ts`
 
 ## Test Results
-| Test | Input | Expected | Actual | Status |
-|------|-------|----------|--------|--------|
-| Feature checklist | `requirements.md` | 0 unchecked | 16 checked, 0 unchecked | PASS |
-| Phase 1 type-check | `npx tsc -p tsconfig.app.json --noEmit` | Exit 0 | Exit 0 | PASS |
-| Tenant lookup | `npx ng test --filter TenantLookup` | Pass | 3 passed | PASS |
-| Tenant roles service | `npx ng test --filter TenantRolesApiService` | Pass | 7 passed | PASS |
-| Tenant permissions service | `npx ng test --filter TenantPermissionsApiService` | Pass | 3 passed | PASS |
-| Tenant admins service | `npx ng test --filter TenantAdminsApiService` | Pass | 9 passed | PASS |
-| Locale key parity | Node JSON/key audit | Same keys | 827 / 827, no differences | PASS |
-| Phase 2 type-check | `npx tsc -p tsconfig.app.json --noEmit` | Exit 0 | Exit 0 | PASS |
+
+| Test                       | Input                                              | Expected    | Actual                    | Status |
+| -------------------------- | -------------------------------------------------- | ----------- | ------------------------- | ------ |
+| Feature checklist          | `requirements.md`                                  | 0 unchecked | 16 checked, 0 unchecked   | PASS   |
+| Phase 1 type-check         | `npx tsc -p tsconfig.app.json --noEmit`            | Exit 0      | Exit 0                    | PASS   |
+| Tenant lookup              | `npx ng test --filter TenantLookup`                | Pass        | 3 passed                  | PASS   |
+| Tenant roles service       | `npx ng test --filter TenantRolesApiService`       | Pass        | 7 passed                  | PASS   |
+| Tenant permissions service | `npx ng test --filter TenantPermissionsApiService` | Pass        | 3 passed                  | PASS   |
+| Tenant admins service      | `npx ng test --filter TenantAdminsApiService`      | Pass        | 9 passed                  | PASS   |
+| Locale key parity          | Node JSON/key audit                                | Same keys   | 827 / 827, no differences | PASS   |
+| Phase 2 type-check         | `npx tsc -p tsconfig.app.json --noEmit`            | Exit 0      | Exit 0                    | PASS   |
 
 ## Error Log
-| Timestamp | Error | Attempt | Resolution |
-|-----------|-------|---------|------------|
-| 2026-08-21 | WSL bash unavailable | 1 | Switched to `C:\\Program Files\\Git\\bin\\bash.exe` |
-| 2026-08-21 | Feature prerequisite resolved 004 | 1 | Used `SPECIFY_FEATURE_DIRECTORY` for 005 |
-| 2026-08-21 | `Laravel-Multitenancy-Ecommerce-Single-DB/` missing | 1 | Copied the available sibling source into the required ignored in-repo path, excluding dependency/runtime directories |
-| 2026-08-21 | Initial `tenant-lookup` filter skipped the suite | 1 | Used the suite name `TenantLookup` |
-| 2026-08-21 | Locale audit command was expanded by PowerShell | 1 | Removed the JavaScript template literal from the command |
-| 2026-08-22 | Tenant-admin Vitest worker exited unexpectedly | 1 | Replaced large avatar buffers with File-shaped boundary fixtures |
-| 2026-08-22 | Angular CLI ignored the first of two repeated `--filter` options | 2 | Ran the omitted route and tenant-detail suites separately |
+
+| Timestamp  | Error                                                            | Attempt | Resolution                                                                                                           |
+| ---------- | ---------------------------------------------------------------- | ------- | -------------------------------------------------------------------------------------------------------------------- |
+| 2026-08-21 | WSL bash unavailable                                             | 1       | Switched to `C:\\Program Files\\Git\\bin\\bash.exe`                                                                  |
+| 2026-08-21 | Feature prerequisite resolved 004                                | 1       | Used `SPECIFY_FEATURE_DIRECTORY` for 005                                                                             |
+| 2026-08-21 | `Laravel-Multitenancy-Ecommerce-Single-DB/` missing              | 1       | Copied the available sibling source into the required ignored in-repo path, excluding dependency/runtime directories |
+| 2026-08-21 | Initial `tenant-lookup` filter skipped the suite                 | 1       | Used the suite name `TenantLookup`                                                                                   |
+| 2026-08-21 | Locale audit command was expanded by PowerShell                  | 1       | Removed the JavaScript template literal from the command                                                             |
+| 2026-08-22 | Tenant-admin Vitest worker exited unexpectedly                   | 1       | Replaced large avatar buffers with File-shaped boundary fixtures                                                     |
+| 2026-08-22 | Angular CLI ignored the first of two repeated `--filter` options | 2       | Ran the omitted route and tenant-detail suites separately                                                            |
 
 ### Phases 3–5: Tenant roles, tenant administrators, lifecycle, and tenant tab
+
 - **Status:** complete
 - Completed T020–T048 with Tagus-derived responsive list/form/detail compositions.
 - Added required tenant-scoped role behavior, opaque tenant permissions, full admin detail, lifecycle confirmations, permission gates, and the lazy tenant Admins tab.
@@ -253,19 +264,22 @@
 - Contract audit found C-009/T039 cannot pass: the backend gates both role-entity lists with `tenant-roles.show`; F005-OPEN-19 records the required backend/product decision.
 
 ### Phase 6: polish and final validation
+
 - **Status:** complete except for the verified F005-OPEN-19 contract blocker and live seeded-account quickstart.
 - Static audits T049–T060 pass; the visual-equivalent note is recorded.
 - Required gates pass: 101 test files / 651 tests, production build (existing initial-bundle warning only), and 131 generated files match the backend.
 - T039, T040's T039 exit condition, and T062 remain open; quickstart section 6 cannot pass against the current backend.
 
 ## 5-Question Reboot Check
-| Question | Answer |
-|----------|--------|
-| Where am I? | Phase 6 polish and final validation |
-| Where am I going? | Static audits, docs, visual verification notes, full tests/build/type generation check, quickstart |
-| What's the goal? | Complete and validate all in-scope feature 005 tasks |
-| What have I learned? | See `findings.md` |
-| What have I done? | Completed implementation tasks T001–T048 with focused and feature-004 regression tests |
+
+| Question             | Answer                                                                                             |
+| -------------------- | -------------------------------------------------------------------------------------------------- |
+| Where am I?          | Phase 6 polish and final validation                                                                |
+| Where am I going?    | Static audits, docs, visual verification notes, full tests/build/type generation check, quickstart |
+| What's the goal?     | Complete and validate all in-scope feature 005 tasks                                               |
+| What have I learned? | See `findings.md`                                                                                  |
+| What have I done?    | Completed implementation tasks T001–T048 with focused and feature-004 regression tests             |
+
 # 2026-08-22 — Tenant-detail tab-state follow-up
 
 - Began the requested D1–D4 fix without committing and with the existing dirty feature-005 worktree preserved.
@@ -280,8 +294,36 @@
 - Required gates pass: TenantDetail 2 files / 21 tests; TenantAdminList 1 / 7; TenantBranchList 1 / 24; TenantRoleList 1 / 6; full suite 104 / 661.
 - Locale parity command reported 828 English keys, 828 Arabic keys, zero English-only keys, and zero Arabic-only keys. Scoped `git diff --check` and `X-Tenant-ID` audit also pass.
 - Phase 12 is complete. No commit was created.
+
 # 2026-08-22 — Shared date/time fields and trading-hours UX
 
 - Began Phase 16 without committing and with the existing dirty feature worktree preserved.
 - Read the complete planning skill instructions and binding `AGENTS.md` / `CLAUDE.md` guides.
 - Restored the existing planning files and added the new implementation/verification phase.
+
+# 2026-08-30 — Core admin API integration
+
+- Began Phase 19 for Core configs, tags, and colors using the `planning-with-files` skill.
+- Read the pasted Core prompt, the master frontend implementation plan, and `CLAUDE.md`; confirmed the backend-only contract, Tagus-only UI rule, no direct component `HttpClient`, and no build/dev-server unless explicitly asked.
+- Existing planning files were preserved and extended; initial worktree status produced no changes to report.
+- The frontend-relative backend checkout path named by repository guidance is absent; Phase 19 uses the available sibling workspace backend root and records the mismatch as an environment issue rather than inventing any contract.
+- Implemented Core routes, sidebar entries, permission wiring, i18n, CRUD services, lookup services, tag/color list/form/detail screens, color swatches, and the reusable singleton settings form.
+- Verification completed:
+  - `node node_modules/typescript/bin/tsc -p tsconfig.app.json --noEmit` passed.
+  - `node node_modules/typescript/bin/tsc -p tsconfig.spec.json --noEmit` passed.
+  - `node node_modules/@angular/cli/bin/ng.js test --filter "CoreConfigApiService|TagsApiService|ColorsApiService|SettingsFormComponent|ColorFormComponent"` passed: 5 files, 13 tests.
+  - Locale catalogue parity passed with 2220 English keys and 2220 Arabic keys.
+  - `git diff --check` passed with line-ending warnings only.
+- Live smoke could not be completed: `localhost:8000` refused connections, `localhost:80` timed out, and the configured development host did not resolve.
+- Generated-type drift could not be closed in this environment. The required frontend-relative backend path was initially missing; after copying the sibling backend into that ignored path, `npm run gen:types:check` reported drift against the existing committed generated files. A trial regeneration was reverted so generated enum and permission files remain at their pre-task state.
+- **Status:** complete with environment caveats; no build, dev server, backend edit, Tagus edit, generated-code edit, or commit was performed.
+
+## 2026-08-30 — Core audit and test follow-up
+
+- Re-ran static gates:
+  - `node node_modules/typescript/bin/tsc -p tsconfig.app.json --noEmit` passed.
+  - `node node_modules/typescript/bin/tsc -p tsconfig.spec.json --noEmit` passed.
+  - Locale catalogue parity passed with 2220 English keys and 2220 Arabic keys.
+  - `git diff --check` passed with line-ending warnings only.
+- Ran full `node node_modules/@angular/cli/bin/ng.js test`; it failed outside Core with two assertion failures: untranslated Arabic `geo.country.form.placeholders.timezone`, and `GeoListComponent` country columns now include `timezone` while the spec still expects the older column list. The same run also surfaced unrelated DNS errors from suites that attempted real dropdown network calls against the unresolved configured development host.
+- Rechecked Core backend requests/resources/filters against Angular models/services/forms. Tags, colors, config registry updates, dropdown pagination, permission keys, and no-color-sort behavior match the current backend source. Updated `documentation/features/core-config.md` because `ColorRepository::applyDefaultSorting()` now removes the old color `created_at` default-sort risk in this source tree.

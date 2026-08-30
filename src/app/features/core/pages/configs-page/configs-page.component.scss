@@ -1,0 +1,13 @@
+.configs-page__notice,
+.configs-page__summary {
+  margin: 0;
+  line-height: 1.6;
+}
+
+.configs-page__notice {
+  color: var(--paragraphColor);
+}
+
+.configs-page__summary {
+  color: var(--dangerColor);
+}

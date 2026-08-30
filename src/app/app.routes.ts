@@ -4,6 +4,11 @@ import { authGuard } from '@core/guards/auth.guard';
 import { devToolsGuard } from '@core/guards/dev-tools.guard';
 import { permissionGuard } from '@core/guards/permission.guard';
 import { ADMIN_PERMISSIONS } from '@features/admins/admins.permissions';
+import {
+  COLOR_PERMISSIONS,
+  CONFIG_PERMISSIONS,
+  TAG_PERMISSIONS,
+} from '@features/core/core.permissions';
 import { CURRENCY_PERMISSIONS } from '@features/currencies/currencies.permissions';
 import { FAQ_CATEGORY_PERMISSIONS } from '@features/faqs/faq-categories.permissions';
 import { FAQ_PERMISSIONS } from '@features/faqs/faqs.permissions';
@@ -120,6 +125,39 @@ export const routes: Routes = [
           permission: CURRENCY_PERMISSIONS.show,
           title: 'currencies.title',
           breadcrumb: 'currencies.title',
+        },
+      },
+      {
+        path: 'configs',
+        canMatch: [permissionGuard],
+        loadChildren: () =>
+          import('@features/core/core.routes').then((module) => module.configsRoutes),
+        data: {
+          permission: CONFIG_PERMISSIONS.show,
+          title: 'configs.title',
+          breadcrumb: 'configs.title',
+        },
+      },
+      {
+        path: 'tags',
+        canMatch: [permissionGuard],
+        loadChildren: () =>
+          import('@features/core/core.routes').then((module) => module.tagsRoutes),
+        data: {
+          permission: TAG_PERMISSIONS.show,
+          title: 'tags.title',
+          breadcrumb: 'tags.title',
+        },
+      },
+      {
+        path: 'colors',
+        canMatch: [permissionGuard],
+        loadChildren: () =>
+          import('@features/core/core.routes').then((module) => module.colorsRoutes),
+        data: {
+          permission: COLOR_PERMISSIONS.show,
+          title: 'colors.title',
+          breadcrumb: 'colors.title',
         },
       },
       {

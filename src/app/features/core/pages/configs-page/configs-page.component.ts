@@ -1,0 +1,160 @@
+import {
+  ChangeDetectionStrategy,
+  Component,
+  DestroyRef,
+  computed,
+  inject,
+  signal,
+  viewChild,
+} from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { MatCardModule } from '@angular/material/card';
+import { TranslatePipe } from '@ngx-translate/core';
+
+import { PermissionService } from '@core/authorization/permission.service';
+import { SessionStore } from '@core/auth/session.store';
+import { CanLeaveWithUnsavedChanges } from '@core/guards/unsaved-changes.guard';
+import { I18nService } from '@core/i18n/i18n.service';
+import { translatedComputed } from '@core/i18n/translated-computed';
+import { ApiError } from '@core/models/api-error.model';
+import { ToastService } from '@core/notifications/toast.service';
+import { ErrorStateComponent } from '@shared/components/error-state/error-state.component';
+import { LoadingBlockComponent } from '@shared/components/loading-block/loading-block.component';
+import {
+  SettingsFormComponent,
+  SettingsFormEntry,
+} from '@shared/components/settings-form/settings-form.component';
+import { PageStatus } from '@shared/utils/page-status';
+import { CONFIG_PERMISSIONS } from '../../core.permissions';
+import {
+  CONFIG_SECTION_ORDER,
+  CoreConfigEntry,
+  CoreConfigMap,
+} from '../../models/core-config.models';
+import { CoreConfigApiService } from '../../services/core-config-api.service';
+
+@Component({
+  selector: 'app-configs-page',
+  standalone: true,
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  imports: [
+    TranslatePipe,
+    MatCardModule,
+    ErrorStateComponent,
+    LoadingBlockComponent,
+    SettingsFormComponent,
+  ],
+  templateUrl: './configs-page.component.html',
+  styleUrl: './configs-page.component.scss',
+})
+export class ConfigsPageComponent implements CanLeaveWithUnsavedChanges {
+  private readonly api = inject(CoreConfigApiService);
+  private readonly permissions = inject(PermissionService);
+  private readonly session = inject(SessionStore);
+  private readonly toast = inject(ToastService);
+  private readonly i18n = inject(I18nService);
+  private readonly destroyRef = inject(DestroyRef);
+  private readonly settingsForm = viewChild(SettingsFormComponent);
+
+  readonly permissionsMap = CONFIG_PERMISSIONS;
+  readonly status = signal<PageStatus>('loading');
+  readonly loadError = signal('errors.generic');
+  readonly formError = signal<string | null>(null);
+  readonly submitting = signal(false);
+  readonly dirty = signal(false);
+  readonly configs = signal<CoreConfigMap>({});
+  readonly readOnly = computed(
+    () => !this.permissions.has(this.session.admin()?.role, CONFIG_PERMISSIONS.update),
+  );
+
+  readonly entries = computed<readonly SettingsFormEntry[]>(() =>
+    Object.values(this.configs()).sort(compareConfigs),
+  );
+
+  readonly sectionLabels = translatedComputed(() =>
+    Object.fromEntries(
+      CONFIG_SECTION_ORDER.map((section) => [
+        section,
+        this.i18n.instant(`configs.sections.${section}`),
+      ]),
+    ),
+  );
+
+  readonly labels = translatedComputed(() =>
+    Object.fromEntries(
+      this.entries().map((entry) => [
+        entry.key,
+        this.i18n.instant(`configs.keys.${entry.key}`) || entry.display_name,
+      ]),
+    ),
+  );
+
+  constructor() {
+    this.reload();
+  }
+
+  hasUnsavedChanges(): boolean {
+    return this.dirty() && !this.submitting();
+  }
+
+  reload(): void {
+    this.status.set('loading');
+    this.formError.set(null);
+    this.api
+      .getConfigs()
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: (configs) => {
+          this.configs.set(configs ?? {});
+          this.status.set('ready');
+        },
+        error: (error: ApiError) => {
+          this.loadError.set(error.message || 'errors.generic');
+          this.status.set('error');
+        },
+      });
+  }
+
+  save(patch: Record<string, unknown>): void {
+    if (this.readOnly() || Object.keys(patch).length === 0 || this.submitting()) {
+      return;
+    }
+
+    this.submitting.set(true);
+    this.formError.set(null);
+    this.api
+      .saveConfigs(patch)
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: () => {
+          this.submitting.set(false);
+          this.toast.success('configs.form.updated');
+          this.dirty.set(false);
+          this.reload();
+        },
+        error: (error: ApiError) => {
+          this.submitting.set(false);
+          if (error.statusCode === 422 && error.errors) {
+            this.formError.set(
+              this.settingsForm()?.applyValidationErrors(
+                error.errors as Record<string, string[]>,
+              ) ?? null,
+            );
+            return;
+          }
+          this.formError.set(
+            error.statusCode >= 500 ? 'errors.server' : error.message || 'errors.generic',
+          );
+        },
+      });
+  }
+}
+
+function compareConfigs(left: CoreConfigEntry, right: CoreConfigEntry): number {
+  const leftSection = CONFIG_SECTION_ORDER.indexOf(left.section);
+  const rightSection = CONFIG_SECTION_ORDER.indexOf(right.section);
+  const sectionCompare =
+    (leftSection === -1 ? Number.MAX_SAFE_INTEGER : leftSection) -
+    (rightSection === -1 ? Number.MAX_SAFE_INTEGER : rightSection);
+  return sectionCompare || left.key.localeCompare(right.key);
+}

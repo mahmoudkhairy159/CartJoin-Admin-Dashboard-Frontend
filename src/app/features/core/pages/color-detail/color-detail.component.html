@@ -1,0 +1,82 @@
+<app-detail-page
+  [status]="status()"
+  [refreshing]="refreshing()"
+  [loadingLabel]="'colors.detail.loading' | translate"
+  [notFoundTitle]="'colors.detail.notFound.title' | translate"
+  [notFoundDescription]="'colors.detail.notFound.description' | translate"
+  [notFoundActionLabel]="'colors.actions.backToList' | translate"
+  [errorTitle]="'colors.detail.error.title' | translate"
+  [errorMessage]="errorMessage() | translate"
+  [retryLabel]="'actions.retry' | translate"
+  (retry)="reload()"
+  (notFoundAction)="backToList()"
+>
+  @if (record(); as current) {
+    <app-detail-header
+      detailPageHeader
+      [title]="current.title"
+      [subtitle]="current.code"
+      icon="ri-palette-line"
+    >
+      <ng-container detailHeaderChips>
+        <app-color-swatch [code]="current.code" />
+      </ng-container>
+      <ng-container detailHeaderActions>
+        <app-action-button
+          *appHasPermission="permissions.update"
+          variant="secondary"
+          icon="ri-pencil-line"
+          [routerLink]="editLink(current)"
+        >
+          {{ 'colors.actions.edit' | translate }}
+        </app-action-button>
+        <app-action-button
+          *appHasPermission="permissions.destroy"
+          variant="danger"
+          icon="ri-delete-bin-line"
+          (clicked)="confirmDelete(current)"
+        >
+          {{ 'colors.actions.delete' | translate }}
+        </app-action-button>
+      </ng-container>
+    </app-detail-header>
+
+    <div class="color-detail__grid">
+      <app-info-card [title]="'colors.detail.identity' | translate">
+        <ng-container infoCardRow>
+          <div>
+            <dt class="fw-semibold">{{ 'table.columns.id' | translate }}</dt>
+            <dd class="gray-color">
+              <bdi dir="ltr">{{ current.id }}</bdi>
+            </dd>
+          </div>
+          <div>
+            <dt class="fw-semibold">{{ 'colors.columns.code' | translate }}</dt>
+            <dd class="gray-color"><app-color-swatch [code]="current.code" /></dd>
+          </div>
+          <div>
+            <dt class="fw-semibold">{{ 'colors.columns.title' | translate }}</dt>
+            <dd class="gray-color">
+              <bdi dir="auto">{{ current.title }}</bdi>
+            </dd>
+          </div>
+        </ng-container>
+      </app-info-card>
+
+      <app-info-card [title]="'colors.detail.translations' | translate">
+        <ng-container infoCardRow>
+          @for (entry of translations(); track entry.locale) {
+            <div>
+              <dt class="fw-semibold">{{ localeLabel(entry.locale) }}</dt>
+              <dd class="gray-color">
+                <bdi [attr.dir]="entry.locale === 'ar' ? 'rtl' : 'ltr'">
+                  {{ entry.title ?? ('colors.emptyValue' | translate) }}
+                </bdi>
+              </dd>
+            </div>
+          }
+        </ng-container>
+      </app-info-card>
+    </div>
+  }
+</app-detail-page>

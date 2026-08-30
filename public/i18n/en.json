@@ -153,6 +153,9 @@
     "faqCategories": "FAQ Categories",
     "configurations": "Configurations",
     "currencies": "Currencies",
+    "configs": "Platform configs",
+    "tags": "Tags",
+    "colors": "Colors",
     "taxes": "Taxes",
     "users": "Users",
     "marketplace": "Marketplace",
@@ -3066,6 +3069,263 @@
         "CUSTOM": "Custom"
       },
       "unnamedHint": "Vendor roles have no name; they are identified by id and access level."
+    }
+  },
+  "settingsForm": {
+    "actions": {
+      "reset": "Reset changes",
+      "save": "Save changes",
+      "saving": "Saving..."
+    },
+    "boolean": {
+      "disabled": "Disabled",
+      "enabled": "Enabled"
+    },
+    "file": {
+      "empty": "No file set",
+      "readOnly": "File settings are read-only until the API exposes an upload flow."
+    }
+  },
+  "configs": {
+    "title": "Platform configs",
+    "form": {
+      "loading": "Loading platform configs...",
+      "updated": "Platform configs updated.",
+      "readOnly": "You can view these settings, but you do not have permission to change them.",
+      "error": {
+        "title": "Unable to load platform configs"
+      }
+    },
+    "sections": {
+      "general": "General",
+      "contacts": "Contacts",
+      "mobile": "Mobile",
+      "client_mobile": "Client mobile app",
+      "credentials": "Credentials",
+      "terms": "Tenant terms",
+      "client_terms": "Client terms"
+    },
+    "keys": {
+      "title_en": "Title (English)",
+      "title_ar": "Title (Arabic)",
+      "slogan_en": "Slogan (English)",
+      "slogan_ar": "Slogan (Arabic)",
+      "summary_en": "Summary (English)",
+      "summary_ar": "Summary (Arabic)",
+      "maintenance_mode": "Maintenance mode",
+      "auth_user_phone_login_enabled": "User phone login",
+      "auth_user_dual_login_enabled": "User dual login",
+      "auth_user_sms_otp_enabled": "User SMS OTP",
+      "auth_user_otp_ttl_minutes": "User OTP TTL (minutes)",
+      "auth_user_otp_max_attempts": "User OTP max attempts",
+      "auth_user_otp_resend_cooldown_seconds": "User OTP resend cooldown (seconds)",
+      "default_theme": "Platform default theme",
+      "logo": "Logo",
+      "logo_light": "Light logo",
+      "map_latitude": "Map latitude",
+      "map_longitude": "Map longitude",
+      "contact_email": "Contact email",
+      "contact_phone_number": "Contact phone number",
+      "support_phone_number": "Support phone number",
+      "contact_whatsapp_phone_number": "Contact WhatsApp number",
+      "facebook_link": "Facebook link",
+      "instagram_link": "Instagram link",
+      "twitter_link": "Twitter link",
+      "linkedin_link": "LinkedIn link",
+      "tiktok_link": "TikTok link",
+      "mobile_app_client_google_store_link": "Client Google Play link",
+      "mobile_app_client_apple_store_link": "Client App Store link",
+      "mobile_app_client_android_version": "Client Android version",
+      "mobile_app_client_ios_version": "Client iOS version",
+      "mobile_app_client_android_minimum_version": "Client Android minimum version",
+      "mobile_app_client_ios_minimum_version": "Client iOS minimum version",
+      "mobile_app_client_guest_mode": "Client guest mode",
+      "privacy_policy_en": "Privacy policy (English)",
+      "privacy_policy_ar": "Privacy policy (Arabic)",
+      "cancellation_policy_en": "Cancellation policy (English)",
+      "cancellation_policy_ar": "Cancellation policy (Arabic)",
+      "terms_of_services_en": "Terms of service (English)",
+      "terms_of_services_ar": "Terms of service (Arabic)",
+      "privacy_policy_client_en": "Client privacy policy (English)",
+      "privacy_policy_client_ar": "Client privacy policy (Arabic)",
+      "cancellation_policy_client_en": "Client cancellation policy (English)",
+      "cancellation_policy_client_ar": "Client cancellation policy (Arabic)",
+      "terms_of_services_client_en": "Client terms of service (English)",
+      "terms_of_services_client_ar": "Client terms of service (Arabic)",
+      "auto_delete_notifications": "Notification pruning",
+      "auto_delete_notifications_days": "Notification pruning after (days)"
+    }
+  },
+  "tags": {
+    "title": "Tags",
+    "actions": {
+      "backToList": "Back to tags",
+      "create": "Create tag",
+      "delete": "Delete",
+      "edit": "Edit",
+      "save": "Save tag",
+      "update": "Save changes",
+      "view": "View"
+    },
+    "columns": {
+      "actions": "Actions",
+      "createdAt": "Created at",
+      "name": "Name",
+      "status": "Status",
+      "updatedAt": "Updated at"
+    },
+    "delete": {
+      "inUse": "This tag could not be deleted. It may still be referenced by existing records.",
+      "prompt": "{{name}} will be permanently deleted if the platform allows it.",
+      "success": "Tag deleted.",
+      "title": "Delete tag?"
+    },
+    "detail": {
+      "error": {
+        "title": "Unable to load tag"
+      },
+      "identity": "Tag details",
+      "loading": "Loading tag...",
+      "notFound": {
+        "description": "This tag no longer exists or the address is incorrect.",
+        "title": "Tag not found"
+      },
+      "title": "Tag details"
+    },
+    "filters": {
+      "searchHint": "Search matches the tag name.",
+      "status": "Status"
+    },
+    "form": {
+      "created": "Tag created.",
+      "createTitle": "Create tag",
+      "editTitle": "Edit tag",
+      "error": {
+        "title": "Unable to load tag form"
+      },
+      "fields": {
+        "name": "Name",
+        "status": "Status"
+      },
+      "loading": "Loading tag form...",
+      "submitting": "Saving...",
+      "updated": "Tag updated."
+    },
+    "list": {
+      "actionsFor": "Actions for {{name}}",
+      "empty": {
+        "description": "Create reusable labels for catalog and merchandising workflows.",
+        "title": "No tags yet"
+      },
+      "error": {
+        "title": "Unable to load tags"
+      },
+      "filteredEmpty": {
+        "action": "Clear filters",
+        "description": "No tag matches the current filters.",
+        "title": "No matching tags"
+      },
+      "loading": "Loading tags...",
+      "title": "Tags"
+    },
+    "sort": {
+      "ascending": "Ascending",
+      "descending": "Descending",
+      "direction": "Direction",
+      "field": "Sort by",
+      "none": "Default",
+      "options": {
+        "createdAt": "Created at",
+        "id": "ID",
+        "updatedAt": "Updated at"
+      }
+    },
+    "status": {
+      "active": "Active",
+      "inactive": "Inactive"
+    }
+  },
+  "colors": {
+    "title": "Colors",
+    "actions": {
+      "backToList": "Back to colors",
+      "create": "Create color",
+      "delete": "Delete",
+      "edit": "Edit",
+      "save": "Save color",
+      "update": "Save changes"
+    },
+    "columns": {
+      "code": "Code",
+      "title": "Title"
+    },
+    "delete": {
+      "inUse": "This color could not be deleted. It may still be referenced by existing records.",
+      "prompt": "{{title}} ({{code}}) will be permanently deleted if the platform allows it.",
+      "success": "Color deleted.",
+      "title": "Delete color?"
+    },
+    "detail": {
+      "error": {
+        "title": "Unable to load color"
+      },
+      "identity": "Color details",
+      "loading": "Loading color...",
+      "notFound": {
+        "description": "This color no longer exists or the address is incorrect.",
+        "title": "Color not found"
+      },
+      "title": "Color details",
+      "translations": "Titles by language"
+    },
+    "emptyValue": "-",
+    "filters": {
+      "code": "Code",
+      "codePlaceholder": "#FF5733",
+      "searchHint": "The main search is sent to the title filter; code has its own filter.",
+      "title": "Title",
+      "titlePlaceholder": "Sunset orange",
+      "titleSearch": "Search title"
+    },
+    "form": {
+      "created": "Color created.",
+      "createTitle": "Create color",
+      "editTitle": "Edit color",
+      "error": {
+        "title": "Unable to load color form"
+      },
+      "fields": {
+        "code": "Hex code",
+        "title": "Title"
+      },
+      "hints": {
+        "code": "Use a 3 or 6 digit hex value, such as #FF5733."
+      },
+      "loading": "Loading color form...",
+      "locales": {
+        "ar": "Arabic",
+        "en": "English"
+      },
+      "preview": "Preview",
+      "submitting": "Saving...",
+      "updated": "Color updated."
+    },
+    "list": {
+      "empty": {
+        "description": "Create color swatches for catalog options and variants.",
+        "title": "No colors yet"
+      },
+      "error": {
+        "title": "Unable to load colors"
+      },
+      "filteredEmpty": {
+        "action": "Clear filters",
+        "description": "No color matches the current filters.",
+        "title": "No matching colors"
+      },
+      "loading": "Loading colors...",
+      "pagination": "Color pages",
+      "title": "Colors"
     }
   },
   "tenantSettings": {

@@ -1,0 +1,125 @@
+<app-entity-card [title]="'tags.list.title' | translate" [count]="page()?.pagination.total ?? null">
+  <div entityCardActions class="d-flex align-items-center tag-list__toolbar">
+    <app-filter-bar
+      class="tag-list__filters"
+      [searchLabel]="'nav.searchPlaceholder' | translate"
+      [searchHint]="'tags.filters.searchHint' | translate"
+      [clearLabel]="'filters.clearAll' | translate"
+      [filters]="filterDefinitions()"
+      [initialQuery]="filterQuery()"
+      [sortDefinition]="sortDefinition()"
+      [sort]="sortState()"
+      (queryChange)="applyFilters($event)"
+      (sortChange)="applySort($event)"
+    />
+
+    <app-action-button
+      *appHasPermission="permissionsMap.create"
+      variant="primary"
+      icon="ri-add-fill"
+      testId="create-tag"
+      (clicked)="create()"
+    >
+      {{ 'tags.actions.create' | translate }}
+    </app-action-button>
+  </div>
+
+  @if (status() === 'loading' && !page()) {
+    <app-loading-block [label]="'tags.list.loading' | translate" />
+  } @else if (status() === 'error' && !page()) {
+    <app-error-state
+      [title]="'tags.list.error.title' | translate"
+      [message]="errorMessage() | translate"
+      [retryLabel]="'actions.retry' | translate"
+      (retry)="retry()"
+    />
+  } @else if (page(); as tagPage) {
+    <div
+      class="tag-list__body"
+      [class.is-refreshing]="status() === 'loading'"
+      [attr.aria-busy]="status() === 'loading' ? 'true' : null"
+    >
+      @if (tagPage.items.length > 0) {
+        <app-data-table
+          [columns]="columns()"
+          [data]="tagPage"
+          [tableLabel]="'tags.list.title' | translate"
+          [sortableColumns]="['id', 'created_at', 'updated_at']"
+          [sort]="sortState()"
+          (pageChange)="applyPage($event)"
+          (sortChange)="applySort($event)"
+        >
+          <ng-template appDataTableCell="id" let-row>
+            <bdi dir="ltr">{{ row.id }}</bdi>
+          </ng-template>
+          <ng-template appDataTableCell="name" let-row>
+            <bdi dir="auto">{{ row.name }}</bdi>
+          </ng-template>
+          <ng-template appDataTableCell="is_active" let-row>
+            <app-status-chip [value]="row.is_active" [labelMap]="statusLabels()" />
+          </ng-template>
+          <ng-template appDataTableCell="actions" let-row>
+            <button
+              type="button"
+              mat-button
+              class="dot-btn"
+              #rowMenuTrigger="matMenuTrigger"
+              [class.is-open]="rowMenuTrigger.menuOpen"
+              [attr.aria-label]="'tags.list.actionsFor' | translate: { name: row.name }"
+              [matMenuTriggerFor]="rowActionsMenu"
+            >
+              <i class="ri-more-2-fill" aria-hidden="true"></i>
+            </button>
+            <mat-menu #rowActionsMenu="matMenu" class="dotMenu two monthMenu" xPosition="before">
+              <a
+                *appHasPermission="permissionsMap.show"
+                mat-menu-item
+                class="position-relative"
+                [routerLink]="detailLink(row)"
+              >
+                <i class="ri-eye-line" aria-hidden="true"></i>
+                <span>{{ 'tags.actions.view' | translate }}</span>
+              </a>
+              <a
+                *appHasPermission="permissionsMap.update"
+                mat-menu-item
+                class="position-relative"
+                [routerLink]="editLink(row)"
+              >
+                <i class="ri-pencil-line" aria-hidden="true"></i>
+                <span>{{ 'tags.actions.edit' | translate }}</span>
+              </a>
+              <mat-divider />
+              <button
+                *appHasPermission="permissionsMap.destroy"
+                mat-menu-item
+                class="position-relative menu-item--danger"
+                type="button"
+                (click)="confirmDelete(row)"
+              >
+                <i class="ri-delete-bin-line" aria-hidden="true"></i>
+                <span>{{ 'tags.actions.delete' | translate }}</span>
+              </button>
+            </mat-menu>
+          </ng-template>
+        </app-data-table>
+      } @else if (isFiltered()) {
+        <app-empty-state
+          icon="ri-filter-off-line"
+          [title]="'tags.list.filteredEmpty.title' | translate"
+          [description]="'tags.list.filteredEmpty.description' | translate"
+          [actionLabel]="'tags.list.filteredEmpty.action' | translate"
+          (action)="clearFilters()"
+        />
+      } @else {
+        <app-empty-state
+          icon="ri-price-tag-3-line"
+          [title]="'tags.list.empty.title' | translate"
+          [description]="'tags.list.empty.description' | translate"
+          [actionLabel]="emptyActionLabel()"
+          (action)="create()"
+        />
+      }
+    </div>
+  }
+</app-entity-card>

@@ -1,0 +1,79 @@
+<app-detail-page
+  [status]="status()"
+  [refreshing]="refreshing()"
+  [loadingLabel]="'tags.detail.loading' | translate"
+  [notFoundTitle]="'tags.detail.notFound.title' | translate"
+  [notFoundDescription]="'tags.detail.notFound.description' | translate"
+  [notFoundActionLabel]="'tags.actions.backToList' | translate"
+  [errorTitle]="'tags.detail.error.title' | translate"
+  [errorMessage]="errorMessage() | translate"
+  [retryLabel]="'actions.retry' | translate"
+  (retry)="reload()"
+  (notFoundAction)="backToList()"
+>
+  @if (record(); as current) {
+    <app-detail-header
+      detailPageHeader
+      [title]="current.name"
+      [subtitle]="'#' + current.id"
+      icon="ri-price-tag-3-line"
+    >
+      <ng-container detailHeaderChips>
+        <app-status-chip [value]="current.is_active" [labelMap]="statusLabels()" />
+      </ng-container>
+      <ng-container detailHeaderActions>
+        <app-action-button
+          *appHasPermission="permissions.update"
+          variant="secondary"
+          icon="ri-pencil-line"
+          [routerLink]="editLink(current)"
+        >
+          {{ 'tags.actions.edit' | translate }}
+        </app-action-button>
+        <app-action-button
+          *appHasPermission="permissions.destroy"
+          variant="danger"
+          icon="ri-delete-bin-line"
+          (clicked)="confirmDelete(current)"
+        >
+          {{ 'tags.actions.delete' | translate }}
+        </app-action-button>
+      </ng-container>
+    </app-detail-header>
+
+    <app-info-card [title]="'tags.detail.identity' | translate">
+      <ng-container infoCardRow>
+        <div>
+          <dt class="fw-semibold">{{ 'table.columns.id' | translate }}</dt>
+          <dd class="gray-color">
+            <bdi dir="ltr">{{ current.id }}</bdi>
+          </dd>
+        </div>
+        <div>
+          <dt class="fw-semibold">{{ 'tags.columns.name' | translate }}</dt>
+          <dd class="gray-color">
+            <bdi dir="auto">{{ current.name }}</bdi>
+          </dd>
+        </div>
+        <div>
+          <dt class="fw-semibold">{{ 'tags.columns.status' | translate }}</dt>
+          <dd class="gray-color">
+            <app-status-chip [value]="current.is_active" [labelMap]="statusLabels()" />
+          </dd>
+        </div>
+        <div>
+          <dt class="fw-semibold">{{ 'tags.columns.createdAt' | translate }}</dt>
+          <dd class="gray-color">
+            <bdi dir="ltr">{{ current.created_at | localDateTime }}</bdi>
+          </dd>
+        </div>
+        <div>
+          <dt class="fw-semibold">{{ 'tags.columns.updatedAt' | translate }}</dt>
+          <dd class="gray-color">
+            <bdi dir="ltr">{{ current.updated_at | localDateTime }}</bdi>
+          </dd>
+        </div>
+      </ng-container>
+    </app-info-card>
+  }
+</app-detail-page>

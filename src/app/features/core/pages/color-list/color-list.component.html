@@ -1,0 +1,121 @@
+<app-entity-card
+  [title]="'colors.list.title' | translate"
+  [count]="page()?.pagination.total ?? null"
+>
+  <div entityCardActions class="d-flex align-items-center color-list__toolbar">
+    <app-filter-bar
+      class="color-list__filters"
+      [searchLabel]="'colors.filters.titleSearch' | translate"
+      [searchHint]="'colors.filters.searchHint' | translate"
+      [clearLabel]="'filters.clearAll' | translate"
+      [filters]="filterDefinitions()"
+      [initialQuery]="filterQuery()"
+      (queryChange)="applyFilters($event)"
+    />
+
+    <app-action-button
+      *appHasPermission="permissionsMap.create"
+      variant="primary"
+      icon="ri-add-fill"
+      testId="create-color"
+      (clicked)="create()"
+    >
+      {{ 'colors.actions.create' | translate }}
+    </app-action-button>
+  </div>
+
+  @if (status() === 'loading' && !page()) {
+    <app-loading-block [label]="'colors.list.loading' | translate" />
+  } @else if (status() === 'error' && !page()) {
+    <app-error-state
+      [title]="'colors.list.error.title' | translate"
+      [message]="errorMessage() | translate"
+      [retryLabel]="'actions.retry' | translate"
+      (retry)="retry()"
+    />
+  } @else if (page(); as colorPage) {
+    <div
+      class="color-list__body"
+      [class.is-refreshing]="status() === 'loading'"
+      [attr.aria-busy]="status() === 'loading' ? 'true' : null"
+    >
+      @if (colorPage.items.length > 0) {
+        <div class="color-list__grid">
+          @for (color of colorPage.items; track color.id) {
+            <article class="color-list__item">
+              <a class="color-list__main" [routerLink]="detailLink(color)">
+                <app-color-swatch [code]="color.code" />
+                <span class="color-list__title"
+                  ><bdi dir="auto">{{ color.title }}</bdi></span
+                >
+              </a>
+              <div class="color-list__actions">
+                <a
+                  *appHasPermission="permissionsMap.update"
+                  mat-button
+                  class="gray small"
+                  [routerLink]="editLink(color)"
+                >
+                  <i class="ri-pencil-line" aria-hidden="true"></i>
+                  <span>{{ 'colors.actions.edit' | translate }}</span>
+                </a>
+                <button
+                  *appHasPermission="permissionsMap.destroy"
+                  mat-button
+                  class="gray small color-list__delete"
+                  type="button"
+                  (click)="confirmDelete(color)"
+                >
+                  <i class="ri-delete-bin-line" aria-hidden="true"></i>
+                  <span>{{ 'colors.actions.delete' | translate }}</span>
+                </button>
+              </div>
+            </article>
+          }
+        </div>
+        @if (colorPage.pagination.last_page > 1) {
+          <nav class="color-list__pager" [attr.aria-label]="'colors.list.pagination' | translate">
+            <button
+              mat-button
+              class="gray small"
+              type="button"
+              [disabled]="colorPage.pagination.current_page <= 1"
+              (click)="applyPage(colorPage.pagination.current_page - 1)"
+            >
+              {{ 'paginator.previousPage' | translate }}
+            </button>
+            <span
+              ><bdi dir="ltr">{{ colorPage.pagination.current_page }}</bdi> /
+              <bdi dir="ltr">{{ colorPage.pagination.last_page }}</bdi></span
+            >
+            <button
+              mat-button
+              class="gray small"
+              type="button"
+              [disabled]="colorPage.pagination.current_page >= colorPage.pagination.last_page"
+              (click)="applyPage(colorPage.pagination.current_page + 1)"
+            >
+              {{ 'paginator.nextPage' | translate }}
+            </button>
+          </nav>
+        }
+      } @else if (isFiltered()) {
+        <app-empty-state
+          icon="ri-filter-off-line"
+          [title]="'colors.list.filteredEmpty.title' | translate"
+          [description]="'colors.list.filteredEmpty.description' | translate"
+          [actionLabel]="'colors.list.filteredEmpty.action' | translate"
+          (action)="clearFilters()"
+        />
+      } @else {
+        <app-empty-state
+          icon="ri-palette-line"
+          [title]="'colors.list.empty.title' | translate"
+          [description]="'colors.list.empty.description' | translate"
+          [actionLabel]="emptyActionLabel()"
+          (action)="create()"
+        />
+      }
+    </div>
+  }
+</app-entity-card>
