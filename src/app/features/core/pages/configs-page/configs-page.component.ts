@@ -8,6 +8,7 @@ import {
   viewChild,
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { MatCardModule } from '@angular/material/card';
 import { TranslatePipe } from '@ngx-translate/core';
 
 import { PermissionService } from '@core/authorization/permission.service';
@@ -45,6 +46,7 @@ type ConfigEditorSection = (typeof CONFIG_EDITOR_SECTION_ORDER)[number];
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
     TranslatePipe,
+    MatCardModule,
     ErrorStateComponent,
     LoadingBlockComponent,
     SettingsFormComponent,

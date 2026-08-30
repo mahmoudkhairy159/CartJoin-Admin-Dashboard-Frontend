@@ -25,6 +25,10 @@ import {
   FilterBarQuery,
 } from '@shared/components/filter-bar/filter-bar.component';
 import { LoadingBlockComponent } from '@shared/components/loading-block/loading-block.component';
+import {
+  PaginatorComponent,
+  PaginatorPageEvent,
+} from '@shared/components/paginator/paginator.component';
 import { ListPageController } from '@shared/utils/list-page';
 import { createColorActions } from '../../color-actions';
 import { COLOR_PERMISSIONS } from '../../core.permissions';
@@ -48,6 +52,7 @@ import { colorFilters } from './color-list-view';
     FilterBarComponent,
     HasPermissionDirective,
     LoadingBlockComponent,
+    PaginatorComponent,
   ],
   templateUrl: './color-list.component.html',
   styleUrl: './color-list.component.scss',
@@ -95,8 +100,8 @@ export class ColorListComponent {
     this.list.applyFilters(query);
   }
 
-  applyPage(page: number): void {
-    this.list.applyPage({ page, per_page: this.page()?.pagination.per_page ?? 10 });
+  applyPage(event: PaginatorPageEvent): void {
+    this.list.applyPage(event);
   }
 
   clearFilters(): void {

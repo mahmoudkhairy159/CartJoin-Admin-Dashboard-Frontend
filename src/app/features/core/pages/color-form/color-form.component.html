@@ -20,7 +20,7 @@
         (retry)="reload()"
       />
     } @else {
-      <form [formGroup]="form" (ngSubmit)="submit()">
+      <form class="color-form__form" [formGroup]="form" (ngSubmit)="submit()">
         @if (formError(); as summary) {
           <p class="color-form__summary" role="alert">{{ summary | translate }}</p>
         }
@@ -33,7 +33,7 @@
 
         <div class="row">
           <div class="col-lg-6 col-md-6">
-            <div class="tagus-form-group without-icon">
+            <div class="tagus-form-group without-icon" data-testid="color-code">
               <label class="d-block mb-12 fw-semibold gray-color" for="color-code">
                 {{ 'colors.form.fields.code' | translate }} <span>*</span>
               </label>
@@ -45,7 +45,11 @@
                   type="text"
                   dir="ltr"
                   formControlName="code"
+                  autocomplete="off"
+                  spellcheck="false"
+                  maxlength="7"
                   required
+                  [placeholder]="'colors.form.placeholders.code' | translate"
                   (blur)="normalizeCode()"
                 />
                 @if (controlError('code'); as error) {
@@ -56,11 +60,11 @@
             </div>
           </div>
           <div class="col-lg-6 col-md-6">
-            <div class="color-form__preview">
-              <span class="d-block mb-12 fw-semibold gray-color">{{
-                'colors.form.preview' | translate
-              }}</span>
-              <app-color-swatch [code]="form.controls.code.value" />
+            <div class="tagus-form-group without-icon color-form__preview">
+              <label class="d-block mb-12 fw-semibold gray-color">
+                {{ 'colors.form.preview' | translate }}
+              </label>
+              <app-color-swatch [code]="previewCode()" />
             </div>
           </div>
         </div>

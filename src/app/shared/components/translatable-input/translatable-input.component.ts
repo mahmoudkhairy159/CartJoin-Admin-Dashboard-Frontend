@@ -37,9 +37,31 @@ export interface TranslatableInputField {
   imports: [MatFormFieldModule, MatInputModule, MatTabsModule, ReactiveFormsModule, TranslatePipe],
   template: `
     <div class="translatable-input" [formGroup]="form()">
-      <mat-tab-group>
+      <mat-tab-group
+        class="translatable-input__tabs"
+        mat-stretch-tabs="false"
+        mat-align-tabs="start"
+        animationDuration="0ms"
+      >
         @for (locale of locales(); track locale.code) {
-          <mat-tab [label]="locale.label">
+          <mat-tab>
+            <!--
+              A custom label so an invalid locale can flag itself. Without it a
+              required Arabic field fails silently while the English tab is
+              open: the form refuses to submit and nothing on screen says why.
+            -->
+            <ng-template mat-tab-label>
+              <span class="translatable-input__tab-label">
+                {{ locale.label }}
+                @if (localeInvalid(locale.code)) {
+                  <i
+                    class="ri-error-warning-fill translatable-input__tab-flag"
+                    [attr.aria-label]="'validation.invalid' | translate"
+                  ></i>
+                }
+              </span>
+            </ng-template>
+
             <div
               class="translatable-input__panel"
               [formGroupName]="locale.code"
@@ -94,14 +116,82 @@ export interface TranslatableInputField {
       display: block;
     }
 
+    /* Matches the tab treatment in settings-form so every tabbed surface in
+       the dashboard reads the same. */
+    .translatable-input__tabs ::ng-deep .mat-mdc-tab-header {
+      border-bottom: 1px solid #eef0f7;
+    }
+
+    .translatable-input__tabs ::ng-deep .mat-mdc-tab {
+      min-width: auto;
+      padding: 0 18px;
+    }
+
+    .translatable-input__tabs ::ng-deep .mdc-tab__text-label {
+      color: var(--paragraphColor);
+      font-weight: 600;
+    }
+
+    .translatable-input__tabs ::ng-deep .mdc-tab--active .mdc-tab__text-label {
+      color: var(--blackColor);
+    }
+
+    .translatable-input__tabs ::ng-deep .mdc-tab-indicator__content--underline {
+      border-color: var(--blackColor);
+      border-width: 2px;
+    }
+
+    .translatable-input__tab-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .translatable-input__tab-flag {
+      color: var(--dangerColor);
+      font-size: 15px;
+      line-height: 1;
+    }
+
+    /* Frames the locale's fields as one unit, so a bilingual group does not
+       float loose among the plain form rows beside it. */
     .translatable-input__panel {
       display: grid;
       gap: 20px;
-      padding-block-start: 20px;
+      padding: 20px;
+      border: 1px solid #eef0f7;
+      border-block-start: 0;
+      border-end-start-radius: 8px;
+      border-end-end-radius: 8px;
+      background-color: #f7f8f7;
     }
 
     .translatable-input__panel mat-form-field {
       width: 100%;
+    }
+
+    :host-context(body.dark-theme) .translatable-input__panel {
+      background-color: #1e2227;
+      border-color: rgba(255, 255, 255, 0.08);
+    }
+
+    :host-context(body.dark-theme) .translatable-input__tabs ::ng-deep .mat-mdc-tab-header {
+      border-color: rgba(255, 255, 255, 0.08);
+    }
+
+    :host-context(body.dark-theme)
+      .translatable-input__tabs
+      ::ng-deep
+      .mdc-tab--active
+      .mdc-tab__text-label {
+      color: var(--whiteColor);
+    }
+
+    :host-context(body.dark-theme)
+      .translatable-input__tabs
+      ::ng-deep
+      .mdc-tab-indicator__content--underline {
+      border-color: var(--whiteColor);
     }
   `,
 })
@@ -124,6 +214,19 @@ export class TranslatableInputComponent implements OnInit {
   errorMessage(locale: string, controlName: string): string | null {
     const control = this.form().get(`${locale}.${controlName}`);
     return control ? fieldError(control) : null;
+  }
+
+  /**
+   * Whether this locale has a field the user should look at. Gated on
+   * `touched` so a pristine create form does not open covered in warnings —
+   * `focusFirstInvalidControl` marks everything touched on a failed submit,
+   * which is exactly when the flag needs to appear.
+   */
+  localeInvalid(locale: string): boolean {
+    return this.fields().some((field) => {
+      const control = this.form().get(`${locale}.${field.controlName}`);
+      return Boolean(control?.invalid && control.touched);
+    });
   }
 
   private watchControlState(): void {

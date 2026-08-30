@@ -10,11 +10,11 @@ import {
   output,
 } from '@angular/core';
 import { MatCardModule } from '@angular/material/card';
-import { MatPaginatorModule, PageEvent } from '@angular/material/paginator';
 import { MatSortModule, Sort, SortDirection } from '@angular/material/sort';
 import { MatTableModule } from '@angular/material/table';
 
 import { Paginated } from '@core/models/paginated.model';
+import { PaginatorComponent } from '@shared/components/paginator/paginator.component';
 import { DataTableCellContext, DataTableCellDirective } from './data-table-cell.directive';
 
 export interface DataTableColumn<T extends object> {
@@ -62,9 +62,9 @@ export class DataTableActionsDirective {}
   imports: [
     NgTemplateOutlet,
     MatCardModule,
-    MatPaginatorModule,
     MatSortModule,
     MatTableModule,
+    PaginatorComponent,
   ],
   template: `
     <!-- recent-orders pattern: a projected title/actions slot renders the
@@ -163,16 +163,11 @@ export class DataTableActionsDirective {}
           }
         </div>
 
-        @if (data(); as page) {
-          <mat-paginator
-            [length]="page.pagination.total"
-            [pageIndex]="page.pagination.current_page - 1"
-            [pageSize]="page.pagination.per_page"
-            [pageSizeOptions]="pageSizeOptions()"
-            showFirstLastButtons
-            (page)="onPage($event)"
-          />
-        }
+        <app-paginator
+          [data]="data()"
+          [pageSizeOptions]="pageSizeOptions()"
+          (pageChange)="pageChange.emit($event)"
+        />
       </div>
     </ng-template>
   `,
@@ -231,10 +226,6 @@ export class DataTableComponent<T extends object> {
   readonly hasHeader = computed(
     () => this.titleSlots().length > 0 || this.actionSlots().length > 0,
   );
-
-  onPage(event: PageEvent): void {
-    this.pageChange.emit({ page: event.pageIndex + 1, per_page: event.pageSize });
-  }
 
   onSort(sort: Sort): void {
     if (!sort.direction) {

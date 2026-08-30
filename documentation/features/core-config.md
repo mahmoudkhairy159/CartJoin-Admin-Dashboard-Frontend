@@ -204,15 +204,7 @@ wrapped in a Resource — the raw array goes straight into `successResponse()`
       "section": "general",
       "display_name": "Auth (User) — OTP TTL (minutes)",
     },
-    "logo": {
-      "key": "logo",
-      "type": "file",
-      "value": "https://…s3…/configs/abc.png", // a URL on read, an UploadedFile on write — Constraint 6
-      "validation": ["nullable", "image"],
-      "section": "general",
-      "display_name": "Logo",
-    },
-    // … 45 keys total
+    // … 43 keys total
   },
   "success": true,
   "statusCode": 200,
@@ -317,7 +309,6 @@ Representative rules from `Modules/Core/config/core_config.php`:
 | `auth_user_otp_resend_cooldown_seconds`                                                                                                                                                                           | number                | `required,numeric,min:0`        | `:103-110`                       |
 | `auto_delete_notifications_days`                                                                                                                                                                                  | number                | `nullable,numeric,min:1`        | `:463-470`                       |
 | `default_theme`                                                                                                                                                                                                   | string                | `required,string,in:light,dark` | `:111-118`                       |
-| `logo`, `logo_light`                                                                                                                                                                                              | file                  | `nullable,image`                | `:120-135`                       |
 | `map_iframe`, `map_latitude`, `map_longitude`, `contact_phone_number`, `support_phone_number`, `contact_whatsapp_phone_number`, `facebook_link`, `instagram_link`, `twitter_link`, `linkedin_link`, `tiktok_link` | string                | `nullable,string`               | `:136-231`                       |
 | `contact_email`                                                                                                                                                                                                   | string                | `nullable,email`                | `:160-167`                       |
 | `google_maps_api_key`, `google_recaptcha_api_key`, `google_analytics_clint_id`                                                                                                                                    | string (credentials)  | `nullable,string`               | `:232-255`                       |
@@ -373,15 +364,15 @@ saveConfigs(patch: Record<string, unknown>): Observable<void> }` — **do not** 
    tenant/vendor read paths, which strip `validation`, `section` and `key` at
    `CoreConfigRepository.php:203-209`). Build the settings screen **generically**: group by
    `section`, order sections by a local list, pick the control by `type`
-   (`string` → text/textarea/rich-text, `boolean` → switch, `number` → numeric, `file` → uploader),
+   (`string` → text/textarea/rich-text, `boolean` → switch, `number` → numeric),
    and derive client-side validators from `validation` (`nullable`/`required`, `email`, `url`,
-   `in:1,0`, `in:light,dark`, `numeric`, `min:N`, `image`). Do not hardcode the 45 keys; a backend
+   `in:1,0`, `in:light,dark`, `numeric`, `min:N`). Do not hardcode the 43 keys; a backend
    registry addition should appear in the UI automatically. Reserve a hardcoded override table only
    for presentation hints (which `string` keys are rich-text: the six `*_policy_*` /
    `terms_of_services_*` keys in the `terms` and `client_terms` sections; which are textarea:
    `map_iframe`, `summary_*`).
 4. **Config `value` types are heterogeneous and change after the first save.** For a key that has a
-   row in `core_configs`, the read casts by type: `file` → URL string, `boolean` → **`(int)`**,
+   row in `core_configs`, the read casts by type: `boolean` → **`(int)`**,
    `number` → **`(float)`**, everything else → the raw string
    (`CoreConfigRepository.php:32-44`). For a key that has **never been saved**, the registry default
    is returned verbatim — a **string**, e.g. `"0"` for `maintenance_mode`, `"5"` for
@@ -400,22 +391,7 @@ saveConfigs(patch: Record<string, unknown>): Observable<void> }` — **do not** 
    **flag to backend** — publishing platform terms on the admin origin without auth is probably
    intended (they are public documents) but it is not stated anywhere, and the same content is
    already exposed on the tenant/user surfaces.
-6. **File-typed configs (`logo`, `logo_light`) cannot be written through this route in practice.**
-   The write path calls `$this->uploadFile($requestConfig, …)`
-   (`CoreConfigRepository.php:70-78`), which requires an actual `UploadedFile` — i.e. a multipart
-   body. But the only write route is `PUT /configs` (`admin-api.php:26`) with **no `POST` +
-   `_method=PUT` fallback**, and PHP does not populate multipart bodies for `PUT` requests. A
-   multipart `PUT` therefore yields an empty `request()->all()`, which produces an empty rule set,
-   an empty `validated()`, an empty update loop, and a **200 for a write that did nothing** — the
-   exact silent failure `withValidator()` was added to prevent for unknown keys. **Verify this
-   against a live backend before building a logo uploader on this screen**; if confirmed, the
-   backend needs a `POST /configs` (method-spoofed) route or a presigned-upload path
-   (`frontend-implementation-plan.md:602-622`) before the two `file` keys are editable. Until then,
-   render `logo` / `logo_light` **read-only** (preview the returned URL) with an explanatory note,
-   and never include them in a patch body.
-   Note also: `value` for a `file` key is a **generated URL on read but a storage key in the
-   database** — do not round-trip the read value back into a write.
-7. **The config `PUT` success path is unconditional; its 400 branch is dead code.**
+6. **The config `PUT` success path is unconditional; its 400 branch is dead code.**
    `CoreConfigRepository::updateConfigs()` returns `true` or throws
    (`CoreConfigRepository.php:49-100`), so the controller's `updated-failed` 400
    (`CoreConfigController.php:70-74`) is unreachable and a real failure surfaces as **500**
@@ -517,11 +493,11 @@ saveConfigs(patch: Record<string, unknown>): Observable<void> }` — **do not** 
 | `422`  | `PUT /configs` (per-key rule failure **or** unregistered key, Constraint 2); tag/color create/update                                     | Configs: map errors by config key onto the generated control, and surface an unregistered-key error as a **developer-level** form-summary error (it means the client sent a stale key). Colors: dotted `en.title`/`ar.title` into the translatable group                             |
 | `404`  | tag/color `show`/`update`/`destroy` with an unknown id                                                                                   | `handleNotFoundException` (`BaseController.php:321-336`) → not-found state, never a logout (`frontend-implementation-plan.md:420`). **Note** tags/colors do not override `notFoundMessage()`, so the copy is the generic `basemodule::app.not-found`, not a resource-specific string |
 | `403`  | permission denied (`configs.update` missing while `configs.show` granted is a real, expected state)                                      | Render the settings form **read-only** rather than hiding it; `/forbidden` on route entry for `*.show`                                                                                                                                                                               |
-| `500`  | **`GET /colors` and `GET /colors/list-dropdown` (Constraint 12)**; config save failure (Constraint 7); a delete blocked by a foreign key | Colors list: this is the expected failure mode until the backend bug is fixed — show an error state and do not silently retry-loop. Config save: error state that preserves form state                                                                                               |
+| `500`  | **`GET /colors` and `GET /colors/list-dropdown` (Constraint 12)**; config save failure (Constraint 6); a delete blocked by a foreign key | Colors list: this is the expected failure mode until the backend bug is fixed — show an error state and do not silently retry-loop. Config save: error state that preserves form state                                                                                               |
 | `401`  | expired/invalid token                                                                                                                    | One refresh + replay, else session clear (`frontend-implementation-plan.md:418`). **Does not apply** to the two terms endpoints (Constraint 5)                                                                                                                                       |
 
-Never happens here: 400 on a config save (dead branch, Constraint 7); a 429 (no throttles on these
-routes); a 413 (the only file keys are unreachable, Constraint 6); a cross-tenant 404.
+Never happens here: 400 on a config save (dead branch, Constraint 6); a 429 (no throttles on these
+routes); a cross-tenant 404.
 
 ---
 
@@ -529,7 +505,7 @@ routes); a 413 (the only file keys are unreachable, Constraint 6); a cross-tenan
 
 | Screen             | States                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  |
 | ------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Configs (settings) | loading · error + retry · **read-only** (has `configs.show`, lacks `configs.update` — all controls disabled, save hidden) · ready: sections rendered from `section`, controls from `type`, validators from `validation` (Constraint 3) · dirty-tracking per key so the patch contains only changed keys (Constraint 2) · submitting · 422 per-key mapping · 500 preserving form state · unsaved-changes confirm · **file keys rendered read-only with a preview + note** (Constraint 6) |
+| Configs (settings) | loading · error + retry · **read-only** (has `configs.show`, lacks `configs.update` — all controls disabled, save hidden) · ready: sections rendered from `section`, controls from `type`, validators from `validation` (Constraint 3) · dirty-tracking per key so the patch contains only changed keys (Constraint 2) · submitting · 422 per-key mapping · 500 preserving form state · unsaved-changes confirm |
 | Terms preview      | loading · ready: three HTML documents rendered sanitized (server content — never `innerHTML` raw, per the CSP posture at `frontend-implementation-plan.md:386-387`) · empty (`""`) documents render an explicit "not set" state, not a blank panel                                                                                                                                                                                                                                      |
 | Tags list          | loading · error + retry · ready: table (`name`, active chip, `created_at`, actions) · filter bar (`search`, `isActive`) · empty (→ create when permitted) · out-of-range page recovery                                                                                                                                                                                                                                                                                                  |
 | Tag form           | loading (edit) · not-found · ready: `name`, required active switch · submitting · 422 (`name` uniqueness is the common case) · unsaved-changes confirm                                                                                                                                                                                                                                                                                                                                  |
@@ -582,7 +558,7 @@ blocks worth generalizing:
 - **`tag-select` / `color-select`** — `entity-select` bound to the two `/list-dropdown` feeds with
   `shareReplay(1)` caching and explicit `per_page` (Constraint 14), consumed later by Catalog.
 
-No export button, no import dialog, no file uploader on this feature (Constraint 6).
+No export button, no import dialog, no file uploader on this feature.
 
 ## Frontend Implementation Status
 
@@ -590,8 +566,7 @@ No export button, no import dialog, no file uploader on this feature (Constraint
   shell. Each route and Platform sidebar item is permission-gated with the generated keys from
   `Modules/Core/config/acl.php`.
 - `CoreConfigApiService` is intentionally **not** a `CrudApiService`; it caches `GET /configs`,
-  normalizes values by registry `type`, strips file keys from patches, and invalidates config and
-  terms caches after every save.
+  normalizes values by registry `type`, and invalidates config and terms caches after every save.
 - `TagsApiService` and `ColorsApiService` extend the shared CRUD base but expose contract-specific
   list/dropdown/write methods. Tag update bodies contain only `{ name, is_active }`; color list
   and dropdown calls serialize `title`/`code` and never send `search` or `sortBy`.
@@ -600,8 +575,7 @@ No export button, no import dialog, no file uploader on this feature (Constraint
 - Colors use a swatch grid with `app-color-swatch`, not a plain table. The form binds
   `translatable-input` to `title` and rejects non-hex codes client-side.
 - Configs render through reusable `app-settings-form`, which groups by backend `section`, derives
-  controls/validators from each registry entry, emits sparse dirty-key patches, and keeps file
-  entries read-only.
+  controls/validators from each registry entry, and emits sparse dirty-key patches.
 - Live smoke limitation on 2026-08-30: `localhost:8000` refused connections, `localhost:80`
   timed out, and the configured development host did not resolve from this environment. The
   requested authenticated `GET /colors`/`GET /configs` smoke test therefore remains unverified
@@ -614,7 +588,7 @@ No export button, no import dialog, no file uploader on this feature (Constraint
 
 - `core-config-api.service.spec.ts`: `getConfigs()` returns the raw **map** (not an array, not
   paginated) and normalizes `value` by `type` (Constraint 4); `saveConfigs()` issues a `PUT` with
-  **only dirty keys** and never includes an unregistered key, `_method`, or a `file`-typed key
+  **only dirty keys** and never includes an unregistered key or `_method`
   (Constraints 2, 6); a 422 whose error key is a config key maps onto the right generated control;
   the terms calls are issued without an `Authorization` header dependency and are cached per locale
   (Constraints 5, 18); every mutation resolves `undefined` (Constraint 16).
@@ -639,10 +613,6 @@ No export button, no import dialog, no file uploader on this feature (Constraint
 - **Live color list smoke is still pending** (Constraint 12). Source review confirms the current
   backend has the `ColorRepository::applyDefaultSorting()` primary-key override, but a reachable
   backend should still verify `GET /colors` and `GET /colors/list-dropdown` before release.
-- **File-typed configs (`logo`, `logo_light`) appear editable in the registry but are not reachable
-  through `PUT /configs`** (Constraint 6). Needs a backend route change (method-spoofed `POST`) or a
-  presigned-upload path before the platform logo can be changed from this dashboard. Until then the
-  two keys are read-only and a "change the logo" request has no API.
 - **The two terms endpoints are unauthenticated** (Constraint 5) — very likely intentional, but
   undocumented; confirm with backend so it is not "fixed" later and silently breaks a pre-login
   terms link.

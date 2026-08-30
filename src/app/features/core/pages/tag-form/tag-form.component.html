@@ -20,13 +20,13 @@
         (retry)="reload()"
       />
     } @else {
-      <form [formGroup]="form" (ngSubmit)="submit()">
+      <form class="tag-form__form" [formGroup]="form" (ngSubmit)="submit()">
         @if (formError(); as summary) {
           <p class="tag-form__summary" role="alert">{{ summary | translate }}</p>
         }
         <div class="row">
           <div class="col-lg-6 col-md-6">
-            <div class="tagus-form-group without-icon">
+            <div class="tagus-form-group without-icon" data-testid="tag-name">
               <label class="d-block mb-12 fw-semibold gray-color" for="tag-name">
                 {{ 'tags.form.fields.name' | translate }} <span>*</span>
               </label>
@@ -36,27 +36,29 @@
                   id="tag-name"
                   matInput
                   type="text"
+                  dir="auto"
                   formControlName="name"
+                  autocomplete="off"
                   maxlength="255"
                   required
+                  [placeholder]="'tags.form.placeholders.name' | translate"
                 />
                 @if (controlError('name'); as error) {
                   <mat-error>{{ error | translate }}</mat-error>
                 }
+                <mat-hint>{{ 'tags.form.hints.name' | translate }}</mat-hint>
               </mat-form-field>
             </div>
           </div>
           <div class="col-lg-6 col-md-6">
-            <div class="tagus-form-group without-icon">
+            <div class="tagus-form-group without-icon" data-testid="tag-is-active">
               <label class="d-block mb-12 fw-semibold gray-color">
                 {{ 'tags.form.fields.status' | translate }}
               </label>
               <mat-slide-toggle formControlName="is_active">
-                {{
-                  (form.controls.is_active.value ? 'tags.status.active' : 'tags.status.inactive')
-                    | translate
-                }}
+                {{ (isActive() ? 'tags.status.active' : 'tags.status.inactive') | translate }}
               </mat-slide-toggle>
+              <p class="tag-form__hint">{{ 'tags.form.hints.status' | translate }}</p>
             </div>
           </div>
         </div>

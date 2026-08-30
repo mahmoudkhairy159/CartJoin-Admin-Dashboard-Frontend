@@ -1,35 +1,14 @@
-.configs-page__header {
-  margin-block-end: 24px;
-}
-
-.configs-page__header h2 {
-  margin: 0 0 8px;
-  color: var(--blackColor);
-  font-size: 24px;
-  font-weight: 700;
-  line-height: 1.25;
-}
-
-.configs-page__header p {
-  margin: 0;
+.configs-page__subtitle {
   color: var(--paragraphColor);
-  line-height: 1.6;
-}
-
-.configs-page__notice,
-.configs-page__summary {
-  margin-block-start: 10px;
-  line-height: 1.6;
-}
-
-.configs-page__notice {
-  color: var(--paragraphColor);
+  font-size: 13px;
+  margin-top: 6px;
 }
 
 .configs-page__summary {
+  margin: 0 0 25px;
+  padding: 12px 16px;
+  border-radius: 8px;
+  background-color: rgba(238, 54, 140, 0.1);
   color: var(--dangerColor);
-}
-
-:host-context(body.dark-theme) .configs-page__header h2 {
-  color: var(--whiteColor);
+  font-size: 0.875rem;
 }

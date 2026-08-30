@@ -13,15 +13,17 @@
       (queryChange)="applyFilters($event)"
     />
 
-    <app-action-button
-      *appHasPermission="permissionsMap.create"
-      variant="primary"
-      icon="ri-add-fill"
-      testId="create-color"
-      (clicked)="create()"
-    >
-      {{ 'colors.actions.create' | translate }}
-    </app-action-button>
+    <div class="color-list__actions-group d-flex align-items-center">
+      <app-action-button
+        *appHasPermission="permissionsMap.create"
+        variant="primary"
+        icon="ri-add-fill"
+        testId="create-color"
+        (clicked)="create()"
+      >
+        {{ 'colors.actions.create' | translate }}
+      </app-action-button>
+    </div>
   </div>
 
   @if (status() === 'loading' && !page()) {
@@ -56,6 +58,7 @@
                   *appHasPermission="permissionsMap.update"
                   mat-button
                   class="color-list__action color-list__action--edit"
+                  [attr.data-testid]="'color-edit-' + color.id"
                   [routerLink]="editLink(color)"
                 >
                   <i class="ri-pencil-line" aria-hidden="true"></i>
@@ -66,6 +69,7 @@
                   mat-button
                   class="color-list__action color-list__action--delete"
                   type="button"
+                  [attr.data-testid]="'color-delete-' + color.id"
                   (click)="confirmDelete(color)"
                 >
                   <i class="ri-delete-bin-line" aria-hidden="true"></i>
@@ -75,32 +79,15 @@
             </article>
           }
         </div>
-        @if (colorPage.pagination.last_page > 1) {
-          <nav class="color-list__pager" [attr.aria-label]="'colors.list.pagination' | translate">
-            <button
-              mat-button
-              class="gray small"
-              type="button"
-              [disabled]="colorPage.pagination.current_page <= 1"
-              (click)="applyPage(colorPage.pagination.current_page - 1)"
-            >
-              {{ 'paginator.previousPage' | translate }}
-            </button>
-            <span
-              ><bdi dir="ltr">{{ colorPage.pagination.current_page }}</bdi> /
-              <bdi dir="ltr">{{ colorPage.pagination.last_page }}</bdi></span
-            >
-            <button
-              mat-button
-              class="gray small"
-              type="button"
-              [disabled]="colorPage.pagination.current_page >= colorPage.pagination.last_page"
-              (click)="applyPage(colorPage.pagination.current_page + 1)"
-            >
-              {{ 'paginator.nextPage' | translate }}
-            </button>
-          </nav>
-        }
+
+        <!-- Same pager component the tables use, so the swatch grid keeps the
+             page-size selector, first/last buttons and range label rather than
+             a bespoke prev/next pair. -->
+        <app-paginator
+          class="color-list__pager"
+          [data]="colorPage"
+          (pageChange)="applyPage($event)"
+        />
       } @else if (isFiltered()) {
         <app-empty-state
           icon="ri-filter-off-line"

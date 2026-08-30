@@ -1,31 +1,41 @@
-<header class="configs-page__header">
-  <h2>{{ 'configs.title' | translate }}</h2>
-  <p>{{ 'configs.subtitle' | translate }}</p>
-  @if (readOnly()) {
-    <p class="configs-page__notice">{{ 'configs.form.readOnly' | translate }}</p>
-  }
-  @if (formError(); as summary) {
-    <p class="configs-page__summary" role="alert">{{ summary | translate }}</p>
-  }
-</header>
+<mat-card class="mb-25 tagus-card">
+  <mat-card-header class="border-bottom">
+    <div>
+      <h5 class="mb-0">{{ 'configs.title' | translate }}</h5>
+      <p class="configs-page__subtitle mb-0">{{ 'configs.subtitle' | translate }}</p>
+    </div>
+  </mat-card-header>
 
-@if (status() === 'loading') {
-  <app-loading-block [label]="'configs.form.loading' | translate" />
-} @else if (status() === 'error') {
-  <app-error-state
-    [title]="'configs.form.error.title' | translate"
-    [message]="loadError() | translate"
-    [retryLabel]="'actions.retry' | translate"
-    (retry)="reload()"
-  />
-} @else {
-  <app-settings-form
-    [entries]="entries()"
-    [sectionLabels]="sectionLabels()"
-    [labels]="labels()"
-    [readOnly]="readOnly()"
-    [submitting]="submitting()"
-    (dirtyChange)="dirty.set($event)"
-    (save)="save($event)"
-  />
-}
+  <mat-card-content>
+    @if (status() === 'loading') {
+      <app-loading-block [label]="'configs.form.loading' | translate" />
+    } @else if (status() === 'error') {
+      <app-error-state
+        [title]="'configs.form.error.title' | translate"
+        [message]="loadError() | translate"
+        [retryLabel]="'actions.retry' | translate"
+        (retry)="reload()"
+      />
+    } @else {
+      @if (readOnly()) {
+        <div class="alert alert-warning mb-25" role="status">
+          {{ 'configs.form.readOnly' | translate }}
+        </div>
+      }
+
+      @if (formError(); as summary) {
+        <p class="configs-page__summary" role="alert">{{ summary | translate }}</p>
+      }
+
+      <app-settings-form
+        [entries]="entries()"
+        [sectionLabels]="sectionLabels()"
+        [labels]="labels()"
+        [readOnly]="readOnly()"
+        [submitting]="submitting()"
+        (dirtyChange)="dirty.set($event)"
+        (save)="save($event)"
+      />
+    }
+  </mat-card-content>
+</mat-card>

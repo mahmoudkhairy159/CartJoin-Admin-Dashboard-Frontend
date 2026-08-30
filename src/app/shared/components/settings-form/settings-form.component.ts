@@ -463,7 +463,7 @@ export class SettingsFormComponent implements OnChanges {
       this.initialValues[entry.key] = value;
       this.form.addControl(
         entry.key,
-        new FormControl(value, validatorsFromRules(entry.validation)),
+        new FormControl(value, validatorsFromRules(entry.validation, entry.type)),
       );
     });
 
@@ -504,7 +504,18 @@ function serializeValue(entry: SettingsFormEntry, value: unknown): unknown {
   return typeof value === 'string' ? value.trim() : value;
 }
 
-function validatorsFromRules(rules: readonly string[]): ValidatorFn[] {
+/**
+ * Laravel's `min`/`max` are polymorphic: on a numeric attribute they bound the
+ * *value*, on a string they bound the *length*. Mapping both to one Angular
+ * validator would reject valid input on one of the two — `min:1` on
+ * `auth_user_otp_ttl_minutes` (numeric) means "at least 1", not "at least one
+ * character". So the entry's declared type picks the validator.
+ */
+function validatorsFromRules(
+  rules: readonly string[],
+  type: SettingsFormEntry['type'],
+): ValidatorFn[] {
+  const numeric = type === 'number' || rules.includes('numeric') || rules.includes('integer');
   const validators: ValidatorFn[] = [];
   rules.forEach((rule) => {
     if (rule === 'required') {
@@ -513,17 +524,17 @@ function validatorsFromRules(rules: readonly string[]): ValidatorFn[] {
       validators.push(Validators.email);
     } else if (rule === 'url') {
       validators.push(urlValidator);
-    } else if (rule === 'numeric') {
+    } else if (rule === 'numeric' || rule === 'integer') {
       validators.push(numberValidator);
     } else if (rule.startsWith('min:')) {
       const min = Number(rule.slice(4));
       if (Number.isFinite(min)) {
-        validators.push(Validators.min(min));
+        validators.push(numeric ? Validators.min(min) : Validators.minLength(min));
       }
     } else if (rule.startsWith('max:')) {
       const max = Number(rule.slice(4));
       if (Number.isFinite(max)) {
-        validators.push(Validators.maxLength(max));
+        validators.push(numeric ? Validators.max(max) : Validators.maxLength(max));
       }
     } else if (rule.startsWith('in:') && rule !== 'in:1,0') {
       const allowed = rule.slice(3).split(',');

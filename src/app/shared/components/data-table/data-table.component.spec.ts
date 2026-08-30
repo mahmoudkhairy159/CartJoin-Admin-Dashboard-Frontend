@@ -1,9 +1,11 @@
 import { Component } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { Sort } from '@angular/material/sort';
+import { By } from '@angular/platform-browser';
 import { provideNoopAnimations } from '@angular/platform-browser/animations';
 
 import { Paginated } from '@core/models/paginated.model';
+import { PaginatorComponent } from '@shared/components/paginator/paginator.component';
 import { DataTableCellDirective } from './data-table-cell.directive';
 import {
   DataTableActionsDirective,
@@ -87,11 +89,14 @@ describe('DataTableComponent', () => {
     ).not.toBeNull();
   });
 
-  it('emits server-side page and page-size changes from the paginator', () => {
+  it('re-emits server-side page and page-size changes from the shared paginator', () => {
     const events: { page: number; per_page: number }[] = [];
     fixture.componentInstance.pageChange.subscribe((event) => events.push(event));
 
-    fixture.componentInstance.onPage({ pageIndex: 1, pageSize: 25, length: 50 });
+    const paginator = fixture.debugElement.query(
+      By.directive(PaginatorComponent),
+    ).componentInstance as PaginatorComponent<Row>;
+    paginator.onPage({ pageIndex: 1, pageSize: 25, length: 50 });
 
     expect(events).toEqual([{ page: 2, per_page: 25 }]);
   });

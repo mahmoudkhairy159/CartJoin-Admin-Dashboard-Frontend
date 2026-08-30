@@ -41,13 +41,11 @@ describe('CoreConfigApiService', () => {
     expect(values).toEqual([0, 5]);
   });
 
-  it('saves a sparse patch without file keys and invalidates the config cache', () => {
+  it('saves a sparse patch and invalidates the config cache', () => {
     service.getConfigs().subscribe();
     http.expectOne(apiUrl('/configs')).flush({ success: true, statusCode: 200, data: {} });
 
-    service
-      .saveConfigs({ title_en: 'CartJoin', logo: 'https://example.test/logo.png' })
-      .subscribe();
+    service.saveConfigs({ title_en: 'CartJoin' }).subscribe();
     const save = http.expectOne(apiUrl('/configs'));
     expect(save.request.method).toBe('PUT');
     expect(save.request.body).toEqual({ title_en: 'CartJoin' });

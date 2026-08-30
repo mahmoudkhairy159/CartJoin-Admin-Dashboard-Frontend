@@ -37,6 +37,7 @@ import { StatusChipComponent } from '@shared/components/status-chip/status-chip.
 import { ListPageController } from '@shared/utils/list-page';
 import { TAG_PERMISSIONS } from '../../core.permissions';
 import { Tag, TAG_FILTER_SPEC, TagFilters } from '../../models/tag.models';
+import { TAG_SORTABLE_COLUMNS } from '../../services/core-query.util';
 import { TagsApiService } from '../../services/tags-api.service';
 import { createTagActions } from '../../tag-actions';
 import { tagColumns, tagFilters, tagSortDefinition, tagStatusLabels } from './tag-list-view';
@@ -84,6 +85,12 @@ export class TagListComponent {
   private readonly actions = createTagActions({ destroy: (id) => this.api.destroy(id) });
 
   readonly permissionsMap = TAG_PERMISSIONS;
+  /**
+   * Shared with `tagSortParams`, which drops any other field before it reaches
+   * the query string — the table's sortable headers and the whitelist the
+   * service enforces must not be able to disagree.
+   */
+  readonly sortableColumns = TAG_SORTABLE_COLUMNS;
   readonly columns = translatedComputed(() => tagColumns(this.i18n, this.locale));
   readonly filterDefinitions = translatedComputed(() => tagFilters(this.i18n));
   readonly sortDefinition = translatedComputed(() => tagSortDefinition(this.i18n));

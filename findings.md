@@ -6,7 +6,7 @@
 - The Core feature documentation exists at `frontend-documentation/features/core-config.md` and defines configs as a singleton sparse-patch settings document, tags as flat CRUD, and colors as translatable swatch CRUD.
 - Verified routes: configs expose `GET /configs`, `PUT /configs`, `GET /configs/tenant-terms`, and `GET /configs/client-terms`; tags expose list, dropdown, show, create, update, destroy under `/tags`; colors expose the same under `/colors`.
 - Verified ACL keys are exactly `configs.show`, `configs.update`, `tags.show`, `tags.create`, `tags.update`, `tags.destroy`, `colors.show`, `colors.create`, `colors.update`, and `colors.destroy`.
-- `core_config.php` currently contains seven config sections and 45 registered keys. The form must remain registry-driven rather than key-hardcoded, with file keys read-only.
+- `core_config.php` currently contains seven config sections and 43 registered keys. The form must remain registry-driven rather than key-hardcoded.
 - Final local validation passed app TypeScript, spec TypeScript, focused Core Vitest, locale key parity, and `git diff --check` with line-ending warnings only.
 - `npm run gen:types:check` could not be treated as a valid Phase 19 gate in this environment: the required frontend-relative backend checkout was initially absent, and copying the sibling backend into that ignored path exposed generated-file drift against the existing committed frontend types. The generated files were restored to their pre-task committed state.
 - Live API smoke remains unverified because localhost ports were not serving the backend and the configured development host did not resolve from this environment.

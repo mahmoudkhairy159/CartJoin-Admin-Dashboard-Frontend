@@ -7,7 +7,7 @@ import {
   inject,
   signal,
 } from '@angular/core';
-import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
 import { MatCardModule } from '@angular/material/card';
@@ -75,6 +75,15 @@ export class TagFormComponent implements CanLeaveWithUnsavedChanges {
   readonly form = this.fb.group({
     name: this.fb.control('', [Validators.required, Validators.maxLength(255)]),
     is_active: this.fb.control(true),
+  });
+
+  /**
+   * Backs the toggle's on/off caption. Reading the control value straight from
+   * the template would leave the caption dependent on some other binding
+   * scheduling a check — this app is zoneless.
+   */
+  readonly isActive = toSignal(this.form.controls.is_active.valueChanges, {
+    initialValue: this.form.controls.is_active.value,
   });
 
   constructor() {

@@ -3126,8 +3126,6 @@
       "auth_user_otp_max_attempts": "User OTP max attempts",
       "auth_user_otp_resend_cooldown_seconds": "User OTP resend cooldown (seconds)",
       "default_theme": "Platform default theme",
-      "logo": "Logo",
-      "logo_light": "Light logo",
       "map_latitude": "Map latitude",
       "map_longitude": "Map longitude",
       "contact_email": "Contact email",
@@ -3215,7 +3213,14 @@
       },
       "loading": "Loading tag form...",
       "submitting": "Saving...",
-      "updated": "Tag updated."
+      "updated": "Tag updated.",
+      "placeholders": {
+        "name": "e.g. Summer sale"
+      },
+      "hints": {
+        "name": "Shown wherever this tag is applied. Must be unique.",
+        "status": "Inactive tags stay saved but are hidden from selection."
+      }
     },
     "list": {
       "actionsFor": "Actions for {{name}}",
@@ -3314,7 +3319,10 @@
       },
       "preview": "Preview",
       "submitting": "Saving...",
-      "updated": "Color updated."
+      "updated": "Color updated.",
+      "placeholders": {
+        "code": "#FF5733"
+      }
     },
     "list": {
       "empty": {
@@ -3330,7 +3338,6 @@
         "title": "No matching colors"
       },
       "loading": "Loading colors...",
-      "pagination": "Color pages",
       "title": "Colors"
     }
   },

@@ -40,7 +40,9 @@
         </app-action-button>
       </ng-container>
     </app-detail-header>
+  }
 
+  @if (record(); as current) {
     <app-info-card [title]="'tags.detail.identity' | translate">
       <ng-container infoCardRow>
         <div>

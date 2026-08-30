@@ -7,7 +7,7 @@ import {
   inject,
   signal,
 } from '@angular/core';
-import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import {
   NonNullableFormBuilder,
   ReactiveFormsModule,
@@ -40,7 +40,13 @@ import { fieldError } from '@shared/forms/form-errors';
 import { focusFirstInvalidControl } from '@shared/forms/focus-first-invalid';
 import { PageStatus } from '@shared/utils/page-status';
 import { numericRouteId } from '@shared/utils/route-params';
-import { Color, ColorPayload, HEX_COLOR_PATTERN } from '../../models/color.models';
+import { readTranslationField } from '@shared/utils/translations';
+import {
+  Color,
+  ColorPayload,
+  ColorTranslationFields,
+  HEX_COLOR_PATTERN,
+} from '../../models/color.models';
 import { ColorLookupService } from '../../services/color-lookup.service';
 import { ColorsApiService } from '../../services/colors-api.service';
 
@@ -99,6 +105,16 @@ export class ColorFormComponent implements CanLeaveWithUnsavedChanges {
       Validators.maxLength(255),
       HEX_VALIDATOR,
     ]),
+  });
+
+  /**
+   * Drives the live preview. Reading `form.controls.code.value` straight from
+   * the template would leave the swatch dependent on some *other* binding
+   * scheduling a check — this app is zoneless, so the preview gets its own
+   * reactive source.
+   */
+  readonly previewCode = toSignal(this.form.controls.code.valueChanges, {
+    initialValue: this.form.controls.code.value,
   });
 
   readonly locales = translatedComputed<readonly TranslatableLocale[]>(() => [
@@ -211,9 +227,14 @@ export class ColorFormComponent implements CanLeaveWithUnsavedChanges {
   }
 
   private patch(record: Color): void {
+    // `ColorResource` serializes the `translations` relation directly, so this
+    // arrives as a row list rather than the locale map most resources emit;
+    // `readTranslationField` accepts either.
+    const translations = record.translations;
+
     this.form.reset({
-      en: { title: translationField(record, 'en') },
-      ar: { title: translationField(record, 'ar') },
+      en: { title: readTranslationField<ColorTranslationFields>(translations, 'en', 'title') },
+      ar: { title: readTranslationField<ColorTranslationFields>(translations, 'ar', 'title') },
       code: record.code,
     });
     this.form.markAsPristine();
@@ -222,16 +243,4 @@ export class ColorFormComponent implements CanLeaveWithUnsavedChanges {
   private titleControl() {
     return this.fb.control('', [Validators.required, Validators.maxLength(255)]);
   }
-}
-
-function translationField(record: Color, locale: 'en' | 'ar'): string {
-  const translations = record.translations;
-  if (Array.isArray(translations)) {
-    return translations.find((entry) => entry.locale === locale)?.title ?? '';
-  }
-  return (
-    (translations as Record<'en' | 'ar', { title?: string | null } | undefined> | undefined)?.[
-      locale
-    ]?.title ?? ''
-  );
 }

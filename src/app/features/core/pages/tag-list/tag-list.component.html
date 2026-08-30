@@ -13,15 +13,17 @@
       (sortChange)="applySort($event)"
     />
 
-    <app-action-button
-      *appHasPermission="permissionsMap.create"
-      variant="primary"
-      icon="ri-add-fill"
-      testId="create-tag"
-      (clicked)="create()"
-    >
-      {{ 'tags.actions.create' | translate }}
-    </app-action-button>
+    <div class="tag-list__actions-group d-flex align-items-center">
+      <app-action-button
+        *appHasPermission="permissionsMap.create"
+        variant="primary"
+        icon="ri-add-fill"
+        testId="create-tag"
+        (clicked)="create()"
+      >
+        {{ 'tags.actions.create' | translate }}
+      </app-action-button>
+    </div>
   </div>
 
   @if (status() === 'loading' && !page()) {
@@ -44,7 +46,7 @@
           [columns]="columns()"
           [data]="tagPage"
           [tableLabel]="'tags.list.title' | translate"
-          [sortableColumns]="['id', 'created_at', 'updated_at']"
+          [sortableColumns]="sortableColumns"
           [sort]="sortState()"
           (pageChange)="applyPage($event)"
           (sortChange)="applySort($event)"
@@ -59,48 +61,54 @@
             <app-status-chip [value]="row.is_active" [labelMap]="statusLabels()" />
           </ng-template>
           <ng-template appDataTableCell="actions" let-row>
-            <button
-              type="button"
-              mat-button
-              class="dot-btn"
-              #rowMenuTrigger="matMenuTrigger"
-              [class.is-open]="rowMenuTrigger.menuOpen"
-              [attr.aria-label]="'tags.list.actionsFor' | translate: { name: row.name }"
-              [matMenuTriggerFor]="rowActionsMenu"
-            >
-              <i class="ri-more-2-fill" aria-hidden="true"></i>
-            </button>
-            <mat-menu #rowActionsMenu="matMenu" class="dotMenu two monthMenu" xPosition="before">
-              <a
-                *appHasPermission="permissionsMap.show"
-                mat-menu-item
-                class="position-relative"
-                [routerLink]="detailLink(row)"
-              >
-                <i class="ri-eye-line" aria-hidden="true"></i>
-                <span>{{ 'tags.actions.view' | translate }}</span>
-              </a>
-              <a
-                *appHasPermission="permissionsMap.update"
-                mat-menu-item
-                class="position-relative"
-                [routerLink]="editLink(row)"
-              >
-                <i class="ri-pencil-line" aria-hidden="true"></i>
-                <span>{{ 'tags.actions.edit' | translate }}</span>
-              </a>
-              <mat-divider />
+            <span class="tag-list__actions d-inline-flex align-items-center">
               <button
-                *appHasPermission="permissionsMap.destroy"
-                mat-menu-item
-                class="position-relative menu-item--danger"
                 type="button"
-                (click)="confirmDelete(row)"
+                mat-button
+                class="dot-btn"
+                #rowMenuTrigger="matMenuTrigger"
+                [class.is-open]="rowMenuTrigger.menuOpen"
+                [attr.data-testid]="'tag-row-menu-' + row.id"
+                [attr.aria-label]="'tags.list.actionsFor' | translate: { name: row.name }"
+                [matMenuTriggerFor]="rowActionsMenu"
               >
-                <i class="ri-delete-bin-line" aria-hidden="true"></i>
-                <span>{{ 'tags.actions.delete' | translate }}</span>
+                <i class="ri-more-2-fill" aria-hidden="true"></i>
               </button>
-            </mat-menu>
+              <mat-menu #rowActionsMenu="matMenu" class="dotMenu two monthMenu" xPosition="before">
+                <a
+                  *appHasPermission="permissionsMap.show"
+                  mat-menu-item
+                  class="position-relative"
+                  [attr.data-testid]="'tag-detail-' + row.id"
+                  [routerLink]="detailLink(row)"
+                >
+                  <i class="ri-eye-line" aria-hidden="true"></i>
+                  <span>{{ 'tags.actions.view' | translate }}</span>
+                </a>
+                <a
+                  *appHasPermission="permissionsMap.update"
+                  mat-menu-item
+                  class="position-relative"
+                  [attr.data-testid]="'tag-edit-' + row.id"
+                  [routerLink]="editLink(row)"
+                >
+                  <i class="ri-pencil-line" aria-hidden="true"></i>
+                  <span>{{ 'tags.actions.edit' | translate }}</span>
+                </a>
+                <mat-divider />
+                <button
+                  *appHasPermission="permissionsMap.destroy"
+                  mat-menu-item
+                  class="position-relative menu-item--danger"
+                  type="button"
+                  [attr.data-testid]="'tag-delete-' + row.id"
+                  (click)="confirmDelete(row)"
+                >
+                  <i class="ri-delete-bin-line" aria-hidden="true"></i>
+                  <span>{{ 'tags.actions.delete' | translate }}</span>
+                </button>
+              </mat-menu>
+            </span>
           </ng-template>
         </app-data-table>
       } @else if (isFiltered()) {

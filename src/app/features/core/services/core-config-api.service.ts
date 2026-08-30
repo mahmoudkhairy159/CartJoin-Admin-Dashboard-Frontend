@@ -24,7 +24,7 @@ export class CoreConfigApiService {
   }
 
   saveConfigs(patch: Record<string, unknown>): Observable<void | undefined> {
-    return this.api.put<void>('configs', stripFileKeys(patch)).pipe(tap(() => this.invalidate()));
+    return this.api.put<void>('configs', patch).pipe(tap(() => this.invalidate()));
   }
 
   getTenantTerms(locale = 'default'): Observable<TermsDocument | undefined> {
@@ -69,8 +69,3 @@ function normalizeConfigMap(configs: CoreConfigMap | undefined): CoreConfigMap |
   );
 }
 
-function stripFileKeys(patch: Record<string, unknown>): Record<string, unknown> {
-  return Object.fromEntries(
-    Object.entries(patch).filter(([key]) => key !== 'logo' && key !== 'logo_light'),
-  );
-}
