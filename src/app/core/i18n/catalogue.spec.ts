@@ -6,8 +6,28 @@ type Catalogue = { [key: string]: string | Catalogue };
 const en = EN as Catalogue;
 const ar = AR as Catalogue;
 
-/** Raw source of every non-spec TypeScript file, provided by Vite at build time. */
-const sources = import.meta.glob('/src/**/*.ts', {
+const platformSettingSections = ['tenant_defaults', 'payments', 'limits'] as const;
+const platformSettingKeys = [
+  'default_currency_id',
+  'default_allow_guest_checkout',
+  'default_vendor_marketplace_enabled',
+  'default_return_window_days',
+  'default_vendor_product_auto_publish',
+  'payment_providers_enabled',
+  'payment_provider_shared_secret',
+  'max_vendors_per_tenant',
+  'max_products_per_vendor',
+  'default_commission_percentage',
+] as const;
+const featureFlagKeys = [
+  'vendor_self_onboarding',
+  'guest_wishlist',
+  'product_reviews',
+  'loyalty_program',
+] as const;
+
+/** Raw source of every non-spec TypeScript and template file, provided by Vite at build time. */
+const sources = import.meta.glob(['/src/**/*.ts', '/src/**/*.html'], {
   query: '?raw',
   import: 'default',
   eager: true,
@@ -53,10 +73,20 @@ function crudRouteKeys(namespace: string): string[] {
 
 /** Keys referenced through the pipe, through `instant()`, or as route data. */
 function referencedKeys(): string[] {
+  const keyPattern = '[a-z][a-zA-Z0-9]*(?:\\.[a-zA-Z0-9_-]+){1,6}';
   const patterns = [
-    /'([a-z][a-zA-Z0-9]*(?:\.[a-zA-Z0-9_-]+){1,4})'\s*\|\s*translate/g,
-    /instant\('([a-z][a-zA-Z0-9]*(?:\.[a-zA-Z0-9_-]+){1,4})'\)/g,
-    /(?:title|breadcrumb):\s*'([a-z][a-zA-Z0-9]*(?:\.[a-zA-Z0-9_-]+){1,4})'/g,
+    new RegExp(`'(${keyPattern})'\\s*\\|\\s*translate`, 'g'),
+    new RegExp(`"(${keyPattern})"\\s*\\|\\s*translate`, 'g'),
+    new RegExp(`(?:instant|get)\\(\\s*'(${keyPattern})'`, 'g'),
+    new RegExp(`(?:instant|get)\\(\\s*"(${keyPattern})"`, 'g'),
+    new RegExp(
+      `(?:title|breadcrumb|label|placeholder|helperText|emptyMessage|ariaLabel|confirmLabel|cancelLabel|successMessage|errorMessage|message):\\s*'(${keyPattern})'`,
+      'g',
+    ),
+    new RegExp(
+      `(?:title|breadcrumb|label|placeholder|helperText|emptyMessage|ariaLabel|confirmLabel|cancelLabel|successMessage|errorMessage|message):\\s*"(${keyPattern})"`,
+      'g',
+    ),
   ];
   /** `createCrudRoutes({ namespace: 'vendorAdmins', … })`. */
   const namespacePattern = /namespace:\s*'([a-zA-Z][a-zA-Z0-9]*)'/g;
@@ -132,6 +162,20 @@ describe('translation catalogues', () => {
 
     expect(missing).toEqual([]);
     expect(nonLeaf).toEqual([]);
+  });
+
+  it('localizes backend-driven settings and feature flag labels', () => {
+    const dynamicKeys = [
+      ...platformSettingSections.map((section) => `platformSettings.sections.${section}`),
+      ...platformSettingKeys.map((key) => `platformSettings.keys.${key}`),
+      ...featureFlagKeys.map((key) => `featureFlags.keys.${key}`),
+    ];
+
+    for (const key of dynamicKeys) {
+      expect(lookup(en, key)).toEqual(expect.any(String));
+      expect(lookup(ar, key)).toEqual(expect.any(String));
+      expect(lookup(ar, key)).not.toBe(lookup(en, key));
+    }
   });
 
   it('finds the keys it claims to scan', () => {

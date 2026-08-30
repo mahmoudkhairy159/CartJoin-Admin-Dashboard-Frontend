@@ -46,7 +46,7 @@
           <div class="feature-flags-page__row" role="row" [class.is-enabled]="flag.is_enabled">
             <div class="feature-flags-page__status-dot" aria-hidden="true"></div>
             <div class="feature-flags-page__info">
-              <span class="feature-flags-page__name">{{ flag.display_name }}</span>
+              <span class="feature-flags-page__name">{{ flagLabel(flag) }}</span>
               <span class="feature-flags-page__key">{{ flag.key }}</span>
             </div>
 
@@ -63,7 +63,7 @@
                 [checked]="flag.is_enabled"
                 [disabled]="readOnly() || isSaving(flag.key)"
                 (change)="toggle(flag, $event.checked)"
-                [aria-label]="flag.display_name"
+                [aria-label]="flagLabel(flag)"
               />
             </div>
           </div>

@@ -3004,6 +3004,7 @@
         "description": "This administrator no longer exists or the address is incorrect."
       },
       "fields": {
+        "vendor": "Vendor",
         "email": "Email",
         "role": "Role",
         "createdAt": "Created",
@@ -3031,6 +3032,7 @@
         "title": "Unable to load vendor administrator form"
       },
       "fields": {
+        "vendor": "Vendor",
         "role": "Role",
         "name": "Name",
         "email": "Email",
@@ -3049,6 +3051,7 @@
         "nationalId": "National ID",
         "addressLabel": "Address label"
       },
+      "roleNeedsVendor": "Select a vendor first to load its roles.",
       "rolesLoading": "Loading vendor roles…",
       "noRoles": "This vendor has no roles. Create a role first.",
       "createRoleFirst": "Create vendor role",
@@ -3465,9 +3468,22 @@
     "subtitle": "Platform-wide defaults applied when provisioning new tenants",
     "sections": {
       "tenant_defaults": "Tenant defaults",
+      "payments": "Payments",
+      "limits": "Limits",
       "general": "General"
     },
-    "keys": {},
+    "keys": {
+      "default_currency_id": "Default currency",
+      "default_allow_guest_checkout": "Default guest checkout",
+      "default_vendor_marketplace_enabled": "Default vendor marketplace",
+      "default_return_window_days": "Default return window days",
+      "default_vendor_product_auto_publish": "Default vendor product auto-publish",
+      "payment_providers_enabled": "Enabled payment providers",
+      "payment_provider_shared_secret": "Payment provider shared secret",
+      "max_vendors_per_tenant": "Max vendors per tenant",
+      "max_products_per_vendor": "Max products per vendor",
+      "default_commission_percentage": "Default marketplace commission (%)"
+    },
     "form": {
       "loading": "Loading platform settings…",
       "updated": "Platform settings updated.",
@@ -3504,6 +3520,12 @@
       "enabled": "Enabled",
       "platform": "Platform scope",
       "tenant": "Tenant scope"
+    },
+    "keys": {
+      "vendor_self_onboarding": "Vendor self-onboarding",
+      "guest_wishlist": "Guest wishlist",
+      "product_reviews": "Product reviews",
+      "loyalty_program": "Loyalty program"
     }
   }
 }

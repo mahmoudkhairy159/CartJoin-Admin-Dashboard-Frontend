@@ -84,7 +84,7 @@ export class PlatformSettingsPageComponent implements CanLeaveWithUnsavedChanges
     Object.fromEntries(
       this.sectionOrder().map((section) => [
         section,
-        this.i18n.instant(`platformSettings.sections.${section}`) || section,
+        this.translatedDynamicLabel(`platformSettings.sections.${section}`, section),
       ]),
     ),
   );
@@ -101,7 +101,7 @@ export class PlatformSettingsPageComponent implements CanLeaveWithUnsavedChanges
     Object.fromEntries(
       this.entries().map((entry) => [
         entry.key,
-        this.i18n.instant(`platformSettings.keys.${entry.key}`) || entry.display_name,
+        this.translatedDynamicLabel(`platformSettings.keys.${entry.key}`, entry.display_name),
       ]),
     ),
   );
@@ -164,5 +164,10 @@ export class PlatformSettingsPageComponent implements CanLeaveWithUnsavedChanges
           );
         },
       });
+  }
+
+  private translatedDynamicLabel(key: string, fallback: string): string {
+    const translated = this.i18n.instant(key);
+    return translated === key ? fallback : translated;
   }
 }

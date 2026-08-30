@@ -3004,6 +3004,7 @@
         "description": "هذا المسؤول لم يعد موجوداً أو العنوان غير صحيح."
       },
       "fields": {
+        "vendor": "البائع",
         "email": "البريد الإلكتروني",
         "role": "الدور",
         "createdAt": "تاريخ الإنشاء",
@@ -3031,6 +3032,7 @@
         "title": "تعذّر تحميل نموذج مسؤول البائع"
       },
       "fields": {
+        "vendor": "البائع",
         "role": "الدور",
         "name": "الاسم",
         "email": "البريد الإلكتروني",
@@ -3049,6 +3051,7 @@
         "nationalId": "الرقم القومي",
         "addressLabel": "تسمية العنوان"
       },
+      "roleNeedsVendor": "اختر بائعاً أولاً لتحميل أدواره.",
       "rolesLoading": "جارٍ تحميل أدوار البائع…",
       "noRoles": "لا توجد أدوار لهذا البائع. أنشئ دوراً أولاً.",
       "createRoleFirst": "إنشاء دور بائع",
@@ -3465,9 +3468,22 @@
     "subtitle": "الإعدادات الافتراضية للمنصة عند إنشاء المستأجرين الجدد",
     "sections": {
       "tenant_defaults": "افتراضيات المستأجرين",
+      "payments": "المدفوعات",
+      "limits": "الحدود",
       "general": "عام"
     },
-    "keys": {},
+    "keys": {
+      "default_currency_id": "العملة الافتراضية",
+      "default_allow_guest_checkout": "الدفع كضيف افتراضيًا",
+      "default_vendor_marketplace_enabled": "تفعيل سوق البائعين افتراضيًا",
+      "default_return_window_days": "مدة الإرجاع الافتراضية بالأيام",
+      "default_vendor_product_auto_publish": "النشر التلقائي الافتراضي لمنتجات البائعين",
+      "payment_providers_enabled": "مزودو الدفع المفعّلون",
+      "payment_provider_shared_secret": "السر المشترك لمزود الدفع",
+      "max_vendors_per_tenant": "الحد الأقصى للبائعين لكل مستأجر",
+      "max_products_per_vendor": "الحد الأقصى للمنتجات لكل بائع",
+      "default_commission_percentage": "عمولة السوق الافتراضية (%)"
+    },
     "form": {
       "loading": "جارٍ تحميل إعدادات المنصة…",
       "updated": "تم تحديث إعدادات المنصة.",
@@ -3504,6 +3520,12 @@
       "enabled": "المفعّلة",
       "platform": "نطاق المنصة",
       "tenant": "نطاق المستأجر"
+    },
+    "keys": {
+      "vendor_self_onboarding": "التسجيل الذاتي للبائعين",
+      "guest_wishlist": "قائمة رغبات الضيوف",
+      "product_reviews": "مراجعات المنتجات",
+      "loyalty_program": "برنامج الولاء"
     }
   }
 }

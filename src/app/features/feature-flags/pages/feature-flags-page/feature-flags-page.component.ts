@@ -71,6 +71,15 @@ export class FeatureFlagsPageComponent {
     tenant: this.i18n.instant('featureFlags.scope.tenant'),
   }));
 
+  readonly flagLabels = translatedComputed(() =>
+    Object.fromEntries(
+      this.flags().map((flag) => [
+        flag.key,
+        this.translatedDynamicLabel(`featureFlags.keys.${flag.key}`, flag.display_name),
+      ]),
+    ),
+  );
+
   readonly flagStats = computed(() => {
     const flags = this.flags();
     return {
@@ -106,6 +115,10 @@ export class FeatureFlagsPageComponent {
     return this.savingKeys().includes(key);
   }
 
+  flagLabel(flag: FeatureFlag): string {
+    return this.flagLabels()[flag.key] ?? flag.display_name;
+  }
+
   toggle(flag: FeatureFlag, isEnabled: boolean): void {
     if (this.readOnly() || this.isSaving(flag.key)) {
       return;
@@ -133,5 +146,10 @@ export class FeatureFlagsPageComponent {
           );
         },
       });
+  }
+
+  private translatedDynamicLabel(key: string, fallback: string): string {
+    const translated = this.i18n.instant(key);
+    return translated === key ? fallback : translated;
   }
 }
