@@ -161,19 +161,6 @@ export const NAV_ITEMS: readonly NavItem[] = [
         route: '/currencies',
         permission: CURRENCY_PERMISSIONS.show,
       },
-    ],
-  },
-  {
-    label: 'nav.platform',
-    icon: 'ri-apps-2-line',
-    section: MAIN_SECTION,
-    children: [
-      {
-        label: 'nav.taxes',
-        icon: 'ri-percent-line',
-        route: '/taxes',
-        permission: TAX_PERMISSIONS.show,
-      },
       {
         label: 'nav.configs',
         icon: 'ri-settings-4-line',
@@ -191,6 +178,19 @@ export const NAV_ITEMS: readonly NavItem[] = [
         icon: 'ri-palette-line',
         route: '/colors',
         permission: COLOR_PERMISSIONS.show,
+      },
+    ],
+  },
+  {
+    label: 'nav.platform',
+    icon: 'ri-apps-2-line',
+    section: MAIN_SECTION,
+    children: [
+      {
+        label: 'nav.taxes',
+        icon: 'ri-percent-line',
+        route: '/taxes',
+        permission: TAX_PERMISSIONS.show,
       },
       {
         label: 'nav.users',

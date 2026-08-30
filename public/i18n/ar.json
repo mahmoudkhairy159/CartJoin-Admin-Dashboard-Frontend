@@ -3088,6 +3088,7 @@
   },
   "configs": {
     "title": "إعدادات المنصة",
+    "subtitle": "إدارة إعدادات النظام",
     "form": {
       "loading": "جار تحميل إعدادات المنصة...",
       "updated": "تم تحديث إعدادات المنصة.",
@@ -3098,12 +3099,17 @@
     },
     "sections": {
       "general": "عام",
+      "contact": "التواصل",
       "contacts": "بيانات التواصل",
+      "social_media": "وسائل التواصل",
       "mobile": "تطبيق الجوال",
+      "mobile_app": "تطبيق الجوال",
       "client_mobile": "تطبيق العميل",
       "credentials": "بيانات الاعتماد",
+      "restrictions": "القيود",
       "terms": "شروط المستأجر",
-      "client_terms": "شروط العميل"
+      "client_terms": "شروط العميل",
+      "terms_privacy": "الشروط والخصوصية"
     },
     "keys": {
       "title_en": "العنوان بالإنجليزية",

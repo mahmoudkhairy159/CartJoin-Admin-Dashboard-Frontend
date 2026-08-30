@@ -1,16 +1,13 @@
-<mat-card class="mb-25 tagus-card configs-page__intro">
-  <mat-card-header>
-    <h5 class="mb-0">{{ 'configs.title' | translate }}</h5>
-  </mat-card-header>
-  <mat-card-content>
-    @if (readOnly()) {
-      <p class="configs-page__notice">{{ 'configs.form.readOnly' | translate }}</p>
-    }
-    @if (formError(); as summary) {
-      <p class="configs-page__summary" role="alert">{{ summary | translate }}</p>
-    }
-  </mat-card-content>
-</mat-card>
+<header class="configs-page__header">
+  <h2>{{ 'configs.title' | translate }}</h2>
+  <p>{{ 'configs.subtitle' | translate }}</p>
+  @if (readOnly()) {
+    <p class="configs-page__notice">{{ 'configs.form.readOnly' | translate }}</p>
+  }
+  @if (formError(); as summary) {
+    <p class="configs-page__summary" role="alert">{{ summary | translate }}</p>
+  }
+</header>
 
 @if (status() === 'loading') {
   <app-loading-block [label]="'configs.form.loading' | translate" />

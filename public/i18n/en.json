@@ -3088,6 +3088,7 @@
   },
   "configs": {
     "title": "Platform configs",
+    "subtitle": "Manage system configurations",
     "form": {
       "loading": "Loading platform configs...",
       "updated": "Platform configs updated.",
@@ -3098,12 +3099,17 @@
     },
     "sections": {
       "general": "General",
+      "contact": "Contact",
       "contacts": "Contacts",
+      "social_media": "Social Media",
       "mobile": "Mobile",
+      "mobile_app": "Mobile App",
       "client_mobile": "Client mobile app",
       "credentials": "Credentials",
+      "restrictions": "Restrictions",
       "terms": "Tenant terms",
-      "client_terms": "Client terms"
+      "client_terms": "Client terms",
+      "terms_privacy": "Terms & Privacy"
     },
     "keys": {
       "title_en": "Title (English)",

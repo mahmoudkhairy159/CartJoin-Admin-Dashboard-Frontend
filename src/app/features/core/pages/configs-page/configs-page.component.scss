@@ -1,6 +1,24 @@
+.configs-page__header {
+  margin-block-end: 24px;
+}
+
+.configs-page__header h2 {
+  margin: 0 0 8px;
+  color: var(--blackColor);
+  font-size: 24px;
+  font-weight: 700;
+  line-height: 1.25;
+}
+
+.configs-page__header p {
+  margin: 0;
+  color: var(--paragraphColor);
+  line-height: 1.6;
+}
+
 .configs-page__notice,
 .configs-page__summary {
-  margin: 0;
+  margin-block-start: 10px;
   line-height: 1.6;
 }
 
@@ -10,4 +28,8 @@
 
 .configs-page__summary {
   color: var(--dangerColor);
+}
+
+:host-context(body.dark-theme) .configs-page__header h2 {
+  color: var(--whiteColor);
 }

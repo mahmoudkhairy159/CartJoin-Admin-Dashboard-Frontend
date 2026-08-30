@@ -24,6 +24,7 @@ import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import { MatSelectModule } from '@angular/material/select';
 import { MatSlideToggleModule } from '@angular/material/slide-toggle';
+import { MatTabsModule } from '@angular/material/tabs';
 import { TranslatePipe } from '@ngx-translate/core';
 
 import { fieldError } from '@shared/forms/form-errors';
@@ -57,110 +58,132 @@ export interface SettingsFormSection {
     MatInputModule,
     MatSelectModule,
     MatSlideToggleModule,
+    MatTabsModule,
   ],
   template: `
     <form class="settings-form" [formGroup]="form" (ngSubmit)="submit()">
-      @for (section of sections(); track section.key) {
-        <mat-card class="mb-25 tagus-card settings-form__section">
-          <mat-card-header>
-            <h5 class="mb-0">{{ section.label }}</h5>
-          </mat-card-header>
-          <mat-card-content>
-            <div class="row">
-              @for (entry of section.entries; track entry.key) {
-                <div class="col-lg-6 col-md-6" [class.col-lg-12]="largeControl(entry)">
-                  @if (entry.type === 'boolean') {
-                    <div
-                      class="tagus-form-group without-icon"
-                      [attr.data-testid]="'config-' + entry.key"
-                    >
-                      <label
-                        class="d-block mb-12 fw-semibold gray-color"
-                        [attr.for]="controlId(entry.key)"
-                      >
-                        {{ labelFor(entry) }}
-                      </label>
-                      <mat-slide-toggle [id]="controlId(entry.key)" [formControlName]="entry.key">
-                        {{
-                          (booleanValue(entry.key)
-                            ? 'settingsForm.boolean.enabled'
-                            : 'settingsForm.boolean.disabled'
-                          ) | translate
-                        }}
-                      </mat-slide-toggle>
-                    </div>
-                  } @else if (entry.type === 'file') {
-                    <div
-                      class="tagus-form-group without-icon settings-form__file"
-                      [attr.data-testid]="'config-' + entry.key"
-                    >
-                      <label class="d-block mb-12 fw-semibold gray-color">{{
-                        labelFor(entry)
-                      }}</label>
-                      @if (entry.value) {
-                        <a [href]="entry.value" target="_blank" rel="noreferrer" dir="ltr">
-                          {{ entry.value }}
-                        </a>
-                      } @else {
-                        <span class="gray-color">{{ 'settingsForm.file.empty' | translate }}</span>
-                      }
-                      <p class="settings-form__hint">
-                        {{ 'settingsForm.file.readOnly' | translate }}
-                      </p>
-                    </div>
-                  } @else {
-                    <div
-                      class="tagus-form-group without-icon"
-                      [attr.data-testid]="'config-' + entry.key"
-                    >
-                      <label
-                        class="d-block mb-12 fw-semibold gray-color"
-                        [attr.for]="controlId(entry.key)"
-                      >
-                        {{ labelFor(entry) }}
-                        @if (required(entry)) {
-                          <span>*</span>
-                        }
-                      </label>
-                      <mat-form-field appearance="fill">
-                        <mat-label>{{ labelFor(entry) }}</mat-label>
-                        @if (selectOptions(entry); as options) {
-                          <mat-select [id]="controlId(entry.key)" [formControlName]="entry.key">
-                            @for (option of options; track option.value) {
-                              <mat-option [value]="option.value">{{ option.label }}</mat-option>
+      <mat-tab-group
+        class="settings-form__tabs"
+        mat-stretch-tabs="false"
+        mat-align-tabs="start"
+        animationDuration="0ms"
+      >
+        @for (section of sections(); track section.key) {
+          <mat-tab [label]="section.label">
+            <ng-template matTabContent>
+              <mat-card class="mb-25 tagus-card settings-form__section">
+                <mat-card-header>
+                  <h5 class="mb-0">{{ section.label }}</h5>
+                </mat-card-header>
+                <mat-card-content>
+                  <div class="row">
+                    @for (entry of section.entries; track entry.key) {
+                      <div class="col-lg-6 col-md-6" [class.col-lg-12]="largeControl(entry)">
+                        @if (entry.type === 'boolean') {
+                          <div
+                            class="tagus-form-group without-icon"
+                            [attr.data-testid]="'config-' + entry.key"
+                          >
+                            <label
+                              class="d-block mb-12 fw-semibold gray-color"
+                              [attr.for]="controlId(entry.key)"
+                            >
+                              {{ labelFor(entry) }}
+                            </label>
+                            <mat-slide-toggle
+                              [id]="controlId(entry.key)"
+                              [formControlName]="entry.key"
+                            >
+                              {{
+                                (booleanValue(entry.key)
+                                  ? 'settingsForm.boolean.enabled'
+                                  : 'settingsForm.boolean.disabled'
+                                ) | translate
+                              }}
+                            </mat-slide-toggle>
+                          </div>
+                        } @else if (entry.type === 'file') {
+                          <div
+                            class="tagus-form-group without-icon settings-form__file"
+                            [attr.data-testid]="'config-' + entry.key"
+                          >
+                            <label class="d-block mb-12 fw-semibold gray-color">{{
+                              labelFor(entry)
+                            }}</label>
+                            @if (entry.value) {
+                              <a [href]="entry.value" target="_blank" rel="noreferrer" dir="ltr">
+                                {{ entry.value }}
+                              </a>
+                            } @else {
+                              <span class="gray-color">{{
+                                'settingsForm.file.empty' | translate
+                              }}</span>
                             }
-                          </mat-select>
-                        } @else if (largeControl(entry)) {
-                          <textarea
-                            matInput
-                            [id]="controlId(entry.key)"
-                            [formControlName]="entry.key"
-                            [required]="required(entry)"
-                            [rows]="richTextControl(entry) ? 8 : 4"
-                            [attr.dir]="textDirection(entry.key)"
-                          ></textarea>
+                            <p class="settings-form__hint">
+                              {{ 'settingsForm.file.readOnly' | translate }}
+                            </p>
+                          </div>
                         } @else {
-                          <input
-                            matInput
-                            [id]="controlId(entry.key)"
-                            [type]="entry.type === 'number' ? 'number' : 'text'"
-                            [formControlName]="entry.key"
-                            [required]="required(entry)"
-                            [attr.dir]="textDirection(entry.key)"
-                          />
+                          <div
+                            class="tagus-form-group without-icon"
+                            [attr.data-testid]="'config-' + entry.key"
+                          >
+                            <label
+                              class="d-block mb-12 fw-semibold gray-color"
+                              [attr.for]="controlId(entry.key)"
+                            >
+                              {{ labelFor(entry) }}
+                              @if (required(entry)) {
+                                <span>*</span>
+                              }
+                            </label>
+                            <mat-form-field appearance="fill">
+                              <mat-label>{{ labelFor(entry) }}</mat-label>
+                              @if (selectOptions(entry); as options) {
+                                <mat-select
+                                  [id]="controlId(entry.key)"
+                                  [formControlName]="entry.key"
+                                >
+                                  @for (option of options; track option.value) {
+                                    <mat-option [value]="option.value">{{
+                                      option.label
+                                    }}</mat-option>
+                                  }
+                                </mat-select>
+                              } @else if (largeControl(entry)) {
+                                <textarea
+                                  matInput
+                                  [id]="controlId(entry.key)"
+                                  [formControlName]="entry.key"
+                                  [required]="required(entry)"
+                                  [rows]="richTextControl(entry) ? 8 : 4"
+                                  [attr.dir]="textDirection(entry.key)"
+                                ></textarea>
+                              } @else {
+                                <input
+                                  matInput
+                                  [id]="controlId(entry.key)"
+                                  [type]="entry.type === 'number' ? 'number' : 'text'"
+                                  [formControlName]="entry.key"
+                                  [required]="required(entry)"
+                                  [attr.dir]="textDirection(entry.key)"
+                                />
+                              }
+                              @if (errorMessage(entry.key); as message) {
+                                <mat-error>{{ message | translate }}</mat-error>
+                              }
+                            </mat-form-field>
+                          </div>
                         }
-                        @if (errorMessage(entry.key); as message) {
-                          <mat-error>{{ message | translate }}</mat-error>
-                        }
-                      </mat-form-field>
-                    </div>
-                  }
-                </div>
-              }
-            </div>
-          </mat-card-content>
-        </mat-card>
-      }
+                      </div>
+                    }
+                  </div>
+                </mat-card-content>
+              </mat-card>
+            </ng-template>
+          </mat-tab>
+        }
+      </mat-tab-group>
 
       @if (!readOnly()) {
         <div class="settings-form__actions d-flex flex-wrap">
@@ -198,6 +221,34 @@ export interface SettingsFormSection {
       width: 100%;
     }
 
+    .settings-form__tabs {
+      display: block;
+    }
+
+    .settings-form__tabs ::ng-deep .mat-mdc-tab-header {
+      margin-block-end: 22px;
+      border-bottom: 1px solid #eef0f7;
+    }
+
+    .settings-form__tabs ::ng-deep .mat-mdc-tab {
+      min-width: auto;
+      padding: 0 18px;
+    }
+
+    .settings-form__tabs ::ng-deep .mdc-tab__text-label {
+      color: var(--paragraphColor);
+      font-weight: 600;
+    }
+
+    .settings-form__tabs ::ng-deep .mdc-tab--active .mdc-tab__text-label {
+      color: var(--blackColor);
+    }
+
+    .settings-form__tabs ::ng-deep .mdc-tab-indicator__content--underline {
+      border-color: var(--blackColor);
+      border-width: 2px;
+    }
+
     .settings-form__file {
       min-height: 97px;
       padding: 16px;
@@ -229,6 +280,18 @@ export interface SettingsFormSection {
     :host-context(body.dark-theme) .settings-form__file {
       background-color: #1e2227;
       border-color: rgba(255, 255, 255, 0.08);
+    }
+
+    :host-context(body.dark-theme) .settings-form__tabs ::ng-deep .mat-mdc-tab-header {
+      border-color: rgba(255, 255, 255, 0.08);
+    }
+
+    :host-context(body.dark-theme) .settings-form__tabs ::ng-deep .mdc-tab--active .mdc-tab__text-label {
+      color: var(--whiteColor);
+    }
+
+    :host-context(body.dark-theme) .settings-form__tabs ::ng-deep .mdc-tab-indicator__content--underline {
+      border-color: var(--whiteColor);
     }
   `,
 })

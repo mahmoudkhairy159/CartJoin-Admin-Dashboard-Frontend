@@ -51,6 +51,30 @@ describe('SettingsFormComponent', () => {
 
     expect(component.form.disabled).toBe(true);
   });
+
+  it('renders backend-driven sections as tabs without changing sparse patch behavior', () => {
+    const saves: Record<string, unknown>[] = [];
+    fixture.componentRef.setInput('sectionLabels', {
+      general: 'General',
+      social_media: 'Social Media',
+    });
+    fixture.componentRef.setInput('entries', [
+      entry('title_en', 'string', 'CartJoin'),
+      { ...entry('facebook_link', 'string', ''), section: 'social_media' },
+    ]);
+    component.save.subscribe((patch) => saves.push(patch));
+    fixture.detectChanges();
+
+    expect(fixture.nativeElement.textContent).toContain('General');
+    expect(fixture.nativeElement.textContent).toContain('Social Media');
+
+    const socialControl = component.form.get('facebook_link') as unknown as FormControl;
+    socialControl.setValue('https://example.test/cartjoin');
+    socialControl.markAsDirty();
+    component.submit();
+
+    expect(saves).toEqual([{ facebook_link: 'https://example.test/cartjoin' }]);
+  });
 });
 
 function entry(

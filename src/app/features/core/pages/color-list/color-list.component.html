@@ -44,16 +44,18 @@
           @for (color of colorPage.items; track color.id) {
             <article class="color-list__item">
               <a class="color-list__main" [routerLink]="detailLink(color)">
-                <app-color-swatch [code]="color.code" />
-                <span class="color-list__title"
-                  ><bdi dir="auto">{{ color.title }}</bdi></span
-                >
+                <span class="color-list__sample">
+                  <app-color-swatch [code]="color.code" />
+                </span>
+                <span class="color-list__title">
+                  <bdi dir="auto">{{ color.title }}</bdi>
+                </span>
               </a>
               <div class="color-list__actions">
                 <a
                   *appHasPermission="permissionsMap.update"
                   mat-button
-                  class="gray small"
+                  class="color-list__action color-list__action--edit"
                   [routerLink]="editLink(color)"
                 >
                   <i class="ri-pencil-line" aria-hidden="true"></i>
@@ -62,7 +64,7 @@
                 <button
                   *appHasPermission="permissionsMap.destroy"
                   mat-button
-                  class="gray small color-list__delete"
+                  class="color-list__action color-list__action--delete"
                   type="button"
                   (click)="confirmDelete(color)"
                 >

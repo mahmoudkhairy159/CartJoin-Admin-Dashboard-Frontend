@@ -8,7 +8,6 @@ import {
   viewChild,
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { MatCardModule } from '@angular/material/card';
 import { TranslatePipe } from '@ngx-translate/core';
 
 import { PermissionService } from '@core/authorization/permission.service';
@@ -26,12 +25,19 @@ import {
 } from '@shared/components/settings-form/settings-form.component';
 import { PageStatus } from '@shared/utils/page-status';
 import { CONFIG_PERMISSIONS } from '../../core.permissions';
-import {
-  CONFIG_SECTION_ORDER,
-  CoreConfigEntry,
-  CoreConfigMap,
-} from '../../models/core-config.models';
+import { CoreConfigEntry, CoreConfigMap } from '../../models/core-config.models';
 import { CoreConfigApiService } from '../../services/core-config-api.service';
+
+const CONFIG_EDITOR_SECTION_ORDER = [
+  'general',
+  'contact',
+  'social_media',
+  'mobile_app',
+  'restrictions',
+  'terms_privacy',
+] as const;
+
+type ConfigEditorSection = (typeof CONFIG_EDITOR_SECTION_ORDER)[number];
 
 @Component({
   selector: 'app-configs-page',
@@ -39,7 +45,6 @@ import { CoreConfigApiService } from '../../services/core-config-api.service';
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
     TranslatePipe,
-    MatCardModule,
     ErrorStateComponent,
     LoadingBlockComponent,
     SettingsFormComponent,
@@ -68,12 +73,12 @@ export class ConfigsPageComponent implements CanLeaveWithUnsavedChanges {
   );
 
   readonly entries = computed<readonly SettingsFormEntry[]>(() =>
-    Object.values(this.configs()).sort(compareConfigs),
+    Object.values(this.configs()).map(toEditorEntry).sort(compareConfigs),
   );
 
   readonly sectionLabels = translatedComputed(() =>
     Object.fromEntries(
-      CONFIG_SECTION_ORDER.map((section) => [
+      CONFIG_EDITOR_SECTION_ORDER.map((section) => [
         section,
         this.i18n.instant(`configs.sections.${section}`),
       ]),
@@ -150,11 +155,51 @@ export class ConfigsPageComponent implements CanLeaveWithUnsavedChanges {
   }
 }
 
-function compareConfigs(left: CoreConfigEntry, right: CoreConfigEntry): number {
-  const leftSection = CONFIG_SECTION_ORDER.indexOf(left.section);
-  const rightSection = CONFIG_SECTION_ORDER.indexOf(right.section);
+function compareConfigs(left: SettingsFormEntry, right: SettingsFormEntry): number {
+  const leftSection = CONFIG_EDITOR_SECTION_ORDER.indexOf(left.section as ConfigEditorSection);
+  const rightSection = CONFIG_EDITOR_SECTION_ORDER.indexOf(right.section as ConfigEditorSection);
   const sectionCompare =
     (leftSection === -1 ? Number.MAX_SAFE_INTEGER : leftSection) -
     (rightSection === -1 ? Number.MAX_SAFE_INTEGER : rightSection);
   return sectionCompare || left.key.localeCompare(right.key);
+}
+
+function toEditorEntry(entry: CoreConfigEntry): SettingsFormEntry {
+  return {
+    ...entry,
+    section: editorSectionFor(entry),
+  };
+}
+
+function editorSectionFor(entry: CoreConfigEntry): ConfigEditorSection {
+  if (entry.section === 'terms' || entry.section === 'client_terms') {
+    return 'terms_privacy';
+  }
+
+  if (entry.section === 'client_mobile' || entry.section === 'mobile') {
+    return 'mobile_app';
+  }
+
+  if (
+    entry.key.includes('link') ||
+    ['facebook_link', 'instagram_link', 'twitter_link', 'linkedin_link', 'tiktok_link'].includes(
+      entry.key,
+    )
+  ) {
+    return 'social_media';
+  }
+
+  if (entry.section === 'contacts') {
+    return 'contact';
+  }
+
+  if (
+    entry.key === 'maintenance_mode' ||
+    entry.key.startsWith('auth_user_') ||
+    entry.key.startsWith('auto_delete_notifications')
+  ) {
+    return 'restrictions';
+  }
+
+  return 'general';
 }
