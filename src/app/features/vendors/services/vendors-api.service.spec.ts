@@ -144,7 +144,16 @@ describe('VendorsApiService', () => {
     service.exportStatus('job-1').subscribe();
     const status = http.expectOne(apiUrl('/vendors/export/job-1/status'));
     expect(status.request.method).toBe('GET');
-    status.flush({ success: true, statusCode: 200, data: { status: 'COMPLETED' } });
+    status.flush({
+      success: true,
+      statusCode: 200,
+      data: {
+        job_id: 'job-1',
+        status: 'COMPLETED',
+        requested_at: '2026-08-30T22:00:00Z',
+        completed_at: '2026-08-30T22:01:00Z',
+      },
+    });
 
     service.downloadExport('job-1').subscribe();
     const download = http.expectOne(apiUrl('/vendors/export/job-1/download'));
@@ -169,7 +178,11 @@ describe('VendorsApiService', () => {
     expect(request.request.method).toBe('POST');
     expect(request.request.body.get('chunk_size')).toBe('500');
     expect(request.request.body.get('override')).toBe('1');
-    request.flush({ success: true, statusCode: 200, data: { job_id: 'import-1' } });
+    request.flush({
+      success: true,
+      statusCode: 200,
+      data: { job_id: 'import-1', file_name: 'vendors.xlsx', file_size: '1024' },
+    });
   });
 
   // These two assert the transport only: normalising an HttpErrorResponse into

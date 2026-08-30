@@ -8,11 +8,13 @@ import {
 import { CURRENCY_PERMISSIONS } from '@features/currencies/currencies.permissions';
 import { FAQ_CATEGORY_PERMISSIONS } from '@features/faqs/faq-categories.permissions';
 import { FAQ_PERMISSIONS } from '@features/faqs/faqs.permissions';
+import { FEATURE_FLAG_PERMISSIONS } from '@features/feature-flags/feature-flags.permissions';
 import {
   CITY_PERMISSIONS,
   COUNTRY_PERMISSIONS,
   STATE_PERMISSIONS,
 } from '@features/geo/geo.permissions';
+import { PLATFORM_SETTINGS_PERMISSIONS } from '@features/platform-settings/platform-settings.permissions';
 import { ROLE_PERMISSIONS } from '@features/roles/roles.permissions';
 import { TAX_PERMISSIONS } from '@features/taxes/taxes.permissions';
 import { TENANT_BRANCH_PERMISSIONS } from '@features/tenant-branches/tenant-branches.permissions';
@@ -166,6 +168,18 @@ export const NAV_ITEMS: readonly NavItem[] = [
         icon: 'ri-settings-4-line',
         route: '/configs',
         permission: CONFIG_PERMISSIONS.show,
+      },
+      {
+        label: 'nav.platformSettings',
+        icon: 'ri-settings-5-line',
+        route: '/platform-settings',
+        permission: PLATFORM_SETTINGS_PERMISSIONS.show,
+      },
+      {
+        label: 'nav.featureFlags',
+        icon: 'ri-flag-line',
+        route: '/feature-flags',
+        permission: FEATURE_FLAG_PERMISSIONS.show,
       },
       {
         label: 'nav.tags',

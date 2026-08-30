@@ -5326,6 +5326,9 @@ body.dark-theme {
 // List card toolbars: Filters/Search + actions on row 1, filter chips on row 2
 @include meta.load-css("./styles/list-toolbar");
 
+// Motion
+@include meta.load-css("./styles/motion");
+
 // CDK-overlay panels (filter popover, language menu). Loaded last so a rule of
 // equal specificity here wins the tie against the Tagus blocks it refines.
 @include meta.load-css("./styles/overlays");

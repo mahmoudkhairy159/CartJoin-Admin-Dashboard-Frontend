@@ -1,0 +1,71 @@
+<section class="dashboard-hero mb-25" aria-labelledby="dashboard-title">
+  <div class="dashboard-hero__content">
+    <span class="dashboard-hero__eyebrow">{{ 'page.dashboard.eyebrow' | translate }}</span>
+    <h2 id="dashboard-title">{{ 'page.dashboard.heroTitle' | translate }}</h2>
+    <p>{{ 'page.dashboard.heroCopy' | translate }}</p>
+    <div class="dashboard-hero__actions">
+      <a class="default-btn position-relative" routerLink="/platform-settings">
+        {{ 'page.dashboard.actions.platformSettings' | translate }}
+        <i class="ri-arrow-right-s-line" aria-hidden="true"></i>
+      </a>
+      <a class="dashboard-hero__secondary" routerLink="/feature-flags">
+        <i class="ri-flag-line" aria-hidden="true"></i>
+        {{ 'page.dashboard.actions.featureFlags' | translate }}
+      </a>
+    </div>
+  </div>
+  <div class="dashboard-hero__visual" aria-hidden="true">
+    <div class="dashboard-orbit dashboard-orbit--one"></div>
+    <div class="dashboard-orbit dashboard-orbit--two"></div>
+    <div class="dashboard-orbit dashboard-orbit--three"></div>
+    <div class="dashboard-core">
+      <i class="ri-store-3-line"></i>
+    </div>
+  </div>
+</section>
+
+<div class="row">
+  @for (card of signals(); track card.label) {
+    <div class="col-lg-4 col-md-6">
+      <mat-card class="single-stats-box tagus-card mb-25 app-motion-card">
+        <div class="d-flex justify-content-space-between align-items-center">
+          <div class="title">
+            <span class="d-block gray-color">{{ card.label | translate }}</span>
+            <h3 class="mb-0">
+              @if (card.translateValue) {
+                {{ card.value | translate }}
+              } @else {
+                {{ card.value }}
+              }
+            </h3>
+          </div>
+          <div class="icon">
+            <i [class]="card.icon" aria-hidden="true"></i>
+          </div>
+        </div>
+      </mat-card>
+    </div>
+  }
+</div>
+
+<mat-card class="tagus-card mb-25 dashboard-quick-links app-motion-card">
+  <mat-card-header>
+    <h5 class="mb-0">{{ 'page.dashboard.quickLinks.title' | translate }}</h5>
+  </mat-card-header>
+  <mat-card-content>
+    <div class="dashboard-quick-links__grid">
+      @for (link of quickLinks(); track link.route) {
+        <a class="dashboard-quick-link" [routerLink]="link.route">
+          <span class="dashboard-quick-link__icon"><i [class]="link.icon" aria-hidden="true"></i></span>
+          <span>
+            <strong>{{ link.label | translate }}</strong>
+            <small>{{ link.section | translate }}</small>
+          </span>
+          <i class="ri-arrow-right-s-line dashboard-quick-link__arrow" aria-hidden="true"></i>
+        </a>
+      } @empty {
+        <p class="gray-color mb-0">{{ 'page.dashboard.quickLinks.empty' | translate }}</p>
+      }
+    </div>
+  </mat-card-content>
+</mat-card>

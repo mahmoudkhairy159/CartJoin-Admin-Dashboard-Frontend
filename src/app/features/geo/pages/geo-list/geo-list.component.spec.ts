@@ -113,7 +113,16 @@ describe('GeoListComponent', () => {
     create();
 
     const keys = fixture.componentInstance.columns().map((column) => column.key);
-    expect(keys).toEqual(['id', 'code', 'name', 'currency', 'phone_code', 'is_active', 'actions']);
+    expect(keys).toEqual([
+      'id',
+      'code',
+      'name',
+      'timezone',
+      'currency',
+      'phone_code',
+      'is_active',
+      'actions',
+    ]);
   });
 
   it('renders both parent columns for the city level', () => {

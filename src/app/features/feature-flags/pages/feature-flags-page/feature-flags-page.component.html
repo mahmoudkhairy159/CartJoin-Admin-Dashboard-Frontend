@@ -1,0 +1,74 @@
+<mat-card class="mb-25 tagus-card feature-flags-page__hero app-motion-card">
+  <mat-card-header class="border-bottom">
+    <div>
+      <h5 class="mb-0">{{ 'featureFlags.title' | translate }}</h5>
+      <p class="feature-flags-page__subtitle mb-0">{{ 'featureFlags.subtitle' | translate }}</p>
+    </div>
+  </mat-card-header>
+
+  <mat-card-content>
+    @if (status() === 'loading') {
+      <app-loading-block [label]="'featureFlags.loading' | translate" />
+    } @else if (status() === 'error') {
+      <app-error-state
+        [title]="'featureFlags.error.title' | translate"
+        [message]="loadError() | translate"
+        [retryLabel]="'actions.retry' | translate"
+        (retry)="reload()"
+      />
+    } @else if (flags().length === 0) {
+      <app-empty-state
+        [title]="'featureFlags.empty.title' | translate"
+        [description]="'featureFlags.empty.message' | translate"
+      />
+    } @else {
+      <div class="feature-flags-page__stats" aria-label="Feature flag summary">
+        <div class="feature-flags-page__stat">
+          <span>{{ 'featureFlags.stats.total' | translate }}</span>
+          <strong>{{ flagStats().total }}</strong>
+        </div>
+        <div class="feature-flags-page__stat">
+          <span>{{ 'featureFlags.stats.enabled' | translate }}</span>
+          <strong>{{ flagStats().enabled }}</strong>
+        </div>
+        <div class="feature-flags-page__stat">
+          <span>{{ 'featureFlags.stats.platform' | translate }}</span>
+          <strong>{{ flagStats().platform }}</strong>
+        </div>
+        <div class="feature-flags-page__stat">
+          <span>{{ 'featureFlags.stats.tenant' | translate }}</span>
+          <strong>{{ flagStats().tenant }}</strong>
+        </div>
+      </div>
+
+      <div class="feature-flags-page__list" role="table" [attr.aria-label]="'featureFlags.title' | translate">
+        @for (flag of flags(); track flag.id) {
+          <div class="feature-flags-page__row" role="row" [class.is-enabled]="flag.is_enabled">
+            <div class="feature-flags-page__status-dot" aria-hidden="true"></div>
+            <div class="feature-flags-page__info">
+              <span class="feature-flags-page__name">{{ flag.display_name }}</span>
+              <span class="feature-flags-page__key">{{ flag.key }}</span>
+            </div>
+
+            <span class="badge">{{ scopeLabels()[flag.scope] }}</span>
+
+            @if (flag.tenant_id !== null) {
+              <span class="feature-flags-page__tenant">
+                {{ 'featureFlags.tenant' | translate : { id: flag.tenant_id } }}
+              </span>
+            }
+
+            <div class="feature-flags-page__toggle">
+              <mat-slide-toggle
+                [checked]="flag.is_enabled"
+                [disabled]="readOnly() || isSaving(flag.key)"
+                (change)="toggle(flag, $event.checked)"
+                [aria-label]="flag.display_name"
+              />
+            </div>
+          </div>
+        }
+      </div>
+    }
+  </mat-card-content>
+</mat-card>

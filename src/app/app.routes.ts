@@ -10,9 +10,11 @@ import {
   TAG_PERMISSIONS,
 } from '@features/core/core.permissions';
 import { CURRENCY_PERMISSIONS } from '@features/currencies/currencies.permissions';
+import { FEATURE_FLAG_PERMISSIONS } from '@features/feature-flags/feature-flags.permissions';
 import { FAQ_CATEGORY_PERMISSIONS } from '@features/faqs/faq-categories.permissions';
 import { FAQ_PERMISSIONS } from '@features/faqs/faqs.permissions';
 import { GEO_SHOW_PERMISSIONS } from '@features/geo/geo.permissions';
+import { PLATFORM_SETTINGS_PERMISSIONS } from '@features/platform-settings/platform-settings.permissions';
 import { ROLE_PERMISSIONS } from '@features/roles/roles.permissions';
 import { TAX_PERMISSIONS } from '@features/taxes/taxes.permissions';
 import { TENANT_BRANCH_PERMISSIONS } from '@features/tenant-branches/tenant-branches.permissions';
@@ -158,6 +160,32 @@ export const routes: Routes = [
           permission: COLOR_PERMISSIONS.show,
           title: 'colors.title',
           breadcrumb: 'colors.title',
+        },
+      },
+      {
+        path: 'platform-settings',
+        canMatch: [permissionGuard],
+        loadChildren: () =>
+          import('@features/platform-settings/platform-settings.routes').then(
+            (module) => module.platformSettingsRoutes,
+          ),
+        data: {
+          permission: PLATFORM_SETTINGS_PERMISSIONS.show,
+          title: 'platformSettings.title',
+          breadcrumb: 'platformSettings.title',
+        },
+      },
+      {
+        path: 'feature-flags',
+        canMatch: [permissionGuard],
+        loadChildren: () =>
+          import('@features/feature-flags/feature-flags.routes').then(
+            (module) => module.featureFlagsRoutes,
+          ),
+        data: {
+          permission: FEATURE_FLAG_PERMISSIONS.show,
+          title: 'featureFlags.title',
+          breadcrumb: 'featureFlags.title',
         },
       },
       {

@@ -5,6 +5,8 @@ import {
   CONFIG_PERMISSIONS,
   TAG_PERMISSIONS,
 } from '@features/core/core.permissions';
+import { FEATURE_FLAG_PERMISSIONS } from '@features/feature-flags/feature-flags.permissions';
+import { PLATFORM_SETTINGS_PERMISSIONS } from '@features/platform-settings/platform-settings.permissions';
 import { TAX_PERMISSIONS } from '@features/taxes/taxes.permissions';
 import { USERS_PERMISSIONS } from '@features/users/users.permissions';
 import { NAV_ITEMS } from './nav.config';
@@ -35,6 +37,8 @@ describe('NAV_ITEMS tenancy information architecture', () => {
     expect(configurations?.children?.map((item) => item.route)).toEqual([
       '/currencies',
       '/configs',
+      '/platform-settings',
+      '/feature-flags',
       '/tags',
       '/colors',
     ]);
@@ -42,6 +46,10 @@ describe('NAV_ITEMS tenancy information architecture', () => {
       .toBe(CURRENCY_PERMISSIONS.show);
     expect(configurations?.children?.find((item) => item.route === '/configs')?.permission)
       .toBe(CONFIG_PERMISSIONS.show);
+    expect(configurations?.children?.find((item) => item.route === '/platform-settings')?.permission)
+      .toBe(PLATFORM_SETTINGS_PERMISSIONS.show);
+    expect(configurations?.children?.find((item) => item.route === '/feature-flags')?.permission)
+      .toBe(FEATURE_FLAG_PERMISSIONS.show);
     expect(configurations?.children?.find((item) => item.route === '/tags')?.permission)
       .toBe(TAG_PERMISSIONS.show);
     expect(configurations?.children?.find((item) => item.route === '/colors')?.permission)

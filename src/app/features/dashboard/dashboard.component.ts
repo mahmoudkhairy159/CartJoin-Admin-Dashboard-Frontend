@@ -1,100 +1,78 @@
-import { ChangeDetectionStrategy, Component } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
+import { RouterLink } from '@angular/router';
 import { MatCardModule } from '@angular/material/card';
 import { TranslatePipe } from '@ngx-translate/core';
+
+import { PermissionService } from '@core/authorization/permission.service';
+import { SessionStore } from '@core/auth/session.store';
+import { NavItem } from '@core/models/nav-item.model';
+import { NAV_ITEMS } from '@layout/navigation/nav.config';
+
+interface DashboardLink {
+  readonly label: string;
+  readonly icon: string;
+  readonly route: string;
+  readonly section: string;
+}
+
+interface DashboardSignal {
+  readonly icon: string;
+  readonly label: string;
+  readonly value: string;
+  readonly translateValue?: boolean;
+}
 
 @Component({
   selector: 'app-dashboard',
   changeDetection: ChangeDetectionStrategy.OnPush,
   standalone: true,
-  imports: [MatCardModule, TranslatePipe],
-  // Placeholder only (plan Phase 12 owns the real widgets): the breadcrumb
-  // header above is rendered globally by app-page-header (Tagus blank-page),
-  // and the content below ports the ecommerce-stats card skeleton without any
-  // invented KPI values or labels — the muted line is the existing
-  // `page.dashboard.placeholder` copy.
-  template: `
-    <div class="row">
-      @for (card of statCards; track card.icon) {
-        <div class="col-md-4">
-          <mat-card class="single-stats-box tagus-card mb-25">
-            <div class="d-flex justify-content-space-between align-items-center">
-              <div class="title">
-                <span class="d-block gray-color">{{
-                  'page.dashboard.placeholder' | translate
-                }}</span>
-              </div>
-              <div class="icon">
-                <i [class]="card.icon" aria-hidden="true"></i>
-              </div>
-            </div>
-          </mat-card>
-        </div>
-      }
-    </div>
-  `,
-  styles: `
-    /* Ported from Tagus dashboard/ecommerce/ecommerce-stats/
-       ecommerce-stats.component.scss, trimmed to the placeholder skeleton: the
-       icon tile and its hover remain, the KPI h3 and trend line are dropped
-       because inventing values or labels is out of bounds. */
-    .single-stats-box {
-      .icon {
-        background: rgba(85, 112, 241, 0.12);
-        transition: var(--transition);
-        color: var(--heraBlueColor);
-        border-radius: 10px;
-        text-align: center;
-        position: relative;
-        font-size: 35px;
-        height: 60px;
-        width: 60px;
-
-        i {
-          left: 0;
-          right: 0;
-          top: 50%;
-          line-height: 1;
-          margin-top: 1px;
-          position: absolute;
-          transform: translateY(-50%);
-        }
-      }
-
-      &:hover {
-        .icon {
-          color: var(--whiteColor);
-          background-color: var(--heraBlueColor);
-        }
-      }
-    }
-
-    @media (max-width: 767px) {
-      .single-stats-box {
-        .icon {
-          border-radius: 5px;
-          font-size: 30px;
-          height: 58px;
-          width: 58px;
-        }
-      }
-    }
-
-    @media (min-width: 768px) and (max-width: 991px) {
-      .single-stats-box {
-        .icon {
-          font-size: 30px;
-          height: 55px;
-          width: 55px;
-        }
-      }
-    }
-  `,
+  imports: [RouterLink, MatCardModule, TranslatePipe],
+  templateUrl: './dashboard.component.html',
+  styleUrl: './dashboard.component.scss',
 })
 export class DashboardComponent {
-  /** Neutral dashboard glyphs — none of them claims a metric. */
-  protected readonly statCards: readonly { icon: string }[] = [
-    { icon: 'ri-dashboard-2-line' },
-    { icon: 'ri-bar-chart-grouped-line' },
-    { icon: 'ri-pie-chart-line' },
-  ];
+  private readonly permissions = inject(PermissionService);
+  private readonly session = inject(SessionStore);
+
+  protected readonly quickLinks = computed<readonly DashboardLink[]>(() =>
+    flattenLinks(NAV_ITEMS)
+      .filter((link) => link.route !== '/dashboard')
+      .filter((link) => this.permissions.hasAny(this.session.admin()?.role ?? null, link.permission))
+      .slice(0, 8)
+      .map(({ label, icon, route, section }) => ({ label, icon, route, section })),
+  );
+
+  protected readonly signals = computed<readonly DashboardSignal[]>(() => [
+    {
+      icon: 'ri-dashboard-2-line',
+      label: 'page.dashboard.signals.shell',
+      value: 'page.dashboard.signals.ready',
+      translateValue: true,
+    },
+    {
+      icon: 'ri-apps-2-line',
+      label: 'page.dashboard.signals.modules',
+      value: String(this.quickLinks().length),
+    },
+    {
+      icon: 'ri-shield-check-line',
+      label: 'page.dashboard.signals.guard',
+      value: 'admin-api',
+    },
+  ]);
+}
+
+interface FlatNavItem extends NavItem {
+  readonly route: string;
+  readonly section: string;
+}
+
+function flattenLinks(items: readonly NavItem[], section = 'nav.sections.main'): readonly FlatNavItem[] {
+  return items.flatMap((item) => {
+    const itemSection = item.section ?? section;
+    if (item.route) {
+      return [{ ...item, route: item.route, section: itemSection }];
+    }
+    return item.children ? flattenLinks(item.children, itemSection) : [];
+  });
 }

@@ -1,0 +1,51 @@
+<mat-card class="mb-25 tagus-card platform-settings-page__hero app-motion-card">
+  <mat-card-header class="border-bottom">
+    <div>
+      <h5 class="mb-0">{{ 'platformSettings.title' | translate }}</h5>
+      <p class="platform-settings-page__subtitle mb-0">
+        {{ 'platformSettings.subtitle' | translate }}
+      </p>
+    </div>
+  </mat-card-header>
+
+  <mat-card-content>
+    @if (status() === 'loading') {
+      <app-loading-block [label]="'platformSettings.form.loading' | translate" />
+    } @else if (status() === 'error') {
+      <app-error-state
+        [title]="'platformSettings.form.error.title' | translate"
+        [message]="loadError() | translate"
+        [retryLabel]="'actions.retry' | translate"
+        (retry)="reload()"
+      />
+    } @else {
+      <div class="platform-settings-page__stats">
+        <span>{{ 'platformSettings.stats.settings' | translate : { count: pageStats().settings } }}</span>
+        <span>{{ 'platformSettings.stats.sections' | translate : { count: pageStats().sections } }}</span>
+        <span>{{ 'platformSettings.stats.encrypted' | translate : { count: pageStats().encrypted } }}</span>
+      </div>
+
+      @if (readOnly()) {
+        <div class="alert alert-warning mb-25" role="status">
+          {{ 'platformSettings.form.readOnly' | translate }}
+        </div>
+      }
+
+      @if (formError(); as summary) {
+        <p class="platform-settings-page__summary" role="alert">{{ summary | translate }}</p>
+      }
+
+      <app-settings-form
+        [entries]="entries()"
+        [sectionOrder]="sectionOrder()"
+        [sectionLabels]="sectionLabels()"
+        [panelTitles]="panelTitles()"
+        [labels]="labels()"
+        [readOnly]="readOnly()"
+        [submitting]="submitting()"
+        (dirtyChange)="dirty.set($event)"
+        (save)="save($event)"
+      />
+    }
+  </mat-card-content>
+</mat-card>
