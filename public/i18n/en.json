@@ -3619,6 +3619,9 @@
       "imageTooLarge": "The file must be 5 MB or smaller.",
       "error": {
         "title": "Could not load category"
+      },
+      "errors": {
+        "depth": "This parent would exceed the maximum nesting depth of 5 levels."
       }
     },
     "detail": {
