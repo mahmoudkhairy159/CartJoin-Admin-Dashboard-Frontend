@@ -30,7 +30,7 @@
           [currentImageUrl]="currentImageUrl()"
           [displayName]="form.controls.en.controls.name.value"
           [disabled]="busy()"
-          [validator]="validateBrandImage"
+          [validator]="validateImage"
           [accept]="imageAccept"
           hintKey="brands.form.hints.image"
           (fileChange)="onImageFile($event)"

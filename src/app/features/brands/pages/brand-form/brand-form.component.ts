@@ -111,6 +111,8 @@ export class BrandFormComponent implements CanLeaveWithUnsavedChanges {
   readonly imageFile = signal<File | null>(null);
   readonly imageError = signal<string | null>(null);
   readonly imageAccept = BRAND_IMAGE_ACCEPT;
+  /** Template binding for the shared avatar-field validator. */
+  readonly validateImage = validateBrandImage;
   readonly currentImageUrl = signal<string | null>(null);
 
   readonly form = this.fb.group({

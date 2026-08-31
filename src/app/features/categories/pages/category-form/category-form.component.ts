@@ -129,6 +129,8 @@ export class CategoryFormComponent implements CanLeaveWithUnsavedChanges {
   readonly iconFile = signal<File | null>(null);
   readonly iconError = signal<string | null>(null);
   readonly imageAccept = CATEGORY_IMAGE_ACCEPT;
+  /** Template binding for the shared avatar-field validator. */
+  readonly validateImage = validateCategoryImage;
   readonly currentImageUrl = signal<string | null>(null);
   readonly currentIconUrl = signal<string | null>(null);
 
