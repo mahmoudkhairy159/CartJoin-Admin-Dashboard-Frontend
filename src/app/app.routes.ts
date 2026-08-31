@@ -6,6 +6,7 @@ import { permissionGuard } from '@core/guards/permission.guard';
 import { ADMIN_PERMISSIONS } from '@features/admins/admins.permissions';
 import { CATEGORY_PERMISSIONS } from '@features/categories/categories.permissions';
 import { BRAND_PERMISSIONS } from '@features/brands/brands.permissions';
+import { PRODUCT_PERMISSIONS } from '@features/products/products.permissions';
 import {
   COLOR_PERMISSIONS,
   CONFIG_PERMISSIONS,
@@ -223,6 +224,17 @@ export const routes: Routes = [
           permission: CATEGORY_PERMISSIONS.show,
           title: 'categories.title',
           breadcrumb: 'categories.title',
+        },
+      },
+      {
+        path: 'products',
+        canMatch: [permissionGuard],
+        loadChildren: () =>
+          import('@features/products/products.routes').then((module) => module.productsRoutes),
+        data: {
+          permission: PRODUCT_PERMISSIONS.show,
+          title: 'products.title',
+          breadcrumb: 'products.title',
         },
       },
       {

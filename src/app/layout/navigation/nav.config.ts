@@ -2,6 +2,7 @@ import { NavItem } from '@core/models/nav-item.model';
 import { ADMIN_PERMISSIONS } from '@features/admins/admins.permissions';
 import { CATEGORY_PERMISSIONS } from '@features/categories/categories.permissions';
 import { BRAND_PERMISSIONS } from '@features/brands/brands.permissions';
+import { PRODUCT_PERMISSIONS } from '@features/products/products.permissions';
 import {
   COLOR_PERMISSIONS,
   CONFIG_PERMISSIONS,
@@ -122,6 +123,12 @@ export const NAV_ITEMS: readonly NavItem[] = [
         icon: 'ri-price-tag-3-line',
         route: '/brands',
         permission: BRAND_PERMISSIONS.show,
+      },
+      {
+        label: 'nav.products',
+        icon: 'ri-shopping-bag-3-line',
+        route: '/products',
+        permission: PRODUCT_PERMISSIONS.show,
       },
     ],
   },

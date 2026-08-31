@@ -1,0 +1,143 @@
+<app-detail-page
+  [status]="status()"
+  [refreshing]="refreshing()"
+  [loadingLabel]="'products.detail.loading' | translate"
+  [notFoundTitle]="'products.detail.notFound.title' | translate"
+  [notFoundDescription]="'products.detail.notFound.description' | translate"
+  [notFoundActionLabel]="'products.actions.backToList' | translate"
+  [errorTitle]="'products.detail.error.title' | translate"
+  [errorMessage]="errorMessage() | translate"
+  [retryLabel]="'actions.retry' | translate"
+  (retry)="reload()"
+  (notFoundAction)="backToList()"
+>
+  @if (record(); as current) {
+    <app-detail-header
+      detailPageHeader
+      [title]="current.name ?? '#' + current.id"
+      [subtitle]="current.sku ?? ('products.detail.noSku' | translate)"
+      icon="ri-shopping-bag-3-line"
+    >
+      <ng-container detailHeaderChips>
+        <app-status-chip [value]="current.type" [labelMap]="typeLabels()" />
+        <app-status-chip [value]="current.status" [labelMap]="statusLabels()" />
+        @if (current.is_featured) {
+          <span class="product-detail__featured">
+            <i class="ri-star-fill" aria-hidden="true"></i>
+            {{ 'products.detail.featured' | translate }}
+          </span>
+        }
+      </ng-container>
+
+      <ng-container detailHeaderActions>
+        <app-action-button
+          *appHasPermission="permissions.update"
+          variant="secondary"
+          icon="ri-pencil-line"
+          [routerLink]="editLink(current)"
+        >
+          {{ 'products.actions.edit' | translate }}
+        </app-action-button>
+        <app-action-button
+          *appHasPermission="permissions.update"
+          variant="secondary"
+          icon="ri-arrow-go-back-line"
+          (clicked)="backToList()"
+        >
+          {{ 'products.actions.backToList' | translate }}
+        </app-action-button>
+      </ng-container>
+    </app-detail-header>
+  }
+
+  @if (record(); as current) {
+    <div class="product-detail__layout">
+      <section class="product-detail__preview">
+        <app-info-card [title]="'products.detail.image' | translate">
+          <div class="product-detail__image">
+            @if (current.image_url; as url) {
+              <img [src]="url" alt="" loading="lazy" />
+            } @else {
+              <i class="ri-image-line" aria-hidden="true"></i>
+            }
+          </div>
+        </app-info-card>
+
+        <app-info-card [title]="'products.detail.translations' | translate">
+          <ng-container infoCardRow>
+            <div>
+              <dt class="fw-semibold">{{ 'products.detail.englishName' | translate }}</dt>
+              <dd class="gray-color"><bdi dir="auto">{{ translation(current, 'en', 'name') }}</bdi></dd>
+            </div>
+            <div>
+              <dt class="fw-semibold">{{ 'products.detail.englishDescription' | translate }}</dt>
+              <dd class="gray-color"><bdi dir="auto">{{ translation(current, 'en', 'description') }}</bdi></dd>
+            </div>
+            <div>
+              <dt class="fw-semibold">{{ 'products.detail.arabicName' | translate }}</dt>
+              <dd class="gray-color"><bdi dir="auto">{{ translation(current, 'ar', 'name') }}</bdi></dd>
+            </div>
+            <div>
+              <dt class="fw-semibold">{{ 'products.detail.arabicDescription' | translate }}</dt>
+              <dd class="gray-color"><bdi dir="auto">{{ translation(current, 'ar', 'description') }}</bdi></dd>
+            </div>
+          </ng-container>
+        </app-info-card>
+      </section>
+
+      <aside class="product-detail__aside">
+        <app-info-card [title]="'products.detail.identity' | translate">
+          <ng-container infoCardRow>
+            <div>
+              <dt class="fw-semibold">{{ 'table.columns.id' | translate }}</dt>
+              <dd class="gray-color"><bdi dir="ltr">{{ current.id }}</bdi></dd>
+            </div>
+            <div>
+              <dt class="fw-semibold">{{ 'products.columns.tenant' | translate }}</dt>
+              <dd class="gray-color"><bdi dir="auto">{{ tenantLabel() ?? '—' }}</bdi></dd>
+            </div>
+            <div>
+              <dt class="fw-semibold">{{ 'products.columns.brand' | translate }}</dt>
+              <dd class="gray-color">
+                <bdi dir="auto">{{ current.brand?.name ?? ('products.emptyValue' | translate) }}</bdi>
+              </dd>
+            </div>
+            <div>
+              <dt class="fw-semibold">{{ 'products.detail.vendor' | translate }}</dt>
+              <dd class="gray-color">
+                <bdi dir="ltr">{{ current.vendor ? '#' + current.vendor.id : ('products.emptyValue' | translate) }}</bdi>
+              </dd>
+            </div>
+            <div>
+              <dt class="fw-semibold">{{ 'products.columns.sku' | translate }}</dt>
+              <dd class="gray-color"><bdi dir="ltr">{{ current.sku ?? '—' }}</bdi></dd>
+            </div>
+            <div>
+              <dt class="fw-semibold">{{ 'products.form.fields.slug' | translate }}</dt>
+              <dd class="gray-color"><bdi dir="ltr">{{ current.slug ?? '—' }}</bdi></dd>
+            </div>
+            <div>
+              <dt class="fw-semibold">{{ 'products.detail.publishedAt' | translate }}</dt>
+              <dd class="gray-color">
+                <bdi dir="ltr">{{ current.published_at ? (current.published_at | localDateTime) : '—' }}</bdi>
+              </dd>
+            </div>
+          </ng-container>
+        </app-info-card>
+
+        <app-info-card [title]="'products.detail.timestamps' | translate">
+          <ng-container infoCardRow>
+            <div>
+              <dt class="fw-semibold">{{ 'products.columns.createdAt' | translate }}</dt>
+              <dd class="gray-color"><bdi dir="ltr">{{ current.created_at | localDateTime }}</bdi></dd>
+            </div>
+            <div>
+              <dt class="fw-semibold">{{ 'products.columns.updatedAt' | translate }}</dt>
+              <dd class="gray-color"><bdi dir="ltr">{{ current.updated_at | localDateTime }}</bdi></dd>
+            </div>
+          </ng-container>
+        </app-info-card>
+      </aside>
+    </div>
+  }
+</app-detail-page>

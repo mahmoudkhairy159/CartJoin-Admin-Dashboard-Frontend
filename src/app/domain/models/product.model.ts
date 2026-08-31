@@ -1,0 +1,91 @@
+import { TranslationMap } from '@shared/utils/translations';
+import { ProductStatus } from '@domain/enums/product-status';
+import { ProductType } from '@domain/enums/product-type';
+import { WeightUnit } from '@domain/enums/weight-unit';
+
+/**
+ * `ProductTranslation` fields — `Modules/Product/App/Models/Product.php`
+ * `$translatedAttributes`. Unlike Brands, BOTH slugs are client-writable
+ * here: the per-locale `{locale}.slug` and the top-level `products.slug`
+ * (auto-suffixed on collision, Constraint 5).
+ */
+export interface ProductTranslationFields {
+  name: string | null;
+  slug: string | null;
+  description: string | null;
+}
+
+export type ProductTranslations = TranslationMap<ProductTranslationFields>;
+
+export interface ProductTenantSummary {
+  id: number;
+  name: string;
+  code: string;
+}
+
+/** `vendor` is serialized as an ID ONLY (`whenLoaded` emits `{id}`). */
+export interface ProductVendorSummary {
+  id: number;
+}
+
+export interface ProductBrandSummary {
+  id: number;
+  name: string;
+}
+
+/**
+ * One row shape for list **and** detail — both resolve to `ProductResource`.
+ * `tenant`, `vendor` and `brand` are eager-loaded on index AND show, so the
+ * owning-tenant column needs no client-side join (unlike Brands/Categories).
+ * `is_featured` arrives as a JSON boolean — the one 0|1 column re-cast by the
+ * resource. `categories` is loaded on show but never serialized.
+ */
+export interface Product {
+  id: number;
+  tenant_id: number;
+  vendor_id: number | null;
+  brand_id: number | null;
+  type: ProductType;
+  type_label?: string;
+  status: ProductStatus;
+  status_label?: string;
+  sku: string | null;
+  slug: string | null;
+  image_url: string | null;
+  /** Boolean, NOT 0|1 — re-cast by the resource. */
+  is_featured: boolean;
+  published_at: string | null;
+  created_at: string | null;
+  updated_at: string | null;
+  /** Active-locale translated name (Astrotomic accessor). */
+  name?: string | null;
+  tenant?: ProductTenantSummary;
+  vendor?: ProductVendorSummary;
+  brand?: ProductBrandSummary;
+  translations?: ProductTranslations;
+}
+
+export interface ProductLocalePayload {
+  name: string;
+  slug?: string | null;
+  description?: string | null;
+}
+
+/**
+ * `tenant_id` is required on create (admin carve-out, plan §5.1) and absent
+ * on update — `UpdateProductRequest` has no rule, so it is silently dropped.
+ * `brand_id`/`vendor_id`/`is_featured` etc. are NOT writable from this
+ * surface (Constraint 2) — never render inputs for them.
+ */
+export interface ProductCreatePayload {
+  tenant_id: number;
+  type?: ProductType;
+  status?: ProductStatus;
+  sku?: string | null;
+  slug?: string | null;
+  weight_unit?: WeightUnit;
+  en: ProductLocalePayload;
+  ar: ProductLocalePayload;
+}
+
+export type ProductUpdatePayload = Omit<ProductCreatePayload, 'tenant_id'>;

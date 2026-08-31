@@ -474,3 +474,62 @@ Screen inspiration: Tagus `pages/ecommerce-page/create-product` for the form
   supports translated-column sorting (`CustomBaseRepository::applyTranslatedSorting`), so adding
   `name`, `sku` or `status` is a one-line `indexSortableColumns()` override on the backend — worth
   requesting, since a catalog list sorted only by date is hard to work with.
+
+## Implementation record (2026-08-31)
+
+Implemented per this contract. UI composed from the app's Tagus-derived primitives
+(`entity-card`, `filter-bar`, `data-table`, dot-menu, `status-chip`, `translatable-input`,
+`entity-select`, `detail-page`/`detail-header`/`info-card`). No new visual design; no image
+editing shipped (Constraint 3).
+
+### Files
+
+- `src/app/domain/models/product.model.ts` — read/write models with the three generated enums.
+- `src/app/features/products/products.permissions.ts` — the four reachable three-segment keys.
+- `src/app/features/products/models/product-filters.model.ts` — filter spec + enum-aware value
+  parsers + sortable allowlist.
+- `src/app/features/products/services/products-api.service.ts` + `product-query.util.ts` — the
+  five operations on `product/products`; PUT-only update; no export/dropdown/toggle overrides.
+- `pages/product-list-view.ts` — columns/filters/sort from generated enum maps (never
+  `type_label`/`status_label`).
+- `pages/product-list`, `pages/product-form` (+ `product-form-payload.ts`),
+  `pages/product-detail` — the three screens.
+- `src/app/features/products/products.routes.ts` — four CRUD routes under `/products`; Catalog
+  nav group gains Products.
+
+### Notable behaviors encoded
+
+- **"All tenants" badge** on the list when no `tenantId` filter is set (plan §5.2).
+- Owning tenant rendered from the row's own `tenant` object (eager-loaded on index AND show —
+  no client-side join, unlike Brands/Categories).
+- `{locale}.name` **required client-side** in both locales (a blank name is a server 500,
+  Constraint 1); the create-success toast mentions the price-0 default variant (Constraint 13).
+- A 5xx on save surfaces the SKU/name save hint instead of a crash toast (Constraints 1 & 4) —
+  no string pattern-matching on the localized message.
+- `weight_unit`/`type`/`status` selects default to the DB defaults (KG / SIMPLE / DRAFT).
+- Delete dialog says "permanently" and mentions variant/image cascade (Constraint 16).
+
+### Tests
+
+- `services/products-api.service.spec.ts` — module prefix on every path; PUT-only update;
+  `tenant_id` create-only; locale-keyed translatable serialization; sortable allowlist; no
+  export/dropdown/toggle overrides exist on the service.
+- `products.routes.spec.ts` — route shape, three-segment permission guards, unsaved-changes.
+- `pages/product-list/product-list.component.spec.ts` — columns from row tenant, seven filters,
+  all-tenants badge logic, URL round-trip with page reset, five list states, confirm-delete,
+  create navigation carrying the tenant filter.
+- `pages/product-form/product-form.component.spec.ts` — payload mappers (locale-keyed shapes,
+  blank-optional omission, enum carriage), tenant prefill with DB-default enums,
+  translation-based patch, 404, per-locale required name, 422 dotted-key mapping, 500→save-hint
+  fallback, unsaved-changes.
+
+### Deviations
+
+1. `dateRange` filter not exposed (shared scalar URL pipeline; same decision as previous
+   features). `vendorId` filter is whitelisted by the backend but not rendered — no
+   vendor-scoped dropdown source exists on this surface yet; can be added when a vendor
+   dropdown feed is wired.
+2. Rich text for `description` uses the multiline textarea, not ngx-quill — the plan defers the
+   editor; the field accepts HTML either way.
+
+TypeScript gates: app + spec both pass clean. `ng test` not run (per instruction).

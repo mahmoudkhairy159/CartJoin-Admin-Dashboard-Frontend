@@ -162,6 +162,7 @@
     "catalog": "Catalog",
     "categories": "Categories",
     "brands": "Brands",
+    "products": "Products",
     "vendors": "Vendors",
     "tenantVendors": "Tenant Vendors",
     "vendorRoles": "Vendor Roles",
@@ -3797,6 +3798,144 @@
     },
     "toggle": {
       "success": "Active state updated."
+    }
+  },
+  "products": {
+    "title": "Products",
+    "emptyValue": "—",
+    "status": {
+      "draft": "Draft",
+      "active": "Active",
+      "inactive": "Inactive",
+      "archived": "Archived",
+      "underReview": "Under Review"
+    },
+    "type": {
+      "simple": "Simple",
+      "variable": "Variable"
+    },
+    "weightUnit": {
+      "g": "Grams",
+      "kg": "Kilograms",
+      "lb": "Pounds"
+    },
+    "featured": {
+      "yes": "Featured",
+      "no": "Not featured"
+    },
+    "actions": {
+      "backToList": "Back to products",
+      "create": "Create product",
+      "save": "Save product",
+      "update": "Update product",
+      "edit": "Edit",
+      "view": "View",
+      "delete": "Delete"
+    },
+    "columns": {
+      "name": "Name",
+      "sku": "SKU",
+      "tenant": "Tenant",
+      "brand": "Brand",
+      "type": "Type",
+      "status": "Status",
+      "createdAt": "Created",
+      "updatedAt": "Updated"
+    },
+    "filters": {
+      "searchHint": "Searches names, SKUs, slugs, and tenant names.",
+      "tenant": "Tenant",
+      "brand": "Brand",
+      "category": "Category",
+      "status": "Status",
+      "type": "Type",
+      "featured": "Featured"
+    },
+    "list": {
+      "title": "Products",
+      "loading": "Loading products…",
+      "allTenants": "All tenants",
+      "actionsFor": "Actions for {{name}}",
+      "error": {
+        "title": "Could not load products"
+      },
+      "empty": {
+        "title": "No products yet",
+        "description": "No product exists on any tenant yet."
+      },
+      "filteredEmpty": {
+        "title": "No matching products",
+        "description": "No product matches the current filters.",
+        "action": "Clear filters"
+      }
+    },
+    "form": {
+      "title": "Product",
+      "createTitle": "Create product",
+      "editTitle": "Edit product",
+      "loading": "Loading product…",
+      "created": "Product created. A default variant with price 0 was added — set a price on the tenant surface before it becomes visible.",
+      "updated": "Product updated.",
+      "submitting": "Saving…",
+      "locales": {
+        "en": "English",
+        "ar": "Arabic"
+      },
+      "fields": {
+        "name": "Name",
+        "localeSlug": "Slug (per locale)",
+        "description": "Description",
+        "tenant": "Tenant",
+        "sku": "SKU",
+        "slug": "URL slug",
+        "type": "Type",
+        "status": "Status",
+        "weightUnit": "Weight unit"
+      },
+      "placeholders": {
+        "tenant": "Select a tenant"
+      },
+      "hints": {
+        "tenantLocked": "The owning tenant cannot change after creation.",
+        "sku": "Unique within the tenant. A duplicate is rejected by the server as an internal error — pick carefully.",
+        "slug": "Auto-suffixed on collision within the tenant; the stored value may differ from what you type.",
+        "status": "Status changes fire platform events. Some transitions affect storefront visibility."
+      },
+      "error": {
+        "title": "Could not load product"
+      },
+      "errors": {
+        "saveHint": "Save failed. Check that the name is filled for both locales and the SKU is not already used by this tenant, then retry."
+      }
+    },
+    "detail": {
+      "title": "Product",
+      "loading": "Loading product…",
+      "image": "Image",
+      "translations": "Translations",
+      "englishName": "Name (English)",
+      "englishDescription": "Description (English)",
+      "arabicName": "Name (Arabic)",
+      "arabicDescription": "Description (Arabic)",
+      "identity": "Details",
+      "vendor": "Vendor",
+      "featured": "Featured",
+      "noSku": "No SKU",
+      "publishedAt": "Published",
+      "timestamps": "Timestamps",
+      "notFound": {
+        "title": "Product not found",
+        "description": "This product does not exist or was deleted."
+      },
+      "error": {
+        "title": "Could not load product"
+      }
+    },
+    "delete": {
+      "title": "Delete product",
+      "prompt": "Permanently delete \"{{name}}\"? This cannot be undone and removes its variants and images.",
+      "success": "Product deleted.",
+      "notFound": "This product no longer exists."
     }
   }
 }
