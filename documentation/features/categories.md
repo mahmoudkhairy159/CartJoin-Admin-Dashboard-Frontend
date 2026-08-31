@@ -589,3 +589,61 @@ client-side nesting pre-check (Constraint 1).
   `ConfirmDialog` (plan §15, `frontend-implementation-plan.md:1239`) and warn explicitly about
   orphaned children.
 - **No import and no bulk operations** for this resource, unlike `admins.md`.
+
+## Implementation record (2026-08-31)
+
+Implemented per this contract, in Angular 22 standalone + zoneless + signals style. UI composed
+from the app's Tagus-derived primitives (`entity-card`, `filter-bar`, `data-table`, dot-menu,
+`status-chip`, `translatable-input`, `entity-select`, `avatar-field` in direct-multipart mode,
+`detail-page`/`detail-header`/`info-card`, Tagus accordion tokens for the tree rows). No new
+visual design introduced.
+
+### Files
+
+- `src/app/domain/models/category.model.ts` — read/write models, tree node, dropdown option.
+- `src/app/features/categories/categories.permissions.ts` — generated-key constants.
+- `src/app/features/categories/models/category-filters.model.ts` — filter spec + sortable allowlist.
+- `src/app/features/categories/models/category-image.validator.ts` — 6-mime whitelist (SVG
+  rejected), 5 MB client cap (backend declares no `max:`).
+- `src/app/features/categories/services/categories-api.service.ts` + `category-query.util.ts` —
+  the eight operations with the module-prefixed path, PATCH toggle, snake_case `tenant_id` tree
+  param, sync export, JSON/multipart conditional transport.
+- `src/app/features/categories/category-actions.ts` — shared confirm/toggle factory + tree depth
+  and subtree math (`CATEGORY_MAX_DEPTH`, `categoryDepthUnderParent`, `categorySubtreeIds`).
+- `src/app/features/categories/components/category-tree-node/` — recursive tree row (Tagus
+  accordion tokens, `padding-inline-start` RTL-mirrored depth, inactive dimming).
+- `pages/category-list`, `pages/category-form` (+ `category-form-payload.ts`),
+  `pages/category-detail`, `pages/category-tree` — the five screens.
+- `src/app/features/categories/categories.routes.ts` — `tree` route declared **before** the CRUD
+  routes so `:id` cannot capture the literal segment; wired in `app.routes.ts` under `/categories`.
+- `layout/navigation/nav.config.ts` — new `nav.catalog` group → Categories (`categories.show`).
+- `public/i18n/{en,ar}.json` — full `categories.*` tree + `nav.catalog`/`nav.categories`
+  (2398/2398 leaf parity).
+
+### Tests
+
+- `services/categories-api.service.spec.ts` — module prefix on every path; PATCH toggle; JSON vs
+  FormData create; POST + `_method=PUT` update-with-file; `tenant_id` create-only;
+  snake_case tree param; sortable allowlist; blob export; dropdown feed.
+- `categories.routes.spec.ts` — route order, guards, unsaved-changes protection.
+- `pages/category-list/category-list.component.spec.ts` — columns incl. client-side tenant
+  resolution, the three filters, URL round-trip with page reset, five list states, toggle/delete,
+  create navigation carrying the tenant filter.
+- `pages/category-form/category-form.component.spec.ts` — payload mappers (tenant create-only,
+  trimming/null-collapse, file carriage), `deriveSlug`, tenant prefill, translation-based patch,
+  404 not-found, per-locale required name+slug, slug auto-derive stop-on-edit, depth-6
+  client-side rejection before any request, SVG rejection both fields, 422 `ar.slug` mapping.
+
+### Deviations from the contract doc above
+
+1. **`dateRange` list filter not exposed.** The endpoint accepts it, but the shared
+   URL-query list pipeline (`FilterSpec`) carries scalar filters and no shared Tagus date-pair
+   control exists yet; taxes made the same call. Revisit when a shared date-range control lands.
+2. **Parent picker exclusion is client-side.** The picker fetches the dropdown scoped by
+   `tenantId` and additionally filters out the edited category's subtree (from `/tree`) locally —
+   the dropdown endpoint has no exclusion parameter.
+3. **Tree expansion state** lives in the root screen (`Set<number>` of open ids) rather than per
+   node; each row reports toggles upward.
+
+TypeScript gates: `tsc -p tsconfig.app.json --noEmit` and `tsc -p tsconfig.spec.json --noEmit`
+both pass clean. `ng test` not run (per instruction).

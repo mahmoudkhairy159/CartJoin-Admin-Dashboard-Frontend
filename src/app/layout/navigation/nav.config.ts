@@ -1,5 +1,6 @@
 import { NavItem } from '@core/models/nav-item.model';
 import { ADMIN_PERMISSIONS } from '@features/admins/admins.permissions';
+import { CATEGORY_PERMISSIONS } from '@features/categories/categories.permissions';
 import {
   COLOR_PERMISSIONS,
   CONFIG_PERMISSIONS,
@@ -101,6 +102,19 @@ export const NAV_ITEMS: readonly NavItem[] = [
         icon: 'ri-links-line',
         route: '/tenant-vendors',
         permission: TENANT_VENDOR_PERMISSIONS.show,
+      },
+    ],
+  },
+  {
+    label: 'nav.catalog',
+    icon: 'ri-layout-grid-line',
+    section: MAIN_SECTION,
+    children: [
+      {
+        label: 'nav.categories',
+        icon: 'ri-node-tree',
+        route: '/categories',
+        permission: CATEGORY_PERMISSIONS.show,
       },
     ],
   },

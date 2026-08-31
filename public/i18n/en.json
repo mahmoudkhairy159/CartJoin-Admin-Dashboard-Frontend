@@ -159,6 +159,8 @@
     "taxes": "Taxes",
     "users": "Users",
     "marketplace": "Marketplace",
+    "catalog": "Catalog",
+    "categories": "Categories",
     "vendors": "Vendors",
     "tenantVendors": "Tenant Vendors",
     "vendorRoles": "Vendor Roles",
@@ -3526,6 +3528,153 @@
       "guest_wishlist": "Guest wishlist",
       "product_reviews": "Product reviews",
       "loyalty_program": "Loyalty program"
+    }
+  },
+  "categories": {
+    "title": "Categories",
+    "emptyValue": "—",
+    "rootLevel": "—",
+    "actions": {
+      "backToList": "Back to categories",
+      "create": "Create category",
+      "save": "Save category",
+      "update": "Update category",
+      "edit": "Edit",
+      "view": "View",
+      "delete": "Delete",
+      "activate": "Activate",
+      "deactivate": "Deactivate",
+      "tree": "Tree view"
+    },
+    "columns": {
+      "name": "Name",
+      "slug": "Slug",
+      "parent": "Parent",
+      "tenant": "Tenant",
+      "order": "Order",
+      "status": "Status",
+      "createdAt": "Created",
+      "updatedAt": "Updated"
+    },
+    "filters": {
+      "searchHint": "Searches names, slugs, and parent names.",
+      "tenant": "Tenant",
+      "parent": "Parent",
+      "status": "Status"
+    },
+    "list": {
+      "title": "Categories",
+      "loading": "Loading categories…",
+      "actionsFor": "Actions for {{name}}",
+      "error": {
+        "title": "Could not load categories"
+      },
+      "empty": {
+        "title": "No categories yet",
+        "description": "Create the first category to start organizing this tenant's catalog."
+      },
+      "filteredEmpty": {
+        "title": "No matching categories",
+        "description": "No category matches the current filters.",
+        "action": "Clear filters"
+      }
+    },
+    "form": {
+      "title": "Category",
+      "createTitle": "Create category",
+      "editTitle": "Edit category",
+      "loading": "Loading category…",
+      "created": "Category created.",
+      "updated": "Category updated.",
+      "submitting": "Saving…",
+      "locales": {
+        "en": "English",
+        "ar": "Arabic"
+      },
+      "fields": {
+        "name": "Name",
+        "slug": "Slug",
+        "metaTitle": "Meta title",
+        "metaDescription": "Meta description",
+        "description": "Description",
+        "tenant": "Tenant",
+        "parent": "Parent category",
+        "sortOrder": "Sort order",
+        "isActive": "Active"
+      },
+      "placeholders": {
+        "tenant": "Select a tenant",
+        "parent": "No parent (root)"
+      },
+      "hints": {
+        "slug": "The slug is required per locale and unique within the tenant. It is derived from the name until you edit it.",
+        "tenantLocked": "The owning tenant cannot change after creation.",
+        "parent": "Must belong to the same tenant; the edited category and its descendants are excluded.",
+        "image": "JPG, PNG, GIF, BMP or WebP up to 5 MB. SVG is rejected by the server.",
+        "icon": "Same rules as the image.",
+        "sortOrder": "Siblings are ordered by this value (1 by default)."
+      },
+      "imageInvalidType": "Only JPG, PNG, GIF, BMP and WebP images are accepted (SVG is not).",
+      "imageTooLarge": "The file must be 5 MB or smaller.",
+      "error": {
+        "title": "Could not load category"
+      }
+    },
+    "detail": {
+      "title": "Category",
+      "loading": "Loading category…",
+      "rootLevel": "Root category",
+      "media": "Media",
+      "image": "Image",
+      "icon": "Icon",
+      "translations": "Translations",
+      "englishName": "Name (English)",
+      "englishSlug": "Slug (English)",
+      "arabicName": "Name (Arabic)",
+      "arabicSlug": "Slug (Arabic)",
+      "identity": "Details",
+      "treeLink": "Hierarchy",
+      "timestamps": "Timestamps",
+      "notFound": {
+        "title": "Category not found",
+        "description": "This category does not exist or was deleted."
+      },
+      "error": {
+        "title": "Could not load category"
+      }
+    },
+    "tree": {
+      "title": "Category tree",
+      "breadcrumb": "Tree",
+      "tenant": "Tenant",
+      "loading": "Loading tree…",
+      "expand": "Expand {{name}}",
+      "collapse": "Collapse {{name}}",
+      "expandAll": "Expand all",
+      "collapseAll": "Collapse all",
+      "gate": {
+        "title": "Choose a tenant",
+        "description": "The category tree is scoped to one tenant. Select a tenant to load its hierarchy."
+      },
+      "empty": {
+        "title": "No categories",
+        "description": "This tenant has no categories yet."
+      },
+      "error": {
+        "title": "Could not load the tree"
+      }
+    },
+    "delete": {
+      "title": "Delete category",
+      "prompt": "Delete \"{{name}}\"? Children are not deleted and may be orphaned.",
+      "success": "Category deleted.",
+      "notFound": "This category no longer exists."
+    },
+    "toggle": {
+      "success": "Active state updated."
+    },
+    "errors": {
+      "depth": "This parent would exceed the maximum nesting depth of 5 levels."
     }
   }
 }

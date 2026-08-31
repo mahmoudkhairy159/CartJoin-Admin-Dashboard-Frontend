@@ -4,6 +4,7 @@ import { authGuard } from '@core/guards/auth.guard';
 import { devToolsGuard } from '@core/guards/dev-tools.guard';
 import { permissionGuard } from '@core/guards/permission.guard';
 import { ADMIN_PERMISSIONS } from '@features/admins/admins.permissions';
+import { CATEGORY_PERMISSIONS } from '@features/categories/categories.permissions';
 import {
   COLOR_PERMISSIONS,
   CONFIG_PERMISSIONS,
@@ -197,6 +198,19 @@ export const routes: Routes = [
           permission: TAX_PERMISSIONS.show,
           title: 'taxes.title',
           breadcrumb: 'taxes.title',
+        },
+      },
+      {
+        path: 'categories',
+        canMatch: [permissionGuard],
+        loadChildren: () =>
+          import('@features/categories/categories.routes').then(
+            (module) => module.categoriesRoutes,
+          ),
+        data: {
+          permission: CATEGORY_PERMISSIONS.show,
+          title: 'categories.title',
+          breadcrumb: 'categories.title',
         },
       },
       {
