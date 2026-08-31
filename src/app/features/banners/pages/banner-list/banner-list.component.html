@@ -1,0 +1,46 @@
+<app-entity-card [title]="'banners.list.title' | translate" [count]="page()?.pagination.total ?? null">
+  <div entityCardActions class="banners-list__toolbar d-flex align-items-center">
+    <app-filter-bar
+      class="banners-list__filters"
+      [searchLabel]="'nav.searchPlaceholder' | translate"
+      [searchHint]="'banners.filters.searchHint' | translate"
+      [clearLabel]="'filters.clearAll' | translate"
+      [filters]="filters()"
+      [initialQuery]="filterQuery()"
+      [sortDefinition]="sortDefinition()"
+      [sort]="sortState()"
+      (queryChange)="applyFilters($event)"
+      (sortChange)="applySort($event)"
+    />
+    <app-action-button *appHasPermission="permissionsMap.create" variant="primary" icon="ri-add-fill" testId="create-banner" (clicked)="create()">
+      {{ 'banners.actions.create' | translate }}
+    </app-action-button>
+  </div>
+
+  @if (status() === 'loading' && !page()) {
+    <app-loading-block [label]="'banners.list.loading' | translate" />
+  } @else if (status() === 'error' && !page()) {
+    <app-error-state [title]="'banners.list.error.title' | translate" [message]="errorMessage() | translate" [retryLabel]="'actions.retry' | translate" (retry)="retry()" />
+  } @else if (page(); as bannerPage) {
+    <div class="banners-list__body" [class.is-refreshing]="status() === 'loading'" [attr.aria-busy]="status() === 'loading' ? 'true' : null">
+      @if (bannerPage.items.length > 0) {
+        <app-data-table [columns]="columns()" [data]="bannerPage" [tableLabel]="'banners.list.title' | translate" [sortableColumns]="sortableColumns" [sort]="sortState()" (pageChange)="applyPage($event)" (sortChange)="applySort($event)">
+          <ng-template appDataTableCell="title" let-row><bdi dir="auto">{{ title(row) }}</bdi></ng-template>
+          <ng-template appDataTableCell="tenant" let-row><span>{{ tenantLabel(row) }}</span></ng-template>
+          <ng-template appDataTableCell="placement" let-row><span class="badge">{{ placementLabel(row) }}</span></ng-template>
+          <ng-template appDataTableCell="status" let-row><app-status-chip [value]="row.is_active ? 1 : 0" [labelMap]="statusLabels()" /></ng-template>
+          <ng-template appDataTableCell="actions" let-row>
+            <span class="banners-list__actions d-inline-flex align-items-center">
+              <a *appHasPermission="permissionsMap.show" mat-button [routerLink]="detailLink(row)"><i class="ri-eye-line"></i></a>
+              <a *appHasPermission="permissionsMap.update" mat-button [routerLink]="editLink(row)"><i class="ri-pencil-line"></i></a>
+              <button *appHasPermission="permissionsMap.update" mat-button type="button" (click)="toggle(row)"><i class="ri-toggle-line"></i></button>
+              <button *appHasPermission="permissionsMap.destroy" mat-button type="button" class="text-danger" (click)="confirmDelete(row)"><i class="ri-delete-bin-line"></i></button>
+            </span>
+          </ng-template>
+        </app-data-table>
+      } @else {
+        <app-empty-state [title]="(isFiltered() ? 'banners.list.filteredEmpty.title' : 'banners.list.empty.title') | translate" [description]="(isFiltered() ? 'banners.list.filteredEmpty.description' : 'banners.list.empty.description') | translate" [actionLabel]="emptyActionLabel()" (action)="create()" />
+      }
+    </div>
+  }
+</app-entity-card>

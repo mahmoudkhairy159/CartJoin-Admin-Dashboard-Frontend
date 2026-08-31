@@ -95,6 +95,8 @@ export class ProductFormComponent implements CanLeaveWithUnsavedChanges {
   /** Edit-mode label for the immutable owning tenant. */
   readonly existingTenantLabel = signal<string | null>(null);
 
+  private initialFormSnapshot = '';
+
   readonly tenantSource = (query: { search?: string }) => this.tenantsApi.listDropdown(query.search);
 
   readonly form = this.fb.group({
@@ -161,7 +163,7 @@ export class ProductFormComponent implements CanLeaveWithUnsavedChanges {
   }
 
   hasUnsavedChanges(): boolean {
-    return this.form.dirty;
+    return this.formSnapshot() !== this.initialFormSnapshot;
   }
 
   reload(): void {
@@ -179,7 +181,7 @@ export class ProductFormComponent implements CanLeaveWithUnsavedChanges {
         weight_unit: WeightUnit.KG,
       });
       this.existingTenantLabel.set(null);
-      this.form.markAsPristine();
+      this.rememberCleanForm();
       this.status.set('ready');
       return;
     }
@@ -258,6 +260,15 @@ export class ProductFormComponent implements CanLeaveWithUnsavedChanges {
 
   backToList(): void {
     void this.router.navigate(['/products']);
+  }
+
+  private rememberCleanForm(): void {
+    this.form.markAsPristine();
+    this.initialFormSnapshot = this.formSnapshot();
+  }
+
+  private formSnapshot(): string {
+    return JSON.stringify(this.form.getRawValue());
   }
 
   /** Binds from `translations`, never the active-locale projections. */

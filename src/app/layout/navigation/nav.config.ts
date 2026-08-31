@@ -2,6 +2,7 @@ import { NavItem } from '@core/models/nav-item.model';
 import { ADMIN_PERMISSIONS } from '@features/admins/admins.permissions';
 import { CATEGORY_PERMISSIONS } from '@features/categories/categories.permissions';
 import { BRAND_PERMISSIONS } from '@features/brands/brands.permissions';
+import { BANNER_PERMISSIONS } from '@features/banners/banners.permissions';
 import { PRODUCT_PERMISSIONS } from '@features/products/products.permissions';
 import {
   COLOR_PERMISSIONS,
@@ -12,6 +13,7 @@ import { CURRENCY_PERMISSIONS } from '@features/currencies/currencies.permission
 import { FAQ_CATEGORY_PERMISSIONS } from '@features/faqs/faq-categories.permissions';
 import { FAQ_PERMISSIONS } from '@features/faqs/faqs.permissions';
 import { FEATURE_FLAG_PERMISSIONS } from '@features/feature-flags/feature-flags.permissions';
+import { FLASH_SALE_PERMISSIONS } from '@features/flash-sales/flash-sales.permissions';
 import {
   CITY_PERMISSIONS,
   COUNTRY_PERMISSIONS,
@@ -129,6 +131,18 @@ export const NAV_ITEMS: readonly NavItem[] = [
         icon: 'ri-shopping-bag-3-line',
         route: '/products',
         permission: PRODUCT_PERMISSIONS.show,
+      },
+      {
+        label: 'nav.banners',
+        icon: 'ri-image-line',
+        route: '/banners',
+        permission: BANNER_PERMISSIONS.show,
+      },
+      {
+        label: 'nav.flashSales',
+        icon: 'ri-flashlight-line',
+        route: '/flash-sales',
+        permission: FLASH_SALE_PERMISSIONS.show,
       },
     ],
   },

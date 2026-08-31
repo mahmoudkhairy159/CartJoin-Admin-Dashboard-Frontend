@@ -78,7 +78,7 @@ describe('CategoryFormComponent', () => {
     await TestBed.configureTestingModule({
       imports: [CategoryFormComponent],
       providers: [
-        provideRouter([]),
+        provideRouter([{ path: 'categories', children: [] }]),
         provideNoopAnimations(),
         provideTranslateStub(),
         {

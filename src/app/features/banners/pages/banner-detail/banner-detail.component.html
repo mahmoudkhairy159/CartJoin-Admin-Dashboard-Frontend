@@ -1,0 +1,20 @@
+@if (status() === 'loading') { <app-loading-block [label]="'banners.detail.loading' | translate" /> }
+@else if (status() === 'not-found') { <app-not-found-state [title]="'banners.detail.notFound.title' | translate" [description]="'banners.detail.notFound.description' | translate" [actionLabel]="'banners.actions.backToList' | translate" (action)="backToList()" /> }
+@else if (status() === 'error') { <app-error-state [title]="'banners.detail.error.title' | translate" [message]="errorMessage() | translate" [retryLabel]="'actions.retry' | translate" (retry)="reload()" /> }
+@else if (banner(); as row) {
+  <mat-card class="mb-25 tagus-card banner-detail app-motion-card">
+    <mat-card-header class="border-bottom"><div><h5 class="mb-0">{{ title(row) }}</h5><p class="banner-detail__subtitle mb-0">{{ subtitle(row) }}</p></div><div class="d-flex align-items-center"><app-action-button *appHasPermission="permissionsMap.update" variant="secondary" icon="ri-pencil-line" [routerLink]="editLink(row)">{{ 'banners.actions.edit' | translate }}</app-action-button></div></mat-card-header>
+    <mat-card-content>
+      <div class="banner-detail__grid">
+        <div><span>{{ 'banners.detail.fields.tenant' | translate }}</span><strong>{{ row.tenant?.name ?? row.tenant?.code ?? ('banners.emptyValue' | translate) }}</strong></div>
+        <div><span>{{ 'banners.detail.fields.placement' | translate }}</span><strong>{{ placementLabels()[row.placement] }}</strong></div>
+        <div><span>{{ 'banners.detail.fields.status' | translate }}</span><app-status-chip [value]="row.is_active ? 1 : 0" [labelMap]="statusLabels()" /></div>
+        <div><span>{{ 'banners.detail.fields.sortOrder' | translate }}</span><strong>{{ row.sort_order }}</strong></div>
+        <div><span>{{ 'banners.detail.fields.startsAt' | translate }}</span><strong>{{ row.starts_at ? (row.starts_at | date:'medium') : ('banners.emptyValue' | translate) }}</strong></div>
+        <div><span>{{ 'banners.detail.fields.endsAt' | translate }}</span><strong>{{ row.ends_at ? (row.ends_at | date:'medium') : ('banners.emptyValue' | translate) }}</strong></div>
+        <div><span>{{ 'banners.detail.fields.linkUrl' | translate }}</span><strong><bdi dir="ltr">{{ row.link_url ?? ('banners.emptyValue' | translate) }}</bdi></strong></div>
+        <div><span>{{ 'banners.detail.fields.linkTarget' | translate }}</span><strong>{{ row.link_target ?? '_self' }}</strong></div>
+      </div>
+    </mat-card-content>
+  </mat-card>
+}

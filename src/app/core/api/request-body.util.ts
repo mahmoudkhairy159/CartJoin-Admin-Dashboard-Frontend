@@ -12,10 +12,14 @@ export function toRequestBody<TPayload extends object>(payload: TPayload): TPayl
     const {
       image: _image,
       logo: _logo,
+      icon: _icon,
+      mobile_image: _mobileImage,
       ...jsonPayload
     } = payload as TPayload & {
       image?: File;
       logo?: File;
+      icon?: File;
+      mobile_image?: File;
     };
     return jsonPayload as TPayload;
   }
@@ -63,8 +67,23 @@ function appendFormValue(formData: FormData, key: string, value: unknown): void 
   formData.append(key, String(value));
 }
 
-/** Only direct `image`/`logo` fields are multipart here; presigned uploads send s3 keys. */
-function hasFile(payload: object): payload is { image?: File; logo?: File } {
-  const candidate = payload as { image?: unknown; logo?: unknown };
-  return candidate.image instanceof File || candidate.logo instanceof File;
+/** Only direct upload fields are multipart here; presigned uploads send s3 keys. */
+function hasFile(payload: object): payload is {
+  image?: File;
+  logo?: File;
+  icon?: File;
+  mobile_image?: File;
+} {
+  const candidate = payload as {
+    image?: unknown;
+    logo?: unknown;
+    icon?: unknown;
+    mobile_image?: unknown;
+  };
+  return (
+    candidate.image instanceof File ||
+    candidate.logo instanceof File ||
+    candidate.icon instanceof File ||
+    candidate.mobile_image instanceof File
+  );
 }

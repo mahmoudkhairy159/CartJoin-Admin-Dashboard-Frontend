@@ -115,6 +115,8 @@ export class BrandFormComponent implements CanLeaveWithUnsavedChanges {
   readonly validateImage = validateBrandImage;
   readonly currentImageUrl = signal<string | null>(null);
 
+  private initialFormSnapshot = '';
+
   readonly form = this.fb.group({
     tenant_id: this.fb.control<number | null>(null, Validators.required),
     en: this.fb.group({
@@ -159,7 +161,7 @@ export class BrandFormComponent implements CanLeaveWithUnsavedChanges {
   }
 
   hasUnsavedChanges(): boolean {
-    return this.form.dirty || this.imageFile() !== null;
+    return this.formSnapshot() !== this.initialFormSnapshot || this.imageFile() !== null;
   }
 
   reload(): void {
@@ -177,7 +179,7 @@ export class BrandFormComponent implements CanLeaveWithUnsavedChanges {
       this.existingTenantLabel.set(null);
       this.currentSlugs.set({ en: null, ar: null });
       this.clearFile();
-      this.form.markAsPristine();
+      this.rememberCleanForm();
       this.status.set('ready');
       return;
     }
@@ -274,6 +276,15 @@ export class BrandFormComponent implements CanLeaveWithUnsavedChanges {
 
   backToList(): void {
     void this.router.navigate(['/brands']);
+  }
+
+  private rememberCleanForm(): void {
+    this.form.markAsPristine();
+    this.initialFormSnapshot = this.formSnapshot();
+  }
+
+  private formSnapshot(): string {
+    return JSON.stringify(this.form.getRawValue());
   }
 
   private patch(record: Brand): void {

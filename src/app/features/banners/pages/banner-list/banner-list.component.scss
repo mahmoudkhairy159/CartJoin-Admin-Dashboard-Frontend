@@ -1,0 +1,5 @@
+.banners-list__toolbar { gap: 12px; width: 100%; justify-content: space-between; }
+.banners-list__filters { flex: 1 1 520px; min-width: 0; }
+.banners-list__body.is-refreshing { opacity: .65; pointer-events: none; }
+.banners-list__actions { gap: 4px; }
+@media (max-width: 767px) { .banners-list__toolbar { align-items: stretch !important; flex-direction: column; } }

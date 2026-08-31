@@ -1,0 +1,28 @@
+<mat-card class="mb-25 tagus-card banner-form">
+  <mat-card-header><h5 class="mb-0">{{ titleKey() | translate }}</h5></mat-card-header>
+  <mat-card-content>
+    @if (status() === 'loading') { <app-loading-block [label]="'banners.form.loading' | translate" /> }
+    @else if (status() === 'not-found') { <app-not-found-state [title]="'banners.detail.notFound.title' | translate" [description]="'banners.detail.notFound.description' | translate" [actionLabel]="'banners.actions.backToList' | translate" (action)="backToList()" /> }
+    @else if (status() === 'error') { <app-error-state [title]="'banners.form.error.title' | translate" [message]="loadError() | translate" [retryLabel]="'actions.retry' | translate" (retry)="reload()" /> }
+    @else {
+      <form [formGroup]="form" (ngSubmit)="submit()">
+        @if (formError(); as summary) { <p class="banner-form__summary" role="alert">{{ summary | translate }}</p> }
+        <div class="row">
+          <div class="col-lg-6 col-md-6">
+            <app-entity-select formControlName="tenant_id" [label]="'banners.form.fields.tenant' | translate" [placeholder]="'filters.selectPlaceholder' | translate" [source]="tenantSource" [required]="isCreateMode()" />
+          </div>
+          <div class="col-lg-6 col-md-6"><div class="tagus-form-group without-icon"><label>{{ 'banners.form.fields.placement' | translate }} <span>*</span></label><mat-form-field appearance="fill"><mat-select formControlName="placement">@for (option of placementOptions(); track option.value) { <mat-option [value]="option.value">{{ option.label }}</mat-option> }</mat-select></mat-form-field></div></div>
+          <div class="col-lg-6 col-md-6"><div class="tagus-form-group without-icon"><label>{{ 'banners.form.fields.linkUrl' | translate }}</label><mat-form-field appearance="fill"><input matInput formControlName="link_url" dir="ltr" /></mat-form-field></div></div>
+          <div class="col-lg-3 col-md-6"><div class="tagus-form-group without-icon"><label>{{ 'banners.form.fields.linkTarget' | translate }}</label><mat-form-field appearance="fill"><mat-select formControlName="link_target"><mat-option value="_self">_self</mat-option><mat-option value="_blank">_blank</mat-option><mat-option value="_parent">_parent</mat-option><mat-option value="_top">_top</mat-option></mat-select></mat-form-field></div></div>
+          <div class="col-lg-3 col-md-6"><div class="tagus-form-group without-icon"><label>{{ 'banners.form.fields.sortOrder' | translate }}</label><mat-form-field appearance="fill"><input matInput type="number" formControlName="sort_order" />@if (controlError('sort_order'); as error) { <mat-error>{{ error | translate }}</mat-error> }</mat-form-field></div></div>
+          <div class="col-lg-6 col-md-6"><div class="tagus-form-group without-icon"><label>{{ 'banners.form.fields.startsAt' | translate }}</label><mat-form-field appearance="fill"><input matInput type="datetime-local" formControlName="starts_at" /></mat-form-field></div></div>
+          <div class="col-lg-6 col-md-6"><div class="tagus-form-group without-icon"><label>{{ 'banners.form.fields.endsAt' | translate }}</label><mat-form-field appearance="fill"><input matInput type="datetime-local" formControlName="ends_at" /></mat-form-field></div></div>
+          <div class="col-12"><div class="tagus-form-group without-icon"><mat-slide-toggle formControlName="is_active">{{ 'banners.form.fields.active' | translate }}</mat-slide-toggle></div></div>
+        </div>
+        <div class="row" formGroupName="en"><div class="col-12"><h6>{{ 'settingsForm.locales.en' | translate }}</h6></div><div class="col-md-6"><mat-form-field appearance="fill"><mat-label>{{ 'banners.form.fields.title' | translate }}</mat-label><input matInput formControlName="title" />@if (controlError('en.title'); as error) { <mat-error>{{ error | translate }}</mat-error> }</mat-form-field></div><div class="col-md-6"><mat-form-field appearance="fill"><mat-label>{{ 'banners.form.fields.subtitle' | translate }}</mat-label><input matInput formControlName="subtitle" /></mat-form-field></div><div class="col-12"><mat-form-field appearance="fill"><mat-label>{{ 'banners.form.fields.description' | translate }}</mat-label><textarea matInput rows="3" formControlName="description"></textarea></mat-form-field></div></div>
+        <div class="row" formGroupName="ar" dir="rtl"><div class="col-12"><h6>{{ 'settingsForm.locales.ar' | translate }}</h6></div><div class="col-md-6"><mat-form-field appearance="fill"><mat-label>{{ 'banners.form.fields.title' | translate }}</mat-label><input matInput formControlName="title" />@if (controlError('ar.title'); as error) { <mat-error>{{ error | translate }}</mat-error> }</mat-form-field></div><div class="col-md-6"><mat-form-field appearance="fill"><mat-label>{{ 'banners.form.fields.subtitle' | translate }}</mat-label><input matInput formControlName="subtitle" /></mat-form-field></div><div class="col-12"><mat-form-field appearance="fill"><mat-label>{{ 'banners.form.fields.description' | translate }}</mat-label><textarea matInput rows="3" formControlName="description"></textarea></mat-form-field></div></div>
+        <div class="d-flex flex-wrap gap-10 mt-15"><button mat-flat-button class="tagus" type="submit" [disabled]="busy()">{{ (busy() ? 'settingsForm.actions.saving' : 'settingsForm.actions.save') | translate }}</button><button mat-flat-button class="gray" type="button" (click)="backToList()">{{ 'actions.cancel' | translate }}</button></div>
+      </form>
+    }
+  </mat-card-content>
+</mat-card>

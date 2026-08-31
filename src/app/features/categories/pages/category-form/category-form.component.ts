@@ -134,6 +134,8 @@ export class CategoryFormComponent implements CanLeaveWithUnsavedChanges {
   readonly currentImageUrl = signal<string | null>(null);
   readonly currentIconUrl = signal<string | null>(null);
 
+  private initialFormSnapshot = '';
+
   readonly form = this.fb.group({
     tenant_id: this.fb.control<number | null>(null, Validators.required),
     parent_id: this.fb.control<number | null>(null),
@@ -157,6 +159,7 @@ export class CategoryFormComponent implements CanLeaveWithUnsavedChanges {
 
   /** Per-locale slug auto-derivation that stops once the operator edits it. */
   private readonly slugTouched = { en: false, ar: false };
+  private readonly lastAutoSlug = { en: '', ar: '' };
 
   readonly selectedTenantId = computed(() => this.form.controls.tenant_id.value);
 
@@ -240,14 +243,16 @@ export class CategoryFormComponent implements CanLeaveWithUnsavedChanges {
         .pipe(takeUntilDestroyed(this.destroyRef))
         .subscribe((name) => {
           if (!this.slugTouched[locale]) {
-            this.form.controls[locale].controls.slug.setValue(deriveSlug(name));
+            const nextSlug = deriveSlug(name);
+            this.lastAutoSlug[locale] = nextSlug;
+            this.form.controls[locale].controls.slug.setValue(nextSlug);
           }
         });
 
       this.form.controls[locale].controls.slug.valueChanges
         .pipe(takeUntilDestroyed(this.destroyRef))
         .subscribe((slug) => {
-          if (slug && this.form.controls[locale].controls.slug.dirty) {
+          if (slug && slug !== this.lastAutoSlug[locale]) {
             this.slugTouched[locale] = true;
           }
         });
@@ -255,7 +260,7 @@ export class CategoryFormComponent implements CanLeaveWithUnsavedChanges {
   }
 
   hasUnsavedChanges(): boolean {
-    return this.form.dirty || this.imageFile() !== null || this.iconFile() !== null;
+    return this.formSnapshot() !== this.initialFormSnapshot || this.imageFile() !== null || this.iconFile() !== null;
   }
 
   reload(): void {
@@ -272,10 +277,12 @@ export class CategoryFormComponent implements CanLeaveWithUnsavedChanges {
       });
       this.slugTouched.en = false;
       this.slugTouched.ar = false;
+      this.lastAutoSlug.en = '';
+      this.lastAutoSlug.ar = '';
       this.existingTenantLabel.set(null);
       this.record.set(null);
       this.clearFiles();
-      this.form.markAsPristine();
+      this.rememberCleanForm();
       this.status.set('ready');
       void this.loadTree();
       return;
@@ -452,6 +459,15 @@ export class CategoryFormComponent implements CanLeaveWithUnsavedChanges {
     }
     return categorySubtreeIds(tree, current.id);
   });
+
+  private rememberCleanForm(): void {
+    this.form.markAsPristine();
+    this.initialFormSnapshot = this.formSnapshot();
+  }
+
+  private formSnapshot(): string {
+    return JSON.stringify(this.form.getRawValue());
+  }
 
   private patch(record: Category): void {
     this.record.set(record);

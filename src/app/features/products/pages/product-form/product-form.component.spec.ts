@@ -65,7 +65,7 @@ describe('ProductFormComponent', () => {
     await TestBed.configureTestingModule({
       imports: [ProductFormComponent],
       providers: [
-        provideRouter([]),
+        provideRouter([{ path: 'products', children: [] }]),
         provideNoopAnimations(),
         provideTranslateStub(),
         { provide: ProductsApiService, useValue: productsApi },

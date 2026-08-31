@@ -168,7 +168,9 @@
     "vendorRoles": "Vendor Roles",
     "vendorAdmins": "Vendor Admins",
     "platformSettings": "Platform settings",
-    "featureFlags": "Feature flags"
+    "featureFlags": "Feature flags",
+    "banners": "Banners",
+    "flashSales": "Flash sales"
   },
   "page": {
     "dashboard": {
@@ -1206,7 +1208,9 @@
       "none": "Default order",
       "ascending": "Ascending",
       "descending": "Descending"
-    }
+    },
+    "tenant": "Tenant",
+    "status": "Status"
   },
   "status": {
     "active": "Active",
@@ -3936,6 +3940,190 @@
       "prompt": "Permanently delete \"{{name}}\"? This cannot be undone and removes its variants and images.",
       "success": "Product deleted.",
       "notFound": "This product no longer exists."
+    }
+  },
+  "banners": {
+    "title": "Banners",
+    "emptyValue": "Not set",
+    "actions": {
+      "backToList": "Back to banners",
+      "create": "Create banner",
+      "delete": "Delete",
+      "edit": "Edit",
+      "view": "View"
+    },
+    "placements": {
+      "1": "Homepage hero",
+      "2": "Homepage promo",
+      "3": "Category top",
+      "4": "Product page side",
+      "5": "Popup",
+      "6": "Sidebar sticky"
+    },
+    "filters": {
+      "placement": "Placement",
+      "searchHint": "Search title, subtitle, URL, or description"
+    },
+    "sort": {
+      "id": "ID",
+      "sort_order": "Sort order",
+      "starts_at": "Start date",
+      "ends_at": "End date",
+      "created_at": "Created date"
+    },
+    "list": {
+      "title": "Banners",
+      "loading": "Loading banners…",
+      "actions": "Actions",
+      "actionsFor": "Actions for {{name}}",
+      "columns": {
+        "id": "ID",
+        "title": "Title",
+        "tenant": "Tenant",
+        "placement": "Placement",
+        "sortOrder": "Sort order",
+        "status": "Status"
+      },
+      "empty": {
+        "title": "No banners yet",
+        "description": "Create the first tenant campaign banner."
+      },
+      "filteredEmpty": {
+        "title": "No matching banners",
+        "description": "No banner matches the current filters."
+      },
+      "error": {
+        "title": "Unable to load banners"
+      }
+    },
+    "detail": {
+      "title": "Banner details",
+      "loading": "Loading banner…",
+      "error": {
+        "title": "Unable to load banner"
+      },
+      "notFound": {
+        "title": "Banner not found",
+        "description": "This banner no longer exists or the address is incorrect."
+      },
+      "fields": {
+        "tenant": "Tenant",
+        "placement": "Placement",
+        "status": "Status",
+        "sortOrder": "Sort order",
+        "startsAt": "Starts at",
+        "endsAt": "Ends at",
+        "linkUrl": "Link URL",
+        "linkTarget": "Link target"
+      }
+    },
+    "form": {
+      "createTitle": "Create banner",
+      "editTitle": "Edit banner",
+      "loading": "Loading banner form…",
+      "error": {
+        "title": "Unable to load banner form"
+      },
+      "fields": {
+        "tenant": "Tenant",
+        "placement": "Placement",
+        "linkUrl": "Link URL",
+        "linkTarget": "Link target",
+        "sortOrder": "Sort order",
+        "startsAt": "Starts at",
+        "endsAt": "Ends at",
+        "active": "Active",
+        "title": "Title",
+        "subtitle": "Subtitle",
+        "description": "Description"
+      }
+    },
+    "delete": {
+      "title": "Delete banner?",
+      "prompt": "Delete {{name}}? This cannot be undone.",
+      "success": "Banner deleted."
+    }
+  },
+  "flashSales": {
+    "title": "Flash sales",
+    "emptyValue": "Not set",
+    "actions": {
+      "backToList": "Back to flash sales",
+      "edit": "Edit",
+      "view": "View"
+    },
+    "status": {
+      "1": "Draft",
+      "2": "Active",
+      "3": "Ended",
+      "4": "Cancelled"
+    },
+    "filters": {
+      "status": "Status",
+      "searchHint": "Search flash sale names or descriptions"
+    },
+    "sort": {
+      "id": "ID",
+      "starts_at": "Start date",
+      "ends_at": "End date",
+      "created_at": "Created date"
+    },
+    "list": {
+      "title": "Flash sales",
+      "loading": "Loading flash sales…",
+      "actions": "Actions",
+      "columns": {
+        "id": "ID",
+        "name": "Name",
+        "tenant": "Tenant",
+        "status": "Status",
+        "window": "Window",
+        "products": "Products"
+      },
+      "empty": {
+        "title": "No flash sales yet",
+        "description": "Flash sale campaigns appear here after tenants create them."
+      },
+      "filteredEmpty": {
+        "title": "No matching flash sales",
+        "description": "No flash sale matches the current filters."
+      },
+      "error": {
+        "title": "Unable to load flash sales"
+      }
+    },
+    "detail": {
+      "title": "Flash sale details",
+      "loading": "Loading flash sale…",
+      "error": {
+        "title": "Unable to load flash sale"
+      },
+      "notFound": {
+        "title": "Flash sale not found",
+        "description": "This flash sale no longer exists or the address is incorrect."
+      },
+      "fields": {
+        "tenant": "Tenant",
+        "status": "Status",
+        "startsAt": "Starts at",
+        "endsAt": "Ends at",
+        "products": "Products",
+        "slug": "Slug"
+      }
+    },
+    "form": {
+      "editTitle": "Edit flash sale",
+      "loading": "Loading flash sale form…",
+      "error": {
+        "title": "Unable to load flash sale form"
+      },
+      "fields": {
+        "startsAt": "Starts at",
+        "endsAt": "Ends at",
+        "name": "Name",
+        "slug": "Slug",
+        "description": "Description"
+      }
     }
   }
 }
