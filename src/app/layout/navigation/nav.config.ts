@@ -1,6 +1,7 @@
 import { NavItem } from '@core/models/nav-item.model';
 import { ADMIN_PERMISSIONS } from '@features/admins/admins.permissions';
 import { CATEGORY_PERMISSIONS } from '@features/categories/categories.permissions';
+import { BRAND_PERMISSIONS } from '@features/brands/brands.permissions';
 import {
   COLOR_PERMISSIONS,
   CONFIG_PERMISSIONS,
@@ -115,6 +116,12 @@ export const NAV_ITEMS: readonly NavItem[] = [
         icon: 'ri-node-tree',
         route: '/categories',
         permission: CATEGORY_PERMISSIONS.show,
+      },
+      {
+        label: 'nav.brands',
+        icon: 'ri-price-tag-3-line',
+        route: '/brands',
+        permission: BRAND_PERMISSIONS.show,
       },
     ],
   },

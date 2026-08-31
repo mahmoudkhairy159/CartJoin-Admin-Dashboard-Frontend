@@ -1,0 +1,154 @@
+<app-detail-page
+  [status]="status()"
+  [refreshing]="refreshing()"
+  [loadingLabel]="'brands.detail.loading' | translate"
+  [notFoundTitle]="'brands.detail.notFound.title' | translate"
+  [notFoundDescription]="'brands.detail.notFound.description' | translate"
+  [notFoundActionLabel]="'brands.actions.backToList' | translate"
+  [errorTitle]="'brands.detail.error.title' | translate"
+  [errorMessage]="errorMessage() | translate"
+  [retryLabel]="'actions.retry' | translate"
+  (retry)="reload()"
+  (notFoundAction)="backToList()"
+>
+  @if (record(); as current) {
+    <app-detail-header
+      detailPageHeader
+      [title]="current.name ?? '#' + current.id"
+      [subtitle]="current.website_url ?? ('brands.detail.noWebsite' | translate)"
+      icon="ri-price-tag-3-line"
+    >
+      <ng-container detailHeaderChips>
+        <app-status-chip [value]="current.is_active" [labelMap]="statusLabels()" />
+      </ng-container>
+
+      <ng-container detailHeaderActions>
+        <app-action-button
+          *appHasPermission="permissions.update"
+          variant="secondary"
+          icon="ri-pencil-line"
+          [routerLink]="editLink(current)"
+        >
+          {{ 'brands.actions.edit' | translate }}
+        </app-action-button>
+        <app-action-button
+          *appHasPermission="permissions.update"
+          variant="secondary"
+          icon="ri-toggle-line"
+          [disabled]="togglingId() !== null"
+          (clicked)="toggleActive(current)"
+        >
+          {{
+            (current.is_active === 1 ? 'brands.actions.deactivate' : 'brands.actions.activate')
+              | translate
+          }}
+        </app-action-button>
+        <app-action-button
+          *appHasPermission="permissions.destroy"
+          variant="danger"
+          icon="ri-delete-bin-line"
+          (clicked)="confirmDelete(current)"
+        >
+          {{ 'brands.actions.delete' | translate }}
+        </app-action-button>
+      </ng-container>
+    </app-detail-header>
+  }
+
+  @if (record(); as current) {
+    <div class="brand-detail__layout">
+      <section class="brand-detail__preview">
+        <app-info-card [title]="'brands.detail.logo' | translate">
+          <div class="brand-detail__logo">
+            @if (current.image_url; as url) {
+              <img [src]="url" alt="" loading="lazy" />
+            } @else {
+              <i class="ri-price-tag-3-line" aria-hidden="true"></i>
+            }
+          </div>
+        </app-info-card>
+
+        <app-info-card [title]="'brands.detail.translations' | translate">
+          <ng-container infoCardRow>
+            <div>
+              <dt class="fw-semibold">{{ 'brands.detail.englishName' | translate }}</dt>
+              <dd class="gray-color"><bdi dir="auto">{{ translation(current, 'en', 'name') }}</bdi></dd>
+            </div>
+            <div>
+              <dt class="fw-semibold">{{ 'brands.detail.englishSlug' | translate }}</dt>
+              <dd class="gray-color"><bdi dir="ltr">{{ translation(current, 'en', 'slug') }}</bdi></dd>
+            </div>
+            <div>
+              <dt class="fw-semibold">{{ 'brands.detail.englishDescription' | translate }}</dt>
+              <dd class="gray-color"><bdi dir="auto">{{ translation(current, 'en', 'description') }}</bdi></dd>
+            </div>
+            <div>
+              <dt class="fw-semibold">{{ 'brands.detail.arabicName' | translate }}</dt>
+              <dd class="gray-color"><bdi dir="auto">{{ translation(current, 'ar', 'name') }}</bdi></dd>
+            </div>
+            <div>
+              <dt class="fw-semibold">{{ 'brands.detail.arabicSlug' | translate }}</dt>
+              <dd class="gray-color"><bdi dir="auto">{{ translation(current, 'ar', 'slug') }}</bdi></dd>
+            </div>
+            <div>
+              <dt class="fw-semibold">{{ 'brands.detail.arabicDescription' | translate }}</dt>
+              <dd class="gray-color"><bdi dir="auto">{{ translation(current, 'ar', 'description') }}</bdi></dd>
+            </div>
+          </ng-container>
+        </app-info-card>
+      </section>
+
+      <aside class="brand-detail__aside">
+        <app-info-card [title]="'brands.detail.identity' | translate">
+          <ng-container infoCardRow>
+            <div>
+              <dt class="fw-semibold">{{ 'table.columns.id' | translate }}</dt>
+              <dd class="gray-color"><bdi dir="ltr">{{ current.id }}</bdi></dd>
+            </div>
+            <div>
+              <dt class="fw-semibold">{{ 'brands.columns.tenant' | translate }}</dt>
+              <dd class="gray-color">
+                <bdi dir="auto">
+                  {{
+                    tenantName()
+                      ? (tenantName() + ' (#' + current.tenant_id + ')')
+                      : ('#' + current.tenant_id)
+                  }}
+                </bdi>
+              </dd>
+            </div>
+            <div>
+              <dt class="fw-semibold">{{ 'brands.columns.website' | translate }}</dt>
+              <dd class="gray-color">
+                @if (current.website_url) {
+                  <a [href]="current.website_url" target="_blank" rel="noopener noreferrer" dir="ltr">
+                    {{ current.website_url }}
+                  </a>
+                } @else {
+                  <bdi>{{ 'brands.emptyValue' | translate }}</bdi>
+                }
+              </dd>
+            </div>
+            <div>
+              <dt class="fw-semibold">{{ 'brands.columns.order' | translate }}</dt>
+              <dd class="gray-color"><bdi dir="ltr">{{ current.sort_order ?? '—' }}</bdi></dd>
+            </div>
+          </ng-container>
+        </app-info-card>
+
+        <app-info-card [title]="'brands.detail.timestamps' | translate">
+          <ng-container infoCardRow>
+            <div>
+              <dt class="fw-semibold">{{ 'brands.columns.createdAt' | translate }}</dt>
+              <dd class="gray-color"><bdi dir="ltr">{{ current.created_at | localDateTime }}</bdi></dd>
+            </div>
+            <div>
+              <dt class="fw-semibold">{{ 'brands.columns.updatedAt' | translate }}</dt>
+              <dd class="gray-color"><bdi dir="ltr">{{ current.updated_at | localDateTime }}</bdi></dd>
+            </div>
+          </ng-container>
+        </app-info-card>
+      </aside>
+    </div>
+  }
+</app-detail-page>

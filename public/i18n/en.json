@@ -161,6 +161,7 @@
     "marketplace": "Marketplace",
     "catalog": "Catalog",
     "categories": "Categories",
+    "brands": "Brands",
     "vendors": "Vendors",
     "tenantVendors": "Tenant Vendors",
     "vendorRoles": "Vendor Roles",
@@ -3675,6 +3676,124 @@
     },
     "errors": {
       "depth": "This parent would exceed the maximum nesting depth of 5 levels."
+    }
+  },
+  "brands": {
+    "title": "Brands",
+    "emptyValue": "—",
+    "actions": {
+      "backToList": "Back to brands",
+      "create": "Create brand",
+      "save": "Save brand",
+      "update": "Update brand",
+      "edit": "Edit",
+      "view": "View",
+      "delete": "Delete",
+      "activate": "Activate",
+      "deactivate": "Deactivate"
+    },
+    "columns": {
+      "name": "Name",
+      "slug": "Slug",
+      "tenant": "Tenant",
+      "website": "Website",
+      "order": "Order",
+      "status": "Status",
+      "createdAt": "Created",
+      "updatedAt": "Updated"
+    },
+    "filters": {
+      "searchHint": "Searches names, slugs, websites, and tenant names.",
+      "tenant": "Tenant",
+      "status": "Status",
+      "website": "Website",
+      "websitePlaceholder": "Domain or URL fragment"
+    },
+    "list": {
+      "title": "Brands",
+      "loading": "Loading brands…",
+      "actionsFor": "Actions for {{name}}",
+      "error": {
+        "title": "Could not load brands"
+      },
+      "empty": {
+        "title": "No brands yet",
+        "description": "Create the first brand to start labeling this tenant's products."
+      },
+      "filteredEmpty": {
+        "title": "No matching brands",
+        "description": "No brand matches the current filters.",
+        "action": "Clear filters"
+      }
+    },
+    "form": {
+      "title": "Brand",
+      "createTitle": "Create brand",
+      "editTitle": "Edit brand",
+      "loading": "Loading brand…",
+      "created": "Brand created.",
+      "updated": "Brand updated.",
+      "submitting": "Saving…",
+      "locales": {
+        "en": "English",
+        "ar": "Arabic"
+      },
+      "fields": {
+        "name": "Name",
+        "description": "Description",
+        "slugEn": "Slug (English)",
+        "slugAr": "Slug (Arabic)",
+        "tenant": "Tenant",
+        "website": "Website",
+        "sortOrder": "Sort order",
+        "isActive": "Active"
+      },
+      "placeholders": {
+        "tenant": "Select a tenant"
+      },
+      "hints": {
+        "image": "JPG, PNG, GIF, BMP or WebP up to 5 MB. SVG is rejected by the server.",
+        "slugFixed": "Slugs are generated at creation and never change — even after renaming.",
+        "tenantLocked": "The owning tenant cannot change after creation.",
+        "website": "Must include the scheme, e.g. https://example.com. Optional.",
+        "sortOrder": "Display order among brands (1 by default)."
+      },
+      "imageInvalidType": "Only JPG, PNG, GIF, BMP and WebP images are accepted (SVG is not).",
+      "imageTooLarge": "The file must be 5 MB or smaller.",
+      "error": {
+        "title": "Could not load brand"
+      }
+    },
+    "detail": {
+      "title": "Brand",
+      "loading": "Loading brand…",
+      "logo": "Logo",
+      "translations": "Translations",
+      "englishName": "Name (English)",
+      "englishSlug": "Slug (English)",
+      "englishDescription": "Description (English)",
+      "arabicName": "Name (Arabic)",
+      "arabicSlug": "Slug (Arabic)",
+      "arabicDescription": "Description (Arabic)",
+      "identity": "Details",
+      "noWebsite": "No website",
+      "timestamps": "Timestamps",
+      "notFound": {
+        "title": "Brand not found",
+        "description": "This brand does not exist or was deleted."
+      },
+      "error": {
+        "title": "Could not load brand"
+      }
+    },
+    "delete": {
+      "title": "Delete brand",
+      "prompt": "Delete \"{{name}}\"? This cannot be undone.",
+      "success": "Brand deleted.",
+      "notFound": "This brand no longer exists."
+    },
+    "toggle": {
+      "success": "Active state updated."
     }
   }
 }

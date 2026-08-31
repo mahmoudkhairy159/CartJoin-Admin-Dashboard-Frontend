@@ -487,3 +487,58 @@ tabbed control that emits `{ en: {...}, ar: {...} }` and maps dotted 422 keys
   (plan §15, `frontend-implementation-plan.md:1239`) and state in the dialog copy that it cannot be
   undone. What a brand deletion does to products referencing it is **not** verified in this module
   and should be confirmed against `Modules/Product` before the delete control ships.
+
+## Implementation record (2026-08-31)
+
+Implemented per this contract. UI composed from the app's Tagus-derived primitives
+(`entity-card`, `filter-bar`, `data-table`, dot-menu, `status-chip`, `translatable-input`,
+`entity-select`, `avatar-field` direct-multipart, `detail-page`/`detail-header`/`info-card`).
+No new visual design.
+
+### Files
+
+- `src/app/domain/models/brand.model.ts` — read/write models, dropdown option.
+- `src/app/features/brands/brands.permissions.ts` — generated-key constants.
+- `src/app/features/brands/models/brand-filters.model.ts` — filter spec + sortable allowlist.
+- `src/app/features/brands/models/brand-image.validator.ts` — 6-mime whitelist (SVG rejected),
+  5 MB client cap (backend declares no `max:`).
+- `src/app/features/brands/services/brands-api.service.ts` + `brand-query.util.ts` — the eight
+  operations on the bare `/brands` path, PATCH toggle, sync export, JSON/multipart conditional
+  transport.
+- `src/app/features/brands/brand-actions.ts` — shared confirm/toggle factory (delete copy:
+  permanent, cannot be undone).
+- `pages/brand-list`, `pages/brand-form` (+ `brand-form-payload.ts`), `pages/brand-detail`.
+- `src/app/features/brands/brands.routes.ts` — standard four CRUD routes; wired under
+  `/brands` in `app.routes.ts`; Catalog nav group gains Brands.
+
+### Notable behaviors encoded
+
+- Slugs are **never submitted** and shown read-only on the edit form with a "fixed at
+  creation" hint (`onUpdate => false`).
+- `website_url` client-validated with a scheme-required pattern (Laravel `url` rule) and
+  collapsed to `null` when blank.
+- Owning tenant resolved client-side on list and detail (`tenant` never arrives on this
+  surface); edit form renders it read-only as `#id` — Brand detail has no tenant object.
+- The dropdown is **not** active-filtered server-side; callers pass `isActive: 1` when needed.
+
+### Tests
+
+- `services/brands-api.service.spec.ts` — bare path, PATCH toggle, JSON vs FormData create,
+  POST + `_method=PUT` update-with-image, `tenant_id`/`slug` never on update, sortable
+  allowlist, blob export, dropdown with active pinning.
+- `brands.routes.spec.ts` — route shape, guards, unsaved-changes protection.
+- `pages/brand-list/brand-list.component.spec.ts` — columns incl. client-side tenant
+  resolution, three filters, URL round-trip with page reset, five list states, toggle/delete,
+  create navigation carrying the tenant filter.
+- `pages/brand-form/brand-form.component.spec.ts` — payload mappers (tenant create-only,
+  no-slug invariant, blank-website → null), tenant prefill, translation-based patch with
+  read-only slugs, 404 not-found, per-locale required name, scheme-less URL rejection, SVG
+  rejection, update without tenant_id, 422 `ar.name` mapping, unsaved-changes reporting.
+
+### Deviations
+
+1. **`dateRange` list filter not exposed** — same scalar-filter decision as categories/taxes.
+2. **`websiteUrl` filter** is exposed as a text filter (LIKE %value% server-side).
+
+TypeScript gates: `tsc -p tsconfig.app.json --noEmit` and `tsc -p tsconfig.spec.json --noEmit`
+both pass clean. `ng test` not run (per instruction).
