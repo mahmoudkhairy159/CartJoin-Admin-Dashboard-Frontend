@@ -474,48 +474,22 @@ body.dark-theme {
 }
 
 // ---------------------------------------------------------------------------
-// Tagus-inspired snackbar/toast
+// Tagus-inspired snackbar/toast shell
 // ---------------------------------------------------------------------------
-// Material snackbars render in the CDK overlay, so this styling belongs here.
-// The target is the screenshot's compact dark Tagus snackbar: strong contrast,
-// soft shadow, one action, and subtle semantic accent without changing call sites.
-.mat-mdc-snack-bar-container.app-toast {
-  --mdc-snackbar-container-color: #2f3138;
-  --mdc-snackbar-supporting-text-color: #f7f8ff;
-  --mat-snack-bar-button-color: #bac5ff;
-  --mdc-snackbar-container-shape: 6px;
-  --mdc-snackbar-supporting-text-size: 14px;
-  --mdc-snackbar-supporting-text-line-height: 1.45;
-  --mdc-snackbar-supporting-text-weight: 600;
+// The real toast content is `ToastComponent`; this global shell only removes
+// Material's default snackbar chrome because snackbars live in the CDK overlay.
+.mat-mdc-snack-bar-container.app-toast-shell {
+  --mdc-snackbar-container-color: transparent;
+  --mdc-snackbar-supporting-text-color: inherit;
+  --mat-snack-bar-button-color: inherit;
 
-  margin: 0 16px 18px;
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  border-inline-start: 4px solid var(--app-toast-accent, var(--heraBlueColor));
-  border-radius: 6px;
-  background:
-    linear-gradient(135deg, rgba(255, 255, 255, 0.08), transparent 42%),
-    #2f3138;
-  box-shadow:
-    0 18px 45px rgba(15, 23, 42, 0.24),
-    0 6px 16px rgba(15, 23, 42, 0.18);
-  overflow: hidden;
-  animation: app-toast-enter 180ms cubic-bezier(0.2, 0, 0, 1);
-
-  &.app-toast-success {
-    --app-toast-accent: var(--aareRiverColor);
-  }
-
-  &.app-toast-error {
-    --app-toast-accent: #ee368c;
-  }
-
-  &.app-toast-info {
-    --app-toast-accent: var(--heraBlueColor);
-  }
+  margin: 16px;
+  padding: 0;
+  background: transparent;
+  box-shadow: none;
+  animation: app-toast-enter 190ms cubic-bezier(0.2, 0, 0, 1);
 
   .mdc-snackbar__surface {
-    min-width: min(378px, calc(100vw - 32px));
-    max-width: min(560px, calc(100vw - 32px));
     padding: 0;
     background: transparent;
     box-shadow: none;
@@ -523,57 +497,13 @@ body.dark-theme {
 
   .mat-mdc-snack-bar-label,
   .mdc-snackbar__label {
-    padding: 15px 18px;
-    color: #f7f8ff;
-    letter-spacing: 0.01em;
-  }
-
-  .mat-mdc-snack-bar-actions,
-  .mdc-snackbar__actions {
-    padding-inline-end: 10px;
-  }
-
-  .mat-mdc-snack-bar-action,
-  .mdc-snackbar__action {
-    color: #bac5ff;
-    font-weight: 700;
-    letter-spacing: 0;
-    border-radius: 6px;
-
-    &:hover {
-      background-color: rgba(186, 197, 255, 0.12);
-      color: #dfe4ff;
-    }
-
-    &:focus-visible {
-      outline: 2px solid rgba(186, 197, 255, 0.72);
-      outline-offset: 2px;
-    }
-  }
-}
-
-body.dark-theme .mat-mdc-snack-bar-container.app-toast {
-  --mdc-snackbar-container-color: #1f232c;
-  --mdc-snackbar-supporting-text-color: var(--whiteColor);
-
-  border-color: rgba(255, 255, 255, 0.1);
-  background:
-    linear-gradient(135deg, rgba(255, 255, 255, 0.07), transparent 42%),
-    #1f232c;
-  box-shadow:
-    0 18px 45px rgba(0, 0, 0, 0.46),
-    0 6px 16px rgba(0, 0, 0, 0.32);
-}
-
-[dir='rtl'] .mat-mdc-snack-bar-container.app-toast {
-  .mdc-snackbar__surface {
-    text-align: right;
+    padding: 0;
   }
 }
 
 @keyframes app-toast-enter {
   from {
-    transform: translateY(10px) scale(0.98);
+    transform: translateY(-8px) scale(0.98);
     opacity: 0;
   }
   to {
@@ -583,22 +513,13 @@ body.dark-theme .mat-mdc-snack-bar-container.app-toast {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .mat-mdc-snack-bar-container.app-toast {
+  .mat-mdc-snack-bar-container.app-toast-shell {
     animation: none;
   }
 }
 
 @media (max-width: 575px) {
-  .mat-mdc-snack-bar-container.app-toast {
-    margin: 0 12px 14px;
-
-    .mdc-snackbar__surface {
-      min-width: calc(100vw - 24px);
-    }
-
-    .mat-mdc-snack-bar-label,
-    .mdc-snackbar__label {
-      padding: 13px 14px;
-    }
+  .mat-mdc-snack-bar-container.app-toast-shell {
+    margin: 12px;
   }
 }

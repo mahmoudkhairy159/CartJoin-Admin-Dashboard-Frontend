@@ -3,14 +3,15 @@ import { TestBed } from '@angular/core/testing';
 import { MatSnackBar } from '@angular/material/snack-bar';
 
 import { provideTranslateStub } from '../../../testing/translate.stub';
+import { ToastComponent } from './toast.component';
 import { ToastService } from './toast.service';
 
 describe('ToastService', () => {
-  const snackBar = { open: vi.fn() };
+  const snackBar = { openFromComponent: vi.fn() };
   const announcer = { announce: vi.fn().mockResolvedValue(undefined) };
 
   beforeEach(() => {
-    snackBar.open.mockClear();
+    snackBar.openFromComponent.mockClear();
     announcer.announce.mockClear();
     localStorage.clear();
     TestBed.configureTestingModule({
@@ -26,14 +27,18 @@ describe('ToastService', () => {
   it('opens a snackbar with a translated action and announces politely', () => {
     TestBed.inject(ToastService).success('Saved');
 
-    expect(snackBar.open).toHaveBeenCalledWith(
-      'Saved',
-      'actions.dismiss',
+    expect(snackBar.openFromComponent).toHaveBeenCalledWith(
+      ToastComponent,
       expect.objectContaining({
-        panelClass: ['app-toast', 'app-toast-success'],
+        data: {
+          action: 'actions.dismiss',
+          kind: 'success',
+          message: 'Saved',
+        },
+        panelClass: ['app-toast-shell', 'app-toast-shell-success'],
         direction: 'ltr',
-        horizontalPosition: 'center',
-        verticalPosition: 'bottom',
+        horizontalPosition: 'end',
+        verticalPosition: 'top',
       }),
     );
     expect(announcer.announce).toHaveBeenCalledWith('Saved', 'polite');
