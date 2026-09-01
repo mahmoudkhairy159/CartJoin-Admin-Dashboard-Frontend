@@ -111,10 +111,14 @@ export class ConfigsPageComponent implements CanLeaveWithUnsavedChanges {
 
   readonly labels = translatedComputed(() =>
     Object.fromEntries(
-      this.entries().map((entry) => [
-        entry.key,
-        this.i18n.instant(`configs.keys.${entry.key}`) || entry.display_name,
-      ]),
+      this.entries().map((entry) => {
+        // ngx-translate returns the key itself when a translation is missing —
+        // a truthy string — so `|| display_name` never fired. Compare against
+        // the key to make the backend display name a real fallback.
+        const key = `configs.keys.${entry.key}`;
+        const translated = this.i18n.instant(key);
+        return [entry.key, translated !== key ? translated : entry.display_name];
+      }),
     ),
   );
 
