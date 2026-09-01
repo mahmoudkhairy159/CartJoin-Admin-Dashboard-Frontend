@@ -98,7 +98,13 @@ describe('BannerFormComponent', () => {
     const host = fixture.nativeElement as HTMLElement;
     expect(host.querySelector('.translatable-input__tabs')).not.toBeNull();
     expect(host.querySelectorAll('.translatable-input__tab-label')).toHaveLength(2);
-    expect(host.querySelector('.translatable-input__panel[dir="ltr"]')).not.toBeNull();
+    expect(host.querySelector('.translatable-input__panel')).not.toBeNull();
+    // Direction lives on the VALUE inputs (Arabic content types RTL), never on
+    // the panel — a panel-level dir would force the Arabic UI labels LTR.
+    const inputs = host.querySelectorAll<HTMLInputElement>('.translatable-input__panel input');
+    expect(inputs.length).toBeGreaterThan(0);
+    expect(Array.from(inputs).some((input) => input.getAttribute('dir') === 'rtl')).toBe(true);
+    expect(Array.from(inputs).some((input) => input.getAttribute('dir') === 'ltr')).toBe(true);
   });
 
   function validForm(): void {

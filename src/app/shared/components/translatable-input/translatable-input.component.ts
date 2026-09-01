@@ -65,7 +65,6 @@ export interface TranslatableInputField {
             <div
               class="translatable-input__panel"
               [formGroupName]="locale.code"
-              [attr.dir]="locale.dir"
             >
               @for (field of fields(); track field.controlName) {
                 <div class="tagus-form-group without-icon">
@@ -88,6 +87,7 @@ export interface TranslatableInputField {
                         [formControlName]="field.controlName"
                         [required]="field.required ?? false"
                         [rows]="field.rows ?? 4"
+                        [attr.dir]="locale.dir ?? 'auto'"
                       ></textarea>
                     } @else {
                       <input
@@ -96,6 +96,7 @@ export interface TranslatableInputField {
                         [id]="fieldId(locale.code, field.controlName)"
                         [formControlName]="field.controlName"
                         [required]="field.required ?? false"
+                        [attr.dir]="locale.dir ?? 'auto'"
                       />
                     }
 
