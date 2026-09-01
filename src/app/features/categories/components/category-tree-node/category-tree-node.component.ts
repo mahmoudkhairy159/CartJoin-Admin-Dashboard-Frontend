@@ -55,6 +55,7 @@ export class CategoryTreeNodeComponent {
     if (next.has(this.node().id)) {
       // Collapsing a parent closes its whole subtree, so reopening does not
       // resurrect a stale deep-open state.
+      next.delete(this.node().id);
       removeDescendants(this.node(), next);
     } else {
       next.add(this.node().id);
