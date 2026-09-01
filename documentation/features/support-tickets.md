@@ -14,8 +14,8 @@ matching the plan's inventory line "Support Tickets — 5 — index, show, updat
 folder of `documentation/postman/Admin APIs.postman_collection.json`.
 
 `support_tickets.tenant_id` is a **nullable** FK to `tenants`
-(`2025_11_27_124529_create_support_tickets_table.php:17-18`) and — unlike
-`ContactMessage` — the model does **not** use `BelongsToCurrentTenant`
+(`2025_11_27_124529_create_support_tickets_table.php:17-18`) and the model does **not**
+use `BelongsToCurrentTenant`
 (`SupportTicket.php:20-24`); see Constraint 2 for what that means for scoping and for the
 owning-tenant column. `?tenantId=` is a legitimate list filter here
 (plan §5.1, `frontend-implementation-plan.md:440-442`) and `X-Tenant-ID` is **never** sent
@@ -26,8 +26,8 @@ it (`UpdateSupportTicketRequest.php:19-26`).
 Built in **Phase 14** (Layer 11 — `SupportTicket`, alongside `Payment`, `Refund`,
 `SettlementPayout`, `ShippingProvider`, `GiftCard`, `PriceList`, `Webhook`):
 `frontend-implementation-plan.md:1141`, `:1201-1210` ("Support Tickets (+ **sync** export)"
-`:1209`). Note this is a much later phase than Contact Messages (Phase 8) even though both sit in
-the same **Support** sidebar group (`frontend-implementation-plan.md:278`) — the nav grouping and
+`:1209`). Note this is a much later phase than its **Support** sidebar-group siblings FAQs, CMS
+moderation and SEO (Phase 8, `frontend-implementation-plan.md:278`) — the nav grouping and
 the build order are deliberately different orderings
 (`frontend-implementation-plan.md:883-887`).
 
@@ -84,8 +84,7 @@ Base: `/api/admin/v1` · Guard: `admin-api` (JWT bearer) · Route source of trut
   **B** (`frontend-implementation-plan.md:592-593`). Use `<app-export-button mode="sync">`; there is
   no `job_id`, no polling, no download endpoint.
 - **There is NO throttle on this export.** `admin-api.php:19` carries no `throttle:` middleware —
-  unlike `/reports/contact-messages/export` (`throttle:5,1`, see `contact-messages.md`) and
-  `/coupons/export` (`throttle:10,1`, `frontend-implementation-plan.md:594-595`). A 429 is not part
+  unlike `/coupons/export` (`throttle:10,1`, `frontend-implementation-plan.md:592-594`). A 429 is not part
   of this feature's contract; do not build cooldown UI for it here.
 - **`export` has its own permission key** — `support-tickets.export`
   (`SupportTicketController.php:34`, `config/acl.php:17-20`) — unlike `brands.md`, where the toggle
@@ -277,8 +276,8 @@ Both are partial-update-friendly, but only the `nullable` pair can be **cleared*
    `CustomBaseRepository::applyTenantPredicate()` returns the query untouched at its very first
    branch (`CustomBaseRepository.php:295-300`) — no `withoutTenancy()` audit wrapper, no
    `whereRaw('1 = 0')` fail-closed path, and no `ActiveScope` removal. The admin list is therefore
-   platform-wide by construction rather than by the deliberate admin branch that
-   `contact-messages.md` Constraint 2 documents. Combined with `tenant_id` being **nullable**
+   platform-wide by construction rather than by a deliberate admin branch. Combined with
+   `tenant_id` being **nullable**
    (migration `:17`), the practical consequences for the UI are:
    - the mandatory owning-tenant column (`frontend-implementation-plan.md:454`, `:1377`) must render
      an explicit **"— / Platform"** state for `tenant_id === null`, not an empty cell;
@@ -336,8 +335,7 @@ Both are partial-update-friendly, but only the `nullable` pair can be **cleared*
    them** (`SupportTicketResource.php:30-58`). `links` is not even loaded. **The conversation thread
    is invisible on this contract**: do not build a message list, a reply composer, an attachment
    gallery or a "N messages" badge. The single `response` string is the entire admin-authored
-   surface. Same class of gap as `contact-messages.md` Constraint 6, and the eager-loads are pure
-   waste today.
+   surface, and the eager-loads are pure waste today.
 
 7. **`assigned_id` / `assigned_type` are completely unvalidated — this is the sharpest edge in the
    contract.** The rules are `['nullable','integer']` and `['nullable','string']`
@@ -380,7 +378,7 @@ Both are partial-update-friendly, but only the `nullable` pair can be **cleared*
     `handleImportResult()` converts to `errorResponse(..., 400)`
     (`BaseController.php:262-306`). With `responseType: 'blob'` Angular hands back a `Blob`
     containing JSON — **read the response `Content-Type` (or parse the blob) before saving the
-    file**. Same handling as `brands.md` Constraint 10 and `contact-messages.md` Constraint 9.
+    file**. Same handling as `brands.md` Constraint 10.
 
 11. **Export filters are `request()->all()`, not the index whitelist.** `handleExport()` uses
     `exportFilters(request())`, whose base implementation returns `$request->all()`
@@ -460,7 +458,7 @@ and, as a second instance, `SupportTicketPriority`), `<app-tenant-select>`
 `unsavedChangesGuard`, and `<app-export-button mode="sync">`
 (`frontend-implementation-plan.md:599-600`). It reuses the **document/image viewer** concern
 introduced by `vendor-documents.md` (Shared Building Blocks) in read-only mode for the customer's
-`image_url`, and the **morph-type label pipe** introduced by `contact-messages.md` for
+`image_url`. It also **introduces the morph-type label pipe** — no other feature owns it — for
 `assigned.type` / `creator.type` / the `creatorType` filter mapping.
 
 It does **not** use `core/api/export-job.service.ts`, the import dialog, the presigned-upload flow,
@@ -508,9 +506,10 @@ polymorphic assignee is writable.
 - **Null-tenant tickets cannot be filtered for** (Constraint 2) — `?tenantId=` has no "no tenant"
   mode, so those rows are only reachable from the unfiltered list.
 - **`SupportTicket` is not tenant-scoped at the model level** (no `BelongsToCurrentTenant`,
-  Constraint 2) while its sibling `ContactMessage` is. On the admin surface both read
-  cross-tenant, so there is no client-visible difference today — but the tenant surface's
-  isolation for this table rests entirely on its own controller/repository predicates rather than
+  Constraint 2), unlike most tenant-owned tables. On the admin surface this reads
+  cross-tenant either way, so there is no client-visible difference today — but the tenant
+  surface's isolation for this table rests entirely on its own controller/repository predicates
+  rather than
   on the shared defence-in-depth path. Recorded here for contract-change awareness; verify with
   backend rather than assuming it is intentional.
 - **`subject` is admin-writable**, meaning a platform operator can silently rewrite the customer's
