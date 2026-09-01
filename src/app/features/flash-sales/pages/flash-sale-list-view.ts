@@ -1,38 +1,87 @@
 import { I18nService } from '@core/i18n/i18n.service';
-import { FlashSaleStatus, FlashSaleStatusValues } from '@domain/enums/flash-sale-status';
+import { FlashSaleStatus } from '@domain/enums/flash-sale-status';
 import { FlashSale } from '@domain/models/flash-sale.model';
 import { DataTableColumn } from '@shared/components/data-table/data-table.component';
-import { FilterDefinition, FilterBarSortDefinition } from '@shared/components/filter-bar/filter-bar.component';
+import {
+  FilterBarSortDefinition,
+  FilterDefinition,
+} from '@shared/components/filter-bar/filter-bar.component';
 import { EntitySelectSource } from '@shared/components/entity-select/entity-select.component';
+import { formatBackendUtcDateTime } from '@shared/pipes/local-date-time.pipe';
 
-export const FLASH_SALE_SORTABLE_COLUMNS = ['id', 'starts_at', 'ends_at', 'created_at'] as const;
+export function flashSaleStatusLabels(
+  i18n: I18nService,
+): Readonly<Record<string | number, string>> {
+  return {
+    [FlashSaleStatus.DRAFT]: i18n.instant('flashSales.status.draft'),
+    [FlashSaleStatus.ACTIVE]: i18n.instant('flashSales.status.active'),
+    [FlashSaleStatus.ENDED]: i18n.instant('flashSales.status.ended'),
+    [FlashSaleStatus.CANCELLED]: i18n.instant('flashSales.status.cancelled'),
+  };
+}
 
-export function flashSaleColumns(i18n: I18nService): readonly DataTableColumn<FlashSale>[] {
+export function flashSaleColumns(
+  i18n: I18nService,
+  locale: string,
+): readonly DataTableColumn<FlashSale>[] {
   return [
-    { key: 'id', header: i18n.instant('flashSales.list.columns.id'), align: 'end' },
-    { key: 'name', header: i18n.instant('flashSales.list.columns.name') },
-    { key: 'tenant', header: i18n.instant('flashSales.list.columns.tenant'), cell: (row) => row.tenant?.name ?? row.tenant?.code ?? `#${row.tenant_id}` },
-    { key: 'status', header: i18n.instant('flashSales.list.columns.status') },
-    { key: 'window', header: i18n.instant('flashSales.list.columns.window') },
-    { key: 'products_count', header: i18n.instant('flashSales.list.columns.products'), align: 'end' },
-    { key: 'actions', header: i18n.instant('flashSales.list.actions') },
+    { key: 'id', header: i18n.instant('table.columns.id'), align: 'end' },
+    {
+      key: 'name',
+      header: i18n.instant('flashSales.columns.name'),
+      cell: (row) => row.name,
+    },
+    {
+      key: 'tenant_name',
+      header: i18n.instant('flashSales.columns.tenant'),
+      cell: (row) =>
+        row.tenant?.name ? `${row.tenant.name}` : `#${row.tenant_id}`,
+    },
+    {
+      key: 'period',
+      header: i18n.instant('flashSales.columns.period'),
+      cell: (row) => {
+        const start = row.starts_at
+          ? formatBackendUtcDateTime(row.starts_at, locale, 'shortDate', '…')
+          : '…';
+        const end = row.ends_at
+          ? formatBackendUtcDateTime(row.ends_at, locale, 'shortDate', '…')
+          : '…';
+        return `${start} → ${end}`;
+      },
+    },
+    {
+      key: 'products_count',
+      header: i18n.instant('flashSales.columns.products'),
+      align: 'end',
+      cell: (row) => row.products_count ?? i18n.instant('flashSales.emptyValue'),
+    },
+    { key: 'status', header: i18n.instant('flashSales.columns.status') },
+    {
+      key: 'created_at',
+      header: i18n.instant('flashSales.columns.createdAt'),
+      cell: (row) =>
+        formatBackendUtcDateTime(row.created_at, locale, 'medium', i18n.instant('flashSales.emptyValue')),
+    },
+    { key: 'actions', header: i18n.instant('table.columns.actions'), align: 'end' },
   ];
 }
 
-export function flashSaleStatusLabels(i18n: I18nService): Record<FlashSaleStatus, string> {
-  return Object.fromEntries(
-    FlashSaleStatusValues.map((status) => [status, i18n.instant(`flashSales.status.${status}`)]),
-  ) as Record<FlashSaleStatus, string>;
-}
-
-export function flashSaleFilters(i18n: I18nService, sources: { tenant: EntitySelectSource }): readonly FilterDefinition[] {
+export function flashSaleFilters(
+  i18n: I18nService,
+  tenantSource: EntitySelectSource,
+): readonly FilterDefinition[] {
   return [
-    { key: 'tenantId', label: i18n.instant('filters.tenant'), kind: 'entity', source: sources.tenant },
+    { kind: 'entity', key: 'tenantId', label: i18n.instant('flashSales.filters.tenant'), source: tenantSource },
     {
       key: 'status',
       label: i18n.instant('flashSales.filters.status'),
-      kind: 'select',
-      options: FlashSaleStatusValues.map((value) => ({ value, label: i18n.instant(`flashSales.status.${value}`) })),
+      options: [
+        { label: i18n.instant('flashSales.status.draft'), value: FlashSaleStatus.DRAFT },
+        { label: i18n.instant('flashSales.status.active'), value: FlashSaleStatus.ACTIVE },
+        { label: i18n.instant('flashSales.status.ended'), value: FlashSaleStatus.ENDED },
+        { label: i18n.instant('flashSales.status.cancelled'), value: FlashSaleStatus.CANCELLED },
+      ],
     },
   ];
 }
@@ -44,9 +93,10 @@ export function flashSaleSortDefinition(i18n: I18nService): FilterBarSortDefinit
     noneLabel: i18n.instant('filters.sort.none'),
     ascendingLabel: i18n.instant('filters.sort.ascending'),
     descendingLabel: i18n.instant('filters.sort.descending'),
-    options: FLASH_SALE_SORTABLE_COLUMNS.map((field) => ({
-      value: field,
-      label: i18n.instant(`flashSales.sort.${field}`),
-    })),
+    options: [
+      { label: i18n.instant('table.columns.id'), value: 'id' },
+      { label: i18n.instant('flashSales.columns.createdAt'), value: 'created_at' },
+      { label: i18n.instant('flashSales.columns.updatedAt'), value: 'updated_at' },
+    ],
   };
 }

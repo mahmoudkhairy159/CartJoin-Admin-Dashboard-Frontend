@@ -1,29 +1,45 @@
-import { FilterSpec, ListQuery, positiveIntegerQueryValue, zeroOrOneQueryValue } from '@shared/utils/list-query';
-import { QueryParamValue } from '@core/api/query-params.util';
+import {
+  FilterSpec,
+  ListQuery,
+  positiveIntegerQueryValue,
+  zeroOrOneQueryValue,
+} from '@shared/utils/list-query';
 import { BannerPlacement } from '@domain/enums/banner-placement';
 
+/**
+ * The scalar keys `BannerController::indexFilters()` whitelists: `search`
+ * (base), `isActive`, `tenantId`, `placement`. `dateRange` stays unexposed
+ * (same shared-control decision as every earlier feature).
+ */
 export interface BannerFilters {
-  tenantId?: number;
-  placement?: BannerPlacement;
-  isActive?: 0 | 1;
+  tenantId: number;
+  isActive: 0 | 1;
+  placement: BannerPlacement;
 }
 
-export type BannerListQuery = ListQuery<BannerFilters>;
-export const BANNER_FILTER_SPEC: FilterSpec<BannerFilters> = {
-  tenantId: positiveIntegerQueryValue,
-  placement: (value) => positiveIntegerQueryValue(value) as BannerPlacement | undefined,
-  isActive: zeroOrOneQueryValue,
+export const bannerPlacementQueryValue = (raw: unknown): BannerPlacement | undefined => {
+  const parsed = positiveIntegerQueryValue(raw);
+  return (BannerPlacementValues as readonly unknown[]).includes(parsed)
+    ? (parsed as BannerPlacement)
+    : undefined;
 };
 
-export function bannerListParams(query: BannerListQuery): Record<string, QueryParamValue> {
-  return {
-    search: query.search,
-    page: query.page,
-    per_page: query.per_page,
-    sortBy: query.sort?.field,
-    sortDirection: query.sort?.direction,
-    tenantId: query.tenantId,
-    placement: query.placement,
-    isActive: query.isActive,
-  };
-}
+const BannerPlacementValues: readonly BannerPlacement[] = [
+  BannerPlacement.HOMEPAGE_HERO,
+  BannerPlacement.HOMEPAGE_PROMO,
+  BannerPlacement.CATEGORY_TOP,
+  BannerPlacement.PRODUCT_PAGE_SIDE,
+  BannerPlacement.POPUP,
+  BannerPlacement.SIDEBAR_STICKY,
+];
+
+export const BANNER_FILTER_SPEC: FilterSpec<BannerFilters> = {
+  tenantId: positiveIntegerQueryValue,
+  isActive: zeroOrOneQueryValue,
+  placement: bannerPlacementQueryValue,
+};
+
+export type BannerListQuery = ListQuery<BannerFilters>;
+
+/** Default allowlist — only `id`/`created_at`/`updated_at` are sortable. */
+export const BANNER_SORTABLE_COLUMNS = ['id', 'created_at', 'updated_at'] as const;

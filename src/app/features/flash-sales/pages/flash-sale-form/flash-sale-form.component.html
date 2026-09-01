@@ -1,10 +1,110 @@
-<mat-card class="mb-25 tagus-card flash-sale-form"><mat-card-header><h5 class="mb-0">{{ titleKey() | translate }}</h5></mat-card-header><mat-card-content>
-@if (status() === 'loading') { <app-loading-block [label]="'flashSales.form.loading' | translate" /> }
-@else if (status() === 'not-found') { <app-not-found-state [title]="'flashSales.detail.notFound.title' | translate" [description]="'flashSales.detail.notFound.description' | translate" [actionLabel]="'flashSales.actions.backToList' | translate" (action)="backToList()" /> }
-@else if (status() === 'error') { <app-error-state [title]="'flashSales.form.error.title' | translate" [message]="loadError() | translate" [retryLabel]="'actions.retry' | translate" (retry)="reload()" /> }
-@else { <form [formGroup]="form" (ngSubmit)="submit()">@if (formError(); as summary) { <p class="flash-sale-form__summary" role="alert">{{ summary | translate }}</p> }
-<div class="row"><div class="col-lg-6 col-md-6"><div class="tagus-form-group without-icon"><label>{{ 'flashSales.form.fields.startsAt' | translate }}</label><mat-form-field appearance="fill"><input matInput type="datetime-local" formControlName="starts_at" /></mat-form-field></div></div><div class="col-lg-6 col-md-6"><div class="tagus-form-group without-icon"><label>{{ 'flashSales.form.fields.endsAt' | translate }}</label><mat-form-field appearance="fill"><input matInput type="datetime-local" formControlName="ends_at" /></mat-form-field></div></div></div>
-<div class="row" formGroupName="en"><div class="col-12"><h6>{{ 'settingsForm.locales.en' | translate }}</h6></div><div class="col-md-6"><mat-form-field appearance="fill"><mat-label>{{ 'flashSales.form.fields.name' | translate }}</mat-label><input matInput formControlName="name" />@if (controlError('en.name'); as error) { <mat-error>{{ error | translate }}</mat-error> }</mat-form-field></div><div class="col-md-6"><mat-form-field appearance="fill"><mat-label>{{ 'flashSales.form.fields.slug' | translate }}</mat-label><input matInput formControlName="slug" /></mat-form-field></div><div class="col-12"><mat-form-field appearance="fill"><mat-label>{{ 'flashSales.form.fields.description' | translate }}</mat-label><textarea matInput rows="4" formControlName="description"></textarea></mat-form-field></div></div>
-<div class="row" formGroupName="ar" dir="rtl"><div class="col-12"><h6>{{ 'settingsForm.locales.ar' | translate }}</h6></div><div class="col-md-6"><mat-form-field appearance="fill"><mat-label>{{ 'flashSales.form.fields.name' | translate }}</mat-label><input matInput formControlName="name" />@if (controlError('ar.name'); as error) { <mat-error>{{ error | translate }}</mat-error> }</mat-form-field></div><div class="col-md-6"><mat-form-field appearance="fill"><mat-label>{{ 'flashSales.form.fields.slug' | translate }}</mat-label><input matInput formControlName="slug" /></mat-form-field></div><div class="col-12"><mat-form-field appearance="fill"><mat-label>{{ 'flashSales.form.fields.description' | translate }}</mat-label><textarea matInput rows="4" formControlName="description"></textarea></mat-form-field></div></div>
-<div class="d-flex flex-wrap gap-10 mt-15"><button mat-flat-button class="tagus" type="submit" [disabled]="busy()">{{ (busy() ? 'settingsForm.actions.saving' : 'settingsForm.actions.save') | translate }}</button><button mat-flat-button class="gray" type="button" (click)="backToList()">{{ 'actions.cancel' | translate }}</button></div></form> }
-</mat-card-content></mat-card>
+<mat-card class="mb-25 tagus-card">
+  <mat-card-header>
+    <h5 class="mb-0">{{ 'flashSales.form.editTitle' | translate }}</h5>
+  </mat-card-header>
+
+  <mat-card-content>
+    @if (status() === 'loading') {
+      <app-loading-block [label]="'flashSales.form.loading' | translate" />
+    } @else if (status() === 'not-found') {
+      <app-not-found-state
+        [title]="'flashSales.detail.notFound.title' | translate"
+        [description]="'flashSales.detail.notFound.description' | translate"
+        [actionLabel]="'flashSales.actions.backToList' | translate"
+        (action)="backToList()"
+      />
+    } @else if (status() === 'error') {
+      <app-error-state
+        [title]="'flashSales.form.error.title' | translate"
+        [message]="loadError() | translate"
+        [retryLabel]="'actions.retry' | translate"
+        (retry)="reload()"
+      />
+    } @else {
+      <form class="flash-sale-form__form" [formGroup]="form" (ngSubmit)="submit()">
+        @if (formError(); as summary) {
+          <p class="flash-sale-form__summary" role="alert">{{ summary | translate }}</p>
+        }
+
+        <div class="row">
+          <div class="col-lg-4 col-md-6">
+            <div class="tagus-form-group without-icon">
+              <label class="d-block mb-12 fw-semibold gray-color" for="flash-sale-starts">
+                {{ 'flashSales.detail.startsAt' | translate }}
+              </label>
+              <mat-form-field appearance="fill" subscriptSizing="dynamic">
+                <input matInput id="flash-sale-starts" type="datetime-local" formControlName="starts_at" />
+                @if (controlError('starts_at'); as error) {
+                  <mat-error>{{ error | translate }}</mat-error>
+                }
+              </mat-form-field>
+            </div>
+          </div>
+
+          <div class="col-lg-4 col-md-6">
+            <div class="tagus-form-group without-icon">
+              <label class="d-block mb-12 fw-semibold gray-color" for="flash-sale-ends">
+                {{ 'flashSales.detail.endsAt' | translate }}
+              </label>
+              <mat-form-field appearance="fill" subscriptSizing="dynamic">
+                <input matInput id="flash-sale-ends" type="datetime-local" formControlName="ends_at" />
+                @if (controlError('ends_at'); as error) {
+                  <mat-error>{{ error | translate }}</mat-error>
+                }
+              </mat-form-field>
+            </div>
+            @if (periodError(); as error) {
+              <p class="flash-sale-form__field-error" role="alert">{{ error | translate }}</p>
+            }
+            <p class="flash-sale-form__hint">{{ 'flashSales.form.hints.period' | translate }}</p>
+          </div>
+
+          <div class="col-lg-4 col-md-12">
+            <app-avatar-field
+              [currentImageUrl]="currentImageUrl()"
+              [disabled]="busy()"
+              [validator]="validateImage"
+              labelKey="flashSales.detail.image"
+              hintKey="flashSales.form.hints.image"
+              (fileChange)="onImageFile($event)"
+              (validationChange)="onImageValidation($event)"
+            />
+            @if (imageError(); as error) {
+              <p class="flash-sale-form__field-error" role="alert">{{ error | translate }}</p>
+            }
+          </div>
+        </div>
+
+        <section class="flash-sale-form__translation-section" aria-labelledby="flash-sale-translations-title">
+          <header class="flash-sale-form__section-header">
+            <span class="flash-sale-form__section-icon" aria-hidden="true">
+              <i class="ri-translate-2"></i>
+            </span>
+            <div>
+              <h6 id="flash-sale-translations-title" class="mb-0">
+                {{ 'flashSales.form.translations.title' | translate }}
+              </h6>
+              <p>{{ 'flashSales.form.translations.description' | translate }}</p>
+            </div>
+          </header>
+          <app-translatable-input
+            [form]="form"
+            [locales]="locales()"
+            [fields]="translatableFields()"
+          />
+        </section>
+
+        <p class="flash-sale-form__hint">{{ 'flashSales.form.hints.moderationOnly' | translate }}</p>
+
+        <div class="flash-sale-form__actions d-flex flex-wrap">
+          <button mat-flat-button color="primary" type="submit" [disabled]="busy()">
+            {{ (busy() ? 'flashSales.form.submitting' : 'flashSales.actions.update') | translate }}
+          </button>
+          <button mat-stroked-button type="button" (click)="backToList()">
+            {{ 'actions.cancel' | translate }}
+          </button>
+        </div>
+      </form>
+    }
+  </mat-card-content>
+</mat-card>

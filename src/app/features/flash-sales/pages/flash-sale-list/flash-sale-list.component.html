@@ -1,18 +1,113 @@
 <app-entity-card [title]="'flashSales.list.title' | translate" [count]="page()?.pagination.total ?? null">
-  <div entityCardActions class="flash-sales-list__toolbar d-flex align-items-center">
-    <app-filter-bar class="flash-sales-list__filters" [searchLabel]="'nav.searchPlaceholder' | translate" [searchHint]="'flashSales.filters.searchHint' | translate" [clearLabel]="'filters.clearAll' | translate" [filters]="filters()" [initialQuery]="filterQuery()" [sortDefinition]="sortDefinition()" [sort]="sortState()" (queryChange)="applyFilters($event)" (sortChange)="applySort($event)" />
+  <div entityCardActions class="d-flex align-items-center flash-sale-list__toolbar">
+    <app-filter-bar
+      class="flash-sale-list__filters"
+      [searchLabel]="'nav.searchPlaceholder' | translate"
+      [searchHint]="'flashSales.filters.searchHint' | translate"
+      [clearLabel]="'filters.clearAll' | translate"
+      [filters]="filterDefinitions()"
+      [initialQuery]="filterQuery()"
+      [sortDefinition]="sortDefinition()"
+      [sort]="sortState()"
+      (queryChange)="applyFilters($event)"
+      (sortChange)="applySort($event)"
+    />
   </div>
-  @if (status() === 'loading' && !page()) { <app-loading-block [label]="'flashSales.list.loading' | translate" /> }
-  @else if (status() === 'error' && !page()) { <app-error-state [title]="'flashSales.list.error.title' | translate" [message]="errorMessage() | translate" [retryLabel]="'actions.retry' | translate" (retry)="retry()" /> }
-  @else if (page(); as salePage) {
-    @if (salePage.items.length > 0) {
-      <app-data-table [columns]="columns()" [data]="salePage" [tableLabel]="'flashSales.list.title' | translate" [sortableColumns]="sortableColumns" [sort]="sortState()" (pageChange)="applyPage($event)" (sortChange)="applySort($event)">
-        <ng-template appDataTableCell="name" let-row><bdi dir="auto">{{ row.name }}</bdi></ng-template>
-        <ng-template appDataTableCell="tenant" let-row>{{ tenantLabel(row) }}</ng-template>
-        <ng-template appDataTableCell="status" let-row><app-status-chip [value]="row.status" [labelMap]="statusLabels()" /></ng-template>
-        <ng-template appDataTableCell="window" let-row><span>{{ row.starts_at ? (row.starts_at | date:'mediumDate') : ('flashSales.emptyValue' | translate) }} — {{ row.ends_at ? (row.ends_at | date:'mediumDate') : ('flashSales.emptyValue' | translate) }}</span></ng-template>
-        <ng-template appDataTableCell="actions" let-row><span class="flash-sales-list__actions"><a *appHasPermission="permissionsMap.show" mat-button [routerLink]="detailLink(row)"><i class="ri-eye-line"></i></a><a *appHasPermission="permissionsMap.update" mat-button [routerLink]="editLink(row)"><i class="ri-pencil-line"></i></a></span></ng-template>
-      </app-data-table>
-    } @else { <app-empty-state [title]="(isFiltered() ? 'flashSales.list.filteredEmpty.title' : 'flashSales.list.empty.title') | translate" [description]="(isFiltered() ? 'flashSales.list.filteredEmpty.description' : 'flashSales.list.empty.description') | translate" /> }
+
+  @if (status() === 'loading' && !page()) {
+    <app-loading-block [label]="'flashSales.list.loading' | translate" />
+  } @else if (status() === 'error' && !page()) {
+    <app-error-state
+      [title]="'flashSales.list.error.title' | translate"
+      [message]="errorMessage() | translate"
+      [retryLabel]="'actions.retry' | translate"
+      (retry)="retry()"
+    />
+  } @else if (page(); as salePage) {
+    <div
+      class="flash-sale-list__body"
+      [class.is-refreshing]="status() === 'loading'"
+      [attr.aria-busy]="status() === 'loading' ? 'true' : null"
+    >
+      @if (salePage.items.length > 0) {
+        <app-data-table
+          [columns]="columns()"
+          [data]="salePage"
+          [tableLabel]="'flashSales.list.title' | translate"
+          [sortableColumns]="sortableColumns"
+          [sort]="sortState()"
+          (pageChange)="applyPage($event)"
+          (sortChange)="applySort($event)"
+        >
+          <ng-template appDataTableCell="name" let-row>
+            <span class="flash-sale-list__name">
+              @if (row.image_url; as imageUrl) {
+                <img [src]="imageUrl" alt="" class="flash-sale-list__thumb" loading="lazy" />
+              }
+              <bdi dir="auto">{{ row.name ?? ('flashSales.emptyValue' | translate) }}</bdi>
+            </span>
+          </ng-template>
+
+          <ng-template appDataTableCell="tenant_name" let-row>
+            <bdi dir="auto">{{ row.tenant?.name ?? ('#' + row.tenant_id) }}</bdi>
+          </ng-template>
+
+          <ng-template appDataTableCell="status" let-row>
+            <app-status-chip [value]="row.status" [labelMap]="statusLabels()" />
+          </ng-template>
+
+          <ng-template appDataTableCell="actions" let-row>
+            <span class="flash-sale-list__actions d-inline-flex align-items-center">
+              <button
+                type="button"
+                mat-button
+                class="dot-btn"
+                #rowMenuTrigger="matMenuTrigger"
+                [class.is-open]="rowMenuTrigger.menuOpen"
+                [attr.data-testid]="'flash-sale-row-menu-' + row.id"
+                [attr.aria-label]="'flashSales.list.actionsFor' | translate: { name: row.name }"
+                [matMenuTriggerFor]="rowActionsMenu"
+              >
+                <i class="ri-more-2-fill" aria-hidden="true"></i>
+              </button>
+              <mat-menu #rowActionsMenu="matMenu" class="dotMenu two monthMenu" xPosition="before">
+                <a
+                  *appHasPermission="permissionsMap.show"
+                  mat-menu-item
+                  class="position-relative"
+                  [routerLink]="detailLink(row)"
+                >
+                  <i class="ri-eye-line" aria-hidden="true"></i>
+                  <span>{{ 'flashSales.actions.view' | translate }}</span>
+                </a>
+                <a
+                  *appHasPermission="permissionsMap.update"
+                  mat-menu-item
+                  class="position-relative"
+                  [routerLink]="editLink(row)"
+                >
+                  <i class="ri-pencil-line" aria-hidden="true"></i>
+                  <span>{{ 'flashSales.actions.edit' | translate }}</span>
+                </a>
+              </mat-menu>
+            </span>
+          </ng-template>
+        </app-data-table>
+      } @else if (isFiltered()) {
+        <app-empty-state
+          icon="ri-filter-off-line"
+          [title]="'flashSales.list.filteredEmpty.title' | translate"
+          [description]="'flashSales.list.filteredEmpty.description' | translate"
+          [actionLabel]="'flashSales.list.filteredEmpty.action' | translate"
+          (action)="clearFilters()"
+        />
+      } @else {
+        <app-empty-state
+          icon="ri-flashlight-line"
+          [title]="'flashSales.list.empty.title' | translate"
+          [description]="'flashSales.list.empty.description' | translate"
+        />
+      }
+    </div>
   }
 </app-entity-card>

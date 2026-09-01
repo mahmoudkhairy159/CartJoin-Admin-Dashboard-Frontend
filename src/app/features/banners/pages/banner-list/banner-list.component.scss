@@ -1,5 +1,71 @@
-.banners-list__toolbar { gap: 12px; width: 100%; justify-content: space-between; }
-.banners-list__filters { flex: 1 1 520px; min-width: 0; }
-.banners-list__body.is-refreshing { opacity: .65; pointer-events: none; }
-.banners-list__actions { gap: 4px; }
-@media (max-width: 767px) { .banners-list__toolbar { align-items: stretch !important; flex-direction: column; } }
+.banner-list__toolbar {
+  flex: 1 1 auto;
+  flex-wrap: wrap;
+  gap: 10px;
+  justify-content: flex-end;
+  min-width: 0;
+}
+
+.banner-list__filters {
+  flex: 1 1 240px;
+  min-width: 0;
+  margin-inline-end: 0;
+}
+
+.banner-list__actions-group {
+  flex: 0 0 auto;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.banner-list__body {
+  position: relative;
+}
+
+.banner-list__body.is-refreshing {
+  opacity: 0.65;
+  pointer-events: none;
+  transition: opacity 0.2s ease;
+}
+
+.banner-list__actions {
+  gap: 10px;
+  white-space: nowrap;
+}
+
+.banner-list__name {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.banner-list__thumb {
+  width: 40px;
+  height: 24px;
+  flex: 0 0 auto;
+  object-fit: cover;
+  border-radius: 4px;
+  border: 1px solid #eef0f7;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .banner-list__body.is-refreshing {
+    transition: none;
+  }
+}
+
+@media (max-width: 767px) {
+  .banner-list__toolbar {
+    justify-content: stretch;
+  }
+
+  .banner-list__filters,
+  .banner-list__actions-group {
+    width: 100%;
+  }
+
+  .banner-list__actions-group {
+    justify-content: flex-end;
+  }
+}

@@ -1,6 +1,6 @@
 import { PermissionKey } from '@core/authorization/permission-keys';
 
-/** `Modules/Banner/config/acl.php` — admin-api CRUD plus PATCH toggle. */
+/** `Modules/Banner/config/acl.php` — toggle gated by `banners.update`. */
 export const BANNER_PERMISSIONS = {
   show: 'banners.show',
   create: 'banners.create',

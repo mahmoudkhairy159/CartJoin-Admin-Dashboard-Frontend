@@ -6,8 +6,9 @@ import { permissionGuard } from '@core/guards/permission.guard';
 import { ADMIN_PERMISSIONS } from '@features/admins/admins.permissions';
 import { CATEGORY_PERMISSIONS } from '@features/categories/categories.permissions';
 import { BRAND_PERMISSIONS } from '@features/brands/brands.permissions';
-import { BANNER_PERMISSIONS } from '@features/banners/banners.permissions';
 import { PRODUCT_PERMISSIONS } from '@features/products/products.permissions';
+import { BANNER_PERMISSIONS } from '@features/banners/banners.permissions';
+import { FLASH_SALE_PERMISSIONS } from '@features/flash-sales/flash-sales.permissions';
 import {
   COLOR_PERMISSIONS,
   CONFIG_PERMISSIONS,
@@ -15,7 +16,6 @@ import {
 } from '@features/core/core.permissions';
 import { CURRENCY_PERMISSIONS } from '@features/currencies/currencies.permissions';
 import { FEATURE_FLAG_PERMISSIONS } from '@features/feature-flags/feature-flags.permissions';
-import { FLASH_SALE_PERMISSIONS } from '@features/flash-sales/flash-sales.permissions';
 import { FAQ_CATEGORY_PERMISSIONS } from '@features/faqs/faq-categories.permissions';
 import { FAQ_PERMISSIONS } from '@features/faqs/faqs.permissions';
 import { GEO_SHOW_PERMISSIONS } from '@features/geo/geo.permissions';
@@ -261,6 +261,30 @@ export const routes: Routes = [
           permission: PRODUCT_PERMISSIONS.show,
           title: 'products.title',
           breadcrumb: 'products.title',
+        },
+      },
+      {
+        path: 'banners',
+        canMatch: [permissionGuard],
+        loadChildren: () =>
+          import('@features/banners/banners.routes').then((module) => module.bannersRoutes),
+        data: {
+          permission: BANNER_PERMISSIONS.show,
+          title: 'banners.title',
+          breadcrumb: 'banners.title',
+        },
+      },
+      {
+        path: 'flash-sales',
+        canMatch: [permissionGuard],
+        loadChildren: () =>
+          import('@features/flash-sales/flash-sales.routes').then(
+            (module) => module.flashSalesRoutes,
+          ),
+        data: {
+          permission: FLASH_SALE_PERMISSIONS.show,
+          title: 'flashSales.title',
+          breadcrumb: 'flashSales.title',
         },
       },
       {

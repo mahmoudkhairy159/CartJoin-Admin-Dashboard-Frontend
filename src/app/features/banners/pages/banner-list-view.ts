@@ -1,50 +1,114 @@
 import { I18nService } from '@core/i18n/i18n.service';
-import { DataTableColumn } from '@shared/components/data-table/data-table.component';
-import { FilterDefinition, FilterBarSortDefinition } from '@shared/components/filter-bar/filter-bar.component';
-import { EntitySelectSource } from '@shared/components/entity-select/entity-select.component';
+import { BannerPlacement, BannerPlacementLabels } from '@domain/enums/banner-placement';
 import { Banner } from '@domain/models/banner.model';
-import { BannerPlacement, BannerPlacementValues } from '@domain/enums/banner-placement';
+import { TenantLookup } from '@shared/utils/tenant-lookup';
+import { DataTableColumn } from '@shared/components/data-table/data-table.component';
+import {
+  FilterBarSortDefinition,
+  FilterDefinition,
+  FilterOption,
+} from '@shared/components/filter-bar/filter-bar.component';
+import { EntitySelectSource } from '@shared/components/entity-select/entity-select.component';
+import { formatBackendUtcDateTime } from '@shared/pipes/local-date-time.pipe';
 
-export const BANNER_SORTABLE_COLUMNS = ['id', 'sort_order', 'starts_at', 'ends_at', 'created_at'] as const;
+export function bannerStatusLabels(i18n: I18nService): Record<0 | 1, string> {
+  return {
+    0: i18n.instant('status.inactive'),
+    1: i18n.instant('status.active'),
+  };
+}
 
-export function bannerColumns(i18n: I18nService): readonly DataTableColumn<Banner>[] {
+/** Chips from the generated enum map, never the server `_label` fields. */
+export function bannerPlacementLabels(i18n: I18nService): Record<number, string> {
+  const labels: Record<number, string> = {};
+  for (const key of Object.keys(BannerPlacementLabels)) {
+    const value = Number(key);
+    labels[value] = i18n.instant(`banners.placement.${BannerPlacementLabels[value as BannerPlacement]}`);
+  }
+  return labels;
+}
+
+export function bannerPlacementOptions(i18n: I18nService): readonly FilterOption[] {
+  return Object.keys(BannerPlacementLabels).map((key) => {
+    const value = Number(key);
+    return {
+      value,
+      label: i18n.instant(`banners.placement.${BannerPlacementLabels[value as BannerPlacement]}`),
+    };
+  });
+}
+
+export function bannerColumns(
+  i18n: I18nService,
+  locale: string,
+  tenantLookup: TenantLookup,
+): readonly DataTableColumn<Banner>[] {
   return [
-    { key: 'id', header: i18n.instant('banners.list.columns.id'), align: 'end' },
-    { key: 'title', header: i18n.instant('banners.list.columns.title'), cell: (row) => row.translations?.[0]?.title ?? `#${row.id}` },
-    { key: 'tenant', header: i18n.instant('banners.list.columns.tenant'), cell: (row) => row.tenant?.name ?? row.tenant?.code ?? `#${row.tenant_id}` },
-    { key: 'placement', header: i18n.instant('banners.list.columns.placement'), cell: (row) => placementLabel(i18n, row.placement) },
-    { key: 'sort_order', header: i18n.instant('banners.list.columns.sortOrder'), align: 'end' },
-    { key: 'status', header: i18n.instant('banners.list.columns.status') },
-    { key: 'actions', header: i18n.instant('banners.list.actions') },
+    { key: 'id', header: i18n.instant('table.columns.id'), align: 'end' },
+    {
+      key: 'title',
+      header: i18n.instant('banners.columns.title'),
+      cell: (row) => row.translations?.['en']?.title ?? row.translations?.['ar']?.title,
+    },
+    {
+      key: 'placement',
+      header: i18n.instant('banners.columns.placement'),
+      cell: (row) => bannerPlacementLabels(i18n)[row.placement],
+    },
+    {
+      key: 'tenant_name',
+      header: i18n.instant('banners.columns.tenant'),
+      cell: (row) => tenantLookup.nameFor(row.tenant_id) || `#${row.tenant_id}`,
+    },
+    {
+      key: 'link_url',
+      header: i18n.instant('banners.columns.link'),
+      cell: (row) => row.link_url,
+    },
+    {
+      key: 'period',
+      header: i18n.instant('banners.columns.period'),
+      cell: (row) => {
+        if (!row.starts_at && !row.ends_at) {
+          return i18n.instant('banners.always');
+        }
+        const start = row.starts_at
+          ? formatBackendUtcDateTime(row.starts_at, locale, 'shortDate', '')
+          : '…';
+        const end = row.ends_at
+          ? formatBackendUtcDateTime(row.ends_at, locale, 'shortDate', '')
+          : '…';
+        return `${start} → ${end}`;
+      },
+    },
+    {
+      key: 'sort_order',
+      header: i18n.instant('banners.columns.order'),
+      align: 'end',
+      cell: (row) => row.sort_order ?? i18n.instant('banners.emptyValue'),
+    },
+    { key: 'is_active', header: i18n.instant('banners.columns.status') },
+    { key: 'actions', header: i18n.instant('table.columns.actions'), align: 'end' },
   ];
 }
 
-export function bannerPlacementLabels(i18n: I18nService): Record<BannerPlacement, string> {
-  return Object.fromEntries(
-    BannerPlacementValues.map((placement) => [placement, placementLabel(i18n, placement)]),
-  ) as Record<BannerPlacement, string>;
-}
-
-export function bannerStatusLabels(i18n: I18nService): Record<number, string> {
-  return { 0: i18n.instant('status.inactive'), 1: i18n.instant('status.active') };
-}
-
-export function bannerFilters(i18n: I18nService, sources: { tenant: EntitySelectSource }): readonly FilterDefinition[] {
+export function bannerFilters(
+  i18n: I18nService,
+  tenantSource: EntitySelectSource,
+): readonly FilterDefinition[] {
   return [
-    { key: 'tenantId', label: i18n.instant('filters.tenant'), kind: 'entity', source: sources.tenant },
+    { kind: 'entity', key: 'tenantId', label: i18n.instant('banners.filters.tenant'), source: tenantSource },
     {
       key: 'placement',
       label: i18n.instant('banners.filters.placement'),
-      kind: 'select',
-      options: BannerPlacementValues.map((value) => ({ value, label: placementLabel(i18n, value) })),
+      options: bannerPlacementOptions(i18n),
     },
     {
       key: 'isActive',
-      label: i18n.instant('filters.status'),
-      kind: 'select',
+      label: i18n.instant('banners.filters.status'),
       options: [
-        { value: 1, label: i18n.instant('status.active') },
-        { value: 0, label: i18n.instant('status.inactive') },
+        { label: i18n.instant('status.active'), value: 1 },
+        { label: i18n.instant('status.inactive'), value: 0 },
       ],
     },
   ];
@@ -57,13 +121,10 @@ export function bannerSortDefinition(i18n: I18nService): FilterBarSortDefinition
     noneLabel: i18n.instant('filters.sort.none'),
     ascendingLabel: i18n.instant('filters.sort.ascending'),
     descendingLabel: i18n.instant('filters.sort.descending'),
-    options: BANNER_SORTABLE_COLUMNS.map((field) => ({
-      value: field,
-      label: i18n.instant(`banners.sort.${field}`),
-    })),
+    options: [
+      { label: i18n.instant('table.columns.id'), value: 'id' },
+      { label: i18n.instant('banners.columns.createdAt'), value: 'created_at' },
+      { label: i18n.instant('banners.columns.updatedAt'), value: 'updated_at' },
+    ],
   };
-}
-
-function placementLabel(i18n: I18nService, placement: BannerPlacement): string {
-  return i18n.instant(`banners.placements.${placement}`);
 }

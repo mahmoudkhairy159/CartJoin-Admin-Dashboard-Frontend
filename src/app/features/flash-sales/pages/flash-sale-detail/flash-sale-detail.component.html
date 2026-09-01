@@ -1,4 +1,108 @@
-@if (status() === 'loading') { <app-loading-block [label]="'flashSales.detail.loading' | translate" /> }
-@else if (status() === 'not-found') { <app-not-found-state [title]="'flashSales.detail.notFound.title' | translate" [description]="'flashSales.detail.notFound.description' | translate" [actionLabel]="'flashSales.actions.backToList' | translate" (action)="backToList()" /> }
-@else if (status() === 'error') { <app-error-state [title]="'flashSales.detail.error.title' | translate" [message]="errorMessage() | translate" [retryLabel]="'actions.retry' | translate" (retry)="reload()" /> }
-@else if (sale(); as row) { <mat-card class="mb-25 tagus-card flash-sale-detail app-motion-card"><mat-card-header class="border-bottom"><div><h5 class="mb-0">{{ row.name }}</h5><p class="mb-0 flash-sale-detail__subtitle">{{ row.description ?? ('flashSales.emptyValue' | translate) }}</p></div><div><app-action-button *appHasPermission="permissionsMap.update" variant="secondary" icon="ri-pencil-line" [routerLink]="editLink(row)">{{ 'flashSales.actions.edit' | translate }}</app-action-button></div></mat-card-header><mat-card-content><div class="flash-sale-detail__grid"><div><span>{{ 'flashSales.detail.fields.tenant' | translate }}</span><strong>{{ tenantLabel(row) }}</strong></div><div><span>{{ 'flashSales.detail.fields.status' | translate }}</span><app-status-chip [value]="row.status" [labelMap]="statusLabels()" /></div><div><span>{{ 'flashSales.detail.fields.startsAt' | translate }}</span><strong>{{ row.starts_at ? (row.starts_at | date:'medium') : ('flashSales.emptyValue' | translate) }}</strong></div><div><span>{{ 'flashSales.detail.fields.endsAt' | translate }}</span><strong>{{ row.ends_at ? (row.ends_at | date:'medium') : ('flashSales.emptyValue' | translate) }}</strong></div><div><span>{{ 'flashSales.detail.fields.products' | translate }}</span><strong>{{ row.products_count ?? 0 }}</strong></div><div><span>{{ 'flashSales.detail.fields.slug' | translate }}</span><strong><bdi dir="ltr">{{ row.slug }}</bdi></strong></div></div></mat-card-content></mat-card> }
+<app-detail-page
+  [status]="status()"
+  [refreshing]="refreshing()"
+  [loadingLabel]="'flashSales.detail.loading' | translate"
+  [notFoundTitle]="'flashSales.detail.notFound.title' | translate"
+  [notFoundDescription]="'flashSales.detail.notFound.description' | translate"
+  [notFoundActionLabel]="'flashSales.actions.backToList' | translate"
+  [errorTitle]="'flashSales.detail.error.title' | translate"
+  [errorMessage]="errorMessage() | translate"
+  [retryLabel]="'actions.retry' | translate"
+  (retry)="reload()"
+  (notFoundAction)="backToList()"
+>
+  @if (record(); as current) {
+    <app-detail-header
+      detailPageHeader
+      [title]="current.name ?? '#' + current.id"
+      [subtitle]="tenantLabel() ?? ''"
+      icon="ri-flashlight-line"
+    >
+      <ng-container detailHeaderChips>
+        <app-status-chip [value]="current.status" [labelMap]="statusLabels()" />
+      </ng-container>
+
+      <ng-container detailHeaderActions>
+        <app-action-button
+          *appHasPermission="permissions.update"
+          variant="secondary"
+          icon="ri-pencil-line"
+          [routerLink]="editLink(current)"
+        >
+          {{ 'flashSales.actions.edit' | translate }}
+        </app-action-button>
+      </ng-container>
+    </app-detail-header>
+  }
+
+  @if (record(); as current) {
+    <div class="flash-sale-detail__layout">
+      <section class="flash-sale-detail__preview">
+        <app-info-card [title]="'flashSales.detail.image' | translate">
+          <div class="flash-sale-detail__image">
+            @if (current.image_url; as url) {
+              <img [src]="url" alt="" loading="lazy" />
+            } @else {
+              <i class="ri-flashlight-line" aria-hidden="true"></i>
+            }
+          </div>
+        </app-info-card>
+      </section>
+
+      <aside class="flash-sale-detail__aside">
+        <app-info-card [title]="'flashSales.detail.identity' | translate">
+          <ng-container infoCardRow>
+            <div>
+              <dt class="fw-semibold">{{ 'table.columns.id' | translate }}</dt>
+              <dd class="gray-color"><bdi dir="ltr">{{ current.id }}</bdi></dd>
+            </div>
+            <div>
+              <dt class="fw-semibold">{{ 'flashSales.columns.tenant' | translate }}</dt>
+              <dd class="gray-color"><bdi dir="auto">{{ tenantLabel() ?? '—' }}</bdi></dd>
+            </div>
+            <div>
+              <dt class="fw-semibold">{{ 'flashSales.detail.slug' | translate }}</dt>
+              <dd class="gray-color"><bdi dir="ltr">{{ current.slug ?? '—' }}</bdi></dd>
+            </div>
+            <div>
+              <dt class="fw-semibold">{{ 'flashSales.columns.products' | translate }}</dt>
+              <dd class="gray-color">
+                <bdi dir="ltr">{{ current.products_count ?? '—' }}</bdi>
+              </dd>
+            </div>
+          </ng-container>
+        </app-info-card>
+
+        <app-info-card [title]="'flashSales.detail.schedule' | translate">
+          <ng-container infoCardRow>
+            <div>
+              <dt class="fw-semibold">{{ 'flashSales.detail.startsAt' | translate }}</dt>
+              <dd class="gray-color">
+                <bdi dir="ltr">{{ current.starts_at ? (current.starts_at | localDateTime) : '—' }}</bdi>
+              </dd>
+            </div>
+            <div>
+              <dt class="fw-semibold">{{ 'flashSales.detail.endsAt' | translate }}</dt>
+              <dd class="gray-color">
+                <bdi dir="ltr">{{ current.ends_at ? (current.ends_at | localDateTime) : '—' }}</bdi>
+              </dd>
+            </div>
+          </ng-container>
+        </app-info-card>
+
+        <app-info-card [title]="'flashSales.detail.timestamps' | translate">
+          <ng-container infoCardRow>
+            <div>
+              <dt class="fw-semibold">{{ 'flashSales.columns.createdAt' | translate }}</dt>
+              <dd class="gray-color"><bdi dir="ltr">{{ current.created_at | localDateTime }}</bdi></dd>
+            </div>
+            <div>
+              <dt class="fw-semibold">{{ 'flashSales.columns.updatedAt' | translate }}</dt>
+              <dd class="gray-color"><bdi dir="ltr">{{ current.updated_at | localDateTime }}</bdi></dd>
+            </div>
+          </ng-container>
+        </app-info-card>
+      </aside>
+    </div>
+  }
+</app-detail-page>

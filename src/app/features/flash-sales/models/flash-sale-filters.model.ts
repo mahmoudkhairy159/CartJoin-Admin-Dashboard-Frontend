@@ -1,26 +1,26 @@
-import { FilterSpec, ListQuery, positiveIntegerQueryValue } from '@shared/utils/list-query';
-import { QueryParamValue } from '@core/api/query-params.util';
+import {
+  FilterSpec,
+  ListQuery,
+  positiveIntegerQueryValue,
+} from '@shared/utils/list-query';
 import { FlashSaleStatus } from '@domain/enums/flash-sale-status';
 
+/** Whitelisted scalars: `search` (base), `tenantId`, `status`. */
 export interface FlashSaleFilters {
-  tenantId?: number;
-  status?: FlashSaleStatus;
+  tenantId: number;
+  status: FlashSaleStatus;
 }
 
-export type FlashSaleListQuery = ListQuery<FlashSaleFilters>;
-export const FLASH_SALE_FILTER_SPEC: FilterSpec<FlashSaleFilters> = {
-  tenantId: positiveIntegerQueryValue,
-  status: (value) => positiveIntegerQueryValue(value) as FlashSaleStatus | undefined,
+export const flashSaleStatusQueryValue = (raw: unknown): FlashSaleStatus | undefined => {
+  const parsed = positiveIntegerQueryValue(raw);
+  return [1, 2, 3, 4].includes(parsed ?? 0) ? (parsed as FlashSaleStatus) : undefined;
 };
 
-export function flashSaleListParams(query: FlashSaleListQuery): Record<string, QueryParamValue> {
-  return {
-    search: query.search,
-    page: query.page,
-    per_page: query.per_page,
-    sortBy: query.sort?.field,
-    sortDirection: query.sort?.direction,
-    tenantId: query.tenantId,
-    status: query.status,
-  };
-}
+export const FLASH_SALE_FILTER_SPEC: FilterSpec<FlashSaleFilters> = {
+  tenantId: positiveIntegerQueryValue,
+  status: flashSaleStatusQueryValue,
+};
+
+export type FlashSaleListQuery = ListQuery<FlashSaleFilters>;
+
+export const FLASH_SALE_SORTABLE_COLUMNS = ['id', 'created_at', 'updated_at'] as const;

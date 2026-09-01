@@ -355,15 +355,15 @@ shared concern the feature introduces.
 
 ## Known Limitations and Open Questions
 
-- **Admin translation edits are broken end to end (Constraint 1) — the highest-value finding in
-  this feature.** `UpdateFlashSaleRequest.php:17-22` declares the attribute-keyed array shape while
-  every other module (and Astrotomic itself) uses the locale-keyed `{locale}.field` shape. One shape
-  is dropped by `validated()` (silent 200 no-op), the other reaches the model and 500s. The module's
-  own test (`FlashSaleControllerTest.php:128-139`) sends the locale-keyed shape and asserts only
-  `assertOk()`, so CI is green. Backend fix: replace those three rules with the
-  `foreach (core()->getSupportedLanguagesKeys() as $locale)` loop used in
-  `Modules/Product/App/Http/Requests/Admin/Product/StoreProductRequest.php:23-27`, and tighten the
-  test to assert the persisted value. Until then the frontend renders copy read-only.
+- **RESOLVED (this change): admin translation edits.** `UpdateFlashSaleRequest` previously declared
+  the attribute-keyed `name.*` array shape while the rest of the platform uses the locale-keyed
+  `{locale}.{field}` shape; the validated bag was dropped by the model update (silent 200 no-op).
+  The request now uses the same `foreach (core()->getSupportedLanguagesKeys() as $locale)` loop as
+  `StoreProductRequest`, and the form submits `{en: {name, description}, ar: {…}}` — names required
+  client-side, blank-name locales omitted from the payload. `translations[]` is now eager-loaded and
+  serialized by the admin Resource so the edit form hydrates real values (previously always blank).
+  Note the tenant-surface requests still use the old attribute-keyed shape — same fix applies there
+  before the tenant portal edits translations.
 - **No admin status control (Constraint 2).** Platform admins cannot cancel or force-end a tenant's
   campaign; the only lever is a schedule edit that a background job later acts on. If real
   moderation (e.g. taking down an abusive campaign immediately) is a requirement, three admin routes

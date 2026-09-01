@@ -1,35 +1,53 @@
 import { FlashSaleStatus } from '@domain/enums/flash-sale-status';
-import { TenantRef } from './tenant-ref.model';
+import { TranslationMap } from '@shared/utils/translations';
 
+export interface FlashSaleTranslationFields {
+  name: string | null;
+  slug: string | null;
+  description: string | null;
+}
+
+export type FlashSaleTranslations = TranslationMap<FlashSaleTranslationFields>;
+
+/**
+ * `FlashSaleResource` — one shape for list and detail. `tenant` is eager-loaded
+ * on index AND show. `products_count` arrives via `whenCounted` on index.
+ * The translatable fields are locale-keyed maps (`name` accessor is the
+ * active-locale string on read; writes take `{en, ar}` object form per
+ * `UpdateFlashSaleRequest`).
+ */
 export interface FlashSale {
   id: number;
   tenant_id: number;
-  name: string;
-  slug: string;
-  description: string | null;
+  /** Active-locale projection from the Astrotomic accessor. */
+  name?: string | null;
+  slug?: string | null;
+  description?: string | null;
   status: FlashSaleStatus;
-  status_label: string;
+  status_label?: string;
   starts_at: string | null;
   ends_at: string | null;
   image_url: string | null;
   created_at: string | null;
   updated_at: string | null;
-  tenant?: TenantRef;
-  products_count?: number;
+  tenant?: { id: number; name: string | null; code?: string | null } | null;
+  products_count?: number | null;
+  translations?: FlashSaleTranslations;
 }
 
-export interface FlashSalePayload {
-  en?: FlashSaleLocalePayload;
-  ar?: FlashSaleLocalePayload;
-  name?: Record<'en' | 'ar', string>;
-  description?: Record<'en' | 'ar', string | null>;
-  slug?: Record<'en' | 'ar', string | null>;
-  starts_at: string | null;
-  ends_at: string | null;
-}
-
+/**
+ * Write payload — every field `sometimes`; locale bags are `{locale}.{field}`
+ * shaped (matching `UpdateFlashSaleRequest`), name required when a locale is sent.
+ */
 export interface FlashSaleLocalePayload {
   name: string;
-  slug: string | null;
-  description: string | null;
+  description?: string | null;
+}
+
+export interface FlashSaleUpdatePayload {
+  starts_at?: string | null;
+  ends_at?: string | null;
+  image?: File;
+  en?: FlashSaleLocalePayload;
+  ar?: FlashSaleLocalePayload;
 }

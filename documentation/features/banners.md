@@ -479,3 +479,23 @@ Introduces two concerns not yet exercised elsewhere in this folder:
 - **No export/import and no `/list-dropdown`**, unlike the sibling Catalog resources
   (`frontend-implementation-plan.md:918-920`). If bulk banner management is ever needed, it does not
   exist on this contract today.
+
+## Form UX hardening (implementation update)
+
+- **Errors now render on the inputs**, in both create and edit: `placement` and `link_target`
+  selects gained `mat-error` slots; `image`/`mobile_image` upload failures (client-side validator
+  *and* backend 422 `image`/`mobile_image` keys) render as inline `role="alert"` paragraphs under
+  the matching drop zone instead of only the summary banner. Backend 422 image errors are mapped in
+  the submit failure handler.
+- **Client-side validation runs before any request** (it already did for title/URL/sort/period via
+  reactive validators + `submitState.begin`); this update guarantees the visible-error coverage and
+  adds the date-range and upload errors to that gate. `focusFirstInvalidControl` marks everything
+  touched, which the tabbed translator surfaces as the red-flag icon on the invalid locale tab.
+- **Translation section redesigned to the product-form treatment**: the shared
+  `app-translatable-input` (tabbed EN/AR editor with per-locale `dir`, required markers and
+  per-control errors) is now framed in a titled section card ("Localized banner content" /
+  `banners.form.translations.*`) with an icon header, matching the create-product form's grouped
+  section styling. Dark-mode and mobile rules included.
+- `app-avatar-field` grew a `labelKey` input so the two banner upload zones are labelled
+  "Desktop"/"Mobile" (reusing `banners.detail.desktopImage`/`mobileImage`) instead of the generic
+  profile-avatar copy.

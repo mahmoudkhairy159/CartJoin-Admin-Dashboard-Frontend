@@ -1,1 +1,98 @@
-.flash-sale-form mat-form-field{width:100%;}.flash-sale-form__summary{color:var(--dangerColor);}.gap-10{gap:10px;}
+.flash-sale-form__form {
+  display: grid;
+  gap: 20px;
+}
+
+.flash-sale-form__hint {
+  margin: 6px 0 0;
+  color: var(--paragraphColor);
+  font-size: 0.8125rem;
+}
+
+.flash-sale-form__summary,
+.flash-sale-form__field-error {
+  margin: 0;
+  color: var(--dangerColor);
+  font-size: 13px;
+}
+
+.flash-sale-form__field-error {
+  margin-top: 4px;
+}
+
+.flash-sale-form__translation-section {
+  overflow: hidden;
+  border: 1px solid #eef0f7;
+  border-radius: 12px;
+  background: var(--whiteColor);
+}
+
+.flash-sale-form__section-header {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 18px 20px;
+  border-bottom: 1px solid #eef0f7;
+
+  h6 {
+    color: var(--blackColor);
+    font-size: 15px;
+  }
+
+  p {
+    margin: 4px 0 0;
+    color: var(--paragraphColor);
+    font-size: 13px;
+  }
+}
+
+.flash-sale-form__section-icon {
+  display: grid;
+  width: 38px;
+  height: 38px;
+  flex: 0 0 auto;
+  place-items: center;
+  color: var(--heraBlueColor);
+  background: rgba(117, 127, 239, 0.1);
+  border-radius: 10px;
+  font-size: 20px;
+}
+
+.flash-sale-form__translation-section ::ng-deep .translatable-input__tabs .mat-mdc-tab-header {
+  padding-inline: 12px;
+}
+
+.flash-sale-form__translation-section ::ng-deep .translatable-input__panel {
+  border: 0;
+  border-radius: 0;
+}
+
+.flash-sale-form__actions {
+  gap: 10px;
+
+  button {
+    border-radius: 20px;
+  }
+}
+
+:host-context(body.dark-theme) {
+  .flash-sale-form__translation-section {
+    border-color: rgba(255, 255, 255, 0.08);
+    background: #1e2227;
+  }
+
+  .flash-sale-form__section-header {
+    border-color: rgba(255, 255, 255, 0.08);
+
+    h6 {
+      color: var(--whiteColor);
+    }
+  }
+}
+
+@media (max-width: 575px) {
+  .flash-sale-form__section-header {
+    align-items: flex-start;
+    padding: 16px;
+  }
+}

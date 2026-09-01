@@ -1,4 +1,12 @@
-import { ChangeDetectionStrategy, Component, DestroyRef, ElementRef, computed, inject, signal } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  DestroyRef,
+  ElementRef,
+  computed,
+  inject,
+  signal,
+} from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
@@ -14,27 +22,61 @@ import { CanLeaveWithUnsavedChanges } from '@core/guards/unsaved-changes.guard';
 import { I18nService } from '@core/i18n/i18n.service';
 import { translatedComputed } from '@core/i18n/translated-computed';
 import { ApiError } from '@core/models/api-error.model';
-import { Banner, BannerPayload } from '@domain/models/banner.model';
-import { BannerPlacement, BannerPlacementValues } from '@domain/enums/banner-placement';
+import { ToastService } from '@core/notifications/toast.service';
+import { BannerPlacement } from '@domain/enums/banner-placement';
+import { Banner } from '@domain/models/banner.model';
 import { TenantsApiService } from '@features/tenants/services/tenants-api.service';
+import { AvatarFieldComponent } from '@shared/components/avatar-field/avatar-field.component';
 import { EntitySelectComponent } from '@shared/components/entity-select/entity-select.component';
 import { ErrorStateComponent } from '@shared/components/error-state/error-state.component';
 import { LoadingBlockComponent } from '@shared/components/loading-block/loading-block.component';
 import { NotFoundStateComponent } from '@shared/components/not-found-state/not-found-state.component';
+import {
+  TranslatableInputComponent,
+  TranslatableInputField,
+  TranslatableLocale,
+} from '@shared/components/translatable-input/translatable-input.component';
 import { createAsyncFormSubmit } from '@shared/forms/async-form-submit';
+import { dateRangeValidator } from '@shared/forms/date-range.validator';
 import { fieldError } from '@shared/forms/form-errors';
 import { focusFirstInvalidControl } from '@shared/forms/focus-first-invalid';
 import { formWriteOptions } from '@shared/forms/form-write-options';
 import { PageStatus } from '@shared/utils/page-status';
 import { numericRouteId } from '@shared/utils/route-params';
+import { translationField } from '@shared/utils/translations';
 import { BannersApiService } from '../../services/banners-api.service';
-import { bannerPlacementLabels } from '../banner-list-view';
+import { validateBannerImage } from '../../models/banner-image.validator';
+import {
+  BannerFormValue,
+  toBannerCreatePayload,
+  toBannerUpdatePayload,
+  toDateTimeInputValue,
+} from './banner-form-payload';
+import { bannerPlacementOptions } from '../banner-list-view';
+
+const TITLE_MAX_LENGTH = 255;
+const URL_MAX_LENGTH = 255;
 
 @Component({
   selector: 'app-banner-form',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [ReactiveFormsModule, TranslatePipe, MatButtonModule, MatCardModule, MatFormFieldModule, MatInputModule, MatSelectModule, MatSlideToggleModule, EntitySelectComponent, ErrorStateComponent, LoadingBlockComponent, NotFoundStateComponent],
+  imports: [
+    ReactiveFormsModule,
+    TranslatePipe,
+    MatButtonModule,
+    MatCardModule,
+    MatFormFieldModule,
+    MatInputModule,
+    MatSelectModule,
+    MatSlideToggleModule,
+    AvatarFieldComponent,
+    EntitySelectComponent,
+    ErrorStateComponent,
+    LoadingBlockComponent,
+    NotFoundStateComponent,
+    TranslatableInputComponent,
+  ],
   templateUrl: './banner-form.component.html',
   styleUrl: './banner-form.component.scss',
 })
@@ -44,6 +86,7 @@ export class BannerFormComponent implements CanLeaveWithUnsavedChanges {
   private readonly tenantsApi = inject(TenantsApiService);
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
+  private readonly toast = inject(ToastService);
   private readonly i18n = inject(I18nService);
   private readonly destroyRef = inject(DestroyRef);
   private readonly host = inject(ElementRef<HTMLElement>);
@@ -55,22 +98,65 @@ export class BannerFormComponent implements CanLeaveWithUnsavedChanges {
   readonly busy = this.submitState.busy;
   readonly formError = this.submitState.formError;
   readonly isCreateMode = computed(() => this.recordId() === null);
-  readonly titleKey = computed(() => this.isCreateMode() ? 'banners.form.createTitle' : 'banners.form.editTitle');
-  readonly placementOptions = translatedComputed(() => BannerPlacementValues.map((value) => ({ value, label: bannerPlacementLabels(this.i18n)[value] })));
+  readonly titleKey = computed(() =>
+    this.isCreateMode() ? 'banners.form.createTitle' : 'banners.form.editTitle',
+  );
+
+  readonly existingTenantLabel = signal<string | null>(null);
+  readonly imageFile = signal<File | null>(null);
+  readonly imageError = signal<string | null>(null);
+  readonly mobileImageFile = signal<File | null>(null);
+  readonly mobileImageError = signal<string | null>(null);
+  readonly currentImageUrl = signal<string | null>(null);
+  readonly currentMobileImageUrl = signal<string | null>(null);
+  readonly validateImage = validateBannerImage;
+
   readonly tenantSource = (query: { search?: string }) => this.tenantsApi.listDropdown(query.search);
 
   readonly form = this.fb.group({
-    tenant_id: this.fb.control<number | null>(null),
-    en: this.fb.group({ title: this.text(true), subtitle: this.text(false), description: this.fb.control('') }),
-    ar: this.fb.group({ title: this.text(true), subtitle: this.text(false), description: this.fb.control('') }),
-    link_url: this.fb.control(''),
-    link_target: this.fb.control<'_self' | '_blank' | '_parent' | '_top'>('_self'),
-    placement: this.fb.control<BannerPlacement>(BannerPlacement.HOMEPAGE_HERO, [Validators.required]),
-    sort_order: this.fb.control<number | null>(1, [Validators.min(1)]),
+    tenant_id: this.fb.control<number | null>(null, Validators.required),
+    en: this.fb.group({
+      title: this.fb.control('', [Validators.required, Validators.maxLength(TITLE_MAX_LENGTH)]),
+      subtitle: this.fb.control('', Validators.maxLength(TITLE_MAX_LENGTH)),
+      description: this.fb.control(''),
+    }),
+    ar: this.fb.group({
+      title: this.fb.control('', [Validators.required, Validators.maxLength(TITLE_MAX_LENGTH)]),
+      subtitle: this.fb.control('', Validators.maxLength(TITLE_MAX_LENGTH)),
+      description: this.fb.control(''),
+    }),
+    link_url: this.fb.control('', [
+      Validators.maxLength(URL_MAX_LENGTH),
+      Validators.pattern(/^https?:\/\/.+/),
+    ]),
+    link_target: this.fb.control<'_self' | '_blank'>('_blank'),
+    placement: this.fb.control<BannerPlacement>(BannerPlacement.HOMEPAGE_HERO, Validators.required),
+    sort_order: this.fb.control<number | null>(null, [
+      Validators.min(1),
+      Validators.pattern(/^\d+$/),
+    ]),
     is_active: this.fb.control(true),
     starts_at: this.fb.control(''),
     ends_at: this.fb.control(''),
-  });
+  }, { validators: dateRangeValidator('starts_at', 'ends_at', { allowEqual: true }) });
+
+  readonly locales = translatedComputed<readonly TranslatableLocale[]>(() => [
+    { code: 'en', label: this.i18n.instant('banners.form.locales.en'), dir: 'ltr' },
+    { code: 'ar', label: this.i18n.instant('banners.form.locales.ar'), dir: 'rtl' },
+  ]);
+
+  readonly translatableFields = translatedComputed<readonly TranslatableInputField[]>(() => [
+    { controlName: 'title', label: this.i18n.instant('banners.form.fields.title'), required: true },
+    { controlName: 'subtitle', label: this.i18n.instant('banners.form.fields.subtitle') },
+    {
+      controlName: 'description',
+      label: this.i18n.instant('banners.form.fields.description'),
+      multiline: true,
+      rows: 3,
+    },
+  ]);
+
+  readonly placementOptions = translatedComputed(() => bannerPlacementOptions(this.i18n));
 
   constructor() {
     this.route.paramMap.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((params) => {
@@ -79,47 +165,198 @@ export class BannerFormComponent implements CanLeaveWithUnsavedChanges {
     });
   }
 
-  hasUnsavedChanges(): boolean { return this.form.dirty && !this.busy(); }
+  hasUnsavedChanges(): boolean {
+    return this.form.dirty || this.imageFile() !== null || this.mobileImageFile() !== null;
+  }
+
   reload(): void {
     const id = this.recordId();
     if (id === null) {
-      this.form.reset({ tenant_id: routeTenantId(this.route), link_target: '_self', placement: BannerPlacement.HOMEPAGE_HERO, sort_order: 1, is_active: true, en: { title: '', subtitle: '', description: '' }, ar: { title: '', subtitle: '', description: '' }, starts_at: '', ends_at: '' });
+      const tenantId = Number(this.route.snapshot.queryParamMap.get('tenantId'));
+      this.form.reset({
+        tenant_id: Number.isInteger(tenantId) && tenantId > 0 ? tenantId : null,
+        en: { title: '', subtitle: '', description: '' },
+        ar: { title: '', subtitle: '', description: '' },
+        link_url: '',
+        link_target: '_blank',
+        placement: BannerPlacement.HOMEPAGE_HERO,
+        sort_order: null,
+        is_active: true,
+        starts_at: '',
+        ends_at: '',
+      });
+      this.existingTenantLabel.set(null);
+      this.clearFiles();
+      this.form.markAsPristine();
       this.status.set('ready');
       return;
     }
+
     this.status.set('loading');
-    this.api.show(id).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
-      next: (record) => { if (!record) { this.status.set('not-found'); return; } this.patch(record); this.status.set('ready'); },
-      error: (error: ApiError) => { if (error.statusCode === 404) { this.status.set('not-found'); return; } this.loadError.set(error.message || 'errors.generic'); this.status.set('error'); },
-    });
+    this.api
+      .show(id)
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: (record) => {
+          if (!record) {
+            this.status.set('not-found');
+            return;
+          }
+          this.patch(record);
+          this.status.set('ready');
+        },
+        error: (error: ApiError) => {
+          if (error.statusCode === 404) {
+            this.status.set('not-found');
+            return;
+          }
+          this.loadError.set(error.message || 'errors.generic');
+          this.status.set('error');
+        },
+      });
   }
+
   submit(): void {
     this.submitState.setFormError(null);
-    if (!this.submitState.begin(this.form)) { focusFirstInvalidControl(this.form, this.host.nativeElement); return; }
+
+    const fileFailure = this.imageError() ?? this.mobileImageError();
+    if (fileFailure) {
+      this.submitState.setFormError(fileFailure);
+      return;
+    }
+
+    if (!this.submitState.begin(this.form)) {
+      focusFirstInvalidControl(this.form, this.host.nativeElement);
+      return;
+    }
+
+    const value = this.form.getRawValue() as BannerFormValue;
+    const files = { image: this.imageFile(), mobile_image: this.mobileImageFile() };
     const id = this.recordId();
-    const payload = this.payload();
-    const request = id === null ? this.api.createRecord(payload, formWriteOptions()) : this.api.updateRecord(id, payload, formWriteOptions());
+    const writeOptions = formWriteOptions();
+    const request =
+      id === null
+        ? this.api.createRecord(toBannerCreatePayload(value, files), writeOptions)
+        : this.api.updateRecord(id, toBannerUpdatePayload(value, files), writeOptions);
+
     request.pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
-      next: () => { this.submitState.finish(); this.form.markAsPristine(); this.backToList(); },
-      error: (error: ApiError) => { if (error.statusCode === 404) { this.status.set('not-found'); this.submitState.finish(); return; } this.submitState.fail(error, { form: this.form, defaultMessage: 'errors.generic' }); },
+      next: () => {
+        this.submitState.finish();
+        this.form.markAsPristine();
+        this.toast.success(id === null ? 'banners.form.created' : 'banners.form.updated');
+        void this.router.navigate(['/banners']);
+      },
+      error: (error: ApiError) => {
+        if (error.statusCode === 404) {
+          this.status.set('not-found');
+          this.submitState.finish();
+          return;
+        }
+        this.imageError.set(error.errors?.['image']?.[0] ?? null);
+        this.mobileImageError.set(error.errors?.['mobile_image']?.[0] ?? null);
+        this.submitState.fail(error, { form: this.form, defaultMessage: 'errors.generic' });
+      },
     });
   }
-  controlError(path: string): string | null { const c = this.form.get(path); return c ? fieldError(c) : null; }
-  backToList(): void { void this.router.navigate(['/banners']); }
-  private payload(): BannerPayload {
-    const v = this.form.getRawValue();
-    return { tenant_id: v.tenant_id ?? undefined, en: cleanLocale(v.en), ar: cleanLocale(v.ar), link_url: emptyToNull(v.link_url), link_target: v.link_target, placement: v.placement, sort_order: v.sort_order, is_active: v.is_active ? 1 : 0, starts_at: localToIso(v.starts_at), ends_at: localToIso(v.ends_at) };
+
+  onImageFile(file: File | null): void {
+    this.onFile(file, this.imageError, this.imageFile);
   }
+
+  onMobileImageFile(file: File | null): void {
+    this.onFile(file, this.mobileImageError, this.mobileImageFile);
+  }
+
+  onImageValidation(message: string | null): void {
+    this.imageError.set(message);
+    if (message) {
+      this.imageFile.set(null);
+    }
+  }
+
+  onMobileImageValidation(message: string | null): void {
+    this.mobileImageError.set(message);
+    if (message) {
+      this.mobileImageFile.set(null);
+    }
+  }
+
+  controlError(path: string): string | null {
+    const control = this.form.get(path);
+    return control
+      ? fieldError(control, {
+          pattern:
+            path === 'link_url'
+              ? 'banners.form.errors.linkUrl'
+              : 'banners.form.errors.wholeNumber',
+        })
+      : null;
+  }
+
+  periodError(): string | null {
+    const endsAtError = this.controlError('ends_at');
+    if (endsAtError) {
+      return endsAtError;
+    }
+
+    const scheduleTouched =
+      this.form.controls.starts_at.touched || this.form.controls.ends_at.touched;
+    return this.form.hasError('dateRange') && scheduleTouched
+      ? 'banners.form.errors.period'
+      : null;
+  }
+
+  backToList(): void {
+    void this.router.navigate(['/banners']);
+  }
+
+  private onFile(
+    file: File | null,
+    error: typeof this.imageError,
+    target: typeof this.imageFile,
+  ): void {
+    if (!file) {
+      error.set(null);
+      target.set(null);
+      return;
+    }
+    const failure = validateBannerImage(file);
+    error.set(failure);
+    target.set(failure ? null : file);
+  }
+
   private patch(record: Banner): void {
-    this.form.reset({ tenant_id: record.tenant_id, en: bannerLocale(record, 'en'), ar: bannerLocale(record, 'ar'), link_url: record.link_url ?? '', link_target: record.link_target ?? '_self', placement: record.placement, sort_order: record.sort_order, is_active: !!record.is_active, starts_at: isoToLocal(record.starts_at), ends_at: isoToLocal(record.ends_at) });
-    this.form.controls.tenant_id.disable();
+    this.form.reset({
+      tenant_id: record.tenant_id,
+      en: {
+        title: translationField(record.translations, 'en', 'title'),
+        subtitle: translationField(record.translations, 'en', 'subtitle'),
+        description: translationField(record.translations, 'en', 'description'),
+      },
+      ar: {
+        title: translationField(record.translations, 'ar', 'title'),
+        subtitle: translationField(record.translations, 'ar', 'subtitle'),
+        description: translationField(record.translations, 'ar', 'description'),
+      },
+      link_url: record.link_url ?? '',
+      link_target: (record.link_target ?? '_blank') as '_self' | '_blank',
+      placement: record.placement,
+      sort_order: record.sort_order && record.sort_order > 0 ? record.sort_order : null,
+      is_active: record.is_active === 1,
+      starts_at: toDateTimeInputValue(record.starts_at),
+      ends_at: toDateTimeInputValue(record.ends_at),
+    });
+    this.existingTenantLabel.set(`#${record.tenant_id}`);
+    this.currentImageUrl.set(record.image_url);
+    this.currentMobileImageUrl.set(record.mobile_image_url);
+    this.clearFiles();
     this.form.markAsPristine();
   }
-  private text(required: boolean) { return this.fb.control('', required ? [Validators.required, Validators.maxLength(255)] : [Validators.maxLength(255)]); }
+
+  private clearFiles(): void {
+    this.imageFile.set(null);
+    this.mobileImageFile.set(null);
+    this.imageError.set(null);
+    this.mobileImageError.set(null);
+  }
 }
-function routeTenantId(route: ActivatedRoute): number | null { const raw = route.snapshot.queryParamMap.get('tenantId'); return raw ? Number(raw) : null; }
-function emptyToNull(value: string | null): string | null { const clean = String(value ?? '').trim(); return clean === '' ? null : clean; }
-function localToIso(value: string | null): string | null { return value ? new Date(value).toISOString() : null; }
-function isoToLocal(value: string | null): string { return value ? new Date(value).toISOString().slice(0, 16) : ''; }
-function cleanLocale(value: { title: string; subtitle: string; description: string }) { return { title: value.title.trim(), subtitle: emptyToNull(value.subtitle), description: emptyToNull(value.description) }; }
-function bannerLocale(record: Banner, locale: 'en' | 'ar') { const tx = record.translations?.find((item) => item.locale === locale); return { title: tx?.title ?? '', subtitle: tx?.subtitle ?? '', description: tx?.description ?? '' }; }

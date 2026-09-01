@@ -1,20 +1,173 @@
-@if (status() === 'loading') { <app-loading-block [label]="'banners.detail.loading' | translate" /> }
-@else if (status() === 'not-found') { <app-not-found-state [title]="'banners.detail.notFound.title' | translate" [description]="'banners.detail.notFound.description' | translate" [actionLabel]="'banners.actions.backToList' | translate" (action)="backToList()" /> }
-@else if (status() === 'error') { <app-error-state [title]="'banners.detail.error.title' | translate" [message]="errorMessage() | translate" [retryLabel]="'actions.retry' | translate" (retry)="reload()" /> }
-@else if (banner(); as row) {
-  <mat-card class="mb-25 tagus-card banner-detail app-motion-card">
-    <mat-card-header class="border-bottom"><div><h5 class="mb-0">{{ title(row) }}</h5><p class="banner-detail__subtitle mb-0">{{ subtitle(row) }}</p></div><div class="d-flex align-items-center"><app-action-button *appHasPermission="permissionsMap.update" variant="secondary" icon="ri-pencil-line" [routerLink]="editLink(row)">{{ 'banners.actions.edit' | translate }}</app-action-button></div></mat-card-header>
-    <mat-card-content>
-      <div class="banner-detail__grid">
-        <div><span>{{ 'banners.detail.fields.tenant' | translate }}</span><strong>{{ row.tenant?.name ?? row.tenant?.code ?? ('banners.emptyValue' | translate) }}</strong></div>
-        <div><span>{{ 'banners.detail.fields.placement' | translate }}</span><strong>{{ placementLabels()[row.placement] }}</strong></div>
-        <div><span>{{ 'banners.detail.fields.status' | translate }}</span><app-status-chip [value]="row.is_active ? 1 : 0" [labelMap]="statusLabels()" /></div>
-        <div><span>{{ 'banners.detail.fields.sortOrder' | translate }}</span><strong>{{ row.sort_order }}</strong></div>
-        <div><span>{{ 'banners.detail.fields.startsAt' | translate }}</span><strong>{{ row.starts_at ? (row.starts_at | date:'medium') : ('banners.emptyValue' | translate) }}</strong></div>
-        <div><span>{{ 'banners.detail.fields.endsAt' | translate }}</span><strong>{{ row.ends_at ? (row.ends_at | date:'medium') : ('banners.emptyValue' | translate) }}</strong></div>
-        <div><span>{{ 'banners.detail.fields.linkUrl' | translate }}</span><strong><bdi dir="ltr">{{ row.link_url ?? ('banners.emptyValue' | translate) }}</bdi></strong></div>
-        <div><span>{{ 'banners.detail.fields.linkTarget' | translate }}</span><strong>{{ row.link_target ?? '_self' }}</strong></div>
-      </div>
-    </mat-card-content>
-  </mat-card>
-}
+<app-detail-page
+  [status]="status()"
+  [refreshing]="refreshing()"
+  [loadingLabel]="'banners.detail.loading' | translate"
+  [notFoundTitle]="'banners.detail.notFound.title' | translate"
+  [notFoundDescription]="'banners.detail.notFound.description' | translate"
+  [notFoundActionLabel]="'banners.actions.backToList' | translate"
+  [errorTitle]="'banners.detail.error.title' | translate"
+  [errorMessage]="errorMessage() | translate"
+  [retryLabel]="'actions.retry' | translate"
+  (retry)="reload()"
+  (notFoundAction)="backToList()"
+>
+  @if (record(); as current) {
+    <app-detail-header
+      detailPageHeader
+      [title]="translation(current, 'en', 'title')"
+      [subtitle]="placementLabels()[current.placement]"
+      icon="ri-advertisement-line"
+    >
+      <ng-container detailHeaderChips>
+        <app-status-chip [value]="current.is_active" [labelMap]="statusLabels()" />
+      </ng-container>
+
+      <ng-container detailHeaderActions>
+        <app-action-button
+          *appHasPermission="permissions.update"
+          variant="secondary"
+          icon="ri-pencil-line"
+          [routerLink]="editLink(current)"
+        >
+          {{ 'banners.actions.edit' | translate }}
+        </app-action-button>
+        <app-action-button
+          *appHasPermission="permissions.update"
+          variant="secondary"
+          icon="ri-toggle-line"
+          [disabled]="togglingId() !== null"
+          (clicked)="toggleActive(current)"
+        >
+          {{
+            (current.is_active === 1 ? 'banners.actions.deactivate' : 'banners.actions.activate')
+              | translate
+          }}
+        </app-action-button>
+        <app-action-button
+          *appHasPermission="permissions.destroy"
+          variant="danger"
+          icon="ri-delete-bin-line"
+          (clicked)="confirmDelete(current)"
+        >
+          {{ 'banners.actions.delete' | translate }}
+        </app-action-button>
+      </ng-container>
+    </app-detail-header>
+  }
+
+  @if (record(); as current) {
+    <div class="banner-detail__layout">
+      <section class="banner-detail__preview">
+        <app-info-card [title]="'banners.detail.media' | translate">
+          <div class="banner-detail__media">
+            <figure class="banner-detail__figure banner-detail__figure--wide">
+              @if (current.image_url; as url) {
+                <img [src]="url" alt="" loading="lazy" />
+              } @else {
+                <i class="ri-image-line" aria-hidden="true"></i>
+              }
+              <figcaption>{{ 'banners.detail.desktopImage' | translate }}</figcaption>
+            </figure>
+            <figure class="banner-detail__figure">
+              @if (current.mobile_image_url; as url) {
+                <img [src]="url" alt="" loading="lazy" />
+              } @else {
+                <i class="ri-smartphone-line" aria-hidden="true"></i>
+              }
+              <figcaption>{{ 'banners.detail.mobileImage' | translate }}</figcaption>
+            </figure>
+          </div>
+        </app-info-card>
+
+        <app-info-card [title]="'banners.detail.translations' | translate">
+          <ng-container infoCardRow>
+            <div>
+              <dt class="fw-semibold">{{ 'banners.detail.englishTitle' | translate }}</dt>
+              <dd class="gray-color"><bdi dir="auto">{{ translation(current, 'en', 'title') }}</bdi></dd>
+            </div>
+            <div>
+              <dt class="fw-semibold">{{ 'banners.detail.englishSubtitle' | translate }}</dt>
+              <dd class="gray-color"><bdi dir="auto">{{ translation(current, 'en', 'subtitle') }}</bdi></dd>
+            </div>
+            <div>
+              <dt class="fw-semibold">{{ 'banners.detail.arabicTitle' | translate }}</dt>
+              <dd class="gray-color"><bdi dir="auto">{{ translation(current, 'ar', 'title') }}</bdi></dd>
+            </div>
+            <div>
+              <dt class="fw-semibold">{{ 'banners.detail.arabicSubtitle' | translate }}</dt>
+              <dd class="gray-color"><bdi dir="auto">{{ translation(current, 'ar', 'subtitle') }}</bdi></dd>
+            </div>
+          </ng-container>
+        </app-info-card>
+      </section>
+
+      <aside class="banner-detail__aside">
+        <app-info-card [title]="'banners.detail.identity' | translate">
+          <ng-container infoCardRow>
+            <div>
+              <dt class="fw-semibold">{{ 'table.columns.id' | translate }}</dt>
+              <dd class="gray-color"><bdi dir="ltr">{{ current.id }}</bdi></dd>
+            </div>
+            <div>
+              <dt class="fw-semibold">{{ 'banners.columns.tenant' | translate }}</dt>
+              <dd class="gray-color">
+                <bdi dir="auto">{{ tenantName() ? (tenantName() + ' (#' + current.tenant_id + ')') : ('#' + current.tenant_id) }}</bdi>
+              </dd>
+            </div>
+            <div>
+              <dt class="fw-semibold">{{ 'banners.columns.placement' | translate }}</dt>
+              <dd class="gray-color"><bdi dir="auto">{{ placementLabels()[current.placement] }}</bdi></dd>
+            </div>
+            <div>
+              <dt class="fw-semibold">{{ 'banners.columns.link' | translate }}</dt>
+              <dd class="gray-color">
+                @if (current.link_url) {
+                  <a [href]="current.link_url" target="_blank" rel="noopener noreferrer" dir="ltr">
+                    {{ current.link_url }}
+                  </a>
+                  <span class="banner-detail__target">({{ current.link_target }})</span>
+                } @else {
+                  <bdi>{{ 'banners.emptyValue' | translate }}</bdi>
+                }
+              </dd>
+            </div>
+            <div>
+              <dt class="fw-semibold">{{ 'banners.columns.order' | translate }}</dt>
+              <dd class="gray-color"><bdi dir="ltr">{{ current.sort_order ?? '—' }}</bdi></dd>
+            </div>
+          </ng-container>
+        </app-info-card>
+
+        <app-info-card [title]="'banners.detail.schedule' | translate">
+          <ng-container infoCardRow>
+            <div>
+              <dt class="fw-semibold">{{ 'banners.form.fields.startsAt' | translate }}</dt>
+              <dd class="gray-color">
+                <bdi dir="ltr">{{ current.starts_at ? (current.starts_at | localDateTime) : ('banners.always' | translate) }}</bdi>
+              </dd>
+            </div>
+            <div>
+              <dt class="fw-semibold">{{ 'banners.form.fields.endsAt' | translate }}</dt>
+              <dd class="gray-color">
+                <bdi dir="ltr">{{ current.ends_at ? (current.ends_at | localDateTime) : ('banners.always' | translate) }}</bdi>
+              </dd>
+            </div>
+          </ng-container>
+        </app-info-card>
+
+        <app-info-card [title]="'banners.detail.timestamps' | translate">
+          <ng-container infoCardRow>
+            <div>
+              <dt class="fw-semibold">{{ 'banners.columns.createdAt' | translate }}</dt>
+              <dd class="gray-color"><bdi dir="ltr">{{ current.created_at | localDateTime }}</bdi></dd>
+            </div>
+            <div>
+              <dt class="fw-semibold">{{ 'banners.columns.updatedAt' | translate }}</dt>
+              <dd class="gray-color"><bdi dir="ltr">{{ current.updated_at | localDateTime }}</bdi></dd>
+            </div>
+          </ng-container>
+        </app-info-card>
+      </aside>
+    </div>
+  }
+</app-detail-page>

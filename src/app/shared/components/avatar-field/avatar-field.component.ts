@@ -46,7 +46,7 @@ const DEFAULT_ACCEPT = [...ADMIN_AVATAR_TYPES, '.jpg', '.jpeg', '.png', '.svg'].
 
       <div class="avatar-field__control">
         <label class="avatar-field__label" [attr.for]="inputId">
-          {{ 'profile.avatar.upload' | translate }}
+          {{ labelKey() | translate }}
         </label>
 
         <div
@@ -261,6 +261,8 @@ export class AvatarFieldComponent {
   readonly currentImageUrl = input<string | null>(null);
   readonly displayName = input('');
   readonly disabled = input<boolean>(false);
+  /** i18n key for the visible upload label. */
+  readonly labelKey = input('profile.avatar.upload');
   /**
    * The client-side file checks to run. Defaults to the admin avatar rules;
    * resources with a different ceiling (the tenant logo allows 15,000 KB
