@@ -39,7 +39,6 @@
           {{ 'products.actions.edit' | translate }}
         </app-action-button>
         <app-action-button
-          *appHasPermission="permissions.update"
           variant="secondary"
           icon="ri-arrow-go-back-line"
           (clicked)="backToList()"
@@ -51,93 +50,134 @@
   }
 
   @if (record(); as current) {
-    <div class="product-detail__layout">
-      <section class="product-detail__preview">
-        <app-info-card [title]="'products.detail.image' | translate">
-          <div class="product-detail__image">
+    <div class="product-detail__content">
+      <app-entity-card [title]="'products.detail.identity' | translate">
+        <div class="product-detail__overview">
+          <figure
+            class="product-detail__media"
+            [class.product-detail__media--empty]="!current.image_url"
+          >
             @if (current.image_url; as url) {
-              <img [src]="url" alt="" loading="lazy" />
+              <img [src]="url" [alt]="current.name ?? ''" loading="lazy" />
             } @else {
-              <i class="ri-image-line" aria-hidden="true"></i>
+              <span class="product-detail__media-placeholder" aria-hidden="true">
+                <i class="ri-image-line"></i>
+              </span>
             }
-          </div>
-        </app-info-card>
+            <figcaption>{{ 'products.detail.image' | translate }}</figcaption>
+          </figure>
 
-        <app-info-card [title]="'products.detail.translations' | translate">
-          <ng-container infoCardRow>
-            <div>
-              <dt class="fw-semibold">{{ 'products.detail.englishName' | translate }}</dt>
-              <dd class="gray-color"><bdi dir="auto">{{ translation(current, 'en', 'name') }}</bdi></dd>
+          <dl class="product-detail__facts">
+            <div class="product-detail__fact">
+              <dt>
+                <i class="ri-hashtag" aria-hidden="true"></i>
+                {{ 'table.columns.id' | translate }}
+              </dt>
+              <dd><bdi dir="ltr">{{ current.id }}</bdi></dd>
             </div>
-            <div>
-              <dt class="fw-semibold">{{ 'products.detail.englishDescription' | translate }}</dt>
-              <dd class="gray-color"><bdi dir="auto">{{ translation(current, 'en', 'description') }}</bdi></dd>
+            <div class="product-detail__fact">
+              <dt>
+                <i class="ri-store-2-line" aria-hidden="true"></i>
+                {{ 'products.columns.tenant' | translate }}
+              </dt>
+              <dd><bdi dir="auto">{{ tenantLabel() ?? '—' }}</bdi></dd>
             </div>
-            <div>
-              <dt class="fw-semibold">{{ 'products.detail.arabicName' | translate }}</dt>
-              <dd class="gray-color"><bdi dir="auto">{{ translation(current, 'ar', 'name') }}</bdi></dd>
+            <div class="product-detail__fact">
+              <dt>
+                <i class="ri-price-tag-3-line" aria-hidden="true"></i>
+                {{ 'products.columns.brand' | translate }}
+              </dt>
+              <dd><bdi dir="auto">{{ current.brand?.name ?? ('products.emptyValue' | translate) }}</bdi></dd>
             </div>
-            <div>
-              <dt class="fw-semibold">{{ 'products.detail.arabicDescription' | translate }}</dt>
-              <dd class="gray-color"><bdi dir="auto">{{ translation(current, 'ar', 'description') }}</bdi></dd>
+            <div class="product-detail__fact">
+              <dt>
+                <i class="ri-user-star-line" aria-hidden="true"></i>
+                {{ 'products.detail.vendor' | translate }}
+              </dt>
+              <dd><bdi dir="ltr">{{ current.vendor ? '#' + current.vendor.id : ('products.emptyValue' | translate) }}</bdi></dd>
             </div>
-          </ng-container>
-        </app-info-card>
-      </section>
+            <div class="product-detail__fact">
+              <dt>
+                <i class="ri-barcode-line" aria-hidden="true"></i>
+                {{ 'products.columns.sku' | translate }}
+              </dt>
+              <dd><bdi dir="ltr">{{ current.sku ?? '—' }}</bdi></dd>
+            </div>
+            <div class="product-detail__fact">
+              <dt>
+                <i class="ri-link" aria-hidden="true"></i>
+                {{ 'products.form.fields.slug' | translate }}
+              </dt>
+              <dd><bdi dir="ltr">{{ current.slug ?? '—' }}</bdi></dd>
+            </div>
+            <div class="product-detail__fact">
+              <dt>
+                <i class="ri-send-plane-line" aria-hidden="true"></i>
+                {{ 'products.detail.publishedAt' | translate }}
+              </dt>
+              <dd><bdi dir="ltr">{{ current.published_at ? (current.published_at | localDateTime) : '—' }}</bdi></dd>
+            </div>
+            <div class="product-detail__fact">
+              <dt>
+                <i class="ri-calendar-line" aria-hidden="true"></i>
+                {{ 'products.columns.createdAt' | translate }}
+              </dt>
+              <dd><bdi dir="ltr">{{ current.created_at | localDateTime }}</bdi></dd>
+            </div>
+            <div class="product-detail__fact">
+              <dt>
+                <i class="ri-refresh-line" aria-hidden="true"></i>
+                {{ 'products.columns.updatedAt' | translate }}
+              </dt>
+              <dd><bdi dir="ltr">{{ current.updated_at | localDateTime }}</bdi></dd>
+            </div>
+          </dl>
+        </div>
+      </app-entity-card>
 
-      <aside class="product-detail__aside">
-        <app-info-card [title]="'products.detail.identity' | translate">
-          <ng-container infoCardRow>
-            <div>
-              <dt class="fw-semibold">{{ 'table.columns.id' | translate }}</dt>
-              <dd class="gray-color"><bdi dir="ltr">{{ current.id }}</bdi></dd>
-            </div>
-            <div>
-              <dt class="fw-semibold">{{ 'products.columns.tenant' | translate }}</dt>
-              <dd class="gray-color"><bdi dir="auto">{{ tenantLabel() ?? '—' }}</bdi></dd>
-            </div>
-            <div>
-              <dt class="fw-semibold">{{ 'products.columns.brand' | translate }}</dt>
-              <dd class="gray-color">
-                <bdi dir="auto">{{ current.brand?.name ?? ('products.emptyValue' | translate) }}</bdi>
-              </dd>
-            </div>
-            <div>
-              <dt class="fw-semibold">{{ 'products.detail.vendor' | translate }}</dt>
-              <dd class="gray-color">
-                <bdi dir="ltr">{{ current.vendor ? '#' + current.vendor.id : ('products.emptyValue' | translate) }}</bdi>
-              </dd>
-            </div>
-            <div>
-              <dt class="fw-semibold">{{ 'products.columns.sku' | translate }}</dt>
-              <dd class="gray-color"><bdi dir="ltr">{{ current.sku ?? '—' }}</bdi></dd>
-            </div>
-            <div>
-              <dt class="fw-semibold">{{ 'products.form.fields.slug' | translate }}</dt>
-              <dd class="gray-color"><bdi dir="ltr">{{ current.slug ?? '—' }}</bdi></dd>
-            </div>
-            <div>
-              <dt class="fw-semibold">{{ 'products.detail.publishedAt' | translate }}</dt>
-              <dd class="gray-color">
-                <bdi dir="ltr">{{ current.published_at ? (current.published_at | localDateTime) : '—' }}</bdi>
-              </dd>
-            </div>
-          </ng-container>
-        </app-info-card>
+      <app-entity-card [title]="'products.detail.translations' | translate">
+        <div class="product-detail__locales">
+          <article class="product-detail__locale" lang="en" dir="ltr">
+            <header class="product-detail__locale-header">
+              <span class="product-detail__locale-icon" aria-hidden="true">EN</span>
+              <div>
+                <h6>{{ 'products.form.locales.en' | translate }}</h6>
+                <p>{{ translation(current, 'en', 'slug') }}</p>
+              </div>
+            </header>
+            <dl class="product-detail__locale-fields">
+              <div>
+                <dt>{{ 'products.form.fields.name' | translate }}</dt>
+                <dd>{{ translation(current, 'en', 'name') }}</dd>
+              </div>
+              <div>
+                <dt>{{ 'products.form.fields.description' | translate }}</dt>
+                <dd>{{ translation(current, 'en', 'description') }}</dd>
+              </div>
+            </dl>
+          </article>
 
-        <app-info-card [title]="'products.detail.timestamps' | translate">
-          <ng-container infoCardRow>
-            <div>
-              <dt class="fw-semibold">{{ 'products.columns.createdAt' | translate }}</dt>
-              <dd class="gray-color"><bdi dir="ltr">{{ current.created_at | localDateTime }}</bdi></dd>
-            </div>
-            <div>
-              <dt class="fw-semibold">{{ 'products.columns.updatedAt' | translate }}</dt>
-              <dd class="gray-color"><bdi dir="ltr">{{ current.updated_at | localDateTime }}</bdi></dd>
-            </div>
-          </ng-container>
-        </app-info-card>
-      </aside>
+          <article class="product-detail__locale" lang="ar" dir="rtl">
+            <header class="product-detail__locale-header">
+              <span class="product-detail__locale-icon" aria-hidden="true">AR</span>
+              <div>
+                <h6>{{ 'products.form.locales.ar' | translate }}</h6>
+                <p>{{ translation(current, 'ar', 'slug') }}</p>
+              </div>
+            </header>
+            <dl class="product-detail__locale-fields">
+              <div>
+                <dt>{{ 'products.form.fields.name' | translate }}</dt>
+                <dd>{{ translation(current, 'ar', 'name') }}</dd>
+              </div>
+              <div>
+                <dt>{{ 'products.form.fields.description' | translate }}</dt>
+                <dd>{{ translation(current, 'ar', 'description') }}</dd>
+              </div>
+            </dl>
+          </article>
+        </div>
+      </app-entity-card>
     </div>
   }
 </app-detail-page>
