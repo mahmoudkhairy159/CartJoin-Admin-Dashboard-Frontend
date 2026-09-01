@@ -59,6 +59,20 @@ describe('ProductDetailComponent', () => {
     expect(query('.product-detail__locale[lang="ar"]')?.textContent).toContain('وحدة تحكم لاسلكية');
   });
 
+  it('keeps interface labels in the dashboard direction and isolates localized values', () => {
+    create();
+
+    const englishPanel = query('.product-detail__locale[lang="en"]');
+    const arabicPanel = query('.product-detail__locale[lang="ar"]');
+
+    expect(englishPanel?.hasAttribute('dir')).toBe(false);
+    expect(arabicPanel?.hasAttribute('dir')).toBe(false);
+    expect(englishPanel?.querySelectorAll('dd[dir="ltr"]')).toHaveLength(2);
+    expect(arabicPanel?.querySelectorAll('dd[dir="rtl"]')).toHaveLength(2);
+    expect(arabicPanel?.querySelectorAll('dt[dir]')).toHaveLength(0);
+    expect(arabicPanel?.querySelector('p[dir="auto"]')).not.toBeNull();
+  });
+
   it('uses a compact media empty state when the product has no image', () => {
     productsApi.show.mockReturnValueOnce(of({ ...productDetail(), image_url: null }));
     create();

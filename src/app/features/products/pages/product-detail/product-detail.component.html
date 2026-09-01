@@ -137,42 +137,42 @@
 
       <app-entity-card [title]="'products.detail.translations' | translate">
         <div class="product-detail__locales">
-          <article class="product-detail__locale" lang="en" dir="ltr">
+          <article class="product-detail__locale" lang="en">
             <header class="product-detail__locale-header">
               <span class="product-detail__locale-icon" aria-hidden="true">EN</span>
               <div>
                 <h6>{{ 'products.form.locales.en' | translate }}</h6>
-                <p>{{ translation(current, 'en', 'slug') }}</p>
+                <p dir="auto">{{ translation(current, 'en', 'slug') }}</p>
               </div>
             </header>
             <dl class="product-detail__locale-fields">
               <div>
                 <dt>{{ 'products.form.fields.name' | translate }}</dt>
-                <dd>{{ translation(current, 'en', 'name') }}</dd>
+                <dd dir="ltr">{{ translation(current, 'en', 'name') }}</dd>
               </div>
               <div>
                 <dt>{{ 'products.form.fields.description' | translate }}</dt>
-                <dd>{{ translation(current, 'en', 'description') }}</dd>
+                <dd dir="ltr">{{ translation(current, 'en', 'description') }}</dd>
               </div>
             </dl>
           </article>
 
-          <article class="product-detail__locale" lang="ar" dir="rtl">
+          <article class="product-detail__locale" lang="ar">
             <header class="product-detail__locale-header">
               <span class="product-detail__locale-icon" aria-hidden="true">AR</span>
               <div>
                 <h6>{{ 'products.form.locales.ar' | translate }}</h6>
-                <p>{{ translation(current, 'ar', 'slug') }}</p>
+                <p dir="auto">{{ translation(current, 'ar', 'slug') }}</p>
               </div>
             </header>
             <dl class="product-detail__locale-fields">
               <div>
                 <dt>{{ 'products.form.fields.name' | translate }}</dt>
-                <dd>{{ translation(current, 'ar', 'name') }}</dd>
+                <dd dir="rtl">{{ translation(current, 'ar', 'name') }}</dd>
               </div>
               <div>
                 <dt>{{ 'products.form.fields.description' | translate }}</dt>
-                <dd>{{ translation(current, 'ar', 'description') }}</dd>
+                <dd dir="rtl">{{ translation(current, 'ar', 'description') }}</dd>
               </div>
             </dl>
           </article>
