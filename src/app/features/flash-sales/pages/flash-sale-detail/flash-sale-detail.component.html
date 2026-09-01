@@ -31,78 +31,139 @@
         >
           {{ 'flashSales.actions.edit' | translate }}
         </app-action-button>
+        <app-action-button
+          variant="secondary"
+          icon="ri-arrow-go-back-line"
+          (clicked)="backToList()"
+        >
+          {{ 'flashSales.actions.backToList' | translate }}
+        </app-action-button>
       </ng-container>
     </app-detail-header>
   }
 
   @if (record(); as current) {
-    <div class="flash-sale-detail__layout">
-      <section class="flash-sale-detail__preview">
-        <app-info-card [title]="'flashSales.detail.image' | translate">
-          <div class="flash-sale-detail__image">
+    <div class="flash-sale-detail__content">
+      <app-entity-card [title]="'flashSales.detail.identity' | translate">
+        <div class="entity-detail__overview flash-sale-detail__overview">
+          <figure
+            class="entity-detail__media"
+            [class.entity-detail__media--empty]="!current.image_url"
+          >
             @if (current.image_url; as url) {
-              <img [src]="url" alt="" loading="lazy" />
+              <img [src]="url" [alt]="current.name ?? ''" loading="lazy" />
             } @else {
-              <i class="ri-flashlight-line" aria-hidden="true"></i>
+              <span class="entity-detail__media-placeholder" aria-hidden="true">
+                <i class="ri-flashlight-line"></i>
+              </span>
             }
-          </div>
-        </app-info-card>
-      </section>
+            <figcaption>{{ 'flashSales.detail.image' | translate }}</figcaption>
+          </figure>
 
-      <aside class="flash-sale-detail__aside">
-        <app-info-card [title]="'flashSales.detail.identity' | translate">
-          <ng-container infoCardRow>
-            <div>
-              <dt class="fw-semibold">{{ 'table.columns.id' | translate }}</dt>
-              <dd class="gray-color"><bdi dir="ltr">{{ current.id }}</bdi></dd>
+          <dl class="entity-detail__facts">
+            <div class="entity-detail__fact">
+              <dt>
+                <i class="ri-hashtag" aria-hidden="true"></i>
+                {{ 'table.columns.id' | translate }}
+              </dt>
+              <dd><bdi dir="ltr">{{ current.id }}</bdi></dd>
             </div>
-            <div>
-              <dt class="fw-semibold">{{ 'flashSales.columns.tenant' | translate }}</dt>
-              <dd class="gray-color"><bdi dir="auto">{{ tenantLabel() ?? '—' }}</bdi></dd>
+            <div class="entity-detail__fact">
+              <dt>
+                <i class="ri-store-2-line" aria-hidden="true"></i>
+                {{ 'flashSales.columns.tenant' | translate }}
+              </dt>
+              <dd><bdi dir="auto">{{ current.tenant?.name ?? '#' + current.tenant_id }}</bdi></dd>
             </div>
-            <div>
-              <dt class="fw-semibold">{{ 'flashSales.detail.slug' | translate }}</dt>
-              <dd class="gray-color"><bdi dir="ltr">{{ current.slug ?? '—' }}</bdi></dd>
+            <div class="entity-detail__fact">
+              <dt>
+                <i class="ri-link" aria-hidden="true"></i>
+                {{ 'flashSales.detail.slug' | translate }}
+              </dt>
+              <dd><bdi dir="ltr">{{ current.slug ?? '—' }}</bdi></dd>
             </div>
-            <div>
-              <dt class="fw-semibold">{{ 'flashSales.columns.products' | translate }}</dt>
-              <dd class="gray-color">
-                <bdi dir="ltr">{{ current.products_count ?? '—' }}</bdi>
-              </dd>
+            <div class="entity-detail__fact">
+              <dt>
+                <i class="ri-shopping-bag-3-line" aria-hidden="true"></i>
+                {{ 'flashSales.columns.products' | translate }}
+              </dt>
+              <dd><bdi dir="ltr">{{ current.products_count ?? '—' }}</bdi></dd>
             </div>
-          </ng-container>
-        </app-info-card>
+            <div class="entity-detail__fact">
+              <dt>
+                <i class="ri-play-circle-line" aria-hidden="true"></i>
+                {{ 'flashSales.detail.startsAt' | translate }}
+              </dt>
+              <dd><bdi dir="ltr">{{ current.starts_at ? (current.starts_at | localDateTime) : '—' }}</bdi></dd>
+            </div>
+            <div class="entity-detail__fact">
+              <dt>
+                <i class="ri-stop-circle-line" aria-hidden="true"></i>
+                {{ 'flashSales.detail.endsAt' | translate }}
+              </dt>
+              <dd><bdi dir="ltr">{{ current.ends_at ? (current.ends_at | localDateTime) : '—' }}</bdi></dd>
+            </div>
+            <div class="entity-detail__fact">
+              <dt>
+                <i class="ri-calendar-line" aria-hidden="true"></i>
+                {{ 'flashSales.columns.createdAt' | translate }}
+              </dt>
+              <dd><bdi dir="ltr">{{ current.created_at | localDateTime }}</bdi></dd>
+            </div>
+            <div class="entity-detail__fact">
+              <dt>
+                <i class="ri-refresh-line" aria-hidden="true"></i>
+                {{ 'flashSales.columns.updatedAt' | translate }}
+              </dt>
+              <dd><bdi dir="ltr">{{ current.updated_at | localDateTime }}</bdi></dd>
+            </div>
+          </dl>
+        </div>
+      </app-entity-card>
 
-        <app-info-card [title]="'flashSales.detail.schedule' | translate">
-          <ng-container infoCardRow>
-            <div>
-              <dt class="fw-semibold">{{ 'flashSales.detail.startsAt' | translate }}</dt>
-              <dd class="gray-color">
-                <bdi dir="ltr">{{ current.starts_at ? (current.starts_at | localDateTime) : '—' }}</bdi>
-              </dd>
-            </div>
-            <div>
-              <dt class="fw-semibold">{{ 'flashSales.detail.endsAt' | translate }}</dt>
-              <dd class="gray-color">
-                <bdi dir="ltr">{{ current.ends_at ? (current.ends_at | localDateTime) : '—' }}</bdi>
-              </dd>
-            </div>
-          </ng-container>
-        </app-info-card>
+      <app-entity-card [title]="'flashSales.detail.translations' | translate">
+        <div class="entity-detail__locales">
+          <article class="entity-detail__locale" lang="en">
+            <header class="entity-detail__locale-header">
+              <span class="entity-detail__locale-icon" aria-hidden="true">EN</span>
+              <div>
+                <h6>{{ 'flashSales.form.locales.en' | translate }}</h6>
+                <p dir="ltr">{{ translation(current, 'en', 'slug') }}</p>
+              </div>
+            </header>
+            <dl class="entity-detail__locale-fields">
+              <div>
+                <dt>{{ 'flashSales.form.fields.name' | translate }}</dt>
+                <dd dir="ltr">{{ translation(current, 'en', 'name') }}</dd>
+              </div>
+              <div>
+                <dt>{{ 'flashSales.form.fields.description' | translate }}</dt>
+                <dd dir="ltr">{{ translation(current, 'en', 'description') }}</dd>
+              </div>
+            </dl>
+          </article>
 
-        <app-info-card [title]="'flashSales.detail.timestamps' | translate">
-          <ng-container infoCardRow>
-            <div>
-              <dt class="fw-semibold">{{ 'flashSales.columns.createdAt' | translate }}</dt>
-              <dd class="gray-color"><bdi dir="ltr">{{ current.created_at | localDateTime }}</bdi></dd>
-            </div>
-            <div>
-              <dt class="fw-semibold">{{ 'flashSales.columns.updatedAt' | translate }}</dt>
-              <dd class="gray-color"><bdi dir="ltr">{{ current.updated_at | localDateTime }}</bdi></dd>
-            </div>
-          </ng-container>
-        </app-info-card>
-      </aside>
+          <article class="entity-detail__locale" lang="ar">
+            <header class="entity-detail__locale-header">
+              <span class="entity-detail__locale-icon" aria-hidden="true">AR</span>
+              <div>
+                <h6>{{ 'flashSales.form.locales.ar' | translate }}</h6>
+                <p dir="rtl">{{ translation(current, 'ar', 'slug') }}</p>
+              </div>
+            </header>
+            <dl class="entity-detail__locale-fields">
+              <div>
+                <dt>{{ 'flashSales.form.fields.name' | translate }}</dt>
+                <dd dir="rtl">{{ translation(current, 'ar', 'name') }}</dd>
+              </div>
+              <div>
+                <dt>{{ 'flashSales.form.fields.description' | translate }}</dt>
+                <dd dir="rtl">{{ translation(current, 'ar', 'description') }}</dd>
+              </div>
+            </dl>
+          </article>
+        </div>
+      </app-entity-card>
     </div>
   }
 </app-detail-page>

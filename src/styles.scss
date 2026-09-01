@@ -5335,3 +5335,5 @@ body.dark-theme {
 // CDK-overlay panels (filter popover, language menu). Loaded last so a rule of
 // equal specificity here wins the tie against the Tagus blocks it refines.
 @include meta.load-css("./styles/overlays");
+
+@include meta.load-css("./styles/entity-detail");

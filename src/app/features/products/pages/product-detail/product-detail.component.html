@@ -52,79 +52,79 @@
   @if (record(); as current) {
     <div class="product-detail__content">
       <app-entity-card [title]="'products.detail.identity' | translate">
-        <div class="product-detail__overview">
+        <div class="entity-detail__overview product-detail__overview">
           <figure
-            class="product-detail__media"
-            [class.product-detail__media--empty]="!current.image_url"
+            class="entity-detail__media"
+            [class.entity-detail__media--empty]="!current.image_url"
           >
             @if (current.image_url; as url) {
               <img [src]="url" [alt]="current.name ?? ''" loading="lazy" />
             } @else {
-              <span class="product-detail__media-placeholder" aria-hidden="true">
+              <span class="entity-detail__media-placeholder" aria-hidden="true">
                 <i class="ri-image-line"></i>
               </span>
             }
             <figcaption>{{ 'products.detail.image' | translate }}</figcaption>
           </figure>
 
-          <dl class="product-detail__facts">
-            <div class="product-detail__fact">
+          <dl class="entity-detail__facts">
+            <div class="entity-detail__fact">
               <dt>
                 <i class="ri-hashtag" aria-hidden="true"></i>
                 {{ 'table.columns.id' | translate }}
               </dt>
               <dd><bdi dir="ltr">{{ current.id }}</bdi></dd>
             </div>
-            <div class="product-detail__fact">
+            <div class="entity-detail__fact">
               <dt>
                 <i class="ri-store-2-line" aria-hidden="true"></i>
                 {{ 'products.columns.tenant' | translate }}
               </dt>
               <dd><bdi dir="auto">{{ tenantLabel() ?? '—' }}</bdi></dd>
             </div>
-            <div class="product-detail__fact">
+            <div class="entity-detail__fact">
               <dt>
                 <i class="ri-price-tag-3-line" aria-hidden="true"></i>
                 {{ 'products.columns.brand' | translate }}
               </dt>
               <dd><bdi dir="auto">{{ current.brand?.name ?? ('products.emptyValue' | translate) }}</bdi></dd>
             </div>
-            <div class="product-detail__fact">
+            <div class="entity-detail__fact">
               <dt>
                 <i class="ri-user-star-line" aria-hidden="true"></i>
                 {{ 'products.detail.vendor' | translate }}
               </dt>
               <dd><bdi dir="ltr">{{ current.vendor ? '#' + current.vendor.id : ('products.emptyValue' | translate) }}</bdi></dd>
             </div>
-            <div class="product-detail__fact">
+            <div class="entity-detail__fact">
               <dt>
                 <i class="ri-barcode-line" aria-hidden="true"></i>
                 {{ 'products.columns.sku' | translate }}
               </dt>
               <dd><bdi dir="ltr">{{ current.sku ?? '—' }}</bdi></dd>
             </div>
-            <div class="product-detail__fact">
+            <div class="entity-detail__fact">
               <dt>
                 <i class="ri-link" aria-hidden="true"></i>
                 {{ 'products.form.fields.slug' | translate }}
               </dt>
               <dd><bdi dir="ltr">{{ current.slug ?? '—' }}</bdi></dd>
             </div>
-            <div class="product-detail__fact">
+            <div class="entity-detail__fact">
               <dt>
                 <i class="ri-send-plane-line" aria-hidden="true"></i>
                 {{ 'products.detail.publishedAt' | translate }}
               </dt>
               <dd><bdi dir="ltr">{{ current.published_at ? (current.published_at | localDateTime) : '—' }}</bdi></dd>
             </div>
-            <div class="product-detail__fact">
+            <div class="entity-detail__fact">
               <dt>
                 <i class="ri-calendar-line" aria-hidden="true"></i>
                 {{ 'products.columns.createdAt' | translate }}
               </dt>
               <dd><bdi dir="ltr">{{ current.created_at | localDateTime }}</bdi></dd>
             </div>
-            <div class="product-detail__fact">
+            <div class="entity-detail__fact">
               <dt>
                 <i class="ri-refresh-line" aria-hidden="true"></i>
                 {{ 'products.columns.updatedAt' | translate }}
@@ -136,16 +136,16 @@
       </app-entity-card>
 
       <app-entity-card [title]="'products.detail.translations' | translate">
-        <div class="product-detail__locales">
-          <article class="product-detail__locale" lang="en">
-            <header class="product-detail__locale-header">
-              <span class="product-detail__locale-icon" aria-hidden="true">EN</span>
+        <div class="entity-detail__locales">
+          <article class="entity-detail__locale" lang="en">
+            <header class="entity-detail__locale-header">
+              <span class="entity-detail__locale-icon" aria-hidden="true">EN</span>
               <div>
                 <h6>{{ 'products.form.locales.en' | translate }}</h6>
                 <p dir="auto">{{ translation(current, 'en', 'slug') }}</p>
               </div>
             </header>
-            <dl class="product-detail__locale-fields">
+            <dl class="entity-detail__locale-fields">
               <div>
                 <dt>{{ 'products.form.fields.name' | translate }}</dt>
                 <dd dir="ltr">{{ translation(current, 'en', 'name') }}</dd>
@@ -157,15 +157,15 @@
             </dl>
           </article>
 
-          <article class="product-detail__locale" lang="ar">
-            <header class="product-detail__locale-header">
-              <span class="product-detail__locale-icon" aria-hidden="true">AR</span>
+          <article class="entity-detail__locale" lang="ar">
+            <header class="entity-detail__locale-header">
+              <span class="entity-detail__locale-icon" aria-hidden="true">AR</span>
               <div>
                 <h6>{{ 'products.form.locales.ar' | translate }}</h6>
                 <p dir="auto">{{ translation(current, 'ar', 'slug') }}</p>
               </div>
             </header>
-            <dl class="product-detail__locale-fields">
+            <dl class="entity-detail__locale-fields">
               <div>
                 <dt>{{ 'products.form.fields.name' | translate }}</dt>
                 <dd dir="rtl">{{ translation(current, 'ar', 'name') }}</dd>

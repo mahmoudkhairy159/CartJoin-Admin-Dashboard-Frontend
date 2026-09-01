@@ -4183,7 +4183,8 @@
       },
       "error": {
         "title": "Could not load flash sale"
-      }
+      },
+      "translations": "Translations"
     }
   }
 }

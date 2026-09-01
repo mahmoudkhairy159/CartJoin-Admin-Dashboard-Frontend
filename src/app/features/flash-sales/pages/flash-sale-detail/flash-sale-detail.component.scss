@@ -1,42 +1,11 @@
-.flash-sale-detail__layout {
+/* Shared composition (entity-detail hooks) comes from src/styles/_entity-detail.scss. */
+
+.flash-sale-detail__content {
   display: grid;
   gap: 25px;
-
-  @media (min-width: 992px) {
-    grid-template-columns: minmax(0, 1fr) 360px;
-    align-items: start;
-  }
 }
 
-.flash-sale-detail__preview,
-.flash-sale-detail__aside {
-  display: grid;
-  gap: 25px;
-  min-width: 0;
-}
-
-.flash-sale-detail__image {
-  display: grid;
-  place-items: center;
-  padding: 24px;
-  border: 1px dashed #b1b5c3;
-  border-radius: 10px;
-
-  img {
-    max-width: 100%;
-    max-height: 180px;
-    object-fit: contain;
-    border-radius: 6px;
-  }
-
-  i {
-    font-size: 2.25rem;
-    color: var(--heraBlueColor);
-  }
-}
-
-:host-context(body.dark-theme) {
-  .flash-sale-detail__image {
-    border-color: #3c4452;
-  }
+/* Campaign art is wide like a banner: stretch the media column a bit. */
+.flash-sale-detail__overview {
+  grid-template-columns: minmax(260px, 340px) minmax(0, 1fr);
 }

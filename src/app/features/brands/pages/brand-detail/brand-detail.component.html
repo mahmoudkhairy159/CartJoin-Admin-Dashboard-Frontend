@@ -65,27 +65,27 @@
   @if (record(); as current) {
     <div class="brand-detail__content">
       <app-entity-card [title]="'brands.detail.identity' | translate">
-        <div class="brand-detail__overview">
+        <div class="entity-detail__overview brand-detail__overview">
           <figure
-            class="brand-detail__media"
-            [class.brand-detail__media--empty]="!current.image_url"
+            class="entity-detail__media"
+            [class.entity-detail__media--empty]="!current.image_url"
           >
             @if (current.image_url; as url) {
               <img [src]="url" [alt]="current.name ?? ''" loading="lazy" />
             } @else {
-              <span class="brand-detail__media-placeholder" aria-hidden="true">
+              <span class="entity-detail__media-placeholder" aria-hidden="true">
                 <i class="ri-price-tag-3-line"></i>
               </span>
             }
             <figcaption>{{ 'brands.detail.logo' | translate }}</figcaption>
           </figure>
 
-          <dl class="brand-detail__facts">
-            <div class="brand-detail__fact">
+          <dl class="entity-detail__facts">
+            <div class="entity-detail__fact">
               <dt><i class="ri-hashtag" aria-hidden="true"></i>{{ 'table.columns.id' | translate }}</dt>
               <dd><bdi dir="ltr">{{ current.id }}</bdi></dd>
             </div>
-            <div class="brand-detail__fact">
+            <div class="entity-detail__fact">
               <dt><i class="ri-store-2-line" aria-hidden="true"></i>{{ 'brands.columns.tenant' | translate }}</dt>
               <dd>
                 <bdi dir="auto">
@@ -93,7 +93,7 @@
                 </bdi>
               </dd>
             </div>
-            <div class="brand-detail__fact">
+            <div class="entity-detail__fact">
               <dt><i class="ri-global-line" aria-hidden="true"></i>{{ 'brands.columns.website' | translate }}</dt>
               <dd>
                 @if (current.website_url) {
@@ -105,15 +105,15 @@
                 }
               </dd>
             </div>
-            <div class="brand-detail__fact">
+            <div class="entity-detail__fact">
               <dt><i class="ri-sort-asc" aria-hidden="true"></i>{{ 'brands.columns.order' | translate }}</dt>
               <dd><bdi dir="ltr">{{ current.sort_order ?? '—' }}</bdi></dd>
             </div>
-            <div class="brand-detail__fact">
+            <div class="entity-detail__fact">
               <dt><i class="ri-calendar-line" aria-hidden="true"></i>{{ 'brands.columns.createdAt' | translate }}</dt>
               <dd><bdi dir="ltr">{{ current.created_at | localDateTime }}</bdi></dd>
             </div>
-            <div class="brand-detail__fact">
+            <div class="entity-detail__fact">
               <dt><i class="ri-refresh-line" aria-hidden="true"></i>{{ 'brands.columns.updatedAt' | translate }}</dt>
               <dd><bdi dir="ltr">{{ current.updated_at | localDateTime }}</bdi></dd>
             </div>
@@ -122,16 +122,16 @@
       </app-entity-card>
 
       <app-entity-card [title]="'brands.detail.translations' | translate">
-        <div class="brand-detail__locales">
-          <article class="brand-detail__locale" lang="en">
-            <header class="brand-detail__locale-header">
-              <span class="brand-detail__locale-icon" aria-hidden="true">EN</span>
+        <div class="entity-detail__locales">
+          <article class="entity-detail__locale" lang="en">
+            <header class="entity-detail__locale-header">
+              <span class="entity-detail__locale-icon" aria-hidden="true">EN</span>
               <div>
                 <h6>{{ 'brands.form.locales.en' | translate }}</h6>
                 <p dir="ltr">{{ translation(current, 'en', 'slug') }}</p>
               </div>
             </header>
-            <dl class="brand-detail__locale-fields">
+            <dl class="entity-detail__locale-fields">
               <div>
                 <dt>{{ 'brands.form.fields.name' | translate }}</dt>
                 <dd dir="ltr">{{ translation(current, 'en', 'name') }}</dd>
@@ -143,15 +143,15 @@
             </dl>
           </article>
 
-          <article class="brand-detail__locale" lang="ar">
-            <header class="brand-detail__locale-header">
-              <span class="brand-detail__locale-icon" aria-hidden="true">AR</span>
+          <article class="entity-detail__locale" lang="ar">
+            <header class="entity-detail__locale-header">
+              <span class="entity-detail__locale-icon" aria-hidden="true">AR</span>
               <div>
                 <h6>{{ 'brands.form.locales.ar' | translate }}</h6>
                 <p dir="rtl">{{ translation(current, 'ar', 'slug') }}</p>
               </div>
             </header>
-            <dl class="brand-detail__locale-fields">
+            <dl class="entity-detail__locale-fields">
               <div>
                 <dt>{{ 'brands.form.fields.name' | translate }}</dt>
                 <dd dir="rtl">{{ translation(current, 'ar', 'name') }}</dd>

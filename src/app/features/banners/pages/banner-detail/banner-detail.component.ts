@@ -19,6 +19,7 @@ import { Banner } from '@domain/models/banner.model';
 import { ActionButtonComponent } from '@shared/components/action-button/action-button.component';
 import { DetailHeaderComponent } from '@shared/components/detail-header/detail-header.component';
 import { DetailPageComponent } from '@shared/components/detail-page/detail-page.component';
+import { EntityCardComponent } from '@shared/components/entity-card/entity-card.component';
 import { InfoCardComponent } from '@shared/components/info-card/info-card.component';
 import { LocalDateTimePipe } from '@shared/pipes/local-date-time.pipe';
 import { StatusChipComponent } from '@shared/components/status-chip/status-chip.component';
@@ -44,6 +45,7 @@ import {
     ActionButtonComponent,
     DetailHeaderComponent,
     DetailPageComponent,
+    EntityCardComponent,
     HasPermissionDirective,
     InfoCardComponent,
     LocalDateTimePipe,
@@ -134,7 +136,7 @@ export class BannerDetailComponent {
     };
   }
 
-  translation(record: Banner, locale: 'en' | 'ar', field: 'title' | 'subtitle'): string {
+  translation(record: Banner, locale: 'en' | 'ar', field: 'title' | 'subtitle' | 'description' | 'slug'): string {
     return translationField(record.translations, locale, field) || '—';
   }
 

@@ -1,11 +1,12 @@
 import { TranslationMap } from '@shared/utils/translations';
 import { BannerPlacement } from '@domain/enums/banner-placement';
 
-/** `BannerTranslation` fields — title/subtitle/description per locale. */
+/** `BannerTranslation` fields — title/subtitle/description/slug per locale. */
 export interface BannerTranslationFields {
   title: string | null;
   subtitle: string | null;
   description: string | null;
+  slug: string | null;
 }
 
 export type BannerTranslations = TranslationMap<BannerTranslationFields>;
