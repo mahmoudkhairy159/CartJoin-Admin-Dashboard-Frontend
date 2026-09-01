@@ -175,7 +175,7 @@
                   readonly
                   rows="10"
                   [value]="snapshotText(snapshot)"
-                  aria-label="Tenant settings export snapshot"
+                  [attr.aria-label]="'tenantSettings.export.snapshotLabel' | translate"
                 ></textarea>
               </mat-form-field>
               <div class="d-flex flex-wrap tenant-settings__actions">

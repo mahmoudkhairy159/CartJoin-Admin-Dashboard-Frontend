@@ -114,7 +114,8 @@
     },
     "offline": "Cannot reach the server. Check your connection and try again.",
     "server": "The server could not complete the request. Try again shortly.",
-    "backToDashboard": "Back to dashboard"
+    "backToDashboard": "Back to dashboard",
+    "throttled": "Too many attempts. Please try again in a moment."
   },
   "nav": {
     "account": "Account",
@@ -719,6 +720,10 @@
       "saved": "Owners updated.",
       "placeholder": "Search administrators",
       "lastOwnerRequired": "Every tenant must keep at least one owner. Select someone before saving."
+    },
+    "select": {
+      "label": "Tenant",
+      "placeholder": "Select a tenant"
     }
   },
   "tenantRoles": {
@@ -3430,7 +3435,8 @@
         "generate": "Generate snapshot",
         "copy": "Copy JSON",
         "download": "Download JSON"
-      }
+      },
+      "snapshotLabel": "Tenant settings export snapshot"
     },
     "import": {
       "title": "Import or clone",
@@ -3527,7 +3533,8 @@
       "total": "Total flags",
       "enabled": "Enabled",
       "platform": "Platform scope",
-      "tenant": "Tenant scope"
+      "tenant": "Tenant scope",
+      "summary": "Feature flag summary"
     },
     "keys": {
       "vendor_self_onboarding": "Vendor self-onboarding",

@@ -22,7 +22,7 @@
         [description]="'featureFlags.empty.message' | translate"
       />
     } @else {
-      <div class="feature-flags-page__stats" aria-label="Feature flag summary">
+      <div class="feature-flags-page__stats" [attr.aria-label]="'featureFlags.stats.summary' | translate">
         <div class="feature-flags-page__stat">
           <span>{{ 'featureFlags.stats.total' | translate }}</span>
           <strong>{{ flagStats().total }}</strong>
