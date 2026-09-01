@@ -67,7 +67,7 @@
           </ng-template>
 
           <ng-template appDataTableCell="tenant_name" let-row>
-            <bdi dir="auto">{{ row.tenant?.name ?? tenantName(row) }}</bdi>
+            <bdi dir="auto">{{ row.tenant?.name ?? tenantLookup.nameFor(row.tenant_id) ?? ('#' + row.tenant_id) }}</bdi>
           </ng-template>
 
           <ng-template appDataTableCell="link_url" let-row>

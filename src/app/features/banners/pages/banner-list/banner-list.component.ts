@@ -85,7 +85,7 @@ import {
 export class BannerListComponent implements OnInit {
   private readonly api = inject(BannersApiService);
   private readonly tenantsApi = inject(TenantsApiService);
-  private readonly tenantLookup = inject(TenantLookup);
+  readonly tenantLookup = inject(TenantLookup);
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
   private readonly destroyRef = inject(DestroyRef);

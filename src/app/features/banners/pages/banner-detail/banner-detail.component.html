@@ -15,7 +15,7 @@
     <app-detail-header
       detailPageHeader
       [title]="translation(current, 'en', 'title')"
-      [subtitle]="placementLabels()[current.placement]"
+      [subtitle]="placementLabels()[current.placement] ?? null"
       icon="ri-advertisement-line"
     >
       <ng-container detailHeaderChips>
