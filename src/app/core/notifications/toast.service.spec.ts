@@ -29,7 +29,12 @@ describe('ToastService', () => {
     expect(snackBar.open).toHaveBeenCalledWith(
       'Saved',
       'actions.dismiss',
-      expect.objectContaining({ panelClass: ['app-toast-success'], direction: 'ltr' }),
+      expect.objectContaining({
+        panelClass: ['app-toast', 'app-toast-success'],
+        direction: 'ltr',
+        horizontalPosition: 'center',
+        verticalPosition: 'bottom',
+      }),
     );
     expect(announcer.announce).toHaveBeenCalledWith('Saved', 'polite');
   });

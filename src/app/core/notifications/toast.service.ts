@@ -27,13 +27,16 @@ export class ToastService {
   private open(message: string, panelClass: string): void {
     // `instant` returns the input unchanged when it is not a known key, so a
     // server-authored message survives while our own keys get translated.
-    this.snackBar.open(this.i18n.instant(message), this.i18n.instant('actions.dismiss'), {
+    const translatedMessage = this.i18n.instant(message);
+    this.snackBar.open(translatedMessage, this.i18n.instant('actions.dismiss'), {
       duration: 5000,
       direction: this.direction.isRtl() ? 'rtl' : 'ltr',
-      panelClass: [`app-toast-${panelClass}`],
+      horizontalPosition: 'center',
+      verticalPosition: 'bottom',
+      panelClass: ['app-toast', `app-toast-${panelClass}`],
     });
     void this.announcer.announce(
-      this.i18n.instant(message),
+      translatedMessage,
       panelClass === 'error' ? 'assertive' : 'polite',
     );
   }
