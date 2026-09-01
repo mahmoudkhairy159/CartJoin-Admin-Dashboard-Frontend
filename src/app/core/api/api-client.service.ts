@@ -1,10 +1,11 @@
 import { HttpClient, HttpContext, HttpHeaders, HttpParams } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
-import { Observable, map } from 'rxjs';
+import { Observable, map, tap } from 'rxjs';
 
 import { environment } from '../../../environments/environment';
 import { ApiResponse } from '@core/models/api-response.model';
 import { Paginated } from '@core/models/paginated.model';
+import { ApiResponseMessageStore } from '@core/notifications/api-response-message-store';
 
 interface ApiClientRequestOptions {
   body?: unknown;
@@ -17,6 +18,7 @@ interface ApiClientRequestOptions {
 @Injectable({ providedIn: 'root' })
 export class ApiClient {
   private readonly http = inject(HttpClient);
+  private readonly messages = inject(ApiResponseMessageStore);
   private readonly baseUrl = environment.apiBaseUrl.replace(/\/$/, '');
 
   get<T>(
@@ -82,7 +84,10 @@ export class ApiClient {
         observe: 'response',
         params: options.params,
       })
-      .pipe(map((response) => this.unwrap<T>(response.body, response.status)));
+      .pipe(
+        tap((response) => this.rememberMutationMessage(method, response.body)),
+        map((response) => this.unwrap<T>(response.body, response.status)),
+      );
   }
 
   unwrap<T>(body: ApiResponse<unknown> | null, statusCode = 200): T | undefined {
@@ -95,6 +100,13 @@ export class ApiClient {
     }
 
     return this.normalizeData<T>(body.data, statusCode);
+  }
+
+  private rememberMutationMessage(method: string, body: ApiResponse<unknown> | null): void {
+    if (method.toUpperCase() === 'GET' || body?.success === false) {
+      return;
+    }
+    this.messages.remember(body?.message);
   }
 
   private normalizeData<T>(data: unknown, _statusCode: number): T | undefined {

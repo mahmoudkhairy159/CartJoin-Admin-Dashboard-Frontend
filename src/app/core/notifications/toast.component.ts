@@ -1,10 +1,9 @@
 import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
-import { MAT_SNACK_BAR_DATA, MatSnackBarRef } from '@angular/material/snack-bar';
+import { MAT_SNACK_BAR_DATA } from '@angular/material/snack-bar';
 
 export type ToastKind = 'success' | 'error' | 'info';
 
 export interface ToastData {
-  readonly action: string;
   readonly kind: ToastKind;
   readonly message: string;
 }
@@ -20,14 +19,10 @@ const TOAST_ICONS: Readonly<Record<ToastKind, string>> = {
   standalone: true,
   template: `
     <div class="app-toast-card {{ kindClass() }}" role="status">
-      <span class="app-toast-card__glow" aria-hidden="true"></span>
       <span class="app-toast-card__icon" aria-hidden="true">
         <i [class]="iconClass()"></i>
       </span>
       <span class="app-toast-card__message">{{ data.message }}</span>
-      <button type="button" class="app-toast-card__action" (click)="dismiss()">
-        {{ data.action }}
-      </button>
     </div>
   `,
   styles: [
@@ -37,132 +32,116 @@ const TOAST_ICONS: Readonly<Record<ToastKind, string>> = {
       }
 
       .app-toast-card {
+        --toast-accent: var(--heraBlueColor, #757fef);
+        --toast-accent-soft: rgba(117, 127, 239, 0.11);
+        --toast-border: rgba(117, 127, 239, 0.2);
+
         position: relative;
         display: grid;
-        grid-template-columns: auto minmax(0, 1fr) auto;
+        grid-template-columns: auto minmax(0, 1fr);
         gap: 12px;
         align-items: center;
-        min-width: min(420px, calc(100vw - 32px));
-        max-width: min(620px, calc(100vw - 32px));
-        padding: 14px 16px;
-        overflow: hidden;
-        color: #f8f9ff;
+        min-width: min(360px, calc(100vw - 32px));
+        max-width: min(520px, calc(100vw - 32px));
+        padding: 13px 16px;
+        color: var(--blackColor, #260944);
         background:
-          radial-gradient(circle at 10% 0%, color-mix(in srgb, var(--toast-accent) 28%, transparent), transparent 34%),
-          linear-gradient(135deg, rgba(255, 255, 255, 0.11), transparent 48%),
-          #2f3138;
-        border: 1px solid rgba(255, 255, 255, 0.1);
-        border-radius: 8px;
+          linear-gradient(135deg, rgba(117, 127, 239, 0.1), transparent 42%),
+          var(--whiteColor, #ffffff);
+        border: 1px solid var(--toast-border);
+        border-inline-start: 4px solid var(--toast-accent);
+        border-radius: 10px;
         box-shadow:
-          0 24px 60px rgba(15, 23, 42, 0.26),
-          0 10px 22px rgba(15, 23, 42, 0.18);
+          0 14px 34px rgba(117, 127, 239, 0.18),
+          0 6px 18px rgba(38, 9, 68, 0.08);
       }
 
       .app-toast-card--success {
         --toast-accent: var(--aareRiverColor, #00b69b);
+        --toast-accent-soft: rgba(0, 182, 155, 0.11);
+        --toast-border: rgba(0, 182, 155, 0.24);
       }
 
       .app-toast-card--error {
         --toast-accent: #ee368c;
+        --toast-accent-soft: rgba(238, 54, 140, 0.1);
+        --toast-border: rgba(238, 54, 140, 0.22);
       }
 
       .app-toast-card--info {
         --toast-accent: var(--heraBlueColor, #757fef);
+        --toast-accent-soft: rgba(117, 127, 239, 0.11);
+        --toast-border: rgba(117, 127, 239, 0.22);
       }
 
-      .app-toast-card__glow {
+      .app-toast-card::after {
+        content: '';
         position: absolute;
-        inset-block: 10px;
-        inset-inline-start: 0;
-        width: 4px;
-        border-radius: 0 999px 999px 0;
-        background: var(--toast-accent);
-        box-shadow: 0 0 20px color-mix(in srgb, var(--toast-accent) 65%, transparent);
+        inset-inline: 0;
+        inset-block-end: 0;
+        height: 3px;
+        background: linear-gradient(90deg, var(--toast-accent), color-mix(in srgb, var(--toast-accent) 28%, transparent));
+        transform-origin: left center;
+        animation: app-toast-progress 5s linear forwards;
       }
 
       .app-toast-card__icon {
-        position: relative;
         display: inline-grid;
         place-items: center;
-        width: 34px;
-        height: 34px;
+        width: 32px;
+        height: 32px;
         color: var(--toast-accent);
-        background: color-mix(in srgb, var(--toast-accent) 18%, transparent);
-        border: 1px solid color-mix(in srgb, var(--toast-accent) 34%, transparent);
-        border-radius: 10px;
-        font-size: 19px;
+        background: var(--toast-accent-soft);
+        border-radius: 9px;
+        font-size: 18px;
         line-height: 1;
       }
 
       .app-toast-card__message {
         min-width: 0;
+        color: var(--blackColor, #260944);
         font-size: 14px;
         font-weight: 700;
         line-height: 1.45;
-        letter-spacing: 0.01em;
         overflow-wrap: anywhere;
       }
 
-      .app-toast-card__action {
-        position: relative;
-        min-height: 34px;
-        padding: 0 10px;
-        color: #c8d0ff;
-        background: rgba(255, 255, 255, 0.06);
-        border: 1px solid rgba(200, 208, 255, 0.16);
-        border-radius: 8px;
-        font: inherit;
-        font-size: 13px;
-        font-weight: 800;
-        cursor: pointer;
-        transition:
-          background-color 0.18s ease,
-          color 0.18s ease,
-          border-color 0.18s ease,
-          transform 0.18s ease;
-      }
-
-      .app-toast-card__action:hover {
-        color: #ffffff;
-        background: color-mix(in srgb, var(--toast-accent) 22%, rgba(255, 255, 255, 0.08));
-        border-color: color-mix(in srgb, var(--toast-accent) 38%, rgba(255, 255, 255, 0.16));
-        transform: translateY(-1px);
-      }
-
-      .app-toast-card__action:focus-visible {
-        outline: 2px solid color-mix(in srgb, var(--toast-accent) 74%, white);
-        outline-offset: 2px;
-      }
-
-      :host-context([dir='rtl']) .app-toast-card__glow,
-      :host-context(body.rtl-enabled) .app-toast-card__glow {
-        inset-inline-start: auto;
-        inset-inline-end: 0;
-        border-radius: 999px 0 0 999px;
+      :host-context([dir='rtl']) .app-toast-card,
+      :host-context(body.rtl-enabled) .app-toast-card {
+        border-inline-start: 1px solid var(--toast-border);
+        border-inline-end: 4px solid var(--toast-accent);
       }
 
       :host-context(body.dark-theme) .app-toast-card {
+        color: var(--whiteColor, #ffffff);
         background:
-          radial-gradient(circle at 10% 0%, color-mix(in srgb, var(--toast-accent) 22%, transparent), transparent 34%),
-          linear-gradient(135deg, rgba(255, 255, 255, 0.08), transparent 48%),
+          linear-gradient(135deg, color-mix(in srgb, var(--toast-accent) 16%, transparent), transparent 42%),
           #1f232c;
-        border-color: rgba(255, 255, 255, 0.11);
+        border-color: color-mix(in srgb, var(--toast-accent) 30%, rgba(255, 255, 255, 0.08));
         box-shadow:
-          0 24px 60px rgba(0, 0, 0, 0.48),
-          0 10px 22px rgba(0, 0, 0, 0.32);
+          0 16px 40px rgba(0, 0, 0, 0.38),
+          0 6px 18px rgba(0, 0, 0, 0.22);
+      }
+
+      :host-context(body.dark-theme) .app-toast-card__message {
+        color: var(--whiteColor, #ffffff);
+      }
+
+      @keyframes app-toast-progress {
+        from { transform: scaleX(1); }
+        to { transform: scaleX(0); }
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        .app-toast-card::after {
+          animation: none;
+        }
       }
 
       @media (max-width: 575px) {
         .app-toast-card {
-          grid-template-columns: auto minmax(0, 1fr);
           min-width: calc(100vw - 24px);
-          padding: 13px 14px;
-        }
-
-        .app-toast-card__action {
-          grid-column: 2;
-          justify-self: start;
-          margin-top: -4px;
+          padding: 12px 14px;
         }
       }
     `,
@@ -171,12 +150,7 @@ const TOAST_ICONS: Readonly<Record<ToastKind, string>> = {
 })
 export class ToastComponent {
   protected readonly data = inject<ToastData>(MAT_SNACK_BAR_DATA);
-  private readonly snackBarRef = inject(MatSnackBarRef<ToastComponent>);
 
   protected readonly iconClass = computed(() => TOAST_ICONS[this.data.kind]);
   protected readonly kindClass = computed(() => `app-toast-card--${this.data.kind}`);
-
-  dismiss(): void {
-    this.snackBarRef.dismiss();
-  }
 }

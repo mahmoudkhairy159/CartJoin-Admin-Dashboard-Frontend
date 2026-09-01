@@ -4,15 +4,22 @@ import { provideHttpClient } from '@angular/common/http';
 
 import { ApiClient } from './api-client.service';
 import { Paginated } from '@core/models/paginated.model';
+import { ApiResponseMessageStore } from '@core/notifications/api-response-message-store';
 import { apiUrl } from '../../../testing/api-url';
 
 describe('ApiClient', () => {
   let client: ApiClient;
   let http: HttpTestingController;
+  let messages: { remember: ReturnType<typeof vi.fn> };
 
   beforeEach(() => {
+    messages = { remember: vi.fn() };
     TestBed.configureTestingModule({
-      providers: [provideHttpClient(), provideHttpClientTesting()],
+      providers: [
+        provideHttpClient(),
+        provideHttpClientTesting(),
+        { provide: ApiResponseMessageStore, useValue: messages },
+      ],
     });
     client = TestBed.inject(ApiClient);
     http = TestBed.inject(HttpTestingController);
@@ -79,6 +86,20 @@ describe('ApiClient', () => {
       );
 
     expect(result).toBeUndefined();
+    expect(messages.remember).toHaveBeenCalledWith('ok');
+  });
+
+  it('does not store GET response messages for success toasts', () => {
+    client.get<{ id: number }>('/thing').subscribe();
+
+    http.expectOne(apiUrl('/thing')).flush({
+      success: true,
+      statusCode: 200,
+      data: { id: 7 },
+      message: 'Fetched.',
+    });
+
+    expect(messages.remember).not.toHaveBeenCalled();
   });
 
   it('downloads raw blobs without envelope unwrapping', () => {

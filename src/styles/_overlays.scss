@@ -503,7 +503,7 @@ body.dark-theme {
 
 @keyframes app-toast-enter {
   from {
-    transform: translateY(-8px) scale(0.98);
+    transform: translateY(8px) scale(0.98);
     opacity: 0;
   }
   to {
