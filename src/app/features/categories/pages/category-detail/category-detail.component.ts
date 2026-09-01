@@ -19,7 +19,7 @@ import { Category } from '@domain/models/category.model';
 import { ActionButtonComponent } from '@shared/components/action-button/action-button.component';
 import { DetailHeaderComponent } from '@shared/components/detail-header/detail-header.component';
 import { DetailPageComponent } from '@shared/components/detail-page/detail-page.component';
-import { InfoCardComponent } from '@shared/components/info-card/info-card.component';
+import { EntityCardComponent } from '@shared/components/entity-card/entity-card.component';
 import { LocalDateTimePipe } from '@shared/pipes/local-date-time.pipe';
 import { StatusChipComponent } from '@shared/components/status-chip/status-chip.component';
 import { PageStatus } from '@shared/utils/page-status';
@@ -42,7 +42,7 @@ import { categoryStatusLabels } from '../category-list-view';
     DetailHeaderComponent,
     DetailPageComponent,
     HasPermissionDirective,
-    InfoCardComponent,
+    EntityCardComponent,
     LocalDateTimePipe,
     StatusChipComponent,
   ],
@@ -129,7 +129,11 @@ export class CategoryDetailComponent {
     });
   }
 
-  translation(record: Category, locale: 'en' | 'ar', field: 'name' | 'slug'): string {
+  translation(
+    record: Category,
+    locale: 'en' | 'ar',
+    field: 'name' | 'slug' | 'description' | 'meta_title' | 'meta_description',
+  ): string {
     return translationField(record.translations, locale, field) || '—';
   }
 
