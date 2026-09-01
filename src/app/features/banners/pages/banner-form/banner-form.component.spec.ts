@@ -98,14 +98,41 @@ describe('BannerFormComponent', () => {
     const host = fixture.nativeElement as HTMLElement;
     expect(host.querySelector('.translatable-input__tabs')).not.toBeNull();
     expect(host.querySelectorAll('.translatable-input__tab-label')).toHaveLength(2);
-    expect(host.querySelector('.translatable-input__panel')).not.toBeNull();
-    // Direction lives on the VALUE inputs (Arabic content types RTL), never on
-    // the panel — a panel-level dir would force the Arabic UI labels LTR.
-    const inputs = host.querySelectorAll<HTMLInputElement>('.translatable-input__panel input');
-    expect(inputs.length).toBeGreaterThan(0);
-    expect(Array.from(inputs).some((input) => input.getAttribute('dir') === 'rtl')).toBe(true);
-    expect(Array.from(inputs).some((input) => input.getAttribute('dir') === 'ltr')).toBe(true);
+    // Material mounts only the active tab's body, so each locale is asserted on
+    // the tab that owns it. Direction lives on the VALUE inputs (Arabic content
+    // types RTL), never on the panel — a panel-level dir would force the Arabic
+    // UI labels LTR too.
+    expect(panelDirections()).toEqual({ panelHasDir: false, inputDirs: ['ltr'] });
+
+    selectTab(1);
+
+    expect(panelDirections()).toEqual({ panelHasDir: false, inputDirs: ['rtl'] });
   });
+
+  /** The mounted locale panel: whether it carries `dir`, and its inputs' `dir`. */
+  function panelDirections(): { panelHasDir: boolean; inputDirs: string[] } {
+    const host = fixture.nativeElement as HTMLElement;
+    const panel = host.querySelector('.translatable-input__panel');
+    expect(panel).not.toBeNull();
+
+    const inputs = Array.from(panel!.querySelectorAll<HTMLInputElement>('input'));
+    expect(inputs.length).toBeGreaterThan(0);
+
+    return {
+      panelHasDir: panel!.hasAttribute('dir'),
+      inputDirs: [...new Set(inputs.map((input) => input.getAttribute('dir') ?? ''))],
+    };
+  }
+
+  function selectTab(index: number): void {
+    const tabs = (fixture.nativeElement as HTMLElement).querySelectorAll<HTMLElement>(
+      '.translatable-input__tabs .mat-mdc-tab',
+    );
+    const tab = tabs[index];
+    expect(tab).toBeDefined();
+    tab!.click();
+    fixture.detectChanges();
+  }
 
   function validForm(): void {
     fixture.componentInstance.form.patchValue({

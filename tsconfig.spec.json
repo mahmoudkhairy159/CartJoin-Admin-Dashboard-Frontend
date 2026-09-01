@@ -3,9 +3,9 @@
 {
   "extends": "./tsconfig.json",
   "compilerOptions": {
-    "types": ["vitest/globals", "vite/client"],
+    "types": ["vitest/globals", "vite/client", "node"],
     "resolveJsonModule": true,
     "allowSyntheticDefaultImports": true
   },
-  "include": ["src/**/*.d.ts", "src/**/*.spec.ts", "public/i18n/*.json"]
+  "include": ["src/**/*.d.ts", "src/**/*.spec.ts", "src/testing/setup.ts", "public/i18n/*.json"]
 }

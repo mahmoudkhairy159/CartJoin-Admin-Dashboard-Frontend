@@ -51,10 +51,10 @@ describe('BrandDetailComponent', () => {
   it('presents the logo and brand metadata in one responsive overview', () => {
     create();
 
-    const overview = query('.brand-detail__overview');
+    const overview = query('.entity-detail__overview');
     expect(overview).not.toBeNull();
-    expect(overview?.querySelector('.brand-detail__media')).not.toBeNull();
-    expect(overview?.querySelectorAll('.brand-detail__fact').length).toBeGreaterThanOrEqual(6);
+    expect(overview?.querySelector('.entity-detail__media')).not.toBeNull();
+    expect(overview?.querySelectorAll('.entity-detail__fact').length).toBeGreaterThanOrEqual(6);
     expect(text()).toContain('Sony');
     expect(text()).toContain('Zumra Food');
   });
@@ -62,11 +62,11 @@ describe('BrandDetailComponent', () => {
   it('renders isolated English and Arabic translation panels', () => {
     create();
 
-    const panels = queryAll('.brand-detail__locale');
+    const panels = queryAll('.entity-detail__locale');
     expect(panels).toHaveLength(2);
 
-    const english = query('.brand-detail__locale[lang="en"]');
-    const arabic = query('.brand-detail__locale[lang="ar"]');
+    const english = query('.entity-detail__locale[lang="en"]');
+    const arabic = query('.entity-detail__locale[lang="ar"]');
     expect(english?.textContent).toContain('Sony electronics and entertainment');
     expect(arabic?.textContent).toContain('سوني للإلكترونيات والترفيه');
     expect(english?.querySelectorAll('dd[dir="ltr"], p[dir="ltr"]').length).toBeGreaterThan(0);

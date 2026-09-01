@@ -19,7 +19,6 @@ import { I18nService } from '@core/i18n/i18n.service';
 import { translatedComputed } from '@core/i18n/translated-computed';
 import { FlashSale } from '@domain/models/flash-sale.model';
 import { TenantsApiService } from '@features/tenants/services/tenants-api.service';
-import { ActionButtonComponent } from '@shared/components/action-button/action-button.component';
 import { DataTableCellDirective } from '@shared/components/data-table/data-table-cell.directive';
 import {
   DataTableComponent,
@@ -64,7 +63,6 @@ import {
     TranslatePipe,
     MatButtonModule,
     MatMenuModule,
-    ActionButtonComponent,
     DataTableCellDirective,
     DataTableComponent,
     EmptyStateComponent,

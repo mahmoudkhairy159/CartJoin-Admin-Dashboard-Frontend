@@ -20,7 +20,6 @@ import {
   ExportJobStatus,
   ExportJobStatusResponse,
   ImportPreviewDispatch,
-  TERMINAL_EXPORT_STATUSES,
 } from '@domain/models/export-job.model';
 
 export const EXPORT_JOB_POLL_INTERVAL_MS = 3_000;
@@ -195,8 +194,4 @@ function isApiError(value: unknown): value is ApiError {
     typeof (value as { statusCode?: unknown }).statusCode === 'number' &&
     typeof (value as { message?: unknown }).message === 'string'
   );
-}
-
-export function isTerminalExportStatus(status: ExportJobStatus): boolean {
-  return (TERMINAL_EXPORT_STATUSES as readonly ExportJobStatus[]).includes(status);
 }

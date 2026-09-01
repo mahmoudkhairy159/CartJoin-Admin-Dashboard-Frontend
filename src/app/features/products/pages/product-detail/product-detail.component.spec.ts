@@ -41,10 +41,10 @@ describe('ProductDetailComponent', () => {
   it('presents the product as a compact overview instead of disconnected detail cards', () => {
     create();
 
-    const overview = query('.product-detail__overview');
+    const overview = query('.entity-detail__overview');
     expect(overview).not.toBeNull();
-    expect(overview?.querySelector('.product-detail__media')).not.toBeNull();
-    expect(overview?.querySelectorAll('.product-detail__fact').length).toBeGreaterThanOrEqual(6);
+    expect(overview?.querySelector('.entity-detail__media')).not.toBeNull();
+    expect(overview?.querySelectorAll('.entity-detail__fact').length).toBeGreaterThanOrEqual(6);
     expect(text()).toContain('DualSense Wireless Controller');
     expect(text()).toContain('Zumra Food');
     expect(text()).toContain('Sony');
@@ -53,17 +53,17 @@ describe('ProductDetailComponent', () => {
   it('groups localized content into distinct English and Arabic panels', () => {
     create();
 
-    const localePanels = queryAll('.product-detail__locale');
+    const localePanels = queryAll('.entity-detail__locale');
     expect(localePanels).toHaveLength(2);
-    expect(query('.product-detail__locale[lang="en"]')?.textContent).toContain('Wireless controller');
-    expect(query('.product-detail__locale[lang="ar"]')?.textContent).toContain('وحدة تحكم لاسلكية');
+    expect(query('.entity-detail__locale[lang="en"]')?.textContent).toContain('Wireless controller');
+    expect(query('.entity-detail__locale[lang="ar"]')?.textContent).toContain('وحدة تحكم لاسلكية');
   });
 
   it('keeps interface labels in the dashboard direction and isolates localized values', () => {
     create();
 
-    const englishPanel = query('.product-detail__locale[lang="en"]');
-    const arabicPanel = query('.product-detail__locale[lang="ar"]');
+    const englishPanel = query('.entity-detail__locale[lang="en"]');
+    const arabicPanel = query('.entity-detail__locale[lang="ar"]');
 
     expect(englishPanel?.hasAttribute('dir')).toBe(false);
     expect(arabicPanel?.hasAttribute('dir')).toBe(false);
@@ -77,7 +77,7 @@ describe('ProductDetailComponent', () => {
     productsApi.show.mockReturnValueOnce(of({ ...productDetail(), image_url: null }));
     create();
 
-    const emptyMedia = query('.product-detail__media--empty');
+    const emptyMedia = query('.entity-detail__media--empty');
     expect(emptyMedia).not.toBeNull();
     expect(emptyMedia?.querySelector('.ri-image-line')).not.toBeNull();
   });

@@ -127,7 +127,9 @@ describe('SettingsFormComponent', () => {
     expect(component.fieldInputDirection(entry('title_en', 'string', ''), 'en')).toBe('ltr');
   });
 
-  it('renders rich text editors for policy and terms fields', () => {
+  // Quill bootstraps a full editor surface per instance; in jsdom that costs far
+  // more than the 5s default, so this case gets its own budget.
+  it('renders rich text editors for policy and terms fields', { timeout: 60_000 }, () => {
     fixture.componentRef.setInput('entries', [
       entry('terms_of_services_en', 'string', '<p>Terms</p>'),
       entry('privacy_policy_en', 'string', '<p>Privacy</p>'),
