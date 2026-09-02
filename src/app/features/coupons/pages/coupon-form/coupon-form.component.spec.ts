@@ -8,6 +8,7 @@ import { ToastService } from '@core/notifications/toast.service';
 import { CouponType } from '@domain/enums/coupon-type';
 import { Coupon } from '@domain/models/coupon.model';
 import { CategoriesApiService } from '@features/categories/services/categories-api.service';
+import { CurrencyLookupService } from '@features/currencies/services/currency-lookup.service';
 import { ProductsApiService } from '@features/products/services/products-api.service';
 import { TenantsApiService } from '@features/tenants/services/tenants-api.service';
 import { provideTranslateStub } from '../../../../../testing/translate.stub';
@@ -50,6 +51,13 @@ describe('CouponFormComponent', () => {
         {
           provide: CategoriesApiService,
           useValue: { dropdown: () => of(page([])) },
+        },
+        {
+          provide: CurrencyLookupService,
+          useValue: {
+            activeCurrencies: () => of(page([])),
+            codes: () => of(new Map<number, string>([[41, 'EGP']])),
+          },
         },
         { provide: MatDialog, useValue: dialog },
         { provide: ToastService, useValue: { success: vi.fn(), error: vi.fn(), info: vi.fn() } },
@@ -280,6 +288,9 @@ function coupon(): Coupon {
   return {
     id: 5,
     tenant_id: 7,
+    tenant: { id: 7, name: 'Northstar', code: 'TEN007' },
+    currency_id: 41,
+    currency: { id: 41, code: 'EGP', symbol: 'E£' },
     code: 'SAVE10',
     type: CouponType.PERCENTAGE,
     value: '10.00',

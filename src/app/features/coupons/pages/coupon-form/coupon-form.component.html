@@ -117,6 +117,8 @@
                   <input matInput id="coupon-value" type="text" dir="ltr" inputmode="decimal" formControlName="value" />
                   @if (isPercentage()) {
                     <span matTextSuffix>%</span>
+                  } @else if (currencyCode(); as code) {
+                    <span matTextSuffix>{{ code }}</span>
                   }
                   @if (controlError('value'); as error) {
                     <mat-error>{{ error | translate }}</mat-error>
@@ -129,6 +131,18 @@
               <p class="coupon-form__hint">
                 {{ (isPercentage() ? 'coupons.form.hints.valuePercentage' : 'coupons.form.hints.valueFixed') | translate }}
               </p>
+            }
+          </div>
+
+          <div class="col-lg-4 col-md-4">
+            @if (!isPercentage()) {
+              <app-entity-select
+                formControlName="currency_id"
+                [label]="'coupons.form.fields.currency' | translate"
+                [placeholder]="'coupons.form.placeholders.currency' | translate"
+                [source]="currencySource"
+              />
+              <p class="coupon-form__hint">{{ 'coupons.form.hints.currency' | translate }}</p>
             }
           </div>
 

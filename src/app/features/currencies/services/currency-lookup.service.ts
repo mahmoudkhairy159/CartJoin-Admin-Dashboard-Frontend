@@ -1,5 +1,5 @@
 import { Injectable, inject } from '@angular/core';
-import { Observable, shareReplay } from 'rxjs';
+import { Observable, shareReplay, map } from 'rxjs';
 
 import { I18nService } from '@core/i18n/i18n.service';
 import { Paginated } from '@core/models/paginated.model';
@@ -40,6 +40,30 @@ export class CurrencyLookupService {
 
   invalidate(): void {
     this.cache.clear();
+    this.codeMap = null;
+  }
+
+  private codeMap: Observable<ReadonlyMap<number, string>> | null = null;
+
+  /**
+   * Cached id → ISO-code map of the active currencies (e.g. for inline money
+   * suffixes). Cold observable; shareReplay'd so every consumer shares one
+   * request per locale/invalidations.
+   */
+  codes(): Observable<ReadonlyMap<number, string>> {
+    this.codeMap ??= this.api
+      .listRecords({ isActive: 1, per_page: 100 })
+      .pipe(
+        map((page) => {
+          const map = new Map<number, string>();
+          for (const item of page?.items ?? []) {
+            map.set(item.id, item.code);
+          }
+          return map as ReadonlyMap<number, string>;
+        }),
+        shareReplay({ bufferSize: 1, refCount: false }),
+      );
+    return this.codeMap;
   }
 }
 

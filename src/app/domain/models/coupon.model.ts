@@ -13,16 +13,33 @@ export type CouponTranslations = TranslationMap<CouponTranslationFields>;
 
 /**
  * One row shape for list **and** detail (`CouponResource` extends
- * `BaseCouponResource`). The resource emits only `tenant_id` even though the
- * controller eager-loads `tenant`; list tenant names therefore come from the
- * cached client-side tenant lookup. `redemptions_count` arrives via
- * `whenCounted`; detail has product/category ids but no redemption count.
- * absent. `name`/`description` are active-locale projections from Astrotomic
- * accessors; the per-locale truth is `translations`.
+ * `BaseCouponResource`). The resource emits a `tenant` object when the
+ * relation is eager-loaded (index and show both load it); the client-side
+ * tenant lookup remains as a fallback. `redemptions_count` arrives via
+ * `whenCounted` on BOTH list and show. `name`/`description` are active-locale
+ * projections from Astrotomic accessors; the per-locale truth is
+ * `translations`.
  */
+export interface CouponTenantSummary {
+  id: number;
+  name: string;
+  code: string;
+}
+
+/** `whenLoaded('currency')` — the denomination of a `fixed` coupon's value. */
+export interface CouponCurrencySummary {
+  id: number;
+  code: string;
+  symbol: string;
+}
+
 export interface Coupon {
   id: number;
   tenant_id: number;
+  /** `whenLoaded('tenant')` — present on index and show. */
+  tenant?: CouponTenantSummary | null;
+  currency_id?: number | null;
+  currency?: CouponCurrencySummary | null;
   code: string;
   type: CouponType;
   type_label?: string;
@@ -51,7 +68,7 @@ export interface Coupon {
   created_at: string | null;
   updated_at: string | null;
 
-  /** `whenCounted('redemptions')` — list only, NEVER on show. */
+  /** `whenCounted('redemptions')` — list AND show. */
   redemptions_count?: number | null;
   /** `whenLoaded('products')` — show only. */
   product_ids?: readonly number[];
@@ -76,6 +93,8 @@ export interface CouponLocalePayload {
  */
 export interface CouponCreatePayload {
   tenant_id: number;
+  /** Denomination of a `fixed` coupon's value; null falls back to the tenant default. */
+  currency_id?: number | null;
   code: string;
   type: CouponType;
   value: string;
@@ -105,7 +124,7 @@ export type CouponUpdatePayload = Partial<Omit<CouponCreatePayload, 'product_ids
   category_ids?: readonly number[];
 };
 
-/** One redemption row — `CouponRedemptionResource`. No user/order objects, no updated_at. */
+/** One redemption row — `CouponRedemptionResource`. No updated_at. */
 export interface CouponRedemption {
   id: number;
   coupon_id: number;
@@ -117,4 +136,15 @@ export interface CouponRedemption {
   status: CouponRedemptionStatus;
   status_label?: string;
   created_at: string | null;
+  confirmed_at?: string | null;
+  released_at?: string | null;
+  /** `whenLoaded('user')` — the service always eager-loads it. */
+  user?: { id: number; name: string | null; email: string | null } | null;
+  /** `whenLoaded('order')` — the service always eager-loads it. */
+  order?: {
+    id: number;
+    order_number: string | null;
+    status: string | null;
+    grand_total: string | null;
+  } | null;
 }

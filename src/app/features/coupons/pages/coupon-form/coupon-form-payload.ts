@@ -8,6 +8,7 @@ import { normalizeOptionalText } from '@shared/utils/text';
 /** Shape of `couponForm.getRawValue()`. Schedule fields are `YYYY-MM-DD` + `HH:mm` pairs. */
 export interface CouponFormValue {
   tenant_id: number | null;
+  currency_id: number | null;
   code: string;
   type: CouponType;
   value: string;
@@ -145,6 +146,7 @@ export function toCouponCreatePayload(
 ): CouponCreatePayload {
   return {
     tenant_id: requiredTenant(value.tenant_id),
+    currency_id: value.currency_id,
     code: normalizeCouponCode(value.code),
     type: value.type,
     value: value.value.trim(),
@@ -177,6 +179,7 @@ export function toCouponUpdatePayload(
   intent: CouponUpdateIntent,
   original: {
     tenantId: number;
+    currencyId: number | null;
     code: string;
     type: CouponType;
     value: string;
@@ -195,6 +198,10 @@ export function toCouponUpdatePayload(
 
   if (intent.tenantReassigned && value.tenant_id !== null && value.tenant_id !== original.tenantId) {
     payload.tenant_id = value.tenant_id;
+  }
+
+  if (value.currency_id !== original.currencyId) {
+    payload.currency_id = value.currency_id;
   }
 
   const code = normalizeCouponCode(value.code);

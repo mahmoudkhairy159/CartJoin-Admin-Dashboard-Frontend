@@ -4250,7 +4250,10 @@
       "valueRange": "Value range",
       "dateRange": "Created date range",
       "rangePlaceholder": "From, to",
-      "dateRangePlaceholder": "YYYY-MM-DD, YYYY-MM-DD"
+      "dateRangePlaceholder": "YYYY-MM-DD, YYYY-MM-DD",
+      "expired": "Expired",
+      "expiredOnly": "Expired only",
+      "notExpired": "Not expired"
     },
     "sort": {
       "field": "Sort by",
@@ -4327,19 +4330,22 @@
         "endsAt": "Ends on",
         "endsAtTime": "Ends at",
         "name": "Name",
-        "description": "Description"
+        "description": "Description",
+        "currency": "Currency"
       },
       "placeholders": {
         "tenant": "Select a tenant",
         "products": "Search products…",
-        "categories": "Search categories…"
+        "categories": "Search categories…",
+        "currency": "Select currency"
       },
       "hints": {
         "code": "Letters, numbers, hyphens and underscores; uppercased automatically. Unique per tenant.",
         "valuePercentage": "Percentage between 0 and 100.",
         "valueFixed": "Fixed discount amount.",
         "usageLimitGlobal": "Total redemptions across all customers. Empty means unlimited.",
-        "reassign": "The owning tenant can only change through an explicit move."
+        "reassign": "The owning tenant can only change through an explicit move.",
+        "currency": "Denomination of the fixed discount value. Leave empty to use the tenant default."
       },
       "errors": {
         "code": "Use letters, numbers, hyphens and underscores only (max 64).",
@@ -4388,7 +4394,8 @@
         "user": "Customer",
         "order": "Order",
         "discountAmount": "Discount",
-        "status": "Status"
+        "status": "Status",
+        "confirmedAt": "Confirmed / Released"
       },
       "filters": {
         "searchHint": "Searches coupon code and name.",

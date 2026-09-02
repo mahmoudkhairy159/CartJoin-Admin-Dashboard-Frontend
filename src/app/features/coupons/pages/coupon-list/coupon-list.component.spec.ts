@@ -96,11 +96,10 @@ describe('CouponListComponent', () => {
     expect([...component.sortableColumns]).toEqual(['id', 'created_at', 'updated_at']);
   });
 
-  it('exposes no expired or stackable filter control', () => {
+  it('exposes the expired filter but no stackable filter control', () => {
     const keys = fixture.componentInstance
       .filterDefinitions()
       .map((definition) => definition.key);
-    expect(keys).not.toContain('expired');
     expect(keys).not.toContain('isStackable');
     expect(keys).toEqual(
       expect.arrayContaining([
@@ -108,6 +107,7 @@ describe('CouponListComponent', () => {
         'type',
         'isActive',
         'active',
+        'expired',
         'firstOrderOnly',
         'valueRange',
         'dateRange',

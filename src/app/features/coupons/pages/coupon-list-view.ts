@@ -66,7 +66,9 @@ export function couponColumns(
       reference: (row) => ({ type: 'tenant' as const, id: row.tenant_id }),
       key: 'tenant_name',
       header: i18n.instant('coupons.columns.tenant'),
-      cell: (row) => tenantLookup.nameFor(row.tenant_id) ?? `#${row.tenant_id}`,
+      // Prefer the row's own tenant object (resource emits it); fall back to
+      // the cached client-side lookup for older payloads without it.
+      cell: (row) => row.tenant?.name ?? tenantLookup.nameFor(row.tenant_id) ?? `#${row.tenant_id}`,
     },
     { key: 'type', header: i18n.instant('coupons.columns.type') },
     {
@@ -152,6 +154,14 @@ export function couponFilters(
       options: [
         { label: i18n.instant('coupons.live.activeNow'), value: 1 },
         { label: i18n.instant('coupons.live.notLiveNow'), value: 0 },
+      ],
+    },
+    {
+      key: 'expired',
+      label: i18n.instant('coupons.filters.expired'),
+      options: [
+        { label: i18n.instant('coupons.filters.expiredOnly'), value: 1 },
+        { label: i18n.instant('coupons.filters.notExpired'), value: 0 },
       ],
     },
     {

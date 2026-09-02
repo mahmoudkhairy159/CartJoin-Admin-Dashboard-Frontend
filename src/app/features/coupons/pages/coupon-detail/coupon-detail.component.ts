@@ -43,8 +43,9 @@ import { couponStatusLabels, couponTypeLabels, formatCouponValue } from '../coup
 
 /**
  * Coupon detail on the shared entity-detail composition. The show response
- * has NO `redemptions_count` (`whenCounted` only fires on index) — the count
- * may arrive as optional router state from a list row, never invented here.
+ * carries `redemptions_count` (showWithCount), the embedded `tenant` object,
+ * and `currency` for fixed-value display; the router-state count remains as
+ * a fallback for older payloads.
  */
 @Component({
   selector: 'app-coupon-detail',
@@ -164,7 +165,17 @@ export class CouponDetailComponent {
   }
 
   tenantName(record: Coupon): string {
-    return this.tenantLookup.nameFor(record.tenant_id) ?? `#${record.tenant_id}`;
+    return record.tenant?.name ?? this.tenantLookup.nameFor(record.tenant_id) ?? `#${record.tenant_id}`;
+  }
+
+  /** Show carries redemptions_count; the carried router-state value is the fallback. */
+  redemptionsCount(record: Coupon): number | null {
+    return record.redemptions_count ?? this.carriedRedemptionsCount();
+  }
+
+  /** ISO code of the coupon's currency, when the show response carries one. */
+  currencyCode(record: Coupon): string | null {
+    return record.currency?.code ?? null;
   }
 
   confirmDelete(record: Coupon): void {

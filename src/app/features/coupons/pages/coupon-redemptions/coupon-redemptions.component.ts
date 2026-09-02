@@ -12,6 +12,7 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
 
+
 import { I18nService } from '@core/i18n/i18n.service';
 import { translatedComputed } from '@core/i18n/translated-computed';
 import { ApiError } from '@core/models/api-error.model';
@@ -19,7 +20,9 @@ import { CouponRedemption } from '@domain/models/coupon.model';
 import { CouponRedemptionStatus } from '@domain/enums/coupon-redemption-status';
 import { ActionButtonComponent } from '@shared/components/action-button/action-button.component';
 import { DataTableCellDirective } from '@shared/components/data-table/data-table-cell.directive';
-import { DataTableComponent } from '@shared/components/data-table/data-table.component';
+import {
+  DataTableComponent,
+} from '@shared/components/data-table/data-table.component';
 import { EmptyStateComponent } from '@shared/components/empty-state/empty-state.component';
 import { EntityCardComponent } from '@shared/components/entity-card/entity-card.component';
 import { ErrorStateComponent } from '@shared/components/error-state/error-state.component';
@@ -30,7 +33,7 @@ import {
 import { LoadingBlockComponent } from '@shared/components/loading-block/loading-block.component';
 import { NotFoundStateComponent } from '@shared/components/not-found-state/not-found-state.component';
 import { StatusChipComponent } from '@shared/components/status-chip/status-chip.component';
-import { formatBackendUtcDateTime } from '@shared/pipes/local-date-time.pipe';
+import { formatBackendUtcDateTime, LocalDateTimePipe } from '@shared/pipes/local-date-time.pipe';
 import { ListPageController } from '@shared/utils/list-page';
 import { PageStatus } from '@shared/utils/page-status';
 import { numericRouteId } from '@shared/utils/route-params';
@@ -65,6 +68,7 @@ import { CouponsApiService } from '../../services/coupons-api.service';
     LoadingBlockComponent,
     NotFoundStateComponent,
     StatusChipComponent,
+    LocalDateTimePipe,
   ],
   templateUrl: './coupon-redemptions.component.html',
   styleUrl: './coupon-redemptions.component.scss',
@@ -160,13 +164,20 @@ export class CouponRedemptionsComponent implements OnInit {
       key: 'user_id',
       header: this.i18n.instant('coupons.redemptions.columns.user'),
     },
-    { key: 'order_id', header: this.i18n.instant('coupons.redemptions.columns.order') },
+    {
+      key: 'order_id',
+      header: this.i18n.instant('coupons.redemptions.columns.order'),
+    },
     {
       key: 'discount_amount',
       header: this.i18n.instant('coupons.redemptions.columns.discountAmount'),
       align: 'end' as const,
     },
     { key: 'status', header: this.i18n.instant('coupons.redemptions.columns.status') },
+    {
+      key: 'confirmed_at',
+      header: this.i18n.instant('coupons.redemptions.columns.confirmedAt'),
+    },
   ]);
 
   readonly filterDefinitions = translatedComputed(() => [
@@ -186,18 +197,9 @@ export class CouponRedemptionsComponent implements OnInit {
       key: 'status',
       label: this.i18n.instant('coupons.redemptions.filters.status'),
       options: [
-        {
-          label: this.i18n.instant('coupons.redemptions.status.pending'),
-          value: CouponRedemptionStatus.PENDING,
-        },
-        {
-          label: this.i18n.instant('coupons.redemptions.status.confirmed'),
-          value: CouponRedemptionStatus.CONFIRMED,
-        },
-        {
-          label: this.i18n.instant('coupons.redemptions.status.released'),
-          value: CouponRedemptionStatus.RELEASED,
-        },
+        { label: this.i18n.instant('coupons.redemptions.status.pending'), value: CouponRedemptionStatus.PENDING },
+        { label: this.i18n.instant('coupons.redemptions.status.confirmed'), value: CouponRedemptionStatus.CONFIRMED },
+        { label: this.i18n.instant('coupons.redemptions.status.released'), value: CouponRedemptionStatus.RELEASED },
       ],
     },
     {
@@ -243,6 +245,18 @@ export class CouponRedemptionsComponent implements OnInit {
   formatCreatedAt(row: CouponRedemption): string {
     return row.created_at
       ? formatBackendUtcDateTime(row.created_at, this.locale, 'medium', '—')
+      : '—';
+  }
+
+  formatConfirmedAt(row: CouponRedemption): string {
+    return row.confirmed_at
+      ? formatBackendUtcDateTime(row.confirmed_at, this.locale, 'medium', '—')
+      : '—';
+  }
+
+  formatReleasedAt(row: CouponRedemption): string {
+    return row.released_at
+      ? formatBackendUtcDateTime(row.released_at, this.locale, 'medium', '—')
       : '—';
   }
 }
