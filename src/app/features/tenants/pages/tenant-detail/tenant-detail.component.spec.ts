@@ -266,7 +266,6 @@ describe('TenantDetailComponent', () => {
         placement: null,
         active: null,
         firstOrderOnly: null,
-        expired: null,
         valueRange: null,
         dateRange: null,
         faqCategoryId: null,

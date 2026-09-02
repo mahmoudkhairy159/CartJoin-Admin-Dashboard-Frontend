@@ -6,9 +6,10 @@ vendor, platform-role, and FAQ-category tabs are retained.
 | Parent | Additional related tables | Verified filter / source |
 | --- | --- | --- |
 | Country | Vendor addresses | VendorAddressController `countryId` |
-| Currency | Countries | CountryController `currencyId` |
-| Tenant | Users, products, categories, brands, banners, coupons, flash sales, FAQ categories, FAQs, vendor addresses, payout accounts | Respective admin controller `tenantId` |
-| Vendor | Products, tenant/vendor links | ProductController / TenantVendorController `vendorId` |
+| Currency | Countries, orders | CountryController `currencyId`; `OrderFilter::currencyId()` |
+| Tenant | Users, products, categories, brands, banners, coupons, flash sales, FAQ categories, FAQs, vendor addresses, payout accounts, orders | Respective admin controller `tenantId` |
+| Customer (user) | Orders | `OrderFilter::userId()` |
+| Vendor | Products, tenant/vendor links, orders | ProductController / TenantVendorController `vendorId`; `OrderFilter::vendorId()` |
 | Tenant/vendor link | Products | ProductController `tenantId` AND `vendorId` |
 | Brand | Products | ProductController `brandId` |
 | Category | Child categories, products | CategoryController `parentId`; ProductController `categoryId` |
@@ -16,11 +17,24 @@ vendor, platform-role, and FAQ-category tabs are retained.
 | Vendor role | Vendor administrators | VendorAdminController `roleId` |
 | Product | Categories | Complete show-only category summaries |
 | Flash sale | Products with variant, price and stock fields | Complete show-only rows, including distinct product and variant IDs |
-| Coupon | Products, categories, redemptions | Complete resource restriction IDs; GET `/coupons/{id}/redemptions` |
+| Coupon | Products, categories, redemptions, orders | Complete resource restriction IDs; GET `/coupons/{id}/redemptions`; `OrderFilter::couponId()` |
 
 These contracts were checked in the in-repo `Modules/{Area,Product,Category,Brand,Banner,
-Coupon,FlashSale,Faqs,User,Tenant,TenantAdmin,Vendor,VendorAdmin}` routes, controllers,
+Coupon,FlashSale,Faqs,User,Tenant,TenantAdmin,Vendor,VendorAdmin,Order}` routes, controllers,
 resources, model relationships, and filter implementations. No endpoint or permission is inferred.
+
+The five order tabs are backed by `Modules/Order/App/Filters/OrderFilter.php` rather than by a
+controller whitelist: `Admin\OrderController::index` forwards `$request->query()` wholesale, so the
+filter's public methods **are** the contract. Two caveats are recorded in `features/orders.md`:
+`vendorId` derives ownership through the mutable `items.product.vendor_id` hop rather than the
+immutable `order_items.vendor_id` snapshot, so a vendor's order tab is operational rather than
+audit-grade (**ORDER-OPEN-7**); and `couponId` matches a column the admin resource never serializes,
+which makes the coupon→orders tab the only way to see that relationship at all.
+
+`order` is registered in `ENTITY_DESTINATIONS`, so order references link to `/orders/:id` behind
+`orders.show`. The coupon-redemptions table's hard-coded `[routerLink]="['/orders', id]"` — written
+against a route that did not exist yet — is now an `<app-entity-link type="order">` and is
+permission-gated like every other reference.
 
 `RelatedListComponent` loads the existing feature list only when its permitted tab is opened.
 The child injector owns the immutable parent scope. `ListPageController` overwrites conflicting
@@ -28,6 +42,13 @@ URL values before fetching and exposes the same scoped query to exports. Parent 
 from `FilterBarComponent`; switching tabs clears all participating lists' query keys. Changing the
 parent recreates the child injector/component. Embedded vendor address/payout tables permit editing
 existing rows but only offer creation with a concrete vendor context.
+
+Order detail composes its own tabs from the single `show` response rather than from related lists:
+`items`, `addresses`, `status_history` and `notes` arrive as **complete** embedded collections, so
+they render whole and are never fake-paginated. Only `status_history`/`notes` actor references
+need special handling — they bypass the Resource layer and carry PHP fully-qualified class names,
+which `features/orders/pages/order-actors.ts` reduces to a class basename before mapping. An
+unrecognised actor kind stays plain text, exactly as for `auditEntityType()` elsewhere.
 
 `EntityLinkComponent` centralizes implemented detail paths and show permissions. Column reference
 metadata works with ordinary and custom cells in both desktop tables and mobile cards. Detail facts,

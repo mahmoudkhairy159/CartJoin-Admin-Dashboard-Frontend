@@ -1,0 +1,1 @@
+- [Avoid git stash in this repo](avoid-git-stash-in-this-repo.md) — background tooling breaks `stash pop` and commits mid-session; compare against HEAD another way.

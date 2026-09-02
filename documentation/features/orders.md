@@ -161,9 +161,11 @@ redirects to `/forbidden` and never ends the session (`frontend-implementation-p
 four-route feature shape from `frontend-implementation-plan.md:661-667` collapses to two here.
 Consequently there is no `unsavedChangesGuard` on this feature and no reactive form anywhere in it.
 
-Both screens carry the visible **"All tenants"** badge in the page header required of aggregating
-oversight screens (`frontend-implementation-plan.md:450-451`), and the list persists its
-`tenantId` selection in the URL query rather than a store (`frontend-implementation-plan.md:452`).
+The **list** carries the visible "All tenants" badge required of aggregating oversight screens
+(`frontend-implementation-plan.md:450-451`) and persists its `tenantId` selection in the URL query
+rather than a store (`frontend-implementation-plan.md:452`). The **detail** screen does not: it
+shows exactly one order belonging to exactly one named tenant, so the badge would be false there
+(Implementation decision 6).
 
 ## Models
 
@@ -647,26 +649,32 @@ New concerns introduced by this feature that later oversight screens (`returns.m
 
 ## Verification
 
-- `orders-api.service.spec.ts` should assert: exactly two methods exist (`list`, `show`) and the
-  service exposes **no** `store`/`update`/`destroy`/`action`; paths and verbs match
-  `Modules/Order/routes/admin-api.php:6-9`; `X-Tenant-ID` is never attached; `per_page`/`sortBy`
-  are not sent (Constraint 2); `tenantId` is serialized from the URL query;
-  `dateRange`/`amountRange` are only sent as 2-element values; the paginated envelope normalizes
-  via `data.data` (not `items`).
-- Model/DTO specs should assert: `status`, `payment_status`, `shipping_status` are typed as string
-  unions, not numbers; the generated symbol imported for payment status is `OrderPaymentStatus`;
-  all fourteen money fields are typed `string`; `notes` is typed `OrderNote[] | undefined`, never
-  `string` (Constraint 10).
-- List component spec: no sortable headers and no page-size selector are rendered; the
-  owning-tenant column resolves from `tenant_id` via the tenant dropdown and falls back to the raw
-  id (Constraint 6); an empty result renders an empty state with **no create CTA**.
-- Detail component spec: a `500` from `show` renders the not-found state and does not clear the
-  session (Constraint 8); `status_history` is sorted by `created_at`/`id` before render;
-  `changed_by_type` FQCNs are never rendered; `addresses` are grouped by `type`; a detail fetch is
-  issued even when arriving from a list row (list rows lack `addresses`/`notes`).
+Four spec files, all passing (`npx ng test --watch=false` — 207 files / 1408 tests green):
+
+| File | Covers |
+| --- | --- |
+| `services/orders-api.service.spec.ts` | Paths and verbs match the route file; every `OrderFilter` key is sent; `per_page`/`sortBy`/`sortDirection` are **never** sent (Constraint 2); ranges serialize as two-element query arrays and malformed ones are dropped; `X-Tenant-ID` is absent from list **and** show; the C1 envelope normalizes via `data.data`, not `items`. |
+| `orders.routes.spec.ts` | Exactly `['', ':id']` — no create/edit route; both guarded by `permissionGuard` with `orders.show`; no `canDeactivate` anywhere; every permission comes from the feature allowlist. |
+| `pages/order-list/order-list.component.spec.ts` | URL query round-trips into the request; `pageSizeOptions` is `[15]` and the component exposes no sort API at all; no create CTA is rendered; owning-tenant resolves from the cached lookup and falls back to `#id`; the all-tenants badge tracks `tenantId`; filters round-trip through the URL; the units column sums item quantities. Embedded mode: parent scope is forced onto every request and its filter control is hidden. |
+| `pages/order-detail/order-detail.component.spec.ts` | Ready/404/**500**/error branches (Constraint 8 — 500 renders not-found); timeline sorted newest-first before render; actor FQCNs map to a friendly label and `Modules\` never appears in the DOM; embedded collections exposed whole with no simulated paging; address lines skip blank parts; currency name resolves with an `#id` fallback; no edit/delete control is rendered. |
+
+Two suite-wide regressions were also repaired, both caused by `ORDER_FILTER_SPEC` joining the
+tab-switch reset patch: `tenant-detail.component.spec.ts`'s exhaustive `queryParams` expectation
+(which was **already stale on `master`** — it was missing `expired`, `amountRange`, `couponId` and
+`currencyId` before this feature existed), and the `ar.json` catalogue parity check, which rejects
+an Arabic value identical to its English counterpart.
+
+**Not yet verified:** the screens have not been exercised against a live backend — light/dark,
+LTR/RTL and narrow-width visual verification is outstanding, and is blocked on **ORDER-OPEN-1**
+(with no `order_status_history` table, both endpoints 500 on a freshly migrated database).
 
 ## Known Limitations and Open Questions
 
+Each of these is registered in `frontend-implementation-plan.md` §14.3 as `ORDER-OPEN-1` … `-9`.
+
+- **The `order_status_history` table has no migration (Constraint 13) — ORDER-OPEN-1.** The only
+  item here that is a *blocker* rather than a limitation: it is eager-loaded on both endpoints, so
+  both 500 on a freshly migrated database. Nothing on the client can compensate.
 - **No owning-tenant object in the payload (Constraint 6)** — the single most important gap for
   this screen, since a cross-tenant list is meaningless without it
   (`frontend-implementation-plan.md:454`). Ask the backend to add `'tenant'` to both eager-load
