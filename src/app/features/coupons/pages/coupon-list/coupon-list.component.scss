@@ -1,0 +1,69 @@
+.coupon-list__toolbar {
+  flex: 1 1 auto;
+  flex-wrap: wrap;
+  gap: 10px;
+  justify-content: flex-end;
+  min-width: 0;
+}
+
+.coupon-list__filters {
+  flex: 1 1 240px;
+  min-width: 0;
+  margin-inline-end: 0;
+}
+
+.coupon-list__actions-group {
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.coupon-list__all-tenants {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  white-space: nowrap;
+}
+
+.coupon-list__body {
+  position: relative;
+}
+
+.coupon-list__body.is-refreshing {
+  opacity: 0.65;
+  pointer-events: none;
+  transition: opacity 0.2s ease;
+}
+
+.coupon-list__code {
+  color: var(--blackColor);
+  font-family: var(--fontFamily);
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  text-decoration: none;
+
+  &:hover,
+  &:focus-visible {
+    color: var(--heraBlueColor);
+  }
+}
+
+.coupon-list__actions {
+  gap: 10px;
+  white-space: nowrap;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .coupon-list__body.is-refreshing {
+    transition: none;
+  }
+}
+
+@media (max-width: 767px) {
+  .coupon-list__toolbar {
+    justify-content: stretch;
+  }
+
+  .coupon-list__filters {
+    width: 100%;
+  }
+}

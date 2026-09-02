@@ -3,6 +3,7 @@ import { ADMIN_PERMISSIONS } from '@features/admins/admins.permissions';
 import { CATEGORY_PERMISSIONS } from '@features/categories/categories.permissions';
 import { BRAND_PERMISSIONS } from '@features/brands/brands.permissions';
 import { PRODUCT_PERMISSIONS } from '@features/products/products.permissions';
+import { COUPON_PERMISSIONS } from '@features/coupons/coupons.permissions';
 import { BANNER_PERMISSIONS } from '@features/banners/banners.permissions';
 import { FLASH_SALE_PERMISSIONS } from '@features/flash-sales/flash-sales.permissions';
 import {
@@ -131,6 +132,12 @@ export const NAV_ITEMS: readonly NavItem[] = [
         icon: 'ri-shopping-bag-3-line',
         route: '/products',
         permission: PRODUCT_PERMISSIONS.show,
+      },
+      {
+        label: 'nav.coupons',
+        icon: 'ri-ticket-2-line',
+        route: '/coupons',
+        permission: COUPON_PERMISSIONS.show,
       },
       {
         label: 'nav.banners',

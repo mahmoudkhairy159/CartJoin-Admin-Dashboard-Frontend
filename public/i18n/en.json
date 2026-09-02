@@ -171,7 +171,8 @@
     "platformSettings": "Platform settings",
     "featureFlags": "Feature flags",
     "banners": "Banners",
-    "flashSales": "Flash sales"
+    "flashSales": "Flash sales",
+    "coupons": "Coupons"
   },
   "page": {
     "dashboard": {
@@ -1239,7 +1240,8 @@
       "retry": "Try again"
     },
     "cooldown": {
-      "message": "Too many export requests. Wait a moment and try again."
+      "message": "Too many export requests. Wait a moment and try again.",
+      "remaining": "Try again in {{seconds}}s."
     },
     "phase": {
       "expired": "This export expired. Run it again for a fresh file.",
@@ -4185,6 +4187,236 @@
         "title": "Could not load flash sale"
       },
       "translations": "Translations"
+    }
+  },
+  "coupons": {
+    "title": "Coupons",
+    "emptyValue": "—",
+    "noStart": "No start date",
+    "noEnd": "No end date",
+    "common": {
+      "yes": "Yes",
+      "no": "No"
+    },
+    "type": {
+      "percentage": "Percentage",
+      "fixed": "Fixed amount",
+      "freeShipping": "Free shipping"
+    },
+    "status": {
+      "enabled": "Enabled",
+      "disabled": "Disabled"
+    },
+    "live": {
+      "activeNow": "Live now",
+      "notLiveNow": "Not live now"
+    },
+    "firstOrderOnly": {
+      "yes": "First order only",
+      "no": "Any order"
+    },
+    "columns": {
+      "code": "Code",
+      "name": "Name",
+      "tenant": "Tenant",
+      "type": "Type",
+      "value": "Value",
+      "usage": "Used / limit",
+      "redemptions": "Redemptions",
+      "status": "Status",
+      "schedule": "Schedule",
+      "createdAt": "Created",
+      "updatedAt": "Updated",
+      "actions": "Actions"
+    },
+    "actions": {
+      "backToList": "Back to coupons",
+      "create": "Create coupon",
+      "save": "Save coupon",
+      "update": "Update coupon",
+      "edit": "Edit",
+      "view": "View",
+      "delete": "Delete",
+      "redemptions": "Redemption history",
+      "backToCoupon": "Back to coupon"
+    },
+    "filters": {
+      "searchHint": "Searches coupon codes and translated names.",
+      "tenant": "Tenant",
+      "type": "Type",
+      "isActive": "Enabled",
+      "active": "Live now",
+      "firstOrderOnly": "First order only",
+      "valueRange": "Value range",
+      "dateRange": "Created date range",
+      "rangePlaceholder": "From, to",
+      "dateRangePlaceholder": "YYYY-MM-DD, YYYY-MM-DD"
+    },
+    "sort": {
+      "field": "Sort by",
+      "direction": "Direction",
+      "none": "None",
+      "ascending": "Ascending",
+      "descending": "Descending",
+      "options": {
+        "id": "ID",
+        "createdAt": "Created",
+        "updatedAt": "Updated"
+      }
+    },
+    "list": {
+      "title": "Coupons",
+      "loading": "Loading coupons…",
+      "allTenants": "All tenants",
+      "actionsFor": "Actions for {{code}}",
+      "error": {
+        "title": "Could not load coupons"
+      },
+      "empty": {
+        "title": "No coupons yet",
+        "description": "No coupon exists on any tenant yet."
+      },
+      "filteredEmpty": {
+        "title": "No matching coupons",
+        "description": "No coupon matches the current filters.",
+        "action": "Clear filters"
+      }
+    },
+    "form": {
+      "createTitle": "Create coupon",
+      "editTitle": "Edit coupon",
+      "loading": "Loading coupon…",
+      "created": "Coupon created.",
+      "updated": "Coupon updated.",
+      "submitting": "Saving…",
+      "locales": {
+        "en": "English",
+        "ar": "Arabic"
+      },
+      "translations": {
+        "title": "Localized coupon content",
+        "description": "Name and description shown to customers in each supported language."
+      },
+      "restrictions": {
+        "title": "Product & category restrictions",
+        "description": "Optionally limit the coupon to specific products or categories of the owning tenant. Leave empty to apply to the whole store.",
+        "products": "Products",
+        "categories": "Categories",
+        "remove": "Remove {{name}}"
+      },
+      "reassign": {
+        "action": "Move to another tenant",
+        "title": "Move coupon to another tenant?",
+        "body": "Moving this coupon to another tenant clears its product and category restrictions, because they belong to the current tenant. This cannot be undone after saving.",
+        "confirm": "Move coupon"
+      },
+      "fields": {
+        "tenant": "Tenant",
+        "code": "Code",
+        "type": "Type",
+        "value": "Value",
+        "minOrderAmount": "Minimum order amount",
+        "maxDiscountAmount": "Maximum discount amount",
+        "usageLimitGlobal": "Global usage limit",
+        "usageLimitPerUser": "Per-user usage limit",
+        "isActive": "Enabled",
+        "isStackable": "Stackable",
+        "firstOrderOnly": "First order only",
+        "startsAt": "Starts on",
+        "startsAtTime": "Starts at",
+        "endsAt": "Ends on",
+        "endsAtTime": "Ends at",
+        "name": "Name",
+        "description": "Description"
+      },
+      "placeholders": {
+        "tenant": "Select a tenant",
+        "products": "Search products…",
+        "categories": "Search categories…"
+      },
+      "hints": {
+        "code": "Letters, numbers, hyphens and underscores; uppercased automatically. Unique per tenant.",
+        "valuePercentage": "Percentage between 0 and 100.",
+        "valueFixed": "Fixed discount amount.",
+        "usageLimitGlobal": "Total redemptions across all customers. Empty means unlimited.",
+        "reassign": "The owning tenant can only change through an explicit move."
+      },
+      "errors": {
+        "code": "Use letters, numbers, hyphens and underscores only (max 64).",
+        "wholeNumber": "Enter a whole number of 1 or more.",
+        "period": "End must be strictly after the start.",
+        "percentageOverflow": "A percentage value cannot exceed 100.",
+        "reassignment": "Confirm the tenant move before saving."
+      },
+      "error": {
+        "title": "Could not load coupon"
+      }
+    },
+    "detail": {
+      "title": "Coupon",
+      "loading": "Loading coupon…",
+      "identity": "Details",
+      "translations": "Translations",
+      "restrictions": "Restrictions",
+      "minOrderAmount": "Minimum order",
+      "maxDiscountAmount": "Max discount",
+      "usageGlobal": "Used / global limit",
+      "usagePerUser": "Per-user limit",
+      "redemptions": "Redemptions",
+      "stackable": "Stackable",
+      "firstOrderOnly": "First order only",
+      "notFound": {
+        "title": "Coupon not found",
+        "description": "This coupon does not exist or was deleted."
+      },
+      "error": {
+        "title": "Could not load coupon"
+      }
+    },
+    "redemptions": {
+      "title": "Redemption history",
+      "loading": "Loading redemptions…",
+      "noUser": "—",
+      "noOrder": "—",
+      "status": {
+        "pending": "Pending",
+        "confirmed": "Confirmed",
+        "released": "Released"
+      },
+      "columns": {
+        "createdAt": "Redeemed at",
+        "user": "Customer",
+        "order": "Order",
+        "discountAmount": "Discount",
+        "status": "Status"
+      },
+      "filters": {
+        "searchHint": "Searches coupon code and name.",
+        "status": "Status",
+        "userId": "Customer ID",
+        "orderId": "Order ID",
+        "amountRange": "Discount amount range",
+        "dateRange": "Created date range"
+      },
+      "error": {
+        "title": "Could not load redemptions"
+      },
+      "empty": {
+        "title": "No redemptions yet",
+        "description": "This coupon has not been redeemed yet."
+      },
+      "filteredEmpty": {
+        "title": "No matching redemptions",
+        "description": "No redemption matches the current filters.",
+        "action": "Clear filters"
+      }
+    },
+    "delete": {
+      "title": "Delete coupon",
+      "prompt": "Delete coupon \"{{code}}\"? This cannot be undone.",
+      "deleting": "Deleting...",
+      "success": "Coupon deleted.",
+      "notFound": "This coupon no longer exists."
     }
   }
 }

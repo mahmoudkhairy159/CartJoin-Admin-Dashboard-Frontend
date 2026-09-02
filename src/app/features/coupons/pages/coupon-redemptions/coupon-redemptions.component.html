@@ -1,0 +1,115 @@
+@if (couponStatus() === 'loading') {
+  <app-loading-block [label]="'coupons.redemptions.loading' | translate" />
+} @else if (couponStatus() === 'not-found') {
+  <app-not-found-state
+    [title]="'coupons.detail.notFound.title' | translate"
+    [description]="'coupons.detail.notFound.description' | translate"
+    [actionLabel]="'coupons.actions.backToList' | translate"
+    (action)="backToList()"
+  />
+} @else if (couponStatus() === 'error') {
+  <app-error-state
+    [title]="'coupons.redemptions.error.title' | translate"
+    [message]="couponError() | translate"
+    [retryLabel]="'actions.retry' | translate"
+    (retry)="retry()"
+  />
+} @else {
+  <app-entity-card
+    [title]="'coupons.redemptions.title' | translate"
+    [count]="page()?.pagination.total ?? null"
+  >
+    <div entityCardActions class="d-flex align-items-center coupon-redemptions__toolbar">
+      <app-filter-bar
+        class="coupon-redemptions__filters"
+        [searchLabel]="'nav.searchPlaceholder' | translate"
+        [searchHint]="'coupons.redemptions.filters.searchHint' | translate"
+        [clearLabel]="'filters.clearAll' | translate"
+        [filters]="filterDefinitions()"
+        [initialQuery]="filterQuery()"
+        (queryChange)="applyFilters($event)"
+      />
+
+      <div class="d-flex align-items-center">
+        <span class="coupon-redemptions__code badge text-bg-light" dir="ltr">
+          {{ couponCode() }}
+        </span>
+        <app-action-button
+          variant="secondary"
+          icon="ri-arrow-go-back-line"
+          [routerLink]="backToCoupon()"
+        >
+          {{ 'coupons.actions.backToCoupon' | translate }}
+        </app-action-button>
+      </div>
+    </div>
+
+    @if (status() === 'loading' && !page()) {
+      <app-loading-block [label]="'coupons.redemptions.loading' | translate" />
+    } @else if (status() === 'error' && !page()) {
+      <app-error-state
+        [title]="'coupons.redemptions.error.title' | translate"
+        [message]="errorMessage() | translate"
+        [retryLabel]="'actions.retry' | translate"
+        (retry)="retry()"
+      />
+    } @else if (page(); as redemptionPage) {
+      <div
+        class="coupon-redemptions__body"
+        [class.is-refreshing]="status() === 'loading'"
+        [attr.aria-busy]="status() === 'loading' ? 'true' : null"
+      >
+        @if (redemptionPage.items.length > 0) {
+          <app-data-table
+            [columns]="columns()"
+            [data]="redemptionPage"
+            [tableLabel]="'coupons.redemptions.title' | translate"
+            (pageChange)="applyPage($event)"
+          >
+            <ng-template appDataTableCell="created_at" let-row>
+              <bdi dir="ltr">{{ formatCreatedAt(row) }}</bdi>
+            </ng-template>
+
+            <ng-template appDataTableCell="user_id" let-row>
+              @if (row.user_id; as userId) {
+                <a [routerLink]="['/users', userId]" dir="ltr">#{{ userId }}</a>
+              } @else {
+                <bdi>{{ 'coupons.redemptions.noUser' | translate }}</bdi>
+              }
+            </ng-template>
+
+            <ng-template appDataTableCell="order_id" let-row>
+              @if (row.order_id; as orderId) {
+                <bdi dir="ltr">#{{ orderId }}</bdi>
+              } @else {
+                <bdi>{{ 'coupons.redemptions.noOrder' | translate }}</bdi>
+              }
+            </ng-template>
+
+            <ng-template appDataTableCell="discount_amount" let-row>
+              <bdi dir="ltr">{{ row.discount_amount }}</bdi>
+            </ng-template>
+
+            <ng-template appDataTableCell="status" let-row>
+              <app-status-chip [value]="row.status" [labelMap]="statusLabels()" />
+            </ng-template>
+          </app-data-table>
+        } @else if (isFiltered()) {
+          <app-empty-state
+            icon="ri-filter-off-line"
+            [title]="'coupons.redemptions.filteredEmpty.title' | translate"
+            [description]="'coupons.redemptions.filteredEmpty.description' | translate"
+            [actionLabel]="'coupons.redemptions.filteredEmpty.action' | translate"
+            (action)="clearFilters()"
+          />
+        } @else {
+          <app-empty-state
+            icon="ri-ticket-line"
+            [title]="'coupons.redemptions.empty.title' | translate"
+            [description]="'coupons.redemptions.empty.description' | translate"
+          />
+        }
+      </div>
+    }
+  </app-entity-card>
+}

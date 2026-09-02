@@ -11,6 +11,7 @@ import { SidebarComponent } from './sidebar.component';
 import { RolePermissionType } from '@domain/enums/role-permission-type';
 import { Administrator } from '@domain/models/admin.model';
 import { NAV_ITEMS } from '@layout/navigation/nav.config';
+import { COUPON_PERMISSIONS } from '@features/coupons/coupons.permissions';
 
 @Component({
   standalone: true,
@@ -125,6 +126,28 @@ describe('SidebarComponent', () => {
     expect(content).toContain('nav.administration');
     expect(content).toContain('nav.roles');
     expect(content).toContain('nav.admins');
+  });
+
+  it('shows Coupons in Catalog only for coupons.show', () => {
+    const session = TestBed.inject(SessionStore);
+    session.setAdmin(admin([COUPON_PERMISSIONS.show]));
+    const fixture = TestBed.createComponent(SidebarComponent);
+    fixture.componentRef.setInput('items', NAV_ITEMS);
+    fixture.detectChanges();
+
+    const content = fixture.nativeElement.textContent as string;
+    expect(content).toContain('nav.catalog');
+    expect(content).toContain('nav.coupons');
+    expect(content).not.toContain('nav.products');
+    expect(content).not.toContain('nav.banners');
+  });
+
+  it('orders Coupons after Products and before Banners in Catalog', () => {
+    const catalog = NAV_ITEMS.find((item) => item.label === 'nav.catalog');
+    const labels = catalog?.children?.map((item) => item.label) ?? [];
+
+    expect(labels.indexOf('nav.coupons')).toBe(labels.indexOf('nav.products') + 1);
+    expect(labels.indexOf('nav.banners')).toBe(labels.indexOf('nav.coupons') + 1);
   });
 
   it('marks the active nav item as current', async () => {

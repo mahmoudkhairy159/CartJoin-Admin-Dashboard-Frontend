@@ -1,0 +1,180 @@
+<app-entity-card [title]="'coupons.list.title' | translate" [count]="page()?.pagination.total ?? null">
+  <div entityCardActions class="d-flex align-items-center coupon-list__toolbar">
+    <app-filter-bar
+      class="coupon-list__filters"
+      [searchLabel]="'nav.searchPlaceholder' | translate"
+      [searchHint]="'coupons.filters.searchHint' | translate"
+      [clearLabel]="'filters.clearAll' | translate"
+      [filters]="filterDefinitions()"
+      [initialQuery]="filterQuery()"
+      [sortDefinition]="sortDefinition()"
+      [sort]="sortState()"
+      (queryChange)="applyFilters($event)"
+      (sortChange)="applySort($event)"
+    />
+
+    <div class="coupon-list__actions-group d-flex align-items-center">
+      @if (isAllTenants()) {
+        <span class="coupon-list__all-tenants badge text-bg-light" data-testid="coupons-all-tenants">
+          <i class="ri-global-line" aria-hidden="true"></i>
+          {{ 'coupons.list.allTenants' | translate }}
+        </span>
+      }
+      <app-export-button
+        *appHasPermission="permissionsMap.export"
+        mode="sync"
+        filenamePrefix="coupons"
+        [api]="exportApi"
+      />
+      <app-action-button
+        *appHasPermission="permissionsMap.create"
+        variant="primary"
+        icon="ri-add-fill"
+        testId="create-coupon"
+        (clicked)="create()"
+      >
+        {{ 'coupons.actions.create' | translate }}
+      </app-action-button>
+    </div>
+  </div>
+
+  @if (status() === 'loading' && !page()) {
+    <app-loading-block [label]="'coupons.list.loading' | translate" />
+  } @else if (status() === 'error' && !page()) {
+    <app-error-state
+      [title]="'coupons.list.error.title' | translate"
+      [message]="errorMessage() | translate"
+      [retryLabel]="'actions.retry' | translate"
+      (retry)="retry()"
+    />
+  } @else if (page(); as couponPage) {
+    <div
+      class="coupon-list__body"
+      [class.is-refreshing]="status() === 'loading'"
+      [attr.aria-busy]="status() === 'loading' ? 'true' : null"
+    >
+      @if (couponPage.items.length > 0) {
+        <app-data-table
+          [columns]="columns()"
+          [data]="couponPage"
+          [tableLabel]="'coupons.list.title' | translate"
+          [sortableColumns]="sortableColumns"
+          [sort]="sortState()"
+          (pageChange)="applyPage($event)"
+          (sortChange)="applySort($event)"
+        >
+          <ng-template appDataTableCell="code" let-row>
+            <a [routerLink]="detailLink(row)" class="coupon-list__code" dir="ltr">
+              {{ row.code }}
+            </a>
+          </ng-template>
+
+          <ng-template appDataTableCell="name" let-row>
+            <bdi dir="auto">{{ row.name ?? ('coupons.emptyValue' | translate) }}</bdi>
+          </ng-template>
+
+          <ng-template appDataTableCell="tenant_name" let-row>
+            <bdi dir="auto">{{ tenantName(row) }}</bdi>
+          </ng-template>
+
+          <ng-template appDataTableCell="type" let-row>
+            <span class="badge text-bg-light">{{ typeLabels()[row.type] }}</span>
+          </ng-template>
+
+          <ng-template appDataTableCell="value" let-row>
+            <bdi dir="ltr">
+              @if (row.type === couponType.PERCENTAGE) {
+                {{ row.value }}%
+              } @else if (row.type === couponType.FREE_SHIPPING) {
+                —
+              } @else {
+                {{ row.value }}
+              }
+            </bdi>
+          </ng-template>
+
+          <ng-template appDataTableCell="usage" let-row>
+            <bdi dir="ltr">{{ row.used_count }} / {{ row.usage_limit_global ?? '∞' }}</bdi>
+          </ng-template>
+
+          <ng-template appDataTableCell="is_active" let-row>
+            <app-status-chip [value]="row.is_active" [labelMap]="statusLabels()" />
+          </ng-template>
+
+          <ng-template appDataTableCell="actions" let-row>
+            <span class="coupon-list__actions d-inline-flex align-items-center">
+              <button
+                type="button"
+                mat-button
+                class="dot-btn"
+                #rowMenuTrigger="matMenuTrigger"
+                [class.is-open]="rowMenuTrigger.menuOpen"
+                [attr.data-testid]="'coupon-row-menu-' + row.id"
+                [attr.aria-label]="'coupons.list.actionsFor' | translate: { code: row.code }"
+                [matMenuTriggerFor]="rowActionsMenu"
+              >
+                <i class="ri-more-2-fill" aria-hidden="true"></i>
+              </button>
+              <mat-menu #rowActionsMenu="matMenu" class="dotMenu two monthMenu" xPosition="before">
+                <a
+                  *appHasPermission="permissionsMap.show"
+                  mat-menu-item
+                  class="position-relative"
+                  [routerLink]="detailLink(row)"
+                >
+                  <i class="ri-eye-line" aria-hidden="true"></i>
+                  <span>{{ 'coupons.actions.view' | translate }}</span>
+                </a>
+                <a
+                  *appHasPermission="permissionsMap.update"
+                  mat-menu-item
+                  class="position-relative"
+                  [routerLink]="editLink(row)"
+                >
+                  <i class="ri-pencil-line" aria-hidden="true"></i>
+                  <span>{{ 'coupons.actions.edit' | translate }}</span>
+                </a>
+                <a
+                  *appHasPermission="permissionsMap.redemptionsShow"
+                  mat-menu-item
+                  class="position-relative"
+                  [routerLink]="redemptionsLink(row)"
+                >
+                  <i class="ri-ticket-2-line" aria-hidden="true"></i>
+                  <span>{{ 'coupons.actions.redemptions' | translate }}</span>
+                </a>
+                <mat-divider />
+                <button
+                  *appHasPermission="permissionsMap.destroy"
+                  mat-menu-item
+                  class="position-relative menu-item--danger"
+                  type="button"
+                  (click)="confirmDelete(row)"
+                >
+                  <i class="ri-delete-bin-line" aria-hidden="true"></i>
+                  <span>{{ 'coupons.actions.delete' | translate }}</span>
+                </button>
+              </mat-menu>
+            </span>
+          </ng-template>
+        </app-data-table>
+      } @else if (isFiltered()) {
+        <app-empty-state
+          icon="ri-filter-off-line"
+          [title]="'coupons.list.filteredEmpty.title' | translate"
+          [description]="'coupons.list.filteredEmpty.description' | translate"
+          [actionLabel]="'coupons.list.filteredEmpty.action' | translate"
+          (action)="clearFilters()"
+        />
+      } @else {
+        <app-empty-state
+          icon="ri-ticket-2-line"
+          [title]="'coupons.list.empty.title' | translate"
+          [description]="'coupons.list.empty.description' | translate"
+          [actionLabel]="emptyActionLabel()"
+          (action)="create()"
+        />
+      }
+    </div>
+  }
+</app-entity-card>

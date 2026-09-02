@@ -591,3 +591,42 @@ the async `ExportJobService`.
   service throws bare `Exception`s that `handleNotFoundException()` cannot classify. Same structural
   issue as Products' duplicate SKU (`products.md`, Constraint 4) — worth raising as one backend
   ticket covering both modules.
+
+## Implementation record
+
+Implemented on the current architecture (Angular 22 standalone, zoneless, signals, Vitest). Files:
+
+- `src/app/domain/models/coupon.model.ts` — `Coupon`, `CouponRedemption`, translation fields,
+  create/update payloads (`CouponUpdatePayload` keeps the restriction three-state contract).
+- `src/app/features/coupons/coupons.permissions.ts` — six generated keys incl. the independent
+  `coupons.redemptions.show` and `coupons.export`.
+- `src/app/features/coupons/coupons.routes.ts` — `createCrudRoutes()` + separately guarded
+  `:id/redemptions`.
+- `models/coupon-filters.model.ts`, `models/coupon-redemption-filters.model.ts`,
+  `services/coupon-query.util.ts`, `services/coupons-api.service.ts` — URL pipeline, whitelisted
+  filters only, PUT sparse update, `listRedemptions`, sync blob export (no ExportJobService).
+- `pages/coupon-list/` — ListPageController, filter-bar, all-tenants badge, sync export button,
+  row menu with independently gated redemption link; tenant resolved from the eager-loaded
+  cached tenant lookup with `#id` fallback (the Coupon resource does not serialize `tenant`).
+- `pages/coupon-form/` + `components/entity-multi-picker/` — tenant select, uppercase code,
+  generated type select, decimal-string money fields, `app-date-field` + `app-time-field` pairs
+  serialized to ISO, EN/AR translatable input, product/category multi-pickers fed by real list
+  endpoints (products: `listRecords` adapted; categories: `dropdown`), explicit confirm before
+  tenant reassignment (which clears the restriction picks), sparse update diffing.
+- `pages/coupon-detail/`, `pages/coupon-redemptions/` — shared detail primitives, entity-detail
+  composition, restriction chips, redemption table (string status chips, nullable user/order ids,
+  newest-first, no sorting).
+- Shared enhancement: `export-button.component.ts` gained a real 429 cooldown phase for sync
+  mode — reads `ApiError.retryAfter` (interceptor-parsed `Retry-After`), disables repeat attempts,
+  shows a localized countdown, re-enables on expiry, and clears its timer on destroy. Async mode
+  untouched.
+
+Deviations / notes:
+- `valueRange`/`dateRange` (coupons) and `amountRange`/`dateRange` (redemptions) are exposed as
+  comma-separated range inputs; the URL/query serializers normalize each valid pair to the
+  backend's two-element array syntax.
+- The redemption-history page resolves the parent coupon with one `show` call to display its
+  code; no N+1 lookups for users/orders (rendered as `#id` links/labels only).
+- `used_count` is labeled "Used / global limit" and `redemptions_count` "Redemptions" — distinct
+  labels per the plan; the show response carries no `redemptions_count`, so the detail page
+  accepts it as optional navigation state and renders `—` otherwise.

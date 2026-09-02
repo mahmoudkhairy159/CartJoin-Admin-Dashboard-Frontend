@@ -48,12 +48,12 @@ export interface SyncExportButtonApi {
 export type ExportButtonSource = ExportButtonApi | SyncExportButtonApi;
 
 /** Where a synchronous export has got to. */
-type SyncPhase = 'idle' | 'downloading' | 'empty' | 'failed';
+type SyncPhase = 'idle' | 'downloading' | 'empty' | 'failed' | 'cooldown';
 
 /** What one synchronous export attempt produced. */
 type SyncOutcome =
   | { kind: 'file'; blob: Blob }
-  | { kind: 'empty' | 'failed'; message: string };
+  | { kind: 'empty' | 'failed' | 'cooldown'; message: string; retryAfter?: number };
 
 function isAsyncApi(api: ExportButtonSource): api is ExportButtonApi {
   return 'start' in api;
@@ -102,6 +102,22 @@ function isAsyncApi(api: ExportButtonSource): api is ExportButtonApi {
             >
               {{ 'export.actions.retry' | translate }}
             </app-action-button>
+          }
+          @case ('cooldown') {
+            <!-- 429: the server's Retry-After is already read by the
+                 interceptor into ApiError.retryAfter. Repeat attempts stay
+                 disabled until the countdown reaches zero. -->
+            <span
+              class="export-button__note"
+              role="status"
+              aria-live="polite"
+              data-testid="export-status"
+            >
+              {{ 'export.cooldown.message' | translate }}
+              <span data-testid="export-cooldown-remaining">
+                {{ 'export.cooldown.remaining' | translate: { seconds: cooldownRemaining() } }}
+              </span>
+            </span>
           }
           @default {
             <app-action-button
@@ -277,9 +293,16 @@ export class ExportButtonComponent {
   readonly downloading = signal(false);
   readonly syncPhase = signal<SyncPhase>('idle');
   readonly syncMessage = signal('errors.generic');
+  /** Whole seconds left on a 429 cooldown, or 0 when none is running. */
+  readonly cooldownRemaining = signal(0);
+
+  private cooldownTimer: ReturnType<typeof setInterval> | undefined;
 
   constructor() {
-    this.destroyRef.onDestroy(() => this.subscription?.unsubscribe());
+    this.destroyRef.onDestroy(() => {
+      this.subscription?.unsubscribe();
+      this.clearCooldownTimer();
+    });
   }
 
   start(): void {
@@ -370,7 +393,7 @@ export class ExportButtonComponent {
    * failure and offers a retry.
    */
   private startSync(api: SyncExportButtonApi): void {
-    if (this.syncPhase() === 'downloading') {
+    if (this.syncPhase() === 'downloading' || this.syncPhase() === 'cooldown') {
       return;
     }
 
@@ -387,6 +410,16 @@ export class ExportButtonComponent {
         catchError((error: ApiError) =>
           readBlobErrorMessage(error).pipe(
             map((parsed): SyncOutcome => {
+              // A throttled export is neither empty nor broken: the server's
+              // Retry-After (already read by the interceptor) drives a real
+              // cooldown that blocks repeat attempts.
+              if (error.statusCode === 429) {
+                return {
+                  kind: 'cooldown',
+                  message: parsed ?? 'export.cooldown.message',
+                  retryAfter: error.retryAfter ?? 60,
+                };
+              }
               const emptyResult = error.statusCode === 400;
               return {
                 kind: emptyResult ? 'empty' : 'failed',
@@ -408,9 +441,40 @@ export class ExportButtonComponent {
           return;
         }
 
+        if (outcome.kind === 'cooldown') {
+          this.syncMessage.set(outcome.message);
+          this.syncPhase.set('cooldown');
+          this.startCooldown(outcome.retryAfter ?? 60);
+          return;
+        }
+
         this.syncMessage.set(outcome.message);
         this.syncPhase.set(outcome.kind);
       });
+  }
+
+  /** Countdown that re-enables the export exactly when the cooldown ends. */
+  private startCooldown(seconds: number): void {
+    this.clearCooldownTimer();
+    this.cooldownRemaining.set(Math.max(1, Math.ceil(seconds)));
+
+    this.cooldownTimer = setInterval(() => {
+      const next = this.cooldownRemaining() - 1;
+      if (next <= 0) {
+        this.clearCooldownTimer();
+        this.cooldownRemaining.set(0);
+        this.syncPhase.set('idle');
+        return;
+      }
+      this.cooldownRemaining.set(next);
+    }, 1000);
+  }
+
+  private clearCooldownTimer(): void {
+    if (this.cooldownTimer !== undefined) {
+      clearInterval(this.cooldownTimer);
+      this.cooldownTimer = undefined;
+    }
   }
 
   /**

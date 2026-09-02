@@ -1,5 +1,5 @@
 import { I18nService } from '@core/i18n/i18n.service';
-import { FlashSaleStatus } from '@domain/enums/flash-sale-status';
+import { FlashSaleStatus, FlashSaleStatusValues } from '@domain/enums/flash-sale-status';
 import { FlashSale } from '@domain/models/flash-sale.model';
 import { DataTableColumn } from '@shared/components/data-table/data-table.component';
 import {
@@ -9,15 +9,29 @@ import {
 import { EntitySelectSource } from '@shared/components/entity-select/entity-select.component';
 import { formatBackendUtcDateTime } from '@shared/pipes/local-date-time.pipe';
 
+const FLASH_SALE_STATUS_TRANSLATION_KEYS: Readonly<Record<FlashSaleStatus, string>> = {
+  [FlashSaleStatus.DRAFT]: 'flashSales.status.draft',
+  [FlashSaleStatus.ACTIVE]: 'flashSales.status.active',
+  [FlashSaleStatus.ENDED]: 'flashSales.status.ended',
+  [FlashSaleStatus.CANCELLED]: 'flashSales.status.cancelled',
+};
+
 export function flashSaleStatusLabels(
   i18n: I18nService,
-): Readonly<Record<string | number, string>> {
-  return {
-    [FlashSaleStatus.DRAFT]: i18n.instant('flashSales.status.draft'),
-    [FlashSaleStatus.ACTIVE]: i18n.instant('flashSales.status.active'),
-    [FlashSaleStatus.ENDED]: i18n.instant('flashSales.status.ended'),
-    [FlashSaleStatus.CANCELLED]: i18n.instant('flashSales.status.cancelled'),
-  };
+): Readonly<Record<FlashSaleStatus, string>> {
+  return Object.fromEntries(
+    FlashSaleStatusValues.map((status) => [
+      status,
+      i18n.instant(FLASH_SALE_STATUS_TRANSLATION_KEYS[status]),
+    ]),
+  ) as Readonly<Record<FlashSaleStatus, string>>;
+}
+
+export function flashSaleStatusOptions(i18n: I18nService): readonly { label: string; value: FlashSaleStatus }[] {
+  return FlashSaleStatusValues.map((value) => ({
+    value,
+    label: i18n.instant(FLASH_SALE_STATUS_TRANSLATION_KEYS[value]),
+  }));
 }
 
 export function flashSaleColumns(
@@ -76,12 +90,7 @@ export function flashSaleFilters(
     {
       key: 'status',
       label: i18n.instant('flashSales.filters.status'),
-      options: [
-        { label: i18n.instant('flashSales.status.draft'), value: FlashSaleStatus.DRAFT },
-        { label: i18n.instant('flashSales.status.active'), value: FlashSaleStatus.ACTIVE },
-        { label: i18n.instant('flashSales.status.ended'), value: FlashSaleStatus.ENDED },
-        { label: i18n.instant('flashSales.status.cancelled'), value: FlashSaleStatus.CANCELLED },
-      ],
+      options: flashSaleStatusOptions(i18n),
     },
   ];
 }

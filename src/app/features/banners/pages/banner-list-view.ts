@@ -1,5 +1,5 @@
 import { I18nService } from '@core/i18n/i18n.service';
-import { BannerPlacement, BannerPlacementLabels } from '@domain/enums/banner-placement';
+import { BannerPlacement, BannerPlacementValues } from '@domain/enums/banner-placement';
 import { Banner } from '@domain/models/banner.model';
 import { TenantLookup } from '@shared/utils/tenant-lookup';
 import { DataTableColumn } from '@shared/components/data-table/data-table.component';
@@ -11,6 +11,15 @@ import {
 import { EntitySelectSource } from '@shared/components/entity-select/entity-select.component';
 import { formatBackendUtcDateTime } from '@shared/pipes/local-date-time.pipe';
 
+const BANNER_PLACEMENT_TRANSLATION_KEYS: Readonly<Record<BannerPlacement, string>> = {
+  [BannerPlacement.HOMEPAGE_HERO]: 'banners.placement.HOMEPAGE_HERO',
+  [BannerPlacement.HOMEPAGE_PROMO]: 'banners.placement.HOMEPAGE_PROMO',
+  [BannerPlacement.CATEGORY_TOP]: 'banners.placement.CATEGORY_TOP',
+  [BannerPlacement.PRODUCT_PAGE_SIDE]: 'banners.placement.PRODUCT_PAGE_SIDE',
+  [BannerPlacement.POPUP]: 'banners.placement.POPUP',
+  [BannerPlacement.SIDEBAR_STICKY]: 'banners.placement.SIDEBAR_STICKY',
+};
+
 export function bannerStatusLabels(i18n: I18nService): Record<0 | 1, string> {
   return {
     0: i18n.instant('status.inactive'),
@@ -18,24 +27,21 @@ export function bannerStatusLabels(i18n: I18nService): Record<0 | 1, string> {
   };
 }
 
-/** Chips from the generated enum map, never the server `_label` fields. */
-export function bannerPlacementLabels(i18n: I18nService): Record<number, string> {
-  const labels: Record<number, string> = {};
-  for (const key of Object.keys(BannerPlacementLabels)) {
-    const value = Number(key);
-    labels[value] = i18n.instant(`banners.placement.${BannerPlacementLabels[value as BannerPlacement]}`);
-  }
-  return labels;
+/** Localized chips from generated enum values; generated fallback labels stay untouched. */
+export function bannerPlacementLabels(i18n: I18nService): Record<BannerPlacement, string> {
+  return Object.fromEntries(
+    BannerPlacementValues.map((placement) => [
+      placement,
+      i18n.instant(BANNER_PLACEMENT_TRANSLATION_KEYS[placement]),
+    ]),
+  ) as Record<BannerPlacement, string>;
 }
 
 export function bannerPlacementOptions(i18n: I18nService): readonly FilterOption[] {
-  return Object.keys(BannerPlacementLabels).map((key) => {
-    const value = Number(key);
-    return {
-      value,
-      label: i18n.instant(`banners.placement.${BannerPlacementLabels[value as BannerPlacement]}`),
-    };
-  });
+  return BannerPlacementValues.map((value) => ({
+    value,
+    label: i18n.instant(BANNER_PLACEMENT_TRANSLATION_KEYS[value]),
+  }));
 }
 
 export function bannerColumns(

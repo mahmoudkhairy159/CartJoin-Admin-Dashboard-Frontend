@@ -54,6 +54,9 @@ export type ListFilterValues = Record<string, string | number | undefined>;
 
 /** Narrows an unknown query value to something the filter bar can render. */
 export function toFilterValue(value: unknown): string | number | undefined {
+  if (Array.isArray(value) && value.length === 2) {
+    return value.map(String).join(',');
+  }
   return typeof value === 'string' || typeof value === 'number' ? value : undefined;
 }
 
@@ -73,7 +76,8 @@ export function readListQuery<TFilters extends object = NoListFilters>(
   }
 
   forEachFilter(filters, (key, parse) => {
-    assign(query, key, parse(paramMap.get(key)));
+    const values = paramMap.getAll(key);
+    assign(query, key, parse(values.length > 1 ? values : paramMap.get(key)));
   });
 
   return query as ListQuery<TFilters>;

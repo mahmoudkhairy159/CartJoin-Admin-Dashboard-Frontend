@@ -115,6 +115,74 @@ describe('ExportButtonComponent (sync mode)', () => {
     expect(component.syncMessage()).toBe('errors.generic');
   });
 
+  describe('429 cooldown', () => {
+    beforeEach(() => {
+      vi.useFakeTimers();
+    });
+
+    afterEach(() => {
+      vi.useRealTimers();
+    });
+
+    function throttledError(retryAfter: number): ApiError {
+      const error = blobError(429, 'Too many export attempts.');
+      error.retryAfter = retryAfter;
+      return error;
+    }
+
+    async function startThrottled(retryAfter = 3): Promise<void> {
+      api.download = vi.fn(() => throwError(() => throttledError(retryAfter)));
+      component.start();
+      await vi.advanceTimersByTimeAsync(0);
+      // Let the blob text() microtasks settle under fake timers.
+      await Promise.resolve();
+      await Promise.resolve();
+      await Promise.resolve();
+      fixture.detectChanges();
+    }
+
+    it('enters a cooldown with the Retry-After seconds instead of a generic failure', async () => {
+      await startThrottled(3);
+
+      expect(component.syncPhase()).toBe('cooldown');
+      expect(component.cooldownRemaining()).toBe(3);
+      // Informational status (not an alert) — nothing is broken.
+      expect(querySelector('[data-testid="export-status"]')?.getAttribute('role')).toBe('status');
+      expect(querySelector('[data-testid="export-cooldown-remaining"]')).not.toBeNull();
+    });
+
+    it('blocks repeat export attempts while the cooldown is running', async () => {
+      await startThrottled(3);
+
+      component.start();
+      expect(api.download).toHaveBeenCalledTimes(1);
+    });
+
+    it('counts down and re-enables the export when the cooldown expires', async () => {
+      await startThrottled(2);
+
+      vi.advanceTimersByTime(1000);
+      expect(component.cooldownRemaining()).toBe(1);
+      expect(component.syncPhase()).toBe('cooldown');
+
+      vi.advanceTimersByTime(1000);
+      expect(component.cooldownRemaining()).toBe(0);
+      expect(component.syncPhase()).toBe('idle');
+      fixture.detectChanges();
+      expect(querySelector('[data-testid="export-start"]')).not.toBeNull();
+    });
+
+    it('clears the countdown timer on destroy', async () => {
+      await startThrottled(5);
+
+      fixture.destroy();
+
+      // No further ticks may touch the destroyed component's signals.
+      vi.advanceTimersByTime(10_000);
+      expect(component.cooldownRemaining()).toBe(5);
+    });
+  });
+
   /** `Blob.text()` is a microtask; let it settle before asserting. */
   async function flushBlobRead(): Promise<void> {
     await Promise.resolve();

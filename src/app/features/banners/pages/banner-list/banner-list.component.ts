@@ -185,6 +185,10 @@ export class BannerListComponent implements OnInit {
     return ['/banners', row.id, 'edit'];
   }
 
+  placementLabel(row: Banner): string {
+    return this.placementLabels()[row.placement];
+  }
+
   confirmDelete(row: Banner): void {
     this.actions.confirmDelete(row, {
       onSuccess: () => this.list.reload(),

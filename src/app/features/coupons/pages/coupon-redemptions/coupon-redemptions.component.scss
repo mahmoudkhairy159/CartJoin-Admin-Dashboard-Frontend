@@ -1,0 +1,46 @@
+.coupon-redemptions__toolbar {
+  flex: 1 1 auto;
+  flex-wrap: wrap;
+  gap: 10px;
+  justify-content: flex-end;
+  min-width: 0;
+}
+
+.coupon-redemptions__filters {
+  flex: 1 1 240px;
+  min-width: 0;
+}
+
+.coupon-redemptions__code {
+  margin-inline-end: 10px;
+  font-family: var(--fontFamily);
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+}
+
+.coupon-redemptions__body {
+  position: relative;
+}
+
+.coupon-redemptions__body.is-refreshing {
+  opacity: 0.65;
+  pointer-events: none;
+  transition: opacity 0.2s ease;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .coupon-redemptions__body.is-refreshing {
+    transition: none;
+  }
+}
+
+@media (max-width: 767px) {
+  .coupon-redemptions__toolbar {
+    justify-content: stretch;
+  }
+
+  .coupon-redemptions__filters {
+    width: 100%;
+  }
+}
