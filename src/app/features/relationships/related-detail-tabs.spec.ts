@@ -33,4 +33,13 @@ describe('relatedDetailTabs', () => {
     for (const id of [null, undefined, -1, 0, 1.5])
       expect(relatedDetailTabs('tenant', id)).toEqual([]);
   });
+  /**
+   * Detail pages recompute descriptors on every parent reload; a fresh array
+   * would change the `[tab]` input identity and remount the open related list.
+   */
+  it('returns a referentially stable result per parent so reloads do not remount tabs', () => {
+    expect(relatedDetailTabs('brand', 9)).toBe(relatedDetailTabs('brand', 9));
+    expect(relatedDetailTabs('tenant', null)).toBe(relatedDetailTabs('vendor', undefined));
+    expect(relatedDetailTabs('brand', 9)).not.toBe(relatedDetailTabs('brand', 10));
+  });
 });

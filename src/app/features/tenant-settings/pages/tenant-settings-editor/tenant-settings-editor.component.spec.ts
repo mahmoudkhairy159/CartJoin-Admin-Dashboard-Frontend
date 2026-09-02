@@ -9,6 +9,10 @@ import { SessionStore } from '@core/auth/session.store';
 import { ApiError } from '@core/models/api-error.model';
 import { ToastService } from '@core/notifications/toast.service';
 import { TenantsApiService } from '@features/tenants/services/tenants-api.service';
+import {
+  provideGeoLookupStub,
+  provideCurrencyLookupStub,
+} from '../../../../../testing/reference-data.stub';
 import { provideTranslateStub } from '../../../../../testing/translate.stub';
 import { TenantSettingDetail } from '../../models/tenant-settings.model';
 import { TenantSettingsApiService } from '../../services/tenant-settings-api.service';
@@ -43,6 +47,8 @@ describe('TenantSettingsEditorComponent', () => {
         provideRouter([{ path: 'tenants/:id', children: [] }]),
         provideNoopAnimations(),
         provideTranslateStub(),
+        provideGeoLookupStub(),
+        provideCurrencyLookupStub(),
         { provide: TenantSettingsApiService, useValue: settingsApi },
         { provide: PermissionService, useValue: permissions },
         { provide: SessionStore, useValue: { admin: () => null } },

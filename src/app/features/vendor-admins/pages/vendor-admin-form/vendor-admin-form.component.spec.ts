@@ -10,6 +10,7 @@ import { VendorAdmin } from '@domain/models/vendor-admin.model';
 import { VendorRoleListItem } from '@domain/models/vendor-role.model';
 import { VendorRolesApiService } from '@features/vendor-roles/services/vendor-roles-api.service';
 import { VendorsApiService } from '@features/vendors/services/vendors-api.service';
+import { provideGeoLookupStub } from '../../../../../testing/reference-data.stub';
 import { provideTranslateStub } from '../../../../../testing/translate.stub';
 import { signInWith } from '../../../../../testing/session.stub';
 import { VendorAdminsApiService } from '../../services/vendor-admins-api.service';
@@ -42,6 +43,7 @@ describe('VendorAdminFormComponent', () => {
         provideRouter([{ path: 'vendor-admins', children: [] }]),
         provideNoopAnimations(),
         provideTranslateStub(),
+        provideGeoLookupStub(),
         { provide: VendorAdminsApiService, useValue: adminsApi },
         { provide: VendorRolesApiService, useValue: rolesApi },
         { provide: VendorsApiService, useValue: { listDropdown: () => of(undefined) } },

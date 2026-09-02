@@ -180,14 +180,9 @@
                 <div infoCardRow>
                   <dt class="fw-semibold">{{ 'admins.detail.fields.role' | translate }}</dt>
                   <dd class="gray-color">
-                    <app-entity-link type="role" [id]="currentAdmin.role.id">
-                      <a
-                        [attr.data-testid]="'admin-role-link-' + currentAdmin.role.id"
-                        [routerLink]="['/roles', currentAdmin.role.id]"
-                      >
-                        {{ currentAdmin.role.name }}
-                      </a>
-                    </app-entity-link>
+                    <app-entity-link type="role" [id]="currentAdmin.role.id">{{
+                      currentAdmin.role.name
+                    }}</app-entity-link>
                   </dd>
                 </div>
                 <div infoCardRow>

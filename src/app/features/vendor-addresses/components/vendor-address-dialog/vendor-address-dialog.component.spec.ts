@@ -6,6 +6,7 @@ import { of, throwError } from 'rxjs';
 import { ToastService } from '@core/notifications/toast.service';
 import { VendorAddressType } from '@domain/enums/vendor-address-type';
 import { VendorAddress } from '@domain/models/vendor-address.model';
+import { provideGeoLookupStub } from '../../../../../testing/reference-data.stub';
 import { provideTranslateStub } from '../../../../../testing/translate.stub';
 import { VendorAddressesApiService } from '../../services/vendor-addresses-api.service';
 import {
@@ -34,6 +35,7 @@ describe('VendorAddressDialogComponent', () => {
         providers: [
           provideNoopAnimations(),
           provideTranslateStub(),
+          provideGeoLookupStub(),
           { provide: VendorAddressesApiService, useValue: addressesApi },
           { provide: MatDialogRef, useValue: dialogRef },
           { provide: ToastService, useValue: toast },

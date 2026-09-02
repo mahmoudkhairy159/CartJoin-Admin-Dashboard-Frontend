@@ -191,12 +191,37 @@ const lists = {
   },
 } as const;
 
+const NO_TABS: readonly RelatedListTab[] = Object.freeze([]);
+
+/**
+ * Descriptors are pure in `(type, id)`, so they are memoized: a detail page
+ * recomputes them on every parent reload, and a fresh array would change the
+ * `[tab]` input identity, tearing down and refetching whichever related list
+ * is open. The cache is bounded because only the visited records are keyed.
+ */
+const tabCache = new Map<string, readonly RelatedListTab[]>();
+const TAB_CACHE_LIMIT = 16;
+
 /** Verified admin controller whitelists + model/filter relations. Existing bespoke tabs stay in their host. */
 export function relatedDetailTabs(
   type: EntityType,
   id: number | null | undefined,
 ): readonly RelatedListTab[] {
-  if (!id || !Number.isSafeInteger(id) || id < 1) return [];
+  if (!id || !Number.isSafeInteger(id) || id < 1) return NO_TABS;
+
+  const cacheKey = `${type}:${id}`;
+  const cached = tabCache.get(cacheKey);
+  if (cached) return cached;
+
+  const tabs = buildRelatedDetailTabs(type, id);
+  if (tabCache.size >= TAB_CACHE_LIMIT) {
+    tabCache.delete(tabCache.keys().next().value as string);
+  }
+  tabCache.set(cacheKey, tabs);
+  return tabs;
+}
+
+function buildRelatedDetailTabs(type: EntityType, id: number): readonly RelatedListTab[] {
   const tab = (
     key: keyof typeof lists,
     filter: string,
@@ -242,6 +267,6 @@ export function relatedDetailTabs(
     case 'coupon':
       return [tab('redemptions', '')];
     default:
-      return [];
+      return NO_TABS;
   }
 }

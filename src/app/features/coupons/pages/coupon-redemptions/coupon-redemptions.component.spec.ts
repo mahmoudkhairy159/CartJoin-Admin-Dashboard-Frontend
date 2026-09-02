@@ -7,6 +7,7 @@ import { of, throwError } from 'rxjs';
 import { CouponRedemptionStatus } from '@domain/enums/coupon-redemption-status';
 import { CouponType } from '@domain/enums/coupon-type';
 import { Coupon, CouponRedemption } from '@domain/models/coupon.model';
+import { RELATED_LIST_SCOPE } from '@shared/utils/related-list';
 import { provideTranslateStub } from '../../../../../testing/translate.stub';
 import { CouponsApiService } from '../../services/coupons-api.service';
 import { CouponRedemptionsComponent } from './coupon-redemptions.component';
@@ -19,7 +20,8 @@ describe('CouponRedemptionsComponent', () => {
   };
   let router: Router;
 
-  beforeEach(async () => {
+  /** `extraProviders` lets one test mount the component as an embedded tab. */
+  async function configure(extraProviders: unknown[] = []): Promise<void> {
     const queryParamMap = convertToParamMap({ page: '2', per_page: '10', status: 'pending' });
     api = {
       show: vi.fn(() => of(coupon())),
@@ -43,8 +45,13 @@ describe('CouponRedemptionsComponent', () => {
             snapshot: { paramMap: convertToParamMap({ id: '5' }), queryParamMap },
           },
         },
+        ...(extraProviders as []),
       ],
     }).compileComponents();
+  }
+
+  beforeEach(async () => {
+    await configure();
 
     fixture = TestBed.createComponent(CouponRedemptionsComponent);
     router = TestBed.inject(Router);
@@ -137,6 +144,27 @@ describe('CouponRedemptionsComponent', () => {
     await fixture.whenStable();
     expect((fixture.nativeElement as HTMLElement).textContent).toContain(
       'coupons.redemptions.error.title',
+    );
+  });
+
+  /**
+   * As the coupon detail page's Redemptions tab the coupon is already resolved
+   * and on screen, so the embedded copy must not re-request it or repeat the
+   * standalone chrome that links back to the page it is already on.
+   */
+  it('drops the duplicate coupon request and back-link when embedded as a related tab', async () => {
+    fixture.destroy();
+    TestBed.resetTestingModule();
+    await configure([{ provide: RELATED_LIST_SCOPE, useValue: {} }]);
+    fixture = TestBed.createComponent(CouponRedemptionsComponent);
+    fixture.detectChanges();
+    await fixture.whenStable();
+
+    expect(fixture.componentInstance.embedded).toBe(true);
+    expect(api.show).not.toHaveBeenCalled();
+    expect(api.listRedemptions).toHaveBeenCalled();
+    expect((fixture.nativeElement as HTMLElement).textContent).not.toContain(
+      'coupons.actions.backToCoupon',
     );
   });
 });

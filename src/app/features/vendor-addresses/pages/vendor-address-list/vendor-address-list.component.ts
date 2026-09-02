@@ -118,16 +118,7 @@ export class VendorAddressListComponent implements OnInit {
           vendor: this.vendorName() ?? `#${this.vendorId()}`,
         }),
   );
-  readonly isFiltered = computed(() => {
-    if (this.relatedScope) return this.list.isFiltered();
-    const query = this.list.query();
-    return Boolean(
-      query.search ||
-      query.type !== undefined ||
-      query.tenantId !== undefined ||
-      query.countryId !== undefined,
-    );
-  });
+  readonly isFiltered = computed(() => this.list.isFiltered());
   readonly typeLabels = translatedComputed(() => vendorAddressTypeLabels(this.i18n));
   readonly columns = translatedComputed(() => vendorAddressColumns(this.i18n));
   readonly filters = translatedComputed<readonly FilterDefinition[]>(() => [
@@ -153,9 +144,16 @@ export class VendorAddressListComponent implements OnInit {
   ]);
 
   ngOnInit(): void {
+    const vendorId = this.vendorId();
     this.list = new ListPageController<VendorAddress, VendorAddressFilters>(
       {
-        fixedFilters: this.relatedScope ?? undefined,
+        // A `vendorId` input is a parent scope exactly like a related-tab
+        // scope, so it rides the same immutable channel and `isFiltered` stops
+        // needing a hand-written copy of the filter list. `fetch` still reads
+        // the signal, so a parent id that changes while this list is mounted
+        // reaches the request.
+        fixedFilters:
+          vendorId === null ? (this.relatedScope ?? undefined) : { ...this.relatedScope, vendorId },
         filters: VENDOR_ADDRESS_FILTER_SPEC,
         fetch: (query) =>
           this.addressesApi.list({

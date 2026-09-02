@@ -30,18 +30,20 @@
         (queryChange)="applyFilters($event)"
       />
 
-      <div class="d-flex align-items-center">
-        <span class="coupon-redemptions__code badge text-bg-light" dir="ltr">
-          {{ couponCode() }}
-        </span>
-        <app-action-button
-          variant="secondary"
-          icon="ri-arrow-go-back-line"
-          [routerLink]="backToCoupon()"
-        >
-          {{ 'coupons.actions.backToCoupon' | translate }}
-        </app-action-button>
-      </div>
+      @if (!embedded) {
+        <div class="d-flex align-items-center">
+          <span class="coupon-redemptions__code badge text-bg-light" dir="ltr">
+            {{ couponCode() }}
+          </span>
+          <app-action-button
+            variant="secondary"
+            icon="ri-arrow-go-back-line"
+            [routerLink]="backToCoupon()"
+          >
+            {{ 'coupons.actions.backToCoupon' | translate }}
+          </app-action-button>
+        </div>
+      }
     </div>
 
     @if (status() === 'loading' && !page()) {
@@ -72,7 +74,7 @@
 
             <ng-template appDataTableCell="user_id" let-row>
               @if (row.user_id; as userId) {
-                <a [routerLink]="['/users', userId]" dir="ltr">#{{ userId }}</a>
+                <bdi dir="ltr">#{{ userId }}</bdi>
               } @else {
                 <bdi>{{ 'coupons.redemptions.noUser' | translate }}</bdi>
               }

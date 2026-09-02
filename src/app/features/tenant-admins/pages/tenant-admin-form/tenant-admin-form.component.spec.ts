@@ -11,6 +11,7 @@ import { TenantAdmin } from '@domain/models/tenant-admin.model';
 import { TenantRolesApiService } from '@features/tenant-roles/services/tenant-roles-api.service';
 import { TenantsApiService } from '@features/tenants/services/tenants-api.service';
 import { TENANT_ADMIN_AVATAR_MAX_BYTES, validateTenantAdminAvatar } from '@shared/validators/tenant.validators';
+import { provideGeoLookupStub } from '../../../../../testing/reference-data.stub';
 import { provideTranslateStub } from '../../../../../testing/translate.stub';
 import { TenantAdminsApiService } from '../../services/tenant-admins-api.service';
 import { toTenantAdminUpdatePayload } from './tenant-admin-form-payload';
@@ -30,7 +31,7 @@ describe('TenantAdminFormComponent', () => {
       imports: [TenantAdminFormComponent],
       providers: [
         provideRouter([{ path: 'tenant-admins', children: [] }]),
-        provideNoopAnimations(), provideTranslateStub(),
+        provideNoopAnimations(), provideTranslateStub(), provideGeoLookupStub(),
         { provide: TenantAdminsApiService, useValue: adminsApi },
         { provide: TenantRolesApiService, useValue: rolesApi },
         { provide: TenantsApiService, useValue: { listDropdown: () => of(undefined) } },

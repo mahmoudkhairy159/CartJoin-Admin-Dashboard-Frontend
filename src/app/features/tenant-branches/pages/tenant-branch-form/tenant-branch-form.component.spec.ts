@@ -7,6 +7,7 @@ import { BehaviorSubject, of, throwError } from 'rxjs';
 import { ApiError } from '@core/models/api-error.model';
 import { BranchAddressType } from '@domain/enums/branch-address-type';
 import { TenantsApiService } from '@features/tenants/services/tenants-api.service';
+import { provideGeoLookupStub } from '../../../../../testing/reference-data.stub';
 import { provideTranslateStub } from '../../../../../testing/translate.stub';
 import { TenantBranchesApiService } from '../../services/tenant-branches-api.service';
 import { TenantBranchFormComponent } from './tenant-branch-form.component';
@@ -54,6 +55,7 @@ describe('TenantBranchFormComponent', () => {
         provideRouter([{ path: 'tenant-branches', children: [] }]),
         provideNoopAnimations(),
         provideTranslateStub(),
+        provideGeoLookupStub(),
         { provide: TenantBranchesApiService, useValue: branchesApi },
         { provide: TenantsApiService, useValue: tenantsApi },
         {

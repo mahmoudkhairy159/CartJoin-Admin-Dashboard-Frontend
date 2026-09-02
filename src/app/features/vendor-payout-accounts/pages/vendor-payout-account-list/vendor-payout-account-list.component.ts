@@ -136,16 +136,7 @@ export class VendorPayoutAccountListComponent implements OnInit {
           vendor: this.vendorName() ?? `#${this.vendorId()}`,
         }),
   );
-  readonly isFiltered = computed(() => {
-    if (this.relatedScope) return this.list.isFiltered();
-    const query = this.list.query();
-    return (
-      Boolean(query.search) ||
-      query.provider !== undefined ||
-      query.isVerified !== undefined ||
-      query.tenantId !== undefined
-    );
-  });
+  readonly isFiltered = computed(() => this.list.isFiltered());
   /** Feeds the tenant filter with tenants approved for this fixed vendor only. */
   readonly tenantSource: EntitySelectSource = (query) =>
     this.vendorId() !== null
@@ -177,9 +168,16 @@ export class VendorPayoutAccountListComponent implements OnInit {
   ]);
 
   ngOnInit(): void {
+    const vendorId = this.vendorId();
     this.list = new ListPageController<VendorPayoutAccountListItem, VendorPayoutAccountFilters>(
       {
-        fixedFilters: this.relatedScope ?? undefined,
+        // A `vendorId` input is a parent scope exactly like a related-tab
+        // scope, so it rides the same immutable channel and `isFiltered` stops
+        // needing a hand-written copy of the filter list. `fetch` still reads
+        // the signal, so a parent id that changes while this list is mounted
+        // reaches the request.
+        fixedFilters:
+          vendorId === null ? (this.relatedScope ?? undefined) : { ...this.relatedScope, vendorId },
         filters: VENDOR_PAYOUT_ACCOUNT_FILTER_SPEC,
         fetch: (query) =>
           this.payoutApi.list({

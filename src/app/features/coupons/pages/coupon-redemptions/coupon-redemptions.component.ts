@@ -33,6 +33,7 @@ import { StatusChipComponent } from '@shared/components/status-chip/status-chip.
 import { formatBackendUtcDateTime } from '@shared/pipes/local-date-time.pipe';
 import { ListPageController } from '@shared/utils/list-page';
 import { PageStatus } from '@shared/utils/page-status';
+import { RELATED_LIST_SCOPE } from '@shared/utils/related-list';
 import { numericRouteId } from '@shared/utils/route-params';
 import { COUPON_PERMISSIONS } from '../../coupons.permissions';
 import {
@@ -70,6 +71,13 @@ import { CouponsApiService } from '../../services/coupons-api.service';
   styleUrl: './coupon-redemptions.component.scss',
 })
 export class CouponRedemptionsComponent implements OnInit {
+  /**
+   * Present only when the coupon detail page mounts this as its Redemptions
+   * tab. That host already resolved and rendered the coupon, so the embedded
+   * copy skips the duplicate `show` request and the standalone page chrome
+   * (coupon code badge, back-to-coupon button pointing at the current page).
+   */
+  readonly embedded = inject(RELATED_LIST_SCOPE, { optional: true }) !== null;
   private readonly api = inject(CouponsApiService);
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
@@ -96,27 +104,31 @@ export class CouponRedemptionsComponent implements OnInit {
       return;
     }
 
-    this.api
-      .show(id)
-      .pipe(takeUntilDestroyed(this.destroyRef))
-      .subscribe({
-        next: (coupon) => {
-          if (!coupon) {
-            this.couponStatus.set('not-found');
-            return;
-          }
-          this.couponCode.set(coupon.code);
-          this.couponStatus.set('ready');
-        },
-        error: (error: ApiError) => {
-          if (error.statusCode === 404) {
-            this.couponStatus.set('not-found');
-            return;
-          }
-          this.couponError.set(error.message || 'errors.generic');
-          this.couponStatus.set('error');
-        },
-      });
+    if (this.embedded) {
+      this.couponStatus.set('ready');
+    } else {
+      this.api
+        .show(id)
+        .pipe(takeUntilDestroyed(this.destroyRef))
+        .subscribe({
+          next: (coupon) => {
+            if (!coupon) {
+              this.couponStatus.set('not-found');
+              return;
+            }
+            this.couponCode.set(coupon.code);
+            this.couponStatus.set('ready');
+          },
+          error: (error: ApiError) => {
+            if (error.statusCode === 404) {
+              this.couponStatus.set('not-found');
+              return;
+            }
+            this.couponError.set(error.message || 'errors.generic');
+            this.couponStatus.set('error');
+          },
+        });
+    }
 
     this.list = new ListPageController<CouponRedemption, CouponRedemptionFilters>(
       {
