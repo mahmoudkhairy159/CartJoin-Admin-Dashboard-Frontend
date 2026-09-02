@@ -172,6 +172,17 @@ export class DataTableActionsDirective {}
     </ng-template>
   `,
   styles: `
+    /*
+     * Horizontal scroll container at EVERY width. Tagus only scoped this to
+     * its media queries (<1400px); on wide viewports a nowrap table with many
+     * columns overflowed the card and the page itself. Keeping it at all
+     * widths preserves Tagus's in-card scrolling behavior everywhere.
+     */
+    .tagus-mat-table {
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+    }
+
     table[mat-table] {
       width: 100%;
     }
