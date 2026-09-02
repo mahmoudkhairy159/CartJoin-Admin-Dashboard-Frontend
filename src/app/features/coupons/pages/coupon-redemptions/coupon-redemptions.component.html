@@ -75,13 +75,21 @@
             <ng-template appDataTableCell="user_id" let-row>
               @if (row.user_id; as userId) {
                 <bdi dir="ltr">#{{ userId }}</bdi>
+                @if (row.user?.name; as userName) {
+                  <div class="coupon-redemptions__sub"><bdi dir="auto">{{ userName }}</bdi></div>
+                }
               } @else {
                 <bdi>{{ 'coupons.redemptions.noUser' | translate }}</bdi>
               }
             </ng-template>
 
             <ng-template appDataTableCell="order_id" let-row>
-              @if (row.order_id; as orderId) {
+              @if (row.order; as order) {
+                <a [routerLink]="['/orders', order.id]" dir="ltr">{{ order.order_number ?? ('#' + order.id) }}</a>
+                @if (order.grand_total; as total) {
+                  <div class="coupon-redemptions__sub"><bdi dir="ltr">{{ total }}</bdi></div>
+                }
+              } @else if (row.order_id; as orderId) {
                 <bdi dir="ltr">#{{ orderId }}</bdi>
               } @else {
                 <bdi>{{ 'coupons.redemptions.noOrder' | translate }}</bdi>
@@ -94,6 +102,16 @@
 
             <ng-template appDataTableCell="status" let-row>
               <app-status-chip [value]="row.status" [labelMap]="statusLabels()" />
+            </ng-template>
+
+            <ng-template appDataTableCell="confirmed_at" let-row>
+              @if (row.confirmed_at; as confirmedAt) {
+                <bdi dir="ltr" [title]="confirmedAt | localDateTime">{{ formatConfirmedAt(row) }}</bdi>
+              } @else if (row.released_at; as releasedAt) {
+                <bdi dir="ltr" [title]="releasedAt | localDateTime">{{ formatReleasedAt(row) }}</bdi>
+              } @else {
+                <bdi>—</bdi>
+              }
             </ng-template>
           </app-data-table>
         } @else if (isFiltered()) {

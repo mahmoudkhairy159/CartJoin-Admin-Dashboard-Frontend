@@ -564,6 +564,16 @@ the async `ExportJobService`.
 
 ## Known Limitations and Open Questions
 
+> **2026-09-02 — RESOLVED in backend commit `460cf3b2` + the matching frontend changeset:**
+> `expired` is now whitelisted in `indexFilters()` (and has a list filter control);
+> `CouponResource` serializes the `tenant` object and `currency_id`/`currency`;
+> `redemptions_count` is populated on show (`showWithCount`) and `products_count`/
+> `categories_count` on both surfaces that load the relations; redemption rows now carry
+> `user`/`order` objects plus `confirmed_at`/`released_at`; `coupons.currency_id` exists
+> (nullable FK, backfilled from `tenant_settings.currency_id`) with validation on both requests
+> and a Currency column in the sync export. The items below are retained as the historical
+> contract record of the pre-fix API.
+
 - **`expired` is exportable but not filterable (Constraint 9).** `exportFilters()` whitelists it and
   `indexFilters()` does not (`CouponController.php:43-49` vs `:66-72`), so the export could produce
   a row set the operator cannot reproduce on screen. Frontend mitigates by never sending it;
@@ -637,3 +647,23 @@ Deviations / notes:
 - `used_count` is labeled "Used / global limit" and `redemptions_count` "Redemptions" — distinct
   labels per the plan; the show response carries no `redemptions_count`, so the detail page
   accepts it as optional navigation state and renders `—` otherwise.
+
+### 2026-09-02 update — backend gap closure (frontend side)
+
+Consumes the new fields from backend `460cf3b2`:
+
+- `coupon.model.ts` — `Coupon.tenant` / `Coupon.currency_id` / `Coupon.currency`;
+  `CouponRedemption.user` / `.order` / `.confirmed_at` / `.released_at`;
+  `currency_id` on the create payload.
+- List/detail tenant names prefer the row's own `tenant` object (client-side lookup retained
+  as fallback). Detail renders `redemptions_count` from show (router-state value now the
+  fallback) and the currency ISO code next to the value.
+- `coupon-filters.model.ts` + `coupon-list-view.ts` — `expired` filter (0|1) wired through the
+  URL pipeline; new `coupons.filters.expired*` keys.
+- Form — `currency_id` entity select (active currencies, hidden for percentage type),
+  sparse-PUT diffing against the loaded value, ISO-code suffix on the fixed value input
+  (`CurrencyLookupService.codes()` shareReplay map).
+- Redemptions — user column shows the name under the id link; order column links by
+  `order_number` with `grand_total` sub-line; new Confirmed/Released timestamp column
+  (falls back to `released_at` display for released rows).
+- `CouponSeeder` (backend) stamps the tenant's default currency on seeded coupons.

@@ -8,16 +8,17 @@ import { CouponType, CouponTypeValues } from '@domain/enums/coupon-type';
 
 /**
  * The scalar keys `CouponController::indexFilters()` whitelists: `search`
- * (base), `tenantId`, `type`, `isActive`, `active`, `firstOrderOnly`.
- * `valueRange`/`dateRange` are accepted by the backend but deliberately not
- * exposed (same shared-control decision as every earlier feature — the URL
- * pipeline carries scalars only). `expired` and `isStackable` are NOT
+ * (base), `tenantId`, `type`, `isActive`, `active`, `firstOrderOnly`,
+ * `expired`. `valueRange`/`dateRange` are accepted by the backend but
+ * deliberately not exposed (same shared-control decision as every earlier
+ * feature — the URL pipeline carries scalars only). `isStackable` is NOT
  * whitelisted for index and must never be sent.
  */
 export interface CouponFilters {
   tenantId: number;
   isActive: 0 | 1;
   active: 0 | 1;
+  expired: 0 | 1;
   firstOrderOnly: 0 | 1;
   type: CouponType;
   valueRange: readonly [string, string];
@@ -48,6 +49,7 @@ export const COUPON_FILTER_SPEC: FilterSpec<CouponFilters> = {
   tenantId: positiveIntegerQueryValue,
   isActive: zeroOrOneQueryValue,
   active: zeroOrOneQueryValue,
+  expired: zeroOrOneQueryValue,
   firstOrderOnly: zeroOrOneQueryValue,
   type: couponTypeQueryValue,
   valueRange: twoElementRangeQueryValue,

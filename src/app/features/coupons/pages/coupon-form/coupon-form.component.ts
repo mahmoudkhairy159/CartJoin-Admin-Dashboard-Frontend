@@ -29,6 +29,7 @@ import { ToastService } from '@core/notifications/toast.service';
 import { CouponType } from '@domain/enums/coupon-type';
 import { Coupon } from '@domain/models/coupon.model';
 import { CategoriesApiService } from '@features/categories/services/categories-api.service';
+import { CurrencyLookupService } from '@features/currencies/services/currency-lookup.service';
 import { ProductsApiService } from '@features/products/services/products-api.service';
 import { TenantsApiService } from '@features/tenants/services/tenants-api.service';
 import {
@@ -75,6 +76,7 @@ const DECIMAL_PATTERN = /^\d+(\.\d+)?$/;
 /** Snapshot of the loaded record the sparse update diffs against. */
 interface OriginalSnapshot {
   tenantId: number;
+  currencyId: number | null;
   code: string;
   type: CouponType;
   value: string;
@@ -128,6 +130,7 @@ export class CouponFormComponent implements CanLeaveWithUnsavedChanges {
   private readonly tenantsApi = inject(TenantsApiService);
   private readonly productsApi = inject(ProductsApiService);
   private readonly categoriesApi = inject(CategoriesApiService);
+  private readonly currencyLookup = inject(CurrencyLookupService);
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
   private readonly toast = inject(ToastService);
@@ -200,6 +203,7 @@ export class CouponFormComponent implements CanLeaveWithUnsavedChanges {
   readonly form = this.fb.group(
     {
       tenant_id: this.fb.control<number | null>(null, Validators.required),
+      currency_id: this.fb.control<number | null>(null),
       code: this.fb.control('', [
         Validators.required,
         Validators.maxLength(CODE_MAX_LENGTH),
@@ -291,11 +295,30 @@ export class CouponFormComponent implements CanLeaveWithUnsavedChanges {
   readonly isPercentage = () => this.form.controls.type.value === CouponType.PERCENTAGE;
   readonly isFreeShipping = () => this.form.controls.type.value === CouponType.FREE_SHIPPING;
 
+  /** Active-currency dropdown source for the fixed-value denomination. */
+  readonly currencySource = (query: { search?: string }) =>
+    this.currencyLookup.activeCurrencies({ search: query.search });
+
+  /** id → ISO code for the value suffix; a signal so the suffix renders once the list lands. */
+  readonly currencyCodes = signal<ReadonlyMap<number, string>>(new Map());
+
+  /** ISO code of the selected currency — the fixed-value input suffix. */
+  readonly currencyCode = () => {
+    const id = this.form.controls.currency_id.value;
+    return id === null ? null : (this.currencyCodes().get(id) ?? null);
+  };
+
   constructor() {
     this.route.paramMap.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((params) => {
       this.recordId.set(numericRouteId(params.get('id')));
       this.reload();
     });
+
+    // ISO-code map for the fixed-value suffix — one shared request.
+    this.currencyLookup
+      .codes()
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe((codes) => this.currencyCodes.set(codes));
 
     // A tenant change on an EXISTING coupon is a reassignment: it must be
     // confirmed and it resets the restriction picks (they are scoped to the
@@ -329,6 +352,7 @@ export class CouponFormComponent implements CanLeaveWithUnsavedChanges {
       const tenantId = Number(this.route.snapshot.queryParamMap.get('tenantId'));
       this.form.reset({
         tenant_id: Number.isInteger(tenantId) && tenantId > 0 ? tenantId : null,
+        currency_id: null,
         code: '',
         type: CouponType.PERCENTAGE,
         value: '',
@@ -607,6 +631,7 @@ export class CouponFormComponent implements CanLeaveWithUnsavedChanges {
 
     this.form.reset({
       tenant_id: record.tenant_id,
+      currency_id: record.currency_id ?? null,
       code: record.code,
       type: record.type,
       value: record.value,
@@ -635,6 +660,7 @@ export class CouponFormComponent implements CanLeaveWithUnsavedChanges {
 
     this.original = {
       tenantId: record.tenant_id,
+      currencyId: record.currency_id ?? null,
       code: record.code,
       type: record.type,
       value: record.value,

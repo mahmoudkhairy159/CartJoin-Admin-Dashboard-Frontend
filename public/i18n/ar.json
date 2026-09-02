@@ -4250,7 +4250,10 @@
       "valueRange": "نطاق القيمة",
       "dateRange": "نطاق تاريخ الإنشاء",
       "rangePlaceholder": "من، إلى",
-      "dateRangePlaceholder": "مثال: YYYY-MM-DD، YYYY-MM-DD"
+      "dateRangePlaceholder": "مثال: YYYY-MM-DD، YYYY-MM-DD",
+      "expired": "منتهي",
+      "expiredOnly": "المنتهية فقط",
+      "notExpired": "غير منتهية"
     },
     "sort": {
       "field": "الترتيب حسب",
@@ -4327,19 +4330,22 @@
         "endsAt": "ينتهي في",
         "endsAtTime": "وقت النهاية",
         "name": "الاسم",
-        "description": "الوصف"
+        "description": "الوصف",
+        "currency": "العملة"
       },
       "placeholders": {
         "tenant": "اختر متجرًا",
         "products": "ابحث عن منتجات…",
-        "categories": "ابحث عن تصنيفات…"
+        "categories": "ابحث عن تصنيفات…",
+        "currency": "اختر العملة"
       },
       "hints": {
         "code": "أحرف وأرقام وشرطات وشرطات سفلية؛ يُحوَّل تلقائيًا إلى أحرف كبيرة. فريد لكل متجر.",
         "valuePercentage": "نسبة مئوية بين 0 و100.",
         "valueFixed": "مبلغ خصم ثابت.",
         "usageLimitGlobal": "إجمالي مرات الاستخدام لكل العملاء. اتركه فارغًا بلا حد.",
-        "reassign": "لا يمكن تغيير المتجر المالك إلا عبر نقل صريح."
+        "reassign": "لا يمكن تغيير المتجر المالك إلا عبر نقل صريح.",
+        "currency": "فئة قيمة الخصم الثابت. اتركها فارغة لاستخدام عملة المتجر الافتراضية."
       },
       "errors": {
         "code": "استخدم الأحرف والأرقام والشرطات والشرطات السفلية فقط (64 كحد أقصى).",
@@ -4388,7 +4394,8 @@
         "user": "العميل",
         "order": "الطلب",
         "discountAmount": "الخصم",
-        "status": "الحالة"
+        "status": "الحالة",
+        "confirmedAt": "تأكيد / إلغاء"
       },
       "filters": {
         "searchHint": "يبحث في كود الكوبون واسمه.",

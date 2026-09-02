@@ -12,6 +12,7 @@ import {
 
 const baseForm = {
   tenant_id: 7,
+  currency_id: 41,
   code: ' save10 ',
   type: CouponType.PERCENTAGE,
   value: '10.00',
@@ -34,6 +35,7 @@ const baseForm = {
 
 const original = {
   tenantId: 7,
+  currencyId: 41,
   code: 'SAVE10',
   type: CouponType.PERCENTAGE,
   value: '10.00',
