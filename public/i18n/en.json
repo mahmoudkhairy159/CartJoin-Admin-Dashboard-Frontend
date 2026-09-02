@@ -172,7 +172,9 @@
     "featureFlags": "Feature flags",
     "banners": "Banners",
     "flashSales": "Flash sales",
-    "coupons": "Coupons"
+    "coupons": "Coupons",
+    "commerce": "Commerce",
+    "orders": "Orders"
   },
   "page": {
     "dashboard": {
@@ -4424,6 +4426,155 @@
       "deleting": "Deleting...",
       "success": "Coupon deleted.",
       "notFound": "This coupon no longer exists."
+    }
+  },
+  "orders": {
+    "title": "Orders",
+    "emptyValue": "—",
+    "status": {
+      "pending": "Pending",
+      "confirmed": "Confirmed",
+      "processing": "Processing",
+      "shipped": "Shipped",
+      "delivered": "Delivered",
+      "cancelled": "Cancelled",
+      "refundRequested": "Refund requested",
+      "refunded": "Refunded"
+    },
+    "paymentStatus": {
+      "pending": "Pending",
+      "awaitingConfirmation": "Awaiting confirmation",
+      "pendingApproval": "Pending approval",
+      "paid": "Paid",
+      "failed": "Failed",
+      "refunded": "Refunded",
+      "partialRefund": "Partially refunded"
+    },
+    "shippingStatus": {
+      "pending": "Pending",
+      "processing": "Processing",
+      "shipped": "Shipped",
+      "delivered": "Delivered",
+      "returned": "Returned"
+    },
+    "actors": {
+      "admin": "Platform admin",
+      "tenant_admin": "Tenant admin",
+      "vendor_admin": "Vendor admin",
+      "user": "Customer",
+      "unknown": "Unknown actor"
+    },
+    "columns": {
+      "orderNumber": "Order number",
+      "tenant": "Tenant",
+      "customer": "Customer",
+      "status": "Status",
+      "paymentStatus": "Payment",
+      "shippingStatus": "Shipping",
+      "items": "Units",
+      "grandTotal": "Total",
+      "currency": "Currency",
+      "placedAt": "Placed",
+      "createdAt": "Created",
+      "updatedAt": "Updated"
+    },
+    "actions": {
+      "view": "View",
+      "backToList": "Back to orders"
+    },
+    "filters": {
+      "searchHint": "Searches order numbers, coupon codes, customer name/email/phone and tenant name.",
+      "tenant": "Tenant",
+      "customer": "Customer",
+      "vendor": "Vendor",
+      "currency": "Currency",
+      "status": "Status",
+      "paymentStatus": "Payment status",
+      "shippingStatus": "Shipping status",
+      "amountRange": "Total range",
+      "dateRange": "Created date range",
+      "rangePlaceholder": "From, to",
+      "dateRangePlaceholder": "YYYY-MM-DD, YYYY-MM-DD"
+    },
+    "list": {
+      "title": "Orders",
+      "loading": "Loading orders…",
+      "allTenants": "All tenants",
+      "viewOrder": "View order {{number}}",
+      "error": {
+        "title": "Could not load orders"
+      },
+      "empty": {
+        "title": "No orders yet",
+        "description": "No order has been placed on any tenant yet."
+      },
+      "filteredEmpty": {
+        "title": "No matching orders",
+        "description": "No order matches the current filters.",
+        "action": "Clear filters"
+      }
+    },
+    "detail": {
+      "title": "Order",
+      "loading": "Loading order…",
+      "summary": "Order summary",
+      "totals": "Amounts",
+      "tender": "Payment tender",
+      "tenderHint": "Gift card, wallet and external payment must add up to the payable total.",
+      "units": "Units",
+      "customerEmail": "Customer email",
+      "customerPhone": "Customer phone",
+      "tabs": {
+        "items": "Items",
+        "addresses": "Addresses",
+        "timeline": "Status history",
+        "notes": "Notes"
+      },
+      "amounts": {
+        "subtotal": "Subtotal",
+        "discountTotal": "Discounts",
+        "couponDiscount": "Coupon discount",
+        "taxTotal": "Tax",
+        "shippingTotal": "Shipping",
+        "grandTotal": "Grand total",
+        "payableTotal": "Payable total",
+        "giftCardTotal": "Gift card",
+        "walletTotal": "Wallet",
+        "externalPaymentDue": "External payment due"
+      },
+      "addresses": {
+        "billing": "Billing address",
+        "shipping": "Shipping address",
+        "empty": "No address recorded for this order."
+      },
+      "timeline": {
+        "empty": "No status changes recorded for this order.",
+        "systemActor": "System"
+      },
+      "notFound": {
+        "title": "Order not found",
+        "description": "This order does not exist, or it has been removed."
+      },
+      "error": {
+        "title": "Could not load this order"
+      }
+    },
+    "items": {
+      "empty": "This order has no line items.",
+      "columns": {
+        "product": "Product",
+        "sku": "SKU",
+        "unitPrice": "Unit price",
+        "unitDiscount": "Discount",
+        "tax": "Tax",
+        "quantity": "Qty",
+        "lineTotal": "Line total"
+      }
+    },
+    "notes": {
+      "empty": "No notes on this order.",
+      "internal": "Internal",
+      "customerVisible": "Customer-visible"
     }
   },
   "relationships": {

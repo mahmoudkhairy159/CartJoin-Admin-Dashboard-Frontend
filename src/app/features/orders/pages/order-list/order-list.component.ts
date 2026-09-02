@@ -1,0 +1,203 @@
+import {
+  ChangeDetectionStrategy,
+  Component,
+  DestroyRef,
+  LOCALE_ID,
+  OnInit,
+  Signal,
+  computed,
+  inject,
+} from '@angular/core';
+import { MatButtonModule } from '@angular/material/button';
+import { MatMenuModule } from '@angular/material/menu';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
+import { TranslatePipe } from '@ngx-translate/core';
+
+import { I18nService } from '@core/i18n/i18n.service';
+import { translatedComputed } from '@core/i18n/translated-computed';
+import { Order } from '@domain/models/order.model';
+import { CurrenciesApiService } from '@features/currencies/services/currencies-api.service';
+import { TenantsApiService } from '@features/tenants/services/tenants-api.service';
+import { UsersApiService } from '@features/users/services/users-api.service';
+import { VendorsApiService } from '@features/vendors/services/vendors-api.service';
+import { ActionButtonComponent } from '@shared/components/action-button/action-button.component';
+import { DataTableCellDirective } from '@shared/components/data-table/data-table-cell.directive';
+import { DataTableComponent } from '@shared/components/data-table/data-table.component';
+import { EmptyStateComponent } from '@shared/components/empty-state/empty-state.component';
+import { EntityCardComponent } from '@shared/components/entity-card/entity-card.component';
+import { ErrorStateComponent } from '@shared/components/error-state/error-state.component';
+import {
+  FilterBarComponent,
+  FilterBarQuery,
+} from '@shared/components/filter-bar/filter-bar.component';
+import { LoadingBlockComponent } from '@shared/components/loading-block/loading-block.component';
+import { StatusChipComponent } from '@shared/components/status-chip/status-chip.component';
+import { ListPageController } from '@shared/utils/list-page';
+import { CurrencyLookup } from '@shared/utils/currency-lookup';
+import { RELATED_LIST_SCOPE } from '@shared/utils/related-list';
+import { TenantLookup } from '@shared/utils/tenant-lookup';
+import { ORDER_PERMISSIONS } from '../../orders.permissions';
+import {
+  ORDER_FILTER_SPEC,
+  ORDER_PAGE_SIZE,
+  OrderFilters,
+  OrderListQuery,
+} from '../../models/order-filters.model';
+import { OrdersApiService } from '../../services/orders-api.service';
+import {
+  orderColumns,
+  orderFilters,
+  orderItemCount,
+  orderPaymentStatusLabels,
+  orderPaymentStatusVariant,
+  orderShippingStatusLabels,
+  orderShippingStatusVariant,
+  orderStatusLabels,
+  orderStatusVariant,
+} from '../order-list-view';
+
+/**
+ * Cross-tenant order oversight. **Read-only by contract** — the admin route
+ * file exposes index + show only — so there is no create button, no row
+ * mutation menu and no export control.
+ *
+ * Two deliberate omissions versus the CRUD list blueprint, both forced by
+ * `Admin\OrderController::index` forwarding neither parameter:
+ * no sort controls, and a fixed 15-row page size.
+ *
+ * Doubles as the embedded related-list for tenant / customer / vendor /
+ * currency / coupon detail pages via `RELATED_LIST_SCOPE`.
+ */
+@Component({
+  selector: 'app-order-list',
+  standalone: true,
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  imports: [
+    RouterLink,
+    TranslatePipe,
+    MatButtonModule,
+    MatMenuModule,
+    ActionButtonComponent,
+    DataTableCellDirective,
+    DataTableComponent,
+    EmptyStateComponent,
+    EntityCardComponent,
+    ErrorStateComponent,
+    FilterBarComponent,
+    LoadingBlockComponent,
+    StatusChipComponent,
+  ],
+  templateUrl: './order-list.component.html',
+  styleUrl: './order-list.component.scss',
+})
+export class OrderListComponent implements OnInit {
+  readonly relatedScope = inject(RELATED_LIST_SCOPE, { optional: true });
+  private readonly api = inject(OrdersApiService);
+  private readonly tenantsApi = inject(TenantsApiService);
+  private readonly usersApi = inject(UsersApiService);
+  private readonly vendorsApi = inject(VendorsApiService);
+  private readonly currenciesApi = inject(CurrenciesApiService);
+  readonly tenantLookup = inject(TenantLookup);
+  readonly currencyLookup = inject(CurrencyLookup);
+  private readonly route = inject(ActivatedRoute);
+  private readonly router = inject(Router);
+  private readonly destroyRef = inject(DestroyRef);
+  private readonly i18n = inject(I18nService);
+  private readonly locale = inject(LOCALE_ID);
+
+  readonly permissionsMap = ORDER_PERMISSIONS;
+  readonly pageSizeOptions = [ORDER_PAGE_SIZE];
+
+  private list!: ListPageController<Order, OrderFilters>;
+
+  ngOnInit(): void {
+    this.list = new ListPageController<Order, OrderFilters>(
+      {
+        fixedFilters: this.relatedScope ?? undefined,
+        fetch: (query: OrderListQuery) => this.api.listRecords(query),
+        filters: ORDER_FILTER_SPEC,
+      },
+      { route: this.route, router: this.router, destroyRef: this.destroyRef },
+    );
+  }
+
+  get query() {
+    return this.list.query;
+  }
+  get status() {
+    return this.list.status;
+  }
+  get page() {
+    return this.list.page;
+  }
+  get errorMessage() {
+    return this.list.errorMessage;
+  }
+  get filterQuery(): Signal<FilterBarQuery> {
+    return this.list.filterQuery;
+  }
+  get isFiltered() {
+    return this.list.isFiltered;
+  }
+
+  readonly statusLabels = translatedComputed(() => orderStatusLabels(this.i18n));
+  readonly paymentStatusLabels = translatedComputed(() => orderPaymentStatusLabels(this.i18n));
+  readonly shippingStatusLabels = translatedComputed(() => orderShippingStatusLabels(this.i18n));
+  readonly columns = translatedComputed(() =>
+    orderColumns(this.i18n, this.locale, this.tenantLookup, this.currencyLookup),
+  );
+
+  /**
+   * Filter controls whose key is fixed by an embedding detail page are hidden:
+   * the parent scope is immutable, so offering a control that cannot change it
+   * would be a dead input.
+   */
+  readonly filterDefinitions = translatedComputed(() => {
+    const scoped = this.relatedScope ?? {};
+    return orderFilters(this.i18n, {
+      tenant: (query) => this.tenantsApi.listDropdown(query.search),
+      user: (query) => this.usersApi.listDropdown(query.search),
+      vendor: (query) => this.vendorsApi.listDropdown(query.search),
+      currency: (query) => this.currenciesApi.listDropdown(query.search),
+    }).filter((filter) => !(filter.key in scoped));
+  });
+
+  /** "All tenants" badge whenever no `tenantId` filter is set (plan §5.2). */
+  readonly isAllTenants = computed(() => this.query().tenantId === undefined);
+
+  tenantName(row: Order): string {
+    return this.tenantLookup.nameFor(row.tenant_id) ?? `#${row.tenant_id}`;
+  }
+
+  customerName(row: Order): string {
+    return row.user?.name ?? (row.user_id ? `#${row.user_id}` : this.i18n.instant('orders.emptyValue'));
+  }
+
+  itemCount(row: Order): number | string {
+    return orderItemCount(row) ?? this.i18n.instant('orders.emptyValue');
+  }
+
+  statusVariant = orderStatusVariant;
+  paymentStatusVariant = orderPaymentStatusVariant;
+  shippingStatusVariant = orderShippingStatusVariant;
+
+  applyFilters(query: FilterBarQuery): void {
+    this.list.applyFilters(query);
+  }
+
+  applyPage(event: { page: number; per_page: number }): void {
+    this.list.applyPage(event);
+  }
+
+  clearFilters(): void {
+    this.list.clearFilters();
+  }
+
+  retry(): void {
+    this.list.retry();
+  }
+
+  detailLink(row: Order): (string | number)[] {
+    return ['/orders', row.id];
+  }
+}

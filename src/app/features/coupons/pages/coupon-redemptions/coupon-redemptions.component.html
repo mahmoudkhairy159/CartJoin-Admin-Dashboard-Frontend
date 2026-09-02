@@ -85,12 +85,16 @@
 
             <ng-template appDataTableCell="order_id" let-row>
               @if (row.order; as order) {
-                <a [routerLink]="['/orders', order.id]" dir="ltr">{{ order.order_number ?? ('#' + order.id) }}</a>
+                <app-entity-link type="order" [id]="order.id">
+                  <bdi dir="ltr">{{ order.order_number ?? ('#' + order.id) }}</bdi>
+                </app-entity-link>
                 @if (order.grand_total; as total) {
                   <div class="coupon-redemptions__sub"><bdi dir="ltr">{{ total }}</bdi></div>
                 }
               } @else if (row.order_id; as orderId) {
-                <bdi dir="ltr">#{{ orderId }}</bdi>
+                <app-entity-link type="order" [id]="orderId">
+                  <bdi dir="ltr">#{{ orderId }}</bdi>
+                </app-entity-link>
               } @else {
                 <bdi>{{ 'coupons.redemptions.noOrder' | translate }}</bdi>
               }

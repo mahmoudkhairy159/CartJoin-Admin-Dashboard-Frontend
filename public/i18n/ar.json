@@ -172,7 +172,9 @@
     "featureFlags": "مفاتيح الميزات",
     "banners": "البنرات",
     "flashSales": "العروض الخاطفة",
-    "coupons": "الكوبونات"
+    "coupons": "الكوبونات",
+    "commerce": "المبيعات",
+    "orders": "الطلبات"
   },
   "page": {
     "dashboard": {
@@ -4424,6 +4426,155 @@
       "deleting": "جارٍ الحذف...",
       "success": "تم حذف الكوبون.",
       "notFound": "هذا الكوبون لم يعد موجودًا."
+    }
+  },
+  "orders": {
+    "title": "الطلبات",
+    "emptyValue": "—",
+    "status": {
+      "pending": "قيد الانتظار",
+      "confirmed": "مؤكّد",
+      "processing": "قيد التجهيز",
+      "shipped": "تم الشحن",
+      "delivered": "تم التسليم",
+      "cancelled": "ملغي",
+      "refundRequested": "طلب استرداد",
+      "refunded": "مسترد"
+    },
+    "paymentStatus": {
+      "pending": "قيد الانتظار",
+      "awaitingConfirmation": "بانتظار التأكيد",
+      "pendingApproval": "بانتظار الموافقة",
+      "paid": "مدفوع",
+      "failed": "فاشل",
+      "refunded": "مسترد",
+      "partialRefund": "استرداد جزئي"
+    },
+    "shippingStatus": {
+      "pending": "قيد الانتظار",
+      "processing": "قيد التجهيز",
+      "shipped": "تم الشحن",
+      "delivered": "تم التسليم",
+      "returned": "مرتجع"
+    },
+    "actors": {
+      "admin": "مشرف المنصة",
+      "tenant_admin": "مشرف المستأجر",
+      "vendor_admin": "مشرف البائع",
+      "user": "العميل",
+      "unknown": "جهة غير معروفة"
+    },
+    "columns": {
+      "orderNumber": "رقم الطلب",
+      "tenant": "المستأجر",
+      "customer": "العميل",
+      "status": "الحالة",
+      "paymentStatus": "الدفع",
+      "shippingStatus": "الشحن",
+      "items": "الوحدات",
+      "grandTotal": "الإجمالي",
+      "currency": "العملة",
+      "placedAt": "تاريخ الطلب",
+      "createdAt": "تاريخ الإنشاء",
+      "updatedAt": "آخر تحديث"
+    },
+    "actions": {
+      "view": "عرض",
+      "backToList": "العودة إلى الطلبات"
+    },
+    "filters": {
+      "searchHint": "يبحث في أرقام الطلبات وأكواد الكوبونات وبيانات العميل واسم المستأجر.",
+      "tenant": "المستأجر",
+      "customer": "العميل",
+      "vendor": "البائع",
+      "currency": "العملة",
+      "status": "حالة الطلب",
+      "paymentStatus": "حالة الدفع",
+      "shippingStatus": "حالة الشحن",
+      "amountRange": "نطاق الإجمالي",
+      "dateRange": "نطاق تاريخ الإنشاء",
+      "rangePlaceholder": "من، إلى",
+      "dateRangePlaceholder": "مثال: YYYY-MM-DD، YYYY-MM-DD"
+    },
+    "list": {
+      "title": "الطلبات",
+      "loading": "جارٍ تحميل الطلبات…",
+      "allTenants": "كل المستأجرين",
+      "viewOrder": "عرض الطلب {{number}}",
+      "error": {
+        "title": "تعذر تحميل الطلبات"
+      },
+      "empty": {
+        "title": "لا توجد طلبات",
+        "description": "لم يتم إنشاء أي طلب لدى أي مستأجر بعد."
+      },
+      "filteredEmpty": {
+        "title": "لا توجد طلبات مطابقة",
+        "description": "لا يوجد طلب يطابق عوامل التصفية الحالية.",
+        "action": "مسح الفلاتر"
+      }
+    },
+    "detail": {
+      "title": "الطلب",
+      "loading": "جارٍ تحميل الطلب…",
+      "summary": "ملخص الطلب",
+      "totals": "المبالغ",
+      "tender": "وسائل الدفع",
+      "tenderHint": "يجب أن يساوي مجموع بطاقة الهدايا والمحفظة والدفع الخارجي المبلغ المستحق.",
+      "units": "الوحدات",
+      "customerEmail": "بريد العميل",
+      "customerPhone": "هاتف العميل",
+      "tabs": {
+        "items": "الأصناف",
+        "addresses": "العناوين",
+        "timeline": "سجل الحالات",
+        "notes": "الملاحظات"
+      },
+      "amounts": {
+        "subtotal": "المجموع الفرعي",
+        "discountTotal": "الخصومات",
+        "couponDiscount": "خصم الكوبون",
+        "taxTotal": "الضريبة",
+        "shippingTotal": "الشحن",
+        "grandTotal": "الإجمالي الكلي",
+        "payableTotal": "المبلغ المستحق",
+        "giftCardTotal": "بطاقة الهدايا",
+        "walletTotal": "المحفظة",
+        "externalPaymentDue": "الدفع الخارجي المستحق"
+      },
+      "addresses": {
+        "billing": "عنوان الفوترة",
+        "shipping": "عنوان الشحن",
+        "empty": "لا يوجد عنوان مسجل لهذا الطلب."
+      },
+      "timeline": {
+        "empty": "لا توجد تغييرات حالة مسجلة لهذا الطلب.",
+        "systemActor": "النظام"
+      },
+      "notFound": {
+        "title": "الطلب غير موجود",
+        "description": "هذا الطلب غير موجود أو تمت إزالته."
+      },
+      "error": {
+        "title": "تعذر تحميل هذا الطلب"
+      }
+    },
+    "items": {
+      "empty": "لا توجد أصناف في هذا الطلب.",
+      "columns": {
+        "product": "المنتج",
+        "sku": "رمز المخزون",
+        "unitPrice": "سعر الوحدة",
+        "unitDiscount": "الخصم",
+        "tax": "الضريبة",
+        "quantity": "الكمية",
+        "lineTotal": "إجمالي السطر"
+      }
+    },
+    "notes": {
+      "empty": "لا توجد ملاحظات على هذا الطلب.",
+      "internal": "داخلية",
+      "customerVisible": "مرئية للعميل"
     }
   },
   "relationships": {

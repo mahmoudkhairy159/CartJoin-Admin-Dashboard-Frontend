@@ -1,5 +1,11 @@
 # Orders — Commerce oversight
 
+> **Status: implemented.** Rev 1 of this file was written from backend source *before* the screens
+> existed. Rev 2 keeps that contract analysis intact and adds [Implementation](#implementation),
+> which records what was actually built and where rev 1 was wrong. One rev-1 claim did not survive
+> verification: it cited a `…_create_order_status_history_table.php` migration that **does not
+> exist** — see [Constraint 13](#verified-contract-constraints) and **ORDER-OPEN-1**.
+
 ## Scope
 
 Platform-admin **read-only cross-tenant oversight** of customer orders: a list of every order in
@@ -38,6 +44,85 @@ Source: `Modules/Order/routes/admin-api.php`,
 Cross-checked against `documentation/postman/Admin APIs.postman_collection.json`
 (folder "Orders (cross-tenant oversight)", 2 requests) and `documentation/modules/order.md:345-350`
 — both agree with the code.
+
+## Implementation
+
+### Files
+
+| Concern | File |
+| --- | --- |
+| Read-only models (no create/update payloads exist) | `src/app/domain/models/order.model.ts` |
+| Permission allowlist (one key) | `src/app/features/orders/orders.permissions.ts` |
+| Routes — list + detail only | `src/app/features/orders/orders.routes.ts` |
+| Filter spec, page-size and sortable-column constants | `src/app/features/orders/models/order-filters.model.ts` |
+| Query-param builder | `src/app/features/orders/services/order-query.util.ts` |
+| API service | `src/app/features/orders/services/orders-api.service.ts` |
+| Columns, filter definitions, chip label maps + variants | `src/app/features/orders/pages/order-list-view.ts` |
+| Polymorphic actor FQCN → entity type / label key | `src/app/features/orders/pages/order-actors.ts` |
+| List screen | `src/app/features/orders/pages/order-list/` |
+| Detail screen | `src/app/features/orders/pages/order-detail/` |
+| Shared: `currency_id` → name projection (new) | `src/app/shared/utils/currency-lookup.ts` |
+
+Wired into `app.routes.ts` (`/orders`), `layout/navigation/nav.config.ts` (new **Commerce** group),
+`shared/utils/entity-destinations.ts` (`order` destination) and
+`features/relationships/related-detail-tabs.ts` (the `orders` related list).
+
+### Decisions taken during implementation
+
+1. **`createCrudRoutes` is not used.** It emits `new` and `:id/edit` and requires `create`/`update`
+   permission keys; Orders has neither. `orders.routes.ts` declares the two routes by hand, with no
+   `unsavedChangesGuard` anywhere in the feature.
+2. **Status labels come from the frontend dictionary, not `*_label`.** Constraint 7 establishes that
+   the server labels *are* localized and permits rendering them. They are not rendered anyway, for
+   three reasons: the app-wide rule is that generated enums own their copy; switching language would
+   otherwise require a refetch to relabel a rendered row; and `from_status`/`to_status` in the
+   timeline carry no label companion, so a dictionary is needed regardless — one source beats two.
+   Chip **colour** is driven off the raw enum value exactly as Constraint 7 recommends, via
+   `orderStatusVariant` / `orderPaymentStatusVariant` / `orderShippingStatusVariant`
+   (`status-chip` derives polarity from `0 | 1`, which never matches a string-backed enum, so every
+   lifecycle chip would otherwise render neutral).
+3. **`per_page` and sort params are never put on the wire** (Constraint 2), not merely hidden from
+   the UI. `orderListParams()` omits all three. The pager is given a single-option
+   `pageSizeOptions=[15]`, which Material renders as static text rather than a select, so the fixed
+   size is stated honestly instead of being silently ignored.
+4. **404 *and* 500 both render the not-found state** on the detail screen (Constraint 8), with a
+   comment at the branch pointing back here so the 500 arm can be removed once **ORDER-OPEN-2** is
+   fixed.
+5. **Actor class names are reduced to a basename before mapping** (`order-actors.ts`). The shared
+   `auditEntityType()` helper handles the `Str::snake(class_basename())` aliases that *Resource*-
+   serialized actors carry; these are unresourced and carry FQCNs, so they need their own mapper.
+   It normalises `Modules\Admin\App\Models\Admin`, `Admin` and `admin` to one key, which also makes
+   it correct if the backend later enforces a morph map. An unrecognised kind renders
+   "Unknown actor #12", never the class name.
+6. **The "All tenants" badge is on the list only.** Rev 1 asked for it on both screens; on a single
+   order — which belongs to exactly one tenant, named right there in the summary — the badge would
+   assert something false. This matches every other detail screen in the app.
+7. **`couponId` is a scope-only filter** (**ORDER-OPEN-8**): declared in `ORDER_FILTER_SPEC` so a
+   coupon detail page can pin it through `RELATED_LIST_SCOPE`, but absent from `orderFilters()`
+   because no `/coupons/list-dropdown` exists to back a picker.
+8. **`CurrencyLookup` is new shared infrastructure**, mirroring `TenantLookup`: one cached
+   `GET /currencies/list-dropdown` per session, resolving `currency_id` on both the list column and
+   the detail fact. A cross-tenant list of bare money strings is ambiguous without it. It returns
+   `undefined` for a blank name as well as a miss, so the fallback is always `#id`, never an empty
+   cell.
+
+### Relationship navigation
+
+`relatedDetailTabs()` gains an **Orders** tab on five parents, each backed by a verified
+`OrderFilter` method: Tenant (`tenantId`), Customer (`userId`), Vendor (`vendorId` — approximate,
+see **ORDER-OPEN-7**), Currency (`currencyId`) and Coupon (`couponId`). Each tab reuses
+`OrderListComponent` unchanged; the component hides whichever filter control the parent scope pins.
+
+`order` is registered in `ENTITY_DESTINATIONS`, so every order reference across the app links to
+`/orders/:id` behind `orders.show`. The coupon-redemptions table's previously hard-coded
+`[routerLink]="['/orders', id]"` — written against a route that did not yet exist — is now an
+`<app-entity-link type="order">` and is therefore permission-gated.
+
+### Not built (and why)
+
+No form, no confirm dialog, no export button, no import, no toggle, no row action menu, no
+`unsavedChangesGuard`, no `ConfirmDialog`, no presigned upload. Every one of those would need an
+endpoint that the nine-line route file does not declare.
 
 ## Endpoints
 
@@ -337,9 +422,14 @@ model. From the migrations and models the shapes are:
   "created_at": "…", "updated_at": "…" }
 ```
 
-Sources: `…_create_order_status_history_table.php:11-32`,
-`…_create_order_notes_table.php:50-68`, `Modules/Order/App/Models/OrderStatusHistory.php:24-41`,
+Sources: `…_create_order_notes_table.php:50-68`,
+`Modules/Order/App/Models/OrderStatusHistory.php:24-41`,
 `Modules/Order/App/Models/OrderNote.php:86-98`.
+
+> **Correction (rev 2).** Rev 1 cited `…_create_order_status_history_table.php:11-32` here. **That
+> file does not exist** — see Constraint 13. The `status_history[]` shape above is derived from
+> `OrderStatusHistory::$fillable` + `$casts` and the `UPDATED_AT = null` declaration alone, so treat
+> it as the model's intent rather than a verified schema.
 
 Practical notes for the timeline component:
 - `from_status` / `to_status` are **plain strings**, not enum-cast, and carry **no `*_label`
@@ -477,6 +567,19 @@ enum all return `200` with a possibly-empty result set rather than a 422 (Constr
     re-checks via the group-level `permission:orders.show` middleware
     (`admin-api.php:6`); a hidden nav item is not access control
     (`frontend-implementation-plan.md:377-379`).
+13. **No migration creates the `order_status_history` table — and it is eager-loaded on BOTH
+    endpoints.** `Modules/Order/Database/migrations/` contains exactly four files: `orders`,
+    `order_items`, `order_addresses`, `order_notes`. A repository-wide search for the literal
+    `order_status_history` across every `.php` file matches only
+    `Modules/Order/App/Models/OrderStatusHistory.php` (its `$table` declaration) and
+    `Modules/OrderReturn/App/Services/ReturnPolicyService.php`. There is no
+    `Schema::create('order_status_history', …)` anywhere, in the module or in the central
+    `database/migrations/`. Because `Admin\OrderController` passes `'statusHistory'` to the
+    eager-load set on **`index` as well as `show`**, a freshly migrated database fails at the SQL
+    layer on *both* endpoints, not just the timeline. The frontend cannot compensate: the timeline
+    tolerates `status_history: []` and an absent key, but a missing table is a 500 on the whole
+    request. **Add the migration.** Flagged as **ORDER-OPEN-1**; this is the one item that blocks
+    end-to-end verification of the feature.
 
 ## Error Handling
 

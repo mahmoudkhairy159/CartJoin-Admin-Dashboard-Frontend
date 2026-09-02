@@ -20,6 +20,7 @@ import {
   COUNTRY_PERMISSIONS,
   STATE_PERMISSIONS,
 } from '@features/geo/geo.permissions';
+import { ORDER_PERMISSIONS } from '@features/orders/orders.permissions';
 import { PLATFORM_SETTINGS_PERMISSIONS } from '@features/platform-settings/platform-settings.permissions';
 import { ROLE_PERMISSIONS } from '@features/roles/roles.permissions';
 import { TAX_PERMISSIONS } from '@features/taxes/taxes.permissions';
@@ -150,6 +151,22 @@ export const NAV_ITEMS: readonly NavItem[] = [
         icon: 'ri-flashlight-line',
         route: '/flash-sales',
         permission: FLASH_SALE_PERMISSIONS.show,
+      },
+    ],
+  },
+  {
+    // Commerce oversight: read-only cross-tenant views of transactional data.
+    // Orders is the first; Payments, Refunds, Returns and Shipments join it as
+    // their phases land.
+    label: 'nav.commerce',
+    icon: 'ri-shopping-cart-2-line',
+    section: MAIN_SECTION,
+    children: [
+      {
+        label: 'nav.orders',
+        icon: 'ri-file-list-3-line',
+        route: '/orders',
+        permission: ORDER_PERMISSIONS.show,
       },
     ],
   },

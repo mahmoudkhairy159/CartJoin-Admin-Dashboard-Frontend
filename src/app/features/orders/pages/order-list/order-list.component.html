@@ -1,0 +1,133 @@
+<app-entity-card [title]="'orders.list.title' | translate" [count]="page()?.pagination.total ?? null">
+  <div entityCardActions class="d-flex align-items-center order-list__toolbar">
+    <app-filter-bar
+      class="order-list__filters"
+      [searchLabel]="'nav.searchPlaceholder' | translate"
+      [searchHint]="'orders.filters.searchHint' | translate"
+      [clearLabel]="'filters.clearAll' | translate"
+      [filters]="filterDefinitions()"
+      [initialQuery]="filterQuery()"
+      (queryChange)="applyFilters($event)"
+    />
+
+    @if (isAllTenants()) {
+      <span class="order-list__all-tenants badge text-bg-light" data-testid="orders-all-tenants">
+        <i class="ri-global-line" aria-hidden="true"></i>
+        {{ 'orders.list.allTenants' | translate }}
+      </span>
+    }
+  </div>
+
+  @if (status() === 'loading' && !page()) {
+    <app-loading-block [label]="'orders.list.loading' | translate" />
+  } @else if (status() === 'error' && !page()) {
+    <app-error-state
+      [title]="'orders.list.error.title' | translate"
+      [message]="errorMessage() | translate"
+      [retryLabel]="'actions.retry' | translate"
+      (retry)="retry()"
+    />
+  } @else if (page(); as orderPage) {
+    <div
+      class="order-list__body"
+      [class.is-refreshing]="status() === 'loading'"
+      [attr.aria-busy]="status() === 'loading' ? 'true' : null"
+    >
+      @if (orderPage.items.length > 0) {
+        <app-data-table
+          [columns]="columns()"
+          [data]="orderPage"
+          [tableLabel]="'orders.list.title' | translate"
+          [pageSizeOptions]="pageSizeOptions"
+          (pageChange)="applyPage($event)"
+        >
+          <ng-template appDataTableCell="order_number" let-row>
+            <a [routerLink]="detailLink(row)" class="order-list__number" dir="ltr">
+              {{ row.order_number }}
+            </a>
+          </ng-template>
+
+          <ng-template appDataTableCell="tenant_name" let-row>
+            <bdi dir="auto">{{ tenantName(row) }}</bdi>
+          </ng-template>
+
+          <ng-template appDataTableCell="customer" let-row>
+            <bdi dir="auto">{{ customerName(row) }}</bdi>
+          </ng-template>
+
+          <ng-template appDataTableCell="status" let-row>
+            @if (row.status) {
+              <app-status-chip
+                [value]="row.status"
+                [labelMap]="statusLabels()"
+                [variant]="statusVariant(row.status)"
+              />
+            } @else {
+              <bdi dir="ltr">{{ 'orders.emptyValue' | translate }}</bdi>
+            }
+          </ng-template>
+
+          <ng-template appDataTableCell="payment_status" let-row>
+            @if (row.payment_status) {
+              <app-status-chip
+                [value]="row.payment_status"
+                [labelMap]="paymentStatusLabels()"
+                [variant]="paymentStatusVariant(row.payment_status)"
+              />
+            } @else {
+              <bdi dir="ltr">{{ 'orders.emptyValue' | translate }}</bdi>
+            }
+          </ng-template>
+
+          <ng-template appDataTableCell="shipping_status" let-row>
+            @if (row.shipping_status) {
+              <app-status-chip
+                [value]="row.shipping_status"
+                [labelMap]="shippingStatusLabels()"
+                [variant]="shippingStatusVariant(row.shipping_status)"
+              />
+            } @else {
+              <bdi dir="ltr">{{ 'orders.emptyValue' | translate }}</bdi>
+            }
+          </ng-template>
+
+          <ng-template appDataTableCell="items" let-row>
+            <bdi dir="ltr">{{ itemCount(row) }}</bdi>
+          </ng-template>
+
+          <!-- DECIMAL string, rendered verbatim — never parsed to a number. -->
+          <ng-template appDataTableCell="grand_total" let-row>
+            <bdi dir="ltr" class="order-list__total">{{ row.grand_total }}</bdi>
+          </ng-template>
+
+          <ng-template appDataTableCell="actions" let-row>
+            <span class="order-list__actions d-inline-flex align-items-center">
+              <app-action-button
+                variant="secondary"
+                icon="ri-eye-line"
+                [routerLink]="detailLink(row)"
+                [ariaLabel]="'orders.list.viewOrder' | translate: { number: row.order_number }"
+              >
+                {{ 'orders.actions.view' | translate }}
+              </app-action-button>
+            </span>
+          </ng-template>
+        </app-data-table>
+      } @else if (isFiltered()) {
+        <app-empty-state
+          icon="ri-filter-off-line"
+          [title]="'orders.list.filteredEmpty.title' | translate"
+          [description]="'orders.list.filteredEmpty.description' | translate"
+          [actionLabel]="'orders.list.filteredEmpty.action' | translate"
+          (action)="clearFilters()"
+        />
+      } @else {
+        <app-empty-state
+          icon="ri-shopping-cart-2-line"
+          [title]="'orders.list.empty.title' | translate"
+          [description]="'orders.list.empty.description' | translate"
+        />
+      }
+    </div>
+  }
+</app-entity-card>

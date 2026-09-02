@@ -1,0 +1,208 @@
+import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { provideNoopAnimations } from '@angular/platform-browser/animations';
+import { ActivatedRoute, Router, convertToParamMap, provideRouter } from '@angular/router';
+import { of } from 'rxjs';
+
+import { OrderStatus } from '@domain/enums/order-status';
+import { OrderPaymentStatus } from '@domain/enums/order-payment-status';
+import { ShippingStatus } from '@domain/enums/shipping-status';
+import { Order } from '@domain/models/order.model';
+import { CurrenciesApiService } from '@features/currencies/services/currencies-api.service';
+import { TenantsApiService } from '@features/tenants/services/tenants-api.service';
+import { UsersApiService } from '@features/users/services/users-api.service';
+import { VendorsApiService } from '@features/vendors/services/vendors-api.service';
+import { RELATED_LIST_SCOPE } from '@shared/utils/related-list';
+import { provideTranslateStub } from '../../../../../testing/translate.stub';
+import { OrdersApiService } from '../../services/orders-api.service';
+import { OrderListComponent } from './order-list.component';
+
+describe('OrderListComponent', () => {
+  let fixture: ComponentFixture<OrderListComponent>;
+  let api: { listRecords: ReturnType<typeof vi.fn> };
+  let router: Router;
+
+  function configure(providers: unknown[] = []) {
+    const queryParamMap = convertToParamMap({ page: '1' });
+    api = { listRecords: vi.fn(() => of(page([orderRow()]))) };
+
+    return TestBed.configureTestingModule({
+      imports: [OrderListComponent],
+      providers: [
+        provideRouter([]),
+        provideNoopAnimations(),
+        provideTranslateStub(),
+        { provide: OrdersApiService, useValue: api },
+        {
+          provide: TenantsApiService,
+          useValue: { listDropdown: () => of(page([{ id: 4, name: 'Acme' }])) },
+        },
+        { provide: UsersApiService, useValue: { listDropdown: () => of(page([])) } },
+        { provide: VendorsApiService, useValue: { listDropdown: () => of(page([])) } },
+        {
+          provide: CurrenciesApiService,
+          useValue: { listDropdown: () => of(page([{ id: 1, name: 'US Dollar' }])) },
+        },
+        {
+          provide: ActivatedRoute,
+          useValue: {
+            queryParamMap: of(queryParamMap),
+            queryParams: of({}),
+            snapshot: { queryParamMap },
+          },
+        },
+        ...(providers as never[]),
+      ],
+    }).compileComponents();
+  }
+
+  beforeEach(async () => {
+    await configure();
+    fixture = TestBed.createComponent(OrderListComponent);
+    router = TestBed.inject(Router);
+    fixture.detectChanges();
+  });
+
+  it('round-trips the URL query through the list request', async () => {
+    await fixture.whenStable();
+    expect(api.listRecords).toHaveBeenCalled();
+    expect(api.listRecords.mock.calls[0]![0].page).toBe(1);
+  });
+
+  /** Constraint 2 — page size is fixed at 15 and nothing is sortable. */
+  it('offers only the server-honoured page size and declares no sortable columns', () => {
+    expect(fixture.componentInstance.pageSizeOptions).toEqual([15]);
+    expect('sortState' in fixture.componentInstance).toBe(false);
+    expect('applySort' in fixture.componentInstance).toBe(false);
+  });
+
+  /** Read-only surface: no create route, no mutation, so no CTA anywhere. */
+  it('renders no create control', () => {
+    const host = fixture.nativeElement as HTMLElement;
+    expect(host.querySelector('[data-testid="create-order"]')).toBeNull();
+    expect(host.textContent).not.toContain('orders.actions.create');
+  });
+
+  it('resolves the owning tenant name from the cached lookup', () => {
+    expect((fixture.nativeElement as HTMLElement).textContent).toContain('Acme');
+  });
+
+  it('falls back to the raw tenant id when the lookup misses', () => {
+    expect(fixture.componentInstance.tenantName({ tenant_id: 999 } as Order)).toBe('#999');
+  });
+
+  it('shows the all-tenants badge only when tenantId is absent', () => {
+    const host = fixture.nativeElement as HTMLElement;
+    expect(host.querySelector('[data-testid="orders-all-tenants"]')).not.toBeNull();
+    expect(fixture.componentInstance.isAllTenants()).toBe(true);
+  });
+
+  it('round-trips a status filter through the URL', () => {
+    const navigate = vi.spyOn(router, 'navigate').mockResolvedValue(true);
+    fixture.componentInstance.applyFilters({ status: OrderStatus.CONFIRMED });
+
+    expect(navigate).toHaveBeenCalledWith([], {
+      relativeTo: TestBed.inject(ActivatedRoute),
+      queryParams: expect.objectContaining({ status: OrderStatus.CONFIRMED, page: 1 }),
+      queryParamsHandling: 'merge',
+      replaceUrl: true,
+    });
+  });
+
+  it('sums item quantities for the units column', () => {
+    expect(fixture.componentInstance.itemCount(orderRow())).toBe(4);
+  });
+
+  describe('embedded in a parent detail page', () => {
+    beforeEach(async () => {
+      TestBed.resetTestingModule();
+      await configure([{ provide: RELATED_LIST_SCOPE, useValue: { tenantId: 4 } }]);
+      fixture = TestBed.createComponent(OrderListComponent);
+      fixture.detectChanges();
+    });
+
+    it('forces the parent scope onto every request', async () => {
+      await fixture.whenStable();
+      expect(api.listRecords.mock.calls[0]![0].tenantId).toBe(4);
+    });
+
+    it('hides the filter control the parent scope pins', () => {
+      const keys = fixture.componentInstance.filterDefinitions().map((filter) => filter.key);
+      expect(keys).not.toContain('tenantId');
+      expect(keys).toContain('status');
+    });
+  });
+});
+
+function page<T>(items: readonly T[]) {
+  return {
+    items: [...items],
+    pagination: {
+      total: items.length,
+      per_page: 15,
+      current_page: 1,
+      last_page: 1,
+      from: items.length ? 1 : null,
+      to: items.length || null,
+    },
+  };
+}
+
+function orderRow(): Order {
+  return {
+    id: 9001,
+    tenant_id: 4,
+    user_id: 118,
+    order_number: 'ORD-2026-000412',
+    status: OrderStatus.CONFIRMED,
+    payment_status: OrderPaymentStatus.PAID,
+    shipping_status: ShippingStatus.PROCESSING,
+    subtotal: '420.00',
+    discount_total: '20.00',
+    coupon_discount: '20.00',
+    coupon_code: 'SUMMER20',
+    tax_total: '25.20',
+    shipping_total: '15.00',
+    grand_total: '440.20',
+    payable_total: '440.20',
+    gift_card_total: '50.00',
+    wallet_total: '30.00',
+    external_payment_due: '360.20',
+    currency_id: 1,
+    placed_at: '2026-08-01T10:04:11.000000Z',
+    created_at: '2026-08-01T10:03:58.000000Z',
+    updated_at: '2026-08-02T08:12:40.000000Z',
+    user: { id: 118, name: 'Sara N.', email: 's@example.com', phone: '+9715' },
+    items: [
+      {
+        id: 1,
+        order_id: 9001,
+        variant_id: 77,
+        product_id: 310,
+        product_name: 'Linen Shirt',
+        variant_name: 'M / Sand',
+        sku: 'LS-M-SAND',
+        unit_price: '140.00',
+        unit_discount: '0.00',
+        tax_amount: '8.40',
+        quantity: 3,
+        line_total: '420.00',
+        image_url: null,
+      },
+      {
+        id: 2,
+        order_id: 9001,
+        variant_id: null,
+        product_id: null,
+        product_name: 'Gift wrap',
+        variant_name: null,
+        sku: null,
+        unit_price: '10.00',
+        unit_discount: '0.00',
+        tax_amount: '0.00',
+        quantity: 1,
+        line_total: '10.00',
+        image_url: null,
+      },
+    ],
+  };
+}

@@ -14,6 +14,7 @@ import { BRAND_PERMISSIONS } from '@features/brands/brands.permissions';
 import { CATEGORY_PERMISSIONS } from '@features/categories/categories.permissions';
 import { PRODUCT_PERMISSIONS } from '@features/products/products.permissions';
 import { COUPON_PERMISSIONS } from '@features/coupons/coupons.permissions';
+import { ORDER_PERMISSIONS } from '@features/orders/orders.permissions';
 import { FLASH_SALE_PERMISSIONS } from '@features/flash-sales/flash-sales.permissions';
 import { BANNER_PERMISSIONS } from '@features/banners/banners.permissions';
 import { TAX_PERMISSIONS } from '@features/taxes/taxes.permissions';
@@ -44,6 +45,7 @@ export const ENTITY_DESTINATIONS = {
   category: { path: ['/categories'], permission: CATEGORY_PERMISSIONS.show },
   product: { path: ['/products'], permission: PRODUCT_PERMISSIONS.show },
   coupon: { path: ['/coupons'], permission: COUPON_PERMISSIONS.show },
+  order: { path: ['/orders'], permission: ORDER_PERMISSIONS.show },
   'flash-sale': { path: ['/flash-sales'], permission: FLASH_SALE_PERMISSIONS.show },
   banner: { path: ['/banners'], permission: BANNER_PERMISSIONS.show },
   tax: { path: ['/taxes'], permission: TAX_PERMISSIONS.show },

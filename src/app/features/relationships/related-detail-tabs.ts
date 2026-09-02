@@ -31,6 +31,8 @@ import { TENANT_VENDOR_FILTER_SPEC } from '@features/tenant-vendors/models/tenan
 import { COUNTRY_PERMISSIONS } from '@features/geo/geo.permissions';
 import { COUNTRY_FILTER_SPEC } from '@features/geo/models/geo-filters.model';
 import { COUPON_REDEMPTION_FILTER_SPEC } from '@features/coupons/models/coupon-redemption-filters.model';
+import { ORDER_PERMISSIONS } from '@features/orders/orders.permissions';
+import { ORDER_FILTER_SPEC } from '@features/orders/models/order-filters.model';
 
 const lists = {
   'vendor-addresses': {
@@ -179,6 +181,16 @@ const lists = {
     load: () =>
       import('@features/geo/pages/geo-list/geo-list.component').then((m) => m.GeoListComponent),
   },
+  orders: {
+    labelKey: 'nav.orders',
+    icon: 'ri-list-check',
+    permission: ORDER_PERMISSIONS.show,
+    filters: ORDER_FILTER_SPEC,
+    load: () =>
+      import('@features/orders/pages/order-list/order-list.component').then(
+        (m) => m.OrderListComponent,
+      ),
+  },
   redemptions: {
     labelKey: 'coupons.columns.redemptions',
     icon: 'ri-coupon-line',
@@ -246,11 +258,18 @@ function buildRelatedDetailTabs(type: EntityType, id: number): readonly RelatedL
         tab('payout-accounts', 'tenantId'),
         tab('faq-categories', 'tenantId'),
         tab('faqs', 'tenantId'),
+        tab('orders', 'tenantId'),
       ];
     case 'country':
       return [tab('vendor-addresses', 'countryId')];
+    case 'user':
+      // OrderFilter::userId() — orders.user_id is nullable (ON DELETE SET NULL),
+      // so a guest/orphaned order simply never appears under a customer.
+      return [tab('orders', 'userId')];
     case 'vendor':
-      return [tab('products', 'vendorId'), tab('tenant-vendors', 'vendorId')];
+      // OrderFilter::vendorId() derives ownership through
+      // order_items.product_id → products.vendor_id; orders carry no vendor_id.
+      return [tab('products', 'vendorId'), tab('tenant-vendors', 'vendorId'), tab('orders', 'vendorId')];
     case 'brand':
       return [tab('products', 'brandId')];
     case 'category':
@@ -259,13 +278,15 @@ function buildRelatedDetailTabs(type: EntityType, id: number): readonly RelatedL
         tab('products', 'categoryId'),
       ];
     case 'currency':
-      return [tab('countries', 'currencyId', { level: 'country' })];
+      return [tab('countries', 'currencyId', { level: 'country' }), tab('orders', 'currencyId')];
     case 'tenant-role':
       return [tab('tenant-admins', 'roleId')];
     case 'vendor-role':
       return [tab('vendor-admins', 'roleId')];
     case 'coupon':
-      return [tab('redemptions', '')];
+      // OrderFilter::couponId() matches orders.coupon_id — the FK the admin
+      // OrderResource omits, which is why the tab is the only way to reach it.
+      return [tab('redemptions', ''), tab('orders', 'couponId')];
     default:
       return NO_TABS;
   }

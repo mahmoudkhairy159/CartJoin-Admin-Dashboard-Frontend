@@ -20,6 +20,7 @@ import { FEATURE_FLAG_PERMISSIONS } from '@features/feature-flags/feature-flags.
 import { FAQ_CATEGORY_PERMISSIONS } from '@features/faqs/faq-categories.permissions';
 import { FAQ_PERMISSIONS } from '@features/faqs/faqs.permissions';
 import { GEO_SHOW_PERMISSIONS } from '@features/geo/geo.permissions';
+import { ORDER_PERMISSIONS } from '@features/orders/orders.permissions';
 import { PLATFORM_SETTINGS_PERMISSIONS } from '@features/platform-settings/platform-settings.permissions';
 import { ROLE_PERMISSIONS } from '@features/roles/roles.permissions';
 import { TAX_PERMISSIONS } from '@features/taxes/taxes.permissions';
@@ -204,6 +205,17 @@ export const routes: Routes = [
           permission: COUPON_PERMISSIONS.show,
           title: 'coupons.title',
           breadcrumb: 'coupons.title',
+        },
+      },
+      {
+        path: 'orders',
+        canMatch: [permissionGuard],
+        loadChildren: () =>
+          import('@features/orders/orders.routes').then((module) => module.ordersRoutes),
+        data: {
+          permission: ORDER_PERMISSIONS.show,
+          title: 'orders.title',
+          breadcrumb: 'orders.title',
         },
       },
       {

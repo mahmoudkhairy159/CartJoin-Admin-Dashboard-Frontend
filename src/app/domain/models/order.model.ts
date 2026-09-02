@@ -1,0 +1,160 @@
+import { OrderStatus } from '@domain/enums/order-status';
+import { OrderPaymentStatus } from '@domain/enums/order-payment-status';
+import { ShippingStatus } from '@domain/enums/shipping-status';
+
+/**
+ * `Modules/Order/App/Http/Resources/Admin/Order/*` — the platform-admin
+ * projection of an order. The surface is **read-only** (index + show); there is
+ * no admin create/update/status-transition/note endpoint, so no payload types
+ * live here.
+ *
+ * Money is `DECIMAL` end-to-end and arrives as a **string** — never
+ * `parseFloat` it for arithmetic (CLAUDE.md rule 6).
+ */
+
+/** `order_addresses.type` is a raw MySQL enum column, not a PHP backed enum. */
+export type OrderAddressType = 'billing' | 'shipping';
+
+/** `OrderAddressResource` — no timestamps, no `order_id`, no `tenant_id`. */
+export interface OrderAddress {
+  id: number;
+  type: OrderAddressType | string;
+  first_name: string | null;
+  last_name: string | null;
+  phone: string | null;
+  address_line_1: string | null;
+  address_line_2: string | null;
+  city: string | null;
+  state: string | null;
+  country: string | null;
+  postal_code: string | null;
+}
+
+/**
+ * `OrderItemResource`. `product_id`/`variant_id` are *soft* references (no FK)
+ * so the purchased snapshot survives product deletion — the id may point at a
+ * row that no longer exists, which is why the name/sku columns are duplicated
+ * onto the line. `vendor_id` is on the table but is NOT exposed by the admin
+ * resource.
+ */
+export interface OrderItem {
+  id: number;
+  order_id: number;
+  variant_id: number | null;
+  product_id: number | null;
+  product_name: string | null;
+  variant_name: string | null;
+  sku: string | null;
+  unit_price: string;
+  unit_discount: string;
+  tax_amount: string;
+  quantity: number;
+  line_total: string;
+  image_url: string | null;
+}
+
+/**
+ * `whenLoaded('statusHistory')` with **no resource class** — the raw
+ * `OrderStatusHistory` model, so every column is emitted verbatim and the
+ * status columns are uncast plain strings. `updated_at` is disabled on the
+ * model (`UPDATED_AT = null`).
+ *
+ * OPEN-ORDER-1: no migration creates `order_status_history`; see
+ * `documentation/features/orders.md`.
+ */
+export interface OrderStatusHistoryEntry {
+  id: number;
+  order_id: number;
+  tenant_id: number;
+  from_status: string | null;
+  to_status: string | null;
+  comment: string | null;
+  changed_by_id: number | null;
+  /** Polymorphic morph alias (`admin`, `tenant_admin`, `vendor_admin`, `user`, …). */
+  changed_by_type: string | null;
+  created_at: string | null;
+}
+
+/**
+ * `whenLoaded('notes')` — also the raw model. `is_internal` is an uncast
+ * `unsignedTinyInteger`, so it reads back as `0 | 1`, not a boolean.
+ */
+export interface OrderNote {
+  id: number;
+  order_id: number;
+  tenant_id: number;
+  body: string | null;
+  is_internal: 0 | 1;
+  created_by_id: number | null;
+  created_by_type: string | null;
+  created_at: string | null;
+  updated_at: string | null;
+}
+
+/** `whenLoaded('user')` — a four-field inline projection, not `UserResource`. */
+export interface OrderUserSummary {
+  id: number | null;
+  name: string | null;
+  email: string | null;
+  phone: string | null;
+}
+
+/**
+ * One row shape for list **and** detail — `OrderResource` is used by both.
+ * Which relations are populated differs:
+ *
+ * | relation         | index | show |
+ * |------------------|-------|------|
+ * | `user`           | ✅    | ✅   |
+ * | `items`          | ✅    | ✅   |
+ * | `status_history` | ✅    | ✅   |
+ * | `addresses`      | ❌    | ✅   |
+ * | `notes`          | ❌    | ✅   |
+ *
+ * `tenant` is **never** embedded (unlike coupons) — only `tenant_id` — so the
+ * owning-tenant column resolves through the cached `TenantLookup`.
+ */
+export interface Order {
+  id: number;
+  tenant_id: number;
+  user_id: number | null;
+  order_number: string;
+
+  status: OrderStatus | null;
+  /** Server-rendered translation *key*, not copy — render from generated maps. */
+  status_label?: string | null;
+  payment_status: OrderPaymentStatus | null;
+  payment_status_label?: string | null;
+  shipping_status: ShippingStatus | null;
+  shipping_status_label?: string | null;
+
+  /** All money fields are DECIMAL strings. */
+  subtotal: string;
+  discount_total: string;
+  coupon_discount: string;
+  coupon_code: string | null;
+  tax_total: string;
+  shipping_total: string;
+  grand_total: string;
+  /**
+   * Pre-tender payable amount. The tender breakdown
+   * `gift_card_total + wallet_total + external_payment_due` must sum to it;
+   * `grand_total` keeps its paid-by-customer meaning.
+   */
+  payable_total: string;
+  gift_card_total: string;
+  wallet_total: string;
+  external_payment_due: string;
+
+  currency_id: number | null;
+  placed_at: string | null;
+
+  user?: OrderUserSummary | null;
+  items?: readonly OrderItem[];
+  addresses?: readonly OrderAddress[];
+  status_history?: readonly OrderStatusHistoryEntry[];
+  notes?: readonly OrderNote[];
+
+  created_at: string | null;
+  updated_at: string | null;
+}

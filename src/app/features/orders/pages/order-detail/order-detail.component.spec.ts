@@ -1,0 +1,278 @@
+import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { provideNoopAnimations } from '@angular/platform-browser/animations';
+import { ActivatedRoute, convertToParamMap, provideRouter } from '@angular/router';
+import { of, throwError } from 'rxjs';
+
+import { ApiError } from '@core/models/api-error.model';
+import { OrderStatus } from '@domain/enums/order-status';
+import { OrderPaymentStatus } from '@domain/enums/order-payment-status';
+import { ShippingStatus } from '@domain/enums/shipping-status';
+import { Order } from '@domain/models/order.model';
+import { CurrenciesApiService } from '@features/currencies/services/currencies-api.service';
+import { TenantsApiService } from '@features/tenants/services/tenants-api.service';
+import { provideTranslateStub } from '../../../../../testing/translate.stub';
+import { OrdersApiService } from '../../services/orders-api.service';
+import { OrderDetailComponent } from './order-detail.component';
+
+describe('OrderDetailComponent', () => {
+  let fixture: ComponentFixture<OrderDetailComponent>;
+  let api: { show: ReturnType<typeof vi.fn> };
+
+  async function configure(show: ReturnType<typeof vi.fn>) {
+    TestBed.resetTestingModule();
+    api = { show };
+    const paramMap = convertToParamMap({ id: '9001' });
+
+    await TestBed.configureTestingModule({
+      imports: [OrderDetailComponent],
+      providers: [
+        provideRouter([]),
+        provideNoopAnimations(),
+        provideTranslateStub(),
+        { provide: OrdersApiService, useValue: api },
+        {
+          provide: TenantsApiService,
+          useValue: { listDropdown: () => of(emptyPage([{ id: 4, name: 'Acme' }])) },
+        },
+        {
+          provide: CurrenciesApiService,
+          useValue: { listDropdown: () => of(emptyPage([{ id: 1, name: 'US Dollar' }])) },
+        },
+        {
+          provide: ActivatedRoute,
+          useValue: {
+            paramMap: of(paramMap),
+            queryParamMap: of(convertToParamMap({})),
+            queryParams: of({}),
+            snapshot: { paramMap, queryParamMap: convertToParamMap({}) },
+          },
+        },
+      ],
+    }).compileComponents();
+
+    fixture = TestBed.createComponent(OrderDetailComponent);
+    fixture.detectChanges();
+    await fixture.whenStable();
+    fixture.detectChanges();
+  }
+
+  it('loads the order and renders it ready', async () => {
+    await configure(vi.fn(() => of(orderDetail())));
+    expect(api.show).toHaveBeenCalledWith(9001);
+    expect(fixture.componentInstance.status()).toBe('ready');
+    expect(fixture.componentInstance.title()).toBe('ORD-2026-000412');
+  });
+
+  it('renders a not-found state on 404', async () => {
+    await configure(vi.fn(() => throwError(() => ({ statusCode: 404 }) as ApiError)));
+    expect(fixture.componentInstance.status()).toBe('not-found');
+  });
+
+  /**
+   * Constraint 8 — the backend currently answers an unknown id with 500, not
+   * 404, because `Admin\OrderController::show` has no try/catch. Both mean
+   * "no such order" to the operator.
+   */
+  it('also renders not-found on the backend 500 an unknown id produces today', async () => {
+    await configure(vi.fn(() => throwError(() => ({ statusCode: 500 }) as ApiError)));
+    expect(fixture.componentInstance.status()).toBe('not-found');
+  });
+
+  it('still shows a retryable error state for other failures', async () => {
+    await configure(
+      vi.fn(() => throwError(() => ({ statusCode: 503, message: 'boom' }) as ApiError)),
+    );
+    expect(fixture.componentInstance.status()).toBe('error');
+    expect(fixture.componentInstance.errorMessage()).toBe('boom');
+  });
+
+  it('sorts the status timeline newest-first before rendering', async () => {
+    await configure(vi.fn(() => of(orderDetail())));
+    expect(fixture.componentInstance.history().map((entry) => entry.id)).toEqual([42, 41]);
+  });
+
+  /**
+   * `changed_by_type` is a PHP FQCN — never render it. Only the four actor
+   * kinds with an implemented detail route become links.
+   */
+  it('maps actor FQCNs to a friendly label and never renders the class name', async () => {
+    await configure(vi.fn(() => of(orderDetail())));
+    const component = fixture.componentInstance;
+
+    expect(component.actorType('Modules\\Admin\\App\\Models\\Admin')).toBe('admin');
+    expect(component.actorType('Modules\\TenantAdmin\\App\\Models\\TenantAdmin')).toBe(
+      'tenant-admin',
+    );
+    expect(component.actorType('Modules\\Shipping\\App\\Models\\Carrier')).toBeNull();
+    expect(component.actorLabel('Modules\\Admin\\App\\Models\\Admin', 12)).toBe(
+      'orders.actors.admin #12',
+    );
+    expect(component.actorLabel(null, null)).toBe('orders.detail.timeline.systemActor');
+
+    expect((fixture.nativeElement as HTMLElement).textContent).not.toContain('Modules\\');
+  });
+
+  it('exposes the embedded collections whole, without simulated paging', async () => {
+    await configure(vi.fn(() => of(orderDetail())));
+    const component = fixture.componentInstance;
+    expect(component.items()).toHaveLength(1);
+    expect(component.addresses()).toHaveLength(2);
+    expect(component.notes()).toHaveLength(1);
+    expect(component.unitCount()).toBe(3);
+  });
+
+  it('composes address lines, skipping blank parts', async () => {
+    await configure(vi.fn(() => of(orderDetail())));
+    const [shipping] = fixture.componentInstance.addresses();
+    // address_line_2, state and postal_code are null, so neither contributes a
+    // line and the city/state/postcode line collapses to just the city.
+    expect(fixture.componentInstance.addressLines(shipping!)).toEqual([
+      '12 Marina Rd',
+      'Dubai',
+      'AE',
+    ]);
+    expect(fixture.componentInstance.addressName(shipping!)).toBe('Sara N.');
+  });
+
+  it('resolves the currency name from the cached lookup, with an id fallback', async () => {
+    await configure(vi.fn(() => of(orderDetail())));
+    expect(fixture.componentInstance.currencyName(orderDetail())).toBe('US Dollar');
+    expect(fixture.componentInstance.currencyName({ ...orderDetail(), currency_id: 77 })).toBe(
+      '#77',
+    );
+  });
+
+  /** Read-only surface: the header carries navigation only. */
+  it('renders no mutating action', async () => {
+    await configure(vi.fn(() => of(orderDetail())));
+    const text = (fixture.nativeElement as HTMLElement).textContent ?? '';
+    expect(text).not.toContain('orders.actions.edit');
+    expect(text).not.toContain('orders.actions.delete');
+    expect(text).toContain('orders.actions.backToList');
+  });
+});
+
+function emptyPage<T>(items: readonly T[]) {
+  return {
+    items: [...items],
+    pagination: {
+      total: items.length,
+      per_page: 100,
+      current_page: 1,
+      last_page: 1,
+      from: 1,
+      to: items.length,
+    },
+  };
+}
+
+function orderDetail(): Order {
+  return {
+    id: 9001,
+    tenant_id: 4,
+    user_id: 118,
+    order_number: 'ORD-2026-000412',
+    status: OrderStatus.CONFIRMED,
+    payment_status: OrderPaymentStatus.PAID,
+    shipping_status: ShippingStatus.PROCESSING,
+    subtotal: '420.00',
+    discount_total: '20.00',
+    coupon_discount: '20.00',
+    coupon_code: 'SUMMER20',
+    tax_total: '25.20',
+    shipping_total: '15.00',
+    grand_total: '440.20',
+    payable_total: '440.20',
+    gift_card_total: '50.00',
+    wallet_total: '30.00',
+    external_payment_due: '360.20',
+    currency_id: 1,
+    placed_at: '2026-08-01T10:04:11.000000Z',
+    created_at: '2026-08-01T10:03:58.000000Z',
+    updated_at: '2026-08-02T08:12:40.000000Z',
+    user: { id: 118, name: 'Sara N.', email: 's@example.com', phone: '+9715' },
+    items: [
+      {
+        id: 1,
+        order_id: 9001,
+        variant_id: 77,
+        product_id: 310,
+        product_name: 'Linen Shirt',
+        variant_name: 'M / Sand',
+        sku: 'LS-M-SAND',
+        unit_price: '140.00',
+        unit_discount: '0.00',
+        tax_amount: '8.40',
+        quantity: 3,
+        line_total: '420.00',
+        image_url: null,
+      },
+    ],
+    addresses: [
+      {
+        id: 88,
+        type: 'shipping',
+        first_name: 'Sara',
+        last_name: 'N.',
+        phone: '+9715',
+        address_line_1: '12 Marina Rd',
+        address_line_2: null,
+        city: 'Dubai',
+        state: null,
+        country: 'AE',
+        postal_code: null,
+      },
+      {
+        id: 89,
+        type: 'billing',
+        first_name: 'Sara',
+        last_name: 'N.',
+        phone: null,
+        address_line_1: '12 Marina Rd',
+        address_line_2: null,
+        city: 'Dubai',
+        state: null,
+        country: 'AE',
+        postal_code: null,
+      },
+    ],
+    // Deliberately out of order: the component must sort before rendering.
+    status_history: [
+      {
+        id: 41,
+        order_id: 9001,
+        tenant_id: 4,
+        from_status: null,
+        to_status: 'pending',
+        comment: null,
+        changed_by_id: null,
+        changed_by_type: null,
+        created_at: '2026-08-01T10:03:58.000000Z',
+      },
+      {
+        id: 42,
+        order_id: 9001,
+        tenant_id: 4,
+        from_status: 'pending',
+        to_status: 'confirmed',
+        comment: 'Payment captured',
+        changed_by_id: 12,
+        changed_by_type: 'Modules\\Admin\\App\\Models\\Admin',
+        created_at: '2026-08-01T10:05:00.000000Z',
+      },
+    ],
+    notes: [
+      {
+        id: 9,
+        order_id: 9001,
+        tenant_id: 4,
+        body: 'Customer asked for evening delivery.',
+        is_internal: 1,
+        created_by_id: 3,
+        created_by_type: 'Modules\\TenantAdmin\\App\\Models\\TenantAdmin',
+        created_at: '2026-08-01T10:06:00.000000Z',
+        updated_at: '2026-08-01T10:06:00.000000Z',
+      },
+    ],
+  };
+}
