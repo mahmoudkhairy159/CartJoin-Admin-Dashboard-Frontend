@@ -254,6 +254,7 @@ describe('TenantDetailComponent', () => {
         isActive: null,
         blocked: null,
         deletedByUser: null,
+        expired: null,
         status: null,
         vendorId: null,
         brandId: null,
