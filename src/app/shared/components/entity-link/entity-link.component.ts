@@ -13,7 +13,9 @@ import { ENTITY_DESTINATIONS, EntityType, entityCommands } from '@shared/utils/e
   template: `
     <ng-template #content><ng-content /></ng-template>
     @if (commands(); as target) {
-      <a class="main-color" [routerLink]="target" (click)="$event.stopPropagation()"><ng-container [ngTemplateOutlet]="content" /></a>
+      <a class="main-color" [routerLink]="target" (click)="$event.stopPropagation()"
+        ><ng-container [ngTemplateOutlet]="content"
+      /></a>
     } @else {
       <ng-container [ngTemplateOutlet]="content" />
     }
@@ -24,6 +26,9 @@ export class EntityLinkComponent {
   private readonly session = inject(SessionStore);
   readonly type = input.required<EntityType>();
   readonly id = input<number | null | undefined>(null);
-  readonly commands = computed(() => this.permissions.has(this.session.admin()?.role, ENTITY_DESTINATIONS[this.type()].permission)
-    ? entityCommands(this.type(), this.id()) : null);
+  readonly commands = computed(() =>
+    this.permissions.has(this.session.admin()?.role, ENTITY_DESTINATIONS[this.type()].permission)
+      ? entityCommands(this.type(), this.id())
+      : null,
+  );
 }

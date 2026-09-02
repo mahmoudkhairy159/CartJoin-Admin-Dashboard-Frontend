@@ -72,142 +72,143 @@
     <app-detail-tabs [tabs]="overviewTabs">
       <ng-template appDetailTabContent="overview">
         <div class="app-detail-tabs__panel">
-    <div class="row">
-      <div class="col-xxl-4 col-md-4">
-        <mat-card class="mb-25 tagus-card single-stats-box">
-          <div class="d-flex align-items-center">
-            <div class="icon" aria-hidden="true"><i class="ri-login-circle-line"></i></div>
-            <div class="title">
-              <span class="d-block gray-color">
-                {{ 'admins.detail.signIn.lastLogin' | translate }}
-              </span>
-              <h3>
-                @if (currentAdmin.last_login_at; as lastLoginAt) {
-                  {{ lastLoginAt | localDateTime: 'mediumDate' }}
-                } @else {
-                  {{ 'admins.detail.emptyValue' | translate }}
-                }
-              </h3>
-              @if (currentAdmin.last_login_at; as lastLoginAt) {
-                <span class="d-block muted-color app-detail-stat-note">
-                  {{ lastLoginAt | localDateTime: 'shortTime' }}
-                </span>
-              }
+          <div class="row">
+            <div class="col-xxl-4 col-md-4">
+              <mat-card class="mb-25 tagus-card single-stats-box">
+                <div class="d-flex align-items-center">
+                  <div class="icon" aria-hidden="true"><i class="ri-login-circle-line"></i></div>
+                  <div class="title">
+                    <span class="d-block gray-color">
+                      {{ 'admins.detail.signIn.lastLogin' | translate }}
+                    </span>
+                    <h3>
+                      @if (currentAdmin.last_login_at; as lastLoginAt) {
+                        {{ lastLoginAt | localDateTime: 'mediumDate' }}
+                      } @else {
+                        {{ 'admins.detail.emptyValue' | translate }}
+                      }
+                    </h3>
+                    @if (currentAdmin.last_login_at; as lastLoginAt) {
+                      <span class="d-block muted-color app-detail-stat-note">
+                        {{ lastLoginAt | localDateTime: 'shortTime' }}
+                      </span>
+                    }
+                  </div>
+                </div>
+              </mat-card>
+            </div>
+            <div class="col-xxl-4 col-md-4">
+              <mat-card class="mb-25 tagus-card single-stats-box">
+                <div
+                  class="d-flex align-items-center"
+                  [class.is-warning]="currentAdmin.login_attempts > 0"
+                >
+                  <div class="icon" aria-hidden="true"><i class="ri-error-warning-line"></i></div>
+                  <div class="title">
+                    <span class="d-block gray-color">
+                      {{ 'admins.detail.signIn.loginAttempts' | translate }}
+                    </span>
+                    <h3>{{ currentAdmin.login_attempts }}</h3>
+                  </div>
+                </div>
+              </mat-card>
+            </div>
+            <div class="col-xxl-4 col-md-4">
+              <mat-card class="mb-25 tagus-card single-stats-box">
+                <div class="d-flex align-items-center">
+                  <div class="icon" aria-hidden="true"><i class="ri-close-circle-line"></i></div>
+                  <div class="title">
+                    <span class="d-block gray-color">
+                      {{ 'admins.detail.signIn.lastFailedLogin' | translate }}
+                    </span>
+                    <h3>
+                      @if (currentAdmin.last_failed_login_at; as lastFailedLoginAt) {
+                        {{ lastFailedLoginAt | localDateTime: 'mediumDate' }}
+                      } @else {
+                        {{ 'admins.detail.emptyValue' | translate }}
+                      }
+                    </h3>
+                    @if (currentAdmin.last_failed_login_at; as lastFailedLoginAt) {
+                      <span class="d-block muted-color app-detail-stat-note">
+                        {{ lastFailedLoginAt | localDateTime: 'shortTime' }}
+                      </span>
+                    }
+                  </div>
+                </div>
+              </mat-card>
             </div>
           </div>
-        </mat-card>
-      </div>
-      <div class="col-xxl-4 col-md-4">
-        <mat-card class="mb-25 tagus-card single-stats-box">
-          <div
-            class="d-flex align-items-center"
-            [class.is-warning]="currentAdmin.login_attempts > 0"
-          >
-            <div class="icon" aria-hidden="true"><i class="ri-error-warning-line"></i></div>
-            <div class="title">
-              <span class="d-block gray-color">
-                {{ 'admins.detail.signIn.loginAttempts' | translate }}
-              </span>
-              <h3>{{ currentAdmin.login_attempts }}</h3>
-            </div>
-          </div>
-        </mat-card>
-      </div>
-      <div class="col-xxl-4 col-md-4">
-        <mat-card class="mb-25 tagus-card single-stats-box">
-          <div class="d-flex align-items-center">
-            <div class="icon" aria-hidden="true"><i class="ri-close-circle-line"></i></div>
-            <div class="title">
-              <span class="d-block gray-color">
-                {{ 'admins.detail.signIn.lastFailedLogin' | translate }}
-              </span>
-              <h3>
-                @if (currentAdmin.last_failed_login_at; as lastFailedLoginAt) {
-                  {{ lastFailedLoginAt | localDateTime: 'mediumDate' }}
-                } @else {
-                  {{ 'admins.detail.emptyValue' | translate }}
-                }
-              </h3>
-              @if (currentAdmin.last_failed_login_at; as lastFailedLoginAt) {
-                <span class="d-block muted-color app-detail-stat-note">
-                  {{ lastFailedLoginAt | localDateTime: 'shortTime' }}
-                </span>
-              }
-            </div>
-          </div>
-        </mat-card>
-      </div>
-    </div>
 
-    <div class="row">
-      <div class="col-xxl-6 col-md-12">
-        <app-info-card [title]="'admins.detail.personalInfo' | translate">
-          <div infoCardRow>
-            <dt class="fw-semibold">{{ 'admins.detail.fields.email' | translate }}</dt>
-            <dd class="gray-color">
-              <a [href]="'mailto:' + currentAdmin.email">{{ currentAdmin.email }}</a>
-            </dd>
-          </div>
-          <div infoCardRow>
-            <dt class="fw-semibold">{{ 'admins.detail.fields.phone' | translate }}</dt>
-            <dd class="gray-color">
-              <a [href]="'tel:' + currentAdmin.phone">
-                <bdi dir="ltr">{{ currentAdmin.phone }}</bdi>
-              </a>
-            </dd>
-          </div>
-          <div infoCardRow>
-            <dt class="fw-semibold">{{ 'admins.detail.fields.username' | translate }}</dt>
-            <dd class="gray-color">
-              <bdi dir="ltr">{{ currentAdmin.username }}</bdi>
-            </dd>
-          </div>
-          <div infoCardRow>
-            <dt class="fw-semibold">{{ 'admins.detail.fields.birthDate' | translate }}</dt>
-            <dd class="gray-color">
-              @if (currentAdmin.birth_date; as birthDate) {
-                {{ birthDate | date: 'mediumDate' : 'UTC' }}
-              } @else {
-                {{ 'admins.detail.emptyValue' | translate }}
-              }
-            </dd>
-          </div>
-        </app-info-card>
-      </div>
+          <div class="row">
+            <div class="col-xxl-6 col-md-12">
+              <app-info-card [title]="'admins.detail.personalInfo' | translate">
+                <div infoCardRow>
+                  <dt class="fw-semibold">{{ 'admins.detail.fields.email' | translate }}</dt>
+                  <dd class="gray-color">
+                    <a [href]="'mailto:' + currentAdmin.email">{{ currentAdmin.email }}</a>
+                  </dd>
+                </div>
+                <div infoCardRow>
+                  <dt class="fw-semibold">{{ 'admins.detail.fields.phone' | translate }}</dt>
+                  <dd class="gray-color">
+                    <a [href]="'tel:' + currentAdmin.phone">
+                      <bdi dir="ltr">{{ currentAdmin.phone }}</bdi>
+                    </a>
+                  </dd>
+                </div>
+                <div infoCardRow>
+                  <dt class="fw-semibold">{{ 'admins.detail.fields.username' | translate }}</dt>
+                  <dd class="gray-color">
+                    <bdi dir="ltr">{{ currentAdmin.username }}</bdi>
+                  </dd>
+                </div>
+                <div infoCardRow>
+                  <dt class="fw-semibold">{{ 'admins.detail.fields.birthDate' | translate }}</dt>
+                  <dd class="gray-color">
+                    @if (currentAdmin.birth_date; as birthDate) {
+                      {{ birthDate | date: 'mediumDate' : 'UTC' }}
+                    } @else {
+                      {{ 'admins.detail.emptyValue' | translate }}
+                    }
+                  </dd>
+                </div>
+              </app-info-card>
+            </div>
 
-      <div class="col-xxl-6 col-md-12">
-        <app-info-card [title]="'admins.detail.access.title' | translate">
-          <div infoCardRow>
-            <dt class="fw-semibold">{{ 'admins.detail.fields.role' | translate }}</dt>
-            <dd class="gray-color"><app-entity-link type="role" [id]="currentAdmin.role.id">
-              <a
-                [attr.data-testid]="'admin-role-link-' + currentAdmin.role.id"
-                [routerLink]="['/roles', currentAdmin.role.id]"
-              >
-                {{ currentAdmin.role.name }}
-              </a>
-            </app-entity-link></dd>
+            <div class="col-xxl-6 col-md-12">
+              <app-info-card [title]="'admins.detail.access.title' | translate">
+                <div infoCardRow>
+                  <dt class="fw-semibold">{{ 'admins.detail.fields.role' | translate }}</dt>
+                  <dd class="gray-color">
+                    <app-entity-link type="role" [id]="currentAdmin.role.id">
+                      <a
+                        [attr.data-testid]="'admin-role-link-' + currentAdmin.role.id"
+                        [routerLink]="['/roles', currentAdmin.role.id]"
+                      >
+                        {{ currentAdmin.role.name }}
+                      </a>
+                    </app-entity-link>
+                  </dd>
+                </div>
+                <div infoCardRow>
+                  <dt class="fw-semibold">{{ 'admins.detail.fields.status' | translate }}</dt>
+                  <dd class="gray-color">{{ activeStateLabel(currentAdmin) }}</dd>
+                </div>
+                <div infoCardRow>
+                  <dt class="fw-semibold">{{ 'admins.detail.fields.blocked' | translate }}</dt>
+                  <dd class="gray-color">{{ blockedStateLabel(currentAdmin) }}</dd>
+                </div>
+                <div infoCardRow>
+                  <dt class="fw-semibold">{{ 'admins.detail.fields.createdAt' | translate }}</dt>
+                  <dd class="gray-color">{{ currentAdmin.created_at | localDateTime }}</dd>
+                </div>
+                <div infoCardRow>
+                  <dt class="fw-semibold">{{ 'admins.detail.fields.updatedAt' | translate }}</dt>
+                  <dd class="gray-color">{{ currentAdmin.updated_at | localDateTime }}</dd>
+                </div>
+              </app-info-card>
+            </div>
           </div>
-          <div infoCardRow>
-            <dt class="fw-semibold">{{ 'admins.detail.fields.status' | translate }}</dt>
-            <dd class="gray-color">{{ activeStateLabel(currentAdmin) }}</dd>
-          </div>
-          <div infoCardRow>
-            <dt class="fw-semibold">{{ 'admins.detail.fields.blocked' | translate }}</dt>
-            <dd class="gray-color">{{ blockedStateLabel(currentAdmin) }}</dd>
-          </div>
-          <div infoCardRow>
-            <dt class="fw-semibold">{{ 'admins.detail.fields.createdAt' | translate }}</dt>
-            <dd class="gray-color">{{ currentAdmin.created_at | localDateTime }}</dd>
-          </div>
-          <div infoCardRow>
-            <dt class="fw-semibold">{{ 'admins.detail.fields.updatedAt' | translate }}</dt>
-            <dd class="gray-color">{{ currentAdmin.updated_at | localDateTime }}</dd>
-          </div>
-        </app-info-card>
-      </div>
-    </div>
-  
         </div>
       </ng-template>
     </app-detail-tabs>

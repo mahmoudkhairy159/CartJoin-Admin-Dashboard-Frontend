@@ -49,7 +49,14 @@ describe('TenantAdminDetailComponent', () => {
               ),
           },
         },
-        { provide: ActivatedRoute, useValue: { paramMap: of(paramMap), snapshot: { paramMap } } },
+        {
+          provide: ActivatedRoute,
+          useValue: {
+            queryParamMap: of(convertToParamMap({})),
+            paramMap: of(paramMap),
+            snapshot: { paramMap },
+          },
+        },
       ],
     }).compileComponents();
   });

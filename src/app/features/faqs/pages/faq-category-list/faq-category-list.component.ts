@@ -132,11 +132,9 @@ export class FaqCategoryListComponent implements OnInit {
     faqCategoryColumns(this.i18n, this.locale, { includeTenant: true }),
   );
   readonly filterDefinitions = translatedComputed(() =>
-    faqCategoryFilters(
-      this.i18n,
-      (query) => this.tenantsApi.listDropdown(query.search),
-      { includeTenant: true },
-    ),
+    faqCategoryFilters(this.i18n, (query) => this.tenantsApi.listDropdown(query.search), {
+      includeTenant: true,
+    }),
   );
   readonly exportApi: SyncExportButtonApi = syncExportButtonApi(this.api, () => this.query());
   readonly emptyActionLabel = computed(() =>

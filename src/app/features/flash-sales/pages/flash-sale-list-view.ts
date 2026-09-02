@@ -27,7 +27,9 @@ export function flashSaleStatusLabels(
   ) as Readonly<Record<FlashSaleStatus, string>>;
 }
 
-export function flashSaleStatusOptions(i18n: I18nService): readonly { label: string; value: FlashSaleStatus }[] {
+export function flashSaleStatusOptions(
+  i18n: I18nService,
+): readonly { label: string; value: FlashSaleStatus }[] {
   return FlashSaleStatusValues.map((value) => ({
     value,
     label: i18n.instant(FLASH_SALE_STATUS_TRANSLATION_KEYS[value]),
@@ -41,15 +43,16 @@ export function flashSaleColumns(
   return [
     { key: 'id', header: i18n.instant('table.columns.id'), align: 'end' },
     {
-      reference: (row) => ({ type: 'flash-sale' as const, id: row.id }), key: 'name',
+      reference: (row) => ({ type: 'flash-sale' as const, id: row.id }),
+      key: 'name',
       header: i18n.instant('flashSales.columns.name'),
       cell: (row) => row.name,
     },
     {
-      reference: (row) => ({ type: 'tenant' as const, id: row.tenant_id }), key: 'tenant_name',
+      reference: (row) => ({ type: 'tenant' as const, id: row.tenant_id }),
+      key: 'tenant_name',
       header: i18n.instant('flashSales.columns.tenant'),
-      cell: (row) =>
-        row.tenant?.name ? `${row.tenant.name}` : `#${row.tenant_id}`,
+      cell: (row) => (row.tenant?.name ? `${row.tenant.name}` : `#${row.tenant_id}`),
     },
     {
       key: 'period',
@@ -75,7 +78,12 @@ export function flashSaleColumns(
       key: 'created_at',
       header: i18n.instant('flashSales.columns.createdAt'),
       cell: (row) =>
-        formatBackendUtcDateTime(row.created_at, locale, 'medium', i18n.instant('flashSales.emptyValue')),
+        formatBackendUtcDateTime(
+          row.created_at,
+          locale,
+          'medium',
+          i18n.instant('flashSales.emptyValue'),
+        ),
     },
     { key: 'actions', header: i18n.instant('table.columns.actions'), align: 'end' },
   ];
@@ -86,7 +94,12 @@ export function flashSaleFilters(
   tenantSource: EntitySelectSource,
 ): readonly FilterDefinition[] {
   return [
-    { kind: 'entity', key: 'tenantId', label: i18n.instant('flashSales.filters.tenant'), source: tenantSource },
+    {
+      kind: 'entity',
+      key: 'tenantId',
+      label: i18n.instant('flashSales.filters.tenant'),
+      source: tenantSource,
+    },
     {
       key: 'status',
       label: i18n.instant('flashSales.filters.status'),

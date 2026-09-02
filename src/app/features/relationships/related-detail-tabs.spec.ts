@@ -1,0 +1,36 @@
+import { relatedDetailTabs } from './related-detail-tabs';
+import { EntityType } from '@shared/utils/entity-destinations';
+
+describe('relatedDetailTabs', () => {
+  it('uses fixed ids and whitelisted filters for every dynamic relationship', () => {
+    const types: EntityType[] = [
+      'tenant',
+      'vendor',
+      'country',
+      'brand',
+      'category',
+      'currency',
+      'tenant-role',
+      'vendor-role',
+      'coupon',
+    ];
+    for (const type of types) {
+      const tabs = relatedDetailTabs(type, 37);
+      expect(new Set(tabs.map((tab) => tab.id)).size).toBe(tabs.length);
+      for (const tab of tabs)
+        for (const [key, value] of Object.entries(tab.scope)) {
+          expect(key in tab.filters).toBe(true);
+          expect(value).toBe(37);
+        }
+    }
+  });
+  it('maps category children and products to different relationship filters', () => {
+    const tabs = relatedDetailTabs('category', 12);
+    expect(tabs.find((tab) => tab.id === 'children')?.scope).toEqual({ parentId: 12 });
+    expect(tabs.find((tab) => tab.id === 'products')?.scope).toEqual({ categoryId: 12 });
+  });
+  it('does not create tabs or requests for an unloaded or invalid parent', () => {
+    for (const id of [null, undefined, -1, 0, 1.5])
+      expect(relatedDetailTabs('tenant', id)).toEqual([]);
+  });
+});

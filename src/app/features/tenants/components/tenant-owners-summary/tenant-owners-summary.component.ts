@@ -20,7 +20,13 @@ import { UserInfoComponent } from '@shared/components/user-info/user-info.compon
   selector: 'app-tenant-owners-summary',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [EntityLinkComponent, TranslatePipe, EntityCardComponent, EmptyStateComponent, UserInfoComponent],
+  imports: [
+    EntityLinkComponent,
+    TranslatePipe,
+    EntityCardComponent,
+    EmptyStateComponent,
+    UserInfoComponent,
+  ],
   templateUrl: './tenant-owners-summary.component.html',
   styleUrl: './tenant-owners-summary.component.scss',
 })

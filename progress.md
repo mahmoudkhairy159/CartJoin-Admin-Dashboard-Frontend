@@ -330,3 +330,35 @@
 
 ## 2026-09-02 — Relationships and navigation
 - Started implemented feature/backend relationship audit.
+
+## 2026-09-02 — Relationship navigation completed
+
+- Added horizontal Overview tabs throughout implemented details; retained existing relation tabs and
+  added tenant-owned resources, vendor products/links, category children/products, brand products,
+  currency countries, role administrators, coupon relations, and contextual vendor-address/payout tables.
+- Reused canonical lists through lazy component loading and fixed parent filters. Related names,
+  known audit actors, address geography, owner summaries, and table/mobile identity cells now link
+  to their guarded detail routes by the correct IDs.
+- Updated AGENTS.md and CLAUDE.md with identical future implementation rules and added
+  documentation/features/relationship-navigation.md.
+- Updated four in-repo backend admin controller/resource files under the user's explicit permission;
+  serialized complete product categories and flash-sale enrollment rows with separate variant/product
+  identifiers. Preserved the exact incremental patch in documentation/backend-patches/relationship-read-projections.patch.
+- Initial regression failures were stale route mocks missing queryParamMap and old assertions for
+  city Overview / the expanded tab-reset filter set. Corrected those and added scope/lazy/link regressions.
+- `node node_modules/typescript/bin/tsc -p tsconfig.spec.json --noEmit`: passed.
+- Angular compiler template check (`ngc -p tsconfig.app.json --noEmit`): passed; existing Banner
+  redundant-nullish warnings remained. No build or dev-server command was run.
+- Full frontend suite final result:
+
+```text
+ Test Files  203 passed (203)
+      Tests  1374 passed (1374)
+   Duration  39.70s
+```
+
+- PHP syntax checks: all four changed backend controllers/resources passed. Backend PHPUnit was
+  not run because that checkout's AGENTS.md requires an explicit test request.
+- Live light/dark/RTL/mobile screenshots remain unverified: browser inventory had no existing tabs,
+  and a dashboard browser tab failed to attach (tool timeout). Existing Tagus styles were reused.
+- No commit, push, deployment, or backend/Tagus reference replacement was performed by this task.

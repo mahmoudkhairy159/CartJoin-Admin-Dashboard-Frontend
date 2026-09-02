@@ -16,7 +16,10 @@ import { User } from '@domain/models/user.model';
 import { TenantsApiService } from '@features/tenants/services/tenants-api.service';
 import { ActionButtonComponent } from '@shared/components/action-button/action-button.component';
 import { DataTableCellDirective } from '@shared/components/data-table/data-table-cell.directive';
-import { DataTableComponent, DataTableSort } from '@shared/components/data-table/data-table.component';
+import {
+  DataTableComponent,
+  DataTableSort,
+} from '@shared/components/data-table/data-table.component';
 import { EmptyStateComponent } from '@shared/components/empty-state/empty-state.component';
 import { EntityCardComponent } from '@shared/components/entity-card/entity-card.component';
 import { EntitySelectSource } from '@shared/components/entity-select/entity-select.component';
@@ -88,7 +91,7 @@ export class UserListComponent {
 
   /** URL-driven list pipeline shared with every other feature list page. */
   private readonly list = new ListPageController<User, UserFilters>({
-        fixedFilters: this.relatedScope ?? undefined,
+    fixedFilters: this.relatedScope ?? undefined,
     fetch: (query) => this.usersApi.list(query as UserListQuery),
     filters: USER_FILTER_SPEC,
   });

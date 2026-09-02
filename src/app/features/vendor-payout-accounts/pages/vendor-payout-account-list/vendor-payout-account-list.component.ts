@@ -112,7 +112,8 @@ export class VendorPayoutAccountListComponent implements OnInit {
   readonly createPermission = VENDOR_PAYOUT_ACCOUNT_PERMISSIONS.create;
   readonly updatePermission = VENDOR_PAYOUT_ACCOUNT_PERMISSIONS.update;
   readonly emptyActionLabel = computed(() =>
-    this.vendorId() !== null && this.permissions.has(this.session.admin()?.role, this.createPermission)
+    this.vendorId() !== null &&
+    this.permissions.has(this.session.admin()?.role, this.createPermission)
       ? this.i18n.instant('vendorPayoutAccounts.actions.create')
       : null,
   );
@@ -129,11 +130,14 @@ export class VendorPayoutAccountListComponent implements OnInit {
     return this.list.filterQuery;
   }
   readonly title = computed(() =>
-    this.vendorId() === null ? this.i18n.instant('vendorPayoutAccounts.list.title') : this.i18n.instant('vendorPayoutAccounts.list.scopedTitle', {
-      vendor: this.vendorName() ?? `#${this.vendorId()}`,
-    }),
+    this.vendorId() === null
+      ? this.i18n.instant('vendorPayoutAccounts.list.title')
+      : this.i18n.instant('vendorPayoutAccounts.list.scopedTitle', {
+          vendor: this.vendorName() ?? `#${this.vendorId()}`,
+        }),
   );
   readonly isFiltered = computed(() => {
+    if (this.relatedScope) return this.list.isFiltered();
     const query = this.list.query();
     return (
       Boolean(query.search) ||
@@ -144,7 +148,9 @@ export class VendorPayoutAccountListComponent implements OnInit {
   });
   /** Feeds the tenant filter with tenants approved for this fixed vendor only. */
   readonly tenantSource: EntitySelectSource = (query) =>
-    this.vendorId() !== null ? this.tenantsApi.listApprovedForVendorDropdown(this.vendorId()!, query.search) : this.tenantsApi.listDropdown(query.search);
+    this.vendorId() !== null
+      ? this.tenantsApi.listApprovedForVendorDropdown(this.vendorId()!, query.search)
+      : this.tenantsApi.listDropdown(query.search);
   readonly verifiedLabels = translatedComputed(() => vendorPayoutAccountVerifiedLabels(this.i18n));
   readonly columns = translatedComputed(() => vendorPayoutAccountColumns(this.i18n));
   readonly filters = translatedComputed<readonly FilterDefinition[]>(() => [
@@ -229,6 +235,7 @@ export class VendorPayoutAccountListComponent implements OnInit {
 
   /** Create opens straight away; the toolbar button passes no row. */
   openDialog(): void {
+    if (this.vendorId() === null) return;
     this.openWith(null);
   }
 

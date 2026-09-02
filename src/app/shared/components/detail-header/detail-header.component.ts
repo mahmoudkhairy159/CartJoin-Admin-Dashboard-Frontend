@@ -37,8 +37,12 @@ import { MatCardModule } from '@angular/material/card';
               @if (subtitle(); as supportingText) {
                 <p class="muted-color app-detail-header__subtitle mb-0">
                   @if (subtitleReference(); as reference) {
-                    <app-entity-link [type]="reference.type" [id]="reference.id"><bdi dir="auto">{{ supportingText }}</bdi></app-entity-link>
-                  } @else { <bdi dir="auto">{{ supportingText }}</bdi> }
+                    <app-entity-link [type]="reference.type" [id]="reference.id"
+                      ><bdi dir="auto">{{ supportingText }}</bdi></app-entity-link
+                    >
+                  } @else {
+                    <bdi dir="auto">{{ supportingText }}</bdi>
+                  }
                 </p>
               }
               <div class="app-detail-header__chips">

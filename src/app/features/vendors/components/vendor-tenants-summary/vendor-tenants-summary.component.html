@@ -21,7 +21,9 @@
                 {{ tenantLabel(relationship) }}
               </a>
               <span class="vendor-tenants-summary__id">
-                {{ 'vendors.tenantVendors.associationId' | translate: { id: relationship.id } }}
+                <app-entity-link type="tenant-vendor" [id]="relationship.id">{{
+                  'vendors.tenantVendors.associationId' | translate: { id: relationship.id }
+                }}</app-entity-link>
               </span>
             </div>
             <span
@@ -37,7 +39,9 @@
             <div>
               <dt>{{ 'vendors.tenantVendors.tenantId' | translate }}</dt>
               <dd>
-                <bdi dir="ltr">#{{ relationship.tenant_id }}</bdi>
+                <app-entity-link type="tenant" [id]="relationship.tenant_id"
+                  ><bdi dir="ltr">#{{ relationship.tenant_id }}</bdi></app-entity-link
+                >
               </dd>
             </div>
             @if (commission(relationship); as percentage) {

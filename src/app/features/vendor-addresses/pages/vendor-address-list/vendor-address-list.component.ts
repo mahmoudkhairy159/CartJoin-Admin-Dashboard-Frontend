@@ -94,7 +94,8 @@ export class VendorAddressListComponent implements OnInit {
   readonly createPermission = VENDOR_ADDRESS_PERMISSIONS.create;
   readonly updatePermission = VENDOR_ADDRESS_PERMISSIONS.update;
   readonly emptyActionLabel = computed(() =>
-    this.vendorId() !== null && this.permissions.has(this.session.admin()?.role, this.createPermission)
+    this.vendorId() !== null &&
+    this.permissions.has(this.session.admin()?.role, this.createPermission)
       ? this.i18n.instant('vendorAddresses.actions.create')
       : null,
   );
@@ -111,11 +112,14 @@ export class VendorAddressListComponent implements OnInit {
     return this.list.filterQuery;
   }
   readonly title = computed(() =>
-    this.vendorId() === null ? this.i18n.instant('vendorAddresses.list.title') : this.i18n.instant('vendorAddresses.list.scopedTitle', {
-      vendor: this.vendorName() ?? `#${this.vendorId()}`,
-    }),
+    this.vendorId() === null
+      ? this.i18n.instant('vendorAddresses.list.title')
+      : this.i18n.instant('vendorAddresses.list.scopedTitle', {
+          vendor: this.vendorName() ?? `#${this.vendorId()}`,
+        }),
   );
   readonly isFiltered = computed(() => {
+    if (this.relatedScope) return this.list.isFiltered();
     const query = this.list.query();
     return Boolean(
       query.search ||
@@ -154,7 +158,10 @@ export class VendorAddressListComponent implements OnInit {
         fixedFilters: this.relatedScope ?? undefined,
         filters: VENDOR_ADDRESS_FILTER_SPEC,
         fetch: (query) =>
-          this.addressesApi.list({ ...query, vendorId: this.vendorId() ?? query.vendorId } as VendorAddressListQuery),
+          this.addressesApi.list({
+            ...query,
+            vendorId: this.vendorId() ?? query.vendorId,
+          } as VendorAddressListQuery),
       },
       { route: this.route, router: this.router, destroyRef: this.destroyRef },
     );

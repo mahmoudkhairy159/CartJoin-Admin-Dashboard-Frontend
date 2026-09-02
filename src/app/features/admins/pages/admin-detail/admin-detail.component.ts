@@ -1,4 +1,7 @@
-import { DetailTabsComponent, DetailTabContentDirective } from '@shared/components/detail-tabs/detail-tabs.component';
+import {
+  DetailTabsComponent,
+  DetailTabContentDirective,
+} from '@shared/components/detail-tabs/detail-tabs.component';
 import { EntityLinkComponent } from '@shared/components/entity-link/entity-link.component';
 import {
   ChangeDetectionStrategy,
@@ -49,7 +52,8 @@ const ADMINS_REACTIVATE_PERMISSION = 'admins.reactivate' satisfies PermissionKey
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
-    DetailTabsComponent, DetailTabContentDirective,
+    DetailTabsComponent,
+    DetailTabContentDirective,
     EntityLinkComponent,
     DatePipe,
     RouterLink,
@@ -67,7 +71,9 @@ const ADMINS_REACTIVATE_PERMISSION = 'admins.reactivate' satisfies PermissionKey
   templateUrl: './admin-detail.component.html',
 })
 export class AdminDetailComponent {
-  readonly overviewTabs = [{ id: 'overview', labelKey: 'relationships.overview', icon: 'ri-information-line' }];
+  readonly overviewTabs = [
+    { id: 'overview', labelKey: 'relationships.overview', icon: 'ri-information-line' },
+  ];
   private readonly adminsApi = inject(AdminsApiService);
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);

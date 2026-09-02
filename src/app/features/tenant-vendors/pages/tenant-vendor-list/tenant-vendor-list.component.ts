@@ -25,7 +25,10 @@ import { TenantsApiService } from '@features/tenants/services/tenants-api.servic
 import { VendorsApiService } from '@features/vendors/services/vendors-api.service';
 import { ActionButtonComponent } from '@shared/components/action-button/action-button.component';
 import { DataTableCellDirective } from '@shared/components/data-table/data-table-cell.directive';
-import { DataTableComponent, DataTableSort } from '@shared/components/data-table/data-table.component';
+import {
+  DataTableComponent,
+  DataTableSort,
+} from '@shared/components/data-table/data-table.component';
 import { EmptyStateComponent } from '@shared/components/empty-state/empty-state.component';
 import { EntityCardComponent } from '@shared/components/entity-card/entity-card.component';
 import { ErrorStateComponent } from '@shared/components/error-state/error-state.component';
@@ -100,12 +103,24 @@ export class TenantVendorListComponent implements OnInit {
   readonly showPermission = TENANT_VENDOR_PERMISSIONS.show;
   readonly createPermission = TENANT_VENDOR_PERMISSIONS.create;
   readonly sortableColumns = TENANT_VENDOR_SORTABLE_COLUMNS;
-  get query() { return this.list.query; }
-  get status() { return this.list.status; }
-  get page() { return this.list.page; }
-  get errorMessage() { return this.list.errorMessage; }
-  get sortState() { return this.list.sortState; }
-  get filterQuery(): Signal<FilterBarQuery> { return this.list.filterQuery; }
+  get query() {
+    return this.list.query;
+  }
+  get status() {
+    return this.list.status;
+  }
+  get page() {
+    return this.list.page;
+  }
+  get errorMessage() {
+    return this.list.errorMessage;
+  }
+  get sortState() {
+    return this.list.sortState;
+  }
+  get filterQuery(): Signal<FilterBarQuery> {
+    return this.list.filterQuery;
+  }
   readonly isFiltered = computed(() => this.list.isFiltered());
   readonly selectedTenantName = computed(() => this.scopedTenantName() ?? null);
   readonly emptyActionLabel = computed(() =>
@@ -123,10 +138,22 @@ export class TenantVendorListComponent implements OnInit {
         key: 'status',
         label: this.i18n.instant('tenantVendors.filters.status'),
         options: [
-          { label: this.i18n.instant('tenantVendors.status.pending'), value: TenantVendorStatus.PENDING },
-          { label: this.i18n.instant('tenantVendors.status.approved'), value: TenantVendorStatus.APPROVED },
-          { label: this.i18n.instant('tenantVendors.status.suspended'), value: TenantVendorStatus.SUSPENDED },
-          { label: this.i18n.instant('tenantVendors.status.rejected'), value: TenantVendorStatus.REJECTED },
+          {
+            label: this.i18n.instant('tenantVendors.status.pending'),
+            value: TenantVendorStatus.PENDING,
+          },
+          {
+            label: this.i18n.instant('tenantVendors.status.approved'),
+            value: TenantVendorStatus.APPROVED,
+          },
+          {
+            label: this.i18n.instant('tenantVendors.status.suspended'),
+            value: TenantVendorStatus.SUSPENDED,
+          },
+          {
+            label: this.i18n.instant('tenantVendors.status.rejected'),
+            value: TenantVendorStatus.REJECTED,
+          },
         ],
       },
       {

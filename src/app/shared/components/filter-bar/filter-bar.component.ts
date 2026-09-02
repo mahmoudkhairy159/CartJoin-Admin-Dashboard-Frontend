@@ -92,9 +92,7 @@ export interface TextFilterDefinition {
 }
 
 export type FilterDefinition =
-  | SelectFilterDefinition
-  | EntityFilterDefinition
-  | TextFilterDefinition;
+  SelectFilterDefinition | EntityFilterDefinition | TextFilterDefinition;
 
 export type FilterBarQuery = Record<string, FilterValue | undefined>;
 
@@ -227,7 +225,11 @@ const ENTITY_LOOKUP_PAGE_SIZE = 100;
             <!-- Sighted hover affordance only; the input's aria-describedby
                  already carries the same text, so this stays out of the a11y
                  tree instead of announcing it a second time. -->
-            <span class="filter-bar__search-hint-icon" aria-hidden="true" [attr.title]="hint | translate">
+            <span
+              class="filter-bar__search-hint-icon"
+              aria-hidden="true"
+              [attr.title]="hint | translate"
+            >
               <i class="ri-information-line"></i>
             </span>
             <p class="filter-bar__search-hint" [attr.id]="searchHintId">
@@ -251,7 +253,11 @@ const ENTITY_LOOKUP_PAGE_SIZE = 100;
               <i class="ri-close-line" aria-hidden="true"></i>
             </button>
           }
-          <button type="button" class="filter-bar__chip filter-bar__chip--clear" (click)="clearAll()">
+          <button
+            type="button"
+            class="filter-bar__chip filter-bar__chip--clear"
+            (click)="clearAll()"
+          >
             {{ clearLabel() | translate }}
           </button>
         </div>
@@ -270,7 +276,9 @@ const ENTITY_LOOKUP_PAGE_SIZE = 100;
             <i class="ri-filter-3-line" aria-hidden="true"></i>
             <span>{{ 'filters.title' | translate }}</span>
             @if (activeFilterCount() > 0) {
-              <span class="filter-bar__header-count" aria-hidden="true">{{ activeFilterCount() }}</span>
+              <span class="filter-bar__header-count" aria-hidden="true">{{
+                activeFilterCount()
+              }}</span>
             }
           </div>
         </div>
@@ -331,7 +339,9 @@ const ENTITY_LOOKUP_PAGE_SIZE = 100;
                       (selectionChange)="onFilterChange(filter.key, $event.value)"
                       (click)="$event.stopPropagation()"
                     >
-                      <mat-option value="">{{ filter.allLabel ?? ('filters.all' | translate) }}</mat-option>
+                      <mat-option value="">{{
+                        filter.allLabel ?? ('filters.all' | translate)
+                      }}</mat-option>
                       @for (option of filter.options; track option.value) {
                         <mat-option [value]="option.value">{{ option.label }}</mat-option>
                       }
@@ -860,7 +870,9 @@ const ENTITY_LOOKUP_PAGE_SIZE = 100;
 })
 export class FilterBarComponent {
   private readonly relatedScope = inject(RELATED_LIST_SCOPE, { optional: true });
-  readonly visibleFilters = computed(() => this.filters().filter(filter => !(filter.key in (this.relatedScope ?? {}))));
+  readonly visibleFilters = computed(() =>
+    this.filters().filter((filter) => !(filter.key in (this.relatedScope ?? {}))),
+  );
   private readonly destroyRef = inject(DestroyRef);
   /** Unique per instance so several filter bars can coexist on one page. */
   readonly searchHintId = `filter-bar-search-hint-${nextFilterBarId++}`;

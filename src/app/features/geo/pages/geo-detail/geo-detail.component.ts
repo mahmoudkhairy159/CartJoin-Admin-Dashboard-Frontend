@@ -1,3 +1,4 @@
+import { relatedDetailTabs } from '@features/relationships/related-detail-tabs';
 import { EntityLinkComponent } from '@shared/components/entity-link/entity-link.component';
 import {
   ChangeDetectionStrategy,
@@ -47,9 +48,9 @@ import { GeoTaxesTabComponent } from './tabs/geo-taxes-tab/geo-taxes-tab.compone
 /**
  * The single-record screen for all three geo levels.
  *
- * Countries and states wrap the overview in {@link DetailTabsComponent} so
+ * All levels wrap the overview in {@link DetailTabsComponent} so
  * related children can be browsed without leaving the parent — the same shell
- * tenant detail uses for branches/admins/roles. Cities stay overview-only.
+ * tenant detail uses for branches/admins/roles. Cities have only Overview.
  */
 @Component({
   selector: 'app-geo-detail',
@@ -78,6 +79,7 @@ import { GeoTaxesTabComponent } from './tabs/geo-taxes-tab/geo-taxes-tab.compone
   styleUrl: './geo-detail.component.scss',
 })
 export class GeoDetailComponent {
+  readonly relatedTabs = computed(() => relatedDetailTabs(this.config.level, this.record()?.id));
   private readonly geoApi = inject(GeoResourceService);
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
@@ -109,8 +111,6 @@ export class GeoDetailComponent {
   readonly currencyLabel = computed(() => countryCurrencyLabel(this.currency(), this.i18n));
   readonly countryId = computed(() => (this.record() as Partial<State | City>)?.country_id ?? null);
   readonly stateId = computed(() => (this.record() as Partial<City>)?.state_id ?? null);
-
-  readonly showTabs = computed(() => true);
 
   readonly detailTabs = computed<readonly DetailTabDescriptor[]>(() => {
     const overview: DetailTabDescriptor = {

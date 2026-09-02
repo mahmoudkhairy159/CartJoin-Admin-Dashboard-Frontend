@@ -38,14 +38,34 @@ export function taxColumns(
 
   return [
     { key: 'id', header: i18n.instant('table.columns.id'), align: 'end' },
-    { reference: (row: TaxListItem) => ({ type: 'tax' as const, id: row.id }), key: 'code', header: i18n.instant('taxes.columns.code') },
-    { reference: (row: TaxListItem) => ({ type: 'tax' as const, id: row.id }), key: 'name', header: i18n.instant('taxes.columns.name') },
+    {
+      reference: (row: TaxListItem) => ({ type: 'tax' as const, id: row.id }),
+      key: 'code',
+      header: i18n.instant('taxes.columns.code'),
+    },
+    {
+      reference: (row: TaxListItem) => ({ type: 'tax' as const, id: row.id }),
+      key: 'name',
+      header: i18n.instant('taxes.columns.name'),
+    },
     { key: 'rate', header: i18n.instant('taxes.columns.rate') },
     ...(includeCountry
-      ? [{ reference: (row: TaxListItem) => ({ type: 'country' as const, id: row.country_id }), key: 'country_name' as const, header: i18n.instant('taxes.columns.country') }]
+      ? [
+          {
+            reference: (row: TaxListItem) => ({ type: 'country' as const, id: row.country_id }),
+            key: 'country_name' as const,
+            header: i18n.instant('taxes.columns.country'),
+          },
+        ]
       : []),
     ...(includeTenant
-      ? [{ reference: (row: TaxListItem) => ({ type: 'tenant' as const, id: row.tenant_id }), key: 'tenant_name' as const, header: i18n.instant('taxes.columns.tenant') }]
+      ? [
+          {
+            reference: (row: TaxListItem) => ({ type: 'tenant' as const, id: row.tenant_id }),
+            key: 'tenant_name' as const,
+            header: i18n.instant('taxes.columns.tenant'),
+          },
+        ]
       : []),
     { key: 'is_active', header: i18n.instant('taxes.columns.status') },
     { key: 'actions', header: i18n.instant('taxes.columns.actions') },

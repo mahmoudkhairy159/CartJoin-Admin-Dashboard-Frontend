@@ -38,7 +38,7 @@ export interface ProductBrandSummary {
  * `tenant`, `vendor` and `brand` are eager-loaded on index AND show, so the
  * owning-tenant column needs no client-side join (unlike Brands/Categories).
  * `is_featured` arrives as a JSON boolean — the one 0|1 column re-cast by the
- * resource. `categories` is loaded on show but never serialized.
+ * resource. `categories` is a complete show-only summary collection.
  */
 export interface Product {
   id: number;
@@ -62,6 +62,7 @@ export interface Product {
   tenant?: ProductTenantSummary;
   vendor?: ProductVendorSummary;
   brand?: ProductBrandSummary;
+  categories?: { id: number; name: string | null }[];
   translations?: ProductTranslations;
 }
 

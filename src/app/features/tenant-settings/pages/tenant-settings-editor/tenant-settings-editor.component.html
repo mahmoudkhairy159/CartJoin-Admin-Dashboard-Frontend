@@ -133,9 +133,9 @@
                 (busy() ? 'tenantSettings.form.saving' : 'tenantSettings.actions.save') | translate
               }}
             </button>
-            <a mat-button [routerLink]="['/tenants', current.tenant_id]">
+            <app-entity-link type="tenant" [id]="current.tenant_id" mat-button>
               {{ 'tenantSettings.actions.backToTenant' | translate }}
-            </a>
+            </app-entity-link>
           </div>
         </form>
       </mat-card-content>

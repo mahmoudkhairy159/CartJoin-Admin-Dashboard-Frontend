@@ -22,10 +22,15 @@ export function vendorAdminColumns(
 ): readonly DataTableColumn<VendorAdminListItem>[] {
   const columns: DataTableColumn<VendorAdminListItem>[] = [
     { key: 'id', header: i18n.instant('vendorAdmins.list.columns.id'), align: 'end' },
-    { reference: (row) => ({ type: 'vendor-admin' as const, id: row.id }), key: 'identity', header: i18n.instant('vendorAdmins.list.columns.identity') },
+    {
+      reference: (row) => ({ type: 'vendor-admin' as const, id: row.id }),
+      key: 'identity',
+      header: i18n.instant('vendorAdmins.list.columns.identity'),
+    },
     { key: 'email', header: i18n.instant('vendorAdmins.list.columns.email') },
     {
-      reference: (row) => ({ type: 'vendor-role' as const, id: row.role?.id }), key: 'role',
+      reference: (row) => ({ type: 'vendor-role' as const, id: row.role?.id }),
+      key: 'role',
       header: i18n.instant('vendorAdmins.list.columns.role'),
       cell: (admin) =>
         admin.role
@@ -50,7 +55,8 @@ export function vendorAdminColumns(
 
   if (options.includeVendor !== false) {
     columns.splice(4, 0, {
-      reference: (row) => ({ type: 'vendor' as const, id: row.vendor_id }), key: 'vendor',
+      reference: (row) => ({ type: 'vendor' as const, id: row.vendor_id }),
+      key: 'vendor',
       header: i18n.instant('vendorAdmins.list.columns.vendor'),
       cell: (admin) => admin.vendor?.name ?? i18n.instant('vendorAdmins.detail.emptyValue'),
     });

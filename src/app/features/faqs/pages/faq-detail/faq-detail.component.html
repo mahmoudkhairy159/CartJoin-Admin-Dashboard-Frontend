@@ -60,63 +60,76 @@
     <app-detail-tabs [tabs]="overviewTabs">
       <ng-template appDetailTabContent="overview">
         <div class="app-detail-tabs__panel">
-    <div class="faq-detail__layout">
-      <section class="faq-detail__preview">
-        <app-info-card [title]="'faqs.detail.preview' | translate">
-          <app-faq-accordion
-            [items]="accordionItems()"
-            layout="split"
-            [multi]="true"
-            [expandAll]="true"
-          />
-        </app-info-card>
-      </section>
+          <div class="faq-detail__layout">
+            <section class="faq-detail__preview">
+              <app-info-card [title]="'faqs.detail.preview' | translate">
+                <app-faq-accordion
+                  [items]="accordionItems()"
+                  layout="split"
+                  [multi]="true"
+                  [expandAll]="true"
+                />
+              </app-info-card>
+            </section>
 
-      <aside class="faq-detail__aside">
-        <app-info-card [title]="'faqs.detail.identity' | translate">
-          <ng-container infoCardRow>
-            <div>
-              <dt class="fw-semibold">{{ 'table.columns.id' | translate }}</dt>
-              <dd class="gray-color"><bdi dir="ltr">{{ current.id }}</bdi></dd>
-            </div>
-            <div>
-              <dt class="fw-semibold">{{ 'faqs.columns.tenant' | translate }}</dt>
-              <dd class="gray-color"><app-entity-link type="tenant" [id]="current.tenant_id">
-                <bdi dir="auto">{{ current.tenant_name || '#' + current.tenant_id }}</bdi>
-              </app-entity-link></dd>
-            </div>
-            <div>
-              <dt class="fw-semibold">{{ 'faqs.columns.category' | translate }}</dt>
-              <dd class="gray-color"><app-entity-link type="faq-category" [id]="current.faq_category_id">
-                <bdi dir="auto">
-                  {{ current.faq_category?.name ?? ('faqs.detail.uncategorized' | translate) }}
-                </bdi>
-              </app-entity-link></dd>
-            </div>
-            <div>
-              <dt class="fw-semibold">{{ 'faqs.columns.order' | translate }}</dt>
-              <dd class="gray-color">
-                <bdi dir="ltr">{{ current.sort_order ?? ('faqs.emptyValue' | translate) }}</bdi>
-              </dd>
-            </div>
-          </ng-container>
-        </app-info-card>
+            <aside class="faq-detail__aside">
+              <app-info-card [title]="'faqs.detail.identity' | translate">
+                <ng-container infoCardRow>
+                  <div>
+                    <dt class="fw-semibold">{{ 'table.columns.id' | translate }}</dt>
+                    <dd class="gray-color">
+                      <bdi dir="ltr">{{ current.id }}</bdi>
+                    </dd>
+                  </div>
+                  <div>
+                    <dt class="fw-semibold">{{ 'faqs.columns.tenant' | translate }}</dt>
+                    <dd class="gray-color">
+                      <app-entity-link type="tenant" [id]="current.tenant_id">
+                        <bdi dir="auto">{{ current.tenant_name || '#' + current.tenant_id }}</bdi>
+                      </app-entity-link>
+                    </dd>
+                  </div>
+                  <div>
+                    <dt class="fw-semibold">{{ 'faqs.columns.category' | translate }}</dt>
+                    <dd class="gray-color">
+                      <app-entity-link type="faq-category" [id]="current.faq_category_id">
+                        <bdi dir="auto">
+                          {{
+                            current.faq_category?.name ?? ('faqs.detail.uncategorized' | translate)
+                          }}
+                        </bdi>
+                      </app-entity-link>
+                    </dd>
+                  </div>
+                  <div>
+                    <dt class="fw-semibold">{{ 'faqs.columns.order' | translate }}</dt>
+                    <dd class="gray-color">
+                      <bdi dir="ltr">{{
+                        current.sort_order ?? ('faqs.emptyValue' | translate)
+                      }}</bdi>
+                    </dd>
+                  </div>
+                </ng-container>
+              </app-info-card>
 
-        <app-info-card [title]="'faqs.detail.timestamps' | translate">
-          <ng-container infoCardRow>
-            <div>
-              <dt class="fw-semibold">{{ 'faqs.columns.createdAt' | translate }}</dt>
-              <dd class="gray-color"><bdi dir="ltr">{{ current.created_at | localDateTime }}</bdi></dd>
-            </div>
-            <div>
-              <dt class="fw-semibold">{{ 'faqs.columns.updatedAt' | translate }}</dt>
-              <dd class="gray-color"><bdi dir="ltr">{{ current.updated_at | localDateTime }}</bdi></dd>
-            </div>
-          </ng-container>
-        </app-info-card>
-      </aside>
-    </div>
-  
+              <app-info-card [title]="'faqs.detail.timestamps' | translate">
+                <ng-container infoCardRow>
+                  <div>
+                    <dt class="fw-semibold">{{ 'faqs.columns.createdAt' | translate }}</dt>
+                    <dd class="gray-color">
+                      <bdi dir="ltr">{{ current.created_at | localDateTime }}</bdi>
+                    </dd>
+                  </div>
+                  <div>
+                    <dt class="fw-semibold">{{ 'faqs.columns.updatedAt' | translate }}</dt>
+                    <dd class="gray-color">
+                      <bdi dir="ltr">{{ current.updated_at | localDateTime }}</bdi>
+                    </dd>
+                  </div>
+                </ng-container>
+              </app-info-card>
+            </aside>
+          </div>
         </div>
       </ng-template>
     </app-detail-tabs>

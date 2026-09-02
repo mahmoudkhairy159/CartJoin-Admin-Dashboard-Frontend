@@ -148,7 +148,9 @@ describe('TenantDetailComponent', () => {
   });
 
   it('shows Taxes only with taxes.show and keeps it inside tenant detail', () => {
-    TestBed.inject(SessionStore).setAdmin(adminWithPermissions([...TENANT_PERMISSIONS, TAXES_SHOW]));
+    TestBed.inject(SessionStore).setAdmin(
+      adminWithPermissions([...TENANT_PERMISSIONS, TAXES_SHOW]),
+    );
     fixture = TestBed.createComponent(TenantDetailComponent);
     fixture.detectChanges();
 
@@ -254,6 +256,21 @@ describe('TenantDetailComponent', () => {
         deletedByUser: null,
         status: null,
         vendorId: null,
+        brandId: null,
+        categoryId: null,
+        isFeatured: null,
+        type: null,
+        parentId: null,
+        websiteUrl: null,
+        placement: null,
+        active: null,
+        firstOrderOnly: null,
+        valueRange: null,
+        dateRange: null,
+        faqCategoryId: null,
+        provider: null,
+        isVerified: null,
+        verified: null,
         tab: 'admins',
       },
       queryParamsHandling: 'merge',

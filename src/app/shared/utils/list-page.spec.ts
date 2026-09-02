@@ -42,6 +42,24 @@ describe('ListPageController', () => {
     controller = fixture.componentInstance.list;
   });
 
+  it('locks parent scope across URL tampering, clear, paging and retry', () => {
+    const scoped = TestBed.runInInjectionContext(
+      () =>
+        new ListPageController<Row, { tenantId: number }>({
+          fetch: (query) => fetch(query),
+          filters: { tenantId: positiveIntegerQueryValue },
+          fixedFilters: { tenantId: 42 },
+        }),
+    );
+    queryParamMap$.next(convertToParamMap({ tenantId: '999', page: '2' }));
+    expect(fetch).toHaveBeenLastCalledWith({ tenantId: 42, page: 2 });
+    expect(scoped.query().tenantId).toBe(42);
+    queryParamMap$.next(convertToParamMap({}));
+    expect(scoped.isFiltered()).toBe(false);
+    scoped.retry();
+    expect(fetch).toHaveBeenLastCalledWith({ tenantId: 42 });
+  });
+
   it('fetches with the query read from the URL and exposes the page', () => {
     queryParamMap$.next(convertToParamMap({ search: 'ops', page: '2', per_page: '25' }));
 

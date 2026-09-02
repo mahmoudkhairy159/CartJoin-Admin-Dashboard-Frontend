@@ -42,10 +42,19 @@ describe('UserDetailComponent', () => {
           useValue: {
             has: (_role: unknown, permission: string) => grants.has(permission),
             hasAny: (_role: unknown, permissions: string | readonly string[]) =>
-              (Array.isArray(permissions) ? permissions : [permissions]).some((permission) => grants.has(permission)),
+              (Array.isArray(permissions) ? permissions : [permissions]).some((permission) =>
+                grants.has(permission),
+              ),
           },
         },
-        { provide: ActivatedRoute, useValue: { paramMap: of(paramMap), snapshot: { paramMap } } },
+        {
+          provide: ActivatedRoute,
+          useValue: {
+            queryParamMap: of(convertToParamMap({})),
+            paramMap: of(paramMap),
+            snapshot: { paramMap },
+          },
+        },
       ],
     }).compileComponents();
   });
@@ -67,7 +76,9 @@ describe('UserDetailComponent', () => {
   });
 
   it('renders not-found on 404 without ending the session', () => {
-    usersApi.show.mockReturnValueOnce(throwError(() => ({ statusCode: 404, message: 'Not found' })));
+    usersApi.show.mockReturnValueOnce(
+      throwError(() => ({ statusCode: 404, message: 'Not found' })),
+    );
     fixture = TestBed.createComponent(UserDetailComponent);
     fixture.detectChanges();
     expect(fixture.componentInstance.status()).toBe('not-found');
@@ -75,7 +86,9 @@ describe('UserDetailComponent', () => {
   });
 
   it('renders an error state with the server message on non-404 failures', () => {
-    usersApi.show.mockReturnValueOnce(throwError(() => ({ statusCode: 500, message: 'errors.server' })));
+    usersApi.show.mockReturnValueOnce(
+      throwError(() => ({ statusCode: 500, message: 'errors.server' })),
+    );
     fixture = TestBed.createComponent(UserDetailComponent);
     fixture.detectChanges();
     expect(fixture.componentInstance.status()).toBe('error');
@@ -85,7 +98,9 @@ describe('UserDetailComponent', () => {
   it('offers the explicit toggle action for permitted actors and gates it for view-only ones', () => {
     fixture = TestBed.createComponent(UserDetailComponent);
     fixture.detectChanges();
-    expect(fixture.nativeElement.querySelector('[data-testid="toggle-user-active-4"]')).not.toBeNull();
+    expect(
+      fixture.nativeElement.querySelector('[data-testid="toggle-user-active-4"]'),
+    ).not.toBeNull();
     expect(fixture.nativeElement.querySelector('[data-testid="delete-user-4"]')).not.toBeNull();
 
     fixture.componentInstance.confirmToggleActive(fixture.componentInstance.user()!);
@@ -105,7 +120,9 @@ describe('UserDetailComponent', () => {
     fixture.detectChanges();
     expect(fixture.nativeElement.querySelector('[data-testid="restore-user-4"]')).toBeNull();
 
-    usersApi.show.mockReturnValueOnce(of({ ...user(), deleted_by_user_at: '2026-08-20T00:00:00Z' }));
+    usersApi.show.mockReturnValueOnce(
+      of({ ...user(), deleted_by_user_at: '2026-08-20T00:00:00Z' }),
+    );
     fixture = TestBed.createComponent(UserDetailComponent);
     fixture.detectChanges();
     expect(fixture.nativeElement.querySelector('[data-testid="restore-user-4"]')).not.toBeNull();

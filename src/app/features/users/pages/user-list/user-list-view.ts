@@ -19,10 +19,19 @@ export function userColumns(
 ): readonly DataTableColumn<User>[] {
   return [
     { key: 'id', header: i18n.instant('users.list.columns.id'), align: 'end' },
-    { reference: (row) => ({ type: 'user' as const, id: row.id }), key: 'identity', header: i18n.instant('users.list.columns.identity') },
+    {
+      reference: (row) => ({ type: 'user' as const, id: row.id }),
+      key: 'identity',
+      header: i18n.instant('users.list.columns.identity'),
+    },
     { key: 'email', header: i18n.instant('users.list.columns.email') },
     { key: 'phone', header: i18n.instant('users.list.columns.phone') },
-    { reference: (row) => ({ type: 'tenant' as const, id: row.tenant_id }), key: 'tenant', header: i18n.instant('users.list.columns.tenant'), cell: (user) => user.tenant?.name ?? '' },
+    {
+      reference: (row) => ({ type: 'tenant' as const, id: row.tenant_id }),
+      key: 'tenant',
+      header: i18n.instant('users.list.columns.tenant'),
+      cell: (user) => user.tenant?.name ?? '',
+    },
     {
       key: 'is_active',
       header: i18n.instant('users.list.columns.active'),

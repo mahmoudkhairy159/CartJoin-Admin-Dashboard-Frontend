@@ -20,53 +20,69 @@ import { TAX_PERMISSIONS } from '@features/taxes/taxes.permissions';
 import { CURRENCY_PERMISSIONS } from '@features/currencies/currencies.permissions';
 import { FAQ_PERMISSIONS } from '@features/faqs/faqs.permissions';
 import { FAQ_CATEGORY_PERMISSIONS } from '@features/faqs/faq-categories.permissions';
-import { COUNTRY_PERMISSIONS, STATE_PERMISSIONS, CITY_PERMISSIONS } from '@features/geo/geo.permissions';
+import {
+  COUNTRY_PERMISSIONS,
+  STATE_PERMISSIONS,
+  CITY_PERMISSIONS,
+} from '@features/geo/geo.permissions';
 import { TAG_PERMISSIONS, COLOR_PERMISSIONS } from '@features/core/core.permissions';
 
 /** Only implemented, independently guarded detail destinations. */
 export const ENTITY_DESTINATIONS = {
-  'admin': { path: ['/admins'], permission: ADMIN_PERMISSIONS.show },
-  'role': { path: ['/roles'], permission: ROLE_PERMISSIONS.show },
-  'tenant': { path: ['/tenants'], permission: TENANT_PERMISSIONS.show },
+  admin: { path: ['/admins'], permission: ADMIN_PERMISSIONS.show },
+  role: { path: ['/roles'], permission: ROLE_PERMISSIONS.show },
+  tenant: { path: ['/tenants'], permission: TENANT_PERMISSIONS.show },
   'tenant-admin': { path: ['/tenant-admins'], permission: TENANT_ADMIN_PERMISSIONS.show },
   'tenant-role': { path: ['/tenant-roles'], permission: TENANT_ROLE_PERMISSIONS.show },
   'tenant-branch': { path: ['/tenant-branches'], permission: TENANT_BRANCH_PERMISSIONS.show },
-  'user': { path: ['/users'], permission: USERS_PERMISSIONS.show },
-  'vendor': { path: ['/vendors'], permission: VENDOR_PERMISSIONS.show },
+  user: { path: ['/users'], permission: USERS_PERMISSIONS.show },
+  vendor: { path: ['/vendors'], permission: VENDOR_PERMISSIONS.show },
   'vendor-admin': { path: ['/vendor-admins'], permission: VENDOR_ADMIN_PERMISSIONS.show },
   'vendor-role': { path: ['/vendor-roles'], permission: VENDOR_ROLE_PERMISSIONS.show },
   'tenant-vendor': { path: ['/tenant-vendors'], permission: TENANT_VENDOR_PERMISSIONS.show },
-  'brand': { path: ['/brands'], permission: BRAND_PERMISSIONS.show },
-  'category': { path: ['/categories'], permission: CATEGORY_PERMISSIONS.show },
-  'product': { path: ['/products'], permission: PRODUCT_PERMISSIONS.show },
-  'coupon': { path: ['/coupons'], permission: COUPON_PERMISSIONS.show },
+  brand: { path: ['/brands'], permission: BRAND_PERMISSIONS.show },
+  category: { path: ['/categories'], permission: CATEGORY_PERMISSIONS.show },
+  product: { path: ['/products'], permission: PRODUCT_PERMISSIONS.show },
+  coupon: { path: ['/coupons'], permission: COUPON_PERMISSIONS.show },
   'flash-sale': { path: ['/flash-sales'], permission: FLASH_SALE_PERMISSIONS.show },
-  'banner': { path: ['/banners'], permission: BANNER_PERMISSIONS.show },
-  'tax': { path: ['/taxes'], permission: TAX_PERMISSIONS.show },
-  'currency': { path: ['/currencies'], permission: CURRENCY_PERMISSIONS.show },
-  'faq': { path: ['/faqs'], permission: FAQ_PERMISSIONS.show },
+  banner: { path: ['/banners'], permission: BANNER_PERMISSIONS.show },
+  tax: { path: ['/taxes'], permission: TAX_PERMISSIONS.show },
+  currency: { path: ['/currencies'], permission: CURRENCY_PERMISSIONS.show },
+  faq: { path: ['/faqs'], permission: FAQ_PERMISSIONS.show },
   'faq-category': { path: ['/faq-categories'], permission: FAQ_CATEGORY_PERMISSIONS.show },
-  'country': { path: ['/geo/countries'], permission: COUNTRY_PERMISSIONS.show },
-  'state': { path: ['/geo/states'], permission: STATE_PERMISSIONS.show },
-  'city': { path: ['/geo/cities'], permission: CITY_PERMISSIONS.show },
-  'tag': { path: ['/tags'], permission: TAG_PERMISSIONS.show },
-  'color': { path: ['/colors'], permission: COLOR_PERMISSIONS.show },
+  country: { path: ['/geo/countries'], permission: COUNTRY_PERMISSIONS.show },
+  state: { path: ['/geo/states'], permission: STATE_PERMISSIONS.show },
+  city: { path: ['/geo/cities'], permission: CITY_PERMISSIONS.show },
+  tag: { path: ['/tags'], permission: TAG_PERMISSIONS.show },
+  color: { path: ['/colors'], permission: COLOR_PERMISSIONS.show },
 } as const satisfies Record<string, { path: readonly string[]; permission: PermissionKey }>;
 export type EntityType = keyof typeof ENTITY_DESTINATIONS;
-export interface EntityReference { type: EntityType; id: number | null | undefined; }
+export interface EntityReference {
+  type: EntityType;
+  id: number | null | undefined;
+}
 
-export function entityCommands(type: EntityType, id: number | null | undefined): (string | number)[] | null {
+export function entityCommands(
+  type: EntityType,
+  id: number | null | undefined,
+): (string | number)[] | null {
   return typeof id === 'number' && Number.isSafeInteger(id) && id > 0
-    ? [...ENTITY_DESTINATIONS[type].path, id] : null;
+    ? [...ENTITY_DESTINATIONS[type].path, id]
+    : null;
 }
 
 /** Resources use Str::snake(class_basename(actor)); never infer a route from an arbitrary morph string. */
 export function auditEntityType(type: string | null | undefined): EntityType | null {
   switch (type) {
-    case 'admin': return 'admin';
-    case 'tenant_admin': return 'tenant-admin';
-    case 'vendor_admin': return 'vendor-admin';
-    case 'user': return 'user';
-    default: return null;
+    case 'admin':
+      return 'admin';
+    case 'tenant_admin':
+      return 'tenant-admin';
+    case 'vendor_admin':
+      return 'vendor-admin';
+    case 'user':
+      return 'user';
+    default:
+      return null;
   }
 }

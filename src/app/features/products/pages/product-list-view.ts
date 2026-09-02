@@ -13,9 +13,7 @@ import { EntitySelectSource } from '@shared/components/entity-select/entity-sele
 import { formatBackendUtcDateTime } from '@shared/pipes/local-date-time.pipe';
 
 /** Chips are driven by generated enum maps, never the server `_label` fields. */
-export function productStatusLabels(
-  i18n: I18nService,
-): Readonly<Record<string | number, string>> {
+export function productStatusLabels(i18n: I18nService): Readonly<Record<string | number, string>> {
   return {
     [ProductStatus.DRAFT]: i18n.instant('products.status.draft'),
     [ProductStatus.ACTIVE]: i18n.instant('products.status.active'),
@@ -52,7 +50,8 @@ export function productColumns(
   return [
     { key: 'id', header: i18n.instant('table.columns.id'), align: 'end' },
     {
-      reference: (row) => ({ type: 'product' as const, id: row.id }), key: 'name',
+      reference: (row) => ({ type: 'product' as const, id: row.id }),
+      key: 'name',
       header: i18n.instant('products.columns.name'),
       cell: (row) => row.name ?? row.translations?.['en']?.name,
     },
@@ -62,13 +61,14 @@ export function productColumns(
       cell: (row) => row.sku,
     },
     {
-      reference: (row) => ({ type: 'tenant' as const, id: row.tenant_id }), key: 'tenant_name',
+      reference: (row) => ({ type: 'tenant' as const, id: row.tenant_id }),
+      key: 'tenant_name',
       header: i18n.instant('products.columns.tenant'),
-      cell: (row) =>
-        row.tenant ? `${row.tenant.name} (${row.tenant.code})` : `#${row.tenant_id}`,
+      cell: (row) => (row.tenant ? `${row.tenant.name} (${row.tenant.code})` : `#${row.tenant_id}`),
     },
     {
-      reference: (row) => ({ type: 'brand' as const, id: row.brand_id }), key: 'brand',
+      reference: (row) => ({ type: 'brand' as const, id: row.brand_id }),
+      key: 'brand',
       header: i18n.instant('products.columns.brand'),
       cell: (row) => row.brand?.name ?? i18n.instant('products.emptyValue'),
     },
@@ -78,7 +78,12 @@ export function productColumns(
       key: 'created_at',
       header: i18n.instant('products.columns.createdAt'),
       cell: (row) =>
-        formatBackendUtcDateTime(row.created_at, locale, 'medium', i18n.instant('products.emptyValue')),
+        formatBackendUtcDateTime(
+          row.created_at,
+          locale,
+          'medium',
+          i18n.instant('products.emptyValue'),
+        ),
     },
     { key: 'actions', header: i18n.instant('table.columns.actions'), align: 'end' },
   ];
@@ -93,9 +98,24 @@ export function productFilters(
   },
 ): readonly FilterDefinition[] {
   return [
-    { kind: 'entity', key: 'tenantId', label: i18n.instant('products.filters.tenant'), source: sources.tenant },
-    { kind: 'entity', key: 'brandId', label: i18n.instant('products.filters.brand'), source: sources.brand },
-    { kind: 'entity', key: 'categoryId', label: i18n.instant('products.filters.category'), source: sources.category },
+    {
+      kind: 'entity',
+      key: 'tenantId',
+      label: i18n.instant('products.filters.tenant'),
+      source: sources.tenant,
+    },
+    {
+      kind: 'entity',
+      key: 'brandId',
+      label: i18n.instant('products.filters.brand'),
+      source: sources.brand,
+    },
+    {
+      kind: 'entity',
+      key: 'categoryId',
+      label: i18n.instant('products.filters.category'),
+      source: sources.category,
+    },
     {
       key: 'status',
       label: i18n.instant('products.filters.status'),

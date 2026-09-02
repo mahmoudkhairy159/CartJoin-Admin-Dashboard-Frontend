@@ -9,7 +9,11 @@ export function vendorRoleColumns(
 ): readonly DataTableColumn<VendorRoleListItem>[] {
   return [
     { key: 'id', header: i18n.instant('vendorRoles.list.columns.id'), align: 'end' },
-    { reference: (row) => ({ type: 'vendor-role' as const, id: row.id }), key: 'name', header: i18n.instant('vendorRoles.list.columns.name') },
+    {
+      reference: (row) => ({ type: 'vendor-role' as const, id: row.id }),
+      key: 'name',
+      header: i18n.instant('vendorRoles.list.columns.name'),
+    },
     {
       key: 'description',
       header: i18n.instant('vendorRoles.list.columns.description'),

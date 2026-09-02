@@ -41,7 +41,8 @@
           (clicked)="toggleActive(current)"
         >
           {{
-            (current.is_active === 1 ? 'geo.actions.deactivate' : 'geo.actions.activate') | translate
+            (current.is_active === 1 ? 'geo.actions.deactivate' : 'geo.actions.activate')
+              | translate
           }}
         </app-action-button>
         <app-action-button
@@ -58,277 +59,193 @@
   }
 
   @if (record(); as current) {
-    @if (showTabs()) {
-      <app-detail-tabs
-        [tabs]="detailTabs()"
-        [filterSpecs]="embeddedListFilterSpecs()"
-        testId="geo-detail-tabs"
-      >
-        <ng-template appDetailTabContent="overview">
-          <div class="app-detail-tabs__panel">
-            <div class="geo-detail__grid">
-              <div class="geo-detail__grid-item">
-                <app-info-card [title]="'geo.detail.names' | translate">
-                  <ng-container infoCardRow>
-                    @for (entry of current.translations | keyvalue; track entry.key) {
-                      <div>
-                        <dt class="fw-semibold">{{ 'geo.form.locales.' + entry.key | translate }}</dt>
-                        <dd class="gray-color">
-                          <bdi [attr.dir]="entry.key === 'ar' ? 'rtl' : 'ltr'">
-                            {{ entry.value?.name ?? ('geo.emptyValue' | translate) }}
-                          </bdi>
-                        </dd>
-                      </div>
-                    }
-                  </ng-container>
-                </app-info-card>
-              </div>
-
-              <div class="geo-detail__grid-item">
-                <app-info-card [title]="'geo.detail.identity' | translate">
-                  <ng-container infoCardRow>
+    <app-detail-tabs
+      [relatedTabs]="relatedTabs()"
+      [tabs]="detailTabs()"
+      [filterSpecs]="embeddedListFilterSpecs()"
+      testId="geo-detail-tabs"
+    >
+      <ng-template appDetailTabContent="overview">
+        <div class="app-detail-tabs__panel">
+          <div class="geo-detail__grid">
+            <div class="geo-detail__grid-item">
+              <app-info-card [title]="'geo.detail.names' | translate">
+                <ng-container infoCardRow>
+                  @for (entry of current.translations | keyvalue; track entry.key) {
                     <div>
-                      <dt class="fw-semibold">{{ 'table.columns.id' | translate }}</dt>
-                      <dd class="gray-color"><bdi dir="ltr">{{ current.id }}</bdi></dd>
-                    </div>
-
-                    @if (config.fields.code !== 'none') {
-                      <div>
-                        <dt class="fw-semibold">
-                          {{ config.namespace + '.form.fields.code' | translate }}
-                        </dt>
-                        <dd class="gray-color">
-                          <bdi dir="ltr">{{ code() ?? ('geo.emptyValue' | translate) }}</bdi>
-                        </dd>
-                      </div>
-                    }
-
-                    @if (config.fields.phoneCode) {
-                      <div>
-                        <dt class="fw-semibold">
-                          {{ 'geo.country.form.fields.phoneCode' | translate }}
-                        </dt>
-                        <dd class="gray-color">
-                          <bdi dir="ltr">{{ phoneCode() ?? ('geo.emptyValue' | translate) }}</bdi>
-                        </dd>
-                      </div>
-                    }
-
-                    @if (config.level === 'country') {
-                      <div>
-                        <dt class="fw-semibold">
-                          {{ 'geo.country.form.fields.timezone' | translate }}
-                        </dt>
-                        <dd class="gray-color">
-                          <bdi dir="ltr">{{ timezone() ?? ('geo.emptyValue' | translate) }}</bdi>
-                        </dd>
-                      </div>
-                      <div>
-                        <dt class="fw-semibold">
-                          {{ 'geo.country.form.fields.currency' | translate }}
-                        </dt>
-                        <dd class="gray-color">
-                          @if (currency(); as linkedCurrency) {
-                            <a
-                              [routerLink]="['/currencies', linkedCurrency.id]"
-                            >
-                              <bdi dir="auto">{{ currencyLabel() }}</bdi>
-                            </a>
-                          } @else {
-                            {{ 'geo.country.currency.empty' | translate }}
-                          }
-                        </dd>
-                      </div>
-                    }
-
-                    @if (config.fields.country) {
-                      <div>
-                        <dt class="fw-semibold">{{ 'geo.columns.country' | translate }}</dt>
-                        <dd class="gray-color"><app-entity-link type="country" [id]="countryId()">
-                          <bdi dir="auto">{{ countryName() ?? ('geo.emptyValue' | translate) }}</bdi>
-                        </app-entity-link></dd>
-                      </div>
-                    }
-
-                    @if (config.fields.state) {
-                      <div>
-                        <dt class="fw-semibold">{{ 'geo.columns.state' | translate }}</dt>
-                        <dd class="gray-color"><app-entity-link type="state" [id]="stateId()">
-                          <bdi dir="auto">{{ stateName() ?? ('geo.emptyValue' | translate) }}</bdi>
-                        </app-entity-link></dd>
-                      </div>
-                    }
-
-                    <div>
-                      <dt class="fw-semibold">{{ 'geo.columns.status' | translate }}</dt>
+                      <dt class="fw-semibold">{{ 'geo.form.locales.' + entry.key | translate }}</dt>
                       <dd class="gray-color">
-                        <app-status-chip [value]="current.is_active" [labelMap]="statusLabels()" />
+                        <bdi [attr.dir]="entry.key === 'ar' ? 'rtl' : 'ltr'">
+                          {{ entry.value?.name ?? ('geo.emptyValue' | translate) }}
+                        </bdi>
                       </dd>
                     </div>
-                  </ng-container>
-                </app-info-card>
-              </div>
+                  }
+                </ng-container>
+              </app-info-card>
+            </div>
 
-              <div class="geo-detail__grid-item">
-                <app-info-card [title]="'geo.detail.location' | translate">
-                  <ng-container infoCardRow>
+            <div class="geo-detail__grid-item">
+              <app-info-card [title]="'geo.detail.identity' | translate">
+                <ng-container infoCardRow>
+                  <div>
+                    <dt class="fw-semibold">{{ 'table.columns.id' | translate }}</dt>
+                    <dd class="gray-color">
+                      <bdi dir="ltr">{{ current.id }}</bdi>
+                    </dd>
+                  </div>
+
+                  @if (config.fields.code !== 'none') {
                     <div>
-                      <dt class="fw-semibold">{{ 'geo.detail.coordinates' | translate }}</dt>
-                      <dd class="gray-color" data-testid="geo-coordinates">
-                        @if (coordinates(); as point) {
-                          <bdi dir="ltr">{{ point.latitude }}, {{ point.longitude }}</bdi>
-                          <app-location-map
-                            class="geo-detail__map"
-                            data-testid="geo-location-map"
-                            [latitude]="point.latitude"
-                            [longitude]="point.longitude"
-                          />
+                      <dt class="fw-semibold">
+                        {{ config.namespace + '.form.fields.code' | translate }}
+                      </dt>
+                      <dd class="gray-color">
+                        <bdi dir="ltr">{{ code() ?? ('geo.emptyValue' | translate) }}</bdi>
+                      </dd>
+                    </div>
+                  }
+
+                  @if (config.fields.phoneCode) {
+                    <div>
+                      <dt class="fw-semibold">
+                        {{ 'geo.country.form.fields.phoneCode' | translate }}
+                      </dt>
+                      <dd class="gray-color">
+                        <bdi dir="ltr">{{ phoneCode() ?? ('geo.emptyValue' | translate) }}</bdi>
+                      </dd>
+                    </div>
+                  }
+
+                  @if (config.level === 'country') {
+                    <div>
+                      <dt class="fw-semibold">
+                        {{ 'geo.country.form.fields.timezone' | translate }}
+                      </dt>
+                      <dd class="gray-color">
+                        <bdi dir="ltr">{{ timezone() ?? ('geo.emptyValue' | translate) }}</bdi>
+                      </dd>
+                    </div>
+                    <div>
+                      <dt class="fw-semibold">
+                        {{ 'geo.country.form.fields.currency' | translate }}
+                      </dt>
+                      <dd class="gray-color">
+                        @if (currency(); as linkedCurrency) {
+                          <app-entity-link type="currency" [id]="linkedCurrency.id">
+                            <bdi dir="auto">{{ currencyLabel() }}</bdi>
+                          </app-entity-link>
                         } @else {
-                          {{ 'geo.emptyValue' | translate }}
+                          {{ 'geo.country.currency.empty' | translate }}
                         }
                       </dd>
                     </div>
-                  </ng-container>
-                </app-info-card>
-              </div>
+                  }
 
-              <div class="geo-detail__grid-item">
-                <app-info-card [title]="'geo.detail.timestamps' | translate">
-                  <ng-container infoCardRow>
+                  @if (config.fields.country) {
                     <div>
-                      <dt class="fw-semibold">{{ 'geo.detail.createdAt' | translate }}</dt>
-                      <dd class="gray-color"><bdi dir="ltr">{{ current.created_at | localDateTime }}</bdi></dd>
+                      <dt class="fw-semibold">{{ 'geo.columns.country' | translate }}</dt>
+                      <dd class="gray-color">
+                        <app-entity-link type="country" [id]="countryId()">
+                          <bdi dir="auto">{{
+                            countryName() ?? ('geo.emptyValue' | translate)
+                          }}</bdi>
+                        </app-entity-link>
+                      </dd>
                     </div>
+                  }
+
+                  @if (config.fields.state) {
                     <div>
-                      <dt class="fw-semibold">{{ 'geo.detail.updatedAt' | translate }}</dt>
-                      <dd class="gray-color"><bdi dir="ltr">{{ current.updated_at | localDateTime }}</bdi></dd>
+                      <dt class="fw-semibold">{{ 'geo.columns.state' | translate }}</dt>
+                      <dd class="gray-color">
+                        <app-entity-link type="state" [id]="stateId()">
+                          <bdi dir="auto">{{ stateName() ?? ('geo.emptyValue' | translate) }}</bdi>
+                        </app-entity-link>
+                      </dd>
                     </div>
-                  </ng-container>
-                </app-info-card>
-              </div>
+                  }
+
+                  <div>
+                    <dt class="fw-semibold">{{ 'geo.columns.status' | translate }}</dt>
+                    <dd class="gray-color">
+                      <app-status-chip [value]="current.is_active" [labelMap]="statusLabels()" />
+                    </dd>
+                  </div>
+                </ng-container>
+              </app-info-card>
+            </div>
+
+            <div class="geo-detail__grid-item">
+              <app-info-card [title]="'geo.detail.location' | translate">
+                <ng-container infoCardRow>
+                  <div>
+                    <dt class="fw-semibold">{{ 'geo.detail.coordinates' | translate }}</dt>
+                    <dd class="gray-color" data-testid="geo-coordinates">
+                      @if (coordinates(); as point) {
+                        <bdi dir="ltr">{{ point.latitude }}, {{ point.longitude }}</bdi>
+                        <app-location-map
+                          class="geo-detail__map"
+                          data-testid="geo-location-map"
+                          [latitude]="point.latitude"
+                          [longitude]="point.longitude"
+                        />
+                      } @else {
+                        {{ 'geo.emptyValue' | translate }}
+                      }
+                    </dd>
+                  </div>
+                </ng-container>
+              </app-info-card>
+            </div>
+
+            <div class="geo-detail__grid-item">
+              <app-info-card [title]="'geo.detail.timestamps' | translate">
+                <ng-container infoCardRow>
+                  <div>
+                    <dt class="fw-semibold">{{ 'geo.detail.createdAt' | translate }}</dt>
+                    <dd class="gray-color">
+                      <bdi dir="ltr">{{ current.created_at | localDateTime }}</bdi>
+                    </dd>
+                  </div>
+                  <div>
+                    <dt class="fw-semibold">{{ 'geo.detail.updatedAt' | translate }}</dt>
+                    <dd class="gray-color">
+                      <bdi dir="ltr">{{ current.updated_at | localDateTime }}</bdi>
+                    </dd>
+                  </div>
+                </ng-container>
+              </app-info-card>
             </div>
           </div>
+        </div>
+      </ng-template>
+
+      @if (config.level === 'country') {
+        <ng-template appDetailTabContent="states">
+          <div class="app-detail-tabs__panel">
+            <app-geo-states-tab [countryId]="current.id" />
+          </div>
         </ng-template>
+        <ng-template appDetailTabContent="cities">
+          <div class="app-detail-tabs__panel">
+            <app-geo-cities-tab [countryId]="current.id" />
+          </div>
+        </ng-template>
+        <ng-template appDetailTabContent="taxes">
+          <div class="app-detail-tabs__panel">
+            <app-geo-taxes-tab [countryId]="current.id" />
+          </div>
+        </ng-template>
+      }
 
-        @if (config.level === 'country') {
-          <ng-template appDetailTabContent="states">
-            <div class="app-detail-tabs__panel">
-              <app-geo-states-tab [countryId]="current.id" />
-            </div>
-          </ng-template>
-          <ng-template appDetailTabContent="cities">
-            <div class="app-detail-tabs__panel">
-              <app-geo-cities-tab [countryId]="current.id" />
-            </div>
-          </ng-template>
-          <ng-template appDetailTabContent="taxes">
-            <div class="app-detail-tabs__panel">
-              <app-geo-taxes-tab [countryId]="current.id" />
-            </div>
-          </ng-template>
-        }
-
-        @if (config.level === 'state') {
-          <ng-template appDetailTabContent="cities">
-            <div class="app-detail-tabs__panel">
-              <app-geo-cities-tab [countryId]="countryId()" [stateId]="current.id" />
-            </div>
-          </ng-template>
-        }
-      </app-detail-tabs>
-    } @else {
-      <div class="geo-detail__grid">
-        <div class="geo-detail__grid-item">
-          <app-info-card [title]="'geo.detail.names' | translate">
-            <ng-container infoCardRow>
-              @for (entry of current.translations | keyvalue; track entry.key) {
-                <div>
-                  <dt class="fw-semibold">{{ 'geo.form.locales.' + entry.key | translate }}</dt>
-                  <dd class="gray-color">
-                    <bdi [attr.dir]="entry.key === 'ar' ? 'rtl' : 'ltr'">
-                      {{ entry.value?.name ?? ('geo.emptyValue' | translate) }}
-                    </bdi>
-                  </dd>
-                </div>
-              }
-            </ng-container>
-          </app-info-card>
-        </div>
-
-        <div class="geo-detail__grid-item">
-          <app-info-card [title]="'geo.detail.identity' | translate">
-            <ng-container infoCardRow>
-              <div>
-                <dt class="fw-semibold">{{ 'table.columns.id' | translate }}</dt>
-                <dd class="gray-color"><bdi dir="ltr">{{ current.id }}</bdi></dd>
-              </div>
-
-              @if (config.fields.country) {
-                <div>
-                  <dt class="fw-semibold">{{ 'geo.columns.country' | translate }}</dt>
-                  <dd class="gray-color"><app-entity-link type="country" [id]="countryId()">
-                    <bdi dir="auto">{{ countryName() ?? ('geo.emptyValue' | translate) }}</bdi>
-                  </app-entity-link></dd>
-                </div>
-              }
-
-              @if (config.fields.state) {
-                <div>
-                  <dt class="fw-semibold">{{ 'geo.columns.state' | translate }}</dt>
-                  <dd class="gray-color"><app-entity-link type="state" [id]="stateId()">
-                    <bdi dir="auto">{{ stateName() ?? ('geo.emptyValue' | translate) }}</bdi>
-                  </app-entity-link></dd>
-                </div>
-              }
-
-              <div>
-                <dt class="fw-semibold">{{ 'geo.columns.status' | translate }}</dt>
-                <dd class="gray-color">
-                  <app-status-chip [value]="current.is_active" [labelMap]="statusLabels()" />
-                </dd>
-              </div>
-            </ng-container>
-          </app-info-card>
-        </div>
-
-        <div class="geo-detail__grid-item">
-          <app-info-card [title]="'geo.detail.location' | translate">
-            <ng-container infoCardRow>
-              <div>
-                <dt class="fw-semibold">{{ 'geo.detail.coordinates' | translate }}</dt>
-                <dd class="gray-color" data-testid="geo-coordinates">
-                  @if (coordinates(); as point) {
-                    <bdi dir="ltr">{{ point.latitude }}, {{ point.longitude }}</bdi>
-                    <app-location-map
-                      class="geo-detail__map"
-                      data-testid="geo-location-map"
-                      [latitude]="point.latitude"
-                      [longitude]="point.longitude"
-                    />
-                  } @else {
-                    {{ 'geo.emptyValue' | translate }}
-                  }
-                </dd>
-              </div>
-            </ng-container>
-          </app-info-card>
-        </div>
-
-        <div class="geo-detail__grid-item">
-          <app-info-card [title]="'geo.detail.timestamps' | translate">
-            <ng-container infoCardRow>
-              <div>
-                <dt class="fw-semibold">{{ 'geo.detail.createdAt' | translate }}</dt>
-                <dd class="gray-color"><bdi dir="ltr">{{ current.created_at | localDateTime }}</bdi></dd>
-              </div>
-              <div>
-                <dt class="fw-semibold">{{ 'geo.detail.updatedAt' | translate }}</dt>
-                <dd class="gray-color"><bdi dir="ltr">{{ current.updated_at | localDateTime }}</bdi></dd>
-              </div>
-            </ng-container>
-          </app-info-card>
-        </div>
-      </div>
-    }
+      @if (config.level === 'state') {
+        <ng-template appDetailTabContent="cities">
+          <div class="app-detail-tabs__panel">
+            <app-geo-cities-tab [countryId]="countryId()" [stateId]="current.id" />
+          </div>
+        </ng-template>
+      }
+    </app-detail-tabs>
   }
 </app-detail-page>

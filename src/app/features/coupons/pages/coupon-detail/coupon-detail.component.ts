@@ -1,5 +1,11 @@
+import { RelatedIdsTableComponent } from '@shared/components/related-ids-table/related-ids-table.component';
+import { PRODUCT_PERMISSIONS } from '@features/products/products.permissions';
+import { CATEGORY_PERMISSIONS } from '@features/categories/categories.permissions';
 import { EntityLinkComponent } from '@shared/components/entity-link/entity-link.component';
-import { DetailTabsComponent, DetailTabContentDirective } from '@shared/components/detail-tabs/detail-tabs.component';
+import {
+  DetailTabsComponent,
+  DetailTabContentDirective,
+} from '@shared/components/detail-tabs/detail-tabs.component';
 import { relatedDetailTabs } from '@features/relationships/related-detail-tabs';
 import {
   ChangeDetectionStrategy,
@@ -45,8 +51,10 @@ import { couponStatusLabels, couponTypeLabels, formatCouponValue } from '../coup
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    RelatedIdsTableComponent,
     EntityLinkComponent,
-    DetailTabsComponent, DetailTabContentDirective,
+    DetailTabsComponent,
+    DetailTabContentDirective,
     RouterLink,
     TranslatePipe,
     ActionButtonComponent,
@@ -62,7 +70,21 @@ import { couponStatusLabels, couponTypeLabels, formatCouponValue } from '../coup
   styleUrl: './coupon-detail.component.scss',
 })
 export class CouponDetailComponent {
-  readonly overviewTabs = [{ id: 'overview', labelKey: 'relationships.overview', icon: 'ri-information-line' }];
+  readonly overviewTabs = [
+    { id: 'overview', labelKey: 'relationships.overview', icon: 'ri-information-line' },
+    {
+      id: 'products',
+      labelKey: 'nav.products',
+      icon: 'ri-shopping-bag-line',
+      permission: PRODUCT_PERMISSIONS.show,
+    },
+    {
+      id: 'categories',
+      labelKey: 'nav.categories',
+      icon: 'ri-node-tree',
+      permission: CATEGORY_PERMISSIONS.show,
+    },
+  ];
   readonly relatedTabs = computed(() => relatedDetailTabs('coupon', this.record()?.id));
   private readonly api = inject(CouponsApiService);
   private readonly route = inject(ActivatedRoute);
@@ -101,8 +123,7 @@ export class CouponDetailComponent {
       .pipe(
         tap((params) => {
           const state = this.router.getCurrentNavigation()?.extras?.state as
-            | { redemptionsCount?: number }
-            | undefined;
+            { redemptionsCount?: number } | undefined;
           this.carriedRedemptionsCount.set(
             typeof state?.redemptionsCount === 'number' ? state.redemptionsCount : null,
           );
@@ -116,7 +137,10 @@ export class CouponDetailComponent {
             return EMPTY;
           }
 
-          return this.reloadRequest.pipe(startWith(undefined), switchMap(() => this.load(id)));
+          return this.reloadRequest.pipe(
+            startWith(undefined),
+            switchMap(() => this.load(id)),
+          );
         }),
         takeUntilDestroyed(destroyRef),
       )

@@ -28,7 +28,8 @@ export function faqListColumns(
       align: 'end',
     },
     {
-      reference: (row) => ({ type: 'faq' as const, id: row.id }), key: 'question',
+      reference: (row) => ({ type: 'faq' as const, id: row.id }),
+      key: 'question',
       header: i18n.instant('faqs.columns.question'),
       cell: (row) => row.question,
     },
@@ -36,7 +37,8 @@ export function faqListColumns(
 
   if (options.includeCategory) {
     columns.push({
-      reference: (row) => ({ type: 'faq-category' as const, id: row.faq_category_id }), key: 'faq_category',
+      reference: (row) => ({ type: 'faq-category' as const, id: row.faq_category_id }),
+      key: 'faq_category',
       header: i18n.instant('faqs.columns.category'),
       cell: (row) => row.faq_category?.name ?? i18n.instant('faqs.emptyValue'),
     });
@@ -44,7 +46,8 @@ export function faqListColumns(
 
   if (options.includeTenant) {
     columns.push({
-      reference: (row) => ({ type: 'tenant' as const, id: row.tenant_id }), key: 'tenant_name',
+      reference: (row) => ({ type: 'tenant' as const, id: row.tenant_id }),
+      key: 'tenant_name',
       header: i18n.instant('faqs.columns.tenant'),
       cell: (row) => row.tenant_name || `#${row.tenant_id}`,
     });

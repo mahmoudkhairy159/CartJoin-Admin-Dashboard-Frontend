@@ -313,3 +313,11 @@
 - Country already has States/Cities/Taxes; state has Cities; tenant/vendor/role/FAQ category have partial related tabs.
 - Preserve pre-existing coupon changes and .claude-flow files. User explicitly authorizes necessary in-repo backend changes for this task.
 - Reuse Tagus shared detail tabs and responsive data-table chrome.
+
+- Phase 20 completed: existing lists are reused through lazy relationship descriptors and immutable
+  injected parent filters; shared column metadata supplies links in desktop and mobile cells.
+- Four authorized backend controller/resource read projections now expose product categories and
+  flash-sale product/variant references. Exact incremental patch saved under documentation/backend-patches.
+- Full frontend regression passed 203 files / 1,374 tests. PHP lint passed all four changed backend files.
+- Browser runtime inventory had no existing tabs; opening the dashboard failed because the browser
+  webview did not attach. No build or dev-server command was run.

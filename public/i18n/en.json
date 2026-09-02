@@ -4422,6 +4422,11 @@
   "relationships": {
     "overview": "Overview",
     "children": "Child categories",
-    "loading": "Loading related records…"
+    "loading": "Loading related records…",
+    "empty": "No related records",
+    "variant": "Variant ID",
+    "salePrice": "Sale price",
+    "stockLimit": "Stock limit",
+    "soldCount": "Sold"
   }
 }

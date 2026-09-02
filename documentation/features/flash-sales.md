@@ -62,8 +62,8 @@ Base: `/api/admin/v1` · Guard: `admin-api` (JWT bearer) · Route source of trut
 - **No `POST /flash-sales`, no `DELETE /flash-sales/{id}`, no `/activate`, `/end`, `/cancel`,
   `/export`, `/import`, `/list-dropdown`.** Do not build them speculatively; the service methods
   behind them are reachable only from the tenant guard.
-- No `flash-sale-products` (enrolment) endpoint on this guard, so a platform admin cannot see or
-  change which variants are in a sale — only how many (Constraint 3).
+- No `flash-sale-products` mutation endpoint exists on this guard. The show response now exposes
+  the complete enrollment rows for read-only browsing (Constraint 3).
 
 ## Screens
 
@@ -215,15 +215,12 @@ persisted silently.
    on its next run, and moving `starts_at` into the future keeps a draft from activating
    (`FlashSaleService.php:167-228`). **Say this in the UI** — an operator who edits `ends_at`
    expecting an immediate status flip will see a stale `ACTIVE` chip until the job runs.
-3. **`products_count` is on the list but not on show; the products themselves are on neither.**
-   `indexWithCount()` returns `['products']` (`FlashSaleController.php:53-56`) so the list carries
-   `products_count` via `whenCounted` (`FlashSaleResource.php:23`). `showWith()` eager-loads
-   `'products'` (`:58-61`) but `showWithCount()` is not overridden, so on **show**
-   `products_count` is **absent** (`whenCounted` on an uncounted relation emits nothing) and the
-   loaded `products` relation is **never serialized** — the Resource has no products field. Net:
-   the detail screen knows less about enrolment than the list row does. Carry `products_count`
-   forward from the list row into the detail view state, or re-derive it, rather than expecting it
-   in the show response.
+3. **List count and complete show rows use different projections.** `products_count` remains an
+   index-only count. The 2026-09-02 backend patch adds a complete `products` collection on show,
+   with explicit `variant_id` and nullable `product_id`/`product_name`, decimal-string `sale_price`,
+   `stock_limit`, and `sold_count`. Product links always use `product_id`. No variant is guessed to
+   be a product, and the show collection is displayed without simulated server pagination.
+
 4. **List and detail share one Resource.** `FlashSaleResource` backs both
    (`FlashSaleController.php:33-41`); no `Base…Resource` split. The only differences are the loaded
    relations, per Constraint 3.
@@ -384,3 +381,8 @@ shared concern the feature introduces.
   response payload sensitive to any future `Tenant` field — including anything an operator should
   not necessarily see in a catalog list. Worth asking backend to narrow it to `{id, name, code}`
   the way `ProductResource.php:29-33` and `BannerResource.php:35-39` already do.
+
+## Relationship navigation update (2026-09-02)
+
+See `relationship-navigation.md` for horizontal tabs, permission-aware entity links, and the
+authorized backend read-projection patch required by the new related table.

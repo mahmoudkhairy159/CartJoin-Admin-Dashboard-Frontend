@@ -46,44 +46,43 @@
     <app-detail-tabs [tabs]="overviewTabs">
       <ng-template appDetailTabContent="overview">
         <div class="app-detail-tabs__panel">
-    <div class="color-detail__grid">
-      <app-info-card [title]="'colors.detail.identity' | translate">
-        <ng-container infoCardRow>
-          <div>
-            <dt class="fw-semibold">{{ 'table.columns.id' | translate }}</dt>
-            <dd class="gray-color">
-              <bdi dir="ltr">{{ current.id }}</bdi>
-            </dd>
-          </div>
-          <div>
-            <dt class="fw-semibold">{{ 'colors.columns.code' | translate }}</dt>
-            <dd class="gray-color"><app-color-swatch [code]="current.code" /></dd>
-          </div>
-          <div>
-            <dt class="fw-semibold">{{ 'colors.columns.title' | translate }}</dt>
-            <dd class="gray-color">
-              <bdi dir="auto">{{ current.title }}</bdi>
-            </dd>
-          </div>
-        </ng-container>
-      </app-info-card>
+          <div class="color-detail__grid">
+            <app-info-card [title]="'colors.detail.identity' | translate">
+              <ng-container infoCardRow>
+                <div>
+                  <dt class="fw-semibold">{{ 'table.columns.id' | translate }}</dt>
+                  <dd class="gray-color">
+                    <bdi dir="ltr">{{ current.id }}</bdi>
+                  </dd>
+                </div>
+                <div>
+                  <dt class="fw-semibold">{{ 'colors.columns.code' | translate }}</dt>
+                  <dd class="gray-color"><app-color-swatch [code]="current.code" /></dd>
+                </div>
+                <div>
+                  <dt class="fw-semibold">{{ 'colors.columns.title' | translate }}</dt>
+                  <dd class="gray-color">
+                    <bdi dir="auto">{{ current.title }}</bdi>
+                  </dd>
+                </div>
+              </ng-container>
+            </app-info-card>
 
-      <app-info-card [title]="'colors.detail.translations' | translate">
-        <ng-container infoCardRow>
-          @for (entry of translations(); track entry.locale) {
-            <div>
-              <dt class="fw-semibold">{{ localeLabel(entry.locale) }}</dt>
-              <dd class="gray-color">
-                <bdi [attr.dir]="entry.locale === 'ar' ? 'rtl' : 'ltr'">
-                  {{ entry.title ?? ('colors.emptyValue' | translate) }}
-                </bdi>
-              </dd>
-            </div>
-          }
-        </ng-container>
-      </app-info-card>
-    </div>
-  
+            <app-info-card [title]="'colors.detail.translations' | translate">
+              <ng-container infoCardRow>
+                @for (entry of translations(); track entry.locale) {
+                  <div>
+                    <dt class="fw-semibold">{{ localeLabel(entry.locale) }}</dt>
+                    <dd class="gray-color">
+                      <bdi [attr.dir]="entry.locale === 'ar' ? 'rtl' : 'ltr'">
+                        {{ entry.title ?? ('colors.emptyValue' | translate) }}
+                      </bdi>
+                    </dd>
+                  </div>
+                }
+              </ng-container>
+            </app-info-card>
+          </div>
         </div>
       </ng-template>
     </app-detail-tabs>

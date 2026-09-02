@@ -62,7 +62,8 @@ export function bannerColumns(
       cell: (row) => bannerPlacementLabels(i18n)[row.placement],
     },
     {
-      reference: (row) => ({ type: 'tenant' as const, id: row.tenant_id }), key: 'tenant_name',
+      reference: (row) => ({ type: 'tenant' as const, id: row.tenant_id }),
+      key: 'tenant_name',
       header: i18n.instant('banners.columns.tenant'),
       cell: (row) => tenantLookup.nameFor(row.tenant_id) || `#${row.tenant_id}`,
     },
@@ -103,7 +104,12 @@ export function bannerFilters(
   tenantSource: EntitySelectSource,
 ): readonly FilterDefinition[] {
   return [
-    { kind: 'entity', key: 'tenantId', label: i18n.instant('banners.filters.tenant'), source: tenantSource },
+    {
+      kind: 'entity',
+      key: 'tenantId',
+      label: i18n.instant('banners.filters.tenant'),
+      source: tenantSource,
+    },
     {
       key: 'placement',
       label: i18n.instant('banners.filters.placement'),

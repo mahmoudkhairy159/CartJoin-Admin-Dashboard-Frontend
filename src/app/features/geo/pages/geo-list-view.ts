@@ -63,7 +63,11 @@ export function buildCountryColumns(
   return [
     { key: 'id', header: i18n.instant('table.columns.id'), align: 'end' },
     { key: 'code', header: i18n.instant('geo.country.columns.code') },
-    { key: 'name', header: i18n.instant('geo.country.columns.name') },
+    {
+      reference: (row: CountryListItem) => ({ type: 'country', id: row.id }),
+      key: 'name',
+      header: i18n.instant('geo.country.columns.name'),
+    },
     {
       key: 'timezone',
       header: i18n.instant('geo.country.columns.timezone'),
@@ -87,7 +91,11 @@ export function buildStateColumns(
   const includeCountry = options.includeCountry !== false;
   return [
     { key: 'id', header: i18n.instant('table.columns.id'), align: 'end' },
-    { key: 'name', header: i18n.instant('geo.state.columns.name') },
+    {
+      reference: (row: StateListItem) => ({ type: 'state', id: row.id }),
+      key: 'name',
+      header: i18n.instant('geo.state.columns.name'),
+    },
     {
       key: 'code',
       header: i18n.instant('geo.state.columns.code'),
@@ -95,7 +103,16 @@ export function buildStateColumns(
       cell: (state) => state.code ?? i18n.instant('geo.emptyValue'),
     },
     ...(includeCountry
-      ? [{ reference: (row: StateListItem | CityListItem) => ({ type: 'country' as const, id: row.country_id }), key: 'country_name' as const, header: i18n.instant('geo.columns.country') }]
+      ? [
+          {
+            reference: (row: StateListItem | CityListItem) => ({
+              type: 'country' as const,
+              id: row.country_id,
+            }),
+            key: 'country_name' as const,
+            header: i18n.instant('geo.columns.country'),
+          },
+        ]
       : []),
     { key: 'is_active', header: i18n.instant('geo.columns.status') },
     { key: 'actions', header: i18n.instant('geo.columns.actions') },
@@ -110,12 +127,34 @@ export function buildCityColumns(
   const includeState = options.includeState !== false;
   return [
     { key: 'id', header: i18n.instant('table.columns.id'), align: 'end' },
-    { key: 'name', header: i18n.instant('geo.city.columns.name') },
+    {
+      reference: (row: CityListItem) => ({ type: 'city', id: row.id }),
+      key: 'name',
+      header: i18n.instant('geo.city.columns.name'),
+    },
     ...(includeState
-      ? [{ reference: (row: StateListItem | CityListItem) => ({ type: 'state' as const, id: (row as CityListItem).state_id }), key: 'state_name' as const, header: i18n.instant('geo.columns.state') }]
+      ? [
+          {
+            reference: (row: StateListItem | CityListItem) => ({
+              type: 'state' as const,
+              id: (row as CityListItem).state_id,
+            }),
+            key: 'state_name' as const,
+            header: i18n.instant('geo.columns.state'),
+          },
+        ]
       : []),
     ...(includeCountry
-      ? [{ reference: (row: StateListItem | CityListItem) => ({ type: 'country' as const, id: row.country_id }), key: 'country_name' as const, header: i18n.instant('geo.columns.country') }]
+      ? [
+          {
+            reference: (row: StateListItem | CityListItem) => ({
+              type: 'country' as const,
+              id: row.country_id,
+            }),
+            key: 'country_name' as const,
+            header: i18n.instant('geo.columns.country'),
+          },
+        ]
       : []),
     { key: 'is_active', header: i18n.instant('geo.columns.status') },
     { key: 'actions', header: i18n.instant('geo.columns.actions') },

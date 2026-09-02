@@ -247,8 +247,8 @@ Phase 19 — integrate Core admin APIs for configs, tags, and colors
 - Update this plan and `progress.md` after each phase.
 
 ### Phase 20: Relationship tabs and linked model references
-- [ ] Audit implemented routes, backend relations/filters, and Tagus primitives
-- [ ] Implement permission-safe related tables and model links across existing pages
-- [ ] Update AGENTS.md / CLAUDE.md and feature documentation
-- [ ] Run focused tests and static checks (no build/dev server)
-- Status: in progress
+- [x] Audit implemented routes, backend relations/filters, and Tagus primitives
+- [x] Implement permission-safe related tables and model links across existing pages
+- [x] Update AGENTS.md / CLAUDE.md and feature documentation
+- [x] Run focused tests and static checks (no build/dev server)
+- Status: complete (live visual verification unavailable: browser webview attach timed out)

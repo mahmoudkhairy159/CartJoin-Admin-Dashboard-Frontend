@@ -80,101 +80,109 @@
     <app-detail-tabs [tabs]="overviewTabs">
       <ng-template appDetailTabContent="overview">
         <div class="app-detail-tabs__panel">
-    <div class="row">
-      <div class="col-xxl-6 col-md-12">
-        <app-info-card [title]="'vendorAdmins.detail.personalInfo' | translate">
-          <ng-container infoCardRow>
-            <div>
-              <dt>{{ 'vendorAdmins.detail.fields.vendor' | translate }}</dt>
-              <dd><app-entity-link type="vendor" [id]="currentAdmin.vendor_id">
-                {{ currentAdmin.vendor?.name ?? ('vendorAdmins.detail.emptyValue' | translate) }}
-              </app-entity-link></dd>
+          <div class="row">
+            <div class="col-xxl-6 col-md-12">
+              <app-info-card [title]="'vendorAdmins.detail.personalInfo' | translate">
+                <ng-container infoCardRow>
+                  <div>
+                    <dt>{{ 'vendorAdmins.detail.fields.vendor' | translate }}</dt>
+                    <dd>
+                      <app-entity-link type="vendor" [id]="currentAdmin.vendor_id">
+                        {{
+                          currentAdmin.vendor?.name ??
+                            ('vendorAdmins.detail.emptyValue' | translate)
+                        }}
+                      </app-entity-link>
+                    </dd>
+                  </div>
+                  <div>
+                    <dt>{{ 'vendorAdmins.detail.fields.email' | translate }}</dt>
+                    <dd>
+                      <bdi dir="ltr">{{ currentAdmin.email }}</bdi>
+                    </dd>
+                  </div>
+                  <div>
+                    <dt>{{ 'vendorAdmins.detail.fields.role' | translate }}</dt>
+                    <dd>
+                      <app-entity-link type="vendor-role" [id]="currentAdmin.role_id">{{
+                        roleLabel(currentAdmin.role)
+                      }}</app-entity-link>
+                    </dd>
+                  </div>
+                  <div>
+                    <dt>{{ 'vendorAdmins.detail.fields.createdAt' | translate }}</dt>
+                    <dd>{{ currentAdmin.created_at | localDateTime }}</dd>
+                  </div>
+                  <div>
+                    <dt>{{ 'vendorAdmins.detail.fields.updatedAt' | translate }}</dt>
+                    <dd>{{ currentAdmin.updated_at | localDateTime }}</dd>
+                  </div>
+                </ng-container>
+              </app-info-card>
             </div>
-            <div>
-              <dt>{{ 'vendorAdmins.detail.fields.email' | translate }}</dt>
-              <dd>
-                <bdi dir="ltr">{{ currentAdmin.email }}</bdi>
-              </dd>
-            </div>
-            <div>
-              <dt>{{ 'vendorAdmins.detail.fields.role' | translate }}</dt>
-              <dd><app-entity-link type="vendor-role" [id]="currentAdmin.role_id">{{ roleLabel(currentAdmin.role) }}</app-entity-link></dd>
-            </div>
-            <div>
-              <dt>{{ 'vendorAdmins.detail.fields.createdAt' | translate }}</dt>
-              <dd>{{ currentAdmin.created_at | localDateTime }}</dd>
-            </div>
-            <div>
-              <dt>{{ 'vendorAdmins.detail.fields.updatedAt' | translate }}</dt>
-              <dd>{{ currentAdmin.updated_at | localDateTime }}</dd>
-            </div>
-          </ng-container>
-        </app-info-card>
-      </div>
 
-      <div class="col-xxl-6 col-md-12">
-        <app-info-card [title]="'vendorAdmins.detail.profile' | translate">
-          @if (currentAdmin.profile; as profile) {
-            <ng-container infoCardRow>
-              <div>
-                <dt>{{ 'vendorAdmins.detail.fields.bio' | translate }}</dt>
-                <dd>{{ value(profile.bio) }}</dd>
-              </div>
-              <div>
-                <dt>{{ 'vendorAdmins.detail.fields.dateOfBirth' | translate }}</dt>
-                <dd>
-                  {{
-                    profile.date_of_birth
-                      ? (profile.date_of_birth | date: 'mediumDate' : 'UTC')
-                      : ('vendorAdmins.detail.emptyValue' | translate)
-                  }}
-                </dd>
-              </div>
-              <div>
-                <dt>{{ 'vendorAdmins.detail.fields.nationality' | translate }}</dt>
-                <dd>{{ value(profile.nationality) }}</dd>
-              </div>
-              <div>
-                <dt>{{ 'vendorAdmins.detail.fields.nationalId' | translate }}</dt>
-                <dd>{{ value(profile.national_id) }}</dd>
-              </div>
-            </ng-container>
-          } @else {
-            <p class="muted-color">{{ 'vendorAdmins.detail.emptyValue' | translate }}</p>
-          }
-        </app-info-card>
-      </div>
+            <div class="col-xxl-6 col-md-12">
+              <app-info-card [title]="'vendorAdmins.detail.profile' | translate">
+                @if (currentAdmin.profile; as profile) {
+                  <ng-container infoCardRow>
+                    <div>
+                      <dt>{{ 'vendorAdmins.detail.fields.bio' | translate }}</dt>
+                      <dd>{{ value(profile.bio) }}</dd>
+                    </div>
+                    <div>
+                      <dt>{{ 'vendorAdmins.detail.fields.dateOfBirth' | translate }}</dt>
+                      <dd>
+                        {{
+                          profile.date_of_birth
+                            ? (profile.date_of_birth | date: 'mediumDate' : 'UTC')
+                            : ('vendorAdmins.detail.emptyValue' | translate)
+                        }}
+                      </dd>
+                    </div>
+                    <div>
+                      <dt>{{ 'vendorAdmins.detail.fields.nationality' | translate }}</dt>
+                      <dd>{{ value(profile.nationality) }}</dd>
+                    </div>
+                    <div>
+                      <dt>{{ 'vendorAdmins.detail.fields.nationalId' | translate }}</dt>
+                      <dd>{{ value(profile.national_id) }}</dd>
+                    </div>
+                  </ng-container>
+                } @else {
+                  <p class="muted-color">{{ 'vendorAdmins.detail.emptyValue' | translate }}</p>
+                }
+              </app-info-card>
+            </div>
 
-      <div class="col-xxl-6 col-md-12">
-        <app-info-card [title]="'vendorAdmins.detail.address' | translate">
-          @if (currentAdmin.address; as address) {
-            <ng-container infoCardRow>
-              <div>
-                <dt>{{ 'vendorAdmins.detail.fields.addressLabel' | translate }}</dt>
-                <dd>{{ value(address.label) }}</dd>
-              </div>
-              <div>
-                <dt>{{ 'vendorAdmins.detail.fields.address' | translate }}</dt>
-                <dd>{{ address.address }}</dd>
-              </div>
-              <div>
-                <dt>{{ 'vendorAdmins.detail.fields.addressPhone' | translate }}</dt>
-                <dd>
-                  <bdi dir="ltr">{{ value(address.phone) }}</bdi>
-                </dd>
-              </div>
-              <div>
-                <dt>{{ 'vendorAdmins.detail.fields.postalCode' | translate }}</dt>
-                <dd>{{ value(address.postal_code) }}</dd>
-              </div>
-            </ng-container>
-          } @else {
-            <p class="muted-color">{{ 'vendorAdmins.detail.emptyValue' | translate }}</p>
-          }
-        </app-info-card>
-      </div>
-    </div>
-  
+            <div class="col-xxl-6 col-md-12">
+              <app-info-card [title]="'vendorAdmins.detail.address' | translate">
+                @if (currentAdmin.address; as address) {
+                  <ng-container infoCardRow>
+                    <div>
+                      <dt>{{ 'vendorAdmins.detail.fields.addressLabel' | translate }}</dt>
+                      <dd>{{ value(address.label) }}</dd>
+                    </div>
+                    <div>
+                      <dt>{{ 'vendorAdmins.detail.fields.address' | translate }}</dt>
+                      <dd>{{ address.address }}</dd>
+                    </div>
+                    <div>
+                      <dt>{{ 'vendorAdmins.detail.fields.addressPhone' | translate }}</dt>
+                      <dd>
+                        <bdi dir="ltr">{{ value(address.phone) }}</bdi>
+                      </dd>
+                    </div>
+                    <div>
+                      <dt>{{ 'vendorAdmins.detail.fields.postalCode' | translate }}</dt>
+                      <dd>{{ value(address.postal_code) }}</dd>
+                    </div>
+                  </ng-container>
+                } @else {
+                  <p class="muted-color">{{ 'vendorAdmins.detail.emptyValue' | translate }}</p>
+                }
+              </app-info-card>
+            </div>
+          </div>
         </div>
       </ng-template>
     </app-detail-tabs>

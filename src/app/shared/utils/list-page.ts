@@ -93,7 +93,10 @@ export class ListPageController<T, TFilters extends object = NoListFilters> {
   readonly isFiltered = computed<boolean>(() => {
     const query = this.query() as Record<string, unknown>;
     return (
-      Boolean(query['search']) || this.filterKeys.some((key) => !(key in (this.config.fixedFilters ?? {})) && query[key] !== undefined)
+      Boolean(query['search']) ||
+      this.filterKeys.some(
+        (key) => !(key in (this.config.fixedFilters ?? {})) && query[key] !== undefined,
+      )
     );
   });
 

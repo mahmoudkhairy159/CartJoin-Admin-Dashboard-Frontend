@@ -98,7 +98,7 @@ export class RoleDetailComponent {
   readonly detailTabs = computed<readonly DetailTabDescriptor[]>(() => [
     {
       id: 'details',
-      labelKey: 'roles.detail.tabs.details',
+      labelKey: 'relationships.overview',
       icon: 'ri-information-line',
     },
     {

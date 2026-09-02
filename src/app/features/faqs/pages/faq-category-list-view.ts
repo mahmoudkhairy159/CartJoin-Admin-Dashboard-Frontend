@@ -28,7 +28,8 @@ export function faqCategoryColumns(
       align: 'end',
     },
     {
-      reference: (row) => ({ type: 'faq-category' as const, id: row.id }), key: 'name',
+      reference: (row) => ({ type: 'faq-category' as const, id: row.id }),
+      key: 'name',
       header: i18n.instant('faqCategories.columns.name'),
       cell: (row) => row.name,
     },
@@ -41,7 +42,8 @@ export function faqCategoryColumns(
 
   if (options.includeTenant) {
     columns.push({
-      reference: (row) => ({ type: 'tenant' as const, id: row.tenant_id }), key: 'tenant_name',
+      reference: (row) => ({ type: 'tenant' as const, id: row.tenant_id }),
+      key: 'tenant_name',
       header: i18n.instant('faqCategories.columns.tenant'),
       cell: (row) => row.tenant_name || `#${row.tenant_id}`,
     });

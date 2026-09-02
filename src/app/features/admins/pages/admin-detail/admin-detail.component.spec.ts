@@ -40,6 +40,7 @@ describe('AdminDetailComponent', () => {
         {
           provide: ActivatedRoute,
           useValue: {
+            queryParamMap: of(convertToParamMap({})),
             paramMap: paramMap$.asObservable(),
             snapshot: { paramMap: paramMap$.value },
           },

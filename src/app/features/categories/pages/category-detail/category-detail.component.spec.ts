@@ -38,6 +38,7 @@ describe('CategoryDetailComponent', () => {
         {
           provide: ActivatedRoute,
           useValue: {
+            queryParamMap: of(convertToParamMap({})),
             paramMap: of(paramMap),
             snapshot: { paramMap },
           },

@@ -68,7 +68,8 @@
   }
 
   @if (vendor(); as currentVendor) {
-    <app-detail-tabs [relatedTabs]="relatedTabs()"
+    <app-detail-tabs
+      [relatedTabs]="relatedTabs()"
       [tabs]="detailTabs"
       [filterSpecs]="embeddedListFilterSpecs"
       testId="vendor-detail-tabs"

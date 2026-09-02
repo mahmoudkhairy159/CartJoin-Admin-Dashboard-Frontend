@@ -163,7 +163,9 @@ export class FaqListComponent implements OnInit {
     );
   });
 
-  readonly selectedTenantId = computed(() => this.scopedTenantId() ?? this.query().tenantId ?? null);
+  readonly selectedTenantId = computed(
+    () => this.scopedTenantId() ?? this.query().tenantId ?? null,
+  );
 
   /**
    * Reorder rewrites `sort_order` across the whole tenant, so it is never

@@ -1,6 +1,16 @@
-import { DetailTabsComponent, DetailTabContentDirective } from '@shared/components/detail-tabs/detail-tabs.component';
+import {
+  DetailTabsComponent,
+  DetailTabContentDirective,
+} from '@shared/components/detail-tabs/detail-tabs.component';
 import { EntityLinkComponent } from '@shared/components/entity-link/entity-link.component';
-import { ChangeDetectionStrategy, Component, DestroyRef, computed, inject, signal } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  DestroyRef,
+  computed,
+  inject,
+  signal,
+} from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
@@ -20,7 +30,10 @@ import { LocalDateTimePipe } from '@shared/pipes/local-date-time.pipe';
 import { PageStatus } from '@shared/utils/page-status';
 import { numericRouteId } from '@shared/utils/route-params';
 import { translationField } from '@shared/utils/translations';
-import { FaqAccordionComponent, FaqAccordionItem } from '../../components/faq-accordion/faq-accordion.component';
+import {
+  FaqAccordionComponent,
+  FaqAccordionItem,
+} from '../../components/faq-accordion/faq-accordion.component';
 import { createFaqActions } from '../../faq-actions';
 import { FAQ_PERMISSIONS } from '../../faqs.permissions';
 import { FaqsApiService } from '../../services/faqs-api.service';
@@ -31,7 +44,8 @@ import { faqStatusLabels } from '../faq-list-view';
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
-    DetailTabsComponent, DetailTabContentDirective,
+    DetailTabsComponent,
+    DetailTabContentDirective,
     EntityLinkComponent,
     RouterLink,
     TranslatePipe,
@@ -48,7 +62,9 @@ import { faqStatusLabels } from '../faq-list-view';
   styleUrl: './faq-detail.component.scss',
 })
 export class FaqDetailComponent {
-  readonly overviewTabs = [{ id: 'overview', labelKey: 'relationships.overview', icon: 'ri-information-line' }];
+  readonly overviewTabs = [
+    { id: 'overview', labelKey: 'relationships.overview', icon: 'ri-information-line' },
+  ];
   private readonly api = inject(FaqsApiService);
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
@@ -106,7 +122,10 @@ export class FaqDetailComponent {
             return EMPTY;
           }
 
-          return this.reloadRequest.pipe(startWith(undefined), switchMap(() => this.load(id)));
+          return this.reloadRequest.pipe(
+            startWith(undefined),
+            switchMap(() => this.load(id)),
+          );
         }),
         takeUntilDestroyed(destroyRef),
       )

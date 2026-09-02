@@ -1,15 +1,15 @@
 <app-entity-card [title]="title()" [count]="page()?.pagination?.total ?? null">
   <div entityCardActions class="d-flex align-items-center">
     @if (vendorId() !== null) {
-    <app-action-button
-      *appHasPermission="createPermission"
-      variant="primary"
-      icon="ri-add-fill"
-      testId="create-vendor-payout-account"
-      (clicked)="openDialog()"
-    >
-      {{ 'vendorPayoutAccounts.actions.create' | translate }}
-    </app-action-button>
+      <app-action-button
+        *appHasPermission="createPermission"
+        variant="primary"
+        icon="ri-add-fill"
+        testId="create-vendor-payout-account"
+        (clicked)="openDialog()"
+      >
+        {{ 'vendorPayoutAccounts.actions.create' | translate }}
+      </app-action-button>
     }
     <app-filter-bar
       [searchLabel]="'nav.searchPlaceholder' | translate"

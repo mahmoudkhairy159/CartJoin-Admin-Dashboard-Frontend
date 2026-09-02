@@ -1,7 +1,17 @@
 import { EntityLinkComponent } from '@shared/components/entity-link/entity-link.component';
-import { DetailTabsComponent, DetailTabContentDirective } from '@shared/components/detail-tabs/detail-tabs.component';
+import {
+  DetailTabsComponent,
+  DetailTabContentDirective,
+} from '@shared/components/detail-tabs/detail-tabs.component';
 import { relatedDetailTabs } from '@features/relationships/related-detail-tabs';
-import { ChangeDetectionStrategy, Component, DestroyRef, computed, inject, signal } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  DestroyRef,
+  computed,
+  inject,
+  signal,
+} from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
@@ -11,7 +21,11 @@ import { HasPermissionDirective } from '@core/authorization/has-permission.direc
 import { I18nService } from '@core/i18n/i18n.service';
 import { translatedComputed } from '@core/i18n/translated-computed';
 import { ApiError } from '@core/models/api-error.model';
-import { CurrencyAdminRelation, CurrencyDetail, CurrencyTranslationRow } from '@domain/models/currency.model';
+import {
+  CurrencyAdminRelation,
+  CurrencyDetail,
+  CurrencyTranslationRow,
+} from '@domain/models/currency.model';
 import { ActionButtonComponent } from '@shared/components/action-button/action-button.component';
 import { DetailHeaderComponent } from '@shared/components/detail-header/detail-header.component';
 import { DetailPageComponent } from '@shared/components/detail-page/detail-page.component';
@@ -36,7 +50,8 @@ interface CurrencyTranslationDisplay {
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
     EntityLinkComponent,
-    DetailTabsComponent, DetailTabContentDirective,
+    DetailTabsComponent,
+    DetailTabContentDirective,
     RouterLink,
     TranslatePipe,
     ActionButtonComponent,
@@ -51,7 +66,9 @@ interface CurrencyTranslationDisplay {
   styleUrl: './currency-detail.component.scss',
 })
 export class CurrencyDetailComponent {
-  readonly overviewTabs = [{ id: 'overview', labelKey: 'relationships.overview', icon: 'ri-information-line' }];
+  readonly overviewTabs = [
+    { id: 'overview', labelKey: 'relationships.overview', icon: 'ri-information-line' },
+  ];
   readonly relatedTabs = computed(() => relatedDetailTabs('currency', this.record()?.id));
   private readonly api = inject(CurrenciesApiService);
   private readonly route = inject(ActivatedRoute);
@@ -145,7 +162,12 @@ export class CurrencyDetailComponent {
     if (!admin) {
       return id == null ? this.i18n.instant('currencies.emptyValue') : `#${id}`;
     }
-    return admin.name || admin.username || admin.email || (admin.id ? `#${admin.id}` : this.i18n.instant('currencies.emptyValue'));
+    return (
+      admin.name ||
+      admin.username ||
+      admin.email ||
+      (admin.id ? `#${admin.id}` : this.i18n.instant('currencies.emptyValue'))
+    );
   }
 
   localeLabel(locale: string): string {

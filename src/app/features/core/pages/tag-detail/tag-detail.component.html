@@ -46,41 +46,40 @@
     <app-detail-tabs [tabs]="overviewTabs">
       <ng-template appDetailTabContent="overview">
         <div class="app-detail-tabs__panel">
-    <app-info-card [title]="'tags.detail.identity' | translate">
-      <ng-container infoCardRow>
-        <div>
-          <dt class="fw-semibold">{{ 'table.columns.id' | translate }}</dt>
-          <dd class="gray-color">
-            <bdi dir="ltr">{{ current.id }}</bdi>
-          </dd>
-        </div>
-        <div>
-          <dt class="fw-semibold">{{ 'tags.columns.name' | translate }}</dt>
-          <dd class="gray-color">
-            <bdi dir="auto">{{ current.name }}</bdi>
-          </dd>
-        </div>
-        <div>
-          <dt class="fw-semibold">{{ 'tags.columns.status' | translate }}</dt>
-          <dd class="gray-color">
-            <app-status-chip [value]="current.is_active" [labelMap]="statusLabels()" />
-          </dd>
-        </div>
-        <div>
-          <dt class="fw-semibold">{{ 'tags.columns.createdAt' | translate }}</dt>
-          <dd class="gray-color">
-            <bdi dir="ltr">{{ current.created_at | localDateTime }}</bdi>
-          </dd>
-        </div>
-        <div>
-          <dt class="fw-semibold">{{ 'tags.columns.updatedAt' | translate }}</dt>
-          <dd class="gray-color">
-            <bdi dir="ltr">{{ current.updated_at | localDateTime }}</bdi>
-          </dd>
-        </div>
-      </ng-container>
-    </app-info-card>
-  
+          <app-info-card [title]="'tags.detail.identity' | translate">
+            <ng-container infoCardRow>
+              <div>
+                <dt class="fw-semibold">{{ 'table.columns.id' | translate }}</dt>
+                <dd class="gray-color">
+                  <bdi dir="ltr">{{ current.id }}</bdi>
+                </dd>
+              </div>
+              <div>
+                <dt class="fw-semibold">{{ 'tags.columns.name' | translate }}</dt>
+                <dd class="gray-color">
+                  <bdi dir="auto">{{ current.name }}</bdi>
+                </dd>
+              </div>
+              <div>
+                <dt class="fw-semibold">{{ 'tags.columns.status' | translate }}</dt>
+                <dd class="gray-color">
+                  <app-status-chip [value]="current.is_active" [labelMap]="statusLabels()" />
+                </dd>
+              </div>
+              <div>
+                <dt class="fw-semibold">{{ 'tags.columns.createdAt' | translate }}</dt>
+                <dd class="gray-color">
+                  <bdi dir="ltr">{{ current.created_at | localDateTime }}</bdi>
+                </dd>
+              </div>
+              <div>
+                <dt class="fw-semibold">{{ 'tags.columns.updatedAt' | translate }}</dt>
+                <dd class="gray-color">
+                  <bdi dir="ltr">{{ current.updated_at | localDateTime }}</bdi>
+                </dd>
+              </div>
+            </ng-container>
+          </app-info-card>
         </div>
       </ng-template>
     </app-detail-tabs>

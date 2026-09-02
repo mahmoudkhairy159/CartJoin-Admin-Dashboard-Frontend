@@ -1,4 +1,14 @@
-import { DetailTabsComponent, DetailTabContentDirective } from '@shared/components/detail-tabs/detail-tabs.component';
+import { PRODUCT_PERMISSIONS } from '@features/products/products.permissions';
+import {
+  DataTableComponent,
+  DataTableColumn,
+} from '@shared/components/data-table/data-table.component';
+import { EmptyStateComponent } from '@shared/components/empty-state/empty-state.component';
+import { FlashSaleProduct } from '@domain/models/flash-sale.model';
+import {
+  DetailTabsComponent,
+  DetailTabContentDirective,
+} from '@shared/components/detail-tabs/detail-tabs.component';
 import { EntityLinkComponent } from '@shared/components/entity-link/entity-link.component';
 import {
   ChangeDetectionStrategy,
@@ -36,7 +46,10 @@ import { flashSaleStatusLabels } from '../flash-sale-list-view';
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
-    DetailTabsComponent, DetailTabContentDirective,
+    DataTableComponent,
+    EmptyStateComponent,
+    DetailTabsComponent,
+    DetailTabContentDirective,
     EntityLinkComponent,
     RouterLink,
     TranslatePipe,
@@ -52,7 +65,15 @@ import { flashSaleStatusLabels } from '../flash-sale-list-view';
   styleUrl: './flash-sale-detail.component.scss',
 })
 export class FlashSaleDetailComponent {
-  readonly overviewTabs = [{ id: 'overview', labelKey: 'relationships.overview', icon: 'ri-information-line' }];
+  readonly overviewTabs = [
+    { id: 'overview', labelKey: 'relationships.overview', icon: 'ri-information-line' },
+    {
+      id: 'products',
+      labelKey: 'nav.products',
+      icon: 'ri-shopping-bag-line',
+      permission: PRODUCT_PERMISSIONS.show,
+    },
+  ];
   private readonly api = inject(FlashSalesApiService);
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
@@ -66,6 +87,33 @@ export class FlashSaleDetailComponent {
   readonly errorMessage = signal('errors.generic');
   readonly record = signal<FlashSale | null>(null);
   readonly statusLabels = translatedComputed(() => flashSaleStatusLabels(this.i18n));
+
+  readonly productColumns = translatedComputed<readonly DataTableColumn<FlashSaleProduct>[]>(() => [
+    {
+      key: 'product_name',
+      header: this.i18n.instant('nav.products'),
+      cell: (row) => row.product_name ?? (row.product_id ? '#' + row.product_id : '—'),
+      reference: (row) => ({ type: 'product', id: row.product_id }),
+    },
+    { key: 'variant_id', header: this.i18n.instant('relationships.variant') },
+    { key: 'sale_price', header: this.i18n.instant('relationships.salePrice') },
+    { key: 'stock_limit', header: this.i18n.instant('relationships.stockLimit') },
+    { key: 'sold_count', header: this.i18n.instant('relationships.soldCount') },
+  ]);
+  readonly productPage = computed(() => {
+    const items = this.record()?.products ?? [];
+    return {
+      items,
+      pagination: {
+        total: items.length,
+        per_page: Math.max(items.length, 1),
+        current_page: 1,
+        last_page: 1,
+        from: items.length ? 1 : null,
+        to: items.length || null,
+      },
+    };
+  });
 
   readonly tenantLabel = computed(() => {
     const current = this.record();
@@ -86,7 +134,10 @@ export class FlashSaleDetailComponent {
             return EMPTY;
           }
 
-          return this.reloadRequest.pipe(startWith(undefined), switchMap(() => this.load(id)));
+          return this.reloadRequest.pipe(
+            startWith(undefined),
+            switchMap(() => this.load(id)),
+          );
         }),
         takeUntilDestroyed(destroyRef),
       )
@@ -105,7 +156,11 @@ export class FlashSaleDetailComponent {
     return ['/flash-sales', record.id, 'edit'];
   }
 
-  translation(record: FlashSale, locale: 'en' | 'ar', field: 'name' | 'description' | 'slug'): string {
+  translation(
+    record: FlashSale,
+    locale: 'en' | 'ar',
+    field: 'name' | 'description' | 'slug',
+  ): string {
     return translationField(record.translations, locale, field) || '—';
   }
 

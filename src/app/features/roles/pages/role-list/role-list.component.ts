@@ -115,7 +115,11 @@ export class RoleListComponent {
     return [
       // Every list leads with the record id — see admin-list for the rationale.
       { key: 'id', header: this.i18n.instant('table.columns.id'), align: 'end' },
-      { key: 'name', header: this.i18n.instant('roles.list.columns.name') },
+      {
+        reference: (row: Role) => ({ type: 'role' as const, id: row.id }),
+        key: 'name',
+        header: this.i18n.instant('roles.list.columns.name'),
+      },
       {
         key: 'description',
         header: this.i18n.instant('roles.list.columns.description'),

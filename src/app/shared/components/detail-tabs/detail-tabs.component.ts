@@ -96,7 +96,10 @@ export class DetailTabsComponent {
 
   readonly tabs = input.required<readonly DetailTabDescriptor[]>();
   readonly relatedTabs = input<readonly RelatedListTab[]>([]);
-  readonly allTabs = computed<readonly DetailTabDescriptor[]>(() => [...this.tabs(), ...this.relatedTabs().filter(tab => !this.tabs().some(existing => existing.id === tab.id))]);
+  readonly allTabs = computed<readonly DetailTabDescriptor[]>(() => [
+    ...this.tabs(),
+    ...this.relatedTabs().filter((tab) => !this.tabs().some((existing) => existing.id === tab.id)),
+  ]);
   readonly filterSpecs = input<readonly FilterSpec<object>[]>([]);
   readonly testId = input<string | null>(null);
 
@@ -135,7 +138,10 @@ export class DetailTabsComponent {
     void this.router.navigate([], {
       relativeTo: this.route,
       queryParams: {
-        ...createListQueryResetPatch(...this.filterSpecs(), ...this.relatedTabs().map(tab => tab.filters)),
+        ...createListQueryResetPatch(
+          ...this.filterSpecs(),
+          ...this.relatedTabs().map((tab) => tab.filters),
+        ),
         tab: tab.id === defaultTabId ? null : tab.id,
       },
       queryParamsHandling: 'merge',
@@ -144,7 +150,7 @@ export class DetailTabsComponent {
   }
 
   relatedFor(id: string): RelatedListTab | null {
-    return this.relatedTabs().find(tab => tab.id === id) ?? null;
+    return this.relatedTabs().find((tab) => tab.id === id) ?? null;
   }
 
   templateFor(id: string): TemplateRef<unknown> | null {

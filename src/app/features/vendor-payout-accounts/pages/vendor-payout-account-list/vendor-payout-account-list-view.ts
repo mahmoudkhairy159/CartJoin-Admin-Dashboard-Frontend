@@ -15,9 +15,16 @@ export function vendorPayoutAccountColumns(
   i18n: I18nService,
 ): readonly DataTableColumn<VendorPayoutAccountListItem>[] {
   return [
+    {
+      key: 'vendor',
+      header: i18n.instant('nav.vendors'),
+      reference: (row: VendorPayoutAccountListItem) => ({ type: 'vendor', id: row.vendor_id }),
+      cell: (row: VendorPayoutAccountListItem) => '#' + row.vendor_id,
+    },
     { key: 'id', header: i18n.instant('vendorPayoutAccounts.list.columns.id'), align: 'end' },
     {
-      reference: (row) => ({ type: 'tenant' as const, id: row.tenant_id }), key: 'tenant_id',
+      reference: (row) => ({ type: 'tenant' as const, id: row.tenant_id }),
+      key: 'tenant_id',
       header: i18n.instant('vendorPayoutAccounts.list.columns.tenant'),
       align: 'end',
     },

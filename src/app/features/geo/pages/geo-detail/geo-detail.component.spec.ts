@@ -125,7 +125,7 @@ describe('GeoDetailComponent', () => {
     );
   });
 
-  it('keeps city detail overview-only without tabs', () => {
+  it('renders city details in the shared Overview tab', () => {
     setup('city', ['cities.show', 'cities.update', 'cities.destroy']);
     geoApi.show.mockReturnValueOnce(
       of({
@@ -142,7 +142,7 @@ describe('GeoDetailComponent', () => {
     fixture = TestBed.createComponent(GeoDetailComponent);
     fixture.detectChanges();
 
-    expect(query('[data-testid="geo-detail-tabs"]')).toBeNull();
+    expect(query('[data-testid="geo-detail-tabs"]')).not.toBeNull();
     expect(text()).toContain('geo.detail.names');
   });
 

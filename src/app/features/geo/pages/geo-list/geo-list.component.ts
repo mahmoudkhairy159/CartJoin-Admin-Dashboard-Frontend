@@ -236,7 +236,8 @@ export class GeoListComponent implements OnInit {
     this.list = new ListPageController<GeoListItem, GeoFilters>(
       {
         fixedFilters: this.relatedScope ?? undefined,
-        fetch: (query) => this.geoApi.list(this.config.level, this.mergeScope(query as GeoListQuery)),
+        fetch: (query) =>
+          this.geoApi.list(this.config.level, this.mergeScope(query as GeoListQuery)),
         filters: this.config.filterSpec as FilterSpec<GeoFilters>,
       },
       { route: this.route, router: this.router, destroyRef: this.destroyRef },

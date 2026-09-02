@@ -1,5 +1,12 @@
 import { EntityLinkComponent } from '@shared/components/entity-link/entity-link.component';
-import { ChangeDetectionStrategy, Component, DestroyRef, computed, inject, signal } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  DestroyRef,
+  computed,
+  inject,
+  signal,
+} from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
@@ -118,7 +125,10 @@ export class FaqCategoryDetailComponent {
             return EMPTY;
           }
 
-          return this.reloadRequest.pipe(startWith(undefined), switchMap(() => this.load(id)));
+          return this.reloadRequest.pipe(
+            startWith(undefined),
+            switchMap(() => this.load(id)),
+          );
         }),
         takeUntilDestroyed(destroyRef),
       )

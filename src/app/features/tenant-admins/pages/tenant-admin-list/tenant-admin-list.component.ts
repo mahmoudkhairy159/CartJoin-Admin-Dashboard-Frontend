@@ -1,5 +1,14 @@
 import { RELATED_LIST_SCOPE } from '@shared/utils/related-list';
-import { ChangeDetectionStrategy, Component, DestroyRef, OnInit, Signal, computed, inject, input } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  DestroyRef,
+  OnInit,
+  Signal,
+  computed,
+  inject,
+  input,
+} from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
 import { MatDividerModule } from '@angular/material/divider';
 import { MatMenuModule } from '@angular/material/menu';
@@ -20,10 +29,16 @@ import { TenantRolesApiService } from '@features/tenant-roles/services/tenant-ro
 import { TenantsApiService } from '@features/tenants/services/tenants-api.service';
 import { ActionButtonComponent } from '@shared/components/action-button/action-button.component';
 import { DataTableCellDirective } from '@shared/components/data-table/data-table-cell.directive';
-import { DataTableComponent, DataTableSort } from '@shared/components/data-table/data-table.component';
+import {
+  DataTableComponent,
+  DataTableSort,
+} from '@shared/components/data-table/data-table.component';
 import { EmptyStateComponent } from '@shared/components/empty-state/empty-state.component';
 import { EntityCardComponent } from '@shared/components/entity-card/entity-card.component';
-import { EntitySelectQuery, EntitySelectSource } from '@shared/components/entity-select/entity-select.component';
+import {
+  EntitySelectQuery,
+  EntitySelectSource,
+} from '@shared/components/entity-select/entity-select.component';
 import { ErrorStateComponent } from '@shared/components/error-state/error-state.component';
 import {
   FilterBarComponent,
@@ -100,19 +115,35 @@ export class TenantAdminListComponent implements OnInit {
   readonly updatePermission = TENANT_ADMIN_PERMISSIONS.update;
   readonly destroyPermission = TENANT_ADMIN_PERMISSIONS.destroy;
   readonly sortableColumns = TENANT_ADMIN_SORTABLE_COLUMNS;
-  get query() { return this.list.query; }
-  get status() { return this.list.status; }
-  get page() { return this.list.page; }
-  get errorMessage() { return this.list.errorMessage; }
-  get sortState() { return this.list.sortState; }
-  get filterQuery(): Signal<FilterBarQuery> { return this.list.filterQuery; }
+  get query() {
+    return this.list.query;
+  }
+  get status() {
+    return this.list.status;
+  }
+  get page() {
+    return this.list.page;
+  }
+  get errorMessage() {
+    return this.list.errorMessage;
+  }
+  get sortState() {
+    return this.list.sortState;
+  }
+  get filterQuery(): Signal<FilterBarQuery> {
+    return this.list.filterQuery;
+  }
   readonly isFiltered = computed(() => {
+    if (this.relatedScope) return this.list.isFiltered();
     const query = this.query();
     const tenantId = this.scopedTenantId() ?? query.tenantId;
     return Boolean(
-      query.search || (tenantId && query.roleId !== undefined) || query.isActive !== undefined ||
-      query.blocked !== undefined || query.deletedByUser !== undefined ||
-      (!this.isScoped() && query.tenantId !== undefined)
+      query.search ||
+      (tenantId && query.roleId !== undefined) ||
+      query.isActive !== undefined ||
+      query.blocked !== undefined ||
+      query.deletedByUser !== undefined ||
+      (!this.isScoped() && query.tenantId !== undefined),
     );
   });
   readonly tenantSource: EntitySelectSource = (query) => this.tenantsApi.listDropdown(query.search);
@@ -122,42 +153,50 @@ export class TenantAdminListComponent implements OnInit {
   readonly filters = translatedComputed<readonly FilterDefinition[]>(() => {
     const tenantId = this.scopedTenantId() ?? this.query().tenantId;
     return [
-      ...(!this.isScoped() ? [{
-      kind: 'entity' as const,
-      key: 'tenantId',
-      label: this.i18n.instant('tenantAdmins.filters.tenant'),
-      source: this.tenantSource,
-    }] : []),
-      ...(tenantId ? [{
-      kind: 'entity',
-      key: 'roleId',
-      label: this.i18n.instant('tenantAdmins.filters.role'),
-      source: this.roleSource,
-      } as const] : []),
-    {
-      key: 'isActive',
-      label: this.i18n.instant('tenantAdmins.filters.active'),
-      options: [
-        { label: this.i18n.instant('tenantAdmins.status.active'), value: 1 },
-        { label: this.i18n.instant('tenantAdmins.status.inactive'), value: 0 },
-      ],
-    },
-    {
-      key: 'blocked',
-      label: this.i18n.instant('tenantAdmins.filters.blocked'),
-      options: [
-        { label: this.i18n.instant('tenantAdmins.status.blocked'), value: 1 },
-        { label: this.i18n.instant('tenantAdmins.status.notBlocked'), value: 0 },
-      ],
-    },
-    {
-      key: 'deletedByUser',
-      label: this.i18n.instant('tenantAdmins.filters.selfDeleted'),
-      options: [
-        { label: this.i18n.instant('tenantAdmins.status.selfDeleted'), value: 1 },
-        { label: this.i18n.instant('tenantAdmins.status.active'), value: 0 },
-      ],
-    },
+      ...(!this.isScoped()
+        ? [
+            {
+              kind: 'entity' as const,
+              key: 'tenantId',
+              label: this.i18n.instant('tenantAdmins.filters.tenant'),
+              source: this.tenantSource,
+            },
+          ]
+        : []),
+      ...(tenantId
+        ? [
+            {
+              kind: 'entity',
+              key: 'roleId',
+              label: this.i18n.instant('tenantAdmins.filters.role'),
+              source: this.roleSource,
+            } as const,
+          ]
+        : []),
+      {
+        key: 'isActive',
+        label: this.i18n.instant('tenantAdmins.filters.active'),
+        options: [
+          { label: this.i18n.instant('tenantAdmins.status.active'), value: 1 },
+          { label: this.i18n.instant('tenantAdmins.status.inactive'), value: 0 },
+        ],
+      },
+      {
+        key: 'blocked',
+        label: this.i18n.instant('tenantAdmins.filters.blocked'),
+        options: [
+          { label: this.i18n.instant('tenantAdmins.status.blocked'), value: 1 },
+          { label: this.i18n.instant('tenantAdmins.status.notBlocked'), value: 0 },
+        ],
+      },
+      {
+        key: 'deletedByUser',
+        label: this.i18n.instant('tenantAdmins.filters.selfDeleted'),
+        options: [
+          { label: this.i18n.instant('tenantAdmins.status.selfDeleted'), value: 1 },
+          { label: this.i18n.instant('tenantAdmins.status.active'), value: 0 },
+        ],
+      },
     ];
   });
   readonly sortDefinition = translatedComputed<FilterBarSortDefinition>(() => ({
@@ -173,12 +212,9 @@ export class TenantAdminListComponent implements OnInit {
     ],
   }));
   readonly columns = translatedComputed(() =>
-    tenantAdminColumns(
-      this.i18n,
-      this.activeLabels(),
-      this.blockedLabels(),
-      { includeTenant: !this.isScoped() },
-    ),
+    tenantAdminColumns(this.i18n, this.activeLabels(), this.blockedLabels(), {
+      includeTenant: !this.isScoped(),
+    }),
   );
   readonly emptyActionLabel = computed(() =>
     this.permissions.has(this.session.admin()?.role, this.createPermission)
@@ -197,7 +233,8 @@ export class TenantAdminListComponent implements OnInit {
             ? this.adminsApi.listByTenant(tenantId, query as TenantAdminListQuery)
             : this.adminsApi.list({
                 ...query,
-                roleId: this.relatedScope?.['roleId'] ?? (query.tenantId ? query.roleId : undefined),
+                roleId:
+                  this.relatedScope?.['roleId'] ?? (query.tenantId ? query.roleId : undefined),
               } as TenantAdminListQuery);
         },
       },
@@ -249,12 +286,14 @@ export class TenantAdminListComponent implements OnInit {
     this.actions.confirmDelete(admin, { onSuccess: () => this.list.reload() });
   }
 
-  private loadRoleOptions(query: EntitySelectQuery): Observable<Paginated<DropdownOption> | undefined> {
+  private loadRoleOptions(
+    query: EntitySelectQuery,
+  ): Observable<Paginated<DropdownOption> | undefined> {
     const tenantId = this.scopedTenantId() ?? this.query().tenantId;
     if (tenantId) {
-      return this.rolesApi.listAll(tenantId, query.search).pipe(
-        map((roles) => roles ? mapRoleCollection(roles, query.per_page) : undefined),
-      );
+      return this.rolesApi
+        .listAll(tenantId, query.search)
+        .pipe(map((roles) => (roles ? mapRoleCollection(roles, query.per_page) : undefined)));
     }
     return of(roleDropdownPage([], query.per_page));
   }

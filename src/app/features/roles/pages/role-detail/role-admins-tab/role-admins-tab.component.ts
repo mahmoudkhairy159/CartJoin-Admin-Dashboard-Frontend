@@ -98,6 +98,7 @@ export class RoleAdminsTabComponent {
       // Every list leads with the record id — see admin-list for the rationale.
       { key: 'id', header: this.i18n.instant('table.columns.id'), align: 'end' },
       {
+        reference: (row) => ({ type: 'admin', id: row.id }),
         key: 'identity',
         header: this.i18n.instant('admins.list.columns.identity'),
         cell: (admin) => `${admin.name} (${admin.username})`,

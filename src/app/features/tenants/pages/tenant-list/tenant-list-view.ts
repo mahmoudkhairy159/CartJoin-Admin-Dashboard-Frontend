@@ -37,9 +37,14 @@ export function buildTenantColumns(
 ): readonly DataTableColumn<TenantListItem>[] {
   return [
     { key: 'id', header: i18n.instant('table.columns.id'), align: 'end' },
-    { reference: (row) => ({ type: 'tenant' as const, id: row.id }), key: 'identity', header: i18n.instant('tenants.list.columns.identity') },
     {
-      reference: (row) => ({ type: 'tenant' as const, id: row.id }), key: 'code',
+      reference: (row) => ({ type: 'tenant' as const, id: row.id }),
+      key: 'identity',
+      header: i18n.instant('tenants.list.columns.identity'),
+    },
+    {
+      reference: (row) => ({ type: 'tenant' as const, id: row.id }),
+      key: 'code',
       header: i18n.instant('tenants.list.columns.code'),
       cell: (tenant) => tenant.code ?? i18n.instant('tenants.detail.emptyCode'),
     },

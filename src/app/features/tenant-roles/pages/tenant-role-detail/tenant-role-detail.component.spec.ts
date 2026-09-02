@@ -40,7 +40,10 @@ describe('TenantRoleDetailComponent', () => {
         },
         {
           provide: ActivatedRoute,
-          useValue: { paramMap: of(convertToParamMap({ id: '2' })) },
+          useValue: {
+            queryParamMap: of(convertToParamMap({})),
+            paramMap: of(convertToParamMap({ id: '2' })),
+          },
         },
       ],
     }).compileComponents();

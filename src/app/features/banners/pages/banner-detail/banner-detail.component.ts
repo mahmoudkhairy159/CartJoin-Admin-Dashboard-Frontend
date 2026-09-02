@@ -1,4 +1,7 @@
-import { DetailTabsComponent, DetailTabContentDirective } from '@shared/components/detail-tabs/detail-tabs.component';
+import {
+  DetailTabsComponent,
+  DetailTabContentDirective,
+} from '@shared/components/detail-tabs/detail-tabs.component';
 import { EntityLinkComponent } from '@shared/components/entity-link/entity-link.component';
 import {
   ChangeDetectionStrategy,
@@ -31,17 +34,15 @@ import { TenantLookup } from '@shared/utils/tenant-lookup';
 import { createBannerActions } from '../../banner-actions';
 import { BANNER_PERMISSIONS } from '../../banners.permissions';
 import { BannersApiService } from '../../services/banners-api.service';
-import {
-  bannerPlacementLabels,
-  bannerStatusLabels,
-} from '../banner-list-view';
+import { bannerPlacementLabels, bannerStatusLabels } from '../banner-list-view';
 
 @Component({
   selector: 'app-banner-detail',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
-    DetailTabsComponent, DetailTabContentDirective,
+    DetailTabsComponent,
+    DetailTabContentDirective,
     EntityLinkComponent,
     RouterLink,
     TranslatePipe,
@@ -57,7 +58,9 @@ import {
   styleUrl: './banner-detail.component.scss',
 })
 export class BannerDetailComponent {
-  readonly overviewTabs = [{ id: 'overview', labelKey: 'relationships.overview', icon: 'ri-information-line' }];
+  readonly overviewTabs = [
+    { id: 'overview', labelKey: 'relationships.overview', icon: 'ri-information-line' },
+  ];
   private readonly api = inject(BannersApiService);
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
@@ -98,7 +101,10 @@ export class BannerDetailComponent {
             return EMPTY;
           }
 
-          return this.reloadRequest.pipe(startWith(undefined), switchMap(() => this.load(id)));
+          return this.reloadRequest.pipe(
+            startWith(undefined),
+            switchMap(() => this.load(id)),
+          );
         }),
         takeUntilDestroyed(destroyRef),
       )
@@ -139,7 +145,11 @@ export class BannerDetailComponent {
     };
   }
 
-  translation(record: Banner, locale: 'en' | 'ar', field: 'title' | 'subtitle' | 'description' | 'slug'): string {
+  translation(
+    record: Banner,
+    locale: 'en' | 'ar',
+    field: 'title' | 'subtitle' | 'description' | 'slug',
+  ): string {
     return translationField(record.translations, locale, field) || '—';
   }
 

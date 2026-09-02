@@ -56,6 +56,7 @@ describe('VendorAdminDetailComponent', () => {
         {
           provide: ActivatedRoute,
           useValue: {
+            queryParamMap: of(queryParams),
             paramMap: params$.asObservable(),
             get snapshot() {
               return { paramMap: params$.value, queryParamMap: queryParams };

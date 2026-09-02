@@ -1,3 +1,4 @@
+import { EntityLinkComponent } from '@shared/components/entity-link/entity-link.component';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -16,7 +17,7 @@ import { MatInputModule } from '@angular/material/input';
 import { MatRadioModule } from '@angular/material/radio';
 import { MatSelectModule } from '@angular/material/select';
 import { MatSlideToggleModule } from '@angular/material/slide-toggle';
-import { ActivatedRoute, Router, RouterLink } from '@angular/router';
+import { ActivatedRoute, Router } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
 import { EMPTY, catchError, finalize, of, switchMap, tap } from 'rxjs';
 
@@ -55,7 +56,7 @@ type ImportMode = 'snapshot' | 'clone';
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
-    RouterLink,
+    EntityLinkComponent,
     ReactiveFormsModule,
     TranslatePipe,
     MatButtonModule,

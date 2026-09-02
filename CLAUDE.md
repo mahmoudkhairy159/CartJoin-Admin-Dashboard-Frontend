@@ -330,3 +330,27 @@ rendered from **generated** maps; export wired with the **correct mode** (async 
 **ported only from Tagus**; verified in light + dark + RTL on mobile and desktop; unit tests for
 the service and component tests for list and form; `documentation/features/<name>.md` written;
 no `X-Tenant-ID` anywhere.
+
+## Relationship navigation (required for every implementation)
+
+- Every record detail page uses the Tagus-derived horizontal `app-detail-tabs`, starting with
+  **Overview**. Add a lazy table tab for each related implemented resource whose admin list
+  supports a verified parent filter. Reuse the canonical list component and its server paging,
+  filters, actions, loading/empty/error states, and exports. Complete ID sets embedded by a show
+  resource may use `app-related-ids-table`; never simulate pagination of a partial API page.
+- Verify the relationship in the in-repo backend model, controller whitelist, filter implementation,
+  and resource before wiring a tab. Register reusable relationships in
+  `src/app/features/relationships/related-detail-tabs.ts`. Missing API support is an explicit
+  open question in the master plan, never an unfiltered table or a guessed endpoint.
+- Parent scope is immutable: supply `RELATED_LIST_SCOPE` and pass it as `fixedFilters` to
+  `ListPageController`. Apply it to every fetch/export, hide its filter controls, reset list query
+  parameters when switching tabs, and recreate embedded content when the parent ID changes.
+- Wherever a model reference is displayed (tables, mobile cards, details, summaries, chips,
+  geography, or known audit actors), link its label to the implemented detail route by the actual
+  model ID. Use `app-entity-link` or an explicit `DataTableColumn.reference`; central destinations
+  live in `shared/utils/entity-destinations.ts`. Preserve readable text for missing/invalid IDs,
+  unknown polymorphic actor types, unimplemented destinations, and denied show permissions.
+- Keep links semantic and keyboard accessible, preserve bidi isolation, and never nest anchors or
+  turn form selectors into navigation links. Gate each related tab and link on its destination's
+  generated show permission. Cover lazy loading, fixed scope, URL changes, permissions, and links
+  in tests; verify the shared Tagus light/dark and LTR/RTL treatment at mobile and desktop widths.

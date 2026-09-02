@@ -1,5 +1,8 @@
 import { EntityLinkComponent } from '@shared/components/entity-link/entity-link.component';
-import { DetailTabsComponent, DetailTabContentDirective } from '@shared/components/detail-tabs/detail-tabs.component';
+import {
+  DetailTabsComponent,
+  DetailTabContentDirective,
+} from '@shared/components/detail-tabs/detail-tabs.component';
 import { relatedDetailTabs } from '@features/relationships/related-detail-tabs';
 import {
   ChangeDetectionStrategy,
@@ -42,7 +45,8 @@ import { VENDOR_ROLE_PERMISSIONS } from '../../vendor-roles.permissions';
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
     EntityLinkComponent,
-    DetailTabsComponent, DetailTabContentDirective,
+    DetailTabsComponent,
+    DetailTabContentDirective,
     RouterLink,
     TranslatePipe,
     HasPermissionDirective,
@@ -58,7 +62,9 @@ import { VENDOR_ROLE_PERMISSIONS } from '../../vendor-roles.permissions';
   styleUrl: './vendor-role-detail.component.scss',
 })
 export class VendorRoleDetailComponent {
-  readonly overviewTabs = [{ id: 'overview', labelKey: 'relationships.overview', icon: 'ri-information-line' }];
+  readonly overviewTabs = [
+    { id: 'overview', labelKey: 'relationships.overview', icon: 'ri-information-line' },
+  ];
   readonly relatedTabs = computed(() => relatedDetailTabs('vendor-role', this.role()?.id));
   private readonly rolesApi = inject(VendorRolesApiService);
   private readonly permissionsApi = inject(VendorPermissionsApiService);

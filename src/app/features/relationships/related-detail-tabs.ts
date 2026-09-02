@@ -1,3 +1,7 @@
+import { VENDOR_ADDRESS_PERMISSIONS } from '@features/vendor-addresses/vendor-addresses.permissions';
+import { VENDOR_ADDRESS_FILTER_SPEC } from '@features/vendor-addresses/models/vendor-address-filters.model';
+import { VENDOR_PAYOUT_ACCOUNT_PERMISSIONS } from '@features/vendor-payout-accounts/vendor-payout-accounts.permissions';
+import { VENDOR_PAYOUT_ACCOUNT_FILTER_SPEC } from '@features/vendor-payout-accounts/models/vendor-payout-account-filters.model';
 import { RelatedListTab } from '@shared/utils/related-list';
 import { EntityType } from '@shared/utils/entity-destinations';
 import { PRODUCT_PERMISSIONS } from '@features/products/products.permissions';
@@ -29,41 +33,215 @@ import { COUNTRY_FILTER_SPEC } from '@features/geo/models/geo-filters.model';
 import { COUPON_REDEMPTION_FILTER_SPEC } from '@features/coupons/models/coupon-redemption-filters.model';
 
 const lists = {
-  'products': { labelKey: 'nav.products', icon: 'ri-list-check', permission: PRODUCT_PERMISSIONS.show, filters: PRODUCT_FILTER_SPEC, load: () => import('@features/products/pages/product-list/product-list.component').then(m => m.ProductListComponent) },
-  'categories': { labelKey: 'nav.categories', icon: 'ri-list-check', permission: CATEGORY_PERMISSIONS.show, filters: CATEGORY_FILTER_SPEC, load: () => import('@features/categories/pages/category-list/category-list.component').then(m => m.CategoryListComponent) },
-  'brands': { labelKey: 'nav.brands', icon: 'ri-list-check', permission: BRAND_PERMISSIONS.show, filters: BRAND_FILTER_SPEC, load: () => import('@features/brands/pages/brand-list/brand-list.component').then(m => m.BrandListComponent) },
-  'users': { labelKey: 'nav.users', icon: 'ri-list-check', permission: USERS_PERMISSIONS.show, filters: USER_FILTER_SPEC, load: () => import('@features/users/pages/user-list/user-list.component').then(m => m.UserListComponent) },
-  'banners': { labelKey: 'nav.banners', icon: 'ri-list-check', permission: BANNER_PERMISSIONS.show, filters: BANNER_FILTER_SPEC, load: () => import('@features/banners/pages/banner-list/banner-list.component').then(m => m.BannerListComponent) },
-  'coupons': { labelKey: 'nav.coupons', icon: 'ri-list-check', permission: COUPON_PERMISSIONS.show, filters: COUPON_FILTER_SPEC, load: () => import('@features/coupons/pages/coupon-list/coupon-list.component').then(m => m.CouponListComponent) },
-  'flash-sales': { labelKey: 'nav.flashSales', icon: 'ri-list-check', permission: FLASH_SALE_PERMISSIONS.show, filters: FLASH_SALE_FILTER_SPEC, load: () => import('@features/flash-sales/pages/flash-sale-list/flash-sale-list.component').then(m => m.FlashSaleListComponent) },
-  'faqs': { labelKey: 'nav.faqs', icon: 'ri-list-check', permission: FAQ_PERMISSIONS.show, filters: FAQ_FILTER_SPEC, load: () => import('@features/faqs/pages/faq-list/faq-list.component').then(m => m.FaqListComponent) },
-  'faq-categories': { labelKey: 'nav.faqCategories', icon: 'ri-list-check', permission: FAQ_CATEGORY_PERMISSIONS.show, filters: FAQ_CATEGORY_FILTER_SPEC, load: () => import('@features/faqs/pages/faq-category-list/faq-category-list.component').then(m => m.FaqCategoryListComponent) },
-  'tenant-admins': { labelKey: 'nav.tenantAdmins', icon: 'ri-list-check', permission: TENANT_ADMIN_PERMISSIONS.show, filters: TENANT_ADMIN_FILTER_SPEC, load: () => import('@features/tenant-admins/pages/tenant-admin-list/tenant-admin-list.component').then(m => m.TenantAdminListComponent) },
-  'vendor-admins': { labelKey: 'nav.vendorAdmins', icon: 'ri-list-check', permission: VENDOR_ADMIN_PERMISSIONS.show, filters: VENDOR_ADMIN_FILTER_SPEC, load: () => import('@features/vendor-admins/pages/vendor-admin-list/vendor-admin-list.component').then(m => m.VendorAdminListComponent) },
-  'tenant-vendors': { labelKey: 'nav.tenantVendors', icon: 'ri-list-check', permission: TENANT_VENDOR_PERMISSIONS.show, filters: TENANT_VENDOR_FILTER_SPEC, load: () => import('@features/tenant-vendors/pages/tenant-vendor-list/tenant-vendor-list.component').then(m => m.TenantVendorListComponent) },
-  'countries': { labelKey: 'nav.countries', icon: 'ri-list-check', permission: COUNTRY_PERMISSIONS.show, filters: COUNTRY_FILTER_SPEC, load: () => import('@features/geo/pages/geo-list/geo-list.component').then(m => m.GeoListComponent) },
-  'redemptions': { labelKey: 'coupons.columns.redemptions', icon: 'ri-coupon-line', permission: COUPON_PERMISSIONS.redemptionsShow, filters: COUPON_REDEMPTION_FILTER_SPEC, load: () => import('@features/coupons/pages/coupon-redemptions/coupon-redemptions.component').then(m => m.CouponRedemptionsComponent) },
+  'vendor-addresses': {
+    labelKey: 'vendorAddresses.list.title',
+    icon: 'ri-map-pin-line',
+    permission: VENDOR_ADDRESS_PERMISSIONS.show,
+    filters: VENDOR_ADDRESS_FILTER_SPEC,
+    load: () =>
+      import('@features/vendor-addresses/pages/vendor-address-list/vendor-address-list.component').then(
+        (m) => m.VendorAddressListComponent,
+      ),
+  },
+  'payout-accounts': {
+    labelKey: 'vendorPayoutAccounts.list.title',
+    icon: 'ri-bank-card-line',
+    permission: VENDOR_PAYOUT_ACCOUNT_PERMISSIONS.show,
+    filters: VENDOR_PAYOUT_ACCOUNT_FILTER_SPEC,
+    load: () =>
+      import('@features/vendor-payout-accounts/pages/vendor-payout-account-list/vendor-payout-account-list.component').then(
+        (m) => m.VendorPayoutAccountListComponent,
+      ),
+  },
+  products: {
+    labelKey: 'nav.products',
+    icon: 'ri-list-check',
+    permission: PRODUCT_PERMISSIONS.show,
+    filters: PRODUCT_FILTER_SPEC,
+    load: () =>
+      import('@features/products/pages/product-list/product-list.component').then(
+        (m) => m.ProductListComponent,
+      ),
+  },
+  categories: {
+    labelKey: 'nav.categories',
+    icon: 'ri-list-check',
+    permission: CATEGORY_PERMISSIONS.show,
+    filters: CATEGORY_FILTER_SPEC,
+    load: () =>
+      import('@features/categories/pages/category-list/category-list.component').then(
+        (m) => m.CategoryListComponent,
+      ),
+  },
+  brands: {
+    labelKey: 'nav.brands',
+    icon: 'ri-list-check',
+    permission: BRAND_PERMISSIONS.show,
+    filters: BRAND_FILTER_SPEC,
+    load: () =>
+      import('@features/brands/pages/brand-list/brand-list.component').then(
+        (m) => m.BrandListComponent,
+      ),
+  },
+  users: {
+    labelKey: 'nav.users',
+    icon: 'ri-list-check',
+    permission: USERS_PERMISSIONS.show,
+    filters: USER_FILTER_SPEC,
+    load: () =>
+      import('@features/users/pages/user-list/user-list.component').then(
+        (m) => m.UserListComponent,
+      ),
+  },
+  banners: {
+    labelKey: 'nav.banners',
+    icon: 'ri-list-check',
+    permission: BANNER_PERMISSIONS.show,
+    filters: BANNER_FILTER_SPEC,
+    load: () =>
+      import('@features/banners/pages/banner-list/banner-list.component').then(
+        (m) => m.BannerListComponent,
+      ),
+  },
+  coupons: {
+    labelKey: 'nav.coupons',
+    icon: 'ri-list-check',
+    permission: COUPON_PERMISSIONS.show,
+    filters: COUPON_FILTER_SPEC,
+    load: () =>
+      import('@features/coupons/pages/coupon-list/coupon-list.component').then(
+        (m) => m.CouponListComponent,
+      ),
+  },
+  'flash-sales': {
+    labelKey: 'nav.flashSales',
+    icon: 'ri-list-check',
+    permission: FLASH_SALE_PERMISSIONS.show,
+    filters: FLASH_SALE_FILTER_SPEC,
+    load: () =>
+      import('@features/flash-sales/pages/flash-sale-list/flash-sale-list.component').then(
+        (m) => m.FlashSaleListComponent,
+      ),
+  },
+  faqs: {
+    labelKey: 'nav.faqs',
+    icon: 'ri-list-check',
+    permission: FAQ_PERMISSIONS.show,
+    filters: FAQ_FILTER_SPEC,
+    load: () =>
+      import('@features/faqs/pages/faq-list/faq-list.component').then((m) => m.FaqListComponent),
+  },
+  'faq-categories': {
+    labelKey: 'nav.faqCategories',
+    icon: 'ri-list-check',
+    permission: FAQ_CATEGORY_PERMISSIONS.show,
+    filters: FAQ_CATEGORY_FILTER_SPEC,
+    load: () =>
+      import('@features/faqs/pages/faq-category-list/faq-category-list.component').then(
+        (m) => m.FaqCategoryListComponent,
+      ),
+  },
+  'tenant-admins': {
+    labelKey: 'nav.tenantAdmins',
+    icon: 'ri-list-check',
+    permission: TENANT_ADMIN_PERMISSIONS.show,
+    filters: TENANT_ADMIN_FILTER_SPEC,
+    load: () =>
+      import('@features/tenant-admins/pages/tenant-admin-list/tenant-admin-list.component').then(
+        (m) => m.TenantAdminListComponent,
+      ),
+  },
+  'vendor-admins': {
+    labelKey: 'nav.vendorAdmins',
+    icon: 'ri-list-check',
+    permission: VENDOR_ADMIN_PERMISSIONS.show,
+    filters: VENDOR_ADMIN_FILTER_SPEC,
+    load: () =>
+      import('@features/vendor-admins/pages/vendor-admin-list/vendor-admin-list.component').then(
+        (m) => m.VendorAdminListComponent,
+      ),
+  },
+  'tenant-vendors': {
+    labelKey: 'nav.tenantVendors',
+    icon: 'ri-list-check',
+    permission: TENANT_VENDOR_PERMISSIONS.show,
+    filters: TENANT_VENDOR_FILTER_SPEC,
+    load: () =>
+      import('@features/tenant-vendors/pages/tenant-vendor-list/tenant-vendor-list.component').then(
+        (m) => m.TenantVendorListComponent,
+      ),
+  },
+  countries: {
+    labelKey: 'nav.countries',
+    icon: 'ri-list-check',
+    permission: COUNTRY_PERMISSIONS.show,
+    filters: COUNTRY_FILTER_SPEC,
+    load: () =>
+      import('@features/geo/pages/geo-list/geo-list.component').then((m) => m.GeoListComponent),
+  },
+  redemptions: {
+    labelKey: 'coupons.columns.redemptions',
+    icon: 'ri-coupon-line',
+    permission: COUPON_PERMISSIONS.redemptionsShow,
+    filters: COUPON_REDEMPTION_FILTER_SPEC,
+    load: () =>
+      import('@features/coupons/pages/coupon-redemptions/coupon-redemptions.component').then(
+        (m) => m.CouponRedemptionsComponent,
+      ),
+  },
 } as const;
 
 /** Verified admin controller whitelists + model/filter relations. Existing bespoke tabs stay in their host. */
-export function relatedDetailTabs(type: EntityType, id: number | null | undefined): readonly RelatedListTab[] {
+export function relatedDetailTabs(
+  type: EntityType,
+  id: number | null | undefined,
+): readonly RelatedListTab[] {
   if (!id || !Number.isSafeInteger(id) || id < 1) return [];
-  const tab = (key: keyof typeof lists, filter: string, inputs?: Record<string, unknown>): RelatedListTab => ({
-    ...lists[key], id: key, scope: filter ? { [filter]: id } : {}, inputs,
+  const tab = (
+    key: keyof typeof lists,
+    filter: string,
+    inputs?: Record<string, unknown>,
+  ): RelatedListTab => ({
+    ...lists[key],
+    id: key,
+    scope: filter ? { [filter]: id } : {},
+    inputs,
   });
   switch (type) {
-    case 'tenant': return [
-      tab('users', 'tenantId'), tab('products', 'tenantId'), tab('categories', 'tenantId'),
-      tab('brands', 'tenantId'), tab('banners', 'tenantId'), tab('coupons', 'tenantId'),
-      tab('flash-sales', 'tenantId'), tab('faq-categories', 'tenantId'), tab('faqs', 'tenantId'),
-    ];
-    case 'vendor': return [tab('products', 'vendorId'), tab('tenant-vendors', 'vendorId')];
-    case 'brand': return [tab('products', 'brandId')];
-    case 'category': return [{ ...tab('categories', 'parentId'), id: 'children', labelKey: 'relationships.children' }, tab('products', 'categoryId')];
-    case 'currency': return [tab('countries', 'currencyId', { level: 'country' })];
-    case 'tenant-role': return [tab('tenant-admins', 'roleId')];
-    case 'vendor-role': return [tab('vendor-admins', 'roleId')];
-    case 'coupon': return [tab('redemptions', '')];
-    default: return [];
+    case 'tenant':
+      return [
+        tab('users', 'tenantId'),
+        tab('products', 'tenantId'),
+        tab('categories', 'tenantId'),
+        tab('brands', 'tenantId'),
+        tab('banners', 'tenantId'),
+        tab('coupons', 'tenantId'),
+        tab('flash-sales', 'tenantId'),
+        tab('vendor-addresses', 'tenantId'),
+        tab('payout-accounts', 'tenantId'),
+        tab('faq-categories', 'tenantId'),
+        tab('faqs', 'tenantId'),
+      ];
+    case 'country':
+      return [tab('vendor-addresses', 'countryId')];
+    case 'vendor':
+      return [tab('products', 'vendorId'), tab('tenant-vendors', 'vendorId')];
+    case 'brand':
+      return [tab('products', 'brandId')];
+    case 'category':
+      return [
+        { ...tab('categories', 'parentId'), id: 'children', labelKey: 'relationships.children' },
+        tab('products', 'categoryId'),
+      ];
+    case 'currency':
+      return [tab('countries', 'currencyId', { level: 'country' })];
+    case 'tenant-role':
+      return [tab('tenant-admins', 'roleId')];
+    case 'vendor-role':
+      return [tab('vendor-admins', 'roleId')];
+    case 'coupon':
+      return [tab('redemptions', '')];
+    default:
+      return [];
   }
 }

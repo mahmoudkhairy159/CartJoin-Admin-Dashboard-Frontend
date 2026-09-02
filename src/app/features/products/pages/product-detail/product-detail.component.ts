@@ -1,4 +1,9 @@
-import { DetailTabsComponent, DetailTabContentDirective } from '@shared/components/detail-tabs/detail-tabs.component';
+import { CATEGORY_PERMISSIONS } from '@features/categories/categories.permissions';
+import { RelatedIdsTableComponent } from '@shared/components/related-ids-table/related-ids-table.component';
+import {
+  DetailTabsComponent,
+  DetailTabContentDirective,
+} from '@shared/components/detail-tabs/detail-tabs.component';
 import { EntityLinkComponent } from '@shared/components/entity-link/entity-link.component';
 import {
   ChangeDetectionStrategy,
@@ -29,17 +34,16 @@ import { numericRouteId } from '@shared/utils/route-params';
 import { translationField } from '@shared/utils/translations';
 import { PRODUCT_PERMISSIONS } from '../../products.permissions';
 import { ProductsApiService } from '../../services/products-api.service';
-import {
-  productStatusLabels,
-  productTypeLabels,
-} from '../product-list-view';
+import { productStatusLabels, productTypeLabels } from '../product-list-view';
 
 @Component({
   selector: 'app-product-detail',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
-    DetailTabsComponent, DetailTabContentDirective,
+    RelatedIdsTableComponent,
+    DetailTabsComponent,
+    DetailTabContentDirective,
     EntityLinkComponent,
     RouterLink,
     TranslatePipe,
@@ -55,7 +59,15 @@ import {
   styleUrl: './product-detail.component.scss',
 })
 export class ProductDetailComponent {
-  readonly overviewTabs = [{ id: 'overview', labelKey: 'relationships.overview', icon: 'ri-information-line' }];
+  readonly overviewTabs = [
+    { id: 'overview', labelKey: 'relationships.overview', icon: 'ri-information-line' },
+    {
+      id: 'categories',
+      labelKey: 'nav.categories',
+      icon: 'ri-node-tree',
+      permission: CATEGORY_PERMISSIONS.show,
+    },
+  ];
   private readonly api = inject(ProductsApiService);
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
@@ -95,7 +107,10 @@ export class ProductDetailComponent {
             return EMPTY;
           }
 
-          return this.reloadRequest.pipe(startWith(undefined), switchMap(() => this.load(id)));
+          return this.reloadRequest.pipe(
+            startWith(undefined),
+            switchMap(() => this.load(id)),
+          );
         }),
         takeUntilDestroyed(destroyRef),
       )
@@ -114,7 +129,11 @@ export class ProductDetailComponent {
     return ['/products', record.id, 'edit'];
   }
 
-  translation(record: Product, locale: 'en' | 'ar', field: 'name' | 'slug' | 'description'): string {
+  translation(
+    record: Product,
+    locale: 'en' | 'ar',
+    field: 'name' | 'slug' | 'description',
+  ): string {
     return translationField(record.translations, locale, field) || '—';
   }
 

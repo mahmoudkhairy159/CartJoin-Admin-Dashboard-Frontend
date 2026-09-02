@@ -130,6 +130,7 @@ export class VendorAdminListComponent implements OnInit {
     return this.list.filterQuery;
   }
   readonly isFiltered = computed(() => {
+    if (this.relatedScope) return this.list.isFiltered();
     const query = this.query();
     const vendorId = this.scopedVendorId() ?? query.vendorId;
     return Boolean(
@@ -208,7 +209,8 @@ export class VendorAdminListComponent implements OnInit {
             ? this.adminsApi.listByVendor(vendorId, query as VendorAdminListQuery)
             : this.adminsApi.list({
                 ...query,
-                roleId: this.relatedScope?.['roleId'] ?? (query.vendorId ? query.roleId : undefined),
+                roleId:
+                  this.relatedScope?.['roleId'] ?? (query.vendorId ? query.roleId : undefined),
               } as VendorAdminListQuery);
         },
       },

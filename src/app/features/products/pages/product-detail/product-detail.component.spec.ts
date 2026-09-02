@@ -12,9 +12,11 @@ import { ProductDetailComponent } from './product-detail.component';
 describe('ProductDetailComponent', () => {
   let fixture: ComponentFixture<ProductDetailComponent>;
   let paramMap$: BehaviorSubject<ReturnType<typeof convertToParamMap>>;
+  let queryParamMap$: BehaviorSubject<ReturnType<typeof convertToParamMap>>;
   let productsApi: { show: ReturnType<typeof vi.fn> };
 
   beforeEach(async () => {
+    queryParamMap$ = new BehaviorSubject(convertToParamMap({}));
     paramMap$ = new BehaviorSubject(convertToParamMap({ id: '1113' }));
     productsApi = { show: vi.fn(() => of(productDetail())) };
 
@@ -28,6 +30,7 @@ describe('ProductDetailComponent', () => {
         {
           provide: ActivatedRoute,
           useValue: {
+            queryParamMap: queryParamMap$.asObservable(),
             paramMap: paramMap$.asObservable(),
             snapshot: { paramMap: paramMap$.value },
           },
@@ -36,6 +39,19 @@ describe('ProductDetailComponent', () => {
     }).compileComponents();
 
     signInWith(['catalog.products.show', 'catalog.products.update']);
+  });
+
+  it('shows backend category summaries as links in the Categories tab', async () => {
+    signInWith(['catalog.products.show', 'categories.show']);
+    productsApi.show.mockReturnValueOnce(
+      of({ ...productDetail(), categories: [{ id: 88, name: 'Controllers' }] }),
+    );
+    queryParamMap$.next(convertToParamMap({ tab: 'categories' }));
+    create();
+    await fixture.whenStable();
+    fixture.detectChanges();
+    expect(query('a[href="/categories/88"]')?.textContent).toContain('Controllers');
+    expect(query('app-paginator')).toBeNull();
   });
 
   it('presents the product as a compact overview instead of disconnected detail cards', () => {
@@ -55,7 +71,9 @@ describe('ProductDetailComponent', () => {
 
     const localePanels = queryAll('.entity-detail__locale');
     expect(localePanels).toHaveLength(2);
-    expect(query('.entity-detail__locale[lang="en"]')?.textContent).toContain('Wireless controller');
+    expect(query('.entity-detail__locale[lang="en"]')?.textContent).toContain(
+      'Wireless controller',
+    );
     expect(query('.entity-detail__locale[lang="ar"]')?.textContent).toContain('وحدة تحكم لاسلكية');
   });
 

@@ -128,26 +128,26 @@ export class DataTableActionsDirective {}
                 [class.app-datatable__cell--end]="column.align === 'end'"
               >
                 @if (column.reference?.(row); as reference) {
-                    <app-entity-link [type]="reference.type" [id]="reference.id">
-                      @if (cellTemplate(column); as template) {
-                  <ng-container
-                    [ngTemplateOutlet]="template"
-                    [ngTemplateOutletContext]="cellContext(row)"
-                  />
-                } @else {
-                  {{ value(row, column) }}
-                }
-                    </app-entity-link>
-                  } @else {
+                  <app-entity-link [type]="reference.type" [id]="reference.id">
                     @if (cellTemplate(column); as template) {
-                  <ng-container
-                    [ngTemplateOutlet]="template"
-                    [ngTemplateOutletContext]="cellContext(row)"
-                  />
+                      <ng-container
+                        [ngTemplateOutlet]="template"
+                        [ngTemplateOutletContext]="cellContext(row)"
+                      />
+                    } @else {
+                      {{ value(row, column) }}
+                    }
+                  </app-entity-link>
                 } @else {
-                  {{ value(row, column) }}
-                }
+                  @if (cellTemplate(column); as template) {
+                    <ng-container
+                      [ngTemplateOutlet]="template"
+                      [ngTemplateOutletContext]="cellContext(row)"
+                    />
+                  } @else {
+                    {{ value(row, column) }}
                   }
+                }
               </td>
             </ng-container>
           }
@@ -166,26 +166,26 @@ export class DataTableActionsDirective {}
                   <span class="tagus-table-card-label">{{ column.header }}</span>
                   <span class="tagus-table-card-value">
                     @if (column.reference?.(row); as reference) {
-                    <app-entity-link [type]="reference.type" [id]="reference.id">
+                      <app-entity-link [type]="reference.type" [id]="reference.id">
+                        @if (cellTemplate(column); as template) {
+                          <ng-container
+                            [ngTemplateOutlet]="template"
+                            [ngTemplateOutletContext]="cellContext(row)"
+                          />
+                        } @else {
+                          {{ value(row, column) }}
+                        }
+                      </app-entity-link>
+                    } @else {
                       @if (cellTemplate(column); as template) {
-                      <ng-container
-                        [ngTemplateOutlet]="template"
-                        [ngTemplateOutletContext]="cellContext(row)"
-                      />
-                    } @else {
-                      {{ value(row, column) }}
+                        <ng-container
+                          [ngTemplateOutlet]="template"
+                          [ngTemplateOutletContext]="cellContext(row)"
+                        />
+                      } @else {
+                        {{ value(row, column) }}
+                      }
                     }
-                    </app-entity-link>
-                  } @else {
-                    @if (cellTemplate(column); as template) {
-                      <ng-container
-                        [ngTemplateOutlet]="template"
-                        [ngTemplateOutletContext]="cellContext(row)"
-                      />
-                    } @else {
-                      {{ value(row, column) }}
-                    }
-                  }
                   </span>
                 </div>
               }
@@ -193,11 +193,13 @@ export class DataTableActionsDirective {}
           }
         </div>
 
-        <app-paginator
-          [data]="data()"
-          [pageSizeOptions]="pageSizeOptions()"
-          (pageChange)="pageChange.emit($event)"
-        />
+        @if (showPaginator()) {
+          <app-paginator
+            [data]="data()"
+            [pageSizeOptions]="pageSizeOptions()"
+            (pageChange)="pageChange.emit($event)"
+          />
+        }
       </div>
     </ng-template>
   `,
@@ -234,6 +236,7 @@ export class DataTableActionsDirective {}
   `,
 })
 export class DataTableComponent<T extends object> {
+  readonly showPaginator = input(true);
   readonly columns = input.required<readonly DataTableColumn<T>[]>();
   readonly data = input<Paginated<T> | null>(null);
   readonly pageSizeOptions = input<readonly number[]>([10, 25, 50]);

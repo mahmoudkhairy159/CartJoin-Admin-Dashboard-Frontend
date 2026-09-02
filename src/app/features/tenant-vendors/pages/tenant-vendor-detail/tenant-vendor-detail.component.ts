@@ -1,4 +1,9 @@
-import { DetailTabsComponent, DetailTabContentDirective } from '@shared/components/detail-tabs/detail-tabs.component';
+import { EntityLinkComponent } from '@shared/components/entity-link/entity-link.component';
+import { relatedDetailTabs } from '@features/relationships/related-detail-tabs';
+import {
+  DetailTabsComponent,
+  DetailTabContentDirective,
+} from '@shared/components/detail-tabs/detail-tabs.component';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -13,7 +18,7 @@ import { MatButtonModule } from '@angular/material/button';
 import { MatCardModule } from '@angular/material/card';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
-import { ActivatedRoute, Router, RouterLink } from '@angular/router';
+import { ActivatedRoute, Router } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
 import { Observable, finalize } from 'rxjs';
 
@@ -46,9 +51,10 @@ type TransitionAction = 'approve' | 'suspend' | 'reject' | 'pending';
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
-    DetailTabsComponent, DetailTabContentDirective,
+    EntityLinkComponent,
+    DetailTabsComponent,
+    DetailTabContentDirective,
     ReactiveFormsModule,
-    RouterLink,
     TranslatePipe,
     MatButtonModule,
     MatCardModule,
@@ -66,7 +72,17 @@ type TransitionAction = 'approve' | 'suspend' | 'reject' | 'pending';
   styleUrl: './tenant-vendor-detail.component.scss',
 })
 export class TenantVendorDetailComponent {
-  readonly overviewTabs = [{ id: 'overview', labelKey: 'relationships.overview', icon: 'ri-information-line' }];
+  readonly relatedTabs = computed(() => {
+    const row = this.tenantVendor();
+    return row
+      ? relatedDetailTabs('vendor', row.vendor_id)
+          .filter((tab) => tab.id === 'products')
+          .map((tab) => ({ ...tab, scope: { ...tab.scope, tenantId: row.tenant_id } }))
+      : [];
+  });
+  readonly overviewTabs = [
+    { id: 'overview', labelKey: 'relationships.overview', icon: 'ri-information-line' },
+  ];
   private readonly tenantVendorsApi = inject(TenantVendorsApiService);
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);

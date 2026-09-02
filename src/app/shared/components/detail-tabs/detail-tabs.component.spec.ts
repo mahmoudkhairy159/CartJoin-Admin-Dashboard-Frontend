@@ -1,3 +1,5 @@
+import { RelatedListTab } from '@shared/utils/related-list';
+import { ADMIN_PERMISSIONS } from '@features/admins/admins.permissions';
 import { Component, computed, signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { By } from '@angular/platform-browser';
@@ -30,7 +32,12 @@ const TABS: readonly DetailTabDescriptor[] = [
   standalone: true,
   imports: [DetailTabsComponent, DetailTabContentDirective],
   template: `
-    <app-detail-tabs [tabs]="tabs" [filterSpecs]="filterSpecs" testId="detail-tabs-test">
+    <app-detail-tabs
+      [relatedTabs]="relatedTabs()"
+      [tabs]="tabs"
+      [filterSpecs]="filterSpecs"
+      testId="detail-tabs-test"
+    >
       <ng-template appDetailTabContent="overview">
         <div data-testid="overview-body">Overview</div>
       </ng-template>
@@ -42,6 +49,7 @@ const TABS: readonly DetailTabDescriptor[] = [
 })
 class DetailTabsHostComponent {
   readonly tabs = TABS;
+  readonly relatedTabs = signal<readonly RelatedListTab[]>([]);
   readonly filterSpecs: readonly FilterSpec<object>[] = [{ tenantId: positiveIntegerQueryValue }];
 }
 
@@ -79,6 +87,32 @@ describe('DetailTabsComponent', () => {
     }).compileComponents();
 
     fixture = TestBed.createComponent(DetailTabsHostComponent);
+  });
+
+  it('loads a related component only after its permitted tab is selected', async () => {
+    const load = vi.fn(async () => RelatedStubComponent);
+    fixture.componentInstance.relatedTabs.set([
+      {
+        id: 'related',
+        labelKey: 'Related',
+        icon: 'ri-list-check',
+        permission: ADMIN_PERMISSIONS.show,
+        scope: { roleId: 7 },
+        filters: {},
+        load,
+      },
+    ]);
+    queryParamMap$.next(convertToParamMap({ tab: 'related' }));
+    fixture.detectChanges();
+    await fixture.whenStable();
+    expect(load).not.toHaveBeenCalled();
+    expect(tabs().selectedTabId()).toBe('overview');
+    actorRole.set({ permissions: [ADMIN_PERMISSIONS.show] });
+    fixture.detectChanges();
+    await fixture.whenStable();
+    fixture.detectChanges();
+    expect(load).toHaveBeenCalledOnce();
+    expect(query('[data-testid="related-body"]')).not.toBeNull();
   });
 
   it('resolves a deep link when its permission arrives asynchronously', () => {
@@ -149,3 +183,6 @@ describe('DetailTabsComponent', () => {
     return (fixture.nativeElement as HTMLElement).textContent ?? '';
   }
 });
+
+@Component({ template: '<div data-testid="related-body">Related rows</div>' })
+class RelatedStubComponent {}

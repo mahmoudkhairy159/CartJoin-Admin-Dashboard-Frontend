@@ -1,5 +1,8 @@
 import { EntityLinkComponent } from '@shared/components/entity-link/entity-link.component';
-import { DetailTabsComponent, DetailTabContentDirective } from '@shared/components/detail-tabs/detail-tabs.component';
+import {
+  DetailTabsComponent,
+  DetailTabContentDirective,
+} from '@shared/components/detail-tabs/detail-tabs.component';
 import { relatedDetailTabs } from '@features/relationships/related-detail-tabs';
 import {
   ChangeDetectionStrategy,
@@ -40,7 +43,8 @@ import { brandStatusLabels } from '../brand-list-view';
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
     EntityLinkComponent,
-    DetailTabsComponent, DetailTabContentDirective,
+    DetailTabsComponent,
+    DetailTabContentDirective,
     RouterLink,
     TranslatePipe,
     ActionButtonComponent,
@@ -55,7 +59,9 @@ import { brandStatusLabels } from '../brand-list-view';
   styleUrl: './brand-detail.component.scss',
 })
 export class BrandDetailComponent {
-  readonly overviewTabs = [{ id: 'overview', labelKey: 'relationships.overview', icon: 'ri-information-line' }];
+  readonly overviewTabs = [
+    { id: 'overview', labelKey: 'relationships.overview', icon: 'ri-information-line' },
+  ];
   readonly relatedTabs = computed(() => relatedDetailTabs('brand', this.record()?.id));
   private readonly api = inject(BrandsApiService);
   private readonly route = inject(ActivatedRoute);
@@ -97,7 +103,10 @@ export class BrandDetailComponent {
             return EMPTY;
           }
 
-          return this.reloadRequest.pipe(startWith(undefined), switchMap(() => this.load(id)));
+          return this.reloadRequest.pipe(
+            startWith(undefined),
+            switchMap(() => this.load(id)),
+          );
         }),
         takeUntilDestroyed(destroyRef),
       )

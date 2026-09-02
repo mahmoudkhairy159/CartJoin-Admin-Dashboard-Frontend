@@ -16,6 +16,16 @@ export type FlashSaleTranslations = TranslationMap<FlashSaleTranslationFields>;
  * active-locale string on read; writes take `{en, ar}` object form per
  * `UpdateFlashSaleRequest`).
  */
+export interface FlashSaleProduct {
+  id: number;
+  variant_id: number;
+  product_id: number | null;
+  product_name: string | null;
+  sale_price: string;
+  stock_limit: number | null;
+  sold_count: number;
+}
+
 export interface FlashSale {
   id: number;
   tenant_id: number;
@@ -32,6 +42,7 @@ export interface FlashSale {
   updated_at: string | null;
   tenant?: { id: number; name: string | null; code?: string | null } | null;
   products_count?: number | null;
+  products?: FlashSaleProduct[];
   translations?: FlashSaleTranslations;
 }
 

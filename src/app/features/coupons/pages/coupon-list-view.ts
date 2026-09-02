@@ -57,9 +57,14 @@ export function couponColumns(
   return [
     { key: 'id', header: i18n.instant('table.columns.id'), align: 'end' },
     { key: 'code', header: i18n.instant('coupons.columns.code') },
-    { reference: (row) => ({ type: 'coupon' as const, id: row.id }), key: 'name', header: i18n.instant('coupons.columns.name') },
     {
-      reference: (row) => ({ type: 'tenant' as const, id: row.tenant_id }), key: 'tenant_name',
+      reference: (row) => ({ type: 'coupon' as const, id: row.id }),
+      key: 'name',
+      header: i18n.instant('coupons.columns.name'),
+    },
+    {
+      reference: (row) => ({ type: 'tenant' as const, id: row.tenant_id }),
+      key: 'tenant_name',
       header: i18n.instant('coupons.columns.tenant'),
       cell: (row) => tenantLookup.nameFor(row.tenant_id) ?? `#${row.tenant_id}`,
     },
@@ -74,8 +79,7 @@ export function couponColumns(
       key: 'usage',
       header: i18n.instant('coupons.columns.usage'),
       align: 'end',
-      cell: (row) =>
-        `${row.used_count} / ${row.usage_limit_global ?? '∞'}`,
+      cell: (row) => `${row.used_count} / ${row.usage_limit_global ?? '∞'}`,
     },
     {
       key: 'redemptions_count',
@@ -102,7 +106,12 @@ export function couponColumns(
       header: i18n.instant('coupons.columns.createdAt'),
       cell: (row) =>
         row.created_at
-          ? formatBackendUtcDateTime(row.created_at, locale, 'medium', i18n.instant('coupons.emptyValue'))
+          ? formatBackendUtcDateTime(
+              row.created_at,
+              locale,
+              'medium',
+              i18n.instant('coupons.emptyValue'),
+            )
           : i18n.instant('coupons.emptyValue'),
     },
     { key: 'actions', header: i18n.instant('table.columns.actions'), align: 'end' },

@@ -1402,6 +1402,16 @@ keyboard-only navigation.
 
 ---
 
+### Relationship navigation contract follow-up (2026-09-02)
+
+- **REL-1 resolved:** Product admin show now serializes complete category ID/name summaries and
+  eager-loads their translations for the Categories tab.
+- **REL-2 resolved:** Flash-sale admin show now serializes its sale rows with distinct variant and
+  product identifiers, translated product names, decimal-string prices, and stock fields.
+- Both fixes are limited to the in-repo admin controllers/resources and are preserved in
+  `documentation/backend-patches/relationship-read-projections.patch`; deploy them with the UI.
+
+
 ## 15. Definition of done (per feature)
 
 - [ ] Routes registered with `permission` + `breadcrumb` data and guarded

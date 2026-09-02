@@ -1,3 +1,4 @@
+import { EntityLinkComponent } from '@shared/components/entity-link/entity-link.component';
 import { ChangeDetectionStrategy, Component, computed, inject, input } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
@@ -27,7 +28,14 @@ import { LocalDateTimePipe } from '@shared/pipes/local-date-time.pipe';
   selector: 'app-vendor-tenants-summary',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [RouterLink, TranslatePipe, EmptyStateComponent, EntityCardComponent, LocalDateTimePipe],
+  imports: [
+    EntityLinkComponent,
+    RouterLink,
+    TranslatePipe,
+    EmptyStateComponent,
+    EntityCardComponent,
+    LocalDateTimePipe,
+  ],
   templateUrl: './vendor-tenants-summary.component.html',
   styleUrl: './vendor-tenants-summary.component.scss',
 })

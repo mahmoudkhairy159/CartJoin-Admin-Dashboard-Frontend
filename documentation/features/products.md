@@ -287,15 +287,10 @@ recorded auth correction (`frontend-implementation-plan.md:330-332`). Nested key
    (`ProductController.php:39-47`); there is no `Base…Resource`/`…Resource` split and no field
    present on show and absent from list. The only difference is which relations are loaded
    (`indexWith()` vs `showWith()`, `:55-63`).
-7. **`categories` is eager-loaded on show but never serialized.** `showWith()` includes
-   `'categories'` (`ProductController.php:62`) yet `ProductResource` renders no category field
-   (`ProductResource.php:11-42`). Worse, `categories` is **not in the admin request rules**, so the
-   `syncCategories()` path in `ProductService::createOne()`/`updateOne()`
-   (`ProductService.php:43,64-66,89-92,217-227`) is **dead on this surface** —
-   `$request->validated()` strips the key before the service ever sees it. **Category assignment is
-   not possible from the platform-admin product form and category membership is not visible on the
-   detail screen.** Use the `categoryId` list filter (which does work, `ProductFilter.php:52-57`) to
-   answer "what is in category X", and leave assignment to the tenant surface.
+7. **Categories are read-only show summaries.** The authorized 2026-09-02 read-path patch
+   serializes `categories: {id, name}[]` with eagerly loaded translations. Product detail displays
+   the complete collection in its Categories tab; categories remain absent from admin write rules.
+
 8. **Sorting is limited to three columns.** `BaseController::indexSortableColumns()` defaults to
    `['id', 'created_at', 'updated_at']` (`BaseController.php:77-80`) and `ProductController` does
    **not** override it. `sortBy` accepts camelCase or snake_case (`sortBy`/`sort_by`,
@@ -533,3 +528,8 @@ editing shipped (Constraint 3).
    editor; the field accepts HTML either way.
 
 TypeScript gates: app + spec both pass clean. `ng test` not run (per instruction).
+
+## Relationship navigation update (2026-09-02)
+
+See `relationship-navigation.md` for horizontal tabs, permission-aware entity links, and the
+authorized backend read-projection patch required by the new related table.

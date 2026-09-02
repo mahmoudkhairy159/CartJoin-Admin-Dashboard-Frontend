@@ -1,4 +1,7 @@
-import { DetailTabsComponent, DetailTabContentDirective } from '@shared/components/detail-tabs/detail-tabs.component';
+import {
+  DetailTabsComponent,
+  DetailTabContentDirective,
+} from '@shared/components/detail-tabs/detail-tabs.component';
 import { relatedDetailTabs } from '@features/relationships/related-detail-tabs';
 import {
   ChangeDetectionStrategy,
@@ -40,7 +43,8 @@ import { TENANT_ROLE_PERMISSIONS } from '../../tenant-roles.permissions';
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
-    DetailTabsComponent, DetailTabContentDirective,
+    DetailTabsComponent,
+    DetailTabContentDirective,
     RouterLink,
     TranslatePipe,
     HasPermissionDirective,
@@ -56,7 +60,9 @@ import { TENANT_ROLE_PERMISSIONS } from '../../tenant-roles.permissions';
   styleUrl: './tenant-role-detail.component.scss',
 })
 export class TenantRoleDetailComponent {
-  readonly overviewTabs = [{ id: 'overview', labelKey: 'relationships.overview', icon: 'ri-information-line' }];
+  readonly overviewTabs = [
+    { id: 'overview', labelKey: 'relationships.overview', icon: 'ri-information-line' },
+  ];
   readonly relatedTabs = computed(() => relatedDetailTabs('tenant-role', this.role()?.id));
   private readonly rolesApi = inject(TenantRolesApiService);
   private readonly permissionsApi = inject(TenantPermissionsApiService);
