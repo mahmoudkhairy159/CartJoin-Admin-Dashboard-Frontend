@@ -314,11 +314,12 @@ export class CouponFormComponent implements CanLeaveWithUnsavedChanges {
       this.reload();
     });
 
-    // ISO-code map for the fixed-value suffix — one shared request.
+    // ISO-code map for the fixed-value suffix — one shared request. A failure
+    // just leaves the suffix absent; it must not become a global error toast.
     this.currencyLookup
       .codes()
       .pipe(takeUntilDestroyed(this.destroyRef))
-      .subscribe((codes) => this.currencyCodes.set(codes));
+      .subscribe({ next: (codes) => this.currencyCodes.set(codes), error: () => undefined });
 
     // A tenant change on an EXISTING coupon is a reassignment: it must be
     // confirmed and it resets the restriction picks (they are scoped to the

@@ -473,10 +473,16 @@ export class EntitySelectComponent implements ControlValueAccessor, OnInit {
     this.loading.set(true);
     this.requestSubscription = this.source()(query)
       .pipe(finalize(() => this.loading.set(false)))
-      .subscribe((page) => {
-        const items = page?.items ?? [];
-        this.options.set(items);
-        this.applyPendingSelection(items);
+      .subscribe({
+        next: (page) => {
+          const items = page?.items ?? [];
+          this.options.set(items);
+          this.applyPendingSelection(items);
+        },
+        // A failed lookup (tunnel hiccup, 502, renewal race) must not surface
+        // as the global "Something went wrong." toast — the picker just shows
+        // an empty option list until the next keystroke re-queries.
+        error: () => this.options.set([]),
       });
   }
 
@@ -511,13 +517,22 @@ export class EntitySelectComponent implements ControlValueAccessor, OnInit {
         }),
         finalize(() => this.loading.set(false)),
       )
-      .subscribe((page) => {
-        const items = page?.items ?? [];
-        this.options.set(items);
-        this.applyPendingSelection(items);
-        if (this.pendingResolveId === id && !items.some((item) => item.id === id)) {
-          this.searchText.set(`#${id}`);
-        }
+      .subscribe({
+        next: (page) => {
+          const items = page?.items ?? [];
+          this.options.set(items);
+          this.applyPendingSelection(items);
+          if (this.pendingResolveId === id && !items.some((item) => item.id === id)) {
+            this.searchText.set(`#${id}`);
+          }
+        },
+        // Same policy as loadOptions(): a failed label resolution degrades to
+        // the bare id instead of an unhandled global error toast.
+        error: () => {
+          if (this.pendingResolveId === id) {
+            this.searchText.set(`#${id}`);
+          }
+        },
       });
   }
 

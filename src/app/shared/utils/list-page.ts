@@ -5,7 +5,7 @@ import { ActivatedRoute, Router } from '@angular/router';
 import { QueryParamValue } from '@core/api/query-params.util';
 import { ApiError } from '@core/models/api-error.model';
 import { Paginated } from '@core/models/paginated.model';
-import { Observable } from 'rxjs';
+import { Observable, Subscription } from 'rxjs';
 import {
   FilterSpec,
   ListFilterValues,
@@ -101,6 +101,7 @@ export class ListPageController<T, TFilters extends object = NoListFilters> {
   });
 
   private recoveringPage = false;
+  private requestSubscription?: Subscription;
 
   constructor(
     config: ListPageControllerConfig<T, TFilters>,
@@ -195,8 +196,12 @@ export class ListPageController<T, TFilters extends object = NoListFilters> {
   }
 
   private load(query: ListQuery): void {
+    // URL changes, retries, and mutation reloads can overlap on a slow API.
+    // Cancel the superseded request so a late response cannot replace the
+    // newest table state (or escape as an aborted-request global error).
+    this.requestSubscription?.unsubscribe();
     this.status.set('loading');
-    this.config
+    this.requestSubscription = this.config
       .fetch(query)
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({

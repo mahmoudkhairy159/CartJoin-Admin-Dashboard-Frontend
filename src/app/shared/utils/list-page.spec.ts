@@ -1,7 +1,7 @@
 import { Component, InjectionToken, inject } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ActivatedRoute, convertToParamMap, provideRouter, Router } from '@angular/router';
-import { BehaviorSubject, Observable, of, throwError } from 'rxjs';
+import { BehaviorSubject, Observable, of, Subject, throwError } from 'rxjs';
 
 import { Pagination } from '@core/models/paginated.model';
 import { ListPageController } from './list-page';
@@ -96,6 +96,27 @@ describe('ListPageController', () => {
     controller.retry();
 
     expect(fetch).toHaveBeenCalledWith({ search: 'ops' });
+  });
+
+  it('cancels a superseded slow request so its late result cannot replace the current page', () => {
+    const slow = new Subject<Page>();
+    const current = new Subject<Page>();
+    fetch.mockImplementationOnce(() => slow).mockImplementationOnce(() => current);
+
+    queryParamMap$.next(convertToParamMap({ search: 'old' }));
+    expect(slow.observed).toBe(true);
+
+    queryParamMap$.next(convertToParamMap({ search: 'current' }));
+    expect(slow.observed).toBe(false);
+    expect(current.observed).toBe(true);
+
+    current.next(fullPage([{ id: 2 }]));
+    expect(controller.page()?.items).toEqual([{ id: 2 }]);
+    expect(controller.status()).toBe('ready');
+
+    // A misbehaving/late source cannot write through the cancelled subscription.
+    slow.next(fullPage([{ id: 1 }]));
+    expect(controller.page()?.items).toEqual([{ id: 2 }]);
   });
 
   it('recovering from an out-of-range page navigates back to last_page', () => {

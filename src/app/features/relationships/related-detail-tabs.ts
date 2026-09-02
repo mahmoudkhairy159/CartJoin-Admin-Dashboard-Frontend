@@ -57,7 +57,7 @@ const lists = {
   },
   products: {
     labelKey: 'nav.products',
-    icon: 'ri-list-check',
+    icon: 'ri-shopping-bag-3-line',
     permission: PRODUCT_PERMISSIONS.show,
     filters: PRODUCT_FILTER_SPEC,
     load: () =>
@@ -67,7 +67,7 @@ const lists = {
   },
   categories: {
     labelKey: 'nav.categories',
-    icon: 'ri-list-check',
+    icon: 'ri-node-tree',
     permission: CATEGORY_PERMISSIONS.show,
     filters: CATEGORY_FILTER_SPEC,
     load: () =>
@@ -77,7 +77,7 @@ const lists = {
   },
   brands: {
     labelKey: 'nav.brands',
-    icon: 'ri-list-check',
+    icon: 'ri-price-tag-3-line',
     permission: BRAND_PERMISSIONS.show,
     filters: BRAND_FILTER_SPEC,
     load: () =>
@@ -87,7 +87,7 @@ const lists = {
   },
   users: {
     labelKey: 'nav.users',
-    icon: 'ri-list-check',
+    icon: 'ri-user-line',
     permission: USERS_PERMISSIONS.show,
     filters: USER_FILTER_SPEC,
     load: () =>
@@ -97,7 +97,7 @@ const lists = {
   },
   banners: {
     labelKey: 'nav.banners',
-    icon: 'ri-list-check',
+    icon: 'ri-image-line',
     permission: BANNER_PERMISSIONS.show,
     filters: BANNER_FILTER_SPEC,
     load: () =>
@@ -107,7 +107,7 @@ const lists = {
   },
   coupons: {
     labelKey: 'nav.coupons',
-    icon: 'ri-list-check',
+    icon: 'ri-ticket-2-line',
     permission: COUPON_PERMISSIONS.show,
     filters: COUPON_FILTER_SPEC,
     load: () =>
@@ -117,7 +117,7 @@ const lists = {
   },
   'flash-sales': {
     labelKey: 'nav.flashSales',
-    icon: 'ri-list-check',
+    icon: 'ri-flashlight-line',
     permission: FLASH_SALE_PERMISSIONS.show,
     filters: FLASH_SALE_FILTER_SPEC,
     load: () =>
@@ -127,7 +127,7 @@ const lists = {
   },
   faqs: {
     labelKey: 'nav.faqs',
-    icon: 'ri-list-check',
+    icon: 'ri-question-line',
     permission: FAQ_PERMISSIONS.show,
     filters: FAQ_FILTER_SPEC,
     load: () =>
@@ -135,7 +135,7 @@ const lists = {
   },
   'faq-categories': {
     labelKey: 'nav.faqCategories',
-    icon: 'ri-list-check',
+    icon: 'ri-stack-line',
     permission: FAQ_CATEGORY_PERMISSIONS.show,
     filters: FAQ_CATEGORY_FILTER_SPEC,
     load: () =>
@@ -145,7 +145,7 @@ const lists = {
   },
   'tenant-admins': {
     labelKey: 'nav.tenantAdmins',
-    icon: 'ri-list-check',
+    icon: 'ri-user-star-line',
     permission: TENANT_ADMIN_PERMISSIONS.show,
     filters: TENANT_ADMIN_FILTER_SPEC,
     load: () =>
@@ -155,7 +155,7 @@ const lists = {
   },
   'vendor-admins': {
     labelKey: 'nav.vendorAdmins',
-    icon: 'ri-list-check',
+    icon: 'ri-user-shared-line',
     permission: VENDOR_ADMIN_PERMISSIONS.show,
     filters: VENDOR_ADMIN_FILTER_SPEC,
     load: () =>
@@ -165,7 +165,7 @@ const lists = {
   },
   'tenant-vendors': {
     labelKey: 'nav.tenantVendors',
-    icon: 'ri-list-check',
+    icon: 'ri-links-line',
     permission: TENANT_VENDOR_PERMISSIONS.show,
     filters: TENANT_VENDOR_FILTER_SPEC,
     load: () =>
@@ -175,7 +175,7 @@ const lists = {
   },
   countries: {
     labelKey: 'nav.countries',
-    icon: 'ri-list-check',
+    icon: 'ri-earth-line',
     permission: COUNTRY_PERMISSIONS.show,
     filters: COUNTRY_FILTER_SPEC,
     load: () =>
@@ -246,6 +246,8 @@ function buildRelatedDetailTabs(type: EntityType, id: number): readonly RelatedL
   });
   switch (type) {
     case 'tenant':
+      // Grouped for scan-ability: people → vendor operations → catalog →
+      // marketing → support. Mirrors the sidebar's information architecture.
       return [
         tab('users', 'tenantId'),
         tab('products', 'tenantId'),

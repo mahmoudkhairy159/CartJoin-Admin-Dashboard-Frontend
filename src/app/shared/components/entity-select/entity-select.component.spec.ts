@@ -4,7 +4,7 @@ import { FormControl, ReactiveFormsModule, Validators } from '@angular/forms';
 import { MatAutocompleteTrigger } from '@angular/material/autocomplete';
 import { provideNoopAnimations } from '@angular/platform-browser/animations';
 import { By } from '@angular/platform-browser';
-import { Observable, of } from 'rxjs';
+import { Observable, of, throwError } from 'rxjs';
 
 import { Paginated } from '@core/models/paginated.model';
 import { DropdownOption } from '@domain/models/dropdown-option.model';
@@ -93,6 +93,19 @@ describe('EntitySelectComponent', () => {
 
     expect(host.requests).toContainEqual({ search: 'ops', per_page: 100 });
     expect(entitySelect().options()).toEqual([{ id: 3, name: 'Operations' }]);
+  });
+
+  it('degrades a failed option lookup to an empty list without an unhandled error', () => {
+    host.sourceImpl = () => throwError(() => new Error('temporary lookup failure'));
+    const input = fixture.nativeElement.querySelector('input[matInput]') as HTMLInputElement;
+
+    input.value = 'slow';
+    input.dispatchEvent(new Event('input'));
+    vi.advanceTimersByTime(300);
+    fixture.detectChanges();
+
+    expect(entitySelect().options()).toEqual([]);
+    expect(entitySelect().loading()).toBe(false);
   });
 
   it('integrates with a required form control', () => {
@@ -207,6 +220,15 @@ describe('EntitySelectComponent', () => {
       entitySelect().writeValue(9);
 
       expect(received).toEqual([{ id: 9, name: 'Globex Market' }]);
+    });
+
+    it('falls back to the bare id when a stored-value lookup fails', () => {
+      host.sourceImpl = () => throwError(() => new Error('temporary lookup failure'));
+
+      entitySelect().writeValue(9);
+
+      expect(entitySelect().searchText()).toBe('#9');
+      expect(entitySelect().loading()).toBe(false);
     });
 
     it('widens the request once when a stored id sits past the first page', () => {
