@@ -1,3 +1,5 @@
+import { DetailTabsComponent, DetailTabContentDirective } from '@shared/components/detail-tabs/detail-tabs.component';
+import { EntityLinkComponent } from '@shared/components/entity-link/entity-link.component';
 import { ChangeDetectionStrategy, Component, DestroyRef, computed, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
@@ -29,6 +31,8 @@ import { faqStatusLabels } from '../faq-list-view';
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    DetailTabsComponent, DetailTabContentDirective,
+    EntityLinkComponent,
     RouterLink,
     TranslatePipe,
     ActionButtonComponent,
@@ -44,6 +48,7 @@ import { faqStatusLabels } from '../faq-list-view';
   styleUrl: './faq-detail.component.scss',
 })
 export class FaqDetailComponent {
+  readonly overviewTabs = [{ id: 'overview', labelKey: 'relationships.overview', icon: 'ri-information-line' }];
   private readonly api = inject(FaqsApiService);
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);

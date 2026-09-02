@@ -207,7 +207,7 @@ describe('CouponsApiService', () => {
       used_count: 4,
       is_active: 1,
       is_stackable: false,
-      first_order_only: 1,
+      first_order_only: true,
       starts_at: null,
       ends_at: null,
       created_at: '2026-09-01T10:00:00+00:00',

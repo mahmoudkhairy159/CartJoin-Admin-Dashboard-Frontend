@@ -17,7 +17,7 @@ export function vendorPayoutAccountColumns(
   return [
     { key: 'id', header: i18n.instant('vendorPayoutAccounts.list.columns.id'), align: 'end' },
     {
-      key: 'tenant_id',
+      reference: (row) => ({ type: 'tenant' as const, id: row.tenant_id }), key: 'tenant_id',
       header: i18n.instant('vendorPayoutAccounts.list.columns.tenant'),
       align: 'end',
     },

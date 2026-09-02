@@ -1,3 +1,6 @@
+import { EntityLinkComponent } from '@shared/components/entity-link/entity-link.component';
+import { DetailTabsComponent, DetailTabContentDirective } from '@shared/components/detail-tabs/detail-tabs.component';
+import { relatedDetailTabs } from '@features/relationships/related-detail-tabs';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -36,6 +39,8 @@ import { brandStatusLabels } from '../brand-list-view';
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    EntityLinkComponent,
+    DetailTabsComponent, DetailTabContentDirective,
     RouterLink,
     TranslatePipe,
     ActionButtonComponent,
@@ -50,6 +55,8 @@ import { brandStatusLabels } from '../brand-list-view';
   styleUrl: './brand-detail.component.scss',
 })
 export class BrandDetailComponent {
+  readonly overviewTabs = [{ id: 'overview', labelKey: 'relationships.overview', icon: 'ri-information-line' }];
+  readonly relatedTabs = computed(() => relatedDetailTabs('brand', this.record()?.id));
   private readonly api = inject(BrandsApiService);
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);

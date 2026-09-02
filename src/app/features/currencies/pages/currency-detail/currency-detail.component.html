@@ -61,6 +61,9 @@
   }
 
   @if (record(); as current) {
+    <app-detail-tabs [tabs]="overviewTabs" [relatedTabs]="relatedTabs()">
+      <ng-template appDetailTabContent="overview">
+        <div class="app-detail-tabs__panel">
     <div class="currency-detail__grid">
       <div class="currency-detail__grid-item">
         <app-info-card [title]="'currencies.detail.identity' | translate">
@@ -117,15 +120,15 @@
           <ng-container infoCardRow>
             <div>
               <dt class="fw-semibold">{{ 'currencies.detail.createdBy' | translate }}</dt>
-              <dd class="gray-color">
+              <dd class="gray-color"><app-entity-link type="admin" [id]="current.created_by">
                 <bdi dir="auto">{{ adminName(current.created_by_admin, current.created_by) }}</bdi>
-              </dd>
+              </app-entity-link></dd>
             </div>
             <div>
               <dt class="fw-semibold">{{ 'currencies.detail.updatedBy' | translate }}</dt>
-              <dd class="gray-color">
+              <dd class="gray-color"><app-entity-link type="admin" [id]="current.updated_by">
                 <bdi dir="auto">{{ adminName(current.updated_by_admin, current.updated_by) }}</bdi>
-              </dd>
+              </app-entity-link></dd>
             </div>
             <div>
               <dt class="fw-semibold">{{ 'currencies.detail.createdAt' | translate }}</dt>
@@ -139,5 +142,9 @@
         </app-info-card>
       </div>
     </div>
+  
+        </div>
+      </ng-template>
+    </app-detail-tabs>
   }
 </app-detail-page>

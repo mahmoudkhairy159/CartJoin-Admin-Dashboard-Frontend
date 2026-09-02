@@ -327,3 +327,6 @@
   - `git diff --check` passed with line-ending warnings only.
 - Ran full `node node_modules/@angular/cli/bin/ng.js test`; it failed outside Core with two assertion failures: untranslated Arabic `geo.country.form.placeholders.timezone`, and `GeoListComponent` country columns now include `timezone` while the spec still expects the older column list. The same run also surfaced unrelated DNS errors from suites that attempted real dropdown network calls against the unresolved configured development host.
 - Rechecked Core backend requests/resources/filters against Angular models/services/forms. Tags, colors, config registry updates, dropdown pagination, permission keys, and no-color-sort behavior match the current backend source. Updated `documentation/features/core-config.md` because `ColorRepository::applyDefaultSorting()` now removes the old color `created_at` default-sort risk in this source tree.
+
+## 2026-09-02 — Relationships and navigation
+- Started implemented feature/backend relationship audit.

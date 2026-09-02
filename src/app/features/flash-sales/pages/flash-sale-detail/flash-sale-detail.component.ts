@@ -1,3 +1,5 @@
+import { DetailTabsComponent, DetailTabContentDirective } from '@shared/components/detail-tabs/detail-tabs.component';
+import { EntityLinkComponent } from '@shared/components/entity-link/entity-link.component';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -34,6 +36,8 @@ import { flashSaleStatusLabels } from '../flash-sale-list-view';
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    DetailTabsComponent, DetailTabContentDirective,
+    EntityLinkComponent,
     RouterLink,
     TranslatePipe,
     ActionButtonComponent,
@@ -48,6 +52,7 @@ import { flashSaleStatusLabels } from '../flash-sale-list-view';
   styleUrl: './flash-sale-detail.component.scss',
 })
 export class FlashSaleDetailComponent {
+  readonly overviewTabs = [{ id: 'overview', labelKey: 'relationships.overview', icon: 'ri-information-line' }];
   private readonly api = inject(FlashSalesApiService);
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);

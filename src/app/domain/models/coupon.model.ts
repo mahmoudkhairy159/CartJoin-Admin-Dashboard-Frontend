@@ -33,9 +33,16 @@ export interface Coupon {
   usage_limit_global: number | null;
   usage_limit_per_user: number | null;
   used_count: number;
+  /** No model cast — the raw `unsignedTinyInteger` column, so `0 | 1` on read. */
   is_active: 0 | 1;
+  /**
+   * `is_stackable` and `first_order_only` are both `'boolean'` in `Coupon::$casts`,
+   * so they read back as JSON booleans even though the columns are tinyints and
+   * the write payload is still `in:0,1`. Asymmetric on purpose — do not narrow
+   * these to `0 | 1`.
+   */
   is_stackable: boolean;
-  first_order_only: 0 | 1;
+  first_order_only: boolean;
   starts_at: string | null;
   ends_at: string | null;
   /** Active-locale projection; use `translations` for form hydration. */

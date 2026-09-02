@@ -25,13 +25,13 @@ export function tenantVendorColumns(
     { key: 'id', header: i18n.instant('tenantVendors.list.columns.id'), align: 'end' },
     ...(includeTenant
       ? [{
-          key: 'tenant',
+          reference: (row) => ({ type: 'tenant' as const, id: row.tenant_id }), key: 'tenant',
           header: i18n.instant('tenantVendors.list.columns.tenant'),
           cell: (row) => row.tenant?.name ?? `#${row.tenant_id}`,
         } satisfies DataTableColumn<TenantVendorListItem>]
       : []),
     {
-      key: 'vendor',
+      reference: (row) => ({ type: 'vendor' as const, id: row.vendor_id }), key: 'vendor',
       header: i18n.instant('tenantVendors.list.columns.vendor'),
       cell: (row) => row.vendor?.name ?? `#${row.vendor_id}`,
     },

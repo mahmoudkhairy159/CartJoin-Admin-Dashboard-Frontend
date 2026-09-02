@@ -33,13 +33,13 @@ export function buildAdminColumns(
     // here) — nine columns did not scan.
     { key: 'id', header: i18n.instant('table.columns.id'), align: 'end' },
     {
-      key: 'identity',
+      reference: (row) => ({ type: 'admin' as const, id: row.id }), key: 'identity',
       header: i18n.instant('admins.list.columns.identity'),
       cell: (admin) => `${admin.name} (${admin.username})`,
     },
     { key: 'email', header: i18n.instant('admins.list.columns.email') },
     {
-      key: 'role',
+      reference: (row) => ({ type: 'role' as const, id: row.role?.id }), key: 'role',
       header: i18n.instant('admins.list.columns.role'),
       cell: (admin) => admin.role.name,
     },

@@ -4418,5 +4418,10 @@
       "success": "Coupon deleted.",
       "notFound": "This coupon no longer exists."
     }
+  },
+  "relationships": {
+    "overview": "Overview",
+    "children": "Child categories",
+    "loading": "Loading related records…"
   }
 }

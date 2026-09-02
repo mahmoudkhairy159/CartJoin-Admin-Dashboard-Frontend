@@ -1,3 +1,4 @@
+import { DetailTabsComponent, DetailTabContentDirective } from '@shared/components/detail-tabs/detail-tabs.component';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -36,6 +37,7 @@ interface ColorTranslationDisplay {
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    DetailTabsComponent, DetailTabContentDirective,
     RouterLink,
     TranslatePipe,
     ActionButtonComponent,
@@ -48,6 +50,7 @@ interface ColorTranslationDisplay {
   templateUrl: './color-detail.component.html',
 })
 export class ColorDetailComponent {
+  readonly overviewTabs = [{ id: 'overview', labelKey: 'relationships.overview', icon: 'ri-information-line' }];
   private readonly api = inject(ColorsApiService);
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);

@@ -98,13 +98,16 @@
   }
 
   @if (admin(); as currentAdmin) {
+    <app-detail-tabs [tabs]="overviewTabs">
+      <ng-template appDetailTabContent="overview">
+        <div class="app-detail-tabs__panel">
     <div class="row">
       <div class="col-xxl-6 col-md-12">
         <app-info-card [title]="'tenantAdmins.detail.personalInfo' | translate">
           <ng-container infoCardRow>
             <div>
               <dt>{{ 'tenantAdmins.detail.fields.tenant' | translate }}</dt>
-              <dd>{{ currentAdmin.tenant.name }}</dd>
+              <dd><app-entity-link type="tenant" [id]="currentAdmin.tenant_id">{{ currentAdmin.tenant.name }}</app-entity-link></dd>
             </div>
             <div>
               <dt>{{ 'tenantAdmins.detail.fields.email' | translate }}</dt>
@@ -143,7 +146,7 @@
           <ng-container infoCardRow>
             <div>
               <dt>{{ 'tenantAdmins.detail.fields.role' | translate }}</dt>
-              <dd>{{ currentAdmin.role.name }}</dd>
+              <dd><app-entity-link type="tenant-role" [id]="currentAdmin.role.id">{{ currentAdmin.role.name }}</app-entity-link></dd>
             </div>
             <div>
               <dt>{{ 'tenantAdmins.detail.fields.emailVerifiedAt' | translate }}</dt>
@@ -206,7 +209,9 @@
               <div>
                 <dt>{{ 'tenantAdmins.detail.fields.geography' | translate }}</dt>
                 <dd data-testid="tenant-admin-geography">
-                  <bdi dir="auto">{{ value(geographyLabel()) }}</bdi>
+                  @if (address.country_name; as name) {<app-entity-link type="country" [id]="address.country_id"><bdi dir="auto">{{ name }}</bdi></app-entity-link>}
+@if (address.state_name; as name) { @if (address.country_name) { / } <app-entity-link type="state" [id]="address.state_id"><bdi dir="auto">{{ name }}</bdi></app-entity-link>}
+@if (address.city_name; as name) { @if (address.country_name || address.state_name) { / } <app-entity-link type="city" [id]="address.city_id"><bdi dir="auto">{{ name }}</bdi></app-entity-link>}
                 </dd>
               </div>
             </ng-container>
@@ -265,7 +270,7 @@
               <dt>{{ 'tenantAdmins.detail.fields.createdBy' | translate }}</dt>
               <dd>
                 @if (currentAdmin.created_by; as actor) {
-                  <bdi dir="auto">{{ actor.name }}</bdi>
+                  @if (auditEntityType(actor.type); as type) {<app-entity-link [type]="type" [id]="actor.id"><bdi dir="auto">{{ actor.name }}</bdi></app-entity-link>} @else {<bdi dir="auto">{{ actor.name }}</bdi>}
                   <span class="gray-color"> ({{ actor.type }} · #{{ actor.id }})</span>
                 } @else {
                   {{ 'tenantAdmins.detail.emptyValue' | translate }}
@@ -276,7 +281,7 @@
               <dt>{{ 'tenantAdmins.detail.fields.updatedBy' | translate }}</dt>
               <dd>
                 @if (currentAdmin.updated_by; as actor) {
-                  <bdi dir="auto">{{ actor.name }}</bdi>
+                  @if (auditEntityType(actor.type); as type) {<app-entity-link [type]="type" [id]="actor.id"><bdi dir="auto">{{ actor.name }}</bdi></app-entity-link>} @else {<bdi dir="auto">{{ actor.name }}</bdi>}
                   <span class="gray-color"> ({{ actor.type }} · #{{ actor.id }})</span>
                 } @else {
                   {{ 'tenantAdmins.detail.emptyValue' | translate }}
@@ -287,5 +292,9 @@
         </app-info-card>
       </div>
     </div>
+  
+        </div>
+      </ng-template>
+    </app-detail-tabs>
   }
 </app-detail-page>

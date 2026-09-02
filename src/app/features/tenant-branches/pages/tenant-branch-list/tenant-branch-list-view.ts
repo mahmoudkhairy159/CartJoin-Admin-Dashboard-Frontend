@@ -18,7 +18,7 @@ export function buildTenantBranchColumns(
 ): readonly DataTableColumn<TenantBranchListItem>[] {
   const columns: DataTableColumn<TenantBranchListItem>[] = [
     { key: 'id', header: i18n.instant('table.columns.id'), align: 'end' },
-    { key: 'identity', header: i18n.instant('tenantBranches.list.columns.identity') },
+    { reference: (row) => ({ type: 'tenant-branch' as const, id: row.id }), key: 'identity', header: i18n.instant('tenantBranches.list.columns.identity') },
     {
       key: 'address',
       header: i18n.instant('tenantBranches.list.columns.address'),
@@ -32,7 +32,7 @@ export function buildTenantBranchColumns(
 
   if (options.includeTenant !== false) {
     columns.splice(2, 0, {
-      key: 'owningTenant',
+      reference: (row) => ({ type: 'tenant' as const, id: row.tenant_id }), key: 'owningTenant',
       header: i18n.instant('tenantBranches.list.columns.owningTenant'),
     });
   }

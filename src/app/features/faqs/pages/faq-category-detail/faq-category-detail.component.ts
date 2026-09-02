@@ -1,3 +1,4 @@
+import { EntityLinkComponent } from '@shared/components/entity-link/entity-link.component';
 import { ChangeDetectionStrategy, Component, DestroyRef, computed, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
@@ -36,6 +37,7 @@ import { FaqCategoryFaqsTabComponent } from './tabs/faq-category-faqs-tab/faq-ca
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    EntityLinkComponent,
     RouterLink,
     TranslatePipe,
     ActionButtonComponent,

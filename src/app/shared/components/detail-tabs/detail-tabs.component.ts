@@ -1,3 +1,5 @@
+import { RelatedListTab } from '@shared/utils/related-list';
+import { RelatedListComponent } from '@shared/components/related-list/related-list.component';
 import { NgTemplateOutlet } from '@angular/common';
 import {
   ChangeDetectionStrategy,
@@ -49,7 +51,7 @@ export class DetailTabContentDirective {
   selector: 'app-detail-tabs',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [NgTemplateOutlet, MatCardModule, MatTabsModule, TranslatePipe],
+  imports: [NgTemplateOutlet, MatCardModule, MatTabsModule, TranslatePipe, RelatedListComponent],
   template: `
     <mat-card class="mb-25 tagus-card app-detail-tabs">
       <mat-card-content>
@@ -73,6 +75,8 @@ export class DetailTabContentDirective {
               <ng-template matTabContent>
                 @if (templateFor(tab.id); as template) {
                   <ng-container [ngTemplateOutlet]="template" />
+                } @else if (relatedFor(tab.id); as related) {
+                  <app-related-list [tab]="related" />
                 }
               </ng-template>
             </mat-tab>
@@ -91,11 +95,13 @@ export class DetailTabsComponent {
   private readonly contentTemplates = contentChildren(DetailTabContentDirective);
 
   readonly tabs = input.required<readonly DetailTabDescriptor[]>();
+  readonly relatedTabs = input<readonly RelatedListTab[]>([]);
+  readonly allTabs = computed<readonly DetailTabDescriptor[]>(() => [...this.tabs(), ...this.relatedTabs().filter(tab => !this.tabs().some(existing => existing.id === tab.id))]);
   readonly filterSpecs = input<readonly FilterSpec<object>[]>([]);
   readonly testId = input<string | null>(null);
 
   readonly visibleTabs = computed(() =>
-    this.tabs().filter(
+    this.allTabs().filter(
       (tab) => !tab.permission || this.permissions.has(this.session.admin()?.role, tab.permission),
     ),
   );
@@ -103,7 +109,7 @@ export class DetailTabsComponent {
   readonly selectedTabId = computed(() => {
     const visible = this.visibleTabs();
     const fallback = visible[0]?.id ?? null;
-    const requested = this.tabs().find((tab) => tab.id === this.tabParam())?.id ?? fallback;
+    const requested = this.allTabs().find((tab) => tab.id === this.tabParam())?.id ?? fallback;
     return visible.some((tab) => tab.id === requested) ? requested : fallback;
   });
 
@@ -129,12 +135,16 @@ export class DetailTabsComponent {
     void this.router.navigate([], {
       relativeTo: this.route,
       queryParams: {
-        ...createListQueryResetPatch(...this.filterSpecs()),
+        ...createListQueryResetPatch(...this.filterSpecs(), ...this.relatedTabs().map(tab => tab.filters)),
         tab: tab.id === defaultTabId ? null : tab.id,
       },
       queryParamsHandling: 'merge',
       replaceUrl: true,
     });
+  }
+
+  relatedFor(id: string): RelatedListTab | null {
+    return this.relatedTabs().find(tab => tab.id === id) ?? null;
   }
 
   templateFor(id: string): TemplateRef<unknown> | null {

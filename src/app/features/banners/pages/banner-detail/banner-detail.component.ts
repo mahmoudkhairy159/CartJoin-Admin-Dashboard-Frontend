@@ -1,3 +1,5 @@
+import { DetailTabsComponent, DetailTabContentDirective } from '@shared/components/detail-tabs/detail-tabs.component';
+import { EntityLinkComponent } from '@shared/components/entity-link/entity-link.component';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -39,6 +41,8 @@ import {
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    DetailTabsComponent, DetailTabContentDirective,
+    EntityLinkComponent,
     RouterLink,
     TranslatePipe,
     ActionButtonComponent,
@@ -53,6 +57,7 @@ import {
   styleUrl: './banner-detail.component.scss',
 })
 export class BannerDetailComponent {
+  readonly overviewTabs = [{ id: 'overview', labelKey: 'relationships.overview', icon: 'ri-information-line' }];
   private readonly api = inject(BannersApiService);
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);

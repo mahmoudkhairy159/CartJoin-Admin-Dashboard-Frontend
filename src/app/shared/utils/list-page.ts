@@ -33,6 +33,8 @@ export interface ListPageControllerConfig<T, TFilters extends object = NoListFil
    * instead of each list page repeating its own key list five times.
    */
   filters?: FilterSpec<TFilters>;
+  /** Immutable parent relationship filters; override URL values on every request. */
+  fixedFilters?: Readonly<Record<string, number>>;
 }
 
 /** Allows a list to initialize after component inputs are bound. */
@@ -91,7 +93,7 @@ export class ListPageController<T, TFilters extends object = NoListFilters> {
   readonly isFiltered = computed<boolean>(() => {
     const query = this.query() as Record<string, unknown>;
     return (
-      Boolean(query['search']) || this.filterKeys.some((key) => query[key] !== undefined)
+      Boolean(query['search']) || this.filterKeys.some((key) => !(key in (this.config.fixedFilters ?? {})) && query[key] !== undefined)
     );
   });
 
@@ -107,7 +109,7 @@ export class ListPageController<T, TFilters extends object = NoListFilters> {
     this.destroyRef = dependencies?.destroyRef ?? inject(DestroyRef);
 
     this.route.queryParamMap.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((params) => {
-      const query = readListQuery(params, this.config.filters);
+      const query = { ...readListQuery(params, this.config.filters), ...this.config.fixedFilters };
       this.query.set(query);
       this.load(query);
     });

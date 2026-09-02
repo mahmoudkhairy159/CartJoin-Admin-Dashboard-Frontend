@@ -69,9 +69,9 @@
                   </div>
                   <div>
                     <dt class="fw-semibold">{{ 'faqCategories.columns.tenant' | translate }}</dt>
-                    <dd class="gray-color">
+                    <dd class="gray-color"><app-entity-link type="tenant" [id]="current.tenant_id">
                       <bdi dir="auto">{{ current.tenant_name || '#' + current.tenant_id }}</bdi>
-                    </dd>
+                    </app-entity-link></dd>
                   </div>
                   <div>
                     <dt class="fw-semibold">{{ 'faqCategories.columns.faqCount' | translate }}</dt>

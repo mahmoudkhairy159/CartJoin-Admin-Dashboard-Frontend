@@ -15,6 +15,7 @@
     <app-detail-header
       detailPageHeader
       [title]="current.name ?? '#' + current.id"
+      [subtitleReference]="{ type: 'category', id: current.parent_id }"
       [subtitle]="current.parent?.name ?? ('categories.detail.rootLevel' | translate)"
       icon="ri-node-tree"
     >
@@ -65,6 +66,9 @@
   }
 
   @if (record(); as current) {
+    <app-detail-tabs [tabs]="overviewTabs" [relatedTabs]="relatedTabs()">
+      <ng-template appDetailTabContent="overview">
+        <div class="app-detail-tabs__panel">
     <div class="category-detail__content">
       <app-entity-card [title]="'categories.detail.identity' | translate">
         <div class="category-detail__overview">
@@ -105,15 +109,15 @@
             </div>
             <div class="category-detail__fact">
               <dt><i class="ri-store-2-line" aria-hidden="true"></i>{{ 'categories.columns.tenant' | translate }}</dt>
-              <dd>
+              <dd><app-entity-link type="tenant" [id]="current.tenant_id">
                 <bdi dir="auto">
                   {{ tenantName() ? (tenantName() + ' (#' + current.tenant_id + ')') : ('categories.emptyValue' | translate) }}
                 </bdi>
-              </dd>
+              </app-entity-link></dd>
             </div>
             <div class="category-detail__fact">
               <dt><i class="ri-node-tree" aria-hidden="true"></i>{{ 'categories.columns.parent' | translate }}</dt>
-              <dd><bdi dir="auto">{{ current.parent?.name ?? ('categories.detail.rootLevel' | translate) }}</bdi></dd>
+              <dd><app-entity-link type="category" [id]="current.parent_id"><bdi dir="auto">{{ current.parent?.name ?? ('categories.detail.rootLevel' | translate) }}</bdi></app-entity-link></dd>
             </div>
             <div class="category-detail__fact">
               <dt><i class="ri-sort-asc" aria-hidden="true"></i>{{ 'categories.columns.order' | translate }}</dt>
@@ -195,5 +199,9 @@
         </div>
       </app-entity-card>
     </div>
+  
+        </div>
+      </ng-template>
+    </app-detail-tabs>
   }
 </app-detail-page>

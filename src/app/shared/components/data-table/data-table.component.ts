@@ -1,3 +1,5 @@
+import { EntityLinkComponent } from '@shared/components/entity-link/entity-link.component';
+import { EntityReference } from '@shared/utils/entity-destinations';
 import { NgTemplateOutlet } from '@angular/common';
 import {
   ChangeDetectionStrategy,
@@ -18,6 +20,7 @@ import { PaginatorComponent } from '@shared/components/paginator/paginator.compo
 import { DataTableCellContext, DataTableCellDirective } from './data-table-cell.directive';
 
 export interface DataTableColumn<T extends object> {
+  reference?: (row: T) => EntityReference;
   key: string;
   header: string;
   cell?: (row: T) => string | number | null | undefined;
@@ -61,6 +64,7 @@ export class DataTableActionsDirective {}
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
     NgTemplateOutlet,
+    EntityLinkComponent,
     MatCardModule,
     MatSortModule,
     MatTableModule,
@@ -123,7 +127,9 @@ export class DataTableActionsDirective {}
                 *matCellDef="let row"
                 [class.app-datatable__cell--end]="column.align === 'end'"
               >
-                @if (cellTemplate(column); as template) {
+                @if (column.reference?.(row); as reference) {
+                    <app-entity-link [type]="reference.type" [id]="reference.id">
+                      @if (cellTemplate(column); as template) {
                   <ng-container
                     [ngTemplateOutlet]="template"
                     [ngTemplateOutletContext]="cellContext(row)"
@@ -131,6 +137,17 @@ export class DataTableActionsDirective {}
                 } @else {
                   {{ value(row, column) }}
                 }
+                    </app-entity-link>
+                  } @else {
+                    @if (cellTemplate(column); as template) {
+                  <ng-container
+                    [ngTemplateOutlet]="template"
+                    [ngTemplateOutletContext]="cellContext(row)"
+                  />
+                } @else {
+                  {{ value(row, column) }}
+                }
+                  }
               </td>
             </ng-container>
           }
@@ -148,6 +165,18 @@ export class DataTableActionsDirective {}
                 <div>
                   <span class="tagus-table-card-label">{{ column.header }}</span>
                   <span class="tagus-table-card-value">
+                    @if (column.reference?.(row); as reference) {
+                    <app-entity-link [type]="reference.type" [id]="reference.id">
+                      @if (cellTemplate(column); as template) {
+                      <ng-container
+                        [ngTemplateOutlet]="template"
+                        [ngTemplateOutletContext]="cellContext(row)"
+                      />
+                    } @else {
+                      {{ value(row, column) }}
+                    }
+                    </app-entity-link>
+                  } @else {
                     @if (cellTemplate(column); as template) {
                       <ng-container
                         [ngTemplateOutlet]="template"
@@ -156,6 +185,7 @@ export class DataTableActionsDirective {}
                     } @else {
                       {{ value(row, column) }}
                     }
+                  }
                   </span>
                 </div>
               }

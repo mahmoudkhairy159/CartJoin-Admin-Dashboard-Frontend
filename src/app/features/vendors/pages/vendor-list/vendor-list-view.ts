@@ -24,7 +24,7 @@ export function buildVendorColumns(
 ): readonly DataTableColumn<VendorListItem>[] {
   return [
     { key: 'id', header: i18n.instant('table.columns.id'), align: 'end' },
-    { key: 'identity', header: i18n.instant('vendors.list.columns.identity') },
+    { reference: (row) => ({ type: 'vendor' as const, id: row.id }), key: 'identity', header: i18n.instant('vendors.list.columns.identity') },
     { key: 'email', header: i18n.instant('vendors.list.columns.email') },
     {
       key: 'phone',

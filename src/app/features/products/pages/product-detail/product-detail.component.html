@@ -50,6 +50,9 @@
   }
 
   @if (record(); as current) {
+    <app-detail-tabs [tabs]="overviewTabs">
+      <ng-template appDetailTabContent="overview">
+        <div class="app-detail-tabs__panel">
     <div class="product-detail__content">
       <app-entity-card [title]="'products.detail.identity' | translate">
         <div class="entity-detail__overview product-detail__overview">
@@ -80,21 +83,21 @@
                 <i class="ri-store-2-line" aria-hidden="true"></i>
                 {{ 'products.columns.tenant' | translate }}
               </dt>
-              <dd><bdi dir="auto">{{ tenantLabel() ?? '—' }}</bdi></dd>
+              <dd><app-entity-link type="tenant" [id]="current.tenant_id"><bdi dir="auto">{{ tenantLabel() ?? '—' }}</bdi></app-entity-link></dd>
             </div>
             <div class="entity-detail__fact">
               <dt>
                 <i class="ri-price-tag-3-line" aria-hidden="true"></i>
                 {{ 'products.columns.brand' | translate }}
               </dt>
-              <dd><bdi dir="auto">{{ current.brand?.name ?? ('products.emptyValue' | translate) }}</bdi></dd>
+              <dd><app-entity-link type="brand" [id]="current.brand_id"><bdi dir="auto">{{ current.brand?.name ?? ('products.emptyValue' | translate) }}</bdi></app-entity-link></dd>
             </div>
             <div class="entity-detail__fact">
               <dt>
                 <i class="ri-user-star-line" aria-hidden="true"></i>
                 {{ 'products.detail.vendor' | translate }}
               </dt>
-              <dd><bdi dir="ltr">{{ current.vendor ? '#' + current.vendor.id : ('products.emptyValue' | translate) }}</bdi></dd>
+              <dd><app-entity-link type="vendor" [id]="current.vendor_id"><bdi dir="ltr">{{ current.vendor ? '#' + current.vendor.id : ('products.emptyValue' | translate) }}</bdi></app-entity-link></dd>
             </div>
             <div class="entity-detail__fact">
               <dt>
@@ -179,5 +182,9 @@
         </div>
       </app-entity-card>
     </div>
+  
+        </div>
+      </ng-template>
+    </app-detail-tabs>
   }
 </app-detail-page>

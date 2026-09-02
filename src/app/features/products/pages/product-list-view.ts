@@ -52,7 +52,7 @@ export function productColumns(
   return [
     { key: 'id', header: i18n.instant('table.columns.id'), align: 'end' },
     {
-      key: 'name',
+      reference: (row) => ({ type: 'product' as const, id: row.id }), key: 'name',
       header: i18n.instant('products.columns.name'),
       cell: (row) => row.name ?? row.translations?.['en']?.name,
     },
@@ -62,13 +62,13 @@ export function productColumns(
       cell: (row) => row.sku,
     },
     {
-      key: 'tenant_name',
+      reference: (row) => ({ type: 'tenant' as const, id: row.tenant_id }), key: 'tenant_name',
       header: i18n.instant('products.columns.tenant'),
       cell: (row) =>
         row.tenant ? `${row.tenant.name} (${row.tenant.code})` : `#${row.tenant_id}`,
     },
     {
-      key: 'brand',
+      reference: (row) => ({ type: 'brand' as const, id: row.brand_id }), key: 'brand',
       header: i18n.instant('products.columns.brand'),
       cell: (row) => row.brand?.name ?? i18n.instant('products.emptyValue'),
     },

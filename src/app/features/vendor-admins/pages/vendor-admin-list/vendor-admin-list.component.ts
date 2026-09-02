@@ -1,3 +1,4 @@
+import { RELATED_LIST_SCOPE } from '@shared/utils/related-list';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -86,6 +87,7 @@ import {
   styleUrl: './vendor-admin-list.component.scss',
 })
 export class VendorAdminListComponent implements OnInit {
+  readonly relatedScope = inject(RELATED_LIST_SCOPE, { optional: true });
   private readonly adminsApi = inject(VendorAdminsApiService);
   private readonly rolesApi = inject(VendorRolesApiService);
   private readonly vendorsApi = inject(VendorsApiService);
@@ -198,6 +200,7 @@ export class VendorAdminListComponent implements OnInit {
   ngOnInit(): void {
     this.list = new ListPageController<VendorAdminListItem, VendorAdminFilters>(
       {
+        fixedFilters: this.relatedScope ?? undefined,
         filters: VENDOR_ADMIN_FILTER_SPEC,
         fetch: (query) => {
           const vendorId = this.scopedVendorId();
@@ -205,7 +208,7 @@ export class VendorAdminListComponent implements OnInit {
             ? this.adminsApi.listByVendor(vendorId, query as VendorAdminListQuery)
             : this.adminsApi.list({
                 ...query,
-                roleId: query.vendorId ? query.roleId : undefined,
+                roleId: this.relatedScope?.['roleId'] ?? (query.vendorId ? query.roleId : undefined),
               } as VendorAdminListQuery);
         },
       },

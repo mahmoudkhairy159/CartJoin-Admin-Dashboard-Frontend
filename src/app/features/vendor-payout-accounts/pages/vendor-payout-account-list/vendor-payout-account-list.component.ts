@@ -1,3 +1,4 @@
+import { RELATED_LIST_SCOPE } from '@shared/utils/related-list';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import {
   ChangeDetectionStrategy,
@@ -88,6 +89,7 @@ import {
   styleUrl: './vendor-payout-account-list.component.scss',
 })
 export class VendorPayoutAccountListComponent implements OnInit {
+  readonly relatedScope = inject(RELATED_LIST_SCOPE, { optional: true });
   private readonly payoutApi = inject(VendorPayoutAccountsApiService);
   private readonly router = inject(Router);
   private readonly route = inject(ActivatedRoute);
@@ -103,14 +105,14 @@ export class VendorPayoutAccountListComponent implements OnInit {
   private readonly confirm = createConfirmAction();
 
   private list!: ListPageController<VendorPayoutAccountListItem, VendorPayoutAccountFilters>;
-  readonly vendorId = input.required<number>();
+  readonly vendorId = input<number | null>(null);
   readonly vendorName = input<string | null>(null);
   readonly verifyPermission = VENDOR_PAYOUT_ACCOUNT_PERMISSIONS.verify;
   readonly destroyPermission = VENDOR_PAYOUT_ACCOUNT_PERMISSIONS.destroy;
   readonly createPermission = VENDOR_PAYOUT_ACCOUNT_PERMISSIONS.create;
   readonly updatePermission = VENDOR_PAYOUT_ACCOUNT_PERMISSIONS.update;
   readonly emptyActionLabel = computed(() =>
-    this.permissions.has(this.session.admin()?.role, this.createPermission)
+    this.vendorId() !== null && this.permissions.has(this.session.admin()?.role, this.createPermission)
       ? this.i18n.instant('vendorPayoutAccounts.actions.create')
       : null,
   );
@@ -127,7 +129,7 @@ export class VendorPayoutAccountListComponent implements OnInit {
     return this.list.filterQuery;
   }
   readonly title = computed(() =>
-    this.i18n.instant('vendorPayoutAccounts.list.scopedTitle', {
+    this.vendorId() === null ? this.i18n.instant('vendorPayoutAccounts.list.title') : this.i18n.instant('vendorPayoutAccounts.list.scopedTitle', {
       vendor: this.vendorName() ?? `#${this.vendorId()}`,
     }),
   );
@@ -142,7 +144,7 @@ export class VendorPayoutAccountListComponent implements OnInit {
   });
   /** Feeds the tenant filter with tenants approved for this fixed vendor only. */
   readonly tenantSource: EntitySelectSource = (query) =>
-    this.tenantsApi.listApprovedForVendorDropdown(this.vendorId(), query.search);
+    this.vendorId() !== null ? this.tenantsApi.listApprovedForVendorDropdown(this.vendorId()!, query.search) : this.tenantsApi.listDropdown(query.search);
   readonly verifiedLabels = translatedComputed(() => vendorPayoutAccountVerifiedLabels(this.i18n));
   readonly columns = translatedComputed(() => vendorPayoutAccountColumns(this.i18n));
   readonly filters = translatedComputed<readonly FilterDefinition[]>(() => [
@@ -171,11 +173,12 @@ export class VendorPayoutAccountListComponent implements OnInit {
   ngOnInit(): void {
     this.list = new ListPageController<VendorPayoutAccountListItem, VendorPayoutAccountFilters>(
       {
+        fixedFilters: this.relatedScope ?? undefined,
         filters: VENDOR_PAYOUT_ACCOUNT_FILTER_SPEC,
         fetch: (query) =>
           this.payoutApi.list({
             ...query,
-            vendorId: this.vendorId(),
+            vendorId: this.vendorId() ?? query.vendorId,
           } as VendorPayoutAccountListQuery),
       },
       { route: this.route, router: this.router, destroyRef: this.destroyRef },
@@ -256,7 +259,7 @@ export class VendorPayoutAccountListComponent implements OnInit {
 
   private openWith(account: VendorPayoutAccount | null): void {
     const data: VendorPayoutAccountDialogData = {
-      vendorId: this.vendorId(),
+      vendorId: account?.vendor_id ?? this.vendorId()!,
       vendorName: this.vendorName(),
       account,
     };

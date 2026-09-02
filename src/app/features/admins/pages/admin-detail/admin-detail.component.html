@@ -69,6 +69,9 @@
   }
 
   @if (admin(); as currentAdmin) {
+    <app-detail-tabs [tabs]="overviewTabs">
+      <ng-template appDetailTabContent="overview">
+        <div class="app-detail-tabs__panel">
     <div class="row">
       <div class="col-xxl-4 col-md-4">
         <mat-card class="mb-25 tagus-card single-stats-box">
@@ -176,14 +179,14 @@
         <app-info-card [title]="'admins.detail.access.title' | translate">
           <div infoCardRow>
             <dt class="fw-semibold">{{ 'admins.detail.fields.role' | translate }}</dt>
-            <dd class="gray-color">
+            <dd class="gray-color"><app-entity-link type="role" [id]="currentAdmin.role.id">
               <a
                 [attr.data-testid]="'admin-role-link-' + currentAdmin.role.id"
                 [routerLink]="['/roles', currentAdmin.role.id]"
               >
                 {{ currentAdmin.role.name }}
               </a>
-            </dd>
+            </app-entity-link></dd>
           </div>
           <div infoCardRow>
             <dt class="fw-semibold">{{ 'admins.detail.fields.status' | translate }}</dt>
@@ -204,5 +207,9 @@
         </app-info-card>
       </div>
     </div>
+  
+        </div>
+      </ng-template>
+    </app-detail-tabs>
   }
 </app-detail-page>

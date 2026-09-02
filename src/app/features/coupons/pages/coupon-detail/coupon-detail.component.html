@@ -60,6 +60,9 @@
   }
 
   @if (record(); as current) {
+    <app-detail-tabs [tabs]="overviewTabs" [relatedTabs]="relatedTabs()">
+      <ng-template appDetailTabContent="overview">
+        <div class="app-detail-tabs__panel">
     <div class="coupon-detail__content">
       <app-entity-card [title]="'coupons.detail.identity' | translate">
         <dl class="entity-detail__facts coupon-detail__facts">
@@ -82,9 +85,9 @@
               <i class="ri-store-2-line" aria-hidden="true"></i>
               {{ 'coupons.columns.tenant' | translate }}
             </dt>
-            <dd>
+            <dd><app-entity-link type="tenant" [id]="current.tenant_id">
               <bdi dir="auto">{{ tenantName(current) }}</bdi>
-            </dd>
+            </app-entity-link></dd>
           </div>
           <div class="entity-detail__fact">
             <dt>
@@ -149,7 +152,7 @@
               <i class="ri-user-star-line" aria-hidden="true"></i>
               {{ 'coupons.detail.firstOrderOnly' | translate }}
             </dt>
-            <dd>{{ current.first_order_only === 1 ? ('coupons.common.yes' | translate) : ('coupons.common.no' | translate) }}</dd>
+            <dd>{{ current.first_order_only === true ? ('coupons.common.yes' | translate) : ('coupons.common.no' | translate) }}</dd>
           </div>
           <div class="entity-detail__fact">
             <dt>
@@ -198,7 +201,7 @@
                 <h6>{{ 'coupons.form.restrictions.products' | translate }}</h6>
                 <div class="coupon-detail__chips">
                   @for (id of current.product_ids ?? []; track id) {
-                    <span class="coupon-detail__chip"><bdi dir="ltr">#{{ id }}</bdi></span>
+                    <span class="coupon-detail__chip"><app-entity-link type="product" [id]="id"><bdi dir="ltr">#{{ id }}</bdi></app-entity-link></span>
                   }
                 </div>
               </div>
@@ -208,7 +211,7 @@
                 <h6>{{ 'coupons.form.restrictions.categories' | translate }}</h6>
                 <div class="coupon-detail__chips">
                   @for (id of current.category_ids ?? []; track id) {
-                    <span class="coupon-detail__chip"><bdi dir="ltr">#{{ id }}</bdi></span>
+                    <span class="coupon-detail__chip"><app-entity-link type="category" [id]="id"><bdi dir="ltr">#{{ id }}</bdi></app-entity-link></span>
                   }
                 </div>
               </div>
@@ -261,5 +264,9 @@
         </div>
       </app-entity-card>
     </div>
+  
+        </div>
+      </ng-template>
+    </app-detail-tabs>
   }
 </app-detail-page>

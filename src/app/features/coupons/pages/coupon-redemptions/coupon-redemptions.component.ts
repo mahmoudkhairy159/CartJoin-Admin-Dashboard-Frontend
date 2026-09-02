@@ -158,7 +158,7 @@ export class CouponRedemptionsComponent implements OnInit {
   readonly columns = translatedComputed(() => [
     { key: 'id', header: this.i18n.instant('table.columns.id'), align: 'end' as const },
     { key: 'created_at', header: this.i18n.instant('coupons.redemptions.columns.createdAt') },
-    { key: 'user_id', header: this.i18n.instant('coupons.redemptions.columns.user') },
+    { reference: (row: CouponRedemption) => ({ type: 'user' as const, id: row.user_id }), key: 'user_id', header: this.i18n.instant('coupons.redemptions.columns.user') },
     { key: 'order_id', header: this.i18n.instant('coupons.redemptions.columns.order') },
     {
       key: 'discount_amount',

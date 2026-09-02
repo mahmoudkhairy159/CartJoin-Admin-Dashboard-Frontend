@@ -144,18 +144,18 @@
                     @if (config.fields.country) {
                       <div>
                         <dt class="fw-semibold">{{ 'geo.columns.country' | translate }}</dt>
-                        <dd class="gray-color">
+                        <dd class="gray-color"><app-entity-link type="country" [id]="countryId()">
                           <bdi dir="auto">{{ countryName() ?? ('geo.emptyValue' | translate) }}</bdi>
-                        </dd>
+                        </app-entity-link></dd>
                       </div>
                     }
 
                     @if (config.fields.state) {
                       <div>
                         <dt class="fw-semibold">{{ 'geo.columns.state' | translate }}</dt>
-                        <dd class="gray-color">
+                        <dd class="gray-color"><app-entity-link type="state" [id]="stateId()">
                           <bdi dir="auto">{{ stateName() ?? ('geo.emptyValue' | translate) }}</bdi>
-                        </dd>
+                        </app-entity-link></dd>
                       </div>
                     }
 
@@ -266,18 +266,18 @@
               @if (config.fields.country) {
                 <div>
                   <dt class="fw-semibold">{{ 'geo.columns.country' | translate }}</dt>
-                  <dd class="gray-color">
+                  <dd class="gray-color"><app-entity-link type="country" [id]="countryId()">
                     <bdi dir="auto">{{ countryName() ?? ('geo.emptyValue' | translate) }}</bdi>
-                  </dd>
+                  </app-entity-link></dd>
                 </div>
               }
 
               @if (config.fields.state) {
                 <div>
                   <dt class="fw-semibold">{{ 'geo.columns.state' | translate }}</dt>
-                  <dd class="gray-color">
+                  <dd class="gray-color"><app-entity-link type="state" [id]="stateId()">
                     <bdi dir="auto">{{ stateName() ?? ('geo.emptyValue' | translate) }}</bdi>
-                  </dd>
+                  </app-entity-link></dd>
                 </div>
               }
 

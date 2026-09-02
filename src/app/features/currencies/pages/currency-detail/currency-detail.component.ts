@@ -1,3 +1,6 @@
+import { EntityLinkComponent } from '@shared/components/entity-link/entity-link.component';
+import { DetailTabsComponent, DetailTabContentDirective } from '@shared/components/detail-tabs/detail-tabs.component';
+import { relatedDetailTabs } from '@features/relationships/related-detail-tabs';
 import { ChangeDetectionStrategy, Component, DestroyRef, computed, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
@@ -32,6 +35,8 @@ interface CurrencyTranslationDisplay {
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    EntityLinkComponent,
+    DetailTabsComponent, DetailTabContentDirective,
     RouterLink,
     TranslatePipe,
     ActionButtonComponent,
@@ -46,6 +51,8 @@ interface CurrencyTranslationDisplay {
   styleUrl: './currency-detail.component.scss',
 })
 export class CurrencyDetailComponent {
+  readonly overviewTabs = [{ id: 'overview', labelKey: 'relationships.overview', icon: 'ri-information-line' }];
+  readonly relatedTabs = computed(() => relatedDetailTabs('currency', this.record()?.id));
   private readonly api = inject(CurrenciesApiService);
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);

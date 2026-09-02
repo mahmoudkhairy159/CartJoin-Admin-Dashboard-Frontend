@@ -104,7 +104,7 @@
   }
 
   @if (tenant(); as currentTenant) {
-    <app-detail-tabs
+    <app-detail-tabs [relatedTabs]="relatedTabs()"
       [tabs]="detailTabs"
       [filterSpecs]="embeddedListFilterSpecs"
       testId="tenant-detail-tabs"

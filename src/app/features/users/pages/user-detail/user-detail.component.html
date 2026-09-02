@@ -84,6 +84,9 @@
   }
 
   @if (user(); as currentUser) {
+    <app-detail-tabs [tabs]="overviewTabs">
+      <ng-template appDetailTabContent="overview">
+        <div class="app-detail-tabs__panel">
     <div class="row">
       <div class="col-xxl-6 col-md-12">
         <app-info-card [title]="'users.detail.account' | translate">
@@ -134,7 +137,7 @@
             <ng-container infoCardRow>
               <div>
                 <dt>{{ 'users.detail.fields.tenant' | translate }}</dt>
-                <dd>{{ tenant.name }}</dd>
+                <dd><app-entity-link type="tenant" [id]="tenant.id">{{ tenant.name }}</app-entity-link></dd>
               </div>
               <div>
                 <dt>{{ 'users.detail.fields.tenantEmail' | translate }}</dt>
@@ -148,7 +151,7 @@
               </div>
               <div>
                 <dt>{{ 'users.detail.fields.tenantId' | translate }}</dt>
-                <dd>#{{ tenant.id }}</dd>
+                <dd><app-entity-link type="tenant" [id]="tenant.id">#{{ tenant.id }}</app-entity-link></dd>
               </div>
             </ng-container>
           } @else {
@@ -244,5 +247,9 @@
         </app-info-card>
       </div>
     </div>
+  
+        </div>
+      </ng-template>
+    </app-detail-tabs>
   }
 </app-detail-page>

@@ -165,4 +165,65 @@ describe('coupon-form-payload', () => {
     expect('type' in payload).toBe(false);
     expect('starts_at' in payload).toBe(false);
   });
+
+  /**
+   * The other sparse tests derive `original.startsAt` through
+   * `toBackendDateTime`, which hides the real wire shape: the API serializes
+   * with `toISO8601String()` (`+00:00`), not `toISOString()` (`.000Z`). A
+   * literal string compare therefore marked an untouched schedule as changed
+   * and re-sent both timestamps on every PUT.
+   */
+  it('treats a server-format schedule as unchanged on a sparse update', () => {
+    const serverOriginal = {
+      ...original,
+      startsAt: new Date(toBackendDateTime('2026-09-10', '09:00')!)
+        .toISOString()
+        .replace('.000Z', '+00:00'),
+      endsAt: new Date(toBackendDateTime('2026-09-12', '17:30')!)
+        .toISOString()
+        .replace('.000Z', '+00:00'),
+    };
+
+    const payload = toCouponUpdatePayload(
+      baseForm,
+      {
+        tenantReassigned: false,
+        productRestrictions: 'preserve',
+        categoryRestrictions: 'preserve',
+      },
+      serverOriginal,
+    );
+
+    expect('starts_at' in payload).toBe(false);
+    expect('ends_at' in payload).toBe(false);
+  });
+
+  it('still sends a schedule the operator actually moved', () => {
+    const payload = toCouponUpdatePayload(
+      { ...baseForm, ends_at_time: '18:30' },
+      {
+        tenantReassigned: false,
+        productRestrictions: 'preserve',
+        categoryRestrictions: 'preserve',
+      },
+      original,
+    );
+
+    expect(payload.ends_at).toBe(toBackendDateTime('2026-09-12', '18:30'));
+    expect('starts_at' in payload).toBe(false);
+  });
+
+  it('sends a cleared schedule as null', () => {
+    const payload = toCouponUpdatePayload(
+      { ...baseForm, ends_at_date: '', ends_at_time: '' },
+      {
+        tenantReassigned: false,
+        productRestrictions: 'preserve',
+        categoryRestrictions: 'preserve',
+      },
+      original,
+    );
+
+    expect(payload.ends_at).toBeNull();
+  });
 });

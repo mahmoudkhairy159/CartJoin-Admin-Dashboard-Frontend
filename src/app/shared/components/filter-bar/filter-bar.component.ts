@@ -1,3 +1,4 @@
+import { RELATED_LIST_SCOPE } from '@shared/utils/related-list';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -274,7 +275,7 @@ const ENTITY_LOOKUP_PAGE_SIZE = 100;
           </div>
         </div>
         <div class="filter-bar__body">
-          @for (filter of filters(); track filter.key) {
+          @for (filter of visibleFilters(); track filter.key) {
             <div class="filter-bar__field" [class.is-active]="isFilterSet(filter.key)">
               @if (filter.kind === 'entity') {
                 <!-- MatMenu binds arrow-key navigation and letter typeahead on its
@@ -858,6 +859,8 @@ const ENTITY_LOOKUP_PAGE_SIZE = 100;
   `,
 })
 export class FilterBarComponent {
+  private readonly relatedScope = inject(RELATED_LIST_SCOPE, { optional: true });
+  readonly visibleFilters = computed(() => this.filters().filter(filter => !(filter.key in (this.relatedScope ?? {}))));
   private readonly destroyRef = inject(DestroyRef);
   /** Unique per instance so several filter bars can coexist on one page. */
   readonly searchHintId = `filter-bar-search-hint-${nextFilterBarId++}`;
@@ -895,7 +898,7 @@ export class FilterBarComponent {
   readonly filtersOpen = signal(false);
 
   readonly hasPopoverContent = computed(
-    () => this.filters().length > 0 || this.sortDefinition() !== null,
+    () => this.visibleFilters().length > 0 || this.sortDefinition() !== null,
   );
 
   /** The consumer's projected View options menu, if any. */
@@ -904,7 +907,7 @@ export class FilterBarComponent {
   /** How many popover filters hold a value; the search box is excluded because it stays visible. */
   readonly activeFilterCount = computed(
     () =>
-      this.filters().filter((filter) => {
+      this.visibleFilters().filter((filter) => {
         const value = this.query()[filter.key];
         return value !== undefined && value !== '';
       }).length,
@@ -918,7 +921,7 @@ export class FilterBarComponent {
       chips.push({ key: 'search', label: search });
     }
 
-    for (const filter of this.filters()) {
+    for (const filter of this.visibleFilters()) {
       const value = current[filter.key];
       if (value === undefined || value === '') {
         continue;
@@ -968,7 +971,7 @@ export class FilterBarComponent {
     // opened cold would show `Tenant: #5` until the operator clicked Filters.
     // Resolve those labels up front instead (R-101).
     effect(() => {
-      const filters = this.filters();
+      const filters = this.visibleFilters();
       const query = this.query();
 
       untracked(() => {

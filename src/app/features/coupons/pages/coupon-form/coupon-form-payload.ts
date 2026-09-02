@@ -84,6 +84,29 @@ export function toBackendDateTime(date: string, time: string): string | null {
   return Number.isNaN(stamp.getTime()) ? null : stamp.toISOString();
 }
 
+/**
+ * Whether two nullable ISO-8601 strings denote the same instant.
+ *
+ * The API serializes with `toISO8601String()` (`2026-06-20T17:00:00+00:00`)
+ * while {@link toBackendDateTime} emits `toISOString()`
+ * (`2026-06-20T17:00:00.000Z`). Those are the same moment but never the same
+ * string, so a literal `!==` marked an untouched schedule as changed and
+ * re-sent both timestamps on every sparse PUT.
+ */
+export function isSameInstant(left: string | null, right: string | null): boolean {
+  if (left === right) {
+    return true;
+  }
+  if (left === null || right === null) {
+    return false;
+  }
+  const leftTime = new Date(left).getTime();
+  const rightTime = new Date(right).getTime();
+  return (
+    !Number.isNaN(leftTime) && !Number.isNaN(rightTime) && leftTime === rightTime
+  );
+}
+
 /** ISO-8601 from the API → the `{date, time}` pair the pickers consume. */
 export function toDateTimeInputValues(
   iso: string | null,
@@ -208,10 +231,10 @@ export function toCouponUpdatePayload(
 
   const startsAt = toBackendDateTime(value.starts_at_date, value.starts_at_time);
   const endsAt = toBackendDateTime(value.ends_at_date, value.ends_at_time);
-  if (startsAt !== original.startsAt) {
+  if (!isSameInstant(startsAt, original.startsAt)) {
     payload.starts_at = startsAt;
   }
-  if (endsAt !== original.endsAt) {
+  if (!isSameInstant(endsAt, original.endsAt)) {
     payload.ends_at = endsAt;
   }
 

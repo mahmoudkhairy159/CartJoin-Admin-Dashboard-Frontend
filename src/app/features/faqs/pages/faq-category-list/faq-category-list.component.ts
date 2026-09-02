@@ -1,3 +1,4 @@
+import { RELATED_LIST_SCOPE } from '@shared/utils/related-list';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -84,6 +85,7 @@ import {
   styleUrl: './faq-category-list.component.scss',
 })
 export class FaqCategoryListComponent implements OnInit {
+  readonly relatedScope = inject(RELATED_LIST_SCOPE, { optional: true });
   private readonly api = inject(FaqCategoriesApiService);
   private readonly tenantsApi = inject(TenantsApiService);
   private readonly route = inject(ActivatedRoute);
@@ -146,6 +148,7 @@ export class FaqCategoryListComponent implements OnInit {
   ngOnInit(): void {
     this.list = new ListPageController<FaqCategoryListItem, FaqCategoryFilters>(
       {
+        fixedFilters: this.relatedScope ?? undefined,
         fetch: (query) => this.api.listRecords(query),
         filters: FAQ_CATEGORY_FILTER_SPEC,
       },

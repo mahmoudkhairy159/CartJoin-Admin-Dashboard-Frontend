@@ -1,3 +1,4 @@
+import { RELATED_LIST_SCOPE } from '@shared/utils/related-list';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -96,6 +97,7 @@ import {
   styleUrl: './coupon-list.component.scss',
 })
 export class CouponListComponent implements OnInit {
+  readonly relatedScope = inject(RELATED_LIST_SCOPE, { optional: true });
   private readonly api = inject(CouponsApiService);
   private readonly tenantsApi = inject(TenantsApiService);
   readonly tenantLookup = inject(TenantLookup);
@@ -118,6 +120,7 @@ export class CouponListComponent implements OnInit {
   ngOnInit(): void {
     this.list = new ListPageController<Coupon, CouponFilters>(
       {
+        fixedFilters: this.relatedScope ?? undefined,
         fetch: (query: CouponListQuery) => this.api.listRecords(query),
         filters: COUPON_FILTER_SPEC,
       },

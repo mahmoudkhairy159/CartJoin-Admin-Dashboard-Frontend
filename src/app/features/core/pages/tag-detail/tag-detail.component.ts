@@ -1,3 +1,4 @@
+import { DetailTabsComponent, DetailTabContentDirective } from '@shared/components/detail-tabs/detail-tabs.component';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -34,6 +35,7 @@ import { tagStatusLabels } from '../tag-list/tag-list-view';
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    DetailTabsComponent, DetailTabContentDirective,
     RouterLink,
     TranslatePipe,
     ActionButtonComponent,
@@ -47,6 +49,7 @@ import { tagStatusLabels } from '../tag-list/tag-list-view';
   templateUrl: './tag-detail.component.html',
 })
 export class TagDetailComponent {
+  readonly overviewTabs = [{ id: 'overview', labelKey: 'relationships.overview', icon: 'ri-information-line' }];
   private readonly api = inject(TagsApiService);
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);

@@ -153,6 +153,19 @@ export class CouponFormComponent implements CanLeaveWithUnsavedChanges {
   readonly tenantReassignmentConfirmed = signal(false);
   readonly restrictionsDirty = signal(false);
 
+  /**
+   * What the restriction picks looked like before the operator started a
+   * tenant change, so cancelling the confirm can put them back. Without it the
+   * revert `setValue` re-entered the clearing handler and the coupon saved
+   * with `product_ids: []` / `category_ids: []` — silently dropping
+   * restrictions the operator never agreed to touch.
+   */
+  private restrictionsBeforeTenantChange:
+    | { productIds: readonly number[]; categoryIds: readonly number[]; dirty: boolean }
+    | null = null;
+  /** Suppresses the clearing handler while the cancel path restores the tenant. */
+  private revertingTenant = false;
+
   readonly tenantSource = (query: { search?: string }) => this.tenantsApi.listDropdown(query.search);
 
   /** Products have no dropdown endpoint — list results adapted to options. */
@@ -290,12 +303,14 @@ export class CouponFormComponent implements CanLeaveWithUnsavedChanges {
     this.form.controls.tenant_id.valueChanges
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe(() => {
-        if (this.original === null || this.isCreateMode()) {
+        if (this.original === null || this.isCreateMode() || this.revertingTenant) {
           return;
         }
-        if (!this.tenantReassignmentConfirmed()) {
-          this.tenantReassignmentConfirmed.set(false);
-        }
+        this.restrictionsBeforeTenantChange ??= {
+          productIds: this.form.controls.product_ids.value,
+          categoryIds: this.form.controls.category_ids.value,
+          dirty: this.restrictionsDirty(),
+        };
         this.form.controls.product_ids.setValue([]);
         this.form.controls.category_ids.setValue([]);
         this.form.controls.product_ids.markAsDirty();
@@ -334,6 +349,7 @@ export class CouponFormComponent implements CanLeaveWithUnsavedChanges {
         category_ids: [],
       });
       this.original = null;
+      this.restrictionsBeforeTenantChange = null;
       this.tenantReassignmentConfirmed.set(false);
       this.restrictionsDirty.set(false);
       this.form.markAsPristine();
@@ -384,12 +400,42 @@ export class CouponFormComponent implements CanLeaveWithUnsavedChanges {
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe((confirmed) => {
         if (confirmed === true) {
+          // The clear stands: the old ids belong to the old tenant and would 422.
+          this.restrictionsBeforeTenantChange = null;
           this.tenantReassignmentConfirmed.set(true);
-        } else if (this.original !== null) {
-          this.form.controls.tenant_id.setValue(this.original.tenantId);
-          this.tenantReassignmentConfirmed.set(false);
+          return;
+        }
+        if (this.original !== null) {
+          this.revertTenantChange();
         }
       });
+  }
+
+  /**
+   * Puts the coupon back on its own tenant and restores the restriction picks
+   * the aborted reassignment had cleared.
+   */
+  private revertTenantChange(): void {
+    const original = this.original;
+    if (original === null) {
+      return;
+    }
+
+    this.revertingTenant = true;
+    this.form.controls.tenant_id.setValue(original.tenantId);
+    this.revertingTenant = false;
+
+    const snapshot = this.restrictionsBeforeTenantChange;
+    this.restrictionsBeforeTenantChange = null;
+    this.tenantReassignmentConfirmed.set(false);
+
+    if (snapshot === null) {
+      return;
+    }
+
+    this.form.controls.product_ids.setValue([...snapshot.productIds]);
+    this.form.controls.category_ids.setValue([...snapshot.categoryIds]);
+    this.restrictionsDirty.set(snapshot.dirty);
   }
 
   submit(): void {
@@ -570,7 +616,7 @@ export class CouponFormComponent implements CanLeaveWithUnsavedChanges {
       usage_limit_per_user: record.usage_limit_per_user,
       is_active: record.is_active === 1,
       is_stackable: record.is_stackable === true,
-      first_order_only: record.first_order_only === 1,
+      first_order_only: record.first_order_only === true,
       starts_at_date: startsAt.date,
       starts_at_time: startsAt.time,
       ends_at_date: endsAt.date,
@@ -598,13 +644,15 @@ export class CouponFormComponent implements CanLeaveWithUnsavedChanges {
       usageLimitPerUser: record.usage_limit_per_user,
       isActive: record.is_active === 1,
       isStackable: record.is_stackable === true,
-      firstOrderOnly: record.first_order_only === 1,
+      firstOrderOnly: record.first_order_only === true,
       startsAt: record.starts_at,
       endsAt: record.ends_at,
       productIds: record.product_ids ?? [],
       categoryIds: record.category_ids ?? [],
     };
 
+    this.restrictionsBeforeTenantChange = null;
+    this.restrictionsBeforeTenantChange = null;
     this.tenantReassignmentConfirmed.set(false);
     this.restrictionsDirty.set(false);
     this.form.markAsPristine();

@@ -45,8 +45,8 @@ export function currencyColumns(
   locale: string,
 ): readonly DataTableColumn<CurrencyListItem>[] {
   return [
-    { key: 'code', header: i18n.instant('currencies.columns.code') },
-    { key: 'name', header: i18n.instant('currencies.columns.name') },
+    { reference: (row) => ({ type: 'currency' as const, id: row.id }), key: 'code', header: i18n.instant('currencies.columns.code') },
+    { reference: (row) => ({ type: 'currency' as const, id: row.id }), key: 'name', header: i18n.instant('currencies.columns.name') },
     {
       key: 'symbol',
       header: i18n.instant('currencies.columns.symbol'),

@@ -550,7 +550,14 @@ the async `ExportJobService`.
   restriction selections and re-scopes both pickers (Constraint 3); the reassignment confirm dialog
   is required before `tenant_id` is included in an update payload (Constraint 4); a duplicate code
   422 maps onto `code`; indexed 422 keys (`product_ids.0`) map onto the right chip; `ends_at` before
-  `starts_at` is rejected client-side.
+  `starts_at` is rejected client-side; **cancelling** the reassignment confirm reverts `tenant_id`
+  *and* restores the restriction picks the pending change had cleared, so the next save sends
+  neither `tenant_id` nor `product_ids`/`category_ids`; `first_order_only` hydrates from the JSON
+  boolean the model cast produces (`Coupon.php:71`), not from `1`.
+- `coupon-form-payload.spec.ts` — the sparse diff compares `starts_at`/`ends_at` **as instants**.
+  The API serializes with `toISO8601String()` (`+00:00`) while the form emits `toISOString()`
+  (`.000Z`); a literal string compare marked an untouched schedule as changed and re-sent both
+  timestamps on every PUT. Fixtures must use the `+00:00` wire form or the test cannot see this.
 - `coupon-delete.spec.ts` — the `422` "has redemptions" refusal renders **inside** the confirm
   dialog without removing the row, and does not go through the field-error mapper (there is no
   `errors` map — Constraint 11).

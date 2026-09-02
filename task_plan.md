@@ -245,3 +245,10 @@ Phase 19 — integrate Core admin APIs for configs, tags, and colors
 - Do not run the dev server. Build is authorized by the feature's mandatory validation task.
 - Phase 14 follows the user's stricter gate contract: do not run build or serve.
 - Update this plan and `progress.md` after each phase.
+
+### Phase 20: Relationship tabs and linked model references
+- [ ] Audit implemented routes, backend relations/filters, and Tagus primitives
+- [ ] Implement permission-safe related tables and model links across existing pages
+- [ ] Update AGENTS.md / CLAUDE.md and feature documentation
+- [ ] Run focused tests and static checks (no build/dev server)
+- Status: in progress

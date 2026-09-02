@@ -15,6 +15,7 @@
     <app-detail-header
       detailPageHeader
       [title]="current.question"
+      [subtitleReference]="{ type: 'faq-category', id: current.faq_category_id }"
       [subtitle]="current.faq_category?.name ?? ('faqs.detail.uncategorized' | translate)"
       icon="ri-question-answer-line"
     >
@@ -56,6 +57,9 @@
   }
 
   @if (record(); as current) {
+    <app-detail-tabs [tabs]="overviewTabs">
+      <ng-template appDetailTabContent="overview">
+        <div class="app-detail-tabs__panel">
     <div class="faq-detail__layout">
       <section class="faq-detail__preview">
         <app-info-card [title]="'faqs.detail.preview' | translate">
@@ -77,17 +81,17 @@
             </div>
             <div>
               <dt class="fw-semibold">{{ 'faqs.columns.tenant' | translate }}</dt>
-              <dd class="gray-color">
+              <dd class="gray-color"><app-entity-link type="tenant" [id]="current.tenant_id">
                 <bdi dir="auto">{{ current.tenant_name || '#' + current.tenant_id }}</bdi>
-              </dd>
+              </app-entity-link></dd>
             </div>
             <div>
               <dt class="fw-semibold">{{ 'faqs.columns.category' | translate }}</dt>
-              <dd class="gray-color">
+              <dd class="gray-color"><app-entity-link type="faq-category" [id]="current.faq_category_id">
                 <bdi dir="auto">
                   {{ current.faq_category?.name ?? ('faqs.detail.uncategorized' | translate) }}
                 </bdi>
-              </dd>
+              </app-entity-link></dd>
             </div>
             <div>
               <dt class="fw-semibold">{{ 'faqs.columns.order' | translate }}</dt>
@@ -112,5 +116,9 @@
         </app-info-card>
       </aside>
     </div>
+  
+        </div>
+      </ng-template>
+    </app-detail-tabs>
   }
 </app-detail-page>

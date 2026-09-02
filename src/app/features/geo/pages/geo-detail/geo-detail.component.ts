@@ -1,3 +1,4 @@
+import { EntityLinkComponent } from '@shared/components/entity-link/entity-link.component';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -55,6 +56,7 @@ import { GeoTaxesTabComponent } from './tabs/geo-taxes-tab/geo-taxes-tab.compone
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    EntityLinkComponent,
     RouterLink,
     TranslatePipe,
     KeyValuePipe,
@@ -108,7 +110,7 @@ export class GeoDetailComponent {
   readonly countryId = computed(() => (this.record() as Partial<State | City>)?.country_id ?? null);
   readonly stateId = computed(() => (this.record() as Partial<City>)?.state_id ?? null);
 
-  readonly showTabs = computed(() => this.config.level === 'country' || this.config.level === 'state');
+  readonly showTabs = computed(() => true);
 
   readonly detailTabs = computed<readonly DetailTabDescriptor[]>(() => {
     const overview: DetailTabDescriptor = {

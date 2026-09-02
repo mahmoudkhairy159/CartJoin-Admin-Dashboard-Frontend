@@ -11,7 +11,7 @@ export function tenantRoleColumns(
 ): readonly DataTableColumn<TenantRoleListItem>[] {
   return [
     { key: 'id', header: i18n.instant('tenantRoles.list.columns.id'), align: 'end' },
-    { key: 'name', header: i18n.instant('tenantRoles.list.columns.name') },
+    { reference: (row) => ({ type: 'tenant-role' as const, id: row.id }), key: 'name', header: i18n.instant('tenantRoles.list.columns.name') },
     {
       key: 'description',
       header: i18n.instant('tenantRoles.list.columns.description'),

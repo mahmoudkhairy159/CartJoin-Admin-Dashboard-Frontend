@@ -1,3 +1,4 @@
+import { RELATED_LIST_SCOPE } from '@shared/utils/related-list';
 import { LOCALE_ID, ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
 import { MatDialog } from '@angular/material/dialog';
@@ -74,6 +75,7 @@ import { USER_SORTABLE_COLUMNS, userColumns } from './user-list-view';
   styleUrl: './user-list.component.scss',
 })
 export class UserListComponent {
+  readonly relatedScope = inject(RELATED_LIST_SCOPE, { optional: true });
   private readonly usersApi = inject(UsersApiService);
   private readonly tenantsApi = inject(TenantsApiService);
   private readonly router = inject(Router);
@@ -86,6 +88,7 @@ export class UserListComponent {
 
   /** URL-driven list pipeline shared with every other feature list page. */
   private readonly list = new ListPageController<User, UserFilters>({
+        fixedFilters: this.relatedScope ?? undefined,
     fetch: (query) => this.usersApi.list(query as UserListQuery),
     filters: USER_FILTER_SPEC,
   });

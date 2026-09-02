@@ -1,3 +1,5 @@
+import { DetailTabsComponent, DetailTabContentDirective } from '@shared/components/detail-tabs/detail-tabs.component';
+import { EntityLinkComponent } from '@shared/components/entity-link/entity-link.component';
 import { ChangeDetectionStrategy, Component, DestroyRef, computed, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
@@ -28,6 +30,8 @@ import { taxStatusLabels } from '../tax-list-view';
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    DetailTabsComponent, DetailTabContentDirective,
+    EntityLinkComponent,
     RouterLink,
     TranslatePipe,
     ActionButtonComponent,
@@ -42,6 +46,7 @@ import { taxStatusLabels } from '../tax-list-view';
   styleUrl: './tax-detail.component.scss',
 })
 export class TaxDetailComponent {
+  readonly overviewTabs = [{ id: 'overview', labelKey: 'relationships.overview', icon: 'ri-information-line' }];
   private readonly api = inject(TaxesApiService);
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);

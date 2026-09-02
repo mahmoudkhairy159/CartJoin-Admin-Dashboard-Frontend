@@ -41,12 +41,12 @@ export function flashSaleColumns(
   return [
     { key: 'id', header: i18n.instant('table.columns.id'), align: 'end' },
     {
-      key: 'name',
+      reference: (row) => ({ type: 'flash-sale' as const, id: row.id }), key: 'name',
       header: i18n.instant('flashSales.columns.name'),
       cell: (row) => row.name,
     },
     {
-      key: 'tenant_name',
+      reference: (row) => ({ type: 'tenant' as const, id: row.tenant_id }), key: 'tenant_name',
       header: i18n.instant('flashSales.columns.tenant'),
       cell: (row) =>
         row.tenant?.name ? `${row.tenant.name}` : `#${row.tenant_id}`,

@@ -57,9 +57,9 @@ export function couponColumns(
   return [
     { key: 'id', header: i18n.instant('table.columns.id'), align: 'end' },
     { key: 'code', header: i18n.instant('coupons.columns.code') },
-    { key: 'name', header: i18n.instant('coupons.columns.name') },
+    { reference: (row) => ({ type: 'coupon' as const, id: row.id }), key: 'name', header: i18n.instant('coupons.columns.name') },
     {
-      key: 'tenant_name',
+      reference: (row) => ({ type: 'tenant' as const, id: row.tenant_id }), key: 'tenant_name',
       header: i18n.instant('coupons.columns.tenant'),
       cell: (row) => tenantLookup.nameFor(row.tenant_id) ?? `#${row.tenant_id}`,
     },

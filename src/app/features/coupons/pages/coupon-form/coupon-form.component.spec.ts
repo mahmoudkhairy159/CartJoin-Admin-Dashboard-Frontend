@@ -190,6 +190,51 @@ describe('CouponFormComponent', () => {
     expect(payload['category_ids']).toEqual([]);
   });
 
+  /**
+   * Cancelling the confirm reverts the tenant, and that revert must not leave
+   * the restriction picks emptied — otherwise the next save silently sends
+   * `product_ids: []` and drops restrictions the operator never agreed to touch.
+   */
+  it('cancelling a reassignment restores the restrictions and sends nothing', async () => {
+    dialog.open.mockReturnValue({ afterClosed: () => of(false) });
+    await enterEditMode();
+    const component = fixture.componentInstance;
+
+    expect(component.form.controls.product_ids.value).toEqual([1, 2]);
+
+    component.form.controls.tenant_id.setValue(9);
+    component.confirmTenantReassignment();
+    await fixture.whenStable();
+
+    expect(component.form.controls.tenant_id.value).toBe(7);
+    expect(component.form.controls.product_ids.value).toEqual([1, 2]);
+    expect(component.form.controls.category_ids.value).toEqual([3]);
+    expect(component.tenantReassignmentConfirmed()).toBe(false);
+
+    component.submit();
+
+    const payload = api.updateRecord.mock.calls[0]![1] as Record<string, unknown>;
+    expect('tenant_id' in payload).toBe(false);
+    expect('product_ids' in payload).toBe(false);
+    expect('category_ids' in payload).toBe(false);
+  });
+
+  /**
+   * `Coupon::$casts` marks `first_order_only` boolean, so the API sends
+   * `true`, not `1`. Comparing against `1` silently reset the toggle off and
+   * an unrelated edit would then turn the restriction off on the server.
+   */
+  it('hydrates the boolean first_order_only flag from the API', async () => {
+    await enterEditMode();
+    const component = fixture.componentInstance;
+
+    expect(component.form.controls.first_order_only.value).toBe(true);
+
+    component.submit();
+    const payload = api.updateRecord.mock.calls[0]![1] as Record<string, unknown>;
+    expect('first_order_only' in payload).toBe(false);
+  });
+
   it('an untouched edit sends an empty sparse payload', async () => {
     await enterEditMode();
 
@@ -245,15 +290,16 @@ function coupon(): Coupon {
     used_count: 4,
     is_active: 1,
     is_stackable: false,
-    first_order_only: 1,
-    starts_at: '2026-09-10T06:00:00.000Z',
-    ends_at: '2026-09-12T14:30:00.000Z',
+    first_order_only: true,
+    // Server wire format: toISO8601String() emits +00:00, not .000Z.
+    starts_at: '2026-09-10T06:00:00+00:00',
+    ends_at: '2026-09-12T14:30:00+00:00',
     name: 'Save',
     description: null,
     created_at: '2026-09-01T10:00:00+00:00',
     updated_at: '2026-09-01T10:00:00+00:00',
     product_ids: [1, 2],
-    category_ids: [],
+    category_ids: [3],
     translations: {
       en: { name: 'Save', slug: 'save', description: null },
       ar: { name: 'وفّر', slug: 'save-ar', description: null },

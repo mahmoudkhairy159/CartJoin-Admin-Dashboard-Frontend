@@ -1,3 +1,4 @@
+import { RELATED_LIST_SCOPE } from '@shared/utils/related-list';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -90,6 +91,7 @@ import {
   styleUrl: './category-list.component.scss',
 })
 export class CategoryListComponent implements OnInit {
+  readonly relatedScope = inject(RELATED_LIST_SCOPE, { optional: true });
   private readonly api = inject(CategoriesApiService);
   private readonly tenantsApi = inject(TenantsApiService);
   private readonly tenantLookup = inject(TenantLookup);
@@ -159,6 +161,7 @@ export class CategoryListComponent implements OnInit {
   ngOnInit(): void {
     this.list = new ListPageController<Category, CategoryFilters>(
       {
+        fixedFilters: this.relatedScope ?? undefined,
         fetch: (query) => this.api.listRecords(query),
         filters: CATEGORY_FILTER_SPEC,
       },

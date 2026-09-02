@@ -1,3 +1,4 @@
+import { RELATED_LIST_SCOPE } from '@shared/utils/related-list';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import {
   ChangeDetectionStrategy,
@@ -75,6 +76,7 @@ import { vendorAddressColumns, vendorAddressTypeLabels } from './vendor-address-
   styleUrl: './vendor-address-list.component.scss',
 })
 export class VendorAddressListComponent implements OnInit {
+  readonly relatedScope = inject(RELATED_LIST_SCOPE, { optional: true });
   private readonly addressesApi = inject(VendorAddressesApiService);
   private readonly router = inject(Router);
   private readonly route = inject(ActivatedRoute);
@@ -86,13 +88,13 @@ export class VendorAddressListComponent implements OnInit {
   private readonly confirm = createConfirmAction();
 
   private list!: ListPageController<VendorAddress, VendorAddressFilters>;
-  readonly vendorId = input.required<number>();
+  readonly vendorId = input<number | null>(null);
   readonly vendorName = input<string | null>(null);
   readonly destroyPermission = VENDOR_ADDRESS_PERMISSIONS.destroy;
   readonly createPermission = VENDOR_ADDRESS_PERMISSIONS.create;
   readonly updatePermission = VENDOR_ADDRESS_PERMISSIONS.update;
   readonly emptyActionLabel = computed(() =>
-    this.permissions.has(this.session.admin()?.role, this.createPermission)
+    this.vendorId() !== null && this.permissions.has(this.session.admin()?.role, this.createPermission)
       ? this.i18n.instant('vendorAddresses.actions.create')
       : null,
   );
@@ -109,7 +111,7 @@ export class VendorAddressListComponent implements OnInit {
     return this.list.filterQuery;
   }
   readonly title = computed(() =>
-    this.i18n.instant('vendorAddresses.list.scopedTitle', {
+    this.vendorId() === null ? this.i18n.instant('vendorAddresses.list.title') : this.i18n.instant('vendorAddresses.list.scopedTitle', {
       vendor: this.vendorName() ?? `#${this.vendorId()}`,
     }),
   );
@@ -149,9 +151,10 @@ export class VendorAddressListComponent implements OnInit {
   ngOnInit(): void {
     this.list = new ListPageController<VendorAddress, VendorAddressFilters>(
       {
+        fixedFilters: this.relatedScope ?? undefined,
         filters: VENDOR_ADDRESS_FILTER_SPEC,
         fetch: (query) =>
-          this.addressesApi.list({ ...query, vendorId: this.vendorId() } as VendorAddressListQuery),
+          this.addressesApi.list({ ...query, vendorId: this.vendorId() ?? query.vendorId } as VendorAddressListQuery),
       },
       { route: this.route, router: this.router, destroyRef: this.destroyRef },
     );
@@ -182,8 +185,9 @@ export class VendorAddressListComponent implements OnInit {
 
   /** Create and edit share one dialog; `address` absent means create. */
   openDialog(address?: VendorAddress): void {
+    if (!address && this.vendorId() === null) return;
     const data: VendorAddressDialogData = {
-      vendorId: this.vendorId(),
+      vendorId: address?.vendor_id ?? this.vendorId()!,
       vendorName: this.vendorName(),
       address: address ?? null,
     };

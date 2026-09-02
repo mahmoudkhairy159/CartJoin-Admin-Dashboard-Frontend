@@ -17,7 +17,7 @@ export function tagStatusLabels(i18n: I18nService): Readonly<Record<string | num
 export function tagColumns(i18n: I18nService, locale: string): readonly DataTableColumn<Tag>[] {
   return [
     { key: 'id', header: i18n.instant('table.columns.id'), align: 'end' },
-    { key: 'name', header: i18n.instant('tags.columns.name') },
+    { reference: (row) => ({ type: 'tag' as const, id: row.id }), key: 'name', header: i18n.instant('tags.columns.name') },
     { key: 'is_active', header: i18n.instant('tags.columns.status') },
     {
       key: 'created_at',

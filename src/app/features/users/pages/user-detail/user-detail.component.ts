@@ -1,3 +1,5 @@
+import { DetailTabsComponent, DetailTabContentDirective } from '@shared/components/detail-tabs/detail-tabs.component';
+import { EntityLinkComponent } from '@shared/components/entity-link/entity-link.component';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -39,6 +41,8 @@ import {
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    DetailTabsComponent, DetailTabContentDirective,
+    EntityLinkComponent,
     RouterLink,
     TranslatePipe,
     HasPermissionDirective,
@@ -52,6 +56,7 @@ import {
   templateUrl: './user-detail.component.html',
 })
 export class UserDetailComponent {
+  readonly overviewTabs = [{ id: 'overview', labelKey: 'relationships.overview', icon: 'ri-information-line' }];
   private readonly usersApi = inject(UsersApiService);
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);

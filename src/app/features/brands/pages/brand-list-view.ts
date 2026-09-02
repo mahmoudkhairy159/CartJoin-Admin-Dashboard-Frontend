@@ -32,7 +32,7 @@ export function brandListColumns(
   return [
     { key: 'id', header: i18n.instant('table.columns.id'), align: 'end' },
     {
-      key: 'name',
+      reference: (row) => ({ type: 'brand' as const, id: row.id }), key: 'name',
       header: i18n.instant('brands.columns.name'),
       cell: (row) => row.name,
     },
@@ -42,7 +42,7 @@ export function brandListColumns(
       cell: (row) => row.slug,
     },
     {
-      key: 'tenant_name',
+      reference: (row) => ({ type: 'tenant' as const, id: row.tenant_id }), key: 'tenant_name',
       header: i18n.instant('brands.columns.tenant'),
       cell: (row) => tenantLookup.nameFor(row.tenant_id) || `#${row.tenant_id}`,
     },

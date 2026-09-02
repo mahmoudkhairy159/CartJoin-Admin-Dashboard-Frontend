@@ -1,3 +1,6 @@
+import { auditEntityType } from '@shared/utils/entity-destinations';
+import { DetailTabsComponent, DetailTabContentDirective } from '@shared/components/detail-tabs/detail-tabs.component';
+import { EntityLinkComponent } from '@shared/components/entity-link/entity-link.component';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -40,6 +43,8 @@ interface LocalizedAddress {
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    DetailTabsComponent, DetailTabContentDirective,
+    EntityLinkComponent,
     RouterLink,
     TranslatePipe,
     KeyValuePipe,
@@ -55,6 +60,8 @@ interface LocalizedAddress {
   styleUrl: './tenant-branch-detail.component.scss',
 })
 export class TenantBranchDetailComponent {
+  readonly auditEntityType = auditEntityType;
+  readonly overviewTabs = [{ id: 'overview', labelKey: 'relationships.overview', icon: 'ri-information-line' }];
   private readonly branchesApi = inject(TenantBranchesApiService);
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);

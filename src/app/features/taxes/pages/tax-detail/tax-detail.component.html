@@ -59,6 +59,9 @@
   }
 
   @if (record(); as current) {
+    <app-detail-tabs [tabs]="overviewTabs">
+      <ng-template appDetailTabContent="overview">
+        <div class="app-detail-tabs__panel">
     <div class="tax-detail__grid">
       <div class="tax-detail__grid-item">
         <app-info-card [title]="'taxes.detail.identity' | translate">
@@ -77,13 +80,13 @@
             </div>
             <div>
               <dt class="fw-semibold">{{ 'taxes.columns.country' | translate }}</dt>
-              <dd class="gray-color">
+              <dd class="gray-color"><app-entity-link type="country" [id]="current.country_id">
                 <bdi dir="auto">{{ current.country_name ?? ('taxes.emptyValue' | translate) }}</bdi>
-              </dd>
+              </app-entity-link></dd>
             </div>
             <div>
               <dt class="fw-semibold">{{ 'taxes.columns.tenant' | translate }}</dt>
-              <dd class="gray-color"><bdi dir="auto">{{ current.tenant_name || '#' + current.tenant_id }}</bdi></dd>
+              <dd class="gray-color"><app-entity-link type="tenant" [id]="current.tenant_id"><bdi dir="auto">{{ current.tenant_name || '#' + current.tenant_id }}</bdi></app-entity-link></dd>
             </div>
             <div>
               <dt class="fw-semibold">{{ 'taxes.columns.status' | translate }}</dt>
@@ -125,6 +128,10 @@
         </app-info-card>
       </div>
     </div>
+  
+        </div>
+      </ng-template>
+    </app-detail-tabs>
   }
 </app-detail-page>
 

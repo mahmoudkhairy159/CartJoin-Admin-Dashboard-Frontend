@@ -29,9 +29,9 @@ export function tenantAdminColumns(
 ): readonly DataTableColumn<TenantAdminListItem>[] {
   const columns: DataTableColumn<TenantAdminListItem>[] = [
     { key: 'id', header: i18n.instant('tenantAdmins.list.columns.id'), align: 'end' },
-    { key: 'identity', header: i18n.instant('tenantAdmins.list.columns.identity') },
+    { reference: (row) => ({ type: 'tenant-admin' as const, id: row.id }), key: 'identity', header: i18n.instant('tenantAdmins.list.columns.identity') },
     { key: 'email', header: i18n.instant('tenantAdmins.list.columns.email') },
-    { key: 'role', header: i18n.instant('tenantAdmins.list.columns.role'), cell: (admin) => admin.role.name },
+    { reference: (row) => ({ type: 'tenant-role' as const, id: row.role?.id }), key: 'role', header: i18n.instant('tenantAdmins.list.columns.role'), cell: (admin) => admin.role.name },
     {
       key: 'is_active',
       header: i18n.instant('tenantAdmins.list.columns.active'),
@@ -47,7 +47,7 @@ export function tenantAdminColumns(
 
   if (options.includeTenant !== false) {
     columns.splice(4, 0, {
-      key: 'tenant',
+      reference: (row) => ({ type: 'tenant' as const, id: row.tenant_id }), key: 'tenant',
       header: i18n.instant('tenantAdmins.list.columns.tenant'),
       cell: (admin) => admin.tenant.name,
     });

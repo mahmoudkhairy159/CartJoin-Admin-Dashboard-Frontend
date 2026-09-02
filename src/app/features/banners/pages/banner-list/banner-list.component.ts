@@ -1,3 +1,4 @@
+import { RELATED_LIST_SCOPE } from '@shared/utils/related-list';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -83,6 +84,7 @@ import {
   styleUrl: './banner-list.component.scss',
 })
 export class BannerListComponent implements OnInit {
+  readonly relatedScope = inject(RELATED_LIST_SCOPE, { optional: true });
   private readonly api = inject(BannersApiService);
   private readonly tenantsApi = inject(TenantsApiService);
   readonly tenantLookup = inject(TenantLookup);
@@ -144,6 +146,7 @@ export class BannerListComponent implements OnInit {
   ngOnInit(): void {
     this.list = new ListPageController<Banner, BannerFilters>(
       {
+        fixedFilters: this.relatedScope ?? undefined,
         fetch: (query) => this.api.listRecords(query),
         filters: BANNER_FILTER_SPEC,
       },

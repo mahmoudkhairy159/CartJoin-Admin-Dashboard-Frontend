@@ -36,6 +36,9 @@
   }
 
   @if (tenantVendor(); as row) {
+    <app-detail-tabs [tabs]="overviewTabs">
+      <ng-template appDetailTabContent="overview">
+        <div class="app-detail-tabs__panel">
     <div class="row">
       <div class="col-xxl-4 col-md-6">
         <app-info-card [title]="'tenantVendors.detail.cards.association' | translate">
@@ -234,5 +237,9 @@
         </mat-card>
       </div>
     </div>
+  
+        </div>
+      </ng-template>
+    </app-detail-tabs>
   }
 </app-detail-page>

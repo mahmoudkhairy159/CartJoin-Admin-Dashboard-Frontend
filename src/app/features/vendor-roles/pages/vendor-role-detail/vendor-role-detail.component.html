@@ -49,6 +49,9 @@
   }
 
   @if (role(); as currentRole) {
+    <app-detail-tabs [tabs]="overviewTabs" [relatedTabs]="relatedTabs()">
+      <ng-template appDetailTabContent="overview">
+        <div class="app-detail-tabs__panel">
     <app-info-card [title]="currentRole.name">
       <ng-container infoCardRow>
         <div>
@@ -61,7 +64,7 @@
         </div>
         <div>
           <dt>{{ 'vendorRoles.detail.fields.vendor' | translate }}</dt>
-          <dd>#{{ currentRole.vendor_id }}</dd>
+          <dd><app-entity-link type="vendor" [id]="currentRole.vendor_id">#{{ currentRole.vendor_id }}</app-entity-link></dd>
         </div>
         <div>
           <dt>{{ 'vendorRoles.detail.fields.permissionType' | translate }}</dt>
@@ -118,5 +121,9 @@
         }
       </section>
     </app-info-card>
+  
+        </div>
+      </ng-template>
+    </app-detail-tabs>
   }
 </app-detail-page>

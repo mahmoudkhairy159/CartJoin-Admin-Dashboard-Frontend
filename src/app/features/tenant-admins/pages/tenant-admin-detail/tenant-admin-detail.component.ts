@@ -1,3 +1,6 @@
+import { auditEntityType } from '@shared/utils/entity-destinations';
+import { DetailTabsComponent, DetailTabContentDirective } from '@shared/components/detail-tabs/detail-tabs.component';
+import { EntityLinkComponent } from '@shared/components/entity-link/entity-link.component';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -36,6 +39,8 @@ import { createTenantAdminActions } from '../../tenant-admin-actions';
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    DetailTabsComponent, DetailTabContentDirective,
+    EntityLinkComponent,
     DatePipe,
     RouterLink,
     TranslatePipe,
@@ -50,6 +55,8 @@ import { createTenantAdminActions } from '../../tenant-admin-actions';
   templateUrl: './tenant-admin-detail.component.html',
 })
 export class TenantAdminDetailComponent {
+  readonly auditEntityType = auditEntityType;
+  readonly overviewTabs = [{ id: 'overview', labelKey: 'relationships.overview', icon: 'ri-information-line' }];
   private readonly adminsApi = inject(TenantAdminsApiService);
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);

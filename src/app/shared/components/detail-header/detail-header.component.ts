@@ -1,3 +1,5 @@
+import { EntityLinkComponent } from '@shared/components/entity-link/entity-link.component';
+import { EntityReference } from '@shared/utils/entity-destinations';
 import { ChangeDetectionStrategy, Component, input } from '@angular/core';
 import { MatCardModule } from '@angular/material/card';
 
@@ -9,7 +11,7 @@ import { MatCardModule } from '@angular/material/card';
   selector: 'app-detail-header',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [MatCardModule],
+  imports: [MatCardModule, EntityLinkComponent],
   template: `
     <mat-card class="mb-25 tagus-card app-detail-header">
       <mat-card-content>
@@ -34,7 +36,9 @@ import { MatCardModule } from '@angular/material/card';
               <h4 class="fw-semibold mb-0">{{ title() }}</h4>
               @if (subtitle(); as supportingText) {
                 <p class="muted-color app-detail-header__subtitle mb-0">
-                  <bdi dir="auto">{{ supportingText }}</bdi>
+                  @if (subtitleReference(); as reference) {
+                    <app-entity-link [type]="reference.type" [id]="reference.id"><bdi dir="auto">{{ supportingText }}</bdi></app-entity-link>
+                  } @else { <bdi dir="auto">{{ supportingText }}</bdi> }
                 </p>
               }
               <div class="app-detail-header__chips">
@@ -53,6 +57,7 @@ import { MatCardModule } from '@angular/material/card';
 })
 export class DetailHeaderComponent {
   readonly title = input.required<string>();
+  readonly subtitleReference = input<EntityReference | null>(null);
   readonly subtitle = input<string | null>(null);
   readonly imageUrl = input<string | null>(null);
   readonly initials = input<string | null>(null);

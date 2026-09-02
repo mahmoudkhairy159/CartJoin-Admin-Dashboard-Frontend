@@ -1,3 +1,4 @@
+import { RELATED_LIST_SCOPE } from '@shared/utils/related-list';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -76,6 +77,7 @@ import {
   styleUrl: './tenant-vendor-list.component.scss',
 })
 export class TenantVendorListComponent implements OnInit {
+  readonly relatedScope = inject(RELATED_LIST_SCOPE, { optional: true });
   private readonly tenantVendorsApi = inject(TenantVendorsApiService);
   private readonly tenantsApi = inject(TenantsApiService);
   private readonly vendorsApi = inject(VendorsApiService);
@@ -162,6 +164,7 @@ export class TenantVendorListComponent implements OnInit {
   ngOnInit(): void {
     this.list = new ListPageController<TenantVendorListItem, TenantVendorFilters>(
       {
+        fixedFilters: this.relatedScope ?? undefined,
         filters: TENANT_VENDOR_FILTER_SPEC,
         fetch: (query) => {
           const tenantId = this.scopedTenantId() ?? query.tenantId;

@@ -17,7 +17,7 @@ export function vendorAddressColumns(i18n: I18nService): readonly DataTableColum
     { key: 'id', header: i18n.instant('vendorAddresses.list.columns.id'), align: 'end' },
     { key: 'type', header: i18n.instant('vendorAddresses.list.columns.type') },
     { key: 'address', header: i18n.instant('vendorAddresses.list.columns.address') },
-    { key: 'tenant_id', header: i18n.instant('vendorAddresses.list.columns.tenant'), align: 'end' },
+    { reference: (row) => ({ type: 'tenant' as const, id: row.tenant_id }), key: 'tenant_id', header: i18n.instant('vendorAddresses.list.columns.tenant'), align: 'end' },
     { key: 'phone', header: i18n.instant('vendorAddresses.list.columns.phone') },
     { key: 'created_at', header: i18n.instant('vendorAddresses.list.columns.createdAt') },
     { key: 'actions', header: i18n.instant('vendorAddresses.list.actions') },

@@ -1,3 +1,4 @@
+import { relatedDetailTabs } from '@features/relationships/related-detail-tabs';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -80,6 +81,7 @@ import { VendorsApiService } from '../../services/vendors-api.service';
   templateUrl: './vendor-detail.component.html',
 })
 export class VendorDetailComponent {
+  readonly relatedTabs = computed(() => relatedDetailTabs('vendor', this.vendor()?.id));
   private readonly vendorsApi = inject(VendorsApiService);
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);

@@ -1,3 +1,4 @@
+import { RELATED_LIST_SCOPE } from '@shared/utils/related-list';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -98,6 +99,7 @@ import {
   styleUrl: './geo-list.component.scss',
 })
 export class GeoListComponent implements OnInit {
+  readonly relatedScope = inject(RELATED_LIST_SCOPE, { optional: true });
   private readonly geoApi = inject(GeoResourceService);
   private readonly lookup = inject(GeoLookupService);
   private readonly currencyLookup = inject(CurrencyLookupService);
@@ -233,6 +235,7 @@ export class GeoListComponent implements OnInit {
     );
     this.list = new ListPageController<GeoListItem, GeoFilters>(
       {
+        fixedFilters: this.relatedScope ?? undefined,
         fetch: (query) => this.geoApi.list(this.config.level, this.mergeScope(query as GeoListQuery)),
         filters: this.config.filterSpec as FilterSpec<GeoFilters>,
       },

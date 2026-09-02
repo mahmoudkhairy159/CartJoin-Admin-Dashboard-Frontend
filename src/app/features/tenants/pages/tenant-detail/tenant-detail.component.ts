@@ -1,3 +1,4 @@
+import { relatedDetailTabs } from '@features/relationships/related-detail-tabs';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -86,6 +87,7 @@ import { PageStatus } from '@shared/utils/page-status';
   templateUrl: './tenant-detail.component.html',
 })
 export class TenantDetailComponent {
+  readonly relatedTabs = computed(() => relatedDetailTabs('tenant', this.tenant()?.id));
   private readonly tenantsApi = inject(TenantsApiService);
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);

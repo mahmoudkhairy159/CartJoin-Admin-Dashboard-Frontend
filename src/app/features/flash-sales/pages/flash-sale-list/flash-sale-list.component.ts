@@ -1,3 +1,4 @@
+import { RELATED_LIST_SCOPE } from '@shared/utils/related-list';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -77,6 +78,7 @@ import {
   styleUrl: './flash-sale-list.component.scss',
 })
 export class FlashSaleListComponent implements OnInit {
+  readonly relatedScope = inject(RELATED_LIST_SCOPE, { optional: true });
   private readonly api = inject(FlashSalesApiService);
   private readonly tenantsApi = inject(TenantsApiService);
   private readonly route = inject(ActivatedRoute);
@@ -121,6 +123,7 @@ export class FlashSaleListComponent implements OnInit {
   ngOnInit(): void {
     this.list = new ListPageController<FlashSale, FlashSaleFilters>(
       {
+        fixedFilters: this.relatedScope ?? undefined,
         fetch: (query) => this.api.listRecords(query),
         filters: FLASH_SALE_FILTER_SPEC,
       },

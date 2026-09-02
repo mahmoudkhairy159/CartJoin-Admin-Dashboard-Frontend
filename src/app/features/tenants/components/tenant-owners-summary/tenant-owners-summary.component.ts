@@ -1,3 +1,4 @@
+import { EntityLinkComponent } from '@shared/components/entity-link/entity-link.component';
 import { ChangeDetectionStrategy, Component, input } from '@angular/core';
 import { TranslatePipe } from '@ngx-translate/core';
 
@@ -19,7 +20,7 @@ import { UserInfoComponent } from '@shared/components/user-info/user-info.compon
   selector: 'app-tenant-owners-summary',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [TranslatePipe, EntityCardComponent, EmptyStateComponent, UserInfoComponent],
+  imports: [EntityLinkComponent, TranslatePipe, EntityCardComponent, EmptyStateComponent, UserInfoComponent],
   templateUrl: './tenant-owners-summary.component.html',
   styleUrl: './tenant-owners-summary.component.scss',
 })

@@ -1,3 +1,5 @@
+import { DetailTabsComponent, DetailTabContentDirective } from '@shared/components/detail-tabs/detail-tabs.component';
+import { EntityLinkComponent } from '@shared/components/entity-link/entity-link.component';
 import { DatePipe } from '@angular/common';
 import {
   ChangeDetectionStrategy,
@@ -36,6 +38,8 @@ import { VendorAdminsApiService } from '../../services/vendor-admins-api.service
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    DetailTabsComponent, DetailTabContentDirective,
+    EntityLinkComponent,
     DatePipe,
     RouterLink,
     TranslatePipe,
@@ -50,6 +54,7 @@ import { VendorAdminsApiService } from '../../services/vendor-admins-api.service
   templateUrl: './vendor-admin-detail.component.html',
 })
 export class VendorAdminDetailComponent {
+  readonly overviewTabs = [{ id: 'overview', labelKey: 'relationships.overview', icon: 'ri-information-line' }];
   private readonly adminsApi = inject(VendorAdminsApiService);
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);

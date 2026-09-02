@@ -33,7 +33,7 @@ export function categoryListColumns(
   const columns: DataTableColumn<Category>[] = [
     { key: 'id', header: i18n.instant('table.columns.id'), align: 'end' },
     {
-      key: 'name',
+      reference: (row) => ({ type: 'category' as const, id: row.id }), key: 'name',
       header: i18n.instant('categories.columns.name'),
       cell: (row) => row.name,
     },
@@ -43,7 +43,7 @@ export function categoryListColumns(
       cell: (row) => row.slug,
     },
     {
-      key: 'parent',
+      reference: (row) => ({ type: 'category' as const, id: row.parent_id }), key: 'parent',
       header: i18n.instant('categories.columns.parent'),
       cell: (row) => row.parent?.name ?? i18n.instant('categories.rootLevel'),
     },
@@ -51,7 +51,7 @@ export function categoryListColumns(
 
   if (options.includeTenant) {
     columns.push({
-      key: 'tenant_name',
+      reference: (row) => ({ type: 'tenant' as const, id: row.tenant_id }), key: 'tenant_name',
       header: i18n.instant('categories.columns.tenant'),
       cell: (row) => tenantLookup.nameFor(row.tenant_id) || `#${row.tenant_id}`,
     });

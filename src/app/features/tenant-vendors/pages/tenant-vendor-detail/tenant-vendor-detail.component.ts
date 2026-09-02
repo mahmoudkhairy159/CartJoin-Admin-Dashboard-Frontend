@@ -1,3 +1,4 @@
+import { DetailTabsComponent, DetailTabContentDirective } from '@shared/components/detail-tabs/detail-tabs.component';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -45,6 +46,7 @@ type TransitionAction = 'approve' | 'suspend' | 'reject' | 'pending';
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    DetailTabsComponent, DetailTabContentDirective,
     ReactiveFormsModule,
     RouterLink,
     TranslatePipe,
@@ -64,6 +66,7 @@ type TransitionAction = 'approve' | 'suspend' | 'reject' | 'pending';
   styleUrl: './tenant-vendor-detail.component.scss',
 })
 export class TenantVendorDetailComponent {
+  readonly overviewTabs = [{ id: 'overview', labelKey: 'relationships.overview', icon: 'ri-information-line' }];
   private readonly tenantVendorsApi = inject(TenantVendorsApiService);
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);

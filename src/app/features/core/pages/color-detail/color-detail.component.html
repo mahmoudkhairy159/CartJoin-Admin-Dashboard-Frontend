@@ -43,6 +43,9 @@
   }
 
   @if (record(); as current) {
+    <app-detail-tabs [tabs]="overviewTabs">
+      <ng-template appDetailTabContent="overview">
+        <div class="app-detail-tabs__panel">
     <div class="color-detail__grid">
       <app-info-card [title]="'colors.detail.identity' | translate">
         <ng-container infoCardRow>
@@ -80,5 +83,9 @@
         </ng-container>
       </app-info-card>
     </div>
+  
+        </div>
+      </ng-template>
+    </app-detail-tabs>
   }
 </app-detail-page>

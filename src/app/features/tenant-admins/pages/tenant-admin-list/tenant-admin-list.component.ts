@@ -1,3 +1,4 @@
+import { RELATED_LIST_SCOPE } from '@shared/utils/related-list';
 import { ChangeDetectionStrategy, Component, DestroyRef, OnInit, Signal, computed, inject, input } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
 import { MatDividerModule } from '@angular/material/divider';
@@ -75,6 +76,7 @@ import {
   styleUrl: './tenant-admin-list.component.scss',
 })
 export class TenantAdminListComponent implements OnInit {
+  readonly relatedScope = inject(RELATED_LIST_SCOPE, { optional: true });
   private readonly adminsApi = inject(TenantAdminsApiService);
   private readonly rolesApi = inject(TenantRolesApiService);
   private readonly tenantsApi = inject(TenantsApiService);
@@ -187,6 +189,7 @@ export class TenantAdminListComponent implements OnInit {
   ngOnInit(): void {
     this.list = new ListPageController<TenantAdminListItem, TenantAdminFilters>(
       {
+        fixedFilters: this.relatedScope ?? undefined,
         filters: TENANT_ADMIN_FILTER_SPEC,
         fetch: (query) => {
           const tenantId = this.scopedTenantId();
@@ -194,7 +197,7 @@ export class TenantAdminListComponent implements OnInit {
             ? this.adminsApi.listByTenant(tenantId, query as TenantAdminListQuery)
             : this.adminsApi.list({
                 ...query,
-                roleId: query.tenantId ? query.roleId : undefined,
+                roleId: this.relatedScope?.['roleId'] ?? (query.tenantId ? query.roleId : undefined),
               } as TenantAdminListQuery);
         },
       },

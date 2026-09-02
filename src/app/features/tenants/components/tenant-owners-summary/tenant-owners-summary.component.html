@@ -12,7 +12,7 @@
     <ul class="tenant-owners-summary__list">
       @for (owner of owners(); track owner.id) {
         <li class="tenant-owners-summary__row" [attr.data-testid]="'tenant-owner-' + owner.id">
-          <app-user-info [name]="owner.name" [imageUrl]="owner.image_url">
+          <app-entity-link type="tenant-admin" [id]="owner.id"><app-user-info [name]="owner.name" [imageUrl]="owner.image_url">
             @if (owner.blocked === 1) {
               <span class="tenant-owners-summary__flag is-danger">
                 {{ 'tenantAdmins.status.blocked' | translate }}
@@ -22,7 +22,7 @@
                 {{ 'tenantAdmins.status.inactive' | translate }}
               </span>
             }
-          </app-user-info>
+          </app-user-info></app-entity-link>
 
           <a class="tenant-owners-summary__email" [href]="'mailto:' + owner.email">
             <i class="ri-mail-line" aria-hidden="true"></i>

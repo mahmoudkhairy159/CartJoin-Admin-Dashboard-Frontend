@@ -308,3 +308,8 @@
 - The branch locale catalogue already contains detail labels for address type, phone, postal code and geography, but the form block only has the removed address-label key. Form-specific keys and the four generated `BranchAddressType` labels must be added; stale branch-only label keys can be removed.
 - The ignored backend mirror confirms why existing code is stale (old validation/resource still expose `label` and flat `*_name` fields), so it cannot describe this newer change. The user-supplied contract supersedes that stale snapshot for Phase 18. Existing tenant-admin address metadata controls are all nullable/optional, with postal code capped at 255; branch form will follow the same established behavior.
 - The final frontend contract contains no branch-address `label` or flat geography-name dependency. Production and spec TypeScript checks, 75 focused branch tests, locale parity, JSON parsing, removed-field search, and whitespace validation all pass.
+
+### Phase 20
+- Country already has States/Cities/Taxes; state has Cities; tenant/vendor/role/FAQ category have partial related tabs.
+- Preserve pre-existing coupon changes and .claude-flow files. User explicitly authorizes necessary in-repo backend changes for this task.
+- Reuse Tagus shared detail tabs and responsive data-table chrome.

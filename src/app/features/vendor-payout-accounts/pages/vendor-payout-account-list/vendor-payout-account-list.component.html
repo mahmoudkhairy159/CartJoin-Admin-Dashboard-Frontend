@@ -1,5 +1,6 @@
 <app-entity-card [title]="title()" [count]="page()?.pagination?.total ?? null">
   <div entityCardActions class="d-flex align-items-center">
+    @if (vendorId() !== null) {
     <app-action-button
       *appHasPermission="createPermission"
       variant="primary"
@@ -9,6 +10,7 @@
     >
       {{ 'vendorPayoutAccounts.actions.create' | translate }}
     </app-action-button>
+    }
     <app-filter-bar
       [searchLabel]="'nav.searchPlaceholder' | translate"
       [clearLabel]="'filters.clearAll' | translate"

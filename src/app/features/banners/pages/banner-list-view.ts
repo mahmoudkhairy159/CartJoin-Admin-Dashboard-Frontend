@@ -62,7 +62,7 @@ export function bannerColumns(
       cell: (row) => bannerPlacementLabels(i18n)[row.placement],
     },
     {
-      key: 'tenant_name',
+      reference: (row) => ({ type: 'tenant' as const, id: row.tenant_id }), key: 'tenant_name',
       header: i18n.instant('banners.columns.tenant'),
       cell: (row) => tenantLookup.nameFor(row.tenant_id) || `#${row.tenant_id}`,
     },
