@@ -156,12 +156,7 @@ export function orderColumns(
       cell: (row) =>
         row.placed_at ? formatBackendUtcDateTime(row.placed_at, locale, 'medium', dash) : dash,
     },
-    {
-      key: 'actions',
-      header: i18n.instant('table.columns.actions'),
-      align: 'end',
-      stickyEnd: true,
-    },
+    { key: 'actions', header: i18n.instant('table.columns.actions'), align: 'end' },
   ];
 }
 

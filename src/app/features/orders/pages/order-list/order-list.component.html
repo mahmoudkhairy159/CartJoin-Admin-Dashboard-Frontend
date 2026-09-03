@@ -1,4 +1,7 @@
-<app-entity-card [title]="'orders.list.title' | translate" [count]="page()?.pagination.total ?? null">
+<app-entity-card
+  [title]="'orders.list.title' | translate"
+  [count]="page()?.pagination.total ?? null"
+>
   <div entityCardActions class="d-flex align-items-center order-list__toolbar">
     <app-filter-bar
       class="order-list__filters"
@@ -37,6 +40,7 @@
         <app-data-table
           [columns]="columns()"
           [data]="orderPage"
+          [compact]="true"
           [tableLabel]="'orders.list.title' | translate"
           [pageSizeOptions]="pageSizeOptions"
           (pageChange)="applyPage($event)"
@@ -102,14 +106,16 @@
 
           <ng-template appDataTableCell="actions" let-row>
             <span class="order-list__actions d-inline-flex align-items-center">
-              <app-action-button
-                variant="secondary"
-                icon="ri-eye-line"
+              <a
+                mat-icon-button
+                class="order-list__view-action"
                 [routerLink]="detailLink(row)"
-                [ariaLabel]="'orders.list.viewOrder' | translate: { number: row.order_number }"
+                [attr.aria-label]="
+                  'orders.list.viewOrder' | translate: { number: row.order_number }
+                "
               >
-                {{ 'orders.actions.view' | translate }}
-              </app-action-button>
+                <i class="ri-eye-line" aria-hidden="true"></i>
+              </a>
             </span>
           </ng-template>
         </app-data-table>

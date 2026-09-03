@@ -1,21 +1,21 @@
 import { ErrorHandler, Injectable, inject } from '@angular/core';
 
-import { I18nService } from '@core/i18n/i18n.service';
 import { ToastService } from '@core/notifications/toast.service';
 
 @Injectable()
 export class GlobalErrorHandler implements ErrorHandler {
   private readonly toast = inject(ToastService);
-  private readonly i18n = inject(I18nService);
 
   handleError(error: unknown): void {
     console.error(error);
 
-    // An ApiError already carries a translated, server-authored message; a
-    // thrown Error does not, so fall back to the generic copy.
-    // ToastService translates keys and passes server prose through, so an
-    // ApiError message can be handed over as-is.
-    this.toast.error(isApiErrorLike(error) ? error.message : 'errors.generic');
+    // Unknown runtime/browser failures are diagnostics, not actionable user
+    // feedback. Toasting every one created a false "Something went wrong"
+    // message after a successful hard refresh. Unhandled API errors remain
+    // user-facing because they carry a server-authored message.
+    if (isApiErrorLike(error)) {
+      this.toast.error(error.message);
+    }
   }
 }
 

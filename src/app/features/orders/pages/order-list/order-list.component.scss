@@ -51,6 +51,20 @@
   white-space: nowrap;
 }
 
+.order-list__view-action {
+  width: 38px;
+  height: 38px;
+  border: 1px solid #a9a9c8;
+  border-radius: 6px;
+  color: var(--blackColor);
+
+  &:hover,
+  &:focus-visible {
+    border-color: var(--heraBlueColor);
+    color: var(--heraBlueColor);
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .order-list__body.is-refreshing {
     transition: none;

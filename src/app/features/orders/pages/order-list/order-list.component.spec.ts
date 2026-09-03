@@ -86,13 +86,17 @@ describe('OrderListComponent', () => {
     expect((fixture.nativeElement as HTMLElement).textContent).toContain('Acme');
   });
 
-  it('renders the embedded currency name and keeps the actions column pinned', () => {
+  it('renders the embedded currency name with a compact, non-sticky view action', () => {
     const host = fixture.nativeElement as HTMLElement;
     expect(host.textContent).toContain('Egyptian Pound');
-    expect(fixture.componentInstance.columns().at(-1)).toMatchObject({
+    expect(fixture.componentInstance.columns().at(-1)).toEqual({
       key: 'actions',
-      stickyEnd: true,
+      header: 'table.columns.actions',
+      align: 'end',
     });
+    expect(host.querySelector('.tagus-mat-table--compact')).not.toBeNull();
+    expect(host.querySelector('.order-list__view-action')).not.toBeNull();
+    expect(host.querySelector('th.mat-mdc-table-sticky, td.mat-mdc-table-sticky')).toBeNull();
   });
 
   it('falls back to the raw tenant id when the lookup misses', () => {

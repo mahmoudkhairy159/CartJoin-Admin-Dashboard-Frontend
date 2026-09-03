@@ -26,8 +26,6 @@ export interface DataTableColumn<T extends object> {
   cell?: (row: T) => string | number | null | undefined;
   /** Right-align the column; numerics scan better against a shared edge. */
   align?: 'start' | 'end';
-  /** Keep a utility/action column visible while wide tables scroll. */
-  stickyEnd?: boolean;
 }
 
 export interface DataTablePageEvent {
@@ -95,7 +93,7 @@ export class DataTableActionsDirective {}
     }
 
     <ng-template #tableChrome>
-      <div class="mat-elevation-z8 tagus-mat-table">
+      <div class="mat-elevation-z8 tagus-mat-table" [class.tagus-mat-table--compact]="compact()">
         <table
           mat-table
           matSort
@@ -106,7 +104,7 @@ export class DataTableActionsDirective {}
           (matSortChange)="onSort($event)"
         >
           @for (column of columns(); track column.key) {
-            <ng-container [matColumnDef]="column.key" [stickyEnd]="column.stickyEnd === true">
+            <ng-container [matColumnDef]="column.key">
               <!--
                 Always a sort header, disabled for non-sortable columns: the
                 header cells render in the table's row outlet, whose views do
@@ -121,7 +119,6 @@ export class DataTableActionsDirective {}
                 scope="col"
                 [disabled]="!isSortable(column)"
                 [class.app-datatable__cell--end]="column.align === 'end'"
-                [class.app-datatable__cell--sticky-end]="column.stickyEnd === true"
               >
                 {{ column.header }}
               </th>
@@ -129,7 +126,6 @@ export class DataTableActionsDirective {}
                 mat-cell
                 *matCellDef="let row"
                 [class.app-datatable__cell--end]="column.align === 'end'"
-                [class.app-datatable__cell--sticky-end]="column.stickyEnd === true"
               >
                 @if (column.reference?.(row); as reference) {
                   <app-entity-link [type]="reference.type" [id]="reference.id">
@@ -228,22 +224,9 @@ export class DataTableActionsDirective {}
       -webkit-overflow-scrolling: touch;
     }
 
-    th.app-datatable__cell--sticky-end {
-      background-color: #f7faff;
-      box-shadow: -8px 0 14px -14px rgba(18, 25, 38, 0.55);
-    }
-
-    td.app-datatable__cell--sticky-end {
-      background-color: var(--whiteColor);
-      box-shadow: -8px 0 14px -14px rgba(18, 25, 38, 0.55);
-    }
-
-    :host-context(.dark-theme) th.app-datatable__cell--sticky-end {
-      background-color: #1d2024;
-    }
-
-    :host-context(.dark-theme) td.app-datatable__cell--sticky-end {
-      background-color: #14171c;
+    .tagus-mat-table--compact th,
+    .tagus-mat-table--compact td {
+      padding-inline: 12px !important;
     }
 
     table[mat-table] {
@@ -271,6 +254,8 @@ export class DataTableComponent<T extends object> {
   readonly columns = input.required<readonly DataTableColumn<T>[]>();
   readonly data = input<Paginated<T> | null>(null);
   readonly pageSizeOptions = input<readonly number[]>([10, 25, 50]);
+  /** Reduces horizontal cell padding for dense, wide result sets. */
+  readonly compact = input(false);
   /** Accessible name for the table; screen readers announce it on focus. */
   readonly tableLabel = input<string>('');
   /** Column keys rendered with a `mat-sort-header` (server-side sorting). */

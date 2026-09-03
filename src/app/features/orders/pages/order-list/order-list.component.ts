@@ -9,7 +9,6 @@ import {
   inject,
 } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
-import { MatMenuModule } from '@angular/material/menu';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
 
@@ -20,7 +19,7 @@ import { CurrenciesApiService } from '@features/currencies/services/currencies-a
 import { TenantsApiService } from '@features/tenants/services/tenants-api.service';
 import { UsersApiService } from '@features/users/services/users-api.service';
 import { VendorsApiService } from '@features/vendors/services/vendors-api.service';
-import { ActionButtonComponent } from '@shared/components/action-button/action-button.component';
+
 import { DataTableCellDirective } from '@shared/components/data-table/data-table-cell.directive';
 import { DataTableComponent } from '@shared/components/data-table/data-table.component';
 import { EmptyStateComponent } from '@shared/components/empty-state/empty-state.component';
@@ -75,8 +74,6 @@ import {
     RouterLink,
     TranslatePipe,
     MatButtonModule,
-    MatMenuModule,
-    ActionButtonComponent,
     DataTableCellDirective,
     DataTableComponent,
     EmptyStateComponent,

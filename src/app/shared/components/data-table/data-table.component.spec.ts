@@ -58,19 +58,14 @@ describe('DataTableComponent', () => {
     expect(cell.classList).toContain('app-datatable__cell--end');
   });
 
-  it('pins columns declared with stickyEnd inside the horizontal scroll container', () => {
-    fixture.componentRef.setInput(
-      'columns',
-      columns.map((column) => (column.key === 'email' ? { ...column, stickyEnd: true } : column)),
-    );
+  it('uses compact cell spacing without sticky column overlays when requested', () => {
+    fixture.componentRef.setInput('compact', true);
     fixture.detectChanges();
 
-    const header = fixture.nativeElement.querySelector('th.mat-column-email');
-    const cell = fixture.nativeElement.querySelector('td.mat-column-email');
-    expect(header.classList).toContain('app-datatable__cell--sticky-end');
-    expect(cell.classList).toContain('app-datatable__cell--sticky-end');
-    expect(header.classList).toContain('mat-mdc-table-sticky');
-    expect(header.style.right).toBe('0px');
+    expect(fixture.nativeElement.querySelector('.tagus-mat-table--compact')).not.toBeNull();
+    expect(
+      fixture.nativeElement.querySelector('th.mat-mdc-table-sticky, td.mat-mdc-table-sticky'),
+    ).toBeNull();
   });
 
   it('names the table for screen readers and scopes its header cells', () => {
