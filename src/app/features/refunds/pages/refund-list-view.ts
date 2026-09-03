@@ -1,55 +1,25 @@
-import { RefundDestination } from '@domain/enums/refund-destination';
 import { RefundStatus } from '@domain/enums/refund-status';
 import { Refund } from '@domain/models/refund.model';
 import { I18nService } from '@core/i18n/i18n.service';
 import { DataTableColumn } from '@shared/components/data-table/data-table.component';
 import { EntitySelectSource } from '@shared/components/entity-select/entity-select.component';
 import { FilterDefinition } from '@shared/components/filter-bar/filter-bar.component';
-import { StatusChipVariant } from '@shared/components/status-chip/status-chip.component';
 import { formatBackendUtcDateTime } from '@shared/pipes/local-date-time.pipe';
+import { CurrencyLookup } from '@shared/utils/currency-lookup';
 import { TenantLookup } from '@shared/utils/tenant-lookup';
+import { refundDestinationLabels, refundStatusLabels } from '../refund-display.util';
 
-/**
- * Chip label maps built from the **generated** enums. `RefundStatus` and
- * `RefundDestination` are int-backed; the backend `*_label` fields return
- * translation keys, so real en/ar copy is owned here (CLAUDE.md "Generated
- * code").
- */
-export function refundStatusLabels(i18n: I18nService): Readonly<Record<string | number, string>> {
-  return {
-    [RefundStatus.PENDING]: i18n.instant('refunds.status.pending'),
-    [RefundStatus.MANUAL_PENDING]: i18n.instant('refunds.status.manualPending'),
-    [RefundStatus.SUCCEEDED]: i18n.instant('refunds.status.succeeded'),
-    [RefundStatus.FAILED]: i18n.instant('refunds.status.failed'),
-  };
-}
-
-export function refundDestinationLabels(i18n: I18nService): Readonly<Record<string | number, string>> {
-  return {
-    [RefundDestination.ORIGINAL_PAYMENT]: i18n.instant('refunds.destination.originalPayment'),
-    [RefundDestination.WALLET]: i18n.instant('refunds.destination.wallet'),
-  };
-}
-
-/**
- * `status-chip` polarity: settled-good is green, failed is pink, in-flight
- * stays neutral.
- */
-export function refundStatusVariant(status: Refund['status'] | null): StatusChipVariant {
-  switch (status) {
-    case RefundStatus.SUCCEEDED:
-      return 'success';
-    case RefundStatus.FAILED:
-      return 'danger';
-    default:
-      return 'neutral';
-  }
-}
+export {
+  refundDestinationLabels,
+  refundStatusLabels,
+  refundStatusVariant,
+} from '../refund-display.util';
 
 export function refundColumns(
   i18n: I18nService,
   locale: string,
   tenantLookup: TenantLookup,
+  currencyLookup: CurrencyLookup,
 ): readonly DataTableColumn<Refund>[] {
   const dash = i18n.instant('refunds.emptyValue');
 
@@ -86,11 +56,12 @@ export function refundColumns(
       cell: (row) => refundDestinationLabels(i18n)[row.destination] ?? String(row.destination ?? dash),
     },
     {
-      // The list endpoint embeds the currency; correct for every id in the
-      // result set (like Orders'/Payments' embedded currency).
+      // `RefundResource` never embeds a currency object (only `currency_id`),
+      // so the cached session-wide dropdown lookup is the only name source.
+      reference: (row) => ({ type: 'currency' as const, id: row.currency_id }),
       key: 'currency',
       header: i18n.instant('refunds.columns.currency'),
-      cell: (row) => row.currency?.code?.trim() || (row.currency_id ? `#${row.currency_id}` : dash),
+      cell: (row) => currencyLookup.nameFor(row.currency_id) ?? `#${row.currency_id}`,
     },
     {
       key: 'reason',

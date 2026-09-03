@@ -16,13 +16,18 @@ import { EMPTY, Subject, catchError, of, startWith, switchMap, tap } from 'rxjs'
 import { I18nService } from '@core/i18n/i18n.service';
 import { translatedComputed } from '@core/i18n/translated-computed';
 import { ApiError } from '@core/models/api-error.model';
-import { Refund, RefundItemLine, RefundStatusHistoryEntry } from '@domain/models/refund.model';
+import {
+  Refund,
+  RefundActorRef,
+  RefundItemLine,
+  RefundStatusHistoryEntry,
+} from '@domain/models/refund.model';
 import { relatedDetailTabs } from '@features/relationships/related-detail-tabs';
 import {
   refundDestinationLabels,
   refundStatusLabels,
   refundStatusVariant,
-} from '@features/refunds/pages/refund-list-view';
+} from '@features/refunds/refund-display.util';
 import { ActionButtonComponent } from '@shared/components/action-button/action-button.component';
 import {
   DetailTabContentDirective,
@@ -35,6 +40,9 @@ import { EntityCardComponent } from '@shared/components/entity-card/entity-card.
 import { EntityLinkComponent } from '@shared/components/entity-link/entity-link.component';
 import { StatusChipComponent } from '@shared/components/status-chip/status-chip.component';
 import { LocalDateTimePipe } from '@shared/pipes/local-date-time.pipe';
+import { actorLabelKey, resolveActorEntityType } from '@shared/utils/actor-label';
+import { CurrencyLookup } from '@shared/utils/currency-lookup';
+import { EntityType } from '@shared/utils/entity-destinations';
 import { PageStatus } from '@shared/utils/page-status';
 import { numericRouteId } from '@shared/utils/route-params';
 import { TenantLookup } from '@shared/utils/tenant-lookup';
@@ -77,6 +85,7 @@ export class RefundDetailComponent {
   private readonly router = inject(Router);
   private readonly i18n = inject(I18nService);
   readonly tenantLookup = inject(TenantLookup);
+  readonly currencyLookup = inject(CurrencyLookup);
 
   private readonly reloadRequest = new Subject<void>();
 
@@ -181,20 +190,41 @@ export class RefundDetailComponent {
     return this.statusLabels()[value] ?? String(value);
   }
 
-  historyActorLabel(entry: RefundStatusHistoryEntry): string {
-    if (!entry.changed_by) {
+  /**
+   * `changed_by.type`/`initiated_by.type`/etc. arrive as a raw PHP
+   * fully-qualified class name or bare morph alias (mirrors Orders' actor
+   * payload) — only the four kinds with an implemented detail route become
+   * links; the raw class name is never rendered (CLAUDE.md, `actor-label`).
+   */
+  actorType(actor: RefundActorRef | null | undefined): EntityType | null {
+    return resolveActorEntityType(actor?.type);
+  }
+
+  /**
+   * The payload carries the actor's **id only** — no name — so the best
+   * available label is "kind #id". An unrecognised or absent kind degrades to
+   * a neutral string rather than echoing the namespace.
+   */
+  actorLabel(actor: RefundActorRef | null | undefined): string {
+    if (!actor) {
       return this.i18n.instant('refunds.detail.timeline.systemActor');
     }
-    // The payload carries the actor's morph alias + id only — the best honest
-    // label is "kind #id" (mirrors OrderDetail's actor handling).
-    return `${entry.changed_by.type ?? 'actor'} #${entry.changed_by.id ?? '—'}`;
+    const labelKey = actorLabelKey(actor.type, 'refunds.actors');
+    if (!labelKey) {
+      return actor.id
+        ? `${this.i18n.instant('refunds.actors.unknown')} #${actor.id}`
+        : this.i18n.instant('refunds.detail.timeline.systemActor');
+    }
+    const name = this.i18n.instant(labelKey);
+    return actor.id ? `${name} #${actor.id}` : name;
+  }
+
+  historyActorLabel(entry: RefundStatusHistoryEntry): string {
+    return this.actorLabel(entry.changed_by);
   }
 
   currencyName(record: Refund): string {
-    return (
-      record.currency?.code?.trim() ||
-      (record.currency_id ? `#${record.currency_id}` : this.emptyValue())
-    );
+    return this.currencyLookup.nameFor(record.currency_id) ?? `#${record.currency_id}`;
   }
 
   emptyValue(): string {

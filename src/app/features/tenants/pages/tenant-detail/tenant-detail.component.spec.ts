@@ -276,9 +276,12 @@ describe('TenantDetailComponent', () => {
         userId: null,
         currencyId: null,
         couponId: null,
+        orderId: null,
         paymentStatus: null,
         shippingStatus: null,
         amountRange: null,
+        // PAYMENT_FILTER_SPEC — the payments tab on a tenant detail.
+        paymentId: null,
         tab: 'admins',
       },
       queryParamsHandling: 'merge',

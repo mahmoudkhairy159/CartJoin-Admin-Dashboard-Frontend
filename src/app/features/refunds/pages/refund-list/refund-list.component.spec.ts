@@ -6,6 +6,7 @@ import { of } from 'rxjs';
 import { RefundStatus } from '@domain/enums/refund-status';
 import { RefundDestination } from '@domain/enums/refund-destination';
 import { Refund } from '@domain/models/refund.model';
+import { CurrenciesApiService } from '@features/currencies/services/currencies-api.service';
 import { TenantsApiService } from '@features/tenants/services/tenants-api.service';
 import { RELATED_LIST_SCOPE } from '@shared/utils/related-list';
 import { provideTranslateStub } from '../../../../../testing/translate.stub';
@@ -31,6 +32,10 @@ describe('RefundListComponent', () => {
         {
           provide: TenantsApiService,
           useValue: { listDropdown: () => of(pageDropdown([{ id: 4, name: 'Acme' }])) },
+        },
+        {
+          provide: CurrenciesApiService,
+          useValue: { listDropdown: () => of(pageDropdown([{ id: 1, name: 'EGP' }])) },
         },
         {
           provide: ActivatedRoute,
@@ -118,7 +123,6 @@ function refundRow(): Refund {
     payment_id: 173,
     amount: '220.10',
     currency_id: 1,
-    currency: { id: 1, code: 'EGP', symbol: 'ج.م' },
     status: RefundStatus.SUCCEEDED,
     status_label: 'refund::app.refund-status.succeeded',
     destination: RefundDestination.ORIGINAL_PAYMENT,

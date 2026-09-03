@@ -30,6 +30,7 @@ import { LoadingBlockComponent } from '@shared/components/loading-block/loading-
 import { StatusChipComponent } from '@shared/components/status-chip/status-chip.component';
 import { ListPageController } from '@shared/utils/list-page';
 import { RELATED_LIST_SCOPE } from '@shared/utils/related-list';
+import { CurrencyLookup } from '@shared/utils/currency-lookup';
 import { TenantLookup } from '@shared/utils/tenant-lookup';
 import { REFUND_PERMISSIONS } from '../../refunds.permissions';
 import {
@@ -41,12 +42,11 @@ import {
 } from '../../models/refund-filters.model';
 import { RefundsApiService } from '../../services/refunds-api.service';
 import {
-  refundColumns,
   refundDestinationLabels,
-  refundFilters,
   refundStatusLabels,
   refundStatusVariant,
-} from '../refund-list-view';
+} from '../../refund-display.util';
+import { refundColumns, refundFilters } from '../refund-list-view';
 
 /**
  * Cross-tenant refund oversight. **Read-only by contract** — the admin route
@@ -85,6 +85,7 @@ export class RefundListComponent implements OnInit {
   private readonly api = inject(RefundsApiService);
   private readonly tenantsApi = inject(TenantsApiService);
   readonly tenantLookup = inject(TenantLookup);
+  readonly currencyLookup = inject(CurrencyLookup);
 
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
@@ -131,7 +132,7 @@ export class RefundListComponent implements OnInit {
   readonly statusLabels = translatedComputed(() => refundStatusLabels(this.i18n));
   readonly destinationLabels = translatedComputed(() => refundDestinationLabels(this.i18n));
   readonly columns = translatedComputed(() =>
-    refundColumns(this.i18n, this.locale, this.tenantLookup),
+    refundColumns(this.i18n, this.locale, this.tenantLookup, this.currencyLookup),
   );
 
   /**

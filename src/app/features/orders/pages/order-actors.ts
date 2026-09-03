@@ -1,4 +1,5 @@
-import { EntityType, auditEntityType } from '@shared/utils/entity-destinations';
+import { EntityType } from '@shared/utils/entity-destinations';
+import { actorLabelKey, resolveActorEntityType } from '@shared/utils/actor-label';
 
 /**
  * `status_history[]` and `notes[]` bypass the Resource layer, so their
@@ -8,50 +9,14 @@ import { EntityType, auditEntityType } from '@shared/utils/entity-destinations';
  * value on the wire is a PHP fully-qualified class name such as
  * `Modules\Admin\App\Models\Admin`.
  *
- * That string must never reach the screen — it leaks the backend's namespace
- * layout. These helpers reduce it to a class basename first, which also makes
- * them correct if the backend later enforces a snake_case morph map (the shape
- * `shared/utils/entity-destinations#auditEntityType` already handles for
- * Resource-serialized actors).
- */
-function actorBasename(type: string | null | undefined): string | null {
-  if (!type) {
-    return null;
-  }
-  // Handles both `Modules\Admin\App\Models\Admin` and a bare `Admin`/`admin`.
-  const last = type.split('\\').pop()?.trim();
-  return last ? last : null;
-}
-
-/** Normalizes `TenantAdmin`, `tenant_admin` and `tenant-admin` to one key. */
-function actorKey(type: string | null | undefined): string | null {
-  const basename = actorBasename(type);
-  return basename
-    ? basename
-        .replace(/([a-z0-9])([A-Z])/g, '$1_$2')
-        .replace(/-/g, '_')
-        .toLowerCase()
-    : null;
-}
-
-/**
- * The four actor kinds with an implemented, independently guarded detail
- * route — once normalized to a basename key, an order actor and an audit
- * actor are the same mapping problem, so this composes the shared resolver
- * instead of re-listing the cases.
+ * Thin, order-scoped wrappers over the shared `@shared/utils/actor-label`
+ * resolver, which other polymorphic-actor payloads (e.g. Refunds' status
+ * history) reuse under their own i18n namespace.
  */
 export function orderActorEntityType(type: string | null | undefined): EntityType | null {
-  return auditEntityType(actorKey(type));
+  return resolveActorEntityType(type);
 }
 
-/**
- * i18n key for a known actor kind, or `null` for an unrecognised one — the
- * caller then falls back to a neutral "unknown actor" string rather than
- * echoing the class name.
- */
 export function orderActorLabelKey(type: string | null | undefined): string | null {
-  const key = actorKey(type);
-  return key && ['admin', 'tenant_admin', 'vendor_admin', 'user'].includes(key)
-    ? `orders.actors.${key}`
-    : null;
+  return actorLabelKey(type, 'orders.actors');
 }

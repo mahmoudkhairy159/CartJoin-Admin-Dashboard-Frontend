@@ -106,7 +106,13 @@
                 <p class="refund-detail__timeline-comment" dir="auto">{{ entry.comment }}</p>
               }
               <p class="refund-detail__timeline-actor">
-                {{ historyActorLabel(entry) }}
+                @if (actorType(entry.changed_by); as changedByType) {
+                  <app-entity-link [type]="changedByType" [id]="entry.changed_by?.id">
+                    {{ historyActorLabel(entry) }}
+                  </app-entity-link>
+                } @else {
+                  {{ historyActorLabel(entry) }}
+                }
               </p>
             </article>
           }
@@ -222,6 +228,23 @@
                     <dd dir="auto">{{ current.failure_reason }}</dd>
                   </div>
                 }
+                @if (current.initiated_by) {
+                  <div class="entity-detail__fact">
+                    <dt>
+                      <i class="ri-user-line" aria-hidden="true"></i>
+                      {{ 'refunds.detail.initiatedBy' | translate }}
+                    </dt>
+                    <dd>
+                      @if (actorType(current.initiated_by); as initiatedByType) {
+                        <app-entity-link [type]="initiatedByType" [id]="current.initiated_by.id">
+                          {{ actorLabel(current.initiated_by) }}
+                        </app-entity-link>
+                      } @else {
+                        <bdi dir="auto">{{ actorLabel(current.initiated_by) }}</bdi>
+                      }
+                    </dd>
+                  </div>
+                }
                 <div class="entity-detail__fact">
                   <dt>
                     <i class="ri-calendar-check-line" aria-hidden="true"></i>
@@ -233,6 +256,23 @@
                     </bdi>
                   </dd>
                 </div>
+                @if (current.settled_by) {
+                  <div class="entity-detail__fact">
+                    <dt>
+                      <i class="ri-user-line" aria-hidden="true"></i>
+                      {{ 'refunds.detail.settledBy' | translate }}
+                    </dt>
+                    <dd>
+                      @if (actorType(current.settled_by); as settledByType) {
+                        <app-entity-link [type]="settledByType" [id]="current.settled_by.id">
+                          {{ actorLabel(current.settled_by) }}
+                        </app-entity-link>
+                      } @else {
+                        <bdi dir="auto">{{ actorLabel(current.settled_by) }}</bdi>
+                      }
+                    </dd>
+                  </div>
+                }
                 @if (current.withdrawn_at) {
                   <div class="entity-detail__fact">
                     <dt>
@@ -241,6 +281,23 @@
                     </dt>
                     <dd>
                       <bdi dir="ltr">{{ current.withdrawn_at | localDateTime }}</bdi>
+                    </dd>
+                  </div>
+                }
+                @if (current.withdrawn_by) {
+                  <div class="entity-detail__fact">
+                    <dt>
+                      <i class="ri-user-line" aria-hidden="true"></i>
+                      {{ 'refunds.detail.withdrawnBy' | translate }}
+                    </dt>
+                    <dd>
+                      @if (actorType(current.withdrawn_by); as withdrawnByType) {
+                        <app-entity-link [type]="withdrawnByType" [id]="current.withdrawn_by.id">
+                          {{ actorLabel(current.withdrawn_by) }}
+                        </app-entity-link>
+                      } @else {
+                        <bdi dir="auto">{{ actorLabel(current.withdrawn_by) }}</bdi>
+                      }
                     </dd>
                   </div>
                 }

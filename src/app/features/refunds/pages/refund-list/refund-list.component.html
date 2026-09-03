@@ -76,7 +76,7 @@
           </ng-template>
 
           <ng-template appDataTableCell="currency" let-row>
-            <bdi dir="ltr">{{ row.currency?.code?.trim() || (row.currency_id ? '#' + row.currency_id : ('refunds.emptyValue' | translate)) }}</bdi>
+            <bdi dir="ltr">{{ currencyLookup.nameFor(row.currency_id) ?? ('#' + row.currency_id) }}</bdi>
           </ng-template>
 
           <ng-template appDataTableCell="reason" let-row>

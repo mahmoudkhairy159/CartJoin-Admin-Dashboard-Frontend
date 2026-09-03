@@ -4722,7 +4722,10 @@
       "loading": "Loading refund…",
       "summary": "Refund summary",
       "failureReason": "Failure reason",
+      "initiatedBy": "Initiated by",
+      "settledBy": "Settled by",
       "withdrawnAt": "Withdrawn",
+      "withdrawnBy": "Withdrawn by",
       "tabs": {
         "items": "Refunded items",
         "timeline": "Status history"
@@ -4748,6 +4751,13 @@
     },
     "actions": {
       "backToList": "Back to refunds"
+    },
+    "actors": {
+      "admin": "Platform admin",
+      "tenant_admin": "Tenant admin",
+      "vendor_admin": "Vendor admin",
+      "user": "Customer",
+      "unknown": "Unknown actor"
     }
   }
 }

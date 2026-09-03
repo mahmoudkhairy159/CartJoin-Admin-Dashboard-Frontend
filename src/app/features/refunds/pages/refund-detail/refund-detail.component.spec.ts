@@ -82,9 +82,50 @@ describe('RefundDetailComponent', () => {
     fixture.componentInstance.backToList();
     expect(navigate).toHaveBeenCalledWith(['/refunds']);
   });
+
+  /** initiated_by/settled_by/withdrawn_by are fetched but were never rendered. */
+  it('renders the initiated/settled/withdrawn actor summary', () => {
+    configure(
+      '9001',
+      of(
+        refundRow({
+          initiated_by: { type: 'admin', id: 7 },
+          settled_by: { type: 'tenant_admin', id: 8 },
+          withdrawn_at: '2026-08-03T09:00:00.000000Z',
+          withdrawn_by: { type: 'vendor_admin', id: 9 },
+        }),
+      ),
+    );
+    const host = fixture.nativeElement as HTMLElement;
+
+    expect(host.textContent).toContain('refunds.actors.admin #7');
+    expect(host.textContent).toContain('refunds.actors.tenant_admin #8');
+    expect(host.textContent).toContain('refunds.actors.vendor_admin #9');
+  });
+
+  /**
+   * `changed_by.type` can be a raw PHP FQCN (unmapped morph alias); it must
+   * never reach the screen verbatim. The timeline tab content is lazily
+   * rendered (only the default "overview" tab mounts on load), so this
+   * asserts on the label method directly rather than the initial DOM.
+   */
+  it('never renders a raw actor class name for an unrecognised actor type', () => {
+    configure('9001', of(refundRow()));
+
+    const label = fixture.componentInstance.historyActorLabel({
+      from_status: null,
+      to_status: RefundStatus.PENDING,
+      comment: null,
+      changed_by: { type: 'Modules\\Weird\\App\\Models\\Weird', id: 3 },
+      created_at: '2026-08-01T10:03:58.000000Z',
+    });
+
+    expect(label).not.toContain('Modules\\Weird\\App\\Models\\Weird');
+    expect(label).toBe('refunds.actors.unknown #3');
+  });
 });
 
-function refundRow(): Refund {
+function refundRow(overrides: Partial<Refund> = {}): Refund {
   return {
     id: 9001,
     tenant_id: 4,
@@ -92,7 +133,6 @@ function refundRow(): Refund {
     payment_id: 173,
     amount: '220.10',
     currency_id: 1,
-    currency: { id: 1, code: 'EGP', symbol: 'ج.م' },
     status: RefundStatus.SUCCEEDED,
     status_label: 'refund::app.refund-status.succeeded',
     destination: RefundDestination.ORIGINAL_PAYMENT,
@@ -124,5 +164,6 @@ function refundRow(): Refund {
     ],
     created_at: '2026-08-01T10:03:58.000000Z',
     updated_at: '2026-08-02T08:12:40.000000Z',
+    ...overrides,
   };
 }

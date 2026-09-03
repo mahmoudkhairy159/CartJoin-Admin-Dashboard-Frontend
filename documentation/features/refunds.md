@@ -29,8 +29,10 @@ The admin ACL carries a single key: `refunds.show`.
   `$request->query()` wholesale.
 - **Nothing is sortable**: `listGlobal` applies `filter()` + `latest()` and
   never reads `sortBy`/`sortDirection`.
-- The repository eager-loads `currency:id,code,symbol`; `RefundResource`
-  embeds it via `whenLoaded('currency')`.
+- `RefundResource` never eager-loads or serializes a `currency` relation —
+  only `currency_id` (unlike `RefundCollection`'s sibling resources on other
+  admin surfaces). The UI resolves a display name client-side via
+  `CurrencyLookup` (the cached `/currencies/list-dropdown` projection).
 - `RefundCollection` already emitted the standard pagination shape
   (`last_page`/`from`/`to`) — no envelope normalization issue (unlike
   Payments, which needed one).
@@ -57,12 +59,13 @@ The admin ACL carries a single key: `refunds.show`.
 
 ```
 src/app/features/refunds/
+  refund-display.util.ts          # status/destination chip maps (feature root, like Payments)
   refunds.permissions.ts          # refunds.show only
   refunds.routes.ts (+spec)       # '' and ':id'
   models/refund-filters.model.ts  # int-enum status parser
   services/refunds-api.service.ts (+spec)
   services/refund-query.util.ts
-  pages/refund-list-view.ts       # columns, filters, chip maps
+  pages/refund-list-view.ts       # columns, filters
   pages/refund-list/…             # doubles as RELATED_LIST embed
   pages/refund-detail/…           # overview + items + timeline tabs
 ```

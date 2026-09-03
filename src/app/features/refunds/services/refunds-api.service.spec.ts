@@ -124,7 +124,6 @@ function refundRow(): Refund {
     payment_id: 173,
     amount: '220.10',
     currency_id: 1,
-    currency: { id: 1, code: 'EGP', symbol: 'ج.م' },
     status: RefundStatus.SUCCEEDED,
     status_label: 'refund::app.refund-status.succeeded',
     destination: RefundDestination.ORIGINAL_PAYMENT,

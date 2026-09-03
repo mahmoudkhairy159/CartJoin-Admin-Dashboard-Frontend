@@ -13,13 +13,6 @@
 import { RefundStatus } from '@domain/enums/refund-status';
 import { RefundDestination } from '@domain/enums/refund-destination';
 
-/** Embedded currency (list endpoint eager-loads it). */
-export interface RefundCurrencyRef {
-  id: number;
-  code: string | null;
-  symbol: string | null;
-}
-
 /** Polymorphic actor reference — id + morph alias only, no name. */
 export interface RefundActorRef {
   type: string | null;
@@ -49,8 +42,13 @@ export interface Refund {
   order_id: number;
   payment_id: number | null;
   amount: string;
+  /**
+   * `RefundResource` never eager-loads or serializes a `currency` relation —
+   * only this id. The frontend resolves a display name via `CurrencyLookup`
+   * (the cached `/currencies/list-dropdown` projection), not an embedded
+   * object.
+   */
   currency_id: number;
-  currency?: RefundCurrencyRef | null;
   status: RefundStatus;
   /** PHP label() output — a translation *key*, never rendered (CLAUDE.md). */
   status_label?: string | null;

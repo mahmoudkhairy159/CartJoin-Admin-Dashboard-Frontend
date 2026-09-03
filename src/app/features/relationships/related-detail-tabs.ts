@@ -313,7 +313,14 @@ function buildRelatedDetailTabs(type: EntityType, id: number): readonly RelatedL
         tab('products', 'categoryId'),
       ];
     case 'currency':
-      return [tab('countries', 'currencyId', { level: 'country' }), tab('orders', 'currencyId'), tab('payments', 'currencyId'), tab('refunds', 'currencyId')];
+      // RefundFilter has no currencyId() method (unlike Order/Payment), so a
+      // "Refunds" tab here is deliberately omitted rather than rendered
+      // unfiltered — see CLAUDE.md relationship-navigation rules.
+      return [
+        tab('countries', 'currencyId', { level: 'country' }),
+        tab('orders', 'currencyId'),
+        tab('payments', 'currencyId'),
+      ];
     case 'tenant-role':
       return [tab('tenant-admins', 'roleId')];
     case 'vendor-role':
