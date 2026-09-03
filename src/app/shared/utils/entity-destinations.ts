@@ -1,4 +1,6 @@
 import { PermissionKey } from '@core/authorization/permission-keys';
+import { PAYMENT_PERMISSIONS } from '@features/payments/payments.permissions';
+import { REFUND_PERMISSIONS } from '@features/refunds/refunds.permissions';
 import { ADMIN_PERMISSIONS } from '@features/admins/admins.permissions';
 import { ROLE_PERMISSIONS } from '@features/roles/roles.permissions';
 import { TENANT_PERMISSIONS } from '@features/tenants/tenants.permissions';
@@ -46,6 +48,8 @@ export const ENTITY_DESTINATIONS = {
   product: { path: ['/products'], permission: PRODUCT_PERMISSIONS.show },
   coupon: { path: ['/coupons'], permission: COUPON_PERMISSIONS.show },
   order: { path: ['/orders'], permission: ORDER_PERMISSIONS.show },
+  payment: { path: ['/payments'], permission: PAYMENT_PERMISSIONS.show },
+  refund: { path: ['/refunds'], permission: REFUND_PERMISSIONS.show },
   'flash-sale': { path: ['/flash-sales'], permission: FLASH_SALE_PERMISSIONS.show },
   banner: { path: ['/banners'], permission: BANNER_PERMISSIONS.show },
   tax: { path: ['/taxes'], permission: TAX_PERMISSIONS.show },

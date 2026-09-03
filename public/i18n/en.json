@@ -175,7 +175,8 @@
     "coupons": "Coupons",
     "commerce": "Commerce",
     "orders": "Orders",
-    "payments": "Payments"
+    "payments": "Payments",
+    "refunds": "Refunds"
   },
   "page": {
     "dashboard": {
@@ -4665,6 +4666,88 @@
     },
     "actions": {
       "backToList": "Back to payments"
+    }
+  },
+  "refunds": {
+    "title": "Refunds",
+    "emptyValue": "—",
+    "status": {
+      "pending": "Pending",
+      "manualPending": "Manual pending",
+      "succeeded": "Succeeded",
+      "failed": "Failed"
+    },
+    "destination": {
+      "originalPayment": "Original payment",
+      "wallet": "Wallet credit"
+    },
+    "columns": {
+      "orderNumber": "Order number",
+      "tenant": "Tenant",
+      "amount": "Refund amount",
+      "status": "Status",
+      "destination": "Destination",
+      "currency": "Currency",
+      "reason": "Reason",
+      "providerRef": "Provider reference",
+      "payment": "Payment",
+      "settledAt": "Settled",
+      "createdAt": "Created",
+      "updatedAt": "Updated"
+    },
+    "filters": {
+      "tenant": "Tenant",
+      "status": "Status"
+    },
+    "list": {
+      "title": "Refunds",
+      "loading": "Loading refunds…",
+      "allTenants": "All tenants",
+      "viewRefund": "View refund #{{id}}",
+      "error": {
+        "title": "Could not load refunds"
+      },
+      "empty": {
+        "title": "No refunds yet",
+        "description": "No refund has been recorded on any tenant yet."
+      },
+      "filteredEmpty": {
+        "title": "No matching refunds",
+        "description": "No refund matches the current filters.",
+        "action": "Clear filters"
+      }
+    },
+    "detail": {
+      "title": "Refund",
+      "loading": "Loading refund…",
+      "summary": "Refund summary",
+      "failureReason": "Failure reason",
+      "withdrawnAt": "Withdrawn",
+      "tabs": {
+        "items": "Refunded items",
+        "timeline": "Status history"
+      },
+      "items": {
+        "orderItem": "Order line",
+        "quantity": "Quantity",
+        "amount": "Amount",
+        "tax": "Tax",
+        "empty": "No lines recorded for this refund."
+      },
+      "timeline": {
+        "empty": "No status changes recorded for this refund.",
+        "systemActor": "System"
+      },
+      "notFound": {
+        "title": "Refund not found",
+        "description": "This refund does not exist, or it has been removed."
+      },
+      "error": {
+        "title": "Could not load this refund"
+      }
+    },
+    "actions": {
+      "backToList": "Back to refunds"
     }
   }
 }

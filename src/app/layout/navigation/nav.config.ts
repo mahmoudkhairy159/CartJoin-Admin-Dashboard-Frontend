@@ -22,6 +22,7 @@ import {
 } from '@features/geo/geo.permissions';
 import { ORDER_PERMISSIONS } from '@features/orders/orders.permissions';
 import { PAYMENT_PERMISSIONS } from '@features/payments/payments.permissions';
+import { REFUND_PERMISSIONS } from '@features/refunds/refunds.permissions';
 import { PLATFORM_SETTINGS_PERMISSIONS } from '@features/platform-settings/platform-settings.permissions';
 import { ROLE_PERMISSIONS } from '@features/roles/roles.permissions';
 import { TAX_PERMISSIONS } from '@features/taxes/taxes.permissions';
@@ -174,6 +175,12 @@ export const NAV_ITEMS: readonly NavItem[] = [
         icon: 'ri-bank-card-line',
         route: '/payments',
         permission: PAYMENT_PERMISSIONS.show,
+      },
+      {
+        label: 'nav.refunds',
+        icon: 'ri-arrow-go-back-line',
+        route: '/refunds',
+        permission: REFUND_PERMISSIONS.show,
       },
     ],
   },

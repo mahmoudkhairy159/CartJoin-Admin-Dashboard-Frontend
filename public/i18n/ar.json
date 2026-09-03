@@ -175,7 +175,8 @@
     "coupons": "الكوبونات",
     "commerce": "المبيعات",
     "orders": "الطلبات",
-    "payments": "المدفوعات"
+    "payments": "المدفوعات",
+    "refunds": "المرتجعات"
   },
   "page": {
     "dashboard": {
@@ -4665,6 +4666,88 @@
     },
     "actions": {
       "backToList": "العودة إلى المدفوعات"
+    }
+  },
+  "refunds": {
+    "title": "المرتجعات",
+    "emptyValue": "—",
+    "status": {
+      "pending": "قيد المعالجة",
+      "manualPending": "بانتظار التأكيد اليدوي",
+      "succeeded": "ناجح",
+      "failed": "فاشل"
+    },
+    "destination": {
+      "originalPayment": "وسيلة الدفع الأصلية",
+      "wallet": "رصيد المحفظة"
+    },
+    "columns": {
+      "orderNumber": "رقم الطلب",
+      "tenant": "المستأجر",
+      "amount": "مبلغ الاسترداد",
+      "status": "الحالة",
+      "destination": "الوجهة",
+      "currency": "العملة",
+      "reason": "السبب",
+      "providerRef": "مرجع المزود",
+      "payment": "الدفع",
+      "settledAt": "تاريخ التسوية",
+      "createdAt": "تاريخ الإنشاء",
+      "updatedAt": "آخر تحديث"
+    },
+    "filters": {
+      "tenant": "المستأجر",
+      "status": "الحالة"
+    },
+    "list": {
+      "title": "المرتجعات",
+      "loading": "جارٍ تحميل المرتجعات…",
+      "allTenants": "كل المستأجرين",
+      "viewRefund": "عرض المرتجع #{{id}}",
+      "error": {
+        "title": "تعذر تحميل المرتجعات"
+      },
+      "empty": {
+        "title": "لا توجد مرتجعات",
+        "description": "لم يتم تسجيل أي مرتجع لدى أي مستأجر بعد."
+      },
+      "filteredEmpty": {
+        "title": "لا توجد مرتجعات مطابقة",
+        "description": "لا يوجد مرتجع يطابق عوامل التصفية الحالية.",
+        "action": "مسح الفلاتر"
+      }
+    },
+    "detail": {
+      "title": "المرتجع",
+      "loading": "جارٍ تحميل المرتجع…",
+      "summary": "ملخص المرتجع",
+      "failureReason": "سبب الفشل",
+      "withdrawnAt": "تاريخ السحب",
+      "tabs": {
+        "items": "الأصناف المرتجعة",
+        "timeline": "سجل الحالات"
+      },
+      "items": {
+        "orderItem": "سجل الطلب",
+        "quantity": "الكمية",
+        "amount": "المبلغ",
+        "tax": "الضريبة",
+        "empty": "لا توجد سجلات لهذا المرتجع."
+      },
+      "timeline": {
+        "empty": "لا توجد تغييرات حالة لهذا المرتجع.",
+        "systemActor": "النظام"
+      },
+      "notFound": {
+        "title": "المرتجع غير موجود",
+        "description": "هذا المرتجع غير موجود أو تم حذفه."
+      },
+      "error": {
+        "title": "تعذر تحميل هذا المرتجع"
+      }
+    },
+    "actions": {
+      "backToList": "العودة إلى المرتجعات"
     }
   }
 }
