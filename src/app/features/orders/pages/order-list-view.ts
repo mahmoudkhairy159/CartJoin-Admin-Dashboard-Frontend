@@ -8,7 +8,6 @@ import { EntitySelectSource } from '@shared/components/entity-select/entity-sele
 import { FilterDefinition } from '@shared/components/filter-bar/filter-bar.component';
 import { StatusChipVariant } from '@shared/components/status-chip/status-chip.component';
 import { formatBackendUtcDateTime } from '@shared/pipes/local-date-time.pipe';
-import { CurrencyLookup } from '@shared/utils/currency-lookup';
 import { TenantLookup } from '@shared/utils/tenant-lookup';
 
 /**
@@ -109,7 +108,6 @@ export function orderColumns(
   i18n: I18nService,
   locale: string,
   tenantLookup: TenantLookup,
-  currencyLookup: CurrencyLookup,
 ): readonly DataTableColumn<Order>[] {
   const dash = i18n.instant('orders.emptyValue');
 
@@ -145,13 +143,12 @@ export function orderColumns(
     },
     { key: 'grand_total', header: i18n.instant('orders.columns.grandTotal'), align: 'end' },
     {
-      // The list is cross-tenant, so a bare total is ambiguous; the resource
-      // emits only `currency_id`, resolved through the cached dropdown.
+      // The API embeds the translated name; unlike the paginated dropdown
+      // lookup, that remains correct for every currency id in the result set.
       reference: (row) => ({ type: 'currency' as const, id: row.currency_id }),
       key: 'currency',
       header: i18n.instant('orders.columns.currency'),
-      cell: (row) =>
-        currencyLookup.nameFor(row.currency_id) ?? (row.currency_id ? `#${row.currency_id}` : dash),
+      cell: (row) => row.currency?.name?.trim() || (row.currency_id ? `#${row.currency_id}` : dash),
     },
     {
       key: 'placed_at',
@@ -159,7 +156,12 @@ export function orderColumns(
       cell: (row) =>
         row.placed_at ? formatBackendUtcDateTime(row.placed_at, locale, 'medium', dash) : dash,
     },
-    { key: 'actions', header: i18n.instant('table.columns.actions'), align: 'end' },
+    {
+      key: 'actions',
+      header: i18n.instant('table.columns.actions'),
+      align: 'end',
+      stickyEnd: true,
+    },
   ];
 }
 

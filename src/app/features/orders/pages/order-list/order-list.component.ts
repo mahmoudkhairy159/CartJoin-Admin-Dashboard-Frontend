@@ -33,7 +33,6 @@ import {
 import { LoadingBlockComponent } from '@shared/components/loading-block/loading-block.component';
 import { StatusChipComponent } from '@shared/components/status-chip/status-chip.component';
 import { ListPageController } from '@shared/utils/list-page';
-import { CurrencyLookup } from '@shared/utils/currency-lookup';
 import { RELATED_LIST_SCOPE } from '@shared/utils/related-list';
 import { TenantLookup } from '@shared/utils/tenant-lookup';
 import { ORDER_PERMISSIONS } from '../../orders.permissions';
@@ -98,7 +97,7 @@ export class OrderListComponent implements OnInit {
   private readonly vendorsApi = inject(VendorsApiService);
   private readonly currenciesApi = inject(CurrenciesApiService);
   readonly tenantLookup = inject(TenantLookup);
-  readonly currencyLookup = inject(CurrencyLookup);
+
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
   private readonly destroyRef = inject(DestroyRef);
@@ -144,7 +143,7 @@ export class OrderListComponent implements OnInit {
   readonly paymentStatusLabels = translatedComputed(() => orderPaymentStatusLabels(this.i18n));
   readonly shippingStatusLabels = translatedComputed(() => orderShippingStatusLabels(this.i18n));
   readonly columns = translatedComputed(() =>
-    orderColumns(this.i18n, this.locale, this.tenantLookup, this.currencyLookup),
+    orderColumns(this.i18n, this.locale, this.tenantLookup),
   );
 
   /**
@@ -170,7 +169,9 @@ export class OrderListComponent implements OnInit {
   }
 
   customerName(row: Order): string {
-    return row.user?.name ?? (row.user_id ? `#${row.user_id}` : this.i18n.instant('orders.emptyValue'));
+    return (
+      row.user?.name ?? (row.user_id ? `#${row.user_id}` : this.i18n.instant('orders.emptyValue'))
+    );
   }
 
   itemCount(row: Order): number | string {

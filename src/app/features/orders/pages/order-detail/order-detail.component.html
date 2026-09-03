@@ -55,6 +55,94 @@
   }
 
   @if (record(); as current) {
+    <ng-template #itemsContent>
+      @if (items().length > 0) {
+        <div class="tagus-mat-table order-detail__table-wrap">
+          <table
+            class="order-detail__table"
+            [attr.aria-label]="'orders.detail.tabs.items' | translate"
+          >
+            <thead>
+              <tr>
+                <th scope="col">{{ 'orders.items.columns.product' | translate }}</th>
+                <th scope="col">{{ 'orders.items.columns.sku' | translate }}</th>
+                <th scope="col" class="order-detail__cell--end">
+                  {{ 'orders.items.columns.unitPrice' | translate }}
+                </th>
+                <th scope="col" class="order-detail__cell--end">
+                  {{ 'orders.items.columns.unitDiscount' | translate }}
+                </th>
+                <th scope="col" class="order-detail__cell--end">
+                  {{ 'orders.items.columns.tax' | translate }}
+                </th>
+                <th scope="col" class="order-detail__cell--end">
+                  {{ 'orders.items.columns.quantity' | translate }}
+                </th>
+                <th scope="col" class="order-detail__cell--end">
+                  {{ 'orders.items.columns.lineTotal' | translate }}
+                </th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (item of items(); track item.id) {
+                <tr>
+                  <td>
+                    <app-entity-link type="product" [id]="item.product_id">
+                      <bdi dir="auto">{{ item.product_name ?? emptyValue() }}</bdi>
+                    </app-entity-link>
+                    @if (item.variant_name) {
+                      <span class="order-detail__variant" dir="auto">{{ item.variant_name }}</span>
+                    }
+                  </td>
+                  <td>
+                    <bdi dir="ltr">{{ item.sku ?? emptyValue() }}</bdi>
+                  </td>
+                  <td class="order-detail__cell--end">
+                    <bdi dir="ltr">{{ item.unit_price }}</bdi>
+                  </td>
+                  <td class="order-detail__cell--end">
+                    <bdi dir="ltr">{{ item.unit_discount }}</bdi>
+                  </td>
+                  <td class="order-detail__cell--end">
+                    <bdi dir="ltr">{{ item.tax_amount }}</bdi>
+                  </td>
+                  <td class="order-detail__cell--end">
+                    <bdi dir="ltr">{{ item.quantity }}</bdi>
+                  </td>
+                  <td class="order-detail__cell--end">
+                    <bdi dir="ltr">{{ item.line_total }}</bdi>
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      } @else {
+        <p class="order-detail__empty">{{ 'orders.items.empty' | translate }}</p>
+      }
+    </ng-template>
+
+    <ng-template #addressesContent>
+      @if (addresses().length > 0) {
+        <div class="order-detail__addresses">
+          @for (address of addresses(); track address.id) {
+            <article class="order-detail__address">
+              <h6>{{ addressLabel(address) }}</h6>
+              <p class="order-detail__address-name" dir="auto">{{ addressName(address) }}</p>
+              @if (address.phone) {
+                <p dir="ltr">{{ address.phone }}</p>
+              }
+              @for (line of addressLines(address); track $index) {
+                <p dir="auto">{{ line }}</p>
+              }
+            </article>
+          }
+        </div>
+      } @else {
+        <p class="order-detail__empty">{{ 'orders.detail.addresses.empty' | translate }}</p>
+      }
+    </ng-template>
+
     <app-detail-tabs [tabs]="tabs()" [relatedTabs]="relatedTabs()" testId="order-detail-tabs">
       <!-- ------------------------------------------------------------ -->
       <ng-template appDetailTabContent="overview">
@@ -67,14 +155,18 @@
                     <i class="ri-hashtag" aria-hidden="true"></i>
                     {{ 'table.columns.id' | translate }}
                   </dt>
-                  <dd><bdi dir="ltr">{{ current.id }}</bdi></dd>
+                  <dd>
+                    <bdi dir="ltr">{{ current.id }}</bdi>
+                  </dd>
                 </div>
                 <div class="entity-detail__fact">
                   <dt>
                     <i class="ri-file-list-3-line" aria-hidden="true"></i>
                     {{ 'orders.columns.orderNumber' | translate }}
                   </dt>
-                  <dd><bdi dir="ltr">{{ current.order_number }}</bdi></dd>
+                  <dd>
+                    <bdi dir="ltr">{{ current.order_number }}</bdi>
+                  </dd>
                 </div>
                 <div class="entity-detail__fact">
                   <dt>
@@ -103,14 +195,18 @@
                     <i class="ri-mail-line" aria-hidden="true"></i>
                     {{ 'orders.detail.customerEmail' | translate }}
                   </dt>
-                  <dd><bdi dir="ltr">{{ current.user?.email ?? emptyValue() }}</bdi></dd>
+                  <dd>
+                    <bdi dir="ltr">{{ current.user?.email ?? emptyValue() }}</bdi>
+                  </dd>
                 </div>
                 <div class="entity-detail__fact">
                   <dt>
                     <i class="ri-phone-line" aria-hidden="true"></i>
                     {{ 'orders.detail.customerPhone' | translate }}
                   </dt>
-                  <dd><bdi dir="ltr">{{ current.user?.phone ?? emptyValue() }}</bdi></dd>
+                  <dd>
+                    <bdi dir="ltr">{{ current.user?.phone ?? emptyValue() }}</bdi>
+                  </dd>
                 </div>
                 <div class="entity-detail__fact">
                   <dt>
@@ -128,7 +224,9 @@
                     <i class="ri-shopping-bag-line" aria-hidden="true"></i>
                     {{ 'orders.detail.units' | translate }}
                   </dt>
-                  <dd><bdi dir="ltr">{{ unitCount() ?? emptyValue() }}</bdi></dd>
+                  <dd>
+                    <bdi dir="ltr">{{ unitCount() ?? emptyValue() }}</bdi>
+                  </dd>
                 </div>
                 <div class="entity-detail__fact">
                   <dt>
@@ -146,17 +244,45 @@
                     <i class="ri-calendar-line" aria-hidden="true"></i>
                     {{ 'orders.columns.createdAt' | translate }}
                   </dt>
-                  <dd><bdi dir="ltr">{{ current.created_at | localDateTime }}</bdi></dd>
+                  <dd>
+                    <bdi dir="ltr">{{ current.created_at | localDateTime }}</bdi>
+                  </dd>
                 </div>
                 <div class="entity-detail__fact">
                   <dt>
                     <i class="ri-refresh-line" aria-hidden="true"></i>
                     {{ 'orders.columns.updatedAt' | translate }}
                   </dt>
-                  <dd><bdi dir="ltr">{{ current.updated_at | localDateTime }}</bdi></dd>
+                  <dd>
+                    <bdi dir="ltr">{{ current.updated_at | localDateTime }}</bdi>
+                  </dd>
                 </div>
               </dl>
             </app-entity-card>
+
+            <mat-accordion class="order-detail__overview-sections" multi>
+              <mat-expansion-panel expanded data-testid="order-overview-items">
+                <mat-expansion-panel-header>
+                  <mat-panel-title>
+                    <i class="ri-shopping-bag-line" aria-hidden="true"></i>
+                    {{ 'orders.detail.tabs.items' | translate }}
+                    <span class="order-detail__section-count">{{ items().length }}</span>
+                  </mat-panel-title>
+                </mat-expansion-panel-header>
+                <ng-container [ngTemplateOutlet]="itemsContent" />
+              </mat-expansion-panel>
+
+              <mat-expansion-panel expanded data-testid="order-overview-addresses">
+                <mat-expansion-panel-header>
+                  <mat-panel-title>
+                    <i class="ri-map-pin-line" aria-hidden="true"></i>
+                    {{ 'orders.detail.tabs.addresses' | translate }}
+                    <span class="order-detail__section-count">{{ addresses().length }}</span>
+                  </mat-panel-title>
+                </mat-expansion-panel-header>
+                <ng-container [ngTemplateOutlet]="addressesContent" />
+              </mat-expansion-panel>
+            </mat-accordion>
 
             <!--
               Money is DECIMAL(…,2) and arrives as a string; every amount below
@@ -166,11 +292,15 @@
               <dl class="order-detail__totals">
                 <div>
                   <dt>{{ 'orders.detail.amounts.subtotal' | translate }}</dt>
-                  <dd><bdi dir="ltr">{{ current.subtotal }}</bdi></dd>
+                  <dd>
+                    <bdi dir="ltr">{{ current.subtotal }}</bdi>
+                  </dd>
                 </div>
                 <div>
                   <dt>{{ 'orders.detail.amounts.discountTotal' | translate }}</dt>
-                  <dd><bdi dir="ltr">{{ current.discount_total }}</bdi></dd>
+                  <dd>
+                    <bdi dir="ltr">{{ current.discount_total }}</bdi>
+                  </dd>
                 </div>
                 <div>
                   <dt>{{ 'orders.detail.amounts.couponDiscount' | translate }}</dt>
@@ -185,15 +315,21 @@
                 </div>
                 <div>
                   <dt>{{ 'orders.detail.amounts.taxTotal' | translate }}</dt>
-                  <dd><bdi dir="ltr">{{ current.tax_total }}</bdi></dd>
+                  <dd>
+                    <bdi dir="ltr">{{ current.tax_total }}</bdi>
+                  </dd>
                 </div>
                 <div>
                   <dt>{{ 'orders.detail.amounts.shippingTotal' | translate }}</dt>
-                  <dd><bdi dir="ltr">{{ current.shipping_total }}</bdi></dd>
+                  <dd>
+                    <bdi dir="ltr">{{ current.shipping_total }}</bdi>
+                  </dd>
                 </div>
                 <div class="order-detail__totals-row--strong">
                   <dt>{{ 'orders.detail.amounts.grandTotal' | translate }}</dt>
-                  <dd><bdi dir="ltr">{{ current.grand_total }}</bdi></dd>
+                  <dd>
+                    <bdi dir="ltr">{{ current.grand_total }}</bdi>
+                  </dd>
                 </div>
               </dl>
             </app-entity-card>
@@ -203,19 +339,27 @@
               <dl class="order-detail__totals">
                 <div class="order-detail__totals-row--strong">
                   <dt>{{ 'orders.detail.amounts.payableTotal' | translate }}</dt>
-                  <dd><bdi dir="ltr">{{ current.payable_total }}</bdi></dd>
+                  <dd>
+                    <bdi dir="ltr">{{ current.payable_total }}</bdi>
+                  </dd>
                 </div>
                 <div>
                   <dt>{{ 'orders.detail.amounts.giftCardTotal' | translate }}</dt>
-                  <dd><bdi dir="ltr">{{ current.gift_card_total }}</bdi></dd>
+                  <dd>
+                    <bdi dir="ltr">{{ current.gift_card_total }}</bdi>
+                  </dd>
                 </div>
                 <div>
                   <dt>{{ 'orders.detail.amounts.walletTotal' | translate }}</dt>
-                  <dd><bdi dir="ltr">{{ current.wallet_total }}</bdi></dd>
+                  <dd>
+                    <bdi dir="ltr">{{ current.wallet_total }}</bdi>
+                  </dd>
                 </div>
                 <div>
                   <dt>{{ 'orders.detail.amounts.externalPaymentDue' | translate }}</dt>
-                  <dd><bdi dir="ltr">{{ current.external_payment_due }}</bdi></dd>
+                  <dd>
+                    <bdi dir="ltr">{{ current.external_payment_due }}</bdi>
+                  </dd>
                 </div>
               </dl>
             </app-entity-card>
@@ -226,84 +370,14 @@
       <!-- ------------------------------------------------------------ -->
       <ng-template appDetailTabContent="items">
         <div class="app-detail-tabs__panel">
-          @if (items().length > 0) {
-            <div class="tagus-mat-table order-detail__table-wrap">
-              <table class="order-detail__table" [attr.aria-label]="'orders.detail.tabs.items' | translate">
-                <thead>
-                  <tr>
-                    <th scope="col">{{ 'orders.items.columns.product' | translate }}</th>
-                    <th scope="col">{{ 'orders.items.columns.sku' | translate }}</th>
-                    <th scope="col" class="order-detail__cell--end">
-                      {{ 'orders.items.columns.unitPrice' | translate }}
-                    </th>
-                    <th scope="col" class="order-detail__cell--end">
-                      {{ 'orders.items.columns.unitDiscount' | translate }}
-                    </th>
-                    <th scope="col" class="order-detail__cell--end">
-                      {{ 'orders.items.columns.tax' | translate }}
-                    </th>
-                    <th scope="col" class="order-detail__cell--end">
-                      {{ 'orders.items.columns.quantity' | translate }}
-                    </th>
-                    <th scope="col" class="order-detail__cell--end">
-                      {{ 'orders.items.columns.lineTotal' | translate }}
-                    </th>
-                  </tr>
-                </thead>
-                <tbody>
-                  @for (item of items(); track item.id) {
-                    <tr>
-                      <td>
-                        <!--
-                          product_id is a soft reference with no FK: the snapshot
-                          outlives the product, so the stored name is the label
-                          and the link is only offered when an id survives.
-                        -->
-                        <app-entity-link type="product" [id]="item.product_id">
-                          <bdi dir="auto">{{ item.product_name ?? emptyValue() }}</bdi>
-                        </app-entity-link>
-                        @if (item.variant_name) {
-                          <span class="order-detail__variant" dir="auto">{{ item.variant_name }}</span>
-                        }
-                      </td>
-                      <td><bdi dir="ltr">{{ item.sku ?? emptyValue() }}</bdi></td>
-                      <td class="order-detail__cell--end"><bdi dir="ltr">{{ item.unit_price }}</bdi></td>
-                      <td class="order-detail__cell--end"><bdi dir="ltr">{{ item.unit_discount }}</bdi></td>
-                      <td class="order-detail__cell--end"><bdi dir="ltr">{{ item.tax_amount }}</bdi></td>
-                      <td class="order-detail__cell--end"><bdi dir="ltr">{{ item.quantity }}</bdi></td>
-                      <td class="order-detail__cell--end"><bdi dir="ltr">{{ item.line_total }}</bdi></td>
-                    </tr>
-                  }
-                </tbody>
-              </table>
-            </div>
-          } @else {
-            <p class="order-detail__empty">{{ 'orders.items.empty' | translate }}</p>
-          }
+          <ng-container [ngTemplateOutlet]="itemsContent" />
         </div>
       </ng-template>
 
       <!-- ------------------------------------------------------------ -->
       <ng-template appDetailTabContent="addresses">
         <div class="app-detail-tabs__panel">
-          @if (addresses().length > 0) {
-            <div class="order-detail__addresses">
-              @for (address of addresses(); track address.id) {
-                <article class="order-detail__address">
-                  <h6>{{ addressLabel(address) }}</h6>
-                  <p class="order-detail__address-name" dir="auto">{{ addressName(address) }}</p>
-                  @if (address.phone) {
-                    <p dir="ltr">{{ address.phone }}</p>
-                  }
-                  @for (line of addressLines(address); track $index) {
-                    <p dir="auto">{{ line }}</p>
-                  }
-                </article>
-              }
-            </div>
-          } @else {
-            <p class="order-detail__empty">{{ 'orders.detail.addresses.empty' | translate }}</p>
-          }
+          <ng-container [ngTemplateOutlet]="addressesContent" />
         </div>
       </ng-template>
 
@@ -327,10 +401,14 @@
                   <p class="order-detail__timeline-actor">
                     @if (actorType(entry.changed_by_type); as actorType) {
                       <app-entity-link [type]="actorType" [id]="entry.changed_by_id">
-                        <bdi dir="auto">{{ actorLabel(entry.changed_by_type, entry.changed_by_id) }}</bdi>
+                        <bdi dir="auto">{{
+                          actorLabel(entry.changed_by_type, entry.changed_by_id)
+                        }}</bdi>
                       </app-entity-link>
                     } @else {
-                      <bdi dir="auto">{{ actorLabel(entry.changed_by_type, entry.changed_by_id) }}</bdi>
+                      <bdi dir="auto">{{
+                        actorLabel(entry.changed_by_type, entry.changed_by_id)
+                      }}</bdi>
                     }
                   </p>
                   @if (entry.comment) {
@@ -368,10 +446,14 @@
                   <p class="order-detail__note-actor">
                     @if (actorType(note.created_by_type); as actorType) {
                       <app-entity-link [type]="actorType" [id]="note.created_by_id">
-                        <bdi dir="auto">{{ actorLabel(note.created_by_type, note.created_by_id) }}</bdi>
+                        <bdi dir="auto">{{
+                          actorLabel(note.created_by_type, note.created_by_id)
+                        }}</bdi>
                       </app-entity-link>
                     } @else {
-                      <bdi dir="auto">{{ actorLabel(note.created_by_type, note.created_by_id) }}</bdi>
+                      <bdi dir="auto">{{
+                        actorLabel(note.created_by_type, note.created_by_id)
+                      }}</bdi>
                     }
                   </p>
                   <p class="order-detail__note-body" dir="auto">{{ note.body }}</p>

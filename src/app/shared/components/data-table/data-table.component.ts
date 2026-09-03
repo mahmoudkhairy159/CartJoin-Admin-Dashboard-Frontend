@@ -26,6 +26,8 @@ export interface DataTableColumn<T extends object> {
   cell?: (row: T) => string | number | null | undefined;
   /** Right-align the column; numerics scan better against a shared edge. */
   align?: 'start' | 'end';
+  /** Keep a utility/action column visible while wide tables scroll. */
+  stickyEnd?: boolean;
 }
 
 export interface DataTablePageEvent {
@@ -104,7 +106,7 @@ export class DataTableActionsDirective {}
           (matSortChange)="onSort($event)"
         >
           @for (column of columns(); track column.key) {
-            <ng-container [matColumnDef]="column.key">
+            <ng-container [matColumnDef]="column.key" [stickyEnd]="column.stickyEnd === true">
               <!--
                 Always a sort header, disabled for non-sortable columns: the
                 header cells render in the table's row outlet, whose views do
@@ -119,6 +121,7 @@ export class DataTableActionsDirective {}
                 scope="col"
                 [disabled]="!isSortable(column)"
                 [class.app-datatable__cell--end]="column.align === 'end'"
+                [class.app-datatable__cell--sticky-end]="column.stickyEnd === true"
               >
                 {{ column.header }}
               </th>
@@ -126,6 +129,7 @@ export class DataTableActionsDirective {}
                 mat-cell
                 *matCellDef="let row"
                 [class.app-datatable__cell--end]="column.align === 'end'"
+                [class.app-datatable__cell--sticky-end]="column.stickyEnd === true"
               >
                 @if (column.reference?.(row); as reference) {
                   <app-entity-link [type]="reference.type" [id]="reference.id">
@@ -204,6 +208,13 @@ export class DataTableActionsDirective {}
     </ng-template>
   `,
   styles: `
+    :host {
+      display: block;
+      width: 100%;
+      max-width: 100%;
+      min-width: 0;
+    }
+
     /*
      * Horizontal scroll container at EVERY width. Tagus only scoped this to
      * its media queries (<1400px); on wide viewports a nowrap table with many
@@ -211,8 +222,28 @@ export class DataTableActionsDirective {}
      * widths preserves Tagus's in-card scrolling behavior everywhere.
      */
     .tagus-mat-table {
+      width: 100%;
+      max-width: 100%;
       overflow-x: auto;
       -webkit-overflow-scrolling: touch;
+    }
+
+    th.app-datatable__cell--sticky-end {
+      background-color: #f7faff;
+      box-shadow: -8px 0 14px -14px rgba(18, 25, 38, 0.55);
+    }
+
+    td.app-datatable__cell--sticky-end {
+      background-color: var(--whiteColor);
+      box-shadow: -8px 0 14px -14px rgba(18, 25, 38, 0.55);
+    }
+
+    :host-context(.dark-theme) th.app-datatable__cell--sticky-end {
+      background-color: #1d2024;
+    }
+
+    :host-context(.dark-theme) td.app-datatable__cell--sticky-end {
+      background-color: #14171c;
     }
 
     table[mat-table] {

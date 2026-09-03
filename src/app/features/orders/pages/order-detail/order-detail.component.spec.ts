@@ -134,12 +134,29 @@ describe('OrderDetailComponent', () => {
     expect(fixture.componentInstance.addressName(shipping!)).toBe('Sara N.');
   });
 
-  it('resolves the currency name from the cached lookup, with an id fallback', async () => {
+  it('renders the embedded currency name, with an id fallback', async () => {
     await configure(vi.fn(() => of(orderDetail())));
-    expect(fixture.componentInstance.currencyName(orderDetail())).toBe('US Dollar');
-    expect(fixture.componentInstance.currencyName({ ...orderDetail(), currency_id: 77 })).toBe(
-      '#77',
-    );
+    expect(fixture.componentInstance.currencyName(orderDetail())).toBe('Egyptian Pound');
+    expect(
+      fixture.componentInstance.currencyName({ ...orderDetail(), currency_id: 77, currency: null }),
+    ).toBe('#77');
+  });
+
+  it('shows items and addresses expanded in overview while retaining their tabs', async () => {
+    await configure(vi.fn(() => of(orderDetail())));
+    const host = fixture.nativeElement as HTMLElement;
+    const itemsPanel = host.querySelector('[data-testid="order-overview-items"]');
+    const addressesPanel = host.querySelector('[data-testid="order-overview-addresses"]');
+
+    expect(itemsPanel?.classList).toContain('mat-expanded');
+    expect(addressesPanel?.classList).toContain('mat-expanded');
+    expect(fixture.componentInstance.tabs().map((tab) => tab.id)).toEqual([
+      'overview',
+      'items',
+      'addresses',
+      'timeline',
+      'notes',
+    ]);
   });
 
   /** Read-only surface: the header carries navigation only. */
@@ -187,6 +204,7 @@ function orderDetail(): Order {
     wallet_total: '30.00',
     external_payment_due: '360.20',
     currency_id: 1,
+    currency: { id: 1, name: 'Egyptian Pound', code: 'EGP', symbol: 'E£' },
     placed_at: '2026-08-01T10:04:11.000000Z',
     created_at: '2026-08-01T10:03:58.000000Z',
     updated_at: '2026-08-02T08:12:40.000000Z',

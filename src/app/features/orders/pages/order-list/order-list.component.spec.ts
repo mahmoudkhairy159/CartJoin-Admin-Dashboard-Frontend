@@ -86,6 +86,15 @@ describe('OrderListComponent', () => {
     expect((fixture.nativeElement as HTMLElement).textContent).toContain('Acme');
   });
 
+  it('renders the embedded currency name and keeps the actions column pinned', () => {
+    const host = fixture.nativeElement as HTMLElement;
+    expect(host.textContent).toContain('Egyptian Pound');
+    expect(fixture.componentInstance.columns().at(-1)).toMatchObject({
+      key: 'actions',
+      stickyEnd: true,
+    });
+  });
+
   it('falls back to the raw tenant id when the lookup misses', () => {
     expect(fixture.componentInstance.tenantName({ tenant_id: 999 } as Order)).toBe('#999');
   });
@@ -168,6 +177,7 @@ function orderRow(): Order {
     wallet_total: '30.00',
     external_payment_due: '360.20',
     currency_id: 1,
+    currency: { id: 1, name: 'Egyptian Pound', code: 'EGP', symbol: 'E£' },
     placed_at: '2026-08-01T10:04:11.000000Z',
     created_at: '2026-08-01T10:03:58.000000Z',
     updated_at: '2026-08-02T08:12:40.000000Z',

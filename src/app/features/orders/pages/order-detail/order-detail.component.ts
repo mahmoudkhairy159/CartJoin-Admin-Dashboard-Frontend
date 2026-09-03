@@ -1,3 +1,4 @@
+import { NgTemplateOutlet } from '@angular/common';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -8,6 +9,7 @@ import {
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router } from '@angular/router';
+import { MatExpansionModule } from '@angular/material/expansion';
 import { TranslatePipe } from '@ngx-translate/core';
 import { EMPTY, Subject, catchError, of, startWith, switchMap, tap } from 'rxjs';
 
@@ -34,7 +36,7 @@ import { EntityCardComponent } from '@shared/components/entity-card/entity-card.
 import { EntityLinkComponent } from '@shared/components/entity-link/entity-link.component';
 import { StatusChipComponent } from '@shared/components/status-chip/status-chip.component';
 import { LocalDateTimePipe } from '@shared/pipes/local-date-time.pipe';
-import { CurrencyLookup } from '@shared/utils/currency-lookup';
+
 import { EntityType } from '@shared/utils/entity-destinations';
 import { PageStatus } from '@shared/utils/page-status';
 import { numericRouteId } from '@shared/utils/route-params';
@@ -67,7 +69,9 @@ import {
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    NgTemplateOutlet,
     TranslatePipe,
+    MatExpansionModule,
     ActionButtonComponent,
     DetailHeaderComponent,
     DetailPageComponent,
@@ -87,7 +91,7 @@ export class OrderDetailComponent {
   private readonly router = inject(Router);
   private readonly i18n = inject(I18nService);
   readonly tenantLookup = inject(TenantLookup);
-  readonly currencyLookup = inject(CurrencyLookup);
+
   private readonly reloadRequest = new Subject<void>();
 
   readonly permissions = ORDER_PERMISSIONS;
@@ -240,10 +244,9 @@ export class OrderDetailComponent {
     return id ? `${name} #${id}` : name;
   }
 
-  /** `currency_id` is the only currency signal the resource emits. */
   currencyName(record: Order): string {
     return (
-      this.currencyLookup.nameFor(record.currency_id) ??
+      record.currency?.name?.trim() ||
       (record.currency_id ? `#${record.currency_id}` : this.emptyValue())
     );
   }

@@ -99,12 +99,21 @@ export interface OrderUserSummary {
   phone: string | null;
 }
 
+/** Currency projection embedded by the admin order resource. */
+export interface OrderCurrencySummary {
+  id: number;
+  name: string | null;
+  code: string;
+  symbol: string;
+}
+
 /**
  * One row shape for list **and** detail — `OrderResource` is used by both.
  * Which relations are populated differs:
  *
  * | relation         | index | show |
  * |------------------|-------|------|
+ * | `currency`       | ✅    | ✅   |
  * | `user`           | ✅    | ✅   |
  * | `items`          | ✅    | ✅   |
  * | `status_history` | ✅    | ✅   |
@@ -147,6 +156,7 @@ export interface Order {
   external_payment_due: string;
 
   currency_id: number | null;
+  currency?: OrderCurrencySummary | null;
   placed_at: string | null;
 
   user?: OrderUserSummary | null;

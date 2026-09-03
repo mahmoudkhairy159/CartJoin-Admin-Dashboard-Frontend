@@ -58,6 +58,21 @@ describe('DataTableComponent', () => {
     expect(cell.classList).toContain('app-datatable__cell--end');
   });
 
+  it('pins columns declared with stickyEnd inside the horizontal scroll container', () => {
+    fixture.componentRef.setInput(
+      'columns',
+      columns.map((column) => (column.key === 'email' ? { ...column, stickyEnd: true } : column)),
+    );
+    fixture.detectChanges();
+
+    const header = fixture.nativeElement.querySelector('th.mat-column-email');
+    const cell = fixture.nativeElement.querySelector('td.mat-column-email');
+    expect(header.classList).toContain('app-datatable__cell--sticky-end');
+    expect(cell.classList).toContain('app-datatable__cell--sticky-end');
+    expect(header.classList).toContain('mat-mdc-table-sticky');
+    expect(header.style.right).toBe('0px');
+  });
+
   it('names the table for screen readers and scopes its header cells', () => {
     fixture.componentRef.setInput('tableLabel', 'Administrators');
     fixture.detectChanges();
@@ -93,9 +108,8 @@ describe('DataTableComponent', () => {
     const events: { page: number; per_page: number }[] = [];
     fixture.componentInstance.pageChange.subscribe((event) => events.push(event));
 
-    const paginator = fixture.debugElement.query(
-      By.directive(PaginatorComponent),
-    ).componentInstance as PaginatorComponent<Row>;
+    const paginator = fixture.debugElement.query(By.directive(PaginatorComponent))
+      .componentInstance as PaginatorComponent<Row>;
     paginator.onPage({ pageIndex: 1, pageSize: 25, length: 50 });
 
     expect(events).toEqual([{ page: 2, per_page: 25 }]);
@@ -150,11 +164,17 @@ describe('DataTableComponent', () => {
       'button',
     );
     expect(
-      nameHeader?.querySelector('.mat-sort-header-container')?.querySelector('.mat-sort-header-arrow'),
+      nameHeader
+        ?.querySelector('.mat-sort-header-container')
+        ?.querySelector('.mat-sort-header-arrow'),
     ).not.toBeNull();
-    expect(emailHeader?.querySelector('.mat-sort-header-container')?.getAttribute('role')).toBeNull();
     expect(
-      emailHeader?.querySelector('.mat-sort-header-container')?.querySelector('.mat-sort-header-arrow'),
+      emailHeader?.querySelector('.mat-sort-header-container')?.getAttribute('role'),
+    ).toBeNull();
+    expect(
+      emailHeader
+        ?.querySelector('.mat-sort-header-container')
+        ?.querySelector('.mat-sort-header-arrow'),
     ).toBeNull();
   });
 
