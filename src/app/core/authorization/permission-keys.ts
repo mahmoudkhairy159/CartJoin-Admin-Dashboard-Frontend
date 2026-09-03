@@ -3,7 +3,7 @@
 // Source: Laravel backend (Modules/**). Regenerate with:
 //   node scripts/generate-backend-types.mjs
 // ---------------------------------------------------------------------------
-// 225 permission keys from 43 module acl.php files.
+// 220 permission keys from 42 module acl.php files.
 // Admin surface only — tenant_acl.php / vendor_acl.php are out of scope.
 
 /**
@@ -76,12 +76,6 @@ export type PermissionKey =
   | 'commission.adjust'
   | 'commission.report'
   | 'commission.show'
-  // ContactMessage
-  | 'contact-messages.destroy'
-  | 'contact-messages.show'
-  | 'contact-messages.update'
-  | 'reports.contact-messages.export'
-  | 'reports.contact-messages.show'
   // Core
   | 'colors.create'
   | 'colors.destroy'
@@ -334,9 +328,6 @@ export const PERMISSION_KEYS: readonly PermissionKey[] = [
   'commission.show',
   'configs.show',
   'configs.update',
-  'contact-messages.destroy',
-  'contact-messages.show',
-  'contact-messages.update',
   'content-blocks.moderate',
   'content-blocks.show',
   'countries.create',
@@ -391,8 +382,6 @@ export const PERMISSION_KEYS: readonly PermissionKey[] = [
   'payouts.show-all',
   'price_lists.show',
   'refunds.show',
-  'reports.contact-messages.export',
-  'reports.contact-messages.show',
   'reports.export',
   'reports.show',
   'returns.show',

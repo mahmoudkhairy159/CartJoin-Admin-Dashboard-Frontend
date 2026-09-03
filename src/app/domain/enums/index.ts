@@ -17,7 +17,6 @@ export * from './commission-rule-status';
 export * from './commission-rule-type';
 export * from './commission-status';
 export * from './config-value-type';
-export * from './contact-message-status';
 export * from './content-block-type';
 export * from './coupon-redemption-status';
 export * from './coupon-rejection-reason';
