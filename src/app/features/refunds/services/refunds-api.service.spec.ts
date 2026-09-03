@@ -1,0 +1,153 @@
+import { provideHttpClient } from '@angular/common/http';
+import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
+import { TestBed } from '@angular/core/testing';
+
+import { Paginated } from '@core/models/paginated.model';
+import { RefundStatus } from '@domain/enums/refund-status';
+import { RefundDestination } from '@domain/enums/refund-destination';
+import { Refund } from '@domain/models/refund.model';
+import { apiUrl } from '../../../../testing/api-url';
+import { RefundsApiService } from './refunds-api.service';
+
+describe('RefundsApiService', () => {
+  let service: RefundsApiService;
+  let http: HttpTestingController;
+
+  beforeEach(() => {
+    TestBed.configureTestingModule({
+      providers: [provideHttpClient(), provideHttpClientTesting()],
+    });
+
+    service = TestBed.inject(RefundsApiService);
+    http = TestBed.inject(HttpTestingController);
+  });
+
+  afterEach(() => http.verify());
+
+  it('lists on /refunds defaulting to page 1 and the server default per_page', () => {
+    service.listRecords().subscribe();
+    const request = http.expectOne(apiUrl('/refunds?page=1&per_page=15'));
+    expect(request.request.method).toBe('GET');
+    request.flush(pageEnvelope([]));
+  });
+
+  it('sends every filter RefundFilter implements — status as a raw int', () => {
+    let result: Paginated<Refund> | undefined;
+
+    service
+      .listRecords({
+        page: 2,
+        per_page: 25,
+        search: 'ignored-by-filter',
+        tenantId: 4,
+        orderId: 367,
+        paymentId: 173,
+        status: RefundStatus.SUCCEEDED,
+      })
+      .subscribe((value) => {
+        result = value;
+      });
+
+    const request = http.expectOne((candidate) => candidate.url === apiUrl('/refunds'));
+    const params = request.request.params;
+    expect(params.get('page')).toBe('2');
+    expect(params.get('per_page')).toBe('25');
+    expect(params.get('tenantId')).toBe('4');
+    expect(params.get('orderId')).toBe('367');
+    expect(params.get('paymentId')).toBe('173');
+    expect(params.get('status')).toBe('3');
+
+    request.flush(pageEnvelope([refundRow()]));
+    expect(result?.items[0]?.provider_refund_id).toBe('SEED-REF-1');
+  });
+
+  /**
+   * The repository path applies `filter()` + `latest()` and never reads sort params.
+   */
+  it('never sends sortBy or sortDirection', () => {
+    service.listRecords({ sort: { field: 'amount', direction: 'asc' } }).subscribe();
+    const request = http.expectOne((candidate) => candidate.url === apiUrl('/refunds'));
+    expect(request.request.params.has('sortBy')).toBe(false);
+    expect(request.request.params.has('sortDirection')).toBe(false);
+    request.flush(pageEnvelope([]));
+  });
+
+  it('never attaches X-Tenant-ID — cross-tenant scoping is ?tenantId= only', () => {
+    service.listRecords({ tenantId: 4 }).subscribe();
+    const request = http.expectOne((candidate) => candidate.url === apiUrl('/refunds'));
+    expect(request.request.headers.has('X-Tenant-ID')).toBe(false);
+    request.flush(pageEnvelope([]));
+
+    service.show(9001).subscribe();
+    const show = http.expectOne(apiUrl('/refunds/9001'));
+    expect(show.request.headers.has('X-Tenant-ID')).toBe(false);
+    show.flush({ success: true, statusCode: 200, data: refundRow() });
+  });
+
+  it('shows on /refunds/{id}', () => {
+    let result: Refund | undefined;
+    service.show(9001).subscribe((value) => {
+      result = value;
+    });
+
+    const request = http.expectOne(apiUrl('/refunds/9001'));
+    expect(request.request.method).toBe('GET');
+    request.flush({ success: true, statusCode: 200, data: refundRow() });
+
+    expect(result?.id).toBe(9001);
+  });
+});
+
+function pageEnvelope(items: readonly Refund[]) {
+  return {
+    success: true,
+    statusCode: 200,
+    data: {
+      data: items,
+      pagination: {
+        total: items.length,
+        per_page: 15,
+        current_page: 1,
+        last_page: 1,
+        from: items.length ? 1 : null,
+        to: items.length || null,
+      },
+    },
+  };
+}
+
+function refundRow(): Refund {
+  return {
+    id: 9001,
+    tenant_id: 4,
+    order_id: 367,
+    payment_id: 173,
+    amount: '220.10',
+    currency_id: 1,
+    currency: { id: 1, code: 'EGP', symbol: 'ج.م' },
+    status: RefundStatus.SUCCEEDED,
+    status_label: 'refund::app.refund-status.succeeded',
+    destination: RefundDestination.ORIGINAL_PAYMENT,
+    destination_label: 'refund::app.refund-destination.original-payment',
+    reason: 'Customer returned the goods',
+    provider_refund_id: 'SEED-REF-1',
+    initiated_by: null,
+    settled_at: '2026-08-02T10:04:11.000000Z',
+    settled_by: null,
+    failure_reason: null,
+    withdrawn_at: null,
+    withdrawn_by: null,
+    items: [{ order_item_id: 19, quantity: 2, amount: '220.10', tax_amount: '0.00' }],
+    status_history: [
+      {
+        from_status: null,
+        to_status: RefundStatus.SUCCEEDED,
+        comment: 'Seed: refund settled',
+        changed_by: null,
+        created_at: '2026-08-02T10:04:11.000000Z',
+      },
+    ],
+    created_at: '2026-08-01T10:03:58.000000Z',
+    updated_at: '2026-08-02T08:12:40.000000Z',
+  };
+}

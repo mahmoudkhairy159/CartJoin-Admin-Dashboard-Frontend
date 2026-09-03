@@ -16,6 +16,7 @@ import { PRODUCT_PERMISSIONS } from '@features/products/products.permissions';
 import { COUPON_PERMISSIONS } from '@features/coupons/coupons.permissions';
 import { ORDER_PERMISSIONS } from '@features/orders/orders.permissions';
 import { PAYMENT_PERMISSIONS } from '@features/payments/payments.permissions';
+import { REFUND_PERMISSIONS } from '@features/refunds/refunds.permissions';
 import { FLASH_SALE_PERMISSIONS } from '@features/flash-sales/flash-sales.permissions';
 import { BANNER_PERMISSIONS } from '@features/banners/banners.permissions';
 import { TAX_PERMISSIONS } from '@features/taxes/taxes.permissions';
@@ -48,6 +49,7 @@ export const ENTITY_DESTINATIONS = {
   coupon: { path: ['/coupons'], permission: COUPON_PERMISSIONS.show },
   order: { path: ['/orders'], permission: ORDER_PERMISSIONS.show },
   payment: { path: ['/payments'], permission: PAYMENT_PERMISSIONS.show },
+  refund: { path: ['/refunds'], permission: REFUND_PERMISSIONS.show },
   'flash-sale': { path: ['/flash-sales'], permission: FLASH_SALE_PERMISSIONS.show },
   banner: { path: ['/banners'], permission: BANNER_PERMISSIONS.show },
   tax: { path: ['/taxes'], permission: TAX_PERMISSIONS.show },

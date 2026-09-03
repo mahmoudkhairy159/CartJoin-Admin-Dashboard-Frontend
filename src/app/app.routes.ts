@@ -22,6 +22,7 @@ import { FAQ_PERMISSIONS } from '@features/faqs/faqs.permissions';
 import { GEO_SHOW_PERMISSIONS } from '@features/geo/geo.permissions';
 import { ORDER_PERMISSIONS } from '@features/orders/orders.permissions';
 import { PAYMENT_PERMISSIONS } from '@features/payments/payments.permissions';
+import { REFUND_PERMISSIONS } from '@features/refunds/refunds.permissions';
 import { PLATFORM_SETTINGS_PERMISSIONS } from '@features/platform-settings/platform-settings.permissions';
 import { ROLE_PERMISSIONS } from '@features/roles/roles.permissions';
 import { TAX_PERMISSIONS } from '@features/taxes/taxes.permissions';
@@ -228,6 +229,17 @@ export const routes: Routes = [
           permission: PAYMENT_PERMISSIONS.show,
           title: 'payments.title',
           breadcrumb: 'payments.title',
+        },
+      },
+      {
+        path: 'refunds',
+        canMatch: [permissionGuard],
+        loadChildren: () =>
+          import('@features/refunds/refunds.routes').then((module) => module.refundsRoutes),
+        data: {
+          permission: REFUND_PERMISSIONS.show,
+          title: 'refunds.title',
+          breadcrumb: 'refunds.title',
         },
       },
       {

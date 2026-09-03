@@ -35,6 +35,8 @@ import { ORDER_PERMISSIONS } from '@features/orders/orders.permissions';
 import { ORDER_FILTER_SPEC } from '@features/orders/models/order-filters.model';
 import { PAYMENT_PERMISSIONS } from '@features/payments/payments.permissions';
 import { PAYMENT_FILTER_SPEC } from '@features/payments/models/payment-filters.model';
+import { REFUND_PERMISSIONS } from '@features/refunds/refunds.permissions';
+import { REFUND_FILTER_SPEC } from '@features/refunds/models/refund-filters.model';
 
 const lists = {
   'vendor-addresses': {
@@ -203,6 +205,16 @@ const lists = {
         (m) => m.PaymentListComponent,
       ),
   },
+  refunds: {
+    labelKey: 'nav.refunds',
+    icon: 'ri-arrow-go-back-line',
+    permission: REFUND_PERMISSIONS.show,
+    filters: REFUND_FILTER_SPEC,
+    load: () =>
+      import('@features/refunds/pages/refund-list/refund-list.component').then(
+        (m) => m.RefundListComponent,
+      ),
+  },
   redemptions: {
     labelKey: 'coupons.columns.redemptions',
     icon: 'ri-coupon-line',
@@ -274,6 +286,7 @@ function buildRelatedDetailTabs(type: EntityType, id: number): readonly RelatedL
         tab('faqs', 'tenantId'),
         tab('orders', 'tenantId'),
         tab('payments', 'tenantId'),
+        tab('refunds', 'tenantId'),
       ];
     case 'country':
       return [tab('vendor-addresses', 'countryId')];
@@ -281,6 +294,13 @@ function buildRelatedDetailTabs(type: EntityType, id: number): readonly RelatedL
       // OrderFilter::userId() — orders.user_id is nullable (ON DELETE SET NULL),
       // so a guest/orphaned order simply never appears under a customer.
       return [tab('orders', 'userId')];
+    case 'order':
+      // RefundFilter::orderId() — an order's refund history (its payment's
+      // refunds). Payments are already embedded in the order show response.
+      return [tab('refunds', 'orderId')];
+    case 'payment':
+      // RefundFilter::paymentId() — a payment's refund attempts.
+      return [tab('refunds', 'paymentId')];
     case 'vendor':
       // OrderFilter::vendorId() derives ownership through
       // order_items.product_id → products.vendor_id; orders carry no vendor_id.
@@ -293,7 +313,7 @@ function buildRelatedDetailTabs(type: EntityType, id: number): readonly RelatedL
         tab('products', 'categoryId'),
       ];
     case 'currency':
-      return [tab('countries', 'currencyId', { level: 'country' }), tab('orders', 'currencyId'), tab('payments', 'currencyId')];
+      return [tab('countries', 'currencyId', { level: 'country' }), tab('orders', 'currencyId'), tab('payments', 'currencyId'), tab('refunds', 'currencyId')];
     case 'tenant-role':
       return [tab('tenant-admins', 'roleId')];
     case 'vendor-role':
