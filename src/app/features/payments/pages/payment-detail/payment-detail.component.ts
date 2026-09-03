@@ -38,7 +38,7 @@ import {
   paymentProviderLabels,
   paymentStatusLabels,
   paymentStatusVariant,
-} from '../payment-list-view';
+} from '../../payment-display.util';
 
 /**
  * Read-only payment detail. `GET /payments/{payment}` eager-loads

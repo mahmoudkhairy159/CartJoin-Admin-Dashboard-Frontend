@@ -204,6 +204,34 @@ export function zeroOrOneQueryValue(value: unknown): 0 | 1 | undefined {
   return value === 0 || value === '0' ? 0 : value === 1 || value === '1' ? 1 : undefined;
 }
 
+/** Builds a `QueryValueParser` that only accepts one of a fixed set of string values (an enum). */
+export function enumQueryValue<T extends string>(values: readonly T[]): QueryValueParser<T> {
+  return (raw: unknown) => ((values as readonly unknown[]).includes(raw) ? (raw as T) : undefined);
+}
+
+/** Accepts `"from,to"` (URL scalar) or a real two-element array. */
+export function twoElementRangeQueryValue(raw: unknown): readonly [string, string] | undefined {
+  const parts = Array.isArray(raw)
+    ? raw.map(String)
+    : typeof raw === 'string'
+      ? raw.split(',')
+      : [];
+  if (parts.length !== 2) {
+    return undefined;
+  }
+  const from = parts[0]?.trim() ?? '';
+  const to = parts[1]?.trim() ?? '';
+  return from && to ? [from, to] : undefined;
+}
+
+/** Laravel expects a real two-element query array, not a comma-delimited scalar. */
+export function rangeQueryParams(
+  key: string,
+  range: readonly [string, string] | undefined,
+): Record<string, QueryParamValue> {
+  return range ? { [`${key}[0]`]: range[0], [`${key}[1]`]: range[1] } : {};
+}
+
 function readSort(paramMap: ParamMap): ListQuerySort | undefined {
   const field = stringQueryValue(paramMap.get('sortBy'));
   const direction = paramMap.get('sortDirection');

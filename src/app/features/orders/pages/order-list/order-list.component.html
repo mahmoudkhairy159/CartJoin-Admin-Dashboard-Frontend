@@ -107,8 +107,7 @@
           <ng-template appDataTableCell="actions" let-row>
             <span class="order-list__actions d-inline-flex align-items-center">
               <a
-                mat-icon-button
-                class="order-list__view-action"
+                class="dot-btn"
                 [routerLink]="detailLink(row)"
                 [attr.aria-label]="
                   'orders.list.viewOrder' | translate: { number: row.order_number }

@@ -91,8 +91,7 @@
           <ng-template appDataTableCell="actions" let-row>
             <span class="payment-list__actions d-inline-flex align-items-center">
               <a
-                mat-icon-button
-                class="payment-list__view-action"
+                class="dot-btn"
                 [routerLink]="detailLink(row)"
                 [attr.aria-label]="
                   'payments.list.viewPayment' | translate: { order: orderNumber(row) }

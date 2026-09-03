@@ -5,53 +5,11 @@ import { I18nService } from '@core/i18n/i18n.service';
 import { DataTableColumn } from '@shared/components/data-table/data-table.component';
 import { EntitySelectSource } from '@shared/components/entity-select/entity-select.component';
 import { FilterDefinition } from '@shared/components/filter-bar/filter-bar.component';
-import { StatusChipVariant } from '@shared/components/status-chip/status-chip.component';
 import { formatBackendUtcDateTime } from '@shared/pipes/local-date-time.pipe';
 import { TenantLookup } from '@shared/utils/tenant-lookup';
+import { paymentProviderLabels, paymentStatusLabels } from '../payment-display.util';
 
-/**
- * Chip label maps built from the **generated** enums. The resource emits only
- * raw enum values (no `*_label` fields), so real en/ar copy is owned here
- * (CLAUDE.md "Generated code").
- */
-export function paymentStatusLabels(i18n: I18nService): Readonly<Record<string | number, string>> {
-  return {
-    [PaymentPaymentStatus.PENDING]: i18n.instant('payments.status.pending'),
-    [PaymentPaymentStatus.AWAITING_CONFIRMATION]: i18n.instant('payments.status.awaitingConfirmation'),
-    [PaymentPaymentStatus.PENDING_APPROVAL]: i18n.instant('payments.status.pendingApproval'),
-    [PaymentPaymentStatus.PAID]: i18n.instant('payments.status.paid'),
-    [PaymentPaymentStatus.FAILED]: i18n.instant('payments.status.failed'),
-    [PaymentPaymentStatus.REFUNDED]: i18n.instant('payments.status.refunded'),
-    [PaymentPaymentStatus.PARTIAL_REFUND]: i18n.instant('payments.status.partialRefund'),
-  };
-}
-
-export function paymentProviderLabels(i18n: I18nService): Readonly<Record<string | number, string>> {
-  return {
-    [PaymentGatewayProvider.COD]: i18n.instant('payments.provider.cod'),
-    [PaymentGatewayProvider.BANK_TRANSFER]: i18n.instant('payments.provider.bankTransfer'),
-    [PaymentGatewayProvider.PAYMOB]: i18n.instant('payments.provider.paymob'),
-    [PaymentGatewayProvider.SYSTEM_CREDIT]: i18n.instant('payments.provider.systemCredit'),
-  };
-}
-
-/**
- * `status-chip` derives its polarity from `0 | 1`, which never matches a
- * string-backed enum, so every lifecycle chip would render neutral. These pin
- * it: terminal-good is green, terminal-bad is pink, in-flight stays neutral.
- */
-export function paymentStatusVariant(status: Payment['status'] | null): StatusChipVariant {
-  switch (status) {
-    case PaymentPaymentStatus.PAID:
-      return 'success';
-    case PaymentPaymentStatus.FAILED:
-    case PaymentPaymentStatus.REFUNDED:
-    case PaymentPaymentStatus.PARTIAL_REFUND:
-      return 'danger';
-    default:
-      return 'neutral';
-  }
-}
+export { paymentProviderLabels, paymentStatusLabels, paymentStatusVariant } from '../payment-display.util';
 
 export function paymentColumns(
   i18n: I18nService,
@@ -106,6 +64,7 @@ export function paymentColumns(
     {
       // The list endpoint embeds the currency (id/code/symbol); like Orders'
       // embedded currency, that stays correct for every id in the result set.
+      reference: (row) => ({ type: 'currency' as const, id: row.currency_id }),
       key: 'currency',
       header: i18n.instant('payments.columns.currency'),
       cell: (row) => row.currency?.code?.trim() || (row.currency_id ? `#${row.currency_id}` : dash),

@@ -4,8 +4,9 @@ import { ShippingStatus, ShippingStatusValues } from '@domain/enums/shipping-sta
 import {
   FilterSpec,
   ListQuery,
-  QueryValueParser,
+  enumQueryValue,
   positiveIntegerQueryValue,
+  twoElementRangeQueryValue,
 } from '@shared/utils/list-query';
 
 /**
@@ -31,25 +32,6 @@ export interface OrderFilters {
   shippingStatus: ShippingStatus;
   amountRange: readonly [string, string];
   dateRange: readonly [string, string];
-}
-
-/** Accepts `"from,to"` (URL scalar) or a real two-element array. */
-export function twoElementRangeQueryValue(raw: unknown): readonly [string, string] | undefined {
-  const parts = Array.isArray(raw)
-    ? raw.map(String)
-    : typeof raw === 'string'
-      ? raw.split(',')
-      : [];
-  if (parts.length !== 2) {
-    return undefined;
-  }
-  const from = parts[0]?.trim() ?? '';
-  const to = parts[1]?.trim() ?? '';
-  return from && to ? [from, to] : undefined;
-}
-
-function enumQueryValue<T extends string>(values: readonly T[]): QueryValueParser<T> {
-  return (raw: unknown) => ((values as readonly unknown[]).includes(raw) ? (raw as T) : undefined);
 }
 
 export const orderStatusQueryValue = enumQueryValue(OrderStatusValues);

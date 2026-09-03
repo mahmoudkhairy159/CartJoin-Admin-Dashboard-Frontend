@@ -1,13 +1,6 @@
 import { QueryParamValue } from '@core/api/query-params.util';
+import { rangeQueryParams } from '@shared/utils/list-query';
 import { OrderListQuery } from '../models/order-filters.model';
-
-/** Laravel expects a real two-element query array, not a comma-delimited scalar. */
-function rangeParams(
-  key: string,
-  range: readonly [string, string] | undefined,
-): Record<string, QueryParamValue> {
-  return range ? { [`${key}[0]`]: range[0], [`${key}[1]`]: range[1] } : {};
-}
 
 /**
  * Only the keys `OrderFilter` implements, plus `page`.
@@ -28,7 +21,7 @@ export function orderListParams(query: OrderListQuery): Record<string, QueryPara
     status: query.status,
     paymentStatus: query.paymentStatus,
     shippingStatus: query.shippingStatus,
-    ...rangeParams('amountRange', query.amountRange),
-    ...rangeParams('dateRange', query.dateRange),
+    ...rangeQueryParams('amountRange', query.amountRange),
+    ...rangeQueryParams('dateRange', query.dateRange),
   };
 }

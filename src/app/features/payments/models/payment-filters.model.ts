@@ -3,11 +3,10 @@ import { PaymentGatewayProvider, PaymentGatewayProviderValues } from '@domain/en
 import {
   FilterSpec,
   ListQuery,
-  QueryValueParser,
+  enumQueryValue,
   positiveIntegerQueryValue,
+  twoElementRangeQueryValue,
 } from '@shared/utils/list-query';
-
-import { twoElementRangeQueryValue } from '@features/orders/models/order-filters.model';
 
 /**
  * `Modules/Payment/App/Filters/PaymentFilter.php` — the complete set of
@@ -40,10 +39,6 @@ export const PAYMENT_FILTER_SPEC: FilterSpec<PaymentFilters> = {
   amountRange: twoElementRangeQueryValue,
   dateRange: twoElementRangeQueryValue,
 };
-
-function enumQueryValue<T extends string>(values: readonly T[]): QueryValueParser<T> {
-  return (raw: unknown) => ((values as readonly unknown[]).includes(raw) ? (raw as T) : undefined);
-}
 
 export type PaymentListQuery = ListQuery<PaymentFilters>;
 

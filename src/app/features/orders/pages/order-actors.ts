@@ -1,4 +1,4 @@
-import { EntityType } from '@shared/utils/entity-destinations';
+import { EntityType, auditEntityType } from '@shared/utils/entity-destinations';
 
 /**
  * `status_history[]` and `notes[]` bypass the Resource layer, so their
@@ -34,20 +34,14 @@ function actorKey(type: string | null | undefined): string | null {
     : null;
 }
 
-/** The four actor kinds with an implemented, independently guarded detail route. */
+/**
+ * The four actor kinds with an implemented, independently guarded detail
+ * route — once normalized to a basename key, an order actor and an audit
+ * actor are the same mapping problem, so this composes the shared resolver
+ * instead of re-listing the cases.
+ */
 export function orderActorEntityType(type: string | null | undefined): EntityType | null {
-  switch (actorKey(type)) {
-    case 'admin':
-      return 'admin';
-    case 'tenant_admin':
-      return 'tenant-admin';
-    case 'vendor_admin':
-      return 'vendor-admin';
-    case 'user':
-      return 'user';
-    default:
-      return null;
-  }
+  return auditEntityType(actorKey(type));
 }
 
 /**

@@ -495,7 +495,9 @@
                   @for (payment of payments(); track payment.id) {
                     <tr>
                       <td>
-                        <bdi dir="auto">{{ providerLabel(payment.provider) }}</bdi>
+                        <app-entity-link type="payment" [id]="payment.id">
+                          <bdi dir="auto">{{ providerLabel(payment.provider) }}</bdi>
+                        </app-entity-link>
                       </td>
                       <td>
                         <bdi dir="ltr">{{ payment.provider_transaction_id ?? emptyValue() }}</bdi>

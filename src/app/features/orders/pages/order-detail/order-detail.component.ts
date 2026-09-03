@@ -43,11 +43,12 @@ import { PageStatus } from '@shared/utils/page-status';
 import { numericRouteId } from '@shared/utils/route-params';
 import { TenantLookup } from '@shared/utils/tenant-lookup';
 import { ORDER_PERMISSIONS } from '../../orders.permissions';
+import { PAYMENT_PERMISSIONS } from '@features/payments/payments.permissions';
 import {
   paymentProviderLabels,
   paymentStatusLabels,
   paymentStatusVariant as paymentStatusChipVariant,
-} from '@features/payments/pages/payment-list-view';
+} from '@features/payments/payment-display.util';
 import { orderActorEntityType, orderActorLabelKey } from '../order-actors';
 import { OrdersApiService } from '../../services/orders-api.service';
 import {
@@ -175,6 +176,7 @@ export class OrderDetailComponent {
       labelKey: 'payments.title',
       icon: 'ri-bank-card-line',
       count: this.payments().length,
+      permission: PAYMENT_PERMISSIONS.show,
     },
     {
       id: 'notes',

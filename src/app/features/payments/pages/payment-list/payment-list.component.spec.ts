@@ -91,7 +91,7 @@ describe('PaymentListComponent', () => {
       align: 'end',
     });
     expect(host.querySelector('.tagus-mat-table--compact')).not.toBeNull();
-    expect(host.querySelector('.payment-list__view-action')).not.toBeNull();
+    expect(host.querySelector('.payment-list__actions .dot-btn')).not.toBeNull();
     expect(host.querySelector('th.mat-mdc-table-sticky, td.mat-mdc-table-sticky')).toBeNull();
   });
 

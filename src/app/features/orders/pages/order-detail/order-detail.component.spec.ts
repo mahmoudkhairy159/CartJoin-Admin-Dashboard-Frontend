@@ -160,6 +160,20 @@ describe('OrderDetailComponent', () => {
     ]);
   });
 
+  /**
+   * The embedded payments tab renders full transaction data (provider,
+   * amount, status). It must stay gated on the Payments feature's own show
+   * permission, or an admin without `payments.transactions.show` could see
+   * it via an order's detail page.
+   */
+  it('gates the embedded payments tab on payments.transactions.show', async () => {
+    await configure(vi.fn(() => of(orderDetail())));
+    const paymentsTab = fixture.componentInstance
+      .tabs()
+      .find((tab) => tab.id === 'payments');
+    expect(paymentsTab?.permission).toBe('payments.transactions.show');
+  });
+
   /** Read-only surface: the header carries navigation only. */
   it('renders no mutating action', async () => {
     await configure(vi.fn(() => of(orderDetail())));
