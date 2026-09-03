@@ -23,6 +23,7 @@ import {
   OrderNote,
   OrderStatusHistoryEntry,
 } from '@domain/models/order.model';
+import { Payment } from '@domain/models/payment.model';
 import { relatedDetailTabs } from '@features/relationships/related-detail-tabs';
 import { ActionButtonComponent } from '@shared/components/action-button/action-button.component';
 import {
@@ -42,6 +43,11 @@ import { PageStatus } from '@shared/utils/page-status';
 import { numericRouteId } from '@shared/utils/route-params';
 import { TenantLookup } from '@shared/utils/tenant-lookup';
 import { ORDER_PERMISSIONS } from '../../orders.permissions';
+import {
+  paymentProviderLabels,
+  paymentStatusLabels,
+  paymentStatusVariant as paymentStatusChipVariant,
+} from '@features/payments/pages/payment-list-view';
 import { orderActorEntityType, orderActorLabelKey } from '../order-actors';
 import { OrdersApiService } from '../../services/orders-api.service';
 import {
@@ -104,14 +110,30 @@ export class OrderDetailComponent {
   readonly statusLabels = translatedComputed(() => orderStatusLabels(this.i18n));
   readonly paymentStatusLabels = translatedComputed(() => orderPaymentStatusLabels(this.i18n));
   readonly shippingStatusLabels = translatedComputed(() => orderShippingStatusLabels(this.i18n));
+  readonly paymentStatusChipLabels = translatedComputed(() => paymentStatusLabels(this.i18n));
+  readonly paymentProviderChipLabels = translatedComputed(() => paymentProviderLabels(this.i18n));
+
+  /** Provider display name for the embedded payments tab. */
+  providerLabel(provider: string | null): string {
+    return provider
+      ? (this.paymentProviderChipLabels()[provider] ?? provider)
+      : this.i18n.instant('orders.emptyValue');
+  }
 
   readonly statusVariant = orderStatusVariant;
   readonly paymentStatusVariant = orderPaymentStatusVariant;
+  readonly paymentChipVariant = paymentStatusChipVariant;
   readonly shippingStatusVariant = orderShippingStatusVariant;
 
   readonly items = computed<readonly OrderItem[]>(() => this.record()?.items ?? []);
   readonly addresses = computed<readonly OrderAddress[]>(() => this.record()?.addresses ?? []);
   readonly notes = computed<readonly OrderNote[]>(() => this.record()?.notes ?? []);
+  /**
+   * The show endpoint eager-loads `payments` (embedded via the Payment
+   * module's admin resource) — a complete embedded collection, not a partial
+   * API page (CLAUDE.md "Relationship navigation").
+   */
+  readonly payments = computed<readonly Payment[]>(() => this.record()?.payments ?? []);
   /**
    * Newest first. `OrderStatusHistory` disables `updated_at` and the backend
    * applies no ordering to the eager-load, so the order is imposed here.
@@ -147,6 +169,12 @@ export class OrderDetailComponent {
       labelKey: 'orders.detail.tabs.timeline',
       icon: 'ri-time-line',
       count: this.history().length,
+    },
+    {
+      id: 'payments',
+      labelKey: 'payments.title',
+      icon: 'ri-bank-card-line',
+      count: this.payments().length,
     },
     {
       id: 'notes',

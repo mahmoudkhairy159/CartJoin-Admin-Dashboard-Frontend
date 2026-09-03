@@ -1,0 +1,184 @@
+<app-detail-page
+  [status]="status()"
+  [refreshing]="refreshing()"
+  [loadingLabel]="'payments.detail.loading' | translate"
+  [notFoundTitle]="'payments.detail.notFound.title' | translate"
+  [notFoundDescription]="'payments.detail.notFound.description' | translate"
+  [notFoundActionLabel]="'payments.actions.backToList' | translate"
+  [errorTitle]="'payments.detail.error.title' | translate"
+  [errorMessage]="errorMessage() | translate"
+  [retryLabel]="'actions.retry' | translate"
+  (retry)="reload()"
+  (notFoundAction)="backToList()"
+>
+  @if (record(); as current) {
+    <app-detail-header
+      detailPageHeader
+      [title]="title()"
+      [subtitle]="subtitle()"
+      icon="ri-bank-card-line"
+    >
+      <ng-container detailHeaderChips>
+        @if (current.status) {
+          <app-status-chip
+            [value]="current.status"
+            [labelMap]="statusLabels()"
+            [variant]="statusVariant(current.status)"
+          />
+        }
+      </ng-container>
+
+      <ng-container detailHeaderActions>
+        <app-action-button
+          variant="secondary"
+          icon="ri-arrow-go-back-line"
+          (clicked)="backToList()"
+        >
+          {{ 'payments.actions.backToList' | translate }}
+        </app-action-button>
+      </ng-container>
+    </app-detail-header>
+  }
+
+  @if (record(); as current) {
+    <app-detail-tabs [tabs]="overviewTabs" [relatedTabs]="relatedTabs()" testId="payment-detail-tabs">
+      <ng-template appDetailTabContent="overview">
+        <div class="app-detail-tabs__panel">
+          <div class="payment-detail__content">
+            <app-entity-card [title]="'payments.detail.summary' | translate">
+              <dl class="entity-detail__facts payment-detail__facts">
+                <div class="entity-detail__fact">
+                  <dt>
+                    <i class="ri-hashtag" aria-hidden="true"></i>
+                    {{ 'table.columns.id' | translate }}
+                  </dt>
+                  <dd>
+                    <bdi dir="ltr">{{ current.id }}</bdi>
+                  </dd>
+                </div>
+                <div class="entity-detail__fact">
+                  <dt>
+                    <i class="ri-file-list-3-line" aria-hidden="true"></i>
+                    {{ 'payments.columns.orderNumber' | translate }}
+                  </dt>
+                  <dd>
+                    <app-entity-link type="order" [id]="current.order_id">
+                      <bdi dir="ltr">{{ orderNumber(current) }}</bdi>
+                    </app-entity-link>
+                  </dd>
+                </div>
+                <div class="entity-detail__fact">
+                  <dt>
+                    <i class="ri-store-2-line" aria-hidden="true"></i>
+                    {{ 'payments.columns.tenant' | translate }}
+                  </dt>
+                  <dd>
+                    <app-entity-link type="tenant" [id]="current.tenant_id">
+                      <bdi dir="auto">{{ tenantName(current) }}</bdi>
+                    </app-entity-link>
+                  </dd>
+                </div>
+                <div class="entity-detail__fact">
+                  <dt>
+                    <i class="ri-bank-card-line" aria-hidden="true"></i>
+                    {{ 'payments.columns.provider' | translate }}
+                  </dt>
+                  <dd>
+                    <bdi dir="auto">{{ providerLabel(current) }}</bdi>
+                  </dd>
+                </div>
+                <div class="entity-detail__fact">
+                  <dt>
+                    <i class="ri-exchange-line" aria-hidden="true"></i>
+                    {{ 'payments.columns.transaction' | translate }}
+                  </dt>
+                  <dd>
+                    <bdi dir="ltr">{{ current.provider_transaction_id ?? emptyValue() }}</bdi>
+                  </dd>
+                </div>
+                <div class="entity-detail__fact">
+                  <dt>
+                    <i class="ri-money-dollar-circle-line" aria-hidden="true"></i>
+                    {{ 'payments.columns.amount' | translate }}
+                  </dt>
+                  <dd>
+                    <bdi dir="ltr" class="payment-detail__amount">{{ current.amount }}</bdi>
+                  </dd>
+                </div>
+                <div class="entity-detail__fact">
+                  <dt>
+                    <i class="ri-coins-line" aria-hidden="true"></i>
+                    {{ 'payments.columns.refundedAmount' | translate }}
+                  </dt>
+                  <dd>
+                    <bdi dir="ltr">{{ current.refunded_amount }}</bdi>
+                  </dd>
+                </div>
+                <div class="entity-detail__fact">
+                  <dt>
+                    <i class="ri-global-line" aria-hidden="true"></i>
+                    {{ 'payments.columns.currency' | translate }}
+                  </dt>
+                  <dd>
+                    <app-entity-link type="currency" [id]="current.currency_id">
+                      <bdi dir="auto">{{ currencyName(current) }}</bdi>
+                    </app-entity-link>
+                  </dd>
+                </div>
+                <div class="entity-detail__fact">
+                  <dt>
+                    <i class="ri-calendar-check-line" aria-hidden="true"></i>
+                    {{ 'payments.columns.paidAt' | translate }}
+                  </dt>
+                  <dd>
+                    <bdi dir="ltr">
+                      {{ current.paid_at ? (current.paid_at | localDateTime) : emptyValue() }}
+                    </bdi>
+                  </dd>
+                </div>
+                @if (current.refunded_at) {
+                  <div class="entity-detail__fact">
+                    <dt>
+                      <i class="ri-arrow-go-back-line" aria-hidden="true"></i>
+                      {{ 'payments.columns.refundedAt' | translate }}
+                    </dt>
+                    <dd>
+                      <bdi dir="ltr">{{ current.refunded_at | localDateTime }}</bdi>
+                    </dd>
+                  </div>
+                }
+                @if (current.has_proof) {
+                  <div class="entity-detail__fact">
+                    <dt>
+                      <i class="ri-attachment-line" aria-hidden="true"></i>
+                      {{ 'payments.detail.proof' | translate }}
+                    </dt>
+                    <dd>{{ 'payments.detail.proofAttached' | translate }}</dd>
+                  </div>
+                }
+                <div class="entity-detail__fact">
+                  <dt>
+                    <i class="ri-calendar-line" aria-hidden="true"></i>
+                    {{ 'payments.columns.createdAt' | translate }}
+                  </dt>
+                  <dd>
+                    <bdi dir="ltr">{{ current.created_at | localDateTime }}</bdi>
+                  </dd>
+                </div>
+                <div class="entity-detail__fact">
+                  <dt>
+                    <i class="ri-refresh-line" aria-hidden="true"></i>
+                    {{ 'payments.columns.updatedAt' | translate }}
+                  </dt>
+                  <dd>
+                    <bdi dir="ltr">{{ current.updated_at | localDateTime }}</bdi>
+                  </dd>
+                </div>
+              </dl>
+            </app-entity-card>
+          </div>
+        </div>
+      </ng-template>
+    </app-detail-tabs>
+  }
+</app-detail-page>

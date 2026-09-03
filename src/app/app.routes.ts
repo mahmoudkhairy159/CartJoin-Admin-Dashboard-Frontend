@@ -21,6 +21,7 @@ import { FAQ_CATEGORY_PERMISSIONS } from '@features/faqs/faq-categories.permissi
 import { FAQ_PERMISSIONS } from '@features/faqs/faqs.permissions';
 import { GEO_SHOW_PERMISSIONS } from '@features/geo/geo.permissions';
 import { ORDER_PERMISSIONS } from '@features/orders/orders.permissions';
+import { PAYMENT_PERMISSIONS } from '@features/payments/payments.permissions';
 import { PLATFORM_SETTINGS_PERMISSIONS } from '@features/platform-settings/platform-settings.permissions';
 import { ROLE_PERMISSIONS } from '@features/roles/roles.permissions';
 import { TAX_PERMISSIONS } from '@features/taxes/taxes.permissions';
@@ -216,6 +217,17 @@ export const routes: Routes = [
           permission: ORDER_PERMISSIONS.show,
           title: 'orders.title',
           breadcrumb: 'orders.title',
+        },
+      },
+      {
+        path: 'payments',
+        canMatch: [permissionGuard],
+        loadChildren: () =>
+          import('@features/payments/payments.routes').then((module) => module.paymentsRoutes),
+        data: {
+          permission: PAYMENT_PERMISSIONS.show,
+          title: 'payments.title',
+          breadcrumb: 'payments.title',
         },
       },
       {

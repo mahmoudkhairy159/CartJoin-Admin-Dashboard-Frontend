@@ -174,7 +174,8 @@
     "flashSales": "العروض الخاطفة",
     "coupons": "الكوبونات",
     "commerce": "المبيعات",
-    "orders": "الطلبات"
+    "orders": "الطلبات",
+    "payments": "المدفوعات"
   },
   "page": {
     "dashboard": {
@@ -4586,5 +4587,84 @@
     "salePrice": "سعر العرض",
     "stockLimit": "حد المخزون",
     "soldCount": "المباع"
+  },
+  "payments": {
+    "title": "المدفوعات",
+    "emptyValue": "—",
+    "status": {
+      "pending": "قيد الانتظار",
+      "awaitingConfirmation": "بانتظار التأكيد",
+      "pendingApproval": "بانتظار الموافقة",
+      "paid": "مدفوع",
+      "failed": "فاشل",
+      "refunded": "مسترد",
+      "partialRefund": "استرداد جزئي"
+    },
+    "provider": {
+      "cod": "الدفع عند الاستلام",
+      "bankTransfer": "تحويل بنكي",
+      "paymob": "بايموب",
+      "systemCredit": "رصيد النظام"
+    },
+    "columns": {
+      "orderNumber": "رقم الطلب",
+      "tenant": "المستأجر",
+      "provider": "المزود",
+      "transaction": "مرجع العملية",
+      "amount": "المبلغ",
+      "status": "الحالة",
+      "refundedAmount": "المسترد",
+      "refundedAt": "تاريخ الاسترداد",
+      "currency": "العملة",
+      "paidAt": "تاريخ الدفع",
+      "createdAt": "تاريخ الإنشاء",
+      "updatedAt": "آخر تحديث"
+    },
+    "filters": {
+      "searchHint": "يبحث في أسماء المزودين ومراجع عملياتهم.",
+      "tenant": "المستأجر",
+      "currency": "العملة",
+      "status": "الحالة",
+      "provider": "المزود",
+      "amountRange": "نطاق المبلغ",
+      "dateRange": "نطاق التاريخ",
+      "rangePlaceholder": "من، إلى",
+      "dateRangePlaceholder": "مثال: YYYY-MM-DD، YYYY-MM-DD"
+    },
+    "list": {
+      "title": "المدفوعات",
+      "loading": "جارٍ تحميل المدفوعات…",
+      "allTenants": "كل المستأجرين",
+      "viewPayment": "عرض دفعة الطلب {{order}}",
+      "error": {
+        "title": "تعذر تحميل المدفوعات"
+      },
+      "empty": {
+        "title": "لا توجد مدفوعات",
+        "description": "لم يتم تسجيل أي دفعة لدى أي مستأجر بعد."
+      },
+      "filteredEmpty": {
+        "title": "لا توجد مدفوعات مطابقة",
+        "description": "لا توجد دفعة تطابق عوامل التصفية الحالية.",
+        "action": "مسح الفلاتر"
+      }
+    },
+    "detail": {
+      "title": "الدفع",
+      "loading": "جارٍ تحميل الدفعة…",
+      "summary": "ملخص الدفعة",
+      "proof": "إثبات الدفع",
+      "proofAttached": "مستند الإثبات مرفق (راجعه المستأجر)",
+      "notFound": {
+        "title": "الدفعة غير موجودة",
+        "description": "هذه الدفعة غير موجودة أو تم حذفها."
+      },
+      "error": {
+        "title": "تعذر تحميل هذه الدفعة"
+      }
+    },
+    "actions": {
+      "backToList": "العودة إلى المدفوعات"
+    }
   }
 }

@@ -155,6 +155,7 @@ describe('OrderDetailComponent', () => {
       'items',
       'addresses',
       'timeline',
+      'payments',
       'notes',
     ]);
   });

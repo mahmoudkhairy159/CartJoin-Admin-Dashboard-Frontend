@@ -33,6 +33,8 @@ import { COUNTRY_FILTER_SPEC } from '@features/geo/models/geo-filters.model';
 import { COUPON_REDEMPTION_FILTER_SPEC } from '@features/coupons/models/coupon-redemption-filters.model';
 import { ORDER_PERMISSIONS } from '@features/orders/orders.permissions';
 import { ORDER_FILTER_SPEC } from '@features/orders/models/order-filters.model';
+import { PAYMENT_PERMISSIONS } from '@features/payments/payments.permissions';
+import { PAYMENT_FILTER_SPEC } from '@features/payments/models/payment-filters.model';
 
 const lists = {
   'vendor-addresses': {
@@ -191,6 +193,16 @@ const lists = {
         (m) => m.OrderListComponent,
       ),
   },
+  payments: {
+    labelKey: 'nav.payments',
+    icon: 'ri-bank-card-line',
+    permission: PAYMENT_PERMISSIONS.show,
+    filters: PAYMENT_FILTER_SPEC,
+    load: () =>
+      import('@features/payments/pages/payment-list/payment-list.component').then(
+        (m) => m.PaymentListComponent,
+      ),
+  },
   redemptions: {
     labelKey: 'coupons.columns.redemptions',
     icon: 'ri-coupon-line',
@@ -261,6 +273,7 @@ function buildRelatedDetailTabs(type: EntityType, id: number): readonly RelatedL
         tab('faq-categories', 'tenantId'),
         tab('faqs', 'tenantId'),
         tab('orders', 'tenantId'),
+        tab('payments', 'tenantId'),
       ];
     case 'country':
       return [tab('vendor-addresses', 'countryId')];
@@ -280,7 +293,7 @@ function buildRelatedDetailTabs(type: EntityType, id: number): readonly RelatedL
         tab('products', 'categoryId'),
       ];
     case 'currency':
-      return [tab('countries', 'currencyId', { level: 'country' }), tab('orders', 'currencyId')];
+      return [tab('countries', 'currencyId', { level: 'country' }), tab('orders', 'currencyId'), tab('payments', 'currencyId')];
     case 'tenant-role':
       return [tab('tenant-admins', 'roleId')];
     case 'vendor-role':

@@ -21,6 +21,7 @@ import {
   STATE_PERMISSIONS,
 } from '@features/geo/geo.permissions';
 import { ORDER_PERMISSIONS } from '@features/orders/orders.permissions';
+import { PAYMENT_PERMISSIONS } from '@features/payments/payments.permissions';
 import { PLATFORM_SETTINGS_PERMISSIONS } from '@features/platform-settings/platform-settings.permissions';
 import { ROLE_PERMISSIONS } from '@features/roles/roles.permissions';
 import { TAX_PERMISSIONS } from '@features/taxes/taxes.permissions';
@@ -167,6 +168,12 @@ export const NAV_ITEMS: readonly NavItem[] = [
         icon: 'ri-file-list-3-line',
         route: '/orders',
         permission: ORDER_PERMISSIONS.show,
+      },
+      {
+        label: 'nav.payments',
+        icon: 'ri-bank-card-line',
+        route: '/payments',
+        permission: PAYMENT_PERMISSIONS.show,
       },
     ],
   },

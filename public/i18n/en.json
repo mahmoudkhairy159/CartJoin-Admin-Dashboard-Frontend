@@ -174,7 +174,8 @@
     "flashSales": "Flash sales",
     "coupons": "Coupons",
     "commerce": "Commerce",
-    "orders": "Orders"
+    "orders": "Orders",
+    "payments": "Payments"
   },
   "page": {
     "dashboard": {
@@ -4586,5 +4587,84 @@
     "salePrice": "Sale price",
     "stockLimit": "Stock limit",
     "soldCount": "Sold"
+  },
+  "payments": {
+    "title": "Payments",
+    "emptyValue": "—",
+    "status": {
+      "pending": "Pending",
+      "awaitingConfirmation": "Awaiting confirmation",
+      "pendingApproval": "Pending approval",
+      "paid": "Paid",
+      "failed": "Failed",
+      "refunded": "Refunded",
+      "partialRefund": "Partially refunded"
+    },
+    "provider": {
+      "cod": "Cash on delivery",
+      "bankTransfer": "Bank transfer",
+      "paymob": "Paymob",
+      "systemCredit": "System credit"
+    },
+    "columns": {
+      "orderNumber": "Order number",
+      "tenant": "Tenant",
+      "provider": "Provider",
+      "transaction": "Transaction reference",
+      "amount": "Amount",
+      "status": "Status",
+      "refundedAmount": "Refunded",
+      "refundedAt": "Refunded at",
+      "currency": "Currency",
+      "paidAt": "Paid",
+      "createdAt": "Created",
+      "updatedAt": "Updated"
+    },
+    "filters": {
+      "searchHint": "Searches provider names and provider transaction references.",
+      "tenant": "Tenant",
+      "currency": "Currency",
+      "status": "Status",
+      "provider": "Provider",
+      "amountRange": "Amount range",
+      "dateRange": "Date range",
+      "rangePlaceholder": "from, to",
+      "dateRangePlaceholder": "e.g. YYYY-MM-DD, YYYY-MM-DD"
+    },
+    "list": {
+      "title": "Payments",
+      "loading": "Loading payments…",
+      "allTenants": "All tenants",
+      "viewPayment": "View payment for order {{order}}",
+      "error": {
+        "title": "Could not load payments"
+      },
+      "empty": {
+        "title": "No payments yet",
+        "description": "No payment has been recorded on any tenant yet."
+      },
+      "filteredEmpty": {
+        "title": "No matching payments",
+        "description": "No payment matches the current filters.",
+        "action": "Clear filters"
+      }
+    },
+    "detail": {
+      "title": "Payment",
+      "loading": "Loading payment…",
+      "summary": "Payment summary",
+      "proof": "Payment proof",
+      "proofAttached": "Proof document attached (reviewed by the tenant)",
+      "notFound": {
+        "title": "Payment not found",
+        "description": "This payment does not exist, or it has been removed."
+      },
+      "error": {
+        "title": "Could not load this payment"
+      }
+    },
+    "actions": {
+      "backToList": "Back to payments"
+    }
   }
 }

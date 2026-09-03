@@ -465,6 +465,73 @@
           }
         </div>
       </ng-template>
+
+      <!-- ------------------------------------------------------------ -->
+      <ng-template appDetailTabContent="payments">
+        <div class="app-detail-tabs__panel">
+          @if (payments().length > 0) {
+            <div class="tagus-mat-table order-detail__table-wrap">
+              <table
+                class="order-detail__table"
+                [attr.aria-label]="'payments.title' | translate"
+              >
+                <thead>
+                  <tr>
+                    <th scope="col">{{ 'payments.columns.provider' | translate }}</th>
+                    <th scope="col">{{ 'payments.columns.transaction' | translate }}</th>
+                    <th scope="col" class="order-detail__cell--end">
+                      {{ 'payments.columns.amount' | translate }}
+                    </th>
+                    <th scope="col">{{ 'payments.columns.status' | translate }}</th>
+                    <th scope="col" class="order-detail__cell--end">
+                      {{ 'payments.columns.refundedAmount' | translate }}
+                    </th>
+                    <th scope="col" class="order-detail__cell--end">
+                      {{ 'payments.columns.paidAt' | translate }}
+                    </th>
+                  </tr>
+                </thead>
+                <tbody>
+                  @for (payment of payments(); track payment.id) {
+                    <tr>
+                      <td>
+                        <bdi dir="auto">{{ providerLabel(payment.provider) }}</bdi>
+                      </td>
+                      <td>
+                        <bdi dir="ltr">{{ payment.provider_transaction_id ?? emptyValue() }}</bdi>
+                      </td>
+                      <td class="order-detail__cell--end">
+                        <bdi dir="ltr" class="order-detail__total">{{ payment.amount }}</bdi>
+                      </td>
+                      <td>
+                        @if (payment.status) {
+                          <app-status-chip
+                            [value]="payment.status"
+                            [labelMap]="paymentStatusChipLabels()"
+                            [variant]="paymentChipVariant(payment.status)"
+                          />
+                        } @else {
+                          <bdi dir="ltr">{{ 'payments.emptyValue' | translate }}</bdi>
+                        }
+                      </td>
+                      <td class="order-detail__cell--end">
+                        <bdi dir="ltr">{{ payment.refunded_amount }}</bdi>
+                      </td>
+                      <td class="order-detail__cell--end">
+                        <bdi dir="ltr">
+                          {{ payment.paid_at ? (payment.paid_at | localDateTime) : emptyValue() }}
+                        </bdi>
+                      </td>
+                    </tr>
+                  }
+                </tbody>
+              </table>
+            </div>
+          } @else {
+            <p class="order-detail__empty">{{ 'payments.list.empty.title' | translate }}</p>
+          }
+        </div>
+      </ng-template>
     </app-detail-tabs>
   }
 </app-detail-page>

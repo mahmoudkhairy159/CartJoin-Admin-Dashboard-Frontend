@@ -1,6 +1,7 @@
 import { OrderStatus } from '@domain/enums/order-status';
 import { OrderPaymentStatus } from '@domain/enums/order-payment-status';
 import { ShippingStatus } from '@domain/enums/shipping-status';
+import { Payment } from '@domain/models/payment.model';
 
 /**
  * `Modules/Order/App/Http/Resources/Admin/Order/*` — the platform-admin
@@ -117,6 +118,7 @@ export interface OrderCurrencySummary {
  * | `user`           | ✅    | ✅   |
  * | `items`          | ✅    | ✅   |
  * | `status_history` | ✅    | ✅   |
+ * | `payments`       | ❌    | ✅   |
  * | `addresses`      | ❌    | ✅   |
  * | `notes`          | ❌    | ✅   |
  *
@@ -164,6 +166,8 @@ export interface Order {
   addresses?: readonly OrderAddress[];
   status_history?: readonly OrderStatusHistoryEntry[];
   notes?: readonly OrderNote[];
+  /** Embedded money trail — show endpoint only, via the Payment admin resource. */
+  payments?: readonly Payment[];
 
   created_at: string | null;
   updated_at: string | null;
