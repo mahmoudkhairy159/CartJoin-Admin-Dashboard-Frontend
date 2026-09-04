@@ -104,6 +104,15 @@ src/app/features/payments/
   `?invoiceId=` pinned — the one honest way to see an umbrella payment.
 - Payment detail links out via `relatedDetailTabs('order', order_id)` when
   `order_id` is present.
+- **The "Order number" column links to the ORDER, not the payment**
+  (changed 2026-09-04). It previously did both: the column's `reference`
+  targeted `/orders/{order_id}` while the cell template anchored to
+  `/payments/{id}`, so `DataTableComponent` rendered `<a><a>` — invalid HTML,
+  and two destinations in one cell. The column header names the order, so the
+  order won; the payment stays reachable through the actions eye. Same change
+  in `refunds.md`. A guard test in
+  `shared/components/data-table/data-table.component.spec.ts` now scans every
+  template for the pattern.
 
 ## Constraints
 

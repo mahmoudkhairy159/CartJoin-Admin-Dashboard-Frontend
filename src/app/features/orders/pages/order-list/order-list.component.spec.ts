@@ -12,6 +12,7 @@ import { TenantsApiService } from '@features/tenants/services/tenants-api.servic
 import { UsersApiService } from '@features/users/services/users-api.service';
 import { VendorsApiService } from '@features/vendors/services/vendors-api.service';
 import { RELATED_LIST_SCOPE } from '@shared/utils/related-list';
+import { signInWith } from '../../../../../testing/session.stub';
 import { provideTranslateStub } from '../../../../../testing/translate.stub';
 import { OrdersApiService } from '../../services/orders-api.service';
 import { OrderListComponent } from './order-list.component';
@@ -167,6 +168,45 @@ describe('OrderListComponent', () => {
       // `entityCommands` yields null for a null id, so nothing links to
       // /invoices/null.
       expect(column.reference!(row)).toEqual({ type: 'invoice', id: null });
+    });
+  });
+
+  /**
+   * `DataTableComponent` wraps a referenced cell in `app-entity-link`, which
+   * emits the anchor. The cell template used to add a second one, rendering
+   * `<a><a>` — invalid HTML, and forbidden by CLAUDE.md.
+   */
+  describe('referenced cells emit a single anchor', () => {
+    beforeEach(async () => {
+      TestBed.resetTestingModule();
+      await configure();
+      signInWith(['orders.show', 'invoices.show']);
+      fixture = TestBed.createComponent(OrderListComponent);
+      fixture.detectChanges();
+    });
+
+    it('links the order number once, to the order', () => {
+      const cell = (fixture.nativeElement as HTMLElement).querySelector(
+        'td.mat-column-order_number',
+      )!;
+      const anchors = cell.querySelectorAll('a');
+
+      expect(anchors.length).toBe(1);
+      expect(anchors[0]!.getAttribute('href')).toBe('/orders/9001');
+      expect(anchors[0]!.textContent).toContain('ORD-2026-000412');
+    });
+
+    it('links the invoice cell once, to the invoice', () => {
+      const cell = (fixture.nativeElement as HTMLElement).querySelector('td.mat-column-invoice')!;
+      const anchors = cell.querySelectorAll('a');
+
+      expect(anchors.length).toBe(1);
+      expect(anchors[0]!.getAttribute('href')).toBe('/invoices/5501');
+    });
+
+    it('keeps the actions eye pointing at the order detail', () => {
+      const cell = (fixture.nativeElement as HTMLElement).querySelector('td.mat-column-actions')!;
+      expect(cell.querySelector('a')!.getAttribute('href')).toBe('/orders/9001');
     });
   });
 

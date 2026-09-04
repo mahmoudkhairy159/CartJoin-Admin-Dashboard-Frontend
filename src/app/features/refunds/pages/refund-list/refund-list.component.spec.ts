@@ -9,6 +9,7 @@ import { Refund } from '@domain/models/refund.model';
 import { CurrenciesApiService } from '@features/currencies/services/currencies-api.service';
 import { TenantsApiService } from '@features/tenants/services/tenants-api.service';
 import { RELATED_LIST_SCOPE } from '@shared/utils/related-list';
+import { signInWith } from '../../../../../testing/session.stub';
 import { provideTranslateStub } from '../../../../../testing/translate.stub';
 import { RefundsApiService } from '../../services/refunds-api.service';
 import { RefundListComponent } from './refund-list.component';
@@ -130,6 +131,37 @@ describe('RefundListComponent', () => {
       const row = { ...refundRow(), currency_id: 77, currency: null };
       expect(fixture.componentInstance.currencyLabel(row)).toBe('#77');
       expect(currencyColumn().reference!(row)).toEqual({ type: 'currency', id: 77 });
+    });
+  });
+
+  /**
+   * The "Order number" column's `reference` targets the ORDER. The cell
+   * template also anchored to the refund, which both nested anchors
+   * (`<a><a>`, forbidden by CLAUDE.md) and gave one cell two destinations.
+   * The refund stays reachable through the actions eye.
+   */
+  describe('referenced cells emit a single anchor', () => {
+    beforeEach(async () => {
+      TestBed.resetTestingModule();
+      await configure();
+      signInWith(['refunds.show', 'orders.show']);
+      fixture = TestBed.createComponent(RefundListComponent);
+      fixture.detectChanges();
+    });
+
+    it('links the order cell once, to the order and not the refund', () => {
+      const cell = (fixture.nativeElement as HTMLElement).querySelector('td.mat-column-order_id')!;
+      const anchors = cell.querySelectorAll('a');
+
+      expect(anchors.length).toBe(1);
+      expect(anchors[0]!.getAttribute('href')).toBe('/orders/367');
+      expect(anchors[0]!.getAttribute('href')).not.toBe('/refunds/9001');
+      expect(anchors[0]!.textContent).toContain('#367');
+    });
+
+    it('keeps the actions eye pointing at the refund detail', () => {
+      const cell = (fixture.nativeElement as HTMLElement).querySelector('td.mat-column-actions')!;
+      expect(cell.querySelector('a')!.getAttribute('href')).toBe('/refunds/9001');
     });
   });
 });

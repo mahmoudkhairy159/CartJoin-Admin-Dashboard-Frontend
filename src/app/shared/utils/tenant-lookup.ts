@@ -41,7 +41,15 @@ export class TenantLookup {
       this.sessionToken = token;
       this.entries.clear();
       this.request$ = undefined;
-      this.revisionSignal.update((value) => value + 1);
+      // Deliberately no `revisionSignal` bump here. `nameFor`/`imageFor` are
+      // called from templates, and the first call after a sign-in lands inside
+      // the render pass — writing a signal there throws NG0600 ("Writing to
+      // signals is not allowed while Angular renders the template").
+      //
+      // The bump is unnecessary anyway: the map has just been emptied, so this
+      // very call already returns `undefined`, and the replacement request's
+      // `tap` below bumps once the new page arrives — asynchronously, outside
+      // any render pass. That is what re-renders the resolved names.
     }
 
     this.request$ ??= this.tenantsApi.listDropdown().pipe(

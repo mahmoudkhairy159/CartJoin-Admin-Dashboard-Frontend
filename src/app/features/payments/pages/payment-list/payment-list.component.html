@@ -46,12 +46,19 @@
           (pageChange)="applyPage($event)"
         >
           <!--
-            079-multi-vendor-checkout: `order_id` is nullable. A checkout
-            payment charges the umbrella invoice, so there is no order to name
-            or link — and PAY-OPEN-1 (`PaymentResource` omits `invoice_id`)
-            means the invoice cannot be linked either. That branch renders the
-            invoice-level label as plain text; the eye action in the actions
-            column remains the way into the payment itself.
+            The column is "Order number", and its `reference` targets the ORDER
+            (`{ type: 'order', id: row.order_id }`) — so this cell must not also
+            anchor to the payment. It previously did, which both nested anchors
+            (`<a><a>`, forbidden by CLAUDE.md) and made one cell mean two
+            destinations. The payment itself stays reachable through the eye
+            action in the actions column.
+
+            079-multi-vendor-checkout: `order_id` is nullable. A checkout payment
+            charges the umbrella invoice, so there is no order to name or link —
+            and PAY-OPEN-1 (`PaymentResource` omits `invoice_id`) means the
+            invoice cannot be linked either. `entityCommands` returns null for a
+            null id, so `app-entity-link` drops the anchor and this branch
+            renders as plain text.
           -->
           <ng-template appDataTableCell="order_number" let-row>
             @if (isInvoiceLevel(row)) {
@@ -62,9 +69,7 @@
                 >{{ 'payments.invoiceLevel' | translate }}</bdi
               >
             } @else {
-              <a [routerLink]="detailLink(row)" class="payment-list__number" dir="ltr">
-                {{ orderNumber(row) }}
-              </a>
+              <bdi dir="ltr" class="payment-list__number">{{ orderNumber(row) }}</bdi>
             }
           </ng-template>
 

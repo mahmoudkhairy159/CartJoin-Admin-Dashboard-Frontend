@@ -3,9 +3,11 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { Sort } from '@angular/material/sort';
 import { By } from '@angular/platform-browser';
 import { provideNoopAnimations } from '@angular/platform-browser/animations';
+import { provideRouter } from '@angular/router';
 
 import { Paginated } from '@core/models/paginated.model';
 import { PaginatorComponent } from '@shared/components/paginator/paginator.component';
+import { signInWith } from '../../../../testing/session.stub';
 import { DataTableCellDirective } from './data-table-cell.directive';
 import {
   DataTableActionsDirective,
@@ -195,6 +197,111 @@ describe('DataTableComponent', () => {
 
     expect(fixture.componentInstance.matSortDirection()).toBe('desc');
   });
+
+  /**
+   * A column that declares `reference` has its cell — templated or not —
+   * wrapped in `app-entity-link`, which renders the `<a routerLink>`. The
+   * anchor therefore belongs to the *table*, not to the feature's cell
+   * template, in both the desktop `<td>` and the mobile card outlet.
+   */
+  describe('referenced columns', () => {
+    beforeEach(async () => {
+      TestBed.resetTestingModule();
+      await TestBed.configureTestingModule({
+        imports: [ReferencedCellHostComponent],
+        providers: [provideNoopAnimations(), provideRouter([])],
+      }).compileComponents();
+      signInWith(['orders.show']);
+    });
+
+    it('emits exactly one anchor per referenced cell, in both layouts', () => {
+      const hostFixture = TestBed.createComponent(ReferencedCellHostComponent);
+      hostFixture.detectChanges();
+      const host = hostFixture.nativeElement as HTMLElement;
+
+      for (const scope of ['td.mat-column-name', '.tagus-table-card']) {
+        const cell = host.querySelector(scope);
+        expect(cell, scope).not.toBeNull();
+        const anchor = cell!.querySelector('a');
+        expect(anchor, scope).not.toBeNull();
+        expect(anchor!.getAttribute('href'), scope).toBe('/orders/1');
+        // The projected template renders *inside* that anchor.
+        expect(anchor!.querySelector('.referenced-name')?.textContent).toContain('Platform Admin');
+        // …and must not add one of its own.
+        expect(anchor!.querySelector('a'), scope).toBeNull();
+      }
+    });
+
+    it('drops the anchor entirely when the reference id is null', () => {
+      const hostFixture = TestBed.createComponent(ReferencedCellHostComponent);
+      hostFixture.componentInstance.referenceId = null;
+      hostFixture.detectChanges();
+      const cell = (hostFixture.nativeElement as HTMLElement).querySelector('td.mat-column-name');
+
+      expect(cell!.querySelector('a')).toBeNull();
+      // The content survives — a missing target must not blank the cell.
+      expect(cell!.textContent).toContain('Platform Admin');
+    });
+  });
+});
+
+/**
+ * Repo-wide regression guard for the contract above.
+ *
+ * `DataTableComponent` wraps a referenced column's cell in an anchor, so a cell
+ * template that also emits one produces `<a><a>` — invalid HTML, and forbidden
+ * by CLAUDE.md's "never nest anchors" rule. Orders, Payments and Refunds all
+ * shipped with it; this scan is what stops the fourth one.
+ *
+ * Uses the same `import.meta.glob` raw-source trick as the i18n catalogue spec.
+ */
+describe('data-table cell templates', () => {
+  const sources = import.meta.glob(['/src/**/*.ts', '/src/**/*.html'], {
+    query: '?raw',
+    import: 'default',
+    eager: true,
+  }) as Record<string, string>;
+
+  const KEY_PATTERN = /\bkey:\s*'([^']+)'/;
+
+  /** `src/app/features/<name>/…` — keys like `name` recur across features. */
+  function featureOf(path: string): string {
+    const parts = path.split('/');
+    const index = parts.indexOf('features');
+    return index >= 0 ? (parts[index + 1] ?? path) : parts.slice(0, -1).join('/');
+  }
+
+  it('never nests an anchor inside a cell the table already wraps in one', () => {
+    const referenced = new Map<string, Set<string>>();
+    for (const [path, source] of Object.entries(sources)) {
+      if (!path.endsWith('.ts') || path.endsWith('.spec.ts')) continue;
+      for (const match of source.matchAll(/reference:\s*\(row\)\s*=>/g)) {
+        const index = match.index ?? 0;
+        // The sibling `key:` sits in the same object literal, either side of it.
+        const key =
+          source.slice(index, index + 400).match(KEY_PATTERN) ??
+          source.slice(Math.max(0, index - 400), index).match(KEY_PATTERN);
+        if (!key) continue;
+        const feature = featureOf(path);
+        referenced.set(feature, (referenced.get(feature) ?? new Set()).add(key[1]!));
+      }
+    }
+
+    const nested: string[] = [];
+    for (const [path, source] of Object.entries(sources)) {
+      if (!path.endsWith('.html')) continue;
+      const keys = referenced.get(featureOf(path));
+      if (!keys) continue;
+      for (const match of source.matchAll(
+        /<ng-template\s+appDataTableCell="([^"]+)"[\s\S]*?<\/ng-template>/g,
+      )) {
+        if (!keys.has(match[1]!) || !/<a[\s>]/.test(match[0])) continue;
+        nested.push(`${path} → appDataTableCell="${match[1]}"`);
+      }
+    }
+
+    expect(nested).toEqual([]);
+  });
 });
 
 const columns: readonly DataTableColumn<Row>[] = [
@@ -231,6 +338,35 @@ class DataTableHostComponent {
     { key: 'email', header: 'Email', cell: (row) => `Email: ${row.email}` },
   ];
   readonly hostPage = page;
+}
+
+/**
+ * A referenced column whose cell template is deliberately anchor-free — the
+ * shape every feature must use, since the table supplies the anchor itself.
+ */
+@Component({
+  standalone: true,
+  imports: [DataTableComponent, DataTableCellDirective],
+  template: `
+    <app-data-table [columns]="hostColumns" [data]="hostPage">
+      <ng-template appDataTableCell="name" let-row>
+        <bdi class="referenced-name">{{ row.name }}</bdi>
+      </ng-template>
+    </app-data-table>
+  `,
+})
+class ReferencedCellHostComponent {
+  /** Mutated by a test before the first `detectChanges()` to cover a null target. */
+  referenceId: number | null = 1;
+  readonly hostPage = page;
+  /** Stable identity — the closure reads `referenceId`, so the array never churns. */
+  readonly hostColumns: readonly DataTableColumn<Row>[] = [
+    {
+      reference: () => ({ type: 'order' as const, id: this.referenceId }),
+      key: 'name',
+      header: 'Name',
+    },
+  ];
 }
 
 function textContent(): string {

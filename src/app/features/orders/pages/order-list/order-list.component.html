@@ -45,10 +45,14 @@
           [pageSizeOptions]="pageSizeOptions"
           (pageChange)="applyPage($event)"
         >
+          <!--
+            No inner anchor: the column's `reference` already wraps this cell in
+            `app-entity-link`, which emits the `/orders/{id}` anchor. Nesting a
+            second one produced invalid `<a><a>` markup (CLAUDE.md forbids nested
+            anchors). Same destination either way, so the link is unchanged.
+          -->
           <ng-template appDataTableCell="order_number" let-row>
-            <a [routerLink]="detailLink(row)" class="order-list__number" dir="ltr">
-              {{ row.order_number }}
-            </a>
+            <bdi dir="ltr" class="order-list__number">{{ row.order_number }}</bdi>
           </ng-template>
 
           <!--

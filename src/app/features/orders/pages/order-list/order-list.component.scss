@@ -29,17 +29,13 @@
   transition: opacity 0.2s ease;
 }
 
+/* Typography only. The cell is wrapped by `app-entity-link`, so the anchor —
+   and therefore the link colour, focus ring and hover state — lives on the
+   ancestor; styling this element as if it were the anchor would fight it. */
 .order-list__number {
-  color: var(--blackColor);
   font-family: var(--fontFamily);
   font-weight: 600;
   letter-spacing: 0.02em;
-  text-decoration: none;
-
-  &:hover,
-  &:focus-visible {
-    color: var(--heraBlueColor);
-  }
 }
 
 .order-list__invoice {

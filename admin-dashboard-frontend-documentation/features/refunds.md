@@ -109,6 +109,15 @@ src/app/features/refunds/
   `orderId` / `paymentId` are scope-only keys.
 - Order detail → related tab `refunds` (`orderId`); payment detail → related
   tab `refunds` (`paymentId`).
+- **The "Order number" column links to the ORDER, not the refund**
+  (changed 2026-09-04). It previously did both: the column's `reference`
+  targeted `/orders/{order_id}` while the cell template anchored to
+  `/refunds/{id}`, so `DataTableComponent` rendered `<a><a>` — invalid HTML,
+  and two destinations in one cell. The column header names the order, so the
+  order won; the refund stays reachable through the actions eye. Same change in
+  `payments.md`. A guard test in
+  `shared/components/data-table/data-table.component.spec.ts` now scans every
+  template for the pattern.
 - Refund detail tabs: Overview (facts + items accordion), Items, Timeline.
 - `payment` and `refund` entity destinations registered in
   `entity-destinations.ts` (refund detail links to its payment).

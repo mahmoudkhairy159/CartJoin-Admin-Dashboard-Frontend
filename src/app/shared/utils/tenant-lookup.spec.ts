@@ -1,5 +1,6 @@
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
+import { computed } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 
 import { SessionStore } from '@core/auth/session.store';
@@ -57,6 +58,33 @@ describe('TenantLookup', () => {
     expect(lookup.nameFor(7)).toBeUndefined();
     http.expectOne(apiUrl('/tenants/list-dropdown?per_page=100')).flush(dropdownEnvelope('New Acme'));
     expect(lookup.nameFor(7)).toBe('New Acme');
+  });
+
+  /**
+   * Regression: `nameFor`/`imageFor` are called from templates, so the first
+   * call after a sign-in happens **inside** Angular's render pass. Invalidating
+   * the cache used to bump `revisionSignal` there, which throws NG0600
+   * ("Writing to signals is not allowed while Angular renders the template") —
+   * and the rest of this suite could not catch it, because it calls the lookup
+   * from plain test code rather than from a rendering component.
+   *
+   * `computed()` is the cheapest faithful stand-in: writing a signal while one
+   * is evaluating throws the same way.
+   */
+  it('reads cleanly from a reactive computation after a session change', () => {
+    lookup.nameFor(7);
+    http.expectOne(apiUrl('/tenants/list-dropdown?per_page=100')).flush(dropdownEnvelope());
+
+    startSession('session-b');
+    const rendered = computed(() => lookup.nameFor(7));
+
+    expect(() => rendered()).not.toThrow();
+    expect(rendered()).toBeUndefined();
+
+    http
+      .expectOne(apiUrl('/tenants/list-dropdown?per_page=100'))
+      .flush(dropdownEnvelope('New Acme'));
+    expect(rendered()).toBe('New Acme');
   });
 
   function startSession(token: string): void {

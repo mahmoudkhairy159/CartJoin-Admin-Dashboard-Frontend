@@ -9,6 +9,7 @@ import { Payment } from '@domain/models/payment.model';
 import { CurrenciesApiService } from '@features/currencies/services/currencies-api.service';
 import { TenantsApiService } from '@features/tenants/services/tenants-api.service';
 import { RELATED_LIST_SCOPE } from '@shared/utils/related-list';
+import { signInWith } from '../../../../../testing/session.stub';
 import { provideTranslateStub } from '../../../../../testing/translate.stub';
 import { PaymentsApiService } from '../../services/payments-api.service';
 import { PaymentListComponent } from './payment-list.component';
@@ -138,6 +139,38 @@ describe('PaymentListComponent', () => {
         .find((candidate) => candidate.key === 'order_number')!;
       expect(column.reference!(invoiceLevelRow())).toEqual({ type: 'order', id: null });
       expect(column.cell!(invoiceLevelRow())).toBe('payments.invoiceLevel');
+    });
+  });
+
+  /**
+   * The "Order number" column's `reference` targets the ORDER. The cell
+   * template also anchored to the payment, which both nested anchors
+   * (`<a><a>`, forbidden by CLAUDE.md) and gave one cell two destinations.
+   * The payment stays reachable through the actions eye.
+   */
+  describe('referenced cells emit a single anchor', () => {
+    beforeEach(async () => {
+      TestBed.resetTestingModule();
+      await configureWith(paymentRow());
+      signInWith(['payments.transactions.show', 'orders.show']);
+      fixture = TestBed.createComponent(PaymentListComponent);
+      fixture.detectChanges();
+    });
+
+    it('links the order-number cell once, to the order and not the payment', () => {
+      const cell = (fixture.nativeElement as HTMLElement).querySelector(
+        'td.mat-column-order_number',
+      )!;
+      const anchors = cell.querySelectorAll('a');
+
+      expect(anchors.length).toBe(1);
+      expect(anchors[0]!.getAttribute('href')).toBe('/orders/367');
+      expect(anchors[0]!.getAttribute('href')).not.toBe('/payments/9001');
+    });
+
+    it('keeps the actions eye pointing at the payment detail', () => {
+      const cell = (fixture.nativeElement as HTMLElement).querySelector('td.mat-column-actions')!;
+      expect(cell.querySelector('a')!.getAttribute('href')).toBe('/payments/9001');
     });
   });
 

@@ -44,10 +44,16 @@
           [pageSizeOptions]="pageSizeOptions"
           (pageChange)="applyPage($event)"
         >
+          <!--
+            The column is "Order number", and its `reference` targets the ORDER
+            (`{ type: 'order', id: row.order_id }`) — so this cell must not also
+            anchor to the refund. It previously did, which both nested anchors
+            (`<a><a>`, forbidden by CLAUDE.md) and made one cell mean two
+            destinations. The refund itself stays reachable through the eye
+            action in the actions column.
+          -->
           <ng-template appDataTableCell="order_id" let-row>
-            <a [routerLink]="detailLink(row)" class="refund-list__number" dir="ltr">
-              #{{ row.order_id }}
-            </a>
+            <bdi dir="ltr" class="refund-list__number">#{{ row.order_id }}</bdi>
           </ng-template>
 
           <ng-template appDataTableCell="tenant_name" let-row>

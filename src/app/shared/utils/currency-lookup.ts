@@ -44,7 +44,10 @@ export class CurrencyLookup {
       this.sessionToken = token;
       this.entries.clear();
       this.request$ = undefined;
-      this.revisionSignal.update((value) => value + 1);
+      // No `revisionSignal` bump here — see the same note in `TenantLookup`.
+      // `nameFor` is called from templates, so the first call after a sign-in
+      // runs inside the render pass, and a signal write there throws NG0600.
+      // The replacement request's `tap` bumps asynchronously instead.
     }
 
     this.request$ ??= this.currenciesApi.listDropdown().pipe(
