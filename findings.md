@@ -3,7 +3,7 @@
 ## Core admin API integration (2026-08-30)
 
 - The frontend-relative backend path `Laravel-Multitenancy-Ecommerce-Single-DB/` is absent in this checkout, but the same required backend source is available as the sibling workspace root `C:\Users\mahmo\OneDrive - Wardlin\Desktop\My Projects\4-Personal Projects\Laravel-Multitenancy-Ecommerce-Single-DB`. Contract reads for Phase 19 use that source tree only.
-- The Core feature documentation exists at `frontend-documentation/features/core-config.md` and defines configs as a singleton sparse-patch settings document, tags as flat CRUD, and colors as translatable swatch CRUD.
+- The Core feature documentation exists at `admin-dashboard-frontend-documentation/features/core-config.md` and defines configs as a singleton sparse-patch settings document, tags as flat CRUD, and colors as translatable swatch CRUD.
 - Verified routes: configs expose `GET /configs`, `PUT /configs`, `GET /configs/tenant-terms`, and `GET /configs/client-terms`; tags expose list, dropdown, show, create, update, destroy under `/tags`; colors expose the same under `/colors`.
 - Verified ACL keys are exactly `configs.show`, `configs.update`, `tags.show`, `tags.create`, `tags.update`, `tags.destroy`, `colors.show`, `colors.create`, `colors.update`, and `colors.destroy`.
 - `core_config.php` currently contains seven config sections and 43 registered keys. The form must remain registry-driven rather than key-hardcoded.
@@ -292,7 +292,7 @@
 - `Laravel-Multitenancy-Ecommerce-Single-DB/Modules/Tenant/`
 - `Laravel-Multitenancy-Ecommerce-Single-DB/Modules/BaseModule/App/Http/Controllers/BaseController.php`
 - `tagus/src/app/`
-- `documentation/frontend-implementation-plan.md`
+- `admin-dashboard-frontend-documentation/frontend-implementation-plan.md`
 - `.specify/memory/constitution.md`
 
 ## Visual/Browser Findings
@@ -317,7 +317,7 @@
 - Phase 20 completed: existing lists are reused through lazy relationship descriptors and immutable
   injected parent filters; shared column metadata supplies links in desktop and mobile cells.
 - Four authorized backend controller/resource read projections now expose product categories and
-  flash-sale product/variant references. Exact incremental patch saved under documentation/backend-patches.
+  flash-sale product/variant references. Exact incremental patch saved under admin-dashboard-frontend-documentation/backend-patches.
 - Full frontend regression passed 203 files / 1,374 tests. PHP lint passed all four changed backend files.
 - Browser runtime inventory had no existing tabs; opening the dashboard failed because the browser
   webview did not attach. No build or dev-server command was run.

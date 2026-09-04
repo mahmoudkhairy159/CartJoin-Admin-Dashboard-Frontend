@@ -131,5 +131,5 @@ These are deferred under **D-001**. Their absence is a requirement (FR-035, FR-0
 - [ ] All seven manual sections above verified
 - [ ] The four out-of-scope checks confirmed absent
 - [ ] Visual verification note recorded covering light, dark and RTL
-- [ ] `documentation/features/tenants.md` updated to reflect **R-001**, **R-002** and the **D-001** deferral
+- [ ] `admin-dashboard-frontend-documentation/features/tenants.md` updated to reflect **R-001**, **R-002** and the **D-001** deferral
 - [ ] No `X-Tenant-ID` header on any request from this feature

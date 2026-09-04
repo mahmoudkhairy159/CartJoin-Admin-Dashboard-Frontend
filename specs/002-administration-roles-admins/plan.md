@@ -146,7 +146,7 @@ src/app/
 └── app.routes.ts                         # MODIFIED — + /roles and /admins lazy children
 
 public/i18n/{en,ar}.json                  # MODIFIED — new `roles`, `admins`, `table`, `export` trees
-documentation/features/{roles,admins}.md  # NEW — required by plan §13
+admin-dashboard-frontend-documentation/features/{roles,admins}.md  # NEW — required by plan §13
 ```
 
 **Structure Decision**: Existing single-application Angular structure under `src/app`, following the
@@ -180,7 +180,7 @@ detail, status actions, then export/import.
 
 **Phase E — Cross-cutting**
 i18n `en`/`ar` completion, light/dark/RTL/mobile verification with screenshots, accessibility pass
-(`aria-current` on nav, focus visibility, labels), `documentation/features/{roles,admins}.md`.
+(`aria-current` on nav, focus visibility, labels), `admin-dashboard-frontend-documentation/features/{roles,admins}.md`.
 
 **Verification gates** (Constitution "Development Workflow"): `npm test`, `npm run build`, and
 `npm run gen:types:check` must pass before merge. Per project instruction, build and dev-server

@@ -317,7 +317,7 @@ export class OrderDetailComponent {
         // `BaseService::findOneById` throws a bare \Exception, which has no
         // renderer in `bootstrap/app.php`). Both mean "no such order" here, so
         // both render the not-found state instead of a crash screen. See
-        // documentation/features/orders.md, Constraint 8.
+        // admin-dashboard-frontend-documentation/features/orders.md, Constraint 8.
         if (error.statusCode === 404 || error.statusCode === 500) {
           this.status.set('not-found');
           this.record.set(null);

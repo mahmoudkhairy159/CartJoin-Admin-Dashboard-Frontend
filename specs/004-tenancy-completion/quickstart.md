@@ -146,7 +146,7 @@ The `filter-bar` change touches every existing list.
 - [x] `npm test`, `npm run build`, `npm run gen:types:check` pass
 - [x] All nine sections above verified (code + automated tests; interactive §8 theme/RTL noted in visual-verification.md)
 - [x] Visual verification note recorded covering light, dark and RTL — see [visual-verification.md](./visual-verification.md)
-- [x] `documentation/features/tenant-branches.md` updated with **B-001** and **B-004**
-- [x] `documentation/features/tenants.md` updated with corrected D-003 prefill and zero-owner behavior
+- [x] `admin-dashboard-frontend-documentation/features/tenant-branches.md` updated with **B-001** and **B-004**
+- [x] `admin-dashboard-frontend-documentation/features/tenants.md` updated with corrected D-003 prefill and zero-owner behavior
 - [x] The minimal `TenantAdminsApiService` carries a comment pointing at **OPEN-13**
 - [x] No `X-Tenant-ID` header on any request

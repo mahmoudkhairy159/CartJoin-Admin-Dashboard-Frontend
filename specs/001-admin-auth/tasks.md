@@ -295,8 +295,8 @@ Single-project Angular SPA. All source under `src/` at the repository root, per 
 - [x] T122 [P] Confirm no `HttpClient` injection outside `core/api/`, and no storage access outside `token.storage.ts` and `preference.storage.ts` (constitution Principle I)
 - [x] T123 [P] Confirm every subscription, timer and listener has explicit teardown (constitution Principle IV)
 - [ ] T124 Verify the production build reports the initial bundle within 700 kB / 1.5 MB and that each feature area is a separate lazy chunk (SC-014, FR-053)
-- [x] T125 Write `documentation/features/auth.md` recording endpoints, permissions, screens, models and the eleven verified contract constraints (master plan §15)
-- [x] T126 Update `documentation/frontend-implementation-plan.md` §8.1 to Material 22.1.x and record the corrected N1–N11 findings against §4 and §6.1
+- [x] T125 Write `admin-dashboard-frontend-documentation/features/auth.md` recording endpoints, permissions, screens, models and the eleven verified contract constraints (master plan §15)
+- [x] T126 Update `admin-dashboard-frontend-documentation/frontend-implementation-plan.md` §8.1 to Material 22.1.x and record the corrected N1–N11 findings against §4 and §6.1
 - [ ] T127 Run the full [quickstart.md](./quickstart.md) walkthrough A–H against a live backend
 
 ---

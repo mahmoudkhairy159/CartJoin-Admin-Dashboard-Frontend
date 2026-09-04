@@ -121,7 +121,7 @@ src/app/domain/models/
 public/i18n/{en,ar}.json                # `tenants` subtree added
 ```
 
-**Structure Decision**: The canonical feature-folder shape from `documentation/frontend-implementation-plan.md` §2,
+**Structure Decision**: The canonical feature-folder shape from `admin-dashboard-frontend-documentation/frontend-implementation-plan.md` §2,
 identical to `src/app/features/admins/`. `domain/models/tenant.model.ts` sits beside `admin.model.ts` and
 `role.model.ts` because the tenant shape is consumed outside this feature — the application-wide tenant picker
 (FR-066) needs it. Feature-local models (filters, payloads, form projections) stay under the feature.

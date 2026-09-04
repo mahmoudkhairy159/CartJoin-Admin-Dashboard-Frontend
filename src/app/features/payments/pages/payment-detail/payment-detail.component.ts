@@ -188,7 +188,7 @@ export class PaymentDetailComponent {
         // for an unknown id (`findOrFail`'s ModelNotFoundException has no
         // renderer in `bootstrap/app.php` for this guard). Both mean "no such
         // payment" here, so both render the not-found state instead of a
-        // crash screen. See documentation/features/payments.md.
+        // crash screen. See admin-dashboard-frontend-documentation/features/payments.md.
         if (error.statusCode === 404 || error.statusCode === 500) {
           this.status.set('not-found');
           this.record.set(null);

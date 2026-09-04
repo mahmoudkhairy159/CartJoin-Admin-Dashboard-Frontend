@@ -55,7 +55,7 @@
   - Ran the application TypeScript gate early after the implementation slice; it passed with no output.
   - The direct focused Angular test hit the repository's known sandbox parent-directory scan denial before executing tests; switching to the previously verified temporary parent-drive mapping.
   - The mapped working-hours suite passed 9/9. The first owners run passed 7/7 assertions but failed on an unhandled return-navigation route; registered that route in the test harness before rerunning.
-  - Corrected `documentation/features/tenants.md`, the master-plan OPEN-11/OPEN-16 rows, and every relevant feature-004 artifact while preserving D-003 as an explicit false-premise/eager-load correction.
+  - Corrected `admin-dashboard-frontend-documentation/features/tenants.md`, the master-plan OPEN-11/OPEN-16 rows, and every relevant feature-004 artifact while preserving D-003 as an explicit false-premise/eager-load correction.
   - Locale parity passes at 843 English / 843 Arabic keys with zero differences; scoped `git diff --check` passes (line-ending warnings only).
   - Final gates pass: app/spec TypeScript emit no output; full Vitest is 109 files / 680 tests; generated-type drift check reports 131 files match. No build, dev server, commit, backend edit, Tagus edit, or generated-code edit was performed.
 - Files created/modified:
@@ -64,8 +64,8 @@
   - `progress.md`
   - Tenant read models, tenant show/detail/editors/services/specs under `src/app/`
   - `public/i18n/{en,ar}.json`
-  - `documentation/features/tenants.md`
-  - `documentation/frontend-implementation-plan.md`
+  - `admin-dashboard-frontend-documentation/features/tenants.md`
+  - `admin-dashboard-frontend-documentation/frontend-implementation-plan.md`
   - `specs/004-tenancy-completion/**/*.md` relevant to D-003/B-003
 
 ## Session: 2026-08-22 — current-backend tenant-admin / tenant-role realignment
@@ -326,7 +326,7 @@
   - Locale catalogue parity passed with 2220 English keys and 2220 Arabic keys.
   - `git diff --check` passed with line-ending warnings only.
 - Ran full `node node_modules/@angular/cli/bin/ng.js test`; it failed outside Core with two assertion failures: untranslated Arabic `geo.country.form.placeholders.timezone`, and `GeoListComponent` country columns now include `timezone` while the spec still expects the older column list. The same run also surfaced unrelated DNS errors from suites that attempted real dropdown network calls against the unresolved configured development host.
-- Rechecked Core backend requests/resources/filters against Angular models/services/forms. Tags, colors, config registry updates, dropdown pagination, permission keys, and no-color-sort behavior match the current backend source. Updated `documentation/features/core-config.md` because `ColorRepository::applyDefaultSorting()` now removes the old color `created_at` default-sort risk in this source tree.
+- Rechecked Core backend requests/resources/filters against Angular models/services/forms. Tags, colors, config registry updates, dropdown pagination, permission keys, and no-color-sort behavior match the current backend source. Updated `admin-dashboard-frontend-documentation/features/core-config.md` because `ColorRepository::applyDefaultSorting()` now removes the old color `created_at` default-sort risk in this source tree.
 
 ## 2026-09-02 — Relationships and navigation
 - Started implemented feature/backend relationship audit.
@@ -340,10 +340,10 @@
   known audit actors, address geography, owner summaries, and table/mobile identity cells now link
   to their guarded detail routes by the correct IDs.
 - Updated AGENTS.md and CLAUDE.md with identical future implementation rules and added
-  documentation/features/relationship-navigation.md.
+  admin-dashboard-frontend-documentation/features/relationship-navigation.md.
 - Updated four in-repo backend admin controller/resource files under the user's explicit permission;
   serialized complete product categories and flash-sale enrollment rows with separate variant/product
-  identifiers. Preserved the exact incremental patch in documentation/backend-patches/relationship-read-projections.patch.
+  identifiers. Preserved the exact incremental patch in admin-dashboard-frontend-documentation/backend-patches/relationship-read-projections.patch.
 - Initial regression failures were stale route mocks missing queryParamMap and old assertions for
   city Overview / the expanded tab-reset filter set. Corrected those and added scope/lazy/link regressions.
 - `node node_modules/typescript/bin/tsc -p tsconfig.spec.json --noEmit`: passed.

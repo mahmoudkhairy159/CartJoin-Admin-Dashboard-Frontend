@@ -54,7 +54,7 @@ per-locale name fields.
 not behind a `whenLoaded()`. `showSelected()` returns `[]`, so no column select is applied and the full row is
 loaded. `Tenant::$translatedAttributes` includes `name` and `slug`.
 
-This narrows the scope of constraint #1 in `documentation/features/tenants.md`: five of the six `whenLoaded()`
+This narrows the scope of constraint #1 in `admin-dashboard-frontend-documentation/features/tenants.md`: five of the six `whenLoaded()`
 fields (`working_hours`, `working_days`, `day_off`, `owners`, `tenant_admins`, plus the two audit actors) are
 indeed always absent, but `translations` is not among them. It always arrives.
 

@@ -229,8 +229,8 @@ Four verified constraints shape many tasks below. Re-deriving or "fixing" them i
 - [X] T057 [P] Confirm the only additions under `src/app/shared/` are the `filter-bar` extension and `working-hours-editor` (**R-101**). Any third addition means the plan's scope claim was wrong and must be recorded as a constitution exception with rationale.
 - [X] T058 [P] Confirm every subscription, poll and timer introduced by this feature has explicit teardown (FR-064, Principle IV).
 - [X] T059 [P] Confirm no request from this feature carries an `X-Tenant-ID` header, and that owning-tenant scope always comes from a typed route parameter or explicit selection — never from a display label (FR-063, SC-015, Principle V).
-- [X] T060 [P] Update `documentation/features/tenant-branches.md` to record **B-001** (no phone/email/timestamps on list **or** detail) and **B-004** (three filters accepted but discarded). The existing doc predates both findings.
-- [X] T061 [P] Update `documentation/features/tenants.md` with corrected D-003 prefill behavior and valid zero-owner handling.
+- [X] T060 [P] Update `admin-dashboard-frontend-documentation/features/tenant-branches.md` to record **B-001** (no phone/email/timestamps on list **or** detail) and **B-004** (three filters accepted but discarded). The existing doc predates both findings.
+- [X] T061 [P] Update `admin-dashboard-frontend-documentation/features/tenants.md` with corrected D-003 prefill behavior and valid zero-owner handling.
 - [X] T062 Record **OPEN-7** resolved by eager loading; retain OPEN-6, OPEN-8, and OPEN-14.
 - [X] T063 Confirm the deferred and excluded scope is genuinely absent: no `toggle-is-active` call for branches (**R-105**), no `createdBetween`/`createdBy`/`updatedBy` param constructed anywhere (**B-004**), and no editable control bound to a read-only address field (**A-006**).
 - [X] T064 Run `npm test`, `npm run build` and `npm run gen:types:check`. All three must pass; `gen:types:check` should be a no-op.

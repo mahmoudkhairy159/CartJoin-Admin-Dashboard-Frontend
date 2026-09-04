@@ -46,7 +46,7 @@
 5. **Shared components re-skin**: data-table (`.tagus-mat-table` + **new server-side sorting**: `sort`/`direction` in `ListQuery` → query param, clickable `mat-sort-header`), filter-bar, status-chip (`.badge`), dialogs, empty/error/not-found states, auth-card, skeleton, export-button, entity-select, permission-matrix (checkbox + expansion), avatar-field, language-switcher.
 6. **Feature screens re-skin**: auth (5 screens), roles list/form/detail, admins list/form/detail, profile 3 screens, dashboard placeholder, forbidden/404 — per mapping table. All behavior (signals, guards, `*appHasPermission`, 422 mapping, async export) unchanged; only markup/SCSS. New strings added to `en.json`/`ar.json`.
 7. **Kitchen-sink route**: `/dev/style-guide` (dev-only) rendering every ported shared component — closes the Phase 2 exit criterion and is the single place to verify light/dark/RTL.
-8. **Docs**: update `documentation/features/{auth,roles,admins}.md` where they reference old classes; add `documentation/design-system.md` (port rules, token reference, license note per §8.0 — purchase record stays private, OPEN-7 flagged).
+8. **Docs**: update `admin-dashboard-frontend-documentation/features/{auth,roles,admins}.md` where they reference old classes; add `admin-dashboard-frontend-documentation/design-system.md` (port rules, token reference, license note per §8.0 — purchase record stays private, OPEN-7 flagged).
 
 ## Guardrails
 

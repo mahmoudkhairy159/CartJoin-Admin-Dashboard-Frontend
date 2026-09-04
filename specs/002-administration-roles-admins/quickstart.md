@@ -297,7 +297,7 @@ Force each and confirm it is visually distinct:
 - [ ] Admins export/import wired as **async** jobs; **no export button on Roles**
 - [ ] Light + dark + RTL, mobile + desktop verified with screenshots
 - [ ] Unit tests for both services; component tests for both lists and both forms
-- [ ] `documentation/features/roles.md` and `documentation/features/admins.md` written
+- [ ] `admin-dashboard-frontend-documentation/features/roles.md` and `admin-dashboard-frontend-documentation/features/admins.md` written
 - [ ] No `X-Tenant-ID` anywhere
 - [ ] Administration group visible only when at least one child is permitted
 - [ ] `npm test`, `npm run build`, `npm run gen:types:check` pass

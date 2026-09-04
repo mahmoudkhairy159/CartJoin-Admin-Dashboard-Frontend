@@ -10,11 +10,11 @@ Read these frontend files before coding:
 
 - `AGENTS.md`
 - `CLAUDE.md`
-- `documentation/frontend-implementation-plan.md`
-- `documentation/features/tenants.md`
-- `documentation/features/tenant-admins.md`
-- `documentation/features/vendors.md`
-- `documentation/features/vendor-admins.md`
+- `admin-dashboard-frontend-documentation/frontend-implementation-plan.md`
+- `admin-dashboard-frontend-documentation/features/tenants.md`
+- `admin-dashboard-frontend-documentation/features/tenant-admins.md`
+- `admin-dashboard-frontend-documentation/features/vendors.md`
+- `admin-dashboard-frontend-documentation/features/vendor-admins.md`
 
 Read these implemented frontend feature folders and copy their architecture/design patterns:
 
@@ -160,7 +160,7 @@ Backend-change rules:
 - Keep route names, middleware, resources, and tests consistent with existing module conventions.
 - Add or update feature tests in the Laravel module.
 - If enums or ACL keys change, run `npm run gen:types` in the frontend and commit regenerated files.
-- Update `documentation/features/vendors.md` and/or `documentation/features/vendor-admins.md` with the resolved contract.
+- Update `admin-dashboard-frontend-documentation/features/vendors.md` and/or `admin-dashboard-frontend-documentation/features/vendor-admins.md` with the resolved contract.
 
 ## Shared Rules
 

@@ -126,7 +126,7 @@ informational state.
 
 `npm run gen:types:check`, the full Vitest suite, `ng build`, backend `php artisan test` for the
 touched modules, `./vendor/bin/pint --test`, browser verification in light/dark/LTR/RTL at mobile
-and desktop, `documentation/features/area.md` (renamed from `geo-areas.md`, links updated), and a
+and desktop, `admin-dashboard-frontend-documentation/features/area.md` (renamed from `geo-areas.md`, links updated), and a
 `frontend-implementation-plan.md` §14 note for the two recorded deviations.
 
 ## Key design decisions

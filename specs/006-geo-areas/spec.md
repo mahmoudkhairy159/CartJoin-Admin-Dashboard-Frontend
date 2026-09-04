@@ -56,7 +56,7 @@ below names the source that settles it.
   to the warning without numbers rather than blocking the dialog.
 
 - **Q: Which document records this feature?**
-  **A: `documentation/features/area.md`.** The existing `geo-areas.md` contract notes are moved to
+  **A: `admin-dashboard-frontend-documentation/features/area.md`.** The existing `geo-areas.md` contract notes are moved to
   that name — matching the backend module and the requested deliverable — and the two inbound
   references (`currencies.md`, `core-config.md`) are updated in the same change. There is no second
   copy.

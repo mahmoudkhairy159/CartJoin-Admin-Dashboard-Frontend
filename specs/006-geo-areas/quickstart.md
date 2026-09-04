@@ -8,7 +8,7 @@
 | Feature code | `src/app/features/geo/` |
 | Shared cascade picker | `src/app/shared/components/geo-cascade/` |
 | Types | `src/app/domain/models/geo.model.ts` |
-| Feature doc | `documentation/features/area.md` |
+| Feature doc | `admin-dashboard-frontend-documentation/features/area.md` |
 
 ## Screens
 

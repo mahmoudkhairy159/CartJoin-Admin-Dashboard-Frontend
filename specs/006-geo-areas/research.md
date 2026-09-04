@@ -227,7 +227,7 @@ Two additions only:
 - i18n namespace `geo`, with `geo.countries.*`, `geo.states.*`, `geo.cities.*` and shared
   `geo.cascade.*`.
 - Nav group `nav.geo` under the existing `Main` section.
-- Feature doc renamed `documentation/features/geo-areas.md` → `documentation/features/area.md`,
+- Feature doc renamed `admin-dashboard-frontend-documentation/features/geo-areas.md` → `admin-dashboard-frontend-documentation/features/area.md`,
   with the two inbound links (`currencies.md`, `core-config.md`) updated.
 
 ## R14 — Client-side caching

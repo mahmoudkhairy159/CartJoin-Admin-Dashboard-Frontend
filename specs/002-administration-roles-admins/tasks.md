@@ -26,7 +26,7 @@ recorded here with reason, risk, owner, and follow-up date.
 ## Path Conventions
 
 Single Angular application. Source at `src/app/`, translations at `public/i18n/`, feature docs at
-`documentation/features/`. Path aliases: `@core/*`, `@shared/*`, `@features/*`, `@domain/*`,
+`admin-dashboard-frontend-documentation/features/`. Path aliases: `@core/*`, `@shared/*`, `@features/*`, `@domain/*`,
 `@layout/*`.
 
 ## Critical contract reminders
@@ -314,8 +314,8 @@ and both reading directions.
 
 ## Phase 10: Polish & Cross-Cutting Concerns
 
-- [X] T108 [P] Write `documentation/features/roles.md` covering endpoints, permissions, screens, states, and the 400-refusal behavior
-- [X] T109 [P] Write `documentation/features/admins.md` covering endpoints, permissions, screens, the multipart update contract, status actions, and export/import
+- [X] T108 [P] Write `admin-dashboard-frontend-documentation/features/roles.md` covering endpoints, permissions, screens, states, and the 400-refusal behavior
+- [X] T109 [P] Write `admin-dashboard-frontend-documentation/features/admins.md` covering endpoints, permissions, screens, the multipart update contract, status actions, and export/import
 - [X] T110 Audit `public/i18n/en.json` and `public/i18n/ar.json` for key parity and confirm **no untranslated key string can render** on any screen in this feature
 - [X] T111 Grep the feature for hand-written permission keys and enum literals; every one must import from `@core/authorization/permission-keys` or `@domain/enums`
 - [X] T112 Grep the feature for `HttpClient` in components, storage access outside `token.storage.ts`, `any` in exported signatures, and non-null assertions — all must be absent (Constitution I)

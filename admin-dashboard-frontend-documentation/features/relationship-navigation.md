@@ -70,7 +70,7 @@ FlashSaleResource serializes each sale row with `id`, `variant_id`, `product_id`
 or other guard changed. Missing product references remain plain text and never navigate by variant ID.
 
 Because that checkout is git-ignored and already has independent working changes, the exact incremental
-patch is preserved at `documentation/backend-patches/relationship-read-projections.patch`. Apply those
+patch is preserved at `admin-dashboard-frontend-documentation/backend-patches/relationship-read-projections.patch`. Apply those
 four read-path changes to the running backend together with this frontend. No backend tests were run:
 the backend's AGENTS.md requires an explicit test request; PHP syntax checks are recorded below.
 Unimplemented detail destinations (for example redemption orders and product variants) remain text.

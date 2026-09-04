@@ -46,7 +46,7 @@ Also available inside **that same folder**:
 
 **Never invent backend behavior.** If it is not in a route file or controller under
 `Laravel-Multitenancy-Ecommerce-Single-DB/`, it does not exist — record it as an open question in
-`documentation/frontend-implementation-plan.md` §14 instead of guessing. That checkout's prose
+`admin-dashboard-frontend-documentation/frontend-implementation-plan.md` §14 instead of guessing. That checkout's prose
 docs are wrong on four verified points (C1–C4 in `CLAUDE.md`); trust its source files over its
 docs.
 
@@ -91,7 +91,7 @@ or publishing the template source is not, and neither is shipping its demo photo
 
 ## Before touching code
 
-Read **`documentation/frontend-implementation-plan.md`** — the master plan (contract corrections
+Read **`admin-dashboard-frontend-documentation/frontend-implementation-plan.md`** — the master plan (contract corrections
 §0, architecture decisions §1, folder structure §2, auth §4, CRUD/exports/uploads §6, routes §7,
 feature breakdown §10, phases §11, definition of done §15).
 
@@ -154,13 +154,13 @@ global Bun preference. Do not run build or dev-server commands unless explicitly
 
 ## Definition of done
 
-See `documentation/frontend-implementation-plan.md` §15 and the summary in `CLAUDE.md`. Every
+See `admin-dashboard-frontend-documentation/frontend-implementation-plan.md` §15 and the summary in `CLAUDE.md`. Every
 feature needs: paths and verbs **verified against the module's route file**; a UI **ported only
 from Tagus** (no invented chrome); server-side paging/filtering with empty/loading/error states;
 422 field mapping; actions gated by `*appHasPermission` with generated keys; enums from generated
 maps; the correct export
 mode (async vs sync); verified in light + dark + RTL on mobile and desktop; unit and component
-tests; `documentation/features/<name>.md`; and no `X-Tenant-ID` anywhere.
+tests; `admin-dashboard-frontend-documentation/features/<name>.md`; and no `X-Tenant-ID` anywhere.
 
 ## Relationship navigation (required for every implementation)
 

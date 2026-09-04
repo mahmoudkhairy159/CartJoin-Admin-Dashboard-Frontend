@@ -15,7 +15,7 @@ has been built.
 
 ## Read before writing any code
 
-**`documentation/frontend-implementation-plan.md` is the master plan.** It was written from an
+**`admin-dashboard-frontend-documentation/frontend-implementation-plan.md` is the master plan.** It was written from an
 inspection of backend *source* (route files, resources, enums, casts, middleware, config) — not
 from the backend's prose docs, which are wrong on several points.
 
@@ -328,7 +328,7 @@ tenant column; reactive form with 422 field mapping and unsaved-changes guard; d
 behind a confirm dialog; every action gated by `*appHasPermission` with a **generated** key; enums
 rendered from **generated** maps; export wired with the **correct mode** (async vs sync); UI
 **ported only from Tagus**; verified in light + dark + RTL on mobile and desktop; unit tests for
-the service and component tests for list and form; `documentation/features/<name>.md` written;
+the service and component tests for list and form; `admin-dashboard-frontend-documentation/features/<name>.md` written;
 no `X-Tenant-ID` anywhere.
 
 ## Relationship navigation (required for every implementation)

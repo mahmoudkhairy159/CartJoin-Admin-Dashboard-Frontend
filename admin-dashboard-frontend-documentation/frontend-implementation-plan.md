@@ -5,8 +5,12 @@
 **API surface:** **`admin-api` guard only** — `/api/admin/v1/**`
 **Visual/UX reference:** Tagus — Material Design Angular Admin Dashboard Template (ThemeForest `B5XFTUCx`)
 **Status:** Implementation started — `001-admin-auth` foundation and auth surface scaffolded
-**Last updated:** 2026-08-19 (rev 3 — §11 phases re-sequenced to the backend's `module_order`
-dependency layers; §10 flagged as nav-ordered, not build-ordered)
+**Last updated:** 2026-09-04 (rev 4 — backend spec `079-multi-vendor-checkout` folded in: the new
+read-only **Invoices** admin surface joins §3.4/§10 and Phase 14; order responses embed
+`invoice_id`/`invoice_number`/`payments[]`/`currency`; `PaymentFilter` gains `invoiceId`;
+**ORDER-OPEN-1 resolved**; new PAY-OPEN-1 / INV-OPEN-1 registered in §14.3. Rev 3 re-sequenced
+§11 phases to the backend's `module_order` dependency layers; §10 is nav-ordered, not
+build-ordered)
 
 ---
 
@@ -53,7 +57,7 @@ that file.** Each was confirmed by reading source.
 
 | #      | The backend docs say                     | Verified reality                                                                                                                                                                                                                                             |
 | ------ | ---------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| **C1** | Paginated lists are `data.items[]`       | **`data.data[]`** + `data.pagination`. 197 of 204 collections use `data`; only **2** use `items` (`NotificationCollection`, Loyalty user `LoyaltyTransactionCollection`).                                                                                    |
+| **C1** | Paginated lists are `data.items[]`       | **`data.data[]`** + `data.pagination`. 197 of 204 collections use `data`; only **2** use `items` (`NotificationCollection`, Loyalty user `LoyaltyTransactionCollection`). Rev 4 refinement (verified 2026-09-04): the **Admin** `NotificationCollection` uses `data[]` — the `items[]` producer on this surface is the **Shared** collection backing `/me/notifications`. Three further shape variants need normalizer tolerance: SettlementPayout collections wrap as **`data.meta{}`** (`features/settlements.md`), Inventory emits `pagination{total, count, per_page, current_page, total_pages}` with no `last_page`/`from`/`to` (`features/inventory.md`), and Wallet/Loyalty lists emit `{items, pagination:{current_page, last_page, total}}` (`features/wallet.md`, `features/loyalty.md`).                                                                                    |
 | **C2** | `permission_type` is `'all' \| 'custom'` | **Int enum on read**: `1 = ALL`, `2 = CUSTOM`. The cast accepts a string on _write_ but always serializes an int on _read_.                                                                                                                                  |
 | **C3** | Every enum is int-backed starting at `1` | **129 backed enums: 109 int, 20 string.** String-backed includes `Order\OrderStatus`, `Order\PaymentStatus`, `Order\ShippingStatus`, all `Commission\*`, all `Coupon\*`, all `Payment\*`, `Settings\*`. _(Counts confirmed by running the codegen in §9.3.)_ |
 | **C4** | Exports are always queued jobs           | **Two patterns** — async job _and_ synchronous file download. See [§6.5](#65-exports-and-imports).                                                                                                                                                           |
@@ -267,8 +271,8 @@ Vendor Documents, Vendor Payout Accounts, Vendor Addresses.
 ### 3.4 Catalog · Commerce · Finance · Platform · Ops · Support
 
 - **Catalog** — Products, Categories, Brands, Taxes, Coupons, Banners, Flash Sales
-- **Commerce oversight** (read-only) — Orders, Payments, Refunds, Returns, Shipments, Inventory
-  Balances; Shipping Providers (full CRUD)
+- **Commerce oversight** (read-only) — Orders, Invoices, Payments, Refunds, Returns, Shipments,
+  Inventory Balances; Shipping Providers (full CRUD)
 - **Finance** — Commissions (+ adjustments), Settlements & Payouts, Wallet, Gift Cards, Loyalty,
   Price Lists & User Groups
 - **Platform** — Admins, Roles & Permissions, Users, Configs, Tags, Colors, Currencies, Geo,
@@ -544,7 +548,8 @@ export abstract class CrudApiService<T, TPayload = Partial<T>, TFilters = Record
 > **Not every resource is a uniform CRUD.** Verified irregularities: Categories and Products sit
 > under a module prefix (`/category/categories`, `/product/products`); Geo sits under `/area/*`;
 > several resources use PATCH for `toggle-is-active` while Tenants and Vendors use PUT; oversight
-> resources (Orders, Payments, Refunds, Returns, Shipments) are **index + show only**. Model the
+> resources (Orders, Invoices, Payments, Refunds, Returns, Shipments) are **index + show only**
+> (Invoices adds one diagnostics read, `invoice-sequences/integrity`). Model the
 > path and verbs per feature — do not assume.
 
 ### 6.4 Backend conventions
@@ -687,7 +692,7 @@ product; the license does not permit redistributing the template source as sourc
 
 - ✅ Port markup/SCSS/component patterns **into** this application as first-party code.
 - ✅ Keep the purchase record in a private location; reference it (not the key) in
-  `documentation/design-system.md`.
+  `admin-dashboard-frontend-documentation/design-system.md`.
 - ❌ Do **not** commit the unmodified `tagus/` folder here; do not publish the template source.
 - ❌ Do not copy demo photography or demo content into production.
 - ⚠️ Verify the exact license variant before this repo is made public. **This is the one live open
@@ -933,8 +938,9 @@ Counts are Postman request counts.
 
 | Feature            | #   | Notable endpoints     |
 | ------------------ | --- | --------------------- |
-| Orders             | 2   | index, show           |
-| Payments           | 2   | index, show           |
+| Orders             | 2   | index, show — since 079 the responses embed `invoice_id`/`invoice_number`, a `currency` object, and (show) the order's `payments[]` |
+| Invoices           | 3   | index, show, `/invoice-sequences/integrity` (added by 079; see `features/invoices.md`) |
+| Payments           | 2   | index, show — `?invoiceId=` filter added by 079 (invoice-based payments) |
 | Refunds            | 2   | index, show           |
 | Returns            | 2   | index, show           |
 | Shipments          | 2   | index, show           |
@@ -1024,7 +1030,7 @@ demoable increment.
 | 8             | `Inventory`, `Shipping`, `Tax`, `Commission`                      | 11      |
 | 9             | `Loyalty`                                                         | 12      |
 | 10            | `Order`, `Wallet`, `OrderReturn`                                  | 13      |
-| 11            | `Payment`, `Refund`, `SettlementPayout`, `ShippingProvider`, `GiftCard`, `PriceList`, `SupportTicket`, `Webhook` | 14 |
+| 11            | `Payment`, `Refund`, `Invoice`, `SettlementPayout`, `ShippingProvider`, `GiftCard`, `PriceList`, `SupportTicket`, `Webhook` | 14 |
 | 12            | `Reports`, `Dashboard`, `AuditLog`                                | 15      |
 | —             | (hardening)                                                       | 16      |
 
@@ -1191,7 +1197,8 @@ worth asserting if any loyalty list is added later.
 
 ### Phase 13 — Layer 10: `Order`, `Wallet`, `OrderReturn`
 
-Orders (index/show), Wallet (`/overview`, `/reconciliation-cases` + show,
+Orders (index/show — since 079 the payload embeds the umbrella invoice link and the payments
+trail; see `features/orders.md` rev 3), Wallet (`/overview`, `/reconciliation-cases` + show,
 `/accounts/{id}/freeze`, `/unfreeze`), Returns (index/show).
 
 `Wallet` follows `Order` because of the `order_wallet_payments.order_id` FK (DATA-001) — the order
@@ -1199,14 +1206,16 @@ detail screen must exist before wallet payments can be linked from a reconciliat
 
 ### Phase 14 — Layer 11: post-order, finance, and platform services
 
-`Payment`, `Refund`, `SettlementPayout`, `ShippingProvider`, `GiftCard`, `PriceList`,
+`Payment`, `Refund`, `Invoice`, `SettlementPayout`, `ShippingProvider`, `GiftCard`, `PriceList`,
 `SupportTicket`, `Webhook`:
 
-Payments (index/show), Refunds (index/show), Settlements & Payouts (+ `/payouts/{id}/hold`,
-`/release`, invoice-style statement printing), Shipping Providers (**full CRUD** — the only
-writable resource in the commerce-oversight group), Gift Cards (overview / reconciliation /
-security alerts), Price Lists & User Groups, Support Tickets (+ **sync** export), Webhooks
-(+ deliveries, block/unblock).
+Payments (index/show, `?invoiceId=`), Invoices (index/show + the
+`/invoice-sequences/integrity` diagnostics read — `Invoice` sits between `Refund` and
+`SettlementPayout` in `module_order`; see `features/invoices.md`), Refunds (index/show),
+Settlements & Payouts (+ `/payouts/{id}/hold`, `/release`, invoice-style statement printing),
+Shipping Providers (**full CRUD** — the only writable resource in the commerce-oversight group),
+Gift Cards (overview / reconciliation / security alerts), Price Lists & User Groups, Support
+Tickets (+ **sync** export), Webhooks (+ deliveries, block/unblock).
 
 ### Phase 15 — Layer 12: analytics and ops
 
@@ -1296,6 +1305,7 @@ keyboard-only navigation.
 | File                              | Purpose                                                                               |
 | --------------------------------- | ------------------------------------------------------------------------------------- |
 | `frontend-implementation-plan.md` | **This document**                                                                     |
+| `README.md` (doc folder)          | Index of every feature doc with the per-surface scope statement                        |
 | `README.md` (root)                | Setup, scripts, environment config, backend prerequisites                             |
 | `architecture.md`                 | Layers, folder structure, data flow, decision log (D1–D12)                            |
 | `design-system.md`                | Tokens, typography, component catalog, Tagus provenance + license note                |
@@ -1383,7 +1393,7 @@ keyboard-only navigation.
 | **PROD-OPEN-2** | *(Products)* `{locale}.name` is `nullable` in the requests but `NOT NULL` in `product_translations` — a blank name passes validation, fails at insert, and surfaces as a 500. Add `required` on the default locale at minimum. | None (form requires both locales client-side) |
 | **PROD-OPEN-3** | *(Products)* Category assignment is unreachable from the admin surface: `categories` is handled by the service but never validated by the admin requests, and `ProductResource` never renders it even though `showWith()` eager-loads it. Add `categories` to the requests + resource, or drop the eager-load. | None (`categoryId` list filter works for "what is in category X") |
 | **PROD-OPEN-4** | *(Products)* Four ACL keys have no admin route — `catalog.products.publish/export/import` and `catalog.attributes.manage` — yet appear in the role editor's permission matrix while granting nothing. Either add routes or remove the keys. | Role matrix is misleading |
-| **ORDER-OPEN-1** | *(Orders — **blocker**)* **No migration creates `order_status_history`.** `Modules/Order/Database/migrations/` contains only `orders`, `order_items`, `order_addresses` and `order_notes`; a repository-wide search for the table name matches only `OrderStatusHistory.php` and `OrderReturn\ReturnPolicyService`. `Admin\OrderController` eager-loads `statusHistory` on **both** `index` and `show`, so on a freshly migrated database both endpoints fail at the SQL layer. Add the migration. *(Note: `features/orders.md` rev 1 cited a `…_create_order_status_history_table.php` that does not exist.)* | Both order screens are untestable against a fresh DB until fixed |
+| ~~**ORDER-OPEN-1**~~ | **Resolved 2026-09-04.** The `order_status_history` migration now exists (`Modules/Order/Database/migrations/2026_06_20_190300_create_order_status_history_table.php`), so the both-endpoints 500 on a fresh database is gone. *(Rev 2's note stands as history: `features/orders.md` rev 1 cited a migration that did not exist at the time; rev 3 re-verified it.)* | — |
 | **ORDER-OPEN-2** | *(Orders)* `show` on an unknown id returns **500, not 404**: `Admin\OrderController` does not extend `BaseController` and has no try/catch, `BaseService::findOneById()` throws a bare `\Exception`, and `bootstrap/app.php` registers no renderer for it. Breaks the platform-wide 404-not-403 contract (§4). | None — the detail page treats 404 **and** 500 as not-found |
 | **ORDER-OPEN-3** | *(Orders)* `index` forwards neither `per_page` nor `sortBy`/`sortDirection` to `BaseService::getAll()`, so page size is pinned at 15 and ordering is fixed at `created_at desc, id desc`. The repository already supports both; only the controller fails to forward them. | Pager offers the single honoured size; no sortable headers |
 | **ORDER-OPEN-4** | *(Orders)* `OrderResource` emits only `tenant_id` — `tenant` is neither eager-loaded nor serialized — so the mandatory owning-tenant column (§5.2) is a client-side join against `/tenants/list-dropdown`. Same one-line fix as **BRAND-OPEN-2**. | Client-side join; a tenant missing from the dropdown renders as `#id` |
@@ -1392,6 +1402,16 @@ keyboard-only navigation.
 | **ORDER-OPEN-7** | *(Orders)* `OrderFilter::vendorId()` derives ownership through `items.product.vendor_id` — the **mutable** product row — while `order_items.vendor_id` is an immutable placement-time snapshot explicitly annotated "do not derive ownership from the current, mutable product row". The vendor filter is therefore approximate, not audit-grade. | Vendor→orders tab documented as operational, not for settlement |
 | **ORDER-OPEN-8** | *(Orders)* The Coupon module publishes no `/coupons/list-dropdown`, so `?couponId=` has no honest picker. It ships as a relationship-scope-only filter reachable from a coupon detail page. | No coupon filter control on the orders list |
 | **ORDER-OPEN-9** | *(Orders)* `status`, `payment_status`, `shipping_status` and `order_addresses.type` are persisted as database-native `enum` columns, contradicting the backend's own tinyInteger convention for closed sets. Harmless today (the wire format is the string either way), but normalising them to ints would flip every generated enum on this feature from string- to int-backed. | Watch item — no client-side compensating control exists |
+| **PAY-OPEN-1** | *(Payments — 079 fallout)* `invoice_id` is filterable (`PaymentFilter::invoiceId`) and is the primary ownership link for checkout payments (`order_id` is NULL on them), but `Admin\PaymentResource` does not serialize it — a payment row cannot display or link its invoice, and the invoice→payment link is one-directional. Add the field (plus optionally an `invoice:id,invoice_number` embed). Related: the order detail's embedded `payments[]` is `hasMany(order_id)`, so umbrella payments never appear in it — the screen labels those orders "paid via invoice" instead. | `features/payments.md` Constraint 6 |
+| **INV-OPEN-1** | *(Invoices — 079 surface)* `InvoiceFilter` has **no `tenantId` method** — the only cross-tenant oversight list without the standard tenant narrowing filter (§5.2). Rows carry `tenant_id`, so the owning-tenant column still renders; the screen ships without the tenant filter control until the backend adds the method. Also: the buyer is a bare `user_id` (no name/email serialized) and the admin guard exposes `pdf_ready` with no `/pdf` download route — both deliberate-reading gaps, noted in `features/invoices.md`. | Invoice screens build without the tenant filter; buyer column joins client-side |
+| **SHIP-OPEN-1** | *(Shipments — **blocker**)* The admin controller's constructor applies `adminPermission:shipments.show` (`ShipmentController.php:23`), but **no `adminPermission` middleware alias is registered anywhere** (`bootstrap/app.php:57` registers only `permission`) — resolving either admin route throws, so both endpoints 500 for every caller. Backend fix: use the standard `permission:` alias. | Whole feature blocked (`features/shipments.md`) |
+| **SHIP-OPEN-2** | *(Shipments)* `show` does not override `showWith`, so the detail payload eager-loads only `['tenant']` while `index` loads `tenant, shippingMethod, vendor, events` — the detail is **thinner** than the list row. Add the eager-load override. | Detail timeline needs list-row hydration |
+| **SHIPPROV-OPEN-1** | *(Shipping Providers — **blocker**)* `Admin\ShippingProviderController` extends `BaseController` without overriding `indexWith`/`showWith`, so the base default `['tenant']` eager-load applies — but `ShippingProvider` deliberately has **no `tenant()` relation** (global registry). `RelationNotFoundException` is swallowed by the blanket `catch (Exception)` → **index and show 500 on every call**. Override both to `[]`. | Whole feature blocked (`features/shipping-providers.md`) |
+| **SHIPPROV-OPEN-2** | *(Shipping Providers)* `update`/`destroy` on an unknown id return **500, not 404** — the repository `findOrFail` is swallowed into `false`, so the service throws "Failed to update/delete", which `handleNotFoundException` does not recognise. Edit screens must treat a 500 after a successful GET as "record vanished — refresh". | None (client-compensated) |
+| **SETTLE-OPEN-1** | *(Settlements & Payouts)* `PayoutCollection`/`SettlementCollection` paginate under **`meta{}`** instead of `pagination{}`, with no `from`/`to` — a third envelope shape beyond C1's two. Extend `ApiClient::toPaginated()` before building the screens. | Normalizer update required |
+| **INV2-OPEN-1** | *(Inventory Balances)* Pagination param is **`perPage`** (camelCase, default 15) and the collection emits `pagination{total, count, per_page, current_page, total_pages}` — no `per_page` snake key, no `last_page`/`from`/`to`. Per-service query-param override + tolerant `Paginated<T>` required. | None (client-compensated) |
+| **AUDIT-OPEN-1** | *(Audit Logs)* `GET /audit-logs/export` returns **JSON in the response envelope, capped at 10,000 rows** — not a file download, not a job. It matches neither §6.5 pattern. Either stream a CSV or rename; the frontend must not render a download button. | Export affordance is "load as JSON" |
+| **NOTIF-OPEN-1** | *(Notifications)* `NotificationResource::recipients_count` reads `$this->recipients_count ?? 0` while the query supplies `users_count` — broadcast recipient counts can render as 0. Align the count key. | Feature ships without relying on the count |
 
 ### 14.4 Risks
 
@@ -1418,7 +1438,39 @@ keyboard-only navigation.
 - **REL-2 resolved:** Flash-sale admin show now serializes its sale rows with distinct variant and
   product identifiers, translated product names, decimal-string prices, and stock fields.
 - Both fixes are limited to the in-repo admin controllers/resources and are preserved in
-  `documentation/backend-patches/relationship-read-projections.patch`; deploy them with the UI.
+  `admin-dashboard-frontend-documentation/backend-patches/relationship-read-projections.patch`; deploy them with the UI.
+
+### Invoice-based payments follow-up (2026-09-04, backend spec `079-multi-vendor-checkout`)
+
+Backend source was re-verified against this plan and the commerce feature docs; what changed and
+where it is recorded:
+
+- **New admin surface — Invoices** (read-only, 3 endpoints incl. the sequence-integrity
+  diagnostics read): §3.4, §6.3, §10, Phase 14, and `features/invoices.md`'s new Admin section.
+  Registered gaps: no `?tenantId=` filter (INV-OPEN-1), bare `user_id` buyer, `pdf_ready` with no
+  admin download route.
+- **Order payload grew** — every row now carries `invoice_id` + `invoice_number` + a `currency`
+  object; `show` adds a `payments[]` trail (`PaymentResource`). Recorded in
+  `features/orders.md` rev 3, including the umbrella caveat: an order's embedded `payments[]`
+  never contains the checkout payment that paid it (that payment is invoice-level, `order_id`
+  NULL). The `order_status_history` migration gap (**ORDER-OPEN-1**) is resolved.
+- **Payments** gained the `?invoiceId=` filter and an invoice-aware `userId` filter
+  (`features/payments.md` rev 2); the resource's missing `invoice_id` is **PAY-OPEN-1**.
+- **Refunds admin surface is unchanged** — one `order_id` per refund, no invoice/credit-note link
+  (noted in `features/refunds.md`); the invoice-aware refund legs live on the tenant guard only.
+- Phase counts in §10 still reconcile with the Postman collection: **58 folders / 377 requests**
+  (the Invoices folder was already counted in the 377).
+
+### Feature-doc coverage completion (2026-09-04)
+
+Every admin-api feature in §10 now has a verified doc — see [`README.md`](README.md) for the
+index. The sixteen docs added in this pass (shipments, inventory, shipping-providers,
+settlements, wallet, gift-cards, price-lists, platform-settings, notifications, audit-logs,
+webhooks, search-query-log, reports, dashboard-widgets, reviews, storefront-settings) surfaced
+**two backend blockers** — **SHIP-OPEN-1** and **SHIPPROV-OPEN-1** (both surfaces 500 on every
+request; see §14.3) — plus three pagination-shape variants that `ApiClient` must tolerate before
+the finance screens are built (**SETTLE-OPEN-1**, **INV2-OPEN-1**, and the partial-pagination
+lists in `wallet.md`/`loyalty.md`).
 
 
 ## 15. Definition of done (per feature)
@@ -1436,7 +1488,7 @@ keyboard-only navigation.
 - [ ] Export wired with the **correct mode** (async job polling vs sync download)
 - [ ] Verified in light + dark + RTL, mobile + desktop
 - [ ] Unit tests for the service; component tests for list and form
-- [ ] `documentation/features/<name>.md` written
+- [ ] `admin-dashboard-frontend-documentation/features/<name>.md` written
 - [ ] No `X-Tenant-ID` header anywhere
 
 ---

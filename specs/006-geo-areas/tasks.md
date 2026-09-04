@@ -99,8 +99,8 @@ parameterised by the route's `geoLevel`, rather than nine near-identical page co
   properties throughout (`padding-inline`, `margin-inline-*`) and no new colour, radius or spacing
   token. Latin-script values (`code`, `phone_code`, coordinates, ids) are wrapped in `<bdi dir="ltr">`
   and locale-resolved names in `<bdi dir="auto">` so an Arabic row cannot visually reorder them.
-- [x] **T040** Renamed `documentation/features/geo-areas.md` → `area.md`, updated it to the
+- [x] **T040** Renamed `admin-dashboard-frontend-documentation/features/geo-areas.md` → `area.md`, updated it to the
   delivered implementation, and fixed the two inbound links (`currencies.md`, `core-config.md`).
 - [x] **T041** Recorded both deviations and three residual open questions in
-  `documentation/frontend-implementation-plan.md` §14 (F006-DEV-1/2, F006-OPEN-1/2/3), and marked
+  `admin-dashboard-frontend-documentation/frontend-implementation-plan.md` §14 (F006-DEV-1/2, F006-OPEN-1/2/3), and marked
   F006-OPEN-4/5 resolved.

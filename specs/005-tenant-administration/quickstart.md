@@ -155,7 +155,7 @@ Deferred under **D-004**; their absence is a requirement (FR-018a):
 - [ ] All eight sections above verified
 - [X] The four out-of-scope checks confirmed absent
 - [X] Visual verification note recorded covering light, dark and RTL
-- [X] `documentation/features/tenant-roles.md` and `tenant-admins.md` updated with **C-001**, **C-004**,
+- [X] `admin-dashboard-frontend-documentation/features/tenant-roles.md` and `tenant-admins.md` updated with **C-001**, **C-004**,
       **C-007**, **C-008** and the **D-004** deferral
 - [X] Exactly one `TenantAdminsApiService` in the codebase (**OPEN-13**)
 - [X] Tenant permission keys are typed as opaque strings, never `PermissionKey` (**R-202**)

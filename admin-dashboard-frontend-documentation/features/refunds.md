@@ -54,6 +54,33 @@ The admin ACL carries a single key: `refunds.show`.
 - `initiated_by` / `settled_by` / `withdrawn_by` / history `changed_by` are
   polymorphic `{type, id}` refs with no embedded name — the UI renders
   "kind #id" (same policy as OrderDetail actors).
+- **No invoice / credit-note linkage on this surface (verified 2026-09-04,
+  post-079).** The admin resource carries a single `order_id` + `payment_id`
+  and no `invoice_id`; the multi-leg per-order split of a shared invoice
+  payment is also not exposed here (the per-item `items[]` array is the only
+  split view). Credit notes themselves are tenant-guard documents. When a
+  settled refund produces a credit note, this screen shows nothing of it —
+  direct operators to the tenant app for the invoice/credit-note trail.
+
+### Where refunds come from (2026-09-04, post-079 fix)
+
+- **Auto-refund on cancellation.** Cancelling a `paid` / `partial_refund`
+  order (tenant cancel, or the buyer's
+  `POST /invoices/{invoice}/orders/{order}/cancel`) now automatically
+  initiates a refund of the unrefunded remainder with idempotency key
+  `order-cancel:{id}`. Expect `pending` (online gateway) or `manual_pending`
+  (COD / bank transfer) rows on this screen that no tenant operator created
+  by hand; `initiated_by` is the cancelling actor.
+- **Invoice-payment resolution + per-order headroom.** A child order's
+  refund is charged against the umbrella invoice payment
+  (`payments.invoice_id = order.invoice_id`, `order_id` NULL), so the row's
+  `payment_id` points at a payment whose `order_id` is null — not dirty data.
+  The amount is capped by the tighter of the payment's shared headroom and
+  the **order's own** `grand_total − reservedForOrder`; a sibling order's
+  money is out of reach, and the shared payment only reports `refunded` once
+  all sibling orders are fully refunded.
+- **Reports.** `GET /api/admin/v1/reports/refunds` and `/reports/profit`
+  summarise this population — see `orders.md`, "Reports: profit & refunds".
 
 ## Feature shape
 

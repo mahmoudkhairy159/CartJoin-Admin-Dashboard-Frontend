@@ -19,7 +19,7 @@ Source: `Modules/Vendor/App/Http/Controllers/Admin/TenantVendorController.php`,
 `Modules/Vendor/App/Services/TenantVendorService.php`,
 `Modules/Vendor/App/Enums/TenantVendorStatus.php`,
 `Modules/Vendor/App/Models/TenantVendor.php`.
-Plan reference: `frontend-documentation/frontend-implementation-plan.md` §3.3, §5, and the
+Plan reference: `admin-dashboard-frontend-documentation/frontend-implementation-plan.md` §3.3, §5, and the
 Marketplace endpoint table (§"Vendors ... Tenant-Vendors ... 8").
 
 ## Endpoints

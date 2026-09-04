@@ -61,7 +61,7 @@ export interface OrderItem {
  * model (`UPDATED_AT = null`).
  *
  * OPEN-ORDER-1: no migration creates `order_status_history`; see
- * `documentation/features/orders.md`.
+ * `admin-dashboard-frontend-documentation/features/orders.md`.
  */
 export interface OrderStatusHistoryEntry {
   id: number;
