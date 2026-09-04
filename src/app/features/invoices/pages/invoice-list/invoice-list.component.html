@@ -1,0 +1,143 @@
+<app-entity-card
+  [title]="'invoices.list.title' | translate"
+  [count]="page()?.pagination.total ?? null"
+>
+  <div entityCardActions class="d-flex align-items-center invoice-list__toolbar">
+    <!--
+      No search box: `InvoiceFilter` implements no `search()` method, and the
+      controller forwards `$request->query()` wholesale, so a `?search=` would
+      be silently discarded rather than rejected. `invoiceListParams` never
+      puts it on the wire, so rendering the input would be a dead control.
+      This is the only list in the dashboard that opts out.
+    -->
+    <app-filter-bar
+      class="invoice-list__filters"
+      [searchable]="false"
+      [clearLabel]="'filters.clearAll' | translate"
+      [filters]="filterDefinitions()"
+      [initialQuery]="filterQuery()"
+      (queryChange)="applyFilters($event)"
+    />
+
+    <!--
+      Unconditional, unlike every other cross-tenant list: `InvoiceFilter` has
+      no `tenantId()` method, so this list can never be narrowed to one tenant
+      (INV-OPEN-1). The title spells that out so the badge reads as a known
+      backend limitation rather than an unset filter.
+    -->
+    <span
+      class="invoice-list__all-tenants badge text-bg-light"
+      data-testid="invoices-all-tenants"
+      [attr.title]="'invoices.list.noTenantFilter' | translate"
+    >
+      <i class="ri-global-line" aria-hidden="true"></i>
+      {{ 'invoices.list.allTenants' | translate }}
+    </span>
+  </div>
+
+  @if (status() === 'loading' && !page()) {
+    <app-loading-block [label]="'invoices.list.loading' | translate" />
+  } @else if (status() === 'error' && !page()) {
+    <app-error-state
+      [title]="'invoices.list.error.title' | translate"
+      [message]="errorMessage() | translate"
+      [retryLabel]="'actions.retry' | translate"
+      (retry)="retry()"
+    />
+  } @else if (page(); as invoicePage) {
+    <div
+      class="invoice-list__body"
+      [class.is-refreshing]="status() === 'loading'"
+      [attr.aria-busy]="status() === 'loading' ? 'true' : null"
+    >
+      @if (invoicePage.items.length > 0) {
+        <app-data-table
+          [columns]="columns()"
+          [data]="invoicePage"
+          [compact]="true"
+          [tableLabel]="'invoices.list.title' | translate"
+          [pageSizeOptions]="pageSizeOptions"
+          (pageChange)="applyPage($event)"
+        >
+          <!-- The column's `reference` already wraps this cell in the detail
+               anchor, so this stays plain text — never a nested anchor. -->
+          <ng-template appDataTableCell="invoice_number" let-row>
+            <bdi dir="ltr" class="invoice-list__number">{{ row.invoice_number }}</bdi>
+          </ng-template>
+
+          <ng-template appDataTableCell="tenant_name" let-row>
+            <bdi dir="auto">{{ tenantName(row) }}</bdi>
+          </ng-template>
+
+          <ng-template appDataTableCell="series" let-row>
+            <bdi dir="auto">{{ seriesLabel(row) }}</bdi>
+          </ng-template>
+
+          <ng-template appDataTableCell="customer" let-row>
+            <bdi dir="ltr">{{ customer(row) }}</bdi>
+          </ng-template>
+
+          <ng-template appDataTableCell="status" let-row>
+            @if (row.status !== null && row.status !== undefined) {
+              <app-status-chip
+                [value]="row.status"
+                [labelMap]="statusLabels()"
+                [variant]="statusVariant(row.status)"
+              />
+            } @else {
+              <bdi dir="ltr">{{ 'invoices.emptyValue' | translate }}</bdi>
+            }
+          </ng-template>
+
+          <!-- DECIMAL string, rendered verbatim — never parsed to a number. -->
+          <ng-template appDataTableCell="grand_total" let-row>
+            <bdi dir="ltr" class="invoice-list__amount">{{ row.grand_total }}</bdi>
+          </ng-template>
+
+          <ng-template appDataTableCell="currency" let-row>
+            <bdi dir="ltr">{{ currencyName(row) }}</bdi>
+          </ng-template>
+
+          <!-- Informational badge only: the admin guard exposes no `/pdf`
+               route, so this must never look like a download button. -->
+          <ng-template appDataTableCell="pdf_ready" let-row>
+            <span
+              class="invoice-list__pdf badge"
+              [class.is-ready]="row.pdf_ready"
+              [attr.title]="'invoices.pdf.hint' | translate"
+            >
+              {{ (row.pdf_ready ? 'invoices.pdf.ready' : 'invoices.pdf.pending') | translate }}
+            </span>
+          </ng-template>
+
+          <ng-template appDataTableCell="actions" let-row>
+            <span class="invoice-list__actions d-inline-flex align-items-center">
+              <a
+                mat-icon-button
+                class="invoice-list__view-action"
+                [routerLink]="detailLink(row)"
+                [attr.aria-label]="'invoices.list.viewInvoice' | translate: { id: row.id }"
+              >
+                <i class="ri-eye-line" aria-hidden="true"></i>
+              </a>
+            </span>
+          </ng-template>
+        </app-data-table>
+      } @else if (isFiltered()) {
+        <app-empty-state
+          icon="ri-filter-off-line"
+          [title]="'invoices.list.filteredEmpty.title' | translate"
+          [description]="'invoices.list.filteredEmpty.description' | translate"
+          [actionLabel]="'invoices.list.filteredEmpty.action' | translate"
+          (action)="clearFilters()"
+        />
+      } @else {
+        <app-empty-state
+          icon="ri-file-list-3-line"
+          [title]="'invoices.list.empty.title' | translate"
+          [description]="'invoices.list.empty.description' | translate"
+        />
+      }
+    </div>
+  }
+</app-entity-card>

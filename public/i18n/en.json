@@ -175,8 +175,10 @@
     "coupons": "Coupons",
     "commerce": "Commerce",
     "orders": "Orders",
+    "invoices": "Invoices",
     "payments": "Payments",
-    "refunds": "Refunds"
+    "refunds": "Refunds",
+    "invoiceSequences": "Invoice numbering"
   },
   "page": {
     "dashboard": {
@@ -4476,6 +4478,7 @@
       "items": "Units",
       "grandTotal": "Total",
       "currency": "Currency",
+      "invoice": "Invoice",
       "placedAt": "Placed",
       "createdAt": "Created",
       "updatedAt": "Updated"
@@ -4607,6 +4610,8 @@
       "paymob": "Paymob",
       "systemCredit": "System credit"
     },
+      "invoiceLevel": "Invoice-level payment",
+      "invoiceLevelHint": "Charged against the checkout invoice, not a single order. The admin payment resource does not expose the invoice id, so it cannot be linked from here.",
     "columns": {
       "orderNumber": "Order number",
       "tenant": "Tenant",
@@ -4758,6 +4763,162 @@
       "vendor_admin": "Vendor admin",
       "user": "Customer",
       "unknown": "Unknown actor"
+    }
+  },
+  "invoices": {
+    "title": "Invoices",
+    "emptyValue": "—",
+    "status": {
+      "draft": "Draft",
+      "issued": "Issued",
+      "paid": "Paid",
+      "partiallyPaid": "Partially paid",
+      "cancelled": "Cancelled",
+      "credited": "Credited",
+      "partiallyCredited": "Partially credited"
+    },
+    "series": {
+      "standard": "Standard",
+      "creditNote": "Credit note",
+      "proforma": "Proforma"
+    },
+    "columns": {
+      "invoiceNumber": "Invoice number",
+      "tenant": "Tenant",
+      "series": "Series",
+      "customer": "Customer",
+      "status": "Status",
+      "grandTotal": "Total",
+      "currency": "Currency",
+      "issuedAt": "Issued",
+      "dueAt": "Due",
+      "paidAt": "Paid",
+      "pdf": "PDF",
+      "createdAt": "Created",
+      "updatedAt": "Updated",
+      "taxRate": "Blended tax rate",
+      "subtotal": "Subtotal",
+      "discountTotal": "Discount",
+      "taxTotal": "Tax",
+      "shippingTotal": "Shipping"
+    },
+    "filters": {
+      "status": "Status",
+      "issuedAtRange": "Issued between",
+      "issuedAtRangePlaceholder": "2026-01-01,2026-12-31"
+    },
+    "pdf": {
+      "ready": "Ready",
+      "pending": "Not rendered",
+      "hint": "A rendered PDF exists on the tenant’s storage. The platform-admin API exposes no download route for it."
+    },
+    "list": {
+      "title": "Invoices",
+      "loading": "Loading invoices…",
+      "allTenants": "All tenants",
+      "noTenantFilter": "The invoices endpoint offers no tenant filter yet, so this list is always cross-tenant.",
+      "viewInvoice": "View invoice #{{id}}",
+      "error": {
+        "title": "Could not load invoices"
+      },
+      "empty": {
+        "title": "No invoices yet",
+        "description": "No invoice has been issued on any tenant yet."
+      },
+      "filteredEmpty": {
+        "title": "No matching invoices",
+        "description": "No invoice matches the current filters.",
+        "action": "Clear filters"
+      }
+    },
+    "detail": {
+      "title": "Invoice",
+      "loading": "Loading invoice…",
+      "summary": "Invoice summary",
+      "customer": "Customer",
+      "readOnly": "Invoices are system-generated. This surface is read-only — issuing, cancelling and credit notes are tenant-guard operations.",
+      "tabs": {
+        "items": "Lines",
+        "orders": "Orders",
+        "snapshots": "Snapshots"
+      },
+      "items": {
+        "sku": "SKU",
+        "name": "Description",
+        "vendor": "Vendor",
+        "quantity": "Quantity",
+        "unitPrice": "Unit price",
+        "discount": "Discount",
+        "tax": "Tax",
+        "lineTotal": "Line total",
+        "empty": "No lines recorded on this invoice."
+      },
+      "orders": {
+        "title": "Orders in this purchase",
+        "hint": "One order per vendor in the cart at checkout. The full set is embedded in this response — there is no server-side orders-by-invoice filter.",
+        "orderNumber": "Order number",
+        "status": "Status",
+        "shippingStatus": "Shipping",
+        "subtotal": "Subtotal",
+        "tax": "Tax",
+        "shipping": "Shipping",
+        "grandTotal": "Total",
+        "empty": "No orders are linked to this invoice."
+      },
+      "snapshots": {
+        "billing": "Billing snapshot",
+        "issuer": "Issuer snapshot",
+        "hint": "Frozen at issuance. Later changes to the tenant’s billing details never rewrite these.",
+        "empty": "No snapshot was recorded."
+      },
+      "notFound": {
+        "title": "Invoice not found",
+        "description": "This invoice does not exist, or it has been removed."
+      },
+      "error": {
+        "title": "Could not load this invoice"
+      }
+    },
+    "actions": {
+      "backToList": "Back to invoices"
+    },
+    "sequences": {
+      "title": "Invoice numbering",
+      "heading": "Numbering integrity",
+      "loading": "Loading numbering report…",
+      "description": "Compares each numbering sequence’s counter against the documents actually issued for that period. A gap means the counter and the issued documents disagree.",
+      "allTenants": "All tenants",
+      "columns": {
+        "tenant": "Tenant",
+        "series": "Series",
+        "period": "Period",
+        "lastNumber": "Counter",
+        "expectedCount": "Documents issued",
+        "state": "State"
+      },
+      "state": {
+        "ok": "Consistent",
+        "gap": "Gap"
+      },
+      "filters": {
+        "tenant": "Tenant"
+      },
+      "summary": {
+        "total": "{{count}} sequences",
+        "gaps": "{{count}} with gaps"
+      },
+      "empty": {
+        "title": "No numbering sequences",
+        "description": "No tenant has issued a numbered document yet."
+      },
+      "filteredEmpty": {
+        "title": "No sequences for this tenant",
+        "description": "This tenant has not issued a numbered document yet.",
+        "action": "Clear filter"
+      },
+      "error": {
+        "title": "Could not load the numbering report"
+      }
     }
   }
 }

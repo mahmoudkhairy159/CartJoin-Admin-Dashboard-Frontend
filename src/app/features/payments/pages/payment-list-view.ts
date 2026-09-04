@@ -7,9 +7,19 @@ import { EntitySelectSource } from '@shared/components/entity-select/entity-sele
 import { FilterDefinition } from '@shared/components/filter-bar/filter-bar.component';
 import { formatBackendUtcDateTime } from '@shared/pipes/local-date-time.pipe';
 import { TenantLookup } from '@shared/utils/tenant-lookup';
-import { paymentProviderLabels, paymentStatusLabels } from '../payment-display.util';
+import {
+  paymentOrderLabel,
+  paymentProviderLabels,
+  paymentStatusLabels,
+} from '../payment-display.util';
 
-export { paymentProviderLabels, paymentStatusLabels, paymentStatusVariant } from '../payment-display.util';
+export {
+  paymentIsInvoiceLevel,
+  paymentOrderLabel,
+  paymentProviderLabels,
+  paymentStatusLabels,
+  paymentStatusVariant,
+} from '../payment-display.util';
 
 export function paymentColumns(
   i18n: I18nService,
@@ -21,10 +31,14 @@ export function paymentColumns(
   return [
     { key: 'id', header: i18n.instant('table.columns.id'), align: 'end' },
     {
+      // 079-multi-vendor-checkout: `order_id` is nullable — a checkout payment
+      // charges the umbrella invoice instead. `entityCommands` returns null for
+      // a null id, so no row ever links to `/orders/null`; the cell then reads
+      // `payments.invoiceLevel` rather than a dash or `#null`.
       reference: (row) => ({ type: 'order' as const, id: row.order_id }),
       key: 'order_number',
       header: i18n.instant('payments.columns.orderNumber'),
-      cell: (row) => row.order?.order_number ?? `#${row.order_id}`,
+      cell: (row) => paymentOrderLabel(row, i18n),
     },
     {
       reference: (row) => ({ type: 'tenant' as const, id: row.tenant_id }),
@@ -89,11 +103,11 @@ export interface PaymentFilterSources {
 }
 
 /**
- * `orderId` and `userId` are intentionally missing from the filter bar: the
- * backend implements both, but neither has an honest picker here (no Payment
- * `list-dropdown`; payments carry no direct user id). They remain
- * relationship-scope-only keys — an order detail page can inject `orderId`
- * via `RELATED_LIST_SCOPE`.
+ * `orderId`, `invoiceId` and `userId` are intentionally missing from the filter
+ * bar: the backend implements all three, but none has an honest picker here (no
+ * Payment or Invoice `list-dropdown`; payments carry no direct user id). They
+ * remain relationship-scope-only keys — an order detail page injects `orderId`
+ * and an invoice detail page injects `invoiceId` via `RELATED_LIST_SCOPE`.
  */
 export function paymentFilters(
   i18n: I18nService,

@@ -140,6 +140,21 @@ describe('FilterBarComponent', () => {
     expect(helpText.textContent?.trim()).toBe('tenants.filters.searchHint');
   });
 
+  /**
+   * Invoices is the one list whose backend filter has no `search()` method.
+   * The box must disappear rather than accept input the request builder drops.
+   */
+  it('removes the search control entirely when searchable is false', () => {
+    fixture.componentRef.setInput('searchable', false);
+    fixture.detectChanges();
+
+    expect(fixture.nativeElement.querySelector('.filter-bar__search')).toBeNull();
+    expect(fixture.nativeElement.querySelector('.filter-bar__search-input')).toBeNull();
+    expect(fixture.nativeElement.querySelector('[role="search"]')).toBeNull();
+    // The popover filters are untouched — only search goes away.
+    expect(fixture.nativeElement.querySelector('.filter-bar__pill')).not.toBeNull();
+  });
+
   it('omits the search help entirely when no hint is provided', () => {
     expect(fixture.nativeElement.querySelector('.filter-bar__search-hint')).toBeNull();
     expect(

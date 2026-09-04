@@ -17,12 +17,22 @@ import {
  *
  * `paymentIntentId` and `userId` are declared backend-side but have no honest
  * picker in this dashboard (no Payment `list-dropdown`, and payments carry no
- * direct user id — ownership runs through the order), so neither is exposed as
- * a filter control; they stay relationship-scope-only keys.
+ * direct user id — ownership runs through the order *or* the invoice), so
+ * neither is exposed as a filter control; they stay relationship-scope-only
+ * keys.
+ *
+ * `invoiceId` (`PaymentFilter::invoiceId()`, verified) is the same kind of key:
+ * it backs the invoice detail page's Payments tab, where spec
+ * `079-multi-vendor-checkout` puts the umbrella payment that covers every child
+ * order of a checkout. It has no filter control of its own — invoices publish
+ * no `list-dropdown` — and the rows it returns cannot name the invoice back
+ * (PAY-OPEN-1: `PaymentResource` omits `invoice_id`), so the parent scope is
+ * the only honest way to reach it.
  */
 export interface PaymentFilters {
   tenantId: number;
   orderId: number;
+  invoiceId: number;
   currencyId: number;
   status: PaymentPaymentStatus;
   provider: PaymentGatewayProvider;
@@ -33,6 +43,7 @@ export interface PaymentFilters {
 export const PAYMENT_FILTER_SPEC: FilterSpec<PaymentFilters> = {
   tenantId: positiveIntegerQueryValue,
   orderId: positiveIntegerQueryValue,
+  invoiceId: positiveIntegerQueryValue,
   currencyId: positiveIntegerQueryValue,
   status: enumQueryValue(PaymentPaymentStatusValues),
   provider: enumQueryValue(PaymentGatewayProviderValues),

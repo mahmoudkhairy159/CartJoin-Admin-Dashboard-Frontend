@@ -52,6 +52,7 @@ import {
 import { orderActorEntityType, orderActorLabelKey } from '../order-actors';
 import { OrdersApiService } from '../../services/orders-api.service';
 import {
+  orderInvoiceLabel,
   orderItemCount,
   orderPaymentStatusLabels,
   orderPaymentStatusVariant,
@@ -272,6 +273,16 @@ export class OrderDetailComponent {
     }
     const name = this.i18n.instant(labelKey);
     return id ? `${name} #${id}` : name;
+  }
+
+  /**
+   * The umbrella invoice's number (079-multi-vendor-checkout). `show`
+   * eager-loads `invoice`, so `invoice_number` is present whenever
+   * `invoice_id` is; `#id` is the defensive fallback and the dash covers a
+   * pre-invoice-module order.
+   */
+  invoiceLabel(record: Order): string {
+    return orderInvoiceLabel(record, this.emptyValue());
   }
 
   currencyName(record: Order): string {

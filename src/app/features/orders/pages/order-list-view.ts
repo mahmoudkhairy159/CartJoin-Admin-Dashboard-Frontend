@@ -6,102 +6,45 @@ import { Order } from '@domain/models/order.model';
 import { DataTableColumn } from '@shared/components/data-table/data-table.component';
 import { EntitySelectSource } from '@shared/components/entity-select/entity-select.component';
 import { FilterDefinition } from '@shared/components/filter-bar/filter-bar.component';
-import { StatusChipVariant } from '@shared/components/status-chip/status-chip.component';
 import { formatBackendUtcDateTime } from '@shared/pipes/local-date-time.pipe';
 import { TenantLookup } from '@shared/utils/tenant-lookup';
+import {
+  orderPaymentStatusLabels,
+  orderShippingStatusLabels,
+  orderStatusLabels,
+} from '../order-display.util';
 
 /**
- * Chip label maps built from the **generated** enums. The resource also emits
- * `status_label`/`payment_status_label`/`shipping_status_label`, but those are
- * the PHP `label()` return values — translation *keys*, not copy — so they are
- * never rendered (CLAUDE.md "Generated code": real en/ar copy is owned here).
+ * The chip label maps and polarity helpers moved to the feature root so the
+ * Invoices detail screen can render the 079 embedded `orders[]` breakdown
+ * with the same chips (mirrors `refunds/refund-list-view.ts`). They are
+ * re-exported here so every existing importer of this module is unchanged.
  */
-export function orderStatusLabels(i18n: I18nService): Readonly<Record<string | number, string>> {
-  return {
-    [OrderStatus.PENDING]: i18n.instant('orders.status.pending'),
-    [OrderStatus.CONFIRMED]: i18n.instant('orders.status.confirmed'),
-    [OrderStatus.PROCESSING]: i18n.instant('orders.status.processing'),
-    [OrderStatus.SHIPPED]: i18n.instant('orders.status.shipped'),
-    [OrderStatus.DELIVERED]: i18n.instant('orders.status.delivered'),
-    [OrderStatus.CANCELLED]: i18n.instant('orders.status.cancelled'),
-    [OrderStatus.REFUND_REQUESTED]: i18n.instant('orders.status.refundRequested'),
-    [OrderStatus.REFUNDED]: i18n.instant('orders.status.refunded'),
-  };
-}
-
-export function orderPaymentStatusLabels(
-  i18n: I18nService,
-): Readonly<Record<string | number, string>> {
-  return {
-    [OrderPaymentStatus.PENDING]: i18n.instant('orders.paymentStatus.pending'),
-    [OrderPaymentStatus.AWAITING_CONFIRMATION]: i18n.instant(
-      'orders.paymentStatus.awaitingConfirmation',
-    ),
-    [OrderPaymentStatus.PENDING_APPROVAL]: i18n.instant('orders.paymentStatus.pendingApproval'),
-    [OrderPaymentStatus.PAID]: i18n.instant('orders.paymentStatus.paid'),
-    [OrderPaymentStatus.FAILED]: i18n.instant('orders.paymentStatus.failed'),
-    [OrderPaymentStatus.REFUNDED]: i18n.instant('orders.paymentStatus.refunded'),
-    [OrderPaymentStatus.PARTIAL_REFUND]: i18n.instant('orders.paymentStatus.partialRefund'),
-  };
-}
-
-export function orderShippingStatusLabels(
-  i18n: I18nService,
-): Readonly<Record<string | number, string>> {
-  return {
-    [ShippingStatus.PENDING]: i18n.instant('orders.shippingStatus.pending'),
-    [ShippingStatus.PROCESSING]: i18n.instant('orders.shippingStatus.processing'),
-    [ShippingStatus.SHIPPED]: i18n.instant('orders.shippingStatus.shipped'),
-    [ShippingStatus.DELIVERED]: i18n.instant('orders.shippingStatus.delivered'),
-    [ShippingStatus.RETURNED]: i18n.instant('orders.shippingStatus.returned'),
-  };
-}
-
-/**
- * `status-chip` derives its polarity from `0 | 1`, which never matches a
- * string-backed enum, so every lifecycle chip would render neutral. These pin
- * it: terminal-good is green, terminal-bad is pink, in-flight stays neutral.
- */
-export function orderStatusVariant(status: OrderStatus | null): StatusChipVariant {
-  switch (status) {
-    case OrderStatus.DELIVERED:
-      return 'success';
-    case OrderStatus.CANCELLED:
-    case OrderStatus.REFUNDED:
-    case OrderStatus.REFUND_REQUESTED:
-      return 'danger';
-    default:
-      return 'neutral';
-  }
-}
-
-export function orderPaymentStatusVariant(status: OrderPaymentStatus | null): StatusChipVariant {
-  switch (status) {
-    case OrderPaymentStatus.PAID:
-      return 'success';
-    case OrderPaymentStatus.FAILED:
-    case OrderPaymentStatus.REFUNDED:
-    case OrderPaymentStatus.PARTIAL_REFUND:
-      return 'danger';
-    default:
-      return 'neutral';
-  }
-}
-
-export function orderShippingStatusVariant(status: ShippingStatus | null): StatusChipVariant {
-  switch (status) {
-    case ShippingStatus.DELIVERED:
-      return 'success';
-    case ShippingStatus.RETURNED:
-      return 'danger';
-    default:
-      return 'neutral';
-  }
-}
+export {
+  orderStatusLabels,
+  orderPaymentStatusLabels,
+  orderShippingStatusLabels,
+  orderStatusVariant,
+  orderPaymentStatusVariant,
+  orderShippingStatusVariant,
+} from '../order-display.util';
 
 /** Sum of the item quantities the list row carries; `null` when unloaded. */
 export function orderItemCount(order: Order): number | null {
   return order.items ? order.items.reduce((total, item) => total + (item.quantity ?? 0), 0) : null;
+}
+
+/**
+ * Label for the umbrella invoice a checkout issued (spec
+ * `079-multi-vendor-checkout`). `Admin\OrderController` eager-loads `invoice`
+ * on **both** index and show, so `invoice_number` is present whenever
+ * `invoice_id` is; the raw id is only a defensive fallback. An order placed
+ * before the invoice module landed has neither and keeps readable text —
+ * `app-entity-link` drops the anchor for a null id, so nothing links to
+ * `/invoices/null`.
+ */
+export function orderInvoiceLabel(order: Order, dash: string): string {
+  return order.invoice_number?.trim() || (order.invoice_id ? `#${order.invoice_id}` : dash);
 }
 
 export function orderColumns(
@@ -117,6 +60,15 @@ export function orderColumns(
       reference: (row) => ({ type: 'order' as const, id: row.id }),
       key: 'order_number',
       header: i18n.instant('orders.columns.orderNumber'),
+    },
+    {
+      // 079-multi-vendor-checkout: one umbrella invoice owns 1..N orders (one
+      // per vendor in the cart). `invoice_id` is the many side and the only
+      // link back — invoices carry no `order_id`.
+      reference: (row) => ({ type: 'invoice' as const, id: row.invoice_id }),
+      key: 'invoice',
+      header: i18n.instant('orders.columns.invoice'),
+      cell: (row) => orderInvoiceLabel(row, dash),
     },
     {
       reference: (row) => ({ type: 'tenant' as const, id: row.tenant_id }),

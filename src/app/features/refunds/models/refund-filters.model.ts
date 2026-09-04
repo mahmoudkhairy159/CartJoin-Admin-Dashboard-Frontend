@@ -1,9 +1,8 @@
 import { RefundStatus, RefundStatusValues } from '@domain/enums/refund-status';
-import { RefundDestination } from '@domain/enums/refund-destination';
 import {
   FilterSpec,
   ListQuery,
-  QueryValueParser,
+  intEnumQueryValue,
   positiveIntegerQueryValue,
 } from '@shared/utils/list-query';
 
@@ -27,15 +26,10 @@ export const REFUND_FILTER_SPEC: FilterSpec<RefundFilters> = {
   tenantId: positiveIntegerQueryValue,
   orderId: positiveIntegerQueryValue,
   paymentId: positiveIntegerQueryValue,
+  // Shared `intEnumQueryValue` (list-query): a URL hands every value back as a
+  // string, so the int-backed enum must be coerced before the membership test.
   status: intEnumQueryValue(RefundStatusValues),
 };
-
-function intEnumQueryValue<T extends number>(values: readonly T[]): QueryValueParser<T> {
-  return (raw) => {
-    const n = typeof raw === 'string' ? Number(raw) : raw;
-    return (values as readonly unknown[]).includes(n) ? (n as T) : undefined;
-  };
-}
 
 export type RefundListQuery = ListQuery<RefundFilters>;
 

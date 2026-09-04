@@ -1,0 +1,111 @@
+// Tokens ported from the refunds list/detail screens (themselves ports of the
+// Tagus card + `.tagus-mat-table` treatment). No invented colours.
+
+.invoice-sequences__toolbar {
+  gap: 12px;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+}
+
+.invoice-sequences__tenant {
+  min-width: 220px;
+}
+
+.invoice-sequences__all-tenants {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
+}
+
+.invoice-sequences__description {
+  color: var(--paragraphColor);
+  font-size: 13px;
+  margin: 0 0 16px;
+}
+
+.invoice-sequences__summary {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  flex-wrap: wrap;
+  margin: 0 0 12px;
+  font-weight: 600;
+}
+
+.invoice-sequences__summary-gaps {
+  color: var(--paragraphColor);
+  font-weight: 400;
+}
+
+.invoice-sequences__table-wrap {
+  overflow-x: auto;
+}
+
+.invoice-sequences__table {
+  width: 100%;
+  border-collapse: collapse;
+
+  th,
+  td {
+    padding: 8px 12px;
+    text-align: start;
+    white-space: nowrap;
+  }
+
+  thead th {
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--paragraphColor);
+  }
+
+  tbody tr {
+    border-top: 1px solid rgba(0, 0, 0, 0.06);
+  }
+}
+
+.invoice-sequences__cell--end {
+  text-align: end;
+}
+
+// A gap is the finding this report exists to surface; the row is tinted with
+// the same pink the danger chip uses rather than a new accent.
+.invoice-sequences__row--gap {
+  background: rgba(238, 54, 140, 0.04);
+}
+
+@media (max-width: 767px) {
+  .invoice-sequences__toolbar {
+    justify-content: stretch;
+    width: 100%;
+  }
+
+  .invoice-sequences__tenant {
+    flex: 1 1 100%;
+    min-width: 0;
+  }
+
+  .invoice-sequences__table {
+    th,
+    td {
+      padding: 8px;
+    }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .invoice-sequences__table tbody tr {
+    transition: none;
+  }
+}
+
+:host-context(body.dark-theme) {
+  .invoice-sequences__table tbody tr {
+    border-top-color: rgba(255, 255, 255, 0.08);
+  }
+
+  .invoice-sequences__row--gap {
+    background: rgba(238, 54, 140, 0.08);
+  }
+}

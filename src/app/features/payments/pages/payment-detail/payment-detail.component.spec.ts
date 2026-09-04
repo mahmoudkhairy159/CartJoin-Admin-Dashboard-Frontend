@@ -83,6 +83,43 @@ describe('PaymentDetailComponent', () => {
     configure('9001', of(paymentRow()));
     expect(fixture.componentInstance.providerLabel(paymentRow())).toBe('payments.provider.paymob');
   });
+
+  it('links the owning order and offers its related tabs when order_id is set', () => {
+    configure('9001', of(paymentRow()));
+    expect(fixture.componentInstance.subtitle()).toBe('SEED-034-004');
+    expect(fixture.componentInstance.isInvoiceLevel(paymentRow())).toBe(false);
+    expect(fixture.componentInstance.relatedTabs().length).toBeGreaterThan(0);
+  });
+
+  /**
+   * 079-multi-vendor-checkout — a checkout payment charges the umbrella invoice
+   * and leaves `payments.order_id` NULL. PAY-OPEN-1 means `PaymentResource`
+   * omits `invoice_id`, so the invoice cannot be named or linked either: the
+   * fact is a label, never a `#null` link.
+   */
+  describe('invoice-level payment (order_id null)', () => {
+    it('renders the invoice-level label instead of a broken order link', () => {
+      configure('9002', of(invoiceLevelRow()));
+      const host = fixture.nativeElement as HTMLElement;
+
+      expect(fixture.componentInstance.status()).toBe('ready');
+      expect(host.textContent).toContain('payments.invoiceLevel');
+      expect(host.textContent).not.toContain('#null');
+      expect(host.querySelector('a[href="/orders/null"]')).toBeNull();
+      expect(
+        host.querySelector('.payment-detail__invoice-level')?.getAttribute('title'),
+      ).toBe('payments.invoiceLevelHint');
+    });
+
+    it('labels the header subtitle and exposes no order-scoped related tabs', () => {
+      configure('9002', of(invoiceLevelRow()));
+      expect(fixture.componentInstance.subtitle()).toBe('payments.invoiceLevel');
+      expect(fixture.componentInstance.orderNumber(invoiceLevelRow())).toBe(
+        'payments.invoiceLevel',
+      );
+      expect(fixture.componentInstance.relatedTabs()).toEqual([]);
+    });
+  });
 });
 
 function paymentRow(): Payment {
@@ -106,4 +143,9 @@ function paymentRow(): Payment {
     created_at: '2026-08-01T10:03:58.000000Z',
     updated_at: '2026-08-02T08:12:40.000000Z',
   };
+}
+
+/** Checkout-originated payment: `order_id` NULL, and no `order` embed. */
+function invoiceLevelRow(): Payment {
+  return { ...paymentRow(), id: 9002, order_id: null, order: null };
 }

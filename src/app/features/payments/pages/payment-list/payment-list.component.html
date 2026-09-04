@@ -45,10 +45,27 @@
           [pageSizeOptions]="pageSizeOptions"
           (pageChange)="applyPage($event)"
         >
+          <!--
+            079-multi-vendor-checkout: `order_id` is nullable. A checkout
+            payment charges the umbrella invoice, so there is no order to name
+            or link — and PAY-OPEN-1 (`PaymentResource` omits `invoice_id`)
+            means the invoice cannot be linked either. That branch renders the
+            invoice-level label as plain text; the eye action in the actions
+            column remains the way into the payment itself.
+          -->
           <ng-template appDataTableCell="order_number" let-row>
-            <a [routerLink]="detailLink(row)" class="payment-list__number" dir="ltr">
-              {{ orderNumber(row) }}
-            </a>
+            @if (isInvoiceLevel(row)) {
+              <bdi
+                dir="auto"
+                class="payment-list__invoice-level"
+                [title]="'payments.invoiceLevelHint' | translate"
+                >{{ 'payments.invoiceLevel' | translate }}</bdi
+              >
+            } @else {
+              <a [routerLink]="detailLink(row)" class="payment-list__number" dir="ltr">
+                {{ orderNumber(row) }}
+              </a>
+            }
           </ng-template>
 
           <ng-template appDataTableCell="tenant_name" let-row>

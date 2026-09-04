@@ -191,6 +191,9 @@ function orderRow(): Order {
     wallet_total: '30.00',
     external_payment_due: '360.20',
     currency_id: 1,
+    // 079-multi-vendor-checkout: the umbrella invoice FK the resource now emits.
+    invoice_id: 5501,
+    invoice_number: 'INV-2026-000031',
     placed_at: '2026-08-01T10:04:11.000000Z',
     created_at: '2026-08-01T10:03:58.000000Z',
     updated_at: '2026-08-02T08:12:40.000000Z',

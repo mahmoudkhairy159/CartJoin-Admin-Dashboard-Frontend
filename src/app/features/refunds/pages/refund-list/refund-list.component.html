@@ -75,8 +75,13 @@
             <bdi dir="auto">{{ destinationLabel(row) }}</bdi>
           </ng-template>
 
+          <!--
+            `listGlobal()` eager-loads `currency:id,code,symbol`, so list rows
+            render the embedded code; `CurrencyLookup` only covers a row the
+            API left unloaded.
+          -->
           <ng-template appDataTableCell="currency" let-row>
-            <bdi dir="ltr">{{ currencyLookup.nameFor(row.currency_id) ?? ('#' + row.currency_id) }}</bdi>
+            <bdi dir="ltr">{{ currencyLabel(row) }}</bdi>
           </ng-template>
 
           <ng-template appDataTableCell="reason" let-row>

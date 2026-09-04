@@ -29,10 +29,18 @@ The admin ACL carries a single key: `refunds.show`.
   `$request->query()` wholesale.
 - **Nothing is sortable**: `listGlobal` applies `filter()` + `latest()` and
   never reads `sortBy`/`sortDirection`.
-- `RefundResource` never eager-loads or serializes a `currency` relation —
-  only `currency_id` (unlike `RefundCollection`'s sibling resources on other
-  admin surfaces). The UI resolves a display name client-side via
-  `CurrencyLookup` (the cached `/currencies/list-dropdown` projection).
+- **`currency` is embedded on the list but not on the detail** (corrected
+  2026-09-04 — this entry previously claimed the resource never embeds it).
+  `RefundRepository::listGlobal()` eager-loads `currency:id,code,symbol` and
+  `RefundResource` emits it through `whenLoaded`; `findGlobal()` loads only
+  `items` + `statusHistory`, so the show response carries `currency_id` alone.
+  The embed is also **narrower than Order's and Payment's** — three fields,
+  no `name`.
+
+  The list cell therefore prefers the embedded `code`, falls back to
+  `CurrencyLookup` (the cached `/currencies/list-dropdown` projection), then
+  to `#id`; the detail page uses `CurrencyLookup` only. Do not copy the list's
+  preference order onto the detail — there is nothing there to prefer.
 - `RefundCollection` already emitted the standard pagination shape
   (`last_page`/`from`/`to`) — no envelope normalization issue (unlike
   Payments, which needed one).

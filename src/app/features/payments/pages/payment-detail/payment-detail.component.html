@@ -61,10 +61,26 @@
                     <i class="ri-file-list-3-line" aria-hidden="true"></i>
                     {{ 'payments.columns.orderNumber' | translate }}
                   </dt>
+                  <!--
+                    079-multi-vendor-checkout: `order_id` is null for a
+                    checkout payment (it charges the umbrella invoice), and
+                    PAY-OPEN-1 means `PaymentResource` never exposes
+                    `invoice_id` — so that branch is a labelled fact, not a
+                    link and not a dash.
+                  -->
                   <dd>
-                    <app-entity-link type="order" [id]="current.order_id">
-                      <bdi dir="ltr">{{ orderNumber(current) }}</bdi>
-                    </app-entity-link>
+                    @if (isInvoiceLevel(current)) {
+                      <bdi
+                        dir="auto"
+                        class="payment-detail__invoice-level"
+                        [title]="'payments.invoiceLevelHint' | translate"
+                        >{{ 'payments.invoiceLevel' | translate }}</bdi
+                      >
+                    } @else {
+                      <app-entity-link type="order" [id]="current.order_id">
+                        <bdi dir="ltr">{{ orderNumber(current) }}</bdi>
+                      </app-entity-link>
+                    }
                   </dd>
                 </div>
                 <div class="entity-detail__fact">

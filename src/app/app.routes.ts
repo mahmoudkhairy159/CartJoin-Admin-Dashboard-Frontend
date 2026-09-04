@@ -20,6 +20,7 @@ import { FEATURE_FLAG_PERMISSIONS } from '@features/feature-flags/feature-flags.
 import { FAQ_CATEGORY_PERMISSIONS } from '@features/faqs/faq-categories.permissions';
 import { FAQ_PERMISSIONS } from '@features/faqs/faqs.permissions';
 import { GEO_SHOW_PERMISSIONS } from '@features/geo/geo.permissions';
+import { INVOICE_PERMISSIONS } from '@features/invoices/invoices.permissions';
 import { ORDER_PERMISSIONS } from '@features/orders/orders.permissions';
 import { PAYMENT_PERMISSIONS } from '@features/payments/payments.permissions';
 import { REFUND_PERMISSIONS } from '@features/refunds/refunds.permissions';
@@ -218,6 +219,33 @@ export const routes: Routes = [
           permission: ORDER_PERMISSIONS.show,
           title: 'orders.title',
           breadcrumb: 'orders.title',
+        },
+      },
+      {
+        path: 'invoices',
+        canMatch: [permissionGuard],
+        loadChildren: () =>
+          import('@features/invoices/invoices.routes').then((module) => module.invoicesRoutes),
+        data: {
+          permission: INVOICE_PERMISSIONS.show,
+          title: 'invoices.title',
+          breadcrumb: 'invoices.title',
+        },
+      },
+      {
+        // Sibling of `invoices`, not a child: the numbering-integrity report is
+        // gated on `invoices.export`, so nesting it would additionally demand
+        // `invoices.show`. Mirrors the backend path `/invoice-sequences/integrity`.
+        path: 'invoice-sequences',
+        canMatch: [permissionGuard],
+        loadChildren: () =>
+          import('@features/invoices/invoices.routes').then(
+            (module) => module.invoiceSequencesRoutes,
+          ),
+        data: {
+          permission: INVOICE_PERMISSIONS.sequenceIntegrity,
+          title: 'invoices.sequences.title',
+          breadcrumb: 'invoices.sequences.title',
         },
       },
       {

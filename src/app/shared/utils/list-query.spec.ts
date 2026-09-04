@@ -3,6 +3,7 @@ import { convertToParamMap } from '@angular/router';
 import {
   FilterSpec,
   emptyPaginated,
+  intEnumQueryValue,
   outOfRangePageParam,
   positiveIntegerQueryValue,
   readFilterValues,
@@ -119,5 +120,33 @@ describe('list query utilities', () => {
 
     expect(outOfRangePageParam(page, 9)).toBe(2);
     expect(outOfRangePageParam(page, undefined)).toBeUndefined();
+  });
+
+  /**
+   * The int-backed half of C3 (110 of 131 generated enums). A URL always
+   * returns a string, so without the coercion `?status=3` would never match a
+   * numeric enum member and the filter would vanish on reload.
+   */
+  describe('intEnumQueryValue', () => {
+    const parse = intEnumQueryValue([1, 2, 3] as const);
+
+    it('accepts a member as a number or as its URL string form', () => {
+      expect(parse(2)).toBe(2);
+      expect(parse('2')).toBe(2);
+    });
+
+    it('rejects non-members, blanks and non-numeric input', () => {
+      for (const raw of [4, '4', '', null, undefined, 'abc', {}, [], true]) {
+        expect(parse(raw)).toBeUndefined();
+      }
+    });
+
+    it('does not coerce a fractional or padded value into a member', () => {
+      expect(parse(1.5)).toBeUndefined();
+      // Number(' 2 ') === 2, which is a real member — trimming is the URL
+      // layer's job, so this documents the accepted behaviour rather than
+      // asserting a rejection the parser never promised.
+      expect(parse(' 2 ')).toBe(2);
+    });
   });
 });

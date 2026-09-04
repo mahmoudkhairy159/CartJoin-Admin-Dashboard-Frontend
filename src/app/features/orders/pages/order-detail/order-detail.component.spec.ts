@@ -142,6 +142,27 @@ describe('OrderDetailComponent', () => {
     ).toBe('#77');
   });
 
+  /** 079-multi-vendor-checkout — the umbrella invoice fact on Overview. */
+  it('renders the umbrella invoice number, with an id fallback and a dash', async () => {
+    await configure(vi.fn(() => of(orderDetail())));
+    const component = fixture.componentInstance;
+
+    expect(component.invoiceLabel(orderDetail())).toBe('INV-2026-000031');
+    expect(
+      component.invoiceLabel({ ...orderDetail(), invoice_number: null }),
+    ).toBe('#5501');
+    // Pre-invoice-module order: readable text, and `app-entity-link` emits no
+    // anchor for a null id, so nothing points at /invoices/null.
+    expect(
+      component.invoiceLabel({ ...orderDetail(), invoice_id: null, invoice_number: null }),
+    ).toBe('orders.emptyValue');
+
+    const host = fixture.nativeElement as HTMLElement;
+    expect(host.textContent).toContain('orders.columns.invoice');
+    expect(host.textContent).toContain('INV-2026-000031');
+    expect(host.querySelector('a[href="/invoices/null"]')).toBeNull();
+  });
+
   it('shows items and addresses expanded in overview while retaining their tabs', async () => {
     await configure(vi.fn(() => of(orderDetail())));
     const host = fixture.nativeElement as HTMLElement;
@@ -220,6 +241,9 @@ function orderDetail(): Order {
     external_payment_due: '360.20',
     currency_id: 1,
     currency: { id: 1, name: 'Egyptian Pound', code: 'EGP', symbol: 'E£' },
+    // 079-multi-vendor-checkout: `show` eager-loads `invoice` too.
+    invoice_id: 5501,
+    invoice_number: 'INV-2026-000031',
     placed_at: '2026-08-01T10:04:11.000000Z',
     created_at: '2026-08-01T10:03:58.000000Z',
     updated_at: '2026-08-02T08:12:40.000000Z',

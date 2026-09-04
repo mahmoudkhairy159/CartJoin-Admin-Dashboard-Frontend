@@ -750,11 +750,26 @@ tab-switch reset patch: `tenant-detail.component.spec.ts`'s exhaustive `queryPar
 `currencyId` before this feature existed), and the `ar.json` catalogue parity check, which rejects
 an Arabic value identical to its English counterpart.
 
+**079 response additions absorbed (2026-09-04).** `invoice_id` / `invoice_number` are now on the
+model and rendered in both places:
+
+- an **Invoice column** on the list, between `order_number` and the tenant, using the column
+  `reference` (`{ type: 'invoice', id: row.invoice_id }`) so `app-entity-link` emits the single
+  anchor — the cell template stays a bare `<bdi dir="ltr">` rather than nesting a second one;
+- an **Invoice fact** on the detail Overview.
+
+Both degrade to readable text for a pre-invoice-module order (`invoice_number` → `#id` → dash),
+and `app-entity-link` drops the anchor on a null id, so nothing ever links to `/invoices/null`.
+
+There is deliberately **no `invoiceId` filter**: `OrderFilter` implements no such method, and the
+controller's wholesale `$request->query()` forward would silently ignore it and return the
+unfiltered order book. That absence is why an invoice detail page embeds its `orders[]` instead of
+paging a related tab — recorded in `models/order-filters.model.ts`.
+
 **Not yet verified:** the screens have not been exercised against a live backend — light/dark,
 LTR/RTL and narrow-width visual verification is outstanding. Rev 2 recorded this as blocked on
 **ORDER-OPEN-1**; that blocker is gone (the `order_status_history` migration now exists,
-Constraint 13), so the remaining work is purely visual QA plus absorbing the 079 response
-additions (`currency`, `invoice_id`/`invoice_number`, `payments[]`).
+Constraint 13), so the remaining work is purely visual QA.
 
 ## Known Limitations and Open Questions
 

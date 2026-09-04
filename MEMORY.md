@@ -1,1 +1,2 @@
 - [Avoid git stash in this repo](avoid-git-stash-in-this-repo.md) — background tooling breaks `stash pop` and commits mid-session; compare against HEAD another way.
+- [Frontend docs lead the code](frontend-docs-lead-the-code.md) — the feature docs and plan are written ahead of implementation and are accurate; read them before re-deriving contracts.

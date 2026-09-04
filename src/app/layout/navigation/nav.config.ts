@@ -20,6 +20,7 @@ import {
   COUNTRY_PERMISSIONS,
   STATE_PERMISSIONS,
 } from '@features/geo/geo.permissions';
+import { INVOICE_PERMISSIONS } from '@features/invoices/invoices.permissions';
 import { ORDER_PERMISSIONS } from '@features/orders/orders.permissions';
 import { PAYMENT_PERMISSIONS } from '@features/payments/payments.permissions';
 import { REFUND_PERMISSIONS } from '@features/refunds/refunds.permissions';
@@ -171,6 +172,12 @@ export const NAV_ITEMS: readonly NavItem[] = [
         permission: ORDER_PERMISSIONS.show,
       },
       {
+        label: 'nav.invoices',
+        icon: 'ri-bill-line',
+        route: '/invoices',
+        permission: INVOICE_PERMISSIONS.show,
+      },
+      {
         label: 'nav.payments',
         icon: 'ri-bank-card-line',
         route: '/payments',
@@ -181,6 +188,15 @@ export const NAV_ITEMS: readonly NavItem[] = [
         icon: 'ri-arrow-go-back-line',
         route: '/refunds',
         permission: REFUND_PERMISSIONS.show,
+      },
+      {
+        // Gated on `invoices.export`, not `invoices.show`: an admin may hold
+        // the numbering audit without the invoice list, so this entry filters
+        // independently rather than hiding behind the Invoices link.
+        label: 'nav.invoiceSequences',
+        icon: 'ri-list-ordered',
+        route: '/invoice-sequences',
+        permission: INVOICE_PERMISSIONS.sequenceIntegrity,
       },
     ],
   },

@@ -209,6 +209,28 @@ export function enumQueryValue<T extends string>(values: readonly T[]): QueryVal
   return (raw: unknown) => ((values as readonly unknown[]).includes(raw) ? (raw as T) : undefined);
 }
 
+/**
+ * The int-backed counterpart of `enumQueryValue` (C3: 110 of the 131 generated
+ * enums are int-backed). A URL always hands the value back as a **string**, so
+ * the raw input is coerced once before the membership test — without that,
+ * `?status=3` would never match `RefundStatus.SUCCEEDED === 3` and the filter
+ * would silently drop off the reloaded query.
+ */
+export function intEnumQueryValue<T extends number>(values: readonly T[]): QueryValueParser<T> {
+  return (raw: unknown) => {
+    // Only a number or its string form is a candidate. Coercing anything else
+    // is how `true` or `[]` would silently become the enum member `1` or `0`.
+    if (typeof raw !== 'number' && typeof raw !== 'string') {
+      return undefined;
+    }
+    if (raw === '') {
+      return undefined;
+    }
+    const parsed = typeof raw === 'number' ? raw : Number(raw);
+    return (values as readonly unknown[]).includes(parsed) ? (parsed as T) : undefined;
+  };
+}
+
 /** Accepts `"from,to"` (URL scalar) or a real two-element array. */
 export function twoElementRangeQueryValue(raw: unknown): readonly [string, string] | undefined {
   const parts = Array.isArray(raw)

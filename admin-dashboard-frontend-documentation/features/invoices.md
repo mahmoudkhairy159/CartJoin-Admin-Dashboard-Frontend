@@ -82,6 +82,65 @@ group, permissions in the controller constructors:
   resource. Optional `?tenant_id=` narrows to one tenant; permission is
   `invoices.export`. A diagnostics page, not a CRUD screen.
 
+### Implemented in this dashboard (2026-09-04)
+
+The admin surface above is **built**. `npm run gen:types` was re-run first, which
+added the three Invoice enums and the two `invoices.*` permission keys.
+
+```
+src/app/features/invoices/
+  invoices.permissions.ts          # show → invoices.show; sequenceIntegrity → invoices.export
+  invoices.routes.ts (+spec)       # invoicesRoutes ('' , ':id') + invoiceSequencesRoutes
+  invoice-display.util.ts          # status/series label maps + chip polarity (feature root)
+  models/invoice-filters.model.ts
+  services/invoices-api.service.ts (+spec)   # CrudApiService<Invoice> + sequenceIntegrity()
+  services/invoice-query.util.ts             # invoiceListParams()
+  pages/invoice-list-view.ts                 # columns + the two filter definitions
+  pages/invoice-list/…                       # doubles as a RELATED_LIST embed
+  pages/invoice-detail/…                     # Overview · Lines · Orders · Snapshots + Payments tab
+  pages/invoice-sequence-integrity/…         # the numbering audit — not a list screen
+```
+
+Decisions worth knowing before you touch it:
+
+- **`invoices.export` does not buy an export.** There is no admin export route
+  at all. The key gates the numbering-integrity report, so the permissions
+  object names it `sequenceIntegrity` — naming it `export` would imply a
+  download this surface cannot perform.
+- **The report is a sibling route, not a child.** `/invoice-sequences` sits
+  next to `/invoices` rather than under it, because nesting would additionally
+  demand `invoices.show` from an admin the backend would have let through on
+  `invoices.export` alone. It also mirrors the backend path.
+- **The list renders no search box.** `InvoiceFilter` implements no `search()`,
+  and the controller forwards the query bag wholesale — an unimplemented key is
+  *silently discarded*, not rejected — so a search input would be a dead
+  control. `FilterBarComponent` gained a `searchable` input (default `true`)
+  for this; Invoices is the only list that opts out.
+- **The all-tenants badge is unconditional** (INV-OPEN-1), carrying
+  `invoices.list.noTenantFilter` as its title so it reads as a known backend
+  limitation rather than an unset filter.
+- **`invoiceableType` has no control.** It is implemented server-side but
+  `InvoiceService::issueForOrders()` writes `null` and the create migration
+  keeps the morph columns "only for a future non-Order invoiceable" — a picker
+  over an empty value domain would be dead too. The key stays declared for the
+  day a second invoiceable lands.
+- **`orders[]` is an embedded section, not a related-list tab.** `OrderFilter`
+  implements no `invoiceId()`, so a server-filtered orders list is impossible;
+  the show response carries the complete set, and CLAUDE.md forbids simulating
+  pagination over it. The only registered related tab is **Payments**, scoped
+  by the verified `PaymentFilter::invoiceId()`.
+- **`pdf_ready` is a badge, never a button** — the admin guard has no `/pdf`
+  route. Tested: no `a[download]`, no anchor or button ancestor.
+- **Snapshots render generically** — flattened one level, nested values as
+  JSON text. The backend never promised a shape, so no field list is hardcoded.
+- **The integrity report's tenant scope lives in the URL** as camelCase
+  `tenantId`, like every other cross-tenant filter, so a narrowed report is
+  shareable and survives reload. The endpoint's snake_case `tenant_id` is
+  applied at the wire edge by `InvoicesApiService.sequenceIntegrity()` and
+  never leaks into the URL.
+- The report is **not** a `ListPageController` screen: `data` is a bare array,
+  so there is no pager and no page-size selector (asserted in its spec).
+
 ### Tenant screens
 
 | Screen | Endpoint | Notes |

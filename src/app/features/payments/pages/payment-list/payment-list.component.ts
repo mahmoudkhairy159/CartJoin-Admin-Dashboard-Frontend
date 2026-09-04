@@ -44,6 +44,8 @@ import { PaymentsApiService } from '../../services/payments-api.service';
 import {
   paymentColumns,
   paymentFilters,
+  paymentIsInvoiceLevel,
+  paymentOrderLabel,
   paymentProviderLabels,
   paymentStatusLabels,
   paymentStatusVariant,
@@ -160,8 +162,16 @@ export class PaymentListComponent implements OnInit {
     return this.tenantLookup.nameFor(row.tenant_id) ?? `#${row.tenant_id}`;
   }
 
+  /**
+   * 079-multi-vendor-checkout: `order_id` is nullable. A checkout-originated
+   * payment charges the umbrella invoice, so it has no order to name or link —
+   * the template renders `payments.invoiceLevel` for that branch instead of a
+   * `#null` label pointing at `/orders/null`.
+   */
+  isInvoiceLevel = paymentIsInvoiceLevel;
+
   orderNumber(row: Payment): string {
-    return row.order?.order_number ?? `#${row.order_id}`;
+    return paymentOrderLabel(row, this.i18n);
   }
 
   transactionId(row: Payment): string {

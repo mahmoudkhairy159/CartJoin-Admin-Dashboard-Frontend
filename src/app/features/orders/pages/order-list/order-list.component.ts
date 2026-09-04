@@ -45,6 +45,7 @@ import { OrdersApiService } from '../../services/orders-api.service';
 import {
   orderColumns,
   orderFilters,
+  orderInvoiceLabel,
   orderItemCount,
   orderPaymentStatusLabels,
   orderPaymentStatusVariant,
@@ -169,6 +170,15 @@ export class OrderListComponent implements OnInit {
     return (
       row.user?.name ?? (row.user_id ? `#${row.user_id}` : this.i18n.instant('orders.emptyValue'))
     );
+  }
+
+  /**
+   * The umbrella invoice's human-readable number, falling back to `#id` and
+   * then to the dash for a pre-invoice-module order. The column's `reference`
+   * supplies the link; a null `invoice_id` degrades to plain text.
+   */
+  invoiceLabel(row: Order): string {
+    return orderInvoiceLabel(row, this.i18n.instant('orders.emptyValue'));
   }
 
   itemCount(row: Order): number | string {

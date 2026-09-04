@@ -301,6 +301,20 @@ function buildRelatedDetailTabs(type: EntityType, id: number): readonly RelatedL
     case 'payment':
       // RefundFilter::paymentId() — a payment's refund attempts.
       return [tab('refunds', 'paymentId')];
+    case 'invoice':
+      // PaymentFilter::invoiceId() — the umbrella payment(s) charged against
+      // this invoice (079-multi-vendor-checkout: `payments.invoice_id` set,
+      // `payments.order_id` null).
+      //
+      // No Orders tab: `OrderFilter` implements no `invoiceId()` method, so a
+      // server-filtered orders list is impossible. The invoice's child orders
+      // arrive **complete** inside the show response's `orders[]`, and the
+      // detail page renders that embedded set directly rather than simulating
+      // pagination over a partial page (CLAUDE.md relationship-navigation).
+      //
+      // No Refunds tab either: `RefundFilter` has no `invoiceId()` — refunds
+      // hang off an order or a payment, so they are reachable one hop down.
+      return [tab('payments', 'invoiceId')];
     case 'vendor':
       // OrderFilter::vendorId() derives ownership through
       // order_items.product_id → products.vendor_id; orders carry no vendor_id.

@@ -281,7 +281,12 @@ describe('TenantDetailComponent', () => {
         shippingStatus: null,
         amountRange: null,
         // PAYMENT_FILTER_SPEC — the payments tab on a tenant detail.
+        // `invoiceId` joined it with spec 079: a checkout payment is charged to
+        // the umbrella invoice, and an invoice detail pins the key as a fixed
+        // scope. It is scope-only (no picker), but it still has to be cleared
+        // when a tab changes, or a stale scope would leak across tabs.
         paymentId: null,
+        invoiceId: null,
         tab: 'admins',
       },
       queryParamsHandling: 'merge',

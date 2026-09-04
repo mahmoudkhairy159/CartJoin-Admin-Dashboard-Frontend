@@ -35,7 +35,9 @@ describe('RefundListComponent', () => {
         },
         {
           provide: CurrenciesApiService,
-          useValue: { listDropdown: () => of(pageDropdown([{ id: 1, name: 'EGP' }])) },
+          // Distinct from the row's embedded `code`, so a test can tell which
+          // source produced the rendered cell.
+          useValue: { listDropdown: () => of(pageDropdown([{ id: 1, name: 'Egyptian Pound' }])) },
         },
         {
           provide: ActivatedRoute,
@@ -99,6 +101,37 @@ describe('RefundListComponent', () => {
   it('links the detail route for a row', () => {
     expect(fixture.componentInstance.detailLink(refundRow())).toEqual(['/refunds', 9001]);
   });
+
+  /**
+   * `listGlobal()` eager-loads `currency:id,code,symbol` and `RefundResource`
+   * emits it via `whenLoaded`, so the embedded code wins; `CurrencyLookup`
+   * only covers a row the API left unloaded.
+   */
+  describe('currency cell', () => {
+    function currencyColumn() {
+      return fixture.componentInstance.columns().find((column) => column.key === 'currency')!;
+    }
+
+    it('prefers the embedded code over the cached dropdown name', () => {
+      const host = fixture.nativeElement as HTMLElement;
+      expect(host.textContent).toContain('EGP');
+      expect(host.textContent).not.toContain('Egyptian Pound');
+      expect(fixture.componentInstance.currencyLabel(refundRow())).toBe('EGP');
+      expect(currencyColumn().cell!(refundRow())).toBe('EGP');
+    });
+
+    it('falls back to the CurrencyLookup name when the row carries no embed', () => {
+      const row = { ...refundRow(), currency: null };
+      expect(fixture.componentInstance.currencyLabel(row)).toBe('Egyptian Pound');
+      expect(currencyColumn().cell!(row)).toBe('Egyptian Pound');
+    });
+
+    it('falls back to the raw id when neither source resolves', () => {
+      const row = { ...refundRow(), currency_id: 77, currency: null };
+      expect(fixture.componentInstance.currencyLabel(row)).toBe('#77');
+      expect(currencyColumn().reference!(row)).toEqual({ type: 'currency', id: 77 });
+    });
+  });
 });
 
 function page(items: readonly Refund[]) {
@@ -123,6 +156,9 @@ function refundRow(): Refund {
     payment_id: 173,
     amount: '220.10',
     currency_id: 1,
+    // `RefundRepository::listGlobal()` eager-loads `currency:id,code,symbol`,
+    // so list rows carry a code (and deliberately no name).
+    currency: { id: 1, code: 'EGP', symbol: 'ج.م' },
     status: RefundStatus.SUCCEEDED,
     status_label: 'refund::app.refund-status.succeeded',
     destination: RefundDestination.ORIGINAL_PAYMENT,

@@ -35,6 +35,8 @@ import { TenantLookup } from '@shared/utils/tenant-lookup';
 import { PAYMENT_PERMISSIONS } from '../../payments.permissions';
 import { PaymentsApiService } from '../../services/payments-api.service';
 import {
+  paymentIsInvoiceLevel,
+  paymentOrderLabel,
   paymentProviderLabels,
   paymentStatusLabels,
   paymentStatusVariant,
@@ -94,11 +96,21 @@ export class PaymentDetailComponent {
     return current ? (current.provider_transaction_id ?? `#${current.id}`) : '';
   });
 
+  /**
+   * The owning order's number, or the invoice-level label when `order_id` is
+   * null (079-multi-vendor-checkout) — never `#null`.
+   */
   readonly subtitle = computed(() => {
     const current = this.record();
-    return current ? (current.order?.order_number ?? `#${current.order_id}`) : '';
+    return current ? paymentOrderLabel(current, this.i18n) : '';
   });
 
+  /**
+   * `relatedDetailTabs` returns no tabs for a null/invalid id, so a
+   * checkout-originated payment simply shows no Order-scoped tabs. There is no
+   * invoice-scoped equivalent: PAY-OPEN-1 — `Admin\PaymentResource` omits
+   * `invoice_id`, so the parent invoice is unknown on this surface.
+   */
   readonly relatedTabs = computed(() => relatedDetailTabs('order', this.record()?.order_id));
 
   /** Single-tab descriptor — payments have no child collections of their own. */
@@ -142,8 +154,11 @@ export class PaymentDetailComponent {
     return this.tenantLookup.nameFor(record.tenant_id) ?? `#${record.tenant_id}`;
   }
 
+  /** True when the payment charges the umbrella invoice, not a single order. */
+  isInvoiceLevel = paymentIsInvoiceLevel;
+
   orderNumber(record: Payment): string {
-    return record.order?.order_number ?? `#${record.order_id}`;
+    return paymentOrderLabel(record, this.i18n);
   }
 
   providerLabel(record: Payment): string {

@@ -42,6 +42,12 @@
   }
 }
 
+/* Meaningful state, not missing data — muted rather than dashed out. */
+.payment-list__invoice-level {
+  color: var(--paragraphColor);
+  font-style: italic;
+}
+
 .payment-list__amount {
   font-weight: 600;
 }

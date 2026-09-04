@@ -168,6 +168,23 @@
                     <bdi dir="ltr">{{ current.order_number }}</bdi>
                   </dd>
                 </div>
+                <!--
+                  079-multi-vendor-checkout: the umbrella invoice this order
+                  belongs to. `app-entity-link` drops the anchor when
+                  `invoice_id` is null (a pre-invoice-module order), so the
+                  dash stays readable and nothing points at /invoices/null.
+                -->
+                <div class="entity-detail__fact">
+                  <dt>
+                    <i class="ri-bill-line" aria-hidden="true"></i>
+                    {{ 'orders.columns.invoice' | translate }}
+                  </dt>
+                  <dd>
+                    <app-entity-link type="invoice" [id]="current.invoice_id">
+                      <bdi dir="ltr">{{ invoiceLabel(current) }}</bdi>
+                    </app-entity-link>
+                  </dd>
+                </div>
                 <div class="entity-detail__fact">
                   <dt>
                     <i class="ri-store-2-line" aria-hidden="true"></i>

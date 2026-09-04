@@ -46,7 +46,7 @@ import {
   refundStatusLabels,
   refundStatusVariant,
 } from '../../refund-display.util';
-import { refundColumns, refundFilters } from '../refund-list-view';
+import { refundColumns, refundCurrencyLabel, refundFilters } from '../refund-list-view';
 
 /**
  * Cross-tenant refund oversight. **Read-only by contract** — the admin route
@@ -156,6 +156,14 @@ export class RefundListComponent implements OnInit {
 
   destinationLabel(row: Refund): string {
     return this.destinationLabels()[row.destination] ?? String(row.destination ?? '—');
+  }
+
+  /**
+   * Prefers the code the list endpoint embeds (`currency:id,code,symbol`),
+   * falling back to the cached dropdown name and then the raw id.
+   */
+  currencyLabel(row: Refund): string {
+    return refundCurrencyLabel(row, this.currencyLookup);
   }
 
   reason(row: Refund): string {

@@ -125,6 +125,51 @@ describe('OrderListComponent', () => {
     expect(fixture.componentInstance.itemCount(orderRow())).toBe(4);
   });
 
+  /** 079-multi-vendor-checkout — the umbrella invoice column. */
+  describe('invoice column', () => {
+    function invoiceColumn() {
+      const columns = fixture.componentInstance.columns();
+      const index = columns.findIndex((column) => column.key === 'invoice');
+      return { columns, index, column: columns[index]! };
+    }
+
+    it('sits between the order number and the owning tenant', () => {
+      const { columns, index } = invoiceColumn();
+      expect(columns[index - 1]!.key).toBe('order_number');
+      expect(columns[index + 1]!.key).toBe('tenant_name');
+    });
+
+    it('renders the invoice number and targets the invoice detail route', () => {
+      const { column } = invoiceColumn();
+      const row = orderRow();
+
+      expect(column.header).toBe('orders.columns.invoice');
+      expect(column.cell!(row)).toBe('INV-2026-000031');
+      expect(column.reference!(row)).toEqual({ type: 'invoice', id: 5501 });
+      expect(fixture.componentInstance.invoiceLabel(row)).toBe('INV-2026-000031');
+      expect((fixture.nativeElement as HTMLElement).textContent).toContain('INV-2026-000031');
+    });
+
+    it('falls back to #id when only the FK arrived', () => {
+      const { column } = invoiceColumn();
+      const row = { ...orderRow(), invoice_number: null };
+
+      expect(column.cell!(row)).toBe('#5501');
+      expect(column.reference!(row)).toEqual({ type: 'invoice', id: 5501 });
+    });
+
+    it('keeps readable text and no link target for a pre-invoice-module order', () => {
+      const { column } = invoiceColumn();
+      const row = { ...orderRow(), invoice_id: null, invoice_number: null };
+
+      expect(column.cell!(row)).toBe('orders.emptyValue');
+      expect(fixture.componentInstance.invoiceLabel(row)).toBe('orders.emptyValue');
+      // `entityCommands` yields null for a null id, so nothing links to
+      // /invoices/null.
+      expect(column.reference!(row)).toEqual({ type: 'invoice', id: null });
+    });
+  });
+
   describe('embedded in a parent detail page', () => {
     beforeEach(async () => {
       TestBed.resetTestingModule();
@@ -182,6 +227,10 @@ function orderRow(): Order {
     external_payment_due: '360.20',
     currency_id: 1,
     currency: { id: 1, name: 'Egyptian Pound', code: 'EGP', symbol: 'E£' },
+    // 079-multi-vendor-checkout: index eager-loads `invoice`, so a row carries
+    // both the FK and the human-readable number.
+    invoice_id: 5501,
+    invoice_number: 'INV-2026-000031',
     placed_at: '2026-08-01T10:04:11.000000Z',
     created_at: '2026-08-01T10:03:58.000000Z',
     updated_at: '2026-08-02T08:12:40.000000Z',

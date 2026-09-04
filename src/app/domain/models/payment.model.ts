@@ -19,7 +19,11 @@ export interface PaymentCurrencyRef {
   symbol: string | null;
 }
 
-/** Embedded owner context (id + order_number + user_id) — nothing more. */
+/**
+ * Embedded owner context (id + order_number + user_id) — nothing more.
+ * Absent whenever `order_id` is null (a checkout-originated, invoice-level
+ * payment), because the eager-load is `order:id,order_number,user_id`.
+ */
 export interface PaymentOrderRef {
   id: number;
   order_number: string | null;
@@ -29,7 +33,19 @@ export interface PaymentOrderRef {
 export interface Payment {
   id: number;
   tenant_id: number;
-  order_id: number;
+  /**
+   * **Nullable since spec `079-multi-vendor-checkout`.** A legacy payment
+   * targets a single order; a checkout-originated payment charges the umbrella
+   * *invoice* and leaves this `null` (`Payment::order()` vs `Payment::invoice()`
+   * — `payments.invoice_id` is set instead). Every consumer must handle the
+   * null branch: `order` is then absent too.
+   *
+   * PAY-OPEN-1: `Admin\PaymentResource` does **not** serialize `invoice_id`,
+   * so a checkout payment's owning invoice cannot be named or linked from this
+   * surface even though `PaymentFilter::invoiceId()` can filter by it. Flagged
+   * to the backend; see `features/payments.md`.
+   */
+  order_id: number | null;
   payment_intent_id: number | null;
   provider: string;
   provider_transaction_id: string | null;

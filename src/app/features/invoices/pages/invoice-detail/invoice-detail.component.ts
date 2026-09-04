@@ -1,0 +1,332 @@
+import { NgTemplateOutlet } from '@angular/common';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  DestroyRef,
+  computed,
+  inject,
+  signal,
+} from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { ActivatedRoute, Router } from '@angular/router';
+import { MatExpansionModule } from '@angular/material/expansion';
+import { TranslatePipe } from '@ngx-translate/core';
+import { EMPTY, Subject, catchError, of, startWith, switchMap, tap } from 'rxjs';
+
+import { I18nService } from '@core/i18n/i18n.service';
+import { translatedComputed } from '@core/i18n/translated-computed';
+import { ApiError } from '@core/models/api-error.model';
+import {
+  Invoice,
+  InvoiceItemLine,
+  InvoiceOrderLine,
+  InvoiceSnapshot,
+} from '@domain/models/invoice.model';
+// The embedded `orders[]` rows render with the Orders feature's own chip maps
+// rather than a second transcription of the same generated enums (CLAUDE.md
+// rule 7). They come from its feature-root display util — the public surface
+// other features may depend on — not from a `pages/` module.
+import {
+  orderShippingStatusLabels as buildOrderShippingStatusLabels,
+  orderStatusLabels as buildOrderStatusLabels,
+  orderStatusVariant as resolveOrderStatusVariant,
+} from '@features/orders/order-display.util';
+import { relatedDetailTabs } from '@features/relationships/related-detail-tabs';
+import { ActionButtonComponent } from '@shared/components/action-button/action-button.component';
+import {
+  DetailTabContentDirective,
+  DetailTabDescriptor,
+  DetailTabsComponent,
+} from '@shared/components/detail-tabs/detail-tabs.component';
+import { DetailHeaderComponent } from '@shared/components/detail-header/detail-header.component';
+import { DetailPageComponent } from '@shared/components/detail-page/detail-page.component';
+import { EntityCardComponent } from '@shared/components/entity-card/entity-card.component';
+import { EntityLinkComponent } from '@shared/components/entity-link/entity-link.component';
+import { StatusChipComponent } from '@shared/components/status-chip/status-chip.component';
+import { LocalDateTimePipe } from '@shared/pipes/local-date-time.pipe';
+import { CurrencyLookup } from '@shared/utils/currency-lookup';
+import { EntityReference } from '@shared/utils/entity-destinations';
+import { PageStatus } from '@shared/utils/page-status';
+import { numericRouteId } from '@shared/utils/route-params';
+import { TenantLookup } from '@shared/utils/tenant-lookup';
+import {
+  invoiceSeriesLabels,
+  invoiceStatusLabels,
+  invoiceStatusVariant,
+} from '../../invoice-display.util';
+import { INVOICE_PERMISSIONS } from '../../invoices.permissions';
+import { InvoicesApiService } from '../../services/invoices-api.service';
+
+/** One flattened `billing_snapshot` / `issuer_snapshot` key-value row. */
+export interface InvoiceSnapshotEntry {
+  key: string;
+  value: string;
+}
+
+/**
+ * Read-only invoice detail. `GET /invoices/{invoice}` eager-loads `items` and
+ * `orders`, so every tab renders from the **one** show response — complete
+ * embedded collections, not partial API pages (CLAUDE.md "Relationship
+ * navigation").
+ *
+ * **No mutating affordance exists here by contract.** `InvoiceController`'s
+ * docblock is explicit that no admin surface issues or cancels an invoice, and
+ * the admin route file has exactly three GET routes: no cancel, no `/pdf`, no
+ * `/export`, no credit note, no edit. The header therefore carries navigation
+ * only, and `pdf_ready` renders as an informational badge rather than a
+ * download link.
+ */
+@Component({
+  selector: 'app-invoice-detail',
+  standalone: true,
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  imports: [
+    NgTemplateOutlet,
+    TranslatePipe,
+    MatExpansionModule,
+    ActionButtonComponent,
+    DetailHeaderComponent,
+    DetailPageComponent,
+    DetailTabContentDirective,
+    DetailTabsComponent,
+    EntityCardComponent,
+    EntityLinkComponent,
+    LocalDateTimePipe,
+    StatusChipComponent,
+  ],
+  templateUrl: './invoice-detail.component.html',
+  styleUrl: './invoice-detail.component.scss',
+})
+export class InvoiceDetailComponent {
+  private readonly api = inject(InvoicesApiService);
+  private readonly route = inject(ActivatedRoute);
+  private readonly router = inject(Router);
+  private readonly i18n = inject(I18nService);
+  readonly tenantLookup = inject(TenantLookup);
+  readonly currencyLookup = inject(CurrencyLookup);
+
+  private readonly reloadRequest = new Subject<void>();
+
+  readonly permissions = INVOICE_PERMISSIONS;
+
+  readonly status = signal<PageStatus>('loading');
+  readonly refreshing = signal(false);
+  readonly errorMessage = signal('errors.generic');
+  readonly record = signal<Invoice | null>(null);
+
+  readonly statusLabels = translatedComputed(() => invoiceStatusLabels(this.i18n));
+  readonly seriesLabels = translatedComputed(() => invoiceSeriesLabels(this.i18n));
+  /**
+   * The embedded `orders[]` projection carries the **Orders** module's enums,
+   * so its chips reuse the Orders feature's generated label maps rather than a
+   * second transcription (CLAUDE.md rule 7).
+   */
+  readonly orderStatusLabels = translatedComputed(() => buildOrderStatusLabels(this.i18n));
+  readonly orderShippingStatusLabels = translatedComputed(() =>
+    buildOrderShippingStatusLabels(this.i18n),
+  );
+
+  readonly statusVariant = invoiceStatusVariant;
+  readonly orderStatusVariant = resolveOrderStatusVariant;
+
+  readonly items = computed<readonly InvoiceItemLine[]>(() => this.record()?.items ?? []);
+
+  /**
+   * spec `079-multi-vendor-checkout`: **1..N orders per invoice**, one per
+   * vendor in the cart. This set is *not* a related-list tab — `OrderFilter`
+   * implements no `invoiceId()` method, so a server-filtered orders list is
+   * impossible — and the show response embeds the set **complete**, so it is
+   * rendered directly instead of simulating pagination over a partial page.
+   */
+  readonly orders = computed<readonly InvoiceOrderLine[]>(() => this.record()?.orders ?? []);
+
+  readonly billingSnapshot = computed<readonly InvoiceSnapshotEntry[]>(() =>
+    this.snapshotEntries(this.record()?.billing_snapshot),
+  );
+  readonly issuerSnapshot = computed<readonly InvoiceSnapshotEntry[]>(() =>
+    this.snapshotEntries(this.record()?.issuer_snapshot),
+  );
+
+  readonly title = computed(() => {
+    const current = this.record();
+    if (!current) return '';
+    return current.invoice_number || `#${current.id}`;
+  });
+
+  readonly subtitle = computed(() => {
+    const current = this.record();
+    if (!current) return '';
+    return this.tenantLookup.nameFor(current.tenant_id) ?? `#${current.tenant_id}`;
+  });
+
+  /** The owning tenant is a model reference, so the subtitle links to it. */
+  readonly subtitleReference = computed<EntityReference | null>(() => {
+    const current = this.record();
+    return current ? { type: 'tenant', id: current.tenant_id } : null;
+  });
+
+  readonly tabs = computed<readonly DetailTabDescriptor[]>(() => [
+    { id: 'overview', labelKey: 'relationships.overview', icon: 'ri-information-line' },
+    {
+      id: 'items',
+      labelKey: 'invoices.detail.tabs.items',
+      icon: 'ri-list-check-2',
+      count: this.items().length,
+    },
+    {
+      id: 'orders',
+      labelKey: 'invoices.detail.tabs.orders',
+      icon: 'ri-shopping-bag-line',
+      count: this.orders().length,
+    },
+    {
+      id: 'snapshots',
+      labelKey: 'invoices.detail.tabs.snapshots',
+      icon: 'ri-camera-lens-line',
+    },
+  ]);
+
+  /** `PaymentFilter::invoiceId()` — the umbrella payment(s) for this invoice. */
+  readonly relatedTabs = computed(() => relatedDetailTabs('invoice', this.record()?.id));
+
+  constructor() {
+    const destroyRef = inject(DestroyRef);
+
+    this.route.paramMap
+      .pipe(
+        switchMap((params) => {
+          const id = numericRouteId(params.get('id'));
+          if (id === null) {
+            this.status.set('not-found');
+            this.refreshing.set(false);
+            this.record.set(null);
+            return EMPTY;
+          }
+
+          return this.reloadRequest.pipe(
+            startWith(undefined),
+            switchMap(() => this.load(id)),
+          );
+        }),
+        takeUntilDestroyed(destroyRef),
+      )
+      .subscribe();
+  }
+
+  reload(): void {
+    this.reloadRequest.next();
+  }
+
+  backToList(): void {
+    void this.router.navigate(['/invoices']);
+  }
+
+  tenantName(record: Invoice): string {
+    return this.tenantLookup.nameFor(record.tenant_id) ?? `#${record.tenant_id}`;
+  }
+
+  currencyName(record: Invoice): string {
+    if (record.currency_id === null || record.currency_id === undefined) {
+      return this.emptyValue();
+    }
+    return this.currencyLookup.nameFor(record.currency_id) ?? `#${record.currency_id}`;
+  }
+
+  seriesLabel(record: Invoice): string {
+    return this.seriesLabels()[record.series] ?? String(record.series ?? this.emptyValue());
+  }
+
+  /**
+   * `user_id` is the only buyer field the resource serializes — no name object
+   * is embedded (INV-OPEN-2) — so the link text is the bare id.
+   */
+  customerLabel(record: Invoice): string {
+    return record.user_id ? `#${record.user_id}` : this.emptyValue();
+  }
+
+  orderShippingStatusLabel(order: InvoiceOrderLine): string {
+    if (order.shipping_status === null || order.shipping_status === undefined) {
+      return this.emptyValue();
+    }
+    return this.orderShippingStatusLabels()[order.shipping_status] ?? String(order.shipping_status);
+  }
+
+  emptyValue(): string {
+    return this.i18n.instant('invoices.emptyValue');
+  }
+
+  /**
+   * `billing_snapshot` / `issuer_snapshot` are free-form JSON frozen at
+   * issuance; the backend never promised a shape, so they are flattened **one
+   * level** into generic key/value rows. Nested objects and arrays are shown as
+   * their JSON text rather than being invented into a field list.
+   */
+  private snapshotEntries(
+    snapshot: InvoiceSnapshot | null | undefined,
+  ): readonly InvoiceSnapshotEntry[] {
+    if (!snapshot || typeof snapshot !== 'object') {
+      return [];
+    }
+    return Object.entries(snapshot).map(([key, value]) => ({
+      key,
+      value: this.snapshotValue(value),
+    }));
+  }
+
+  private snapshotValue(value: unknown): string {
+    if (value === null || value === undefined || value === '') {
+      return this.emptyValue();
+    }
+    if (typeof value === 'string') {
+      return value;
+    }
+    if (typeof value === 'number' || typeof value === 'boolean') {
+      return String(value);
+    }
+    try {
+      return JSON.stringify(value);
+    } catch {
+      return this.emptyValue();
+    }
+  }
+
+  private load(id: number) {
+    const isRefresh = this.record()?.id === id;
+    if (isRefresh) {
+      this.refreshing.set(true);
+    } else {
+      this.record.set(null);
+      this.status.set('loading');
+    }
+
+    return this.api.show(id).pipe(
+      tap((record) => {
+        if (!record) {
+          this.status.set('not-found');
+          this.record.set(null);
+          this.refreshing.set(false);
+          return;
+        }
+        this.record.set(record);
+        this.status.set('ready');
+        this.refreshing.set(false);
+      }),
+      catchError((error: ApiError) => {
+        this.refreshing.set(false);
+        // 404 is the contract (`abort(404)` in the controller). 500 also means
+        // "no such invoice" on this guard today; both render the not-found
+        // state instead of a crash screen. Never a logout (CLAUDE.md rule 3).
+        if (error.statusCode === 404 || error.statusCode === 500) {
+          this.status.set('not-found');
+          this.record.set(null);
+          return of(undefined);
+        }
+        this.errorMessage.set(error.message || 'errors.generic');
+        if (!isRefresh) {
+          this.status.set('error');
+        }
+        return of(undefined);
+      }),
+    );
+  }
+}

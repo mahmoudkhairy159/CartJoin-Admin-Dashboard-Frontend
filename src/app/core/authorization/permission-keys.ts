@@ -3,7 +3,7 @@
 // Source: Laravel backend (Modules/**). Regenerate with:
 //   node scripts/generate-backend-types.mjs
 // ---------------------------------------------------------------------------
-// 220 permission keys from 42 module acl.php files.
+// 222 permission keys from 43 module acl.php files.
 // Admin surface only — tenant_acl.php / vendor_acl.php are out of scope.
 
 /**
@@ -123,6 +123,9 @@ export type PermissionKey =
   | 'gift-cards.show'
   // Inventory
   | 'inventory.balances.show'
+  // Invoice
+  | 'invoices.export'
+  | 'invoices.show'
   // Loyalty
   | 'loyalty.programs.show-all'
   | 'loyalty.reconcile'
@@ -363,6 +366,8 @@ export const PERMISSION_KEYS: readonly PermissionKey[] = [
   'gift-cards.show',
   'import-templates.show',
   'inventory.balances.show',
+  'invoices.export',
+  'invoices.show',
   'loyalty.programs.show-all',
   'loyalty.reconcile',
   'loyalty.risk-monitor',

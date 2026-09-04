@@ -13,6 +13,9 @@ describe('relatedDetailTabs', () => {
       'tenant-role',
       'vendor-role',
       'coupon',
+      'order',
+      'payment',
+      'invoice',
     ];
     for (const type of types) {
       const tabs = relatedDetailTabs(type, 37);
@@ -28,6 +31,17 @@ describe('relatedDetailTabs', () => {
     const tabs = relatedDetailTabs('category', 12);
     expect(tabs.find((tab) => tab.id === 'children')?.scope).toEqual({ parentId: 12 });
     expect(tabs.find((tab) => tab.id === 'products')?.scope).toEqual({ categoryId: 12 });
+  });
+  /**
+   * 079-multi-vendor-checkout. `PaymentFilter::invoiceId()` is the only
+   * verified invoice relationship: `OrderFilter` and `RefundFilter` implement
+   * no `invoiceId()` method, so an invoice's child orders come from the show
+   * response's embedded `orders[]` and must never be faked as a paged tab.
+   */
+  it('gives an invoice only its payments tab, scoped by invoiceId', () => {
+    const tabs = relatedDetailTabs('invoice', 501);
+    expect(tabs.map((tab) => tab.id)).toEqual(['payments']);
+    expect(tabs[0]?.scope).toEqual({ invoiceId: 501 });
   });
   it('does not create tabs or requests for an unloaded or invalid parent', () => {
     for (const id of [null, undefined, -1, 0, 1.5])

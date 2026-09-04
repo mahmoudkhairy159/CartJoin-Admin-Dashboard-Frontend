@@ -223,6 +223,13 @@ export class RefundDetailComponent {
     return this.actorLabel(entry.changed_by);
   }
 
+  /**
+   * Detail genuinely has **no** currency embed: `RefundRepository::findGlobal()`
+   * loads only `items` + `statusHistory` (unlike `listGlobal()`, which pulls
+   * `currency:id,code,symbol`), so `whenLoaded('currency')` omits the key here.
+   * `CurrencyLookup` is therefore the only name source on this page — do not
+   * "prefer `record.currency?.code`" as the list does; it is never present.
+   */
   currencyName(record: Refund): string {
     return this.currencyLookup.nameFor(record.currency_id) ?? `#${record.currency_id}`;
   }

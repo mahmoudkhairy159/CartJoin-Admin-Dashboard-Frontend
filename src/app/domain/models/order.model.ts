@@ -118,6 +118,7 @@ export interface OrderCurrencySummary {
  * | `user`           | ✅    | ✅   |
  * | `items`          | ✅    | ✅   |
  * | `status_history` | ✅    | ✅   |
+ * | `invoice`        | ✅    | ✅   |
  * | `payments`       | ❌    | ✅   |
  * | `addresses`      | ❌    | ✅   |
  * | `notes`          | ❌    | ✅   |
@@ -168,6 +169,22 @@ export interface Order {
   notes?: readonly OrderNote[];
   /** Embedded money trail — show endpoint only, via the Payment admin resource. */
   payments?: readonly Payment[];
+
+  /**
+   * Spec `079-multi-vendor-checkout`: `orders.invoice_id` is a real FK to the
+   * **umbrella invoice** a checkout issued. One invoice owns 1..N orders (one
+   * per vendor in the cart), so this is the many side of that relation and is
+   * the only link back — invoices carry no `order_id`.
+   *
+   * Null for any order placed before the invoice module landed.
+   */
+  invoice_id: number | null;
+  /**
+   * `whenLoaded('invoice')` → `$this->invoice?->invoice_number`. Both index and
+   * show eager-load `invoice`, so the human-readable number is available on
+   * list rows too; it is `null` when `invoice_id` is null.
+   */
+  invoice_number?: string | null;
 
   created_at: string | null;
   updated_at: string | null;

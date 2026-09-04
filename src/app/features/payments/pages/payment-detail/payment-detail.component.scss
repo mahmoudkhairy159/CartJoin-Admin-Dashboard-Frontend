@@ -14,6 +14,12 @@
   font-weight: 600;
 }
 
+/* Meaningful state, not missing data — muted rather than dashed out. */
+.payment-detail__invoice-level {
+  color: var(--paragraphColor);
+  font-style: italic;
+}
+
 .entity-detail__fact dd {
   margin: 0;
   overflow-wrap: anywhere;

@@ -20,6 +20,21 @@ import {
  * `couponId` is declared but has no filter control: the Coupon module exposes
  * no `list-dropdown`, so it exists purely as the immutable scope a coupon
  * detail page injects through `RELATED_LIST_SCOPE`.
+ *
+ * **There is deliberately no `invoiceId` key.** Spec `079-multi-vendor-checkout`
+ * added `orders.invoice_id` (an umbrella invoice owns 1..N orders) and
+ * `OrderResource` now emits it, but `Modules/Order/App/Filters/OrderFilter.php`
+ * implements **no** `invoiceId()` method — verified against the file, which
+ * declares only search/status/paymentStatus/shippingStatus/tenantId/userId/
+ * currencyId/couponId/vendorId/amountRange/dateRange. Because the controller
+ * forwards `$request->query()` wholesale, sending `invoiceId` would be silently
+ * ignored and return the **unfiltered** order book rather than an error.
+ *
+ * That absence is why an invoice detail page renders the complete `orders[]`
+ * collection embedded in its own show response instead of a server-paged
+ * related Orders tab (see `features/relationships/related-detail-tabs.ts`,
+ * `case 'invoice'`). Add this key only once the backend ships the filter
+ * method.
  */
 export interface OrderFilters {
   tenantId: number;

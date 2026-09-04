@@ -13,6 +13,17 @@
 import { RefundStatus } from '@domain/enums/refund-status';
 import { RefundDestination } from '@domain/enums/refund-destination';
 
+/**
+ * `whenLoaded('currency')` — a **three**-field projection
+ * (`currency:id,code,symbol`), narrower than the Order/Payment embed: there is
+ * deliberately no `name`, so a display name still needs `CurrencyLookup`.
+ */
+export interface RefundCurrencyRef {
+  id: number;
+  code: string | null;
+  symbol: string | null;
+}
+
 /** Polymorphic actor reference — id + morph alias only, no name. */
 export interface RefundActorRef {
   type: string | null;
@@ -42,13 +53,15 @@ export interface Refund {
   order_id: number;
   payment_id: number | null;
   amount: string;
-  /**
-   * `RefundResource` never eager-loads or serializes a `currency` relation —
-   * only this id. The frontend resolves a display name via `CurrencyLookup`
-   * (the cached `/currencies/list-dropdown` projection), not an embedded
-   * object.
-   */
   currency_id: number;
+  /**
+   * `RefundRepository::listGlobal()` eager-loads `currency:id,code,symbol`, so
+   * **list** rows embed it; `findGlobal()` loads only `items` + `statusHistory`,
+   * so **detail** does not. Optional on both, and name-less either way — the
+   * cached `CurrencyLookup` stays the source for a display name, with `code`
+   * as the offline fallback.
+   */
+  currency?: RefundCurrencyRef | null;
   status: RefundStatus;
   /** PHP label() output — a translation *key*, never rendered (CLAUDE.md). */
   status_label?: string | null;

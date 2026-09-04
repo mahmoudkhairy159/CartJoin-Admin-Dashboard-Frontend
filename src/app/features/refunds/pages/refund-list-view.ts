@@ -15,6 +15,25 @@ export {
   refundStatusVariant,
 } from '../refund-display.util';
 
+/**
+ * `RefundRepository::listGlobal()` eager-loads `currency:id,code,symbol` and
+ * `RefundResource` emits it via `whenLoaded`, so **list** rows carry the
+ * currency **code** (the projection is narrower than Order/Payment — there is
+ * deliberately no `name`). `findGlobal()` loads only `items` + `statusHistory`,
+ * so a **detail** row has no embed and keeps `CurrencyLookup` as its only
+ * source.
+ *
+ * Order of preference here: embedded `code` → cached session-wide dropdown name
+ * → raw id.
+ */
+export function refundCurrencyLabel(refund: Refund, currencyLookup: CurrencyLookup): string {
+  return (
+    refund.currency?.code?.trim() ||
+    currencyLookup.nameFor(refund.currency_id) ||
+    `#${refund.currency_id}`
+  );
+}
+
 export function refundColumns(
   i18n: I18nService,
   locale: string,
@@ -56,12 +75,13 @@ export function refundColumns(
       cell: (row) => refundDestinationLabels(i18n)[row.destination] ?? String(row.destination ?? dash),
     },
     {
-      // `RefundResource` never embeds a currency object (only `currency_id`),
-      // so the cached session-wide dropdown lookup is the only name source.
+      // The list endpoint embeds `currency:id,code,symbol`, so the code is
+      // authoritative for every id in the result set; the cached session-wide
+      // dropdown lookup only fills in for a row the API left unloaded.
       reference: (row) => ({ type: 'currency' as const, id: row.currency_id }),
       key: 'currency',
       header: i18n.instant('refunds.columns.currency'),
-      cell: (row) => currencyLookup.nameFor(row.currency_id) ?? `#${row.currency_id}`,
+      cell: (row) => refundCurrencyLabel(row, currencyLookup),
     },
     {
       key: 'reason',

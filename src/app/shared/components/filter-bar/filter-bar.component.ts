@@ -199,44 +199,46 @@ const ENTITY_LOOKUP_PAGE_SIZE = 100;
         <!-- Projected mat-menu (display: none) triggered by the View options pill. -->
         <ng-content select="[filterBarViewOptions]" />
 
-        <form
-          class="filter-bar__search"
-          [class.has-hint]="searchHint()"
-          role="search"
-          (submit)="$event.preventDefault()"
-        >
-          <input
-            class="filter-bar__search-input d-block"
-            type="search"
-            [attr.aria-label]="searchLabel() | translate"
-            [attr.aria-describedby]="searchHint() ? searchHintId : null"
-            [placeholder]="searchLabel() | translate"
-            [value]="query()['search'] ?? ''"
-            (input)="onSearch(inputValue($event))"
-          />
-          <button
-            type="submit"
-            class="filter-bar__search-icon"
-            [attr.aria-label]="searchLabel() | translate"
+        @if (searchable()) {
+          <form
+            class="filter-bar__search"
+            [class.has-hint]="searchHint()"
+            role="search"
+            (submit)="$event.preventDefault()"
           >
-            <i class="ri-search-line" aria-hidden="true"></i>
-          </button>
-          @if (searchHint(); as hint) {
-            <!-- Sighted hover affordance only; the input's aria-describedby
-                 already carries the same text, so this stays out of the a11y
-                 tree instead of announcing it a second time. -->
-            <span
-              class="filter-bar__search-hint-icon"
-              aria-hidden="true"
-              [attr.title]="hint | translate"
+            <input
+              class="filter-bar__search-input d-block"
+              type="search"
+              [attr.aria-label]="searchLabel() | translate"
+              [attr.aria-describedby]="searchHint() ? searchHintId : null"
+              [placeholder]="searchLabel() | translate"
+              [value]="query()['search'] ?? ''"
+              (input)="onSearch(inputValue($event))"
+            />
+            <button
+              type="submit"
+              class="filter-bar__search-icon"
+              [attr.aria-label]="searchLabel() | translate"
             >
-              <i class="ri-information-line"></i>
-            </span>
-            <p class="filter-bar__search-hint" [attr.id]="searchHintId">
-              {{ hint | translate }}
-            </p>
-          }
-        </form>
+              <i class="ri-search-line" aria-hidden="true"></i>
+            </button>
+            @if (searchHint(); as hint) {
+              <!-- Sighted hover affordance only; the input's aria-describedby
+                   already carries the same text, so this stays out of the a11y
+                   tree instead of announcing it a second time. -->
+              <span
+                class="filter-bar__search-hint-icon"
+                aria-hidden="true"
+                [attr.title]="hint | translate"
+              >
+                <i class="ri-information-line"></i>
+              </span>
+              <p class="filter-bar__search-hint" [attr.id]="searchHintId">
+                {{ hint | translate }}
+              </p>
+            }
+          </form>
+        }
       </div>
 
       @if (activeChips().length > 0) {
@@ -889,6 +891,19 @@ export class FilterBarComponent {
    * (the tenant list matches email and phone it does not display).
    */
   readonly searchHint = input<string | null>(null);
+  /**
+   * Set to `false` for a resource whose backend filter implements **no**
+   * `search()` method. Almost every admin list has one, so the box is on by
+   * default; Invoices is the exception (`InvoiceFilter` has only `status`,
+   * `invoiceableType` and `issuedAtRange`).
+   *
+   * Rendering it anyway would be a dead control: the feature's list-params
+   * builder never puts `search` on the wire, so a typed query would silently
+   * do nothing — and the backend forwards `$request->query()` wholesale, so an
+   * unimplemented key is discarded rather than rejected. Hiding it is the only
+   * honest option (CLAUDE.md: never advertise control an endpoint lacks).
+   */
+  readonly searchable = input(true);
   readonly filters = input<readonly FilterDefinition[]>([]);
   readonly initialQuery = input<FilterBarQuery>({});
   readonly sortDefinition = input<FilterBarSortDefinition | null>(null);

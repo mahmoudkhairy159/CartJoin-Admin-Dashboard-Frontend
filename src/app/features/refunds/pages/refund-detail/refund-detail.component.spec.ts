@@ -123,6 +123,22 @@ describe('RefundDetailComponent', () => {
     expect(label).not.toContain('Modules\\Weird\\App\\Models\\Weird');
     expect(label).toBe('refunds.actors.unknown #3');
   });
+
+  /**
+   * `RefundRepository::findGlobal()` loads only `items` + `statusHistory` — no
+   * `currency` — so `whenLoaded('currency')` omits the key on this endpoint and
+   * `CurrencyLookup` is the only name source here. (The **list** endpoint does
+   * embed `currency:id,code,symbol`; the two paths differ on purpose.)
+   */
+  it('names the currency from CurrencyLookup, with an id fallback', () => {
+    configure('9001', of(refundRow()));
+
+    expect(refundRow().currency).toBeUndefined();
+    expect(fixture.componentInstance.currencyName(refundRow())).toBe('#1');
+    expect(
+      fixture.componentInstance.currencyName(refundRow({ currency_id: 77 })),
+    ).toBe('#77');
+  });
 });
 
 function refundRow(overrides: Partial<Refund> = {}): Refund {

@@ -112,7 +112,15 @@ src/app/features/payments/
 3. Page size is a real server parameter (unlike Orders).
 4. No `X-Tenant-ID` anywhere (tested).
 5. Not-found covers 404 **and** 500 on show.
-6. **`invoice_id` is filterable but never displayed (PAY-OPEN-1).**
+6. **A null `order_id` is a first-class state, not missing data (2026-09-04).**
+   `Payment.order_id` is typed `number | null` and every read of it — list
+   cell, detail fact, subtitle, related tabs — handles the null branch. Such a
+   row renders `payments.invoiceLevel` ("Invoice-level payment") with
+   `payments.invoiceLevelHint` as its title, in muted text and **with no
+   anchor**: there is no order to link to, and PAY-OPEN-1 means there is no
+   invoice id to link to either. Nothing renders `#null` or an `/orders/null`
+   href. `relatedDetailTabs('order', null)` correctly returns no tabs.
+7. **`invoice_id` is filterable but never displayed (PAY-OPEN-1).**
    `PaymentFilter::invoiceId` exists (`PaymentFilter.php:34-37`), the column
    and model support are in place — but `Admin\PaymentResource` does not
    serialize `invoice_id`, so a row cannot show which invoice it paid, and an

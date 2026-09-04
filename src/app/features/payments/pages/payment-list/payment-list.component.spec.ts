@@ -99,6 +99,79 @@ describe('PaymentListComponent', () => {
     const row = paymentRow();
     expect(fixture.componentInstance.detailLink(row)).toEqual(['/payments', 9001]);
   });
+
+  /**
+   * 079-multi-vendor-checkout — a checkout payment charges the umbrella invoice
+   * and leaves `payments.order_id` NULL, so `order` is absent too. That is
+   * meaningful state, not missing data.
+   */
+  describe('invoice-level payment (order_id null)', () => {
+    beforeEach(async () => {
+      TestBed.resetTestingModule();
+      await configureWith(invoiceLevelRow());
+      fixture = TestBed.createComponent(PaymentListComponent);
+      fixture.detectChanges();
+    });
+
+    it('labels the row invoice-level instead of a #null order', () => {
+      const host = fixture.nativeElement as HTMLElement;
+      expect(host.textContent).toContain('payments.invoiceLevel');
+      expect(host.textContent).not.toContain('#null');
+      expect(fixture.componentInstance.isInvoiceLevel(invoiceLevelRow())).toBe(true);
+      expect(fixture.componentInstance.orderNumber(invoiceLevelRow())).toBe(
+        'payments.invoiceLevel',
+      );
+    });
+
+    it('emits no order link and carries the explanatory hint', () => {
+      const host = fixture.nativeElement as HTMLElement;
+      expect(host.querySelector('a[href="/orders/null"]')).toBeNull();
+      expect(host.querySelector('.payment-list__number')).toBeNull();
+      expect(
+        host.querySelector('.payment-list__invoice-level')?.getAttribute('title'),
+      ).toBe('payments.invoiceLevelHint');
+    });
+
+    it('still resolves the order column reference to a null id', () => {
+      const column = fixture.componentInstance
+        .columns()
+        .find((candidate) => candidate.key === 'order_number')!;
+      expect(column.reference!(invoiceLevelRow())).toEqual({ type: 'order', id: null });
+      expect(column.cell!(invoiceLevelRow())).toBe('payments.invoiceLevel');
+    });
+  });
+
+  /** Re-configures the bed with a specific row on the first page. */
+  async function configureWith(row: Payment) {
+    const queryParamMap = convertToParamMap({ page: '1' });
+    api = { listRecords: vi.fn(() => of(page([row]))) };
+
+    await TestBed.configureTestingModule({
+      imports: [PaymentListComponent],
+      providers: [
+        provideRouter([]),
+        provideNoopAnimations(),
+        provideTranslateStub(),
+        { provide: PaymentsApiService, useValue: api },
+        {
+          provide: TenantsApiService,
+          useValue: { listDropdown: () => of(pageDropdown([{ id: 4, name: 'Acme' }])) },
+        },
+        {
+          provide: CurrenciesApiService,
+          useValue: { listDropdown: () => of(pageDropdown([{ id: 1, name: 'Egyptian Pound' }])) },
+        },
+        {
+          provide: ActivatedRoute,
+          useValue: {
+            queryParamMap: of(queryParamMap),
+            queryParams: of({}),
+            snapshot: { queryParamMap },
+          },
+        },
+      ],
+    }).compileComponents();
+  }
 });
 
 function page(items: readonly Payment[]) {
@@ -136,4 +209,14 @@ function paymentRow(): Payment {
     created_at: '2026-08-01T10:03:58.000000Z',
     updated_at: '2026-08-02T08:12:40.000000Z',
   };
+}
+
+/**
+ * A checkout-originated payment: `order_id` is NULL and the
+ * `order:id,order_number,user_id` eager-load therefore yields nothing.
+ * `Admin\PaymentResource` never serializes `invoice_id` (PAY-OPEN-1), so the
+ * fixture deliberately has no invoice field to assert against.
+ */
+function invoiceLevelRow(): Payment {
+  return { ...paymentRow(), order_id: null, order: null };
 }

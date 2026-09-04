@@ -1,0 +1,342 @@
+import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { ActivatedRoute, Router, convertToParamMap, provideRouter } from '@angular/router';
+import { Observable, of, throwError } from 'rxjs';
+
+import { ApiError } from '@core/models/api-error.model';
+import { InvoiceSeries } from '@domain/enums/invoice-series';
+import { InvoiceStatus } from '@domain/enums/invoice-status';
+import { OrderStatus } from '@domain/enums/order-status';
+import { ShippingStatus } from '@domain/enums/shipping-status';
+import { Invoice } from '@domain/models/invoice.model';
+import { provideTranslateStub } from '../../../../../testing/translate.stub';
+import { InvoicesApiService } from '../../services/invoices-api.service';
+import { InvoiceDetailComponent } from './invoice-detail.component';
+
+describe('InvoiceDetailComponent', () => {
+  let fixture: ComponentFixture<InvoiceDetailComponent>;
+  let api: { show: ReturnType<typeof vi.fn> };
+
+  function configure(id: string, response: Observable<Invoice | never>) {
+    api = { show: vi.fn(() => response) };
+
+    TestBed.configureTestingModule({
+      imports: [InvoiceDetailComponent],
+      providers: [
+        provideRouter([]),
+        provideTranslateStub(),
+        { provide: InvoicesApiService, useValue: api },
+        {
+          provide: ActivatedRoute,
+          useValue: {
+            paramMap: of(convertToParamMap({ id })),
+            queryParamMap: of(convertToParamMap({})),
+            snapshot: { paramMap: convertToParamMap({ id }), queryParamMap: convertToParamMap({}) },
+          },
+        },
+      ],
+    }).compileComponents();
+
+    fixture = TestBed.createComponent(InvoiceDetailComponent);
+    fixture.detectChanges();
+  }
+
+  it('starts in the loading state until the show response lands', () => {
+    configure('7001', new Observable<Invoice>(() => undefined));
+
+    expect(fixture.componentInstance.status()).toBe('loading');
+    expect(fixture.componentInstance.record()).toBeNull();
+  });
+
+  it('renders the show response: summary facts, lines and orders from one call', () => {
+    configure('7001', of(invoiceRow()));
+    const host = fixture.nativeElement as HTMLElement;
+
+    expect(fixture.componentInstance.status()).toBe('ready');
+    expect(api.show).toHaveBeenCalledWith(7001);
+    expect(host.textContent).toContain('INV-2026-000042');
+    expect(host.textContent).toContain('invoices.detail.readOnly');
+  });
+
+  it('exposes Overview first, then Lines, Orders and Snapshots with counts', () => {
+    configure('7001', of(invoiceRow()));
+    const tabs = fixture.componentInstance.tabs();
+
+    expect(tabs.map((tab) => tab.id)).toEqual(['overview', 'items', 'orders', 'snapshots']);
+    expect(tabs[0]!.labelKey).toBe('relationships.overview');
+    expect(tabs[1]!.count).toBe(2);
+    expect(tabs[2]!.count).toBe(2);
+  });
+
+  /** Money is DECIMAL: a string end-to-end, never parseFloat'd (CLAUDE.md 6). */
+  it('renders DECIMAL money strings verbatim, trailing zeros intact', () => {
+    configure(
+      '7001',
+      of(
+        invoiceRow({
+          subtotal: '1200.00',
+          discount_total: '0.00',
+          tax_total: '50.70',
+          shipping_total: '10.00',
+          grand_total: '1260.70',
+          tax_rate: '4.2250',
+        }),
+      ),
+    );
+    const host = fixture.nativeElement as HTMLElement;
+
+    expect(host.textContent).toContain('1200.00');
+    expect(host.textContent).toContain('0.00');
+    expect(host.textContent).toContain('50.70');
+    expect(host.textContent).toContain('1260.70');
+    // A blended rate with four decimals must not be reformatted to 4.225.
+    expect(host.textContent).toContain('4.2250');
+  });
+
+  /**
+   * spec 079: 1..N orders per invoice. The set is embedded **complete** in the
+   * show response — `OrderFilter` has no `invoiceId()`, so there is no
+   * server-filtered orders list to page — and the overview accordion renders
+   * it directly.
+   */
+  it('renders every embedded order for a multi-vendor invoice', () => {
+    configure('7001', of(invoiceRow()));
+    const host = fixture.nativeElement as HTMLElement;
+
+    expect(fixture.componentInstance.orders().length).toBe(2);
+    expect(host.textContent).toContain('ORD-2026-1001');
+    expect(host.textContent).toContain('ORD-2026-1002');
+    expect(host.textContent).toContain('invoices.detail.orders.hint');
+  });
+
+  it('renders a single-vendor invoice as exactly one order', () => {
+    configure(
+      '7001',
+      of(invoiceRow({ orders: [invoiceRow().orders![0]!] })),
+    );
+
+    expect(fixture.componentInstance.orders().length).toBe(1);
+    expect(fixture.componentInstance.tabs()[2]!.count).toBe(1);
+  });
+
+  it('renders the embedded lines with their DECIMAL amounts', () => {
+    configure('7001', of(invoiceRow()));
+    const host = fixture.nativeElement as HTMLElement;
+
+    expect(fixture.componentInstance.items().length).toBe(2);
+    expect(host.textContent).toContain('SKU-AAA');
+    expect(host.textContent).toContain('299.99');
+  });
+
+  /**
+   * The snapshots are free-form JSON the backend never pinned a shape for, so
+   * they are flattened generically — an arbitrary object must survive, with
+   * nested values rendered as their JSON text rather than dropped.
+   */
+  it('renders an arbitrary snapshot object as generic key/value rows', () => {
+    configure(
+      '7001',
+      of(
+        invoiceRow({
+          billing_snapshot: {
+            name: 'Acme LLC',
+            vat_number: 'EG-123',
+            address: { line1: '12 Nile St', city: 'Cairo' },
+            tags: ['b2b', 'priority'],
+            balance_due: 0,
+            archived: false,
+            note: null,
+          },
+        }),
+      ),
+    );
+
+    const entries = fixture.componentInstance.billingSnapshot();
+    const byKey = Object.fromEntries(entries.map((entry) => [entry.key, entry.value]));
+
+    expect(entries.map((entry) => entry.key)).toEqual([
+      'name',
+      'vat_number',
+      'address',
+      'tags',
+      'balance_due',
+      'archived',
+      'note',
+    ]);
+    expect(byKey['name']).toBe('Acme LLC');
+    expect(byKey['address']).toBe('{"line1":"12 Nile St","city":"Cairo"}');
+    expect(byKey['tags']).toBe('["b2b","priority"]');
+    expect(byKey['balance_due']).toBe('0');
+    expect(byKey['archived']).toBe('false');
+    expect(byKey['note']).toBe('invoices.emptyValue');
+  });
+
+  it('renders an empty snapshot list when the snapshot is absent', () => {
+    configure('7001', of(invoiceRow({ billing_snapshot: null, issuer_snapshot: null })));
+
+    expect(fixture.componentInstance.billingSnapshot()).toEqual([]);
+    expect(fixture.componentInstance.issuerSnapshot()).toEqual([]);
+  });
+
+  /**
+   * The admin guard has no `/pdf` route, so `pdf_ready` is informational: it
+   * must never render as a link or a button an operator could press.
+   */
+  it('renders pdf_ready as a badge, never a link or a button', () => {
+    configure('7001', of(invoiceRow({ pdf_ready: true })));
+    const host = fixture.nativeElement as HTMLElement;
+    const badge = host.querySelector('[data-testid="invoice-pdf-badge"]');
+
+    expect(badge).not.toBeNull();
+    expect(badge!.tagName).toBe('SPAN');
+    expect(badge!.textContent).toContain('invoices.pdf.ready');
+    expect(badge!.querySelector('a, button')).toBeNull();
+    expect(badge!.closest('a, button')).toBeNull();
+  });
+
+  it('offers no mutating action — the surface is read-only by contract', () => {
+    configure('7001', of(invoiceRow()));
+    const host = fixture.nativeElement as HTMLElement;
+    const text = host.textContent ?? '';
+
+    expect(text).not.toContain('invoices.actions.cancel');
+    expect(text).not.toContain('invoices.actions.download');
+    expect(text).not.toContain('invoices.actions.export');
+  });
+
+  it('offers the related Payments tab for the invoice', () => {
+    configure('7001', of(invoiceRow()));
+    const related = fixture.componentInstance.relatedTabs();
+
+    expect(related.map((tab) => tab.id)).toEqual(['payments']);
+    expect(related[0]!.scope).toEqual({ invoiceId: 7001 });
+  });
+
+  it('renders a neutral not-found state for 404 — never a logout', async () => {
+    const error = { statusCode: 404, message: 'Not found' } as ApiError;
+    configure('404', throwError(() => error));
+    await fixture.whenStable();
+
+    expect(fixture.componentInstance.status()).toBe('not-found');
+    expect(fixture.componentInstance.record()).toBeNull();
+  });
+
+  it('renders not-found for 500 as well', async () => {
+    const error = { statusCode: 500, message: 'Server error' } as ApiError;
+    configure('404', throwError(() => error));
+    await fixture.whenStable();
+
+    expect(fixture.componentInstance.status()).toBe('not-found');
+  });
+
+  it('renders the error state with the API message for any other failure', async () => {
+    const error = { statusCode: 503, message: 'Service unavailable' } as ApiError;
+    configure('7001', throwError(() => error));
+    await fixture.whenStable();
+
+    expect(fixture.componentInstance.status()).toBe('error');
+    expect(fixture.componentInstance.errorMessage()).toBe('Service unavailable');
+  });
+
+  it('treats a non-numeric route id as not-found without calling the API', () => {
+    configure('abc', of(invoiceRow()));
+
+    expect(fixture.componentInstance.status()).toBe('not-found');
+    expect(api.show).not.toHaveBeenCalled();
+  });
+
+  it('navigates back to the invoices list', () => {
+    configure('7001', of(invoiceRow()));
+    const router = TestBed.inject(Router);
+    const navigate = vi.spyOn(router, 'navigate').mockResolvedValue(true);
+
+    fixture.componentInstance.backToList();
+    expect(navigate).toHaveBeenCalledWith(['/invoices']);
+  });
+});
+
+function invoiceRow(overrides: Partial<Invoice> = {}): Invoice {
+  return {
+    id: 7001,
+    tenant_id: 4,
+    invoice_number: 'INV-2026-000042',
+    series: InvoiceSeries.STANDARD,
+    invoiceable_type: null,
+    invoiceable_id: null,
+    user_id: 55,
+    currency_id: 1,
+    subtotal: '1200.00',
+    discount_total: '0.00',
+    tax_total: '50.70',
+    shipping_total: '10.00',
+    grand_total: '1260.70',
+    tax_rate: '4.2250',
+    status: InvoiceStatus.ISSUED,
+    status_label: 'invoice::app.invoice-status.issued',
+    issued_at: '2026-08-01T10:03:58.000000Z',
+    due_at: '2026-08-15T10:03:58.000000Z',
+    paid_at: null,
+    pdf_ready: false,
+    created_at: '2026-08-01T10:03:58.000000Z',
+    updated_at: '2026-08-02T08:12:40.000000Z',
+    billing_snapshot: { name: 'Acme LLC' },
+    issuer_snapshot: { name: 'Seed Tenant' },
+    items: [
+      {
+        id: 1,
+        order_item_id: 19,
+        product_id: 301,
+        vendor_id: 12,
+        sku: 'SKU-AAA',
+        name: 'Wireless keyboard',
+        quantity: 1,
+        unit_price: '299.99',
+        line_subtotal: '299.99',
+        discount_amount: '0.00',
+        tax_amount: '12.60',
+        line_total: '312.59',
+        tax_rate: '4.2000',
+      },
+      {
+        id: 2,
+        order_item_id: 20,
+        product_id: null,
+        vendor_id: null,
+        sku: 'SKU-BBB',
+        name: 'Desk lamp',
+        quantity: 2,
+        unit_price: '450.00',
+        line_subtotal: '900.01',
+        discount_amount: '0.00',
+        tax_amount: '38.10',
+        line_total: '938.11',
+        tax_rate: '4.2300',
+      },
+    ],
+    // Two vendors in the cart → two orders under one invoice (spec 079).
+    orders: [
+      {
+        id: 1001,
+        order_number: 'ORD-2026-1001',
+        status: OrderStatus.CONFIRMED,
+        status_label: 'order::app.order-status.confirmed',
+        shipping_status: ShippingStatus.PENDING,
+        subtotal: '299.99',
+        tax_total: '12.60',
+        shipping_total: '5.00',
+        grand_total: '317.59',
+      },
+      {
+        id: 1002,
+        order_number: 'ORD-2026-1002',
+        status: OrderStatus.SHIPPED,
+        status_label: 'order::app.order-status.shipped',
+        shipping_status: ShippingStatus.SHIPPED,
+        subtotal: '900.01',
+        tax_total: '38.10',
+        shipping_total: '5.00',
+        grand_total: '943.11',
+      },
+    ],
+    ...overrides,
+  };
+}
