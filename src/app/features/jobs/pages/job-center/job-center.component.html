@@ -1,0 +1,129 @@
+<app-entity-card [title]="'jobs.title' | translate" [count]="entries().length">
+  <div entityCardActions class="job-center__toolbar">
+    <app-action-button
+      variant="secondary"
+      icon="ri-eraser-line"
+      testId="job-center-clear"
+      [disabled]="entries().length === 0"
+      (clicked)="clearFinished()"
+    >
+      {{ 'jobs.actions.clearFinished' | translate }}
+    </app-action-button>
+  </div>
+
+  <!--
+    Stated, not implied. There is no jobs-list endpoint anywhere in the admin
+    API: a job id exists only in the tab that received it, so this list cannot
+    survive a reload and is not a history.
+  -->
+  <p class="job-center__note" data-testid="job-center-scope-note">
+    <i class="ri-information-line" aria-hidden="true"></i>
+    {{ 'jobs.sessionScope' | translate }}
+  </p>
+
+  <!--
+    Polling progress is announced, not just spun. Screen-reader users get the
+    same "still working / all done" information sighted users read off the rows.
+  -->
+  <p
+    class="job-center__live"
+    role="status"
+    aria-live="polite"
+    data-testid="job-center-live"
+  >
+    {{ liveSummary() }}
+  </p>
+
+  @if (entries().length === 0) {
+    <app-empty-state
+      icon="ri-loader-4-line"
+      data-testid="job-center-empty"
+      [title]="'jobs.empty.title' | translate"
+      [description]="'jobs.empty.description' | translate"
+    />
+  } @else {
+    <div class="tagus-mat-table job-center__table-wrap">
+      <table
+        class="job-center__table"
+        data-testid="job-center-table"
+        [attr.aria-label]="'jobs.title' | translate"
+      >
+        <thead>
+          <tr>
+            <th scope="col">{{ 'jobs.columns.resource' | translate }}</th>
+            <th scope="col">{{ 'jobs.columns.kind' | translate }}</th>
+            <th scope="col">{{ 'jobs.columns.status' | translate }}</th>
+            <th scope="col">{{ 'jobs.columns.jobId' | translate }}</th>
+            <th scope="col">{{ 'jobs.columns.actions' | translate }}</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (entry of entries(); track entry.id) {
+            <tr [attr.data-testid]="'job-row-' + entry.id">
+              <td><bdi dir="auto">{{ resourceLabel(entry) }}</bdi></td>
+              <td>
+                <!-- `kind` is the registry's discriminator, surfaced verbatim. -->
+                <bdi dir="auto">{{ 'jobs.kind.' + entry.kind | translate }}</bdi>
+              </td>
+              <td>
+                <span class="job-center__status" [attr.data-testid]="'job-status-' + entry.id">
+                  <bdi dir="auto">{{ statusKey(entry) | translate }}</bdi>
+                  <small class="job-center__phase">{{ phaseKey(entry) | translate }}</small>
+                </span>
+                @if (entry.message) {
+                  <small class="job-center__message" role="alert">
+                    <bdi dir="auto">{{ entry.message | translate }}</bdi>
+                  </small>
+                }
+              </td>
+              <td class="job-center__id"><bdi dir="ltr">{{ entry.jobId }}</bdi></td>
+              <td>
+                <div class="job-center__actions">
+                  @if (canDrive(entry)) {
+                    @if (hasAction(entry, 'download') && downloadUrlOf(entry)) {
+                      <!-- JSON, fetched with the bearer token — never an <a href>. -->
+                      <app-action-button
+                        variant="primary"
+                        icon="ri-download-2-line"
+                        [testId]="'job-download-' + entry.id"
+                        [disabled]="downloadingId() !== null"
+                        (clicked)="download(entry)"
+                      >
+                        {{ 'reports.export.actions.downloadJson' | translate }}
+                      </app-action-button>
+                    }
+                    @if (hasAction(entry, 'recheck') || hasAction(entry, 're-run')) {
+                      <app-action-button
+                        variant="secondary"
+                        icon="ri-refresh-line"
+                        [testId]="'job-recheck-' + entry.id"
+                        (clicked)="recheck(entry)"
+                      >
+                        {{ 'export.actions.recheck' | translate }}
+                      </app-action-button>
+                    }
+                  } @else {
+                    <!--
+                      A standard export is re-run from the list screen it came
+                      from: the file is built from that screen's live filters,
+                      which this registry deliberately does not copy.
+                    -->
+                    <small class="job-center__hint">{{ 'jobs.reRunElsewhere' | translate }}</small>
+                  }
+                  <app-action-button
+                    variant="secondary"
+                    icon="ri-close-line"
+                    [testId]="'job-dismiss-' + entry.id"
+                    (clicked)="remove(entry)"
+                  >
+                    {{ 'jobs.actions.dismiss' | translate }}
+                  </app-action-button>
+                </div>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  }
+</app-entity-card>

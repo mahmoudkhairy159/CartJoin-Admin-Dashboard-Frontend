@@ -1,0 +1,231 @@
+.search-log__toolbar {
+  flex: 1 1 auto;
+  flex-wrap: wrap;
+  gap: 10px;
+  justify-content: flex-end;
+  min-width: 0;
+}
+
+.search-log__filters {
+  flex: 1 1 240px;
+  min-width: 0;
+  margin-inline-end: 0;
+}
+
+/* Same bordered-pill recipe as the filter bar's own pills, so the toggle reads
+   as part of the toolbar family rather than as a competing CTA. */
+.search-log__preset {
+  display: inline-flex;
+  align-items: center;
+  column-gap: 6px;
+  height: 41px;
+  padding-inline: 14px;
+  background-color: var(--whiteColor);
+  border: 1px solid #b1b5c3;
+  border-radius: 8px;
+  color: var(--paragraphColor);
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 1;
+  cursor: pointer;
+  transition: var(--transition);
+
+  i {
+    font-size: 16px;
+    line-height: 1;
+  }
+
+  &:hover,
+  &:focus-visible {
+    color: var(--heraBlueColor);
+    border-color: var(--heraBlueColor);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--heraBlueColor);
+    outline-offset: 2px;
+  }
+
+  &.is-active {
+    color: var(--whiteColor);
+    background-color: var(--heraBlueColor);
+    border-color: var(--heraBlueColor);
+  }
+}
+
+.search-log__all-tenants {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  white-space: nowrap;
+}
+
+.search-log__body {
+  position: relative;
+}
+
+.search-log__body.is-refreshing {
+  opacity: 0.65;
+  pointer-events: none;
+  transition: opacity 0.2s ease;
+}
+
+.search-log__summary {
+  margin-block-end: 20px;
+  padding: 15px 18px;
+  border: 1px solid #eef0f7;
+  border-radius: 8px;
+  background-color: #f7f8f7;
+}
+
+.search-log__summary-header h6 {
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--blackColor);
+}
+
+.search-log__summary-note {
+  margin-block-start: 4px;
+  font-size: 13px;
+  color: var(--paragraphColor);
+}
+
+.search-log__summary-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 12px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.search-log__summary-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  max-width: 100%;
+  padding: 6px 12px;
+  border: 1px solid #e5e9f2;
+  border-radius: 8px;
+  background-color: var(--whiteColor);
+  font-size: 13px;
+}
+
+.search-log__summary-query {
+  font-weight: 600;
+  color: var(--blackColor);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  max-width: 220px;
+}
+
+.search-log__summary-count {
+  color: var(--paragraphColor);
+}
+
+.search-log__summary-zero {
+  color: #ee368c;
+}
+
+.search-log__query {
+  display: inline-block;
+  max-width: 280px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  vertical-align: bottom;
+  font-weight: 500;
+}
+
+.search-log__count {
+  font-weight: 600;
+}
+
+/* Zero results is the signal a merchandiser scans for, so it is the only
+   value that carries colour in this column. */
+.search-log__count.is-zero {
+  color: #ee368c;
+}
+
+.search-log__chips {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  max-width: 320px;
+}
+
+.search-log__chip {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 4px;
+  padding: 2px 8px;
+  border-radius: 6px;
+  background: rgba(117, 127, 239, 0.1);
+  color: var(--paragraphColor);
+  font-size: 12px;
+  line-height: 1.6;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.search-log__chip-key {
+  font-weight: 600;
+  color: var(--heraBlueColor);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .search-log__body.is-refreshing,
+  .search-log__preset {
+    transition: none;
+  }
+}
+
+:host-context(body.dark-theme) {
+  .search-log__preset {
+    background-color: #1e2227;
+    border-color: rgba(255, 255, 255, 0.1);
+    color: #828690;
+
+    &.is-active {
+      color: var(--whiteColor);
+      background-color: var(--heraBlueColor);
+      border-color: var(--heraBlueColor);
+    }
+  }
+
+  .search-log__summary {
+    background-color: #15181d;
+    border-color: rgba(255, 255, 255, 0.08);
+  }
+
+  .search-log__summary-header h6,
+  .search-log__summary-query {
+    color: var(--whiteColor);
+  }
+
+  .search-log__summary-item {
+    background-color: #1e2227;
+    border-color: rgba(255, 255, 255, 0.08);
+  }
+}
+
+@media (max-width: 767px) {
+  .search-log__toolbar {
+    justify-content: stretch;
+  }
+
+  .search-log__filters,
+  .search-log__preset {
+    width: 100%;
+    justify-content: center;
+  }
+
+  .search-log__query,
+  .search-log__chips {
+    max-width: none;
+    white-space: normal;
+  }
+}

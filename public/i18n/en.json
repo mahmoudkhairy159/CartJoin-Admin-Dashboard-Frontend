@@ -199,7 +199,15 @@
     "shipments": "Shipments",
     "shippingProviders": "Shipping providers",
     "inventoryBalances": "Inventory balances",
-    "invoiceSequences": "Invoice numbering"
+    "invoiceSequences": "Invoice numbering",
+    "operations": "Operations",
+    "auditLogs": "Audit logs",
+    "reports": "Reports",
+    "jobCenter": "Job center",
+    "webhooks": "Webhooks",
+    "webhookDeliveries": "Webhook deliveries",
+    "searchQueryLog": "Search query log",
+    "supportTickets": "Support tickets"
   },
   "page": {
     "dashboard": {
@@ -221,6 +229,43 @@
       "quickLinks": {
         "title": "Quick access",
         "empty": "No accessible modules for this role yet."
+      },
+      "widgets": {
+        "title": "Platform signals",
+        "description": "Live counters from the admin dashboard widgets. Figures are cached on the server for five minutes.",
+        "refresh": "Refresh",
+        "emptyValue": "—",
+        "generatedAt": "Generated {{timestamp}}",
+        "unavailable": "This widget is not available right now.",
+        "period": {
+          "label": "Reporting period",
+          "today": "Today",
+          "7d": "7 days",
+          "30d": "30 days"
+        },
+        "error": {
+          "title": "This widget could not load"
+        },
+        "cards": {
+          "overview": "Platform overview",
+          "payment_health": "Payment health",
+          "vendor_approvals": "Vendor approvals",
+          "support": "Support"
+        },
+        "metrics": {
+          "revenue": "Revenue",
+          "orders": "Orders",
+          "tenants": "Tenants",
+          "vendors": "Vendors",
+          "failed_payments": "Failed payments",
+          "pending_vendor_approvals": "Pending vendor approvals",
+          "open_support_tickets": "Open support tickets"
+        },
+        "links": {
+          "payments": "Review failed payments",
+          "tenantVendors": "Review pending vendors",
+          "supportTickets": "Open the support queue"
+        }
       }
     }
   },
@@ -6359,6 +6404,892 @@
         "description": "Unfreezing returns the account to active use and restores normal wallet payments. The action is recorded against your name on the audit trail.",
         "submit": "Unfreeze account",
         "done": "The wallet account has been unfrozen."
+      }
+    }
+  },
+  "auditLogs": {
+    "title": "Audit logs",
+    "emptyValue": "—",
+    "platformScope": "Platform",
+    "columns": {
+      "recordedAt": "Recorded",
+      "event": "Event",
+      "description": "Description",
+      "subject": "Subject",
+      "causer": "Performed by",
+      "logName": "Log channel",
+      "tenant": "Tenant",
+      "batch": "Batch",
+      "updatedAt": "Updated"
+    },
+    "entityTypes": {
+      "none": "Not recorded",
+      "admin": "Platform admin",
+      "tenant_admin": "Tenant admin",
+      "vendor_admin": "Vendor admin",
+      "user": "Customer",
+      "tenant": "Tenant",
+      "vendor": "Vendor",
+      "product": "Product",
+      "order": "Order",
+      "category": "Category",
+      "brand": "Brand",
+      "coupon": "Coupon",
+      "role": "Role"
+    },
+    "properties": {
+      "attributes": "New values",
+      "old": "Previous values"
+    },
+    "filters": {
+      "searchHint": "Matches the description, log channel, event and subject type.",
+      "event": "Event",
+      "eventPlaceholder": "created, updated, deleted…",
+      "subjectType": "Subject type",
+      "causerType": "Actor type",
+      "typePlaceholder": "Full model class name",
+      "subjectId": "Subject ID",
+      "causerId": "Actor ID",
+      "idPlaceholder": "Numeric ID",
+      "dateRange": "Recorded between",
+      "dateRangePlaceholder": "2026-08-01,2026-08-31"
+    },
+    "list": {
+      "title": "Audit logs",
+      "loading": "Loading audit entries…",
+      "allTenants": "All tenants",
+      "viewEntry": "View audit entry #{{id}}",
+      "error": {
+        "title": "Could not load audit entries"
+      },
+      "empty": {
+        "title": "No audit entries yet",
+        "description": "Nothing has been recorded on the platform audit trail yet."
+      },
+      "filteredEmpty": {
+        "title": "No matching audit entries",
+        "description": "No audit entry matches the current filters.",
+        "action": "Clear filters"
+      }
+    },
+    "export": {
+      "load": "Load matching entries (up to {{cap}})",
+      "hint": "Re-runs the current filters and returns up to {{cap}} entries as JSON. The server provides no file download.",
+      "loading": "Loading up to {{cap}} matching entries…",
+      "loaded": "Loaded {{count}} matching entries.",
+      "capped": "The server limit of {{cap}} entries was reached — narrow the filters to see the rest.",
+      "save": "Save as JSON in your browser",
+      "dismiss": "Dismiss"
+    },
+    "detail": {
+      "title": "Audit entry",
+      "loading": "Loading audit entry…",
+      "summary": "Entry summary",
+      "properties": "Recorded properties",
+      "propertiesToggle": "Properties",
+      "notFound": {
+        "title": "Audit entry not found",
+        "description": "This audit entry does not exist, or it has been purged."
+      },
+      "error": {
+        "title": "Could not load this audit entry"
+      }
+    },
+    "actions": {
+      "backToList": "Back to audit logs"
+    }
+  },
+  "jobs": {
+    "title": "Job center",
+    "sessionScope": "This list covers exports and imports started in this browser session only. The platform does not expose a job history, so reloading the page clears it.",
+    "reRunElsewhere": "Run this export again from its own list screen, where its filters live.",
+    "actions": {
+      "clearFinished": "Clear finished",
+      "dismiss": "Dismiss"
+    },
+    "columns": {
+      "resource": "Resource",
+      "kind": "Type",
+      "status": "Status",
+      "jobId": "Job ID",
+      "actions": "Actions"
+    },
+    "kind": {
+      "export": "Export",
+      "import": "Import",
+      "report-export": "Report export"
+    },
+    "phase": {
+      "idle": "Not started",
+      "starting": "Starting",
+      "polling": "In progress",
+      "ready": "Ready",
+      "failed": "Failed",
+      "expired": "Expired",
+      "timeout": "Still running"
+    },
+    "live": {
+      "idle": "No jobs are running.",
+      "active": "{{count}} job(s) still running."
+    },
+    "empty": {
+      "title": "No jobs yet",
+      "description": "Start an export or an import and it will appear here while it runs."
+    },
+    "resources": {
+      "admins": "Administrators",
+      "users": "Users",
+      "tenants": "Tenants",
+      "tenantBranches": "Tenant branches",
+      "tenantAdmins": "Tenant administrators",
+      "vendors": "Vendors",
+      "reports": {
+        "revenue": "Revenue report",
+        "orders": "Orders report",
+        "inventory": "Inventory report",
+        "coupons": "Coupons report",
+        "payments": "Payments report",
+        "shipping": "Shipping report",
+        "products": "Products report",
+        "users": "Users report",
+        "refunds": "Refunds report",
+        "profit": "Profit report"
+      }
+    }
+  },
+  "notifications": {
+    "title": "Notifications",
+    "emptyValue": "—",
+    "list": {
+      "title": "Platform notifications",
+      "loading": "Loading notifications…",
+      "channelNote": "This list covers in-app notifications only. Email, SMS and push deliveries of the same message are not browsable here.",
+      "viewNotification": "View notification #{{id}}",
+      "rowActions": "More actions for notification #{{id}}",
+      "error": {
+        "title": "Notifications could not be loaded"
+      },
+      "empty": {
+        "title": "No notifications yet",
+        "description": "Notifications appear here once the platform sends or queues one."
+      },
+      "filteredEmpty": {
+        "title": "No notifications match these filters",
+        "description": "Try widening the date range or clearing a filter.",
+        "action": "Clear all filters"
+      }
+    },
+    "columns": {
+      "title": "Title",
+      "message": "Message",
+      "type": "Type",
+      "audience": "Recipient kind",
+      "status": "Delivery status",
+      "readState": "Read",
+      "scope": "Scope",
+      "channel": "Channel",
+      "target": "Target",
+      "sentAt": "Sent at",
+      "createdAt": "Created at"
+    },
+    "filters": {
+      "search": "Search title, message or type",
+      "status": "Delivery status",
+      "type": "Type",
+      "audience": "Recipient kind",
+      "readState": "Read state",
+      "scope": "Scope",
+      "createdAtRange": "Created between",
+      "createdAtRangePlaceholder": "e.g. YYYY-MM-DD, YYYY-MM-DD"
+    },
+    "readState": {
+      "read": "Read",
+      "unread": "Unread"
+    },
+    "scope": {
+      "broadcast": "Broadcast",
+      "direct": "Direct"
+    },
+    "status": {
+      "pending": "Queued",
+      "sent": "Delivered",
+      "failed": "Failed"
+    },
+    "channel": {
+      "database": "In-app",
+      "email": "Email",
+      "sms": "SMS",
+      "fcm": "Push"
+    },
+    "type": {
+      "custom": "Custom",
+      "customerCreated": "Customer created",
+      "customerUpdated": "Customer updated",
+      "customerActivated": "Customer activated",
+      "customerDeactivated": "Customer deactivated",
+      "tenantCreated": "Tenant created",
+      "tenantUpdated": "Tenant updated",
+      "paymentReceived": "Payment received",
+      "paymentFailed": "Payment failed",
+      "newPolicyUpdate": "Policy update",
+      "systemAnnouncement": "System announcement",
+      "systemUpdate": "System update"
+    },
+    "target": {
+      "allCustomers": "All customers",
+      "allTenantAdmins": "All tenant admins",
+      "specificCustomers": "Selected customers",
+      "specificTenantAdmins": "Selected tenant admins",
+      "allAdmins": "All platform admins",
+      "specificAdmins": "Selected platform admins",
+      "allVendorAdmins": "All vendor admins",
+      "specificVendorAdmins": "Selected vendor admins"
+    },
+    "userType": {
+      "customer": "Customer",
+      "tenantAdmin": "Tenant admin",
+      "admin": "Platform admin",
+      "vendorAdmin": "Vendor admin"
+    },
+    "stats": {
+      "title": "Delivery overview",
+      "total": "Total",
+      "sent": "Delivered",
+      "pending": "Queued",
+      "failed": "Failed",
+      "read": "Read",
+      "unread": "Unread"
+    },
+    "actions": {
+      "broadcast": "Send notification",
+      "edit": "Edit",
+      "markAsRead": "Mark as read",
+      "resend": "Resend",
+      "delete": "Delete",
+      "backToList": "Back to notifications",
+      "markedAsRead": "Marked as read.",
+      "resent": "Queued for resending.",
+      "deleted": "Notification deleted.",
+      "alreadyGone": "That notification no longer exists."
+    },
+    "delete": {
+      "title": "Delete this notification?",
+      "body": "\"{{title}}\" will be removed permanently. Recipients who already received it keep their copy.",
+      "action": "Delete notification"
+    },
+    "detail": {
+      "title": "Notification",
+      "loading": "Loading notification…",
+      "summary": "Summary",
+      "recipient": "Recipient",
+      "owningTenant": "Owning tenant",
+      "topic": "Topic",
+      "recipientsCount": "Reported recipients",
+      "recipientsCountCaveat": "Known to be unreliable: the API reports this figure from a field it never fills, so it often reads 0 for a broadcast that did reach people. Use the Recipients tab instead.",
+      "notFound": {
+        "title": "Notification not found",
+        "description": "It may have been deleted, or the link may be wrong."
+      },
+      "error": {
+        "title": "Notification could not be loaded"
+      },
+      "tabs": {
+        "translations": "Translations",
+        "recipients": "Recipients"
+      },
+      "translations": {
+        "locale": "Language",
+        "empty": "No translations were stored for this notification."
+      },
+      "recipients": {
+        "empty": "No recipient records were returned for this broadcast."
+      }
+    },
+    "edit": {
+      "title": "Edit notification",
+      "loading": "Loading notification…",
+      "saved": "Notification updated.",
+      "channelWarning": "Saving a channel other than in-app removes this notification from the platform list, which only shows in-app messages.",
+      "topicNote": "The topic cannot be changed here: the API accepts a topic id but publishes no way to browse topics, so the current topic is left untouched.",
+      "error": {
+        "missing": "That notification no longer exists, so nothing was saved."
+      },
+      "validation": {
+        "data": "Enter a JSON object, for example {\"url\": \"/orders/12\"}."
+      }
+    },
+    "broadcast": {
+      "title": "Send a notification",
+      "audienceTitle": "Audience",
+      "contentTitle": "Message",
+      "immediateNote": "Delivery starts as soon as this is accepted. There is no scheduling, no attachments and no way to recall a sent notification.",
+      "userType": "Recipient kind",
+      "audience": "Who receives it",
+      "audienceAll": "Everyone of this kind",
+      "audienceSpecific": "Selected recipients only",
+      "addRecipient": "Add recipient",
+      "removeRecipient": "Remove {{name}}",
+      "recipientId": "Recipient ID",
+      "recipientIdHint": "Vendor admins have no searchable directory on this API, so enter the ID.",
+      "type": "Type",
+      "channels": "Channels",
+      "channelsHint": "At least one channel is required. In-app and push are preselected because that is what the API sends by default.",
+      "addTranslations": "Add per-language copy",
+      "locale": {
+        "en": "English",
+        "ar": "Arabic"
+      },
+      "data": "Extra payload (JSON)",
+      "dataHint": "Optional JSON object attached to the notification, for example {\"url\": \"/orders/12\"}.",
+      "submit": "Send now",
+      "sent": "Notification queued for delivery.",
+      "validation": {
+        "titleLength": "Keep the title to 255 characters or fewer.",
+        "data": "Enter a JSON object, for example {\"url\": \"/orders/12\"}.",
+        "channels": "Choose at least one channel.",
+        "recipients": "Add at least one recipient, or send to everyone of this kind.",
+        "translationPair": "Each language needs both a title and a message, or neither.",
+        "copyRequired": "Enter a title and message, or fill in at least one language below."
+      },
+      "error": {
+        "noRecipients": "Nobody matches this audience, so nothing was sent.",
+        "unknownRecipient": "Recipient #{{id}} does not exist, so nothing was sent.",
+        "invalidAudience": "That recipient kind is not one the platform accepts."
+      }
+    },
+    "inbox": {
+      "title": "My notifications",
+      "loading": "Loading your notifications…",
+      "markAllAsRead": "Mark all as read",
+      "allMarkedAsRead": "All your notifications are marked as read.",
+      "payload": "Payload",
+      "viewAll": "View all",
+      "error": {
+        "title": "Your notifications could not be loaded"
+      },
+      "empty": {
+        "title": "Nothing here yet",
+        "description": "Notifications addressed to your account will show up here."
+      }
+    }
+  },
+  "reports": {
+    "title": "Reports",
+    "loading": "Loading report…",
+    "index": {
+      "title": "Reports",
+      "snapshotNote": "Report snapshots are rebuilt by a nightly job, so a report can legitimately show nothing for a period that has not been processed yet."
+    },
+    "actions": {
+      "clearRange": "Clear the date range"
+    },
+    "filters": {
+      "period": "Period",
+      "from": "From",
+      "to": "To"
+    },
+    "periods": {
+      "daily": "Daily",
+      "weekly": "Weekly",
+      "monthly": "Monthly"
+    },
+    "error": {
+      "title": "This report could not be loaded"
+    },
+    "errors": {
+      "unknownType": "That report does not exist.",
+      "invalidRange": "Set both dates, and make sure the start date is not after the end date."
+    },
+    "unknownType": {
+      "title": "No such report",
+      "description": "The platform publishes ten reports. Pick one from the reports list."
+    },
+    "invalidRange": {
+      "title": "Check the date range",
+      "description": "Set both a start and an end date, with the start on or before the end."
+    },
+    "unavailable": {
+      "title": "Not generated yet",
+      "reason": {
+        "not_yet_available": "No snapshot has been written for this period yet. Snapshots are generated nightly, so try again later or pick an earlier period."
+      }
+    },
+    "empty": {
+      "title": "Nothing to show",
+      "description": "This report was generated, but the period contains no activity."
+    },
+    "topProducts": {
+      "title": "Top products",
+      "columns": {
+        "product": "Product",
+        "quantity": "Quantity",
+        "revenue": "Revenue",
+        "refunded": "Refunded"
+      }
+    },
+    "export": {
+      "gone": "This export is no longer available. Run it again for a fresh file.",
+      "failed": "The export job failed.",
+      "actions": {
+        "export": "Export",
+        "downloadJson": "Download JSON",
+        "reRun": "Run export again",
+        "recheck": "Check status"
+      },
+      "phase": {
+        "starting": "Starting export…",
+        "polling": "Preparing your file",
+        "timeout": "This export is taking longer than expected. Check its status in a moment."
+      },
+      "status": {
+        "queued": "Queued",
+        "processing": "Processing",
+        "ready": "Ready",
+        "failed": "Failed"
+      }
+    },
+    "types": {
+      "revenue": {
+        "title": "Revenue",
+        "description": "Captured payments, refunds and net revenue for the period."
+      },
+      "orders": {
+        "title": "Orders",
+        "description": "Order volume for the period, broken down by order status."
+      },
+      "inventory": {
+        "title": "Inventory",
+        "description": "Stock on hand, reserved units, low stock and out-of-stock counts."
+      },
+      "coupons": {
+        "title": "Coupons",
+        "description": "Confirmed coupon redemptions and the discount they granted."
+      },
+      "payments": {
+        "title": "Payments",
+        "description": "Payment volume by status and by payment provider."
+      },
+      "shipping": {
+        "title": "Shipping",
+        "description": "Shipments created in the period, broken down by shipment status."
+      },
+      "products": {
+        "title": "Products",
+        "description": "The ten highest-earning products of the period."
+      },
+      "users": {
+        "title": "Users",
+        "description": "Customer accounts created during the period."
+      },
+      "refunds": {
+        "title": "Refunds",
+        "description": "Refunds by status and destination, plus credit notes issued."
+      },
+      "profit": {
+        "title": "Profit",
+        "description": "Period profit and loss: sales, refunds, commission and platform profit."
+      }
+    },
+    "fields": {
+      "paid_total": "Captured payments",
+      "refunded_total": "Refunded",
+      "net_revenue": "Net revenue",
+      "payment_count": "Payments",
+      "order_count": "Orders",
+      "on_hand": "On hand",
+      "reserved": "Reserved",
+      "low_stock": "Low stock",
+      "out_of_stock": "Out of stock",
+      "redemption_count": "Redemptions",
+      "discount_total": "Discount granted",
+      "shipment_count": "Shipments",
+      "new_users": "New users",
+      "refund_count": "Refunds",
+      "pending_total": "Pending refunds",
+      "credit_note_count": "Credit notes",
+      "credit_note_total": "Credit note total",
+      "gross_sales": "Gross sales",
+      "refunds": "Refunds",
+      "net_sales": "Net sales",
+      "discounts": "Discounts",
+      "tax_collected": "Tax collected",
+      "shipping_collected": "Shipping collected",
+      "commission_earned": "Commission earned",
+      "commission_reversed": "Commission reversed",
+      "commission_adjustments": "Commission adjustments",
+      "commission_charged": "Commission charged",
+      "net_commission": "Net commission",
+      "vendor_payable": "Payable to vendors",
+      "vendor_earnings": "Vendor earnings",
+      "platform_profit": "Platform profit",
+      "first_party_sales": "First-party sales",
+      "tenant_profit": "Tenant profit",
+      "by_status": "By status",
+      "by_provider": "By provider",
+      "by_destination": "By destination"
+    },
+    "buckets": {
+      "pending": "Pending",
+      "processing": "Processing",
+      "succeeded": "Succeeded",
+      "failed": "Failed",
+      "cancelled": "Cancelled",
+      "refunded": "Refunded",
+      "partial_refund": "Partially refunded",
+      "paid": "Paid",
+      "unpaid": "Unpaid",
+      "manual_pending": "Awaiting manual action",
+      "original_payment": "Original payment method",
+      "wallet": "Wallet",
+      "store_credit": "Store credit",
+      "manual": "Manual",
+      "draft": "Draft",
+      "placed": "Placed",
+      "confirmed": "Confirmed",
+      "shipped": "Shipped",
+      "delivered": "Delivered",
+      "completed": "Completed",
+      "returned": "Returned",
+      "in_transit": "In transit",
+      "created": "Created",
+      "picked_up": "Picked up",
+      "out_for_delivery": "Out for delivery"
+    }
+  },
+  "searchQueryLog": {
+    "title": "Search query log",
+    "emptyValue": "—",
+    "columns": {
+      "searchedAt": "Searched",
+      "query": "Query",
+      "resultCount": "Results",
+      "filters": "Applied filters",
+      "tenant": "Tenant"
+    },
+    "filters": {
+      "tenant": "Tenant",
+      "dateRange": "Searched between",
+      "dateRangePlaceholder": "2026-08-01,2026-08-31",
+      "searchPlaceholder": "Search query text or tenant"
+    },
+    "filterChips": {
+      "value": "Value"
+    },
+    "presets": {
+      "zeroResults": "Zero results only",
+      "zeroResultsHint": "Show only searches that returned nothing — the queries worth fixing first."
+    },
+    "topQueries": {
+      "title": "Top {{limit}} queries on this page",
+      "scopeNote": "Counted from the {{rows}} rows on this page only, out of {{total}} matching searches. The API provides no platform-wide ranking.",
+      "occurrences": "{{count}}×",
+      "zeroResults": "{{count}} with no results"
+    },
+    "list": {
+      "title": "Search query log",
+      "loading": "Loading search queries…",
+      "allTenants": "All tenants",
+      "error": {
+        "title": "Could not load search queries"
+      },
+      "empty": {
+        "title": "No searches recorded yet",
+        "description": "No storefront search has been logged on any tenant yet."
+      },
+      "filteredEmpty": {
+        "title": "No matching searches",
+        "description": "No logged search matches the current filters.",
+        "action": "Clear filters"
+      }
+    }
+  },
+  "supportTickets": {
+    "title": "Support Tickets",
+    "emptyValue": "Not recorded",
+    "list": {
+      "title": "Support Tickets",
+      "loading": "Loading support tickets…",
+      "allTenants": "All tenants",
+      "tenantFilterNote": "Filtering by tenant hides platform-level tickets, which have no owning tenant. Clear the tenant filter to see them.",
+      "viewTicket": "View support ticket #{{id}}",
+      "error": {
+        "title": "Support tickets could not be loaded"
+      },
+      "empty": {
+        "title": "No support tickets yet",
+        "description": "Tickets raised by customers on tenant storefronts will appear here."
+      },
+      "filteredEmpty": {
+        "title": "No tickets match these filters",
+        "description": "Try a different status, priority or tenant.",
+        "action": "Clear all filters"
+      }
+    },
+    "detail": {
+      "title": "Support Ticket",
+      "loading": "Loading the support ticket…",
+      "report": "Customer report",
+      "moderation": "Moderation",
+      "attachment": "Customer attachment",
+      "attachmentAlt": "Attachment sent by the customer",
+      "previewUnavailable": "Preview unavailable. The customer attached no file, or the temporary link has expired — reload the page to request a fresh one.",
+      "notFound": {
+        "title": "Support ticket not found",
+        "description": "This ticket does not exist, or it has been removed."
+      },
+      "error": {
+        "title": "The support ticket could not be loaded"
+      }
+    },
+    "actions": {
+      "backToList": "Back to support tickets"
+    },
+    "columns": {
+      "tenant": "Owning tenant",
+      "subject": "Subject",
+      "creator": "Raised by",
+      "status": "Status",
+      "priority": "Priority",
+      "assignee": "Assigned to",
+      "createdAt": "Created",
+      "updatedAt": "Updated"
+    },
+    "filters": {
+      "searchPlaceholder": "Search subject, description or response",
+      "tenant": "Owning tenant",
+      "tenantHint": "Platform-level tickets are excluded",
+      "status": "Status",
+      "priority": "Priority",
+      "creatorType": "Raised by",
+      "assignedType": "Assignee type"
+    },
+    "fields": {
+      "description": "Description",
+      "response": "Response",
+      "responseHint": "A published response can be rewritten, but it cannot be withdrawn. Saving a response also records you as the reviewer.",
+      "status": "Status",
+      "priority": "Priority",
+      "assignedType": "Assignee type",
+      "assignedId": "Assignee",
+      "assignedIdPlaceholder": "Search by name",
+      "assignedTypeFirst": "Choose an assignee type first.",
+      "creatorEmail": "Email",
+      "creatorPhone": "Phone",
+      "reviewedBy": "Reviewed by",
+      "reviewedAt": "Reviewed at"
+    },
+    "status": {
+      "submitted": "Submitted",
+      "reviewing": "Reviewing",
+      "resolved": "Resolved",
+      "rejected": "Rejected"
+    },
+    "priority": {
+      "low": "Low",
+      "normal": "Normal",
+      "high": "High",
+      "urgent": "Urgent"
+    },
+    "actors": {
+      "admin": "Platform admin",
+      "tenant-admin": "Tenant admin",
+      "vendor-admin": "Vendor admin",
+      "user": "Customer",
+      "unknown": "Unknown account"
+    },
+    "creator": {
+      "none": "No creator recorded"
+    },
+    "assignee": {
+      "unassigned": "Unassigned"
+    },
+    "tenant": {
+      "platform": "— Platform"
+    },
+    "validation": {
+      "responseLength": "The response cannot exceed 5000 characters."
+    },
+    "form": {
+      "updated": "Support ticket updated successfully",
+      "error": {
+        "server": "The ticket could not be updated. Its assignee record may be invalid — clear the assignee and try again."
+      }
+    }
+  },
+  "morphActor": {
+    "chooseTypeFirst": "Choose a type first."
+  },
+  "webhooks": {
+    "title": "Webhooks",
+    "emptyValue": "—",
+    "columns": {
+      "tenant": "Tenant",
+      "url": "Endpoint",
+      "events": "Events",
+      "state": "State",
+      "consecutiveFailures": "Failures in a row",
+      "lastStatusCode": "Last status",
+      "lastTriggeredAt": "Last triggered"
+    },
+    "state": {
+      "active": "Active",
+      "inactive": "Inactive",
+      "blocked": "Blocked by platform",
+      "autoDisabled": "Auto-disabled"
+    },
+    "filters": {
+      "tenant": "Tenant",
+      "isActive": "Active",
+      "blocked": "Blocked by platform",
+      "disabled": "Auto-disabled",
+      "event": "Event name",
+      "eventPlaceholder": "order.placed",
+      "dateRange": "Created between",
+      "dateRangePlaceholder": "2026-01-01,2026-01-31",
+      "yes": "Yes",
+      "no": "No"
+    },
+    "list": {
+      "title": "Webhook registrations",
+      "loading": "Loading webhook registrations…",
+      "allTenants": "All tenants",
+      "searchPlaceholder": "Search endpoints and tenants",
+      "searchHint": "Matches the endpoint URL, and the tenant name or code.",
+      "viewDeliveries": "Delivery queue",
+      "viewWebhookDeliveries": "Deliveries for this webhook",
+      "empty": {
+        "title": "No webhooks registered yet",
+        "description": "Tenants create their own outbound webhooks. Registrations appear here as soon as they do."
+      },
+      "filteredEmpty": {
+        "title": "No webhook matches these filters",
+        "description": "Widen the filters or clear them to see every registration again.",
+        "action": "Clear filters"
+      },
+      "error": {
+        "title": "Webhook registrations could not be loaded"
+      }
+    },
+    "block": {
+      "action": "Block",
+      "actionFor": "Block webhook #{{id}}",
+      "title": "Block this webhook",
+      "description": "Deliveries to {{tenant}} stop immediately. The tenant can see the block but cannot lift it.",
+      "hint": "Blocking also deactivates the webhook. It is a separate state from an automatic disablement, and unblocking later will not undo that one.",
+      "submit": "Block webhook",
+      "done": "Webhook blocked.",
+      "fields": {
+        "reason": "Reason",
+        "reasonPlaceholder": "Why is this endpoint being stopped?",
+        "reasonHelp": "Required, up to 500 characters. Stored with the block and shown to whoever reviews it later."
+      }
+    },
+    "unblock": {
+      "action": "Unblock",
+      "actionFor": "Unblock webhook #{{id}}",
+      "title": "Lift the platform block",
+      "body": "The block on {{url}} for {{tenant}} will be cleared. The webhook stays inactive until the tenant turns it back on.",
+      "bodyAutoDisabled": "The block on {{url}} for {{tenant}} will be cleared. This webhook was also disabled automatically after repeated failures — unblocking does not clear that, and the tenant still has to re-enable it.",
+      "submit": "Unblock",
+      "done": "Platform block lifted."
+    },
+    "deliveryStatus": {
+      "pending": "Pending",
+      "delivered": "Delivered",
+      "failed": "Failed",
+      "exhausted": "Exhausted",
+      "cancelled": "Cancelled"
+    },
+    "attemptTrigger": {
+      "automatic": "Automatic",
+      "manual": "Manual",
+      "test": "Test"
+    },
+    "deliveries": {
+      "title": "Deliveries",
+      "columns": {
+        "id": "Delivery",
+        "webhook": "Webhook",
+        "eventType": "Event",
+        "status": "Status",
+        "httpStatusCode": "HTTP status",
+        "attemptCount": "Attempts",
+        "manualReplayCount": "Tenant retries",
+        "nextRetryAt": "Next retry",
+        "createdAt": "Queued"
+      },
+      "filters": {
+        "status": "Status",
+        "webhook": "Webhook ID",
+        "webhookPlaceholder": "12",
+        "eventType": "Event (exact)",
+        "eventTypePlaceholder": "order.placed",
+        "deliveryId": "Delivery ID",
+        "deliveryIdPlaceholder": "Full delivery UUID"
+      },
+      "retryDue": {
+        "label": "Retry due",
+        "tooltip": "The retry time has passed. The sweeper runs every five minutes.",
+        "description": "The scheduled retry time has passed. Retries are swept every five minutes, so this row is either waiting for the next sweep or has used up its retry ladder. It is not a fault."
+      },
+      "list": {
+        "title": "Delivery queue",
+        "loading": "Loading deliveries…",
+        "searchPlaceholder": "Search events, endpoints and tenants",
+        "searchHint": "Matches the event type, the endpoint URL, and the tenant name or code.",
+        "viewRegistrations": "Webhook registrations",
+        "viewDelivery": "View delivery",
+        "viewDeliveryFor": "View delivery {{id}}",
+        "scopedToWebhook": "Showing deliveries for webhook #{{id}} only.",
+        "noReplayNote": "Deliveries cannot be resent from here. Redelivery is a tenant-side action; the tenant retries column shows when one has already been tried.",
+        "empty": {
+          "title": "No deliveries yet",
+          "description": "Deliveries appear as soon as a tenant event matches a registered webhook."
+        },
+        "filteredEmpty": {
+          "title": "No delivery matches these filters",
+          "description": "Widen the filters or clear them to see the whole queue again.",
+          "action": "Clear filters"
+        },
+        "error": {
+          "title": "Deliveries could not be loaded"
+        }
+      },
+      "detail": {
+        "title": "Delivery",
+        "loading": "Loading delivery…",
+        "summary": "Delivery summary",
+        "backToList": "Back to deliveries",
+        "schemaVersion": "Schema version",
+        "occurredAt": "Event occurred",
+        "deliveredAt": "Delivered",
+        "exhaustedAt": "Exhausted",
+        "lastError": "Last error",
+        "noReplayNote": "There is no resend action here. Redelivery is a tenant-side action, and this delivery has been retried {{count}} time(s) by the tenant.",
+        "tabs": {
+          "attempts": "Attempts",
+          "payload": "Payload"
+        },
+        "attempts": {
+          "number": "#",
+          "trigger": "Trigger",
+          "httpStatusCode": "HTTP status",
+          "error": "Error",
+          "startedAt": "Started",
+          "completedAt": "Finished",
+          "empty": "No attempt has been recorded for this delivery yet."
+        },
+        "payload": {
+          "outbound": "Outbound payload",
+          "response": "Response body"
+        },
+        "notFound": {
+          "title": "Delivery not found",
+          "description": "No delivery with this identifier belongs to that webhook. It may have been removed, or the two identifiers may not match."
+        },
+        "error": {
+          "title": "This delivery could not be loaded"
+        }
       }
     }
   }

@@ -1,0 +1,34 @@
+<app-entity-card [title]="'reports.index.title' | translate">
+  <!--
+    Snapshots are written by a nightly job (01:00, fanned out per tenant), so a
+    freshly-installed platform legitimately has no data for any of these. Said
+    once here rather than repeated as an error on each report.
+  -->
+  <p class="report-index__note" data-testid="report-index-note">
+    <i class="ri-information-line" aria-hidden="true"></i>
+    {{ 'reports.index.snapshotNote' | translate }}
+  </p>
+
+  <div class="report-index__grid" data-testid="report-index-grid">
+    @for (tile of tiles(); track tile.type) {
+      <a
+        class="report-index__tile"
+        [routerLink]="['/reports', tile.type]"
+        [attr.data-testid]="'report-tile-' + tile.type"
+      >
+        <span class="report-index__icon" aria-hidden="true">
+          <i [class]="tile.icon"></i>
+        </span>
+        <span class="report-index__body">
+          <span class="report-index__title">
+            <bdi dir="auto">{{ tile.title }}</bdi>
+          </span>
+          <span class="report-index__description">
+            <bdi dir="auto">{{ tile.description }}</bdi>
+          </span>
+        </span>
+        <i class="ri-arrow-right-line report-index__chevron" aria-hidden="true"></i>
+      </a>
+    }
+  </div>
+</app-entity-card>

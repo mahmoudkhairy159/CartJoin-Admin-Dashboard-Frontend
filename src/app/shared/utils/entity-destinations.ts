@@ -35,6 +35,8 @@ import {
 import { TAG_PERMISSIONS, COLOR_PERMISSIONS } from '@features/core/core.permissions';
 import { PRICE_LIST_PERMISSIONS } from '@features/price-lists/price-lists.permissions';
 import { USER_GROUP_PERMISSIONS } from '@features/user-groups/user-groups.permissions';
+import { NOTIFICATION_PERMISSIONS } from '@features/notifications/notifications.permissions';
+import { SUPPORT_TICKET_PERMISSIONS } from '@features/support-tickets/support-tickets.permissions';
 
 /** Only implemented, independently guarded detail destinations. */
 export const ENTITY_DESTINATIONS = {
@@ -76,6 +78,11 @@ export const ENTITY_DESTINATIONS = {
   'user-group': { path: ['/user-groups'], permission: USER_GROUP_PERMISSIONS.show },
   tag: { path: ['/tags'], permission: TAG_PERMISSIONS.show },
   color: { path: ['/colors'], permission: COLOR_PERMISSIONS.show },
+  notification: { path: ['/notifications'], permission: NOTIFICATION_PERMISSIONS.show },
+  'support-ticket': { path: ['/support-tickets'], permission: SUPPORT_TICKET_PERMISSIONS.show },
+  // No `webhook` entry: the admin guard exposes no single-webhook show route
+  // (only the two lists and the block/unblock pair), so a destination here
+  // would resolve to a detail page that does not exist.
 } as const satisfies Record<string, { path: readonly string[]; permission: PermissionKey }>;
 export type EntityType = keyof typeof ENTITY_DESTINATIONS;
 export interface EntityReference {

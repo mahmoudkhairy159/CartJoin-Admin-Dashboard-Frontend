@@ -1,0 +1,93 @@
+.job-center__toolbar {
+  display: flex;
+  flex: 1 1 auto;
+  justify-content: flex-end;
+  gap: 10px;
+}
+
+.job-center__note {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  margin-block-end: 15px;
+  padding: 12px 15px;
+  border-inline-start: 3px solid var(--heraBlueColor);
+  border-radius: 8px;
+  background-color: color-mix(in srgb, var(--heraBlueColor) 8%, transparent);
+  color: var(--paragraphColor);
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+.job-center__live {
+  margin-block-end: 20px;
+  color: var(--paragraphColor);
+  font-size: 13px;
+}
+
+.job-center__table-wrap {
+  overflow-x: auto;
+}
+
+.job-center__table {
+  width: 100%;
+  border-collapse: collapse;
+
+  th,
+  td {
+    padding: 12px 15px;
+    text-align: start;
+    vertical-align: top;
+    border-block-end: 1px solid var(--borderColor, rgba(0, 0, 0, 0.08));
+  }
+
+  th {
+    color: var(--headingColor);
+    font-weight: 600;
+    white-space: nowrap;
+  }
+
+  td {
+    color: var(--paragraphColor);
+  }
+}
+
+.job-center__status {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.job-center__phase {
+  color: var(--paragraphColor);
+  font-size: 11px;
+  opacity: 0.75;
+}
+
+.job-center__message {
+  display: block;
+  margin-block-start: 4px;
+  color: var(--dangerColor);
+  font-size: 12px;
+}
+
+/* A UUID must stay readable and must not stretch the row in Arabic. */
+.job-center__id {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 12px;
+  overflow-wrap: anywhere;
+  max-width: 260px;
+}
+
+.job-center__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.job-center__hint {
+  color: var(--paragraphColor);
+  font-size: 12px;
+  opacity: 0.8;
+}

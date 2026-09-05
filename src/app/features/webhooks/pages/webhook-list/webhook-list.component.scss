@@ -1,0 +1,196 @@
+// Ported from the Refunds/Payments list port of the Tagus table screen
+// (`/tagus/src/app/tables/**` + `styles/_tables.scss`). The only additions are
+// the event chips and the two-state chip stack — both composed from the Tagus
+// `.badge` recipe already used by `app-status-chip`.
+
+.webhook-list__toolbar {
+  flex: 1 1 auto;
+  flex-wrap: wrap;
+  gap: 10px;
+  justify-content: flex-end;
+  min-width: 0;
+}
+
+.webhook-list__filters {
+  flex: 1 1 240px;
+  min-width: 0;
+  margin-inline-end: 0;
+}
+
+.webhook-list__all-tenants {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  white-space: nowrap;
+}
+
+.webhook-list__deliveries-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
+  color: var(--heraBlueColor);
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.webhook-list__body {
+  position: relative;
+}
+
+.webhook-list__body.is-refreshing {
+  opacity: 0.65;
+  pointer-events: none;
+  transition: opacity 0.2s ease;
+}
+
+// A subscriber URL can be very long; the cell truncates and the full value
+// stays available through the native title tooltip and the mobile card.
+.webhook-list__url {
+  display: inline-block;
+  max-width: 260px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  vertical-align: bottom;
+}
+
+.webhook-list__events {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  max-width: 260px;
+}
+
+// Tagus table-cell badge, one size down: event names are dense and repeat.
+.webhook-list__event {
+  padding: 2px 8px 3px;
+  border-radius: 4px;
+  color: var(--heraBlueColor);
+  background: rgba(117, 127, 239, 0.1);
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.webhook-list__states {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.webhook-list__reason {
+  display: block;
+  max-width: 240px;
+  margin-block-start: 4px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--paragraphColor);
+  font-size: 12px;
+}
+
+.webhook-list__actions {
+  gap: 10px;
+  white-space: nowrap;
+}
+
+.webhook-list__deliveries-action,
+.webhook-list__block-action,
+.webhook-list__unblock-action {
+  width: 38px;
+  height: 38px;
+  border-radius: 8px;
+  color: var(--paragraphColor);
+  background-color: #f3f6f9;
+  box-shadow: inset 0 0 0 1px #e5e9f2;
+  transition:
+    color 0.2s ease,
+    background-color 0.2s ease,
+    box-shadow 0.2s ease,
+    transform 0.2s ease;
+
+  i {
+    font-size: 18px;
+    line-height: 1;
+  }
+
+  &:hover,
+  &:focus-visible {
+    color: var(--whiteColor);
+    background-color: var(--heraBlueColor);
+    box-shadow:
+      inset 0 0 0 1px var(--heraBlueColor),
+      0 6px 14px -6px rgba(117, 127, 239, 0.55);
+    transform: translateY(-1px);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--heraBlueColor);
+    outline-offset: 2px;
+  }
+
+  &:active {
+    transform: translateY(0);
+    box-shadow: inset 0 0 0 1px var(--heraBlueColor);
+  }
+}
+
+// The kill-switch is destructive, so its hover state uses Tagus's danger color
+// rather than hera blue — the same distinction `app-confirm-dialog` makes.
+.webhook-list__block-action {
+  &:hover,
+  &:focus-visible {
+    background-color: var(--dangerColor, #ee368c);
+    box-shadow:
+      inset 0 0 0 1px var(--dangerColor, #ee368c),
+      0 6px 14px -6px rgba(238, 54, 140, 0.55);
+  }
+
+  &:focus-visible {
+    outline-color: var(--dangerColor, #ee368c);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .webhook-list__body.is-refreshing {
+    transition: none;
+  }
+
+  .webhook-list__deliveries-action,
+  .webhook-list__block-action,
+  .webhook-list__unblock-action {
+    transition: none;
+    transform: none !important;
+  }
+}
+
+:host-context(body.dark-theme) {
+  .webhook-list__deliveries-action,
+  .webhook-list__block-action,
+  .webhook-list__unblock-action {
+    color: #c3c7d1;
+    background-color: #1e2227;
+    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.08);
+  }
+
+  .webhook-list__event {
+    background: rgba(117, 127, 239, 0.18);
+  }
+}
+
+@media (max-width: 767px) {
+  .webhook-list__toolbar {
+    justify-content: stretch;
+  }
+
+  .webhook-list__filters {
+    width: 100%;
+  }
+
+  .webhook-list__url,
+  .webhook-list__events,
+  .webhook-list__reason {
+    max-width: none;
+    white-space: normal;
+  }
+}

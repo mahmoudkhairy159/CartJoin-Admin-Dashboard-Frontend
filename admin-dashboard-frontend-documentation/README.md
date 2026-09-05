@@ -84,6 +84,7 @@ below are **blocked by verified backend bugs** — read those docs before planni
 - [webhooks.md](features/webhooks.md) — webhooks (+ block/unblock kill-switch)
 - [search-query-log.md](features/search-query-log.md) — search query log
 - [reports.md](features/reports.md) — reports (snapshots + queued JSON exports)
+- [job-center.md](features/job-center.md) — job center (session-scoped export/import registry)
 - [dashboard-widgets.md](features/dashboard-widgets.md) — dashboard widgets
 - [support-tickets.md](features/support-tickets.md) — support tickets
 - [faqs.md](features/faqs.md) — FAQs + categories

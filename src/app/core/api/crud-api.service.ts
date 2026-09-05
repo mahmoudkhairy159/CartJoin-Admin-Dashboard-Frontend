@@ -1,6 +1,7 @@
 import { HttpContext } from '@angular/common/http';
 import { Observable, map, throwError } from 'rxjs';
 
+import { SKIP_GLOBAL_LOADING } from '@core/interceptors/loading.interceptor';
 import { ApiClient } from './api-client.service';
 import {
   parseExportJobDispatch,
@@ -114,9 +115,20 @@ export abstract class CrudApiService<
       .pipe(map(parseExportJobDispatch));
   }
 
+  /**
+   * Background poll — explicitly opted out of the global loading bar.
+   *
+   * `SKIP_GLOBAL_LOADING` existed but had no caller: every 3-second status poll
+   * was incrementing `LoadingService`, so a queued export pulsed the top-of-page
+   * bar for its whole life and made unrelated navigation look like it was
+   * loading. Polling reports its own progress inline (`export-button`, Job
+   * Center `aria-live` region); it must not hijack the app-wide indicator.
+   */
   exportStatus(jobId: string): Observable<ExportJobStatusResponse | undefined> {
     return this.api
-      .get<unknown>(`${this.resourcePath}/export/${jobId}/status`)
+      .get<unknown>(`${this.resourcePath}/export/${jobId}/status`, {
+        context: backgroundPollContext(),
+      })
       .pipe(map(parseExportJobStatusResponse));
   }
 
@@ -149,9 +161,12 @@ export abstract class CrudApiService<
     );
   }
 
+  /** Background poll — see {@link exportStatus} for why the loading bar is skipped. */
   importValidationStatus(jobId: string): Observable<ExportJobStatusResponse | undefined> {
     return this.api
-      .get<unknown>(`${this.resourcePath}/import/validate/${jobId}/status`)
+      .get<unknown>(`${this.resourcePath}/import/validate/${jobId}/status`, {
+        context: backgroundPollContext(),
+      })
       .pipe(map(parseExportJobStatusResponse));
   }
 
@@ -167,6 +182,15 @@ export abstract class CrudApiService<
     const message = this.options.importFileValidator?.(payload.file);
     return message ? throwError(() => importFileApiError(message)) : request();
   }
+}
+
+/**
+ * The `HttpContext` every repeated background poll carries. Shared so the four
+ * poll sites (standard export status, import validation status, and the two
+ * report-export equivalents) cannot drift apart.
+ */
+export function backgroundPollContext(): HttpContext {
+  return new HttpContext().set(SKIP_GLOBAL_LOADING, true);
 }
 
 function toImportFormData(payload: ImportPayload): FormData {

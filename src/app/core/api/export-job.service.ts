@@ -10,6 +10,7 @@ import {
   switchMap,
   take,
   takeWhile,
+  tap,
   timer,
 } from 'rxjs';
 
@@ -21,6 +22,7 @@ import {
   ExportJobStatusResponse,
   ImportPreviewDispatch,
 } from '@domain/models/export-job.model';
+import { JobRegistryService } from './job-registry.service';
 
 export const EXPORT_JOB_POLL_INTERVAL_MS = 3_000;
 export const EXPORT_JOB_MAX_POLLS = 40;
@@ -29,6 +31,14 @@ export interface ExportJobPollOptions {
   destroyRef?: DestroyRef;
   intervalMs?: number;
   maxPolls?: number;
+  /**
+   * Opt-in Job Center registration. Additive and entirely optional: when it is
+   * absent nothing is recorded and the state machine below is byte-for-byte the
+   * one that shipped with the six async-export resources.
+   *
+   * `resourceKey` is an i18n key suffix under `jobs.resources.*`, not a path.
+   */
+  register?: { resourceKey: string; kind: 'export' | 'import' };
 }
 
 export interface ExportJobState {
@@ -48,6 +58,7 @@ type DispatchRequest = () => Observable<ExportJobDispatch | ImportPreviewDispatc
 @Injectable({ providedIn: 'root' })
 export class ExportJobService {
   private readonly destroyRef = inject(DestroyRef);
+  private readonly registry = inject(JobRegistryService);
 
   startAndPoll(
     startRequest: DispatchRequest,
@@ -75,7 +86,10 @@ export class ExportJobService {
         }),
         catchError((error: unknown) => of(this.toErrorState(error))),
       ),
-    ).pipe(takeUntilDestroyed(options.destroyRef ?? this.destroyRef));
+    ).pipe(
+      this.registerInto(options),
+      takeUntilDestroyed(options.destroyRef ?? this.destroyRef),
+    );
   }
 
   pollStatus(
@@ -95,8 +109,42 @@ export class ExportJobService {
         ),
       ),
       takeWhile((state) => state.phase === 'polling', true),
+      this.registerInto(options),
       takeUntilDestroyed(options.destroyRef ?? this.destroyRef),
     );
+  }
+
+  /**
+   * Mirrors each emitted state into the Job Center. A no-op unless the caller
+   * opted in, and a pure side effect either way — the stream, its phases and
+   * its completion are untouched, so every existing consumer behaves exactly as
+   * before. Upserts are keyed on `kind:jobId`, so `startAndPoll` delegating to
+   * `pollStatus` writes the same row twice rather than two rows.
+   */
+  private registerInto(
+    options: ExportJobPollOptions,
+  ): (source: Observable<ExportJobState>) => Observable<ExportJobState> {
+    const register = options.register;
+    if (!register) {
+      return (source) => source;
+    }
+
+    return (source) =>
+      source.pipe(
+        tap((state) => {
+          if (!state.jobId) {
+            return;
+          }
+          this.registry.recordStandard({
+            jobId: state.jobId,
+            resourceKey: register.resourceKey,
+            kind: register.kind,
+            phase: state.phase,
+            status: state.status,
+            message: state.message,
+          });
+        }),
+      );
   }
 
   private toStatusState(

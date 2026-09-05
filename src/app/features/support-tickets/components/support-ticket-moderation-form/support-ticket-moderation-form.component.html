@@ -1,0 +1,132 @@
+<!--
+  Every control sits behind `support-tickets.update` with a GENERATED key.
+  An operator holding only `support-tickets.show` sees the ticket and nothing
+  editable; the server re-checks via the controller's `permission:` middleware
+  either way (Constraint 13).
+-->
+<form
+  *appHasPermission="updatePermission"
+  class="support-ticket-form"
+  novalidate
+  [formGroup]="form"
+  (ngSubmit)="submit()"
+  data-testid="support-ticket-moderation-form"
+>
+  @if (formError(); as summary) {
+    <div class="support-ticket-form__error mb-20" role="alert" data-testid="support-ticket-form-error">
+      {{ summary | translate }}
+    </div>
+  }
+
+  <div class="tagus-form-group without-icon">
+    <label class="d-block mb-12 fw-semibold gray-color" for="support-ticket-response">
+      {{ 'supportTickets.fields.response' | translate }}
+    </label>
+    <mat-form-field appearance="fill">
+      <mat-label>{{ 'supportTickets.fields.response' | translate }}</mat-label>
+      <!--
+        The admin's own copy, so it follows the admin's active locale direction
+        rather than `auto` — unlike the customer's subject/description.
+      -->
+      <textarea
+        matInput
+        id="support-ticket-response"
+        rows="5"
+        formControlName="response"
+        [maxlength]="responseMaxLength"
+        data-testid="support-ticket-response"
+      ></textarea>
+      @if (controlError('response'); as error) {
+        <mat-error>{{ error | translate }}</mat-error>
+      }
+    </mat-form-field>
+    <!-- `response` is `sometimes|string`, not `nullable`: it can be overwritten
+         but never retracted through this contract. -->
+    <p class="support-ticket-form__hint gray-color mb-0">
+      {{ 'supportTickets.fields.responseHint' | translate }}
+    </p>
+  </div>
+
+  <div class="support-ticket-form__row">
+    <div class="tagus-form-group without-icon">
+      <label class="d-block mb-12 fw-semibold gray-color">
+        {{ 'supportTickets.fields.status' | translate }}
+      </label>
+      <mat-form-field appearance="fill">
+        <mat-label>{{ 'supportTickets.fields.status' | translate }}</mat-label>
+        <mat-select formControlName="status" data-testid="support-ticket-status">
+          @for (option of statusOptions(); track option.value) {
+            <mat-option [value]="option.value">{{ option.label }}</mat-option>
+          }
+        </mat-select>
+        @if (controlError('status'); as error) {
+          <mat-error>{{ error | translate }}</mat-error>
+        }
+      </mat-form-field>
+    </div>
+
+    <div class="tagus-form-group without-icon">
+      <label class="d-block mb-12 fw-semibold gray-color">
+        {{ 'supportTickets.fields.priority' | translate }}
+      </label>
+      <mat-form-field appearance="fill">
+        <mat-label>{{ 'supportTickets.fields.priority' | translate }}</mat-label>
+        <mat-select formControlName="priority" data-testid="support-ticket-priority">
+          @for (option of priorityOptions(); track option.value) {
+            <mat-option [value]="option.value">{{ option.label }}</mat-option>
+          }
+        </mat-select>
+        @if (controlError('priority'); as error) {
+          <mat-error>{{ error | translate }}</mat-error>
+        }
+      </mat-form-field>
+    </div>
+  </div>
+
+  <!--
+    Closed morph picker. `assigned_type`/`assigned_id` have NO server-side
+    validation — no `exists:`, no `Rule::in` — so an arbitrary string would be
+    persisted and could break the next `show`. There is no free-text type input
+    anywhere on this screen by construction.
+  -->
+  <app-morph-actor-select
+    testId="support-ticket-assignee"
+    [typeControl]="form.controls.assigned_type"
+    [idControl]="form.controls.assigned_id"
+    [options]="assigneeOptions()"
+    [typeLabel]="'supportTickets.fields.assignedType' | translate"
+    [idLabel]="'supportTickets.fields.assignedId' | translate"
+    [idPlaceholder]="'supportTickets.fields.assignedIdPlaceholder' | translate"
+    [clearLabel]="'supportTickets.assignee.unassigned' | translate"
+    emptyHint="supportTickets.fields.assignedTypeFirst"
+  />
+
+  @if (controlError('assigned_id'); as error) {
+    <p class="support-ticket-form__field-error" role="alert">{{ error | translate }}</p>
+  }
+  @if (controlError('assigned_type'); as error) {
+    <p class="support-ticket-form__field-error" role="alert">{{ error | translate }}</p>
+  }
+
+  <div class="support-ticket-form__actions">
+    <button
+      mat-flat-button
+      class="gray"
+      type="button"
+      [disabled]="busy()"
+      data-testid="support-ticket-reset"
+      (click)="reset()"
+    >
+      {{ 'actions.cancel' | translate }}
+    </button>
+    <button
+      mat-flat-button
+      class="tagus"
+      type="submit"
+      [disabled]="busy()"
+      data-testid="support-ticket-submit"
+    >
+      {{ 'actions.save' | translate }}
+    </button>
+  </div>
+</form>

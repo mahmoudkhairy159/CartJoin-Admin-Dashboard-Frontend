@@ -1,0 +1,158 @@
+<app-entity-card
+  [title]="'supportTickets.list.title' | translate"
+  [count]="page()?.pagination.total ?? null"
+>
+  <div entityCardActions class="d-flex align-items-center support-ticket-list__toolbar">
+    <app-filter-bar
+      class="support-ticket-list__filters"
+      [searchLabel]="'supportTickets.filters.searchPlaceholder' | translate"
+      [clearLabel]="'filters.clearAll' | translate"
+      [filters]="filterDefinitions()"
+      [initialQuery]="filterQuery()"
+      (queryChange)="applyFilters($event)"
+    />
+
+    <!--
+      Synchronous export (C4 pattern B): one GET, one file, no job and no
+      polling. The route carries no `throttle:` middleware, so there is no
+      cooldown state to render here. A zero-row result comes back as 400 JSON
+      inside the blob and is surfaced by the shared control as a message.
+    -->
+    <app-export-button
+      *appHasPermission="permissionsMap.export"
+      mode="sync"
+      [api]="exportApi"
+      filenamePrefix="support_tickets_export"
+    />
+
+    @if (isAllTenants()) {
+      <span
+        class="support-ticket-list__all-tenants badge text-bg-light"
+        data-testid="support-tickets-all-tenants"
+      >
+        <i class="ri-global-line" aria-hidden="true"></i>
+        {{ 'supportTickets.list.allTenants' | translate }}
+      </span>
+    }
+  </div>
+
+  <!--
+    `?tenantId=` is a plain `where('tenant_id', $id)` and `tenant_id` is
+    nullable, so a tenant-filtered view cannot contain the platform-level
+    tickets. Saying so beats letting an operator conclude they vanished.
+  -->
+  <p class="support-ticket-list__scope-note gray-color" data-testid="support-tickets-scope-note">
+    {{ 'supportTickets.list.tenantFilterNote' | translate }}
+  </p>
+
+  @if (status() === 'loading' && !page()) {
+    <app-loading-block [label]="'supportTickets.list.loading' | translate" />
+  } @else if (status() === 'error' && !page()) {
+    <app-error-state
+      [title]="'supportTickets.list.error.title' | translate"
+      [message]="errorMessage() | translate"
+      [retryLabel]="'actions.retry' | translate"
+      (retry)="retry()"
+    />
+  } @else if (page(); as ticketPage) {
+    <div
+      class="support-ticket-list__body"
+      [class.is-refreshing]="status() === 'loading'"
+      [attr.aria-busy]="status() === 'loading' ? 'true' : null"
+    >
+      @if (ticketPage.items.length > 0) {
+        <!--
+          `sortableColumns` is the backend's own three-key allowlist. `status`
+          and `priority` are filterable but NOT sortable, so they must render
+          no sort header at all (Constraint 3).
+        -->
+        <app-data-table
+          [columns]="columns()"
+          [data]="ticketPage"
+          [compact]="true"
+          [tableLabel]="'supportTickets.list.title' | translate"
+          [pageSizeOptions]="pageSizeOptions"
+          [sortableColumns]="sortableColumns"
+          [sort]="sortState()"
+          (pageChange)="applyPage($event)"
+          (sortChange)="applySort($event)"
+        >
+          <!-- Nullable FK: a platform-level ticket gets a label, never a blank cell. -->
+          <ng-template appDataTableCell="tenant_name" let-row>
+            <bdi dir="auto" data-testid="support-ticket-tenant-cell">{{ tenantLabel(row) }}</bdi>
+          </ng-template>
+
+          <!-- Customer-authored text in an unknown language. -->
+          <ng-template appDataTableCell="subject" let-row>
+            <bdi dir="auto" class="support-ticket-list__subject">{{ row.subject }}</bdi>
+          </ng-template>
+
+          <!--
+            The `creator` union: a full UserResource, a `{id, type}` stub, or
+            null. Only the label is rendered — the User branch also ships the
+            customer's email, phone and login-security fields, none of which
+            belong on a queue row.
+          -->
+          <ng-template appDataTableCell="creator" let-row>
+            <bdi dir="auto" data-testid="support-ticket-creator-cell">{{ creatorLabel(row) }}</bdi>
+          </ng-template>
+
+          <ng-template appDataTableCell="status" let-row>
+            @if (row.status !== null && row.status !== undefined) {
+              <app-status-chip
+                [value]="row.status"
+                [labelMap]="statusLabels()"
+                [variant]="statusVariant(row.status)"
+              />
+            } @else {
+              <bdi dir="ltr">{{ 'supportTickets.emptyValue' | translate }}</bdi>
+            }
+          </ng-template>
+
+          <ng-template appDataTableCell="priority" let-row>
+            @if (row.priority !== null && row.priority !== undefined) {
+              <app-status-chip
+                [value]="row.priority"
+                [labelMap]="priorityLabels()"
+                [variant]="priorityVariant(row.priority)"
+              />
+            } @else {
+              <bdi dir="ltr">{{ 'supportTickets.emptyValue' | translate }}</bdi>
+            }
+          </ng-template>
+
+          <ng-template appDataTableCell="assigned" let-row>
+            <bdi dir="auto">{{ assigneeLabel(row) }}</bdi>
+          </ng-template>
+
+          <ng-template appDataTableCell="actions" let-row>
+            <span class="support-ticket-list__actions d-inline-flex align-items-center">
+              <a
+                mat-icon-button
+                class="support-ticket-list__view-action"
+                [routerLink]="detailLink(row)"
+                [attr.aria-label]="'supportTickets.list.viewTicket' | translate: { id: row.id }"
+              >
+                <i class="ri-eye-line" aria-hidden="true"></i>
+              </a>
+            </span>
+          </ng-template>
+        </app-data-table>
+      } @else if (isFiltered()) {
+        <app-empty-state
+          icon="ri-filter-off-line"
+          [title]="'supportTickets.list.filteredEmpty.title' | translate"
+          [description]="'supportTickets.list.filteredEmpty.description' | translate"
+          [actionLabel]="'supportTickets.list.filteredEmpty.action' | translate"
+          (action)="clearFilters()"
+        />
+      } @else {
+        <app-empty-state
+          icon="ri-customer-service-2-line"
+          [title]="'supportTickets.list.empty.title' | translate"
+          [description]="'supportTickets.list.empty.description' | translate"
+        />
+      }
+    </div>
+  }
+</app-entity-card>

@@ -1,0 +1,112 @@
+<app-entity-card
+  [title]="'notifications.inbox.title' | translate"
+  [count]="page()?.pagination.total ?? null"
+>
+  <div entityCardActions class="notification-inbox__toolbar">
+    <app-action-button
+      variant="secondary"
+      icon="ri-check-double-line"
+      testId="inbox-mark-all"
+      [disabled]="markingAll() || !hasUnread()"
+      (clicked)="markAllAsRead()"
+    >
+      {{ 'notifications.inbox.markAllAsRead' | translate }}
+    </app-action-button>
+  </div>
+
+  @if (status() === 'loading' && !page()) {
+    <app-loading-block [label]="'notifications.inbox.loading' | translate" />
+  } @else if (status() === 'error' && !page()) {
+    <app-error-state
+      [title]="'notifications.inbox.error.title' | translate"
+      [message]="errorMessage() | translate"
+      [retryLabel]="'actions.retry' | translate"
+      (retry)="retry()"
+    />
+  } @else if (page(); as inboxPage) {
+    <div
+      class="notification-inbox__body"
+      [class.is-refreshing]="status() === 'loading'"
+      [attr.aria-busy]="status() === 'loading' ? 'true' : null"
+    >
+      @if (rows().length > 0) {
+        <ul class="notification-inbox__list">
+          @for (row of rows(); track row.id) {
+            <li
+              class="notification-inbox__item"
+              [class.is-unread]="!row.is_read"
+              [attr.data-testid]="'inbox-row-' + row.id"
+            >
+              <div class="notification-inbox__item-main">
+                <h3 class="notification-inbox__item-title">
+                  @if (!row.is_read) {
+                    <span
+                      class="notification-inbox__unread-dot"
+                      [attr.aria-label]="'notifications.readState.unread' | translate"
+                    ></span>
+                  }
+                  <bdi dir="auto">{{ row.title || emptyValue() }}</bdi>
+                </h3>
+
+                <p class="notification-inbox__item-message" dir="auto">
+                  {{ row.message || emptyValue() }}
+                </p>
+
+                <p class="notification-inbox__item-meta">
+                  <span>{{ typeLabel(row) }}</span>
+                  <span aria-hidden="true">·</span>
+                  <span>{{ channelLabel(row) }}</span>
+                  <span aria-hidden="true">·</span>
+                  <span>{{ statusLabel(row) }}</span>
+                  @if (row.created_at) {
+                    <span aria-hidden="true">·</span>
+                    <bdi dir="ltr">{{ row.created_at | localDateTime }}</bdi>
+                  }
+                  @if (row.topic; as topic) {
+                    <span aria-hidden="true">·</span>
+                    <bdi dir="auto">{{ topic.name || topic.key }}</bdi>
+                  }
+                </p>
+
+                @if (hasPayload(row)) {
+                  <!--
+                    `/me/notifications` is the only shape that carries `data`;
+                    the admin resource comments the key out entirely.
+                  -->
+                  <app-json-viewer
+                    [title]="'notifications.inbox.payload' | translate"
+                    [data]="row.data"
+                  />
+                }
+              </div>
+
+              @if (!row.is_read) {
+                <button
+                  type="button"
+                  mat-stroked-button
+                  class="notification-inbox__item-action"
+                  [disabled]="busyId() !== null"
+                  (click)="markAsRead(row)"
+                >
+                  {{ 'notifications.actions.markAsRead' | translate }}
+                </button>
+              }
+            </li>
+          }
+        </ul>
+
+        <app-paginator
+          [data]="inboxPage"
+          [pageSizeOptions]="pageSizeOptions"
+          (pageChange)="applyPage($event)"
+        />
+      } @else {
+        <app-empty-state
+          icon="ri-inbox-line"
+          [title]="'notifications.inbox.empty.title' | translate"
+          [description]="'notifications.inbox.empty.description' | translate"
+        />
+      }
+    </div>
+  }
+</app-entity-card>

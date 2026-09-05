@@ -1,0 +1,61 @@
+// Composed from the Tagus create-dialog treatment already ported in
+// `styles/_forms.scss` (`.create-dialog-box`, `.app-dialog__error`,
+// `.tagus-form-group`) — same recipe as the wallet lifecycle dialog. Only the
+// three helper elements this form needs are declared here.
+
+.webhook-block-dialog__target {
+  padding: 8px 12px;
+  border-radius: 8px;
+  background-color: rgba(117, 127, 239, 0.08);
+  color: var(--headingColor);
+  font-size: 13px;
+  line-height: 1.6;
+  word-break: break-all;
+}
+
+.webhook-block-dialog__help {
+  margin-block-start: 6px;
+  color: var(--paragraphColor);
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+// Guidance, not a failure: warning tone, matching the wallet dialog's 409 hint.
+.webhook-block-dialog__hint {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 10px 12px;
+  border-radius: 8px;
+  font-size: 13px;
+  line-height: 1.6;
+  color: var(--headingColor);
+  background: rgba(238, 155, 54, 0.1);
+
+  i {
+    margin-block-start: 2px;
+    flex: 0 0 auto;
+  }
+}
+
+// The kill-switch is destructive; Tagus's danger color outranks the
+// `.tagus.mat-unthemed` hera-blue mapping, as in `app-confirm-dialog`.
+.app-dialog .mat-mdc-unelevated-button.webhook-block-dialog__submit {
+  --mdc-filled-button-container-color: var(--dangerColor);
+  --mat-button-filled-container-color: var(--dangerColor);
+
+  &:hover {
+    --mdc-filled-button-container-color: var(--dangerColor);
+    --mat-button-filled-container-color: var(--dangerColor);
+  }
+}
+
+:host-context(body.dark-theme) {
+  .webhook-block-dialog__target {
+    background-color: rgba(117, 127, 239, 0.16);
+  }
+
+  .webhook-block-dialog__hint {
+    background: rgba(238, 155, 54, 0.16);
+  }
+}

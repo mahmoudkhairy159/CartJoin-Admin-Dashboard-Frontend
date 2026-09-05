@@ -1,0 +1,44 @@
+.support-ticket-form__row {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 0 20px;
+}
+
+.support-ticket-form__hint {
+  margin-block-start: -8px;
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+.support-ticket-form__error {
+  padding: 12px 15px;
+  border-radius: 8px;
+  color: #ee368c;
+  background-color: rgba(238, 54, 140, 0.08);
+  box-shadow: inset 0 0 0 1px rgba(238, 54, 140, 0.25);
+  font-size: 14px;
+}
+
+.support-ticket-form__field-error {
+  margin-block: -6px 14px;
+  color: #ee368c;
+  font-size: 13px;
+}
+
+.support-ticket-form__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  justify-content: flex-end;
+  margin-block-start: 10px;
+}
+
+@media (max-width: 575px) {
+  .support-ticket-form__actions {
+    justify-content: stretch;
+
+    button {
+      flex: 1 1 140px;
+    }
+  }
+}

@@ -1,0 +1,366 @@
+import { ChangeDetectionStrategy, Component, DestroyRef, DOCUMENT, computed, inject, signal } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { FormControl, ReactiveFormsModule } from '@angular/forms';
+import { ActivatedRoute, Router } from '@angular/router';
+import { TranslatePipe } from '@ngx-translate/core';
+import { Subject, Subscription, catchError, of, startWith, switchMap, tap } from 'rxjs';
+
+import { I18nService } from '@core/i18n/i18n.service';
+import { translatedComputed } from '@core/i18n/translated-computed';
+import { ApiError } from '@core/models/api-error.model';
+import { HasPermissionDirective } from '@core/authorization/has-permission.directive';
+import { ActionButtonComponent } from '@shared/components/action-button/action-button.component';
+import { DateFieldComponent } from '@shared/components/date-field/date-field.component';
+import { EmptyStateComponent } from '@shared/components/empty-state/empty-state.component';
+import { EntityCardComponent } from '@shared/components/entity-card/entity-card.component';
+import { EntityLinkComponent } from '@shared/components/entity-link/entity-link.component';
+import { ErrorStateComponent } from '@shared/components/error-state/error-state.component';
+import { LoadingBlockComponent } from '@shared/components/loading-block/loading-block.component';
+import { NotFoundStateComponent } from '@shared/components/not-found-state/not-found-state.component';
+import { StatCardComponent } from '@shared/components/stat-card/stat-card.component';
+import { stringQueryValue } from '@shared/utils/list-query';
+import { REPORT_PERMISSIONS } from '../../reports.permissions';
+import {
+  DEFAULT_REPORT_PERIOD,
+  REPORT_PERIODS,
+  ReportBreakdown,
+  ReportMetric,
+  ReportPeriod,
+  ReportSections,
+  ReportType,
+  TopProductRow,
+  isReportPeriod,
+  isReportType,
+  isValidReportRange,
+  toReportSections,
+} from '../../reports.types';
+import { ReportExportAdapter, ReportExportState } from '../../services/report-export.adapter';
+import { ReportsApiService } from '../../services/reports-api.service';
+
+/**
+ * `unknownType` is not an error state: the route param failed the union check,
+ * so nothing was ever requested. `unavailable` is the backend's in-band
+ * `available:false` — an HTTP **200** meaning "the nightly job has not written
+ * this snapshot yet", which must never render as a failure or a 404.
+ */
+type ViewStatus = 'loading' | 'ready' | 'unavailable' | 'error' | 'unknownType' | 'invalidRange';
+
+/**
+ * One report snapshot — `GET /reports/{type}`.
+ *
+ * The payload is a **flat aggregate object**, so this is a KPI/snapshot screen
+ * built from Tagus `single-stats-box` tiles (via `app-stat-card`), not a data
+ * table. The one exception is `products.top_products`: at most ten rows, no
+ * pagination, so it is rendered as a plain Tagus table with no pager — the same
+ * treatment `commission-reports` gives its `by_vendor` array.
+ *
+ * Three contract facts shape the whole component:
+ *
+ * - **The query surface is three parameters.** `period` (`daily|weekly|monthly`
+ *   — hence a three-value segmented control and nothing more), `from` and `to`.
+ *   There is no `tenantId`: reports are platform-wide.
+ * - **Unknown type and ungenerated report are the same 200.** The union is
+ *   checked before any request, so `/reports/nonsense` renders not-found while
+ *   `/reports/profit` with no snapshot renders "not generated yet".
+ * - **Money is a bcmath string.** Every value is printed verbatim; nothing on
+ *   this screen ever reaches `parseFloat`.
+ */
+@Component({
+  selector: 'app-report-view',
+  standalone: true,
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  imports: [
+    ReactiveFormsModule,
+    TranslatePipe,
+    ActionButtonComponent,
+    DateFieldComponent,
+    EmptyStateComponent,
+    EntityCardComponent,
+    EntityLinkComponent,
+    ErrorStateComponent,
+    HasPermissionDirective,
+    LoadingBlockComponent,
+    NotFoundStateComponent,
+    StatCardComponent,
+  ],
+  templateUrl: './report-view.component.html',
+  styleUrl: './report-view.component.scss',
+})
+export class ReportViewComponent {
+  private readonly api = inject(ReportsApiService);
+  private readonly exports = inject(ReportExportAdapter);
+  private readonly route = inject(ActivatedRoute);
+  private readonly router = inject(Router);
+  private readonly i18n = inject(I18nService);
+  private readonly destroyRef = inject(DestroyRef);
+  private readonly document = inject(DOCUMENT);
+
+  private readonly loadRequest = new Subject<void>();
+  private exportSubscription: Subscription | undefined;
+
+  readonly exportPermission = REPORT_PERMISSIONS.export;
+  /** Exactly three, from the controller's `in_array` check. */
+  readonly periods = REPORT_PERIODS;
+
+  readonly reportType = signal<ReportType | null>(null);
+  readonly period = signal<ReportPeriod>(DEFAULT_REPORT_PERIOD);
+  readonly status = signal<ViewStatus>('loading');
+  readonly errorMessage = signal('errors.generic');
+  readonly unavailableReason = signal('not_yet_available');
+  readonly sections = signal<ReportSections | null>(null);
+  readonly periodStart = signal<string | null>(null);
+  readonly periodEnd = signal<string | null>(null);
+  readonly exportState = signal<ReportExportState | null>(null);
+  readonly downloading = signal(false);
+
+  readonly fromControl = new FormControl<string | null>(null);
+  readonly toControl = new FormControl<string | null>(null);
+
+  readonly title = translatedComputed(() => {
+    const type = this.reportType();
+    return type ? this.i18n.instant(`reports.types.${type}.title`) : this.i18n.instant('reports.title');
+  });
+
+  readonly metrics = computed<readonly ReportMetric[]>(() => this.sections()?.metrics ?? []);
+  readonly breakdowns = computed<readonly ReportBreakdown[]>(() => this.sections()?.breakdowns ?? []);
+  readonly topProducts = computed<readonly TopProductRow[]>(() => this.sections()?.topProducts ?? []);
+  readonly isEmptyAggregate = computed(
+    () =>
+      this.metrics().length === 0 &&
+      this.breakdowns().length === 0 &&
+      this.topProducts().length === 0,
+  );
+
+  constructor() {
+    this.route.paramMap.pipe(takeUntilDestroyed()).subscribe((params) => {
+      const type = params.get('type');
+      this.reportType.set(isReportType(type) ? type : null);
+      // A new report means the previous export job is irrelevant; leaving it on
+      // screen would offer a download of a different report's data.
+      this.exportSubscription?.unsubscribe();
+      this.exportState.set(null);
+      this.readQueryParams();
+      this.request();
+    });
+
+    this.fromControl.valueChanges.pipe(takeUntilDestroyed()).subscribe(() => this.onRangeChange());
+    this.toControl.valueChanges.pipe(takeUntilDestroyed()).subscribe(() => this.onRangeChange());
+
+    this.loadRequest
+      .pipe(
+        startWith(undefined),
+        switchMap(() => this.fetch()),
+        takeUntilDestroyed(),
+      )
+      .subscribe();
+
+    this.destroyRef.onDestroy(() => this.exportSubscription?.unsubscribe());
+  }
+
+  /**
+   * The segmented control. Constrained to the three values the controller
+   * accepts — anything else is a 422 raised by `abort_unless`, so there is no
+   * free-text period and no "custom" option.
+   */
+  selectPeriod(period: ReportPeriod): void {
+    if (!isReportPeriod(period) || this.period() === period) {
+      return;
+    }
+    this.period.set(period);
+    this.syncUrl();
+    this.request();
+  }
+
+  retry(): void {
+    this.request();
+  }
+
+  clearRange(): void {
+    this.fromControl.setValue(null, { emitEvent: false });
+    this.toControl.setValue(null, { emitEvent: false });
+    this.onRangeChange();
+  }
+
+  /** Human label for a metric key, falling back to a humanized key. */
+  metricLabel(key: string): string {
+    return this.translateOr(`reports.fields.${key}`, humanize(key));
+  }
+
+  breakdownLabel(key: string): string {
+    return this.translateOr(`reports.fields.${key}`, humanize(key));
+  }
+
+  /**
+   * Breakdown buckets are lowercased enum **names** the backend produced at
+   * query time, plus a bare integer when an enum has lost a case. Neither is an
+   * enum value we can look up in a generated label map, and an unknown bucket
+   * must be shown, not dropped — so an unmapped key is humanized rather than
+   * discarded.
+   */
+  bucketLabel(key: string): string {
+    return this.translateOr(`reports.buckets.${key}`, humanize(key));
+  }
+
+  startExport(): void {
+    const type = this.reportType();
+    if (!type || this.status() === 'invalidRange') {
+      return;
+    }
+
+    this.exportSubscription?.unsubscribe();
+    this.exportSubscription = this.exports
+      .startAndPoll(type, this.query(), { destroyRef: this.destroyRef })
+      .subscribe((state) => this.exportState.set(state));
+  }
+
+  recheckExport(): void {
+    const type = this.reportType();
+    const jobId = this.exportState()?.jobId;
+    if (!type || !jobId) {
+      this.startExport();
+      return;
+    }
+
+    this.exportSubscription?.unsubscribe();
+    this.exportSubscription = this.exports
+      .pollStatus(jobId, type, { destroyRef: this.destroyRef })
+      .subscribe((state) => this.exportState.set(state));
+  }
+
+  /**
+   * The finished export is a JSON file behind an authenticated fetch, not a
+   * link: the URL sits outside `/api/admin/v1` so an `<a href>` would arrive
+   * without the bearer token.
+   */
+  downloadExport(): void {
+    const state = this.exportState();
+    const url = state?.downloadUrl;
+    if (!url || this.downloading()) {
+      return;
+    }
+
+    this.downloading.set(true);
+    this.api
+      .downloadExport(url)
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: (blob) => {
+          this.downloading.set(false);
+          this.saveBlob(blob, `${this.reportType() ?? 'report'}_${state?.jobId ?? 'export'}.json`);
+        },
+        error: (error: ApiError) => {
+          this.downloading.set(false);
+          // A dead file is the same story as a dead cache key: re-run, never
+          // retry the link.
+          this.exportState.set({
+            ...(state ?? {}),
+            phase: 'expired',
+            message: error.message || 'reports.export.gone',
+          });
+        },
+      });
+  }
+
+  private readQueryParams(): void {
+    const params = this.route.snapshot.queryParamMap;
+    const period = params.get('period');
+    this.period.set(isReportPeriod(period) ? period : DEFAULT_REPORT_PERIOD);
+    this.fromControl.setValue(stringQueryValue(params.get('from')) ?? null, { emitEvent: false });
+    this.toControl.setValue(stringQueryValue(params.get('to')) ?? null, { emitEvent: false });
+  }
+
+  private onRangeChange(): void {
+    this.syncUrl();
+    this.request();
+  }
+
+  private syncUrl(): void {
+    void this.router.navigate([], {
+      relativeTo: this.route,
+      queryParams: {
+        period: this.period() === DEFAULT_REPORT_PERIOD ? null : this.period(),
+        from: this.fromControl.value?.trim() || null,
+        to: this.toControl.value?.trim() || null,
+      },
+      queryParamsHandling: 'merge',
+      replaceUrl: true,
+    });
+  }
+
+  private query() {
+    return {
+      period: this.period(),
+      from: this.fromControl.value?.trim() || undefined,
+      to: this.toControl.value?.trim() || undefined,
+    };
+  }
+
+  private request(): void {
+    this.loadRequest.next();
+  }
+
+  private fetch() {
+    const type = this.reportType();
+
+    if (!type) {
+      // Never requested: an unknown type would answer 200 `available:false`,
+      // which would read as "not generated yet" for a URL that can never work.
+      this.sections.set(null);
+      this.status.set('unknownType');
+      return of(undefined);
+    }
+
+    const query = this.query();
+    if (!isValidReportRange(query.from, query.to)) {
+      this.sections.set(null);
+      this.status.set('invalidRange');
+      return of(undefined);
+    }
+
+    this.status.set('loading');
+
+    return this.api.read(type, query).pipe(
+      tap((response) => {
+        if (!response.available) {
+          this.sections.set(null);
+          this.unavailableReason.set(response.reason);
+          this.status.set('unavailable');
+          return;
+        }
+
+        this.periodStart.set(response.period_start ?? null);
+        this.periodEnd.set(response.period_end ?? null);
+        this.sections.set(toReportSections(response.data));
+        this.status.set('ready');
+      }),
+      catchError((error: ApiError) => {
+        this.errorMessage.set(error.message || 'errors.generic');
+        this.sections.set(null);
+        this.status.set('error');
+        return of(undefined);
+      }),
+    );
+  }
+
+  private translateOr(key: string, fallback: string): string {
+    const translated = this.i18n.instant(key);
+    // ngx-translate echoes the key back when it is missing; that is the signal
+    // that the backend grew a column this build does not have copy for.
+    return translated === key ? fallback : translated;
+  }
+
+  private saveBlob(blob: Blob, filename: string): void {
+    const url = URL.createObjectURL(blob);
+    const anchor = this.document.createElement('a');
+    anchor.href = url;
+    anchor.download = filename;
+    anchor.click();
+    URL.revokeObjectURL(url);
+  }
+}
+
+/** `net_revenue` → `Net revenue`. Only ever a fallback for missing copy. */
+function humanize(key: string): string {
+  const spaced = key.replace(/[_-]+/g, ' ').trim();
+  return spaced.charAt(0).toUpperCase() + spaced.slice(1);
+}

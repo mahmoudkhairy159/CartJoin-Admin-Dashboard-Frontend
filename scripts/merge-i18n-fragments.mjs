@@ -31,9 +31,11 @@ const catalogues = {
 
 const checkOnly = process.argv.includes('--check');
 
+// Absent by design between parallel builds: the fragments are a transient
+// hand-off, deleted once merged. Nothing to do is success, not failure.
 if (!existsSync(fragmentsDir)) {
-  console.error(`No fragments directory at ${fragmentsDir}`);
-  process.exit(1);
+  console.log(`No fragments directory at ${fragmentsDir} — nothing to merge.`);
+  process.exit(0);
 }
 
 const isObject = (value) =>

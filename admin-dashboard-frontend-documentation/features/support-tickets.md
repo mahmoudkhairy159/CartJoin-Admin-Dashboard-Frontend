@@ -524,3 +524,135 @@ polymorphic assignee is writable.
   from a browser only because no `POST` route exists. If a `POST` + `_method` route is ever added
   for multipart support, that path becomes live and unvalidated — worth noting on the backend
   ticket alongside Constraint 7.
+
+## Implementation
+
+Built against the contract above. Everything in the preceding sections was re-verified against the
+in-repo backend before a line was written; one divergence from this document's own prose was found
+and is recorded under Contract corrections below.
+
+### Files
+
+| Path | Role |
+| --- | --- |
+| `src/app/domain/models/support-ticket.model.ts` | `SupportTicket` (one shape for list **and** detail — Constraint 4), the `SupportTicketCreator` discriminated union with its `isSupportTicketUserCreator` narrowing guard, `SupportTicketActorStub`, `SupportTicketReviewer` |
+| `src/app/features/support-tickets/support-tickets.permissions.ts` | The three ACL keys, `satisfies Record<string, PermissionKey>` against the generated union |
+| `src/app/features/support-tickets/support-tickets.routes.ts` | Two lazy routes; `unsavedChangesGuard` on the **detail** route |
+| `src/app/features/support-tickets/models/support-ticket-filters.model.ts` | The ten filters, the three sortable columns, `per_page` default 10 |
+| `src/app/features/support-tickets/models/support-ticket-payload.model.ts` | `SupportTicketUpdatePayload` (six keys) and `toSupportTicketUpdatePayload()` |
+| `src/app/features/support-tickets/services/support-ticket-query.util.ts` | List params, unsupported-`sortBy` suppression, `dateRange[0]`/`[1]`, and the export's filter re-send |
+| `src/app/features/support-tickets/services/support-tickets-api.service.ts` | The four calls; every routeless inherited CRUD method disabled |
+| `src/app/features/support-tickets/support-ticket-display.util.ts` | Status/priority label maps and chip variants from the **generated** enums; creator-union, assignee and owning-tenant labels |
+| `src/app/features/support-tickets/pages/support-ticket-list-view.ts` | Columns and filter definitions |
+| `src/app/features/support-tickets/pages/support-ticket-list/*` | The queue |
+| `src/app/features/support-tickets/pages/support-ticket-detail/*` | Report + inline moderation, refetch-on-save |
+| `src/app/features/support-tickets/components/support-ticket-moderation-form/*` | The single write |
+
+New **shared** code, introduced by this feature and reusable by any future polymorphic surface:
+
+| Path | Why it is shared |
+| --- | --- |
+| `src/app/shared/utils/morph-actor.ts` | The one frontend constant mapping actor kind to a fully-qualified class name (Constraint 3), the assignable subset, and the allow-list predicates. Nothing else in the app may spell a PHP namespace. |
+| `src/app/shared/components/morph-actor-select/morph-actor-select.component.ts` | The closed morph-actor picker Constraint 7 asks for: a `mat-select` over the allow-list plus an `entity-select` bound to the chosen actor's own list endpoint. Both halves are host-owned `FormControl`s, so 422s map per field. |
+
+`src/app/shared/utils/actor-label.ts` was **not** duplicated — but it maps only to `EntityType` and
+cannot produce an FQCN, which is what both the filters and the write need, so `morph-actor.ts` sits
+alongside it rather than replacing it.
+
+### Tagus screens ported
+
+| Surface | Tagus source |
+| --- | --- |
+| List card, toolbar, filter row, table | `app/tables/` plus the existing app port (`refunds`, `coupons`) — `entity-card`, `filter-bar`, `data-table`, `status-chip` |
+| Detail shell, header, chips, fact list | `app/pages/` profile fact-list treatment through the app's `detail-page` / `detail-header` / `entity-card` port (the same composition as `refund-detail`) |
+| Moderation form (textarea, selects, actions) | `app/forms/` — `tagus-form-group without-icon`, `mat-form-field appearance="fill"`, `mat-flat-button.tagus` / `.gray` |
+| Attachment preview | Composed from Tagus primitives, reusing the read-only signed-URL treatment `vendor-documents` established |
+
+No new palette, type scale, radius or shadow system was introduced. Motion is limited to hover and
+focus on actionable elements and is switched off under `prefers-reduced-motion`.
+
+### What the contract forbade, and is therefore absent
+
+- No create, delete or bulk control anywhere — no such routes exist.
+- No message thread, reply composer, attachment list/gallery or "N messages" badge (Constraint 6).
+- No `subject` input; it is read-only by design (Known Limitations) and the key is never sent.
+- No image-replace control, no `FormData`, no `POST` + `_method` spoof (Constraint 9).
+- No free-text `assigned_type` input (Constraint 7).
+- No export cooldown UI and no 429 handling — this route carries no `throttle:`.
+- No async export job, poll or download endpoint (C4 pattern B).
+- No optimistic row patch after the update; the detail page refetches (Constraint 1).
+
+### Tests added, and results
+
+Command:
+
+```
+npx ng test --include "src/app/features/support-tickets/**/*.spec.ts" --include "src/app/shared/utils/morph-actor.spec.ts"
+```
+
+Output:
+
+```
+ Test Files  7 passed (7)
+      Tests  70 passed (70)
+   Duration  6.24s
+```
+
+| Spec | Covers |
+| --- | --- |
+| `services/support-tickets-api.service.spec.ts` | Path and verb for all four calls; `PUT` only, JSON body, six permitted keys, `reviewed_by`/`reviewed_at` never sent; a message-only `undefined` treated as success; no `X-Tenant-ID` on list/show/update; `tenantId` as a query param; `dateRange` as a two-element array; FQCN serialization of `creatorType`/`assignedType`; unsupported `sortBy` dropped; `exportSync` is one blob `GET` re-sending filters with no polling; every routeless method disabled |
+| `services/support-ticket-export.spec.ts` | The 400 JSON envelope inside the blob is detected and surfaced as a message with **no** file written; the cooldown branch is never entered; filters are read at click time |
+| `pages/support-ticket-list/support-ticket-list.component.spec.ts` | Null-tenant placeholder is explicit, never blank; no usable sort control on `status`/`priority` while `id`/`created_at` stay sortable; the creator union renders for User / stub / null and never leaks the customer's email; no thread, create, delete or bulk UI; generated permission keys; FQCN filter option values |
+| `pages/support-ticket-detail/support-ticket-detail.component.spec.ts` | Refetch (not response-read) after save, with the review stamp appearing only afterwards; 404 renders not-found and never a logout; `image_url === null` renders preview-unavailable, not an error; platform tenant label; `subject` has no input; unsaved-changes delegation; the moderation form is gated on the generated update key |
+| `components/support-ticket-moderation-form/support-ticket-moderation-form.component.spec.ts` | Hydration and re-hydration from the refetched ticket; JSON payload with permitted keys only; the assignee picker is closed (three assignable morphs, no free-text type), drops a non-allow-listed stored type instead of round-tripping it, and clears both halves together; 422 field mapping |
+| `shared/utils/morph-actor.spec.ts` | The four namespaces exactly as stored; `User` excluded from the assignable set; allow-list (not shape) validation; alias/basename/FQCN normalization; unknown values dropped rather than echoed |
+| `support-tickets.routes.spec.ts` | Two routes only; `permissionGuard` plus `support-tickets.show`; `unsavedChangesGuard` on the detail route only; generated keys |
+
+The `--include` flags are required rather than cosmetic: at the time of writing several unrelated
+in-progress features in this workspace do not compile, which fails the whole test bundle. The flags
+scope the build to this feature's specs.
+
+### Contract corrections found during implementation
+
+- **`search` is wider than the Screen States table states.** `SupportTicketFilter::search()` is an
+  unanchored `LIKE` over `subject`, `description` **and `response`**, plus a `whereHas('tenant')`
+  on the tenant's translated `name` and its `code` (`SupportTicketFilter.php:11-17`). The table
+  above says "subject + description only". The search placeholder copy follows the **code**, not
+  the prose.
+
+### Visual verification
+
+**Not performed.** No development server was started — running build or serve commands was out of
+scope for this task — so light/dark, LTR/RTL, mobile/desktop, keyboard, touch and reduced-motion
+behaviour have **not** been observed in a running application.
+
+What was done instead: markup and SCSS were ported from Tagus and the existing app port rather than
+designed; logical CSS properties are used throughout; a `prefers-reduced-motion` block disables
+every transition and transform added here; `dir="auto"` wraps all user-generated text while
+email, phone and identifier cells are forced `dir="ltr"`; and dark-theme overrides mirror the
+`refunds` port. A visual pass in a running application remains outstanding.
+
+### Known Limitations status
+
+Every limitation recorded above remains **open** — each is a backend gap, and none was closed by
+this work:
+
+| Limitation | Status |
+| --- | --- |
+| `assigned_id`/`assigned_type` unvalidated server-side | **Open** — mitigated client-side by the closed picker; still the top backend escalation |
+| The ticket conversation is unreachable | **Open** — no serialization, no endpoints; no UI built |
+| Priority and status not sortable | **Open** — those headers render disabled |
+| Null-tenant tickets cannot be filtered for | **Open** — surfaced as filter-bar copy instead of a fake option |
+| `SupportTicket` not tenant-scoped at the model level | **Open** — no client-visible difference on this surface |
+| `subject` admin-writable | **Open** — deliberately not exposed |
+| `response` cannot be cleared | **Open** — stated in the field hint |
+| No delete, bulk operations or assignment queue | **Open** — none built |
+| Unvalidated `image` upload path in the repository | **Open** — unreachable from this client; nothing sends multipart |
+
+### Integration left to the caller
+
+This feature deliberately does not touch `app.routes.ts`, `nav.config.ts`, `public/i18n/*.json` or
+`entity-destinations.ts`. Copy lives in
+`admin-dashboard-frontend-documentation/.i18n-fragments/support-tickets.json` under the
+`supportTickets` root (plus a one-key `morphActor` root for the shared picker's default hint) and
+must be merged into both catalogues before the screens render real text.

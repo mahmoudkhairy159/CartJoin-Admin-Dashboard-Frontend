@@ -1,0 +1,93 @@
+.report-index__note {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  margin-block-end: 20px;
+  padding: 12px 15px;
+  border-inline-start: 3px solid var(--heraBlueColor);
+  border-radius: 8px;
+  background-color: color-mix(in srgb, var(--heraBlueColor) 8%, transparent);
+  color: var(--paragraphColor);
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+.report-index__grid {
+  display: grid;
+  gap: 15px;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+}
+
+.report-index__tile {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 16px 18px;
+  border: 1px solid var(--borderColor, rgba(0, 0, 0, 0.08));
+  border-radius: 10px;
+  color: inherit;
+  text-decoration: none;
+  /* Actionable element, so hover may move — but colour only, no transform:
+     a ten-tile grid that lifts under the cursor reads as noise. */
+  transition:
+    border-color var(--app-motion-duration, 220ms) var(--app-motion-ease, ease),
+    background-color var(--app-motion-duration, 220ms) var(--app-motion-ease, ease);
+
+  &:hover,
+  &:focus-visible {
+    border-color: var(--heraBlueColor);
+  }
+
+  /* Focus must read as clearly as hover for keyboard users. */
+  &:focus-visible {
+    outline: 2px solid var(--heraBlueColor);
+    outline-offset: 2px;
+  }
+}
+
+.report-index__icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 auto;
+  width: 42px;
+  height: 42px;
+  border-radius: 10px;
+  background-color: color-mix(in srgb, var(--heraBlueColor) 12%, transparent);
+  color: var(--heraBlueColor);
+  font-size: 20px;
+}
+
+.report-index__body {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+
+.report-index__title {
+  color: var(--headingColor);
+  font-weight: 600;
+}
+
+.report-index__description {
+  color: var(--paragraphColor);
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.report-index__chevron {
+  margin-inline-start: auto;
+  color: var(--paragraphColor);
+}
+
+/* The glyph is directional; mirror it rather than swapping the icon name. */
+[dir='rtl'] .report-index__chevron {
+  transform: scaleX(-1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .report-index__tile {
+    transition: none;
+  }
+}

@@ -67,6 +67,12 @@ export interface ImportDialogData {
    * the dialog can never silently enforce another feature's limits.
    */
   fileValidator?: (file: File) => ImportFileValidationFailure | null;
+  /**
+   * Job Center label key (`jobs.resources.*`) for the validation job. Optional:
+   * without it the dialog registers under `admins`, matching its default copy.
+   * Registration is a side effect only — the validation flow is unchanged.
+   */
+  resourceKey?: string;
 }
 
 const IMPORT_CHUNK_SIZE_DEFAULT = 500;
@@ -609,7 +615,7 @@ export class ImportDialogComponent {
       this.exportJobService.startAndPoll(
         () => this.data.api.startImportValidation(payload),
         (jobId) => this.data.api.importValidationStatus(jobId),
-        { destroyRef: this.destroyRef },
+        { destroyRef: this.destroyRef, register: this.registration() },
       ),
     );
   }
@@ -624,8 +630,22 @@ export class ImportDialogComponent {
     this.runValidation(
       this.exportJobService.pollStatus(jobId, (id) => this.data.api.importValidationStatus(id), {
         destroyRef: this.destroyRef,
+        register: this.registration(),
       }),
     );
+  }
+
+  /**
+   * Job Center registration for the validation job.
+   *
+   * When a caller has not named itself, the resource is derived from the first
+   * segment of `titleKey` (`tenants.import.title` → `tenants`) — every existing
+   * caller already passes one, so no call site had to change to get a correct
+   * label. `admins` is the same default the dialog's own copy uses.
+   */
+  private registration(): { resourceKey: string; kind: 'import' } {
+    const derived = this.data.titleKey?.split('.')[0];
+    return { resourceKey: this.data.resourceKey ?? derived ?? 'admins', kind: 'import' };
   }
 
   /**

@@ -1,0 +1,176 @@
+<app-detail-page
+  [status]="status()"
+  [refreshing]="refreshing()"
+  [loadingLabel]="'auditLogs.detail.loading' | translate"
+  [notFoundTitle]="'auditLogs.detail.notFound.title' | translate"
+  [notFoundDescription]="'auditLogs.detail.notFound.description' | translate"
+  [notFoundActionLabel]="'auditLogs.actions.backToList' | translate"
+  [errorTitle]="'auditLogs.detail.error.title' | translate"
+  [errorMessage]="errorMessage() | translate"
+  [retryLabel]="'actions.retry' | translate"
+  (retry)="reload()"
+  (notFoundAction)="backToList()"
+>
+  @if (record(); as current) {
+    <app-detail-header
+      detailPageHeader
+      [title]="title()"
+      [subtitle]="subtitle()"
+      icon="ri-history-line"
+    >
+      <ng-container detailHeaderChips>
+        @if (current.event) {
+          <app-status-chip
+            [value]="eventLabel(current)"
+            [variant]="eventVariant(current.event)"
+          />
+        }
+      </ng-container>
+
+      <ng-container detailHeaderActions>
+        <!-- Read-only module: navigation is the only action that exists. -->
+        <app-action-button
+          variant="secondary"
+          icon="ri-arrow-go-back-line"
+          (clicked)="backToList()"
+        >
+          {{ 'auditLogs.actions.backToList' | translate }}
+        </app-action-button>
+      </ng-container>
+    </app-detail-header>
+
+    <div class="audit-log-detail__content">
+      <app-entity-card [title]="'auditLogs.detail.summary' | translate">
+        <dl class="entity-detail__facts audit-log-detail__facts">
+          <div class="entity-detail__fact">
+            <dt>
+              <i class="ri-hashtag" aria-hidden="true"></i>
+              {{ 'table.columns.id' | translate }}
+            </dt>
+            <dd><bdi dir="ltr">{{ current.id }}</bdi></dd>
+          </div>
+
+          <div class="entity-detail__fact">
+            <dt>
+              <i class="ri-calendar-line" aria-hidden="true"></i>
+              {{ 'auditLogs.columns.recordedAt' | translate }}
+            </dt>
+            <dd><bdi dir="ltr">{{ current.created_at | localDateTime }}</bdi></dd>
+          </div>
+
+          <!-- Free Spatie text; may be Arabic on an Arabic install. -->
+          <div class="entity-detail__fact">
+            <dt>
+              <i class="ri-file-text-line" aria-hidden="true"></i>
+              {{ 'auditLogs.columns.description' | translate }}
+            </dt>
+            <dd><bdi dir="auto">{{ title() }}</bdi></dd>
+          </div>
+
+          <div class="entity-detail__fact">
+            <dt>
+              <i class="ri-flashlight-line" aria-hidden="true"></i>
+              {{ 'auditLogs.columns.event' | translate }}
+            </dt>
+            <dd><bdi dir="auto">{{ eventLabel(current) }}</bdi></dd>
+          </div>
+
+          <div class="entity-detail__fact">
+            <dt>
+              <i class="ri-price-tag-3-line" aria-hidden="true"></i>
+              {{ 'auditLogs.columns.logName' | translate }}
+            </dt>
+            <dd><bdi dir="auto">{{ logNameLabel(current) }}</bdi></dd>
+          </div>
+
+          <!--
+            `subject_type` is a raw PHP FQCN and must never reach the DOM.
+            `subjectLabel()` reduces it to a readable "Kind #id"; the anchor
+            appears only for a kind with an implemented detail route that the
+            operator holds the show permission for.
+          -->
+          <div class="entity-detail__fact">
+            <dt>
+              <i class="ri-focus-3-line" aria-hidden="true"></i>
+              {{ 'auditLogs.columns.subject' | translate }}
+            </dt>
+            <dd>
+              @if (subjectDestination(current); as subjectType) {
+                <app-entity-link [type]="subjectType" [id]="current.subject_id">
+                  <bdi dir="auto">{{ subjectLabel(current) }}</bdi>
+                </app-entity-link>
+              } @else {
+                <bdi dir="auto">{{ subjectLabel(current) }}</bdi>
+              }
+            </dd>
+          </div>
+
+          <div class="entity-detail__fact">
+            <dt>
+              <i class="ri-user-line" aria-hidden="true"></i>
+              {{ 'auditLogs.columns.causer' | translate }}
+            </dt>
+            <dd>
+              @if (causerDestination(current); as causerType) {
+                <app-entity-link [type]="causerType" [id]="current.causer_id">
+                  <bdi dir="auto">{{ causerLabel(current) }}</bdi>
+                </app-entity-link>
+              } @else {
+                <bdi dir="auto">{{ causerLabel(current) }}</bdi>
+              }
+            </dd>
+          </div>
+
+          <div class="entity-detail__fact">
+            <dt>
+              <i class="ri-store-2-line" aria-hidden="true"></i>
+              {{ 'auditLogs.columns.tenant' | translate }}
+            </dt>
+            <dd>
+              @if (current.tenant_id) {
+                <app-entity-link type="tenant" [id]="current.tenant_id">
+                  <bdi dir="auto">{{ tenantName(current) }}</bdi>
+                </app-entity-link>
+              } @else {
+                <bdi dir="auto">{{ tenantName(current) }}</bdi>
+              }
+            </dd>
+          </div>
+
+          @if (current.batch_uuid) {
+            <div class="entity-detail__fact">
+              <dt>
+                <i class="ri-stack-line" aria-hidden="true"></i>
+                {{ 'auditLogs.columns.batch' | translate }}
+              </dt>
+              <dd><bdi dir="ltr">{{ current.batch_uuid }}</bdi></dd>
+            </div>
+          }
+
+          <div class="entity-detail__fact">
+            <dt>
+              <i class="ri-refresh-line" aria-hidden="true"></i>
+              {{ 'auditLogs.columns.updatedAt' | translate }}
+            </dt>
+            <dd><bdi dir="ltr">{{ current.updated_at | localDateTime }}</bdi></dd>
+          </div>
+        </dl>
+      </app-entity-card>
+
+      <!--
+        `properties` is redacted, untyped JSON whose shape varies per event.
+        The generic viewer renders top-level scalars as labelled rows and
+        pretty-prints anything nested — a fixed field list would be a guess.
+      -->
+      <app-entity-card [title]="'auditLogs.detail.properties' | translate">
+        <app-json-viewer
+          data-testid="audit-log-properties"
+          [title]="'auditLogs.detail.propertiesToggle' | translate"
+          [data]="current.properties"
+          [labels]="propertyLabels()"
+          [initiallyExpanded]="true"
+        />
+      </app-entity-card>
+    </div>
+  }
+</app-detail-page>

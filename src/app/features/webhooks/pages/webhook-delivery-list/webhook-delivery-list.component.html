@@ -1,0 +1,151 @@
+<app-entity-card
+  [title]="'webhooks.deliveries.list.title' | translate"
+  [count]="page()?.pagination.total ?? null"
+>
+  <div entityCardActions class="d-flex align-items-center webhook-delivery-list__toolbar">
+    <app-filter-bar
+      class="webhook-delivery-list__filters"
+      [searchLabel]="'webhooks.deliveries.list.searchPlaceholder' | translate"
+      [searchHint]="'webhooks.deliveries.list.searchHint'"
+      [clearLabel]="'filters.clearAll' | translate"
+      [filters]="filterDefinitions()"
+      [initialQuery]="filterQuery()"
+      (queryChange)="applyFilters($event)"
+    />
+
+    @if (isAllTenants()) {
+      <span
+        class="webhook-delivery-list__all-tenants badge text-bg-light"
+        data-testid="webhook-deliveries-all-tenants"
+      >
+        <i class="ri-global-line" aria-hidden="true"></i>
+        {{ 'webhooks.list.allTenants' | translate }}
+      </span>
+    }
+
+    <a class="webhook-delivery-list__registrations-link" routerLink="/webhooks">
+      <i class="ri-webhook-line" aria-hidden="true"></i>
+      {{ 'webhooks.deliveries.list.viewRegistrations' | translate }}
+    </a>
+  </div>
+
+  <!--
+    Where an operator looks for a "resend" button. There is no admin replay
+    route at all — manual redelivery is a tenant-guard operation — so the
+    honest answer is stated once, up front, instead of shipping a dead control.
+  -->
+  <p class="webhook-delivery-list__note" data-testid="webhook-deliveries-replay-note">
+    <i class="ri-information-line" aria-hidden="true"></i>
+    <span>{{ 'webhooks.deliveries.list.noReplayNote' | translate }}</span>
+  </p>
+
+  @if (scopedWebhookId(); as webhookId) {
+    <p class="webhook-delivery-list__scope" data-testid="webhook-deliveries-scope">
+      <i class="ri-filter-3-line" aria-hidden="true"></i>
+      <span>{{
+        'webhooks.deliveries.list.scopedToWebhook' | translate: { id: webhookId }
+      }}</span>
+    </p>
+  }
+
+  @if (status() === 'loading' && !page()) {
+    <app-loading-block [label]="'webhooks.deliveries.list.loading' | translate" />
+  } @else if (status() === 'error' && !page()) {
+    <app-error-state
+      [title]="'webhooks.deliveries.list.error.title' | translate"
+      [message]="errorMessage() | translate"
+      [retryLabel]="'actions.retry' | translate"
+      (retry)="retry()"
+    />
+  } @else if (page(); as deliveryPage) {
+    <div
+      class="webhook-delivery-list__body"
+      [class.is-refreshing]="status() === 'loading'"
+      [attr.aria-busy]="status() === 'loading' ? 'true' : null"
+    >
+      @if (deliveryPage.items.length > 0) {
+        <app-data-table
+          [columns]="columns()"
+          [data]="deliveryPage"
+          [compact]="true"
+          [tableLabel]="'webhooks.deliveries.list.title' | translate"
+          [pageSizeOptions]="pageSizeOptions"
+          (pageChange)="applyPage($event)"
+        >
+          <!-- A UUID: displayed short, carried whole. Never numeric-coerced. -->
+          <ng-template appDataTableCell="id" let-row>
+            <bdi dir="ltr" class="webhook-delivery-list__id" [attr.title]="row.id">{{
+              shortId(row.id)
+            }}</bdi>
+          </ng-template>
+
+          <ng-template appDataTableCell="tenant_name" let-row>
+            <bdi dir="auto">{{ tenantName(row) }}</bdi>
+          </ng-template>
+
+          <ng-template appDataTableCell="webhook_id" let-row>
+            <bdi dir="ltr">#{{ row.webhook_id }}</bdi>
+          </ng-template>
+
+          <ng-template appDataTableCell="event_type" let-row>
+            <bdi dir="ltr" class="webhook-delivery-list__event">{{ row.event_type }}</bdi>
+          </ng-template>
+
+          <ng-template appDataTableCell="status" let-row>
+            @if (row.status) {
+              <app-status-chip
+                [value]="row.status"
+                [labelMap]="statusLabels()"
+                [variant]="statusVariant(row.status)"
+              />
+              @if (awaitingSweep(row)) {
+                <!-- Retry is due but the 5-minute sweeper has not run yet, or
+                     the ladder is spent. Expected, not broken. -->
+                <span
+                  class="webhook-delivery-list__sweep"
+                  data-testid="webhook-delivery-sweep"
+                  [matTooltip]="'webhooks.deliveries.retryDue.tooltip' | translate"
+                >
+                  <i class="ri-time-line" aria-hidden="true"></i>
+                  {{ 'webhooks.deliveries.retryDue.label' | translate }}
+                </span>
+              }
+            } @else {
+              <bdi dir="ltr">{{ 'webhooks.emptyValue' | translate }}</bdi>
+            }
+          </ng-template>
+
+          <ng-template appDataTableCell="actions" let-row>
+            <span class="webhook-delivery-list__actions d-inline-flex align-items-center">
+              <a
+                mat-icon-button
+                class="webhook-delivery-list__view-action"
+                [routerLink]="detailLink(row)"
+                [matTooltip]="'webhooks.deliveries.list.viewDelivery' | translate"
+                [attr.aria-label]="
+                  'webhooks.deliveries.list.viewDeliveryFor' | translate: { id: row.id }
+                "
+              >
+                <i class="ri-eye-line" aria-hidden="true"></i>
+              </a>
+            </span>
+          </ng-template>
+        </app-data-table>
+      } @else if (isFiltered()) {
+        <app-empty-state
+          icon="ri-filter-off-line"
+          [title]="'webhooks.deliveries.list.filteredEmpty.title' | translate"
+          [description]="'webhooks.deliveries.list.filteredEmpty.description' | translate"
+          [actionLabel]="'webhooks.deliveries.list.filteredEmpty.action' | translate"
+          (action)="clearFilters()"
+        />
+      } @else {
+        <app-empty-state
+          icon="ri-send-plane-line"
+          [title]="'webhooks.deliveries.list.empty.title' | translate"
+          [description]="'webhooks.deliveries.list.empty.description' | translate"
+        />
+      }
+    </div>
+  }
+</app-entity-card>

@@ -1,0 +1,103 @@
+// Same detail-page port as Refunds (Tagus profile/detail card + `.tagus-mat-table`
+// treatment). Only the two informational strips are new.
+
+.webhook-delivery-detail__content {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.webhook-delivery-detail__facts {
+  display: grid;
+  gap: 14px 24px;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+}
+
+.webhook-delivery-detail__id {
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  word-break: break-all;
+}
+
+.webhook-delivery-detail__table-wrap {
+  overflow-x: auto;
+}
+
+.webhook-delivery-detail__table {
+  width: 100%;
+  border-collapse: collapse;
+
+  th,
+  td {
+    padding: 8px 12px;
+    text-align: start;
+  }
+
+  thead th {
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--paragraphColor);
+  }
+
+  tbody tr {
+    border-top: 1px solid rgba(0, 0, 0, 0.06);
+  }
+}
+
+.webhook-delivery-detail__cell--end {
+  text-align: end;
+}
+
+.webhook-delivery-detail__error {
+  display: inline-block;
+  max-width: 320px;
+  overflow-wrap: anywhere;
+}
+
+.webhook-delivery-detail__empty {
+  color: var(--paragraphColor);
+  padding: 16px 0;
+}
+
+.webhook-delivery-detail__payloads {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+// Guidance, not a failure — same quiet strip as the deliveries list note.
+.webhook-delivery-detail__note {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  margin: 0 0 15px;
+  padding: 10px 12px;
+  border-radius: 8px;
+  color: var(--paragraphColor);
+  font-size: 13px;
+  line-height: 1.6;
+  background: rgba(117, 127, 239, 0.08);
+
+  i {
+    margin-block-start: 2px;
+    flex: 0 0 auto;
+    color: var(--heraBlueColor);
+  }
+}
+
+:host-context(body.dark-theme) {
+  .webhook-delivery-detail__table tbody tr {
+    border-top-color: rgba(255, 255, 255, 0.08);
+  }
+
+  .webhook-delivery-detail__note {
+    background: rgba(117, 127, 239, 0.16);
+  }
+}
+
+@media (max-width: 767px) {
+  .webhook-delivery-detail__error {
+    max-width: none;
+  }
+}

@@ -288,6 +288,13 @@ export class ExportButtonComponent {
   readonly mode = input<'async' | 'sync'>('async');
   /** Download filename prefix; the job id and `.xlsx` extension are appended. */
   readonly filenamePrefix = input('export');
+  /**
+   * Job Center label key (`jobs.resources.*`). Optional and purely additive:
+   * omitting it falls back to {@link filenamePrefix}, so every already-wired
+   * list registers under a sensible name without being touched. Registration
+   * has no effect on the export itself.
+   */
+  readonly resourceKey = input<string | null>(null);
 
   readonly state = signal<ExportJobState | null>(null);
   readonly downloading = signal(false);
@@ -317,7 +324,7 @@ export class ExportButtonComponent {
       this.exportJobService.startAndPoll(
         () => api.start(),
         (jobId) => this.asyncApi().status(jobId),
-        { destroyRef: this.destroyRef },
+        { destroyRef: this.destroyRef, register: this.registration() },
       ),
     );
   }
@@ -332,8 +339,14 @@ export class ExportButtonComponent {
     this.run(
       this.exportJobService.pollStatus(jobId, (id) => this.asyncApi().status(id), {
         destroyRef: this.destroyRef,
+        register: this.registration(),
       }),
     );
+  }
+
+  /** The Job Center registration for this button; label falls back to the filename prefix. */
+  private registration(): { resourceKey: string; kind: 'export' } {
+    return { resourceKey: this.resourceKey() ?? this.filenamePrefix(), kind: 'export' };
   }
 
   download(): void {

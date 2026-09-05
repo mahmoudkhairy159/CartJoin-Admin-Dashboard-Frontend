@@ -24,6 +24,280 @@
   </div>
 </section>
 
+<!--
+  The four dashboard widgets. Gated on `dashboard.show` — the single key the
+  Dashboard module's ACL exposes and the one the controller constructor
+  applies. The route itself is not gated (the landing screen must resolve for
+  every signed-in operator), so the gate lives here.
+-->
+<ng-container *appHasPermission="permissionKeys.show">
+  @if (hasVisibleWidgets()) {
+    <section class="dashboard-widgets mb-25" aria-labelledby="dashboard-widgets-title">
+      <header class="dashboard-widgets__header">
+        <div>
+          <h5 class="mb-0" id="dashboard-widgets-title">
+            {{ 'page.dashboard.widgets.title' | translate }}
+          </h5>
+          <p class="gray-color mb-0">{{ 'page.dashboard.widgets.description' | translate }}</p>
+        </div>
+
+        <div class="dashboard-widgets__controls">
+          <!--
+            Exactly the three periods `WidgetRequest` validates; anything else
+            is a 404, so there is nothing else to offer.
+          -->
+          <mat-button-toggle-group
+            class="dashboard-widgets__period"
+            data-testid="dashboard-period"
+            [attr.aria-label]="'page.dashboard.widgets.period.label' | translate"
+            [value]="period()"
+            (change)="selectPeriod($event.value)"
+          >
+            @for (option of periods; track option) {
+              <mat-button-toggle [attr.data-testid]="'dashboard-period-' + option" [value]="option">
+                {{ 'page.dashboard.widgets.period.' + option | translate }}
+              </mat-button-toggle>
+            }
+          </mat-button-toggle-group>
+
+          <button
+            class="dashboard-widgets__refresh"
+            data-testid="dashboard-widgets-refresh"
+            type="button"
+            [disabled]="isLoading()"
+            (click)="refreshAll()"
+          >
+            <i class="ri-refresh-line" aria-hidden="true"></i>
+            {{ 'page.dashboard.widgets.refresh' | translate }}
+          </button>
+        </div>
+      </header>
+
+      <div class="dashboard-widgets__grid">
+        @for (key of widgetKeys; track key) {
+          @let widgetState = state(key);
+
+          <!--
+            `hidden` is a 404: the key left `DashboardService::KEYS`. Nothing
+            renders at all — no tile, no error, no gap in the grid.
+          -->
+          @if (widgetState.status !== 'hidden') {
+            <mat-card
+              class="tagus-card app-motion-card dashboard-widget"
+              [class.dashboard-widget--wide]="key === 'overview'"
+              [attr.data-testid]="'dashboard-widget-' + key"
+            >
+              <mat-card-header>
+                <h5 class="mb-0">{{ 'page.dashboard.widgets.cards.' + key | translate }}</h5>
+              </mat-card-header>
+
+              <mat-card-content>
+                @switch (widgetState.status) {
+                  @case ('loading') {
+                    <!-- Each tile owns its skeleton: no shared blocking spinner. -->
+                    <app-skeleton
+                      [attr.data-testid]="'dashboard-widget-skeleton-' + key"
+                      [repeat]="key === 'overview' ? 4 : 2"
+                    />
+                  }
+
+                  @case ('error') {
+                    <app-error-state
+                      [attr.data-testid]="'dashboard-widget-error-' + key"
+                      [title]="'page.dashboard.widgets.error.title' | translate"
+                      [message]="widgetState.errorMessage | translate"
+                      [retryLabel]="'actions.retry' | translate"
+                      (retry)="retry(key)"
+                    />
+                  }
+
+                  @case ('unavailable') {
+                    <!-- `available: false` is in-band, not a failure. -->
+                    <p
+                      class="gray-color mb-0 dashboard-widget__unavailable"
+                      [attr.data-testid]="'dashboard-widget-unavailable-' + key"
+                    >
+                      <i class="ri-eye-off-line" aria-hidden="true"></i>
+                      {{ 'page.dashboard.widgets.unavailable' | translate }}
+                    </p>
+                  }
+
+                  @default {
+                    @if (key === 'overview') {
+                      <div class="dashboard-widget__metrics">
+                        <!--
+                          The one money field on this screen: a bcmath 2dp
+                          string, projected verbatim into `app-stat-card`.
+                          Never parsed, never locale-formatted.
+                        -->
+                        <app-stat-card
+                          data-testid="dashboard-metric-revenue"
+                          icon="ri-money-dollar-circle-line"
+                          [label]="'page.dashboard.widgets.metrics.revenue' | translate"
+                          [value]="revenue(key)"
+                        />
+
+                        @for (metric of plainOverviewCounters; track metric) {
+                          <app-stat-card
+                            [attr.data-testid]="'dashboard-metric-' + metric"
+                            [icon]="counterIcon(metric)"
+                            [label]="'page.dashboard.widgets.metrics.' + metric | translate"
+                            [value]="counter(key, metric)"
+                          />
+                        }
+
+                        <app-stat-card
+                          data-testid="dashboard-metric-failed_payments"
+                          [icon]="counterIcon('failed_payments')"
+                          [label]="'page.dashboard.widgets.metrics.failed_payments' | translate"
+                          [value]="counter(key, 'failed_payments')"
+                          [tone]="hasCounter(key, 'failed_payments') ? 'danger' : 'neutral'"
+                        >
+                          <ng-container
+                            *appHasPermission="permissionKeys.payments"
+                            [ngTemplateOutlet]="paymentsDrillDown"
+                          />
+                        </app-stat-card>
+
+                        <app-stat-card
+                          data-testid="dashboard-metric-pending_vendor_approvals"
+                          [icon]="counterIcon('pending_vendor_approvals')"
+                          [label]="
+                            'page.dashboard.widgets.metrics.pending_vendor_approvals' | translate
+                          "
+                          [value]="counter(key, 'pending_vendor_approvals')"
+                          [tone]="
+                            hasCounter(key, 'pending_vendor_approvals') ? 'warning' : 'neutral'
+                          "
+                        >
+                          <ng-container
+                            *appHasPermission="permissionKeys.tenantVendors"
+                            [ngTemplateOutlet]="vendorApprovalsDrillDown"
+                          />
+                        </app-stat-card>
+
+                        <app-stat-card
+                          data-testid="dashboard-metric-open_support_tickets"
+                          [icon]="counterIcon('open_support_tickets')"
+                          [label]="
+                            'page.dashboard.widgets.metrics.open_support_tickets' | translate
+                          "
+                          [value]="counter(key, 'open_support_tickets')"
+                          [tone]="hasCounter(key, 'open_support_tickets') ? 'warning' : 'neutral'"
+                        >
+                          <ng-container
+                            *appHasPermission="permissionKeys.supportTickets"
+                            [ngTemplateOutlet]="supportDrillDown"
+                          />
+                        </app-stat-card>
+                      </div>
+                    } @else if (key === 'payment_health') {
+                      <app-stat-card
+                        data-testid="dashboard-metric-payment_health"
+                        [icon]="counterIcon('failed_payments')"
+                        [label]="'page.dashboard.widgets.metrics.failed_payments' | translate"
+                        [value]="counter(key, 'failed_payments')"
+                        [tone]="hasCounter(key, 'failed_payments') ? 'danger' : 'neutral'"
+                      >
+                        <ng-container
+                          *appHasPermission="permissionKeys.payments"
+                          [ngTemplateOutlet]="paymentsDrillDown"
+                        />
+                      </app-stat-card>
+                    } @else if (key === 'vendor_approvals') {
+                      <app-stat-card
+                        data-testid="dashboard-metric-vendor_approvals"
+                        [icon]="counterIcon('pending_vendor_approvals')"
+                        [label]="
+                          'page.dashboard.widgets.metrics.pending_vendor_approvals' | translate
+                        "
+                        [value]="counter(key, 'pending_vendor_approvals')"
+                        [tone]="hasCounter(key, 'pending_vendor_approvals') ? 'warning' : 'neutral'"
+                      >
+                        <ng-container
+                          *appHasPermission="permissionKeys.tenantVendors"
+                          [ngTemplateOutlet]="vendorApprovalsDrillDown"
+                        />
+                      </app-stat-card>
+                    } @else {
+                      <app-stat-card
+                        data-testid="dashboard-metric-support"
+                        [icon]="counterIcon('open_support_tickets')"
+                        [label]="'page.dashboard.widgets.metrics.open_support_tickets' | translate"
+                        [value]="counter(key, 'open_support_tickets')"
+                        [tone]="hasCounter(key, 'open_support_tickets') ? 'warning' : 'neutral'"
+                      >
+                        <ng-container
+                          *appHasPermission="permissionKeys.supportTickets"
+                          [ngTemplateOutlet]="supportDrillDown"
+                        />
+                      </app-stat-card>
+                    }
+
+                    <p
+                      class="gray-color mb-0 dashboard-widget__generated"
+                      [attr.data-testid]="'dashboard-widget-generated-' + key"
+                    >
+                      <i class="ri-time-line" aria-hidden="true"></i>
+                      <span>
+                        {{
+                          'page.dashboard.widgets.generatedAt'
+                            | translate: { timestamp: generatedAt(key) }
+                        }}
+                      </span>
+                    </p>
+                  }
+                }
+              </mat-card-content>
+            </mat-card>
+          }
+        }
+      </div>
+    </section>
+  }
+</ng-container>
+
+<!--
+  Client-side drill-downs only — the widgets are read-only telemetry and the
+  module ships no drill-down endpoint. Each link is gated on its **destination's**
+  generated show key above, not on `dashboard.show`, so an operator without the
+  destination grant is never offered a link that would 403.
+-->
+<ng-template #paymentsDrillDown>
+  <a
+    class="dashboard-widget__link main-color"
+    data-testid="dashboard-link-payments"
+    [routerLink]="paymentsLink"
+    [queryParams]="paymentsQuery"
+  >
+    {{ 'page.dashboard.widgets.links.payments' | translate }}
+    <i class="ri-arrow-right-line dashboard-widget__link-arrow" aria-hidden="true"></i>
+  </a>
+</ng-template>
+
+<ng-template #vendorApprovalsDrillDown>
+  <a
+    class="dashboard-widget__link main-color"
+    data-testid="dashboard-link-tenant-vendors"
+    [routerLink]="tenantVendorsLink"
+    [queryParams]="tenantVendorsQuery"
+  >
+    {{ 'page.dashboard.widgets.links.tenantVendors' | translate }}
+    <i class="ri-arrow-right-line dashboard-widget__link-arrow" aria-hidden="true"></i>
+  </a>
+</ng-template>
+
+<ng-template #supportDrillDown>
+  <a
+    class="dashboard-widget__link main-color"
+    data-testid="dashboard-link-support-tickets"
+    [routerLink]="supportTicketsLink"
+  >
+    {{ 'page.dashboard.widgets.links.supportTickets' | translate }}
+    <i class="ri-arrow-right-line dashboard-widget__link-arrow" aria-hidden="true"></i>
+  </a>
+</ng-template>
+
 <div class="row">
   @for (card of signals(); track card.label) {
     <div class="col-lg-4 col-md-6">

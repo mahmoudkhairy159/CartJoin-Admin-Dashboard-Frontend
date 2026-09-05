@@ -150,6 +150,124 @@
   }
 }
 
+/*
+ * Widget grid. Composed from the Tagus `tagus-card` + `single-stats-box`
+ * primitives already used above — no new palette, radius or shadow.
+ */
+.dashboard-widgets__header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 15px;
+  margin-bottom: 20px;
+}
+
+.dashboard-widgets__header p {
+  margin-top: 6px;
+  font-size: 13px;
+}
+
+.dashboard-widgets__controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+.dashboard-widgets__refresh {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 40px;
+  padding: 8px 14px;
+  border: 1px solid var(--appBorderColor);
+  border-radius: 5px;
+  color: var(--blackColor);
+  background: var(--appMutedSurfaceColor);
+  cursor: pointer;
+  font-weight: 600;
+  transition:
+    background-color var(--app-motion-duration) var(--app-motion-ease),
+    border-color var(--app-motion-duration) var(--app-motion-ease),
+    color var(--app-motion-duration) var(--app-motion-ease);
+}
+
+.dashboard-widgets__refresh:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.dashboard-widgets__refresh:focus-visible {
+  border-color: var(--heraBlueColor);
+  color: var(--heraBlueColor);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .dashboard-widgets__refresh:not(:disabled):hover {
+    border-color: var(--heraBlueColor);
+    color: var(--heraBlueColor);
+    background: var(--appElevatedSurfaceColor);
+  }
+}
+
+.dashboard-widgets__grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  align-items: start;
+  gap: 15px;
+}
+
+/* The overview widget carries seven figures; it spans the whole row. */
+.dashboard-widget--wide {
+  grid-column: 1 / -1;
+}
+
+.dashboard-widget__metrics {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 15px;
+}
+
+/* The tiles already carry the Tagus 25px card rhythm; inside a grid it doubles. */
+.dashboard-widget ::ng-deep .app-stat-card {
+  margin-bottom: 0;
+}
+
+.dashboard-widget__generated,
+.dashboard-widget__unavailable {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 15px;
+  font-size: 12px;
+}
+
+.dashboard-widget__unavailable {
+  margin-top: 0;
+  font-size: 13px;
+}
+
+.dashboard-widget__link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 12px;
+  font-size: 13px;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.dashboard-widget__link:focus-visible {
+  text-decoration: underline;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .dashboard-widget__link:hover {
+    text-decoration: underline;
+  }
+}
+
 .dashboard-quick-links__grid {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -224,6 +342,7 @@
 }
 
 :host-context(body.dark-theme) .dashboard-hero__secondary,
+:host-context(body.dark-theme) .dashboard-widgets__refresh,
 :host-context(body.dark-theme) .dashboard-quick-link {
   color: var(--whiteColor);
   background-color: var(--appMutedSurfaceColor);
@@ -240,6 +359,10 @@
   .dashboard-quick-links__grid {
     grid-template-columns: repeat(5, minmax(0, 1fr));
   }
+
+  .dashboard-widget__metrics {
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+  }
 }
 
 @media (max-width: 1199px) {
@@ -252,6 +375,14 @@
   }
 
   .dashboard-quick-links__grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .dashboard-widgets__grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .dashboard-widget__metrics {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
@@ -277,6 +408,21 @@
   .dashboard-quick-links__grid {
     grid-template-columns: 1fr;
   }
+
+  .dashboard-widgets__grid,
+  .dashboard-widget__metrics {
+    grid-template-columns: 1fr;
+  }
+
+  .dashboard-widgets__controls,
+  .dashboard-widgets__period,
+  .dashboard-widgets__refresh {
+    width: 100%;
+  }
+
+  .dashboard-widgets__refresh {
+    justify-content: center;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -301,6 +447,7 @@
 }
 
 :host-context(body.rtl-enabled) .dashboard-quick-link__arrow,
+:host-context(body.rtl-enabled) .dashboard-widget__link-arrow,
 :host-context(body.rtl-enabled) .dashboard-hero__actions .ri-arrow-right-s-line {
   transform: scaleX(-1);
 }

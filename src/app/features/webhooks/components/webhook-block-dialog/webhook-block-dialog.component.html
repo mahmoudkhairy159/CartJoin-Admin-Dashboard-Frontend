@@ -1,0 +1,78 @@
+<div class="create-dialog-box app-dialog webhook-block-dialog">
+  <div mat-dialog-title class="title d-flex align-items-center justify-content-space-between">
+    <h4 class="mb-0">{{ 'webhooks.block.title' | translate }}</h4>
+    <button
+      type="button"
+      class="close-btn bg-transparent p-0 border-none"
+      [attr.aria-label]="'dialog.close' | translate"
+      (click)="close()"
+    >
+      <i class="ri-close-fill" aria-hidden="true"></i>
+    </button>
+  </div>
+
+  <form [formGroup]="form" (ngSubmit)="submit()">
+    <div mat-dialog-content>
+      <p class="gray-color mb-12">
+        {{ 'webhooks.block.description' | translate: { tenant: data.tenantName } }}
+      </p>
+
+      <p class="webhook-block-dialog__target mb-20">
+        <bdi dir="ltr">{{ data.url }}</bdi>
+      </p>
+
+      @if (formError(); as summary) {
+        <div class="app-dialog__error mb-12" role="alert" data-testid="webhook-block-error">
+          {{ summary | translate }}
+        </div>
+      }
+
+      <!-- Blocking is not the same state as the automatic failure disablement,
+           and a later unblock will not clear that one. Say so before the write,
+           not after. -->
+      <p class="webhook-block-dialog__hint mb-20" data-testid="webhook-block-hint">
+        <i class="ri-information-line" aria-hidden="true"></i>
+        <span>{{ 'webhooks.block.hint' | translate }}</span>
+      </p>
+
+      <div class="tagus-form-group without-icon">
+        <label class="d-block mb-12 fw-semibold gray-color" for="webhook-block-reason">
+          {{ 'webhooks.block.fields.reason' | translate }}
+        </label>
+        <mat-form-field appearance="fill">
+          <mat-label>{{ 'webhooks.block.fields.reason' | translate }}</mat-label>
+          <textarea
+            matInput
+            id="webhook-block-reason"
+            rows="3"
+            maxlength="500"
+            formControlName="reason"
+            data-testid="webhook-block-reason"
+            [placeholder]="'webhooks.block.fields.reasonPlaceholder' | translate"
+          ></textarea>
+          @if (controlError('reason'); as error) {
+            <mat-error>{{ error | translate }}</mat-error>
+          }
+        </mat-form-field>
+        <p class="webhook-block-dialog__help mb-0">
+          {{ 'webhooks.block.fields.reasonHelp' | translate }}
+        </p>
+      </div>
+    </div>
+
+    <mat-dialog-actions align="end">
+      <button mat-flat-button class="gray" type="button" (click)="close()">
+        {{ 'actions.cancel' | translate }}
+      </button>
+      <button
+        mat-flat-button
+        class="tagus webhook-block-dialog__submit"
+        type="submit"
+        data-testid="webhook-block-submit"
+        [disabled]="busy()"
+      >
+        {{ 'webhooks.block.submit' | translate }}
+      </button>
+    </mat-dialog-actions>
+  </form>
+</div>

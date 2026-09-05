@@ -1,0 +1,122 @@
+<app-detail-page
+  [status]="status()"
+  [loadingLabel]="'notifications.edit.loading' | translate"
+  [notFoundTitle]="'notifications.detail.notFound.title' | translate"
+  [notFoundDescription]="'notifications.detail.notFound.description' | translate"
+  [notFoundActionLabel]="'notifications.actions.backToList' | translate"
+  [errorTitle]="'notifications.detail.error.title' | translate"
+  [errorMessage]="errorMessage() | translate"
+  [retryLabel]="'actions.retry' | translate"
+  (retry)="retry()"
+  (notFoundAction)="backToList()"
+>
+  <form class="notification-edit" [formGroup]="form" (ngSubmit)="submit()" novalidate>
+    <app-entity-card [title]="'notifications.edit.title' | translate">
+      <p class="notification-edit__subject">
+        <bdi dir="auto">{{ recordTitle() }}</bdi>
+      </p>
+
+      <div class="notification-edit__grid">
+        <mat-form-field appearance="fill" class="notification-edit__field">
+          <mat-label>{{ 'notifications.columns.type' | translate }}</mat-label>
+          <mat-select formControlName="type">
+            <mat-option [value]="null">{{ 'filters.all' | translate }}</mat-option>
+            @for (value of types; track value) {
+              <mat-option [value]="value">{{ typeLabel(value) }}</mat-option>
+            }
+          </mat-select>
+        </mat-form-field>
+
+        <mat-form-field appearance="fill" class="notification-edit__field">
+          <mat-label>{{ 'notifications.columns.channel' | translate }}</mat-label>
+          <mat-select formControlName="channel" required>
+            @for (value of channels; track value) {
+              <mat-option [value]="value">{{ channelLabel(value) }}</mat-option>
+            }
+          </mat-select>
+          @if (controlError('channel'); as error) {
+            <mat-error>{{ error | translate }}</mat-error>
+          }
+        </mat-form-field>
+
+        <mat-form-field appearance="fill" class="notification-edit__field">
+          <mat-label>{{ 'notifications.columns.status' | translate }}</mat-label>
+          <mat-select formControlName="status" required>
+            @for (value of statuses; track value) {
+              <mat-option [value]="value">{{ statusLabel(value) }}</mat-option>
+            }
+          </mat-select>
+          @if (controlError('status'); as error) {
+            <mat-error>{{ error | translate }}</mat-error>
+          }
+        </mat-form-field>
+      </div>
+
+      @if (leavesInAppList()) {
+        <!--
+          The platform list is pinned to `channel = database`, so saving another
+          channel makes this record unreachable from it. Said plainly before the
+          save, not discovered afterwards.
+        -->
+        <p class="notification-edit__warning" role="status" data-testid="notification-channel-warning">
+          <i class="ri-alert-line" aria-hidden="true"></i>
+          {{ 'notifications.edit.channelWarning' | translate }}
+        </p>
+      }
+
+      <p class="notification-edit__hint">{{ 'notifications.edit.topicNote' | translate }}</p>
+
+      <div formGroupName="translations" class="notification-edit__locales">
+        @for (locale of locales; track locale) {
+          <div [formGroupName]="locale" class="notification-edit__locale">
+            <h4 class="notification-edit__locale-title">
+              {{ 'notifications.broadcast.locale.' + locale | translate }}
+            </h4>
+
+            <mat-form-field appearance="fill" class="notification-edit__field">
+              <mat-label>{{ 'notifications.columns.title' | translate }}</mat-label>
+              <input matInput formControlName="title" dir="auto" maxlength="255" />
+            </mat-form-field>
+
+            <mat-form-field appearance="fill" class="notification-edit__field">
+              <mat-label>{{ 'notifications.columns.message' | translate }}</mat-label>
+              <textarea matInput formControlName="message" dir="auto" rows="3"></textarea>
+            </mat-form-field>
+          </div>
+        }
+      </div>
+
+      <mat-form-field appearance="fill" class="notification-edit__field notification-edit__field--wide">
+        <mat-label>{{ 'notifications.broadcast.data' | translate }}</mat-label>
+        <textarea matInput formControlName="data" dir="ltr" rows="3"></textarea>
+        <mat-hint>{{ 'notifications.broadcast.dataHint' | translate }}</mat-hint>
+        @if (dataError(); as error) {
+          <mat-error>{{ error | translate }}</mat-error>
+        }
+      </mat-form-field>
+    </app-entity-card>
+
+    @if (formError(); as error) {
+      <p class="notification-edit__error" role="alert" data-testid="notification-edit-error">
+        <i class="ri-error-warning-line" aria-hidden="true"></i>
+        {{ error | translate }}
+      </p>
+    }
+
+    <div class="notification-edit__actions">
+      <app-action-button variant="secondary" [disabled]="busy()" (clicked)="cancel()">
+        {{ 'actions.cancel' | translate }}
+      </app-action-button>
+
+      <button
+        type="submit"
+        mat-flat-button
+        color="primary"
+        [disabled]="busy()"
+        data-testid="notification-edit-submit"
+      >
+        {{ 'actions.save' | translate }}
+      </button>
+    </div>
+  </form>
+</app-detail-page>

@@ -48,6 +48,13 @@ import { TENANT_PERMISSIONS } from '@features/tenants/tenants.permissions';
 import { USERS_PERMISSIONS } from '@features/users/users.permissions';
 import { VENDOR_ADMIN_PERMISSIONS } from '@features/vendor-admins/vendor-admins.permissions';
 import { VENDOR_PERMISSIONS } from '@features/vendors/vendors.permissions';
+import { AUDIT_LOG_PERMISSIONS } from '@features/audit-logs/audit-logs.permissions';
+import { SEARCH_QUERY_LOG_PERMISSIONS } from '@features/search-query-log/search-query-log.permissions';
+import { WEBHOOK_PERMISSIONS } from '@features/webhooks/webhooks.permissions';
+import { NOTIFICATION_PERMISSIONS } from '@features/notifications/notifications.permissions';
+import { REPORT_PERMISSIONS } from '@features/reports/reports.permissions';
+import { JOB_CENTER_PERMISSIONS } from '@features/jobs/jobs.permissions';
+import { SUPPORT_TICKET_PERMISSIONS } from '@features/support-tickets/support-tickets.permissions';
 
 const MAIN_SECTION = 'nav.sections.main';
 
@@ -349,6 +356,65 @@ export const NAV_ITEMS: readonly NavItem[] = [
     ],
   },
   {
+    // Reports (plan §3, analytics). A hub over ten fixed report types behind a
+    // single `reports.show` key — a leaf rather than a group, because the type
+    // is a route parameter, not ten independently granted screens.
+    label: 'nav.reports',
+    icon: 'ri-bar-chart-box-line',
+    route: '/reports',
+    permission: REPORT_PERMISSIONS.show,
+    section: MAIN_SECTION,
+  },
+  {
+    // Ops. Read-only oversight surfaces plus the two operator tools. No
+    // permission on the group itself: each child carries its own key and the
+    // sidebar hides a group whose children are all hidden — the `geo`
+    // arrangement, for the same reason (these are independent ACL groups).
+    label: 'nav.operations',
+    icon: 'ri-terminal-box-line',
+    section: MAIN_SECTION,
+    children: [
+      {
+        label: 'nav.notifications',
+        icon: 'ri-notification-3-line',
+        route: '/notifications',
+        permission: NOTIFICATION_PERMISSIONS.show,
+      },
+      {
+        label: 'nav.webhooks',
+        icon: 'ri-webhook-line',
+        route: '/webhooks',
+        permission: WEBHOOK_PERMISSIONS.show,
+      },
+      {
+        label: 'nav.webhookDeliveries',
+        icon: 'ri-send-plane-line',
+        route: '/webhooks/deliveries',
+        permission: WEBHOOK_PERMISSIONS.show,
+      },
+      {
+        label: 'nav.auditLogs',
+        icon: 'ri-history-line',
+        route: '/audit-logs',
+        permission: AUDIT_LOG_PERMISSIONS.show,
+      },
+      {
+        label: 'nav.searchQueryLog',
+        icon: 'ri-search-eye-line',
+        route: '/search-query-log',
+        permission: SEARCH_QUERY_LOG_PERMISSIONS.show,
+      },
+      {
+        // Any one of the seven export grants that can produce a row is enough;
+        // there is no `jobs.*` ACL group to gate on.
+        label: 'nav.jobCenter',
+        icon: 'ri-loader-4-line',
+        route: '/jobs',
+        permission: JOB_CENTER_PERMISSIONS,
+      },
+    ],
+  },
+  {
     label: 'nav.platform',
     icon: 'ri-apps-2-line',
     section: MAIN_SECTION,
@@ -383,6 +449,12 @@ export const NAV_ITEMS: readonly NavItem[] = [
         icon: 'ri-question-answer-line',
         route: '/faqs',
         permission: FAQ_PERMISSIONS.show,
+      },
+      {
+        label: 'nav.supportTickets',
+        icon: 'ri-customer-service-2-line',
+        route: '/support-tickets',
+        permission: SUPPORT_TICKET_PERMISSIONS.show,
       },
     ],
   },

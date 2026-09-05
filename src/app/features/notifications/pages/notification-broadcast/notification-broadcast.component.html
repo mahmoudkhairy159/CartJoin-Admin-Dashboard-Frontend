@@ -1,0 +1,235 @@
+<form class="notification-broadcast" [formGroup]="form" (ngSubmit)="submit()" novalidate>
+  <app-entity-card [title]="'notifications.broadcast.audienceTitle' | translate">
+    <!--
+      Stated up front: there is no scheduling and no attachments on this
+      endpoint, and a queued send cannot be recalled.
+    -->
+    <p class="notification-broadcast__note" data-testid="notification-broadcast-note">
+      <i class="ri-information-line" aria-hidden="true"></i>
+      {{ 'notifications.broadcast.immediateNote' | translate }}
+    </p>
+
+    <div class="notification-broadcast__grid">
+      <mat-form-field appearance="fill" class="notification-broadcast__field">
+        <mat-label>{{ 'notifications.broadcast.userType' | translate }}</mat-label>
+        <mat-select formControlName="user_type" required>
+          @for (value of userTypes; track value) {
+            <mat-option [value]="value">{{ userTypeLabel(value) }}</mat-option>
+          }
+        </mat-select>
+        @if (controlError('user_type'); as error) {
+          <mat-error>{{ error | translate }}</mat-error>
+        }
+      </mat-form-field>
+
+      <div class="notification-broadcast__field">
+        <span class="notification-broadcast__label" id="broadcast-audience-label">
+          {{ 'notifications.broadcast.audience' | translate }}
+        </span>
+        <mat-radio-group
+          formControlName="audience"
+          aria-labelledby="broadcast-audience-label"
+          class="notification-broadcast__radios"
+        >
+          <mat-radio-button value="all" data-testid="broadcast-audience-all">
+            {{ 'notifications.broadcast.audienceAll' | translate }}
+          </mat-radio-button>
+          <mat-radio-button value="specific" data-testid="broadcast-audience-specific">
+            {{ 'notifications.broadcast.audienceSpecific' | translate }}
+          </mat-radio-button>
+        </mat-radio-group>
+      </div>
+    </div>
+
+    @if (isSpecific()) {
+      <div class="notification-broadcast__recipients" data-testid="broadcast-recipients">
+        @if (recipients().length > 0) {
+          <ul class="notification-broadcast__chips">
+            @for (recipient of recipients(); track recipient.id) {
+              <li class="notification-broadcast__chip">
+                <bdi dir="auto">{{ recipient.name }}</bdi>
+                <button
+                  type="button"
+                  class="notification-broadcast__chip-remove"
+                  [attr.aria-label]="
+                    'notifications.broadcast.removeRecipient' | translate: { name: recipient.name }
+                  "
+                  (click)="removeRecipient(recipient.id)"
+                >
+                  <i class="ri-close-line" aria-hidden="true"></i>
+                </button>
+              </li>
+            }
+          </ul>
+        }
+
+        @if (hasRecipientPicker()) {
+          <app-entity-select
+            [label]="'notifications.broadcast.addRecipient' | translate"
+            [source]="recipientSource"
+            [formControl]="recipientPick"
+            [reloadToken]="selectedUserType()"
+            (selectedOptionChange)="addPickedRecipient($event)"
+          />
+        } @else {
+          <!--
+            `Modules/VendorAdmin/routes/admin-api.php` publishes no
+            `/list-dropdown`, so vendor-admin recipients are entered by id.
+            A searchable picker here would be backed by nothing.
+          -->
+          <div class="notification-broadcast__manual">
+            <mat-form-field appearance="fill" class="notification-broadcast__field">
+              <mat-label>{{ 'notifications.broadcast.recipientId' | translate }}</mat-label>
+              <input
+                matInput
+                type="number"
+                min="1"
+                step="1"
+                dir="ltr"
+                [formControl]="manualRecipientId"
+                data-testid="broadcast-manual-recipient"
+              />
+              <mat-hint>{{ 'notifications.broadcast.recipientIdHint' | translate }}</mat-hint>
+            </mat-form-field>
+            <button type="button" mat-stroked-button (click)="addManualRecipient()">
+              {{ 'notifications.broadcast.addRecipient' | translate }}
+            </button>
+          </div>
+        }
+      </div>
+    }
+  </app-entity-card>
+
+  <app-entity-card [title]="'notifications.broadcast.contentTitle' | translate">
+    <div class="notification-broadcast__grid">
+      <mat-form-field appearance="fill" class="notification-broadcast__field">
+        <mat-label>{{ 'notifications.columns.title' | translate }}</mat-label>
+        <input matInput formControlName="title" dir="auto" maxlength="255" />
+        @if (controlError('title'); as error) {
+          <mat-error>{{ error | translate }}</mat-error>
+        }
+      </mat-form-field>
+
+      <mat-form-field appearance="fill" class="notification-broadcast__field">
+        <mat-label>{{ 'notifications.broadcast.type' | translate }}</mat-label>
+        <mat-select formControlName="type">
+          <mat-option [value]="null">{{ 'filters.all' | translate }}</mat-option>
+          @for (value of types; track value) {
+            <mat-option [value]="value">{{ typeLabel(value) }}</mat-option>
+          }
+        </mat-select>
+      </mat-form-field>
+
+      <mat-form-field
+        appearance="fill"
+        class="notification-broadcast__field notification-broadcast__field--wide"
+      >
+        <mat-label>{{ 'notifications.columns.message' | translate }}</mat-label>
+        <textarea matInput formControlName="message" dir="auto" rows="4"></textarea>
+        @if (controlError('message'); as error) {
+          <mat-error>{{ error | translate }}</mat-error>
+        }
+      </mat-form-field>
+    </div>
+
+    <fieldset class="notification-broadcast__fieldset">
+      <legend class="notification-broadcast__label">
+        {{ 'notifications.broadcast.channels' | translate }}
+      </legend>
+      <div class="notification-broadcast__checkboxes">
+        @for (channel of channels; track channel) {
+          <mat-checkbox
+            [checked]="isChannelSelected(channel)"
+            (change)="toggleChannel(channel, $event.checked)"
+            [attr.data-testid]="'broadcast-channel-' + channel"
+          >
+            {{ channelLabel(channel) }}
+          </mat-checkbox>
+        }
+      </div>
+      <p class="notification-broadcast__hint">
+        {{ 'notifications.broadcast.channelsHint' | translate }}
+      </p>
+    </fieldset>
+
+    <div class="notification-broadcast__translations">
+      <mat-checkbox formControlName="translated" data-testid="broadcast-translated">
+        {{ 'notifications.broadcast.addTranslations' | translate }}
+      </mat-checkbox>
+
+      @if (form.controls.translated.value) {
+        <div formGroupName="translations" class="notification-broadcast__locales">
+          @for (locale of locales; track locale) {
+            <div [formGroupName]="locale" class="notification-broadcast__locale">
+              <h4 class="notification-broadcast__locale-title">
+                {{ 'notifications.broadcast.locale.' + locale | translate }}
+              </h4>
+
+              <mat-form-field appearance="fill" class="notification-broadcast__field">
+                <mat-label>{{ 'notifications.columns.title' | translate }}</mat-label>
+                <input matInput formControlName="title" dir="auto" maxlength="255" />
+              </mat-form-field>
+
+              <mat-form-field appearance="fill" class="notification-broadcast__field">
+                <mat-label>{{ 'notifications.columns.message' | translate }}</mat-label>
+                <textarea matInput formControlName="message" dir="auto" rows="3"></textarea>
+              </mat-form-field>
+
+              @if (translationError(locale); as error) {
+                <p class="notification-broadcast__error" role="alert">{{ error | translate }}</p>
+              }
+            </div>
+          }
+        </div>
+      }
+    </div>
+
+    <mat-form-field
+      appearance="fill"
+      class="notification-broadcast__field notification-broadcast__field--wide"
+    >
+      <mat-label>{{ 'notifications.broadcast.data' | translate }}</mat-label>
+      <textarea matInput formControlName="data" dir="ltr" rows="3"></textarea>
+      <mat-hint>{{ 'notifications.broadcast.dataHint' | translate }}</mat-hint>
+      @if (dataError(); as error) {
+        <mat-error>{{ error | translate }}</mat-error>
+      }
+    </mat-form-field>
+  </app-entity-card>
+
+  @if (audienceError(); as message) {
+    <!--
+      A 404 from this endpoint means "nobody matched", not "page not found",
+      so it renders here beside the button instead of replacing the composer.
+    -->
+    <p class="notification-broadcast__error" role="alert" data-testid="broadcast-audience-error">
+      <i class="ri-user-search-line" aria-hidden="true"></i>
+      <bdi dir="auto">{{ message }}</bdi>
+    </p>
+  }
+
+  @if (formError(); as error) {
+    <p class="notification-broadcast__error" role="alert" data-testid="broadcast-form-error">
+      <i class="ri-error-warning-line" aria-hidden="true"></i>
+      {{ error | translate }}
+    </p>
+  }
+
+  <div class="notification-broadcast__actions">
+    <app-action-button variant="secondary" [disabled]="busy()" (clicked)="cancel()">
+      {{ 'actions.cancel' | translate }}
+    </app-action-button>
+
+    <button
+      type="submit"
+      mat-flat-button
+      color="primary"
+      class="notification-broadcast__submit"
+      [disabled]="busy()"
+      data-testid="broadcast-submit"
+    >
+      <i class="ri-send-plane-line" aria-hidden="true"></i>
+      {{ 'notifications.broadcast.submit' | translate }}
+    </button>
+  </div>
+</form>

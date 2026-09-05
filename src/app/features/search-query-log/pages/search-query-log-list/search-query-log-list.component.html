@@ -1,0 +1,178 @@
+<app-entity-card
+  [title]="'searchQueryLog.list.title' | translate"
+  [count]="page()?.pagination.total ?? null"
+>
+  <div entityCardActions class="d-flex align-items-center search-log__toolbar">
+    <!--
+      The operational core of this screen, so it sits on the toolbar as a
+      one-click toggle rather than inside the filters popover. The backend
+      param is `zeroResultsOnly` (read via `$request->boolean(...)`), not an
+      `isActive`-style flag.
+    -->
+    @if (!zeroResultsIsFixed()) {
+      <button
+        type="button"
+        class="search-log__preset"
+        data-testid="search-log-zero-results"
+        [class.is-active]="zeroResultsActive()"
+        [attr.aria-pressed]="zeroResultsActive()"
+        [matTooltip]="'searchQueryLog.presets.zeroResultsHint' | translate"
+        (click)="toggleZeroResults()"
+      >
+        <i class="ri-search-eye-line" aria-hidden="true"></i>
+        <span>{{ 'searchQueryLog.presets.zeroResults' | translate }}</span>
+      </button>
+    }
+
+    <!--
+      `searchable` is off: the feature's declared filter set is tenant /
+      zero-results / date range, so the list params never carry `search` and a
+      box here would be a dead control (SEARCH-OPEN-1).
+    -->
+    <app-filter-bar
+      class="search-log__filters"
+      [searchLabel]="'searchQueryLog.filters.searchPlaceholder' | translate"
+      [clearLabel]="'filters.clearAll' | translate"
+      [filters]="filterDefinitions()"
+      [initialQuery]="filterQuery()"
+      (queryChange)="applyFilters($event)"
+    />
+
+    @if (isAllTenants()) {
+      <span class="search-log__all-tenants badge text-bg-light" data-testid="search-log-all-tenants">
+        <i class="ri-global-line" aria-hidden="true"></i>
+        {{ 'searchQueryLog.list.allTenants' | translate }}
+      </span>
+    }
+  </div>
+
+  @if (status() === 'loading' && !page()) {
+    <app-loading-block [label]="'searchQueryLog.list.loading' | translate" />
+  } @else if (status() === 'error' && !page()) {
+    <app-error-state
+      [title]="'searchQueryLog.list.error.title' | translate"
+      [message]="errorMessage() | translate"
+      [retryLabel]="'actions.retry' | translate"
+      (retry)="retry()"
+    />
+  } @else if (page(); as logPage) {
+    <div
+      class="search-log__body"
+      [class.is-refreshing]="status() === 'loading'"
+      [attr.aria-busy]="status() === 'loading' ? 'true' : null"
+    >
+      @if (logPage.items.length > 0) {
+        <!--
+          Page-scoped summary. The Search module exposes no aggregate endpoint,
+          so this counts the rows on screen and nothing else — the heading and
+          the note under it both say so, because a "top queries" panel that
+          looked platform-wide would be a lie about the data.
+        -->
+        @if (topQueries().length > 0) {
+          <section class="search-log__summary" data-testid="search-log-top-queries">
+            <header class="search-log__summary-header">
+              <h6 class="mb-0">
+                {{ 'searchQueryLog.topQueries.title' | translate: { limit: topQueryLimit } }}
+              </h6>
+              <p class="search-log__summary-note mb-0">
+                {{
+                  'searchQueryLog.topQueries.scopeNote'
+                    | translate: { rows: topQueriesRowCount(), total: logPage.pagination.total }
+                }}
+              </p>
+            </header>
+            <ul class="search-log__summary-list">
+              @for (entry of topQueries(); track entry.query) {
+                <li class="search-log__summary-item">
+                  <bdi dir="auto" class="search-log__summary-query">{{ entry.query }}</bdi>
+                  <span class="search-log__summary-count">
+                    {{
+                      'searchQueryLog.topQueries.occurrences'
+                        | translate: { count: entry.occurrences }
+                    }}
+                  </span>
+                  @if (entry.zeroResults > 0) {
+                    <span class="search-log__summary-zero">
+                      {{
+                        'searchQueryLog.topQueries.zeroResults'
+                          | translate: { count: entry.zeroResults }
+                      }}
+                    </span>
+                  }
+                </li>
+              }
+            </ul>
+          </section>
+        }
+
+        <!--
+          `sortableColumns` is intentionally never bound: `getQueryLog()`
+          paginates a fixed `latest()` builder, so every header stays a
+          disabled mat-sort-header and no sort state reaches the URL.
+        -->
+        <app-data-table
+          [columns]="columns()"
+          [data]="logPage"
+          [compact]="true"
+          [tableLabel]="'searchQueryLog.list.title' | translate"
+          [pageSizeOptions]="pageSizeOptions"
+          (pageChange)="applyPage($event)"
+        >
+          <!--
+            Untrusted shopper input: plain interpolation (Angular escapes it),
+            never `innerHTML`, and `<bdi dir="auto">` so an Arabic query keeps
+            its own direction inside an English table and vice versa.
+          -->
+          <ng-template appDataTableCell="query" let-row>
+            <bdi dir="auto" class="search-log__query">{{ row.query }}</bdi>
+          </ng-template>
+
+          <ng-template appDataTableCell="result_count" let-row>
+            <bdi
+              dir="ltr"
+              class="search-log__count"
+              [class.is-zero]="row.result_count === 0"
+              >{{ row.result_count }}</bdi
+            >
+          </ng-template>
+
+          <!-- Free-form `filters_json`: tolerant key/value chips, any shape. -->
+          <ng-template appDataTableCell="filters" let-row>
+            @if (filterChips(row); as chips) {
+              @if (chips.length > 0) {
+                <span class="search-log__chips">
+                  @for (chip of chips; track chip.key) {
+                    <span class="search-log__chip">
+                      <span class="search-log__chip-key">{{ chip.label }}</span>
+                      <bdi dir="auto">{{ chip.value }}</bdi>
+                    </span>
+                  }
+                </span>
+              } @else {
+                <bdi dir="ltr">{{ emptyValue() }}</bdi>
+              }
+            }
+          </ng-template>
+
+          <ng-template appDataTableCell="tenant_name" let-row>
+            <bdi dir="auto">{{ tenantName(row) }}</bdi>
+          </ng-template>
+        </app-data-table>
+      } @else if (isFiltered()) {
+        <app-empty-state
+          icon="ri-filter-off-line"
+          [title]="'searchQueryLog.list.filteredEmpty.title' | translate"
+          [description]="'searchQueryLog.list.filteredEmpty.description' | translate"
+          [actionLabel]="'searchQueryLog.list.filteredEmpty.action' | translate"
+          (action)="clearFilters()"
+        />
+      } @else {
+        <app-empty-state
+          icon="ri-search-line"
+          [title]="'searchQueryLog.list.empty.title' | translate"
+          [description]="'searchQueryLog.list.empty.description' | translate"
+        />
+      }
+    </div>
+  }
+</app-entity-card>

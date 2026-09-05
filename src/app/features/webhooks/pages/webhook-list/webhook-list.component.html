@@ -1,0 +1,168 @@
+<app-entity-card
+  [title]="'webhooks.list.title' | translate"
+  [count]="page()?.pagination.total ?? null"
+>
+  <div entityCardActions class="d-flex align-items-center webhook-list__toolbar">
+    <app-filter-bar
+      class="webhook-list__filters"
+      [searchLabel]="'webhooks.list.searchPlaceholder' | translate"
+      [searchHint]="'webhooks.list.searchHint'"
+      [clearLabel]="'filters.clearAll' | translate"
+      [filters]="filterDefinitions()"
+      [initialQuery]="filterQuery()"
+      (queryChange)="applyFilters($event)"
+    />
+
+    @if (isAllTenants()) {
+      <span class="webhook-list__all-tenants badge text-bg-light" data-testid="webhooks-all-tenants">
+        <i class="ri-global-line" aria-hidden="true"></i>
+        {{ 'webhooks.list.allTenants' | translate }}
+      </span>
+    }
+
+    <a
+      class="webhook-list__deliveries-link"
+      data-testid="webhooks-deliveries-link"
+      [routerLink]="deliveriesLink()"
+    >
+      <i class="ri-send-plane-line" aria-hidden="true"></i>
+      {{ 'webhooks.list.viewDeliveries' | translate }}
+    </a>
+  </div>
+
+  @if (status() === 'loading' && !page()) {
+    <app-loading-block [label]="'webhooks.list.loading' | translate" />
+  } @else if (status() === 'error' && !page()) {
+    <app-error-state
+      [title]="'webhooks.list.error.title' | translate"
+      [message]="errorMessage() | translate"
+      [retryLabel]="'actions.retry' | translate"
+      (retry)="retry()"
+    />
+  } @else if (page(); as webhookPage) {
+    <div
+      class="webhook-list__body"
+      [class.is-refreshing]="status() === 'loading'"
+      [attr.aria-busy]="status() === 'loading' ? 'true' : null"
+    >
+      @if (webhookPage.items.length > 0) {
+        <app-data-table
+          [columns]="columns()"
+          [data]="webhookPage"
+          [compact]="true"
+          [tableLabel]="'webhooks.list.title' | translate"
+          [pageSizeOptions]="pageSizeOptions"
+          (pageChange)="applyPage($event)"
+        >
+          <ng-template appDataTableCell="tenant_name" let-row>
+            <bdi dir="auto">{{ tenantName(row) }}</bdi>
+          </ng-template>
+
+          <!-- A subscriber URL reads left-to-right in every locale. -->
+          <ng-template appDataTableCell="url" let-row>
+            <bdi dir="ltr" class="webhook-list__url" [attr.title]="row.url">{{ row.url }}</bdi>
+          </ng-template>
+
+          <!--
+            `events` is a free string array — there is no events enum class, so
+            unknown values must render as-is rather than resolve through a map.
+          -->
+          <ng-template appDataTableCell="events" let-row>
+            @if (row.events.length > 0) {
+              <span class="webhook-list__events">
+                @for (event of row.events; track event) {
+                  <span class="badge webhook-list__event"><bdi dir="ltr">{{ event }}</bdi></span>
+                }
+              </span>
+            } @else {
+              <bdi dir="ltr">{{ 'webhooks.emptyValue' | translate }}</bdi>
+            }
+          </ng-template>
+
+          <!--
+            Two independent "not delivering" states, deliberately never merged:
+            `is_blocked` is the platform kill-switch, `disabled_at` is the
+            automatic failure back-stop, and an unblock clears only the first.
+          -->
+          <ng-template appDataTableCell="state" let-row>
+            <span class="webhook-list__states" data-testid="webhook-state">
+              @for (state of states(row); track state) {
+                <app-status-chip
+                  [value]="state"
+                  [labelMap]="stateLabels()"
+                  [variant]="stateVariant(state)"
+                />
+              }
+            </span>
+            @if (row.block_reason) {
+              <p class="webhook-list__reason mb-0" dir="auto" data-testid="webhook-block-reason">
+                {{ row.block_reason }}
+              </p>
+            }
+          </ng-template>
+
+          <ng-template appDataTableCell="actions" let-row>
+            <span class="webhook-list__actions d-inline-flex align-items-center">
+              <a
+                mat-icon-button
+                class="webhook-list__deliveries-action"
+                [routerLink]="deliveriesLink()"
+                [queryParams]="deliveriesQueryParams(row)"
+                [matTooltip]="'webhooks.list.viewWebhookDeliveries' | translate"
+                [attr.aria-label]="
+                  'webhooks.list.viewWebhookDeliveries' | translate: { id: row.id }
+                "
+              >
+                <i class="ri-send-plane-line" aria-hidden="true"></i>
+              </a>
+
+              @if (!row.is_blocked) {
+                <ng-container *appHasPermission="permissions.block">
+                  <button
+                    mat-icon-button
+                    type="button"
+                    class="webhook-list__block-action"
+                    data-testid="webhook-block-action"
+                    [matTooltip]="'webhooks.block.action' | translate"
+                    [attr.aria-label]="'webhooks.block.actionFor' | translate: { id: row.id }"
+                    (click)="block(row)"
+                  >
+                    <i class="ri-forbid-2-line" aria-hidden="true"></i>
+                  </button>
+                </ng-container>
+              } @else {
+                <ng-container *appHasPermission="permissions.unblock">
+                  <button
+                    mat-icon-button
+                    type="button"
+                    class="webhook-list__unblock-action"
+                    data-testid="webhook-unblock-action"
+                    [matTooltip]="'webhooks.unblock.action' | translate"
+                    [attr.aria-label]="'webhooks.unblock.actionFor' | translate: { id: row.id }"
+                    (click)="unblock(row)"
+                  >
+                    <i class="ri-shield-check-line" aria-hidden="true"></i>
+                  </button>
+                </ng-container>
+              }
+            </span>
+          </ng-template>
+        </app-data-table>
+      } @else if (isFiltered()) {
+        <app-empty-state
+          icon="ri-filter-off-line"
+          [title]="'webhooks.list.filteredEmpty.title' | translate"
+          [description]="'webhooks.list.filteredEmpty.description' | translate"
+          [actionLabel]="'webhooks.list.filteredEmpty.action' | translate"
+          (action)="clearFilters()"
+        />
+      } @else {
+        <app-empty-state
+          icon="ri-webhook-line"
+          [title]="'webhooks.list.empty.title' | translate"
+          [description]="'webhooks.list.empty.description' | translate"
+        />
+      }
+    </div>
+  }
+</app-entity-card>

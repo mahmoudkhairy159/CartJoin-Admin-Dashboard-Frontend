@@ -1,0 +1,284 @@
+<app-entity-card [title]="title()">
+  <div entityCardActions class="report-view__toolbar">
+    <!--
+      Period control. Three values and no more: `ReportController::period()`
+      aborts 422 on anything outside `daily|weekly|monthly`, so this is a
+      segmented control rather than a select with an "other" affordance.
+    -->
+    <div
+      class="report-view__segmented"
+      role="group"
+      [attr.aria-label]="'reports.filters.period' | translate"
+      data-testid="report-period-control"
+    >
+      @for (option of periods; track option) {
+        <button
+          type="button"
+          class="report-view__segment"
+          [class.report-view__segment--active]="period() === option"
+          [attr.aria-pressed]="period() === option"
+          [attr.data-testid]="'report-period-' + option"
+          (click)="selectPeriod(option)"
+        >
+          {{ 'reports.periods.' + option | translate }}
+        </button>
+      }
+    </div>
+
+    <app-date-field
+      class="report-view__date"
+      [formControl]="fromControl"
+      [label]="'reports.filters.from' | translate"
+    />
+    <app-date-field
+      class="report-view__date"
+      [formControl]="toControl"
+      [label]="'reports.filters.to' | translate"
+    />
+
+    @if (reportType()) {
+      <span *appHasPermission="exportPermission" class="report-view__export">
+        @if (exportState(); as job) {
+          @switch (job.phase) {
+            @case ('starting') {
+              <span class="report-view__job" role="status" aria-live="polite" data-testid="report-export-status">
+                {{ 'reports.export.phase.starting' | translate }}
+              </span>
+            }
+            @case ('polling') {
+              <!-- Accessible progress: a live region, not a spinner alone. -->
+              <span class="report-view__job" role="status" aria-live="polite" data-testid="report-export-status">
+                {{ 'reports.export.phase.polling' | translate }}
+                — {{ 'reports.export.status.' + (job.status ?? 'queued') | translate }}
+              </span>
+            }
+            @case ('ready') {
+              <app-action-button
+                variant="primary"
+                icon="ri-download-2-line"
+                testId="report-export-download"
+                [disabled]="downloading()"
+                (clicked)="downloadExport()"
+              >
+                {{ 'reports.export.actions.downloadJson' | translate }}
+              </app-action-button>
+            }
+            @case ('expired') {
+              <!--
+                Expiry is a 404 on the status route, so there is no live file to
+                link to. Re-run is the only honest recovery.
+              -->
+              <span class="report-view__job report-view__job--alert" role="alert" data-testid="report-export-status">
+                {{ (job.message ?? 'reports.export.gone') | translate }}
+              </span>
+              <app-action-button
+                variant="secondary"
+                icon="ri-refresh-line"
+                testId="report-export-rerun"
+                (clicked)="startExport()"
+              >
+                {{ 'reports.export.actions.reRun' | translate }}
+              </app-action-button>
+            }
+            @case ('failed') {
+              <span class="report-view__job report-view__job--alert" role="alert" data-testid="report-export-status">
+                {{ (job.message ?? 'reports.export.failed') | translate }}
+              </span>
+              <app-action-button
+                variant="secondary"
+                icon="ri-refresh-line"
+                testId="report-export-rerun"
+                (clicked)="startExport()"
+              >
+                {{ 'reports.export.actions.reRun' | translate }}
+              </app-action-button>
+            }
+            @case ('timeout') {
+              <span class="report-view__job" role="status" aria-live="polite" data-testid="report-export-status">
+                {{ 'reports.export.phase.timeout' | translate }}
+              </span>
+              <app-action-button
+                variant="secondary"
+                icon="ri-refresh-line"
+                testId="report-export-recheck"
+                (clicked)="recheckExport()"
+              >
+                {{ 'reports.export.actions.recheck' | translate }}
+              </app-action-button>
+            }
+          }
+        } @else {
+          <app-action-button
+            variant="secondary"
+            icon="ri-download-2-line"
+            testId="report-export-start"
+            (clicked)="startExport()"
+          >
+            {{ 'reports.export.actions.export' | translate }}
+          </app-action-button>
+        }
+      </span>
+    }
+  </div>
+
+  @switch (status()) {
+    @case ('unknownType') {
+      <!--
+        Checked client-side against the ten-type union. The backend would answer
+        200 `available:false` here, indistinguishable from a real report with no
+        snapshot — so this state exists only because the union is validated
+        first.
+      -->
+      <app-not-found-state
+        icon="ri-file-search-line"
+        data-testid="report-unknown-type"
+        [title]="'reports.unknownType.title' | translate"
+        [description]="'reports.unknownType.description' | translate"
+      />
+    }
+    @case ('invalidRange') {
+      <app-error-state
+        data-testid="report-invalid-range"
+        [title]="'reports.invalidRange.title' | translate"
+        [message]="'reports.invalidRange.description' | translate"
+        [retryLabel]="'reports.actions.clearRange' | translate"
+        (retry)="clearRange()"
+      />
+    }
+    @case ('loading') {
+      <app-loading-block [label]="'reports.loading' | translate" [repeat]="4" />
+    }
+    @case ('error') {
+      <app-error-state
+        data-testid="report-error"
+        [title]="'reports.error.title' | translate"
+        [message]="errorMessage() | translate"
+        [retryLabel]="'actions.retry' | translate"
+        (retry)="retry()"
+      />
+    }
+    @case ('unavailable') {
+      <!--
+        HTTP 200 with `available:false`. Snapshots come from a nightly job, so
+        "not generated yet" is a normal state, not a failure and not a 404.
+      -->
+      <app-empty-state
+        icon="ri-time-line"
+        data-testid="report-unavailable"
+        [title]="'reports.unavailable.title' | translate"
+        [description]="'reports.unavailable.reason.' + unavailableReason() | translate"
+      />
+    }
+    @case ('ready') {
+      @if (periodStart() || periodEnd()) {
+        <p class="report-view__period" data-testid="report-period-label">
+          <i class="ri-calendar-line" aria-hidden="true"></i>
+          <bdi dir="ltr">{{ periodStart() }} → {{ periodEnd() }}</bdi>
+        </p>
+      }
+
+      @if (isEmptyAggregate()) {
+        <app-empty-state
+          icon="ri-inbox-line"
+          data-testid="report-empty"
+          [title]="'reports.empty.title' | translate"
+          [description]="'reports.empty.description' | translate"
+        />
+      }
+
+      @if (metrics().length > 0) {
+        <div class="row report-view__kpis" data-testid="report-metrics">
+          @for (metric of metrics(); track metric.key) {
+            <div class="col-lg-3 col-sm-6">
+              <!--
+                Money is a bcmath 2dp string and is printed exactly as received:
+                no pipe, no parseFloat, no locale grouping.
+              -->
+              <app-stat-card
+                [label]="metricLabel(metric.key)"
+                [value]="metric.value"
+                [attr.data-testid]="'report-metric-' + metric.key"
+                [tone]="metric.money ? 'success' : 'neutral'"
+                [icon]="metric.money ? 'ri-money-dollar-circle-line' : 'ri-bar-chart-2-line'"
+              />
+            </div>
+          }
+        </div>
+      }
+
+      @for (breakdown of breakdowns(); track breakdown.key) {
+        <app-entity-card [title]="breakdownLabel(breakdown.key)" [count]="breakdown.total">
+          <ul
+            class="report-view__buckets"
+            [attr.data-testid]="'report-breakdown-' + breakdown.key"
+          >
+            <!--
+              Buckets are lowercased enum NAMES generated at query time, so a new
+              or retired case simply appears as an unmapped key. Rendered
+              humanized rather than dropped.
+            -->
+            @for (bucket of breakdown.entries; track bucket.key) {
+              <li class="report-view__bucket">
+                <span class="report-view__bucket-label">
+                  <bdi dir="auto">{{ bucketLabel(bucket.key) }}</bdi>
+                </span>
+                <span class="report-view__bucket-count">
+                  <bdi dir="ltr">{{ bucket.count }}</bdi>
+                </span>
+              </li>
+            }
+          </ul>
+        </app-entity-card>
+      }
+
+      @if (topProducts().length > 0) {
+        <app-entity-card
+          [title]="'reports.topProducts.title' | translate"
+          [count]="topProducts().length"
+        >
+          <!-- At most ten rows straight from the aggregate: no pager, no sort. -->
+          <div class="tagus-mat-table report-view__table-wrap">
+            <table
+              class="report-view__table"
+              data-testid="report-top-products"
+              [attr.aria-label]="'reports.topProducts.title' | translate"
+            >
+              <thead>
+                <tr>
+                  <th scope="col">{{ 'reports.topProducts.columns.product' | translate }}</th>
+                  <th scope="col" class="report-view__cell--end">
+                    {{ 'reports.topProducts.columns.quantity' | translate }}
+                  </th>
+                  <th scope="col" class="report-view__cell--end">
+                    {{ 'reports.topProducts.columns.revenue' | translate }}
+                  </th>
+                  <th scope="col" class="report-view__cell--end">
+                    {{ 'reports.topProducts.columns.refunded' | translate }}
+                  </th>
+                </tr>
+              </thead>
+              <tbody>
+                @for (row of topProducts(); track row.product_id ?? row.name) {
+                  <tr>
+                    <td>
+                      @if (row.product_id !== null) {
+                        <app-entity-link type="product" [id]="+row.product_id">
+                          <bdi dir="auto">{{ row.name ?? '#' + row.product_id }}</bdi>
+                        </app-entity-link>
+                      } @else {
+                        <bdi dir="auto">{{ row.name ?? '—' }}</bdi>
+                      }
+                    </td>
+                    <td class="report-view__cell--end"><bdi dir="ltr">{{ row.quantity }}</bdi></td>
+                    <td class="report-view__cell--end"><bdi dir="ltr">{{ row.revenue }}</bdi></td>
+                    <td class="report-view__cell--end"><bdi dir="ltr">{{ row.refunded }}</bdi></td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+        </app-entity-card>
+      }
+    }
+  }
+</app-entity-card>

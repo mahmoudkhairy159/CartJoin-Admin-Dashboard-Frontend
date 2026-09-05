@@ -1,0 +1,193 @@
+@if (statCards().length > 0) {
+  <section
+    class="notification-list__stats"
+    [attr.aria-label]="'notifications.stats.title' | translate"
+    data-testid="notification-statistics"
+  >
+    @for (card of statCards(); track card.key) {
+      <app-stat-card
+        [label]="card.label | translate"
+        [value]="card.value.toString()"
+        [tone]="card.tone"
+      />
+    }
+  </section>
+}
+
+<app-entity-card
+  [title]="'notifications.list.title' | translate"
+  [count]="page()?.pagination.total ?? null"
+>
+  <div entityCardActions class="d-flex align-items-center notification-list__toolbar">
+    <app-filter-bar
+      class="notification-list__filters"
+      [searchLabel]="'notifications.filters.search' | translate"
+      [clearLabel]="'filters.clearAll' | translate"
+      [filters]="filterDefinitions()"
+      [initialQuery]="filterQuery()"
+      (queryChange)="applyFilters($event)"
+    />
+
+    <a
+      class="notification-list__inbox-link"
+      routerLink="/notifications/inbox"
+      data-testid="notification-inbox-link"
+    >
+      <i class="ri-inbox-line" aria-hidden="true"></i>
+      {{ 'notifications.inbox.title' | translate }}
+    </a>
+
+    <ng-container *appHasPermission="permissions.send">
+      <app-action-button
+        variant="primary"
+        icon="ri-send-plane-line"
+        testId="notification-broadcast-cta"
+        [routerLink]="['/notifications/broadcast']"
+      >
+        {{ 'notifications.actions.broadcast' | translate }}
+      </app-action-button>
+    </ng-container>
+  </div>
+
+  <!--
+    Stated, not implied: the controller pins the list to `channel = 'database'`,
+    so no filter can ever surface an email/SMS/FCM delivery row here.
+  -->
+  <p class="notification-list__channel-note" data-testid="notification-channel-note">
+    <i class="ri-information-line" aria-hidden="true"></i>
+    {{ 'notifications.list.channelNote' | translate }}
+  </p>
+
+  @if (resendError(); as message) {
+    <!--
+      The raw 422 sentence from `reSendNotification`, rendered verbatim. It has
+      no translation key and no field map, so it is never parsed or reworded.
+    -->
+    <p class="notification-list__resend-error" role="alert" data-testid="notification-resend-error">
+      <i class="ri-error-warning-line" aria-hidden="true"></i>
+      <bdi dir="auto">{{ message }}</bdi>
+    </p>
+  }
+
+  @if (status() === 'loading' && !page()) {
+    <app-loading-block [label]="'notifications.list.loading' | translate" />
+  } @else if (status() === 'error' && !page()) {
+    <app-error-state
+      [title]="'notifications.list.error.title' | translate"
+      [message]="errorMessage() | translate"
+      [retryLabel]="'actions.retry' | translate"
+      (retry)="retry()"
+    />
+  } @else if (page(); as notificationPage) {
+    <div
+      class="notification-list__body"
+      [class.is-refreshing]="status() === 'loading'"
+      [attr.aria-busy]="status() === 'loading' ? 'true' : null"
+    >
+      @if (notificationPage.items.length > 0) {
+        <app-data-table
+          [columns]="columns()"
+          [data]="notificationPage"
+          [compact]="true"
+          [tableLabel]="'notifications.list.title' | translate"
+          [pageSizeOptions]="pageSizeOptions"
+          (pageChange)="applyPage($event)"
+        >
+          <ng-template appDataTableCell="title" let-row>
+            <span class="notification-list__title">
+              @if (!isRead(row)) {
+                <span
+                  class="notification-list__unread-dot"
+                  [attr.aria-label]="'notifications.readState.unread' | translate"
+                ></span>
+              }
+              <bdi dir="auto">{{ row.title || ('notifications.emptyValue' | translate) }}</bdi>
+            </span>
+          </ng-template>
+
+          <ng-template appDataTableCell="status" let-row>
+            <app-status-chip
+              [value]="row.status"
+              [labelMap]="statusLabels()"
+              [variant]="statusVariant(row.status)"
+            />
+          </ng-template>
+
+          <ng-template appDataTableCell="actions" let-row>
+            <span class="notification-list__actions d-inline-flex align-items-center">
+              <a
+                mat-icon-button
+                class="notification-list__row-action"
+                [routerLink]="detailLink(row)"
+                [attr.aria-label]="'notifications.list.viewNotification' | translate: { id: row.id }"
+              >
+                <i class="ri-eye-line" aria-hidden="true"></i>
+              </a>
+
+              <button
+                type="button"
+                mat-icon-button
+                class="notification-list__row-action"
+                [matMenuTriggerFor]="rowMenu"
+                [disabled]="busyRowId() !== null"
+                [attr.aria-label]="'notifications.list.rowActions' | translate: { id: row.id }"
+              >
+                <i class="ri-more-2-fill" aria-hidden="true"></i>
+              </button>
+
+              <mat-menu #rowMenu="matMenu" xPosition="before">
+                <ng-container *appHasPermission="permissions.update">
+                  <button type="button" mat-menu-item [routerLink]="editLink(row)">
+                    <i class="ri-edit-line" aria-hidden="true"></i>
+                    {{ 'notifications.actions.edit' | translate }}
+                  </button>
+                  @if (!isRead(row)) {
+                    <button type="button" mat-menu-item (click)="markAsRead(row)">
+                      <i class="ri-check-double-line" aria-hidden="true"></i>
+                      {{ 'notifications.actions.markAsRead' | translate }}
+                    </button>
+                  }
+                </ng-container>
+
+                @if (canResend(row.status)) {
+                  <ng-container *appHasPermission="permissions.resend">
+                    <button type="button" mat-menu-item (click)="resend(row)">
+                      <i class="ri-refresh-line" aria-hidden="true"></i>
+                      {{ 'notifications.actions.resend' | translate }}
+                    </button>
+                  </ng-container>
+                }
+
+                <ng-container *appHasPermission="permissions.destroy">
+                  <button
+                    type="button"
+                    mat-menu-item
+                    class="notification-list__danger-item"
+                    (click)="confirmDelete(row)"
+                  >
+                    <i class="ri-delete-bin-line" aria-hidden="true"></i>
+                    {{ 'notifications.actions.delete' | translate }}
+                  </button>
+                </ng-container>
+              </mat-menu>
+            </span>
+          </ng-template>
+        </app-data-table>
+      } @else if (isFiltered()) {
+        <app-empty-state
+          icon="ri-filter-off-line"
+          [title]="'notifications.list.filteredEmpty.title' | translate"
+          [description]="'notifications.list.filteredEmpty.description' | translate"
+          [actionLabel]="'notifications.list.filteredEmpty.action' | translate"
+          (action)="clearFilters()"
+        />
+      } @else {
+        <app-empty-state
+          icon="ri-notification-3-line"
+          [title]="'notifications.list.empty.title' | translate"
+          [description]="'notifications.list.empty.description' | translate"
+        />
+      }
+    </div>
+  }
+</app-entity-card>

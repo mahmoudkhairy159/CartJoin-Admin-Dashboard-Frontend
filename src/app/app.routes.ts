@@ -50,6 +50,12 @@ import { USERS_PERMISSIONS } from '@features/users/users.permissions';
 import { VENDOR_ADMIN_PERMISSIONS } from '@features/vendor-admins/vendor-admins.permissions';
 import { VENDOR_ROLE_PERMISSIONS } from '@features/vendor-roles/vendor-roles.permissions';
 import { VENDOR_PERMISSIONS } from '@features/vendors/vendors.permissions';
+import { AUDIT_LOG_PERMISSIONS } from '@features/audit-logs/audit-logs.permissions';
+import { SEARCH_QUERY_LOG_PERMISSIONS } from '@features/search-query-log/search-query-log.permissions';
+import { WEBHOOK_PERMISSIONS } from '@features/webhooks/webhooks.permissions';
+import { REPORT_PERMISSIONS } from '@features/reports/reports.permissions';
+import { JOB_CENTER_PERMISSIONS } from '@features/jobs/jobs.permissions';
+import { SUPPORT_TICKET_PERMISSIONS } from '@features/support-tickets/support-tickets.permissions';
 
 export const routes: Routes = [
   {
@@ -656,6 +662,98 @@ export const routes: Routes = [
           permission: USERS_PERMISSIONS.show,
           title: 'users.title',
           breadcrumb: 'users.title',
+        },
+      },
+      {
+        path: 'support-tickets',
+        canMatch: [permissionGuard],
+        loadChildren: () =>
+          import('@features/support-tickets/support-tickets.routes').then(
+            (module) => module.supportTicketsRoutes,
+          ),
+        data: {
+          permission: SUPPORT_TICKET_PERMISSIONS.show,
+          title: 'supportTickets.title',
+          breadcrumb: 'supportTickets.title',
+        },
+      },
+      {
+        // No `permissionGuard` here, unlike every sibling: the `/me/notifications`
+        // inbox child is authenticated-only (it is absent from every `->only([...])`
+        // in the controller constructor), so gating the parent on
+        // `notifications.show` would hide an operator's own messages from them.
+        // The list, detail, edit and broadcast children each carry their own key.
+        path: 'notifications',
+        loadChildren: () =>
+          import('@features/notifications/notifications.routes').then(
+            (module) => module.notificationRoutes,
+          ),
+        data: {
+          title: 'notifications.title',
+          breadcrumb: 'notifications.title',
+        },
+      },
+      {
+        path: 'webhooks',
+        canMatch: [permissionGuard],
+        loadChildren: () =>
+          import('@features/webhooks/webhooks.routes').then((module) => module.webhooksRoutes),
+        data: {
+          permission: WEBHOOK_PERMISSIONS.show,
+          title: 'webhooks.title',
+          breadcrumb: 'webhooks.title',
+        },
+      },
+      {
+        path: 'reports',
+        canMatch: [permissionGuard],
+        loadChildren: () =>
+          import('@features/reports/reports.routes').then((module) => module.reportsRoutes),
+        data: {
+          // `reports.export` gates the export control inside the screen, not entry.
+          permission: REPORT_PERMISSIONS.show,
+          title: 'reports.title',
+          breadcrumb: 'reports.title',
+        },
+      },
+      {
+        // No `jobs.*` ACL group exists — inventing one would invent a key the
+        // server never checks. Entry is the any-of union of the seven export
+        // grants that can actually produce a row, so whoever can queue a job can
+        // watch the queue, and whoever can queue none never lands on a screen
+        // that is permanently empty by construction.
+        path: 'jobs',
+        canMatch: [permissionGuard],
+        loadChildren: () =>
+          import('@features/jobs/jobs.routes').then((module) => module.jobsRoutes),
+        data: {
+          permission: JOB_CENTER_PERMISSIONS,
+          title: 'jobs.title',
+          breadcrumb: 'jobs.title',
+        },
+      },
+      {
+        path: 'audit-logs',
+        canMatch: [permissionGuard],
+        loadChildren: () =>
+          import('@features/audit-logs/audit-logs.routes').then((module) => module.auditLogsRoutes),
+        data: {
+          permission: AUDIT_LOG_PERMISSIONS.show,
+          title: 'auditLogs.title',
+          breadcrumb: 'auditLogs.title',
+        },
+      },
+      {
+        path: 'search-query-log',
+        canMatch: [permissionGuard],
+        loadChildren: () =>
+          import('@features/search-query-log/search-query-log.routes').then(
+            (module) => module.searchQueryLogRoutes,
+          ),
+        data: {
+          permission: SEARCH_QUERY_LOG_PERMISSIONS.show,
+          title: 'searchQueryLog.title',
+          breadcrumb: 'searchQueryLog.title',
         },
       },
       {

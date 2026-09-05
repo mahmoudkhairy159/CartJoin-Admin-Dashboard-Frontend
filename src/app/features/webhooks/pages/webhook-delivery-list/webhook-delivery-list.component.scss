@@ -1,0 +1,173 @@
+// Same Tagus table-screen port as the registrations list; only the two
+// informational strips (no-replay note, active webhook scope) are added, both
+// built from the existing surface/border tokens.
+
+.webhook-delivery-list__toolbar {
+  flex: 1 1 auto;
+  flex-wrap: wrap;
+  gap: 10px;
+  justify-content: flex-end;
+  min-width: 0;
+}
+
+.webhook-delivery-list__filters {
+  flex: 1 1 240px;
+  min-width: 0;
+  margin-inline-end: 0;
+}
+
+.webhook-delivery-list__all-tenants {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  white-space: nowrap;
+}
+
+.webhook-delivery-list__registrations-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
+  color: var(--heraBlueColor);
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.webhook-delivery-list__note,
+.webhook-delivery-list__scope {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  margin: 0 0 15px;
+  padding: 10px 12px;
+  border-radius: 8px;
+  color: var(--paragraphColor);
+  font-size: 13px;
+  line-height: 1.6;
+  background: rgba(117, 127, 239, 0.08);
+
+  i {
+    margin-block-start: 2px;
+    flex: 0 0 auto;
+    color: var(--heraBlueColor);
+  }
+}
+
+.webhook-delivery-list__body {
+  position: relative;
+}
+
+.webhook-delivery-list__body.is-refreshing {
+  opacity: 0.65;
+  pointer-events: none;
+  transition: opacity 0.2s ease;
+}
+
+.webhook-delivery-list__id {
+  font-weight: 600;
+  letter-spacing: 0.02em;
+}
+
+.webhook-delivery-list__event {
+  display: inline-block;
+  max-width: 220px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  vertical-align: bottom;
+}
+
+// Informational, not an error: muted, quiet, no danger tone.
+.webhook-delivery-list__sweep {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-inline-start: 6px;
+  color: var(--paragraphColor);
+  font-size: 12px;
+  white-space: nowrap;
+  cursor: help;
+}
+
+.webhook-delivery-list__actions {
+  gap: 10px;
+  white-space: nowrap;
+}
+
+.webhook-delivery-list__view-action {
+  width: 38px;
+  height: 38px;
+  border-radius: 8px;
+  color: var(--paragraphColor);
+  background-color: #f3f6f9;
+  box-shadow: inset 0 0 0 1px #e5e9f2;
+  transition:
+    color 0.2s ease,
+    background-color 0.2s ease,
+    box-shadow 0.2s ease,
+    transform 0.2s ease;
+
+  i {
+    font-size: 18px;
+    line-height: 1;
+  }
+
+  &:hover,
+  &:focus-visible {
+    color: var(--whiteColor);
+    background-color: var(--heraBlueColor);
+    box-shadow:
+      inset 0 0 0 1px var(--heraBlueColor),
+      0 6px 14px -6px rgba(117, 127, 239, 0.55);
+    transform: translateY(-1px);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--heraBlueColor);
+    outline-offset: 2px;
+  }
+
+  &:active {
+    transform: translateY(0);
+    box-shadow: inset 0 0 0 1px var(--heraBlueColor);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .webhook-delivery-list__body.is-refreshing {
+    transition: none;
+  }
+
+  .webhook-delivery-list__view-action {
+    transition: none;
+    transform: none !important;
+  }
+}
+
+:host-context(body.dark-theme) {
+  .webhook-delivery-list__note,
+  .webhook-delivery-list__scope {
+    background: rgba(117, 127, 239, 0.16);
+  }
+
+  .webhook-delivery-list__view-action {
+    color: #c3c7d1;
+    background-color: #1e2227;
+    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.08);
+  }
+}
+
+@media (max-width: 767px) {
+  .webhook-delivery-list__toolbar {
+    justify-content: stretch;
+  }
+
+  .webhook-delivery-list__filters {
+    width: 100%;
+  }
+
+  .webhook-delivery-list__event {
+    max-width: none;
+    white-space: normal;
+  }
+}

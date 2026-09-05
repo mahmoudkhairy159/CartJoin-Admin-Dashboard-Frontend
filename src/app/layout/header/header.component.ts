@@ -10,6 +10,7 @@ import { I18nService } from '@core/i18n/i18n.service';
 import { NavItem } from '@core/models/nav-item.model';
 import { ThemeService } from '@core/preferences/theme.service';
 import { NAV_ITEMS } from '@layout/navigation/nav.config';
+import { NotificationBellComponent } from '@layout/notification-bell/notification-bell.component';
 import { SidebarCollapseService } from '@layout/sidebar/sidebar-collapse.service';
 import { LanguageSwitcherComponent } from '@shared/components/language-switcher/language-switcher.component';
 import { personInitials } from '@shared/utils/person-initials';
@@ -26,7 +27,14 @@ import { personInitials } from '@shared/utils/person-initials';
   selector: 'app-header',
   changeDetection: ChangeDetectionStrategy.OnPush,
   standalone: true,
-  imports: [MatMenuModule, MatButtonModule, RouterLink, TranslatePipe, LanguageSwitcherComponent],
+  imports: [
+    MatMenuModule,
+    MatButtonModule,
+    RouterLink,
+    TranslatePipe,
+    LanguageSwitcherComponent,
+    NotificationBellComponent,
+  ],
   template: `
     <header
       class="header-area bg-white border-bottom-radius box-shadow"
@@ -108,27 +116,11 @@ import { personInitials } from '@shared/utils/person-initials';
           </li>
 
           <li>
-            <button
-              type="button"
-              mat-icon-button
-              class="btn p-0 border-none rounded-circle position-relative"
-              [matMenuTriggerFor]="notificationMenu"
-              [attr.aria-label]="'nav.notifications' | translate"
-            >
-              <i class="ri-notification-3-line" aria-hidden="true"></i>
-            </button>
-            <mat-menu class="menu-dropdown" #notificationMenu="matMenu" xPosition="before">
-              <div class="menu-header d-flex align-items-center justify-content-space-between">
-                <h5 class="m-0">{{ 'nav.notifications' | translate }}</h5>
-              </div>
-              <ul class="menu-body">
-                <li class="position-relative">
-                  <div class="title">
-                    <h6>{{ 'nav.noNotifications' | translate }}</h6>
-                  </div>
-                </li>
-              </ul>
-            </mat-menu>
+            <!--
+              Was a hardcoded empty Tagus demo dropdown; now the real
+              /me/notifications bell, fed by the polling NotificationTransport.
+            -->
+            <app-notification-bell />
           </li>
 
           <li>

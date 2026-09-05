@@ -63,3 +63,129 @@ A **flat aggregate object** — no date bucketing, no row list, no pagination (e
    (except `top_products`).
 4. `documentation/modules/reports.md` agrees on all three routes, the ten types, the
    `not_yet_available` semantics, the `exports` queue and 24h availability — no drift.
+
+---
+
+## Implementation (shipped)
+
+### Files
+
+| Path | Role |
+|---|---|
+| `src/app/features/reports/reports.types.ts` | Ten-type union + `isReportType`, three-value period union, range validation, tolerant `parseReportResponse`, money/breakdown field sets, `toReportSections` |
+| `src/app/features/reports/reports.permissions.ts` | `reports.show` / `reports.export`, both generated keys |
+| `src/app/features/reports/reports.routes.ts` | `/reports` (hub) and `/reports/:type` |
+| `src/app/features/reports/services/reports-api.service.ts` | The three routes; **not** a `CrudApiService` |
+| `src/app/features/reports/services/report-export.adapter.ts` | The **third** export state machine, separate from `ExportJobService` |
+| `src/app/features/reports/pages/report-index/*` | Tagus card grid over the ten types |
+| `src/app/features/reports/pages/report-view/*` | KPI/snapshot screen + export controls |
+
+### Routes consumed
+
+`GET /reports/{type}` (`reports.show`), `POST /reports/{type}/export` (`reports.export`),
+`GET /reports/exports/{jobId}` (auth only). No `?tenantId=`, no `X-Tenant-ID`, no pagination.
+
+### Decisions
+
+- **The union is checked before the request.** An unknown type answers **200**
+  `available:false` — byte-identical to a real report whose nightly snapshot has not been
+  written. Only a client-side check can separate "no such report" (not-found state) from
+  "not generated yet" (empty state). Nothing is requested for an unknown type.
+- **`available:false` is never an error.** It renders `app-empty-state`, not
+  `app-error-state`, and never a 404 page.
+- **Flat aggregates → `app-stat-card` tiles.** `toReportSections` splits the payload into
+  scalar metrics, breakdown maps and `top_products`. **Unknown keys are kept**, labelled by
+  humanizing the key when `reports.fields.*` has no copy — a new SQL column appears rather
+  than vanishing.
+- **Breakdown buckets are opaque strings.** `by_status`/`by_provider`/`by_destination` are
+  keyed by lowercased enum *names* (and by a bare integer when an enum lost a case), so no
+  generated label map applies. Unmapped buckets are humanized, never dropped.
+- **Money is printed verbatim.** No pipe, no `parseFloat`, no grouping. Pinned by a spec that
+  asserts `1200.50` renders and `1,200.5` does not.
+- **The period control is a three-value segmented control**, because
+  `ReportController::period()` `abort(422)`s on anything else.
+- **The range is atomic and ordered**, mirroring the controller's
+  `abort_unless(... $start <= $end, 422)`; a half-filled or inverted range is a form state,
+  not a round trip.
+
+### Export lifecycle — why it is its own adapter
+
+`ReportExportAdapter` deliberately does not reuse `ExportJobService`:
+
+| | §6.5-A (Admins, Users, …) | Reports |
+|---|---|---|
+| statuses | `QUEUED PROCESSING COMPLETED FAILED EXPIRED` | `queued processing ready failed` |
+| expiry | explicit `EXPIRED` status | a **404** on the status route |
+| download | `GET …/export/{job}/download`, a spreadsheet | `download_url` to a **JSON** file |
+| ownership | permission-gated | auth only; `actor_id` mismatch ⇒ 404 |
+
+`parseExportJobStatus` would throw on the first poll, and the `EXPIRED` branch would never
+fire. The adapter keeps lowercase statuses end to end and maps **any** 404 (expired, unknown,
+another admin's) to `phase: 'expired'` with a re-run action and **no download link**.
+
+`download_url` is root-relative (`/storage/reports/{jobId}.json`) and sits **outside**
+`/api/admin/v1`, so `isApiRequest` does not match it and the auth interceptor does not stamp
+the bearer token. `ReportsApiService.downloadExport` resolves the path against the API origin
+and attaches the credential itself — **only** when the resolved URL is same-origin with the
+API, so a payload naming a foreign host can never receive the token.
+
+### Tagus references
+
+- `tagus/src/app/dashboard/` card compositions → `app-stat-card` KPI grid (already ported).
+- `tagus/src/app/tables/` → the `top_products` and breakdown tables (`tagus-mat-table`).
+- `tagus/src/app/ui-kit/` button-group → the three-value segmented period control.
+- Existing app port: `features/commissions/pages/commission-reports` is the direct precedent
+  for a flat-aggregate finance screen (KPI tiles + plain arrays, no pager).
+
+### Tests
+
+`src/app/features/reports/services/reports-api.service.spec.ts` — 15 tests: three paths and
+verbs; only `period`/`from`/`to` serialized; no `tenantId`; no `X-Tenant-ID`; union checked
+before any request; inverted range rejected client-side; `available:false` surfaces as an
+unavailable state; POST → poll → ready; lowercase statuses parsed and an uppercase one
+**rejected**; 404 propagated for expired/re-run; authenticated JSON download; credential
+withheld from a foreign origin; poll carries `SKIP_GLOBAL_LOADING`.
+
+`src/app/features/reports/pages/report-view/report-view.component.spec.ts` — 6 tests: exactly
+three period buttons; money verbatim; `top_products` table; unknown `by_status` buckets kept;
+`available:false` renders the empty state not the error state; unknown type renders not-found
+with **zero** requests.
+
+Run output:
+
+```
+ng test --filter "ReportsApiService"   Test Files 1 passed | Tests 15 passed
+ng test --filter "ReportViewComponent" Test Files 1 passed | Tests  6 passed
+```
+
+### Visual verification
+
+**Not performed.** No dev server was started (the project forbids it unless asked), so the
+light/dark, LTR/RTL and mobile/desktop rendering of these two screens has **not** been
+observed. What was done instead: every colour, radius and spacing value comes from existing
+theme tokens; all directional properties are logical (`margin-inline-start`,
+`border-inline-start`, `text-align: start`); the chevron is mirrored under `[dir='rtl']`;
+numeric cells are `<bdi dir="ltr">` and text is `dir="auto"`; hover transitions are colour-only
+and disabled under `prefers-reduced-motion`; focus rings are explicit on the segmented control
+and the hub tiles.
+
+### Backend limitations and open questions
+
+- **Which report types return `not_yet_available` cannot be known statically.** Availability
+  is per `(tenant, type, granularity, period_start, period_end)` row in
+  `commerce_report_snapshots`, written by a nightly 01:00 job. All ten types have a generator,
+  so none is permanently unavailable — any of them can be unavailable for a given period. The
+  UI therefore never hard-codes an "unsupported report" list.
+- **No report list endpoint.** The ten types are transcribed from
+  `ReportsServiceProvider::register()`; there is nothing to generate from and nothing to fetch.
+- **`period` does not change the aggregate.** `DatabaseReportGenerator` uses only
+  `periodStart`/`periodEnd`; `granularity` is part of the snapshot *key*, not the query. So
+  switching period changes **which snapshot row is looked up**, not how the figures are
+  bucketed. Open question: whether the nightly job writes weekly/monthly rows at all, or only
+  `daily` — if only `daily`, the weekly and monthly segments will always report
+  `not_yet_available`. Not answerable from `GenerateReportsSnapshotsJob` alone at the level
+  read here.
+- **`download_url` host.** `Storage::disk('local')->url()` depends on deployment config; the
+  frontend resolves a relative path against the API origin and passes an absolute one through
+  untouched. If a deployment serves it from a CDN on another origin, the bearer token will
+  (correctly) be withheld and the download will need a signed URL instead.

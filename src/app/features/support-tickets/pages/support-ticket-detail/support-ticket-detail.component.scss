@@ -1,0 +1,85 @@
+.support-ticket-detail__content {
+  display: grid;
+  gap: 25px;
+  grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+  align-items: start;
+}
+
+.support-ticket-detail__facts {
+  margin-bottom: 0;
+}
+
+/* A long report should not be squeezed into a half-width definition cell. */
+.entity-detail__fact--wide {
+  grid-column: 1 / -1;
+}
+
+.support-ticket-detail__description {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  line-height: 1.7;
+}
+
+.support-ticket-detail__attachment {
+  margin-block-start: 20px;
+  padding-block-start: 18px;
+  border-block-start: 1px solid rgba(0, 0, 0, 0.08);
+}
+
+.support-ticket-detail__attachment-title {
+  margin-bottom: 12px;
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.support-ticket-detail__attachment-link {
+  display: inline-block;
+  border-radius: 10px;
+  overflow: hidden;
+  line-height: 0;
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.08);
+  transition: box-shadow 0.2s ease;
+
+  &:hover,
+  &:focus-visible {
+    box-shadow: 0 0 0 2px var(--heraBlueColor);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--heraBlueColor);
+    outline-offset: 2px;
+  }
+}
+
+.support-ticket-detail__attachment-image {
+  display: block;
+  max-width: 100%;
+  max-height: 260px;
+  object-fit: contain;
+}
+
+.support-ticket-detail__attachment-empty {
+  font-size: 14px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .support-ticket-detail__attachment-link {
+    transition: none;
+  }
+}
+
+:host-context(body.dark-theme) {
+  .support-ticket-detail__attachment {
+    border-block-start-color: rgba(255, 255, 255, 0.08);
+  }
+
+  .support-ticket-detail__attachment-link {
+    box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.12);
+  }
+}
+
+@media (max-width: 991px) {
+  .support-ticket-detail__content {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
