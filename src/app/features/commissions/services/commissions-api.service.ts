@@ -1,6 +1,6 @@
 import { HttpContext } from '@angular/common/http';
 import { Injectable } from '@angular/core';
-import { Observable, throwError } from 'rxjs';
+import { Observable, map, throwError } from 'rxjs';
 
 import { ApiClient } from '@core/api/api-client.service';
 import { CrudApiService } from '@core/api/crud-api.service';
@@ -23,6 +23,7 @@ import {
   commissionListParams,
   commissionReportsParams,
 } from './commission-query.util';
+import { adjustmentIdempotencyKey } from '../pages/commission-adjustment-form/commission-adjustment-payload';
 
 /** `POST /commission-adjustments` is issued from a form, so it carries a context. */
 export interface CommissionWriteOptions {
@@ -95,6 +96,46 @@ export class CommissionsApiService extends CrudApiService<Commission, number, Co
     options: CommissionWriteOptions = {},
   ): Observable<CommissionAdjustment | undefined> {
     return this.api.post<CommissionAdjustment>(ADJUSTMENTS_PATH, payload, options);
+  }
+
+  /**
+   * Answers "did that submission actually land?" after an **ambiguous** failure
+   * — a network drop, a timeout, or a 5xx — where the write may or may not have
+   * committed (Constraint 11: the endpoint has no idempotency, so a blind retry
+   * risks a second real money movement).
+   *
+   * There is no server-side lookup by metadata: `CommissionAdjustmentFilter`
+   * searches `reason` and the tenant's name/code, not the JSON blob. So this
+   * narrows server-side on the scope the operator just used — tenant, vendor,
+   * type, and the exact amount as a degenerate `amountRange` — then matches the
+   * client-generated key over that page. Ordering is a fixed `created_at DESC`,
+   * so the row we are looking for is at the front if it exists.
+   *
+   * **This scans one page only** (`per_page` rows). A submission that has been
+   * pushed past the first page by concurrent writes reports `undefined`, which
+   * the caller must present as "could not determine", never as "it did not
+   * happen". `backend-patches/finance-write-safety.patch` removes the need for
+   * any of this.
+   */
+  findAdjustmentByIdempotencyKey(
+    key: string,
+    scope: Pick<CommissionAdjustmentListQuery, 'tenantId' | 'vendorId' | 'type'> & {
+      amount?: string;
+    },
+    perPage = 50,
+  ): Observable<CommissionAdjustment | undefined> {
+    return this.listAdjustments({
+      tenantId: scope.tenantId,
+      vendorId: scope.vendorId,
+      type: scope.type,
+      ...(scope.amount ? { amountRange: [scope.amount, scope.amount] as const } : {}),
+      page: 1,
+      per_page: perPage,
+    }).pipe(
+      map((page) =>
+        page?.items.find((row) => adjustmentIdempotencyKey(row.metadata) === key),
+      ),
+    );
   }
 
   /**

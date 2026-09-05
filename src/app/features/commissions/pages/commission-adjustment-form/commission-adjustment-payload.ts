@@ -70,8 +70,36 @@ function parseMetadata(raw: string): Record<string, unknown> | undefined {
  * - `tenant_id` **is** sent: it is a legitimate body field on the platform-admin
  *   surface (CLAUDE.md hard rule 1). `X-Tenant-ID` is not, and never is.
  */
+/**
+ * The metadata key carrying the client-generated submission id.
+ *
+ * `POST /commission-adjustments` is **not idempotent** (Constraint 11): the only
+ * uniqueness guard is `unique(refund_id, order_item_id)`, and a manual admin
+ * adjustment has `refund_id = null`, which MySQL treats as always-distinct. Two
+ * submits are two real money movements.
+ *
+ * The frontend cannot make the write idempotent — only the server can. What it
+ * *can* do is make the outcome **knowable**: `metadata` is free-form, accepted on
+ * write, and echoed back on every ledger row, so stamping each submission with a
+ * uuid turns "did my money move?" from unanswerable into a lookup. See
+ * `CommissionsApiService.findAdjustmentByIdempotencyKey()`.
+ *
+ * `backend-patches/finance-write-safety.patch` proposes the real fix — a
+ * `firstOrCreate` on this same key — so the field is already the one the server
+ * would consume.
+ */
+export const IDEMPOTENCY_METADATA_KEY = 'idempotency_key';
+
+export function newIdempotencyKey(): string {
+  // `randomUUID` needs a secure context; every browser this dashboard supports
+  // serves over https, but a http://localhost dev origin is also secure. The
+  // fallback keeps a non-secure origin from breaking the form outright.
+  return globalThis.crypto?.randomUUID?.() ?? `${Date.now()}-${Math.random().toString(36).slice(2)}`;
+}
+
 export function toCommissionAdjustmentPayload(
   value: CommissionAdjustmentFormValue,
+  idempotencyKey?: string,
 ): CommissionAdjustmentCreatePayload {
   const payload: CommissionAdjustmentCreatePayload = {
     tenant_id: value.tenant_id as number,
@@ -93,9 +121,23 @@ export function toCommissionAdjustmentPayload(
   }
 
   const metadata = parseMetadata(value.metadata);
-  if (metadata) {
-    payload.metadata = metadata;
+  if (metadata || idempotencyKey) {
+    // The operator's own annotation first, then the key — a hand-typed
+    // `idempotency_key` must not be able to shadow the one the retry lookup
+    // depends on.
+    payload.metadata = {
+      ...(metadata ?? {}),
+      ...(idempotencyKey ? { [IDEMPOTENCY_METADATA_KEY]: idempotencyKey } : {}),
+    };
   }
 
   return payload;
+}
+
+/** Reads the submission id back off a ledger row's free-form `metadata`. */
+export function adjustmentIdempotencyKey(
+  metadata: Record<string, unknown> | null | undefined,
+): string | undefined {
+  const value = metadata?.[IDEMPOTENCY_METADATA_KEY];
+  return typeof value === 'string' && value.length > 0 ? value : undefined;
 }

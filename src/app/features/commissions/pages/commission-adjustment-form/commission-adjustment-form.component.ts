@@ -119,8 +119,14 @@ export class CommissionAdjustmentFormComponent implements CanLeaveWithUnsavedCha
   readonly confirming = signal(false);
   readonly formError = this.submitState.formError;
 
-  /** Disabled for the entire interaction, dialog included (Constraint 11). */
-  readonly submitDisabled = computed(() => this.busy() || this.confirming());
+  /**
+   * Disabled for the entire interaction, dialog included (Constraint 11) — and
+   * while the previous submit's outcome is unknown, because resubmitting then
+   * is how an operator accidentally moves the money twice.
+   */
+  readonly submitDisabled = computed(
+    () => this.busy() || this.confirming() || this.outcomeUnknown(),
+  );
 
   readonly tenantSource = (query: { search?: string; per_page: number }) =>
     this.tenantsApi.listDropdown(query.search);
@@ -292,6 +298,82 @@ export class CommissionAdjustmentFormComponent implements CanLeaveWithUnsavedCha
       });
   }
 
+  /**
+   * Whether the last submit's outcome is unknown — the request failed in a way
+   * that cannot distinguish "never arrived" from "committed, reply lost".
+   * Submitting again is blocked while this is set.
+   */
+  readonly outcomeUnknown = signal(false);
+  /** `undefined` until checked; then the row that landed, or `null` for "not found". */
+  readonly recoveredRow = signal<CommissionAdjustment | null | undefined>(undefined);
+  readonly checkingOutcome = signal(false);
+  readonly outcomeCheckFailed = signal(false);
+
+  /**
+   * Stable for the lifetime of one logical submission, so a retry of the *same*
+   * adjustment carries the *same* key and stays identifiable. Rotated only once
+   * a submission is known to have landed.
+   */
+  private idempotencyKey = newIdempotencyKey();
+
+  /**
+   * Looks the submission up by its key. Three outcomes, all distinct in the UI:
+   * found (it landed — navigate to it, never resubmit), not found on the first
+   * page (probably did not land — resubmitting is now the operator's informed
+   * choice), or the check itself failed (still unknown).
+   */
+  checkOutcome(): void {
+    if (this.checkingOutcome()) {
+      return;
+    }
+
+    const value = this.form.getRawValue() as CommissionAdjustmentFormValue;
+    this.checkingOutcome.set(true);
+    this.outcomeCheckFailed.set(false);
+
+    this.api
+      .findAdjustmentByIdempotencyKey(this.idempotencyKey, {
+        tenantId: value.tenant_id ?? undefined,
+        vendorId: value.vendor_id ?? undefined,
+        type: value.type ?? undefined,
+        amount: value.amount.trim(),
+      })
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: (row) => {
+          this.checkingOutcome.set(false);
+          this.recoveredRow.set(row ?? null);
+          if (row) {
+            // It landed. Leave for the ledger exactly as a success would, so the
+            // form cannot be resubmitted into a duplicate.
+            this.form.markAsPristine();
+            this.outcomeUnknown.set(false);
+            void this.router.navigate(['/commission-adjustments'], {
+              queryParams: { highlight: row.id },
+            });
+          }
+        },
+        error: () => {
+          this.checkingOutcome.set(false);
+          this.outcomeCheckFailed.set(true);
+        },
+      });
+  }
+
+  /**
+   * Explicit "it did not land, submit it again" after a check came back empty.
+   * Deliberately not automatic and not reachable while the outcome is unknown.
+   */
+  retryAfterCheck(): void {
+    if (this.recoveredRow() !== null) {
+      return;
+    }
+
+    this.recoveredRow.set(undefined);
+    this.outcomeUnknown.set(false);
+    this.submit();
+  }
+
   private send(value: CommissionAdjustmentFormValue): void {
     // `beginRequest` flips `busy` without re-validating; the form was validated
     // before the dialog opened and has been untouched since.
@@ -300,7 +382,10 @@ export class CommissionAdjustmentFormComponent implements CanLeaveWithUnsavedCha
     }
 
     this.api
-      .createAdjustment(toCommissionAdjustmentPayload(value), formWriteOptions())
+      .createAdjustment(
+        toCommissionAdjustmentPayload(value, this.idempotencyKey),
+        formWriteOptions(),
+      )
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
         next: (created) => {
@@ -317,6 +402,17 @@ export class CommissionAdjustmentFormComponent implements CanLeaveWithUnsavedCha
           });
         },
         error: (error: ApiError) => {
+          // An ambiguous failure is NOT an ordinary form error: the request may
+          // have committed before the connection died, and this endpoint has no
+          // idempotency, so a blind retry can move the money twice
+          // (Constraint 11). Route it to its own state with a lookup, not to a
+          // message that invites the operator to press submit again.
+          if (isOutcomeUnknown(error)) {
+            this.submitState.finish();
+            this.outcomeUnknown.set(true);
+            return;
+          }
+
           // Field 422s map onto their controls; the **domain** 422 arrives as
           // `errors: { commission: [msg] }` — a literal key, not a form field —
           // so `mapLaravelErrorsToForm` leaves it unmapped and
