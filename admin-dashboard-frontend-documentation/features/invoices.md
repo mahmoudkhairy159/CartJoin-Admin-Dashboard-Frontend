@@ -16,6 +16,20 @@
 > per invoice" assumption, revisit them — see "Order breakdown is now 1..N"
 > below.
 
+> **Update (2026-09-05, checkout orchestration moved to `Modules/Invoice`).**
+> Checkout no longer lives in `Modules/Order`; its unit of work is the umbrella
+> **invoice** — one checkout issues one invoice and creates that invoice's N
+> vendor-split child orders, then initiates payment against the invoice.
+> **No frontend API call changes.** `POST /api/user/v1/checkout` keeps the same
+> URI, route name (`user-api.checkout`), request body, mandatory
+> `Idempotency-Key` header, response shape (`data = {invoice, payment|null}`)
+> and status codes (201/200/422/503). Three things a frontend may care about:
+> the response `message` strings now come from **renamed translation keys**
+> (same English text — see "Checkout response" below), the buyer's invoice
+> **list** endpoint now also carries `orders[]` (see "Buyer-facing" below), and
+> vendor order reads now return only the calling vendor's own line items (see
+> "Vendor-facing note" below).
+
 ## What this feature is
 
 Invoices are **read-only, system-generated documents** from the frontend's
@@ -81,65 +95,6 @@ group, permissions in the controller constructors:
   the gapless-numbering audit (gaps/duplicates per tenant) as a raw array, no
   resource. Optional `?tenant_id=` narrows to one tenant; permission is
   `invoices.export`. A diagnostics page, not a CRUD screen.
-
-### Implemented in this dashboard (2026-09-04)
-
-The admin surface above is **built**. `npm run gen:types` was re-run first, which
-added the three Invoice enums and the two `invoices.*` permission keys.
-
-```
-src/app/features/invoices/
-  invoices.permissions.ts          # show → invoices.show; sequenceIntegrity → invoices.export
-  invoices.routes.ts (+spec)       # invoicesRoutes ('' , ':id') + invoiceSequencesRoutes
-  invoice-display.util.ts          # status/series label maps + chip polarity (feature root)
-  models/invoice-filters.model.ts
-  services/invoices-api.service.ts (+spec)   # CrudApiService<Invoice> + sequenceIntegrity()
-  services/invoice-query.util.ts             # invoiceListParams()
-  pages/invoice-list-view.ts                 # columns + the two filter definitions
-  pages/invoice-list/…                       # doubles as a RELATED_LIST embed
-  pages/invoice-detail/…                     # Overview · Lines · Orders · Snapshots + Payments tab
-  pages/invoice-sequence-integrity/…         # the numbering audit — not a list screen
-```
-
-Decisions worth knowing before you touch it:
-
-- **`invoices.export` does not buy an export.** There is no admin export route
-  at all. The key gates the numbering-integrity report, so the permissions
-  object names it `sequenceIntegrity` — naming it `export` would imply a
-  download this surface cannot perform.
-- **The report is a sibling route, not a child.** `/invoice-sequences` sits
-  next to `/invoices` rather than under it, because nesting would additionally
-  demand `invoices.show` from an admin the backend would have let through on
-  `invoices.export` alone. It also mirrors the backend path.
-- **The list renders no search box.** `InvoiceFilter` implements no `search()`,
-  and the controller forwards the query bag wholesale — an unimplemented key is
-  *silently discarded*, not rejected — so a search input would be a dead
-  control. `FilterBarComponent` gained a `searchable` input (default `true`)
-  for this; Invoices is the only list that opts out.
-- **The all-tenants badge is unconditional** (INV-OPEN-1), carrying
-  `invoices.list.noTenantFilter` as its title so it reads as a known backend
-  limitation rather than an unset filter.
-- **`invoiceableType` has no control.** It is implemented server-side but
-  `InvoiceService::issueForOrders()` writes `null` and the create migration
-  keeps the morph columns "only for a future non-Order invoiceable" — a picker
-  over an empty value domain would be dead too. The key stays declared for the
-  day a second invoiceable lands.
-- **`orders[]` is an embedded section, not a related-list tab.** `OrderFilter`
-  implements no `invoiceId()`, so a server-filtered orders list is impossible;
-  the show response carries the complete set, and CLAUDE.md forbids simulating
-  pagination over it. The only registered related tab is **Payments**, scoped
-  by the verified `PaymentFilter::invoiceId()`.
-- **`pdf_ready` is a badge, never a button** — the admin guard has no `/pdf`
-  route. Tested: no `a[download]`, no anchor or button ancestor.
-- **Snapshots render generically** — flattened one level, nested values as
-  JSON text. The backend never promised a shape, so no field list is hardcoded.
-- **The integrity report's tenant scope lives in the URL** as camelCase
-  `tenantId`, like every other cross-tenant filter, so a narrowed report is
-  shareable and survives reload. The endpoint's snake_case `tenant_id` is
-  applied at the wire edge by `InvoicesApiService.sequenceIntegrity()` and
-  never leaks into the URL.
-- The report is **not** a `ListPageController` screen: `data` is a bare array,
-  so there is no pager and no page-size selector (asserted in its spec).
 
 ### Tenant screens
 
@@ -213,7 +168,15 @@ buyer: **`GET /api/user/v1/orders` and `GET /api/user/v1/orders/{id}` are
 removed.** The buyer's entire purchase history and order-level detail now
 live under `GET /api/user/v1/invoices` and
 `GET /api/user/v1/invoices/{invoice}` (which gained the same nested
-`orders[]` array described above). Order cancellation moved to
+`orders[]` array described above). Since 2026-09-05 the **list** endpoint
+(`GET /api/user/v1/invoices`) carries `orders[]` on every row too — previously
+it was detail-only. Each entry has `id`, `order_number`, `status`,
+`status_label`, `shipping_status`, `subtotal`, `tax_total`, `shipping_total`,
+`grand_total`. Purely additive; nothing was removed. It matters because the
+buyer has no direct Order API surface, so those ids are what every
+order-scoped buyer action keys off (order cancel, returns, shipment tracking)
+— a buyer order list can now be rendered from the invoice list alone, without
+a per-invoice detail fetch. Order cancellation moved to
 `POST /api/user/v1/invoices/{invoice}/orders/{order}/cancel` (body
 `{reason?}`) — there is no other buyer-facing cancel endpoint.
 
@@ -251,6 +214,17 @@ Payments screens) no longer returns a bare invoice. `data` is now:
 - Request body gains an optional **`payment_method`** (`cod` | `bank_transfer`
   | `paymob`; omitted → the tenant's lowest-`sort_order` enabled gateway).
   `Idempotency-Key` header stays mandatory.
+- **Endpoint contract unchanged by the 2026-09-05 module move** — same URI,
+  same route name (`user-api.checkout`), same body, same header, same shapes
+  and status codes. Only the backend owner changed (`Modules/Order` →
+  `Modules/Invoice`); no client migration is required.
+- **Response `message` strings now come from renamed translation keys**
+  (English text identical): `order::app.orders.checkout-success` →
+  `invoice::app.checkout.success`; `order::app.orders.payment-unavailable` →
+  `invoice::app.checkout.payment-unavailable`; and "Idempotency-Key header is
+  required." is now `invoice::app.checkout.idempotency-key-required`. Branch on
+  `statusCode`, never on the message string; if a frontend mirrors backend i18n
+  keys, rename them to the `invoice::app.checkout.*` namespace.
 
 | Status | Meaning |
 |---|---|
@@ -323,6 +297,14 @@ items on a multi-vendor invoice, with `buyer.email`/`buyer.phone` **never**
 present in the payload (only `buyer.name` + shipping-region address fields).
 Do not add a "contact buyer" action from this screen — there is no PII to act
 on by design.
+
+Since 2026-09-05 the vendor **order** reads redact the same way:
+`GET /api/vendor/v1/orders` and `GET /api/vendor/v1/orders/{id}` now return
+**only the requesting vendor's own `items[]`** on a multi-vendor order (they
+could previously leak sibling vendors' lines). A vendor UI must not treat
+`items[]` as the whole order — it is the caller's slice, while the order-level
+money totals (`subtotal`, `grand_total`, …) still describe the entire child
+order, so a summed-items total will not match them.
 
 ## Things this feature explicitly does not support yet
 

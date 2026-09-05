@@ -34,7 +34,7 @@ The `external_account_reference` (the actual bank/wallet identifier) is treated 
 it is encrypted at rest and masked in every list response, full only on a single-record
 `show`. This is a real, verified backend behavior — see Verified Contract Constraints §1.
 
-Plan reference: `admin-dashboard-frontend-documentation/frontend-implementation-plan.md:910` ("CRUD, `/verify`,
+Plan reference: `frontend-documentation/frontend-implementation-plan.md:910` ("CRUD, `/verify`,
 `/unverify` — reference masked in lists, full on show; duplicate `(vendor,tenant)` → 422").
 Source: `Modules/Vendor/App/Http/Controllers/Admin/VendorPayoutAccountController.php`,
 `Modules/Vendor/App/Http/Requests/Admin/VendorPayoutAccount/`,

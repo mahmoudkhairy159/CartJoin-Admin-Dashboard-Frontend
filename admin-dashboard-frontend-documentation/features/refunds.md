@@ -29,18 +29,10 @@ The admin ACL carries a single key: `refunds.show`.
   `$request->query()` wholesale.
 - **Nothing is sortable**: `listGlobal` applies `filter()` + `latest()` and
   never reads `sortBy`/`sortDirection`.
-- **`currency` is embedded on the list but not on the detail** (corrected
-  2026-09-04 — this entry previously claimed the resource never embeds it).
-  `RefundRepository::listGlobal()` eager-loads `currency:id,code,symbol` and
-  `RefundResource` emits it through `whenLoaded`; `findGlobal()` loads only
-  `items` + `statusHistory`, so the show response carries `currency_id` alone.
-  The embed is also **narrower than Order's and Payment's** — three fields,
-  no `name`.
-
-  The list cell therefore prefers the embedded `code`, falls back to
-  `CurrencyLookup` (the cached `/currencies/list-dropdown` projection), then
-  to `#id`; the detail page uses `CurrencyLookup` only. Do not copy the list's
-  preference order onto the detail — there is nothing there to prefer.
+- `RefundResource` never eager-loads or serializes a `currency` relation —
+  only `currency_id` (unlike `RefundCollection`'s sibling resources on other
+  admin surfaces). The UI resolves a display name client-side via
+  `CurrencyLookup` (the cached `/currencies/list-dropdown` projection).
 - `RefundCollection` already emitted the standard pagination shape
   (`last_page`/`from`/`to`) — no envelope normalization issue (unlike
   Payments, which needed one).
@@ -109,15 +101,6 @@ src/app/features/refunds/
   `orderId` / `paymentId` are scope-only keys.
 - Order detail → related tab `refunds` (`orderId`); payment detail → related
   tab `refunds` (`paymentId`).
-- **The "Order number" column links to the ORDER, not the refund**
-  (changed 2026-09-04). It previously did both: the column's `reference`
-  targeted `/orders/{order_id}` while the cell template anchored to
-  `/refunds/{id}`, so `DataTableComponent` rendered `<a><a>` — invalid HTML,
-  and two destinations in one cell. The column header names the order, so the
-  order won; the refund stays reachable through the actions eye. Same change in
-  `payments.md`. A guard test in
-  `shared/components/data-table/data-table.component.spec.ts` now scans every
-  template for the pattern.
 - Refund detail tabs: Overview (facts + items accordion), Items, Timeline.
 - `payment` and `refund` entity destinations registered in
   `entity-destinations.ts` (refund detail links to its payment).

@@ -11,6 +11,17 @@
 > **`currency` object**, and the long-missing `order_status_history` migration **now exists**
 > (**ORDER-OPEN-1 resolved** — see [Constraint 13](#verified-contract-constraints)). The route
 > inventory is unchanged: still exactly two read-only `GET` endpoints.
+>
+> **Rev 3.1 (2026-09-05).** Checkout orchestration moved out of `Modules/Order`
+> into `Modules/Invoice` — a checkout now issues one umbrella invoice and creates
+> its N vendor-split child orders. **Nothing on this admin surface changes:**
+> `Modules/Order/routes/admin-api.php` still declares the same two `GET`
+> endpoints and the response shapes described below are unaffected; only the
+> writer of those order rows moved. `POST /api/user/v1/checkout` (buyer guard,
+> out of scope here) also keeps its URI, route name, body and responses — see
+> `features/invoices.md`. One out-of-scope change worth knowing if you also read
+> the vendor guard: `GET /api/vendor/v1/orders[/{id}]` now returns only the
+> calling vendor's own `items[]` on a multi-vendor order.
 
 ## Scope
 
@@ -750,26 +761,11 @@ tab-switch reset patch: `tenant-detail.component.spec.ts`'s exhaustive `queryPar
 `currencyId` before this feature existed), and the `ar.json` catalogue parity check, which rejects
 an Arabic value identical to its English counterpart.
 
-**079 response additions absorbed (2026-09-04).** `invoice_id` / `invoice_number` are now on the
-model and rendered in both places:
-
-- an **Invoice column** on the list, between `order_number` and the tenant, using the column
-  `reference` (`{ type: 'invoice', id: row.invoice_id }`) so `app-entity-link` emits the single
-  anchor — the cell template stays a bare `<bdi dir="ltr">` rather than nesting a second one;
-- an **Invoice fact** on the detail Overview.
-
-Both degrade to readable text for a pre-invoice-module order (`invoice_number` → `#id` → dash),
-and `app-entity-link` drops the anchor on a null id, so nothing ever links to `/invoices/null`.
-
-There is deliberately **no `invoiceId` filter**: `OrderFilter` implements no such method, and the
-controller's wholesale `$request->query()` forward would silently ignore it and return the
-unfiltered order book. That absence is why an invoice detail page embeds its `orders[]` instead of
-paging a related tab — recorded in `models/order-filters.model.ts`.
-
 **Not yet verified:** the screens have not been exercised against a live backend — light/dark,
 LTR/RTL and narrow-width visual verification is outstanding. Rev 2 recorded this as blocked on
 **ORDER-OPEN-1**; that blocker is gone (the `order_status_history` migration now exists,
-Constraint 13), so the remaining work is purely visual QA.
+Constraint 13), so the remaining work is purely visual QA plus absorbing the 079 response
+additions (`currency`, `invoice_id`/`invoice_number`, `payments[]`).
 
 ## Known Limitations and Open Questions
 

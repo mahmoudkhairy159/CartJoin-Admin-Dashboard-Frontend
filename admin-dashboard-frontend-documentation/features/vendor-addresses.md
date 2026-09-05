@@ -30,7 +30,7 @@ storefront). Five endpoints, no status action, no export/import, no verify step 
 of the three Vendor sub-resource features (compare Vendor Documents' 7 + approve/reject and
 Vendor Payout Accounts' 7 + verify/unverify).
 
-Plan reference: `admin-dashboard-frontend-documentation/frontend-implementation-plan.md:911` ("CRUD" only, 5
+Plan reference: `frontend-documentation/frontend-implementation-plan.md:911` ("CRUD" only, 5
 endpoints — confirmed exactly 5 below, no additional action routes exist).
 Source: `Modules/Vendor/App/Http/Controllers/Admin/VendorAddressController.php`,
 `Modules/Vendor/App/Http/Requests/Admin/VendorAddress/`,

@@ -1,9 +1,9 @@
 # Shipments — Commerce oversight
 
-> **Status: SHIPPED.** Verified against source 2026-09-05. `SHIP-OPEN-1` (the missing
-> `adminPermission` middleware alias that 500'd every request) is **resolved** —
-> `ShipmentController.php:23` now uses the standard `permission:shipments.show` alias. The
-> platform-admin list + detail screens are built at `src/app/features/shipments/`.
+> **Status: NOT BUILDABLE — backend blocker.** Verified against source 2026-09-04. The two admin
+> routes exist and the resource is sound, but the permission middleware alias they depend on is
+> never registered, so **every request to this surface fails** — see Constraint 1. Nothing on the
+> frontend can work around a missing middleware alias. Fix `SHIP-OPEN-1` before Phase 11 UI work.
 
 ## Scope
 
@@ -73,21 +73,17 @@ Controller whitelist = the BaseController default (`$request->only(['search','st
 …'])`) → `ShipmentFilter` implements `search` (carrier/tracking LIKE), `status`, `tenantId`,
 `orderId`, `vendorId`, `dateRange` — but **only `search`, `status`, `tenantId` survive the
 whitelist on admin**. `orderId`/`vendorId`/`dateRange` exist in the filter class yet are
-unreachable here (**SHIP-OPEN-4**); unknown whitelist keys (`blocked`, `verified`, …) match no
-filter method and are silently ignored. Exactly three filter controls are rendered (`search`,
-`status`, `tenantId`); an order-detail→shipments or vendor-detail→shipments related tab via
-`?orderId=`/`?vendorId=` is **not possible on this surface** until the backend whitelists them —
-only the tenant-detail→shipments tab is wired (`related-detail-tabs.ts`).
+unreachable here; unknown whitelist keys (`blocked`, `verified`, …) match no filter method and are
+silently ignored. Render exactly three filter controls; an order-detail→shipments related tab via
+`?orderId=` is **not possible on this surface** until the backend whitelists it.
 
 ## Constraints
 
-1. ~~**BLOCKER — the `adminPermission` middleware alias does not exist.**~~ **Resolved
-   2026-09-05.** The constructor previously called
+1. **BLOCKER — the `adminPermission` middleware alias does not exist.** The constructor calls
    `$this->middleware('adminPermission:shipments.show')` (`ShipmentController.php:23`), but
    `bootstrap/app.php:57` registers only `permission` → `CheckPermission`; no `adminPermission`
-   alias existed anywhere, so both endpoints 500'd for every caller. The constructor now calls
-   `$this->middleware('permission:shipments.show')->only(['index', 'show'])` — verified in-repo.
-   (**SHIP-OPEN-1**, resolved)
+   alias exists anywhere. Resolving these routes throws and both endpoints **500 for every
+   caller**, authenticated or not. Backend fix: use the standard `permission:` alias. (**SHIP-OPEN-1**)
 2. **Show is thinner than index** (see shape above) — inverted from the usual contract. Treat as
    a backend gap (**SHIP-OPEN-2**); until fixed, the detail screen should take its
    method/vendor/events data from the list row it navigated from, with `show` used only for the
@@ -102,20 +98,17 @@ only the tenant-detail→shipments tab is wired (`related-detail-tabs.ts`).
 
 | Status | Where | Rendering |
 | ------ | ----- | --------- |
-| 404 | unknown id on show | Not-found state (never a logout) |
+| 500 | **every request** until SHIP-OPEN-1 is fixed | Blocked-feature notice, not a retry loop |
+| 404 | unknown id on show (after the fix) | Not-found state |
 | 403 | missing `shipments.show` | Toast + `/forbidden`; never log out |
-| 500 | unexpected server error | Generic error state with retry — this surface does **not** share the Orders/Payments 500-for-missing-id quirk, so a 500 is never treated as not-found |
 
 ## Known Limitations and Open Questions
 
-- ~~**SHIP-OPEN-1**~~ — **resolved 2026-09-05**: `adminPermission` alias replaced with the
-  standard `permission:shipments.show` (Constraint 1).
+- **SHIP-OPEN-1** — unregistered `adminPermission` alias (Constraint 1). *Blocks the feature.*
 - **SHIP-OPEN-2** — `showWith()` not overridden: detail omits `shipping_method`, `vendor`,
-  `events` that `index` already loads. The detail screen (`shipment-detail.component.ts`) renders
-  each of the three conditionally and never fakes them from a stale list row.
-- **SHIP-OPEN-4** — `orderId`/`vendorId`/`dateRange` filters are dead on admin (whitelist) —
-  order→shipments and vendor→shipments drill-downs need a one-word backend whitelist addition
-  (`ShipmentController::indexFilters()` override). Only the tenant→shipments related tab is wired.
+  `events` that `index` already loads.
+- **`orderId`/`vendorId`/`dateRange` filters are dead on admin** (whitelist) — order→shipments
+  drill-down needs a one-word backend whitelist addition.
 - `documentation/modules/shipping.md:138-139` documents only the index route and lists ACL keys
   (`shipping.shipments.show`, `shipping.export`) that do not exist; the code above is
   authoritative.

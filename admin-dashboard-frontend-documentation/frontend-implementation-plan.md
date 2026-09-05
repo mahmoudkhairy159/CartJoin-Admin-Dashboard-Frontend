@@ -5,7 +5,10 @@
 **API surface:** **`admin-api` guard only** — `/api/admin/v1/**`
 **Visual/UX reference:** Tagus — Material Design Angular Admin Dashboard Template (ThemeForest `B5XFTUCx`)
 **Status:** Implementation started — `001-admin-auth` foundation and auth surface scaffolded
-**Last updated:** 2026-09-04 (rev 4 — backend spec `079-multi-vendor-checkout` folded in: the new
+**Last updated:** 2026-09-05 (rev 4.1 — checkout orchestration moved `Modules/Order` →
+`Modules/Invoice`; HTTP contract unchanged, see the dated follow-up sections at the end of §14.
+Rev 4 —
+backend spec `079-multi-vendor-checkout` folded in: the new
 read-only **Invoices** admin surface joins §3.4/§10 and Phase 14; order responses embed
 `invoice_id`/`invoice_number`/`payments[]`/`currency`; `PaymentFilter` gains `invoiceId`;
 **ORDER-OPEN-1 resolved**; new PAY-OPEN-1 / INV-OPEN-1 registered in §14.3. Rev 3 re-sequenced
@@ -692,7 +695,7 @@ product; the license does not permit redistributing the template source as sourc
 
 - ✅ Port markup/SCSS/component patterns **into** this application as first-party code.
 - ✅ Keep the purchase record in a private location; reference it (not the key) in
-  `admin-dashboard-frontend-documentation/design-system.md`.
+  `documentation/design-system.md`.
 - ❌ Do **not** commit the unmodified `tagus/` folder here; do not publish the template source.
 - ❌ Do not copy demo photography or demo content into production.
 - ⚠️ Verify the exact license variant before this repo is made public. **This is the one live open
@@ -1404,17 +1407,12 @@ keyboard-only navigation.
 | **ORDER-OPEN-9** | *(Orders)* `status`, `payment_status`, `shipping_status` and `order_addresses.type` are persisted as database-native `enum` columns, contradicting the backend's own tinyInteger convention for closed sets. Harmless today (the wire format is the string either way), but normalising them to ints would flip every generated enum on this feature from string- to int-backed. | Watch item — no client-side compensating control exists |
 | **PAY-OPEN-1** | *(Payments — 079 fallout)* `invoice_id` is filterable (`PaymentFilter::invoiceId`) and is the primary ownership link for checkout payments (`order_id` is NULL on them), but `Admin\PaymentResource` does not serialize it — a payment row cannot display or link its invoice, and the invoice→payment link is one-directional. Add the field (plus optionally an `invoice:id,invoice_number` embed). Related: the order detail's embedded `payments[]` is `hasMany(order_id)`, so umbrella payments never appear in it — the screen labels those orders "paid via invoice" instead. | `features/payments.md` Constraint 6 |
 | **INV-OPEN-1** | *(Invoices — 079 surface)* `InvoiceFilter` has **no `tenantId` method** — the only cross-tenant oversight list without the standard tenant narrowing filter (§5.2). Rows carry `tenant_id`, so the owning-tenant column still renders; the screen ships without the tenant filter control until the backend adds the method. Also: the buyer is a bare `user_id` (no name/email serialized) and the admin guard exposes `pdf_ready` with no `/pdf` download route — both deliberate-reading gaps, noted in `features/invoices.md`. | Invoice screens build without the tenant filter; buyer column joins client-side |
-| ~~**SHIP-OPEN-1**~~ | **Resolved 2026-09-05.** *(Shipments)* The admin controller's constructor previously applied `adminPermission:shipments.show` (`ShipmentController.php:23`), but no `adminPermission` middleware alias was registered anywhere (`bootstrap/app.php:57` registered only `permission`) — resolving either admin route threw, so both endpoints 500'd for every caller. Backend now uses the standard `permission:shipments.show` alias (verified in-repo); the frontend feature has shipped (`features/shipments.md`). | — |
-| **SHIP-OPEN-2** | *(Shipments)* `show` does not override `showWith`, so the detail payload eager-loads only `['tenant']` while `index` loads `tenant, shippingMethod, vendor, events` — the detail is **thinner** than the list row. Add the eager-load override. | The detail screen renders `shipping_method`/`vendor`/`events` conditionally and never simulates them; the events tab only renders when the show response happens to carry them |
-| **SHIP-OPEN-4** | *(Shipments)* `ShipmentFilter` implements `search`, `status`, `tenantId`, `orderId`, `vendorId`, `dateRange`, but `ShipmentController::index` relies on `BaseController`'s default `indexFilters()` whitelist (`search, status, blocked, tenantId, verified, createdBetween, createdBy, updatedBy, deletedBy`) instead of overriding it — only `search`/`status`/`tenantId` reach the wire. `orderId`/`vendorId`/`dateRange` are dead on this admin surface. Backend fix: override `indexFilters()` to add the three keys. | An order-detail → Shipments tab and a vendor-detail → Shipments tab are **not possible** until fixed; only a tenant-detail → Shipments tab is wired (`related-detail-tabs.ts`) |
-| ~~**SHIPPROV-OPEN-1**~~ | **Resolved 2026-09-05.** *(Shipping Providers)* `Admin\ShippingProviderController` now overrides both `indexWith(): array { return []; }` and `showWith(): array { return []; }` (verified in-repo) — the base `BaseController` default `['tenant']` eager-load no longer applies, so index/show no longer `RelationNotFoundException`-500 on every call. The feature has shipped (`features/shipping-providers.md`). | — |
-| **SHIPPROV-OPEN-2** | *(Shipping Providers)* `update`/`destroy` on an unknown id return **500, not 404** — the repository `findOrFail` is swallowed into `false`, so the service throws "Failed to update/delete", which `handleNotFoundException` does not recognise. Edit screens must treat a 500 after a successful GET as "record vanished — refresh". | Client-compensated: the detail and form screens treat a 5xx mutation failure after a successful load as not-found, not a crash |
-| **SHIPPROV-OPEN-3** | *(Shipping Providers)* `code` uniqueness is enforced by the `StoreShippingProviderRequest`/`UpdateShippingProviderRequest` `unique:` rule (a normal 422 on `errors.code`), but a validate/insert race can surface as a generic 500 instead. No client-side pre-flight uniqueness check is added to "prevent" it — that would race too; the form just handles whatever the backend returns. | None — 422 maps to the `code` field as usual; a rare 500 falls back to the generic error summary |
-| **SHIPPROV-OPEN-4** | *(Shipping Providers)* `ShippingProviderFilter::status()` exists on the filter class but `ShippingProviderController::indexFilters()` whitelists only `['search', 'supportsLabels', 'supportsTracking', 'dateRange']` — a `?status=` query param is silently dropped. | No status filter control rendered; `status` shows only as a read-only column/chip |
+| **SHIP-OPEN-1** | *(Shipments — **blocker**)* The admin controller's constructor applies `adminPermission:shipments.show` (`ShipmentController.php:23`), but **no `adminPermission` middleware alias is registered anywhere** (`bootstrap/app.php:57` registers only `permission`) — resolving either admin route throws, so both endpoints 500 for every caller. Backend fix: use the standard `permission:` alias. | Whole feature blocked (`features/shipments.md`) |
+| **SHIP-OPEN-2** | *(Shipments)* `show` does not override `showWith`, so the detail payload eager-loads only `['tenant']` while `index` loads `tenant, shippingMethod, vendor, events` — the detail is **thinner** than the list row. Add the eager-load override. | Detail timeline needs list-row hydration |
+| **SHIPPROV-OPEN-1** | *(Shipping Providers — **blocker**)* `Admin\ShippingProviderController` extends `BaseController` without overriding `indexWith`/`showWith`, so the base default `['tenant']` eager-load applies — but `ShippingProvider` deliberately has **no `tenant()` relation** (global registry). `RelationNotFoundException` is swallowed by the blanket `catch (Exception)` → **index and show 500 on every call**. Override both to `[]`. | Whole feature blocked (`features/shipping-providers.md`) |
+| **SHIPPROV-OPEN-2** | *(Shipping Providers)* `update`/`destroy` on an unknown id return **500, not 404** — the repository `findOrFail` is swallowed into `false`, so the service throws "Failed to update/delete", which `handleNotFoundException` does not recognise. Edit screens must treat a 500 after a successful GET as "record vanished — refresh". | None (client-compensated) |
 | **SETTLE-OPEN-1** | *(Settlements & Payouts)* `PayoutCollection`/`SettlementCollection` paginate under **`meta{}`** instead of `pagination{}`, with no `from`/`to` — a third envelope shape beyond C1's two. Extend `ApiClient::toPaginated()` before building the screens. | Normalizer update required |
 | **INV2-OPEN-1** | *(Inventory Balances)* Pagination param is **`perPage`** (camelCase, default 15) and the collection emits `pagination{total, count, per_page, current_page, total_pages}` — no `per_page` snake key, no `last_page`/`from`/`to`. Per-service query-param override + tolerant `Paginated<T>` required. | None (client-compensated) |
-| **INV2-OPEN-2** *(RESOLVED)* | *(Inventory Balances)* `InventoryBalanceController::index` previously did not forward `search` to `InventoryBalanceFilter` despite `search()` existing on the filter class (matches location code/name and tenant name/code). Backend now whitelists `'search'` alongside `tenantId`/`variantId`/`locationId`/`lowStock`. | Frontend search box enabled; `inventoryBalanceListParams` forwards `search` |
-| **INV2-OPEN-3** | *(Inventory Balances)* `vendorId` and `dateRange` are implemented on `InventoryBalanceFilter` but are equally absent from the same controller whitelist, so both are unreachable via this admin surface. | No `vendorId`/`dateRange` filter controls rendered |
 | **AUDIT-OPEN-1** | *(Audit Logs)* `GET /audit-logs/export` returns **JSON in the response envelope, capped at 10,000 rows** — not a file download, not a job. It matches neither §6.5 pattern. Either stream a CSV or rename; the frontend must not render a download button. | Export affordance is "load as JSON" |
 | **NOTIF-OPEN-1** | *(Notifications)* `NotificationResource::recipients_count` reads `$this->recipients_count ?? 0` while the query supplies `users_count` — broadcast recipient counts can render as 0. Align the count key. | Feature ships without relying on the count |
 
@@ -1443,7 +1441,7 @@ keyboard-only navigation.
 - **REL-2 resolved:** Flash-sale admin show now serializes its sale rows with distinct variant and
   product identifiers, translated product names, decimal-string prices, and stock fields.
 - Both fixes are limited to the in-repo admin controllers/resources and are preserved in
-  `admin-dashboard-frontend-documentation/backend-patches/relationship-read-projections.patch`; deploy them with the UI.
+  `documentation/backend-patches/relationship-read-projections.patch`; deploy them with the UI.
 
 ### Invoice-based payments follow-up (2026-09-04, backend spec `079-multi-vendor-checkout`)
 
@@ -1466,15 +1464,32 @@ where it is recorded:
 - Phase counts in §10 still reconcile with the Postman collection: **58 folders / 377 requests**
   (the Invoices folder was already counted in the 377).
 
+### Checkout orchestration relocated to `Modules/Invoice` (2026-09-05)
+
+Checkout moved out of `Modules/Order` into `Modules/Invoice`: its unit of work is the umbrella
+**invoice**, which issues one invoice, creates that invoice's N vendor-split child orders, and
+initiates payment against the invoice.
+
+- **No admin-api change and no client migration.** `POST /api/user/v1/checkout` (out of scope
+  here — buyer guard) keeps its URI, route name `user-api.checkout`, request body,
+  mandatory `Idempotency-Key` header, `data = {invoice, payment|null}` response and 201/200/422/503
+  status codes. The two admin order endpoints and every admin resource shape are untouched.
+- Checkout response `message` strings now resolve from renamed keys —
+  `invoice::app.checkout.success`, `invoice::app.checkout.payment-unavailable`,
+  `invoice::app.checkout.idempotency-key-required` (English text unchanged). Reinforces the
+  existing rule to branch on `statusCode`, never on `message`.
+- Two additive out-of-scope-guard changes recorded in `features/invoices.md`: the buyer invoice
+  **list** now embeds `orders[]` (previously detail-only), and vendor order reads now return only
+  the calling vendor's own `items[]` while order-level totals still cover the whole child order.
+
 ### Feature-doc coverage completion (2026-09-04)
 
 Every admin-api feature in §10 now has a verified doc — see [`README.md`](README.md) for the
 index. The sixteen docs added in this pass (shipments, inventory, shipping-providers,
 settlements, wallet, gift-cards, price-lists, platform-settings, notifications, audit-logs,
 webhooks, search-query-log, reports, dashboard-widgets, reviews, storefront-settings) surfaced
-**two backend blockers** — **SHIP-OPEN-1** (resolved 2026-09-05, see below) and
-**SHIPPROV-OPEN-1** (both surfaces 500'd on every request; resolved 2026-09-05, see §14.3) — plus
-three pagination-shape variants that `ApiClient` must tolerate before
+**two backend blockers** — **SHIP-OPEN-1** and **SHIPPROV-OPEN-1** (both surfaces 500 on every
+request; see §14.3) — plus three pagination-shape variants that `ApiClient` must tolerate before
 the finance screens are built (**SETTLE-OPEN-1**, **INV2-OPEN-1**, and the partial-pagination
 lists in `wallet.md`/`loyalty.md`).
 
@@ -1494,7 +1509,7 @@ lists in `wallet.md`/`loyalty.md`).
 - [ ] Export wired with the **correct mode** (async job polling vs sync download)
 - [ ] Verified in light + dark + RTL, mobile + desktop
 - [ ] Unit tests for the service; component tests for list and form
-- [ ] `admin-dashboard-frontend-documentation/features/<name>.md` written
+- [ ] `documentation/features/<name>.md` written
 - [ ] No `X-Tenant-ID` header anywhere
 
 ---

@@ -104,15 +104,6 @@ src/app/features/payments/
   `?invoiceId=` pinned — the one honest way to see an umbrella payment.
 - Payment detail links out via `relatedDetailTabs('order', order_id)` when
   `order_id` is present.
-- **The "Order number" column links to the ORDER, not the payment**
-  (changed 2026-09-04). It previously did both: the column's `reference`
-  targeted `/orders/{order_id}` while the cell template anchored to
-  `/payments/{id}`, so `DataTableComponent` rendered `<a><a>` — invalid HTML,
-  and two destinations in one cell. The column header names the order, so the
-  order won; the payment stays reachable through the actions eye. Same change
-  in `refunds.md`. A guard test in
-  `shared/components/data-table/data-table.component.spec.ts` now scans every
-  template for the pattern.
 
 ## Constraints
 
@@ -121,15 +112,7 @@ src/app/features/payments/
 3. Page size is a real server parameter (unlike Orders).
 4. No `X-Tenant-ID` anywhere (tested).
 5. Not-found covers 404 **and** 500 on show.
-6. **A null `order_id` is a first-class state, not missing data (2026-09-04).**
-   `Payment.order_id` is typed `number | null` and every read of it — list
-   cell, detail fact, subtitle, related tabs — handles the null branch. Such a
-   row renders `payments.invoiceLevel` ("Invoice-level payment") with
-   `payments.invoiceLevelHint` as its title, in muted text and **with no
-   anchor**: there is no order to link to, and PAY-OPEN-1 means there is no
-   invoice id to link to either. Nothing renders `#null` or an `/orders/null`
-   href. `relatedDetailTabs('order', null)` correctly returns no tabs.
-7. **`invoice_id` is filterable but never displayed (PAY-OPEN-1).**
+6. **`invoice_id` is filterable but never displayed (PAY-OPEN-1).**
    `PaymentFilter::invoiceId` exists (`PaymentFilter.php:34-37`), the column
    and model support are in place — but `Admin\PaymentResource` does not
    serialize `invoice_id`, so a row cannot show which invoice it paid, and an

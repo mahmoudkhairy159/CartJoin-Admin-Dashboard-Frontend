@@ -4,7 +4,7 @@ Per-feature integration guides for the Angular **Platform Admin Dashboard**. Eve
 verified against backend source (route files, controllers, resources, filters, ACL configs) —
 where `documentation/` (backend prose) and the code disagree, these files follow the **code**
 and say so. The planning source for the whole app is
-[`frontend-implementation-plan.md`](frontend-implementation-plan.md).
+[`../frontend-implementation-plan.md`](../frontend-implementation-plan.md).
 
 Contract conventions referenced everywhere (defined in the plan): the `{data, success,
 statusCode}` envelope, the C1 pagination normalizer, the 404-not-403 policy, money-as-string,
@@ -59,7 +59,7 @@ below are **blocked by verified backend bugs** — read those docs before planni
 - [returns.md](features/returns.md) — returns (RMA)
 - [shipments.md](features/shipments.md) — shipments 🚧 backend blocker
 - [inventory.md](features/inventory.md) — inventory balances
-- [shipping-providers.md](features/shipping-providers.md) — shipping providers (full CRUD)
+- [shipping-providers.md](features/shipping-providers.md) — shipping providers (full CRUD) 🚧 backend blocker
 
 ## Finance
 
