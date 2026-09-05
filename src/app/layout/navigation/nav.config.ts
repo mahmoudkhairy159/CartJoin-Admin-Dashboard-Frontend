@@ -163,8 +163,8 @@ export const NAV_ITEMS: readonly NavItem[] = [
   },
   {
     // Commerce oversight: read-only cross-tenant views of transactional data.
-    // Orders is the first; Payments, Refunds, Returns and Shipments join it as
-    // their phases land.
+    // Ordered by the checkout lifecycle — order → invoice → payment → shipment
+    // → return → refund — followed by the supporting registries that feed it.
     label: 'nav.commerce',
     icon: 'ri-shopping-cart-2-line',
     section: MAIN_SECTION,
@@ -188,10 +188,10 @@ export const NAV_ITEMS: readonly NavItem[] = [
         permission: PAYMENT_PERMISSIONS.show,
       },
       {
-        label: 'nav.refunds',
-        icon: 'ri-arrow-go-back-line',
-        route: '/refunds',
-        permission: REFUND_PERMISSIONS.show,
+        label: 'nav.shipments',
+        icon: 'ri-truck-line',
+        route: '/shipments',
+        permission: SHIPMENT_PERMISSIONS.show,
       },
       {
         label: 'nav.returns',
@@ -200,10 +200,16 @@ export const NAV_ITEMS: readonly NavItem[] = [
         permission: RETURN_PERMISSIONS.show,
       },
       {
-        label: 'nav.shipments',
-        icon: 'ri-truck-line',
-        route: '/shipments',
-        permission: SHIPMENT_PERMISSIONS.show,
+        label: 'nav.refunds',
+        icon: 'ri-arrow-go-back-line',
+        route: '/refunds',
+        permission: REFUND_PERMISSIONS.show,
+      },
+      {
+        label: 'nav.inventoryBalances',
+        icon: 'ri-stack-line',
+        route: '/inventory/balances',
+        permission: INVENTORY_PERMISSIONS.show,
       },
       {
         // The only writable resource in this oversight group (full CRUD, not
@@ -214,12 +220,6 @@ export const NAV_ITEMS: readonly NavItem[] = [
         permission: SHIPPING_PROVIDER_PERMISSIONS.show,
       },
       {
-        label: 'nav.inventoryBalances',
-        icon: 'ri-stack-line',
-        route: '/inventory/balances',
-        permission: INVENTORY_PERMISSIONS.show,
-      },
-      {
         // Gated on `invoices.export`, not `invoices.show`: an admin may hold
         // the numbering audit without the invoice list, so this entry filters
         // independently rather than hiding behind the Invoices link.
@@ -227,6 +227,25 @@ export const NAV_ITEMS: readonly NavItem[] = [
         icon: 'ri-list-ordered',
         route: '/invoice-sequences',
         permission: INVOICE_PERMISSIONS.sequenceIntegrity,
+      },
+    ],
+  },
+  {
+    label: 'nav.platform',
+    icon: 'ri-apps-2-line',
+    section: MAIN_SECTION,
+    children: [
+      {
+        label: 'nav.taxes',
+        icon: 'ri-percent-line',
+        route: '/taxes',
+        permission: TAX_PERMISSIONS.show,
+      },
+      {
+        label: 'nav.users',
+        icon: 'ri-group-line',
+        route: '/users',
+        permission: USERS_PERMISSIONS.show,
       },
     ],
   },
@@ -321,23 +340,5 @@ export const NAV_ITEMS: readonly NavItem[] = [
       },
     ],
   },
-  {
-    label: 'nav.platform',
-    icon: 'ri-apps-2-line',
-    section: MAIN_SECTION,
-    children: [
-      {
-        label: 'nav.taxes',
-        icon: 'ri-percent-line',
-        route: '/taxes',
-        permission: TAX_PERMISSIONS.show,
-      },
-      {
-        label: 'nav.users',
-        icon: 'ri-group-line',
-        route: '/users',
-        permission: USERS_PERMISSIONS.show,
-      },
-    ],
-  },
+
 ] as const;
