@@ -37,6 +37,12 @@ import { PRICE_LIST_PERMISSIONS } from '@features/price-lists/price-lists.permis
 import { USER_GROUP_PERMISSIONS } from '@features/user-groups/user-groups.permissions';
 import { NOTIFICATION_PERMISSIONS } from '@features/notifications/notifications.permissions';
 import { SUPPORT_TICKET_PERMISSIONS } from '@features/support-tickets/support-tickets.permissions';
+import {
+  CMS_PAGE_PERMISSIONS,
+  CONTENT_BLOCK_PERMISSIONS,
+  NAVIGATION_MENU_PERMISSIONS,
+} from '@features/cms-moderation/cms-moderation.permissions';
+import { REVIEW_PERMISSIONS } from '@features/reviews/reviews.permissions';
 
 /** Only implemented, independently guarded detail destinations. */
 export const ENTITY_DESTINATIONS = {
@@ -80,6 +86,20 @@ export const ENTITY_DESTINATIONS = {
   color: { path: ['/colors'], permission: COLOR_PERMISSIONS.show },
   notification: { path: ['/notifications'], permission: NOTIFICATION_PERMISSIONS.show },
   'support-ticket': { path: ['/support-tickets'], permission: SUPPORT_TICKET_PERMISSIONS.show },
+  // CMS moderation: read-only detail screens, each gated on its own show key.
+  // The three exist as destinations even though nothing links to them today,
+  // because a navigation menu item's `entity_type`/`entity_id` pair already
+  // names a CMS page as a link target — the resolver for that lives on the
+  // tenant guard, and this is the route it would point at here.
+  'cms-page': { path: ['/cms/pages'], permission: CMS_PAGE_PERMISSIONS.show },
+  'navigation-menu': {
+    path: ['/cms/navigation-menus'],
+    permission: NAVIGATION_MENU_PERMISSIONS.show,
+  },
+  'content-block': { path: ['/cms/content-blocks'], permission: CONTENT_BLOCK_PERMISSIONS.show },
+  // `GET /reviews/{review}` exists (Modules/Review/routes/admin-api.php:19) and
+  // is guarded by `reviews.show`, so a review row is a real destination.
+  review: { path: ['/reviews'], permission: REVIEW_PERMISSIONS.show },
   // No `webhook` entry: the admin guard exposes no single-webhook show route
   // (only the two lists and the block/unblock pair), so a destination here
   // would resolve to a detail page that does not exist.

@@ -43,6 +43,8 @@ import { SHIPMENT_PERMISSIONS } from '@features/shipments/shipments.permissions'
 import { SHIPMENT_FILTER_SPEC } from '@features/shipments/models/shipment-filters.model';
 import { INVENTORY_PERMISSIONS } from '@features/inventory/inventory.permissions';
 import { INVENTORY_BALANCE_FILTER_SPEC } from '@features/inventory/models/inventory-balance-filters.model';
+import { REVIEW_PERMISSIONS } from '@features/reviews/reviews.permissions';
+import { REVIEW_FILTER_SPEC } from '@features/reviews/models/review-filters.model';
 
 const lists = {
   'vendor-addresses': {
@@ -251,6 +253,16 @@ const lists = {
         (m) => m.ShipmentListComponent,
       ),
   },
+  reviews: {
+    labelKey: 'nav.reviews',
+    icon: 'ri-chat-quote-line',
+    permission: REVIEW_PERMISSIONS.show,
+    filters: REVIEW_FILTER_SPEC,
+    load: () =>
+      import('@features/reviews/pages/review-list/review-list.component').then(
+        (m) => m.ReviewListComponent,
+      ),
+  },
   redemptions: {
     labelKey: 'coupons.columns.redemptions',
     icon: 'ri-coupon-line',
@@ -336,6 +348,10 @@ function buildRelatedDetailTabs(type: EntityType, id: number): readonly RelatedL
         // on admin), so a tenant-scoped tab is the only reachable
         // shipments relationship on this surface.
         tab('shipments', 'tenantId'),
+        // ReviewFilter::tenantId() — cross-tenant review oversight scoped to
+        // one storefront. Verified against the filter class; the admin
+        // controller forwards `$request->query()` wholesale, so the key lands.
+        tab('reviews', 'tenantId'),
       ];
     case 'country':
       return [tab('vendor-addresses', 'countryId')];
@@ -346,6 +362,9 @@ function buildRelatedDetailTabs(type: EntityType, id: number): readonly RelatedL
         tab('orders', 'userId'),
         // ReturnRequestFilter::userId() — the customer's return requests.
         tab('returns', 'userId'),
+        // ReviewFilter::userId() — every review this customer has written, the
+        // view an abuse investigation actually starts from.
+        tab('reviews', 'userId'),
       ];
     case 'order':
       // RefundFilter::orderId() — an order's refund history (its payment's
@@ -377,6 +396,11 @@ function buildRelatedDetailTabs(type: EntityType, id: number): readonly RelatedL
       // order per vendor), and OrderFilter::vendorId() matches it directly, so
       // the Orders tab lands on the list pre-filtered by `?vendorId=`.
       return [tab('products', 'vendorId'), tab('tenant-vendors', 'vendorId'), tab('orders', 'vendorId')];
+    case 'product':
+      // ReviewFilter::productId() — the reviews on one product. `product_id`
+      // is a soft reference (no FK, Review.php:63-71), so a review can outlive
+      // its product; the tab simply returns an empty list in that case.
+      return [tab('reviews', 'productId')];
     case 'brand':
       return [tab('products', 'brandId')];
     case 'category':

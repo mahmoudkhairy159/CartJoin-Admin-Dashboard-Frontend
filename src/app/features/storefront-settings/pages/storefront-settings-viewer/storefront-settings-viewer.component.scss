@@ -1,0 +1,235 @@
+/*
+ * Composed from Tagus primitives only: the `tagus-card` shell comes from
+ * `app-entity-card`, the definition rows from the shared `.tagus-dl` recipe
+ * (Tagus profile / personal-information card), and every colour is an existing
+ * theme token from `styles/_tokens.scss`, so light, dark and RTL all follow the
+ * global theme with no second palette.
+ *
+ * Layout uses logical properties throughout (`margin-inline`, `padding-block`,
+ * `border-inline-start`) so RTL mirrors without a direction-specific override.
+ */
+
+.storefront-settings__readonly {
+  display: inline-flex;
+  align-items: center;
+  column-gap: 6px;
+  padding: 4px 12px;
+  border: 1px solid var(--appSubtleBorderColor);
+  border-radius: 30px;
+  background-color: var(--appPrimarySoftColor);
+  color: var(--paragraphColor);
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1.6;
+
+  i {
+    font-size: 15px;
+    line-height: 1;
+  }
+}
+
+.storefront-settings__picker {
+  max-width: 420px;
+  margin-block-end: 20px;
+}
+
+.storefront-settings__validation {
+  display: flex;
+  align-items: flex-start;
+  column-gap: 6px;
+  margin-block: 8px 0;
+  color: var(--dangerColor);
+  font-size: 13px;
+
+  i {
+    line-height: 1.5;
+  }
+}
+
+.storefront-settings__body {
+  display: flex;
+  flex-direction: column;
+  row-gap: 22px;
+}
+
+.storefront-settings__scope {
+  margin-block-end: 0;
+  color: var(--paragraphColor);
+  font-size: 14px;
+}
+
+.storefront-settings__hint {
+  display: flex;
+  align-items: flex-start;
+  column-gap: 8px;
+  margin-block-end: 0;
+  padding: 10px 14px;
+  border-radius: 8px;
+  /* Informational, not alarming: the soft primary surface, not the danger one. */
+  background-color: var(--appPrimarySoftColor);
+  border-inline-start: 3px solid var(--heraBlueColor, var(--primaryColor));
+  color: var(--paragraphColor);
+  font-size: 13px;
+  line-height: 1.7;
+
+  i {
+    font-size: 16px;
+    line-height: 1.4;
+  }
+}
+
+.storefront-settings__section {
+  padding-block-start: 18px;
+  border-block-start: 1px solid var(--appBorderColor);
+
+  &:first-child {
+    padding-block-start: 0;
+    border-block-start: 0;
+  }
+}
+
+.storefront-settings__section-title {
+  margin-block-end: 14px;
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.storefront-settings__note {
+  margin-block-end: 10px;
+  font-size: 13px;
+}
+
+.storefront-settings__rows {
+  margin-block-end: 0;
+}
+
+/* Boolean flags. Neutral by default; `is-on` and `is-warning` carry the only
+   colour, so a wall of "disabled" rows stays quiet. */
+.storefront-settings__flag {
+  display: inline-block;
+  padding: 3px 12px;
+  border-radius: 30px;
+  background-color: var(--appMutedSurfaceColor);
+  color: var(--paragraphColor);
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1.8;
+
+  &.is-on {
+    background-color: var(--appSuccessSoftColor);
+    color: var(--successColor);
+  }
+
+  &.is-warning {
+    background-color: rgba(255, 193, 7, 0.16);
+    color: #8a6100;
+  }
+}
+
+[class*='dark-theme'] .storefront-settings__flag.is-warning,
+.dark-theme .storefront-settings__flag.is-warning {
+  color: var(--warningColor);
+}
+
+.storefront-settings__assets {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  gap: 16px;
+}
+
+.storefront-settings__asset {
+  margin: 0;
+  padding: 14px;
+  border: 1px solid var(--appBorderColor);
+  border-radius: 10px;
+  background-color: var(--appSurfaceColor);
+
+  figcaption {
+    display: flex;
+    flex-direction: column;
+    row-gap: 4px;
+    margin-block-start: 10px;
+    font-size: 13px;
+    min-width: 0;
+  }
+}
+
+.storefront-settings__asset-frame {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 96px;
+  padding: 10px;
+  border-radius: 8px;
+  background-color: var(--appMutedSurfaceColor);
+
+  img {
+    max-width: 100%;
+    max-height: 76px;
+    object-fit: contain;
+  }
+}
+
+.storefront-settings__asset-fallback {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  row-gap: 6px;
+  color: var(--paragraphColor);
+  font-size: 12px;
+  text-align: center;
+
+  i {
+    font-size: 22px;
+    line-height: 1;
+  }
+}
+
+.storefront-settings__asset-url {
+  /* URLs are long and unbreakable; wrap rather than blowing out the grid. */
+  overflow-wrap: anywhere;
+  word-break: break-word;
+  font-size: 12px;
+}
+
+/*
+ * Tenant-authored CSS as inert text. Scrollable rather than unbounded so a
+ * multi-thousand-line stylesheet cannot own the page, and `dir="ltr"` on the
+ * element itself keeps code readable inside an Arabic layout.
+ */
+.storefront-settings__css {
+  margin-block-end: 0;
+  max-height: 320px;
+  overflow: auto;
+  padding: 12px;
+  border: 1px solid var(--appBorderColor);
+  border-radius: 8px;
+  background-color: var(--appMutedSurfaceColor);
+  color: var(--paragraphColor);
+  font-size: 12px;
+  line-height: 1.7;
+  white-space: pre-wrap;
+  word-break: break-word;
+  text-align: start;
+}
+
+/* Hover motion is limited to the one actionable element in the asset grid. */
+.storefront-settings__asset-url {
+  transition: color var(--app-motion-duration, 220ms) var(--app-motion-ease, ease);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .storefront-settings__asset-url {
+    transition: none;
+  }
+}
+
+@media (max-width: 767px) {
+  .storefront-settings__picker {
+    max-width: none;
+  }
+
+  .storefront-settings__assets {
+    grid-template-columns: 1fr;
+  }
+}

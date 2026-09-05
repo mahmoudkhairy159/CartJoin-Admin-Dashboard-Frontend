@@ -21,8 +21,10 @@ subsets of the same data through their own controllers
 surface only.
 
 **Out of scope here** (separate features in the same route file): `/import-templates`
-(`Modules/Core/routes/admin-api.php:65-68`) and `/presigned-upload` (`:71-77`), which the plan
+(`Modules/Core/routes/admin-api.php:57-61`) and `/presigned-upload` (`:64-69`), which the plan
 lists as their own rows in the same table (`frontend-implementation-plan.md:964-965`).
+Presigned upload is implemented and documented separately in
+[`presigned-upload.md`](presigned-upload.md).
 
 Users: platform operators holding `configs.*`, `tags.*`, `colors.*` permissions. Nav group
 **Platform** (`frontend-implementation-plan.md:274`).

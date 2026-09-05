@@ -1,0 +1,152 @@
+<!--
+  `count` is null while the envelope omits pagination: the card would otherwise
+  have to invent a total. It becomes a real figure automatically the day the
+  backend returns a `pagination` block.
+-->
+<app-entity-card [title]="'seo.meta.list.title' | translate" [count]="rowCount()">
+  <div entityCardActions class="d-flex align-items-center seo-list__toolbar">
+    <app-filter-bar
+      class="seo-list__filters"
+      [searchLabel]="'seo.meta.filters.searchPlaceholder' | translate"
+      [clearLabel]="'filters.clearAll' | translate"
+      [filters]="filterDefinitions()"
+      [initialQuery]="filterQuery()"
+      (queryChange)="applyFilters($event)"
+    />
+
+    @if (isAllTenants()) {
+      <span class="seo-list__all-tenants badge text-bg-light" data-testid="seo-meta-all-tenants">
+        <i class="ri-global-line" aria-hidden="true"></i>
+        {{ 'seo.list.allTenants' | translate }}
+      </span>
+    }
+  </div>
+
+  @if (status() === 'loading' && !page()) {
+    <app-loading-block [label]="'seo.meta.list.loading' | translate" />
+  } @else if (status() === 'error' && !page()) {
+    <app-error-state
+      [title]="'seo.meta.list.error.title' | translate"
+      [message]="errorMessage() | translate"
+      [retryLabel]="'actions.retry' | translate"
+      (retry)="retry()"
+    />
+  } @else if (page(); as metaPage) {
+    <div
+      class="seo-list__body"
+      [class.is-refreshing]="status() === 'loading'"
+      [attr.aria-busy]="status() === 'loading' ? 'true' : null"
+    >
+      @if (metaPage.items.length > 0) {
+        <!--
+          `showPaginator` is off and `sortableColumns` is never bound: there is
+          no pagination metadata to drive a numbered pager, and the repository
+          paginates a fixed `latest()` builder so no header is sortable.
+        -->
+        <app-data-table
+          [columns]="columns()"
+          [data]="metaPage"
+          [compact]="true"
+          [showPaginator]="false"
+          [tableLabel]="'seo.meta.list.title' | translate"
+        >
+          <ng-template appDataTableCell="tenant_name" let-row>
+            <bdi dir="auto">{{ tenantName(row) }}</bdi>
+          </ng-template>
+
+          <ng-template appDataTableCell="entity_type" let-row>
+            <app-status-chip [value]="entityTypeLabel(row)" variant="neutral" />
+          </ng-template>
+
+          <!--
+            Tenant-authored free text, in the tenant's own language — it may be
+            Arabic while this UI is English. `dir="auto"` lets each row find its
+            own direction; Angular interpolation escapes it.
+          -->
+          <ng-template appDataTableCell="title" let-row>
+            <bdi dir="auto" class="seo-meta__title">{{ row.title || emptyValue() }}</bdi>
+          </ng-template>
+
+          <!-- A URL: always LTR-isolated, whatever the app locale. -->
+          <ng-template appDataTableCell="canonical_url" let-row>
+            <app-path-cell [value]="row.canonical_url" [emptyLabel]="emptyValue()" />
+          </ng-template>
+
+          <ng-template appDataTableCell="noindex" let-row>
+            <app-status-chip
+              [value]="noindexValue(row)"
+              [labelMap]="noindexLabels()"
+              [variant]="noindexVariant(row)"
+            />
+          </ng-template>
+        </app-data-table>
+
+        <!--
+          Load-more / step footer, not a pager. It never claims a total and
+          never claims a last page — only "there may be more", inferred from a
+          full page having come back.
+        -->
+        <nav
+          class="seo-meta__pager"
+          data-testid="seo-meta-pager"
+          [attr.aria-label]="'seo.meta.pager.label' | translate"
+        >
+          <button
+            type="button"
+            class="seo-meta__pager-button"
+            data-testid="seo-meta-previous"
+            [disabled]="!hasPrevious()"
+            (click)="previousPage()"
+          >
+            <i class="ri-arrow-left-line" aria-hidden="true"></i>
+            <span>{{ 'seo.meta.pager.previous' | translate }}</span>
+          </button>
+
+          <span class="seo-meta__pager-position" aria-live="polite">
+            {{ 'seo.meta.pager.page' | translate: { page: currentPage() } }}
+          </span>
+
+          <button
+            type="button"
+            class="seo-meta__pager-button"
+            data-testid="seo-meta-next"
+            [disabled]="!hasMore()"
+            (click)="nextPage()"
+          >
+            <span>{{ 'seo.meta.pager.next' | translate }}</span>
+            <i class="ri-arrow-right-line" aria-hidden="true"></i>
+          </button>
+        </nav>
+
+        <p class="seo-meta__pager-note">{{ 'seo.meta.pager.note' | translate }}</p>
+      } @else if (isBeyondEnd()) {
+        <!--
+          An empty page > 1. Without `last_page` this is the only signal that
+          the operator paged past the end, and it must not read as "no data".
+        -->
+        <app-empty-state
+          icon="ri-skip-forward-line"
+          [title]="'seo.meta.list.beyondEnd.title' | translate"
+          [description]="'seo.meta.list.beyondEnd.description' | translate"
+          [actionLabel]="'seo.meta.list.beyondEnd.action' | translate"
+          (action)="firstPage()"
+        />
+      } @else if (isFiltered()) {
+        <app-empty-state
+          icon="ri-filter-off-line"
+          [title]="'seo.meta.list.filteredEmpty.title' | translate"
+          [description]="'seo.meta.list.filteredEmpty.description' | translate"
+          [actionLabel]="'seo.meta.list.filteredEmpty.action' | translate"
+          (action)="clearFilters()"
+        />
+      } @else {
+        <!-- No action: there is no create endpoint on this guard. -->
+        <app-empty-state
+          icon="ri-price-tag-3-line"
+          [title]="'seo.meta.list.empty.title' | translate"
+          [description]="'seo.meta.list.empty.description' | translate"
+        />
+      }
+    </div>
+  }
+</app-entity-card>

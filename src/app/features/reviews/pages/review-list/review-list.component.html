@@ -1,0 +1,197 @@
+<app-entity-card
+  [title]="'reviews.list.title' | translate"
+  [count]="page()?.pagination?.total ?? null"
+>
+  <div entityCardActions class="d-flex align-items-center review-list__toolbar">
+    <!--
+      No create button, no export button: the Review module's admin guard has
+      exactly three routes (index, show, destroy-as-hide), so neither exists.
+    -->
+    <app-filter-bar
+      class="review-list__filters"
+      [searchLabel]="'reviews.filters.searchPlaceholder' | translate"
+      [clearLabel]="'filters.clearAll' | translate"
+      [filters]="filterDefinitions()"
+      [initialQuery]="filterQuery()"
+      (queryChange)="applyFilters($event)"
+    />
+
+    <!--
+      `ReviewResource` emits no `tenant_id`, so the owning tenant cannot be a
+      column. The scope is stated once here instead: "All tenants" while
+      unfiltered, the picked tenant's name once `?tenantId=` narrows it.
+    -->
+    @if (isAllTenants()) {
+      <span class="review-list__scope badge text-bg-light" data-testid="review-all-tenants">
+        <i class="ri-global-line" aria-hidden="true"></i>
+        {{ 'reviews.list.allTenants' | translate }}
+      </span>
+    } @else if (scopedTenantName(); as tenantName) {
+      <span class="review-list__scope badge text-bg-light" data-testid="review-scoped-tenant">
+        <i class="ri-store-2-line" aria-hidden="true"></i>
+        <bdi dir="auto">{{ tenantName }}</bdi>
+      </span>
+    }
+  </div>
+
+  @if (status() === 'loading' && !page()) {
+    <app-loading-block [label]="'reviews.list.loading' | translate" />
+  } @else if (status() === 'error' && !page()) {
+    <app-error-state
+      [title]="'reviews.list.error.title' | translate"
+      [message]="errorMessage() | translate"
+      [retryLabel]="'actions.retry' | translate"
+      (retry)="retry()"
+    />
+  } @else if (page(); as reviewPage) {
+    <div
+      class="review-list__body"
+      [class.is-refreshing]="status() === 'loading'"
+      [attr.aria-busy]="status() === 'loading' ? 'true' : null"
+    >
+      @if (reviewPage.items.length > 0) {
+        <!--
+          `sortableColumns` is intentionally never bound: `listGlobal()`
+          paginates a fixed `latest()` builder, so every header stays a disabled
+          mat-sort-header and no sort state reaches the URL.
+        -->
+        <app-data-table
+          [columns]="columns()"
+          [data]="reviewPage"
+          [compact]="true"
+          [tableLabel]="'reviews.list.title' | translate"
+          [pageSizeOptions]="pageSizeOptions"
+          (pageChange)="applyPage($event)"
+        >
+          <!--
+            Untrusted shopper input: plain interpolation (Angular escapes it),
+            never `innerHTML`, inside `<bdi dir="auto">` so an Arabic review
+            keeps its direction inside an English table and vice versa.
+          -->
+          <ng-template appDataTableCell="headline" let-row>
+            <div class="review-list__headline">
+              <bdi dir="auto" class="review-list__title">{{ headline(row) }}</bdi>
+              @if (row.body) {
+                <bdi dir="auto" class="review-list__excerpt">{{ bodyText(row) }}</bdi>
+              }
+            </div>
+          </ng-template>
+
+          <ng-template appDataTableCell="rating" let-row>
+            <span
+              class="review-list__rating"
+              [attr.aria-label]="'reviews.ratingOutOfFive' | translate: { rating: row.rating }"
+            >
+              <span aria-hidden="true" class="review-list__stars">
+                @for (star of [1, 2, 3, 4, 5]; track star) {
+                  <i
+                    [class]="star <= stars(row) ? 'ri-star-fill' : 'ri-star-line'"
+                    [class.is-filled]="star <= stars(row)"
+                  ></i>
+                }
+              </span>
+              <bdi dir="ltr" class="review-list__rating-value">{{ row.rating }}</bdi>
+            </span>
+          </ng-template>
+
+          <!--
+            `rejected (3)` and `hidden (4)` are separate outcomes with separate
+            owners, so they are separated three ways: chip colour (neutral vs
+            danger), a distinct icon, and an explicit "by tenant" / "by
+            platform" caption that survives greyscale and colour-blindness.
+          -->
+          <ng-template appDataTableCell="status" let-row>
+            <span class="review-list__status">
+              <i
+                [class]="statusIcon(row.status) + ' review-list__status-icon'"
+                [class.is-platform]="row.status === reviewStatus.HIDDEN"
+                aria-hidden="true"
+              ></i>
+              <app-status-chip
+                [value]="row.status"
+                [labelMap]="statusLabels()"
+                [variant]="statusVariant(row.status)"
+              />
+              @if (statusActorKey(row.status); as actorKey) {
+                <small class="review-list__status-actor">{{ actorKey | translate }}</small>
+              }
+            </span>
+          </ng-template>
+
+          <ng-template appDataTableCell="is_verified_purchase" let-row>
+            @if (row.is_verified_purchase) {
+              <span
+                class="review-list__verified"
+                [matTooltip]="'reviews.verified.hint' | translate"
+              >
+                <i class="ri-verified-badge-line" aria-hidden="true"></i>
+                {{ 'reviews.verified.yes' | translate }}
+              </span>
+            } @else {
+              <span class="review-list__unverified">{{ 'reviews.verified.no' | translate }}</span>
+            }
+          </ng-template>
+
+          <ng-template appDataTableCell="actions" let-row>
+            <button
+              type="button"
+              mat-button
+              class="dot-btn"
+              [attr.data-testid]="'review-row-menu-' + row.id"
+              [attr.aria-label]="'reviews.list.actionsFor' | translate: { id: row.id }"
+              [matMenuTriggerFor]="reviewActions"
+            >
+              <i class="ri-more-2-fill" aria-hidden="true"></i>
+            </button>
+            <mat-menu #reviewActions="matMenu" class="dotMenu two monthMenu" xPosition="before">
+              <button
+                *appHasPermission="permissions.show"
+                mat-menu-item
+                type="button"
+                [attr.data-testid]="'view-review-' + row.id"
+                (click)="openDetail(row)"
+              >
+                <i class="ri-eye-line" aria-hidden="true"></i>
+                <span>{{ 'reviews.actions.view' | translate }}</span>
+              </button>
+
+              <!--
+                The only write. Already-hidden rows offer nothing: hiding a
+                hidden review is a no-op, and there is no un-hide endpoint on
+                this guard to offer instead.
+              -->
+              @if (!isHidden(row)) {
+                <mat-divider />
+                <button
+                  *appHasPermission="permissions.hide"
+                  mat-menu-item
+                  type="button"
+                  class="menu-item--danger"
+                  [attr.data-testid]="'hide-review-' + row.id"
+                  (click)="confirmHide(row)"
+                >
+                  <i class="ri-eye-off-line" aria-hidden="true"></i>
+                  <span>{{ 'reviews.actions.hide' | translate }}</span>
+                </button>
+              }
+            </mat-menu>
+          </ng-template>
+        </app-data-table>
+      } @else if (isFiltered()) {
+        <app-empty-state
+          icon="ri-filter-off-line"
+          [title]="'reviews.list.filteredEmpty.title' | translate"
+          [description]="'reviews.list.filteredEmpty.description' | translate"
+          [actionLabel]="'reviews.list.filteredEmpty.action' | translate"
+          (action)="clearFilters()"
+        />
+      } @else {
+        <app-empty-state
+          icon="ri-chat-quote-line"
+          [title]="'reviews.list.empty.title' | translate"
+          [description]="'reviews.list.empty.description' | translate"
+        />
+      }
+    </div>
+  }
+</app-entity-card>

@@ -56,6 +56,9 @@ import { WEBHOOK_PERMISSIONS } from '@features/webhooks/webhooks.permissions';
 import { REPORT_PERMISSIONS } from '@features/reports/reports.permissions';
 import { JOB_CENTER_PERMISSIONS } from '@features/jobs/jobs.permissions';
 import { SUPPORT_TICKET_PERMISSIONS } from '@features/support-tickets/support-tickets.permissions';
+import { CMS_MODERATION_PERMISSIONS } from '@features/cms-moderation/cms-moderation.permissions';
+import { REVIEW_PERMISSIONS } from '@features/reviews/reviews.permissions';
+import { STOREFRONT_SETTINGS_PERMISSIONS } from '@features/storefront-settings/storefront-settings.permissions';
 
 export const routes: Routes = [
   {
@@ -754,6 +757,56 @@ export const routes: Routes = [
           permission: SEARCH_QUERY_LOG_PERMISSIONS.show,
           title: 'searchQueryLog.title',
           breadcrumb: 'searchQueryLog.title',
+        },
+      },
+      {
+        path: 'cms',
+        canMatch: [permissionGuard],
+        loadChildren: () =>
+          import('@features/cms-moderation/cms-moderation.routes').then(
+            (module) => module.cmsModerationRoutes,
+          ),
+        data: {
+          // Any one of the three read keys reaches the group; each child route
+          // re-checks its own resource's key.
+          permission: CMS_MODERATION_PERMISSIONS,
+          title: 'cms.title',
+          breadcrumb: 'cms.title',
+        },
+      },
+      {
+        path: 'reviews',
+        canMatch: [permissionGuard],
+        loadChildren: () =>
+          import('@features/reviews/reviews.routes').then((module) => module.reviewsRoutes),
+        data: {
+          permission: REVIEW_PERMISSIONS.show,
+          title: 'reviews.title',
+          breadcrumb: 'reviews.title',
+        },
+      },
+      {
+        // No route-level `permission`: `seo.redirects.show` and `seo.meta.show`
+        // are independent keys, so each child route guards itself rather than
+        // the parent locking out an operator who holds only one.
+        path: 'seo',
+        loadChildren: () => import('@features/seo/seo.routes').then((module) => module.seoRoutes),
+        data: {
+          title: 'seo.title',
+          breadcrumb: 'seo.title',
+        },
+      },
+      {
+        path: 'storefront-settings',
+        canMatch: [permissionGuard],
+        loadChildren: () =>
+          import('@features/storefront-settings/storefront-settings.routes').then(
+            (module) => module.storefrontSettingsRoutes,
+          ),
+        data: {
+          permission: STOREFRONT_SETTINGS_PERMISSIONS.show,
+          title: 'storefrontSettings.title',
+          breadcrumb: 'storefrontSettings.title',
         },
       },
       {

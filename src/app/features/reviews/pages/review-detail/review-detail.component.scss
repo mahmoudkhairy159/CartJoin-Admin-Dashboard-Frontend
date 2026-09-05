@@ -1,0 +1,225 @@
+/* Ported from the Tagus card/fact-grid treatment the other read-only detail
+   pages already use (`styles/_entity-detail.scss`), extended only with the
+   tokens in `styles/_tokens.scss`. Logical properties everywhere so RTL needs
+   no mirrored rules. */
+
+.review-detail__content {
+  display: grid;
+  gap: 0;
+}
+
+.review-detail__status,
+.review-detail__verified {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.review-detail__status-icon {
+  font-size: 16px;
+  line-height: 1;
+  color: var(--paragraphColor);
+}
+
+/* Only the platform's own takedown carries the danger colour; `rejected` is
+   the tenant's decision and stays neutral. The adjacent caption carries the
+   same distinction in words. */
+.review-detail__status-icon.is-platform {
+  color: var(--dangerColor);
+}
+
+.review-detail__status-actor {
+  font-size: 12px;
+  color: var(--paragraphColor);
+}
+
+.review-detail__verified {
+  color: #00b69b;
+  font-weight: 500;
+}
+
+/* A standing statement on the record, not a transient toast: the reversal is
+   tenant-side only, so the operator needs it every time they open the row. */
+.review-detail__notice {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-block-end: 25px;
+  padding: 12px 16px;
+  border: 1px solid var(--appBorderColor);
+  border-inline-start: 3px solid var(--dangerColor);
+  border-radius: 8px;
+  background-color: var(--appMutedSurfaceColor);
+  color: var(--paragraphColor);
+  font-size: 14px;
+
+  i {
+    font-size: 18px;
+    line-height: 1;
+    color: var(--dangerColor);
+  }
+}
+
+/* The review text is the record, so it gets the most reading room on the page
+   before the metadata grid. */
+.review-detail__quote {
+  margin-block-end: 20px;
+  padding: 16px 18px;
+  border: 1px solid var(--appBorderColor);
+  border-radius: 8px;
+  background-color: var(--appMutedSurfaceColor);
+}
+
+.review-detail__quote-title {
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--blackColor);
+}
+
+.review-detail__quote-body {
+  margin-block-start: 8px;
+  color: var(--paragraphColor);
+  line-height: 1.8;
+  /* Shopper input can be a single unbroken string; wrap it rather than let it
+     widen the card. */
+  overflow-wrap: anywhere;
+  white-space: pre-line;
+}
+
+.review-detail__facts {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  column-gap: 25px;
+}
+
+.review-detail__rating {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.review-detail__stars {
+  display: inline-flex;
+  /* Stars read left-to-right as a quantity in both directions. */
+  direction: ltr;
+  unicode-bidi: isolate;
+  font-size: 15px;
+  line-height: 1;
+  color: #b1b5c3;
+
+  i.is-filled {
+    color: var(--warningColor);
+  }
+}
+
+.review-detail__images {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+  gap: 16px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.review-detail__image {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+
+  img {
+    width: 100%;
+    aspect-ratio: 1;
+    object-fit: cover;
+    border: 1px solid var(--appBorderColor);
+    border-radius: 8px;
+    background-color: var(--appMutedSurfaceColor);
+  }
+}
+
+.review-detail__image-fallback {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  width: 100%;
+  aspect-ratio: 1;
+  border: 1px dashed var(--appSubtleBorderColor);
+  border-radius: 8px;
+  background-color: var(--appMutedSurfaceColor);
+  color: var(--paragraphColor);
+  font-size: 13px;
+  text-align: center;
+
+  i {
+    font-size: 22px;
+    line-height: 1;
+  }
+}
+
+.review-detail__image-caption {
+  color: var(--paragraphColor);
+  font-size: 12px;
+}
+
+.review-detail__responses {
+  display: grid;
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.review-detail__response {
+  padding: 14px 16px;
+  border: 1px solid var(--appBorderColor);
+  border-radius: 8px;
+  background-color: var(--appMutedSurfaceColor);
+}
+
+.review-detail__response-meta {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-block-end: 6px;
+  font-weight: 500;
+  color: var(--blackColor);
+
+  small {
+    font-weight: 400;
+    color: var(--paragraphColor);
+  }
+}
+
+.review-detail__response-body {
+  color: var(--paragraphColor);
+  line-height: 1.8;
+  overflow-wrap: anywhere;
+  white-space: pre-line;
+}
+
+:host-context(body.dark-theme) {
+  .review-detail__quote-title,
+  .review-detail__response-meta {
+    color: var(--whiteColor);
+  }
+
+  .review-detail__stars {
+    color: rgba(255, 255, 255, 0.25);
+  }
+}
+
+@media (max-width: 991px) {
+  .review-detail__facts {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 575px) {
+  .review-detail__images {
+    grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+  }
+}

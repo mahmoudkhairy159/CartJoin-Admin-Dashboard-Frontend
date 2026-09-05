@@ -11,8 +11,8 @@ statusCode}` envelope, the C1 pagination normalizer, the 404-not-403 policy, mon
 generated enums/permission keys, and the never-send-`X-Tenant-ID` rule.
 
 **Build status** is recorded inside each doc (some features are implemented and say so with
-specs/screens; others are pre-build integration guides written from source). The two 🚧 rows
-below are **blocked by verified backend bugs** — read those docs before planning the screens.
+specs/screens; others are pre-build integration guides written from source). The 🚧 rows
+below are **blocked by verified backend gaps** — read those docs before planning the screens.
 
 ## Identity & access
 
@@ -74,7 +74,8 @@ below are **blocked by verified backend bugs** — read those docs before planni
 
 - [area.md](features/area.md) — geo / areas
 - [currencies.md](features/currencies.md) — currencies
-- [core-config.md](features/core-config.md) — configs, tags, colors, import templates, presigned upload
+- [core-config.md](features/core-config.md) — configs, tags, colors, import templates
+- [presigned-upload.md](features/presigned-upload.md) — presigned S3 upload core service 🚧 no backend consumer
 - [platform-settings.md](features/platform-settings.md) — platform settings & feature flags
 
 ## Ops & support

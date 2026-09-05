@@ -1,0 +1,110 @@
+<app-entity-card
+  [title]="'seo.redirects.list.title' | translate"
+  [count]="page()?.pagination.total ?? null"
+>
+  <!--
+    Actions slot carries filters and the cross-tenant badge only. There is no
+    "New redirect" button because there is no POST route on this guard.
+  -->
+  <div entityCardActions class="d-flex align-items-center seo-list__toolbar">
+    <app-filter-bar
+      class="seo-list__filters"
+      [searchLabel]="'seo.redirects.filters.searchPlaceholder' | translate"
+      [clearLabel]="'filters.clearAll' | translate"
+      [filters]="filterDefinitions()"
+      [initialQuery]="filterQuery()"
+      (queryChange)="applyFilters($event)"
+    />
+
+    @if (isAllTenants()) {
+      <span class="seo-list__all-tenants badge text-bg-light" data-testid="seo-redirects-all-tenants">
+        <i class="ri-global-line" aria-hidden="true"></i>
+        {{ 'seo.list.allTenants' | translate }}
+      </span>
+    }
+  </div>
+
+  @if (status() === 'loading' && !page()) {
+    <app-loading-block [label]="'seo.redirects.list.loading' | translate" />
+  } @else if (status() === 'error' && !page()) {
+    <app-error-state
+      [title]="'seo.redirects.list.error.title' | translate"
+      [message]="errorMessage() | translate"
+      [retryLabel]="'actions.retry' | translate"
+      (retry)="retry()"
+    />
+  } @else if (page(); as redirectPage) {
+    <div
+      class="seo-list__body"
+      [class.is-refreshing]="status() === 'loading'"
+      [attr.aria-busy]="status() === 'loading' ? 'true' : null"
+    >
+      @if (redirectPage.items.length > 0) {
+        <!--
+          `sortableColumns` is intentionally never bound: both repositories
+          paginate a fixed `latest()` builder, so every header stays a disabled
+          mat-sort-header and no sort state is ever written to the URL.
+        -->
+        <app-data-table
+          [columns]="columns()"
+          [data]="redirectPage"
+          [compact]="true"
+          [tableLabel]="'seo.redirects.list.title' | translate"
+          [pageSizeOptions]="pageSizeOptions"
+          (pageChange)="applyPage($event)"
+        >
+          <ng-template appDataTableCell="tenant_name" let-row>
+            <bdi dir="auto">{{ tenantName(row) }}</bdi>
+          </ng-template>
+
+          <!--
+            Tenant-authored URL paths. `app-path-pair` isolates each side as
+            `<bdi dir="ltr">` and lets the row order and the arrow glyph flip
+            logically in Arabic; the paths themselves never reorder.
+          -->
+          <ng-template appDataTableCell="path" let-row>
+            <a class="seo-list__path-link" [routerLink]="detailLink(row)">
+              <app-path-pair
+                [from]="row.from_path"
+                [to]="row.to_path"
+                [emptyLabel]="emptyValue()"
+              />
+            </a>
+          </ng-template>
+
+          <!--
+            The label already embeds the numeral ("Moved Permanently (301)"),
+            so no separate 301/302 badge is rendered beside it.
+          -->
+          <ng-template appDataTableCell="type" let-row>
+            <app-status-chip [value]="typeLabel(row)" [variant]="typeVariant" />
+          </ng-template>
+
+          <!-- Real boolean in this resource; no 0|1 conversion is applied. -->
+          <ng-template appDataTableCell="is_active" let-row>
+            <app-status-chip [value]="activeValue(row)" [labelMap]="statusLabels()" />
+          </ng-template>
+
+          <ng-template appDataTableCell="hit_count" let-row>
+            <bdi dir="ltr" class="seo-list__hits">{{ row.hit_count }}</bdi>
+          </ng-template>
+        </app-data-table>
+      } @else if (isFiltered()) {
+        <app-empty-state
+          icon="ri-filter-off-line"
+          [title]="'seo.redirects.list.filteredEmpty.title' | translate"
+          [description]="'seo.redirects.list.filteredEmpty.description' | translate"
+          [actionLabel]="'seo.redirects.list.filteredEmpty.action' | translate"
+          (action)="clearFilters()"
+        />
+      } @else {
+        <!-- No action: there is no create endpoint to offer. -->
+        <app-empty-state
+          icon="ri-arrow-left-right-line"
+          [title]="'seo.redirects.list.empty.title' | translate"
+          [description]="'seo.redirects.list.empty.description' | translate"
+        />
+      }
+    </div>
+  }
+</app-entity-card>

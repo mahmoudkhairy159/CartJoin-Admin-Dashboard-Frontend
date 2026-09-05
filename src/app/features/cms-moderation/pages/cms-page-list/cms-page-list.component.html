@@ -1,0 +1,155 @@
+<app-entity-card
+  [title]="'cms.pages.list.title' | translate"
+  [count]="page()?.pagination.total ?? null"
+>
+  <!--
+    Toolbar carries filters only.
+
+    There is deliberately NO create button, NO import, NO export and NO bulk
+    action here: `Modules/Cms/routes/admin-api.php` declares nine routes, all
+    read-or-moderate, and `config/acl.php` declares six keys, none of them a
+    write key. The platform never authors tenant content — authoring lives on
+    the `tenant-api` guard, which is a different application.
+  -->
+  <div entityCardActions class="d-flex align-items-center cms-list__toolbar">
+    <app-filter-bar
+      class="cms-list__filters"
+      [searchLabel]="'cms.pages.filters.searchPlaceholder' | translate"
+      [searchHint]="'cms.filters.searchHint' | translate"
+      [clearLabel]="'filters.clearAll' | translate"
+      [filters]="filterDefinitions()"
+      [initialQuery]="filterQuery()"
+      [sortDefinition]="sortDefinition()"
+      [sort]="sortState()"
+      (queryChange)="applyFilters($event)"
+      (sortChange)="applySort($event)"
+    />
+
+    @if (isAllTenants()) {
+      <span class="cms-list__all-tenants badge text-bg-light" data-testid="cms-pages-all-tenants">
+        <i class="ri-global-line" aria-hidden="true"></i>
+        {{ 'cms.allTenants' | translate }}
+      </span>
+    }
+  </div>
+
+  @if (status() === 'loading' && !page()) {
+    <app-loading-block [label]="'cms.pages.list.loading' | translate" />
+  } @else if (status() === 'error' && !page()) {
+    <app-error-state
+      [title]="'cms.pages.list.error.title' | translate"
+      [message]="errorMessage() | translate"
+      [retryLabel]="'actions.retry' | translate"
+      (retry)="retry()"
+    />
+  } @else if (page(); as pagePage) {
+    <div
+      class="cms-list__body"
+      [class.is-refreshing]="status() === 'loading'"
+      [attr.aria-busy]="status() === 'loading' ? 'true' : null"
+    >
+      @if (pagePage.items.length > 0) {
+        <app-data-table
+          [columns]="columns()"
+          [data]="pagePage"
+          [tableLabel]="'cms.pages.list.title' | translate"
+          [pageSizeOptions]="pageSizeOptions"
+          [sortableColumns]="sortableColumns"
+          [sort]="sortState()"
+          (pageChange)="applyPage($event)"
+          (sortChange)="applySort($event)"
+        >
+          <!-- Tenant-authored text: interpolation inside <bdi dir="auto">. -->
+          <ng-template appDataTableCell="title" let-row>
+            <bdi dir="auto" class="cms-list__text">{{ row.title || emptyValue() }}</bdi>
+          </ng-template>
+
+          <ng-template appDataTableCell="slug" let-row>
+            <bdi dir="ltr" class="cms-list__text">{{ row.slug || emptyValue() }}</bdi>
+          </ng-template>
+
+          <ng-template appDataTableCell="status" let-row>
+            @if (row.status !== null) {
+              <app-status-chip
+                [value]="row.status"
+                [labelMap]="statusLabels()"
+                [variant]="statusVariant(row.status)"
+              />
+            } @else {
+              <bdi dir="auto">{{ row.status_label || emptyValue() }}</bdi>
+            }
+          </ng-template>
+
+          <ng-template appDataTableCell="tenant_name" let-row>
+            <bdi dir="auto">{{ tenantName(row) }}</bdi>
+          </ng-template>
+
+          <ng-template appDataTableCell="actions" let-row>
+            <span class="cms-list__actions d-inline-flex align-items-center">
+              <button
+                type="button"
+                mat-button
+                class="dot-btn"
+                #rowMenuTrigger="matMenuTrigger"
+                [class.is-open]="rowMenuTrigger.menuOpen"
+                [attr.data-testid]="'cms-page-row-menu-' + row.id"
+                [attr.aria-label]="
+                  'cms.pages.list.actionsFor' | translate: { name: row.title || '#' + row.id }
+                "
+                [matMenuTriggerFor]="rowActionsMenu"
+              >
+                <i class="ri-more-2-fill" aria-hidden="true"></i>
+              </button>
+              <mat-menu #rowActionsMenu="matMenu" class="dotMenu two monthMenu" xPosition="before">
+                <a
+                  *appHasPermission="permissions.show"
+                  mat-menu-item
+                  class="position-relative"
+                  [routerLink]="detailLink(row)"
+                >
+                  <i class="ri-eye-line" aria-hidden="true"></i>
+                  <span>{{ 'cms.actions.view' | translate }}</span>
+                </a>
+                <!--
+                  The only mutation this surface has. Hidden once the page is
+                  already archived — courtesy only, since `moderateArchive()`
+                  passes `force: true` and short-circuits an archived page, so
+                  the call would succeed either way.
+                -->
+                @if (canModerate(row)) {
+                  <button
+                    *appHasPermission="permissions.moderate"
+                    mat-menu-item
+                    class="position-relative menu-item--danger"
+                    type="button"
+                    [attr.data-testid]="'cms-page-moderate-' + row.id"
+                    [disabled]="moderatingId() !== null"
+                    (click)="confirmModerate(row)"
+                  >
+                    <i class="ri-inbox-archive-line" aria-hidden="true"></i>
+                    <span>{{ 'cms.pages.actions.moderate' | translate }}</span>
+                  </button>
+                }
+              </mat-menu>
+            </span>
+          </ng-template>
+        </app-data-table>
+      } @else if (isFiltered()) {
+        <app-empty-state
+          icon="ri-filter-off-line"
+          [title]="'cms.pages.list.filteredEmpty.title' | translate"
+          [description]="'cms.pages.list.filteredEmpty.description' | translate"
+          [actionLabel]="'cms.pages.list.filteredEmpty.action' | translate"
+          (action)="clearFilters()"
+        />
+      } @else {
+        <!-- No action label: there is nothing for the platform to create. -->
+        <app-empty-state
+          icon="ri-pages-line"
+          [title]="'cms.pages.list.empty.title' | translate"
+          [description]="'cms.pages.list.empty.description' | translate"
+        />
+      }
+    </div>
+  }
+</app-entity-card>

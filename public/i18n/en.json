@@ -207,7 +207,16 @@
     "webhooks": "Webhooks",
     "webhookDeliveries": "Webhook deliveries",
     "searchQueryLog": "Search query log",
-    "supportTickets": "Support tickets"
+    "supportTickets": "Support tickets",
+    "cmsModeration": "CMS moderation",
+    "cmsPages": "CMS pages",
+    "navigationMenus": "Navigation menus",
+    "contentBlocks": "Content blocks",
+    "reviews": "Reviews",
+    "seo": "SEO",
+    "seoRedirects": "Redirects",
+    "seoMeta": "Meta overrides",
+    "storefrontSettings": "Storefront settings"
   },
   "page": {
     "dashboard": {
@@ -7291,6 +7300,572 @@
           "title": "This delivery could not be loaded"
         }
       }
+    }
+  },
+  "contentViewer": {
+    "empty": "This version has no content.",
+    "notes": {
+      "html": "Tenant-authored markup. Shown as raw source; the preview runs in a sandboxed frame with scripts disabled.",
+      "text": "Plain text, shown exactly as stored.",
+      "markdown": "Markdown source, shown unrendered. The dashboard does not run a markdown renderer over tenant content."
+    },
+    "modes": {
+      "label": "Content view",
+      "source": "Source",
+      "rendered": "Preview"
+    }
+  },
+  "cms": {
+    "title": "CMS moderation",
+    "emptyValue": "—",
+    "allTenants": "All tenants",
+    "actions": {
+      "view": "View"
+    },
+    "columns": {
+      "tenant": "Owning tenant",
+      "status": "Status",
+      "createdAt": "Created",
+      "updatedAt": "Updated"
+    },
+    "detail": {
+      "timestamps": "Timestamps"
+    },
+    "filters": {
+      "tenant": "Tenant",
+      "status": "Status",
+      "dateRange": "Created between",
+      "dateRangePlaceholder": "2026-01-01,2026-12-31",
+      "searchHint": "Matches the record's own fields and the owning tenant's name or code."
+    },
+    "locales": {
+      "en": "English",
+      "ar": "Arabic"
+    },
+    "pages": {
+      "title": "CMS pages",
+      "list": {
+        "title": "CMS pages",
+        "loading": "Loading CMS pages…",
+        "actionsFor": "Actions for {{name}}",
+        "error": {
+          "title": "CMS pages could not be loaded"
+        },
+        "empty": {
+          "title": "No CMS pages yet",
+          "description": "Tenants author their own pages. Nothing has been published on any tenant yet."
+        },
+        "filteredEmpty": {
+          "title": "No pages match these filters",
+          "description": "Try a different tenant, status or date range.",
+          "action": "Clear all filters"
+        }
+      },
+      "columns": {
+        "title": "Title",
+        "slug": "Slug",
+        "status": "Status",
+        "publishedAt": "Published",
+        "order": "Order",
+        "metaTitle": "Meta title",
+        "metaDescription": "Meta description"
+      },
+      "filters": {
+        "status": "Status",
+        "searchPlaceholder": "Search pages or tenants"
+      },
+      "statuses": {
+        "draft": "Draft",
+        "published": "Published",
+        "archived": "Archived"
+      },
+      "actions": {
+        "moderate": "Archive by moderation",
+        "backToList": "Back to CMS pages"
+      },
+      "moderate": {
+        "title": "Archive this page?",
+        "prompt": "\"{{name}}\" will be archived immediately and will stop appearing on the storefront. This cannot be undone from the platform dashboard: there is no un-moderate action here, and only the owning tenant can restore the page from its own dashboard.",
+        "success": "CMS page archived by platform moderation",
+        "notFound": "That page no longer exists. The list has been refreshed."
+      },
+      "detail": {
+        "title": "CMS page",
+        "loading": "Loading this CMS page…",
+        "content": "Page body",
+        "media": "Attached media",
+        "identity": "Page",
+        "seo": "Search metadata",
+        "notFound": {
+          "title": "CMS page not found",
+          "description": "This page has been deleted, or it never existed."
+        },
+        "error": {
+          "title": "This CMS page could not be loaded"
+        }
+      }
+    },
+    "menus": {
+      "title": "Navigation menus",
+      "list": {
+        "title": "Navigation menus",
+        "loading": "Loading navigation menus…",
+        "actionsFor": "Actions for {{name}}",
+        "error": {
+          "title": "Navigation menus could not be loaded"
+        },
+        "empty": {
+          "title": "No navigation menus yet",
+          "description": "Tenants build their own menus. None has been created on any tenant yet."
+        },
+        "filteredEmpty": {
+          "title": "No menus match these filters",
+          "description": "Try a different tenant, location or date range.",
+          "action": "Clear all filters"
+        }
+      },
+      "columns": {
+        "name": "Name",
+        "location": "Location",
+        "slug": "Slug",
+        "items": "Items"
+      },
+      "filters": {
+        "location": "Location",
+        "locationPlaceholder": "header, footer, sidebar…",
+        "searchPlaceholder": "Search menus or tenants"
+      },
+      "linkTypes": {
+        "cmsPage": "CMS page",
+        "category": "Category",
+        "external": "External link",
+        "none": "No link"
+      },
+      "actions": {
+        "moderate": "Deactivate by moderation",
+        "backToList": "Back to navigation menus"
+      },
+      "moderate": {
+        "title": "Deactivate this menu?",
+        "prompt": "\"{{name}}\" will be deactivated immediately and will stop rendering on the storefront. This cannot be undone from the platform dashboard: there is no reactivate action here, and only the owning tenant can switch it back on.",
+        "success": "Navigation menu deactivated by platform moderation",
+        "notFound": "That menu no longer exists. The list has been refreshed."
+      },
+      "detail": {
+        "title": "Navigation menu",
+        "loading": "Loading this navigation menu…",
+        "identity": "Menu",
+        "items": "Menu items",
+        "noItems": "This menu has no items.",
+        "brokenLink": "Broken link",
+        "brokenLinkNotice": "{{count}} item(s) point at a page or category that no longer exists.",
+        "notFound": {
+          "title": "Navigation menu not found",
+          "description": "This menu has been deleted, or it never existed."
+        },
+        "error": {
+          "title": "This navigation menu could not be loaded"
+        }
+      }
+    },
+    "blocks": {
+      "title": "Content blocks",
+      "list": {
+        "title": "Content blocks",
+        "loading": "Loading content blocks…",
+        "actionsFor": "Actions for {{name}}",
+        "error": {
+          "title": "Content blocks could not be loaded"
+        },
+        "empty": {
+          "title": "No content blocks yet",
+          "description": "Tenants author their own blocks. None has been created on any tenant yet."
+        },
+        "filteredEmpty": {
+          "title": "No blocks match these filters",
+          "description": "Try a different tenant, type or date range.",
+          "action": "Clear all filters"
+        }
+      },
+      "columns": {
+        "key": "Key",
+        "type": "Type"
+      },
+      "filters": {
+        "type": "Type",
+        "searchPlaceholder": "Search blocks or tenants"
+      },
+      "types": {
+        "html": "HTML",
+        "text": "Plain text",
+        "markdown": "Markdown"
+      },
+      "actions": {
+        "moderate": "Deactivate by moderation",
+        "backToList": "Back to content blocks"
+      },
+      "moderate": {
+        "title": "Deactivate this block?",
+        "prompt": "\"{{name}}\" will be deactivated immediately and will stop rendering on the storefront. This cannot be undone from the platform dashboard: there is no reactivate action here, and only the owning tenant can switch it back on.",
+        "success": "Content block deactivated by platform moderation",
+        "notFound": "That block no longer exists. The list has been refreshed."
+      },
+      "detail": {
+        "title": "Content block",
+        "loading": "Loading this content block…",
+        "identity": "Block",
+        "content": "Block body",
+        "notFound": {
+          "title": "Content block not found",
+          "description": "This block has been deleted, or it never existed."
+        },
+        "error": {
+          "title": "This content block could not be loaded"
+        }
+      }
+    }
+  },
+  "uploads": {
+    "errors": {
+      "model": "This record type does not support direct file uploads.",
+      "empty": "Choose at least one file to upload.",
+      "batchSize": "You can upload at most 10 files at a time.",
+      "fileName": "The file name must be 255 characters or fewer.",
+      "fileType": "Only JPG, PNG, GIF, SVG and WebP images can be uploaded.",
+      "fileSize": "Each file must be larger than 0 bytes and no larger than 5 MB.",
+      "expired": "The upload link expired before the file finished. Retry to get a new one.",
+      "cancelled": "Upload cancelled.",
+      "storage": "The file could not be sent to storage. Please try again."
+    },
+    "phases": {
+      "idle": "Waiting",
+      "validating": "Checking",
+      "minting": "Preparing",
+      "uploading": "Uploading",
+      "done": "Uploaded",
+      "error": "Failed",
+      "cancelled": "Cancelled",
+      "expired": "Expired"
+    },
+    "actions": {
+      "cancel": "Cancel upload",
+      "retry": "Retry upload",
+      "retryFailed": "Retry failed uploads"
+    }
+  },
+  "reviews": {
+    "title": "Reviews",
+    "emptyValue": "—",
+    "untitled": "Untitled review",
+    "ratingOutOfFive": "{{rating}} out of 5 stars",
+    "columns": {
+      "review": "Review",
+      "rating": "Rating",
+      "status": "Status",
+      "product": "Product",
+      "reviewer": "Reviewer",
+      "verified": "Verified",
+      "helpful": "Helpful",
+      "submittedAt": "Submitted",
+      "updatedAt": "Last updated"
+    },
+    "status": {
+      "pending": "Pending",
+      "approved": "Approved",
+      "rejected": "Rejected",
+      "hidden": "Hidden"
+    },
+    "statusActor": {
+      "tenant": "by the tenant",
+      "platform": "by the platform"
+    },
+    "verified": {
+      "yes": "Verified purchase",
+      "no": "Not verified",
+      "badge": "Verified purchase",
+      "hint": "The reviewer bought this product on a delivered order."
+    },
+    "actors": {
+      "admin": "Platform admin",
+      "tenant_admin": "Tenant admin",
+      "vendor_admin": "Vendor admin",
+      "user": "Customer",
+      "unknown": "Unknown responder"
+    },
+    "actions": {
+      "view": "View review",
+      "hide": "Hide from storefront",
+      "backToList": "Back to reviews"
+    },
+    "filters": {
+      "status": "Status",
+      "tenant": "Tenant",
+      "reviewer": "Reviewer",
+      "product": "Product ID",
+      "productPlaceholder": "e.g. 1420",
+      "rating": "Rating",
+      "ratingOption": "{{rating}} stars only",
+      "verified": "Verified purchase",
+      "dateRange": "Submitted between",
+      "dateRangePlaceholder": "2026-08-01,2026-08-31",
+      "searchPlaceholder": "Search review text, reviewer name or email"
+    },
+    "hide": {
+      "title": "Hide this review?",
+      "prompt": "Review #{{id}} will be hidden from every storefront immediately. The review is not deleted, but there is no platform action to bring it back — only the owning tenant can restore it from their own portal.",
+      "success": "The review is now hidden from the storefront."
+    },
+    "tabs": {
+      "overview": "Overview",
+      "images": "Photos",
+      "responses": "Replies"
+    },
+    "images": {
+      "alt": "Photo attached to this review, number {{id}}",
+      "unavailable": "Photo unavailable",
+      "empty": {
+        "title": "No photos",
+        "description": "The reviewer attached no photos to this review."
+      }
+    },
+    "responses": {
+      "empty": {
+        "title": "No replies",
+        "description": "Neither the tenant nor the vendor has replied to this review. Replying is a tenant-side action and is not available here."
+      }
+    },
+    "list": {
+      "title": "Reviews",
+      "loading": "Loading reviews…",
+      "allTenants": "All tenants",
+      "actionsFor": "Actions for review {{id}}",
+      "error": {
+        "title": "Could not load reviews"
+      },
+      "empty": {
+        "title": "No reviews yet",
+        "description": "No shopper has reviewed a product on any tenant yet."
+      },
+      "filteredEmpty": {
+        "title": "No matching reviews",
+        "description": "No review matches the current filters.",
+        "action": "Clear filters"
+      }
+    },
+    "detail": {
+      "title": "Review",
+      "loading": "Loading review…",
+      "content": "Review",
+      "hiddenNotice": "This review is hidden from every storefront. There is no platform action to restore it — only the owning tenant can bring it back from their own portal.",
+      "notFound": {
+        "title": "Review not found",
+        "description": "This review no longer exists, or the id in the address is wrong."
+      },
+      "error": {
+        "title": "Could not load this review"
+      }
+    }
+  },
+  "seo": {
+    "title": "SEO",
+    "emptyValue": "—",
+    "list": {
+      "allTenants": "All tenants"
+    },
+    "columns": {
+      "tenant": "Owning tenant",
+      "status": "Status",
+      "createdAt": "Created",
+      "updatedAt": "Updated"
+    },
+    "status": {
+      "active": "Active",
+      "inactive": "Inactive"
+    },
+    "filters": {
+      "tenant": "Tenant",
+      "status": "Status",
+      "dateRange": "Created between",
+      "dateRangePlaceholder": "YYYY-MM-DD,YYYY-MM-DD"
+    },
+    "actions": {
+      "copyPath": "Copy path",
+      "copied": "Copied",
+      "copiedToast": "Path copied to the clipboard."
+    },
+    "redirectType": {
+      "301": "Moved Permanently (301)",
+      "302": "Found (302)"
+    },
+    "entityType": {
+      "product": "Product",
+      "category": "Category",
+      "page": "Page",
+      "brand": "Brand"
+    },
+    "redirects": {
+      "title": "Redirects",
+      "columns": {
+        "path": "Redirect",
+        "fromPath": "From path",
+        "toPath": "To path",
+        "type": "Type",
+        "hitCount": "Hits"
+      },
+      "filters": {
+        "type": "Redirect type",
+        "searchPlaceholder": "Search a path or tenant"
+      },
+      "actions": {
+        "backToList": "Back to redirects"
+      },
+      "list": {
+        "title": "URL redirects",
+        "loading": "Loading redirects…",
+        "error": {
+          "title": "Redirects could not be loaded"
+        },
+        "empty": {
+          "title": "No redirects yet",
+          "description": "Redirects are created by tenants in their own admin portal. This view is read-only."
+        },
+        "filteredEmpty": {
+          "title": "No redirect matches these filters",
+          "description": "Widen the date range or clear the tenant and type filters.",
+          "action": "Clear filters"
+        }
+      },
+      "detail": {
+        "title": "Redirect",
+        "summary": "Redirect details",
+        "loading": "Loading the redirect…",
+        "error": {
+          "title": "This redirect could not be loaded"
+        },
+        "notFound": {
+          "title": "Redirect not found",
+          "description": "It may have been deleted by its tenant, or the identifier is wrong."
+        }
+      }
+    },
+    "meta": {
+      "title": "Meta overrides",
+      "columns": {
+        "entityType": "Applies to",
+        "entityId": "Record",
+        "title": "Meta title",
+        "canonicalUrl": "Canonical URL",
+        "noindex": "Indexing"
+      },
+      "filters": {
+        "entityType": "Applies to",
+        "entityId": "Record id",
+        "entityIdPlaceholder": "e.g. 91",
+        "noindex": "Indexing",
+        "searchPlaceholder": "Search a title, URL or tenant"
+      },
+      "noindex": {
+        "on": "No index",
+        "off": "Indexed"
+      },
+      "list": {
+        "title": "Meta overrides",
+        "loading": "Loading meta overrides…",
+        "error": {
+          "title": "Meta overrides could not be loaded"
+        },
+        "empty": {
+          "title": "No meta overrides yet",
+          "description": "Meta overrides are authored by tenants in their own admin portal. This view is read-only."
+        },
+        "filteredEmpty": {
+          "title": "No override matches these filters",
+          "description": "Widen the date range or clear the tenant and record filters.",
+          "action": "Clear filters"
+        },
+        "beyondEnd": {
+          "title": "You have paged past the last result",
+          "description": "This endpoint does not report a page count, so the end is only visible once a page comes back empty.",
+          "action": "Back to the first page"
+        }
+      },
+      "pager": {
+        "label": "Meta override pages",
+        "previous": "Previous",
+        "next": "Next",
+        "page": "Page {{page}}",
+        "note": "This endpoint does not report a total, so pages are stepped through one at a time."
+      }
+    }
+  },
+  "storefrontSettings": {
+    "title": "Storefront settings",
+    "emptyValue": "—",
+    "viewer": {
+      "title": "Tenant storefront settings",
+      "readOnly": "Read-only",
+      "loading": "Loading storefront settings…",
+      "scope": "Showing the storefront settings of",
+      "upsertHint": "This record was last updated moments ago. It may be a default row the platform created when this page asked for it, rather than settings the tenant saved.",
+      "error": {
+        "title": "Storefront settings could not be loaded"
+      }
+    },
+    "tenant": {
+      "label": "Tenant",
+      "placeholder": "Search tenants",
+      "required": "Choose a tenant before loading storefront settings.",
+      "prompt": {
+        "title": "Choose a tenant",
+        "description": "Storefront settings are held per tenant. Pick a tenant above to load its configuration."
+      },
+      "unresolved": {
+        "title": "That link's tenant is not in your list",
+        "description": "Tenant #{{id}} did not match any tenant you can select. Nothing was requested. Pick a tenant from the list above."
+      }
+    },
+    "sections": {
+      "announcement": "Announcement bar",
+      "availability": "Availability and consent",
+      "branding": "Branding assets",
+      "customCss": "Custom CSS",
+      "socialLinks": "Social links",
+      "homeConfig": "Home page layout"
+    },
+    "fields": {
+      "announcementBarEnabled": "Announcement bar",
+      "announcementBarText": "Announcement text",
+      "announcementBarUrl": "Announcement link",
+      "maintenanceMode": "Maintenance mode",
+      "maintenanceMessage": "Maintenance message",
+      "cookieConsentEnabled": "Cookie consent banner",
+      "footerCopyrightText": "Footer copyright",
+      "updatedAt": "Last updated"
+    },
+    "values": {
+      "enabled": "Enabled",
+      "disabled": "Disabled",
+      "on": "On",
+      "off": "Off"
+    },
+    "assets": {
+      "unavailable": "Image unavailable",
+      "logo_url": {
+        "label": "Logo",
+        "alt": "Tenant storefront logo"
+      },
+      "favicon_url": {
+        "label": "Favicon",
+        "alt": "Tenant storefront favicon"
+      },
+      "og_default_image_url": {
+        "label": "Default share image",
+        "alt": "Tenant default social sharing image"
+      }
+    },
+    "customCss": {
+      "note": "Shown as plain text only. This dashboard never applies tenant CSS and offers no storefront preview.",
+      "empty": "This tenant has no custom CSS."
     }
   }
 }

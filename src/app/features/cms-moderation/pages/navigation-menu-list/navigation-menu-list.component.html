@@ -1,0 +1,144 @@
+<app-entity-card
+  [title]="'cms.menus.list.title' | translate"
+  [count]="page()?.pagination.total ?? null"
+>
+  <!-- Filters only: no create, no edit, no delete, no reorder, no export. -->
+  <div entityCardActions class="d-flex align-items-center cms-list__toolbar">
+    <app-filter-bar
+      class="cms-list__filters"
+      [searchLabel]="'cms.menus.filters.searchPlaceholder' | translate"
+      [searchHint]="'cms.filters.searchHint' | translate"
+      [clearLabel]="'filters.clearAll' | translate"
+      [filters]="filterDefinitions()"
+      [initialQuery]="filterQuery()"
+      [sortDefinition]="sortDefinition()"
+      [sort]="sortState()"
+      (queryChange)="applyFilters($event)"
+      (sortChange)="applySort($event)"
+    />
+
+    @if (isAllTenants()) {
+      <span class="cms-list__all-tenants badge text-bg-light" data-testid="cms-menus-all-tenants">
+        <i class="ri-global-line" aria-hidden="true"></i>
+        {{ 'cms.allTenants' | translate }}
+      </span>
+    }
+  </div>
+
+  @if (status() === 'loading' && !page()) {
+    <app-loading-block [label]="'cms.menus.list.loading' | translate" />
+  } @else if (status() === 'error' && !page()) {
+    <app-error-state
+      [title]="'cms.menus.list.error.title' | translate"
+      [message]="errorMessage() | translate"
+      [retryLabel]="'actions.retry' | translate"
+      (retry)="retry()"
+    />
+  } @else if (page(); as menuPage) {
+    <div
+      class="cms-list__body"
+      [class.is-refreshing]="status() === 'loading'"
+      [attr.aria-busy]="status() === 'loading' ? 'true' : null"
+    >
+      @if (menuPage.items.length > 0) {
+        <!--
+          `link_target` is NOT a column here, on purpose. `index()` delegates to
+          `handleIndex` and never runs `resolveItemTargets()`, so on a list row
+          the field is null for every page/category item whether or not the
+          target exists — a column would report every internal link as broken.
+          The resolved destination lives on the detail screen only.
+        -->
+        <app-data-table
+          [columns]="columns()"
+          [data]="menuPage"
+          [tableLabel]="'cms.menus.list.title' | translate"
+          [pageSizeOptions]="pageSizeOptions"
+          [sortableColumns]="sortableColumns"
+          [sort]="sortState()"
+          (pageChange)="applyPage($event)"
+          (sortChange)="applySort($event)"
+        >
+          <ng-template appDataTableCell="name" let-row>
+            <bdi dir="auto" class="cms-list__text">{{ row.name || emptyValue() }}</bdi>
+          </ng-template>
+
+          <!-- Free-form tenant-set string, not an enum: plain, bidi-isolated text. -->
+          <ng-template appDataTableCell="location" let-row>
+            <bdi dir="auto" class="cms-list__text">{{ row.location || emptyValue() }}</bdi>
+          </ng-template>
+
+          <ng-template appDataTableCell="is_active" let-row>
+            <app-status-chip [value]="row.is_active" [labelMap]="statusLabels()" />
+          </ng-template>
+
+          <ng-template appDataTableCell="items_count" let-row>
+            <bdi dir="ltr">{{ row.items?.length ?? 0 }}</bdi>
+          </ng-template>
+
+          <ng-template appDataTableCell="tenant_name" let-row>
+            <bdi dir="auto">{{ tenantName(row) }}</bdi>
+          </ng-template>
+
+          <ng-template appDataTableCell="actions" let-row>
+            <span class="cms-list__actions d-inline-flex align-items-center">
+              <button
+                type="button"
+                mat-button
+                class="dot-btn"
+                #rowMenuTrigger="matMenuTrigger"
+                [class.is-open]="rowMenuTrigger.menuOpen"
+                [attr.data-testid]="'cms-menu-row-menu-' + row.id"
+                [attr.aria-label]="
+                  'cms.menus.list.actionsFor' | translate: { name: row.name || '#' + row.id }
+                "
+                [matMenuTriggerFor]="rowActionsMenu"
+              >
+                <i class="ri-more-2-fill" aria-hidden="true"></i>
+              </button>
+              <mat-menu #rowActionsMenu="matMenu" class="dotMenu two monthMenu" xPosition="before">
+                <a
+                  *appHasPermission="permissions.show"
+                  mat-menu-item
+                  class="position-relative"
+                  [routerLink]="detailLink(row)"
+                >
+                  <i class="ri-eye-line" aria-hidden="true"></i>
+                  <span>{{ 'cms.actions.view' | translate }}</span>
+                </a>
+                <!-- Hidden once inactive: the controller's `if` makes the call a no-op. -->
+                @if (canModerate(row)) {
+                  <button
+                    *appHasPermission="permissions.moderate"
+                    mat-menu-item
+                    class="position-relative menu-item--danger"
+                    type="button"
+                    [attr.data-testid]="'cms-menu-moderate-' + row.id"
+                    [disabled]="moderatingId() !== null"
+                    (click)="confirmModerate(row)"
+                  >
+                    <i class="ri-eye-off-line" aria-hidden="true"></i>
+                    <span>{{ 'cms.menus.actions.moderate' | translate }}</span>
+                  </button>
+                }
+              </mat-menu>
+            </span>
+          </ng-template>
+        </app-data-table>
+      } @else if (isFiltered()) {
+        <app-empty-state
+          icon="ri-filter-off-line"
+          [title]="'cms.menus.list.filteredEmpty.title' | translate"
+          [description]="'cms.menus.list.filteredEmpty.description' | translate"
+          [actionLabel]="'cms.menus.list.filteredEmpty.action' | translate"
+          (action)="clearFilters()"
+        />
+      } @else {
+        <app-empty-state
+          icon="ri-menu-2-line"
+          [title]="'cms.menus.list.empty.title' | translate"
+          [description]="'cms.menus.list.empty.description' | translate"
+        />
+      }
+    </div>
+  }
+</app-entity-card>

@@ -481,3 +481,191 @@ way to know `last_page`, so treat an empty page > 1 as "you have gone past the e
 - **`SeoRedirectType`'s 301/302 values break the "enums start at 1" assumption** (Models section).
   Documented and deliberate on the backend side (`SeoRedirectType.php:8-14`), but any shared
   frontend enum helper written against the convention needs a carve-out.
+
+## Implementation
+
+Built in Phase 8 as a read-only, three-screen feature. Every claim in the sections above was
+re-verified against the in-repo backend before a line was written; nothing below was taken from
+this document alone.
+
+### Files created
+
+| File | Role |
+| --- | --- |
+| `src/app/domain/models/seo.model.ts` | `SeoRedirect` and `SeoMeta`, typed field-for-field from the two resources. Records the two boolean carve-outs and the fields the meta resource omits. |
+| `src/app/features/seo/seo.permissions.ts` | `SEO_PERMISSIONS`, `as const satisfies Record<string, PermissionKey>`, from the generated union. |
+| `src/app/features/seo/seo.routes.ts` | Three lazy routes plus an `''` → `redirects` redirect; `canMatch: [permissionGuard]`, per-route `permission`/`title`/`breadcrumb`. |
+| `src/app/features/seo/models/seo-entity-type.map.ts` | The `entity_type` read/write mismatch, isolated: `SeoEntityTypeSlug`, both lookup tables, `seoEntityTypeSlug()`, `seoEntityTypeValue()`, and the `?entityType=` URL parser. |
+| `src/app/features/seo/models/seo-filters.model.ts` | The two `FilterSpec`s, the empty `SEO_SORTABLE_COLUMNS`, and `SEO_PAGE_SIZE = 15`. |
+| `src/app/features/seo/services/seo-query.util.ts` | The two list param builders. Neither can emit `sortBy`/`sortDirection`. |
+| `src/app/features/seo/services/seo-meta-page.adapter.ts` | The `GET /seo/meta` envelope bypass, plus `SEO_META_UNKNOWN_TOTAL`, `seoMetaTotalIsKnown()`, `seoMetaHasMore()`. |
+| `src/app/features/seo/services/seo-api.service.ts` | `SeoApiService extends CrudApiService<SeoRedirect>` on `seo/redirects`; `listRedirects`, `showRedirect`, `listMeta`. |
+| `src/app/features/seo/pages/seo-list-view.ts` | Column and filter builders, the redirect-type and entity-type label maps, and the entity-type option list valued by the int. |
+| `src/app/features/seo/pages/seo-redirect-list/**` | List screen (component, template, SCSS, spec). |
+| `src/app/features/seo/pages/seo-redirect-detail/**` | Detail screen (component, template, SCSS, spec). |
+| `src/app/features/seo/pages/seo-meta-list/**` | Meta list screen (component, template, SCSS, spec). |
+| `src/app/shared/components/path-cell/path-cell.component.ts` | **New shared primitive** — `<bdi dir="ltr">` + `unicode-bidi: isolate`, optional copy-to-clipboard. Reusable by anything rendering a slug or URL. |
+| `src/app/shared/components/path-cell/path-pair.component.ts` | **New shared primitive** — the `from → to` pair whose order and arrow flip logically. |
+| `admin-dashboard-frontend-documentation/.i18n-fragments/seo.json` | The `en`/`ar` fragment, including `nav.seo`, `nav.seoRedirects`, `nav.seoMeta`. Not merged into `public/i18n/*.json` by this change. |
+
+`src/app/app.routes.ts` and `src/app/layout/navigation/nav.config.ts` were **not** edited; the
+blocks to add are reported to the integrator.
+
+### How each contract trap was handled
+
+- **301/302 are HTTP codes.** The generated `SeoRedirectType` union is used directly and the
+  label map is keyed by the real value; `intEnumQueryValue(SeoRedirectTypeValues)` parses
+  `?type=`. No ordinal arithmetic exists anywhere in the feature.
+- **The label already contains the numeral.** Both screens render `type_label` (falling back to
+  this app's dictionary) **alone** — never beside a `301` badge. Asserted by a spec that counts
+  chips whose text is exactly `301`.
+- **Nothing is sortable.** `sortableColumns` is never bound on either table, so every header stays
+  a disabled `mat-sort-header`, and neither param builder can produce `sortBy`/`sortDirection`.
+- **`entity_type`.** One module owns both directions; the filter sends the int, the chip matches
+  the slug, and the round trip is unit-tested in both directions plus unknown handling.
+- **`GET /seo/meta` has no pagination.** `ApiClient` was left untouched. The service requests
+  `unknown` and hands the body to `adaptSeoMetaPage()`, which reports `total` as an explicit
+  sentinel the screen never renders and `last_page = current_page + 1` only when a full page came
+  back. The screen shows a prev/next step footer (`showPaginator` off), no count on the card, and a
+  dedicated **"back to first page"** state for an empty page > 1. A dev-mode `console.warn` and a
+  paired contract spec fire the day a real `pagination` block appears.
+- **Raw-body 404.** No interceptor change was needed and none was made: `mapHttpError()` already
+  reads `error.status` before `body['statusCode']` (`core/interceptors/error.interceptor.ts:93`)
+  and already prefers `body['message']` (`:87-88`). Verified by reading the interceptor, then
+  asserted end to end through the real interceptor in `seo-api.service.spec.ts`.
+- **Real booleans.** `is_active` and `noindex` are typed `boolean` and converted to the chip's
+  `1|0` polarity at the render boundary only. No shared `0|1` converter runs over them. Filter
+  values are sent as `1`/`0`.
+- **Tenant names.** Resolved through the cached `TenantLookup`, degrading to `#<id>`. No
+  `X-Tenant-ID` is sent anywhere; asserted for both list calls.
+- **Bidi.** Every path, canonical URL and slug renders through `app-path-cell`. Tenant names and
+  tenant-authored `title` use `dir="auto"` instead, because those are natural-language content.
+
+### Reusing `ListPageController` rather than forking it
+
+Both lists use the shared controller unchanged, including the meta list. The controller owns the
+URL round-trip, the filter spec, request cancellation and the retry path — none of which the
+broken envelope touches. Subclassing was rejected because `load()` and the page signal are private
+and typed to `Paginated<T>`; forking would have duplicated four behaviours to change one. Instead
+only the page *shape* is adapted, once, in `seo-meta-page.adapter.ts`, and the screen reads
+`hasMore` / `hasTotal` / `isBeyondEnd` from that shape rather than from an invented total. Setting
+`last_page` to `current_page` (or `+1`) also guarantees the controller's automatic out-of-range
+recovery can never fire on a guess — the "past the end" case is handled explicitly and visibly.
+
+### Tagus references ported
+
+- List chrome: `app-entity-card` + `app-data-table` + `app-filter-bar`, the same composition as
+  `tables/` and the existing cross-tenant oversight lists; toolbar pills from
+  `/tagus/src/app/tables` and the app's `styles/_list-toolbar.scss` port.
+- Detail chrome: `app-detail-page` + `app-detail-header` + the global `entity-detail__facts` fact
+  list, matching the `/tagus/src/app/pages` profile/detail compositions.
+- Chips: `app-status-chip`, i.e. Tagus's `.badge` / `.delivered` / `.outOfStock` treatments.
+- The meta step footer and the `path-cell` copy button are **composed from Tagus primitives**
+  (bordered pill button, `--heraBlueColor` focus ring, `.badge` sizing) rather than designed
+  fresh — Tagus has no "load more" footer, because its demo tables are client-side.
+- Motion from `styles/_motion.scss` tokens only; hover movement is limited to the two actionable
+  elements (the row's path link and the copy button), and every transition is dropped under
+  `prefers-reduced-motion`.
+
+### Tests and verbatim results
+
+Command: `npx ng test --filter "Seo"` — note that this builder's `--filter` matches test *names*,
+not file paths, so a path glob silently matches nothing.
+
+```
+ Test Files  4 passed | 306 skipped (310)
+      Tests  49 passed | 2585 skipped (2634)
+   Start at  21:11:36
+   Duration  27.84s
+```
+
+Covered:
+
+- `seo-api.service.spec.ts` (18) — exact paths and verbs for all three endpoints; no
+  `X-Tenant-ID`; the full legal filter set for each list; `isActive` as `1`/`0`; `dateRange` as an
+  indexed two-element array; `sortBy`/`sortDirection` never sent; `per_page` explicit;
+  `entityType` sent as the int with a full slug/int round trip and unknown-value rejection; the
+  bare-array meta body parsed by the feature adapter; no fabricated total or range; "may have
+  more" inferred from a full page only; the **contract-shape guard** for a future `pagination`
+  block; and the raw-body 404 classified from the HTTP status with `message` preserved.
+- `seo-redirect-list.component.spec.ts` (9) — no create/edit/delete/toggle/export affordance; no
+  clickable header and no sort API; the exact filter key list; real-boolean `is_active`; label
+  rendered without a duplicate numeric badge; tenant name resolution and `#id` fallback; paths
+  LTR-isolated under `ar` with the mirrored arrow; the all-tenants badge.
+- `seo-redirect-detail.component.spec.ts` (9) — record render; **raw-body 404 → not-found** with
+  no `statusCode` in the body; non-404 → error state; non-numeric route id → not-found with no
+  request; exactly one action ("back to list") and no form/toggle/delete; real-boolean
+  `is_active`; `#id` tenant fallback; both paths LTR-isolated with copy controls under `ar`.
+- `seo-meta-list.component.spec.ts` (13) — no create/edit/delete/toggle/export and **no row
+  detail link**; no clickable header; the exact filter key list; entity-type options valued by the
+  int; real-boolean `noindex` with the `danger` variant when set; tenant fallback; canonical URL
+  LTR-isolated under `ar`; step footer instead of a pager with no total claimed; next/previous
+  enablement; **empty page > 1 offering first-page recovery** rather than an empty state; and the
+  real count reappearing the moment a `pagination` block arrives.
+
+`node scripts/merge-i18n-fragments.mjs --check` accepts the fragment (identical key trees, every
+Arabic value byte-different from its English twin).
+
+### Visual checks actually performed
+
+**No dev server was run** — the repository forbids it without an explicit request — so
+**light/dark, LTR/RTL, mobile and desktop were reviewed at code level only**, not in a browser and
+not against a screenshot. What was actually verified, by reading:
+
+- all spacing and offsets use logical properties (`padding-inline`, `margin-inline-end`);
+- the `from → to` order flips with `dir` via a plain flex row, and the arrow glyph is already
+  remapped under `[dir='rtl']` by `styles/_rtl.scss:5-7` — no physical positioning is used;
+- `<bdi dir="ltr">` on every path is asserted in the specs under an `ar` locale, at the attribute
+  level only; jsdom does not run the bidi algorithm, so the *rendered* result is unverified;
+- dark-theme overrides are declared for the meta step footer (`:host-context(body.dark-theme)`),
+  following the existing search-query-log port;
+- `prefers-reduced-motion` disables every transition this feature adds;
+- the 767px breakpoint stacks the toolbar, releases the truncated title and stretches the pager
+  buttons, matching the shared table-card behaviour — but this was not observed rendering.
+
+Recommended before sign-off: load `/seo/redirects` and `/seo/meta` in `ar` with dark mode on, at
+375px and at desktop width, and confirm the path columns and the meta step footer.
+
+### Backend limitations confirmed during implementation
+
+All re-verified against source rather than carried over from the sections above:
+
+1. **`GET /seo/meta` returns no pagination envelope** (`SeoController.php:69-72`) — the single most
+   consequential gap. One-line fix: add a `SeoMetaCollection` mirroring
+   `SeoRedirectCollection.php:11-24`. Until then the meta screen can show no total, no page count
+   and no numbered pager. The frontend bypass is one file and self-announcing.
+2. **No sorting anywhere** (`SeoRedirectRepository.php:81-86`,
+   `SeoMetaOverrideRepository.php:201-206`). `hit_count DESC` is unreachable, so finding the
+   highest-traffic redirects means paging through everything.
+3. **`abort(404)` bypasses the response envelope** (`SeoController.php:52-54`; no
+   `NotFoundHttpException` renderer in `bootstrap/app.php:88-157`). Harmless here only because the
+   error interceptor happens to classify on the HTTP status; it is still inconsistent with every
+   other admin endpoint, and a future body-first classifier would break this screen.
+4. **`tenant` is never loaded or serialised** — not even queried
+   (`SeoRedirectRepository.php:81-94`). The frontend resolves names from the cached dropdown; an
+   id outside that window has no name at all.
+5. **`entity_type` read/write mismatch** (`SeoMetaResource.php:16` vs
+   `SeoMetaOverrideFilter.php:74-77`). Serialising `entity_type_value` alongside the slug, or
+   accepting both in the filter, would remove the trap.
+6. **`keywords`, `og_image` and `og_image_url` are invisible to the platform admin**
+   (`SeoMetaOverride.php:35-36,44`) — the tenant-supplied asset an oversight surface would most
+   want to review.
+7. **No `GET /seo/meta/{id}`**, so a meta override cannot be deep-linked or refreshed on its own.
+8. **No moderation capability at all.** This guard cannot deactivate a redirect or force `noindex`
+   on abusive meta. If SEO abuse is a real risk there is no platform lever, and no frontend change
+   can supply one.
+
+### Open questions
+
+- **SEO-OPEN-1 — should the meta screen keep stepping, or wait for the fix?** The step footer is a
+  deliberate stopgap. If the `SeoMetaCollection` fix is near, restoring the standard pager is a
+  small revert; if it is not, the footer is the honest UI. Needs a backend timeline.
+- **SEO-OPEN-2 — is the missing `og_image` intentional?** A product question rather than a backend
+  bug, but it removes the most reviewable field on the meta surface.
+- **SEO-OPEN-3 — should `entity_id` link anywhere?** It is a real id in Products, Categories, CMS
+  pages or Brands, and this app implements detail routes for three of those four. It is left
+  unlinked because nothing in the payload proves the target exists or is visible to this operator,
+  and a dead link on an oversight screen is worse than a plain number. Revisit if product wants the
+  jump.
+- **SEO-OPEN-4 — no `hit_count` threshold view.** Without sorting, "which redirects are dead
+  config" cannot be answered from this UI at all. Blocked on limitation 2.

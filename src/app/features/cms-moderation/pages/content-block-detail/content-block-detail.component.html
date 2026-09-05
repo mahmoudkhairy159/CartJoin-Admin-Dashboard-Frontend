@@ -1,0 +1,155 @@
+<app-detail-page
+  [status]="status()"
+  [refreshing]="refreshing()"
+  [loadingLabel]="'cms.blocks.detail.loading' | translate"
+  [notFoundTitle]="'cms.blocks.detail.notFound.title' | translate"
+  [notFoundDescription]="'cms.blocks.detail.notFound.description' | translate"
+  [notFoundActionLabel]="'cms.blocks.actions.backToList' | translate"
+  [errorTitle]="'cms.blocks.detail.error.title' | translate"
+  [errorMessage]="errorMessage() | translate"
+  [retryLabel]="'actions.retry' | translate"
+  (retry)="reload()"
+  (notFoundAction)="backToList()"
+>
+  @if (record(); as current) {
+    <app-detail-header
+      detailPageHeader
+      [title]="current.key || '#' + current.id"
+      [subtitle]="typeLabel(current)"
+      icon="ri-layout-grid-line"
+    >
+      <ng-container detailHeaderChips>
+        <app-status-chip [value]="current.is_active" [labelMap]="statusLabels()" />
+      </ng-container>
+
+      <ng-container detailHeaderActions>
+        <!-- Navigation + moderate only. No edit, delete, duplicate or export. -->
+        <app-action-button
+          variant="secondary"
+          icon="ri-arrow-go-back-line"
+          (clicked)="backToList()"
+        >
+          {{ 'cms.blocks.actions.backToList' | translate }}
+        </app-action-button>
+
+        @if (canModerate(current)) {
+          <app-action-button
+            *appHasPermission="permissions.moderate"
+            variant="danger"
+            icon="ri-eye-off-line"
+            testId="cms-block-moderate"
+            [disabled]="moderatingId() !== null"
+            (clicked)="confirmModerate(current)"
+          >
+            {{ 'cms.blocks.actions.moderate' | translate }}
+          </app-action-button>
+        }
+      </ng-container>
+    </app-detail-header>
+  }
+
+  <!-- Separate @if so the header stays the block's single projectable root (NG8011). -->
+  @if (record(); as current) {
+    <app-detail-tabs [tabs]="tabs()" testId="cms-block-tabs">
+      <ng-template appDetailTabContent="overview">
+        <div class="app-detail-tabs__panel">
+          <div class="cms-detail__layout">
+            <section>
+              <app-info-card [title]="'cms.blocks.detail.content' | translate">
+                <!--
+                  `type` picks the renderer and nothing else: it is a tenant-set
+                  column, so a "text" block's body may still contain markup and
+                  escaping stays unconditional. Source is the default view.
+                -->
+                <app-content-viewer
+                  testId="cms-block-content"
+                  [content]="current.content"
+                  [type]="current.type"
+                  [locale]="uiLocale"
+                />
+              </app-info-card>
+            </section>
+
+            <aside class="cms-detail__aside">
+              <app-info-card [title]="'cms.blocks.detail.identity' | translate">
+                <ng-container infoCardRow>
+                  <div>
+                    <dt class="fw-semibold">{{ 'table.columns.id' | translate }}</dt>
+                    <dd class="gray-color"><bdi dir="ltr">{{ current.id }}</bdi></dd>
+                  </div>
+                  <div>
+                    <dt class="fw-semibold">{{ 'cms.columns.tenant' | translate }}</dt>
+                    <dd class="gray-color cms-detail__value">
+                      <app-entity-link type="tenant" [id]="current.tenant_id">
+                        <bdi dir="auto">{{ tenantName(current) }}</bdi>
+                      </app-entity-link>
+                    </dd>
+                  </div>
+                  <div>
+                    <dt class="fw-semibold">{{ 'cms.blocks.columns.key' | translate }}</dt>
+                    <dd class="gray-color cms-detail__value">
+                      <bdi dir="ltr">{{ current.key || emptyValue() }}</bdi>
+                    </dd>
+                  </div>
+                  <div>
+                    <dt class="fw-semibold">{{ 'cms.blocks.columns.type' | translate }}</dt>
+                    <dd class="gray-color"><bdi dir="auto">{{ typeLabel(current) }}</bdi></dd>
+                  </div>
+                </ng-container>
+              </app-info-card>
+
+              <app-info-card [title]="'cms.detail.timestamps' | translate">
+                <ng-container infoCardRow>
+                  <div>
+                    <dt class="fw-semibold">{{ 'cms.columns.createdAt' | translate }}</dt>
+                    <dd class="gray-color">
+                      <bdi dir="ltr">{{ current.created_at | localDateTime }}</bdi>
+                    </dd>
+                  </div>
+                  <div>
+                    <dt class="fw-semibold">{{ 'cms.columns.updatedAt' | translate }}</dt>
+                    <dd class="gray-color">
+                      <bdi dir="ltr">{{ current.updated_at | localDateTime }}</bdi>
+                    </dd>
+                  </div>
+                </ng-container>
+              </app-info-card>
+            </aside>
+          </div>
+        </div>
+      </ng-template>
+
+      <ng-template appDetailTabContent="locale-en">
+        <div class="app-detail-tabs__panel">
+          <ng-container
+            [ngTemplateOutlet]="localePanel"
+            [ngTemplateOutletContext]="{ $implicit: 'en' }"
+          />
+        </div>
+      </ng-template>
+
+      <ng-template appDetailTabContent="locale-ar">
+        <div class="app-detail-tabs__panel">
+          <ng-container
+            [ngTemplateOutlet]="localePanel"
+            [ngTemplateOutletContext]="{ $implicit: 'ar' }"
+          />
+        </div>
+      </ng-template>
+    </app-detail-tabs>
+  }
+</app-detail-page>
+
+<ng-template #localePanel let-locale>
+  @if (record(); as current) {
+    <app-info-card [title]="'cms.locales.' + locale | translate">
+      <!-- `dir` inside the viewer follows this translation's locale. -->
+      <app-content-viewer
+        [testId]="'cms-block-content-' + locale"
+        [content]="field(locale)"
+        [type]="current.type"
+        [locale]="locale"
+      />
+    </app-info-card>
+  }
+</ng-template>

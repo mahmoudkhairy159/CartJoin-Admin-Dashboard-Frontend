@@ -1,0 +1,141 @@
+<app-entity-card
+  [title]="'cms.blocks.list.title' | translate"
+  [count]="page()?.pagination.total ?? null"
+>
+  <!-- Filters only: no create, no edit, no delete, no export, no upload. -->
+  <div entityCardActions class="d-flex align-items-center cms-list__toolbar">
+    <app-filter-bar
+      class="cms-list__filters"
+      [searchLabel]="'cms.blocks.filters.searchPlaceholder' | translate"
+      [searchHint]="'cms.filters.searchHint' | translate"
+      [clearLabel]="'filters.clearAll' | translate"
+      [filters]="filterDefinitions()"
+      [initialQuery]="filterQuery()"
+      [sortDefinition]="sortDefinition()"
+      [sort]="sortState()"
+      (queryChange)="applyFilters($event)"
+      (sortChange)="applySort($event)"
+    />
+
+    @if (isAllTenants()) {
+      <span class="cms-list__all-tenants badge text-bg-light" data-testid="cms-blocks-all-tenants">
+        <i class="ri-global-line" aria-hidden="true"></i>
+        {{ 'cms.allTenants' | translate }}
+      </span>
+    }
+  </div>
+
+  @if (status() === 'loading' && !page()) {
+    <app-loading-block [label]="'cms.blocks.list.loading' | translate" />
+  } @else if (status() === 'error' && !page()) {
+    <app-error-state
+      [title]="'cms.blocks.list.error.title' | translate"
+      [message]="errorMessage() | translate"
+      [retryLabel]="'actions.retry' | translate"
+      (retry)="retry()"
+    />
+  } @else if (page(); as blockPage) {
+    <div
+      class="cms-list__body"
+      [class.is-refreshing]="status() === 'loading'"
+      [attr.aria-busy]="status() === 'loading' ? 'true' : null"
+    >
+      @if (blockPage.items.length > 0) {
+        <!--
+          The `content` column is absent on purpose: a block body is rich text
+          that may be markup, and a table cell is the wrong place to reason
+          about it. It is shown on the detail screen through the sandboxed
+          `app-content-viewer`, source-first.
+        -->
+        <app-data-table
+          [columns]="columns()"
+          [data]="blockPage"
+          [tableLabel]="'cms.blocks.list.title' | translate"
+          [pageSizeOptions]="pageSizeOptions"
+          [sortableColumns]="sortableColumns"
+          [sort]="sortState()"
+          (pageChange)="applyPage($event)"
+          (sortChange)="applySort($event)"
+        >
+          <ng-template appDataTableCell="key" let-row>
+            <bdi dir="ltr" class="cms-list__text">{{ row.key || emptyValue() }}</bdi>
+          </ng-template>
+
+          <ng-template appDataTableCell="type" let-row>
+            @if (row.type !== null) {
+              <app-status-chip [value]="row.type" [labelMap]="typeLabels()" variant="neutral" />
+            } @else {
+              <bdi dir="auto">{{ row.type_label || emptyValue() }}</bdi>
+            }
+          </ng-template>
+
+          <ng-template appDataTableCell="is_active" let-row>
+            <app-status-chip [value]="row.is_active" [labelMap]="statusLabels()" />
+          </ng-template>
+
+          <ng-template appDataTableCell="tenant_name" let-row>
+            <bdi dir="auto">{{ tenantName(row) }}</bdi>
+          </ng-template>
+
+          <ng-template appDataTableCell="actions" let-row>
+            <span class="cms-list__actions d-inline-flex align-items-center">
+              <button
+                type="button"
+                mat-button
+                class="dot-btn"
+                #rowMenuTrigger="matMenuTrigger"
+                [class.is-open]="rowMenuTrigger.menuOpen"
+                [attr.data-testid]="'cms-block-row-menu-' + row.id"
+                [attr.aria-label]="
+                  'cms.blocks.list.actionsFor' | translate: { name: row.key || '#' + row.id }
+                "
+                [matMenuTriggerFor]="rowActionsMenu"
+              >
+                <i class="ri-more-2-fill" aria-hidden="true"></i>
+              </button>
+              <mat-menu #rowActionsMenu="matMenu" class="dotMenu two monthMenu" xPosition="before">
+                <a
+                  *appHasPermission="permissions.show"
+                  mat-menu-item
+                  class="position-relative"
+                  [routerLink]="detailLink(row)"
+                >
+                  <i class="ri-eye-line" aria-hidden="true"></i>
+                  <span>{{ 'cms.actions.view' | translate }}</span>
+                </a>
+                @if (canModerate(row)) {
+                  <button
+                    *appHasPermission="permissions.moderate"
+                    mat-menu-item
+                    class="position-relative menu-item--danger"
+                    type="button"
+                    [attr.data-testid]="'cms-block-moderate-' + row.id"
+                    [disabled]="moderatingId() !== null"
+                    (click)="confirmModerate(row)"
+                  >
+                    <i class="ri-eye-off-line" aria-hidden="true"></i>
+                    <span>{{ 'cms.blocks.actions.moderate' | translate }}</span>
+                  </button>
+                }
+              </mat-menu>
+            </span>
+          </ng-template>
+        </app-data-table>
+      } @else if (isFiltered()) {
+        <app-empty-state
+          icon="ri-filter-off-line"
+          [title]="'cms.blocks.list.filteredEmpty.title' | translate"
+          [description]="'cms.blocks.list.filteredEmpty.description' | translate"
+          [actionLabel]="'cms.blocks.list.filteredEmpty.action' | translate"
+          (action)="clearFilters()"
+        />
+      } @else {
+        <app-empty-state
+          icon="ri-layout-grid-line"
+          [title]="'cms.blocks.list.empty.title' | translate"
+          [description]="'cms.blocks.list.empty.description' | translate"
+        />
+      }
+    </div>
+  }
+</app-entity-card>

@@ -55,6 +55,14 @@ import { NOTIFICATION_PERMISSIONS } from '@features/notifications/notifications.
 import { REPORT_PERMISSIONS } from '@features/reports/reports.permissions';
 import { JOB_CENTER_PERMISSIONS } from '@features/jobs/jobs.permissions';
 import { SUPPORT_TICKET_PERMISSIONS } from '@features/support-tickets/support-tickets.permissions';
+import {
+  CMS_PAGE_PERMISSIONS,
+  CONTENT_BLOCK_PERMISSIONS,
+  NAVIGATION_MENU_PERMISSIONS,
+} from '@features/cms-moderation/cms-moderation.permissions';
+import { REVIEW_PERMISSIONS } from '@features/reviews/reviews.permissions';
+import { SEO_PERMISSIONS } from '@features/seo/seo.permissions';
+import { STOREFRONT_SETTINGS_PERMISSIONS } from '@features/storefront-settings/storefront-settings.permissions';
 
 const MAIN_SECTION = 'nav.sections.main';
 
@@ -455,6 +463,69 @@ export const NAV_ITEMS: readonly NavItem[] = [
         icon: 'ri-customer-service-2-line',
         route: '/support-tickets',
         permission: SUPPORT_TICKET_PERMISSIONS.show,
+      },
+      {
+        label: 'nav.reviews',
+        icon: 'ri-chat-quote-line',
+        route: '/reviews',
+        permission: REVIEW_PERMISSIONS.show,
+      },
+      {
+        label: 'nav.storefrontSettings',
+        icon: 'ri-store-2-line',
+        route: '/storefront-settings',
+        permission: STOREFRONT_SETTINGS_PERMISSIONS.show,
+      },
+    ],
+  },
+  {
+    // A sibling group rather than a child of `nav.support`: `SidebarComponent`
+    // renders exactly one level of `children` (each child becomes an
+    // `<a [routerLink]="child.route">`), so a nested group would emit a dead
+    // link with an undefined route. Same reason for `nav.seo` below.
+    label: 'nav.cmsModeration',
+    icon: 'ri-article-line',
+    section: MAIN_SECTION,
+    children: [
+      {
+        label: 'nav.cmsPages',
+        icon: 'ri-pages-line',
+        route: '/cms/pages',
+        permission: CMS_PAGE_PERMISSIONS.show,
+      },
+      {
+        label: 'nav.navigationMenus',
+        icon: 'ri-menu-2-line',
+        route: '/cms/navigation-menus',
+        permission: NAVIGATION_MENU_PERMISSIONS.show,
+      },
+      {
+        label: 'nav.contentBlocks',
+        icon: 'ri-layout-grid-line',
+        route: '/cms/content-blocks',
+        permission: CONTENT_BLOCK_PERMISSIONS.show,
+      },
+    ],
+  },
+  {
+    // No permission on the group itself: `seo.redirects.show` and
+    // `seo.meta.show` are independent keys, and the sidebar already hides a
+    // group whose children are all filtered out.
+    label: 'nav.seo',
+    icon: 'ri-seo-line',
+    section: MAIN_SECTION,
+    children: [
+      {
+        label: 'nav.seoRedirects',
+        icon: 'ri-arrow-left-right-line',
+        route: '/seo/redirects',
+        permission: SEO_PERMISSIONS.redirectsShow,
+      },
+      {
+        label: 'nav.seoMeta',
+        icon: 'ri-price-tag-3-line',
+        route: '/seo/meta',
+        permission: SEO_PERMISSIONS.metaShow,
       },
     ],
   },

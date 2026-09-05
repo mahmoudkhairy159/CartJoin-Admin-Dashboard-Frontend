@@ -1,0 +1,182 @@
+<app-detail-page
+  [status]="status()"
+  [refreshing]="refreshing()"
+  [loadingLabel]="'cms.menus.detail.loading' | translate"
+  [notFoundTitle]="'cms.menus.detail.notFound.title' | translate"
+  [notFoundDescription]="'cms.menus.detail.notFound.description' | translate"
+  [notFoundActionLabel]="'cms.menus.actions.backToList' | translate"
+  [errorTitle]="'cms.menus.detail.error.title' | translate"
+  [errorMessage]="errorMessage() | translate"
+  [retryLabel]="'actions.retry' | translate"
+  (retry)="reload()"
+  (notFoundAction)="backToList()"
+>
+  @if (record(); as current) {
+    <app-detail-header
+      detailPageHeader
+      [title]="current.name || '#' + current.id"
+      [subtitle]="current.location"
+      icon="ri-menu-2-line"
+    >
+      <ng-container detailHeaderChips>
+        <app-status-chip [value]="current.is_active" [labelMap]="statusLabels()" />
+      </ng-container>
+
+      <ng-container detailHeaderActions>
+        <!-- Navigation + moderate. No edit, delete, reorder or item CRUD exists. -->
+        <app-action-button
+          variant="secondary"
+          icon="ri-arrow-go-back-line"
+          (clicked)="backToList()"
+        >
+          {{ 'cms.menus.actions.backToList' | translate }}
+        </app-action-button>
+
+        @if (canModerate(current)) {
+          <app-action-button
+            *appHasPermission="permissions.moderate"
+            variant="danger"
+            icon="ri-eye-off-line"
+            testId="cms-menu-moderate"
+            [disabled]="moderatingId() !== null"
+            (clicked)="confirmModerate(current)"
+          >
+            {{ 'cms.menus.actions.moderate' | translate }}
+          </app-action-button>
+        }
+      </ng-container>
+    </app-detail-header>
+  }
+
+  <!-- Separate @if so the header stays the block's single projectable root (NG8011). -->
+  @if (record(); as current) {
+    <app-detail-tabs [tabs]="tabs()" testId="cms-menu-tabs">
+      <ng-template appDetailTabContent="overview">
+        <div class="app-detail-tabs__panel">
+          <div class="cms-detail__layout">
+            <section>
+              <app-info-card [title]="'cms.menus.detail.items' | translate">
+                <!--
+                  The tree is built client-side from `parent_id` and preserves
+                  the server's order at every depth — the items() relation
+                  already guarantees it (`BaseNavigationMenuResource.php:23`).
+
+                  `link_target` is meaningful here and only here: `show()` runs
+                  `resolveItemTargets()` first, which `index()` never does. A
+                  null target on a page/category item therefore means the linked
+                  entity was deleted, and is badged as a broken link.
+                -->
+                <app-menu-item-tree
+                  [items]="current.items ?? []"
+                  [linkTypeLabels]="linkTypeLabels()"
+                  [statusLabels]="statusLabels()"
+                  [emptyValue]="emptyValue()"
+                />
+
+                @if (brokenLinkCount() > 0) {
+                  <p class="cms-detail__notice mb-0" data-testid="cms-menu-broken-notice">
+                    {{ 'cms.menus.detail.brokenLinkNotice' | translate: { count: brokenLinkCount() } }}
+                  </p>
+                }
+              </app-info-card>
+            </section>
+
+            <aside class="cms-detail__aside">
+              <app-info-card [title]="'cms.menus.detail.identity' | translate">
+                <ng-container infoCardRow>
+                  <div>
+                    <dt class="fw-semibold">{{ 'table.columns.id' | translate }}</dt>
+                    <dd class="gray-color"><bdi dir="ltr">{{ current.id }}</bdi></dd>
+                  </div>
+                  <div>
+                    <dt class="fw-semibold">{{ 'cms.columns.tenant' | translate }}</dt>
+                    <dd class="gray-color cms-detail__value">
+                      <app-entity-link type="tenant" [id]="current.tenant_id">
+                        <bdi dir="auto">{{ tenantName(current) }}</bdi>
+                      </app-entity-link>
+                    </dd>
+                  </div>
+                  <div>
+                    <dt class="fw-semibold">{{ 'cms.menus.columns.location' | translate }}</dt>
+                    <dd class="gray-color cms-detail__value">
+                      <bdi dir="auto">{{ current.location || emptyValue() }}</bdi>
+                    </dd>
+                  </div>
+                  <div>
+                    <dt class="fw-semibold">{{ 'cms.menus.columns.slug' | translate }}</dt>
+                    <dd class="gray-color cms-detail__value">
+                      <bdi dir="ltr">{{ current.slug || emptyValue() }}</bdi>
+                    </dd>
+                  </div>
+                  <div>
+                    <dt class="fw-semibold">{{ 'cms.menus.columns.items' | translate }}</dt>
+                    <dd class="gray-color">
+                      <bdi dir="ltr">{{ current.items?.length ?? 0 }}</bdi>
+                    </dd>
+                  </div>
+                </ng-container>
+              </app-info-card>
+
+              <app-info-card [title]="'cms.detail.timestamps' | translate">
+                <ng-container infoCardRow>
+                  <div>
+                    <dt class="fw-semibold">{{ 'cms.columns.createdAt' | translate }}</dt>
+                    <dd class="gray-color">
+                      <bdi dir="ltr">{{ current.created_at | localDateTime }}</bdi>
+                    </dd>
+                  </div>
+                  <div>
+                    <dt class="fw-semibold">{{ 'cms.columns.updatedAt' | translate }}</dt>
+                    <dd class="gray-color">
+                      <bdi dir="ltr">{{ current.updated_at | localDateTime }}</bdi>
+                    </dd>
+                  </div>
+                </ng-container>
+              </app-info-card>
+            </aside>
+          </div>
+        </div>
+      </ng-template>
+
+      <ng-template appDetailTabContent="locale-en">
+        <div class="app-detail-tabs__panel">
+          <ng-container
+            [ngTemplateOutlet]="localePanel"
+            [ngTemplateOutletContext]="{ $implicit: 'en' }"
+          />
+        </div>
+      </ng-template>
+
+      <ng-template appDetailTabContent="locale-ar">
+        <div class="app-detail-tabs__panel">
+          <ng-container
+            [ngTemplateOutlet]="localePanel"
+            [ngTemplateOutletContext]="{ $implicit: 'ar' }"
+          />
+        </div>
+      </ng-template>
+    </app-detail-tabs>
+  }
+</app-detail-page>
+
+<ng-template #localePanel let-locale>
+  <app-info-card [title]="'cms.locales.' + locale | translate">
+    <ng-container infoCardRow>
+      <div>
+        <dt class="fw-semibold">{{ 'cms.menus.columns.name' | translate }}</dt>
+        <dd class="gray-color cms-detail__value">
+          <!-- `dir` follows the translation's locale, not the operator's UI. -->
+          <bdi [attr.dir]="direction(locale)" [attr.lang]="locale">{{
+            field(locale, 'name') || emptyValue()
+          }}</bdi>
+        </dd>
+      </div>
+      <div>
+        <dt class="fw-semibold">{{ 'cms.menus.columns.slug' | translate }}</dt>
+        <dd class="gray-color cms-detail__value">
+          <bdi dir="ltr" [attr.lang]="locale">{{ field(locale, 'slug') || emptyValue() }}</bdi>
+        </dd>
+      </div>
+    </ng-container>
+  </app-info-card>
+</ng-template>

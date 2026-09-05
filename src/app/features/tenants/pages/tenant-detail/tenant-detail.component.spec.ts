@@ -293,6 +293,13 @@ describe('TenantDetailComponent', () => {
         variantId: null,
         locationId: null,
         lowStock: null,
+        // REVIEW_FILTER_SPEC — the reviews tab on a tenant detail. `userId`
+        // above is shared with the orders spec; these three are the keys the
+        // reviews list adds. `ReviewFilter` implements all of them, so a stale
+        // one would silently narrow the next tab's list if it were not cleared.
+        productId: null,
+        rating: null,
+        isVerifiedPurchase: null,
         tab: 'admins',
       },
       queryParamsHandling: 'merge',

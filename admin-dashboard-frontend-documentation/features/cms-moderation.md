@@ -519,3 +519,219 @@ idempotent short-circuit remove every failure edge); a returned entity or status
 - **No bulk moderation, no queue/inbox view.** Each takedown is one request against one id. If a
   "pending moderation" queue is expected by product, there is no backing state for it — nothing
   flags content as *reported* or *awaiting review*; the lists are simply all content, all tenants.
+
+## Implementation
+
+Built 2026-09-05. Nine endpoints, three resources, six screens, one mutation. Everything below was
+written against the in-repo backend checkout; no behaviour was inferred from prose docs.
+
+### Files created
+
+**Domain**
+
+- `src/app/domain/models/cms.model.ts` — `CmsPage`, `CmsPageMedia`, `CmsPageTranslationFields`,
+  `ContentBlock`, `ContentBlockTranslationFields`, `NavigationMenu`,
+  `NavigationMenuTranslationFields`, `NavigationMenuItem`. Transcribed field by field from
+  `BaseCmsPageResource`, `BaseContentBlockResource`, `BaseNavigationMenuResource` and
+  `NavigationMenuItemResource`. `is_active` is typed `0 | 1`, never `boolean`. No write payload
+  type exists anywhere in the feature.
+
+**Feature — `src/app/features/cms-moderation/`**
+
+| File | Role |
+|---|---|
+| `cms-moderation.permissions.ts` | `CMS_PAGE_PERMISSIONS`, `NAVIGATION_MENU_PERMISSIONS`, `CONTENT_BLOCK_PERMISSIONS` (each `{ show, moderate }`) plus `CMS_MODERATION_PERMISSIONS`, the three-key union for the nav group. All `as const satisfies` the generated `PermissionKey` union. |
+| `cms-moderation.routes.ts` | Six lazy routes, each `canMatch: [permissionGuard]` with its own resource's `show` key. No `new`, no `:id/edit`, no `unsavedChangesGuard`. |
+| `cms-moderation.actions.ts` | `createCmsModerationAction()` — the confirm → moderate → toast → **re-fetch** pipeline, with three distinct dialog bodies and an in-flight guard raised inside the action factory (so a cancelled dialog cannot strand it). |
+| `models/cms-filters.model.ts` | Three filter interfaces + specs, `CMS_SORTABLE_COLUMNS`, `CMS_PAGE_SIZE = 10`, `CMS_PAGE_SIZE_OPTIONS`. |
+| `services/cms-query.util.ts` | `cmsPageListParams`, `navigationMenuListParams`, `contentBlockListParams`, `cmsSortParams`. |
+| `services/{cms-pages,navigation-menus,content-blocks}-api.service.ts` | Three `CrudApiService` subclasses on `cms/pages`, `cms/navigation-menus`, `cms/content-blocks`. Each adds only `listRecords()` and `moderate()`. |
+| `components/menu-item-tree/menu-item-tree.component.ts` | `buildMenuItemTree()`, `isBrokenMenuLink()` and the recursive renderer. |
+| `pages/cms-list-view.ts` | Columns, filter definitions, enum label maps and the shared sort definition for all three lists. |
+| `pages/cms-detail-view.ts` | `CMS_OVERVIEW_TAB`, `cmsLocaleTabs()`, `localeDirection()`, `CMS_SUPPORTED_LOCALES`. |
+| `pages/cms-list.scss`, `pages/cms-detail.scss` | Shared list and detail chrome; each is referenced as `styleUrl` by three components. |
+| `pages/{cms-page,navigation-menu,content-block}-list/` | Three list screens (`.ts` + `.html` + `.spec.ts`). |
+| `pages/{cms-page,navigation-menu,content-block}-detail/` | Three detail screens (`.ts` + `.html` + `.spec.ts`). |
+
+**Shared**
+
+- `src/app/shared/components/content-viewer/content-viewer.component.ts` (+ spec) — new, reused by
+  the page detail and the block detail.
+
+**i18n**
+
+- `admin-dashboard-frontend-documentation/.i18n-fragments/cms-moderation.json` — the `cms.*`,
+  `contentViewer.*` and `nav.cms*` trees in both locales. Validated with
+  `node scripts/merge-i18n-fragments.mjs --check`. **Not merged into `public/i18n/*.json`** — the
+  orchestrator owns that step.
+
+### Files modified
+
+- `src/app/shared/utils/entity-destinations.ts` — appended `cms-page`, `navigation-menu` and
+  `content-block` destinations plus their permission imports. Two small appends; no existing entry
+  was rewritten.
+
+Deliberately **not** modified: `src/app/app.routes.ts` and
+`src/app/layout/navigation/nav.config.ts` (owned by the orchestrator), and `public/i18n/*.json`.
+
+### Contract decisions, and why
+
+1. **Three services, not one.** The paths differ (`cms/pages`, `cms/navigation-menus`,
+   `cms/content-blocks`), the payloads differ, and moderate does three different things. A shared
+   base would have to be parameterised on all three anyway.
+2. **`per_page` is always sent, defaulting to 10** — `BaseController.php:176`, not the 15
+   `CrudApiService` assumes.
+3. **`sortBy` is filtered against the whitelist before the request leaves.** None of the three
+   controllers overrides `indexSortableColumns()`, so a hand-typed `?sortBy=title` would be coerced
+   to `null` server-side while the table still showed a sort indicator. `cmsSortParams()` drops it.
+   Only `id`, `created_at` and `updated_at` are sortable headers and sort-menu options.
+4. **`moderate` sends `POST` with `{}`, no query params**, and its `undefined` result is treated as
+   success. Both list and detail always re-fetch afterwards; there is no optimistic update anywhere
+   in the feature. For menus and blocks that is not a style preference — the server path is a
+   non-atomic read-then-toggle (Constraint 3).
+5. **Three distinct confirm dialogs**, all `destructive: true`, each naming the actual effect
+   (archive vs deactivate) and each stating that the action cannot be undone from the platform
+   dashboard and that recovery is tenant-side only.
+6. **`location` is a text filter**, never a select — there is no enum and no dropdown endpoint.
+7. **No `link_target` column on the menus list**, asserted by a spec. `index()` never runs
+   `resolveItemTargets()`, so the field is `null` for every internal link on a list row.
+8. **The owning-tenant column resolves through `TenantLookup`** and degrades to `#<id>`, because
+   `tenant` is eager-loaded and never serialised.
+
+### Tagus references used
+
+| Screen element | Tagus source |
+|---|---|
+| List card, header title + count, action row | `tagus/src/app/dashboard/**` recent-orders card, via the existing `app-entity-card` port |
+| Table chrome, sort headers, mobile stacked cards | `tagus/src/app/tables/**`, via `app-data-table` |
+| Row action dot menu (`.dot-btn` + `.dotMenu two monthMenu`) | `tagus/src/app/tables/**` row menus, matching the existing brands/faqs ports |
+| Detail hero, tabbed card, info cards | `tagus/src/app/pages/**` profile composition, via `app-detail-header` / `app-detail-tabs` / `app-info-card` |
+| Confirm dialog (`.create-dialog-box`, destructive confirm) | `tagus/src/app/ui-kit/**` dialogs, via `app-confirm-dialog` |
+| Chips and badges (`.badge`, `.delivered`, `.outOfStock`) | `tagus/src/styles.scss` table badges, via `app-status-chip` |
+| Content-viewer mode pills, menu-tree rows | Composed from the same bordered-pill / bordered-surface recipe the filter toolbar uses (`tagus/src/_form.scss`, `_ui-kit.scss`), reusing `src/styles/_tokens.scss` variables |
+
+No new palette, type scale, radius or shadow system was introduced. All feature SCSS uses logical
+properties (`padding-inline`, `border-inline-start`, `max-inline-size`, `margin-block-*`) and
+`src/styles/_motion.scss` timing variables, with a `prefers-reduced-motion` opt-out on every
+transition the feature adds.
+
+### Safe content rendering (Constraint 7), as built
+
+`app-content-viewer` takes `(content, type, locale)` and:
+
+- defaults to **raw source** in a `<pre>` with plain interpolation — Angular escapes it;
+- offers a **rendered** toggle **only** for `type === HTML` (and for the page body, which has no
+  type column), rendering into `<iframe sandbox srcdoc>`;
+- uses an **empty `sandbox`** rather than the `allow-same-origin` the constraint suggested. Nothing
+  reads into the frame, so same-origin buys no capability, while it *would* put tenant markup in the
+  admin origin — one future `allow-scripts` away from the session. The tighter value is justified in
+  a comment on the component. Angular additionally sanitizes the bound `srcdoc` as
+  `SecurityContext.HTML`, so scripts and `onerror=` never reach the frame at all: two independent
+  barriers, neither relied on alone;
+- **never binds `[innerHTML]`** and never string-interpolates content into a template. A spec
+  asserts the string `innerHTML` does not appear in the component at all;
+- renders `type === TEXT` and `type === MARKDOWN` as `white-space: pre-wrap` interpolation;
+- sets `dir` and `lang` from the **displayed translation's** locale, and isolates the container with
+  `unicode-bidi: isolate`.
+
+### Tests added, and results
+
+Run with:
+
+```bash
+npx ng test --include "src/app/features/cms-moderation/**/*.spec.ts" \
+            --include "src/app/shared/components/content-viewer/**/*.spec.ts"
+```
+
+`--filter` matches *test names*, not paths, so `--include` is the correct flag for scoping a run to
+one feature.
+
+Result: **11 files, 89 tests, all passing.**
+
+| Spec | Covers |
+|---|---|
+| `services/cms-pages-api.service.spec.ts` (9) | `cms/` prefix; `per_page=10`; every whitelisted filter; `dateRange[0]`/`[1]`; whitelisted sort sent and `title` dropped; `moderate` is POST with `{}` and no params; message-only response is success; no `X-Tenant-ID` on list or moderate; 404 stays a 404 |
+| `services/navigation-menus-api.service.spec.ts` (7) | Same, plus `location` sent verbatim and rejected as a sort field |
+| `services/content-blocks-api.service.spec.ts` (7) | Same, plus `type`/`isActive` and `key` rejected as a sort field |
+| `pages/cms-page-list/*.spec.ts` (9) | No create/edit/delete/export/import affordance; only three sortable columns; exactly the whitelisted filters; all-tenants badge; tenant degrades to `#3`; moderate goes through a destructive dialog then re-fetches; a dismissed dialog calls nothing; moderate hidden when archived |
+| `pages/navigation-menu-list/*.spec.ts` (7) | Same absence guard (plus reorder); **`link_target` absent from the column set**; `location` is a text filter with no `options`; moderate dialog + re-fetch |
+| `pages/content-block-list/*.spec.ts` (8) | Same absence guard (plus upload); `content` absent from the column set; type chip from the generated map, not `type_label`; moderate dialog + re-fetch |
+| `pages/cms-page-detail/*.spec.ts` (10) | No edit/delete/publish/restore/upload; Overview first then one tab per stored locale; a locale absent from the payload gets no tab; **a panel template exists for every declared tab**; the Arabic panel renders `bdi[dir="rtl"]` with the Arabic title; hostile content escaped; moderate confirms → calls once → re-fetches with `status` unchanged locally; 404 → not-found |
+| `pages/navigation-menu-detail/*.spec.ts` (8) | Absence guard; locale tabs; broken-link count, badge and notice; tree renders in server order; moderate confirms → re-fetches with `is_active` unchanged locally; 404 → not-found |
+| `pages/content-block-detail/*.spec.ts` (8) | Absence guard; locale tabs; non-active-locale body read from the bundle; hostile body escaped; type label from the generated map; moderate confirms → re-fetches; 404 → not-found |
+| `components/menu-item-tree/*.spec.ts` (12) | Order preserved even when `sort_order` disagrees; dangling `parent_id` surfaces as a root; parent cycle terminates; self-parent handled; `isBrokenMenuLink` true only for unresolved page/category links; nested render + broken badge; hostile label escaped; no button/input/drag control; empty state |
+| `shared/components/content-viewer/*.spec.ts` (9) | Source is the default view; `<script>`/`onerror` fixture escaped and never DOM; the component contains no `innerHTML`; the preview iframe has an **empty** `sandbox` and a `srcdoc` with no `script`/`onerror`; no preview offered for text/markdown and the mode falls back; markdown shown unrendered with a note; `dir` from the content locale including region tags; empty body reported |
+
+**One known failing spec, not caused by this feature:** `src/app/core/i18n/catalogue.spec.ts` fails
+while the i18n fragments are unmerged, because every `cms.*` / `contentViewer.*` / `nav.cms*` key
+used in a template is still absent from `public/i18n/*.json`. Its failure list also contains another
+parallel feature's `storefrontSettings.*` keys. Running `node scripts/merge-i18n-fragments.mjs`
+clears it. Everything else under `src/app/{shared,core}/**` passed alongside this feature
+(83 of 84 files, 510 of 511 tests).
+
+### Visual checks actually performed
+
+**Honest scope: none in a browser.** No dev server was started (the project forbids it without an
+explicit request), so light/dark, LTR/RTL, mobile and reduced-motion behaviour were verified by
+**code review only**:
+
+- every colour, border, radius and surface resolves to an existing token in
+  `src/styles/_tokens.scss` or the Tagus theme, so dark mode follows the existing `body.dark-theme`
+  overrides without new rules;
+- every direction-sensitive box-model property is written as a logical property, and every
+  tenant-authored string renders inside `<bdi>` with an explicit or `auto` `dir`;
+- the only transitions this feature adds use `--app-motion-duration` / `--app-motion-ease` and are
+  disabled under `prefers-reduced-motion`, both locally and via the global rule in `_motion.scss`;
+- narrow-viewport behaviour relies on the shared `app-data-table` stacked-card breakpoint plus
+  explicit `@media (max-width: 767px)` / `(max-width: 1199px)` rules that unset truncation and
+  collapse the detail grid to one column.
+
+Rendered verification in light/dark and LTR/RTL at mobile and desktop widths **remains outstanding**
+and should be done once the routes and nav entries are wired.
+
+### Backend limitations found or confirmed
+
+All re-confirmed against source while implementing:
+
+1. **No un-moderate on the admin guard.** Confirmed by reading all 46 lines of the route file. The
+   confirm dialogs say so explicitly, in both locales.
+2. **`tenant` eager-loaded, never serialised** — the join is paid for on every list request and
+   delivers nothing. Cheapest possible backend fix; until then every owning-tenant cell costs a
+   client-side dropdown lookup and degrades to `#<id>`.
+3. **The menu/block moderate pre-check is a non-atomic read-then-toggle.** No client-side
+   compensation exists; the UI re-fetches and renders whatever the server reports.
+4. **`link_target` unresolved on index** — forces the resolved-destination view onto the detail
+   screen only.
+5. **No moderation reason, no actor, no audit trail** on any of the three resources. There is
+   nothing to render, so nothing is rendered; the screens do not imply a history that does not exist.
+6. **No dependency on `status_label` / `type_label`.** Those fields *are* correctly localised here
+   (unlike several other modules), but the UI maps the int through the generated dictionary and keeps
+   the server string only as a fallback.
+
+### Open questions
+
+- **CMS-OPEN-1 — no related tabs anywhere in this feature.** The repo's relationship-navigation
+  rules require a lazy related-list tab for each implemented resource reachable by a verified parent
+  filter. The Cms module exposes **none**: `CmsPageFilter`, `NavigationMenuFilter` and
+  `ContentBlockFilter` accept only `search` / `status` / `type` / `isActive` / `location` /
+  `tenantId` / `dateRange`, and no other module's filter accepts a `cmsPageId`,
+  `navigationMenuId` or `contentBlockId`. The obvious relationship — "which menus link to this
+  page?" — is expressible in the data (`navigation_menu_items.entity_type` / `entity_id`) but not in
+  any admin query parameter. Building it needs a new backend filter. Recorded here rather than
+  shipped as an unfiltered table or a guessed endpoint.
+- **CMS-OPEN-2 — locale panels are declared statically for `en`/`ar`.** The *tabs* are built from
+  the payload's `translations` keys, so a tenant with only an Arabic row gets only an Arabic tab.
+  The panel templates themselves are static, because `app-detail-tabs` resolves panels through a
+  content query and a template declared inside an `@for` is not reliably visible to one. Adding a
+  third platform locale means adding one `ng-template appDetailTabContent="locale-xx"` per detail
+  screen (three files); `CMS_SUPPORTED_LOCALES` in `pages/cms-detail-view.ts` is the single place
+  that list lives. Alternative, if the platform ever ships more locales: give `app-detail-tabs` a
+  data-driven panel API.
+- **CMS-OPEN-3 — markdown is shown unrendered.** No markdown dependency exists in `package.json` and
+  this feature deliberately does not add one: a parser configured to pass raw HTML through would be
+  an XSS surface on the one screen whose entire purpose is reviewing hostile content, and one
+  configured not to would still need output sanitisation. The viewer shows the source and says so.
+  Rendered markdown needs a dependency decision plus a sanitisation pass, not a frontend tweak.
+- **CMS-OPEN-4 — the `entity-destinations` entries are currently unreferenced.** `cms-page`,
+  `navigation-menu` and `content-block` were registered so a future resolved menu-item link (or an
+  audit-log subject) can point at these detail routes, but nothing links to them today.

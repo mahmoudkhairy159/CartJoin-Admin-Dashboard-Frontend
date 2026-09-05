@@ -1,0 +1,152 @@
+{
+  "en": {
+    "nav": {
+      "storefrontSettings": "Storefront settings"
+    },
+    "storefrontSettings": {
+      "title": "Storefront settings",
+      "emptyValue": "—",
+      "viewer": {
+        "title": "Tenant storefront settings",
+        "readOnly": "Read-only",
+        "loading": "Loading storefront settings…",
+        "scope": "Showing the storefront settings of",
+        "upsertHint": "This record was last updated moments ago. It may be a default row the platform created when this page asked for it, rather than settings the tenant saved.",
+        "error": {
+          "title": "Storefront settings could not be loaded"
+        }
+      },
+      "tenant": {
+        "label": "Tenant",
+        "placeholder": "Search tenants",
+        "required": "Choose a tenant before loading storefront settings.",
+        "prompt": {
+          "title": "Choose a tenant",
+          "description": "Storefront settings are held per tenant. Pick a tenant above to load its configuration."
+        },
+        "unresolved": {
+          "title": "That link's tenant is not in your list",
+          "description": "Tenant #{{id}} did not match any tenant you can select. Nothing was requested. Pick a tenant from the list above."
+        }
+      },
+      "sections": {
+        "announcement": "Announcement bar",
+        "availability": "Availability and consent",
+        "branding": "Branding assets",
+        "customCss": "Custom CSS",
+        "socialLinks": "Social links",
+        "homeConfig": "Home page layout"
+      },
+      "fields": {
+        "announcementBarEnabled": "Announcement bar",
+        "announcementBarText": "Announcement text",
+        "announcementBarUrl": "Announcement link",
+        "maintenanceMode": "Maintenance mode",
+        "maintenanceMessage": "Maintenance message",
+        "cookieConsentEnabled": "Cookie consent banner",
+        "footerCopyrightText": "Footer copyright",
+        "updatedAt": "Last updated"
+      },
+      "values": {
+        "enabled": "Enabled",
+        "disabled": "Disabled",
+        "on": "On",
+        "off": "Off"
+      },
+      "assets": {
+        "unavailable": "Image unavailable",
+        "logo_url": {
+          "label": "Logo",
+          "alt": "Tenant storefront logo"
+        },
+        "favicon_url": {
+          "label": "Favicon",
+          "alt": "Tenant storefront favicon"
+        },
+        "og_default_image_url": {
+          "label": "Default share image",
+          "alt": "Tenant default social sharing image"
+        }
+      },
+      "customCss": {
+        "note": "Shown as plain text only. This dashboard never applies tenant CSS and offers no storefront preview.",
+        "empty": "This tenant has no custom CSS."
+      }
+    }
+  },
+  "ar": {
+    "nav": {
+      "storefrontSettings": "إعدادات المتجر"
+    },
+    "storefrontSettings": {
+      "title": "إعدادات المتجر",
+      "emptyValue": "—",
+      "viewer": {
+        "title": "إعدادات متجر المستأجر",
+        "readOnly": "للعرض فقط",
+        "loading": "جارٍ تحميل إعدادات المتجر…",
+        "scope": "تعرض إعدادات متجر",
+        "upsertHint": "جرى تحديث هذا السجل قبل لحظات. قد يكون سجلًا افتراضيًا أنشأته المنصة عند طلب هذه الصفحة له، لا إعدادات حفظها المستأجر.",
+        "error": {
+          "title": "تعذّر تحميل إعدادات المتجر"
+        }
+      },
+      "tenant": {
+        "label": "المستأجر",
+        "placeholder": "ابحث عن مستأجر",
+        "required": "اختر مستأجرًا قبل تحميل إعدادات المتجر.",
+        "prompt": {
+          "title": "اختر مستأجرًا",
+          "description": "تُحفظ إعدادات المتجر لكل مستأجر على حدة. اختر مستأجرًا بالأعلى لتحميل إعداداته."
+        },
+        "unresolved": {
+          "title": "المستأجر الوارد في الرابط غير موجود في قائمتك",
+          "description": "المستأجر رقم {{id}} لا يطابق أي مستأجر يمكنك اختياره، ولم يُرسل أي طلب. اختر مستأجرًا من القائمة بالأعلى."
+        }
+      },
+      "sections": {
+        "announcement": "شريط الإعلانات",
+        "availability": "الإتاحة والموافقة",
+        "branding": "أصول الهوية البصرية",
+        "customCss": "أنماط CSS مخصصة",
+        "socialLinks": "روابط التواصل الاجتماعي",
+        "homeConfig": "تخطيط الصفحة الرئيسية"
+      },
+      "fields": {
+        "announcementBarEnabled": "شريط الإعلانات",
+        "announcementBarText": "نص الإعلان",
+        "announcementBarUrl": "رابط الإعلان",
+        "maintenanceMode": "وضع الصيانة",
+        "maintenanceMessage": "رسالة الصيانة",
+        "cookieConsentEnabled": "شريط الموافقة على الكوكيز",
+        "footerCopyrightText": "حقوق النشر في التذييل",
+        "updatedAt": "آخر تحديث"
+      },
+      "values": {
+        "enabled": "مُفعّل",
+        "disabled": "مُعطّل",
+        "on": "يعمل",
+        "off": "متوقف"
+      },
+      "assets": {
+        "unavailable": "الصورة غير متاحة",
+        "logo_url": {
+          "label": "الشعار",
+          "alt": "شعار متجر المستأجر"
+        },
+        "favicon_url": {
+          "label": "أيقونة الموقع",
+          "alt": "أيقونة متجر المستأجر"
+        },
+        "og_default_image_url": {
+          "label": "صورة المشاركة الافتراضية",
+          "alt": "صورة المشاركة الاجتماعية الافتراضية للمستأجر"
+        }
+      },
+      "customCss": {
+        "note": "يُعرض كنص عادي فقط. لا تطبّق هذه اللوحة أنماط المستأجر ولا توفّر معاينة للمتجر.",
+        "empty": "لا توجد أنماط CSS مخصصة لهذا المستأجر."
+      }
+    }
+  }
+}

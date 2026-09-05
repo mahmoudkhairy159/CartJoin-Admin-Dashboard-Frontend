@@ -1,0 +1,78 @@
+/*
+ * Shared list chrome for the three CMS moderation tables.
+ *
+ * One file rather than three near-identical copies: the screens differ only in
+ * their columns, and a divergence in toolbar spacing between "Pages" and
+ * "Content blocks" would be a bug, not a design decision.
+ *
+ * Everything is a logical property so the toolbar and the truncation flip with
+ * the document direction — tenant content on this surface is routinely Arabic
+ * regardless of the operator's UI language.
+ */
+
+.cms-list__toolbar {
+  flex: 1 1 auto;
+  flex-wrap: wrap;
+  gap: 10px;
+  justify-content: flex-end;
+  min-width: 0;
+}
+
+.cms-list__filters {
+  flex: 1 1 240px;
+  min-width: 0;
+  margin-inline-end: 0;
+}
+
+.cms-list__all-tenants {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  white-space: nowrap;
+}
+
+.cms-list__body {
+  position: relative;
+}
+
+/* Dim rather than replace on a refresh, so the operator keeps their place. */
+.cms-list__body.is-refreshing {
+  opacity: 0.65;
+  pointer-events: none;
+  transition: opacity var(--app-motion-duration) var(--app-motion-ease);
+}
+
+.cms-list__text {
+  display: inline-block;
+  max-inline-size: 280px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  vertical-align: bottom;
+}
+
+.cms-list__actions {
+  white-space: nowrap;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cms-list__body.is-refreshing {
+    transition: none;
+  }
+}
+
+@media (max-width: 767px) {
+  .cms-list__toolbar {
+    justify-content: stretch;
+  }
+
+  .cms-list__filters {
+    width: 100%;
+  }
+
+  /* Stacked cards have the full row width; truncation only helps in a table. */
+  .cms-list__text {
+    max-inline-size: none;
+    white-space: normal;
+  }
+}

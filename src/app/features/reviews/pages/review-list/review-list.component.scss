@@ -1,0 +1,161 @@
+/* Composed from Tagus primitives only: the list toolbar recipe shared with
+   `_list-toolbar.scss`, the table-cell `.badge` from `styles.scss`, and the
+   extension tokens in `styles/_tokens.scss`. No second palette, no new radius
+   or shadow scale. Logical properties throughout so RTL needs no overrides. */
+
+.review-list__toolbar {
+  flex: 1 1 auto;
+  flex-wrap: wrap;
+  gap: 10px;
+  justify-content: flex-end;
+  min-width: 0;
+}
+
+.review-list__filters {
+  flex: 1 1 240px;
+  min-width: 0;
+  margin-inline-end: 0;
+}
+
+.review-list__scope {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  white-space: nowrap;
+}
+
+.review-list__body {
+  position: relative;
+}
+
+/* Same refresh treatment as every other list: dim, don't move. */
+.review-list__body.is-refreshing {
+  opacity: 0.65;
+  pointer-events: none;
+  transition: opacity var(--app-motion-duration) var(--app-motion-ease);
+}
+
+.review-list__headline {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  max-width: 340px;
+}
+
+.review-list__title {
+  font-weight: 500;
+  color: var(--blackColor);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* The body is a scanning aid, not the record — one muted line, clipped. */
+.review-list__excerpt {
+  font-size: 13px;
+  color: var(--paragraphColor);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.review-list__rating {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.review-list__stars {
+  display: inline-flex;
+  /* Stars read left-to-right as a quantity in both directions; isolating them
+     keeps a 4/5 rating from reversing into 5/4 under RTL. */
+  direction: ltr;
+  unicode-bidi: isolate;
+  font-size: 14px;
+  line-height: 1;
+  color: #b1b5c3;
+
+  i.is-filled {
+    color: var(--warningColor);
+  }
+}
+
+.review-list__rating-value {
+  font-weight: 600;
+}
+
+.review-list__status {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.review-list__status-icon {
+  font-size: 15px;
+  line-height: 1;
+  color: var(--paragraphColor);
+}
+
+/* The platform's own takedown is the one state an operator here is
+   accountable for, so it is the only icon that carries the danger colour —
+   `rejected` stays neutral because it is the tenant's decision. */
+.review-list__status-icon.is-platform {
+  color: var(--dangerColor);
+}
+
+.review-list__status-actor {
+  font-size: 11px;
+  color: var(--paragraphColor);
+  white-space: nowrap;
+}
+
+.review-list__verified {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: #00b69b;
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.review-list__unverified {
+  color: var(--paragraphColor);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .review-list__body.is-refreshing {
+    transition: none;
+  }
+}
+
+:host-context(body.dark-theme) {
+  .review-list__title {
+    color: var(--whiteColor);
+  }
+
+  .review-list__stars {
+    color: rgba(255, 255, 255, 0.25);
+  }
+}
+
+@media (max-width: 767px) {
+  .review-list__toolbar {
+    justify-content: stretch;
+  }
+
+  .review-list__filters {
+    width: 100%;
+  }
+
+  /* Narrow viewports get the full text rather than an ellipsis: the review
+     body is the content, and truncating it twice makes the row useless. */
+  .review-list__headline {
+    max-width: none;
+  }
+
+  .review-list__title,
+  .review-list__excerpt {
+    white-space: normal;
+  }
+}

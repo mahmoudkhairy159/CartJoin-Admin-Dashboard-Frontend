@@ -1,0 +1,142 @@
+/* Shared with the redirects list — same toolbar family, duplicated rather than
+   globalised because both are component-scoped and small. */
+.seo-list__toolbar {
+  flex: 1 1 auto;
+  flex-wrap: wrap;
+  gap: 10px;
+  justify-content: flex-end;
+  min-width: 0;
+}
+
+.seo-list__filters {
+  flex: 1 1 240px;
+  min-width: 0;
+  margin-inline-end: 0;
+}
+
+.seo-list__all-tenants {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  white-space: nowrap;
+}
+
+.seo-list__body {
+  position: relative;
+}
+
+.seo-list__body.is-refreshing {
+  opacity: 0.65;
+  pointer-events: none;
+  transition: opacity var(--app-motion-duration, 220ms) var(--app-motion-ease, ease);
+}
+
+.seo-meta__title {
+  display: inline-block;
+  max-width: 260px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  vertical-align: bottom;
+  font-weight: 500;
+}
+
+/* Stands in for `app-paginator`. Logical properties only, so the row order
+   follows `dir` and the arrow glyphs are mirrored by styles/_rtl.scss. */
+.seo-meta__pager {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  padding: 14px 15px 0;
+}
+
+.seo-meta__pager-button {
+  display: inline-flex;
+  align-items: center;
+  column-gap: 6px;
+  height: 38px;
+  padding-inline: 16px;
+  border: 1px solid #b1b5c3;
+  border-radius: 8px;
+  background-color: var(--whiteColor);
+  color: var(--paragraphColor);
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 1;
+  cursor: pointer;
+  transition:
+    background-color var(--app-motion-duration, 220ms) var(--app-motion-ease, ease),
+    border-color var(--app-motion-duration, 220ms) var(--app-motion-ease, ease),
+    color var(--app-motion-duration, 220ms) var(--app-motion-ease, ease);
+}
+
+.seo-meta__pager-button:hover:not(:disabled),
+.seo-meta__pager-button:focus-visible:not(:disabled) {
+  color: var(--heraBlueColor);
+  border-color: var(--heraBlueColor);
+}
+
+.seo-meta__pager-button:focus-visible {
+  outline: 2px solid var(--heraBlueColor);
+  outline-offset: 2px;
+}
+
+.seo-meta__pager-button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.seo-meta__pager-position {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--blackColor);
+}
+
+.seo-meta__pager-note {
+  margin: 8px 0 0;
+  padding-inline: 15px;
+  text-align: center;
+  font-size: 12px;
+  color: var(--paragraphColor);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .seo-list__body.is-refreshing,
+  .seo-meta__pager-button {
+    transition: none;
+  }
+}
+
+:host-context(body.dark-theme) {
+  .seo-meta__pager-button {
+    background-color: #1e2227;
+    border-color: rgba(255, 255, 255, 0.1);
+    color: #828690;
+  }
+
+  .seo-meta__pager-position {
+    color: var(--whiteColor);
+  }
+}
+
+@media (max-width: 767px) {
+  .seo-list__toolbar {
+    justify-content: stretch;
+  }
+
+  .seo-list__filters {
+    width: 100%;
+  }
+
+  .seo-meta__title {
+    max-width: none;
+    white-space: normal;
+  }
+
+  .seo-meta__pager-button {
+    flex: 1 1 auto;
+    justify-content: center;
+  }
+}

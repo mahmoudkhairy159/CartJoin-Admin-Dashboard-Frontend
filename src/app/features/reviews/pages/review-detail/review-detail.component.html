@@ -1,0 +1,299 @@
+<app-detail-page
+  [status]="status()"
+  [refreshing]="refreshing()"
+  [loadingLabel]="'reviews.detail.loading' | translate"
+  [notFoundTitle]="'reviews.detail.notFound.title' | translate"
+  [notFoundDescription]="'reviews.detail.notFound.description' | translate"
+  [notFoundActionLabel]="'reviews.actions.backToList' | translate"
+  [errorTitle]="'reviews.detail.error.title' | translate"
+  [errorMessage]="errorMessage() | translate"
+  [retryLabel]="'actions.retry' | translate"
+  (retry)="reload()"
+  (notFoundAction)="backToList()"
+>
+  <!--
+    The header lives in its own `@if` block, alone, on purpose: Angular only
+    projects a slot-matching node into `[detailPageHeader]` when it is the
+    block's single root (NG8011). Sharing a block with the body below would
+    silently drop the header into the default slot — which sits *inside*
+    `app-detail-page`'s state switch, so the record would stop being
+    identifiable exactly when its body failed to refresh.
+  -->
+  @if (record(); as current) {
+    <app-detail-header
+      detailPageHeader
+      [title]="title()"
+      [subtitle]="subtitle()"
+      icon="ri-chat-quote-line"
+    >
+      <ng-container detailHeaderChips>
+        <span class="review-detail__status">
+          <i
+            [class]="statusIcon(current.status) + ' review-detail__status-icon'"
+            [class.is-platform]="current.status === reviewStatus.HIDDEN"
+            aria-hidden="true"
+          ></i>
+          <app-status-chip
+            [value]="current.status"
+            [labelMap]="statusLabels()"
+            [variant]="statusVariant(current.status)"
+          />
+          <!--
+            `rejected (3)` is the tenant's decision; `hidden (4)` is the
+            platform's. They are distinct enum members, so they get distinct
+            text as well as distinct colour.
+          -->
+          @if (statusActorKey(current.status); as actorKey) {
+            <small class="review-detail__status-actor" data-testid="review-status-actor">{{
+              actorKey | translate
+            }}</small>
+          }
+        </span>
+
+        @if (current.is_verified_purchase) {
+          <span class="review-detail__verified" data-testid="review-verified">
+            <i class="ri-verified-badge-line" aria-hidden="true"></i>
+            {{ 'reviews.verified.badge' | translate }}
+          </span>
+        }
+      </ng-container>
+
+      <ng-container detailHeaderActions>
+        <!--
+          Two actions, total. There is no edit, no approve, no reject and no
+          delete on this guard — the module publishes index, show and a
+          destroy-that-hides, and nothing else.
+        -->
+        @if (!isHidden(current)) {
+          <app-action-button
+            *appHasPermission="permissions.hide"
+            variant="danger"
+            icon="ri-eye-off-line"
+            testId="hide-review"
+            (clicked)="confirmHide(current)"
+          >
+            {{ 'reviews.actions.hide' | translate }}
+          </app-action-button>
+        }
+
+        <app-action-button
+          variant="secondary"
+          icon="ri-arrow-go-back-line"
+          (clicked)="backToList()"
+        >
+          {{ 'reviews.actions.backToList' | translate }}
+        </app-action-button>
+      </ng-container>
+    </app-detail-header>
+  }
+
+  @if (record(); as current) {
+    @if (isHidden(current)) {
+      <!--
+        Stated on the record itself, not just in the dialog that preceded it:
+        the admin ACL has exactly `reviews.show` and `reviews.reject`, so there
+        is no route that could put this review back.
+      -->
+      <div class="review-detail__notice" role="status" data-testid="review-hidden-notice">
+        <i class="ri-eye-off-line" aria-hidden="true"></i>
+        <span>{{ 'reviews.detail.hiddenNotice' | translate }}</span>
+      </div>
+    }
+
+    <app-detail-tabs [tabs]="tabs()" testId="review-detail-tabs">
+      <ng-template appDetailTabContent="overview">
+        <div class="review-detail__content">
+          <app-entity-card [title]="'reviews.detail.content' | translate">
+            <!--
+              `title` and `body` are shopper-authored. Angular interpolation
+              escapes them and `<bdi dir="auto">` keeps an Arabic review from
+              reordering the English chrome around it. Never `[innerHTML]`.
+            -->
+            <div class="review-detail__quote">
+              <h6 class="review-detail__quote-title mb-0">
+                <bdi dir="auto">{{ titleText(current) }}</bdi>
+              </h6>
+              <p class="review-detail__quote-body mb-0">
+                <bdi dir="auto">{{ bodyText(current) }}</bdi>
+              </p>
+            </div>
+
+            <dl class="entity-detail__facts review-detail__facts">
+              <div class="entity-detail__fact">
+                <dt>
+                  <i class="ri-hashtag" aria-hidden="true"></i>
+                  {{ 'table.columns.id' | translate }}
+                </dt>
+                <dd><bdi dir="ltr">{{ current.id }}</bdi></dd>
+              </div>
+
+              <div class="entity-detail__fact">
+                <dt>
+                  <i class="ri-star-line" aria-hidden="true"></i>
+                  {{ 'reviews.columns.rating' | translate }}
+                </dt>
+                <dd>
+                  <span
+                    class="review-detail__rating"
+                    [attr.aria-label]="
+                      'reviews.ratingOutOfFive' | translate: { rating: current.rating }
+                    "
+                  >
+                    <span aria-hidden="true" class="review-detail__stars">
+                      @for (star of [1, 2, 3, 4, 5]; track star) {
+                        <i
+                          [class]="star <= stars(current) ? 'ri-star-fill' : 'ri-star-line'"
+                          [class.is-filled]="star <= stars(current)"
+                        ></i>
+                      }
+                    </span>
+                    <bdi dir="ltr">{{ current.rating }}</bdi>
+                  </span>
+                </dd>
+              </div>
+
+              <!--
+                `reviews.product_id` has no FK constraint, so the product may be
+                gone; `app-entity-link` still renders readable text, and drops
+                the anchor entirely without `catalog.products.show`.
+              -->
+              <div class="entity-detail__fact">
+                <dt>
+                  <i class="ri-shopping-bag-3-line" aria-hidden="true"></i>
+                  {{ 'reviews.columns.product' | translate }}
+                </dt>
+                <dd>
+                  <app-entity-link type="product" [id]="current.product_id">
+                    <bdi dir="ltr">#{{ current.product_id }}</bdi>
+                  </app-entity-link>
+                </dd>
+              </div>
+
+              <div class="entity-detail__fact">
+                <dt>
+                  <i class="ri-user-line" aria-hidden="true"></i>
+                  {{ 'reviews.columns.reviewer' | translate }}
+                </dt>
+                <dd>
+                  <app-entity-link type="user" [id]="current.user_id">
+                    <bdi dir="ltr">#{{ current.user_id }}</bdi>
+                  </app-entity-link>
+                </dd>
+              </div>
+
+              <div class="entity-detail__fact">
+                <dt>
+                  <i class="ri-verified-badge-line" aria-hidden="true"></i>
+                  {{ 'reviews.columns.verified' | translate }}
+                </dt>
+                <dd>
+                  {{
+                    (current.is_verified_purchase ? 'reviews.verified.yes' : 'reviews.verified.no')
+                      | translate
+                  }}
+                </dd>
+              </div>
+
+              <div class="entity-detail__fact">
+                <dt>
+                  <i class="ri-thumb-up-line" aria-hidden="true"></i>
+                  {{ 'reviews.columns.helpful' | translate }}
+                </dt>
+                <dd><bdi dir="ltr">{{ current.helpful_count }}</bdi></dd>
+              </div>
+
+              <div class="entity-detail__fact">
+                <dt>
+                  <i class="ri-calendar-line" aria-hidden="true"></i>
+                  {{ 'reviews.columns.submittedAt' | translate }}
+                </dt>
+                <dd><bdi dir="ltr">{{ current.created_at | localDateTime }}</bdi></dd>
+              </div>
+
+              <div class="entity-detail__fact">
+                <dt>
+                  <i class="ri-refresh-line" aria-hidden="true"></i>
+                  {{ 'reviews.columns.updatedAt' | translate }}
+                </dt>
+                <dd><bdi dir="ltr">{{ current.updated_at | localDateTime }}</bdi></dd>
+              </div>
+            </dl>
+          </app-entity-card>
+        </div>
+      </ng-template>
+
+      <!--
+        Both collections arrive complete inside the show response
+        (`->load(['images', 'responses'])`), so they render directly rather
+        than as simulated paginated tables. Read-only: the admin guard has no
+        image or response route at all.
+      -->
+      <ng-template appDetailTabContent="images">
+        @if (images().length > 0) {
+          <ul class="review-detail__images" data-testid="review-images">
+            @for (image of images(); track image.id) {
+              <li class="review-detail__image">
+                @if (image.path && !imageIsBroken(image)) {
+                  <img
+                    [src]="image.path"
+                    [alt]="'reviews.images.alt' | translate: { id: image.id }"
+                    loading="lazy"
+                    (error)="onImageError(image)"
+                  />
+                } @else {
+                  <!-- `ReviewImageResource` emits the raw `path` with no URL
+                       accessor, so it may not resolve. A caption beats a
+                       broken-image glyph. -->
+                  <span class="review-detail__image-fallback">
+                    <i class="ri-image-off-line" aria-hidden="true"></i>
+                    {{ 'reviews.images.unavailable' | translate }}
+                  </span>
+                }
+                <small class="review-detail__image-caption">
+                  <bdi dir="ltr">#{{ image.id }}</bdi>
+                </small>
+              </li>
+            }
+          </ul>
+        } @else {
+          <app-empty-state
+            icon="ri-image-line"
+            [title]="'reviews.images.empty.title' | translate"
+            [description]="'reviews.images.empty.description' | translate"
+          />
+        }
+      </ng-template>
+
+      <ng-template appDetailTabContent="responses">
+        @if (responses().length > 0) {
+          <ul class="review-detail__responses" data-testid="review-responses">
+            @for (response of responses(); track response.id) {
+              <li class="review-detail__response">
+                <div class="review-detail__response-meta">
+                  @if (responderDestination(response); as responderType) {
+                    <app-entity-link [type]="responderType" [id]="response.replier_id">
+                      <bdi dir="auto">{{ responderLabel(response) }}</bdi>
+                    </app-entity-link>
+                  } @else {
+                    <bdi dir="auto">{{ responderLabel(response) }}</bdi>
+                  }
+                  <small><bdi dir="ltr">{{ response.created_at | localDateTime }}</bdi></small>
+                </div>
+                <!-- Operator-authored free text: interpolated, never innerHTML. -->
+                <p class="review-detail__response-body mb-0">
+                  <bdi dir="auto">{{ responseBody(response) }}</bdi>
+                </p>
+              </li>
+            }
+          </ul>
+        } @else {
+          <app-empty-state
+            icon="ri-reply-line"
+            [title]="'reviews.responses.empty.title' | translate"
+            [description]="'reviews.responses.empty.description' | translate"
+          />
+        }
+      </ng-template>
+    </app-detail-tabs>
+  }
+</app-detail-page>

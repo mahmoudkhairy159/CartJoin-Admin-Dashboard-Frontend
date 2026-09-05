@@ -1,0 +1,96 @@
+/*
+ * Shared detail chrome for the three CMS moderation records.
+ *
+ * One file, same reasoning as `cms-list.scss`: the three screens are the same
+ * layout with different facts, and letting them drift would be an accident
+ * rather than a decision. Logical properties throughout — the *content* on
+ * these screens is routinely a different direction from the chrome around it.
+ */
+
+.cms-detail__layout {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+  gap: 25px;
+  align-items: start;
+}
+
+.cms-detail__aside {
+  display: grid;
+  gap: 0;
+}
+
+.cms-detail__facts {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.cms-detail__value {
+  overflow-wrap: anywhere;
+}
+
+/* Isolate every tenant-authored value so an RTL name cannot reorder the label
+   row it sits in. */
+.cms-detail__value bdi,
+.cms-detail__label bdi {
+  unicode-bidi: isolate;
+}
+
+.cms-detail__section + .cms-detail__section {
+  margin-block-start: 20px;
+}
+
+.cms-detail__section-title {
+  margin-block-end: 8px;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--blackColor);
+}
+
+/* Read-only media strip: thumbnails only, no upload target and no delete. */
+.cms-detail__media {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.cms-detail__media-item {
+  inline-size: 120px;
+}
+
+.cms-detail__media-item img {
+  inline-size: 100%;
+  block-size: 90px;
+  object-fit: cover;
+  border: 1px solid var(--appBorderColor);
+  border-radius: 8px;
+  background-color: var(--appMutedSurfaceColor);
+}
+
+.cms-detail__media-name {
+  display: block;
+  margin-block-start: 4px;
+  font-size: 12px;
+  color: var(--paragraphColor);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.cms-detail__notice {
+  margin-block-start: 12px;
+  padding: 10px 14px;
+  border: 1px solid var(--appSubtleBorderColor);
+  border-radius: 8px;
+  background-color: var(--appPrimarySoftColor);
+  font-size: 13px;
+  color: var(--paragraphColor);
+}
+
+@media (max-width: 1199px) {
+  .cms-detail__layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

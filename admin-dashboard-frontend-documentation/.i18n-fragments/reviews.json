@@ -1,0 +1,238 @@
+{
+  "en": {
+    "nav": {
+      "reviews": "Reviews"
+    },
+    "reviews": {
+      "title": "Reviews",
+      "emptyValue": "—",
+      "untitled": "Untitled review",
+      "ratingOutOfFive": "{{rating}} out of 5 stars",
+      "columns": {
+        "review": "Review",
+        "rating": "Rating",
+        "status": "Status",
+        "product": "Product",
+        "reviewer": "Reviewer",
+        "verified": "Verified",
+        "helpful": "Helpful",
+        "submittedAt": "Submitted",
+        "updatedAt": "Last updated"
+      },
+      "status": {
+        "pending": "Pending",
+        "approved": "Approved",
+        "rejected": "Rejected",
+        "hidden": "Hidden"
+      },
+      "statusActor": {
+        "tenant": "by the tenant",
+        "platform": "by the platform"
+      },
+      "verified": {
+        "yes": "Verified purchase",
+        "no": "Not verified",
+        "badge": "Verified purchase",
+        "hint": "The reviewer bought this product on a delivered order."
+      },
+      "actors": {
+        "admin": "Platform admin",
+        "tenant_admin": "Tenant admin",
+        "vendor_admin": "Vendor admin",
+        "user": "Customer",
+        "unknown": "Unknown responder"
+      },
+      "actions": {
+        "view": "View review",
+        "hide": "Hide from storefront",
+        "backToList": "Back to reviews"
+      },
+      "filters": {
+        "status": "Status",
+        "tenant": "Tenant",
+        "reviewer": "Reviewer",
+        "product": "Product ID",
+        "productPlaceholder": "e.g. 1420",
+        "rating": "Rating",
+        "ratingOption": "{{rating}} stars only",
+        "verified": "Verified purchase",
+        "dateRange": "Submitted between",
+        "dateRangePlaceholder": "2026-08-01,2026-08-31",
+        "searchPlaceholder": "Search review text, reviewer name or email"
+      },
+      "hide": {
+        "title": "Hide this review?",
+        "prompt": "Review #{{id}} will be hidden from every storefront immediately. The review is not deleted, but there is no platform action to bring it back — only the owning tenant can restore it from their own portal.",
+        "success": "The review is now hidden from the storefront."
+      },
+      "tabs": {
+        "overview": "Overview",
+        "images": "Photos",
+        "responses": "Replies"
+      },
+      "images": {
+        "alt": "Photo attached to this review, number {{id}}",
+        "unavailable": "Photo unavailable",
+        "empty": {
+          "title": "No photos",
+          "description": "The reviewer attached no photos to this review."
+        }
+      },
+      "responses": {
+        "empty": {
+          "title": "No replies",
+          "description": "Neither the tenant nor the vendor has replied to this review. Replying is a tenant-side action and is not available here."
+        }
+      },
+      "list": {
+        "title": "Reviews",
+        "loading": "Loading reviews…",
+        "allTenants": "All tenants",
+        "actionsFor": "Actions for review {{id}}",
+        "error": {
+          "title": "Could not load reviews"
+        },
+        "empty": {
+          "title": "No reviews yet",
+          "description": "No shopper has reviewed a product on any tenant yet."
+        },
+        "filteredEmpty": {
+          "title": "No matching reviews",
+          "description": "No review matches the current filters.",
+          "action": "Clear filters"
+        }
+      },
+      "detail": {
+        "title": "Review",
+        "loading": "Loading review…",
+        "content": "Review",
+        "hiddenNotice": "This review is hidden from every storefront. There is no platform action to restore it — only the owning tenant can bring it back from their own portal.",
+        "notFound": {
+          "title": "Review not found",
+          "description": "This review no longer exists, or the id in the address is wrong."
+        },
+        "error": {
+          "title": "Could not load this review"
+        }
+      }
+    }
+  },
+  "ar": {
+    "nav": {
+      "reviews": "التقييمات"
+    },
+    "reviews": {
+      "title": "التقييمات",
+      "emptyValue": "—",
+      "untitled": "تقييم بلا عنوان",
+      "ratingOutOfFive": "{{rating}} من 5 نجوم",
+      "columns": {
+        "review": "التقييم",
+        "rating": "التقدير",
+        "status": "الحالة",
+        "product": "المنتج",
+        "reviewer": "صاحب التقييم",
+        "verified": "شراء موثق",
+        "helpful": "مفيد",
+        "submittedAt": "تاريخ الإرسال",
+        "updatedAt": "آخر تحديث"
+      },
+      "status": {
+        "pending": "قيد المراجعة",
+        "approved": "معتمد",
+        "rejected": "مرفوض",
+        "hidden": "مخفي"
+      },
+      "statusActor": {
+        "tenant": "بقرار المستأجر",
+        "platform": "بقرار المنصة"
+      },
+      "verified": {
+        "yes": "شراء موثق",
+        "no": "غير موثق",
+        "badge": "شراء موثق",
+        "hint": "اشترى صاحب التقييم هذا المنتج ضمن طلب تم تسليمه."
+      },
+      "actors": {
+        "admin": "مدير المنصة",
+        "tenant_admin": "مدير المستأجر",
+        "vendor_admin": "مدير البائع",
+        "user": "عميل",
+        "unknown": "جهة رد غير معروفة"
+      },
+      "actions": {
+        "view": "عرض التقييم",
+        "hide": "إخفاء من المتجر",
+        "backToList": "العودة إلى التقييمات"
+      },
+      "filters": {
+        "status": "الحالة",
+        "tenant": "المستأجر",
+        "reviewer": "صاحب التقييم",
+        "product": "معرّف المنتج",
+        "productPlaceholder": "مثال: 1420",
+        "rating": "التقدير",
+        "ratingOption": "{{rating}} نجوم فقط",
+        "verified": "شراء موثق",
+        "dateRange": "أُرسل بين",
+        "dateRangePlaceholder": "2026-08-01،2026-08-31",
+        "searchPlaceholder": "ابحث في نص التقييم أو اسم صاحبه أو بريده"
+      },
+      "hide": {
+        "title": "إخفاء هذا التقييم؟",
+        "prompt": "سيُخفى التقييم رقم {{id}} من جميع المتاجر فورًا. لن يُحذف التقييم، لكن لا يوجد إجراء على مستوى المنصة لإعادته — المستأجر المالك وحده يستطيع استرجاعه من بوابته.",
+        "success": "أصبح التقييم مخفيًا عن المتجر الآن."
+      },
+      "tabs": {
+        "overview": "نظرة عامة",
+        "images": "الصور",
+        "responses": "الردود"
+      },
+      "images": {
+        "alt": "صورة مرفقة بهذا التقييم، رقم {{id}}",
+        "unavailable": "الصورة غير متاحة",
+        "empty": {
+          "title": "لا توجد صور",
+          "description": "لم يرفق صاحب التقييم أي صورة بهذا التقييم."
+        }
+      },
+      "responses": {
+        "empty": {
+          "title": "لا توجد ردود",
+          "description": "لم يرد المستأجر ولا البائع على هذا التقييم. الرد إجراء يخص المستأجر وغير متاح هنا."
+        }
+      },
+      "list": {
+        "title": "التقييمات",
+        "loading": "جارٍ تحميل التقييمات…",
+        "allTenants": "كل المستأجرين",
+        "actionsFor": "إجراءات التقييم رقم {{id}}",
+        "error": {
+          "title": "تعذر تحميل التقييمات"
+        },
+        "empty": {
+          "title": "لا توجد تقييمات بعد",
+          "description": "لم يقيّم أي متسوق منتجًا لدى أي مستأجر حتى الآن."
+        },
+        "filteredEmpty": {
+          "title": "لا توجد تقييمات مطابقة",
+          "description": "لا يطابق أي تقييم عوامل التصفية الحالية.",
+          "action": "مسح عوامل التصفية"
+        }
+      },
+      "detail": {
+        "title": "التقييم",
+        "loading": "جارٍ تحميل التقييم…",
+        "content": "التقييم",
+        "hiddenNotice": "هذا التقييم مخفي عن جميع المتاجر. لا يوجد إجراء على مستوى المنصة لاسترجاعه — المستأجر المالك وحده يستطيع إعادته من بوابته.",
+        "notFound": {
+          "title": "التقييم غير موجود",
+          "description": "لم يعد هذا التقييم موجودًا، أو أن المعرّف في العنوان غير صحيح."
+        },
+        "error": {
+          "title": "تعذر تحميل هذا التقييم"
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,163 @@
+<app-detail-page
+  [status]="status()"
+  [refreshing]="refreshing()"
+  [loadingLabel]="'seo.redirects.detail.loading' | translate"
+  [notFoundTitle]="'seo.redirects.detail.notFound.title' | translate"
+  [notFoundDescription]="'seo.redirects.detail.notFound.description' | translate"
+  [notFoundActionLabel]="'seo.redirects.actions.backToList' | translate"
+  [errorTitle]="'seo.redirects.detail.error.title' | translate"
+  [errorMessage]="errorMessage() | translate"
+  [retryLabel]="'actions.retry' | translate"
+  (retry)="reload()"
+  (notFoundAction)="backToList()"
+>
+  @if (record(); as current) {
+    <app-detail-header
+      detailPageHeader
+      [title]="current.from_path"
+      [subtitle]="subtitle()"
+      icon="ri-arrow-left-right-line"
+    >
+      <ng-container detailHeaderChips>
+        <app-status-chip [value]="typeLabel(current)" [variant]="typeVariant" />
+        <app-status-chip [value]="activeValue(current)" [labelMap]="statusLabels()" />
+      </ng-container>
+
+      <ng-container detailHeaderActions>
+        <!--
+          Read-only guard: navigation is the only action that exists. No edit,
+          no delete, no activate/deactivate — those routes are on tenant-api.
+        -->
+        <app-action-button
+          variant="secondary"
+          icon="ri-arrow-go-back-line"
+          (clicked)="backToList()"
+        >
+          {{ 'seo.redirects.actions.backToList' | translate }}
+        </app-action-button>
+      </ng-container>
+    </app-detail-header>
+  }
+
+  <!--
+    Split from the header's own @if so each block has a single projectable root
+    node: a two-node @if would silently stop projecting into
+    `[detailPageHeader]` (NG8011).
+  -->
+  @if (record(); as current) {
+    <div class="seo-redirect-detail__content">
+      <app-entity-card [title]="'seo.redirects.detail.summary' | translate">
+        <dl class="entity-detail__facts">
+          <div class="entity-detail__fact">
+            <dt>
+              <i class="ri-hashtag" aria-hidden="true"></i>
+              {{ 'table.columns.id' | translate }}
+            </dt>
+            <dd><bdi dir="ltr">{{ current.id }}</bdi></dd>
+          </div>
+
+          <!--
+            No tenant object is serialised, so the name comes from the cached
+            dropdown and degrades to `#id`. The link is permission-gated by
+            `app-entity-link` itself.
+          -->
+          <div class="entity-detail__fact">
+            <dt>
+              <i class="ri-building-line" aria-hidden="true"></i>
+              {{ 'seo.columns.tenant' | translate }}
+            </dt>
+            <dd>
+              <app-entity-link type="tenant" [id]="current.tenant_id"
+                ><bdi dir="auto">{{ tenantName(current) }}</bdi></app-entity-link
+              >
+            </dd>
+          </div>
+
+          <!--
+            Copy-to-clipboard is the one genuinely useful affordance on a
+            read-only SEO screen: it is how an operator gets the path into a
+            browser tab to see what the redirect actually does.
+          -->
+          <div class="entity-detail__fact">
+            <dt>
+              <i class="ri-links-line" aria-hidden="true"></i>
+              {{ 'seo.redirects.columns.fromPath' | translate }}
+            </dt>
+            <dd>
+              <app-path-cell
+                data-testid="seo-redirect-from-path"
+                [value]="current.from_path"
+                [emptyLabel]="emptyValue()"
+                [copyable]="true"
+                [copyLabel]="'seo.actions.copyPath' | translate"
+                [copiedLabel]="'seo.actions.copied' | translate"
+                copiedMessage="seo.actions.copiedToast"
+              />
+            </dd>
+          </div>
+
+          <div class="entity-detail__fact">
+            <dt>
+              <i class="ri-corner-down-right-line" aria-hidden="true"></i>
+              {{ 'seo.redirects.columns.toPath' | translate }}
+            </dt>
+            <dd>
+              <app-path-cell
+                data-testid="seo-redirect-to-path"
+                [value]="current.to_path"
+                [emptyLabel]="emptyValue()"
+                [copyable]="true"
+                [copyLabel]="'seo.actions.copyPath' | translate"
+                [copiedLabel]="'seo.actions.copied' | translate"
+                copiedMessage="seo.actions.copiedToast"
+              />
+            </dd>
+          </div>
+
+          <!-- Label only — it already reads "… (301)". -->
+          <div class="entity-detail__fact">
+            <dt>
+              <i class="ri-exchange-line" aria-hidden="true"></i>
+              {{ 'seo.redirects.columns.type' | translate }}
+            </dt>
+            <dd><bdi dir="auto">{{ typeLabel(current) }}</bdi></dd>
+          </div>
+
+          <div class="entity-detail__fact">
+            <dt>
+              <i class="ri-toggle-line" aria-hidden="true"></i>
+              {{ 'seo.columns.status' | translate }}
+            </dt>
+            <dd>
+              <app-status-chip [value]="activeValue(current)" [labelMap]="statusLabels()" />
+            </dd>
+          </div>
+
+          <div class="entity-detail__fact">
+            <dt>
+              <i class="ri-pulse-line" aria-hidden="true"></i>
+              {{ 'seo.redirects.columns.hitCount' | translate }}
+            </dt>
+            <dd><bdi dir="ltr">{{ current.hit_count }}</bdi></dd>
+          </div>
+
+          <div class="entity-detail__fact">
+            <dt>
+              <i class="ri-calendar-line" aria-hidden="true"></i>
+              {{ 'seo.columns.createdAt' | translate }}
+            </dt>
+            <dd><bdi dir="ltr">{{ current.created_at | localDateTime }}</bdi></dd>
+          </div>
+
+          <div class="entity-detail__fact">
+            <dt>
+              <i class="ri-time-line" aria-hidden="true"></i>
+              {{ 'seo.columns.updatedAt' | translate }}
+            </dt>
+            <dd><bdi dir="ltr">{{ current.updated_at | localDateTime }}</bdi></dd>
+          </div>
+        </dl>
+      </app-entity-card>
+    </div>
+  }
+</app-detail-page>

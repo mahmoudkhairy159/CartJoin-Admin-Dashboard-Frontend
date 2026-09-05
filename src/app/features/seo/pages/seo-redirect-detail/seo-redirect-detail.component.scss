@@ -1,0 +1,12 @@
+/* The fact-list chrome itself is global (styles/_entity-detail.scss); only the
+   spacing between the header and the card belongs to this screen. */
+.seo-redirect-detail__content {
+  display: grid;
+  gap: 25px;
+}
+
+/* The path facts are the widest values on this screen, so they get the full
+   row rather than sharing it with a short neighbour. */
+:host ::ng-deep .entity-detail__fact dd app-path-cell {
+  max-width: 100%;
+}
