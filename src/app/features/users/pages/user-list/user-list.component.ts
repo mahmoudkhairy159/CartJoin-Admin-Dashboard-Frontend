@@ -112,6 +112,7 @@ export class UserListComponent {
     titleKey: 'users.import.title',
     overrideLabelKey: 'users.import.overrideLabel',
     fileValidator: validateUserImportFile,
+    templateKey: 'users',
   };
 
   readonly query = this.list.query;

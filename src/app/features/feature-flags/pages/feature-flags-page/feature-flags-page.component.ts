@@ -124,21 +124,32 @@ export class FeatureFlagsPageComponent {
       return;
     }
 
+    const previous = flag.is_enabled;
+
+    // Optimistic write. The switch has already moved itself, so `[checked]` has
+    // to carry the new value or Angular sees an unchanged binding and never
+    // writes anything back — which is exactly what makes a failed request leave
+    // the row lying about its state. Writing it here means the revert below is a
+    // real binding change the switch will honour.
+    this.writeEnabled(flag.key, isEnabled);
     this.savingKeys.set([...this.savingKeys(), flag.key]);
+
     this.api
       .update(flag.key, { is_enabled: isEnabled })
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
         next: (updated) => {
-          this.savingKeys.set(this.savingKeys().filter((key) => key !== flag.key));
-          this.flags.set(
-            this.flags().map((row) => (row.key === flag.key ? (updated ?? row) : row)),
-          );
+          this.clearSaving(flag.key);
+          if (updated) {
+            this.flags.set(
+              this.flags().map((row) => (row.key === flag.key ? updated : row)),
+            );
+          }
           this.toast.success('featureFlags.updated');
         },
         error: (error: ApiError) => {
-          this.savingKeys.set(this.savingKeys().filter((key) => key !== flag.key));
-          // The toggle snaps back because the model was never changed.
+          this.clearSaving(flag.key);
+          this.writeEnabled(flag.key, previous);
           this.toast.error(
             error.statusCode === 422 || error.statusCode < 500
               ? error.message || 'errors.generic'
@@ -146,6 +157,16 @@ export class FeatureFlagsPageComponent {
           );
         },
       });
+  }
+
+  private writeEnabled(key: string, isEnabled: boolean): void {
+    this.flags.set(
+      this.flags().map((row) => (row.key === key ? { ...row, is_enabled: isEnabled } : row)),
+    );
+  }
+
+  private clearSaving(key: string): void {
+    this.savingKeys.set(this.savingKeys().filter((saving) => saving !== key));
   }
 
   private translatedDynamicLabel(key: string, fallback: string): string {

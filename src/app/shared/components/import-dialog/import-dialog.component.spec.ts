@@ -2,6 +2,9 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { MatCheckboxChange } from '@angular/material/checkbox';
 import { MAT_DIALOG_DATA, MatDialogRef } from '@angular/material/dialog';
 import { provideNoopAnimations } from '@angular/platform-browser/animations';
+import { provideHttpClient, withInterceptors } from '@angular/common/http';
+import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
+import { provideRouter } from '@angular/router';
 import { of, throwError } from 'rxjs';
 
 import { ADMIN_IMPORT_MAX_BYTES } from '@shared/validators/admin-auth.validators';
@@ -10,6 +13,12 @@ import {
   ImportDispatch,
   ImportPreviewDispatch,
 } from '@domain/models/export-job.model';
+import { PermissionKey } from '@core/authorization/permission-keys';
+import { errorInterceptor } from '@core/interceptors/error.interceptor';
+import { ToastService } from '@core/notifications/toast.service';
+import { IMPORT_TEMPLATE_PERMISSIONS } from '@features/import-templates/import-templates.permissions';
+import { apiUrl } from '../../../../testing/api-url';
+import { signInWith } from '../../../../testing/session.stub';
 import { provideTranslateStub } from '../../../../testing/translate.stub';
 import { ImportDialogComponent, ImportDialogData } from './import-dialog.component';
 
@@ -33,6 +42,9 @@ describe('ImportDialogComponent', () => {
       providers: [
         provideNoopAnimations(),
         provideTranslateStub(),
+        provideRouter([]),
+        provideHttpClient(),
+        provideHttpClientTesting(),
         { provide: MAT_DIALOG_DATA, useValue: { api } },
         { provide: MatDialogRef, useValue: dialogRef },
       ],
@@ -219,6 +231,9 @@ describe('ImportDialogComponent', () => {
       providers: [
         provideNoopAnimations(),
         provideTranslateStub(),
+        provideRouter([]),
+        provideHttpClient(),
+        provideHttpClientTesting(),
         {
           provide: MAT_DIALOG_DATA,
           useValue: {
@@ -248,6 +263,9 @@ describe('ImportDialogComponent', () => {
       providers: [
         provideNoopAnimations(),
         provideTranslateStub(),
+        provideRouter([]),
+        provideHttpClient(),
+        provideHttpClientTesting(),
         { provide: MAT_DIALOG_DATA, useValue: { api, fileValidator } },
         { provide: MatDialogRef, useValue: dialogRef },
       ],
@@ -261,6 +279,105 @@ describe('ImportDialogComponent', () => {
     expect(fileValidator).toHaveBeenCalledTimes(1);
     expect(component.fileError()).toBe('export.import.errors.tooLarge');
   });
+
+  describe('starter-spreadsheet link', () => {
+    /**
+     * Only four resources have a template on the backend
+     * (`ImportTemplateController::TEMPLATES`). A caller without one must render
+     * no affordance at all rather than a link that is guaranteed to 404.
+     */
+    const mount = async (
+      data: Partial<ImportDialogData>,
+      permissions: readonly PermissionKey[] = [IMPORT_TEMPLATE_PERMISSIONS.show],
+    ): Promise<ImportDialogComponent> => {
+      TestBed.resetTestingModule();
+      await TestBed.configureTestingModule({
+        imports: [ImportDialogComponent],
+        providers: [
+          provideNoopAnimations(),
+          provideTranslateStub(),
+          provideRouter([]),
+          // The real error interceptor: without it the component would see a raw
+          // HttpErrorResponse (`status`) instead of the mapped `ApiError`
+          // (`statusCode`) it actually branches on in production.
+          provideHttpClient(withInterceptors([errorInterceptor])),
+          provideHttpClientTesting(),
+          { provide: ToastService, useValue: { error: vi.fn(), success: vi.fn(), info: vi.fn() } },
+          { provide: MAT_DIALOG_DATA, useValue: { api, ...data } },
+          { provide: MatDialogRef, useValue: dialogRef },
+        ],
+      }).compileComponents();
+
+      signInWith(permissions);
+      fixture = TestBed.createComponent(ImportDialogComponent);
+      component = fixture.componentInstance;
+      fixture.detectChanges();
+      return component;
+    };
+
+    const link = (): HTMLButtonElement | null =>
+      fixture.nativeElement.querySelector('[data-testid="import-template-download"]');
+
+    it('renders no link for a resource the backend ships no template for', async () => {
+      await mount({});
+
+      expect(component.canDownloadTemplate()).toBe(false);
+      expect(link()).toBeNull();
+    });
+
+    it('renders no link without the import-templates.show permission', async () => {
+      await mount({ templateKey: 'users' }, []);
+
+      expect(component.canDownloadTemplate()).toBe(false);
+      expect(link()).toBeNull();
+    });
+
+    it('fetches the template through the API so the bearer token is attached', async () => {
+      await mount({ templateKey: 'users' });
+
+      expect(link()).not.toBeNull();
+      component.downloadTemplate();
+
+      const http = TestBed.inject(HttpTestingController);
+      const request = http.expectOne(apiUrl('/import-templates/users'));
+      expect(request.request.method).toBe('GET');
+      expect(request.request.responseType).toBe('blob');
+      request.flush(new Blob(['xlsx']));
+
+      expect(component.templateDownloading()).toBe(false);
+      expect(component.templateError()).toBeNull();
+      http.verify();
+    });
+
+    /** A missing `.xlsx` in `public/import-templates/` is a deployment gap. */
+    it('names the 404 as a missing template rather than a generic failure', async () => {
+      await mount({ templateKey: 'tenants' });
+      component.downloadTemplate();
+
+      const http = TestBed.inject(HttpTestingController);
+      // A failing blob request carries its error body as a Blob too, so the
+      // component can only key off the status — which is exactly what it does.
+      http.expectOne(apiUrl('/import-templates/tenants')).flush(
+        new Blob([JSON.stringify({ success: false, statusCode: 404, message: 'Not found' })]),
+        { status: 404, statusText: 'Not Found' },
+      );
+
+      expect(component.templateError()).toBe('export.import.template.missing');
+      expect(component.templateDownloading()).toBe(false);
+      http.verify();
+    });
+
+    it('ignores a second click while a download is already in flight', async () => {
+      await mount({ templateKey: 'admins' });
+      component.downloadTemplate();
+      component.downloadTemplate();
+
+      const http = TestBed.inject(HttpTestingController);
+      http.expectOne(apiUrl('/import-templates/admins')).flush(new Blob(['xlsx']));
+      http.verify();
+    });
+  });
+
 });
 
 function file(name: string, size: number): File {

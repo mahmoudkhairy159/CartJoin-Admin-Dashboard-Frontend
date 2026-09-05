@@ -120,6 +120,7 @@ export class TenantListComponent {
     titleKey: 'tenants.import.title',
     overrideLabelKey: 'tenants.import.overrideLabel',
     fileValidator: validateTenantImportFile,
+    templateKey: 'tenants',
   };
 
   readonly query = this.list.query;

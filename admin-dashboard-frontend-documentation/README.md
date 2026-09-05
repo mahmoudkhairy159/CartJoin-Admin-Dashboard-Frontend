@@ -69,6 +69,7 @@ below are **blocked by verified backend gaps** — read those docs before planni
 - [gift-cards.md](features/gift-cards.md) — gift card aggregates
 - [loyalty.md](features/loyalty.md) — loyalty oversight
 - [price-lists.md](features/price-lists.md) — price lists & user groups
+- [user-groups.md](features/user-groups.md) — user groups (read-only, cross-tenant)
 
 ## Platform & reference data
 
@@ -77,6 +78,8 @@ below are **blocked by verified backend gaps** — read those docs before planni
 - [core-config.md](features/core-config.md) — configs, tags, colors, import templates
 - [presigned-upload.md](features/presigned-upload.md) — presigned S3 upload core service 🚧 no backend consumer
 - [platform-settings.md](features/platform-settings.md) — platform settings & feature flags
+- [feature-flags.md](features/feature-flags.md) — feature-flag board
+- [import-templates.md](features/import-templates.md) — starter spreadsheets, surfaced in the import dialog
 
 ## Ops & support
 

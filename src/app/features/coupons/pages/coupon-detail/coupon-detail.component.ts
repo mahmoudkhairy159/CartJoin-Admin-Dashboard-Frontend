@@ -1,4 +1,3 @@
-import { RelatedIdsTableComponent } from '@shared/components/related-ids-table/related-ids-table.component';
 import { PRODUCT_PERMISSIONS } from '@features/products/products.permissions';
 import { CATEGORY_PERMISSIONS } from '@features/categories/categories.permissions';
 import { EntityLinkComponent } from '@shared/components/entity-link/entity-link.component';
@@ -52,7 +51,6 @@ import { couponStatusLabels, couponTypeLabels, formatCouponValue } from '../coup
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
-    RelatedIdsTableComponent,
     EntityLinkComponent,
     DetailTabsComponent,
     DetailTabContentDirective,

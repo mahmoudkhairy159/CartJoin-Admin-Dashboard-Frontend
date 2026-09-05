@@ -4,7 +4,10 @@
 **Backend:** `Laravel-Multitenancy-Ecommerce-Single-DB` (Laravel 12 modular monolith, single shared database)
 **API surface:** **`admin-api` guard only** — `/api/admin/v1/**`
 **Visual/UX reference:** Tagus — Material Design Angular Admin Dashboard Template (ThemeForest `B5XFTUCx`)
-**Status:** Implementation started — `001-admin-auth` foundation and auth surface scaffolded
+**Status:** **Phases 0–15 complete** — every feature in §10 with an `admin-api` surface is
+implemented, documented and unit-tested. Phase 16 (hardening) is **partially complete**: the
+accessibility, RTL, dark-mode and error/empty-state work landed per feature, and the codegen drift
+gate is green; **e2e coverage does not exist** (no Playwright). See the per-phase table in §11.
 **Last updated:** 2026-09-05 (rev 4.2 — per-order tender allocation landed in backend
 `ce6e521b`; two generated enums gained `SPLIT`, no admin-api shape change. Rev 4.1 — checkout
 orchestration moved `Modules/Order` → `Modules/Invoice`; HTTP contract unchanged. See the dated
@@ -908,6 +911,12 @@ change, commit the output, and wire `--check` into CI.
 `documentation/postman/Admin APIs.postman_collection.json` and the module route files.
 Counts are Postman request counts.
 
+> **Every feature in this section is implemented** as of 2026-09-05, each with a guide under
+> `admin-dashboard-frontend-documentation/features/`. Three surfaces are deliberately narrower than
+> their endpoint count suggests, and each says so in its own guide: **Tenant Admins** ships no
+> export/import (D-004 — the backend has no status/download routes to poll), **Import Templates**
+> has no screen of its own, and **Presigned Upload** is a core service with no backend consumer.
+
 > **This section is grouped by nav section, not by build order.** Features are grouped here the way
 > the operator sees them in the sidebar (§3). They are **built** in the backend's `module_order`
 > sequence — see the layer→phase map in [§11](#11-implementation-phases). The two orderings differ
@@ -990,8 +999,8 @@ Counts are Postman request counts.
 | Core (Config, Tags, Colors) | 16  | `/configs` GET/PUT + `/tenant-terms`, `/client-terms`; `/tags` CRUD; `/colors` CRUD                                                                 |
 | Platform Settings           | 2   | `/settings/platform` GET/PUT                                                                                                                        |
 | Feature Flags               | 3   | `/settings/feature-flags`, PUT `/{key}`                                                                                                             |
-| Import Templates            | 2   | index, `/{key}` download                                                                                                                            |
-| Presigned Upload            | 2   | single + batch                                                                                                                                      |
+| Import Templates            | 2   | index, `/{key}` download — surfaced **inside the import dialog**, not as a screen; see `features/import-templates.md`                                |
+| Presigned Upload            | 2   | single + batch — core service only; no backend consumer yet                                                                                         |
 
 ### Ops & support
 
@@ -1056,6 +1065,50 @@ demoable increment.
 | 11            | `Payment`, `Refund`, `Invoice`, `SettlementPayout`, `ShippingProvider`, `GiftCard`, `PriceList`, `SupportTicket`, `Webhook` | 14 |
 | 12            | `Reports`, `Dashboard`, `AuditLog`                                | 15      |
 | —             | (hardening)                                                       | 16      |
+
+### Phase status
+
+Verified 2026-09-05 against the working tree — feature folders under `src/app/features/`, their
+specs, and `admin-dashboard-frontend-documentation/features/`. Build clean with no compiler
+warnings, `ng test` green (**327 files / 2 788 tests**), `npm run gen:types:check` reports 133
+generated files matching the backend.
+
+| Phase | Scope | Status |
+| --- | --- | --- |
+| 0 | Project setup | ✅ Complete |
+| 1 | Core infrastructure + codegen | ✅ Complete |
+| 2 | Layout & design system | ✅ Complete — see the caveat below |
+| 3 | Auth | ✅ Complete |
+| 4 | `Admin`, `Area`, `Currency` | ✅ Complete |
+| 5 | `Tenant` | ✅ Complete |
+| 6 | `Core`, `Notification`, `User` | ✅ Complete |
+| 7 | `Settings`, `Vendor`, `VendorAdmin` | ✅ Complete |
+| 8 | `Category`, `Brand`, `Cms`, `Faqs`, `Seo` | ✅ Complete |
+| 9 | `Product`, `Search` | ✅ Complete |
+| 10 | `Banner`, `FlashSale`, `Storefront`, `Review`, `Coupon` | ✅ Complete |
+| 11 | `Inventory`, `Shipping`, `Tax`, `Commission` | ✅ Complete |
+| 12 | `Loyalty` | ✅ Complete |
+| 13 | `Order`, `Wallet`, `OrderReturn` | ✅ Complete |
+| 14 | `Payment`, `Refund`, `Invoice`, `SettlementPayout`, `ShippingProvider`, `GiftCard`, `PriceList`, `SupportTicket`, `Webhook` | ✅ Complete |
+| 15 | `Reports`, `Dashboard`, `AuditLog`, Job Center | ✅ Complete |
+| 16 | Hardening | 🚧 Partial — see below |
+
+**Phase 2 caveat.** The exit criterion named a "kitchen sink" route rendering every shared
+component. No such route was built; instead every shared component is exercised by its own
+component specs and by the 58 feature areas that consume it. That is stronger evidence than a demo
+page, but the literal exit criterion was not met and there is no single screen to eyeball the
+system on.
+
+**Phase 16 — what is and is not done.**
+
+| Item | Status |
+| --- | --- |
+| Error / empty / loading state sweep | ✅ Every feature ships all three; asserted in specs |
+| `ar` completeness + RTL | ✅ Both catalogues complete; a spec rejects any Arabic value identical to its English one |
+| Accessibility | 🟡 Done per feature at code level (labels, roles, focus, reduced motion). **No audit against a running application** — project rule forbids unbidden serve/build runs, so nothing was observed in a browser |
+| Performance / bundle audit | 🟡 Budgets are configured and the build passes them; no profiling run |
+| Security review | 🟡 Token handling, 401/403/404 policy, XSS discipline and inert-text rendering are implemented and spec-covered; no formal CSP review |
+| E2E coverage | ❌ **Not started.** Playwright is not installed and there is no `e2e/` directory. §12.1's E2E row remains aspirational |
 
 **Modules in `module_order` with no `admin-api` surface — no phase, nothing to build:**
 `Pricing` (Layer 6), `Promotion` and `Wishlist` (Layer 7), `Cart` (Layer 9),
@@ -1433,6 +1486,8 @@ keyboard-only navigation.
 | **SHIPPROV-OPEN-2** | *(Shipping Providers)* `update`/`destroy` on an unknown id return **500, not 404** — the repository `findOrFail` is swallowed into `false`, so the service throws "Failed to update/delete", which `handleNotFoundException` does not recognise. Edit screens must treat a 500 after a successful GET as "record vanished — refresh". | None (client-compensated) |
 | **SETTLE-OPEN-1** | *(Settlements & Payouts)* `PayoutCollection`/`SettlementCollection` paginate under **`meta{}`** instead of `pagination{}`, with no `from`/`to` — a third envelope shape beyond C1's two. Extend `ApiClient::toPaginated()` before building the screens. | Normalizer update required |
 | **INV2-OPEN-1** | *(Inventory Balances)* Pagination param is **`perPage`** (camelCase, default 15) and the collection emits `pagination{total, count, per_page, current_page, total_pages}` — no `per_page` snake key, no `last_page`/`from`/`to`. Per-service query-param override + tolerant `Paginated<T>` required. | None (client-compensated) |
+| **UG-OPEN-1** | *(User Groups)* A group's `member_count` is terminal — there is no way to list the users behind it. `UserFilter` exposes no `userGroupId`, and `UserGroupResource::show` embeds no user ids, so the detail page can carry no related-users tab. Add `?userGroupId=` to the admin `UserFilter` and the tab reuses the canonical user list unchanged. | Detail page shows the count with no drill-down; no unfiltered table and no guessed endpoint (`features/user-groups.md`) |
+| **FLAG-OPEN-1** | *(Feature Flags)* `PUT /settings/feature-flags/{key}` accepts `tenant_id`, and tenant-scoped rows render, but the board offers no control to **create** an override — `toggle()` always sends a platform-wide flip. This is a screen-design question (tenant picker, plus how an override and its platform default are shown together), not a wiring gap. | Existing tenant overrides are flippable; new ones are not creatable from this UI (`features/feature-flags.md`) |
 | **AUDIT-OPEN-1** | *(Audit Logs)* `GET /audit-logs/export` returns **JSON in the response envelope, capped at 10,000 rows** — not a file download, not a job. It matches neither §6.5 pattern. Either stream a CSV or rename; the frontend must not render a download button. | Export affordance is "load as JSON" |
 | **NOTIF-OPEN-1** | *(Notifications)* `NotificationResource::recipients_count` reads `$this->recipients_count ?? 0` while the query supplies `users_count` — broadcast recipient counts can render as 0. Align the count key. | Feature ships without relying on the count |
 | **LOYALTY-OPEN-1** ⚠ | *(Loyalty)* **`GET /loyalty/reconciliation` mutates state.** It sweeps every loyalty account of every matching tenant, creates/updates `loyalty_risk_alerts` rows and flips OPEN/INVESTIGATING alerts to RESOLVED — synchronously, behind a GET. Any intermediary that replays the GET re-runs the job, and a gateway timeout leaves it half-applied. `ReconcileLoyaltyBalancesJob` already exists and is simply not wired to the route. Patch proposed in `backend-patches/finance-write-safety.patch` (POST → 202 + queued jobs; GET demoted to a read-only preview). **Highest-severity item in the Finance layer.** | Client fires it only from a ConfirmDialog — never on activation, on an interval, as a prefetch, from a cache, or as an auto-retry. A client cannot stop an intermediary replaying a GET, so this is mitigation, not a fix |

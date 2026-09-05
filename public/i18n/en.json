@@ -1376,6 +1376,12 @@
         "empty": "The preview returned no details.",
         "title": "Dry-run preview"
       },
+      "template": {
+        "action": "Download template",
+        "downloading": "Preparing…",
+        "hint": "New to this import? Start from the spreadsheet template.",
+        "missing": "The template file is not available on the server. Ask an operator to publish it."
+      },
       "title": "Import administrators"
     },
     "empty": {

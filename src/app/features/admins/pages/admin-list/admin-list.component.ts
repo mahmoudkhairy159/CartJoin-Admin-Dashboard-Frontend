@@ -136,6 +136,7 @@ export class AdminListComponent {
 
   readonly importDialogData: ImportDialogData = {
     api: importDialogApi(this.adminsApi),
+    templateKey: 'admins',
   };
 
   readonly query = this.list.query;
