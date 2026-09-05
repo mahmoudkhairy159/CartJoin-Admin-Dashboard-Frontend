@@ -5543,6 +5543,16 @@
         },
         "error": {
           "server": "The adjustment could not be saved. Check that the currency is one of the listed options, then try again."
+        },
+        "unknown": {
+          "title": "We could not confirm whether this adjustment was recorded",
+          "body": "The connection failed before the server replied, so this adjustment may or may not have been saved. Submitting again could move the money a second time — check first.",
+          "check": "Check whether it was recorded",
+          "checking": "Checking…",
+          "notFound": "No matching adjustment was found in the most recent entries for this tenant and vendor. It most likely was not saved, so submitting again should be safe.",
+          "checkFailed": "The check itself failed, so the outcome is still unknown. Try the check again, or open the adjustment ledger and look for this entry before resubmitting.",
+          "retry": "It was not recorded — submit again",
+          "leave": "Leave and check the ledger"
         }
       }
     }

@@ -310,6 +310,72 @@
         </p>
       }
 
+      <!--
+        Ambiguous-outcome recovery (Constraint 11). The write is not idempotent,
+        so after a transport failure or a gateway timeout the operator must not
+        be nudged into pressing submit again — submit is disabled and the only
+        forward path is a lookup by the submission's own key.
+      -->
+      @if (outcomeUnknown()) {
+        <section
+          class="adjustment-form__unknown"
+          role="alert"
+          data-testid="commission-adjustment-outcome-unknown"
+        >
+          <h3 class="adjustment-form__unknown-title">
+            <i class="ri-question-line" aria-hidden="true"></i>
+            {{ 'commissions.adjustments.form.unknown.title' | translate }}
+          </h3>
+          <p class="mb-0">{{ 'commissions.adjustments.form.unknown.body' | translate }}</p>
+
+          @if (recoveredRow() === null) {
+            <p class="adjustment-form__unknown-verdict mb-0">
+              {{ 'commissions.adjustments.form.unknown.notFound' | translate }}
+            </p>
+          }
+          @if (outcomeCheckFailed()) {
+            <p class="adjustment-form__unknown-verdict mb-0">
+              {{ 'commissions.adjustments.form.unknown.checkFailed' | translate }}
+            </p>
+          }
+
+          <div class="adjustment-form__unknown-actions d-flex flex-wrap">
+            <button
+              mat-flat-button
+              color="primary"
+              type="button"
+              data-testid="commission-adjustment-check-outcome"
+              [disabled]="checkingOutcome()"
+              (click)="checkOutcome()"
+            >
+              {{
+                (checkingOutcome()
+                  ? 'commissions.adjustments.form.unknown.checking'
+                  : 'commissions.adjustments.form.unknown.check'
+                ) | translate
+              }}
+            </button>
+
+            <!-- Only offered once a check has come back empty — never before. -->
+            @if (recoveredRow() === null) {
+              <button
+                mat-stroked-button
+                type="button"
+                data-testid="commission-adjustment-retry"
+                [disabled]="checkingOutcome()"
+                (click)="retryAfterCheck()"
+              >
+                {{ 'commissions.adjustments.form.unknown.retry' | translate }}
+              </button>
+            }
+
+            <button mat-stroked-button type="button" (click)="cancel()">
+              {{ 'commissions.adjustments.form.unknown.leave' | translate }}
+            </button>
+          </div>
+        </section>
+      }
+
       <div class="adjustment-form__actions d-flex flex-wrap">
         <!--
           Disabled for the whole interaction — while the confirm dialog is open

@@ -25,6 +25,7 @@ import { translatedComputed } from '@core/i18n/translated-computed';
 import { ApiError } from '@core/models/api-error.model';
 import { ToastService } from '@core/notifications/toast.service';
 import { CommissionAdjustmentType } from '@domain/enums/commission-adjustment-type';
+import { CommissionAdjustment } from '@domain/models/commission.model';
 import { DropdownOption } from '@domain/models/dropdown-option.model';
 import { CurrenciesApiService } from '@features/currencies/services/currencies-api.service';
 import { TenantsApiService } from '@features/tenants/services/tenants-api.service';
@@ -52,10 +53,32 @@ import { CommissionsApiService } from '../../services/commissions-api.service';
 import {
   CommissionAdjustmentFormValue,
   metadataJsonValidator,
+  newIdempotencyKey,
   toCommissionAdjustmentPayload,
 } from './commission-adjustment-payload';
 
 const REASON_MAX_LENGTH = 2000;
+
+/**
+ * True when a failure cannot distinguish "the request never arrived" from "it
+ * committed and the reply was lost":
+ *
+ * - `statusCode === 0` — what `ApiClient` reports for a network drop, an
+ *   aborted request or a client-side timeout. The request may well have reached
+ *   the server and committed.
+ * - `502`/`503`/`504` — a proxy answering for an upstream it could not hear
+ *   from. A gateway timeout in particular is the classic "it may have
+ *   committed" case.
+ *
+ * **`500` is deliberately excluded.** The only documented 500 on this endpoint
+ * is the `currency_id` foreign-key violation (Constraint 12), which aborts the
+ * insert — nothing is written, so it stays an ordinary form error with its own
+ * message rather than costing the operator a lookup. 4xx is likewise
+ * unambiguous.
+ */
+function isOutcomeUnknown(error: ApiError): boolean {
+  return error.statusCode === 0 || (error.statusCode >= 502 && error.statusCode <= 504);
+}
 
 /**
  * `POST /commission-adjustments` — the **only** write on this surface, and it is
@@ -391,6 +414,9 @@ export class CommissionAdjustmentFormComponent implements CanLeaveWithUnsavedCha
         next: (created) => {
           this.submitState.finish();
           this.form.markAsPristine();
+          // This submission is settled; any later one is a different logical
+          // write and must not reuse its key.
+          this.idempotencyKey = newIdempotencyKey();
           this.toast.success('commissions.adjustments.form.created');
           // Navigating away is part of the anti-duplicate contract: the form
           // must not be left resubmittable. `created` is read rather than

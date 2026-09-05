@@ -81,3 +81,34 @@
     transition: none;
   }
 }
+
+/* Ambiguous-outcome panel: warning-toned, distinct from the error summary so an
+   operator reads "we do not know" rather than "it failed". */
+.adjustment-form__unknown {
+  margin-block: 16px 0;
+  padding: 16px;
+  border-radius: 10px;
+  border: 1px solid var(--orangeColor, var(--dangerColor));
+  background-color: color-mix(in srgb, var(--orangeColor, var(--dangerColor)) 8%, transparent);
+}
+
+.adjustment-form__unknown-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 8px;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--headingColor);
+}
+
+.adjustment-form__unknown-verdict {
+  margin-block-start: 8px;
+  font-weight: 500;
+  color: var(--headingColor);
+}
+
+.adjustment-form__unknown-actions {
+  gap: 12px;
+  margin-block-start: 16px;
+}
