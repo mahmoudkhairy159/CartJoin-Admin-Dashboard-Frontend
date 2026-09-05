@@ -4819,7 +4819,7 @@
       "status": "الحالة",
       "refundMethod": "طريقة الاسترداد",
       "dateRange": "النطاق الزمني",
-      "dateRangePlaceholder": "YYYY-MM-DD, YYYY-MM-DD"
+      "dateRangePlaceholder": "مثال: YYYY-MM-DD، YYYY-MM-DD"
     },
     "list": {
       "title": "طلبات الإرجاع",
@@ -4989,7 +4989,7 @@
       "supportsLabels": "يدعم ملصقات الشحن",
       "supportsTracking": "يدعم التتبع",
       "dateRange": "النطاق الزمني",
-      "dateRangePlaceholder": "YYYY-MM-DD,YYYY-MM-DD",
+      "dateRangePlaceholder": "مثال: YYYY-MM-DD، YYYY-MM-DD",
       "searchHint": "يبحث في الرمز والاسم."
     },
     "sort": {
@@ -5058,7 +5058,7 @@
         "code": "معرّف قصير وفريد، مثل \"manual\"."
       },
       "placeholders": {
-        "code": "manual",
+        "code": "مثال: manual",
         "name": "شركة شحن يدوية"
       }
     },

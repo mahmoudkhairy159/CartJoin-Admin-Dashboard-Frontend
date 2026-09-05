@@ -287,6 +287,12 @@ describe('TenantDetailComponent', () => {
         // when a tab changes, or a stale scope would leak across tabs.
         paymentId: null,
         invoiceId: null,
+        // RETURN_FILTER_SPEC — the returns tab on a tenant detail.
+        refundMethod: null,
+        // INVENTORY_BALANCE_FILTER_SPEC — the inventory balances tab on a tenant detail.
+        variantId: null,
+        locationId: null,
+        lowStock: null,
         tab: 'admins',
       },
       queryParamsHandling: 'merge',
