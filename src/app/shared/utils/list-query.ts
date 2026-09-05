@@ -141,6 +141,20 @@ export function emptyPaginated<T>(query: Pick<BaseListQuery, 'page' | 'per_page'
 }
 
 /**
+ * Restores the page size on the endpoints whose pagination block omits
+ * `per_page` — loyalty risk alerts and the wallet reconciliation queue return
+ * `{current_page, last_page, total}` only. `ApiClient` falls back to the row
+ * count, which is short on the last page and would make the pager's page-size
+ * selector jump; the size the caller actually requested is the honest value.
+ */
+export function withRequestedPageSize<T>(
+  page: Paginated<T> | undefined,
+  perPage: number,
+): Paginated<T> | undefined {
+  return page ? { ...page, pagination: { ...page.pagination, per_page: perPage } } : page;
+}
+
+/**
  * Presents an in-memory collection as the `Paginated<T>` an `entity-select`
  * source expects, applying `search` locally.
  *

@@ -1,0 +1,219 @@
+<app-entity-card [title]="'loyalty.reconciliation.heading' | translate">
+  <div entityCardActions class="d-flex align-items-center loyalty-reconciliation__toolbar">
+    @if (isAllTenantsRun()) {
+      <span
+        class="loyalty-reconciliation__all-tenants badge text-bg-light"
+        data-testid="loyalty-reconciliation-all-tenants"
+      >
+        <i class="ri-global-line" aria-hidden="true"></i>
+        {{ 'loyalty.allTenants' | translate }}
+      </span>
+    }
+  </div>
+
+  <!--
+    A GET that writes. The warning is part of the screen, not a tooltip: the
+    operator has to understand before pressing, not after.
+  -->
+  <div class="loyalty-reconciliation__notice" role="note">
+    <i class="ri-alert-line" aria-hidden="true"></i>
+    <div>
+      <p class="mb-0 fw-semibold">{{ 'loyalty.reconciliation.notice.title' | translate }}</p>
+      <p class="mb-0">{{ 'loyalty.reconciliation.notice.body' | translate }}</p>
+    </div>
+  </div>
+
+  <div class="loyalty-reconciliation__scope">
+    <app-entity-select
+      class="loyalty-reconciliation__tenant"
+      [formControl]="tenantControl"
+      [label]="'loyalty.reconciliation.scope.tenant' | translate"
+      [placeholder]="'loyalty.reconciliation.scope.tenantPlaceholder' | translate"
+      [source]="tenantSource"
+    />
+
+    @if (isAllTenantsRun()) {
+      <!--
+        The extra gate in front of a platform-wide run: without a tenant, the
+        trigger stays disabled until this is deliberately checked.
+      -->
+      <mat-checkbox
+        class="loyalty-reconciliation__acknowledge"
+        data-testid="loyalty-reconciliation-acknowledge"
+        [checked]="allTenantsAcknowledged()"
+        [disabled]="running()"
+        (change)="toggleAllTenants($event.checked)"
+      >
+        {{ 'loyalty.reconciliation.scope.acknowledgeAll' | translate }}
+      </mat-checkbox>
+    }
+
+    <ng-container *appHasPermission="permissions.reconcile">
+      <button
+        mat-flat-button
+        class="tagus loyalty-reconciliation__run"
+        type="button"
+        data-testid="loyalty-reconciliation-run"
+        [disabled]="!canRun()"
+        (click)="run()"
+      >
+        @if (running()) {
+          <span class="loyalty-reconciliation__spinner" aria-hidden="true"></span>
+        } @else {
+          <i class="ri-refresh-line" aria-hidden="true"></i>
+        }
+        {{
+          (runStatus() === 'idle'
+            ? 'loyalty.reconciliation.actions.run'
+            : 'loyalty.reconciliation.actions.rerun'
+          ) | translate
+        }}
+      </button>
+    </ng-container>
+  </div>
+
+  @switch (runStatus()) {
+    @case ('idle') {
+      <!--
+        The default landing state. Nothing has been requested and nothing will
+        be until the operator asks — this endpoint must never fire on route
+        activation.
+      -->
+      <div class="loyalty-reconciliation__idle" data-testid="loyalty-reconciliation-idle">
+        <i class="ri-scales-3-line" aria-hidden="true"></i>
+        <h5 class="mb-0">{{ 'loyalty.reconciliation.idle.title' | translate }}</h5>
+        <p class="muted-color mb-0">{{ 'loyalty.reconciliation.idle.description' | translate }}</p>
+      </div>
+    }
+
+    @case ('running') {
+      <!--
+        Long-running indeterminate treatment: the call is fully synchronous with
+        no job/polling variant, so there is a progress bar and no client
+        timeout, not a short spinner.
+      -->
+      <div
+        class="loyalty-reconciliation__running"
+        role="status"
+        aria-live="polite"
+        data-testid="loyalty-reconciliation-running"
+      >
+        <div class="loyalty-reconciliation__bar" aria-hidden="true"><span></span></div>
+        <h5 class="mb-0">{{ 'loyalty.reconciliation.running.title' | translate }}</h5>
+        <p class="muted-color mb-0">
+          {{
+            'loyalty.reconciliation.running.description'
+              | translate: { scope: tenantName(tenantId()) }
+          }}
+        </p>
+        <p class="muted-color mb-0">
+          {{ 'loyalty.reconciliation.running.leaveWarning' | translate }}
+        </p>
+      </div>
+    }
+
+    @case ('error') {
+      <app-error-state
+        [title]="'loyalty.reconciliation.error.title' | translate"
+        [message]="errorMessage() | translate"
+      />
+      <p class="loyalty-reconciliation__error-note">
+        {{ 'loyalty.reconciliation.error.note' | translate }}
+      </p>
+      <!--
+        Recovery is the same guarded trigger above, never an automatic retry:
+        the failed run may already have written alerts, and re-issuing it
+        silently would re-execute the whole job.
+      -->
+    }
+
+    @case ('done') {
+      @if (result(); as run) {
+        <div class="row loyalty-reconciliation__kpis" data-testid="loyalty-reconciliation-summary">
+          <div class="col-sm-6">
+            <app-stat-card
+              [label]="'loyalty.reconciliation.kpis.tenantsChecked' | translate"
+              [value]="count(run.tenants_checked)"
+              [hint]="'loyalty.reconciliation.kpis.tenantsCheckedHint' | translate"
+              icon="ri-building-line"
+            />
+          </div>
+          <div class="col-sm-6">
+            <app-stat-card
+              [label]="'loyalty.reconciliation.kpis.mismatches' | translate"
+              [value]="count(run.mismatches)"
+              [hint]="'loyalty.reconciliation.kpis.mismatchesHint' | translate"
+              [tone]="hasMismatches() ? 'danger' : 'success'"
+              icon="ri-error-warning-line"
+            />
+          </div>
+        </div>
+
+        @if (hasMismatches()) {
+          <!--
+            The payload carries no per-account detail, no account ids and no
+            drift amounts, so this link is the only way to see what the run
+            actually found. It is gated on the alerts permission, which is a
+            different key from the one that allowed this run.
+          -->
+          <div class="loyalty-reconciliation__followup" *appHasPermission="permissions.riskMonitor">
+            <a
+              mat-flat-button
+              class="tagus"
+              data-testid="loyalty-reconciliation-view-alerts"
+              routerLink="/loyalty/risk-alerts"
+              [queryParams]="alertsQueryParams()"
+            >
+              <i class="ri-shield-check-line" aria-hidden="true"></i>
+              {{
+                'loyalty.reconciliation.actions.viewAlerts' | translate: { count: run.mismatches }
+              }}
+            </a>
+            <span class="muted-color">{{ 'loyalty.reconciliation.followupHint' | translate }}</span>
+          </div>
+        } @else {
+          <p class="loyalty-reconciliation__clean" data-testid="loyalty-reconciliation-clean">
+            <i class="ri-check-double-line" aria-hidden="true"></i>
+            {{ 'loyalty.reconciliation.clean' | translate }}
+          </p>
+        }
+
+        @if (run.results.length > 0) {
+          <div class="tagus-mat-table loyalty-reconciliation__table-wrap">
+            <table
+              class="loyalty-reconciliation__table"
+              [attr.aria-label]="'loyalty.reconciliation.resultsHeading' | translate"
+            >
+              <thead>
+                <tr>
+                  <th scope="col">{{ 'loyalty.reconciliation.columns.tenant' | translate }}</th>
+                  <th scope="col" class="loyalty-reconciliation__cell--end">
+                    {{ 'loyalty.reconciliation.columns.mismatches' | translate }}
+                  </th>
+                </tr>
+              </thead>
+              <tbody>
+                @for (row of run.results; track row.tenant_id) {
+                  <tr [class.loyalty-reconciliation__row--mismatch]="row.mismatches > 0">
+                    <td>
+                      <app-entity-link type="tenant" [id]="row.tenant_id">
+                        <bdi dir="auto">{{ resultTenantName(row) }}</bdi>
+                      </app-entity-link>
+                    </td>
+                    <td class="loyalty-reconciliation__cell--end">
+                      <bdi dir="ltr">{{ count(row.mismatches) }}</bdi>
+                    </td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+        } @else {
+          <p class="loyalty-reconciliation__empty muted-color">
+            {{ 'loyalty.reconciliation.noTenants' | translate }}
+          </p>
+        }
+      }
+    }
+  }
+</app-entity-card>

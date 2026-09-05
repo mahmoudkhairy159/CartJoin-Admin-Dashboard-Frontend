@@ -1,0 +1,300 @@
+import { ChangeDetectionStrategy, Component, DestroyRef, computed, inject } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
+import { MatButtonModule } from '@angular/material/button';
+import {
+  MAT_DIALOG_DATA,
+  MatDialogActions,
+  MatDialogContent,
+  MatDialogRef,
+  MatDialogTitle,
+} from '@angular/material/dialog';
+import { MatFormFieldModule } from '@angular/material/form-field';
+import { MatInputModule } from '@angular/material/input';
+import { TranslatePipe } from '@ngx-translate/core';
+
+import { ApiError } from '@core/models/api-error.model';
+import {
+  PAYOUT_HOLD_REASON_MAX_LENGTH,
+  PAYOUT_HOLD_REASON_MIN_LENGTH,
+  Payout,
+} from '@domain/models/payout.model';
+import { createAsyncFormSubmit } from '@shared/forms/async-form-submit';
+import { fieldError } from '@shared/forms/form-errors';
+import { formWriteOptions } from '@shared/forms/form-write-options';
+import { PayoutsApiService } from '../../services/payouts-api.service';
+
+export interface PayoutHoldDialogData {
+  payout: Payout;
+  /** Resolved owning-tenant name; the dialog falls back to `#id` without it. */
+  tenantName: string | null;
+  currencyName: string | null;
+}
+
+export type PayoutHoldDialogResult =
+  | { kind: 'held'; payout: Payout | undefined }
+  | { kind: 'not-found'; error: ApiError }
+  | { kind: 'conflict'; error: ApiError };
+
+/**
+ * Hold a payout.
+ *
+ * This is a **form dialog, not a confirm dialog**: `HoldPayoutRequest` requires
+ * a `reason` of 3–2000 characters, so there is a field to validate and a 422 to
+ * map. Release, which takes no body, uses the shared `createConfirmAction`
+ * instead.
+ *
+ * The identity block above the field is a safety requirement, not decoration:
+ * `holdForAdmin()` resolves the payout with `findAny()` — **unscoped across
+ * every tenant** — so the operator must see whose money is being paused before
+ * confirming (settlements.md Constraint 1). Tenant, vendor, payout number and
+ * amount are all shown.
+ *
+ * The mutation runs while the dialog is open so that:
+ * - **422** maps onto the `reason` field in place, keeping the typed text;
+ * - **409** (`InvalidPayoutTransitionException` — the payout left `pending`/
+ *   `processing` since the list was fetched) closes with `conflict`, so the
+ *   caller toasts the server message and refreshes the row's real status;
+ * - **404** (unknown payout, any tenant) closes with `not-found`. Neither is a
+ *   session error and neither ever logs out.
+ */
+@Component({
+  selector: 'app-payout-hold-dialog',
+  standalone: true,
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  imports: [
+    ReactiveFormsModule,
+    TranslatePipe,
+    MatButtonModule,
+    MatDialogActions,
+    MatDialogContent,
+    MatDialogTitle,
+    MatFormFieldModule,
+    MatInputModule,
+  ],
+  template: `
+    <div class="create-dialog-box app-dialog payout-hold">
+      <div mat-dialog-title class="title d-flex align-items-center justify-content-space-between">
+        <h4 class="mb-0">{{ 'payouts.hold.title' | translate }}</h4>
+        <button
+          type="button"
+          class="close-btn bg-transparent p-0 border-none"
+          [disabled]="busy()"
+          [attr.aria-label]="'actions.dismiss' | translate"
+          (click)="close()"
+        >
+          <i class="ri-close-fill" aria-hidden="true"></i>
+        </button>
+      </div>
+
+      <form [formGroup]="form" (ngSubmit)="submit()">
+        <div mat-dialog-content>
+          <p class="gray-color mb-20">{{ 'payouts.hold.prompt' | translate }}</p>
+
+          <!--
+            Cross-tenant, unscoped target. Never collapse this block: it is the
+            only thing standing between an operator and pausing the wrong
+            tenant's money.
+          -->
+          <dl class="tagus-dl payout-hold__target" data-testid="payout-hold-target">
+            <div>
+              <dt class="fw-semibold">{{ 'payouts.columns.tenant' | translate }}</dt>
+              <dd><bdi dir="auto">{{ tenantLabel() }}</bdi></dd>
+            </div>
+            <div>
+              <dt class="fw-semibold">{{ 'payouts.columns.vendor' | translate }}</dt>
+              <dd><bdi dir="ltr">#{{ payout.vendor_id }}</bdi></dd>
+            </div>
+            <div>
+              <dt class="fw-semibold">{{ 'payouts.columns.payoutNumber' | translate }}</dt>
+              <dd><bdi dir="ltr">{{ payoutNumber() }}</bdi></dd>
+            </div>
+            <div>
+              <dt class="fw-semibold">{{ 'payouts.columns.amount' | translate }}</dt>
+              <!-- DECIMAL string + currency name, never a parsed number. -->
+              <dd class="payout-hold__amount">
+                <bdi dir="ltr">{{ amountLabel() }}</bdi>
+              </dd>
+            </div>
+          </dl>
+
+          @if (formError(); as summary) {
+            <div class="app-dialog__error mb-20" role="alert" data-testid="payout-hold-error">
+              {{ summary | translate }}
+            </div>
+          }
+
+          <div class="tagus-form-group without-icon">
+            <label class="d-block mb-12 fw-semibold gray-color" for="payout-hold-reason">
+              {{ 'payouts.hold.reasonLabel' | translate }}
+            </label>
+            <mat-form-field appearance="fill">
+              <mat-label>{{ 'payouts.hold.reasonLabel' | translate }}</mat-label>
+              <textarea
+                matInput
+                id="payout-hold-reason"
+                rows="4"
+                formControlName="reason"
+                data-testid="payout-hold-reason"
+                [attr.maxlength]="maxLength"
+              ></textarea>
+              @if (reasonError(); as error) {
+                <mat-error>{{ error | translate }}</mat-error>
+              }
+            </mat-form-field>
+            <p class="mb-0 mt-8 gray-color payout-hold__hint">
+              {{ 'payouts.hold.reasonHint' | translate: { min: minLength, max: maxLength } }}
+            </p>
+          </div>
+        </div>
+
+        <mat-dialog-actions align="end">
+          <button
+            mat-flat-button
+            class="gray"
+            type="button"
+            [disabled]="busy()"
+            (click)="close()"
+          >
+            {{ 'actions.cancel' | translate }}
+          </button>
+          <button
+            mat-flat-button
+            class="tagus app-dialog__destructive"
+            type="submit"
+            data-testid="payout-hold-submit"
+            [disabled]="busy()"
+          >
+            {{ (busy() ? 'payouts.hold.holding' : 'payouts.actions.hold') | translate }}
+          </button>
+        </mat-dialog-actions>
+      </form>
+    </div>
+  `,
+  styles: `
+    .payout-hold__target {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 14px;
+      margin-bottom: 20px;
+      padding: 14px 16px;
+      border-radius: 8px;
+      background: color-mix(in srgb, var(--dangerColor) 7%, transparent);
+    }
+
+    .payout-hold__target dd {
+      margin-bottom: 0;
+      color: var(--headingColor);
+      overflow-wrap: anywhere;
+    }
+
+    .payout-hold__amount {
+      font-weight: 600;
+    }
+
+    .payout-hold__hint {
+      font-size: 12px;
+    }
+
+    .app-dialog .mat-mdc-unelevated-button.app-dialog__destructive {
+      --mdc-filled-button-container-color: var(--dangerColor);
+      --mat-button-filled-container-color: var(--dangerColor);
+    }
+
+    @media (max-width: 575px) {
+      .payout-hold__target {
+        grid-template-columns: 1fr;
+      }
+    }
+  `,
+})
+export class PayoutHoldDialogComponent {
+  readonly data = inject<PayoutHoldDialogData>(MAT_DIALOG_DATA);
+  private readonly fb = inject(NonNullableFormBuilder);
+  private readonly api = inject(PayoutsApiService);
+  private readonly destroyRef = inject(DestroyRef);
+  private readonly dialogRef =
+    inject<MatDialogRef<PayoutHoldDialogComponent, PayoutHoldDialogResult | undefined>>(
+      MatDialogRef,
+    );
+  private readonly submitState = createAsyncFormSubmit();
+
+  readonly payout = this.data.payout;
+  readonly minLength = PAYOUT_HOLD_REASON_MIN_LENGTH;
+  readonly maxLength = PAYOUT_HOLD_REASON_MAX_LENGTH;
+  readonly busy = this.submitState.busy;
+  readonly formError = this.submitState.formError;
+
+  readonly form = this.fb.group({
+    reason: [
+      '',
+      [
+        Validators.required,
+        Validators.minLength(PAYOUT_HOLD_REASON_MIN_LENGTH),
+        Validators.maxLength(PAYOUT_HOLD_REASON_MAX_LENGTH),
+      ],
+    ],
+  });
+
+  readonly tenantLabel = computed(
+    () => this.data.tenantName?.trim() || `#${this.payout.tenant_id}`,
+  );
+  readonly payoutNumber = computed(
+    () => this.payout.payout_number?.trim() || `#${this.payout.id}`,
+  );
+  readonly amountLabel = computed(() => {
+    const currency = this.data.currencyName?.trim();
+    return currency ? `${this.payout.amount} ${currency}` : this.payout.amount;
+  });
+
+  reasonError(): string | null {
+    return fieldError(this.form.controls.reason, {
+      minlength: 'payouts.hold.validation.reasonTooShort',
+      maxlength: 'payouts.hold.validation.reasonTooLong',
+    });
+  }
+
+  close(): void {
+    if (!this.busy()) {
+      this.dialogRef.close();
+    }
+  }
+
+  submit(): void {
+    if (!this.submitState.begin(this.form)) {
+      return;
+    }
+
+    this.api
+      .hold(this.payout.id, { reason: this.form.controls.reason.value.trim() }, formWriteOptions())
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: (payout) => {
+          this.submitState.finish();
+          this.dialogRef.close({ kind: 'held', payout });
+        },
+        error: (error: ApiError) => {
+          // 404 (unknown payout on any tenant) and 409 (illegal transition)
+          // both mean "the list row is stale". Hand them back so the caller can
+          // toast the server's own message and refresh the row's real status —
+          // neither is a session error, so neither logs out.
+          if (error.statusCode === 404) {
+            this.submitState.finish();
+            this.dialogRef.close({ kind: 'not-found', error });
+            return;
+          }
+          if (error.statusCode === 409) {
+            this.submitState.finish();
+            this.dialogRef.close({ kind: 'conflict', error });
+            return;
+          }
+
+          this.submitState.fail(error, {
+            form: this.form,
+            validationFallback: 'payouts.hold.validation.reasonInvalid',
+            defaultMessage: 'errors.generic',
+          });
+        },
+      });
+  }
+}

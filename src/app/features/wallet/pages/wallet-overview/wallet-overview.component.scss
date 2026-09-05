@@ -1,0 +1,111 @@
+// Composed from the Tagus dashboard stats row (`single-stats-box`, already
+// ported as `app-stat-card`) plus the entity-card toolbar treatment shared with
+// the gift-card and invoice-sequence reports. No new palette, no new accent —
+// every colour is an existing token.
+
+.wallet-overview__toolbar {
+  gap: 12px;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+}
+
+.wallet-overview__scope {
+  min-inline-size: 200px;
+}
+
+.wallet-overview__all-tenants {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
+}
+
+.wallet-overview__description {
+  color: var(--paragraphColor);
+  font-size: 13px;
+  margin-block: 0 16px;
+}
+
+// Two tile rows: money first, counters second. `auto-fit` keeps a row honest at
+// any width instead of forcing a fixed column count that would clip a long
+// bcmath figure on a phone.
+.wallet-overview__tiles {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 0 20px;
+}
+
+.wallet-overview__footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  padding-block-start: 4px;
+}
+
+.wallet-overview__as-of {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--paragraphColor);
+  font-size: 13px;
+}
+
+.wallet-overview__queue-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-weight: 500;
+  // Movement only on an actionable element, and only on the icon.
+  i {
+    transition: transform 0.18s ease;
+  }
+
+  &:hover i,
+  &:focus-visible i {
+    transform: translateX(2px);
+  }
+}
+
+// The arrow points along the reading direction in both scripts.
+:host-context([dir='rtl']) .wallet-overview__queue-link i {
+  transform: scaleX(-1);
+
+  &:hover,
+  &:focus-visible {
+    transform: scaleX(-1) translateX(2px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .wallet-overview__queue-link i {
+    transition: none;
+  }
+
+  .wallet-overview__queue-link:hover i,
+  .wallet-overview__queue-link:focus-visible i {
+    transform: none;
+  }
+
+  :host-context([dir='rtl']) .wallet-overview__queue-link:hover i,
+  :host-context([dir='rtl']) .wallet-overview__queue-link:focus-visible i {
+    transform: scaleX(-1);
+  }
+}
+
+@media (max-width: 767px) {
+  .wallet-overview__toolbar {
+    justify-content: stretch;
+    inline-size: 100%;
+  }
+
+  .wallet-overview__scope {
+    flex: 1 1 100%;
+    min-inline-size: 0;
+  }
+
+  .wallet-overview__footer {
+    justify-content: flex-start;
+  }
+}

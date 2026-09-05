@@ -1,0 +1,38 @@
+.commission-detail__content {
+  display: grid;
+  gap: 25px;
+  grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+}
+
+.commission-detail__settled {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-block-end: 20px;
+  padding: 12px 15px;
+  border-radius: 8px;
+  border-inline-start: 3px solid var(--successColor);
+  background-color: color-mix(in srgb, var(--successColor) 8%, transparent);
+  color: var(--paragraphColor);
+}
+
+.commission-detail__amount {
+  font-weight: 600;
+  font-size: 16px;
+}
+
+.commission-detail__rate-kind {
+  margin-inline-start: 8px;
+  color: var(--paragraphColor);
+  font-size: 12px;
+}
+
+.commission-detail__hint {
+  margin-block-end: 15px;
+  color: var(--paragraphColor);
+  font-size: 13px;
+}
+
+.commission-detail__facts app-json-viewer + app-json-viewer {
+  margin-block-start: 15px;
+}

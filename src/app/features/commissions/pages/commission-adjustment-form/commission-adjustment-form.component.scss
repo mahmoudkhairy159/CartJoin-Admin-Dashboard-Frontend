@@ -1,0 +1,83 @@
+.adjustment-form__form {
+  display: grid;
+  gap: 20px;
+}
+
+/* Permanent, not dismissible: the write has no correction path (Constraint 11). */
+.adjustment-form__notice {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  margin-block-end: 20px;
+  padding: 12px 15px;
+  border-radius: 8px;
+  border-inline-start: 3px solid var(--dangerColor);
+  background-color: color-mix(in srgb, var(--dangerColor) 8%, transparent);
+  color: var(--paragraphColor);
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+.adjustment-form__hint {
+  margin: 8px 0 0;
+  color: var(--paragraphColor);
+  font-size: 0.75rem;
+  line-height: 1.6;
+}
+
+.adjustment-form__sign {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 8px 0 0;
+  color: var(--paragraphColor);
+  font-size: 0.75rem;
+  font-weight: 600;
+  /* Colour only after the sign is known; the neutral hint stays neutral. */
+  transition: color 0.2s ease;
+}
+
+.adjustment-form__sign.is-debit {
+  color: var(--dangerColor);
+}
+
+.adjustment-form__sign.is-credit {
+  color: var(--successColor);
+}
+
+.adjustment-form__links {
+  margin: 0;
+  padding: 15px;
+  border: 1px solid var(--borderColor, rgba(0, 0, 0, 0.08));
+  border-radius: 8px;
+  min-inline-size: 0;
+}
+
+.adjustment-form__legend {
+  padding-inline: 6px;
+  color: var(--headingColor);
+  font-size: 0.875rem;
+  font-weight: 600;
+  inline-size: auto;
+}
+
+.adjustment-form__summary {
+  margin: 0;
+  padding: 12px 16px;
+  border-radius: 8px;
+  background-color: color-mix(in srgb, var(--dangerColor) 10%, transparent);
+  color: var(--dangerColor);
+  font-size: 0.875rem;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+
+.adjustment-form__actions {
+  gap: 12px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .adjustment-form__sign {
+    transition: none;
+  }
+}

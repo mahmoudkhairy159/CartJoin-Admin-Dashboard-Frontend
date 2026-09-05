@@ -1,0 +1,149 @@
+<app-entity-card [title]="'wallet.overview.heading' | translate">
+  <div entityCardActions class="d-flex align-items-center wallet-overview__toolbar">
+    <!--
+      The only two params this endpoint reads. Both stay camelCase in the URL;
+      `WalletApiService.overview()` sends them snake_case at the wire edge.
+    -->
+    <app-entity-select
+      class="wallet-overview__scope"
+      [compact]="true"
+      [formControl]="tenantControl"
+      [label]="'wallet.overview.filters.tenant' | translate"
+      [placeholder]="'wallet.overview.filters.tenant' | translate"
+      [source]="tenantSource"
+    />
+
+    <app-entity-select
+      class="wallet-overview__scope"
+      [compact]="true"
+      [formControl]="currencyControl"
+      [label]="'wallet.overview.filters.currency' | translate"
+      [placeholder]="'wallet.overview.filters.currency' | translate"
+      [source]="currencySource"
+    />
+
+    @if (isAllTenants()) {
+      <span class="wallet-overview__all-tenants badge text-bg-light" data-testid="wallet-overview-all-tenants">
+        <i class="ri-global-line" aria-hidden="true"></i>
+        {{ 'wallet.allTenants' | translate }}
+      </span>
+    }
+
+    <app-action-button
+      *appHasPermission="permissions.overview"
+      icon="ri-refresh-line"
+      testId="wallet-overview-refresh"
+      [disabled]="status() === 'loading'"
+      (clicked)="retry()"
+    >
+      {{ 'wallet.actions.refresh' | translate }}
+    </app-action-button>
+  </div>
+
+  <p class="wallet-overview__description">{{ 'wallet.overview.description' | translate }}</p>
+
+  @if (status() === 'loading') {
+    <app-loading-block [label]="'wallet.overview.loading' | translate" />
+  } @else if (status() === 'error') {
+    <app-error-state
+      [title]="'wallet.overview.error.title' | translate"
+      [message]="errorMessage() | translate"
+      [retryLabel]="'actions.retry' | translate"
+      (retry)="retry()"
+    />
+  } @else if (overview()) {
+    <!--
+      A flat aggregate: one object, nothing to page. No `app-data-table`, no
+      paginator, no page-size selector anywhere on this screen.
+    -->
+    <div class="wallet-overview__tiles" data-testid="wallet-overview-money">
+      <!-- bcmath money strings, rendered verbatim — never parsed or summed. -->
+      <app-stat-card
+        icon="ri-scales-3-line"
+        [label]="'wallet.overview.tiles.postedLiability' | translate"
+        [value]="money('total_posted_liability')"
+        [hint]="'wallet.overview.tiles.postedLiabilityHint' | translate"
+      />
+      <app-stat-card
+        icon="ri-lock-2-line"
+        [label]="'wallet.overview.tiles.held' | translate"
+        [value]="money('total_held')"
+        [hint]="'wallet.overview.tiles.heldHint' | translate"
+      />
+      <app-stat-card
+        icon="ri-wallet-3-line"
+        [label]="'wallet.overview.tiles.available' | translate"
+        [value]="money('total_available')"
+        [tone]="availableTone()"
+        [hint]="'wallet.overview.tiles.availableHint' | translate"
+      />
+    </div>
+
+    <div class="wallet-overview__tiles" data-testid="wallet-overview-counts">
+      <app-stat-card
+        icon="ri-bank-line"
+        [label]="'wallet.overview.tiles.accounts' | translate"
+        [value]="count('total_accounts')"
+        [hint]="'wallet.overview.tiles.accountsHint' | translate"
+      />
+      <app-stat-card
+        icon="ri-snowflake-line"
+        [label]="'wallet.overview.tiles.frozen' | translate"
+        [value]="count('frozen_accounts')"
+        [tone]="frozenTone()"
+        [hint]="'wallet.overview.tiles.frozenHint' | translate"
+      />
+      <app-stat-card
+        icon="ri-archive-line"
+        [label]="'wallet.overview.tiles.closed' | translate"
+        [value]="count('closed_accounts')"
+        [hint]="'wallet.overview.tiles.closedHint' | translate"
+      />
+      <app-stat-card
+        icon="ri-alarm-warning-line"
+        [label]="'wallet.overview.tiles.openCases' | translate"
+        [value]="count('open_cases')"
+        [tone]="openCasesTone()"
+        [hint]="'wallet.overview.tiles.openCasesHint' | translate"
+      />
+    </div>
+
+    <div class="wallet-overview__footer">
+      <p class="wallet-overview__as-of mb-0" data-testid="wallet-overview-as-of">
+        <i class="ri-time-line" aria-hidden="true"></i>
+        <span>{{ 'wallet.overview.asOf' | translate: { timestamp: asOf() } }}</span>
+      </p>
+
+      <!--
+        Gated on `wallet.reconciliation.show`, not on the overview key: the two
+        grants are independent (route-level `permission:` middleware), so an
+        operator holding only the overview must not be offered a dead link.
+      -->
+      @if (hasOpenCases()) {
+        <a
+          *appHasPermission="permissions.reconciliation"
+          class="wallet-overview__queue-link main-color"
+          data-testid="wallet-overview-cases-link"
+          [routerLink]="casesLink"
+        >
+          {{ 'wallet.overview.viewCases' | translate: { count: count('open_cases') } }}
+          <i class="ri-arrow-right-line" aria-hidden="true"></i>
+        </a>
+      }
+    </div>
+  } @else if (isScoped()) {
+    <app-empty-state
+      icon="ri-filter-off-line"
+      [title]="'wallet.overview.filteredEmpty.title' | translate"
+      [description]="'wallet.overview.filteredEmpty.description' | translate"
+      [actionLabel]="'wallet.overview.filteredEmpty.action' | translate"
+      (action)="clearScope()"
+    />
+  } @else {
+    <app-empty-state
+      icon="ri-wallet-3-line"
+      [title]="'wallet.overview.empty.title' | translate"
+      [description]="'wallet.overview.empty.description' | translate"
+    />
+  }
+</app-entity-card>

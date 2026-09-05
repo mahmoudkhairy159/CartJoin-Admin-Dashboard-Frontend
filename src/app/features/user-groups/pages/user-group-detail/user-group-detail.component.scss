@@ -1,0 +1,32 @@
+.user-group-detail__content {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.user-group-detail__facts {
+  display: grid;
+  gap: 14px 24px;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+}
+
+/* Free-text descriptions wrap badly in a narrow grid cell. */
+.user-group-detail__fact--wide {
+  grid-column: 1 / -1;
+}
+
+.user-group-detail__name {
+  font-weight: 600;
+}
+
+/* Explains that the count is an aggregate, not a link into a member list. */
+.user-group-detail__hint {
+  display: block;
+  color: var(--paragraphColor);
+  font-size: 12px;
+}
+
+.entity-detail__fact dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}

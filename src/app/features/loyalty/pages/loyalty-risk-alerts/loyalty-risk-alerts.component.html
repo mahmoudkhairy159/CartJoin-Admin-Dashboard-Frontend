@@ -1,0 +1,276 @@
+<app-entity-card
+  [title]="'loyalty.riskAlerts.heading' | translate"
+  [count]="page()?.pagination.total ?? null"
+>
+  <div entityCardActions class="d-flex align-items-center loyalty-alerts__toolbar">
+    <!--
+      Two filters and no search box: `platformRiskAlerts()` reads `tenant_id`
+      and `status` only, and has no search clause. Anything else would be
+      silently dropped (Constraint 7).
+    -->
+    <app-filter-bar
+      class="loyalty-alerts__filters"
+      [searchable]="false"
+      [clearLabel]="'filters.clearAll' | translate"
+      [filters]="filterDefinitions()"
+      [initialQuery]="filterQuery()"
+      (queryChange)="applyFilters($event)"
+    />
+
+    @if (isAllTenants()) {
+      <span
+        class="loyalty-alerts__all-tenants badge text-bg-light"
+        data-testid="loyalty-alerts-all-tenants"
+      >
+        <i class="ri-global-line" aria-hidden="true"></i>
+        {{ 'loyalty.allTenants' | translate }}
+      </span>
+    }
+  </div>
+
+  <p class="loyalty-alerts__description">{{ 'loyalty.riskAlerts.description' | translate }}</p>
+
+  @if (status() === 'loading' && !page()) {
+    <app-loading-block [label]="'loyalty.riskAlerts.loading' | translate" />
+  } @else if (status() === 'error' && !page()) {
+    <app-error-state
+      [title]="'loyalty.riskAlerts.error.title' | translate"
+      [message]="errorMessage() | translate"
+      [retryLabel]="'actions.retry' | translate"
+      (retry)="retry()"
+    />
+  } @else if (page(); as alertPage) {
+    <div
+      class="loyalty-alerts__body"
+      [class.is-refreshing]="status() === 'loading'"
+      [attr.aria-busy]="status() === 'loading' ? 'true' : null"
+    >
+      @if (alertPage.items.length > 0) {
+        <app-data-table
+          [columns]="columns()"
+          [data]="alertPage"
+          [compact]="true"
+          [tableLabel]="'loyalty.riskAlerts.heading' | translate"
+          [pageSizeOptions]="pageSizeOptions"
+          (pageChange)="applyPage($event)"
+        >
+          <ng-template appDataTableCell="tenant_name" let-row>
+            <bdi dir="auto">{{ tenantName(row) }}</bdi>
+          </ng-template>
+
+          <!-- A uuid, and deliberately not a link: there is no show route. -->
+          <ng-template appDataTableCell="public_id" let-row>
+            <bdi dir="ltr" class="loyalty-alerts__reference">{{ reference(row) }}</bdi>
+          </ng-template>
+
+          <ng-template appDataTableCell="loyalty_account_id" let-row>
+            <bdi dir="ltr">{{ accountLabel(row) }}</bdi>
+          </ng-template>
+
+          <!--
+            `type` and `severity` are bare ints with no backend enum: an
+            unrecognised value degrades to `#7` in a neutral chip rather than
+            throwing or rendering a blank cell.
+          -->
+          <ng-template appDataTableCell="type" let-row>
+            <app-status-chip [value]="typeLabel(row)" [variant]="typeVariant(row.type)" />
+          </ng-template>
+
+          <ng-template appDataTableCell="severity" let-row>
+            <app-status-chip
+              [value]="severityLabel(row)"
+              [variant]="severityVariant(row.severity)"
+            />
+          </ng-template>
+
+          <ng-template appDataTableCell="status" let-row>
+            <app-status-chip [value]="statusLabel(row)" [variant]="statusVariant(row.status)" />
+          </ng-template>
+
+          <ng-template appDataTableCell="created_at" let-row>
+            <bdi dir="auto">{{ dateTime(row.created_at) }}</bdi>
+          </ng-template>
+
+          <!--
+            The only control in the queue. No resolve/dismiss/assign: the admin
+            guard exposes no such endpoint (Known Limitations).
+          -->
+          <ng-template appDataTableCell="actions" let-row>
+            <button
+              type="button"
+              class="dot-btn bg-transparent border-none"
+              [attr.aria-expanded]="isSelected(row)"
+              [attr.aria-label]="
+                'loyalty.riskAlerts.actions.toggleDetails'
+                  | translate: { reference: reference(row) }
+              "
+              (click)="toggleDetails(row)"
+            >
+              <i
+                class="loyalty-alerts__caret"
+                [class.ri-arrow-up-s-line]="isSelected(row)"
+                [class.ri-arrow-down-s-line]="!isSelected(row)"
+                aria-hidden="true"
+              ></i>
+            </button>
+          </ng-template>
+        </app-data-table>
+
+        @if (selected(); as alert) {
+          <!--
+            Rendered entirely from the row already in the table — no refetch by
+            id, because no show endpoint exists.
+          -->
+          <section class="loyalty-alerts__details" data-testid="loyalty-alerts-details">
+            <header class="loyalty-alerts__details-header">
+              <h5 class="mb-0">
+                {{ 'loyalty.riskAlerts.details.title' | translate }}
+                <bdi dir="ltr" class="loyalty-alerts__reference">{{ reference(alert) }}</bdi>
+              </h5>
+              <button
+                type="button"
+                class="close-btn bg-transparent p-0 border-none"
+                [attr.aria-label]="'dialog.close' | translate"
+                (click)="closeDetails()"
+              >
+                <i class="ri-close-fill" aria-hidden="true"></i>
+              </button>
+            </header>
+
+            <dl class="tagus-dl loyalty-alerts__facts">
+              <div>
+                <dt class="fw-semibold">{{ 'loyalty.riskAlerts.columns.tenant' | translate }}</dt>
+                <dd class="gray-color">
+                  <app-entity-link type="tenant" [id]="alert.tenant_id">
+                    <bdi dir="auto">{{ tenantName(alert) }}</bdi>
+                  </app-entity-link>
+                </dd>
+              </div>
+              <div>
+                <dt class="fw-semibold">{{ 'loyalty.riskAlerts.columns.account' | translate }}</dt>
+                <dd class="gray-color">
+                  <bdi dir="ltr">{{ accountLabel(alert) }}</bdi>
+                </dd>
+              </div>
+              <div>
+                <dt class="fw-semibold">{{ 'loyalty.riskAlerts.details.order' | translate }}</dt>
+                <dd class="gray-color">
+                  @if (alert.order_id) {
+                    <app-entity-link type="order" [id]="alert.order_id">
+                      <bdi dir="ltr">#{{ alert.order_id }}</bdi>
+                    </app-entity-link>
+                  } @else {
+                    <bdi dir="ltr">{{ emptyValue() }}</bdi>
+                  }
+                </dd>
+              </div>
+              <div>
+                <dt class="fw-semibold">{{ 'loyalty.riskAlerts.details.refund' | translate }}</dt>
+                <dd class="gray-color">
+                  @if (alert.refund_id) {
+                    <app-entity-link type="refund" [id]="alert.refund_id">
+                      <bdi dir="ltr">#{{ alert.refund_id }}</bdi>
+                    </app-entity-link>
+                  } @else {
+                    <bdi dir="ltr">{{ emptyValue() }}</bdi>
+                  }
+                </dd>
+              </div>
+              <div>
+                <dt class="fw-semibold">
+                  {{ 'loyalty.riskAlerts.details.adjustmentRequest' | translate }}
+                </dt>
+                <!-- Loyalty adjustment requests are a tenant-surface resource:
+                     no admin route, so the id is shown, never linked. -->
+                <dd class="gray-color">
+                  <bdi dir="ltr">{{
+                    alert.adjustment_request_id ? '#' + alert.adjustment_request_id : emptyValue()
+                  }}</bdi>
+                </dd>
+              </div>
+              <div>
+                <dt class="fw-semibold">
+                  {{ 'loyalty.riskAlerts.columns.createdAt' | translate }}
+                </dt>
+                <dd class="gray-color">
+                  <bdi dir="auto">{{ dateTime(alert.created_at) }}</bdi>
+                </dd>
+              </div>
+              <div>
+                <dt class="fw-semibold">
+                  {{ 'loyalty.riskAlerts.details.resolvedAt' | translate }}
+                </dt>
+                <dd class="gray-color">
+                  <bdi dir="auto">{{ dateTime(alert.resolved_at) }}</bdi>
+                </dd>
+              </div>
+              <div>
+                <dt class="fw-semibold">{{ 'loyalty.riskAlerts.details.assigned' | translate }}</dt>
+                <dd class="gray-color">
+                  <bdi dir="auto">{{ actorLabel(alert.assigned_type, alert.assigned_id) }}</bdi>
+                </dd>
+              </div>
+              <div>
+                <dt class="fw-semibold">{{ 'loyalty.riskAlerts.details.resolver' | translate }}</dt>
+                <dd class="gray-color">
+                  <bdi dir="auto">{{ actorLabel(alert.resolver_type, alert.resolver_id) }}</bdi>
+                </dd>
+              </div>
+              <div>
+                <dt class="fw-semibold">{{ 'loyalty.riskAlerts.details.note' | translate }}</dt>
+                <dd class="gray-color">
+                  <bdi dir="auto">{{ alert.resolution_note ?? emptyValue() }}</bdi>
+                </dd>
+              </div>
+            </dl>
+
+            <p class="loyalty-alerts__triage-note">
+              {{ 'loyalty.riskAlerts.details.noTriage' | translate }}
+            </p>
+
+            <!--
+              `evidence` is untyped JSON: the reconciliation key set is labelled,
+              and anything else is humanized by the viewer rather than dropped.
+            -->
+            <app-json-viewer
+              [title]="'loyalty.riskAlerts.details.evidence' | translate"
+              [data]="alert.evidence"
+              [labels]="evidenceLabels()"
+              [initiallyExpanded]="true"
+            />
+
+            <!--
+              Every evidence value is an integer point count, and the signed
+              ones are the finding. Said once here rather than per row.
+            -->
+            <p class="loyalty-alerts__evidence-note muted-color">
+              {{ 'loyalty.riskAlerts.details.reconciliationHint' | translate }}
+            </p>
+          </section>
+        }
+      } @else if (isFiltered()) {
+        <!--
+          A bad `tenant_id` or `status` is a 200 with zero rows, not a 422, so
+          the active filters are echoed back: without them a typo is
+          indistinguishable from a genuinely clean queue.
+        -->
+        <app-empty-state
+          icon="ri-filter-off-line"
+          [title]="'loyalty.riskAlerts.filteredEmpty.title' | translate"
+          [description]="
+            ('loyalty.riskAlerts.filteredEmpty.description' | translate) +
+            (activeFilterSummary() ? ' — ' + activeFilterSummary() : '')
+          "
+          [actionLabel]="'loyalty.riskAlerts.filteredEmpty.action' | translate"
+          (action)="clearFilters()"
+        />
+      } @else {
+        <app-empty-state
+          icon="ri-shield-check-line"
+          [title]="'loyalty.riskAlerts.empty.title' | translate"
+          [description]="'loyalty.riskAlerts.empty.description' | translate"
+        />
+      }
+    </div>
+  }
+</app-entity-card>

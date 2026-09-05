@@ -1,0 +1,339 @@
+<mat-card class="tagus-card">
+  <mat-card-header>
+    <h5 class="mb-0">{{ 'commissions.adjustments.form.title' | translate }}</h5>
+  </mat-card-header>
+
+  <mat-card-content>
+    <!--
+      Constraint 11: the write is not idempotent and there is no correction
+      path. The warning is permanent chrome, not a dismissible hint — it is the
+      only thing on screen that tells the operator a second submit is a second
+      real money movement before the confirm dialog says it again.
+    -->
+    <p class="adjustment-form__notice" data-testid="commission-adjustment-append-only">
+      <i class="ri-error-warning-line" aria-hidden="true"></i>
+      {{ 'commissions.adjustments.form.appendOnlyNotice' | translate }}
+    </p>
+
+    <form class="adjustment-form__form" [formGroup]="form" (ngSubmit)="submit()">
+      <div class="row">
+        <div class="col-lg-4">
+          <!--
+            `tenant_id` is a legitimate body field on the platform-admin surface
+            (CLAUDE.md hard rule 1); `X-Tenant-ID` never is. There is no
+            `exists:` rule behind it (Constraint 12), so it comes from the
+            dropdown only.
+          -->
+          <app-entity-select
+            formControlName="tenant_id"
+            [label]="'commissions.adjustments.form.fields.tenant' | translate"
+            [placeholder]="'commissions.adjustments.form.placeholders.tenant' | translate"
+            [source]="tenantSource"
+            [required]="true"
+            (selectedOptionChange)="onTenantSelected($event)"
+          />
+        </div>
+
+        <div class="col-lg-4">
+          <!--
+            The real check is server-side: the vendor must be `approved` on the
+            chosen tenant, and a mismatch is a domain 422 under `errors.commission`
+            (Constraint 13) — which lands in the form-level summary below.
+          -->
+          <app-entity-select
+            formControlName="vendor_id"
+            [label]="'commissions.adjustments.form.fields.vendor' | translate"
+            [placeholder]="'commissions.adjustments.form.placeholders.vendor' | translate"
+            [source]="vendorSource"
+            [required]="true"
+            (selectedOptionChange)="onVendorSelected($event)"
+          />
+        </div>
+
+        <div class="col-lg-4">
+          <!--
+            Constraint 12: a non-existent `currency_id` passes every validator
+            and then violates the FK at insert → an unmapped 500. Never free
+            entry; the dropdown is the only source.
+          -->
+          <app-entity-select
+            formControlName="currency_id"
+            [label]="'commissions.adjustments.form.fields.currency' | translate"
+            [placeholder]="'commissions.adjustments.form.placeholders.currency' | translate"
+            [source]="currencySource"
+            [required]="true"
+            (selectedOptionChange)="onCurrencySelected($event)"
+          />
+        </div>
+
+        <div class="col-lg-6">
+          <div class="tagus-form-group without-icon">
+            <label class="d-block mb-12 fw-semibold gray-color" for="adjustment-type">
+              {{ 'commissions.adjustments.form.fields.type' | translate }} <span>*</span>
+            </label>
+            <mat-form-field appearance="fill" subscriptSizing="dynamic" hideRequiredMarker>
+              <mat-label>{{ 'commissions.adjustments.form.fields.type' | translate }}</mat-label>
+              <!--
+                Constraint 7: `Rule::in(array_diff(getValues(), systemOnly()))`
+                leaves 3 correction / 4 goodwill / 5 manual. Refund (1) and
+                return (2) belong to the clawback pipeline and are rejected, so
+                they are not offered.
+              -->
+              <mat-select id="adjustment-type" formControlName="type">
+                @for (option of typeOptions(); track option.value) {
+                  <mat-option [value]="option.value">{{ option.label }}</mat-option>
+                }
+              </mat-select>
+            </mat-form-field>
+          </div>
+          <p class="adjustment-form__hint">
+            {{ 'commissions.adjustments.form.hints.type' | translate }}
+          </p>
+          @if (form.controls.type.touched || form.controls.type.dirty) {
+            @if (form.controls.type.hasError('required')) {
+              <p class="app-field-error">{{ 'validation.required' | translate }}</p>
+            } @else if (form.controls.type.getError('api'); as typeError) {
+              <p class="app-field-error">{{ typeError | translate }}</p>
+            }
+          }
+        </div>
+
+        <div class="col-lg-6">
+          <!--
+            Constraint 14: `amount` is a signed decimal STRING. `app-money-input`
+            is a text input with the backend's own mask (`^-?\d+(\.\d{1,2})?$`,
+            zero rejected) and never routes the value through a JS number.
+          -->
+          <app-money-input
+            formControlName="amount"
+            [label]="'commissions.adjustments.form.fields.amount' | translate"
+            [hint]="'commissions.adjustments.form.placeholders.amount' | translate"
+            [error]="controlError('amount')"
+            [required]="true"
+            [signed]="true"
+          />
+          <!-- The sign carries the semantics; say which one out loud. -->
+          <p
+            class="adjustment-form__sign"
+            data-testid="commission-adjustment-sign"
+            [class.is-debit]="amountSign() === 'debit'"
+            [class.is-credit]="amountSign() === 'credit'"
+          >
+            @switch (amountSign()) {
+              @case ('debit') {
+                <i class="ri-arrow-left-down-line" aria-hidden="true"></i>
+                {{ 'commissions.adjustments.form.sign.debit' | translate }}
+              }
+              @case ('credit') {
+                <i class="ri-arrow-right-up-line" aria-hidden="true"></i>
+                {{ 'commissions.adjustments.form.sign.credit' | translate }}
+              }
+              @default {
+                {{ 'commissions.adjustments.form.sign.hint' | translate }}
+              }
+            }
+          </p>
+        </div>
+
+        <div class="col-12">
+          <div class="tagus-form-group without-icon">
+            <label class="d-block mb-12 fw-semibold gray-color" for="adjustment-reason">
+              {{ 'commissions.adjustments.form.fields.reason' | translate }} <span>*</span>
+            </label>
+            <mat-form-field appearance="fill" subscriptSizing="dynamic" hideRequiredMarker>
+              <mat-label>{{ 'commissions.adjustments.form.fields.reason' | translate }}</mat-label>
+              <textarea
+                matInput
+                id="adjustment-reason"
+                rows="3"
+                maxlength="2000"
+                formControlName="reason"
+              ></textarea>
+            </mat-form-field>
+          </div>
+          <p class="adjustment-form__hint">
+            {{ 'commissions.adjustments.form.hints.reason' | translate }}
+          </p>
+          <!--
+            Constraint 7: the request's after-validator attaches
+            `adjustments.not-found` ("Commission adjustment not found.") to the
+            `reason` key. `controlError` replaces every server-authored message
+            on this control with our own copy.
+          -->
+          @if (controlError('reason'); as reasonError) {
+            <p class="app-field-error" data-testid="commission-adjustment-reason-error">
+              {{ reasonError | translate }}
+            </p>
+          }
+        </div>
+      </div>
+
+      <fieldset class="adjustment-form__links">
+        <legend class="adjustment-form__legend">
+          {{ 'commissions.adjustments.form.sections.links' | translate }}
+        </legend>
+        <p class="adjustment-form__hint">
+          {{ 'commissions.adjustments.form.hints.links' | translate }}
+        </p>
+
+        <div class="row">
+          <div class="col-lg-4">
+            <div class="tagus-form-group without-icon">
+              <label class="d-block mb-12 fw-semibold gray-color" for="adjustment-commission">
+                {{ 'commissions.adjustments.form.fields.commission' | translate }}
+              </label>
+              <mat-form-field appearance="fill" subscriptSizing="dynamic">
+                <mat-label>
+                  {{ 'commissions.adjustments.form.fields.commission' | translate }}
+                </mat-label>
+                <input
+                  matInput
+                  id="adjustment-commission"
+                  type="number"
+                  min="1"
+                  step="1"
+                  inputmode="numeric"
+                  dir="ltr"
+                  formControlName="order_item_commission_id"
+                />
+              </mat-form-field>
+            </div>
+            @if (controlError('order_item_commission_id'); as linkError) {
+              <p class="app-field-error">{{ linkError | translate }}</p>
+            }
+          </div>
+
+          <div class="col-lg-4">
+            <div class="tagus-form-group without-icon">
+              <label class="d-block mb-12 fw-semibold gray-color" for="adjustment-order">
+                {{ 'commissions.adjustments.form.fields.order' | translate }}
+              </label>
+              <mat-form-field appearance="fill" subscriptSizing="dynamic">
+                <mat-label>
+                  {{ 'commissions.adjustments.form.fields.order' | translate }}
+                </mat-label>
+                <input
+                  matInput
+                  id="adjustment-order"
+                  type="number"
+                  min="1"
+                  step="1"
+                  inputmode="numeric"
+                  dir="ltr"
+                  formControlName="order_id"
+                />
+              </mat-form-field>
+            </div>
+            @if (controlError('order_id'); as linkError) {
+              <p class="app-field-error">{{ linkError | translate }}</p>
+            }
+          </div>
+
+          <div class="col-lg-4">
+            <div class="tagus-form-group without-icon">
+              <label class="d-block mb-12 fw-semibold gray-color" for="adjustment-order-item">
+                {{ 'commissions.adjustments.form.fields.orderItem' | translate }}
+              </label>
+              <mat-form-field appearance="fill" subscriptSizing="dynamic">
+                <mat-label>
+                  {{ 'commissions.adjustments.form.fields.orderItem' | translate }}
+                </mat-label>
+                <input
+                  matInput
+                  id="adjustment-order-item"
+                  type="number"
+                  min="1"
+                  step="1"
+                  inputmode="numeric"
+                  dir="ltr"
+                  formControlName="order_item_id"
+                />
+              </mat-form-field>
+            </div>
+            @if (controlError('order_item_id'); as linkError) {
+              <p class="app-field-error">{{ linkError | translate }}</p>
+            }
+          </div>
+        </div>
+
+        <!--
+          Constraint 13: when a commission is linked the server overwrites the
+          submitted order / order-item with the commission's own, so the created
+          row is read back from the 201 rather than echoed from this form.
+        -->
+        @if (form.controls.order_item_commission_id.value !== null) {
+          <p class="adjustment-form__hint" data-testid="commission-adjustment-link-override">
+            {{ 'commissions.adjustments.form.hints.commissionOverride' | translate }}
+          </p>
+        }
+      </fieldset>
+
+      <div class="adjustment-form__metadata">
+        <div class="tagus-form-group without-icon">
+          <label class="d-block mb-12 fw-semibold gray-color" for="adjustment-metadata">
+            {{ 'commissions.adjustments.form.fields.metadata' | translate }}
+          </label>
+          <mat-form-field appearance="fill" subscriptSizing="dynamic">
+            <mat-label>
+              {{ 'commissions.adjustments.form.fields.metadata' | translate }}
+            </mat-label>
+            <textarea
+              matInput
+              id="adjustment-metadata"
+              rows="3"
+              dir="ltr"
+              spellcheck="false"
+              formControlName="metadata"
+            ></textarea>
+          </mat-form-field>
+        </div>
+        <p class="adjustment-form__hint">
+          {{ 'commissions.adjustments.form.hints.metadata' | translate }}
+        </p>
+        @if (metadataError(); as metaError) {
+          <p class="app-field-error">{{ metaError | translate }}</p>
+        }
+      </div>
+
+      <!--
+        The domain 422 arrives as `errors: { commission: [msg] }` — a literal
+        key, not a form field — so it never maps onto a control and is promoted
+        here by `createAsyncFormSubmit`. A naive `setErrors` loop would drop it.
+      -->
+      @if (formError(); as summary) {
+        <p
+          class="adjustment-form__summary"
+          role="alert"
+          data-testid="commission-adjustment-form-error"
+        >
+          {{ summary | translate }}
+        </p>
+      }
+
+      <div class="adjustment-form__actions d-flex flex-wrap">
+        <!--
+          Disabled for the whole interaction — while the confirm dialog is open
+          and for the entire in-flight request (Constraint 11). The success path
+          navigates away, so the form is never left resubmittable.
+        -->
+        <button
+          mat-flat-button
+          color="primary"
+          type="submit"
+          data-testid="commission-adjustment-submit"
+          [disabled]="submitDisabled()"
+        >
+          {{
+            (busy()
+              ? 'commissions.adjustments.form.submitting'
+              : 'commissions.adjustments.actions.record'
+            ) | translate
+          }}
+        </button>
+        <button mat-stroked-button type="button" [disabled]="busy()" (click)="cancel()">
+          {{ 'actions.cancel' | translate }}
+        </button>
+      </div>
+    </form>
+  </mat-card-content>
+</mat-card>

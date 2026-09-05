@@ -9,6 +9,7 @@ import {
   readFilterValues,
   readListQuery,
   toListQueryParams,
+  withRequestedPageSize,
   zeroOrOneQueryValue,
 } from './list-query';
 
@@ -147,6 +148,27 @@ describe('list query utilities', () => {
       // layer's job, so this documents the accepted behaviour rather than
       // asserting a rejection the parser never promised.
       expect(parse(' 2 ')).toBe(2);
+    });
+  });
+
+  describe('withRequestedPageSize', () => {
+    it('overwrites the per_page the normalizer had to guess', () => {
+      const page = emptyPaginated<{ id: number }>({ page: 2, per_page: 3 });
+
+      expect(withRequestedPageSize(page, 25)?.pagination.per_page).toBe(25);
+    });
+
+    it('leaves every other pagination field alone', () => {
+      const page = emptyPaginated<{ id: number }>({ page: 2, per_page: 3 });
+      const result = withRequestedPageSize(page, 25);
+
+      expect(result?.pagination.current_page).toBe(2);
+      expect(result?.pagination.total).toBe(0);
+      expect(result?.items).toEqual([]);
+    });
+
+    it('passes an absent page through untouched', () => {
+      expect(withRequestedPageSize(undefined, 25)).toBeUndefined();
     });
   });
 });

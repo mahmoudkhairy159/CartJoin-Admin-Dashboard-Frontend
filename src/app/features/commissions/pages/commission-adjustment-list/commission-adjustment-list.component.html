@@ -1,0 +1,136 @@
+<app-entity-card
+  [title]="'commissions.adjustments.list.title' | translate"
+  [count]="page()?.pagination.total ?? null"
+>
+  <div entityCardActions class="d-flex align-items-center adjustment-list__toolbar">
+    <!-- `CommissionAdjustmentFilter::search()` is real here, unlike commissions. -->
+    <app-filter-bar
+      class="adjustment-list__filters"
+      [searchLabel]="'nav.searchPlaceholder' | translate"
+      [searchHint]="'commissions.adjustments.filters.searchHint' | translate"
+      [clearLabel]="'filters.clearAll' | translate"
+      [filters]="filterDefinitions()"
+      [initialQuery]="filterQuery()"
+      (queryChange)="applyFilters($event)"
+    />
+
+    @if (isAllTenants()) {
+      <span
+        class="adjustment-list__all-tenants badge text-bg-light"
+        data-testid="commission-adjustments-all-tenants"
+      >
+        <i class="ri-global-line" aria-hidden="true"></i>
+        {{ 'commissions.adjustments.list.allTenants' | translate }}
+      </span>
+    }
+
+    <app-action-button
+      *appHasPermission="permissions.adjust"
+      variant="primary"
+      icon="ri-add-line"
+      testId="create-commission-adjustment"
+      [routerLink]="createLink()"
+    >
+      {{ 'commissions.adjustments.actions.create' | translate }}
+    </app-action-button>
+  </div>
+
+  @if (status() === 'loading' && !page()) {
+    <app-loading-block [label]="'commissions.adjustments.list.loading' | translate" />
+  } @else if (status() === 'error' && !page()) {
+    <app-error-state
+      [title]="'commissions.adjustments.list.error.title' | translate"
+      [message]="errorMessage() | translate"
+      [retryLabel]="'actions.retry' | translate"
+      (retry)="retry()"
+    />
+  } @else if (page(); as adjustmentPage) {
+    <div
+      class="adjustment-list__body"
+      [class.is-refreshing]="status() === 'loading'"
+      [attr.aria-busy]="status() === 'loading' ? 'true' : null"
+    >
+      @if (adjustmentPage.items.length > 0) {
+        <!--
+          No actions column: the resource has no show, update or delete route.
+          Adjustments are append-only.
+        -->
+        <app-data-table
+          [columns]="columns()"
+          [data]="adjustmentPage"
+          [compact]="true"
+          [tableLabel]="'commissions.adjustments.list.title' | translate"
+          [pageSizeOptions]="pageSizeOptions"
+          (pageChange)="applyPage($event)"
+        >
+          <ng-template appDataTableCell="tenant_name" let-row>
+            <bdi dir="auto">{{ tenantName(row) }}</bdi>
+          </ng-template>
+
+          <ng-template appDataTableCell="vendor_id" let-row>
+            <bdi dir="ltr">#{{ row.vendor_id }}</bdi>
+          </ng-template>
+
+          <!--
+            Signed money string. `bdi dir="ltr"` keeps the leading minus in the
+            correct logical position under RTL bidi — the classic failure on a
+            signed-money column.
+          -->
+          <ng-template appDataTableCell="amount" let-row>
+            <bdi
+              dir="ltr"
+              class="adjustment-list__amount"
+              [class.is-debit]="amountSign(row.amount) === 'debit'"
+              [class.is-credit]="amountSign(row.amount) === 'credit'"
+              >{{ row.amount }}</bdi
+            >
+          </ng-template>
+
+          <ng-template appDataTableCell="currency" let-row>
+            <bdi dir="auto">{{ currencyName(row) }}</bdi>
+          </ng-template>
+
+          <ng-template appDataTableCell="type" let-row>
+            @if (row.type !== null) {
+              <app-status-chip
+                [value]="row.type"
+                [labelMap]="typeLabels()"
+                [variant]="amountVariant(row.amount)"
+              />
+            } @else {
+              <bdi dir="ltr">{{ 'commissions.emptyValue' | translate }}</bdi>
+            }
+          </ng-template>
+
+          <ng-template appDataTableCell="reason" let-row>
+            <bdi dir="auto" class="adjustment-list__reason" [attr.title]="row.reason">{{
+              reasonPreview(row)
+            }}</bdi>
+          </ng-template>
+
+          <!--
+            Constraint 10: `actor_type` is a raw FQCN. It is reduced to a
+            translated label; the class path never reaches the screen.
+          -->
+          <ng-template appDataTableCell="actor" let-row>
+            <bdi dir="auto">{{ actorLabel(row) }}</bdi>
+          </ng-template>
+        </app-data-table>
+      } @else if (isFiltered()) {
+        <app-empty-state
+          icon="ri-filter-off-line"
+          [title]="'commissions.adjustments.list.filteredEmpty.title' | translate"
+          [description]="'commissions.adjustments.list.filteredEmpty.description' | translate"
+          [actionLabel]="'commissions.adjustments.list.filteredEmpty.action' | translate"
+          (action)="clearFilters()"
+        />
+      } @else {
+        <app-empty-state
+          icon="ri-scales-3-line"
+          [title]="'commissions.adjustments.list.empty.title' | translate"
+          [description]="'commissions.adjustments.list.empty.description' | translate"
+        />
+      }
+    </div>
+  }
+</app-entity-card>

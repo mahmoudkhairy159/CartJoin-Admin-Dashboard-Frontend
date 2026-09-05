@@ -1,0 +1,163 @@
+// Same Tagus card + `.tagus-mat-table` treatment as the overview screen; the
+// only additions are the group heading and the difference chip list, both built
+// from existing Tagus badge styles rather than a new accent.
+
+.gift-cards__toolbar {
+  gap: 12px;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+}
+
+.gift-cards__filter {
+  min-inline-size: 200px;
+}
+
+.gift-cards__all-tenants {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
+}
+
+.gift-cards__description {
+  color: var(--paragraphColor);
+  font-size: 13px;
+  margin: 0 0 8px;
+}
+
+.gift-cards__description--muted {
+  margin-block-end: 16px;
+  font-style: italic;
+}
+
+.gift-cards__summary {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  flex-wrap: wrap;
+  margin: 0 0 12px;
+  font-weight: 600;
+}
+
+.gift-cards__summary-muted {
+  color: var(--paragraphColor);
+  font-weight: 400;
+}
+
+.gift-cards__group + .gift-cards__group {
+  margin-block-start: 24px;
+}
+
+.gift-cards__group-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 8px;
+}
+
+.gift-cards__table-wrap {
+  overflow-x: auto;
+}
+
+.gift-cards__table {
+  width: 100%;
+  border-collapse: collapse;
+
+  th,
+  td {
+    padding-block: 8px;
+    padding-inline: 12px;
+    text-align: start;
+    white-space: nowrap;
+    vertical-align: top;
+  }
+
+  thead th {
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--paragraphColor);
+  }
+
+  tbody tr {
+    border-block-start: 1px solid var(--appBorderColor);
+    // Row highlight only; rows are data, so they never move or scale.
+    transition: background-color 150ms ease;
+  }
+
+  tbody tr:hover {
+    background: var(--appPrimarySoftColor);
+  }
+}
+
+.gift-cards__cell--end {
+  text-align: end;
+}
+
+.gift-cards__cell--money {
+  font-variant-numeric: tabular-nums;
+}
+
+.gift-cards__masked {
+  display: block;
+  font-family: var(--fontFamily2, monospace);
+  letter-spacing: 0.04em;
+}
+
+.gift-cards__public-id {
+  display: block;
+  font-size: 11px;
+}
+
+.gift-cards__differences {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.gift-cards__difference {
+  white-space: normal;
+  max-inline-size: 260px;
+  font-size: 12px;
+}
+
+// A divergence is the finding this report exists to surface; the row carries the
+// same pink tint the danger badge uses rather than a new colour.
+.gift-cards__row--divergent {
+  background: rgba(238, 54, 140, 0.04);
+}
+
+@media (max-width: 767px) {
+  .gift-cards__toolbar {
+    justify-content: stretch;
+    inline-size: 100%;
+  }
+
+  .gift-cards__filter {
+    flex: 1 1 100%;
+    min-inline-size: 0;
+  }
+
+  .gift-cards__table {
+    th,
+    td {
+      padding-inline: 8px;
+    }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .gift-cards__table tbody tr {
+    transition: none;
+  }
+}
+
+:host-context(body.dark-theme) {
+  .gift-cards__row--divergent {
+    background: rgba(238, 54, 140, 0.08);
+  }
+}

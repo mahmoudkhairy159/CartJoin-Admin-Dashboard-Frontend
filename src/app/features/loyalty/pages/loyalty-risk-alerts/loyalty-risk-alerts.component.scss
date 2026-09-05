@@ -1,0 +1,115 @@
+// Ported from the payments list (toolbar, refreshing veil) plus the Tagus
+// definition-list treatment already used by the detail screens.
+
+.loyalty-alerts__toolbar {
+  gap: 12px;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+}
+
+.loyalty-alerts__all-tenants {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
+}
+
+.loyalty-alerts__description {
+  color: var(--paragraphColor);
+  font-size: 13px;
+  margin: 0 0 16px;
+}
+
+// A refresh must not make the table jump; it dims, it does not unmount.
+.loyalty-alerts__body.is-refreshing {
+  opacity: 0.6;
+  transition: opacity 0.18s ease;
+}
+
+.loyalty-alerts__reference {
+  font-family: var(--fontFamily2, inherit);
+  font-size: 12px;
+}
+
+.loyalty-alerts__caret {
+  transition: transform 0.18s ease;
+}
+
+// Expand-in-place panel — the only "detail" this API can support.
+.loyalty-alerts__details {
+  margin-block-start: 20px;
+  padding: 16px 18px;
+  border-radius: 10px;
+  border: 1px solid var(--borderColor, rgba(0, 0, 0, 0.08));
+  background: rgba(117, 127, 239, 0.04);
+}
+
+.loyalty-alerts__details-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-block-end: 14px;
+
+  h5 {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+}
+
+.loyalty-alerts__facts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 12px 24px;
+  margin-block-end: 12px;
+
+  dd {
+    margin: 0;
+  }
+}
+
+// Always-null columns are still worth showing: their emptiness is the finding
+// (no admin triage endpoint exists), not a rendering gap.
+.loyalty-alerts__triage-note {
+  margin: 0 0 12px;
+  color: var(--paragraphColor);
+  font-size: 12px;
+}
+
+/* Sits under the evidence viewer; same quiet register as the triage note. */
+.loyalty-alerts__evidence-note {
+  margin: 12px 0 0;
+  font-size: 12px;
+}
+
+@media (max-width: 767px) {
+  .loyalty-alerts__toolbar {
+    justify-content: stretch;
+    width: 100%;
+  }
+
+  .loyalty-alerts__filters {
+    flex: 1 1 100%;
+    min-width: 0;
+  }
+
+  .loyalty-alerts__facts {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .loyalty-alerts__body.is-refreshing,
+  .loyalty-alerts__caret {
+    transition: none;
+  }
+}
+
+:host-context(body.dark-theme) {
+  .loyalty-alerts__details {
+    background: rgba(255, 255, 255, 0.03);
+    border-color: rgba(255, 255, 255, 0.08);
+  }
+}

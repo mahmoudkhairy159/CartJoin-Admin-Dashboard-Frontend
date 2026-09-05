@@ -1,0 +1,64 @@
+.settlement-list__toolbar {
+  flex: 1 1 auto;
+  flex-wrap: wrap;
+  gap: 10px;
+  justify-content: flex-end;
+  min-width: 0;
+}
+
+.settlement-list__filters {
+  flex: 1 1 240px;
+  min-width: 0;
+  margin-inline-end: 0;
+}
+
+.settlement-list__all-tenants {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  white-space: nowrap;
+}
+
+.settlement-list__body {
+  position: relative;
+}
+
+.settlement-list__body.is-refreshing {
+  opacity: 0.65;
+  pointer-events: none;
+  transition: opacity 0.2s ease;
+}
+
+/* Typography only — the cell may be wrapped by `app-entity-link`, which owns
+   the anchor colour, hover and focus ring. */
+.settlement-list__number {
+  font-family: var(--fontFamily);
+  font-weight: 600;
+  letter-spacing: 0.02em;
+}
+
+/* Gross and net carry the decision; commission is supporting detail. */
+.settlement-list__amount {
+  font-weight: 600;
+}
+
+.settlement-list__actions {
+  gap: 10px;
+  white-space: nowrap;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .settlement-list__body.is-refreshing {
+    transition: none;
+  }
+}
+
+@media (max-width: 767px) {
+  .settlement-list__toolbar {
+    justify-content: stretch;
+  }
+
+  .settlement-list__filters {
+    width: 100%;
+  }
+}

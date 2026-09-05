@@ -52,6 +52,13 @@ this module at all — `is_active`/`is_default` are plain booleans.
    the navigation user-group → its price lists via `?userGroupId=`.
 3. The owning-tenant column works properly: `tenant` is eager-loaded with `{id, name}` on both
    resources (no dropdown workaround needed).
+   > **⚠ Correction (verified 2026-09-05, implementation).** True for **user groups only**.
+   > `Admin\PriceListController::indexWith()`/`showWith()` do eager-load `tenant`, but the
+   > Tenant-namespace `PriceListResource` the admin surface reuses **never serializes a tenant
+   > object** — only the scalar `tenant_id`. Price lists therefore still need the cached
+   > `/tenants/list-dropdown` fallback (`record.tenant?.name → TenantLookup → #id`), exactly like
+   > every other cross-tenant list. Tracked as PL-OPEN-1: adding `tenant:id,name` to that Resource
+   > would remove the client-side join.
 4. No export, no dropdown endpoints on this surface.
 5. `documentation/modules/price-list.md` drifts: it omits the `/v1` prefix, omits the
    `/price-lists` admin pair entirely, and lists ACL keys (`price_lists.create`,

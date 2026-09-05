@@ -1,0 +1,445 @@
+import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { MatDialog } from '@angular/material/dialog';
+import { provideNoopAnimations } from '@angular/platform-browser/animations';
+import { ActivatedRoute, Router, convertToParamMap, provideRouter } from '@angular/router';
+import { Subject, of, throwError } from 'rxjs';
+
+import { ToastService } from '@core/notifications/toast.service';
+import { CommissionAdjustmentType } from '@domain/enums/commission-adjustment-type';
+import { CommissionAdjustment } from '@domain/models/commission.model';
+import { CurrenciesApiService } from '@features/currencies/services/currencies-api.service';
+import { TenantsApiService } from '@features/tenants/services/tenants-api.service';
+import { VendorsApiService } from '@features/vendors/services/vendors-api.service';
+import { ConfirmDialogComponent } from '@shared/components/confirm-dialog/confirm-dialog.component';
+import { provideTranslateStub } from '../../../../../testing/translate.stub';
+import { CommissionsApiService } from '../../services/commissions-api.service';
+import { CommissionAdjustmentFormComponent } from './commission-adjustment-form.component';
+
+describe('CommissionAdjustmentFormComponent', () => {
+  let fixture: ComponentFixture<CommissionAdjustmentFormComponent>;
+  let api: { createAdjustment: ReturnType<typeof vi.fn> };
+  let dialog: { open: ReturnType<typeof vi.fn> };
+  let toast: { success: ReturnType<typeof vi.fn>; error: ReturnType<typeof vi.fn> };
+  let confirmResult: Subject<boolean | undefined>;
+  let router: Router;
+
+  async function configure(query: Record<string, string> = {}) {
+    const queryParamMap = convertToParamMap(query);
+    confirmResult = new Subject<boolean | undefined>();
+    api = { createAdjustment: vi.fn(() => of(createdRow())) };
+    dialog = { open: vi.fn(() => ({ afterClosed: () => confirmResult.asObservable() })) };
+    toast = { success: vi.fn(), error: vi.fn() };
+
+    await TestBed.configureTestingModule({
+      imports: [CommissionAdjustmentFormComponent],
+      providers: [
+        // The success path navigates to the ledger; without a matching route the
+        // real Router rejects with NG04002 outside the assertion's reach.
+        provideRouter([{ path: 'commission-adjustments', children: [] }]),
+        provideNoopAnimations(),
+        provideTranslateStub(),
+        { provide: CommissionsApiService, useValue: api },
+        {
+          provide: TenantsApiService,
+          useValue: { listDropdown: () => of(dropdown([{ id: 4, name: 'Acme Retail' }])) },
+        },
+        {
+          provide: VendorsApiService,
+          useValue: { listDropdown: () => of(dropdown([{ id: 42, name: 'Nile Traders' }])) },
+        },
+        {
+          provide: CurrenciesApiService,
+          useValue: { listDropdown: () => of(dropdown([{ id: 1, name: 'Egyptian Pound' }])) },
+        },
+        { provide: MatDialog, useValue: dialog },
+        { provide: ToastService, useValue: toast },
+        {
+          provide: ActivatedRoute,
+          useValue: { snapshot: { queryParamMap }, queryParamMap: of(queryParamMap) },
+        },
+      ],
+    }).compileComponents();
+  }
+
+  function host(): HTMLElement {
+    return fixture.nativeElement as HTMLElement;
+  }
+
+  function submitButton(): HTMLButtonElement {
+    return host().querySelector('[data-testid="commission-adjustment-submit"]')!;
+  }
+
+  function fillValidForm(overrides: Record<string, unknown> = {}): void {
+    fixture.componentInstance.form.patchValue({
+      tenant_id: 4,
+      vendor_id: 42,
+      currency_id: 1,
+      type: CommissionAdjustmentType.GOODWILL,
+      amount: '-25.00',
+      reason: 'Goodwill credit for late delivery',
+      ...overrides,
+    });
+    fixture.componentInstance.form.markAsDirty();
+    fixture.detectChanges();
+  }
+
+  beforeEach(async () => {
+    await configure();
+    fixture = TestBed.createComponent(CommissionAdjustmentFormComponent);
+    router = TestBed.inject(Router);
+    fixture.detectChanges();
+  });
+
+  /**
+   * Constraint 7: `Rule::in(array_diff(getValues(), systemOnly()))` leaves
+   * 3 correction / 4 goodwill / 5 manual. Refund (1) and return (2) belong to
+   * the clawback pipeline and are rejected server-side.
+   */
+  it('offers only correction, goodwill and manual as adjustment types', () => {
+    expect(fixture.componentInstance.typeOptions().map((option) => option.value)).toEqual([
+      CommissionAdjustmentType.CORRECTION,
+      CommissionAdjustmentType.GOODWILL,
+      CommissionAdjustmentType.MANUAL,
+    ]);
+    expect(fixture.componentInstance.typeOptions()).toHaveLength(3);
+  });
+
+  /** Constraint 14: never `<input type="number">` for a decimal money string. */
+  it('renders the amount as a text money input, never a number input', () => {
+    const moneyInput = host().querySelector('app-money-input input') as HTMLInputElement;
+    expect(moneyInput).not.toBeNull();
+    expect(moneyInput.getAttribute('type')).toBe('text');
+    expect(moneyInput.getAttribute('dir')).toBe('ltr');
+  });
+
+  it('rejects a malformed or zero amount client-side before any request', () => {
+    fillValidForm({ amount: '2.5e1' });
+    expect(fixture.componentInstance.form.controls.amount.hasError('moneyFormat')).toBe(true);
+
+    fillValidForm({ amount: '-0.00' });
+    expect(fixture.componentInstance.form.controls.amount.hasError('moneyZero')).toBe(true);
+
+    fixture.componentInstance.submit();
+    expect(dialog.open).not.toHaveBeenCalled();
+    expect(api.createAdjustment).not.toHaveBeenCalled();
+  });
+
+  /** `reason` is `nullable` in the rules array but the after-validator demands it. */
+  it('marks reason required for every admin-allowed type', () => {
+    fillValidForm({ reason: '' });
+    fixture.componentInstance.submit();
+
+    expect(fixture.componentInstance.form.controls.reason.hasError('required')).toBe(true);
+    expect(dialog.open).not.toHaveBeenCalled();
+  });
+
+  it('surfaces the sign meaning of the typed amount', () => {
+    fillValidForm({ amount: '-25.00' });
+    expect(fixture.componentInstance.amountSign()).toBe('debit');
+    expect(host().querySelector('[data-testid="commission-adjustment-sign"]')?.textContent).toContain(
+      'commissions.adjustments.form.sign.debit',
+    );
+
+    fillValidForm({ amount: '25.00' });
+    expect(fixture.componentInstance.amountSign()).toBe('credit');
+  });
+
+  it('prefills the scope handed over from a commission detail page and stays pristine', async () => {
+    TestBed.resetTestingModule();
+    await configure({
+      tenantId: '4',
+      vendorId: '42',
+      currencyId: '1',
+      orderItemCommissionId: '91',
+    });
+    fixture = TestBed.createComponent(CommissionAdjustmentFormComponent);
+    fixture.detectChanges();
+
+    const value = fixture.componentInstance.form.getRawValue();
+    expect(value.tenant_id).toBe(4);
+    expect(value.vendor_id).toBe(42);
+    expect(value.currency_id).toBe(1);
+    expect(value.order_item_commission_id).toBe(91);
+    expect(fixture.componentInstance.form.pristine).toBe(true);
+    expect(fixture.componentInstance.hasUnsavedChanges()).toBe(false);
+  });
+
+  describe('the mandatory confirmation (Constraint 11)', () => {
+    beforeEach(() => {
+      fillValidForm();
+      fixture.componentInstance.submit();
+      fixture.detectChanges();
+    });
+
+    it('opens a destructive ConfirmDialog naming tenant, vendor, signed amount and type', () => {
+      expect(dialog.open).toHaveBeenCalledTimes(1);
+      expect(api.createAdjustment).not.toHaveBeenCalled();
+
+      const [component, config] = dialog.open.mock.calls[0]!;
+      expect(component).toBe(ConfirmDialogComponent);
+      expect(config.data.title).toBe('commissions.adjustments.confirm.title');
+      expect(config.data.body).toBe('commissions.adjustments.confirm.body');
+      expect(config.data.destructive).toBe(true);
+      expect(config.data.bodyParams.amount).toBe('-25.00');
+      expect(config.data.bodyParams.type).toBe('commissions.adjustmentType.goodwill');
+      expect(config.data.bodyParams.tenant).toBeTruthy();
+      expect(config.data.bodyParams.vendor).toBeTruthy();
+    });
+
+    /** Two clicks must never become two ledger entries. */
+    it('blocks a second submit while the dialog is open', () => {
+      expect(fixture.componentInstance.confirming()).toBe(true);
+      expect(fixture.componentInstance.submitDisabled()).toBe(true);
+      expect(submitButton().disabled).toBe(true);
+
+      fixture.componentInstance.submit();
+      fixture.componentInstance.submit();
+
+      expect(dialog.open).toHaveBeenCalledTimes(1);
+      expect(api.createAdjustment).not.toHaveBeenCalled();
+    });
+
+    it('sends nothing when the operator cancels, and re-enables the button', () => {
+      confirmResult.next(false);
+      confirmResult.complete();
+      fixture.detectChanges();
+
+      expect(api.createAdjustment).not.toHaveBeenCalled();
+      expect(fixture.componentInstance.confirming()).toBe(false);
+      expect(submitButton().disabled).toBe(false);
+    });
+
+    it('sends exactly once when the operator confirms', () => {
+      confirmResult.next(true);
+      confirmResult.complete();
+      fixture.detectChanges();
+
+      expect(api.createAdjustment).toHaveBeenCalledTimes(1);
+    });
+  });
+
+  describe('the in-flight request', () => {
+    let pending: Subject<CommissionAdjustment | undefined>;
+
+    beforeEach(() => {
+      pending = new Subject<CommissionAdjustment | undefined>();
+      api.createAdjustment.mockReturnValue(pending.asObservable());
+
+      fillValidForm();
+      fixture.componentInstance.submit();
+      confirmResult.next(true);
+      confirmResult.complete();
+      fixture.detectChanges();
+    });
+
+    /** The button must stay disabled for the **whole** round trip. */
+    it('keeps the submit button disabled until the response arrives', () => {
+      expect(fixture.componentInstance.busy()).toBe(true);
+      expect(submitButton().disabled).toBe(true);
+
+      // A repeat click mid-flight must not reach the network a second time.
+      fixture.componentInstance.submit();
+      expect(api.createAdjustment).toHaveBeenCalledTimes(1);
+
+      pending.next(createdRow());
+      pending.complete();
+      fixture.detectChanges();
+
+      expect(fixture.componentInstance.busy()).toBe(false);
+    });
+
+    it('suppresses the unsaved-changes guard while submitting', () => {
+      expect(fixture.componentInstance.form.dirty).toBe(true);
+      expect(fixture.componentInstance.hasUnsavedChanges()).toBe(false);
+    });
+  });
+
+  describe('on success', () => {
+    beforeEach(() => {
+      vi.spyOn(router, 'navigate').mockResolvedValue(true);
+      fillValidForm();
+      fixture.componentInstance.submit();
+      confirmResult.next(true);
+      confirmResult.complete();
+      fixture.detectChanges();
+    });
+
+    /**
+     * Constraint 14: `amount` goes out as the string the operator typed. The
+     * server re-scales it with bcmath, so `"-25"` comes back as `"-25.00"`.
+     */
+    it('serialises amount as a string and omits the fields the server derives', () => {
+      const payload = api.createAdjustment.mock.calls[0]![0] as Record<string, unknown>;
+      expect(typeof payload['amount']).toBe('string');
+      expect(payload['amount']).toBe('-25.00');
+      expect(payload['tenant_id']).toBe(4);
+      expect(payload['type']).toBe(CommissionAdjustmentType.GOODWILL);
+      expect('refund_id' in payload).toBe(false);
+      expect('actor_id' in payload).toBe(false);
+      expect('actor_type' in payload).toBe(false);
+      // Optional links are omitted rather than sent as an explicit null.
+      expect('order_id' in payload).toBe(false);
+    });
+
+    /**
+     * The success path navigates away so the form is never left resubmittable,
+     * and it reads the 201 body rather than echoing the form (Constraint 13).
+     */
+    it('toasts, clears the dirty flag and navigates to the ledger with the created id', () => {
+      expect(toast.success).toHaveBeenCalledWith('commissions.adjustments.form.created');
+      expect(fixture.componentInstance.form.pristine).toBe(true);
+      expect(router.navigate).toHaveBeenCalledWith(['/commission-adjustments'], {
+        queryParams: { highlight: 33 },
+      });
+    });
+  });
+
+  describe('error handling', () => {
+    beforeEach(() => {
+      fillValidForm();
+    });
+
+    function submitAndFail(error: unknown): void {
+      api.createAdjustment.mockReturnValue(throwError(() => error));
+      fixture.componentInstance.submit();
+      confirmResult.next(true);
+      confirmResult.complete();
+      fixture.detectChanges();
+    }
+
+    /**
+     * `CommissionConfigurationException::render()` puts the domain message under
+     * the literal key `commission`, which is **not** a form field. A naive
+     * `setErrors` loop drops it; it must reach the form-level summary.
+     */
+    it('routes the domain 422 under errors.commission into the form-level summary', () => {
+      submitAndFail({
+        statusCode: 422,
+        message: 'Vendor is not approved on this tenant.',
+        errors: { commission: ['Vendor is not approved on this tenant.'] },
+      });
+
+      expect(fixture.componentInstance.formError()).toBe('Vendor is not approved on this tenant.');
+      const summary = host().querySelector('[data-testid="commission-adjustment-form-error"]');
+      expect(summary).not.toBeNull();
+      expect(summary?.textContent).toContain('Vendor is not approved on this tenant.');
+      // It must not have been silently attached to an unrelated control either.
+      expect(fixture.componentInstance.form.controls.amount.getError('api')).toBeFalsy();
+    });
+
+    it('maps field 422s onto their controls', () => {
+      submitAndFail({
+        statusCode: 422,
+        message: 'Validation Error',
+        errors: {
+          amount: ['The amount format is invalid.'],
+          currency_id: ['The currency id must be at least 1.'],
+        },
+      });
+
+      expect(fixture.componentInstance.form.controls.amount.getError('api')).toBe(
+        'The amount format is invalid.',
+      );
+      expect(fixture.componentInstance.form.controls.currency_id.getError('api')).toBe(
+        'The currency id must be at least 1.',
+      );
+      expect(fixture.componentInstance.controlError('amount')).toBe(
+        'The amount format is invalid.',
+      );
+    });
+
+    /**
+     * Constraint 7: the after-validator attaches
+     * `commission::app.adjustments.not-found` → "Commission adjustment not
+     * found." to the `reason` key. That message is simply wrong and is replaced.
+     */
+    it('overrides the bogus server message on the reason field', () => {
+      submitAndFail({
+        statusCode: 422,
+        message: 'Validation Error',
+        errors: { reason: ['Commission adjustment not found.'] },
+      });
+
+      expect(fixture.componentInstance.controlError('reason')).toBe(
+        'commissions.adjustments.form.validation.reasonRequired',
+      );
+      expect(host().textContent).not.toContain('Commission adjustment not found.');
+    });
+
+    /**
+     * Constraint 12: a non-existent `currency_id` passes validation and every
+     * domain check, then violates the FK at insert → an unmapped 500.
+     */
+    it('renders dedicated copy for the FK-violation 500', () => {
+      submitAndFail({ statusCode: 500, message: 'Server Error' });
+
+      expect(fixture.componentInstance.formError()).toBe(
+        'commissions.adjustments.form.error.server',
+      );
+      expect(fixture.componentInstance.busy()).toBe(false);
+      expect(submitButton().disabled).toBe(false);
+    });
+
+    /** A failed write leaves the form resubmittable — and still dirty. */
+    it('re-enables the form after a failure so the operator can correct and retry', () => {
+      submitAndFail({ statusCode: 422, message: 'Validation Error', errors: { amount: ['bad'] } });
+
+      expect(fixture.componentInstance.submitDisabled()).toBe(false);
+      expect(fixture.componentInstance.hasUnsavedChanges()).toBe(true);
+    });
+  });
+
+  it('validates metadata as a plain JSON object before submit', () => {
+    fillValidForm({ metadata: '[1, 2]' });
+    expect(fixture.componentInstance.form.controls.metadata.hasError('metadataJson')).toBe(true);
+    fixture.componentInstance.form.controls.metadata.markAsTouched();
+    expect(fixture.componentInstance.metadataError()).toBe(
+      'commissions.adjustments.form.validation.metadata',
+    );
+
+    fillValidForm({ metadata: '{"ticket":"SUP-991"}' });
+    expect(fixture.componentInstance.form.controls.metadata.valid).toBe(true);
+  });
+
+  it('leaves the form without confirming when cancel is pressed', () => {
+    vi.spyOn(router, 'navigate').mockResolvedValue(true);
+    fixture.componentInstance.cancel();
+
+    expect(dialog.open).not.toHaveBeenCalled();
+    expect(api.createAdjustment).not.toHaveBeenCalled();
+    expect(router.navigate).toHaveBeenCalledWith(['/commission-adjustments']);
+  });
+});
+
+function dropdown(options: readonly { id: number; name: string }[]) {
+  return {
+    items: options,
+    pagination: { total: options.length, per_page: 100, current_page: 1, last_page: 1 },
+  };
+}
+
+/**
+ * The 201 body. Constraint 13: because `order_item_commission_id` was supplied,
+ * the action overwrote `order_id`/`order_item_id` with the commission's own —
+ * which is why the created row is read rather than the form echoed.
+ */
+function createdRow(): CommissionAdjustment {
+  return {
+    id: 33,
+    tenant_id: 4,
+    vendor_id: 42,
+    order_id: 1201,
+    order_item_id: 5570,
+    refund_id: null,
+    order_item_commission_id: 91,
+    currency_id: 1,
+    amount: '-25.00',
+    type: CommissionAdjustmentType.GOODWILL,
+    type_label: 'Goodwill',
+    reason: 'Goodwill credit for late delivery',
+    actor_id: 3,
+    actor_type: 'Modules\\Admin\\App\\Models\\Admin',
+    metadata: null,
+    created_at: '2026-08-02T09:12:00.000000Z',
+  };
+}

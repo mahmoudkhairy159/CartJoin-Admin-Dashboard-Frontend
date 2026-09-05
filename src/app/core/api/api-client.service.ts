@@ -114,20 +114,31 @@ export class ApiClient {
       return undefined;
     }
 
-    if (isRecord(data) && isPagination(data['pagination'])) {
-      const dataItems = data['data'];
-      const itemItems = data['items'];
-      const items = Array.isArray(dataItems)
-        ? dataItems
-        : Array.isArray(itemItems)
-          ? itemItems
+    if (isRecord(data)) {
+      // Three envelopes in the wild: `pagination` (C1, 197 collections),
+      // `items` + partial `pagination` (loyalty risk alerts, notifications),
+      // and `meta` (commissions, commission adjustments, settlements, payouts).
+      const block = isPagination(data['pagination'])
+        ? data['pagination']
+        : isPagination(data['meta'])
+          ? data['meta']
           : undefined;
 
-      if (items !== undefined) {
-        return {
-          items,
-          pagination: normalizePagination(data['pagination']),
-        } satisfies Paginated<unknown> as T;
+      if (block) {
+        const dataItems = data['data'];
+        const itemItems = data['items'];
+        const items = Array.isArray(dataItems)
+          ? dataItems
+          : Array.isArray(itemItems)
+            ? itemItems
+            : undefined;
+
+        if (items !== undefined) {
+          return {
+            items,
+            pagination: normalizePagination(block, items.length),
+          } satisfies Paginated<unknown> as T;
+        }
       }
     }
 
@@ -149,24 +160,37 @@ function isRecord(value: unknown): value is Record<string, unknown> {
 
 /**
  * Some endpoints (e.g. inventory balances) emit `total_pages` instead of
- * `last_page` and omit `from`/`to` entirely — accept both shapes.
+ * `last_page` and omit `from`/`to` entirely; loyalty risk alerts and the wallet
+ * reconciliation queue additionally omit `per_page`. Accept every shape —
+ * `total`, `current_page` and a last-page figure are the irreducible core.
  */
 function isPagination(value: unknown): value is Record<string, unknown> {
   return (
     isRecord(value) &&
     typeof value['total'] === 'number' &&
-    typeof value['per_page'] === 'number' &&
     typeof value['current_page'] === 'number' &&
+    (typeof value['per_page'] === 'number' ||
+      value['per_page'] === null ||
+      value['per_page'] === undefined) &&
     (typeof value['last_page'] === 'number' || typeof value['total_pages'] === 'number') &&
     (typeof value['from'] === 'number' || value['from'] === null || value['from'] === undefined) &&
     (typeof value['to'] === 'number' || value['to'] === null || value['to'] === undefined)
   );
 }
 
-function normalizePagination(value: Record<string, unknown>): Paginated<unknown>['pagination'] {
+/**
+ * `fallbackPerPage` covers the blocks that omit `per_page`; it is the number of
+ * rows actually returned, which is right on every page but the last. Services
+ * whose endpoint omits the field should overwrite it with the size they asked
+ * for — see `withRequestedPageSize()`.
+ */
+function normalizePagination(
+  value: Record<string, unknown>,
+  fallbackPerPage: number,
+): Paginated<unknown>['pagination'] {
   return {
     total: value['total'] as number,
-    per_page: value['per_page'] as number,
+    per_page: (value['per_page'] as number | null | undefined) ?? fallbackPerPage,
     current_page: value['current_page'] as number,
     last_page: (value['last_page'] as number | undefined) ?? (value['total_pages'] as number),
     from: (value['from'] as number | null | undefined) ?? null,

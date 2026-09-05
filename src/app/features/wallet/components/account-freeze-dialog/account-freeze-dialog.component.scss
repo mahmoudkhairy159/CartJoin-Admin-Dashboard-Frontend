@@ -1,0 +1,42 @@
+// Composed from the Tagus create-dialog treatment already ported in
+// `styles/_forms.scss` (`.create-dialog-box`, `.app-dialog__error`,
+// `.tagus-form-group`). Nothing new is invented here — only the two helper
+// paragraphs this form needs.
+
+.wallet-lifecycle-dialog__help {
+  margin-block-start: 6px;
+  color: var(--paragraphColor);
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+.wallet-lifecycle-dialog__field-error {
+  margin-block-start: 6px;
+  color: var(--dangerColor, #ee368c);
+  font-size: 12px;
+}
+
+// The 409 hint sits between the server message and the fields, so it reads as
+// guidance rather than a second failure. Warning tone, not danger.
+.wallet-lifecycle-dialog__hint {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 10px 12px;
+  border-radius: 8px;
+  font-size: 13px;
+  line-height: 1.6;
+  color: var(--headingColor);
+  background: rgba(238, 155, 54, 0.1);
+
+  i {
+    margin-block-start: 2px;
+    flex: 0 0 auto;
+  }
+}
+
+:host-context(body.dark-theme) {
+  .wallet-lifecycle-dialog__hint {
+    background: rgba(238, 155, 54, 0.16);
+  }
+}

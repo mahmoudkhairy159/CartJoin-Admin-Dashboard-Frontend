@@ -1,0 +1,132 @@
+import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { TranslatePipe } from '@ngx-translate/core';
+import { Subject, catchError, of, startWith, switchMap, tap } from 'rxjs';
+
+import { HasPermissionDirective } from '@core/authorization/has-permission.directive';
+import { ApiError } from '@core/models/api-error.model';
+import { GiftCardLiabilityRow } from '@domain/models/gift-card.model';
+import { ActionButtonComponent } from '@shared/components/action-button/action-button.component';
+import { EmptyStateComponent } from '@shared/components/empty-state/empty-state.component';
+import { EntityCardComponent } from '@shared/components/entity-card/entity-card.component';
+import { EntityLinkComponent } from '@shared/components/entity-link/entity-link.component';
+import { ErrorStateComponent } from '@shared/components/error-state/error-state.component';
+import { LoadingBlockComponent } from '@shared/components/loading-block/loading-block.component';
+import { StatCardComponent } from '@shared/components/stat-card/stat-card.component';
+import { CurrencyLookup } from '@shared/utils/currency-lookup';
+import { TenantLookup } from '@shared/utils/tenant-lookup';
+import { GIFT_CARD_PERMISSIONS } from '../../gift-cards.permissions';
+import { GiftCardsApiService } from '../../services/gift-cards-api.service';
+
+/**
+ * `GET /gift-card-overview` — outstanding gift-card liability, grouped by
+ * `(tenant_id, currency_id)`.
+ *
+ * Structural consequences of the contract (see `gift-cards.md`):
+ *
+ * - The controller method takes **no request object**, so there is no filter,
+ *   no sort, no pagination and no export. No `ListPageController`, no
+ *   `app-data-table` pager, no `app-filter-bar`, no export button.
+ * - The response `data` is a **bare array**; the whole report arrives at once
+ *   and is rendered at once.
+ * - `liability` is `SUM(current_balance)` over a `DECIMAL(10,2)` column — a
+ *   money string rendered verbatim. It is never summed across rows: rows are
+ *   grouped per currency, so a cross-currency total would be nonsense.
+ * - `tenant_id` and `currency_id` are bare ids, resolved through the cached
+ *   session lookups and linked to their detail routes.
+ */
+@Component({
+  selector: 'app-gift-card-overview',
+  standalone: true,
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  imports: [
+    TranslatePipe,
+    ActionButtonComponent,
+    EmptyStateComponent,
+    EntityCardComponent,
+    EntityLinkComponent,
+    ErrorStateComponent,
+    HasPermissionDirective,
+    LoadingBlockComponent,
+    StatCardComponent,
+  ],
+  templateUrl: './gift-card-overview.component.html',
+  styleUrl: './gift-card-overview.component.scss',
+})
+export class GiftCardOverviewComponent {
+  private readonly api = inject(GiftCardsApiService);
+  readonly tenantLookup = inject(TenantLookup);
+  readonly currencyLookup = inject(CurrencyLookup);
+
+  private readonly loadRequest = new Subject<void>();
+
+  readonly permissions = GIFT_CARD_PERMISSIONS;
+
+  readonly status = signal<'loading' | 'ready' | 'error'>('loading');
+  readonly errorMessage = signal('errors.generic');
+  readonly rows = signal<readonly GiftCardLiabilityRow[]>([]);
+
+  /** Distinct tenants represented in the report — a count, not money. */
+  readonly tenantCount = computed(() => new Set(this.rows().map((row) => row.tenant_id)).size);
+
+  /** Distinct currencies represented — the reason liability is never totalled. */
+  readonly currencyCount = computed(() => new Set(this.rows().map((row) => row.currency_id)).size);
+
+  /**
+   * Total outstanding **cards**. `cards` is `COUNT(*)`, an integer, so summing
+   * it is legitimate — unlike `liability`, which is money and stays a string.
+   * `Number(...)` is applied defensively because a raw `selectRaw` count can
+   * arrive as a numeric string from some drivers; it is never applied to money.
+   */
+  readonly cardCount = computed(() =>
+    this.rows().reduce((total, row) => total + (Number(row.cards) || 0), 0),
+  );
+
+  constructor() {
+    this.loadRequest
+      .pipe(
+        startWith(undefined),
+        switchMap(() => this.fetch()),
+        takeUntilDestroyed(),
+      )
+      .subscribe();
+  }
+
+  retry(): void {
+    this.loadRequest.next();
+  }
+
+  tenantName(row: GiftCardLiabilityRow): string {
+    return this.tenantLookup.nameFor(row.tenant_id) ?? `#${row.tenant_id}`;
+  }
+
+  currencyName(row: GiftCardLiabilityRow): string {
+    return this.currencyLookup.nameFor(row.currency_id) ?? `#${row.currency_id}`;
+  }
+
+  /** Stable key: the response is grouped by exactly this pair. */
+  rowKey(row: GiftCardLiabilityRow): string {
+    return `${row.tenant_id}|${row.currency_id}`;
+  }
+
+  private fetch() {
+    this.status.set('loading');
+
+    return this.api.overview().pipe(
+      tap((rows) => {
+        this.rows.set(rows ?? []);
+        this.status.set('ready');
+      }),
+      catchError((error: ApiError) => {
+        // A 403 is toasted centrally by the error interceptor (and the route is
+        // already gated by `permissionGuard`, which sends an unpermitted admin
+        // to `/forbidden`). Either way a failed report is never a session error
+        // and never signs the admin out. There is no 404 and no 422 here.
+        this.errorMessage.set(error.message || 'errors.generic');
+        this.rows.set([]);
+        this.status.set('error');
+        return of(undefined);
+      }),
+    );
+  }
+}

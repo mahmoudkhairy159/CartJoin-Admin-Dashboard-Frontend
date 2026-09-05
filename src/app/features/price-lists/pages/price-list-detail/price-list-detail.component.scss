@@ -1,0 +1,30 @@
+.price-list-detail__content {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.price-list-detail__facts {
+  display: grid;
+  gap: 14px 24px;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+}
+
+.price-list-detail__name {
+  font-weight: 600;
+}
+
+/*
+ * `price` is the raw model attribute, never a parsed number — it is presented
+ * as a monospaced figure so a column of them still scans against a shared
+ * edge without implying the frontend normalized it.
+ */
+.price-list-detail__price {
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+}
+
+.entity-detail__fact dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}

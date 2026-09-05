@@ -1,0 +1,114 @@
+.commission-reports__toolbar {
+  flex: 1 1 auto;
+  flex-wrap: wrap;
+  gap: 10px;
+  justify-content: flex-end;
+  min-width: 0;
+}
+
+.commission-reports__tenant {
+  flex: 1 1 220px;
+  min-width: 0;
+}
+
+.commission-reports__date {
+  flex: 0 1 180px;
+  min-width: 0;
+}
+
+.commission-reports__caveat,
+.commission-reports__range-warning {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  margin-block-end: 20px;
+  padding: 12px 15px;
+  border-radius: 8px;
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+.commission-reports__caveat {
+  border-inline-start: 3px solid var(--orangeColor, var(--dangerColor));
+  background-color: color-mix(in srgb, var(--orangeColor, var(--dangerColor)) 8%, transparent);
+  color: var(--paragraphColor);
+}
+
+.commission-reports__range-warning {
+  border-inline-start: 3px solid var(--dangerColor);
+  background-color: color-mix(in srgb, var(--dangerColor) 8%, transparent);
+  color: var(--paragraphColor);
+  flex-wrap: wrap;
+}
+
+.commission-reports__clear-range {
+  padding: 0;
+  border: none;
+  background: transparent;
+  color: var(--dangerColor);
+  font-weight: 600;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.commission-reports__scope {
+  margin-block-end: 15px;
+  color: var(--headingColor);
+  font-weight: 600;
+}
+
+.commission-reports__kpis {
+  margin-block-end: 5px;
+}
+
+.commission-reports__tables {
+  display: grid;
+  gap: 25px;
+  grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+}
+
+.commission-reports__table-wrap {
+  overflow-x: auto;
+}
+
+.commission-reports__table {
+  width: 100%;
+  border-collapse: collapse;
+
+  th,
+  td {
+    padding: 12px 15px;
+    text-align: start;
+    border-block-end: 1px solid var(--borderColor, rgba(0, 0, 0, 0.08));
+    white-space: nowrap;
+  }
+
+  th {
+    color: var(--headingColor);
+    font-weight: 600;
+  }
+
+  td {
+    color: var(--paragraphColor);
+  }
+}
+
+.commission-reports__cell--end {
+  text-align: end;
+}
+
+.commission-reports__uncategorised {
+  color: var(--paragraphColor);
+  font-style: italic;
+}
+
+@media (max-width: 767px) {
+  .commission-reports__toolbar {
+    justify-content: stretch;
+  }
+
+  .commission-reports__tenant,
+  .commission-reports__date {
+    flex-basis: 100%;
+  }
+}

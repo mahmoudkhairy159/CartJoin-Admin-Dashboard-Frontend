@@ -21,6 +21,16 @@ import {
   STATE_PERMISSIONS,
 } from '@features/geo/geo.permissions';
 import { INVOICE_PERMISSIONS } from '@features/invoices/invoices.permissions';
+import { COMMISSION_PERMISSIONS } from '@features/commissions/commissions.permissions';
+import {
+  PAYOUT_PERMISSIONS,
+  SETTLEMENT_PERMISSIONS,
+} from '@features/settlements/settlements.permissions';
+import { WALLET_PERMISSIONS } from '@features/wallet/wallet.permissions';
+import { GIFT_CARD_PERMISSIONS } from '@features/gift-cards/gift-cards.permissions';
+import { LOYALTY_PERMISSIONS } from '@features/loyalty/loyalty.permissions';
+import { PRICE_LIST_PERMISSIONS } from '@features/price-lists/price-lists.permissions';
+import { USER_GROUP_PERMISSIONS } from '@features/user-groups/user-groups.permissions';
 import { ORDER_PERMISSIONS } from '@features/orders/orders.permissions';
 import { PAYMENT_PERMISSIONS } from '@features/payments/payments.permissions';
 import { REFUND_PERMISSIONS } from '@features/refunds/refunds.permissions';
@@ -232,6 +242,110 @@ export const NAV_ITEMS: readonly NavItem[] = [
       },
      
      
+    ],
+  },
+  {
+    // Finance (plan §3.4). Every entry is a leaf gated on the key the server
+    // actually enforces for that endpoint — several of these resources grant
+    // read, reconcile and act as *independent* keys, so an operator can hold
+    // one screen of a feature and not its siblings. Ordered by the plan's own
+    // listing: commissions → settlements/payouts → wallet → gift cards →
+    // loyalty → pricing configuration.
+    label: 'nav.finance',
+    icon: 'ri-money-dollar-circle-line',
+    section: MAIN_SECTION,
+    children: [
+      {
+        label: 'nav.commissions',
+        icon: 'ri-percent-line',
+        route: '/commissions',
+        permission: COMMISSION_PERMISSIONS.show,
+      },
+      {
+        label: 'nav.commissionAdjustments',
+        icon: 'ri-edit-2-line',
+        route: '/commission-adjustments',
+        permission: COMMISSION_PERMISSIONS.show,
+      },
+      {
+        // `commission.report` is granted separately from `commission.show`.
+        label: 'nav.commissionReports',
+        icon: 'ri-bar-chart-box-line',
+        route: '/commissions/reports',
+        permission: COMMISSION_PERMISSIONS.report,
+      },
+      {
+        label: 'nav.settlements',
+        icon: 'ri-exchange-dollar-line',
+        route: '/settlements',
+        permission: SETTLEMENT_PERMISSIONS.showAll,
+      },
+      {
+        label: 'nav.payouts',
+        icon: 'ri-bank-line',
+        route: '/payouts',
+        permission: PAYOUT_PERMISSIONS.reconcile,
+      },
+      {
+        label: 'nav.walletOverview',
+        icon: 'ri-wallet-3-line',
+        route: '/wallet/overview',
+        permission: WALLET_PERMISSIONS.overview,
+      },
+      {
+        label: 'nav.walletReconciliation',
+        icon: 'ri-scales-3-line',
+        route: '/wallet/reconciliation-cases',
+        permission: WALLET_PERMISSIONS.reconciliation,
+      },
+      {
+        label: 'nav.giftCardOverview',
+        icon: 'ri-gift-line',
+        route: '/gift-cards/overview',
+        permission: GIFT_CARD_PERMISSIONS.show,
+      },
+      {
+        label: 'nav.giftCardReconciliation',
+        icon: 'ri-gift-2-line',
+        route: '/gift-cards/reconciliation',
+        permission: GIFT_CARD_PERMISSIONS.reconcile,
+      },
+      {
+        label: 'nav.giftCardSecurity',
+        icon: 'ri-shield-keyhole-line',
+        route: '/gift-cards/security-alerts',
+        permission: GIFT_CARD_PERMISSIONS.securityMonitor,
+      },
+      {
+        label: 'nav.loyaltyOverview',
+        icon: 'ri-medal-line',
+        route: '/loyalty/overview',
+        permission: LOYALTY_PERMISSIONS.overview,
+      },
+      {
+        label: 'nav.loyaltyReconciliation',
+        icon: 'ri-refresh-line',
+        route: '/loyalty/reconciliation',
+        permission: LOYALTY_PERMISSIONS.reconcile,
+      },
+      {
+        label: 'nav.loyaltyRiskAlerts',
+        icon: 'ri-alarm-warning-line',
+        route: '/loyalty/risk-alerts',
+        permission: LOYALTY_PERMISSIONS.riskMonitor,
+      },
+      {
+        label: 'nav.priceLists',
+        icon: 'ri-price-tag-3-line',
+        route: '/price-lists',
+        permission: PRICE_LIST_PERMISSIONS.show,
+      },
+      {
+        label: 'nav.userGroups',
+        icon: 'ri-group-2-line',
+        route: '/user-groups',
+        permission: USER_GROUP_PERMISSIONS.show,
+      },
     ],
   },
   {

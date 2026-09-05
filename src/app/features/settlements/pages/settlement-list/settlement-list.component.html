@@ -1,0 +1,138 @@
+<app-entity-card
+  [title]="'settlements.list.title' | translate"
+  [count]="page()?.pagination.total ?? null"
+>
+  <div entityCardActions class="d-flex align-items-center settlement-list__toolbar">
+    <app-filter-bar
+      class="settlement-list__filters"
+      [searchLabel]="'nav.searchPlaceholder' | translate"
+      [searchHint]="'settlements.filters.searchHint' | translate"
+      [clearLabel]="'filters.clearAll' | translate"
+      [filters]="filterDefinitions()"
+      [initialQuery]="filterQuery()"
+      (queryChange)="applyFilters($event)"
+    />
+
+    @if (isAllTenants()) {
+      <span
+        class="settlement-list__all-tenants badge text-bg-light"
+        data-testid="settlements-all-tenants"
+      >
+        <i class="ri-global-line" aria-hidden="true"></i>
+        {{ 'settlements.list.allTenants' | translate }}
+      </span>
+    }
+  </div>
+
+  @if (status() === 'loading' && !page()) {
+    <app-loading-block [label]="'settlements.list.loading' | translate" />
+  } @else if (status() === 'error' && !page()) {
+    <app-error-state
+      [title]="'settlements.list.error.title' | translate"
+      [message]="errorMessage() | translate"
+      [retryLabel]="'actions.retry' | translate"
+      (retry)="retry()"
+    />
+  } @else if (page(); as settlementPage) {
+    <div
+      class="settlement-list__body"
+      [class.is-refreshing]="status() === 'loading'"
+      [attr.aria-busy]="status() === 'loading' ? 'true' : null"
+    >
+      @if (settlementPage.items.length > 0) {
+        <app-data-table
+          [columns]="columns()"
+          [data]="settlementPage"
+          [compact]="true"
+          [tableLabel]="'settlements.list.title' | translate"
+          [pageSizeOptions]="pageSizeOptions"
+          (pageChange)="applyPage($event)"
+        >
+          <ng-template appDataTableCell="settlement_number" let-row>
+            <bdi dir="ltr" class="settlement-list__number">{{ settlementNumber(row) }}</bdi>
+          </ng-template>
+
+          <ng-template appDataTableCell="tenant_name" let-row>
+            <bdi dir="auto">{{ tenantName(row) }}</bdi>
+          </ng-template>
+
+          <!--
+            The resource carries `vendor_id` only, and there is no shared vendor
+            name lookup, so the id is the label. The column's `reference` still
+            links it to the vendor detail page.
+          -->
+          <ng-template appDataTableCell="vendor" let-row>
+            <bdi dir="ltr">#{{ row.vendor_id }}</bdi>
+          </ng-template>
+
+          <!--
+            DECIMAL(10,2) strings, rendered exactly as sent. Never parsed, never
+            passed through a number pipe that would round or regroup them.
+          -->
+          <ng-template appDataTableCell="gross_amount" let-row>
+            <bdi dir="ltr" class="settlement-list__amount">{{ row.gross_amount }}</bdi>
+          </ng-template>
+
+          <ng-template appDataTableCell="commission_amount" let-row>
+            <bdi dir="ltr">{{ row.commission_amount }}</bdi>
+          </ng-template>
+
+          <ng-template appDataTableCell="net_amount" let-row>
+            <bdi dir="ltr" class="settlement-list__amount">{{ row.net_amount }}</bdi>
+          </ng-template>
+
+          <ng-template appDataTableCell="currency" let-row>
+            <bdi dir="auto">{{ currencyName(row) }}</bdi>
+          </ng-template>
+
+          <ng-template appDataTableCell="status" let-row>
+            @if (statusIsKnown(row.status)) {
+              <app-status-chip
+                [value]="row.status"
+                [labelMap]="statusLabels()"
+                [variant]="statusVariant(row.status)"
+              />
+            } @else {
+              <bdi dir="auto">{{ statusText(row) }}</bdi>
+            }
+          </ng-template>
+
+          <ng-template appDataTableCell="actions" let-row>
+            <span class="settlement-list__actions d-inline-flex align-items-center">
+              <!--
+                A button, not a link: there is no `GET /settlements/{id}` and
+                therefore no detail route. The panel renders this loaded row.
+              -->
+              <button
+                type="button"
+                class="dot-btn"
+                data-testid="settlement-details"
+                [matTooltip]="'settlements.actions.viewDetails' | translate"
+                [attr.aria-label]="
+                  'settlements.list.viewSettlement' | translate: { number: settlementNumber(row) }
+                "
+                (click)="openDetails(row)"
+              >
+                <i class="ri-eye-line" aria-hidden="true"></i>
+              </button>
+            </span>
+          </ng-template>
+        </app-data-table>
+      } @else if (isFiltered()) {
+        <app-empty-state
+          icon="ri-filter-off-line"
+          [title]="'settlements.list.filteredEmpty.title' | translate"
+          [description]="'settlements.list.filteredEmpty.description' | translate"
+          [actionLabel]="'settlements.list.filteredEmpty.action' | translate"
+          (action)="clearFilters()"
+        />
+      } @else {
+        <app-empty-state
+          icon="ri-scales-3-line"
+          [title]="'settlements.list.empty.title' | translate"
+          [description]="'settlements.list.empty.description' | translate"
+        />
+      }
+    </div>
+  }
+</app-entity-card>

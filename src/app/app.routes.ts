@@ -20,6 +20,16 @@ import { FEATURE_FLAG_PERMISSIONS } from '@features/feature-flags/feature-flags.
 import { FAQ_CATEGORY_PERMISSIONS } from '@features/faqs/faq-categories.permissions';
 import { FAQ_PERMISSIONS } from '@features/faqs/faqs.permissions';
 import { GEO_SHOW_PERMISSIONS } from '@features/geo/geo.permissions';
+import { GIFT_CARD_SHOW_PERMISSIONS } from '@features/gift-cards/gift-cards.permissions';
+import { COMMISSION_PERMISSIONS } from '@features/commissions/commissions.permissions';
+import {
+  PAYOUT_PERMISSIONS,
+  SETTLEMENT_PERMISSIONS,
+} from '@features/settlements/settlements.permissions';
+import { WALLET_PERMISSIONS } from '@features/wallet/wallet.permissions';
+import { LOYALTY_PERMISSIONS } from '@features/loyalty/loyalty.permissions';
+import { PRICE_LIST_PERMISSIONS } from '@features/price-lists/price-lists.permissions';
+import { USER_GROUP_PERMISSIONS } from '@features/user-groups/user-groups.permissions';
 import { INVENTORY_PERMISSIONS } from '@features/inventory/inventory.permissions';
 import { INVOICE_PERMISSIONS } from '@features/invoices/invoices.permissions';
 import { ORDER_PERMISSIONS } from '@features/orders/orders.permissions';
@@ -261,6 +271,132 @@ export const routes: Routes = [
           permission: PAYMENT_PERMISSIONS.show,
           title: 'payments.title',
           breadcrumb: 'payments.title',
+        },
+      },
+      {
+        path: 'commissions',
+        canMatch: [permissionGuard],
+        loadChildren: () =>
+          import('@features/commissions/commissions.routes').then(
+            (module) => module.commissionRoutes,
+          ),
+        data: {
+          // `commission.report` guards the reports child on its own; holding
+          // either key is enough to enter the ledger area.
+          permission: [COMMISSION_PERMISSIONS.show, COMMISSION_PERMISSIONS.report],
+          title: 'commissions.title',
+          breadcrumb: 'commissions.title',
+        },
+      },
+      {
+        // Sibling of `commissions`, not a child: adjustments are a separate
+        // backend resource (`/commission-adjustments`) and `:id` on the ledger
+        // would otherwise swallow the path.
+        path: 'commission-adjustments',
+        canMatch: [permissionGuard],
+        loadChildren: () =>
+          import('@features/commissions/commissions.routes').then(
+            (module) => module.commissionAdjustmentRoutes,
+          ),
+        data: {
+          permission: COMMISSION_PERMISSIONS.show,
+          title: 'commissions.adjustments.title',
+          breadcrumb: 'commissions.adjustments.title',
+        },
+      },
+      {
+        path: 'settlements',
+        canMatch: [permissionGuard],
+        loadChildren: () =>
+          import('@features/settlements/settlements.routes').then(
+            (module) => module.settlementsRoutes,
+          ),
+        data: {
+          permission: SETTLEMENT_PERMISSIONS.showAll,
+          title: 'settlements.title',
+          breadcrumb: 'settlements.title',
+        },
+      },
+      {
+        // The payout list is gated on `payouts.reconcile` — `payouts.show-all`
+        // is registered in the ACL but no admin route enforces it.
+        path: 'payouts',
+        canMatch: [permissionGuard],
+        loadChildren: () =>
+          import('@features/settlements/settlements.routes').then((module) => module.payoutsRoutes),
+        data: {
+          permission: PAYOUT_PERMISSIONS.reconcile,
+          // Payouts own a top-level `payouts.*` copy namespace; they share a
+          // feature folder with settlements, not a translation prefix.
+          title: 'payouts.title',
+          breadcrumb: 'payouts.title',
+        },
+      },
+      {
+        path: 'wallet',
+        canMatch: [permissionGuard],
+        loadChildren: () =>
+          import('@features/wallet/wallet.routes').then((module) => module.walletRoutes),
+        data: {
+          permission: [WALLET_PERMISSIONS.overview, WALLET_PERMISSIONS.reconciliation],
+          title: 'wallet.title',
+          breadcrumb: 'wallet.title',
+        },
+      },
+      {
+        // Three independently granted keys, like `geo` and `gift-cards`.
+        path: 'loyalty',
+        canMatch: [permissionGuard],
+        loadChildren: () =>
+          import('@features/loyalty/loyalty.routes').then((module) => module.loyaltyRoutes),
+        data: {
+          permission: [
+            LOYALTY_PERMISSIONS.overview,
+            LOYALTY_PERMISSIONS.reconcile,
+            LOYALTY_PERMISSIONS.riskMonitor,
+          ],
+          title: 'loyalty.title',
+          breadcrumb: 'loyalty.title',
+        },
+      },
+      {
+        // Three sibling report screens, each gated on its own independently
+        // granted ACL key — so the parent accepts any one of the three and the
+        // children enforce the specific key, the same arrangement as `geo`.
+        path: 'gift-cards',
+        canMatch: [permissionGuard],
+        loadChildren: () =>
+          import('@features/gift-cards/gift-cards.routes').then((module) => module.giftCardsRoutes),
+        data: {
+          permission: GIFT_CARD_SHOW_PERMISSIONS,
+          title: 'giftCards.title',
+          breadcrumb: 'giftCards.title',
+        },
+      },
+      {
+        path: 'price-lists',
+        canMatch: [permissionGuard],
+        loadChildren: () =>
+          import('@features/price-lists/price-lists.routes').then(
+            (module) => module.priceListsRoutes,
+          ),
+        data: {
+          permission: PRICE_LIST_PERMISSIONS.show,
+          title: 'priceLists.title',
+          breadcrumb: 'priceLists.title',
+        },
+      },
+      {
+        path: 'user-groups',
+        canMatch: [permissionGuard],
+        loadChildren: () =>
+          import('@features/user-groups/user-groups.routes').then(
+            (module) => module.userGroupsRoutes,
+          ),
+        data: {
+          permission: USER_GROUP_PERMISSIONS.show,
+          title: 'userGroups.title',
+          breadcrumb: 'userGroups.title',
         },
       },
       {

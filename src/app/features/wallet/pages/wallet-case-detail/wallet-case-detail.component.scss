@@ -1,0 +1,44 @@
+// Composed from the payment/refund detail screens, themselves ports of the
+// Tagus personal-info card. `.entity-detail__facts` is the shared global
+// treatment in `styles/_tables.scss`; only the wallet-specific typography and
+// the two helper paragraphs live here.
+
+.wallet-case-detail__content {
+  display: grid;
+  gap: 0;
+}
+
+.wallet-case-detail__facts {
+  // The raw row is wide (UUIDs, money, timestamps); two columns above the
+  // Tagus tablet breakpoint keeps the card from becoming a long ribbon.
+  @media (min-width: 768px) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+// A UUID must never be re-ordered or hyphen-wrapped mid-token.
+.wallet-case-detail__reference {
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.01em;
+  overflow-wrap: anywhere;
+}
+
+.wallet-case-detail__amount {
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+}
+
+.wallet-case-detail__hint {
+  display: block;
+  margin-block-start: 2px;
+  color: var(--paragraphColor);
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+.wallet-case-detail__note {
+  color: var(--paragraphColor);
+  font-size: 13px;
+  line-height: 1.7;
+  margin-block: 0 16px;
+}
