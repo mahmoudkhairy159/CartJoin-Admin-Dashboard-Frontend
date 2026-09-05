@@ -178,6 +178,10 @@
     "invoices": "Invoices",
     "payments": "Payments",
     "refunds": "Refunds",
+    "returns": "Returns",
+    "shipments": "Shipments",
+    "shippingProviders": "Shipping providers",
+    "inventoryBalances": "Inventory balances",
     "invoiceSequences": "Invoice numbering"
   },
   "page": {
@@ -4610,8 +4614,8 @@
       "paymob": "Paymob",
       "systemCredit": "System credit"
     },
-      "invoiceLevel": "Invoice-level payment",
-      "invoiceLevelHint": "Charged against the checkout invoice, not a single order. The admin payment resource does not expose the invoice id, so it cannot be linked from here.",
+    "invoiceLevel": "Invoice-level payment",
+    "invoiceLevelHint": "Charged against the checkout invoice, not a single order. The admin payment resource does not expose the invoice id, so it cannot be linked from here.",
     "columns": {
       "orderNumber": "Order number",
       "tenant": "Tenant",
@@ -4763,6 +4767,356 @@
       "vendor_admin": "Vendor admin",
       "user": "Customer",
       "unknown": "Unknown actor"
+    }
+  },
+  "returns": {
+    "title": "Returns",
+    "emptyValue": "—",
+    "status": {
+      "pending": "Pending",
+      "approved": "Approved",
+      "rejected": "Rejected",
+      "received": "Received",
+      "restocked": "Restocked",
+      "refunded": "Refunded",
+      "exchanged": "Exchanged"
+    },
+    "refundMethod": {
+      "originalPayment": "Original payment",
+      "storeCredit": "Store credit",
+      "exchange": "Exchange"
+    },
+    "condition": {
+      "new": "New",
+      "good": "Good",
+      "damaged": "Damaged",
+      "unusable": "Unusable"
+    },
+    "vendorRecommendation": {
+      "approve": "Vendor recommends approve",
+      "reject": "Vendor recommends reject"
+    },
+    "columns": {
+      "returnNumber": "Return number",
+      "tenant": "Tenant",
+      "order": "Order",
+      "customer": "Customer",
+      "status": "Status",
+      "refundMethod": "Refund method",
+      "reason": "Reason",
+      "rejectionReason": "Rejection reason",
+      "notes": "Notes",
+      "approvedAt": "Approved",
+      "rejectedAt": "Rejected",
+      "receivedAt": "Received",
+      "restockedAt": "Restocked",
+      "refundedAt": "Refunded",
+      "createdAt": "Created",
+      "updatedAt": "Updated"
+    },
+    "filters": {
+      "tenant": "Tenant",
+      "status": "Status",
+      "refundMethod": "Refund method",
+      "dateRange": "Date range",
+      "dateRangePlaceholder": "YYYY-MM-DD, YYYY-MM-DD"
+    },
+    "list": {
+      "title": "Returns",
+      "loading": "Loading returns…",
+      "allTenants": "All tenants",
+      "viewReturn": "View return #{{id}}",
+      "searchPlaceholder": "Search return number / reason / notes",
+      "error": {
+        "title": "Could not load returns"
+      },
+      "empty": {
+        "title": "No returns yet",
+        "description": "No return request has been recorded on any tenant yet."
+      },
+      "filteredEmpty": {
+        "title": "No matching returns",
+        "description": "No return matches the current filters.",
+        "action": "Clear filters"
+      }
+    },
+    "detail": {
+      "title": "Return",
+      "loading": "Loading return…",
+      "summary": "Return summary",
+      "approvedBy": "Approved by",
+      "tabs": {
+        "items": "Returned lines",
+        "shipments": "Return shipment",
+        "timeline": "Status history"
+      },
+      "items": {
+        "orderItem": "Order line",
+        "requested": "Requested",
+        "received": "Received",
+        "condition": "Condition",
+        "restock": "Restock",
+        "restockYes": "Restock",
+        "restockNo": "Do not restock",
+        "vendorRecommendation": "Vendor recommendation",
+        "empty": "No lines recorded for this return."
+      },
+      "shipments": {
+        "tracking": "Tracking",
+        "shippedAt": "Shipped",
+        "receivedAt": "Received",
+        "empty": "No return shipment recorded."
+      },
+      "timeline": {
+        "empty": "No status changes recorded for this return.",
+        "systemActor": "System"
+      },
+      "notFound": {
+        "title": "Return not found",
+        "description": "This return does not exist, or it has been removed."
+      },
+      "error": {
+        "title": "Could not load this return"
+      }
+    },
+    "actions": {
+      "backToList": "Back to returns"
+    },
+    "actors": {
+      "admin": "Platform admin",
+      "tenant_admin": "Tenant admin",
+      "vendor_admin": "Vendor admin",
+      "user": "Customer",
+      "unknown": "Unknown actor"
+    }
+  },
+  "shipments": {
+    "title": "Shipments",
+    "emptyValue": "—",
+    "status": {
+      "pending": "Pending",
+      "picked": "Picked",
+      "packed": "Packed",
+      "dispatched": "Dispatched",
+      "inTransit": "In transit",
+      "delivered": "Delivered",
+      "returned": "Returned"
+    },
+    "methodType": {
+      "flatRate": "Flat rate",
+      "weightBased": "Weight based",
+      "free": "Free",
+      "pickup": "Pickup"
+    },
+    "columns": {
+      "carrier": "Carrier",
+      "trackingNumber": "Tracking number",
+      "status": "Status",
+      "tenant": "Tenant",
+      "order": "Order",
+      "vendor": "Vendor",
+      "shippingMethod": "Shipping method",
+      "shippingMethodId": "Shipping method",
+      "shippedAt": "Shipped",
+      "deliveredAt": "Delivered",
+      "createdAt": "Created",
+      "updatedAt": "Updated"
+    },
+    "filters": {
+      "tenant": "Tenant",
+      "status": "Status"
+    },
+    "list": {
+      "title": "Shipments",
+      "loading": "Loading shipments…",
+      "allTenants": "All tenants",
+      "viewShipment": "View shipment #{{id}}",
+      "searchPlaceholder": "Search carrier / tracking number",
+      "error": {
+        "title": "Could not load shipments"
+      },
+      "empty": {
+        "title": "No shipments yet",
+        "description": "No shipment has been recorded on any tenant yet."
+      },
+      "filteredEmpty": {
+        "title": "No matching shipments",
+        "description": "No shipment matches the current filters.",
+        "action": "Clear filters"
+      }
+    },
+    "detail": {
+      "title": "Shipment",
+      "loading": "Loading shipment…",
+      "summary": "Shipment summary",
+      "tabs": {
+        "events": "Tracking events"
+      },
+      "notFound": {
+        "title": "Shipment not found",
+        "description": "This shipment does not exist, or it has been removed."
+      },
+      "error": {
+        "title": "Could not load this shipment"
+      }
+    },
+    "actions": {
+      "backToList": "Back to shipments"
+    }
+  },
+  "shippingProviders": {
+    "title": "Shipping Providers",
+    "emptyValue": "—",
+    "status": {
+      "active": "Active",
+      "inactive": "Inactive"
+    },
+    "boolean": {
+      "yes": "Yes",
+      "no": "No"
+    },
+    "columns": {
+      "code": "Code",
+      "name": "Name",
+      "status": "Status",
+      "supportsLabels": "Supports labels",
+      "supportsTracking": "Supports tracking",
+      "createdAt": "Created at",
+      "updatedAt": "Updated at",
+      "actions": "Actions"
+    },
+    "filters": {
+      "supportsLabels": "Supports labels",
+      "supportsTracking": "Supports tracking",
+      "dateRange": "Date range",
+      "dateRangePlaceholder": "YYYY-MM-DD,YYYY-MM-DD",
+      "searchHint": "Search matches code and name."
+    },
+    "sort": {
+      "field": "Sort by",
+      "direction": "Direction",
+      "none": "Default order",
+      "ascending": "Ascending",
+      "descending": "Descending",
+      "options": {
+        "id": "ID",
+        "createdAt": "Created at",
+        "updatedAt": "Updated at"
+      }
+    },
+    "list": {
+      "title": "Shipping providers",
+      "loading": "Loading shipping providers...",
+      "actionsFor": "Actions for {{code}}",
+      "error": {
+        "title": "Unable to load shipping providers"
+      },
+      "empty": {
+        "title": "No shipping providers yet",
+        "description": "Create the first carrier integration to populate this registry."
+      },
+      "filteredEmpty": {
+        "title": "No matching shipping providers",
+        "description": "No shipping provider matches the current filters.",
+        "action": "Clear filters"
+      }
+    },
+    "detail": {
+      "title": "Shipping provider details",
+      "loading": "Loading shipping provider...",
+      "identity": "Provider details",
+      "capabilities": "Capabilities",
+      "audit": "Audit",
+      "createdAt": "Created at",
+      "updatedAt": "Updated at",
+      "notFound": {
+        "title": "Shipping provider not found",
+        "description": "This shipping provider no longer exists or the address is incorrect."
+      },
+      "error": {
+        "title": "Unable to load shipping provider"
+      }
+    },
+    "form": {
+      "createTitle": "Create shipping provider",
+      "editTitle": "Edit shipping provider",
+      "loading": "Loading shipping provider form...",
+      "submitting": "Saving...",
+      "created": "Shipping provider created.",
+      "updated": "Shipping provider updated.",
+      "error": {
+        "title": "Unable to load shipping provider form"
+      },
+      "fields": {
+        "code": "Code",
+        "name": "Name",
+        "status": "Status",
+        "supportsLabels": "Supports labels",
+        "supportsTracking": "Supports tracking"
+      },
+      "hints": {
+        "code": "A short, unique identifier, e.g. \"manual\"."
+      },
+      "placeholders": {
+        "code": "manual",
+        "name": "Manual carrier"
+      }
+    },
+    "delete": {
+      "title": "Delete shipping provider?",
+      "prompt": "{{code}} ({{name}}) will be permanently deleted if the platform allows it.",
+      "success": "Shipping provider deleted."
+    },
+    "actions": {
+      "create": "Create shipping provider",
+      "view": "View",
+      "edit": "Edit",
+      "delete": "Delete",
+      "save": "Save shipping provider",
+      "update": "Save changes",
+      "backToList": "Back to shipping providers"
+    }
+  },
+  "inventoryBalances": {
+    "title": "Inventory balances",
+    "emptyValue": "—",
+    "status": {
+      "lowStock": "Low stock",
+      "inStock": "In stock"
+    },
+    "columns": {
+      "tenant": "Tenant",
+      "variant": "Variant",
+      "location": "Location",
+      "onHand": "On hand",
+      "reserved": "Reserved",
+      "available": "Available",
+      "lowStockThreshold": "Low-stock threshold",
+      "status": "Status",
+      "createdAt": "Created"
+    },
+    "filters": {
+      "tenant": "Tenant",
+      "lowStock": "Stock level",
+      "lowStockOnly": "Low stock only",
+      "allStock": "All stock"
+    },
+    "list": {
+      "title": "Inventory balances",
+      "loading": "Loading inventory balances…",
+      "allTenants": "All tenants",
+      "error": {
+        "title": "Could not load inventory balances"
+      },
+      "empty": {
+        "title": "No inventory balances yet",
+        "description": "No stock balance has been recorded on any tenant yet."
+      },
+      "filteredEmpty": {
+        "title": "No matching balances",
+        "description": "No inventory balance matches the current filters.",
+        "action": "Clear filters"
+      }
     }
   },
   "invoices": {

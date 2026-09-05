@@ -1,0 +1,133 @@
+<app-detail-page
+  [status]="status()"
+  [refreshing]="refreshing()"
+  [loadingLabel]="'shippingProviders.detail.loading' | translate"
+  [notFoundTitle]="'shippingProviders.detail.notFound.title' | translate"
+  [notFoundDescription]="'shippingProviders.detail.notFound.description' | translate"
+  [notFoundActionLabel]="'shippingProviders.actions.backToList' | translate"
+  [errorTitle]="'shippingProviders.detail.error.title' | translate"
+  [errorMessage]="errorMessage() | translate"
+  [retryLabel]="'actions.retry' | translate"
+  (retry)="reload()"
+  (notFoundAction)="backToList()"
+>
+  @if (record(); as current) {
+    <app-detail-header
+      detailPageHeader
+      [title]="current.name"
+      [subtitle]="current.code"
+      icon="ri-truck-line"
+    >
+      <ng-container detailHeaderChips>
+        <app-status-chip [value]="current.status" [labelMap]="statusLabels()" />
+      </ng-container>
+
+      <ng-container detailHeaderActions>
+        <app-action-button
+          *appHasPermission="permissions.update"
+          variant="secondary"
+          icon="ri-pencil-line"
+          [testId]="'shipping-provider-edit-' + current.id"
+          [routerLink]="editLink(current)"
+        >
+          {{ 'shippingProviders.actions.edit' | translate }}
+        </app-action-button>
+        <app-action-button
+          *appHasPermission="permissions.destroy"
+          variant="danger"
+          icon="ri-delete-bin-line"
+          [testId]="'shipping-provider-delete-' + current.id"
+          (clicked)="confirmDelete(current)"
+        >
+          {{ 'shippingProviders.actions.delete' | translate }}
+        </app-action-button>
+      </ng-container>
+    </app-detail-header>
+  }
+
+  @if (record(); as current) {
+    <app-detail-tabs [tabs]="overviewTabs">
+      <ng-template appDetailTabContent="overview">
+        <div class="app-detail-tabs__panel">
+          <div class="shipping-provider-detail__grid">
+            <div class="shipping-provider-detail__grid-item">
+              <app-info-card [title]="'shippingProviders.detail.identity' | translate">
+                <ng-container infoCardRow>
+                  <div>
+                    <dt class="fw-semibold">{{ 'table.columns.id' | translate }}</dt>
+                    <dd class="gray-color">
+                      <bdi dir="ltr">{{ current.id }}</bdi>
+                    </dd>
+                  </div>
+                  <div>
+                    <dt class="fw-semibold">{{ 'shippingProviders.columns.code' | translate }}</dt>
+                    <dd class="gray-color">
+                      <bdi dir="ltr">{{ current.code }}</bdi>
+                    </dd>
+                  </div>
+                  <div>
+                    <dt class="fw-semibold">{{ 'shippingProviders.columns.name' | translate }}</dt>
+                    <dd class="gray-color">
+                      <bdi dir="auto">{{ current.name }}</bdi>
+                    </dd>
+                  </div>
+                  <div>
+                    <dt class="fw-semibold">{{ 'shippingProviders.columns.status' | translate }}</dt>
+                    <dd class="gray-color">
+                      <app-status-chip [value]="current.status" [labelMap]="statusLabels()" />
+                    </dd>
+                  </div>
+                </ng-container>
+              </app-info-card>
+            </div>
+
+            <div class="shipping-provider-detail__grid-item">
+              <app-info-card [title]="'shippingProviders.detail.capabilities' | translate">
+                <ng-container infoCardRow>
+                  <div>
+                    <dt class="fw-semibold">
+                      {{ 'shippingProviders.columns.supportsLabels' | translate }}
+                    </dt>
+                    <dd class="gray-color">
+                      <app-status-chip [value]="current.supports_labels" [labelMap]="booleanLabels()" />
+                    </dd>
+                  </div>
+                  <div>
+                    <dt class="fw-semibold">
+                      {{ 'shippingProviders.columns.supportsTracking' | translate }}
+                    </dt>
+                    <dd class="gray-color">
+                      <app-status-chip
+                        [value]="current.supports_tracking"
+                        [labelMap]="booleanLabels()"
+                      />
+                    </dd>
+                  </div>
+                </ng-container>
+              </app-info-card>
+            </div>
+
+            <div class="shipping-provider-detail__grid-item">
+              <app-info-card [title]="'shippingProviders.detail.audit' | translate">
+                <ng-container infoCardRow>
+                  <div>
+                    <dt class="fw-semibold">{{ 'shippingProviders.detail.createdAt' | translate }}</dt>
+                    <dd class="gray-color">
+                      <bdi dir="ltr">{{ current.created_at | localDateTime }}</bdi>
+                    </dd>
+                  </div>
+                  <div>
+                    <dt class="fw-semibold">{{ 'shippingProviders.detail.updatedAt' | translate }}</dt>
+                    <dd class="gray-color">
+                      <bdi dir="ltr">{{ current.updated_at | localDateTime }}</bdi>
+                    </dd>
+                  </div>
+                </ng-container>
+              </app-info-card>
+            </div>
+          </div>
+        </div>
+      </ng-template>
+    </app-detail-tabs>
+  }
+</app-detail-page>

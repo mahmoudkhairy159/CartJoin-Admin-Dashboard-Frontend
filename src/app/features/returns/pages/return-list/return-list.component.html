@@ -1,0 +1,112 @@
+<app-entity-card
+  [title]="'returns.list.title' | translate"
+  [count]="page()?.pagination.total ?? null"
+>
+  <div entityCardActions class="d-flex align-items-center return-list__toolbar">
+    <app-filter-bar
+      class="return-list__filters"
+      [searchLabel]="'returns.list.searchPlaceholder' | translate"
+      [clearLabel]="'filters.clearAll' | translate"
+      [filters]="filterDefinitions()"
+      [initialQuery]="filterQuery()"
+      (queryChange)="applyFilters($event)"
+    />
+
+    @if (isAllTenants()) {
+      <span class="return-list__all-tenants badge text-bg-light" data-testid="returns-all-tenants">
+        <i class="ri-global-line" aria-hidden="true"></i>
+        {{ 'returns.list.allTenants' | translate }}
+      </span>
+    }
+  </div>
+
+  @if (status() === 'loading' && !page()) {
+    <app-loading-block [label]="'returns.list.loading' | translate" />
+  } @else if (status() === 'error' && !page()) {
+    <app-error-state
+      [title]="'returns.list.error.title' | translate"
+      [message]="errorMessage() | translate"
+      [retryLabel]="'actions.retry' | translate"
+      (retry)="retry()"
+    />
+  } @else if (page(); as returnPage) {
+    <div
+      class="return-list__body"
+      [class.is-refreshing]="status() === 'loading'"
+      [attr.aria-busy]="status() === 'loading' ? 'true' : null"
+    >
+      @if (returnPage.items.length > 0) {
+        <app-data-table
+          [columns]="columns()"
+          [data]="returnPage"
+          [compact]="true"
+          [tableLabel]="'returns.list.title' | translate"
+          [pageSizeOptions]="pageSizeOptions"
+          (pageChange)="applyPage($event)"
+        >
+          <!--
+            The "Tenant" column references the TENANT entity; the "Order"
+            column references the ORDER entity. `app-data-table` wraps a
+            referenced cell in exactly one `app-entity-link` itself — the
+            template below supplies only the inner content, never a second
+            anchor (CLAUDE.md forbids nested anchors).
+          -->
+          <ng-template appDataTableCell="return_number" let-row>
+            <bdi dir="ltr" class="return-list__number">{{ row.return_number }}</bdi>
+          </ng-template>
+
+          <ng-template appDataTableCell="tenant_name" let-row>
+            <bdi dir="auto">{{ tenantName(row) }}</bdi>
+          </ng-template>
+
+          <ng-template appDataTableCell="order_id" let-row>
+            <bdi dir="ltr">#{{ row.order_id }}</bdi>
+          </ng-template>
+
+          <ng-template appDataTableCell="status" let-row>
+            @if (row.status !== null && row.status !== undefined) {
+              <app-status-chip
+                [value]="row.status"
+                [labelMap]="statusLabels()"
+                [variant]="statusVariant(row.status)"
+              />
+            } @else {
+              <bdi dir="ltr">{{ 'returns.emptyValue' | translate }}</bdi>
+            }
+          </ng-template>
+
+          <ng-template appDataTableCell="refund_method" let-row>
+            <bdi dir="auto">{{ refundMethodLabel(row) }}</bdi>
+          </ng-template>
+
+          <ng-template appDataTableCell="actions" let-row>
+            <span class="return-list__actions d-inline-flex align-items-center">
+              <a
+                mat-icon-button
+                class="return-list__view-action"
+                [routerLink]="detailLink(row)"
+                [attr.aria-label]="'returns.list.viewReturn' | translate: { id: row.id }"
+              >
+                <i class="ri-eye-line" aria-hidden="true"></i>
+              </a>
+            </span>
+          </ng-template>
+        </app-data-table>
+      } @else if (isFiltered()) {
+        <app-empty-state
+          icon="ri-filter-off-line"
+          [title]="'returns.list.filteredEmpty.title' | translate"
+          [description]="'returns.list.filteredEmpty.description' | translate"
+          [actionLabel]="'returns.list.filteredEmpty.action' | translate"
+          (action)="clearFilters()"
+        />
+      } @else {
+        <app-empty-state
+          icon="ri-arrow-go-back-line"
+          [title]="'returns.list.empty.title' | translate"
+          [description]="'returns.list.empty.description' | translate"
+        />
+      }
+    </div>
+  }
+</app-entity-card>

@@ -23,7 +23,6 @@ import {
  *   owning-tenant column renders from `TenantLookup`, but the server cannot be
  *   asked for one tenant's invoices. Flagged to the backend — do not fake it
  *   with client-side filtering of a server page.
- * - **There is no `search()` method.** No invoice-number lookup either.
  *
  * `invoiceableType` *is* implemented but is deliberately not exposed as a
  * control: `invoices.invoiceable_type` is written as `null` by the only issuer

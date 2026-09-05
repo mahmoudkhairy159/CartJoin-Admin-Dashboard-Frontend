@@ -1,0 +1,137 @@
+<app-entity-card
+  [title]="'shipments.list.title' | translate"
+  [count]="page()?.pagination.total ?? null"
+>
+  <div entityCardActions class="d-flex align-items-center shipment-list__toolbar">
+    <app-filter-bar
+      class="shipment-list__filters"
+      [searchLabel]="'shipments.list.searchPlaceholder' | translate"
+      [clearLabel]="'filters.clearAll' | translate"
+      [filters]="filterDefinitions()"
+      [initialQuery]="filterQuery()"
+      [sortDefinition]="sortDefinition()"
+      [sort]="sortState()"
+      (queryChange)="applyFilters($event)"
+      (sortChange)="applySort($event)"
+    />
+
+    @if (isAllTenants()) {
+      <span
+        class="shipment-list__all-tenants badge text-bg-light"
+        data-testid="shipments-all-tenants"
+      >
+        <i class="ri-global-line" aria-hidden="true"></i>
+        {{ 'shipments.list.allTenants' | translate }}
+      </span>
+    }
+  </div>
+
+  @if (status() === 'loading' && !page()) {
+    <app-loading-block [label]="'shipments.list.loading' | translate" />
+  } @else if (status() === 'error' && !page()) {
+    <app-error-state
+      [title]="'shipments.list.error.title' | translate"
+      [message]="errorMessage() | translate"
+      [retryLabel]="'actions.retry' | translate"
+      (retry)="retry()"
+    />
+  } @else if (page(); as shipmentPage) {
+    <div
+      class="shipment-list__body"
+      [class.is-refreshing]="status() === 'loading'"
+      [attr.aria-busy]="status() === 'loading' ? 'true' : null"
+    >
+      @if (shipmentPage.items.length > 0) {
+        <app-data-table
+          [columns]="columns()"
+          [data]="shipmentPage"
+          [compact]="true"
+          [tableLabel]="'shipments.list.title' | translate"
+          [pageSizeOptions]="pageSizeOptions"
+          [sortableColumns]="sortableColumns"
+          [sort]="sortState()"
+          (pageChange)="applyPage($event)"
+          (sortChange)="applySort($event)"
+        >
+          <!--
+            The "Tenant", "Order" and "Vendor" columns each reference a
+            distinct entity. `app-data-table` wraps a referenced cell in
+            exactly one `app-entity-link` itself — the templates below supply
+            only the inner content, never a second anchor (CLAUDE.md forbids
+            nested anchors).
+          -->
+          <ng-template appDataTableCell="carrier" let-row>
+            <bdi dir="auto">{{ row.carrier ?? ('shipments.emptyValue' | translate) }}</bdi>
+          </ng-template>
+
+          <ng-template appDataTableCell="tracking_number" let-row>
+            @if (row.tracking_url) {
+              <a
+                [href]="row.tracking_url"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="main-color"
+                (click)="$event.stopPropagation()"
+              >
+                <bdi dir="ltr">{{ row.tracking_number ?? row.tracking_url }}</bdi>
+              </a>
+            } @else {
+              <bdi dir="ltr">{{ row.tracking_number ?? ('shipments.emptyValue' | translate) }}</bdi>
+            }
+          </ng-template>
+
+          <ng-template appDataTableCell="status" let-row>
+            <app-status-chip
+              [value]="row.status"
+              [labelMap]="statusLabels()"
+              [variant]="statusVariant(row.status)"
+            />
+          </ng-template>
+
+          <ng-template appDataTableCell="tenant_name" let-row>
+            <bdi dir="auto">{{ row.tenant?.name ?? ('#' + row.tenant_id) }}</bdi>
+          </ng-template>
+
+          <ng-template appDataTableCell="order_id" let-row>
+            <bdi dir="ltr">#{{ row.order_id }}</bdi>
+          </ng-template>
+
+          <ng-template appDataTableCell="vendor_id" let-row>
+            @if (row.vendor_id) {
+              <bdi dir="ltr">#{{ row.vendor_id }}</bdi>
+            } @else {
+              <bdi dir="ltr">{{ 'shipments.emptyValue' | translate }}</bdi>
+            }
+          </ng-template>
+
+          <ng-template appDataTableCell="actions" let-row>
+            <span class="shipment-list__actions d-inline-flex align-items-center">
+              <a
+                mat-icon-button
+                class="shipment-list__view-action"
+                [routerLink]="detailLink(row)"
+                [attr.aria-label]="'shipments.list.viewShipment' | translate: { id: row.id }"
+              >
+                <i class="ri-eye-line" aria-hidden="true"></i>
+              </a>
+            </span>
+          </ng-template>
+        </app-data-table>
+      } @else if (isFiltered()) {
+        <app-empty-state
+          icon="ri-filter-off-line"
+          [title]="'shipments.list.filteredEmpty.title' | translate"
+          [description]="'shipments.list.filteredEmpty.description' | translate"
+          [actionLabel]="'shipments.list.filteredEmpty.action' | translate"
+          (action)="clearFilters()"
+        />
+      } @else {
+        <app-empty-state
+          icon="ri-truck-line"
+          [title]="'shipments.list.empty.title' | translate"
+          [description]="'shipments.list.empty.description' | translate"
+        />
+      }
+    </div>
+  }
+</app-entity-card>

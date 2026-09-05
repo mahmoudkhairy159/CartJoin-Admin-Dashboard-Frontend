@@ -21,6 +21,7 @@ import { I18nService } from '@core/i18n/i18n.service';
 import { translatedComputed } from '@core/i18n/translated-computed';
 import { ApiError } from '@core/models/api-error.model';
 import { User } from '@domain/models/user.model';
+import { relatedDetailTabs } from '@features/relationships/related-detail-tabs';
 import { ActionButtonComponent } from '@shared/components/action-button/action-button.component';
 import { DetailHeaderComponent } from '@shared/components/detail-header/detail-header.component';
 import { DetailPageComponent } from '@shared/components/detail-page/detail-page.component';
@@ -80,6 +81,12 @@ export class UserDetailComponent {
   readonly selfDeletedLabels = translatedComputed(() => ({
     'self-deleted': this.i18n.instant('users.status.selfDeleted'),
   }));
+  /**
+   * Centrally registered in `related-detail-tabs.ts` (`case 'user'`): the
+   * customer's orders (`OrderFilter::userId()`) and return requests
+   * (`ReturnRequestFilter::userId()`).
+   */
+  readonly relatedTabs = computed(() => relatedDetailTabs('user', this.user()?.id));
 
   constructor() {
     this.route.paramMap.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(() => this.reload());

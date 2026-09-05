@@ -18,6 +18,9 @@ import { INVOICE_PERMISSIONS } from '@features/invoices/invoices.permissions';
 import { ORDER_PERMISSIONS } from '@features/orders/orders.permissions';
 import { PAYMENT_PERMISSIONS } from '@features/payments/payments.permissions';
 import { REFUND_PERMISSIONS } from '@features/refunds/refunds.permissions';
+import { RETURN_PERMISSIONS } from '@features/returns/returns.permissions';
+import { SHIPMENT_PERMISSIONS } from '@features/shipments/shipments.permissions';
+import { SHIPPING_PROVIDER_PERMISSIONS } from '@features/shipping-providers/shipping-providers.permissions';
 import { FLASH_SALE_PERMISSIONS } from '@features/flash-sales/flash-sales.permissions';
 import { BANNER_PERMISSIONS } from '@features/banners/banners.permissions';
 import { TAX_PERMISSIONS } from '@features/taxes/taxes.permissions';
@@ -52,6 +55,12 @@ export const ENTITY_DESTINATIONS = {
   invoice: { path: ['/invoices'], permission: INVOICE_PERMISSIONS.show },
   payment: { path: ['/payments'], permission: PAYMENT_PERMISSIONS.show },
   refund: { path: ['/refunds'], permission: REFUND_PERMISSIONS.show },
+  return: { path: ['/returns'], permission: RETURN_PERMISSIONS.show },
+  shipment: { path: ['/shipments'], permission: SHIPMENT_PERMISSIONS.show },
+  'shipping-provider': {
+    path: ['/shipping-providers'],
+    permission: SHIPPING_PROVIDER_PERMISSIONS.show,
+  },
   'flash-sale': { path: ['/flash-sales'], permission: FLASH_SALE_PERMISSIONS.show },
   banner: { path: ['/banners'], permission: BANNER_PERMISSIONS.show },
   tax: { path: ['/taxes'], permission: TAX_PERMISSIONS.show },

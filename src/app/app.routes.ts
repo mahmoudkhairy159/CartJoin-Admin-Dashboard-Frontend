@@ -20,10 +20,14 @@ import { FEATURE_FLAG_PERMISSIONS } from '@features/feature-flags/feature-flags.
 import { FAQ_CATEGORY_PERMISSIONS } from '@features/faqs/faq-categories.permissions';
 import { FAQ_PERMISSIONS } from '@features/faqs/faqs.permissions';
 import { GEO_SHOW_PERMISSIONS } from '@features/geo/geo.permissions';
+import { INVENTORY_PERMISSIONS } from '@features/inventory/inventory.permissions';
 import { INVOICE_PERMISSIONS } from '@features/invoices/invoices.permissions';
 import { ORDER_PERMISSIONS } from '@features/orders/orders.permissions';
 import { PAYMENT_PERMISSIONS } from '@features/payments/payments.permissions';
 import { REFUND_PERMISSIONS } from '@features/refunds/refunds.permissions';
+import { RETURN_PERMISSIONS } from '@features/returns/returns.permissions';
+import { SHIPMENT_PERMISSIONS } from '@features/shipments/shipments.permissions';
+import { SHIPPING_PROVIDER_PERMISSIONS } from '@features/shipping-providers/shipping-providers.permissions';
 import { PLATFORM_SETTINGS_PERMISSIONS } from '@features/platform-settings/platform-settings.permissions';
 import { ROLE_PERMISSIONS } from '@features/roles/roles.permissions';
 import { TAX_PERMISSIONS } from '@features/taxes/taxes.permissions';
@@ -268,6 +272,52 @@ export const routes: Routes = [
           permission: REFUND_PERMISSIONS.show,
           title: 'refunds.title',
           breadcrumb: 'refunds.title',
+        },
+      },
+      {
+        path: 'returns',
+        canMatch: [permissionGuard],
+        loadChildren: () =>
+          import('@features/returns/returns.routes').then((module) => module.returnsRoutes),
+        data: {
+          permission: RETURN_PERMISSIONS.show,
+          title: 'returns.title',
+          breadcrumb: 'returns.title',
+        },
+      },
+      {
+        path: 'shipments',
+        canMatch: [permissionGuard],
+        loadChildren: () =>
+          import('@features/shipments/shipments.routes').then((module) => module.shipmentsRoutes),
+        data: {
+          permission: SHIPMENT_PERMISSIONS.show,
+          title: 'shipments.title',
+          breadcrumb: 'shipments.title',
+        },
+      },
+      {
+        path: 'shipping-providers',
+        canMatch: [permissionGuard],
+        loadChildren: () =>
+          import('@features/shipping-providers/shipping-providers.routes').then(
+            (module) => module.shippingProvidersRoutes,
+          ),
+        data: {
+          permission: SHIPPING_PROVIDER_PERMISSIONS.show,
+          title: 'shippingProviders.title',
+          breadcrumb: 'shippingProviders.title',
+        },
+      },
+      {
+        path: 'inventory/balances',
+        canMatch: [permissionGuard],
+        loadChildren: () =>
+          import('@features/inventory/inventory.routes').then((module) => module.inventoryRoutes),
+        data: {
+          permission: INVENTORY_PERMISSIONS.show,
+          title: 'inventoryBalances.title',
+          breadcrumb: 'inventoryBalances.title',
         },
       },
       {

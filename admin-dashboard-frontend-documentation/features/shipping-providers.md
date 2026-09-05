@@ -1,10 +1,10 @@
 # Shipping Providers — Commerce oversight (full CRUD)
 
-> **Status: NOT BUILDABLE AS-IS — two backend blockers.** Verified against source 2026-09-04.
-> The five CRUD routes exist, but (a) index and show **500 on every call** because the base
-> controller eager-loads a `tenant` relation the model does not define, and (b) update/destroy on
-> an unknown id return 500 instead of 404. See Constraints 1–2 / **SHIPPROV-OPEN-1/2** before
-> planning the screens.
+> **Status: BUILT.** Verified against source 2026-09-05. **SHIPPROV-OPEN-1 is resolved** —
+> `ShippingProviderController` now overrides `indexWith()`/`showWith()` to `[]`, so index/show no
+> longer 500. The frontend feature has shipped under `src/app/features/shipping-providers/`.
+> **SHIPPROV-OPEN-2** (update/destroy on an unknown id return 500, not 404) remains a live backend
+> quirk, client-compensated in the detail and form screens — see Constraint 2.
 
 ## Scope
 
@@ -60,13 +60,13 @@ enable/credentials/activate/deactivate are tenant-surface actions.
 
 ## Constraints
 
-1. **BLOCKER — index and show 500 on every call (SHIPPROV-OPEN-1).** The controller extends
-   `BaseController` and does not override `indexWith`/`showWith`, so the base default
-   `['tenant']` eager-load applies (`BaseController.php:55-58, 124-127`) — but
-   `App\Models\ShippingProvider.php` deliberately defines **no `tenant()` relation** (it is a
-   global registry; relations are `tenantBindings`, `rateQuotes`, `labels`). The
-   `RelationNotFoundException` is caught by `handleIndex`/`handleShow`'s blanket
-   `catch (Exception)` → 500 "Something went wrong". Backend fix: override both to `[]`.
+1. **RESOLVED — index and show 500 on every call (SHIPPROV-OPEN-1).** The controller extends
+   `BaseController`, which defaults `indexWith`/`showWith` to `['tenant']`
+   (`BaseController.php:55-58, 124-127`) — but `App\Models\ShippingProvider.php` deliberately
+   defines **no `tenant()` relation** (it is a global registry; relations are `tenantBindings`,
+   `rateQuotes`, `labels`). `ShippingProviderController` now overrides both to `[]` (verified
+   in-repo), so the `RelationNotFoundException` that previously 500'd every index/show call no
+   longer occurs.
 2. **update/destroy on an unknown id → 500, not 404 (SHIPPROV-OPEN-2).** The repository's
    `updateOne`/`deleteOne` `findOrFail` inside try/catch returns `false`, so the service throws
    "Failed to update/delete" — a message `handleNotFoundException` does not recognise as

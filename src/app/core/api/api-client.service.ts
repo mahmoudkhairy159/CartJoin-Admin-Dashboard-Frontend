@@ -126,7 +126,7 @@ export class ApiClient {
       if (items !== undefined) {
         return {
           items,
-          pagination: data['pagination'],
+          pagination: normalizePagination(data['pagination']),
         } satisfies Paginated<unknown> as T;
       }
     }
@@ -147,14 +147,29 @@ function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null && !Array.isArray(value);
 }
 
-function isPagination(value: unknown): value is Paginated<unknown>['pagination'] {
+/**
+ * Some endpoints (e.g. inventory balances) emit `total_pages` instead of
+ * `last_page` and omit `from`/`to` entirely — accept both shapes.
+ */
+function isPagination(value: unknown): value is Record<string, unknown> {
   return (
     isRecord(value) &&
     typeof value['total'] === 'number' &&
     typeof value['per_page'] === 'number' &&
     typeof value['current_page'] === 'number' &&
-    typeof value['last_page'] === 'number' &&
-    (typeof value['from'] === 'number' || value['from'] === null) &&
-    (typeof value['to'] === 'number' || value['to'] === null)
+    (typeof value['last_page'] === 'number' || typeof value['total_pages'] === 'number') &&
+    (typeof value['from'] === 'number' || value['from'] === null || value['from'] === undefined) &&
+    (typeof value['to'] === 'number' || value['to'] === null || value['to'] === undefined)
   );
+}
+
+function normalizePagination(value: Record<string, unknown>): Paginated<unknown>['pagination'] {
+  return {
+    total: value['total'] as number,
+    per_page: value['per_page'] as number,
+    current_page: value['current_page'] as number,
+    last_page: (value['last_page'] as number | undefined) ?? (value['total_pages'] as number),
+    from: (value['from'] as number | null | undefined) ?? null,
+    to: (value['to'] as number | null | undefined) ?? null,
+  };
 }

@@ -3,16 +3,8 @@
   [count]="page()?.pagination.total ?? null"
 >
   <div entityCardActions class="d-flex align-items-center invoice-list__toolbar">
-    <!--
-      No search box: `InvoiceFilter` implements no `search()` method, and the
-      controller forwards `$request->query()` wholesale, so a `?search=` would
-      be silently discarded rather than rejected. `invoiceListParams` never
-      puts it on the wire, so rendering the input would be a dead control.
-      This is the only list in the dashboard that opts out.
-    -->
     <app-filter-bar
       class="invoice-list__filters"
-      [searchable]="false"
       [clearLabel]="'filters.clearAll' | translate"
       [filters]="filterDefinitions()"
       [initialQuery]="filterQuery()"

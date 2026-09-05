@@ -1,0 +1,84 @@
+<app-entity-card
+  [title]="'inventoryBalances.list.title' | translate"
+  [count]="page()?.pagination.total ?? null"
+>
+  <div entityCardActions class="d-flex align-items-center inventory-balance-list__toolbar">
+    <app-filter-bar
+      class="inventory-balance-list__filters"
+      [clearLabel]="'filters.clearAll' | translate"
+      [filters]="filterDefinitions()"
+      [initialQuery]="filterQuery()"
+      (queryChange)="applyFilters($event)"
+    />
+
+    @if (isAllTenants()) {
+      <span
+        class="inventory-balance-list__all-tenants badge text-bg-light"
+        data-testid="inventory-balances-all-tenants"
+      >
+        <i class="ri-global-line" aria-hidden="true"></i>
+        {{ 'inventoryBalances.list.allTenants' | translate }}
+      </span>
+    }
+  </div>
+
+  @if (status() === 'loading' && !page()) {
+    <app-loading-block [label]="'inventoryBalances.list.loading' | translate" />
+  } @else if (status() === 'error' && !page()) {
+    <app-error-state
+      [title]="'inventoryBalances.list.error.title' | translate"
+      [message]="errorMessage() | translate"
+      [retryLabel]="'actions.retry' | translate"
+      (retry)="retry()"
+    />
+  } @else if (page(); as balancePage) {
+    <div
+      class="inventory-balance-list__body"
+      [class.is-refreshing]="status() === 'loading'"
+      [attr.aria-busy]="status() === 'loading' ? 'true' : null"
+    >
+      @if (balancePage.items.length > 0) {
+        <app-data-table
+          [columns]="columns()"
+          [data]="balancePage"
+          [compact]="true"
+          [tableLabel]="'inventoryBalances.list.title' | translate"
+          [pageSizeOptions]="pageSizeOptions"
+          (pageChange)="applyPage($event)"
+        >
+          <!--
+            The "Tenant" column references the TENANT entity. `app-data-table`
+            wraps a referenced cell in exactly one `app-entity-link` itself —
+            the template below supplies only the inner content, never a
+            second anchor (CLAUDE.md forbids nested anchors).
+          -->
+          <ng-template appDataTableCell="tenant_name" let-row>
+            <bdi dir="auto">{{ tenantName(row) }}</bdi>
+          </ng-template>
+
+          <ng-template appDataTableCell="is_low_stock" let-row>
+            <app-status-chip
+              [value]="row.is_low_stock ? 1 : 0"
+              [labelMap]="statusLabels()"
+              [variant]="statusVariant(row.is_low_stock)"
+            />
+          </ng-template>
+        </app-data-table>
+      } @else if (isFiltered()) {
+        <app-empty-state
+          icon="ri-filter-off-line"
+          [title]="'inventoryBalances.list.filteredEmpty.title' | translate"
+          [description]="'inventoryBalances.list.filteredEmpty.description' | translate"
+          [actionLabel]="'inventoryBalances.list.filteredEmpty.action' | translate"
+          (action)="clearFilters()"
+        />
+      } @else {
+        <app-empty-state
+          icon="ri-stack-line"
+          [title]="'inventoryBalances.list.empty.title' | translate"
+          [description]="'inventoryBalances.list.empty.description' | translate"
+        />
+      }
+    </div>
+  }
+</app-entity-card>

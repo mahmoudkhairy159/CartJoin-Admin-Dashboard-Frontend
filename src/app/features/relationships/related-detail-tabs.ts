@@ -37,6 +37,12 @@ import { PAYMENT_PERMISSIONS } from '@features/payments/payments.permissions';
 import { PAYMENT_FILTER_SPEC } from '@features/payments/models/payment-filters.model';
 import { REFUND_PERMISSIONS } from '@features/refunds/refunds.permissions';
 import { REFUND_FILTER_SPEC } from '@features/refunds/models/refund-filters.model';
+import { RETURN_PERMISSIONS } from '@features/returns/returns.permissions';
+import { RETURN_FILTER_SPEC } from '@features/returns/models/return-filters.model';
+import { SHIPMENT_PERMISSIONS } from '@features/shipments/shipments.permissions';
+import { SHIPMENT_FILTER_SPEC } from '@features/shipments/models/shipment-filters.model';
+import { INVENTORY_PERMISSIONS } from '@features/inventory/inventory.permissions';
+import { INVENTORY_BALANCE_FILTER_SPEC } from '@features/inventory/models/inventory-balance-filters.model';
 
 const lists = {
   'vendor-addresses': {
@@ -215,6 +221,36 @@ const lists = {
         (m) => m.RefundListComponent,
       ),
   },
+  returns: {
+    labelKey: 'nav.returns',
+    icon: 'ri-arrow-go-back-fill',
+    permission: RETURN_PERMISSIONS.show,
+    filters: RETURN_FILTER_SPEC,
+    load: () =>
+      import('@features/returns/pages/return-list/return-list.component').then(
+        (m) => m.ReturnListComponent,
+      ),
+  },
+  'inventory-balances': {
+    labelKey: 'nav.inventoryBalances',
+    icon: 'ri-stack-line',
+    permission: INVENTORY_PERMISSIONS.show,
+    filters: INVENTORY_BALANCE_FILTER_SPEC,
+    load: () =>
+      import(
+        '@features/inventory/pages/inventory-balance-list/inventory-balance-list.component'
+      ).then((m) => m.InventoryBalanceListComponent),
+  },
+  shipments: {
+    labelKey: 'nav.shipments',
+    icon: 'ri-truck-line',
+    permission: SHIPMENT_PERMISSIONS.show,
+    filters: SHIPMENT_FILTER_SPEC,
+    load: () =>
+      import('@features/shipments/pages/shipment-list/shipment-list.component').then(
+        (m) => m.ShipmentListComponent,
+      ),
+  },
   redemptions: {
     labelKey: 'coupons.columns.redemptions',
     icon: 'ri-coupon-line',
@@ -287,17 +323,38 @@ function buildRelatedDetailTabs(type: EntityType, id: number): readonly RelatedL
         tab('orders', 'tenantId'),
         tab('payments', 'tenantId'),
         tab('refunds', 'tenantId'),
+        // ReturnRequestFilter::tenantId() — cross-tenant RMA oversight.
+        tab('returns', 'tenantId'),
+        // InventoryBalanceFilter::tenantId() — the only viable relationship
+        // tab for this feature: no product-variant or inventory-location
+        // list feature exists on this admin surface to embed the other two
+        // scope keys onto.
+        tab('inventory-balances', 'tenantId'),
+        // ShipmentFilter::tenantId() — `tenantId` is the only filter key that
+        // survives `ShipmentController`'s inherited whitelist (SHIP-OPEN-4:
+        // `orderId`/`vendorId` are implemented on the filter class but dead
+        // on admin), so a tenant-scoped tab is the only reachable
+        // shipments relationship on this surface.
+        tab('shipments', 'tenantId'),
       ];
     case 'country':
       return [tab('vendor-addresses', 'countryId')];
     case 'user':
       // OrderFilter::userId() — orders.user_id is nullable (ON DELETE SET NULL),
       // so a guest/orphaned order simply never appears under a customer.
-      return [tab('orders', 'userId')];
+      return [
+        tab('orders', 'userId'),
+        // ReturnRequestFilter::userId() — the customer's return requests.
+        tab('returns', 'userId'),
+      ];
     case 'order':
       // RefundFilter::orderId() — an order's refund history (its payment's
       // refunds). Payments are already embedded in the order show response.
-      return [tab('refunds', 'orderId')];
+      return [
+        tab('refunds', 'orderId'),
+        // ReturnRequestFilter::orderId() — the order's return requests (RMAs).
+        tab('returns', 'orderId'),
+      ];
     case 'payment':
       // RefundFilter::paymentId() — a payment's refund attempts.
       return [tab('refunds', 'paymentId')];

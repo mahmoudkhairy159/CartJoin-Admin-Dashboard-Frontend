@@ -24,6 +24,10 @@ import { INVOICE_PERMISSIONS } from '@features/invoices/invoices.permissions';
 import { ORDER_PERMISSIONS } from '@features/orders/orders.permissions';
 import { PAYMENT_PERMISSIONS } from '@features/payments/payments.permissions';
 import { REFUND_PERMISSIONS } from '@features/refunds/refunds.permissions';
+import { RETURN_PERMISSIONS } from '@features/returns/returns.permissions';
+import { SHIPMENT_PERMISSIONS } from '@features/shipments/shipments.permissions';
+import { SHIPPING_PROVIDER_PERMISSIONS } from '@features/shipping-providers/shipping-providers.permissions';
+import { INVENTORY_PERMISSIONS } from '@features/inventory/inventory.permissions';
 import { PLATFORM_SETTINGS_PERMISSIONS } from '@features/platform-settings/platform-settings.permissions';
 import { ROLE_PERMISSIONS } from '@features/roles/roles.permissions';
 import { TAX_PERMISSIONS } from '@features/taxes/taxes.permissions';
@@ -188,6 +192,32 @@ export const NAV_ITEMS: readonly NavItem[] = [
         icon: 'ri-arrow-go-back-line',
         route: '/refunds',
         permission: REFUND_PERMISSIONS.show,
+      },
+      {
+        label: 'nav.returns',
+        icon: 'ri-arrow-go-back-fill',
+        route: '/returns',
+        permission: RETURN_PERMISSIONS.show,
+      },
+      {
+        label: 'nav.shipments',
+        icon: 'ri-truck-line',
+        route: '/shipments',
+        permission: SHIPMENT_PERMISSIONS.show,
+      },
+      {
+        // The only writable resource in this oversight group (full CRUD, not
+        // read-only) — a global carrier-integration registry, not tenant data.
+        label: 'nav.shippingProviders',
+        icon: 'ri-truck-fill',
+        route: '/shipping-providers',
+        permission: SHIPPING_PROVIDER_PERMISSIONS.show,
+      },
+      {
+        label: 'nav.inventoryBalances',
+        icon: 'ri-stack-line',
+        route: '/inventory/balances',
+        permission: INVENTORY_PERMISSIONS.show,
       },
       {
         // Gated on `invoices.export`, not `invoices.show`: an admin may hold

@@ -16,6 +16,7 @@ describe('relatedDetailTabs', () => {
       'order',
       'payment',
       'invoice',
+      'user',
     ];
     for (const type of types) {
       const tabs = relatedDetailTabs(type, 37);
@@ -42,6 +43,61 @@ describe('relatedDetailTabs', () => {
     const tabs = relatedDetailTabs('invoice', 501);
     expect(tabs.map((tab) => tab.id)).toEqual(['payments']);
     expect(tabs[0]?.scope).toEqual({ invoiceId: 501 });
+  });
+  /**
+   * `ReturnRequestFilter` implements `tenantId()`, `userId()` and `orderId()`
+   * (`returns.md`), so a Returns tab is registered wherever an owning
+   * relationship exists — mirroring the Refunds registration on the same
+   * three parents.
+   */
+  it('registers a returns tab on tenant, user and order, scoped by the right key', () => {
+    expect(relatedDetailTabs('tenant', 4).find((tab) => tab.id === 'returns')?.scope).toEqual({
+      tenantId: 4,
+    });
+    expect(relatedDetailTabs('user', 118).find((tab) => tab.id === 'returns')?.scope).toEqual({
+      userId: 118,
+    });
+    expect(relatedDetailTabs('order', 9001).find((tab) => tab.id === 'returns')?.scope).toEqual({
+      orderId: 9001,
+    });
+  });
+  /** No `vendorId` filter exists on `ReturnRequestFilter` — never register a Returns tab there. */
+  it('gives a vendor no returns tab', () => {
+    expect(relatedDetailTabs('vendor', 7).some((tab) => tab.id === 'returns')).toBe(false);
+  });
+  /**
+   * `InventoryBalanceFilter::tenantId()` is the only viable relationship for
+   * this feature — no product-variant or inventory-location list feature
+   * exists on this admin surface to embed the other two scope keys onto, so
+   * the tab is registered on tenant only.
+   */
+  it('registers an inventory-balances tab on tenant only, scoped by tenantId', () => {
+    expect(
+      relatedDetailTabs('tenant', 4).find((tab) => tab.id === 'inventory-balances')?.scope,
+    ).toEqual({ tenantId: 4 });
+    expect(
+      relatedDetailTabs('user', 118).some((tab) => tab.id === 'inventory-balances'),
+    ).toBe(false);
+    expect(
+      relatedDetailTabs('order', 9001).some((tab) => tab.id === 'inventory-balances'),
+    ).toBe(false);
+    expect(
+      relatedDetailTabs('vendor', 7).some((tab) => tab.id === 'inventory-balances'),
+    ).toBe(false);
+  });
+  /**
+   * `ShipmentFilter::tenantId()` is the only filter key that survives
+   * `ShipmentController`'s inherited whitelist (SHIP-OPEN-4:
+   * `orderId`/`vendorId` are implemented on the filter class but dead on
+   * admin), so the tab is registered on tenant only — never order or vendor.
+   */
+  it('registers a shipments tab on tenant only, scoped by tenantId', () => {
+    expect(relatedDetailTabs('tenant', 4).find((tab) => tab.id === 'shipments')?.scope).toEqual({
+      tenantId: 4,
+    });
+    expect(relatedDetailTabs('order', 9001).some((tab) => tab.id === 'shipments')).toBe(false);
+    expect(relatedDetailTabs('vendor', 7).some((tab) => tab.id === 'shipments')).toBe(false);
+    expect(relatedDetailTabs('user', 118).some((tab) => tab.id === 'shipments')).toBe(false);
   });
   it('does not create tabs or requests for an unloaded or invalid parent', () => {
     for (const id of [null, undefined, -1, 0, 1.5])

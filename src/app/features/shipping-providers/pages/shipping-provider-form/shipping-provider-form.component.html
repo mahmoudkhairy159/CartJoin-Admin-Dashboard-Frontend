@@ -1,0 +1,149 @@
+@if (status() === 'loading') {
+  <app-loading-block [label]="'shippingProviders.form.loading' | translate" />
+} @else if (status() === 'error') {
+  <app-error-state
+    [title]="'shippingProviders.form.error.title' | translate"
+    [message]="loadError() | translate"
+    [retryLabel]="'actions.retry' | translate"
+    (retry)="reload()"
+  />
+} @else if (status() === 'not-found') {
+  <app-not-found-state
+    [title]="'shippingProviders.detail.notFound.title' | translate"
+    [description]="'shippingProviders.detail.notFound.description' | translate"
+    [actionLabel]="'shippingProviders.actions.backToList' | translate"
+    (action)="backToList()"
+  />
+} @else {
+  <mat-card class="mb-25 tagus-card">
+    <mat-card-header>
+      <h5 class="mb-0">{{ titleKey() | translate }}</h5>
+    </mat-card-header>
+
+    <mat-card-content>
+      <form class="shipping-provider-form__form" [formGroup]="form" (ngSubmit)="submit()">
+        @if (formError(); as summary) {
+          <p class="shipping-provider-form__summary" role="alert">{{ summary | translate }}</p>
+        }
+
+        <div class="row">
+          <div class="col-lg-6 col-md-6">
+            <div class="tagus-form-group without-icon" data-testid="shipping-provider-code">
+              <label class="d-block mb-12 fw-semibold gray-color" for="shipping-provider-code">
+                {{ 'shippingProviders.form.fields.code' | translate }}
+                <span>*</span>
+              </label>
+              <mat-form-field appearance="fill">
+                <mat-label>{{ 'shippingProviders.form.fields.code' | translate }}</mat-label>
+                <input
+                  id="shipping-provider-code"
+                  matInput
+                  type="text"
+                  dir="ltr"
+                  formControlName="code"
+                  autocomplete="off"
+                  maxlength="64"
+                  required
+                  [placeholder]="'shippingProviders.form.placeholders.code' | translate"
+                />
+                @if (controlError('code'); as error) {
+                  <mat-error>{{ error | translate }}</mat-error>
+                }
+                <mat-hint>{{ 'shippingProviders.form.hints.code' | translate }}</mat-hint>
+              </mat-form-field>
+            </div>
+          </div>
+
+          <div class="col-lg-6 col-md-6">
+            <div class="tagus-form-group without-icon" data-testid="shipping-provider-name">
+              <label class="d-block mb-12 fw-semibold gray-color" for="shipping-provider-name">
+                {{ 'shippingProviders.form.fields.name' | translate }}
+                <span>*</span>
+              </label>
+              <mat-form-field appearance="fill">
+                <mat-label>{{ 'shippingProviders.form.fields.name' | translate }}</mat-label>
+                <input
+                  id="shipping-provider-name"
+                  matInput
+                  type="text"
+                  dir="auto"
+                  formControlName="name"
+                  autocomplete="off"
+                  maxlength="255"
+                  required
+                  [placeholder]="'shippingProviders.form.placeholders.name' | translate"
+                />
+                @if (controlError('name'); as error) {
+                  <mat-error>{{ error | translate }}</mat-error>
+                }
+              </mat-form-field>
+            </div>
+          </div>
+
+          <div class="col-lg-4 col-md-6">
+            <div class="tagus-form-group without-icon" data-testid="shipping-provider-status">
+              <label class="d-block mb-12 fw-semibold gray-color">
+                {{ 'shippingProviders.form.fields.status' | translate }}
+              </label>
+              <mat-slide-toggle formControlName="status">
+                {{
+                  (form.controls.status.value
+                    ? 'shippingProviders.status.active'
+                    : 'shippingProviders.status.inactive'
+                  ) | translate
+                }}
+              </mat-slide-toggle>
+            </div>
+          </div>
+
+          <div class="col-lg-4 col-md-6">
+            <div class="tagus-form-group without-icon" data-testid="shipping-provider-supports-labels">
+              <label class="d-block mb-12 fw-semibold gray-color">
+                {{ 'shippingProviders.form.fields.supportsLabels' | translate }}
+              </label>
+              <mat-checkbox formControlName="supports_labels">
+                {{ 'shippingProviders.form.fields.supportsLabels' | translate }}
+              </mat-checkbox>
+            </div>
+          </div>
+
+          <div class="col-lg-4 col-md-6">
+            <div
+              class="tagus-form-group without-icon"
+              data-testid="shipping-provider-supports-tracking"
+            >
+              <label class="d-block mb-12 fw-semibold gray-color">
+                {{ 'shippingProviders.form.fields.supportsTracking' | translate }}
+              </label>
+              <mat-checkbox formControlName="supports_tracking">
+                {{ 'shippingProviders.form.fields.supportsTracking' | translate }}
+              </mat-checkbox>
+            </div>
+          </div>
+        </div>
+
+        <div class="d-flex flex-wrap shipping-provider-form__actions">
+          <button
+            mat-flat-button
+            class="tagus"
+            type="submit"
+            [disabled]="busy()"
+            [attr.aria-busy]="busy()"
+          >
+            {{
+              (busy()
+                ? 'shippingProviders.form.submitting'
+                : isCreateMode()
+                  ? 'shippingProviders.actions.save'
+                  : 'shippingProviders.actions.update'
+              ) | translate
+            }}
+          </button>
+          <button mat-flat-button class="gray" type="button" [disabled]="busy()" (click)="backToList()">
+            {{ 'actions.cancel' | translate }}
+          </button>
+        </div>
+      </form>
+    </mat-card-content>
+  </mat-card>
+}

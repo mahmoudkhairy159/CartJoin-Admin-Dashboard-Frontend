@@ -1,0 +1,136 @@
+.return-detail__content {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.return-detail__facts {
+  display: grid;
+  gap: 14px 24px;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+}
+
+.return-detail__table-wrap {
+  overflow-x: auto;
+}
+
+.return-detail__table {
+  width: 100%;
+  border-collapse: collapse;
+
+  th,
+  td {
+    padding: 8px 12px;
+    text-align: start;
+  }
+
+  thead th {
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--paragraphColor);
+  }
+
+  tbody tr {
+    border-top: 1px solid rgba(0, 0, 0, 0.06);
+  }
+}
+
+.return-detail__notes-row td {
+  padding-top: 0;
+  font-size: 13px;
+  color: var(--paragraphColor);
+  border-top: none;
+
+  i {
+    margin-inline-end: 4px;
+  }
+}
+
+.return-detail__cell--end {
+  text-align: end;
+}
+
+.return-detail__empty {
+  color: var(--paragraphColor);
+  padding: 16px 0;
+}
+
+.return-detail__shipments {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.return-detail__shipment-card {
+  border: 1px solid rgba(0, 0, 0, 0.06);
+  border-radius: 8px;
+  padding: 12px 14px;
+}
+
+.return-detail__shipment-head {
+  margin-bottom: 8px;
+}
+
+.return-detail__shipment-carrier {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-weight: 600;
+}
+
+.return-detail__timeline {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.return-detail__timeline-entry {
+  border: 1px solid rgba(0, 0, 0, 0.06);
+  border-radius: 8px;
+  padding: 12px 14px;
+}
+
+.return-detail__timeline-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+
+    i {
+      font-size: 13px;
+    }
+  }
+}
+
+.return-detail__timeline-time {
+  color: var(--paragraphColor);
+  font-size: 13px;
+}
+
+.return-detail__timeline-comment {
+  margin: 8px 0 0;
+}
+
+.return-detail__timeline-actor {
+  margin: 6px 0 0;
+  color: var(--paragraphColor);
+  font-size: 13px;
+}
+
+:host-context(body.dark-theme) {
+  .return-detail__table tbody tr {
+    border-top-color: rgba(255, 255, 255, 0.08);
+  }
+
+  .return-detail__timeline-entry,
+  .return-detail__shipment-card {
+    border-color: rgba(255, 255, 255, 0.08);
+  }
+}

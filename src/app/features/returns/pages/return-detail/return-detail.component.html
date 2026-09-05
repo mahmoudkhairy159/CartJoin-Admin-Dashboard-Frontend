@@ -1,0 +1,415 @@
+<app-detail-page
+  [status]="status()"
+  [refreshing]="refreshing()"
+  [loadingLabel]="'returns.detail.loading' | translate"
+  [notFoundTitle]="'returns.detail.notFound.title' | translate"
+  [notFoundDescription]="'returns.detail.notFound.description' | translate"
+  [notFoundActionLabel]="'returns.actions.backToList' | translate"
+  [errorTitle]="'returns.detail.error.title' | translate"
+  [errorMessage]="errorMessage() | translate"
+  [retryLabel]="'actions.retry' | translate"
+  (retry)="reload()"
+  (notFoundAction)="backToList()"
+>
+  @if (record(); as current) {
+    <app-detail-header
+      detailPageHeader
+      [title]="title()"
+      [subtitle]="subtitle()"
+      icon="ri-arrow-go-back-line"
+    >
+      <ng-container detailHeaderChips>
+        @if (current.status !== null && current.status !== undefined) {
+          <app-status-chip
+            [value]="current.status"
+            [labelMap]="statusLabels()"
+            [variant]="statusVariant(current.status)"
+          />
+        }
+      </ng-container>
+
+      <ng-container detailHeaderActions>
+        <app-action-button
+          variant="secondary"
+          icon="ri-arrow-go-back-line"
+          (clicked)="backToList()"
+        >
+          {{ 'returns.actions.backToList' | translate }}
+        </app-action-button>
+      </ng-container>
+    </app-detail-header>
+  }
+
+  @if (record(); as current) {
+    <ng-template #itemsContent>
+      @if (items().length > 0) {
+        <div class="tagus-mat-table return-detail__table-wrap">
+          <table
+            class="return-detail__table"
+            [attr.aria-label]="'returns.detail.tabs.items' | translate"
+          >
+            <thead>
+              <tr>
+                <th scope="col">{{ 'returns.detail.items.orderItem' | translate }}</th>
+                <th scope="col" class="return-detail__cell--end">
+                  {{ 'returns.detail.items.requested' | translate }}
+                </th>
+                <th scope="col" class="return-detail__cell--end">
+                  {{ 'returns.detail.items.received' | translate }}
+                </th>
+                <th scope="col">{{ 'returns.detail.items.condition' | translate }}</th>
+                <th scope="col">{{ 'returns.detail.items.restock' | translate }}</th>
+                <th scope="col">{{ 'returns.detail.items.vendorRecommendation' | translate }}</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (item of items(); track item.id) {
+                <tr>
+                  <td>
+                    <bdi dir="ltr">#{{ item.order_item_id }}</bdi>
+                  </td>
+                  <td class="return-detail__cell--end">
+                    <bdi dir="ltr">{{ item.quantity_requested }}</bdi>
+                  </td>
+                  <td class="return-detail__cell--end">
+                    <bdi dir="ltr">{{ item.quantity_received }}</bdi>
+                  </td>
+                  <td>
+                    <bdi dir="auto">{{ conditionLabel(item) }}</bdi>
+                  </td>
+                  <td>
+                    <!--
+                      Two-gate rule (returns.md): `restock` alone does not mean
+                      the line restocks — `ReturnItemCondition.isRestockable()`
+                      must also pass server-side. Both facts render together
+                      rather than implying one from the other.
+                    -->
+                    <span class="badge text-bg-light">
+                      {{
+                        (item.restock ? 'returns.detail.items.restockYes' : 'returns.detail.items.restockNo')
+                          | translate
+                      }}
+                    </span>
+                  </td>
+                  <td>
+                    @if (vendorRecommendationLabel(item); as recommendation) {
+                      <app-status-chip
+                        [value]="item.vendor_recommendation!"
+                        [labelMap]="vendorRecommendationLabels()"
+                        [variant]="recommendationVariant(item.vendor_recommendation)"
+                      />
+                    } @else {
+                      <bdi dir="ltr">{{ emptyValue() }}</bdi>
+                    }
+                  </td>
+                </tr>
+                @if (item.inspection_notes) {
+                  <tr class="return-detail__notes-row">
+                    <td colspan="6" dir="auto">
+                      <i class="ri-file-text-line" aria-hidden="true"></i>
+                      {{ item.inspection_notes }}
+                    </td>
+                  </tr>
+                }
+              }
+            </tbody>
+          </table>
+        </div>
+      } @else {
+        <p class="return-detail__empty">{{ 'returns.detail.items.empty' | translate }}</p>
+      }
+    </ng-template>
+
+    <ng-template #shipmentsContent>
+      @if (shipments().length > 0) {
+        <div class="return-detail__shipments">
+          @for (shipment of shipments(); track shipment.id) {
+            <article class="return-detail__shipment-card">
+              <header class="return-detail__shipment-head">
+                <span class="return-detail__shipment-carrier">
+                  <i class="ri-truck-line" aria-hidden="true"></i>
+                  {{ shipment.carrier ?? emptyValue() }}
+                </span>
+              </header>
+              <dl class="entity-detail__facts">
+                <div class="entity-detail__fact">
+                  <dt>{{ 'returns.detail.shipments.tracking' | translate }}</dt>
+                  <dd>
+                    @if (shipment.tracking_url) {
+                      <a
+                        [href]="shipment.tracking_url"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        class="main-color"
+                      >
+                        <bdi dir="ltr">{{ shipment.tracking_number ?? shipment.tracking_url }}</bdi>
+                      </a>
+                    } @else {
+                      <bdi dir="ltr">{{ shipment.tracking_number ?? emptyValue() }}</bdi>
+                    }
+                  </dd>
+                </div>
+                <div class="entity-detail__fact">
+                  <dt>{{ 'returns.detail.shipments.shippedAt' | translate }}</dt>
+                  <dd>
+                    <bdi dir="ltr">
+                      {{ shipment.shipped_at ? (shipment.shipped_at | localDateTime) : emptyValue() }}
+                    </bdi>
+                  </dd>
+                </div>
+                <div class="entity-detail__fact">
+                  <dt>{{ 'returns.detail.shipments.receivedAt' | translate }}</dt>
+                  <dd>
+                    <bdi dir="ltr">
+                      {{ shipment.received_at ? (shipment.received_at | localDateTime) : emptyValue() }}
+                    </bdi>
+                  </dd>
+                </div>
+              </dl>
+            </article>
+          }
+        </div>
+      } @else {
+        <p class="return-detail__empty">{{ 'returns.detail.shipments.empty' | translate }}</p>
+      }
+    </ng-template>
+
+    <ng-template #timelineContent>
+      @if (history().length > 0) {
+        <div class="return-detail__timeline">
+          @for (entry of history(); track entry.id) {
+            <article class="return-detail__timeline-entry">
+              <header class="return-detail__timeline-head">
+                <span class="badge text-bg-light">
+                  {{ historyStatusLabel(entry.from_status) }}
+                  <i class="ri-arrow-right-line" aria-hidden="true"></i>
+                  {{ historyStatusLabel(entry.to_status) }}
+                </span>
+                <bdi class="return-detail__timeline-time" dir="ltr">
+                  {{ entry.created_at ? (entry.created_at | localDateTime) : emptyValue() }}
+                </bdi>
+              </header>
+              @if (entry.comment) {
+                <p class="return-detail__timeline-comment" dir="auto">{{ entry.comment }}</p>
+              }
+              <p class="return-detail__timeline-actor">
+                @if (actorType(entry.changed_by_type); as changedByType) {
+                  <app-entity-link [type]="changedByType" [id]="entry.changed_by_id">
+                    {{ historyActorLabel(entry) }}
+                  </app-entity-link>
+                } @else {
+                  {{ historyActorLabel(entry) }}
+                }
+              </p>
+            </article>
+          }
+        </div>
+      } @else {
+        <p class="return-detail__empty">{{ 'returns.detail.timeline.empty' | translate }}</p>
+      }
+    </ng-template>
+
+    <app-detail-tabs [tabs]="tabs()" [relatedTabs]="relatedTabs()" testId="return-detail-tabs">
+      <ng-template appDetailTabContent="overview">
+        <div class="app-detail-tabs__panel">
+          <div class="return-detail__content">
+            <app-entity-card [title]="'returns.detail.summary' | translate">
+              <dl class="entity-detail__facts return-detail__facts">
+                <div class="entity-detail__fact">
+                  <dt>
+                    <i class="ri-hashtag" aria-hidden="true"></i>
+                    {{ 'table.columns.id' | translate }}
+                  </dt>
+                  <dd>
+                    <bdi dir="ltr">{{ current.id }}</bdi>
+                  </dd>
+                </div>
+                <div class="entity-detail__fact">
+                  <dt>
+                    <i class="ri-store-2-line" aria-hidden="true"></i>
+                    {{ 'returns.columns.tenant' | translate }}
+                  </dt>
+                  <dd>
+                    <app-entity-link type="tenant" [id]="current.tenant_id">
+                      <bdi dir="auto">{{ tenantName(current) }}</bdi>
+                    </app-entity-link>
+                  </dd>
+                </div>
+                <div class="entity-detail__fact">
+                  <dt>
+                    <i class="ri-file-list-3-line" aria-hidden="true"></i>
+                    {{ 'returns.columns.order' | translate }}
+                  </dt>
+                  <dd>
+                    <app-entity-link type="order" [id]="current.order_id">
+                      <bdi dir="ltr">#{{ current.order_id }}</bdi>
+                    </app-entity-link>
+                  </dd>
+                </div>
+                <div class="entity-detail__fact">
+                  <dt>
+                    <i class="ri-user-line" aria-hidden="true"></i>
+                    {{ 'returns.columns.customer' | translate }}
+                  </dt>
+                  <dd>
+                    <app-entity-link type="user" [id]="current.user_id">
+                      <bdi dir="ltr">#{{ current.user_id }}</bdi>
+                    </app-entity-link>
+                  </dd>
+                </div>
+                <div class="entity-detail__fact">
+                  <dt>
+                    <i class="ri-arrow-go-back-line" aria-hidden="true"></i>
+                    {{ 'returns.columns.refundMethod' | translate }}
+                  </dt>
+                  <dd>
+                    <bdi dir="auto">{{ refundMethodLabel(current) }}</bdi>
+                  </dd>
+                </div>
+                @if (current.reason) {
+                  <div class="entity-detail__fact">
+                    <dt>
+                      <i class="ri-question-line" aria-hidden="true"></i>
+                      {{ 'returns.columns.reason' | translate }}
+                    </dt>
+                    <dd dir="auto">{{ current.reason }}</dd>
+                  </div>
+                }
+                @if (current.rejection_reason) {
+                  <div class="entity-detail__fact">
+                    <dt>
+                      <i class="ri-close-circle-line" aria-hidden="true"></i>
+                      {{ 'returns.columns.rejectionReason' | translate }}
+                    </dt>
+                    <dd dir="auto">{{ current.rejection_reason }}</dd>
+                  </div>
+                }
+                @if (current.notes) {
+                  <div class="entity-detail__fact">
+                    <dt>
+                      <i class="ri-sticky-note-line" aria-hidden="true"></i>
+                      {{ 'returns.columns.notes' | translate }}
+                    </dt>
+                    <dd dir="auto">{{ current.notes }}</dd>
+                  </div>
+                }
+                @if (current.approved_by_id) {
+                  <div class="entity-detail__fact">
+                    <dt>
+                      <i class="ri-user-follow-line" aria-hidden="true"></i>
+                      {{ 'returns.detail.approvedBy' | translate }}
+                    </dt>
+                    <dd>
+                      @if (actorType(current.approved_by_type); as approvedByType) {
+                        <app-entity-link [type]="approvedByType" [id]="current.approved_by_id">
+                          {{ actorLabel(current.approved_by_type, current.approved_by_id) }}
+                        </app-entity-link>
+                      } @else {
+                        <bdi dir="auto">
+                          {{ actorLabel(current.approved_by_type, current.approved_by_id) }}
+                        </bdi>
+                      }
+                    </dd>
+                  </div>
+                }
+                <div class="entity-detail__fact">
+                  <dt>
+                    <i class="ri-checkbox-circle-line" aria-hidden="true"></i>
+                    {{ 'returns.columns.approvedAt' | translate }}
+                  </dt>
+                  <dd>
+                    <bdi dir="ltr">
+                      {{ current.approved_at ? (current.approved_at | localDateTime) : emptyValue() }}
+                    </bdi>
+                  </dd>
+                </div>
+                <div class="entity-detail__fact">
+                  <dt>
+                    <i class="ri-close-circle-line" aria-hidden="true"></i>
+                    {{ 'returns.columns.rejectedAt' | translate }}
+                  </dt>
+                  <dd>
+                    <bdi dir="ltr">
+                      {{ current.rejected_at ? (current.rejected_at | localDateTime) : emptyValue() }}
+                    </bdi>
+                  </dd>
+                </div>
+                <div class="entity-detail__fact">
+                  <dt>
+                    <i class="ri-inbox-archive-line" aria-hidden="true"></i>
+                    {{ 'returns.columns.receivedAt' | translate }}
+                  </dt>
+                  <dd>
+                    <bdi dir="ltr">
+                      {{ current.received_at ? (current.received_at | localDateTime) : emptyValue() }}
+                    </bdi>
+                  </dd>
+                </div>
+                <div class="entity-detail__fact">
+                  <dt>
+                    <i class="ri-archive-line" aria-hidden="true"></i>
+                    {{ 'returns.columns.restockedAt' | translate }}
+                  </dt>
+                  <dd>
+                    <bdi dir="ltr">
+                      {{
+                        current.restocked_at ? (current.restocked_at | localDateTime) : emptyValue()
+                      }}
+                    </bdi>
+                  </dd>
+                </div>
+                <div class="entity-detail__fact">
+                  <dt>
+                    <i class="ri-refund-2-line" aria-hidden="true"></i>
+                    {{ 'returns.columns.refundedAt' | translate }}
+                  </dt>
+                  <dd>
+                    <bdi dir="ltr">
+                      {{ current.refunded_at ? (current.refunded_at | localDateTime) : emptyValue() }}
+                    </bdi>
+                  </dd>
+                </div>
+                <div class="entity-detail__fact">
+                  <dt>
+                    <i class="ri-calendar-line" aria-hidden="true"></i>
+                    {{ 'returns.columns.createdAt' | translate }}
+                  </dt>
+                  <dd>
+                    <bdi dir="ltr">{{ current.created_at | localDateTime }}</bdi>
+                  </dd>
+                </div>
+                <div class="entity-detail__fact">
+                  <dt>
+                    <i class="ri-refresh-line" aria-hidden="true"></i>
+                    {{ 'returns.columns.updatedAt' | translate }}
+                  </dt>
+                  <dd>
+                    <bdi dir="ltr">{{ current.updated_at | localDateTime }}</bdi>
+                  </dd>
+                </div>
+              </dl>
+            </app-entity-card>
+          </div>
+        </div>
+      </ng-template>
+
+      <ng-template appDetailTabContent="items">
+        <div class="app-detail-tabs__panel">
+          <ng-container [ngTemplateOutlet]="itemsContent" />
+        </div>
+      </ng-template>
+
+      <ng-template appDetailTabContent="shipments">
+        <div class="app-detail-tabs__panel">
+          <ng-container [ngTemplateOutlet]="shipmentsContent" />
+        </div>
+      </ng-template>
+
+      <ng-template appDetailTabContent="timeline">
+        <div class="app-detail-tabs__panel">
+          <ng-container [ngTemplateOutlet]="timelineContent" />
+        </div>
+      </ng-template>
+    </app-detail-tabs>
+  }
+</app-detail-page>

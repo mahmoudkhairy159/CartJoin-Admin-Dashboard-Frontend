@@ -59,7 +59,7 @@ below are **blocked by verified backend bugs** — read those docs before planni
 - [returns.md](features/returns.md) — returns (RMA)
 - [shipments.md](features/shipments.md) — shipments 🚧 backend blocker
 - [inventory.md](features/inventory.md) — inventory balances
-- [shipping-providers.md](features/shipping-providers.md) — shipping providers (full CRUD) 🚧 backend blocker
+- [shipping-providers.md](features/shipping-providers.md) — shipping providers (full CRUD)
 
 ## Finance
 

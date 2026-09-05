@@ -89,15 +89,10 @@ describe('InvoiceListComponent', () => {
     expect(host.textContent).not.toContain('invoices.actions.create');
   });
 
-  /**
-   * `InvoiceFilter` implements no `search()`, and the controller forwards the
-   * query bag wholesale — an unimplemented key is discarded, not rejected. So
-   * the box is opted out of rather than left as a control that does nothing.
-   */
-  it('renders no search box, because the endpoint has no search filter', () => {
+  /** `InvoiceFilter::search()` now exists, so the filter bar's default search box is left enabled. */
+  it('renders the search box', () => {
     const host = fixture.nativeElement as HTMLElement;
-    expect(host.querySelector('.filter-bar__search-input')).toBeNull();
-    expect(host.querySelector('[role="search"]')).toBeNull();
+    expect(host.querySelector('.filter-bar__search-input')).not.toBeNull();
   });
 
   it('renders every declared column in contract order', () => {

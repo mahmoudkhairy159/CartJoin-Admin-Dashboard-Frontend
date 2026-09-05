@@ -1,0 +1,147 @@
+<app-entity-card
+  [title]="'shippingProviders.list.title' | translate"
+  [count]="page()?.pagination.total ?? null"
+>
+  <div entityCardActions class="d-flex align-items-center shipping-provider-list__toolbar">
+    <app-filter-bar
+      class="shipping-provider-list__filters"
+      [searchLabel]="'nav.searchPlaceholder' | translate"
+      [searchHint]="'shippingProviders.filters.searchHint' | translate"
+      [clearLabel]="'filters.clearAll' | translate"
+      [filters]="filterDefinitions()"
+      [initialQuery]="filterQuery()"
+      [sortDefinition]="sortDefinition()"
+      [sort]="sortState()"
+      (queryChange)="applyFilters($event)"
+      (sortChange)="applySort($event)"
+    />
+
+    <div class="shipping-provider-list__actions-group d-flex align-items-center">
+      <app-action-button
+        *appHasPermission="permissionsMap.create"
+        variant="primary"
+        icon="ri-add-fill"
+        testId="create-shipping-provider"
+        (clicked)="create()"
+      >
+        {{ 'shippingProviders.actions.create' | translate }}
+      </app-action-button>
+    </div>
+  </div>
+
+  @if (status() === 'loading' && !page()) {
+    <app-loading-block [label]="'shippingProviders.list.loading' | translate" />
+  } @else if (status() === 'error' && !page()) {
+    <app-error-state
+      [title]="'shippingProviders.list.error.title' | translate"
+      [message]="errorMessage() | translate"
+      [retryLabel]="'actions.retry' | translate"
+      (retry)="retry()"
+    />
+  } @else if (page(); as providerPage) {
+    <div
+      class="shipping-provider-list__body"
+      [class.is-refreshing]="status() === 'loading'"
+      [attr.aria-busy]="status() === 'loading' ? 'true' : null"
+    >
+      @if (providerPage.items.length > 0) {
+        <app-data-table
+          [columns]="columns()"
+          [data]="providerPage"
+          [tableLabel]="'shippingProviders.list.title' | translate"
+          [sortableColumns]="['id', 'created_at', 'updated_at']"
+          [sort]="sortState()"
+          (pageChange)="applyPage($event)"
+          (sortChange)="applySort($event)"
+        >
+          <ng-template appDataTableCell="code" let-row>
+            <bdi dir="ltr">{{ row.code }}</bdi>
+          </ng-template>
+
+          <ng-template appDataTableCell="name" let-row>
+            <bdi dir="auto">{{ row.name }}</bdi>
+          </ng-template>
+
+          <ng-template appDataTableCell="status" let-row>
+            <app-status-chip [value]="row.status" [labelMap]="statusLabels()" />
+          </ng-template>
+
+          <ng-template appDataTableCell="supports_labels" let-row>
+            <app-status-chip [value]="row.supports_labels" [labelMap]="booleanLabels()" />
+          </ng-template>
+
+          <ng-template appDataTableCell="supports_tracking" let-row>
+            <app-status-chip [value]="row.supports_tracking" [labelMap]="booleanLabels()" />
+          </ng-template>
+
+          <ng-template appDataTableCell="actions" let-row>
+            <span class="shipping-provider-list__actions d-inline-flex align-items-center">
+              <button
+                type="button"
+                mat-button
+                class="dot-btn"
+                #rowMenuTrigger="matMenuTrigger"
+                [class.is-open]="rowMenuTrigger.menuOpen"
+                [attr.data-testid]="'shipping-provider-row-menu-' + row.id"
+                [attr.aria-label]="'shippingProviders.list.actionsFor' | translate: { code: row.code }"
+                [matMenuTriggerFor]="rowActionsMenu"
+              >
+                <i class="ri-more-2-fill" aria-hidden="true"></i>
+              </button>
+              <mat-menu #rowActionsMenu="matMenu" class="dotMenu two monthMenu" xPosition="before">
+                <a
+                  *appHasPermission="permissionsMap.show"
+                  mat-menu-item
+                  class="position-relative"
+                  [attr.data-testid]="'shipping-provider-detail-' + row.id"
+                  [routerLink]="detailLink(row)"
+                >
+                  <i class="ri-eye-line" aria-hidden="true"></i>
+                  <span>{{ 'shippingProviders.actions.view' | translate }}</span>
+                </a>
+                <a
+                  *appHasPermission="permissionsMap.update"
+                  mat-menu-item
+                  class="position-relative"
+                  [attr.data-testid]="'shipping-provider-edit-' + row.id"
+                  [routerLink]="editLink(row)"
+                >
+                  <i class="ri-pencil-line" aria-hidden="true"></i>
+                  <span>{{ 'shippingProviders.actions.edit' | translate }}</span>
+                </a>
+                <mat-divider />
+                <button
+                  *appHasPermission="permissionsMap.destroy"
+                  mat-menu-item
+                  class="position-relative menu-item--danger"
+                  type="button"
+                  [attr.data-testid]="'shipping-provider-delete-' + row.id"
+                  (click)="confirmDelete(row)"
+                >
+                  <i class="ri-delete-bin-line" aria-hidden="true"></i>
+                  <span>{{ 'shippingProviders.actions.delete' | translate }}</span>
+                </button>
+              </mat-menu>
+            </span>
+          </ng-template>
+        </app-data-table>
+      } @else if (isFiltered()) {
+        <app-empty-state
+          icon="ri-filter-off-line"
+          [title]="'shippingProviders.list.filteredEmpty.title' | translate"
+          [description]="'shippingProviders.list.filteredEmpty.description' | translate"
+          [actionLabel]="'shippingProviders.list.filteredEmpty.action' | translate"
+          (action)="clearFilters()"
+        />
+      } @else {
+        <app-empty-state
+          icon="ri-truck-line"
+          [title]="'shippingProviders.list.empty.title' | translate"
+          [description]="'shippingProviders.list.empty.description' | translate"
+          [actionLabel]="emptyActionLabel()"
+          (action)="create()"
+        />
+      }
+    </div>
+  }
+</app-entity-card>

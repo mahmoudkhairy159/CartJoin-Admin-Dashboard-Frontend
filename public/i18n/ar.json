@@ -178,6 +178,10 @@
     "invoices": "الفواتير",
     "payments": "المدفوعات",
     "refunds": "المرتجعات",
+    "returns": "طلبات الإرجاع",
+    "shipments": "الشحنات",
+    "shippingProviders": "مزودو الشحن",
+    "inventoryBalances": "أرصدة المخزون",
     "invoiceSequences": "ترقيم الفواتير"
   },
   "page": {
@@ -4610,8 +4614,8 @@
       "paymob": "بايموب",
       "systemCredit": "رصيد النظام"
     },
-      "invoiceLevel": "دفعة على مستوى الفاتورة",
-      "invoiceLevelHint": "محمَّلة على فاتورة إتمام الشراء وليس على طلب واحد. لا تُتيح واجهة المدير معرّف الفاتورة، لذا لا يمكن الربط إليها من هنا.",
+    "invoiceLevel": "دفعة على مستوى الفاتورة",
+    "invoiceLevelHint": "محمَّلة على فاتورة إتمام الشراء وليس على طلب واحد. لا تُتيح واجهة المدير معرّف الفاتورة، لذا لا يمكن الربط إليها من هنا.",
     "columns": {
       "orderNumber": "رقم الطلب",
       "tenant": "المستأجر",
@@ -4763,6 +4767,356 @@
       "vendor_admin": "مشرف البائع",
       "user": "العميل",
       "unknown": "جهة غير معروفة"
+    }
+  },
+  "returns": {
+    "title": "طلبات الإرجاع",
+    "emptyValue": "—",
+    "status": {
+      "pending": "قيد المعالجة",
+      "approved": "تمت الموافقة",
+      "rejected": "مرفوض",
+      "received": "تم الاستلام",
+      "restocked": "أُعيد للمخزون",
+      "refunded": "تم الاسترداد",
+      "exchanged": "تم الاستبدال"
+    },
+    "refundMethod": {
+      "originalPayment": "وسيلة الدفع الأصلية",
+      "storeCredit": "رصيد المتجر",
+      "exchange": "استبدال"
+    },
+    "condition": {
+      "new": "جديد",
+      "good": "جيد",
+      "damaged": "تالف",
+      "unusable": "غير صالح للاستخدام"
+    },
+    "vendorRecommendation": {
+      "approve": "البائع يوصي بالموافقة",
+      "reject": "البائع يوصي بالرفض"
+    },
+    "columns": {
+      "returnNumber": "رقم الإرجاع",
+      "tenant": "المستأجر",
+      "order": "الطلب",
+      "customer": "العميل",
+      "status": "الحالة",
+      "refundMethod": "طريقة الاسترداد",
+      "reason": "السبب",
+      "rejectionReason": "سبب الرفض",
+      "notes": "ملاحظات",
+      "approvedAt": "تاريخ الموافقة",
+      "rejectedAt": "تاريخ الرفض",
+      "receivedAt": "تاريخ الاستلام",
+      "restockedAt": "تاريخ إعادة التخزين",
+      "refundedAt": "تاريخ الاسترداد",
+      "createdAt": "تاريخ الإنشاء",
+      "updatedAt": "آخر تحديث"
+    },
+    "filters": {
+      "tenant": "المستأجر",
+      "status": "الحالة",
+      "refundMethod": "طريقة الاسترداد",
+      "dateRange": "النطاق الزمني",
+      "dateRangePlaceholder": "YYYY-MM-DD, YYYY-MM-DD"
+    },
+    "list": {
+      "title": "طلبات الإرجاع",
+      "loading": "جارٍ تحميل طلبات الإرجاع…",
+      "allTenants": "كل المستأجرين",
+      "viewReturn": "عرض طلب الإرجاع #{{id}}",
+      "searchPlaceholder": "ابحث برقم الإرجاع / السبب / الملاحظات",
+      "error": {
+        "title": "تعذر تحميل طلبات الإرجاع"
+      },
+      "empty": {
+        "title": "لا توجد طلبات إرجاع",
+        "description": "لم يتم تسجيل أي طلب إرجاع لدى أي مستأجر بعد."
+      },
+      "filteredEmpty": {
+        "title": "لا توجد طلبات إرجاع مطابقة",
+        "description": "لا يوجد طلب إرجاع يطابق عوامل التصفية الحالية.",
+        "action": "مسح الفلاتر"
+      }
+    },
+    "detail": {
+      "title": "طلب الإرجاع",
+      "loading": "جارٍ تحميل طلب الإرجاع…",
+      "summary": "ملخص طلب الإرجاع",
+      "approvedBy": "تمت الموافقة بواسطة",
+      "tabs": {
+        "items": "الأصناف المرتجعة",
+        "shipments": "شحنة الإرجاع",
+        "timeline": "سجل الحالات"
+      },
+      "items": {
+        "orderItem": "سجل الطلب",
+        "requested": "المطلوب",
+        "received": "المستلم",
+        "condition": "الحالة",
+        "restock": "إعادة التخزين",
+        "restockYes": "يُعاد للمخزون",
+        "restockNo": "لا يُعاد للمخزون",
+        "vendorRecommendation": "توصية البائع",
+        "empty": "لا توجد سجلات لهذا الإرجاع."
+      },
+      "shipments": {
+        "tracking": "التتبع",
+        "shippedAt": "تاريخ الشحن",
+        "receivedAt": "تاريخ الاستلام",
+        "empty": "لا توجد شحنة إرجاع مسجلة."
+      },
+      "timeline": {
+        "empty": "لا توجد تغييرات حالة لهذا الإرجاع.",
+        "systemActor": "النظام"
+      },
+      "notFound": {
+        "title": "طلب الإرجاع غير موجود",
+        "description": "هذا الطلب غير موجود أو تم حذفه."
+      },
+      "error": {
+        "title": "تعذر تحميل طلب الإرجاع هذا"
+      }
+    },
+    "actions": {
+      "backToList": "العودة إلى طلبات الإرجاع"
+    },
+    "actors": {
+      "admin": "مشرف المنصة",
+      "tenant_admin": "مشرف المستأجر",
+      "vendor_admin": "مشرف البائع",
+      "user": "العميل",
+      "unknown": "جهة غير معروفة"
+    }
+  },
+  "shipments": {
+    "title": "الشحنات",
+    "emptyValue": "—",
+    "status": {
+      "pending": "قيد الانتظار",
+      "picked": "تم الالتقاط",
+      "packed": "تم التغليف",
+      "dispatched": "تم الإرسال",
+      "inTransit": "قيد النقل",
+      "delivered": "تم التسليم",
+      "returned": "مرتجعة"
+    },
+    "methodType": {
+      "flatRate": "سعر ثابت",
+      "weightBased": "حسب الوزن",
+      "free": "مجاني",
+      "pickup": "استلام من المتجر"
+    },
+    "columns": {
+      "carrier": "شركة الشحن",
+      "trackingNumber": "رقم التتبع",
+      "status": "الحالة",
+      "tenant": "المستأجر",
+      "order": "الطلب",
+      "vendor": "البائع",
+      "shippingMethod": "طريقة الشحن",
+      "shippingMethodId": "طريقة الشحن",
+      "shippedAt": "تاريخ الشحن",
+      "deliveredAt": "تاريخ التسليم",
+      "createdAt": "تاريخ الإنشاء",
+      "updatedAt": "آخر تحديث"
+    },
+    "filters": {
+      "tenant": "المستأجر",
+      "status": "الحالة"
+    },
+    "list": {
+      "title": "الشحنات",
+      "loading": "جارٍ تحميل الشحنات…",
+      "allTenants": "كل المستأجرين",
+      "viewShipment": "عرض الشحنة #{{id}}",
+      "searchPlaceholder": "ابحث بشركة الشحن / رقم التتبع",
+      "error": {
+        "title": "تعذر تحميل الشحنات"
+      },
+      "empty": {
+        "title": "لا توجد شحنات",
+        "description": "لم يتم تسجيل أي شحنة لدى أي مستأجر بعد."
+      },
+      "filteredEmpty": {
+        "title": "لا توجد شحنات مطابقة",
+        "description": "لا توجد شحنة تطابق عوامل التصفية الحالية.",
+        "action": "مسح الفلاتر"
+      }
+    },
+    "detail": {
+      "title": "الشحنة",
+      "loading": "جارٍ تحميل الشحنة…",
+      "summary": "ملخص الشحنة",
+      "tabs": {
+        "events": "أحداث التتبع"
+      },
+      "notFound": {
+        "title": "الشحنة غير موجودة",
+        "description": "هذه الشحنة غير موجودة أو تم حذفها."
+      },
+      "error": {
+        "title": "تعذر تحميل هذه الشحنة"
+      }
+    },
+    "actions": {
+      "backToList": "العودة إلى الشحنات"
+    }
+  },
+  "shippingProviders": {
+    "title": "مزودو الشحن",
+    "emptyValue": "—",
+    "status": {
+      "active": "نشط",
+      "inactive": "غير نشط"
+    },
+    "boolean": {
+      "yes": "نعم",
+      "no": "لا"
+    },
+    "columns": {
+      "code": "الرمز",
+      "name": "الاسم",
+      "status": "الحالة",
+      "supportsLabels": "يدعم ملصقات الشحن",
+      "supportsTracking": "يدعم التتبع",
+      "createdAt": "تاريخ الإنشاء",
+      "updatedAt": "آخر تحديث",
+      "actions": "الإجراءات"
+    },
+    "filters": {
+      "supportsLabels": "يدعم ملصقات الشحن",
+      "supportsTracking": "يدعم التتبع",
+      "dateRange": "النطاق الزمني",
+      "dateRangePlaceholder": "YYYY-MM-DD,YYYY-MM-DD",
+      "searchHint": "يبحث في الرمز والاسم."
+    },
+    "sort": {
+      "field": "الترتيب حسب",
+      "direction": "الاتجاه",
+      "none": "الترتيب الافتراضي",
+      "ascending": "تصاعدي",
+      "descending": "تنازلي",
+      "options": {
+        "id": "المعرّف",
+        "createdAt": "تاريخ الإنشاء",
+        "updatedAt": "تاريخ التحديث"
+      }
+    },
+    "list": {
+      "title": "مزودو الشحن",
+      "loading": "جارٍ تحميل مزودي الشحن...",
+      "actionsFor": "إجراءات {{code}}",
+      "error": {
+        "title": "تعذر تحميل مزودي الشحن"
+      },
+      "empty": {
+        "title": "لا يوجد مزودو شحن بعد",
+        "description": "أضف أول تكامل لشركة شحن لتعبئة هذا السجل."
+      },
+      "filteredEmpty": {
+        "title": "لا يوجد مزودو شحن مطابقون",
+        "description": "لا يوجد مزود شحن يطابق عوامل التصفية الحالية.",
+        "action": "مسح الفلاتر"
+      }
+    },
+    "detail": {
+      "title": "تفاصيل مزود الشحن",
+      "loading": "جارٍ تحميل مزود الشحن...",
+      "identity": "تفاصيل المزود",
+      "capabilities": "الإمكانيات",
+      "audit": "السجل",
+      "createdAt": "تاريخ الإنشاء",
+      "updatedAt": "آخر تحديث",
+      "notFound": {
+        "title": "مزود الشحن غير موجود",
+        "description": "لم يعد مزود الشحن هذا موجوداً أو أن العنوان غير صحيح."
+      },
+      "error": {
+        "title": "تعذر تحميل مزود الشحن"
+      }
+    },
+    "form": {
+      "createTitle": "إضافة مزود شحن",
+      "editTitle": "تعديل مزود الشحن",
+      "loading": "جارٍ تحميل نموذج مزود الشحن...",
+      "submitting": "جارٍ الحفظ...",
+      "created": "تم إنشاء مزود الشحن.",
+      "updated": "تم تحديث مزود الشحن.",
+      "error": {
+        "title": "تعذر تحميل نموذج مزود الشحن"
+      },
+      "fields": {
+        "code": "الرمز",
+        "name": "الاسم",
+        "status": "الحالة",
+        "supportsLabels": "يدعم ملصقات الشحن",
+        "supportsTracking": "يدعم التتبع"
+      },
+      "hints": {
+        "code": "معرّف قصير وفريد، مثل \"manual\"."
+      },
+      "placeholders": {
+        "code": "manual",
+        "name": "شركة شحن يدوية"
+      }
+    },
+    "delete": {
+      "title": "حذف مزود الشحن؟",
+      "prompt": "سيتم حذف {{code}} ({{name}}) نهائياً إذا سمحت المنصة بذلك.",
+      "success": "تم حذف مزود الشحن."
+    },
+    "actions": {
+      "create": "إضافة مزود شحن",
+      "view": "عرض",
+      "edit": "تعديل",
+      "delete": "حذف",
+      "save": "حفظ مزود الشحن",
+      "update": "حفظ التغييرات",
+      "backToList": "العودة إلى مزودي الشحن"
+    }
+  },
+  "inventoryBalances": {
+    "title": "أرصدة المخزون",
+    "emptyValue": "—",
+    "status": {
+      "lowStock": "مخزون منخفض",
+      "inStock": "متوفر"
+    },
+    "columns": {
+      "tenant": "المستأجر",
+      "variant": "المتغير",
+      "location": "الموقع",
+      "onHand": "المتاح فعليًا",
+      "reserved": "المحجوز",
+      "available": "المتاح",
+      "lowStockThreshold": "حد المخزون المنخفض",
+      "status": "الحالة",
+      "createdAt": "تاريخ الإنشاء"
+    },
+    "filters": {
+      "tenant": "المستأجر",
+      "lowStock": "مستوى المخزون",
+      "lowStockOnly": "المخزون المنخفض فقط",
+      "allStock": "كل المخزون"
+    },
+    "list": {
+      "title": "أرصدة المخزون",
+      "loading": "جاري تحميل أرصدة المخزون…",
+      "allTenants": "جميع المستأجرين",
+      "error": {
+        "title": "تعذر تحميل أرصدة المخزون"
+      },
+      "empty": {
+        "title": "لا توجد أرصدة مخزون بعد",
+        "description": "لم يتم تسجيل أي رصيد مخزون لأي مستأجر بعد."
+      },
+      "filteredEmpty": {
+        "title": "لا توجد أرصدة مطابقة",
+        "description": "لا يوجد رصيد مخزون يطابق عوامل التصفية الحالية.",
+        "action": "مسح عوامل التصفية"
+      }
     }
   },
   "invoices": {
