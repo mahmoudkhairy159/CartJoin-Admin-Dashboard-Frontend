@@ -89,7 +89,7 @@ Verified by reading source. **Follow this table, not `api-reference.md`.**
 |---|---|---|
 | **C1** | Lists paginate as `data.items[]` | **`data.data[]`** + `data.pagination{total, per_page, current_page, last_page, from, to}`. 197 of 204 collections use `data`; only 2 use `items` (`NotificationCollection`, Loyalty user transactions). `ApiClient` normalizes both. |
 | **C2** | `permission_type` is `'all' \| 'custom'` | **Int on read**: `1 = ALL`, `2 = CUSTOM`. The cast accepts a string on *write* only. |
-| **C3** | All enums int-backed from `1` | **129 backed enums: 109 int, 20 string.** String-backed includes `OrderStatus`, both `PaymentStatus`es, all `Commission\*`, `Coupon\*`, `Payment\*`, `Settings\*`. |
+| **C3** | All enums int-backed from `1` | **131 backed enums: 110 int, 21 string** (as of backend `ce6e521b`; `bun run gen:types` prints the live count). String-backed includes `OrderStatus`, both `PaymentStatus`es, all `Commission\*`, `Coupon\*`, `Payment\*`, `Settings\*`. |
 | **C4** | Exports are always queued jobs | **Two patterns** — async job (`202` + poll + download) for 6 resources; synchronous `GET /export` file stream for ~10 others. Reports use a third variant. |
 
 ## Hard rules

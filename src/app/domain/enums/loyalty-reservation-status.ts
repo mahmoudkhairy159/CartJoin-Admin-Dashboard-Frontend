@@ -10,6 +10,7 @@ export const LoyaltyReservationStatus = {
   CONSUMED: 2,
   RELEASED: 3,
   EXPIRED: 4,
+  SPLIT: 5,
 } as const;
 
 export type LoyaltyReservationStatus = (typeof LoyaltyReservationStatus)[keyof typeof LoyaltyReservationStatus];
@@ -25,6 +26,7 @@ export const LoyaltyReservationStatusLabels: Record<LoyaltyReservationStatus, st
   [LoyaltyReservationStatus.CONSUMED]: 'Consumed',
   [LoyaltyReservationStatus.RELEASED]: 'Released',
   [LoyaltyReservationStatus.EXPIRED]: 'Expired',
+  [LoyaltyReservationStatus.SPLIT]: 'Split',
 };
 
 export function isLoyaltyReservationStatus(value: unknown): value is LoyaltyReservationStatus {

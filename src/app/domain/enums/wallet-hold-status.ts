@@ -10,6 +10,7 @@ export const WalletHoldStatus = {
   CAPTURED: 2,
   RELEASED: 3,
   EXPIRED: 4,
+  SPLIT: 5,
 } as const;
 
 export type WalletHoldStatus = (typeof WalletHoldStatus)[keyof typeof WalletHoldStatus];
@@ -25,6 +26,7 @@ export const WalletHoldStatusLabels: Record<WalletHoldStatus, string> = {
   [WalletHoldStatus.CAPTURED]: 'Captured',
   [WalletHoldStatus.RELEASED]: 'Released',
   [WalletHoldStatus.EXPIRED]: 'Expired',
+  [WalletHoldStatus.SPLIT]: 'Split',
 };
 
 export function isWalletHoldStatus(value: unknown): value is WalletHoldStatus {
