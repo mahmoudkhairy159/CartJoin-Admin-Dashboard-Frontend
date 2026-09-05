@@ -33,6 +33,12 @@ suspension and adjustments are tenant-surface only.
   `active_reservations_exceed_balance`, `redemption_ledger_diverges_from_order_allocation`,
   `restoration_ledger_diverges_from_order_allocation`. A card with an empty `differences[]` is
   healthy — filter or group by that.
+  > **⚠ Correction (verified 2026-09-05, implementation).** Healthy cards never reach the wire:
+  > `GiftCardReconciliationService::forTenant()` ends with
+  > `->filter(fn (array $row) => $row['differences'] !== [])`, so the endpoint returns **only
+  > divergent cards**. `differences[]` is therefore never empty in a response. Group by health
+  > defensively anyway (the healthy bucket simply renders empty), but write the screen's copy as
+  > "cards that diverge" — it is not a full reconciliation roster.
 - **security-alerts** — flat object: `quarantined_cards` (int) and
   `raw_code_fields_pending_cleanup` (bool). Not an alert *list* — there is no per-alert record
   on this surface; the numbers are the alert.

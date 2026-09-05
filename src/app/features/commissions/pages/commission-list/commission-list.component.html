@@ -1,0 +1,140 @@
+<app-entity-card
+  [title]="'commissions.list.title' | translate"
+  [count]="page()?.pagination.total ?? null"
+>
+  <div entityCardActions class="d-flex align-items-center commission-list__toolbar">
+    <!--
+      `searchable` is off: commissions.md records the commission ledger as
+      having no free-text search, unlike the adjustment ledger. Rendering the
+      box while `commissionListParams` drops the term would be a dead control.
+    -->
+    <app-filter-bar
+      class="commission-list__filters"
+      [searchable]="false"
+      [clearLabel]="'filters.clearAll' | translate"
+      [filters]="filterDefinitions()"
+      [initialQuery]="filterQuery()"
+      (queryChange)="applyFilters($event)"
+    />
+
+    @if (isAllTenants()) {
+      <span
+        class="commission-list__all-tenants badge text-bg-light"
+        data-testid="commissions-all-tenants"
+      >
+        <i class="ri-global-line" aria-hidden="true"></i>
+        {{ 'commissions.list.allTenants' | translate }}
+      </span>
+    }
+
+    <!-- Reports are a separate permission; hide the entry point without it. -->
+    <a
+      *appHasPermission="permissions.report"
+      class="commission-list__reports-link"
+      routerLink="/commissions/reports"
+      data-testid="commissions-reports-link"
+    >
+      <i class="ri-pie-chart-line" aria-hidden="true"></i>
+      {{ 'commissions.reports.title' | translate }}
+    </a>
+  </div>
+
+  @if (status() === 'loading' && !page()) {
+    <app-loading-block [label]="'commissions.list.loading' | translate" />
+  } @else if (status() === 'error' && !page()) {
+    <app-error-state
+      [title]="'commissions.list.error.title' | translate"
+      [message]="errorMessage() | translate"
+      [retryLabel]="'actions.retry' | translate"
+      (retry)="retry()"
+    />
+  } @else if (page(); as commissionPage) {
+    <div
+      class="commission-list__body"
+      [class.is-refreshing]="status() === 'loading'"
+      [attr.aria-busy]="status() === 'loading' ? 'true' : null"
+    >
+      @if (commissionPage.items.length > 0) {
+        <app-data-table
+          [columns]="columns()"
+          [data]="commissionPage"
+          [compact]="true"
+          [tableLabel]="'commissions.list.title' | translate"
+          [pageSizeOptions]="pageSizeOptions"
+          (pageChange)="applyPage($event)"
+        >
+          <ng-template appDataTableCell="tenant_name" let-row>
+            <bdi dir="auto">{{ tenantName(row) }}</bdi>
+          </ng-template>
+
+          <ng-template appDataTableCell="vendor_id" let-row>
+            <bdi dir="ltr">#{{ row.vendor_id }}</bdi>
+          </ng-template>
+
+          <ng-template appDataTableCell="order_id" let-row>
+            <bdi dir="ltr">#{{ row.order_id }}</bdi>
+          </ng-template>
+
+          <!-- DECIMAL strings, rendered verbatim — never parsed to a number. -->
+          <ng-template appDataTableCell="commission_amount" let-row>
+            <bdi dir="ltr" class="commission-list__amount">{{ row.commission_amount }}</bdi>
+          </ng-template>
+
+          <ng-template appDataTableCell="commission_percentage" let-row>
+            @if (row.commission_percentage !== null) {
+              <bdi dir="ltr">{{ row.commission_percentage }}%</bdi>
+            } @else {
+              <bdi dir="auto" class="commission-list__fixed">{{ percentageLabel(row) }}</bdi>
+            }
+          </ng-template>
+
+          <ng-template appDataTableCell="currency" let-row>
+            <bdi dir="auto">{{ currencyName(row) }}</bdi>
+          </ng-template>
+
+          <ng-template appDataTableCell="status" let-row>
+            @if (row.status !== null) {
+              <app-status-chip
+                [value]="row.status"
+                [labelMap]="statusLabels()"
+                [variant]="statusVariant(row.status)"
+              />
+            } @else {
+              <bdi dir="ltr">{{ 'commissions.emptyValue' | translate }}</bdi>
+            }
+          </ng-template>
+
+          <ng-template appDataTableCell="resolution_source" let-row>
+            <bdi dir="auto">{{ resolutionSourceLabel(row) }}</bdi>
+          </ng-template>
+
+          <ng-template appDataTableCell="actions" let-row>
+            <span class="commission-list__actions d-inline-flex align-items-center">
+              <a
+                class="dot-btn"
+                [routerLink]="detailLink(row)"
+                [attr.aria-label]="'commissions.list.viewCommission' | translate: { id: row.id }"
+              >
+                <i class="ri-eye-line" aria-hidden="true"></i>
+              </a>
+            </span>
+          </ng-template>
+        </app-data-table>
+      } @else if (isFiltered()) {
+        <app-empty-state
+          icon="ri-filter-off-line"
+          [title]="'commissions.list.filteredEmpty.title' | translate"
+          [description]="'commissions.list.filteredEmpty.description' | translate"
+          [actionLabel]="'commissions.list.filteredEmpty.action' | translate"
+          (action)="clearFilters()"
+        />
+      } @else {
+        <app-empty-state
+          icon="ri-percent-line"
+          [title]="'commissions.list.empty.title' | translate"
+          [description]="'commissions.list.empty.description' | translate"
+        />
+      }
+    </div>
+  }
+</app-entity-card>

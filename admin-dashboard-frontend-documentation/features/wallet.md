@@ -38,6 +38,15 @@ defensively (unknown keys tolerated), as in `loyalty.md` Constraint 8.
   `severity` (int), `per_page` (clamped 1–100, default 15), `page`. **`case_type` is accepted by
   the controller and silently dropped** — do not render a case-type filter. There is **no
   `tenant_id` filter** on cases.
+  > **⚠ Correction (verified 2026-09-05, implementation).** `case_type` is **not** dropped:
+  > `Admin\WalletController::cases` forwards it and `WalletReconciliationCaseFilter::caseType()`
+  > applies `where('case_type', (int) $type)`. `search` is likewise implemented, covering
+  > `public_id`, `deduplication_key`, `resolution_note`, the account owner and the tenant, and
+  > `walletAccountId` exists too. The implementation still ships **none** of them — the filter bar
+  > is `searchable=false` with only `status` and `severity` — because a case-type control needs
+  > product agreement on the type vocabulary first, and `walletAccountId` has no picker. They are
+  > available filter keys, not dead ones; the reason they are absent is a product decision, not a
+  > backend limitation. The "no `tenant_id` filter" statement is correct.
 - **Case rows** carry integer `status`/`severity`/`case_type` with **no `*_label`** — map
   client-side from the generated enums: `WalletReconciliationStatus` 1 open, 2 investigating,
   3 resolved, 4 dismissed; `WalletReconciliationSeverity` 1 low, 2 medium, 3 high, 4 critical;

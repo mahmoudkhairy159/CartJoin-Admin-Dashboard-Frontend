@@ -293,7 +293,13 @@ Consequences the frontend must handle itself:
    `d.items`, so rows bind correctly — but `pagination` is **missing `per_page`, `from` and `to`**,
    which `Pagination` declares as required fields (`frontend-implementation-plan.md:492-499`).
    Make `per_page`/`from`/`to` optional in the shared type and have the pager fall back to the
-   `per_page` the client requested. §6.1 names `LoyaltyTransactionCollection` as the loyalty
+   `per_page` the client requested.
+   > **⚠ Superseded (2026-09-05, implementation).** `Pagination` keeps all fields **required**.
+   > `ApiClient.normalizeData()` instead accepts `pagination ?? meta`, tolerates a missing
+   > `per_page`/`from`/`to`, and fills them (`from`/`to` → `null`, `per_page` → the row count);
+   > the service then restores the requested size with `withRequestedPageSize()` from
+   > `@shared/utils/list-query`. Same outcome, one normalization point instead of a weakened type
+   > that every other list would have to re-check. §6.1 names `LoyaltyTransactionCollection` as the loyalty
    `items[]` outlier on the **user** surface (`frontend-implementation-plan.md:480-483`); this is a
    **second, previously undocumented** `items[]` producer, and it is on the admin surface.
 4. **`GET /loyalty/reconciliation` is a heavy, side-effecting write disguised as a GET.**

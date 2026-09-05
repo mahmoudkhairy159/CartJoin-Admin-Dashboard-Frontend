@@ -4,7 +4,8 @@
     "dismiss": "Dismiss",
     "retry": "Try again",
     "skipToContent": "Skip to main content",
-    "save": "Save"
+    "save": "Save",
+    "close": "Close"
   },
   "app": {
     "title": "CartJoin Admin"
@@ -174,6 +175,22 @@
     "flashSales": "Flash sales",
     "coupons": "Coupons",
     "commerce": "Commerce",
+    "finance": "Finance",
+    "commissions": "Commissions",
+    "commissionAdjustments": "Commission adjustments",
+    "commissionReports": "Commission reports",
+    "settlements": "Settlements",
+    "payouts": "Payouts",
+    "walletOverview": "Wallet liability",
+    "walletReconciliation": "Wallet reconciliation",
+    "giftCardOverview": "Gift card liability",
+    "giftCardReconciliation": "Gift card reconciliation",
+    "giftCardSecurity": "Gift card security",
+    "loyaltyOverview": "Loyalty liability",
+    "loyaltyReconciliation": "Loyalty reconciliation",
+    "loyaltyRiskAlerts": "Loyalty risk alerts",
+    "priceLists": "Price lists",
+    "userGroups": "User groups",
     "orders": "Orders",
     "invoices": "Invoices",
     "payments": "Payments",
@@ -1202,6 +1219,7 @@
     "removeSlotFor": "Remove slot {{index}} for {{day}}"
   },
   "table": {
+    "empty": "No data.",
     "columns": {
       "id": "ID",
       "actions": "Actions"
@@ -1311,6 +1329,9 @@
     }
   },
   "validation": {
+    "moneyFormat": "Amount with up to two decimal places, e.g. 25.00.",
+    "moneySignedFormat": "Signed amount with up to two decimal places — negative debits the vendor, e.g. -25.00.",
+    "moneyZero": "Enter a non-zero amount.",
     "beforeToday": "Enter a date before today.",
     "e164": "Use + followed by 10 to 15 digits.",
     "email": "Enter a valid email.",
@@ -5274,6 +5295,1060 @@
       },
       "error": {
         "title": "Could not load the numbering report"
+      }
+    }
+  },
+  "commissions": {
+    "title": "Commissions",
+    "emptyValue": "—",
+    "fixedRate": "Fixed rate",
+    "percentageRate": "Percentage rate",
+    "actions": {
+      "backToList": "Back to commissions",
+      "recordAdjustment": "Record adjustment"
+    },
+    "status": {
+      "pending": "Pending",
+      "available": "Available",
+      "settled": "Settled",
+      "reversed": "Reversed"
+    },
+    "adjustmentType": {
+      "refund": "Refund clawback",
+      "return": "Return clawback",
+      "correction": "Correction",
+      "goodwill": "Goodwill",
+      "manual": "Manual"
+    },
+    "resolutionSource": {
+      "productRule": "Product rule",
+      "categoryRule": "Category rule",
+      "vendorRule": "Vendor rule",
+      "tenantRule": "Tenant rule",
+      "vendorContract": "Vendor contract",
+      "platformDefault": "Platform default",
+      "configDefault": "Configuration default"
+    },
+    "actors": {
+      "admin": "Platform admin",
+      "tenant_admin": "Tenant admin",
+      "vendor_admin": "Vendor admin",
+      "user": "Customer",
+      "system": "System",
+      "unknown": "Unknown actor"
+    },
+    "trace": {
+      "ruleId": "Rule",
+      "source": "Source",
+      "rate": "Rate"
+    },
+    "columns": {
+      "tenant": "Tenant",
+      "vendor": "Vendor",
+      "order": "Order",
+      "orderItem": "Order item",
+      "currency": "Currency",
+      "status": "Status",
+      "type": "Type",
+      "amount": "Amount",
+      "reason": "Reason",
+      "actor": "Recorded by",
+      "rate": "Rate",
+      "grossAmount": "Gross amount",
+      "commissionBaseAmount": "Commission base",
+      "commissionAmount": "Commission",
+      "commissionPercentage": "Percentage",
+      "commissionValue": "Rule value",
+      "commissionRule": "Commission rule",
+      "resolutionSource": "Resolved from",
+      "settledAt": "Settled at",
+      "createdAt": "Created at"
+    },
+    "filters": {
+      "tenant": "Tenant",
+      "vendor": "Vendor",
+      "currency": "Currency",
+      "status": "Status",
+      "type": "Type",
+      "actorType": "Recorded by",
+      "resolutionSource": "Resolved from",
+      "amountRange": "Amount range",
+      "dateRange": "Date range",
+      "rangePlaceholder": "Minimum – maximum",
+      "dateRangePlaceholder": "e.g. YYYY-MM-DD – YYYY-MM-DD"
+    },
+    "list": {
+      "title": "Commission ledger",
+      "loading": "Loading commissions…",
+      "allTenants": "All tenants",
+      "viewCommission": "View commission #{{id}}",
+      "error": {
+        "title": "Could not load commissions"
+      },
+      "empty": {
+        "title": "No commissions captured yet",
+        "description": "Commission snapshots are written automatically when an order is confirmed. Nothing has been captured for the current scope."
+      },
+      "filteredEmpty": {
+        "title": "No commissions match these filters",
+        "description": "Try a wider date or amount range, or clear the filters to see the whole ledger.",
+        "action": "Clear filters"
+      }
+    },
+    "detail": {
+      "title": "Commission",
+      "loading": "Loading commission…",
+      "money": "Amounts",
+      "rule": "Rule and resolution",
+      "context": "Order context",
+      "calculation": "Calculation trace",
+      "calculationHint": "The raw payload the capture pipeline stored while resolving this commission. Read-only, and kept exactly as the server sent it.",
+      "resolutionTrace": "Resolution trace",
+      "baseComponents": "Base components",
+      "settledNotice": "This commission has been settled. It is no longer changed by the capture pipeline — recording an adjustment posts a separate, compensating entry.",
+      "notFound": {
+        "title": "Commission not found",
+        "description": "This commission does not exist, or it has been removed."
+      },
+      "error": {
+        "title": "Could not load this commission"
+      }
+    },
+    "reports": {
+      "title": "Commission reports",
+      "loading": "Loading commission reports…",
+      "uncategorised": "Uncategorised",
+      "clearRange": "Clear the dates",
+      "tenantRequired": "Choose a tenant to load commission reports.",
+      "currencyCaveat": "These totals are not separated by currency: every figure sums all currencies together. For a tenant trading in more than one currency, treat them as indicative only.",
+      "rangeIncomplete": "Set both a start and an end date. A half-filled range is ignored by the server and would report all-time figures under your chosen period.",
+      "filters": {
+        "tenant": "Tenant",
+        "from": "From",
+        "to": "To"
+      },
+      "tenantPrompt": {
+        "title": "Choose a tenant",
+        "description": "Commission reports are produced per tenant. Pick a tenant above to load its take rate, clawback ratio and per-vendor breakdown."
+      },
+      "takeRate": {
+        "rate": "Marketplace take rate",
+        "hint": "Commission as a share of gross sales",
+        "totalCommission": "Total commission",
+        "totalGross": "of {{value}} gross"
+      },
+      "clawback": {
+        "ratio": "Clawback ratio",
+        "hint": "Share of commission reversed or adjusted back",
+        "total": "Total clawback",
+        "totalHint": "Reported as a positive amount"
+      },
+      "columns": {
+        "category": "Category",
+        "commissionCount": "Commissions",
+        "grossCommission": "Gross commission",
+        "grossBase": "Gross base"
+      },
+      "byVendor": {
+        "title": "By vendor",
+        "empty": {
+          "title": "No vendor activity",
+          "description": "No commissions were captured for this tenant in the selected period."
+        }
+      },
+      "byCategory": {
+        "title": "By category",
+        "empty": {
+          "title": "No category activity",
+          "description": "No commissions were captured for this tenant in the selected period."
+        }
+      },
+      "error": {
+        "title": "Could not load commission reports"
+      }
+    },
+    "adjustments": {
+      "title": "Commission adjustments",
+      "actions": {
+        "create": "Record adjustment",
+        "record": "Record adjustment"
+      },
+      "filters": {
+        "searchHint": "Searches the reason text and the owning tenant's name or code."
+      },
+      "list": {
+        "title": "Adjustment ledger",
+        "loading": "Loading adjustments…",
+        "allTenants": "All tenants",
+        "error": {
+          "title": "Could not load adjustments"
+        },
+        "empty": {
+          "title": "No adjustments recorded",
+          "description": "Manual corrections, goodwill credits and clawbacks appear here once they are posted."
+        },
+        "filteredEmpty": {
+          "title": "No adjustments match these filters",
+          "description": "Try a wider date or amount range, or clear the filters to see the whole ledger.",
+          "action": "Clear filters"
+        }
+      },
+      "confirm": {
+        "title": "Record this adjustment?",
+        "body": "You are about to post {{amount}} {{currency}} as a {{type}} adjustment for {{vendor}} on {{tenant}}. Adjustments are append-only: there is no edit, no delete and no undo, and submitting again would create a second, separate money movement. A mistake can only be corrected by posting an equal and opposite adjustment.",
+        "action": "Post adjustment"
+      },
+      "form": {
+        "title": "Record a commission adjustment",
+        "submitting": "Posting…",
+        "created": "Adjustment recorded.",
+        "appendOnlyNotice": "This ledger is append-only. Once posted, an adjustment cannot be edited, deleted or undone — and submitting twice records two separate money movements. Check the figures before you confirm.",
+        "sections": {
+          "links": "Optional links"
+        },
+        "fields": {
+          "tenant": "Tenant",
+          "vendor": "Vendor",
+          "currency": "Currency",
+          "type": "Adjustment type",
+          "amount": "Amount",
+          "reason": "Reason",
+          "commission": "Commission ID",
+          "order": "Order ID",
+          "orderItem": "Order item ID",
+          "metadata": "Metadata (JSON)"
+        },
+        "placeholders": {
+          "tenant": "Search tenants",
+          "vendor": "Search vendors",
+          "currency": "Search currencies",
+          "amount": "-25.00"
+        },
+        "hints": {
+          "type": "Only corrections, goodwill credits and manual entries can be recorded here. Refund and return clawbacks are posted automatically by the refund pipeline.",
+          "reason": "Required. Explains the entry to whoever audits this ledger later; up to 2000 characters.",
+          "links": "Link this adjustment to the commission, order or order item it relates to. Leave blank for a standalone entry.",
+          "commissionOverride": "Because a commission is linked, the server replaces the order and order item above with that commission's own. The saved entry may therefore differ from what you typed here.",
+          "metadata": "Optional JSON object, for example {\"ticket\": \"SUP-991\"}. Must be an object, not a list or a plain value."
+        },
+        "sign": {
+          "hint": "Enter a negative amount to claw money back from the vendor, or a positive one to credit it.",
+          "debit": "Negative — clawed back from the vendor",
+          "credit": "Positive — credited to the vendor"
+        },
+        "validation": {
+          "reasonRequired": "A reason is required for every adjustment you can record here.",
+          "reasonLength": "The reason cannot exceed 2000 characters.",
+          "metadata": "Metadata must be a JSON object, for example {\"ticket\": \"SUP-991\"}."
+        },
+        "error": {
+          "server": "The adjustment could not be saved. Check that the currency is one of the listed options, then try again."
+        }
+      }
+    }
+  },
+  "giftCards": {
+    "title": "Gift cards",
+    "emptyValue": "—",
+    "allTenants": "All tenants",
+    "actions": {
+      "refresh": "Refresh"
+    },
+    "columns": {
+      "tenant": "Tenant",
+      "currency": "Currency",
+      "cards": "Cards",
+      "liability": "Outstanding liability",
+      "card": "Card",
+      "cachedBalance": "Cached balance",
+      "ledgerBalance": "Ledger balance",
+      "activeReserved": "Reserved now",
+      "redeemedLedger": "Redeemed (ledger)",
+      "redeemedAllocated": "Redeemed (orders)",
+      "restoredLedger": "Restored (ledger)",
+      "restoredAllocated": "Restored (orders)",
+      "differences": "Differences"
+    },
+    "overview": {
+      "title": "Gift card liability",
+      "heading": "Outstanding liability by tenant and currency",
+      "description": "Outstanding gift card balances across every tenant, grouped by tenant and currency. Quarantined cards and cards that are no longer outstanding are excluded. This report has no filters and no export: the endpoint returns the whole platform in one response.",
+      "loading": "Loading gift card liability…",
+      "tiles": {
+        "cards": "Outstanding cards",
+        "cardsHint": "Cards still carrying a balance",
+        "tenants": "Tenants",
+        "tenantsHint": "Tenants with outstanding cards",
+        "currencies": "Currencies",
+        "currenciesHint": "Balances are never added across currencies"
+      },
+      "error": {
+        "title": "Could not load gift card liability"
+      },
+      "empty": {
+        "title": "No outstanding gift card liability",
+        "description": "No tenant currently holds a gift card with a remaining balance."
+      }
+    },
+    "reconciliation": {
+      "title": "Gift card reconciliation",
+      "heading": "Card-level reconciliation",
+      "description": "Compares each card's cached balance against its transaction ledger, its live reservations, and the amounts allocated against orders. Cards are listed across every tenant in one response.",
+      "clientFilterNote": "The endpoint accepts no parameters, so the pickers below narrow the rows already loaded rather than asking the server for a smaller report.",
+      "loading": "Loading gift card reconciliation…",
+      "noDifferences": "None",
+      "filters": {
+        "tenant": "Tenant (in this report)",
+        "allTenants": "All tenants",
+        "health": "State",
+        "allHealth": "All cards"
+      },
+      "health": {
+        "divergent": "Divergent",
+        "healthy": "Reconciled"
+      },
+      "summary": {
+        "divergent": "{{count}} divergent",
+        "healthy": "{{count}} reconciled"
+      },
+      "differences": {
+        "cached_balance_diverges_from_ledger": "Cached balance does not match the transaction ledger",
+        "active_reservations_exceed_balance": "Active reservations exceed the card balance",
+        "redemption_ledger_diverges_from_order_allocation": "Redemptions in the ledger do not match the amounts allocated to orders",
+        "restoration_ledger_diverges_from_order_allocation": "Restorations in the ledger do not match the amounts restored on orders"
+      },
+      "error": {
+        "title": "Could not load gift card reconciliation"
+      },
+      "empty": {
+        "title": "Every gift card reconciles",
+        "description": "No card on any tenant shows a difference between its balance, its ledger and its order allocations."
+      },
+      "filteredEmpty": {
+        "title": "No matching cards",
+        "description": "No card in this report matches the selected tenant and state.",
+        "action": "Clear filters"
+      }
+    },
+    "securityAlerts": {
+      "title": "Gift card security",
+      "heading": "Platform security signals",
+      "description": "Two platform-wide signals from the gift card store. There is no individual alert record behind them: the numbers themselves are the alert, and neither can be cleared from this dashboard.",
+      "loading": "Loading gift card security signals…",
+      "quarantined": {
+        "label": "Quarantined cards",
+        "hint": "Cards held back during the legacy migration",
+        "clearHint": "No card is held in migration quarantine"
+      },
+      "rawCode": {
+        "label": "Legacy plaintext code column",
+        "pending": "Still present",
+        "cleared": "Removed",
+        "hint": "The old plaintext code column still exists in the database",
+        "clearHint": "The old plaintext code column has been dropped"
+      },
+      "clear": "Both signals are clear. No card is quarantined and the legacy plaintext code column has been removed.",
+      "nextSteps": {
+        "title": "What to do next",
+        "quarantined": "Ask the platform engineering team to review the quarantined cards and complete the legacy migration. Quarantined cards are excluded from the liability report, so the outstanding figure understates them.",
+        "rawCode": "Schedule the cleanup migration that drops the legacy plaintext code column. Until it runs, gift card codes exist in the database in a readable form."
+      },
+      "readOnly": "This screen is read-only. Issuing, suspending and adjusting gift cards are tenant-side operations, and card codes are never revealed on the platform admin surface.",
+      "error": {
+        "title": "Could not load gift card security signals"
+      }
+    }
+  },
+  "loyalty": {
+    "title": "Loyalty",
+    "emptyValue": "—",
+    "allTenants": "All tenants",
+    "overview": {
+      "title": "Loyalty liability",
+      "heading": "Points liability by tenant",
+      "description": "Outstanding loyalty points held across every tenant that runs a loyalty program. These are point counts, not money — the platform API exposes no points-to-currency rate.",
+      "loading": "Loading the points liability…",
+      "footnote": "One row per tenant that owns at least one loyalty program. This report cannot be filtered or paged.",
+      "columns": {
+        "tenant": "Tenant",
+        "outstanding": "Outstanding",
+        "reserved": "Reserved",
+        "available": "Available",
+        "negative": "Negative balances"
+      },
+      "kpis": {
+        "outstanding": "Outstanding points",
+        "outstandingHint": "Points remaining on available and reserved lots",
+        "reserved": "Reserved points",
+        "reservedHint": "Points held by active redemption reservations",
+        "available": "Available points",
+        "availableHint": "Outstanding minus reserved, floored at zero by the server",
+        "negative": "Negative balances",
+        "negativeHint": "{{count}} tenant(s) hold at least one account below zero",
+        "negativeNone": "No account is below zero"
+      },
+      "clampedHint": "The server floors available points at zero. Outstanding minus reserved is actually {{raw}} for this tenant — a reservation overhang worth investigating.",
+      "empty": {
+        "title": "No loyalty programs yet",
+        "description": "No tenant has created a loyalty program, so there is no points liability to report."
+      },
+      "error": {
+        "title": "Could not load the points liability"
+      }
+    },
+    "reconciliation": {
+      "title": "Loyalty reconciliation",
+      "heading": "Reconciliation run",
+      "resultsHeading": "Per-tenant results",
+      "notice": {
+        "title": "This run changes data.",
+        "body": "Reconciliation recomputes every loyalty account in scope and writes risk alerts: it opens or updates alerts for accounts that have drifted, and marks alerts as resolved for accounts that now balance — including alerts someone may be investigating. It runs only when you start it."
+      },
+      "scope": {
+        "tenant": "Tenant",
+        "tenantPlaceholder": "Select a tenant to reconcile",
+        "acknowledgeAll": "Run for every tenant with a loyalty program. This touches every loyalty account on the platform and can take several minutes."
+      },
+      "actions": {
+        "run": "Run reconciliation",
+        "rerun": "Run again",
+        "viewAlerts": "View the {{count}} alert(s) this run created"
+      },
+      "idle": {
+        "title": "No run yet",
+        "description": "Choose a tenant, or confirm a platform-wide run, then start reconciliation. Nothing is requested until you do."
+      },
+      "running": {
+        "title": "Reconciliation in progress",
+        "description": "Checking every loyalty account for {{scope}}. Large tenants can take several minutes.",
+        "leaveWarning": "Leaving this page will not stop the run, but the report is not saved anywhere and cannot be retrieved afterwards."
+      },
+      "confirm": {
+        "tenantTitle": "Run reconciliation for this tenant?",
+        "tenantBody": "This recomputes every loyalty account for {{tenant}} and writes risk alerts: drifted accounts get an open alert, balanced accounts have their open alerts marked resolved. It may take several minutes.",
+        "allTitle": "Run reconciliation for every tenant?",
+        "allBody": "This touches every loyalty account of every tenant that owns a loyalty program. It recomputes all of them and writes risk alerts: drifted accounts get an open alert, balanced accounts have their open alerts marked resolved — including alerts someone is currently investigating. It can take several minutes and cannot be cancelled.",
+        "action": "Start the run"
+      },
+      "leave": {
+        "title": "Leave while reconciliation is running?",
+        "body": "The run continues on the server, but its report is only held on this page. If you leave now you will not be able to see what it found without running it again — and running it again repeats the whole job.",
+        "leave": "Leave anyway",
+        "stay": "Stay on this page"
+      },
+      "kpis": {
+        "tenantsChecked": "Tenants checked",
+        "tenantsCheckedHint": "Tenants processed by this run",
+        "mismatches": "Mismatches found",
+        "mismatchesHint": "Accounts whose cached balance, ledger, lots or reservations disagree"
+      },
+      "columns": {
+        "tenant": "Tenant",
+        "mismatches": "Mismatches"
+      },
+      "clean": "Every account in scope balances. No new alerts were created.",
+      "followupHint": "This report carries no per-account detail — the alerts queue is where the drifted balances are listed.",
+      "noTenants": "No tenant in scope owns a loyalty program, so nothing was checked.",
+      "error": {
+        "title": "The reconciliation run failed",
+        "note": "The run may already have written some alerts before failing. Nothing is retried automatically — start a new run above when you are ready."
+      }
+    },
+    "riskAlerts": {
+      "title": "Loyalty risk alerts",
+      "heading": "Risk alert queue",
+      "description": "Alerts raised when a loyalty account's cached balance disagrees with its ledger, its lots or its reservations. Alerts are created and closed by reconciliation runs; this queue is read-only.",
+      "loading": "Loading risk alerts…",
+      "columns": {
+        "tenant": "Tenant",
+        "reference": "Reference",
+        "account": "Account",
+        "type": "Type",
+        "severity": "Severity",
+        "status": "Status",
+        "createdAt": "Raised"
+      },
+      "filters": {
+        "tenant": "Tenant",
+        "status": "Status"
+      },
+      "status": {
+        "1": "Open",
+        "2": "Investigating",
+        "3": "Resolved",
+        "4": "Dismissed"
+      },
+      "type": {
+        "1": "Negative breach",
+        "2": "Refund abuse",
+        "3": "Velocity",
+        "4": "Manual"
+      },
+      "severity": {
+        "1": "Low",
+        "2": "Medium",
+        "3": "High"
+      },
+      "evidence": {
+        "cached_balance": "Cached balance",
+        "ledger_sum": "Ledger total",
+        "difference": "Ledger difference",
+        "lot_remaining_sum": "Live lot total",
+        "lot_difference": "Lot difference",
+        "cached_reserved": "Cached reserved",
+        "active_reservation_sum": "Active reservations",
+        "reserved_difference": "Reserved difference"
+      },
+      "actors": {
+        "admin": "Platform admin",
+        "tenant_admin": "Tenant admin",
+        "vendor_admin": "Vendor admin",
+        "user": "Customer",
+        "unknown": "Unknown actor"
+      },
+      "actions": {
+        "toggleDetails": "Show details for alert {{reference}}"
+      },
+      "details": {
+        "title": "Alert",
+        "order": "Order",
+        "refund": "Refund",
+        "adjustmentRequest": "Adjustment request",
+        "resolvedAt": "Resolved",
+        "assigned": "Assigned to",
+        "resolver": "Resolved by",
+        "note": "Resolution note",
+        "evidence": "Evidence",
+        "noTriage": "Assignment, resolution and notes are not available from the platform admin API. These fields are populated only by reconciliation runs, so they are normally empty here.",
+        "reconciliationHint": "All evidence values are point counts. A non-zero difference in either direction is a finding."
+      },
+      "empty": {
+        "title": "No risk alerts",
+        "description": "No loyalty account has drifted. Run a reconciliation to check for new drift."
+      },
+      "filteredEmpty": {
+        "title": "No alerts match these filters",
+        "description": "Nothing matched the filters currently applied",
+        "action": "Clear all filters"
+      },
+      "error": {
+        "title": "Could not load the risk alerts"
+      }
+    }
+  },
+  "priceLists": {
+    "title": "Price lists",
+    "emptyValue": "—",
+    "actions": {
+      "backToList": "Back to price lists"
+    },
+    "columns": {
+      "name": "Name",
+      "tenant": "Tenant",
+      "userGroup": "User group",
+      "currency": "Currency",
+      "status": "Status",
+      "itemsCount": "Items",
+      "validFrom": "Valid from",
+      "validTo": "Valid to",
+      "createdAt": "Created",
+      "updatedAt": "Updated"
+    },
+    "filters": {
+      "tenant": "Tenant",
+      "userGroup": "User group",
+      "currency": "Currency",
+      "status": "Status",
+      "dateRange": "Created between",
+      "dateRangePlaceholder": "2026-01-01,2026-06-30",
+      "searchHint": "Searches the price list name and the owning tenant's name or code."
+    },
+    "items": {
+      "variant": "Variant",
+      "price": "Price",
+      "minQuantity": "Minimum quantity"
+    },
+    "list": {
+      "title": "Price lists",
+      "searchPlaceholder": "Search price lists",
+      "allTenants": "All tenants",
+      "loading": "Loading price lists…",
+      "viewPriceList": "View price list {{name}}",
+      "error": {
+        "title": "Could not load price lists"
+      },
+      "empty": {
+        "title": "No price lists yet",
+        "description": "Tenants create price lists in their own portal. None exist on the platform yet."
+      },
+      "filteredEmpty": {
+        "title": "No price lists match these filters",
+        "description": "Try a different tenant, user group, currency, status or date range.",
+        "action": "Clear filters"
+      }
+    },
+    "detail": {
+      "title": "Price list",
+      "summary": "Price list details",
+      "loading": "Loading price list…",
+      "tabs": {
+        "items": "Items"
+      },
+      "items": {
+        "empty": {
+          "title": "No items on this price list",
+          "description": "This price list carries no variant prices, so it overrides nothing."
+        }
+      },
+      "notFound": {
+        "title": "Price list not found",
+        "description": "This price list does not exist, or it has been removed."
+      },
+      "error": {
+        "title": "Could not load this price list"
+      }
+    }
+  },
+  "userGroups": {
+    "title": "User groups",
+    "emptyValue": "—",
+    "actions": {
+      "backToList": "Back to user groups"
+    },
+    "columns": {
+      "name": "Name",
+      "tenant": "Tenant",
+      "isDefault": "Default",
+      "memberCount": "Members",
+      "description": "Description",
+      "createdAt": "Created",
+      "updatedAt": "Updated"
+    },
+    "default": {
+      "yes": "Default group",
+      "no": "Standard group"
+    },
+    "filters": {
+      "tenant": "Tenant",
+      "isDefault": "Default",
+      "dateRange": "Created between",
+      "dateRangePlaceholder": "2026-01-01,2026-06-30",
+      "searchHint": "Searches the group name and description, and the owning tenant's name or code."
+    },
+    "list": {
+      "title": "User groups",
+      "searchPlaceholder": "Search user groups",
+      "allTenants": "All tenants",
+      "loading": "Loading user groups…",
+      "viewGroup": "View user group {{name}}",
+      "error": {
+        "title": "Could not load user groups"
+      },
+      "empty": {
+        "title": "No user groups yet",
+        "description": "Tenants create user groups in their own portal. None exist on the platform yet."
+      },
+      "filteredEmpty": {
+        "title": "No user groups match these filters",
+        "description": "Try a different tenant, default state or date range.",
+        "action": "Clear filters"
+      }
+    },
+    "detail": {
+      "title": "User group",
+      "summary": "User group details",
+      "loading": "Loading user group…",
+      "memberCountHint": "Total members. The member list is managed in the tenant portal.",
+      "notFound": {
+        "title": "User group not found",
+        "description": "This user group does not exist, or it has been removed."
+      },
+      "error": {
+        "title": "Could not load this user group"
+      }
+    }
+  },
+  "settlements": {
+    "title": "Settlements",
+    "emptyValue": "—",
+    "actions": {
+      "viewDetails": "View settlement details"
+    },
+    "columns": {
+      "settlementNumber": "Settlement",
+      "tenant": "Tenant",
+      "vendor": "Vendor",
+      "period": "Period",
+      "grossAmount": "Gross",
+      "commissionAmount": "Commission",
+      "netAmount": "Net",
+      "carryForwardAmount": "Carried forward",
+      "currency": "Currency",
+      "status": "Status"
+    },
+    "status": {
+      "generating": "Generating",
+      "closed": "Closed",
+      "approved": "Approved",
+      "payoutPending": "Payout pending",
+      "paid": "Paid",
+      "disputed": "Disputed",
+      "failed": "Failed"
+    },
+    "list": {
+      "title": "Settlements",
+      "allTenants": "All tenants",
+      "loading": "Loading settlements…",
+      "viewSettlement": "View settlement {{number}}",
+      "error": {
+        "title": "Could not load settlements"
+      },
+      "empty": {
+        "title": "No settlements yet",
+        "description": "Settlements are generated on each tenant's own schedule. None has been produced yet, so there is nothing to reconcile."
+      },
+      "filteredEmpty": {
+        "title": "No settlement matches these filters",
+        "description": "Try a wider period, a different tenant, or a different status.",
+        "action": "Clear all filters"
+      }
+    },
+    "filters": {
+      "tenant": "Tenant",
+      "vendor": "Vendor",
+      "currency": "Currency",
+      "status": "Status",
+      "settlementNumber": "Settlement number",
+      "settlementNumberPlaceholder": "Exact settlement number",
+      "periodFrom": "Period starts on or after",
+      "periodTo": "Period ends on or before",
+      "datePlaceholder": "e.g. YYYY-MM-DD",
+      "dateRange": "Created between",
+      "dateRangePlaceholder": "e.g. YYYY-MM-DD, YYYY-MM-DD",
+      "searchHint": "Searches the owning tenant's name and code."
+    },
+    "fields": {
+      "calculationHash": "Calculation hash",
+      "closedAt": "Closed",
+      "approvedAt": "Approved",
+      "disputedAt": "Disputed",
+      "paidAt": "Paid",
+      "createdAt": "Created",
+      "updatedAt": "Last updated",
+      "approvalNote": "Approval note",
+      "disputeReason": "Dispute reason",
+      "failureReason": "Failure reason"
+    },
+    "details": {
+      "title": "Settlement {{number}}",
+      "linesUnavailable": "The platform API returns settlement totals only — it does not expose the individual statement lines, so no line-item breakdown can be shown here. The owning tenant can export the full statement from its own portal."
+    }
+  },
+  "payouts": {
+    "title": "Payouts",
+    "emptyValue": "—",
+    "actions": {
+      "viewDetails": "View payout details",
+      "hold": "Hold payout",
+      "release": "Release payout"
+    },
+    "columns": {
+      "payoutNumber": "Payout",
+      "tenant": "Tenant",
+      "vendor": "Vendor",
+      "settlement": "Settlement",
+      "amount": "Amount",
+      "currency": "Currency",
+      "provider": "Provider",
+      "transferReference": "Transfer reference",
+      "status": "Status",
+      "createdAt": "Created"
+    },
+    "status": {
+      "pending": "Pending",
+      "processing": "Processing",
+      "held": "On hold",
+      "paid": "Paid",
+      "failed": "Failed",
+      "cancelled": "Cancelled"
+    },
+    "list": {
+      "title": "Payouts",
+      "allTenants": "All tenants",
+      "loading": "Loading payouts…",
+      "viewPayout": "View payout {{number}}",
+      "holdPayout": "Hold payout {{number}}",
+      "releasePayout": "Release payout {{number}}",
+      "error": {
+        "title": "Could not load payouts"
+      },
+      "empty": {
+        "title": "No payouts yet",
+        "description": "Payouts are created when a tenant approves a settlement. None exists yet, so there is nothing to reconcile."
+      },
+      "filteredEmpty": {
+        "title": "No payout matches these filters",
+        "description": "Try a wider date range, a different tenant, or turn off the data-quality presets.",
+        "action": "Clear all filters"
+      }
+    },
+    "presets": {
+      "label": "Data-quality checks",
+      "staleProcessing": "Stuck in processing",
+      "staleProcessingHint": "Payouts still marked processing more than {{hours}} hours after the transfer was started. Not a failure — money that needs a human to chase it.",
+      "paidMissingEvidence": "Paid without evidence",
+      "paidMissingEvidenceHint": "Payouts marked paid that carry no transfer reference, so the payment cannot be traced back to the provider."
+    },
+    "scope": {
+      "settlement": "Settlement #{{id}}",
+      "clearSettlement": "Show payouts from every settlement"
+    },
+    "filters": {
+      "tenant": "Tenant",
+      "vendor": "Vendor",
+      "currency": "Currency",
+      "status": "Status",
+      "payoutNumber": "Payout number",
+      "payoutNumberPlaceholder": "Exact payout number",
+      "transferReference": "Transfer reference",
+      "transferReferencePlaceholder": "Exact transfer reference",
+      "amountRange": "Amount between",
+      "rangePlaceholder": "0.00, 5000.00",
+      "dateRange": "Created between",
+      "dateRangePlaceholder": "e.g. YYYY-MM-DD, YYYY-MM-DD",
+      "searchHint": "Searches the payout number, provider, transfer reference, notes, hold and failure reasons, the settlement number and the owning tenant."
+    },
+    "fields": {
+      "processingAt": "Processing since",
+      "transferredAt": "Transferred",
+      "paidAt": "Paid",
+      "heldAt": "Held",
+      "failedAt": "Failed",
+      "cancelledAt": "Cancelled",
+      "createdAt": "Created",
+      "holdReason": "Hold reason",
+      "failureCode": "Failure code",
+      "failureReason": "Failure reason",
+      "note": "Note",
+      "proofReference": "Proof reference",
+      "payoutAccount": "Vendor payout account"
+    },
+    "destination": {
+      "provider": "Provider",
+      "holder": "Account holder",
+      "reference": "Account reference"
+    },
+    "details": {
+      "title": "Payout {{number}}",
+      "destination": "Payout destination",
+      "destinationMasked": "The destination is masked by the server before it leaves the API. Full account details are never sent to this dashboard and cannot be revealed here.",
+      "filterBySettlement": "Show every payout of this settlement"
+    },
+    "hold": {
+      "title": "Hold this payout",
+      "prompt": "Holding pauses this payout until someone releases it. Check the tenant and the amount below before you continue.",
+      "reasonLabel": "Reason for the hold",
+      "reasonHint": "Recorded on the payout's audit trail. Between {{min}} and {{max}} characters.",
+      "holding": "Holding…",
+      "success": "Payout held.",
+      "validation": {
+        "reasonTooShort": "Give a reason of at least 3 characters.",
+        "reasonTooLong": "Keep the reason under 2000 characters.",
+        "reasonInvalid": "That reason was rejected. Please rephrase it."
+      }
+    },
+    "release": {
+      "title": "Release this payout?",
+      "body": "Payout {{number}} for {{tenant}}, vendor {{vendor}}, worth {{amount}}, will return to pending and can be paid again.",
+      "success": "Payout released."
+    },
+    "errors": {
+      "conflict": "This payout has already changed status. The list has been refreshed.",
+      "notFound": "This payout no longer exists. The list has been refreshed."
+    }
+  },
+  "wallet": {
+    "title": "Wallet",
+    "emptyValue": "—",
+    "allTenants": "All tenants",
+    "actions": {
+      "refresh": "Refresh",
+      "backToCases": "Back to the queue"
+    },
+    "actors": {
+      "admin": "Platform admin",
+      "tenant_admin": "Tenant admin",
+      "vendor_admin": "Vendor admin",
+      "user": "Customer",
+      "unknown": "Unknown actor"
+    },
+    "overview": {
+      "title": "Wallet liability",
+      "heading": "Platform wallet liability",
+      "description": "Money the platform currently owes wallet holders, across every tenant. Narrow the figures to a single tenant or currency using the pickers above; the scope is kept in the address bar, so a narrowed view can be shared or reloaded.",
+      "loading": "Loading the wallet liability…",
+      "asOf": "Computed at {{timestamp}}",
+      "viewCases": "Review the {{count}} open reconciliation case(s)",
+      "filters": {
+        "tenant": "Tenant",
+        "currency": "Currency"
+      },
+      "tiles": {
+        "postedLiability": "Posted liability",
+        "postedLiabilityHint": "Sum of every wallet balance in scope",
+        "held": "Held",
+        "heldHint": "Funds reserved by active holds and awaiting capture",
+        "available": "Available",
+        "availableHint": "Posted liability minus held funds; a negative figure means more is held than posted and needs investigating",
+        "accounts": "Wallet accounts",
+        "accountsHint": "Accounts in scope, whatever their status",
+        "frozen": "Frozen accounts",
+        "frozenHint": "Accounts a compliance freeze is currently holding",
+        "closed": "Closed accounts",
+        "closedHint": "Accounts closed for good; balances are settled",
+        "openCases": "Open cases",
+        "openCasesHint": "Reconciliation cases that are open or under investigation"
+      },
+      "empty": {
+        "title": "No liability to report",
+        "description": "No wallet account has been opened yet, so there is nothing for the platform to owe."
+      },
+      "filteredEmpty": {
+        "title": "Nothing in this scope",
+        "description": "No wallet account matches the tenant and currency you selected.",
+        "action": "Clear the scope"
+      },
+      "error": {
+        "title": "Could not load the wallet liability"
+      }
+    },
+    "cases": {
+      "title": "Reconciliation cases",
+      "heading": "Wallet reconciliation queue",
+      "description": "Discrepancies the reconciliation runs found between wallet balances and the ledger, across every tenant. This queue is read-only: cases are opened and closed by the runs themselves, and the only actions here are the compliance freeze and unfreeze.",
+      "loading": "Loading the reconciliation queue…",
+      "columns": {
+        "reference": "Case",
+        "tenant": "Tenant",
+        "account": "Wallet account",
+        "type": "Type",
+        "severity": "Severity",
+        "status": "Status",
+        "difference": "Difference",
+        "detectedAt": "First detected"
+      },
+      "filters": {
+        "status": "Status",
+        "severity": "Severity"
+      },
+      "actions": {
+        "view": "Open case {{reference}}",
+        "freeze": "Freeze an account",
+        "unfreeze": "Unfreeze an account"
+      },
+      "status": {
+        "open": "Open",
+        "investigating": "Investigating",
+        "resolved": "Resolved",
+        "dismissed": "Dismissed"
+      },
+      "severity": {
+        "low": "Low",
+        "medium": "Medium",
+        "high": "High",
+        "critical": "Critical"
+      },
+      "type": {
+        "balanceDrift": "Balance drift",
+        "heldBalanceDrift": "Held balance drift",
+        "staleHold": "Stale hold",
+        "captureMismatch": "Capture mismatch",
+        "orderAllocationMismatch": "Order allocation mismatch",
+        "refundRestorationMismatch": "Refund restoration mismatch",
+        "tenantCurrencyMismatch": "Tenant currency mismatch",
+        "idempotencyConflict": "Idempotency conflict",
+        "negativeRecovery": "Negative balance recovery",
+        "integrationFailure": "Integration failure"
+      },
+      "fields": {
+        "expected": "Expected",
+        "actual": "Actual",
+        "assignee": "Assigned to",
+        "unassigned": "Nobody — this surface cannot assign cases",
+        "accountHint": "Internal account key. The freeze form needs the account's public UUID instead.",
+        "resolutionNote": "Resolution note",
+        "lastDetectedAt": "Last detected",
+        "resolvedAt": "Resolved",
+        "createdAt": "Created",
+        "updatedAt": "Last updated"
+      },
+      "raw": {
+        "id": "Internal ID",
+        "deduplicationKey": "Deduplication key",
+        "assignedToType": "Assignee type",
+        "assignedToId": "Assignee ID",
+        "compensatingEntry": "Compensating ledger entry"
+      },
+      "empty": {
+        "title": "Nothing to reconcile",
+        "description": "No reconciliation case has been raised. Every wallet balance matched its ledger on the last run."
+      },
+      "filteredEmpty": {
+        "title": "No matching cases",
+        "description": "No case matches the status and severity you selected.",
+        "action": "Clear the filters"
+      },
+      "error": {
+        "title": "Could not load the reconciliation queue"
+      },
+      "detail": {
+        "title": "Reconciliation case",
+        "loading": "Loading the case…",
+        "summary": "Case",
+        "amounts": "Amounts",
+        "amountsHint": "Figures are shown exactly as the reconciliation run recorded them. The difference is the run's own calculation, not one made here.",
+        "timeline": "Timeline",
+        "evidence": "Evidence",
+        "evidenceHint": "What the detector recorded when it raised this case. The contents differ by case type, so they are shown as-is.",
+        "raw": "Full record",
+        "rawHint": "Every field the API returned for this case, unedited — useful when raising a ticket with the platform team.",
+        "notFound": {
+          "title": "Case not found",
+          "description": "There is no reconciliation case with that reference. It may have been removed, or the link may be wrong."
+        },
+        "error": {
+          "title": "Could not load the case"
+        }
+      }
+    },
+    "lifecycle": {
+      "conflict": {
+        "freeze": "Only an active account can be frozen. Check the account's current status before trying again.",
+        "unfreeze": "Only a frozen account can be unfrozen. Check the account's current status before trying again."
+      },
+      "fields": {
+        "account": "Account public ID",
+        "accountPlaceholder": "00000000-0000-0000-0000-000000000000",
+        "accountHelp": "The account's public UUID. There is no account search on this dashboard, so paste the ID from the case evidence, a ledger export, or the support ticket.",
+        "accountInvalid": "Enter the account's public UUID, not its internal number.",
+        "tenant": "Tenant",
+        "tenantHelp": "The account is looked up inside this tenant. If the pair does not match, the request comes back as \"not found\".",
+        "reasonCode": "Reason code",
+        "reasonCodePlaceholder": "e.g. AML_REVIEW",
+        "reasonCodeHelp": "A short code recorded on the audit trail, up to 64 characters.",
+        "note": "Note (optional)"
+      },
+      "freeze": {
+        "title": "Freeze wallet account",
+        "description": "Freezing blocks every debit and credit on the account until it is unfrozen. The action is recorded against your name on the audit trail.",
+        "submit": "Freeze account",
+        "done": "The wallet account has been frozen."
+      },
+      "unfreeze": {
+        "title": "Unfreeze wallet account",
+        "description": "Unfreezing returns the account to active use and restores normal wallet payments. The action is recorded against your name on the audit trail.",
+        "submit": "Unfreeze account",
+        "done": "The wallet account has been unfrozen."
       }
     }
   }

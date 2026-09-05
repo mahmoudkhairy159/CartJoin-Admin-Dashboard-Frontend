@@ -1,0 +1,109 @@
+@if (status() === 'ready' && rows().length > 0) {
+  <div class="gift-cards__tiles" data-testid="gift-card-overview-tiles">
+    <app-stat-card
+      icon="ri-gift-line"
+      [label]="'giftCards.overview.tiles.cards' | translate"
+      [value]="cardCount().toString()"
+      [hint]="'giftCards.overview.tiles.cardsHint' | translate"
+    />
+    <app-stat-card
+      icon="ri-community-line"
+      [label]="'giftCards.overview.tiles.tenants' | translate"
+      [value]="tenantCount().toString()"
+      [hint]="'giftCards.overview.tiles.tenantsHint' | translate"
+    />
+    <app-stat-card
+      icon="ri-exchange-dollar-line"
+      [label]="'giftCards.overview.tiles.currencies' | translate"
+      [value]="currencyCount().toString()"
+      [hint]="'giftCards.overview.tiles.currenciesHint' | translate"
+    />
+  </div>
+}
+
+<app-entity-card
+  [title]="'giftCards.overview.heading' | translate"
+  [count]="status() === 'ready' ? rows().length : null"
+>
+  <div entityCardActions class="d-flex align-items-center gift-cards__toolbar">
+    <span
+      class="gift-cards__all-tenants badge text-bg-light"
+      data-testid="gift-card-overview-all-tenants"
+    >
+      <i class="ri-global-line" aria-hidden="true"></i>
+      {{ 'giftCards.allTenants' | translate }}
+    </span>
+
+    <app-action-button
+      *appHasPermission="permissions.show"
+      icon="ri-refresh-line"
+      testId="gift-card-overview-refresh"
+      [disabled]="status() === 'loading'"
+      (clicked)="retry()"
+    >
+      {{ 'giftCards.actions.refresh' | translate }}
+    </app-action-button>
+  </div>
+
+  <p class="gift-cards__description">
+    {{ 'giftCards.overview.description' | translate }}
+  </p>
+
+  @if (status() === 'loading') {
+    <app-loading-block [label]="'giftCards.overview.loading' | translate" />
+  } @else if (status() === 'error') {
+    <app-error-state
+      [title]="'giftCards.overview.error.title' | translate"
+      [message]="errorMessage() | translate"
+      [retryLabel]="'actions.retry' | translate"
+      (retry)="retry()"
+    />
+  } @else if (rows().length > 0) {
+    <!-- A bare array, not a paginated envelope: no pager, no page-size select. -->
+    <div class="tagus-mat-table gift-cards__table-wrap">
+      <table class="gift-cards__table" [attr.aria-label]="'giftCards.overview.heading' | translate">
+        <thead>
+          <tr>
+            <th scope="col">{{ 'giftCards.columns.tenant' | translate }}</th>
+            <th scope="col">{{ 'giftCards.columns.currency' | translate }}</th>
+            <th scope="col" class="gift-cards__cell--end">
+              {{ 'giftCards.columns.cards' | translate }}
+            </th>
+            <th scope="col" class="gift-cards__cell--end">
+              {{ 'giftCards.columns.liability' | translate }}
+            </th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (row of rows(); track rowKey(row)) {
+            <tr>
+              <td>
+                <app-entity-link type="tenant" [id]="row.tenant_id">
+                  <bdi dir="auto">{{ tenantName(row) }}</bdi>
+                </app-entity-link>
+              </td>
+              <td>
+                <app-entity-link type="currency" [id]="row.currency_id">
+                  <bdi dir="auto">{{ currencyName(row) }}</bdi>
+                </app-entity-link>
+              </td>
+              <td class="gift-cards__cell--end">
+                <bdi dir="ltr">{{ row.cards }}</bdi>
+              </td>
+              <!-- Money string, rendered verbatim. Never parsed, never summed. -->
+              <td class="gift-cards__cell--end gift-cards__cell--money">
+                <bdi dir="ltr">{{ row.liability }}</bdi>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  } @else {
+    <app-empty-state
+      icon="ri-gift-line"
+      [title]="'giftCards.overview.empty.title' | translate"
+      [description]="'giftCards.overview.empty.description' | translate"
+    />
+  }
+</app-entity-card>

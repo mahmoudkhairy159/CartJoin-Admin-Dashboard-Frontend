@@ -33,6 +33,8 @@ import {
   CITY_PERMISSIONS,
 } from '@features/geo/geo.permissions';
 import { TAG_PERMISSIONS, COLOR_PERMISSIONS } from '@features/core/core.permissions';
+import { PRICE_LIST_PERMISSIONS } from '@features/price-lists/price-lists.permissions';
+import { USER_GROUP_PERMISSIONS } from '@features/user-groups/user-groups.permissions';
 
 /** Only implemented, independently guarded detail destinations. */
 export const ENTITY_DESTINATIONS = {
@@ -70,6 +72,8 @@ export const ENTITY_DESTINATIONS = {
   country: { path: ['/geo/countries'], permission: COUNTRY_PERMISSIONS.show },
   state: { path: ['/geo/states'], permission: STATE_PERMISSIONS.show },
   city: { path: ['/geo/cities'], permission: CITY_PERMISSIONS.show },
+  'price-list': { path: ['/price-lists'], permission: PRICE_LIST_PERMISSIONS.show },
+  'user-group': { path: ['/user-groups'], permission: USER_GROUP_PERMISSIONS.show },
   tag: { path: ['/tags'], permission: TAG_PERMISSIONS.show },
   color: { path: ['/colors'], permission: COLOR_PERMISSIONS.show },
 } as const satisfies Record<string, { path: readonly string[]; permission: PermissionKey }>;

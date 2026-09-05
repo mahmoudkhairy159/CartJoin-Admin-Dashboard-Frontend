@@ -1,0 +1,170 @@
+<app-entity-card
+  [title]="'wallet.cases.heading' | translate"
+  [count]="page()?.pagination.total ?? null"
+>
+  <div entityCardActions class="d-flex align-items-center wallet-cases__toolbar">
+    <!--
+      Two filters and no search box: `platformCases()` is reached with `status`
+      and `severity` only. `case_type` is dropped by contract and there is no
+      tenant predicate at all, so neither is offered.
+    -->
+    <app-filter-bar
+      class="wallet-cases__filters"
+      [searchable]="false"
+      [clearLabel]="'filters.clearAll' | translate"
+      [filters]="filterDefinitions()"
+      [initialQuery]="filterQuery()"
+      (queryChange)="applyFilters($event)"
+    />
+
+    @if (isAllTenants()) {
+      <span class="wallet-cases__all-tenants badge text-bg-light" data-testid="wallet-cases-all-tenants">
+        <i class="ri-global-line" aria-hidden="true"></i>
+        {{ 'wallet.allTenants' | translate }}
+      </span>
+    }
+  </div>
+
+  <p class="wallet-cases__description">{{ 'wallet.cases.description' | translate }}</p>
+
+  @if (status() === 'loading' && !page()) {
+    <app-loading-block [label]="'wallet.cases.loading' | translate" />
+  } @else if (status() === 'error' && !page()) {
+    <app-error-state
+      [title]="'wallet.cases.error.title' | translate"
+      [message]="errorMessage() | translate"
+      [retryLabel]="'actions.retry' | translate"
+      (retry)="retry()"
+    />
+  } @else if (page(); as casePage) {
+    <div
+      class="wallet-cases__body"
+      [class.is-refreshing]="status() === 'loading'"
+      [attr.aria-busy]="status() === 'loading' ? 'true' : null"
+    >
+      @if (casePage.items.length > 0) {
+        <app-data-table
+          [columns]="columns()"
+          [data]="casePage"
+          [compact]="true"
+          [tableLabel]="'wallet.cases.heading' | translate"
+          [pageSizeOptions]="pageSizeOptions"
+          [sortableColumns]="sortableColumns"
+          (pageChange)="applyPage($event)"
+        >
+          <!--
+            A UUID: reads left-to-right in every locale, and links only when it
+            really is one — `whereUuid('case')` answers 404 for anything else.
+          -->
+          <ng-template appDataTableCell="public_id" let-row>
+            @if (detailLink(row); as target) {
+              <a class="main-color wallet-cases__reference" [routerLink]="target">
+                <bdi dir="ltr">{{ reference(row) }}</bdi>
+              </a>
+            } @else {
+              <bdi dir="ltr" class="wallet-cases__reference">{{ reference(row) }}</bdi>
+            }
+          </ng-template>
+
+          <ng-template appDataTableCell="tenant_name" let-row>
+            <bdi dir="auto">{{ tenantName(row) }}</bdi>
+          </ng-template>
+
+          <!-- The internal account key. Displayed, never linked. -->
+          <ng-template appDataTableCell="wallet_account_id" let-row>
+            <bdi dir="ltr">{{ accountLabel(row) }}</bdi>
+          </ng-template>
+
+          <ng-template appDataTableCell="case_type" let-row>
+            <bdi dir="auto">{{ typeLabel(row) }}</bdi>
+          </ng-template>
+
+          <!--
+            Bare ints with no `*_label` on the wire. An unrecognised or NULL
+            value degrades to a neutral chip carrying the raw code, never a
+            blank cell and never a wrong label.
+          -->
+          <ng-template appDataTableCell="severity" let-row>
+            @if (chipValue(row.severity); as severity) {
+              <app-status-chip
+                [value]="severityLabel(row)"
+                [variant]="severityVariant(severity)"
+              />
+            } @else {
+              <bdi dir="ltr">{{ emptyValue() }}</bdi>
+            }
+          </ng-template>
+
+          <ng-template appDataTableCell="status" let-row>
+            @if (chipValue(row.status); as caseStatus) {
+              <app-status-chip [value]="statusLabel(row)" [variant]="statusVariant(caseStatus)" />
+            } @else {
+              <bdi dir="ltr">{{ emptyValue() }}</bdi>
+            }
+          </ng-template>
+
+          <!-- DECIMAL string, rendered verbatim — never parsed to a number. -->
+          <ng-template appDataTableCell="difference_amount" let-row>
+            <bdi dir="ltr" class="wallet-cases__amount">{{ difference(row) }}</bdi>
+          </ng-template>
+
+          <ng-template appDataTableCell="actions" let-row>
+            <span class="wallet-cases__actions d-inline-flex align-items-center">
+              @if (detailLink(row); as target) {
+                <a
+                  class="dot-btn"
+                  [routerLink]="target"
+                  [attr.aria-label]="'wallet.cases.actions.view' | translate: { reference: reference(row) }"
+                >
+                  <i class="ri-eye-line" aria-hidden="true"></i>
+                </a>
+              }
+
+              <!--
+                Freeze and unfreeze are two independent grants (route-level
+                `permission:` middleware), so each button filters on its own key.
+              -->
+              <button
+                *appHasPermission="permissions.freeze"
+                type="button"
+                class="dot-btn"
+                data-testid="wallet-cases-freeze"
+                [attr.aria-label]="'wallet.cases.actions.freeze' | translate"
+                [title]="'wallet.cases.actions.freeze' | translate"
+                (click)="openLifecycleDialog('freeze', row)"
+              >
+                <i class="ri-snowflake-line" aria-hidden="true"></i>
+              </button>
+
+              <button
+                *appHasPermission="permissions.unfreeze"
+                type="button"
+                class="dot-btn"
+                data-testid="wallet-cases-unfreeze"
+                [attr.aria-label]="'wallet.cases.actions.unfreeze' | translate"
+                [title]="'wallet.cases.actions.unfreeze' | translate"
+                (click)="openLifecycleDialog('unfreeze', row)"
+              >
+                <i class="ri-fire-line" aria-hidden="true"></i>
+              </button>
+            </span>
+          </ng-template>
+        </app-data-table>
+      } @else if (isFiltered()) {
+        <app-empty-state
+          icon="ri-filter-off-line"
+          [title]="'wallet.cases.filteredEmpty.title' | translate"
+          [description]="'wallet.cases.filteredEmpty.description' | translate"
+          [actionLabel]="'wallet.cases.filteredEmpty.action' | translate"
+          (action)="clearFilters()"
+        />
+      } @else {
+        <app-empty-state
+          icon="ri-shield-check-line"
+          [title]="'wallet.cases.empty.title' | translate"
+          [description]="'wallet.cases.empty.description' | translate"
+        />
+      }
+    </div>
+  }
+</app-entity-card>

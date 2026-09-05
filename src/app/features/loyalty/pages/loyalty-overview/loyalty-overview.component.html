@@ -1,0 +1,156 @@
+<!--
+  No filter bar and no paginator anywhere on this screen — both are contract
+  facts, not omissions: /overview ignores every query param (Constraint 7) and
+  returns a flat aggregate with no pagination block (Constraint 1).
+-->
+@if (status() === 'ready' && rows().length > 0) {
+  <div class="row loyalty-overview__kpis">
+    <div class="col-xxl-3 col-sm-6">
+      <app-stat-card
+        [label]="'loyalty.overview.kpis.outstanding' | translate"
+        [value]="points(totals().outstanding)"
+        [hint]="'loyalty.overview.kpis.outstandingHint' | translate"
+        icon="ri-copper-coin-line"
+      />
+    </div>
+    <div class="col-xxl-3 col-sm-6">
+      <app-stat-card
+        [label]="'loyalty.overview.kpis.reserved' | translate"
+        [value]="points(totals().reserved)"
+        [hint]="'loyalty.overview.kpis.reservedHint' | translate"
+        icon="ri-lock-line"
+      />
+    </div>
+    <div class="col-xxl-3 col-sm-6">
+      <app-stat-card
+        [label]="'loyalty.overview.kpis.available' | translate"
+        [value]="points(totals().available)"
+        [hint]="'loyalty.overview.kpis.availableHint' | translate"
+        icon="ri-gift-line"
+      />
+    </div>
+    <div class="col-xxl-3 col-sm-6">
+      <app-stat-card
+        [label]="'loyalty.overview.kpis.negative' | translate"
+        [value]="signedPoints(totals().negative)"
+        [hint]="
+          negativeTenantCount() > 0
+            ? ('loyalty.overview.kpis.negativeHint' | translate: { count: negativeTenantCount() })
+            : ('loyalty.overview.kpis.negativeNone' | translate)
+        "
+        [tone]="totals().negative < 0 ? 'danger' : 'neutral'"
+        icon="ri-error-warning-line"
+      />
+    </div>
+  </div>
+}
+
+<app-entity-card
+  [title]="'loyalty.overview.heading' | translate"
+  [count]="status() === 'ready' ? rows().length : null"
+>
+  <div entityCardActions class="d-flex align-items-center loyalty-overview__toolbar">
+    <!-- Always unscoped: the endpoint cannot be narrowed at all. -->
+    <span
+      class="loyalty-overview__all-tenants badge text-bg-light"
+      data-testid="loyalty-overview-all-tenants"
+    >
+      <i class="ri-global-line" aria-hidden="true"></i>
+      {{ 'loyalty.allTenants' | translate }}
+    </span>
+  </div>
+
+  <p class="loyalty-overview__description">
+    {{ 'loyalty.overview.description' | translate }}
+  </p>
+
+  @if (status() === 'loading') {
+    <app-loading-block [label]="'loyalty.overview.loading' | translate" />
+  } @else if (status() === 'error') {
+    <app-error-state
+      [title]="'loyalty.overview.error.title' | translate"
+      [message]="errorMessage() | translate"
+      [retryLabel]="'actions.retry' | translate"
+      (retry)="retry()"
+    />
+  } @else if (rows().length > 0) {
+    <div class="tagus-mat-table loyalty-overview__table-wrap">
+      <table
+        class="loyalty-overview__table"
+        [attr.aria-label]="'loyalty.overview.heading' | translate"
+      >
+        <thead>
+          <tr>
+            <th scope="col">{{ 'loyalty.overview.columns.tenant' | translate }}</th>
+            <th scope="col" class="loyalty-overview__cell--end">
+              {{ 'loyalty.overview.columns.outstanding' | translate }}
+            </th>
+            <th scope="col" class="loyalty-overview__cell--end">
+              {{ 'loyalty.overview.columns.reserved' | translate }}
+            </th>
+            <th scope="col" class="loyalty-overview__cell--end">
+              {{ 'loyalty.overview.columns.available' | translate }}
+            </th>
+            <th scope="col" class="loyalty-overview__cell--end">
+              {{ 'loyalty.overview.columns.negative' | translate }}
+            </th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (row of rows(); track row.tenant_id) {
+            <tr [class.loyalty-overview__row--negative]="row.negative_points < 0">
+              <td>
+                <app-entity-link type="tenant" [id]="row.tenant_id">
+                  <bdi dir="auto">{{ tenantName(row) }}</bdi>
+                </app-entity-link>
+              </td>
+              <!-- Integer point counts, never currency. `dir="ltr"` keeps the
+                   grouping separators and any sign in reading order under RTL. -->
+              <td class="loyalty-overview__cell--end">
+                <bdi dir="ltr">{{ points(row.outstanding_points) }}</bdi>
+              </td>
+              <td class="loyalty-overview__cell--end">
+                <bdi dir="ltr">{{ points(row.reserved_points) }}</bdi>
+              </td>
+              <td class="loyalty-overview__cell--end">
+                <bdi dir="ltr">{{ points(row.available_points) }}</bdi>
+                @if (isClamped(row)) {
+                  <!-- max(0, outstanding − reserved): the server floors this,
+                       so a reservation overhang would otherwise read as a
+                       healthy zero. -->
+                  <span
+                    class="loyalty-overview__clamped"
+                    [title]="
+                      'loyalty.overview.clampedHint'
+                        | translate: { raw: signedPoints(rawAvailable(row)) }
+                    "
+                  >
+                    <i class="ri-information-line" aria-hidden="true"></i>
+                    <bdi dir="ltr">{{ signedPoints(rawAvailable(row)) }}</bdi>
+                  </span>
+                }
+              </td>
+              <td class="loyalty-overview__cell--end">
+                <bdi dir="ltr" [class.loyalty-overview__negative]="row.negative_points < 0">{{
+                  signedPoints(row.negative_points)
+                }}</bdi>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+
+    <p class="loyalty-overview__footnote">{{ 'loyalty.overview.footnote' | translate }}</p>
+  } @else {
+    <!--
+      There is no filtered-empty branch here: nothing can narrow this endpoint,
+      so an empty result can only mean "no tenant owns a loyalty program".
+    -->
+    <app-empty-state
+      icon="ri-gift-line"
+      [title]="'loyalty.overview.empty.title' | translate"
+      [description]="'loyalty.overview.empty.description' | translate"
+    />
+  }
+</app-entity-card>

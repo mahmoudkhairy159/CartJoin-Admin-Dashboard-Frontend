@@ -1,0 +1,225 @@
+<app-entity-card
+  [title]="'payouts.list.title' | translate"
+  [count]="page()?.pagination.total ?? null"
+>
+  <div entityCardActions class="d-flex align-items-center payout-list__toolbar">
+    <!--
+      Reconciliation presets, not filters. `staleProcessing` and
+      `paidMissingEvidence` are audit queries an operator runs on purpose, so
+      they sit on the toolbar as one-click toggles instead of inside the
+      filters popover.
+    -->
+    <div class="payout-list__presets" role="group" [attr.aria-label]="'payouts.presets.label' | translate">
+      <button
+        type="button"
+        class="payout-list__preset"
+        data-testid="payout-preset-stale"
+        [class.is-active]="staleProcessingActive()"
+        [attr.aria-pressed]="staleProcessingActive()"
+        [matTooltip]="'payouts.presets.staleProcessingHint' | translate: { hours: staleProcessingHours }"
+        (click)="toggleStaleProcessing()"
+      >
+        <i class="ri-time-line" aria-hidden="true"></i>
+        {{ 'payouts.presets.staleProcessing' | translate: { hours: staleProcessingHours } }}
+      </button>
+
+      <button
+        type="button"
+        class="payout-list__preset"
+        data-testid="payout-preset-missing-evidence"
+        [class.is-active]="paidMissingEvidenceActive()"
+        [attr.aria-pressed]="paidMissingEvidenceActive()"
+        [matTooltip]="'payouts.presets.paidMissingEvidenceHint' | translate"
+        (click)="togglePaidMissingEvidence()"
+      >
+        <i class="ri-file-warning-line" aria-hidden="true"></i>
+        {{ 'payouts.presets.paidMissingEvidence' | translate }}
+      </button>
+    </div>
+
+    <app-filter-bar
+      class="payout-list__filters"
+      [searchLabel]="'nav.searchPlaceholder' | translate"
+      [searchHint]="'payouts.filters.searchHint' | translate"
+      [clearLabel]="'filters.clearAll' | translate"
+      [filters]="filterDefinitions()"
+      [initialQuery]="filterQuery()"
+      (queryChange)="applyFilters($event)"
+    />
+
+    @if (settlementScope(); as settlementId) {
+      <span class="payout-list__scope badge text-bg-light" data-testid="payout-settlement-scope">
+        <i class="ri-links-line" aria-hidden="true"></i>
+        {{ 'payouts.scope.settlement' | translate: { id: settlementId } }}
+        @if (!settlementScopeIsFixed()) {
+          <button
+            type="button"
+            class="payout-list__scope-clear bg-transparent border-none p-0"
+            data-testid="payout-settlement-scope-clear"
+            [attr.aria-label]="'payouts.scope.clearSettlement' | translate"
+            (click)="clearSettlementScope()"
+          >
+            <i class="ri-close-line" aria-hidden="true"></i>
+          </button>
+        }
+      </span>
+    }
+
+    @if (isAllTenants()) {
+      <span class="payout-list__all-tenants badge text-bg-light" data-testid="payouts-all-tenants">
+        <i class="ri-global-line" aria-hidden="true"></i>
+        {{ 'payouts.list.allTenants' | translate }}
+      </span>
+    }
+  </div>
+
+  @if (status() === 'loading' && !page()) {
+    <app-loading-block [label]="'payouts.list.loading' | translate" />
+  } @else if (status() === 'error' && !page()) {
+    <app-error-state
+      [title]="'payouts.list.error.title' | translate"
+      [message]="errorMessage() | translate"
+      [retryLabel]="'actions.retry' | translate"
+      (retry)="retry()"
+    />
+  } @else if (page(); as payoutPage) {
+    <div
+      class="payout-list__body"
+      [class.is-refreshing]="status() === 'loading'"
+      [attr.aria-busy]="status() === 'loading' ? 'true' : null"
+    >
+      @if (payoutPage.items.length > 0) {
+        <app-data-table
+          [columns]="columns()"
+          [data]="payoutPage"
+          [compact]="true"
+          [tableLabel]="'payouts.list.title' | translate"
+          [pageSizeOptions]="pageSizeOptions"
+          (pageChange)="applyPage($event)"
+        >
+          <ng-template appDataTableCell="payout_number" let-row>
+            <bdi dir="ltr" class="payout-list__number">{{ payoutNumber(row) }}</bdi>
+          </ng-template>
+
+          <ng-template appDataTableCell="tenant_name" let-row>
+            <bdi dir="auto">{{ tenantName(row) }}</bdi>
+          </ng-template>
+
+          <ng-template appDataTableCell="vendor" let-row>
+            <bdi dir="ltr">#{{ row.vendor_id }}</bdi>
+          </ng-template>
+
+          <!--
+            Plain text on purpose: no admin settlement show route exists, so
+            there is no `settlement` entity destination to link to.
+          -->
+          <ng-template appDataTableCell="settlement" let-row>
+            <bdi dir="ltr">{{
+              row.settlement_id ? '#' + row.settlement_id : ('payouts.emptyValue' | translate)
+            }}</bdi>
+          </ng-template>
+
+          <!-- DECIMAL string, rendered verbatim — never parsed to a number. -->
+          <ng-template appDataTableCell="amount" let-row>
+            <bdi dir="ltr" class="payout-list__amount">{{ row.amount }}</bdi>
+          </ng-template>
+
+          <ng-template appDataTableCell="currency" let-row>
+            <bdi dir="auto">{{ currencyName(row) }}</bdi>
+          </ng-template>
+
+          <ng-template appDataTableCell="provider" let-row>
+            <bdi dir="auto">{{ row.provider || ('payouts.emptyValue' | translate) }}</bdi>
+          </ng-template>
+
+          <ng-template appDataTableCell="transfer_reference" let-row>
+            <bdi dir="ltr">{{
+              row.transfer_reference || ('payouts.emptyValue' | translate)
+            }}</bdi>
+          </ng-template>
+
+          <ng-template appDataTableCell="status" let-row>
+            @if (statusIsKnown(row.status)) {
+              <app-status-chip
+                [value]="row.status"
+                [labelMap]="statusLabels()"
+                [variant]="statusVariant(row.status)"
+              />
+            } @else {
+              <bdi dir="auto">{{ statusText(row) }}</bdi>
+            }
+          </ng-template>
+
+          <ng-template appDataTableCell="actions" let-row>
+            <span class="payout-list__actions d-inline-flex align-items-center">
+              <button
+                type="button"
+                class="dot-btn"
+                data-testid="payout-details"
+                [matTooltip]="'payouts.actions.viewDetails' | translate"
+                [attr.aria-label]="
+                  'payouts.list.viewPayout' | translate: { number: payoutNumber(row) }
+                "
+                (click)="openDetails(row)"
+              >
+                <i class="ri-eye-line" aria-hidden="true"></i>
+              </button>
+
+              <!--
+                Both write actions are gated by `payouts.hold` — the single ACL
+                key the two routes share — and are rendered only from a status
+                the transition is legal from. The server re-checks both; a
+                hidden button is UX, not access control.
+              -->
+              <ng-container *appHasPermission="holdPermission">
+                @if (canHold(row)) {
+                  <button
+                    type="button"
+                    class="dot-btn payout-list__danger"
+                    data-testid="payout-hold"
+                    [matTooltip]="'payouts.actions.hold' | translate"
+                    [attr.aria-label]="
+                      'payouts.list.holdPayout' | translate: { number: payoutNumber(row) }
+                    "
+                    (click)="openHold(row)"
+                  >
+                    <i class="ri-pause-circle-line" aria-hidden="true"></i>
+                  </button>
+                }
+
+                @if (canRelease(row)) {
+                  <button
+                    type="button"
+                    class="dot-btn"
+                    data-testid="payout-release"
+                    [matTooltip]="'payouts.actions.release' | translate"
+                    [attr.aria-label]="
+                      'payouts.list.releasePayout' | translate: { number: payoutNumber(row) }
+                    "
+                    (click)="confirmRelease(row)"
+                  >
+                    <i class="ri-play-circle-line" aria-hidden="true"></i>
+                  </button>
+                }
+              </ng-container>
+            </span>
+          </ng-template>
+        </app-data-table>
+      } @else if (isFiltered()) {
+        <app-empty-state
+          icon="ri-filter-off-line"
+          [title]="'payouts.list.filteredEmpty.title' | translate"
+          [description]="'payouts.list.filteredEmpty.description' | translate"
+          [actionLabel]="'payouts.list.filteredEmpty.action' | translate"
+          (action)="clearFilters()"
+        />
+      } @else {
+        <app-empty-state
+          icon="ri-bank-line"
+          [title]="'payouts.list.empty.title' | translate"
+          [description]="'payouts.list.empty.description' | translate"
+        />
+      }
+    </div>
+  }
+</app-entity-card>

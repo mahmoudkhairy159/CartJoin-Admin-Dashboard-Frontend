@@ -1,0 +1,155 @@
+<app-detail-page
+  [status]="status()"
+  [refreshing]="refreshing()"
+  [loadingLabel]="'userGroups.detail.loading' | translate"
+  [notFoundTitle]="'userGroups.detail.notFound.title' | translate"
+  [notFoundDescription]="'userGroups.detail.notFound.description' | translate"
+  [notFoundActionLabel]="'userGroups.actions.backToList' | translate"
+  [errorTitle]="'userGroups.detail.error.title' | translate"
+  [errorMessage]="errorMessage() | translate"
+  [retryLabel]="'actions.retry' | translate"
+  (retry)="reload()"
+  (notFoundAction)="backToList()"
+>
+  @if (record(); as current) {
+    <app-detail-header
+      detailPageHeader
+      [title]="title()"
+      [subtitle]="subtitle()"
+      [subtitleReference]="subtitleReference()"
+      icon="ri-group-line"
+    >
+      <ng-container detailHeaderChips>
+        <!-- Plain boolean, not an enum — this module declares none. -->
+        <app-status-chip
+          [value]="chipValue(current.is_default)"
+          [labelMap]="defaultLabels()"
+          [variant]="defaultVariant(current.is_default)"
+        />
+      </ng-container>
+
+      <ng-container detailHeaderActions>
+        <!--
+          Navigation only. The admin route file publishes index + show and
+          nothing else, and `config/acl.php` declares no create/update/destroy
+          or member-management key, so no write CTA exists on this screen.
+        -->
+        <app-action-button
+          variant="secondary"
+          icon="ri-arrow-go-back-line"
+          (clicked)="backToList()"
+        >
+          {{ 'userGroups.actions.backToList' | translate }}
+        </app-action-button>
+      </ng-container>
+    </app-detail-header>
+  }
+
+  @if (record(); as current) {
+    <app-detail-tabs
+      [tabs]="tabs()"
+      [relatedTabs]="relatedTabs()"
+      testId="user-group-detail-tabs"
+    >
+      <ng-template appDetailTabContent="overview">
+        <div class="app-detail-tabs__panel">
+          <div class="user-group-detail__content">
+            <app-entity-card [title]="'userGroups.detail.summary' | translate">
+              <dl class="entity-detail__facts user-group-detail__facts">
+                <div class="entity-detail__fact">
+                  <dt>
+                    <i class="ri-hashtag" aria-hidden="true"></i>
+                    {{ 'table.columns.id' | translate }}
+                  </dt>
+                  <dd>
+                    <bdi dir="ltr">{{ current.id }}</bdi>
+                  </dd>
+                </div>
+
+                <div class="entity-detail__fact">
+                  <dt>
+                    <i class="ri-group-line" aria-hidden="true"></i>
+                    {{ 'userGroups.columns.name' | translate }}
+                  </dt>
+                  <dd>
+                    <bdi dir="auto" class="user-group-detail__name">{{ current.name }}</bdi>
+                  </dd>
+                </div>
+
+                <div class="entity-detail__fact">
+                  <dt>
+                    <i class="ri-store-2-line" aria-hidden="true"></i>
+                    {{ 'userGroups.columns.tenant' | translate }}
+                  </dt>
+                  <!--
+                    The Admin resource embeds `tenant: {id, name}`, so the name
+                    is the record's own; the link is the registered `tenant`
+                    destination and `app-entity-link` gates it.
+                  -->
+                  <dd>
+                    <app-entity-link type="tenant" [id]="current.tenant_id">
+                      <bdi dir="auto">{{ tenantName(current) }}</bdi>
+                    </app-entity-link>
+                  </dd>
+                </div>
+
+                <div class="entity-detail__fact">
+                  <dt>
+                    <i class="ri-team-line" aria-hidden="true"></i>
+                    {{ 'userGroups.columns.memberCount' | translate }}
+                  </dt>
+                  <!--
+                    UG-OPEN-1: `whenCounted('users')` is an aggregate. No admin
+                    members endpoint exists and `UserFilter` has no
+                    `userGroupId()`, so this is a fact, not a link into a list
+                    that could only be unfiltered or guessed.
+                  -->
+                  <dd>
+                    <bdi dir="ltr">{{ memberCount(current) }}</bdi>
+                    <span class="user-group-detail__hint">
+                      {{ 'userGroups.detail.memberCountHint' | translate }}
+                    </span>
+                  </dd>
+                </div>
+
+                <div class="entity-detail__fact user-group-detail__fact--wide">
+                  <dt>
+                    <i class="ri-file-text-line" aria-hidden="true"></i>
+                    {{ 'userGroups.columns.description' | translate }}
+                  </dt>
+                  <dd>
+                    <bdi dir="auto">{{ description(current) }}</bdi>
+                  </dd>
+                </div>
+
+                <div class="entity-detail__fact">
+                  <dt>
+                    <i class="ri-calendar-line" aria-hidden="true"></i>
+                    {{ 'userGroups.columns.createdAt' | translate }}
+                  </dt>
+                  <dd>
+                    <bdi dir="ltr">
+                      {{ current.created_at ? (current.created_at | localDateTime) : emptyValue() }}
+                    </bdi>
+                  </dd>
+                </div>
+
+                <div class="entity-detail__fact">
+                  <dt>
+                    <i class="ri-refresh-line" aria-hidden="true"></i>
+                    {{ 'userGroups.columns.updatedAt' | translate }}
+                  </dt>
+                  <dd>
+                    <bdi dir="ltr">
+                      {{ current.updated_at ? (current.updated_at | localDateTime) : emptyValue() }}
+                    </bdi>
+                  </dd>
+                </div>
+              </dl>
+            </app-entity-card>
+          </div>
+        </div>
+      </ng-template>
+    </app-detail-tabs>
+  }
+</app-detail-page>

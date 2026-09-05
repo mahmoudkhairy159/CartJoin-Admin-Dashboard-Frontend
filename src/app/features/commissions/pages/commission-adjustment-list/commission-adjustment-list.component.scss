@@ -1,0 +1,69 @@
+.adjustment-list__toolbar {
+  flex: 1 1 auto;
+  flex-wrap: wrap;
+  gap: 10px;
+  justify-content: flex-end;
+  min-width: 0;
+}
+
+.adjustment-list__filters {
+  flex: 1 1 240px;
+  min-width: 0;
+  margin-inline-end: 0;
+}
+
+.adjustment-list__all-tenants {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  white-space: nowrap;
+}
+
+.adjustment-list__body {
+  position: relative;
+}
+
+.adjustment-list__body.is-refreshing {
+  opacity: 0.65;
+  pointer-events: none;
+  transition: opacity 0.2s ease;
+}
+
+.adjustment-list__amount {
+  font-weight: 600;
+}
+
+/* Sign carries real semantics: negative claws money back from the vendor. */
+.adjustment-list__amount.is-debit {
+  color: var(--dangerColor);
+}
+
+.adjustment-list__amount.is-credit {
+  color: var(--successColor);
+}
+
+.adjustment-list__reason {
+  display: inline-block;
+  max-inline-size: 32ch;
+  overflow-wrap: anywhere;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .adjustment-list__body.is-refreshing {
+    transition: none;
+  }
+}
+
+@media (max-width: 767px) {
+  .adjustment-list__toolbar {
+    justify-content: stretch;
+  }
+
+  .adjustment-list__filters {
+    width: 100%;
+  }
+
+  .adjustment-list__reason {
+    max-inline-size: none;
+  }
+}

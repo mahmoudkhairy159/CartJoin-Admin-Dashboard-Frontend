@@ -74,6 +74,49 @@ describe('ApiClient', () => {
     expect(result?.items).toEqual([{ id: 2 }]);
   });
 
+  // Commissions, commission adjustments, settlements and payouts return the
+  // pager under `meta` rather than `pagination`, and omit `from`/`to` entirely.
+  it('normalizes the meta pagination envelope', () => {
+    let result: Paginated<{ id: number }> | undefined;
+    client.get<Paginated<{ id: number }>>('/commissions').subscribe((value) => (result = value));
+
+    http.expectOne(apiUrl('/commissions')).flush({
+      success: true,
+      statusCode: 200,
+      data: {
+        data: [{ id: 3 }],
+        meta: { total: 100, per_page: 15, current_page: 1, last_page: 7 },
+      },
+    });
+
+    expect(result?.items).toEqual([{ id: 3 }]);
+    expect(result?.pagination.last_page).toBe(7);
+    expect(result?.pagination.per_page).toBe(15);
+    expect(result?.pagination.from).toBeNull();
+    expect(result?.pagination.to).toBeNull();
+  });
+
+  // Loyalty risk alerts and the wallet reconciliation queue omit `per_page`.
+  // Rows must still bind; the row count is the fallback, and services that know
+  // the size they asked for overwrite it with `withRequestedPageSize()`.
+  it('normalizes a pagination block that omits per_page', () => {
+    let result: Paginated<{ id: number }> | undefined;
+    client.get<Paginated<{ id: number }>>('/risk-alerts').subscribe((value) => (result = value));
+
+    http.expectOne(apiUrl('/risk-alerts')).flush({
+      success: true,
+      statusCode: 200,
+      data: {
+        items: [{ id: 4 }, { id: 5 }],
+        pagination: { total: 52, current_page: 1, last_page: 4 },
+      },
+    });
+
+    expect(result?.items).toEqual([{ id: 4 }, { id: 5 }]);
+    expect(result?.pagination.per_page).toBe(2);
+    expect(result?.pagination.total).toBe(52);
+  });
+
   it('tolerates message-only responses and any 2xx status', () => {
     let result: void | undefined = 'pending' as unknown as undefined;
     client.post<void>('/message').subscribe((value) => (result = value));

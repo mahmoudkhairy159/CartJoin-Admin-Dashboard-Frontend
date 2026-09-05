@@ -1,0 +1,71 @@
+.user-group-list__toolbar {
+  flex: 1 1 auto;
+  flex-wrap: wrap;
+  gap: 10px;
+  justify-content: flex-end;
+  min-width: 0;
+}
+
+.user-group-list__filters {
+  flex: 1 1 240px;
+  min-width: 0;
+  margin-inline-end: 0;
+}
+
+.user-group-list__all-tenants {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  white-space: nowrap;
+}
+
+.user-group-list__body {
+  position: relative;
+}
+
+.user-group-list__body.is-refreshing {
+  opacity: 0.65;
+  pointer-events: none;
+  transition: opacity 0.2s ease;
+}
+
+.user-group-list__name {
+  font-weight: 600;
+}
+
+/* Descriptions are free text and can be long; keep the row height stable
+   without truncating the value out of reach of a screen reader. */
+.user-group-list__description {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  max-inline-size: 32ch;
+  color: var(--paragraphColor);
+}
+
+.user-group-list__actions {
+  gap: 10px;
+  white-space: nowrap;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .user-group-list__body.is-refreshing {
+    transition: none;
+  }
+}
+
+@media (max-width: 767px) {
+  .user-group-list__toolbar {
+    justify-content: stretch;
+  }
+
+  .user-group-list__filters {
+    width: 100%;
+  }
+
+  .user-group-list__description {
+    max-inline-size: none;
+  }
+}

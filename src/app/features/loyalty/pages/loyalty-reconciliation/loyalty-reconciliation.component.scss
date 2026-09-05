@@ -1,0 +1,247 @@
+// Composed from Tagus primitives already ported into this app: the card
+// chrome, `.tagus-mat-table`, the export-button spinner, and the danger/success
+// tokens. No new palette and no second visual system.
+
+.loyalty-reconciliation__toolbar {
+  gap: 12px;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+}
+
+.loyalty-reconciliation__all-tenants {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
+}
+
+// A GET that writes: the warning is a first-class band, not a footnote.
+.loyalty-reconciliation__notice {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 12px 14px;
+  margin-block-end: 20px;
+  border-radius: 8px;
+  border-inline-start: 3px solid var(--dangerColor, #ee368c);
+  background: rgba(238, 54, 140, 0.06);
+  color: var(--paragraphColor);
+  font-size: 13px;
+
+  i {
+    color: var(--dangerColor, #ee368c);
+    font-size: 18px;
+    line-height: 1.2;
+  }
+}
+
+.loyalty-reconciliation__scope {
+  display: flex;
+  align-items: flex-end;
+  flex-wrap: wrap;
+  gap: 16px;
+  margin-block-end: 24px;
+}
+
+.loyalty-reconciliation__tenant {
+  min-width: 260px;
+  flex: 0 1 320px;
+}
+
+.loyalty-reconciliation__acknowledge {
+  max-width: 420px;
+}
+
+.loyalty-reconciliation__run {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+// Ported verbatim from `export-button`'s spinner so every in-flight control in
+// the app reads the same.
+.loyalty-reconciliation__spinner {
+  width: 14px;
+  height: 14px;
+  flex: 0 0 auto;
+  border: 2px solid #eef0f7;
+  border-top-color: var(--heraBlueColor);
+  border-radius: 50%;
+  animation: loyalty-reconciliation-spin 0.8s linear infinite;
+}
+
+@keyframes loyalty-reconciliation-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.loyalty-reconciliation__idle,
+.loyalty-reconciliation__running {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  padding-block: 40px;
+  text-align: center;
+
+  > i {
+    font-size: 34px;
+    color: var(--heraBlueColor);
+  }
+}
+
+// Indeterminate bar for a call with no progress signal and no polling variant.
+.loyalty-reconciliation__bar {
+  width: min(320px, 80%);
+  height: 4px;
+  border-radius: 999px;
+  overflow: hidden;
+  background: rgba(117, 127, 239, 0.14);
+
+  span {
+    display: block;
+    width: 40%;
+    height: 100%;
+    border-radius: inherit;
+    background: var(--heraBlueColor);
+    animation: loyalty-reconciliation-slide 1.4s ease-in-out infinite;
+  }
+}
+
+@keyframes loyalty-reconciliation-slide {
+  0% {
+    transform: translateX(-100%);
+  }
+  100% {
+    transform: translateX(250%);
+  }
+}
+
+.loyalty-reconciliation__error-note {
+  margin: 12px 0 0;
+  text-align: center;
+  color: var(--paragraphColor);
+  font-size: 13px;
+}
+
+.loyalty-reconciliation__followup {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-block-end: 20px;
+
+  a {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  span {
+    font-size: 13px;
+  }
+}
+
+.loyalty-reconciliation__clean {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-block-end: 20px;
+  color: var(--successColor, #00b69b);
+  font-weight: 600;
+}
+
+.loyalty-reconciliation__table-wrap {
+  overflow-x: auto;
+}
+
+.loyalty-reconciliation__table {
+  width: 100%;
+  border-collapse: collapse;
+
+  th,
+  td {
+    padding-block: 8px;
+    padding-inline: 12px;
+    text-align: start;
+    white-space: nowrap;
+  }
+
+  thead th {
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--paragraphColor);
+  }
+
+  tbody tr {
+    border-block-start: 1px solid rgba(0, 0, 0, 0.06);
+  }
+}
+
+.loyalty-reconciliation__cell--end {
+  text-align: end;
+}
+
+.loyalty-reconciliation__row--mismatch {
+  background: rgba(238, 54, 140, 0.04);
+}
+
+.loyalty-reconciliation__empty {
+  margin: 0;
+  font-size: 13px;
+}
+
+@media (max-width: 767px) {
+  .loyalty-reconciliation__scope {
+    align-items: stretch;
+  }
+
+  .loyalty-reconciliation__tenant,
+  .loyalty-reconciliation__run {
+    flex: 1 1 100%;
+    min-width: 0;
+  }
+
+  .loyalty-reconciliation__table {
+    th,
+    td {
+      padding-inline: 8px;
+    }
+  }
+}
+
+// Motion here is purely a "still working" signal, so reduced-motion keeps the
+// affordance visible while dropping the animation.
+@media (prefers-reduced-motion: reduce) {
+  .loyalty-reconciliation__spinner {
+    animation: none;
+    border-top-color: var(--heraBlueColor);
+    opacity: 0.7;
+  }
+
+  .loyalty-reconciliation__bar span {
+    animation: none;
+    width: 100%;
+    opacity: 0.7;
+  }
+}
+
+:host-context(body.dark-theme) {
+  .loyalty-reconciliation__notice {
+    background: rgba(238, 54, 140, 0.1);
+  }
+
+  .loyalty-reconciliation__spinner {
+    border-color: #262b33;
+  }
+
+  .loyalty-reconciliation__table tbody tr {
+    border-block-start-color: rgba(255, 255, 255, 0.08);
+  }
+
+  .loyalty-reconciliation__row--mismatch {
+    background: rgba(238, 54, 140, 0.08);
+  }
+}

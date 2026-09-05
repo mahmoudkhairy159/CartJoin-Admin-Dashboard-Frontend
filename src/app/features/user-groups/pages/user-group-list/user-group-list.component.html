@@ -1,0 +1,118 @@
+<app-entity-card
+  [title]="'userGroups.list.title' | translate"
+  [count]="page()?.pagination.total ?? null"
+>
+  <div entityCardActions class="d-flex align-items-center user-group-list__toolbar">
+    <app-filter-bar
+      class="user-group-list__filters"
+      [searchLabel]="'userGroups.list.searchPlaceholder' | translate"
+      [searchHint]="'userGroups.filters.searchHint' | translate"
+      [clearLabel]="'filters.clearAll' | translate"
+      [filters]="filterDefinitions()"
+      [initialQuery]="filterQuery()"
+      [sortDefinition]="sortDefinition()"
+      [sort]="sortState()"
+      (queryChange)="applyFilters($event)"
+      (sortChange)="applySort($event)"
+    />
+
+    @if (isAllTenants()) {
+      <span
+        class="user-group-list__all-tenants badge text-bg-light"
+        data-testid="user-groups-all-tenants"
+      >
+        <i class="ri-global-line" aria-hidden="true"></i>
+        {{ 'userGroups.list.allTenants' | translate }}
+      </span>
+    }
+  </div>
+
+  @if (status() === 'loading' && !page()) {
+    <app-loading-block [label]="'userGroups.list.loading' | translate" />
+  } @else if (status() === 'error' && !page()) {
+    <app-error-state
+      [title]="'userGroups.list.error.title' | translate"
+      [message]="errorMessage() | translate"
+      [retryLabel]="'actions.retry' | translate"
+      (retry)="retry()"
+    />
+  } @else if (page(); as groupPage) {
+    <div
+      class="user-group-list__body"
+      [class.is-refreshing]="status() === 'loading'"
+      [attr.aria-busy]="status() === 'loading' ? 'true' : null"
+    >
+      @if (groupPage.items.length > 0) {
+        <app-data-table
+          [columns]="columns()"
+          [data]="groupPage"
+          [compact]="true"
+          [tableLabel]="'userGroups.list.title' | translate"
+          [pageSizeOptions]="pageSizeOptions"
+          [sortableColumns]="sortableColumns"
+          [sort]="sortState()"
+          (pageChange)="applyPage($event)"
+          (sortChange)="applySort($event)"
+        >
+          <!--
+            The name cell is deliberately NOT an anchor: there is no
+            `user-group` entry in `ENTITY_DESTINATIONS` yet, and the "Tenant"
+            column already owns the one referenced anchor in this row. The
+            group itself stays reachable through the actions eye — one cell,
+            one destination, and never a nested `<a><a>`.
+          -->
+          <ng-template appDataTableCell="name" let-row>
+            <bdi dir="auto" class="user-group-list__name">{{ row.name }}</bdi>
+          </ng-template>
+
+          <ng-template appDataTableCell="tenant_name" let-row>
+            <bdi dir="auto">{{ tenantName(row) }}</bdi>
+          </ng-template>
+
+          <!-- Plain boolean, not an enum — this module declares none. -->
+          <ng-template appDataTableCell="is_default" let-row>
+            <app-status-chip
+              [value]="chipValue(row.is_default)"
+              [labelMap]="defaultLabels()"
+              [variant]="defaultVariant(row.is_default)"
+            />
+          </ng-template>
+
+          <ng-template appDataTableCell="member_count" let-row>
+            <bdi dir="ltr">{{ memberCount(row) }}</bdi>
+          </ng-template>
+
+          <ng-template appDataTableCell="description" let-row>
+            <bdi dir="auto" class="user-group-list__description">{{ description(row) }}</bdi>
+          </ng-template>
+
+          <ng-template appDataTableCell="actions" let-row>
+            <span class="user-group-list__actions d-inline-flex align-items-center">
+              <a
+                class="dot-btn"
+                [routerLink]="detailLink(row)"
+                [attr.aria-label]="'userGroups.list.viewGroup' | translate: { name: row.name }"
+              >
+                <i class="ri-eye-line" aria-hidden="true"></i>
+              </a>
+            </span>
+          </ng-template>
+        </app-data-table>
+      } @else if (isFiltered()) {
+        <app-empty-state
+          icon="ri-filter-off-line"
+          [title]="'userGroups.list.filteredEmpty.title' | translate"
+          [description]="'userGroups.list.filteredEmpty.description' | translate"
+          [actionLabel]="'userGroups.list.filteredEmpty.action' | translate"
+          (action)="clearFilters()"
+        />
+      } @else {
+        <app-empty-state
+          icon="ri-group-line"
+          [title]="'userGroups.list.empty.title' | translate"
+          [description]="'userGroups.list.empty.description' | translate"
+        />
+      }
+    </div>
+  }
+</app-entity-card>

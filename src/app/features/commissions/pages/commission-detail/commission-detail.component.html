@@ -1,0 +1,249 @@
+<app-detail-page
+  [status]="status()"
+  [refreshing]="refreshing()"
+  [loadingLabel]="'commissions.detail.loading' | translate"
+  [notFoundTitle]="'commissions.detail.notFound.title' | translate"
+  [notFoundDescription]="'commissions.detail.notFound.description' | translate"
+  [notFoundActionLabel]="'commissions.actions.backToList' | translate"
+  [errorTitle]="'commissions.detail.error.title' | translate"
+  [errorMessage]="errorMessage() | translate"
+  [retryLabel]="'actions.retry' | translate"
+  (retry)="reload()"
+  (notFoundAction)="backToList()"
+>
+  @if (record(); as current) {
+    <app-detail-header
+      detailPageHeader
+      [title]="title()"
+      [subtitle]="subtitle()"
+      icon="ri-percent-line"
+    >
+      <ng-container detailHeaderChips>
+        @if (current.status !== null) {
+          <app-status-chip
+            [value]="current.status"
+            [labelMap]="statusLabels()"
+            [variant]="statusVariant(current.status)"
+          />
+        }
+      </ng-container>
+
+      <ng-container detailHeaderActions>
+        <!--
+          Commissions themselves have no write endpoint. The only related write
+          is a compensating adjustment on a separate resource, gated on its own
+          permission.
+        -->
+        <app-action-button
+          *appHasPermission="permissions.adjust"
+          variant="primary"
+          icon="ri-scales-3-line"
+          testId="commission-record-adjustment"
+          (clicked)="recordAdjustment()"
+        >
+          {{ 'commissions.actions.recordAdjustment' | translate }}
+        </app-action-button>
+
+        <app-action-button
+          variant="secondary"
+          icon="ri-arrow-go-back-line"
+          (clicked)="backToList()"
+        >
+          {{ 'commissions.actions.backToList' | translate }}
+        </app-action-button>
+      </ng-container>
+    </app-detail-header>
+  }
+
+  <!--
+    Split from the header block on purpose: `[detailPageHeader]` only projects
+    when it is the single root node of its @if (NG8011). Same shape as
+    `payment-detail`.
+  -->
+  @if (record(); as current) {
+    @if (isSettled()) {
+      <p class="commission-detail__settled" data-testid="commission-settled-banner">
+        <i class="ri-lock-line" aria-hidden="true"></i>
+        {{ 'commissions.detail.settledNotice' | translate }}
+      </p>
+    }
+
+    <div class="commission-detail__content">
+      <app-entity-card [title]="'commissions.detail.money' | translate">
+        <dl class="entity-detail__facts commission-detail__facts">
+          <div class="entity-detail__fact">
+            <dt>
+              <i class="ri-money-dollar-circle-line" aria-hidden="true"></i>
+              {{ 'commissions.columns.grossAmount' | translate }}
+            </dt>
+            <dd><bdi dir="ltr">{{ current.gross_amount }}</bdi></dd>
+          </div>
+          <div class="entity-detail__fact">
+            <dt>
+              <i class="ri-stack-line" aria-hidden="true"></i>
+              {{ 'commissions.columns.commissionBaseAmount' | translate }}
+            </dt>
+            <dd><bdi dir="ltr">{{ current.commission_base_amount }}</bdi></dd>
+          </div>
+          <div class="entity-detail__fact">
+            <dt>
+              <i class="ri-percent-line" aria-hidden="true"></i>
+              {{ 'commissions.columns.commissionAmount' | translate }}
+            </dt>
+            <dd>
+              <bdi dir="ltr" class="commission-detail__amount">{{ current.commission_amount }}</bdi>
+            </dd>
+          </div>
+          <div class="entity-detail__fact">
+            <dt>
+              <i class="ri-global-line" aria-hidden="true"></i>
+              {{ 'commissions.columns.currency' | translate }}
+            </dt>
+            <dd>
+              <app-entity-link type="currency" [id]="current.currency_id">
+                <bdi dir="auto">{{ currencyName(current) }}</bdi>
+              </app-entity-link>
+            </dd>
+          </div>
+        </dl>
+      </app-entity-card>
+
+      <app-entity-card [title]="'commissions.detail.rule' | translate">
+        <dl class="entity-detail__facts commission-detail__facts">
+          <!--
+            Constraint 9: `commission_type` is stored in a column of the wrong
+            type and never round-trips, so nothing here reads it. A non-null
+            `commission_percentage` is the honest percentage-vs-fixed signal.
+          -->
+          <div class="entity-detail__fact">
+            <dt>
+              <i class="ri-calculator-line" aria-hidden="true"></i>
+              {{ 'commissions.columns.rate' | translate }}
+            </dt>
+            <dd>
+              <bdi dir="ltr">{{ rateLabel(current) }}</bdi>
+              <span class="commission-detail__rate-kind">
+                {{
+                  (isPercentageBased(current)
+                    ? 'commissions.percentageRate'
+                    : 'commissions.fixedRate'
+                  ) | translate
+                }}
+              </span>
+            </dd>
+          </div>
+          <div class="entity-detail__fact">
+            <dt>
+              <i class="ri-price-tag-3-line" aria-hidden="true"></i>
+              {{ 'commissions.columns.commissionValue' | translate }}
+            </dt>
+            <dd><bdi dir="ltr">{{ current.commission_value }}</bdi></dd>
+          </div>
+          <div class="entity-detail__fact">
+            <dt>
+              <i class="ri-git-branch-line" aria-hidden="true"></i>
+              {{ 'commissions.columns.resolutionSource' | translate }}
+            </dt>
+            <dd><bdi dir="auto">{{ resolutionSourceLabel(current) }}</bdi></dd>
+          </div>
+          <div class="entity-detail__fact">
+            <dt>
+              <i class="ri-file-list-3-line" aria-hidden="true"></i>
+              {{ 'commissions.columns.commissionRule' | translate }}
+            </dt>
+            <!--
+              Constraint 3: commission rules are a tenant-surface resource with
+              no admin route, so the id is text, never a link.
+            -->
+            <dd>
+              <bdi dir="ltr">
+                {{ current.commission_rule_id ? '#' + current.commission_rule_id : emptyValue() }}
+              </bdi>
+            </dd>
+          </div>
+        </dl>
+      </app-entity-card>
+
+      <app-entity-card [title]="'commissions.detail.context' | translate">
+        <dl class="entity-detail__facts commission-detail__facts">
+          <div class="entity-detail__fact">
+            <dt>
+              <i class="ri-store-2-line" aria-hidden="true"></i>
+              {{ 'commissions.columns.tenant' | translate }}
+            </dt>
+            <dd>
+              <app-entity-link type="tenant" [id]="current.tenant_id">
+                <bdi dir="auto">{{ tenantName(current) }}</bdi>
+              </app-entity-link>
+            </dd>
+          </div>
+          <div class="entity-detail__fact">
+            <dt>
+              <i class="ri-shopping-bag-3-line" aria-hidden="true"></i>
+              {{ 'commissions.columns.vendor' | translate }}
+            </dt>
+            <!-- No vendor object is serialised (Constraint 4); the id is the label. -->
+            <dd>
+              <app-entity-link type="vendor" [id]="current.vendor_id">
+                <bdi dir="ltr">#{{ current.vendor_id }}</bdi>
+              </app-entity-link>
+            </dd>
+          </div>
+          <div class="entity-detail__fact">
+            <dt>
+              <i class="ri-file-list-line" aria-hidden="true"></i>
+              {{ 'commissions.columns.order' | translate }}
+            </dt>
+            <dd>
+              <app-entity-link type="order" [id]="current.order_id">
+                <bdi dir="ltr">#{{ current.order_id }}</bdi>
+              </app-entity-link>
+            </dd>
+          </div>
+          <div class="entity-detail__fact">
+            <dt>
+              <i class="ri-list-check-2" aria-hidden="true"></i>
+              {{ 'commissions.columns.orderItem' | translate }}
+            </dt>
+            <!-- Order items have no admin detail route, so this stays text. -->
+            <dd><bdi dir="ltr">#{{ current.order_item_id }}</bdi></dd>
+          </div>
+          <div class="entity-detail__fact">
+            <dt>
+              <i class="ri-calendar-check-line" aria-hidden="true"></i>
+              {{ 'commissions.columns.settledAt' | translate }}
+            </dt>
+            <dd>
+              <bdi dir="ltr">
+                {{ current.settled_at ? (current.settled_at | localDateTime) : emptyValue() }}
+              </bdi>
+            </dd>
+          </div>
+          <div class="entity-detail__fact">
+            <dt>
+              <i class="ri-calendar-line" aria-hidden="true"></i>
+              {{ 'commissions.columns.createdAt' | translate }}
+            </dt>
+            <!-- There is no `updated_at`: the model sets `const UPDATED_AT = null`. -->
+            <dd><bdi dir="ltr">{{ current.created_at | localDateTime }}</bdi></dd>
+          </div>
+        </dl>
+      </app-entity-card>
+
+      <app-entity-card [title]="'commissions.detail.calculation' | translate">
+        <p class="commission-detail__hint">
+          {{ 'commissions.detail.calculationHint' | translate }}
+        </p>
+        <app-json-viewer
+          [title]="'commissions.detail.resolutionTrace' | translate"
+          [data]="current.resolution_trace"
+          [labels]="traceLabels()"
+        />
+        <app-json-viewer
+          [title]="'commissions.detail.baseComponents' | translate"
+          [data]="current.base_components"
+        />
+      </app-entity-card>
+    </div>
+  }
+</app-detail-page>

@@ -1,0 +1,142 @@
+<div class="create-dialog-box app-dialog wallet-lifecycle-dialog">
+  <div mat-dialog-title class="title d-flex align-items-center justify-content-space-between">
+    <h4 class="mb-0">{{ titleKey() | translate }}</h4>
+    <button
+      type="button"
+      class="close-btn bg-transparent p-0 border-none"
+      [attr.aria-label]="'actions.dismiss' | translate"
+      (click)="close()"
+    >
+      <i class="ri-close-fill" aria-hidden="true"></i>
+    </button>
+  </div>
+
+  <form [formGroup]="form" (ngSubmit)="submit()">
+    <div mat-dialog-content>
+      <p class="gray-color mb-20">{{ descriptionKey() | translate }}</p>
+
+      @if (formError(); as summary) {
+        <div class="app-dialog__error mb-12" role="alert" data-testid="wallet-lifecycle-error">
+          {{ summary | translate }}
+        </div>
+      }
+
+      <!-- The 409 the state guard raises: the server says "wrong state", this
+           says which state the transition needs. -->
+      @if (showConflictHint()) {
+        <p class="wallet-lifecycle-dialog__hint mb-20" data-testid="wallet-lifecycle-conflict">
+          <i class="ri-error-warning-line" aria-hidden="true"></i>
+          <span>{{ conflictHint() | translate }}</span>
+        </p>
+      }
+
+      <div class="tagus-form-group without-icon">
+        <label class="d-block mb-12 fw-semibold gray-color" for="wallet-account-public-id">
+          {{ 'wallet.lifecycle.fields.account' | translate }}
+        </label>
+        <mat-form-field appearance="fill">
+          <mat-label>{{ 'wallet.lifecycle.fields.account' | translate }}</mat-label>
+          <!-- A UUID reads left-to-right in every locale. -->
+          <input
+            matInput
+            id="wallet-account-public-id"
+            type="text"
+            dir="ltr"
+            autocomplete="off"
+            spellcheck="false"
+            formControlName="accountPublicId"
+            data-testid="wallet-lifecycle-account"
+            [placeholder]="'wallet.lifecycle.fields.accountPlaceholder' | translate"
+          />
+          @if (controlError('accountPublicId'); as error) {
+            <mat-error>{{ error | translate }}</mat-error>
+          }
+        </mat-form-field>
+        <p class="wallet-lifecycle-dialog__help mb-0">
+          {{ 'wallet.lifecycle.fields.accountHelp' | translate }}
+        </p>
+      </div>
+
+      <!-- `tenant_id` is a required BODY field here: the account is resolved by
+           public_id within this tenant, so the pair is the identity. Legitimate
+           on the platform surface; `X-Tenant-ID` still never leaves this app. -->
+      <div class="tagus-form-group without-icon">
+        <app-entity-select
+          formControlName="tenantId"
+          [required]="true"
+          [label]="'wallet.lifecycle.fields.tenant' | translate"
+          [placeholder]="'wallet.lifecycle.fields.tenant' | translate"
+          [source]="tenantSource"
+        />
+        @if (controlError('tenantId'); as error) {
+          <p class="wallet-lifecycle-dialog__field-error mb-0" data-testid="wallet-lifecycle-tenant-error">
+            {{ error | translate }}
+          </p>
+        }
+        <p class="wallet-lifecycle-dialog__help mb-0">
+          {{ 'wallet.lifecycle.fields.tenantHelp' | translate }}
+        </p>
+      </div>
+
+      <div class="tagus-form-group without-icon">
+        <label class="d-block mb-12 fw-semibold gray-color" for="wallet-reason-code">
+          {{ 'wallet.lifecycle.fields.reasonCode' | translate }}
+        </label>
+        <mat-form-field appearance="fill">
+          <mat-label>{{ 'wallet.lifecycle.fields.reasonCode' | translate }}</mat-label>
+          <input
+            matInput
+            id="wallet-reason-code"
+            type="text"
+            maxlength="64"
+            autocomplete="off"
+            formControlName="reasonCode"
+            data-testid="wallet-lifecycle-reason"
+            [placeholder]="'wallet.lifecycle.fields.reasonCodePlaceholder' | translate"
+          />
+          @if (controlError('reasonCode'); as error) {
+            <mat-error>{{ error | translate }}</mat-error>
+          }
+        </mat-form-field>
+        <p class="wallet-lifecycle-dialog__help mb-0">
+          {{ 'wallet.lifecycle.fields.reasonCodeHelp' | translate }}
+        </p>
+      </div>
+
+      <div class="tagus-form-group without-icon">
+        <label class="d-block mb-12 fw-semibold gray-color" for="wallet-note">
+          {{ 'wallet.lifecycle.fields.note' | translate }}
+        </label>
+        <mat-form-field appearance="fill">
+          <mat-label>{{ 'wallet.lifecycle.fields.note' | translate }}</mat-label>
+          <textarea
+            matInput
+            id="wallet-note"
+            rows="3"
+            maxlength="2000"
+            formControlName="note"
+            data-testid="wallet-lifecycle-note"
+          ></textarea>
+          @if (controlError('note'); as error) {
+            <mat-error>{{ error | translate }}</mat-error>
+          }
+        </mat-form-field>
+      </div>
+    </div>
+
+    <mat-dialog-actions align="end">
+      <button mat-flat-button class="gray" type="button" (click)="close()">
+        {{ 'actions.cancel' | translate }}
+      </button>
+      <button
+        mat-flat-button
+        class="tagus"
+        type="submit"
+        data-testid="wallet-lifecycle-submit"
+        [disabled]="busy()"
+      >
+        {{ submitKey() | translate }}
+      </button>
+    </mat-dialog-actions>
+  </form>
+</div>

@@ -1,0 +1,79 @@
+// Ported from the invoice-sequence-integrity screen (itself a port of the Tagus
+// card + `.tagus-mat-table` treatment) plus the Tagus dashboard stats row.
+// No new palette, no invented accent: colours come from existing tokens.
+
+.gift-cards__tiles {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 0 20px;
+}
+
+.gift-cards__toolbar {
+  gap: 12px;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+}
+
+.gift-cards__all-tenants {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
+}
+
+.gift-cards__description {
+  color: var(--paragraphColor);
+  font-size: 13px;
+  margin: 0 0 16px;
+}
+
+.gift-cards__table-wrap {
+  overflow-x: auto;
+}
+
+.gift-cards__table {
+  width: 100%;
+  border-collapse: collapse;
+
+  th,
+  td {
+    padding-block: 8px;
+    padding-inline: 12px;
+    text-align: start;
+    white-space: nowrap;
+  }
+
+  thead th {
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--paragraphColor);
+  }
+
+  tbody tr {
+    border-block-start: 1px solid var(--appBorderColor);
+  }
+}
+
+.gift-cards__cell--end {
+  text-align: end;
+}
+
+.gift-cards__cell--money {
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+}
+
+@media (max-width: 767px) {
+  .gift-cards__toolbar {
+    justify-content: stretch;
+    inline-size: 100%;
+  }
+
+  .gift-cards__table {
+    th,
+    td {
+      padding-inline: 8px;
+    }
+  }
+}

@@ -1,0 +1,78 @@
+.commission-list__toolbar {
+  flex: 1 1 auto;
+  flex-wrap: wrap;
+  gap: 10px;
+  justify-content: flex-end;
+  min-width: 0;
+}
+
+.commission-list__filters {
+  flex: 1 1 240px;
+  min-width: 0;
+  margin-inline-end: 0;
+}
+
+.commission-list__all-tenants {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  white-space: nowrap;
+}
+
+.commission-list__reports-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  white-space: nowrap;
+  color: var(--headingColor);
+  font-weight: 500;
+  /* Hover movement is limited to actionable elements; colour only, no shift. */
+  transition: color 0.18s ease;
+
+  &:hover,
+  &:focus-visible {
+    color: var(--heraBlueColor, var(--mainColor));
+  }
+}
+
+.commission-list__body {
+  position: relative;
+}
+
+.commission-list__body.is-refreshing {
+  opacity: 0.65;
+  pointer-events: none;
+  transition: opacity 0.2s ease;
+}
+
+.commission-list__amount {
+  font-weight: 600;
+}
+
+/* A fixed-rate rule is meaningful state, not missing data — muted, not dashed. */
+.commission-list__fixed {
+  color: var(--paragraphColor);
+  font-style: italic;
+}
+
+.commission-list__actions {
+  gap: 10px;
+  white-space: nowrap;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .commission-list__body.is-refreshing,
+  .commission-list__reports-link {
+    transition: none;
+  }
+}
+
+@media (max-width: 767px) {
+  .commission-list__toolbar {
+    justify-content: stretch;
+  }
+
+  .commission-list__filters {
+    width: 100%;
+  }
+}

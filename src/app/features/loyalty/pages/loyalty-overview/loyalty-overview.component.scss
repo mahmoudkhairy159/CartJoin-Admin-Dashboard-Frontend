@@ -1,0 +1,103 @@
+// Ported from the invoice sequence-integrity screen, itself a port of the
+// Tagus card + `.tagus-mat-table` treatment. No new palette, no new radii.
+
+.loyalty-overview__toolbar {
+  gap: 12px;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+}
+
+.loyalty-overview__all-tenants {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
+}
+
+.loyalty-overview__description,
+.loyalty-overview__footnote {
+  color: var(--paragraphColor);
+  font-size: 13px;
+  margin: 0 0 16px;
+}
+
+.loyalty-overview__footnote {
+  margin: 16px 0 0;
+}
+
+.loyalty-overview__table-wrap {
+  overflow-x: auto;
+}
+
+.loyalty-overview__table {
+  width: 100%;
+  border-collapse: collapse;
+
+  th,
+  td {
+    padding-block: 8px;
+    padding-inline: 12px;
+    text-align: start;
+    white-space: nowrap;
+  }
+
+  thead th {
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--paragraphColor);
+  }
+
+  tbody tr {
+    border-block-start: 1px solid rgba(0, 0, 0, 0.06);
+  }
+}
+
+.loyalty-overview__cell--end {
+  text-align: end;
+}
+
+// A negative balance is a data-integrity finding, tinted with the same pink the
+// danger chip already uses rather than a new accent.
+.loyalty-overview__row--negative {
+  background: rgba(238, 54, 140, 0.04);
+}
+
+.loyalty-overview__negative {
+  color: var(--dangerColor, #ee368c);
+  font-weight: 600;
+}
+
+// The clamp note rides beside the value, muted so it never outranks the figure.
+.loyalty-overview__clamped {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-inline-start: 8px;
+  font-size: 12px;
+  color: var(--paragraphColor);
+}
+
+@media (max-width: 767px) {
+  .loyalty-overview__toolbar {
+    justify-content: stretch;
+    width: 100%;
+  }
+
+  .loyalty-overview__table {
+    th,
+    td {
+      padding-inline: 8px;
+    }
+  }
+}
+
+:host-context(body.dark-theme) {
+  .loyalty-overview__table tbody tr {
+    border-block-start-color: rgba(255, 255, 255, 0.08);
+  }
+
+  .loyalty-overview__row--negative {
+    background: rgba(238, 54, 140, 0.08);
+  }
+}
