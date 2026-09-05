@@ -163,6 +163,27 @@ describe('OrderDetailComponent', () => {
     expect(host.querySelector('a[href="/invoices/null"]')).toBeNull();
   });
 
+  /** One vendor per order — the vendor fact on Overview. */
+  it('renders the vendor name, with an id fallback and a platform-owned label', async () => {
+    await configure(vi.fn(() => of(orderDetail())));
+    const component = fixture.componentInstance;
+
+    expect(component.vendorLabel(orderDetail())).toBe('Nile Textiles');
+    expect(component.vendorLabel({ ...orderDetail(), vendor: null })).toBe('#12');
+    // A null `vendor_id` is a statement (tenant/platform-owned products), not a
+    // missing value, so it reads the explicit label rather than the dash — and
+    // `app-entity-link` emits no anchor for it.
+    expect(component.vendorLabel({ ...orderDetail(), vendor_id: null, vendor: null })).toBe(
+      'orders.detail.platformOwned',
+    );
+
+    const host = fixture.nativeElement as HTMLElement;
+    const fact = host.querySelector('[data-testid="order-vendor"]');
+    expect(fact?.textContent).toContain('orders.columns.vendor');
+    expect(fact?.textContent).toContain('Nile Textiles');
+    expect(host.querySelector('a[href="/vendors/null"]')).toBeNull();
+  });
+
   it('shows items and addresses expanded in overview while retaining their tabs', async () => {
     await configure(vi.fn(() => of(orderDetail())));
     const host = fixture.nativeElement as HTMLElement;
@@ -224,6 +245,8 @@ function orderDetail(): Order {
     id: 9001,
     tenant_id: 4,
     user_id: 118,
+    // One vendor per order: the FK plus the embedded summary both surfaces load.
+    vendor_id: 12,
     order_number: 'ORD-2026-000412',
     status: OrderStatus.CONFIRMED,
     payment_status: OrderPaymentStatus.PAID,
@@ -248,6 +271,7 @@ function orderDetail(): Order {
     created_at: '2026-08-01T10:03:58.000000Z',
     updated_at: '2026-08-02T08:12:40.000000Z',
     user: { id: 118, name: 'Sara N.', email: 's@example.com', phone: '+9715' },
+    vendor: { id: 12, name: 'Nile Textiles', slug: 'nile-textiles' },
     items: [
       {
         id: 1,

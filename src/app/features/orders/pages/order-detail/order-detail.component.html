@@ -196,6 +196,22 @@
                     </app-entity-link>
                   </dd>
                 </div>
+                <!--
+                  One vendor per order (079-multi-vendor-checkout).
+                  `app-entity-link` emits no anchor for a null `vendor_id`, so a
+                  tenant/platform-owned order shows the label as plain text.
+                -->
+                <div class="entity-detail__fact" data-testid="order-vendor">
+                  <dt>
+                    <i class="ri-store-2-line" aria-hidden="true"></i>
+                    {{ 'orders.columns.vendor' | translate }}
+                  </dt>
+                  <dd>
+                    <app-entity-link type="vendor" [id]="current.vendor_id">
+                      <bdi dir="auto">{{ vendorLabel(current) }}</bdi>
+                    </app-entity-link>
+                  </dd>
+                </div>
                 <div class="entity-detail__fact">
                   <dt>
                     <i class="ri-user-3-line" aria-hidden="true"></i>

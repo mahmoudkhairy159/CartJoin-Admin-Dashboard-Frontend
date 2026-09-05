@@ -4475,6 +4475,7 @@
     "columns": {
       "orderNumber": "Order number",
       "tenant": "Tenant",
+      "vendor": "Vendor",
       "customer": "Customer",
       "status": "Status",
       "paymentStatus": "Payment",
@@ -4531,6 +4532,7 @@
       "tender": "Payment tender",
       "tenderHint": "Gift card, wallet and external payment must add up to the payable total.",
       "units": "Units",
+      "platformOwned": "Tenant / platform-owned",
       "customerEmail": "Customer email",
       "customerPhone": "Customer phone",
       "tabs": {

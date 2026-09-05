@@ -373,8 +373,9 @@ function buildRelatedDetailTabs(type: EntityType, id: number): readonly RelatedL
       // hang off an order or a payment, so they are reachable one hop down.
       return [tab('payments', 'invoiceId')];
     case 'vendor':
-      // OrderFilter::vendorId() derives ownership through
-      // order_items.product_id → products.vendor_id; orders carry no vendor_id.
+      // `orders.vendor_id` is a real FK since 079-multi-vendor-checkout (one
+      // order per vendor), and OrderFilter::vendorId() matches it directly, so
+      // the Orders tab lands on the list pre-filtered by `?vendorId=`.
       return [tab('products', 'vendorId'), tab('tenant-vendors', 'vendorId'), tab('orders', 'vendorId')];
     case 'brand':
       return [tab('products', 'brandId')];

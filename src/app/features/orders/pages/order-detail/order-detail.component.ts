@@ -60,6 +60,7 @@ import {
   orderShippingStatusVariant,
   orderStatusLabels,
   orderStatusVariant,
+  orderVendorLabel,
 } from '../order-list-view';
 
 /**
@@ -283,6 +284,17 @@ export class OrderDetailComponent {
    */
   invoiceLabel(record: Order): string {
     return orderInvoiceLabel(record, this.emptyValue());
+  }
+
+  /**
+   * The vendor whose products this order holds. `show` eager-loads `vendor`,
+   * so the name is present whenever `vendor_id` is; `#id` is the defensive
+   * fallback. A null `vendor_id` is a tenant/platform-owned order and reads
+   * the explicit "platform-owned" label rather than a dash, so the absence is
+   * a statement and not a missing value.
+   */
+  vendorLabel(record: Order): string {
+    return orderVendorLabel(record, this.i18n.instant('orders.detail.platformOwned'));
   }
 
   currencyName(record: Order): string {

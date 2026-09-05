@@ -69,6 +69,15 @@
             <bdi dir="auto">{{ tenantName(row) }}</bdi>
           </ng-template>
 
+          <!--
+            One vendor per order. The column's `reference` wraps this cell in
+            `app-entity-link`, so a vendor-owned order links to /vendors/{id}
+            and a tenant/platform-owned one (null `vendor_id`) stays plain text.
+          -->
+          <ng-template appDataTableCell="vendor" let-row>
+            <bdi dir="auto" class="order-list__vendor">{{ vendorLabel(row) }}</bdi>
+          </ng-template>
+
           <ng-template appDataTableCell="customer" let-row>
             <bdi dir="auto">{{ customerName(row) }}</bdi>
           </ng-template>

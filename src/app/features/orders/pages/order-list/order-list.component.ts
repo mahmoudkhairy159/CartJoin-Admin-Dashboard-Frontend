@@ -53,6 +53,7 @@ import {
   orderShippingStatusVariant,
   orderStatusLabels,
   orderStatusVariant,
+  orderVendorLabel,
 } from '../order-list-view';
 
 /**
@@ -179,6 +180,15 @@ export class OrderListComponent implements OnInit {
    */
   invoiceLabel(row: Order): string {
     return orderInvoiceLabel(row, this.i18n.instant('orders.emptyValue'));
+  }
+
+  /**
+   * The vendor's name, falling back to `#id` and then to the
+   * "tenant / platform-owned" label for a null `vendor_id`. The column's
+   * `reference` supplies the link; a null id degrades to plain text.
+   */
+  vendorLabel(row: Order): string {
+    return orderVendorLabel(row, this.i18n.instant('orders.detail.platformOwned'));
   }
 
   itemCount(row: Order): number | string {

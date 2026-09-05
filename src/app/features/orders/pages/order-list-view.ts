@@ -47,12 +47,24 @@ export function orderInvoiceLabel(order: Order, dash: string): string {
   return order.invoice_number?.trim() || (order.invoice_id ? `#${order.invoice_id}` : dash);
 }
 
+/**
+ * Label for the vendor whose products the order holds. Both index and show
+ * eager-load `vendor`, so the name is present whenever `vendor_id` is; the raw
+ * id is only a defensive fallback. A null `vendor_id` means the order holds
+ * tenant/platform-owned products, so it reads `platformOwned` (never `#null`)
+ * and `app-entity-link` drops the anchor for the null id.
+ */
+export function orderVendorLabel(order: Order, platformOwned: string): string {
+  return order.vendor?.name?.trim() || (order.vendor_id ? `#${order.vendor_id}` : platformOwned);
+}
+
 export function orderColumns(
   i18n: I18nService,
   locale: string,
   tenantLookup: TenantLookup,
 ): readonly DataTableColumn<Order>[] {
   const dash = i18n.instant('orders.emptyValue');
+  const platformOwned = i18n.instant('orders.detail.platformOwned');
 
   return [
     { key: 'id', header: i18n.instant('table.columns.id'), align: 'end' },
@@ -77,6 +89,15 @@ export function orderColumns(
       // `OrderResource` never embeds a tenant object (unlike coupons), so the
       // cached session-wide lookup is the only name source.
       cell: (row) => tenantLookup.nameFor(row.tenant_id) ?? `#${row.tenant_id}`,
+    },
+    {
+      // One vendor per order (079-multi-vendor-checkout). `vendor` is embedded
+      // on the list surface; a null id is a tenant/platform-owned order and
+      // `app-entity-link` emits no anchor for it.
+      reference: (row) => ({ type: 'vendor' as const, id: row.vendor_id }),
+      key: 'vendor',
+      header: i18n.instant('orders.columns.vendor'),
+      cell: (row) => orderVendorLabel(row, platformOwned),
     },
     {
       reference: (row) => ({ type: 'user' as const, id: row.user_id }),

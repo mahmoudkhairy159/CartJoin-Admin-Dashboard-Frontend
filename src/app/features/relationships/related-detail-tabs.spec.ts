@@ -61,6 +61,12 @@ describe('relatedDetailTabs', () => {
       orderId: 9001,
     });
   });
+  /** `orders.vendor_id` is a real FK matched by `OrderFilter::vendorId()`. */
+  it('gives a vendor an orders tab scoped by vendorId', () => {
+    expect(relatedDetailTabs('vendor', 7).find((tab) => tab.id === 'orders')?.scope).toEqual({
+      vendorId: 7,
+    });
+  });
   /** No `vendorId` filter exists on `ReturnRequestFilter` — never register a Returns tab there. */
   it('gives a vendor no returns tab', () => {
     expect(relatedDetailTabs('vendor', 7).some((tab) => tab.id === 'returns')).toBe(false);

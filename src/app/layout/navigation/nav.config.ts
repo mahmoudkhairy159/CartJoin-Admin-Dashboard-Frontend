@@ -170,12 +170,6 @@ export const NAV_ITEMS: readonly NavItem[] = [
     section: MAIN_SECTION,
     children: [
       {
-        label: 'nav.orders',
-        icon: 'ri-file-list-3-line',
-        route: '/orders',
-        permission: ORDER_PERMISSIONS.show,
-      },
-      {
         label: 'nav.invoices',
         icon: 'ri-bill-line',
         route: '/invoices',
@@ -187,29 +181,27 @@ export const NAV_ITEMS: readonly NavItem[] = [
         route: '/payments',
         permission: PAYMENT_PERMISSIONS.show,
       },
+     
+      {
+        // Gated on `invoices.export`, not `invoices.show`: an admin may hold
+        // the numbering audit without the invoice list, so this entry filters
+        // independently rather than hiding behind the Invoices link.
+        label: 'nav.invoiceSequences',
+        icon: 'ri-list-ordered',
+        route: '/invoice-sequences',
+        permission: INVOICE_PERMISSIONS.sequenceIntegrity,
+      },
+      {
+        label: 'nav.orders',
+        icon: 'ri-file-list-3-line',
+        route: '/orders',
+        permission: ORDER_PERMISSIONS.show,
+      },
       {
         label: 'nav.shipments',
         icon: 'ri-truck-line',
         route: '/shipments',
         permission: SHIPMENT_PERMISSIONS.show,
-      },
-      {
-        label: 'nav.returns',
-        icon: 'ri-arrow-go-back-fill',
-        route: '/returns',
-        permission: RETURN_PERMISSIONS.show,
-      },
-      {
-        label: 'nav.refunds',
-        icon: 'ri-arrow-go-back-line',
-        route: '/refunds',
-        permission: REFUND_PERMISSIONS.show,
-      },
-      {
-        label: 'nav.inventoryBalances',
-        icon: 'ri-stack-line',
-        route: '/inventory/balances',
-        permission: INVENTORY_PERMISSIONS.show,
       },
       {
         // The only writable resource in this oversight group (full CRUD, not
@@ -220,14 +212,26 @@ export const NAV_ITEMS: readonly NavItem[] = [
         permission: SHIPPING_PROVIDER_PERMISSIONS.show,
       },
       {
-        // Gated on `invoices.export`, not `invoices.show`: an admin may hold
-        // the numbering audit without the invoice list, so this entry filters
-        // independently rather than hiding behind the Invoices link.
-        label: 'nav.invoiceSequences',
-        icon: 'ri-list-ordered',
-        route: '/invoice-sequences',
-        permission: INVOICE_PERMISSIONS.sequenceIntegrity,
+        label: 'nav.refunds',
+        icon: 'ri-arrow-go-back-line',
+        route: '/refunds',
+        permission: REFUND_PERMISSIONS.show,
       },
+      {
+        label: 'nav.returns',
+        icon: 'ri-arrow-go-back-fill',
+        route: '/returns',
+        permission: RETURN_PERMISSIONS.show,
+      },
+     
+      {
+        label: 'nav.inventoryBalances',
+        icon: 'ri-stack-line',
+        route: '/inventory/balances',
+        permission: INVENTORY_PERMISSIONS.show,
+      },
+     
+     
     ],
   },
   {

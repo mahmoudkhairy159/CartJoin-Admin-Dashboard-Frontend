@@ -100,6 +100,20 @@ export interface OrderUserSummary {
   phone: string | null;
 }
 
+/**
+ * `whenLoaded('vendor')` — the inline projection of the vendor whose products
+ * the order holds (`orders.vendor_id`, one vendor per order since spec
+ * `079-multi-vendor-checkout` splits a mixed cart into one order per vendor).
+ * Same minimal shape as `TenantRef`: the API may emit `slug` and/or `code`
+ * depending on the resource revision, so both are optional.
+ */
+export interface OrderVendorSummary {
+  id: number;
+  name: string | null;
+  slug?: string | null;
+  code?: string | null;
+}
+
 /** Currency projection embedded by the admin order resource. */
 export interface OrderCurrencySummary {
   id: number;
@@ -116,6 +130,7 @@ export interface OrderCurrencySummary {
  * |------------------|-------|------|
  * | `currency`       | ✅    | ✅   |
  * | `user`           | ✅    | ✅   |
+ * | `vendor`         | ✅    | ✅   |
  * | `items`          | ✅    | ✅   |
  * | `status_history` | ✅    | ✅   |
  * | `invoice`        | ✅    | ✅   |
@@ -130,6 +145,12 @@ export interface Order {
   id: number;
   tenant_id: number;
   user_id: number | null;
+  /**
+   * The single vendor whose products this order holds. `null` means the order
+   * holds tenant/platform-owned products (no vendor involved) — rendered as
+   * `orders.detail.platformOwned`, never as `#null`.
+   */
+  vendor_id: number | null;
   order_number: string;
 
   status: OrderStatus | null;
@@ -163,6 +184,8 @@ export interface Order {
   placed_at: string | null;
 
   user?: OrderUserSummary | null;
+  /** Eager-loaded on both index and show; `null` whenever `vendor_id` is null. */
+  vendor?: OrderVendorSummary | null;
   items?: readonly OrderItem[];
   addresses?: readonly OrderAddress[];
   status_history?: readonly OrderStatusHistoryEntry[];

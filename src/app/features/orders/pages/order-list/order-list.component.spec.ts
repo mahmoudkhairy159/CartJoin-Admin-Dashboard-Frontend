@@ -171,6 +171,51 @@ describe('OrderListComponent', () => {
     });
   });
 
+  /** One vendor per order — the embedded `vendor` summary column. */
+  describe('vendor column', () => {
+    function vendorColumn() {
+      const columns = fixture.componentInstance.columns();
+      const index = columns.findIndex((column) => column.key === 'vendor');
+      return { columns, index, column: columns[index]! };
+    }
+
+    it('sits between the owning tenant and the customer', () => {
+      const { columns, index } = vendorColumn();
+      expect(columns[index - 1]!.key).toBe('tenant_name');
+      expect(columns[index + 1]!.key).toBe('customer');
+    });
+
+    it('renders the embedded vendor name and targets the vendor detail route', () => {
+      const { column } = vendorColumn();
+      const row = orderRow();
+
+      expect(column.header).toBe('orders.columns.vendor');
+      expect(column.cell!(row)).toBe('Nile Textiles');
+      expect(column.reference!(row)).toEqual({ type: 'vendor', id: 12 });
+      expect(fixture.componentInstance.vendorLabel(row)).toBe('Nile Textiles');
+      expect((fixture.nativeElement as HTMLElement).textContent).toContain('Nile Textiles');
+    });
+
+    it('falls back to #id when only the FK arrived', () => {
+      const { column } = vendorColumn();
+      const row = { ...orderRow(), vendor: null };
+
+      expect(column.cell!(row)).toBe('#12');
+      expect(column.reference!(row)).toEqual({ type: 'vendor', id: 12 });
+    });
+
+    it('labels a tenant/platform-owned order instead of a dash, with no link target', () => {
+      const { column } = vendorColumn();
+      const row = { ...orderRow(), vendor_id: null, vendor: null };
+
+      expect(column.cell!(row)).toBe('orders.detail.platformOwned');
+      expect(fixture.componentInstance.vendorLabel(row)).toBe('orders.detail.platformOwned');
+      // `entityCommands` yields null for a null id, so nothing links to
+      // /vendors/null.
+      expect(column.reference!(row)).toEqual({ type: 'vendor', id: null });
+    });
+  });
+
   /**
    * `DataTableComponent` wraps a referenced cell in `app-entity-link`, which
    * emits the anchor. The cell template used to add a second one, rendering
@@ -180,7 +225,7 @@ describe('OrderListComponent', () => {
     beforeEach(async () => {
       TestBed.resetTestingModule();
       await configure();
-      signInWith(['orders.show', 'invoices.show']);
+      signInWith(['orders.show', 'invoices.show', 'vendors.show']);
       fixture = TestBed.createComponent(OrderListComponent);
       fixture.detectChanges();
     });
@@ -202,6 +247,15 @@ describe('OrderListComponent', () => {
 
       expect(anchors.length).toBe(1);
       expect(anchors[0]!.getAttribute('href')).toBe('/invoices/5501');
+    });
+
+    it('links the vendor cell once, to the vendor', () => {
+      const cell = (fixture.nativeElement as HTMLElement).querySelector('td.mat-column-vendor')!;
+      const anchors = cell.querySelectorAll('a');
+
+      expect(anchors.length).toBe(1);
+      expect(anchors[0]!.getAttribute('href')).toBe('/vendors/12');
+      expect(anchors[0]!.textContent).toContain('Nile Textiles');
     });
 
     it('keeps the actions eye pointing at the order detail', () => {
@@ -250,6 +304,8 @@ function orderRow(): Order {
     id: 9001,
     tenant_id: 4,
     user_id: 118,
+    // One vendor per order: the FK plus the embedded summary both surfaces load.
+    vendor_id: 12,
     order_number: 'ORD-2026-000412',
     status: OrderStatus.CONFIRMED,
     payment_status: OrderPaymentStatus.PAID,
@@ -275,6 +331,7 @@ function orderRow(): Order {
     created_at: '2026-08-01T10:03:58.000000Z',
     updated_at: '2026-08-02T08:12:40.000000Z',
     user: { id: 118, name: 'Sara N.', email: 's@example.com', phone: '+9715' },
+    vendor: { id: 12, name: 'Nile Textiles', slug: 'nile-textiles' },
     items: [
       {
         id: 1,

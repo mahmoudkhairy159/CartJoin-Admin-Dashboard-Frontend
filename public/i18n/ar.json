@@ -4475,6 +4475,7 @@
     "columns": {
       "orderNumber": "رقم الطلب",
       "tenant": "المستأجر",
+      "vendor": "البائع",
       "customer": "العميل",
       "status": "الحالة",
       "paymentStatus": "الدفع",
@@ -4531,6 +4532,7 @@
       "tender": "وسائل الدفع",
       "tenderHint": "يجب أن يساوي مجموع بطاقة الهدايا والمحفظة والدفع الخارجي المبلغ المستحق.",
       "units": "الوحدات",
+      "platformOwned": "مملوك للمستأجر / المنصة",
       "customerEmail": "بريد العميل",
       "customerPhone": "هاتف العميل",
       "tabs": {

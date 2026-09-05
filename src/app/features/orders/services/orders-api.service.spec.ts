@@ -70,6 +70,27 @@ describe('OrdersApiService', () => {
   });
 
   /**
+   * `OrderFilter::vendorId()` — eloquentfilter maps the camelCase query key
+   * onto the method, exactly like `tenantId`/`userId`, so the wire key is
+   * `vendorId` (not `vendor_id`). The vendor detail page's Orders tab relies on
+   * this to pre-filter the list.
+   */
+  it('maps the vendorId filter onto the vendorId query key alone', () => {
+    let result: Paginated<Order> | undefined;
+    service.listRecords({ vendorId: 12 }).subscribe((value) => {
+      result = value;
+    });
+
+    const request = http.expectOne((candidate) => candidate.url === apiUrl('/orders'));
+    expect(request.request.params.get('vendorId')).toBe('12');
+    expect(request.request.params.has('vendor_id')).toBe(false);
+
+    request.flush(pageEnvelope([orderRow()]));
+    expect(result?.items[0]?.vendor_id).toBe(12);
+    expect(result?.items[0]?.vendor?.name).toBe('Nile Textiles');
+  });
+
+  /**
    * Constraint 2 — the admin controller forwards neither, so putting them on
    * the wire would advertise control the endpoint does not offer.
    */
@@ -175,6 +196,8 @@ function orderRow(): Order {
     id: 9001,
     tenant_id: 4,
     user_id: 118,
+    // One vendor per order: the FK plus the embedded summary both surfaces load.
+    vendor_id: 12,
     order_number: 'ORD-2026-000412',
     status: OrderStatus.CONFIRMED,
     payment_status: OrderPaymentStatus.PAID,
@@ -197,5 +220,6 @@ function orderRow(): Order {
     placed_at: '2026-08-01T10:04:11.000000Z',
     created_at: '2026-08-01T10:03:58.000000Z',
     updated_at: '2026-08-02T08:12:40.000000Z',
+    vendor: { id: 12, name: 'Nile Textiles', slug: 'nile-textiles' },
   };
 }
