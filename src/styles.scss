@@ -5319,7 +5319,7 @@ body.dark-theme {
 
 // Keyboard focus ring (DoD a11y; Tagus does not define one globally)
 :focus-visible {
-    outline: 2px solid var(--heraBlueColor);
+    outline: 2px solid var(--heraBlueColor) !important; // Override Tagus outline resets.
     outline-offset: 2px;
 }
 

@@ -185,3 +185,30 @@ tests; `admin-dashboard-frontend-documentation/features/<name>.md`; and no `X-Te
   turn form selectors into navigation links. Gate each related tab and link on its destination's
   generated show permission. Cover lazy loading, fixed scope, URL changes, permissions, and links
   in tests; verify the shared Tagus light/dark and LTR/RTL treatment at mobile and desktop widths.
+
+## UX polish and motion (required for current and future UI work)
+
+Act as a senior UI/UX designer and frontend engineer when implementing or refining a feature.
+Audit the existing screen and its shared components before changing it: hierarchy, spacing,
+typography, action clarity, long content, mobile layout, and loading/empty/error/disabled states.
+Implement focused improvements in the existing components and update their actual consumers.
+Preserve public APIs, signals, reactive forms, data logic, permissions, paging, and URL state.
+
+- Read the closest Tagus markup/SCSS and existing app port first. Reuse the established palette,
+  type scale, spacing, radii, and semantic tokens in `src/styles/_tokens.scss`.
+- Use gradients and shadows purposefully with existing theme tokens. Glass, glow, and other
+  effects are candidates only when supported by Tagus and when readability benefits; do not
+  add a competing visual system or decorate dense data/form surfaces indiscriminately.
+- Use Angular-compatible CSS/SCSS and the shared `src/styles/_motion.scss`. Keep route entry
+  brief, data rows/static cards stable, hover movement limited to actionable elements, and
+  keyboard focus equally clear. Avoid `transition: all`, perpetual decorative motion, and
+  animations that delay interaction. Keep Material/CDK tooltip, menu, and dialog behavior.
+  Do not introduce Tailwind or React/Framer Motion for polish.
+- Respect `prefers-reduced-motion`, including hover transforms and delays; maintain visible
+  focus, touch usability, English/Arabic wrapping, RTL direction, and light/dark contrast.
+- Run focused checks and verify desktop/mobile, light/dark, LTR/RTL, keyboard, touch, and
+  reduced motion when a running application is available. Never run build or dev-server
+  commands unless explicitly requested. Report unperformed visual checks honestly.
+- Document the audit, chosen Tagus references, implemented changes, affected consumers,
+  reusable code examples, checks actually run, and remaining limitations in the relevant
+  feature guide. Follow [UX polish and motion](admin-dashboard-frontend-documentation/features/ui-ux-polish.md).

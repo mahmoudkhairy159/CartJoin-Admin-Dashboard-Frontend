@@ -252,3 +252,11 @@ Phase 19 — integrate Core admin APIs for configs, tags, and colors
 - [x] Update AGENTS.md / CLAUDE.md and feature documentation
 - [x] Run focused tests and static checks (no build/dev server)
 - Status: complete (live visual verification unavailable: browser webview attach timed out)
+
+### Phase 20: Shared UX polish and future-feature guidance (2026-09-05)
+- [x] Audit existing motion, dashboard, tokens, and Tagus references.
+- [x] Refine shared motion/focus and dashboard readability without changing data logic.
+- [x] Synchronize agent guides and document reusable patterns and verification.
+- [x] Run focused checks; report visual verification limits.
+
+Phase 20 complete. Visual verification remains explicitly pending; no server was started.

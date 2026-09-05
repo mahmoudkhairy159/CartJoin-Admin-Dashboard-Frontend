@@ -362,3 +362,17 @@
 - Live light/dark/RTL/mobile screenshots remain unverified: browser inventory had no existing tabs,
   and a dashboard browser tab failed to attach (tool timeout). Existing Tagus styles were reused.
 - No commit, push, deployment, or backend/Tagus reference replacement was performed by this task.
+
+## UX polish (2026-09-05)
+Read repository guidance, shared motion/tokens, dashboard, shell, and Tagus header/sidebar/welcome references. Scoped work to presentation plus future-feature standards.
+
+Shared UX implementation complete: route-only entrance, stable cards/rows, focus feedback,
+wrapped dashboard links, RTL arrows, and bounded decoration. Agent guides synchronized and
+shared UX feature guide/index/plan updated. Full global SCSS and dashboard SCSS compile via
+installed Sass; focused Angular tests are pending. No build or dev-server command run.
+Patch helper rejected delete/add of the same file in one patch; corrected with scoped writes.
+An orchestration string failed to parse before execution; retried with a Python heredoc.
+
+Final checks: 2 focused test files / 13 tests passed. Sass compiled both changed stylesheets.
+Diff whitespace check passed. Existing NG8113 warning in CouponDetailComponent noted in guide.
+Live visual checks remain pending; no application build or development server command run.

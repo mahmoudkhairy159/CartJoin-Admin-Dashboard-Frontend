@@ -85,7 +85,7 @@
 
 .dashboard-orbit {
   border: 1px solid rgba(117, 127, 239, 0.2);
-  animation: dashboard-orbit 9s linear infinite;
+  animation: dashboard-orbit 440ms var(--app-motion-ease) 1;
 }
 
 .dashboard-orbit::after {
@@ -108,14 +108,13 @@
 .dashboard-orbit--two {
   width: 188px;
   height: 188px;
-  animation-duration: 14s;
-  animation-direction: reverse;
+  animation-duration: 520ms;
 }
 
 .dashboard-orbit--three {
   width: 235px;
   height: 235px;
-  animation-duration: 20s;
+  animation-duration: 600ms;
 }
 
 .single-stats-box {
@@ -132,7 +131,9 @@
     color: var(--heraBlueColor);
     background: rgba(85, 112, 241, 0.12);
     text-align: center;
-    transition: var(--transition);
+    transition:
+      background-color var(--app-motion-duration) var(--app-motion-ease),
+      color var(--app-motion-duration) var(--app-motion-ease);
     font-size: 35px;
 
     i {
@@ -165,10 +166,15 @@
   border-radius: 10px;
   color: var(--blackColor);
   background-color: var(--appMutedSurfaceColor);
-  transition: var(--transition);
+  transition:
+    background-color var(--app-motion-duration) var(--app-motion-ease),
+    color var(--app-motion-duration) var(--app-motion-ease),
+    border-color var(--app-motion-duration) var(--app-motion-ease),
+    box-shadow var(--app-motion-duration) var(--app-motion-ease),
+    transform var(--app-motion-duration) var(--app-motion-ease);
 }
 
-.dashboard-quick-link:hover {
+.dashboard-quick-link:focus-visible {
   border-color: rgba(117, 127, 239, 0.45);
   background-color: var(--appElevatedSurfaceColor);
   box-shadow: var(--appHoverShadow);
@@ -189,9 +195,8 @@
 .dashboard-quick-link strong,
 .dashboard-quick-link small {
   display: block;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  overflow-wrap: anywhere;
+  line-height: 1.5;
 }
 
 .dashboard-quick-link small {
@@ -206,8 +211,11 @@
 }
 
 @keyframes dashboard-orbit {
+  from {
+    transform: translate(-50%, -50%) rotate(-12deg);
+  }
   to {
-    transform: translate(-50%, -50%) rotate(360deg);
+    transform: translate(-50%, -50%);
   }
 }
 
@@ -276,7 +284,30 @@
     animation: none;
   }
 
+}
+
+// Lift only actionable links on devices with hover; keyboard gets equal feedback.
+@media (hover: hover) and (pointer: fine) {
   .dashboard-quick-link:hover {
+    border-color: var(--heraBlueColor);
+    background-color: var(--appElevatedSurfaceColor);
+    box-shadow: var(--appHoverShadow);
+    transform: translateY(-2px);
+  }
+}
+
+:host-context(body.rtl-enabled) .dashboard-hero__eyebrow {
+  letter-spacing: normal;
+}
+
+:host-context(body.rtl-enabled) .dashboard-quick-link__arrow,
+:host-context(body.rtl-enabled) .dashboard-hero__actions .ri-arrow-right-s-line {
+  transform: scaleX(-1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dashboard-quick-link:hover,
+  .dashboard-quick-link:focus-visible {
     transform: none;
   }
 }

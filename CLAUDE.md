@@ -9,9 +9,8 @@ The **Platform Admin dashboard** for a multitenant e-commerce marketplace. It is
 and customer storefront are separate applications and are **out of scope** — see
 [Scope boundary](#scope-boundary).
 
-**Current state: a bare `ng new` scaffold** plus committed generated types. Nothing in
-`src/app/` beyond the generated shell and `domain/enums/` + `core/authorization/permission-keys.ts`
-has been built.
+**Current state:** an implemented Angular dashboard with shared UI, layout, and feature areas.
+Inspect current source and `package.json` before assuming a component or capability is missing.
 
 ## Read before writing any code
 
@@ -38,7 +37,7 @@ from the backend's prose docs, which are wrong on several points.
 | Answers, assumptions, risks | §14 |
 | Per-feature definition of done | §15 |
 
-Other docs listed in §13 do not exist yet — create them as their phases land. Do **not** create
+Consult the documentation index for existing guides; create remaining §13 docs as their phases land. Do **not** create
 documentation files that were not requested or planned.
 
 ## External sources of truth
@@ -215,18 +214,15 @@ server-to-server endpoints with HMAC signature auth, never called from a browser
 - **Vitest** (`@angular/build:unit-test`) — not Karma/Jasmine
 - **npm** (`packageManager: npm@11.16.0`). The global preference is Bun; **defer to project config
   here** and use npm.
-- SSR is currently configured (`@angular/ssr`, Express 5, `outputMode: "server"`).
-  **Plan decision D2 removes it in Phase 0** — every route is behind a browser-held JWT, so SSR
-  adds no value and complicates auth and storage.
-- Plan decisions D3/D4 add **SCSS** and **Angular Material (M3 `mat.theme()`)** in Phase 0.
-  Neither is installed yet.
+- Client-side Angular application; `angular.json` uses the application builder without SSR.
+- SCSS and Angular Material/CDK are installed; preserve the existing Tagus port.
 
 ### Entry points
 
 - `src/main.ts` — browser bootstrap
 - `src/app/app.config.ts` — application providers
-- `src/main.server.ts`, `src/server.ts`, `src/app/app.config.server.ts`,
-  `src/app/app.routes.server.ts` — SSR; **slated for deletion in Phase 0**
+- `src/app/app.routes.ts` — application routes
+- `src/styles.scss` — Tagus port and shared application styling
 
 ## Commands
 
@@ -354,3 +350,30 @@ no `X-Tenant-ID` anywhere.
   turn form selectors into navigation links. Gate each related tab and link on its destination's
   generated show permission. Cover lazy loading, fixed scope, URL changes, permissions, and links
   in tests; verify the shared Tagus light/dark and LTR/RTL treatment at mobile and desktop widths.
+
+## UX polish and motion (required for current and future UI work)
+
+Act as a senior UI/UX designer and frontend engineer when implementing or refining a feature.
+Audit the existing screen and its shared components before changing it: hierarchy, spacing,
+typography, action clarity, long content, mobile layout, and loading/empty/error/disabled states.
+Implement focused improvements in the existing components and update their actual consumers.
+Preserve public APIs, signals, reactive forms, data logic, permissions, paging, and URL state.
+
+- Read the closest Tagus markup/SCSS and existing app port first. Reuse the established palette,
+  type scale, spacing, radii, and semantic tokens in `src/styles/_tokens.scss`.
+- Use gradients and shadows purposefully with existing theme tokens. Glass, glow, and other
+  effects are candidates only when supported by Tagus and when readability benefits; do not
+  add a competing visual system or decorate dense data/form surfaces indiscriminately.
+- Use Angular-compatible CSS/SCSS and the shared `src/styles/_motion.scss`. Keep route entry
+  brief, data rows/static cards stable, hover movement limited to actionable elements, and
+  keyboard focus equally clear. Avoid `transition: all`, perpetual decorative motion, and
+  animations that delay interaction. Keep Material/CDK tooltip, menu, and dialog behavior.
+  Do not introduce Tailwind or React/Framer Motion for polish.
+- Respect `prefers-reduced-motion`, including hover transforms and delays; maintain visible
+  focus, touch usability, English/Arabic wrapping, RTL direction, and light/dark contrast.
+- Run focused checks and verify desktop/mobile, light/dark, LTR/RTL, keyboard, touch, and
+  reduced motion when a running application is available. Never run build or dev-server
+  commands unless explicitly requested. Report unperformed visual checks honestly.
+- Document the audit, chosen Tagus references, implemented changes, affected consumers,
+  reusable code examples, checks actually run, and remaining limitations in the relevant
+  feature guide. Follow [UX polish and motion](admin-dashboard-frontend-documentation/features/ui-ux-polish.md).

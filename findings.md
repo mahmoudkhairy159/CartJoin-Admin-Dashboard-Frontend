@@ -321,3 +321,6 @@
 - Full frontend regression passed 203 files / 1,374 tests. PHP lint passed all four changed backend files.
 - Browser runtime inventory had no existing tabs; opening the dashboard failed because the browser
   webview did not attach. No build or dev-server command was run.
+
+## UX polish audit (2026-09-05)
+Existing motion animates every card and translates table rows; global focus ring loses to Tagus important outline resets. Dashboard already has gradient/shadow tokens, but truncates quick-link copy and runs perpetual decorative orbits. Keep theme tokens, limit movement to actual links, retain Material overlay behavior.

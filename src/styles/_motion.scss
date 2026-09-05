@@ -10,38 +10,18 @@
 @keyframes app-fade-rise {
     from {
         opacity: 0;
-        transform: translateY(10px);
+        transform: translateY(6px);
     }
     to {
         opacity: 1;
-        transform: translateY(0);
+        transform: none;
     }
 }
 
-@keyframes app-soft-pulse {
-    0%, 100% {
-        box-shadow: 0 0 0 0 rgba(117, 127, 239, 0.18);
-    }
-    50% {
-        box-shadow: 0 0 0 8px rgba(117, 127, 239, 0);
-    }
-}
-
-.main-content main > router-outlet + *,
-.app-motion-card,
-.mat-mdc-card.tagus-card {
-    animation: app-fade-rise var(--app-motion-duration) var(--app-motion-ease) both;
-}
-
-.mat-mdc-card.tagus-card {
-    transition:
-        transform var(--app-motion-duration) var(--app-motion-ease),
-        box-shadow var(--app-motion-duration) var(--app-motion-ease),
-        border-color var(--app-motion-duration) var(--app-motion-ease);
-}
-
-.mat-mdc-card.tagus-card:hover {
-    transform: translateY(-1px);
+// Enter once per route; nested cards and refreshed rows stay still.
+.main-content main > router-outlet + * {
+    display: block;
+    animation: app-fade-rise var(--app-motion-duration) var(--app-motion-ease);
 }
 
 .tagus-mat-table table tbody tr,
@@ -51,26 +31,21 @@
     transition:
         background-color var(--app-motion-duration) var(--app-motion-ease),
         color var(--app-motion-duration) var(--app-motion-ease),
-        border-color var(--app-motion-duration) var(--app-motion-ease),
-        transform var(--app-motion-duration) var(--app-motion-ease);
+        border-color var(--app-motion-duration) var(--app-motion-ease);
 }
 
-.tagus-mat-table table tbody tr:hover,
-.tagus-table-card:hover {
-    transform: translateX(2px);
+.tagus-mat-table table tbody tr:focus-within,
+.tagus-table-card:focus-within {
+    background-color: var(--appPrimarySoftColor);
 }
 
-.dot-btn:hover,
-.action-button:hover:not(:disabled),
-.default-btn:hover {
-    animation: app-soft-pulse 900ms var(--app-motion-ease);
-}
-
-body.rtl-enabled {
-    .tagus-mat-table table tbody tr:hover,
-    .tagus-table-card:hover {
-        transform: translateX(-2px);
-    }
+.dot-btn,
+.action-button,
+.default-btn {
+    transition:
+        background-color var(--app-motion-duration) var(--app-motion-ease),
+        color var(--app-motion-duration) var(--app-motion-ease),
+        border-color var(--app-motion-duration) var(--app-motion-ease);
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -81,11 +56,11 @@ body.rtl-enabled {
         animation-duration: 0.001ms !important;
         animation-iteration-count: 1 !important;
         transition-duration: 0.001ms !important;
+        transition-delay: 0ms !important;
+        animation-delay: 0ms !important;
     }
 
-    .mat-mdc-card.tagus-card:hover,
-    .tagus-mat-table table tbody tr:hover,
-    .tagus-table-card:hover {
-        transform: none !important;
+    .main-content main > router-outlet + * {
+        animation: none;
     }
 }
