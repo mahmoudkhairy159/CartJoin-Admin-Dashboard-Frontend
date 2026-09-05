@@ -17,7 +17,10 @@ import { CommissionAdjustmentFormComponent } from './commission-adjustment-form.
 
 describe('CommissionAdjustmentFormComponent', () => {
   let fixture: ComponentFixture<CommissionAdjustmentFormComponent>;
-  let api: { createAdjustment: ReturnType<typeof vi.fn> };
+  let api: {
+    createAdjustment: ReturnType<typeof vi.fn>;
+    findAdjustmentByIdempotencyKey: ReturnType<typeof vi.fn>;
+  };
   let dialog: { open: ReturnType<typeof vi.fn> };
   let toast: { success: ReturnType<typeof vi.fn>; error: ReturnType<typeof vi.fn> };
   let confirmResult: Subject<boolean | undefined>;
@@ -26,7 +29,10 @@ describe('CommissionAdjustmentFormComponent', () => {
   async function configure(query: Record<string, string> = {}) {
     const queryParamMap = convertToParamMap(query);
     confirmResult = new Subject<boolean | undefined>();
-    api = { createAdjustment: vi.fn(() => of(createdRow())) };
+    api = {
+      createAdjustment: vi.fn(() => of(createdRow())),
+      findAdjustmentByIdempotencyKey: vi.fn(() => of(undefined)),
+    };
     dialog = { open: vi.fn(() => ({ afterClosed: () => confirmResult.asObservable() })) };
     toast = { success: vi.fn(), error: vi.fn() };
 
@@ -136,9 +142,9 @@ describe('CommissionAdjustmentFormComponent', () => {
   it('surfaces the sign meaning of the typed amount', () => {
     fillValidForm({ amount: '-25.00' });
     expect(fixture.componentInstance.amountSign()).toBe('debit');
-    expect(host().querySelector('[data-testid="commission-adjustment-sign"]')?.textContent).toContain(
-      'commissions.adjustments.form.sign.debit',
-    );
+    expect(
+      host().querySelector('[data-testid="commission-adjustment-sign"]')?.textContent,
+    ).toContain('commissions.adjustments.form.sign.debit');
 
     fillValidForm({ amount: '25.00' });
     expect(fixture.componentInstance.amountSign()).toBe('credit');
@@ -367,8 +373,121 @@ describe('CommissionAdjustmentFormComponent', () => {
     });
 
     /**
+     * Constraint 11 — the write has no idempotency, so an *ambiguous* failure
+     * must never leave the operator able to press submit again. A transport
+     * failure (statusCode 0) and a gateway 502/503/504 may each have committed
+     * before the reply was lost.
+     */
+    describe('ambiguous failure', () => {
+      function unknownPanel(): HTMLElement | null {
+        return host().querySelector('[data-testid="commission-adjustment-outcome-unknown"]');
+      }
+
+      for (const statusCode of [0, 502, 503, 504]) {
+        it(`blocks resubmission and offers a lookup after a ${statusCode} response`, () => {
+          submitAndFail({ statusCode, message: 'Connection lost' });
+
+          expect(fixture.componentInstance.outcomeUnknown()).toBe(true);
+          expect(unknownPanel()).not.toBeNull();
+          // The critical assertion: submit is unusable, so a second money
+          // movement cannot be triggered by a reflexive click.
+          expect(submitButton().disabled).toBe(true);
+          // ...and it is not dressed up as an ordinary error the operator would
+          // read as "that failed, try again".
+          expect(fixture.componentInstance.formError()).toBeNull();
+        });
+      }
+
+      it('stamps every submission with an idempotency key in metadata', () => {
+        fillValidForm();
+        fixture.componentInstance.submit();
+        confirmResult.next(true);
+        confirmResult.complete();
+
+        const payload = api.createAdjustment.mock.calls[0]![0] as {
+          metadata?: Record<string, unknown>;
+        };
+        expect(typeof payload.metadata?.['idempotency_key']).toBe('string');
+      });
+
+      it('navigates to the row when the lookup proves the write landed', () => {
+        const navigate = vi.spyOn(router, 'navigate').mockResolvedValue(true);
+        api.findAdjustmentByIdempotencyKey.mockReturnValue(of(createdRow()));
+        submitAndFail({ statusCode: 0, message: 'Connection lost' });
+
+        fixture.componentInstance.checkOutcome();
+        fixture.detectChanges();
+
+        expect(navigate).toHaveBeenCalledWith(['/commission-adjustments'], {
+          queryParams: { highlight: 33 },
+        });
+        // Resolved: no lingering block, and the form is pristine so the
+        // unsaved-changes guard does not fire on the way out.
+        expect(fixture.componentInstance.outcomeUnknown()).toBe(false);
+        expect(fixture.componentInstance.form.dirty).toBe(false);
+      });
+
+      it('offers an explicit retry only once the lookup came back empty', () => {
+        api.findAdjustmentByIdempotencyKey.mockReturnValue(of(undefined));
+        submitAndFail({ statusCode: 0, message: 'Connection lost' });
+
+        // Before the check there is no retry affordance at all.
+        expect(host().querySelector('[data-testid="commission-adjustment-retry"]')).toBeNull();
+
+        fixture.componentInstance.checkOutcome();
+        fixture.detectChanges();
+
+        expect(fixture.componentInstance.recoveredRow()).toBeNull();
+        expect(host().querySelector('[data-testid="commission-adjustment-retry"]')).not.toBeNull();
+      });
+
+      it('keeps the outcome unknown when the lookup itself fails', () => {
+        api.findAdjustmentByIdempotencyKey.mockReturnValue(
+          throwError(() => ({ statusCode: 0, message: 'Connection lost' })),
+        );
+        submitAndFail({ statusCode: 0, message: 'Connection lost' });
+
+        fixture.componentInstance.checkOutcome();
+        fixture.detectChanges();
+
+        expect(fixture.componentInstance.outcomeCheckFailed()).toBe(true);
+        // Still unknown, so still no retry button and still no usable submit.
+        expect(fixture.componentInstance.recoveredRow()).toBeUndefined();
+        expect(host().querySelector('[data-testid="commission-adjustment-retry"]')).toBeNull();
+        expect(submitButton().disabled).toBe(true);
+      });
+
+      it('reuses the same key across a retry of the same submission', () => {
+        api.findAdjustmentByIdempotencyKey.mockReturnValue(of(undefined));
+        submitAndFail({ statusCode: 0, message: 'Connection lost' });
+        const firstKey = (
+          api.createAdjustment.mock.calls[0]![0] as { metadata: Record<string, unknown> }
+        ).metadata['idempotency_key'];
+
+        fixture.componentInstance.checkOutcome();
+        api.createAdjustment.mockReturnValue(of(createdRow()));
+        // The retry opens a *second* confirm dialog, so it needs a live
+        // subject — the first was completed by `submitAndFail`.
+        confirmResult = new Subject<boolean | undefined>();
+        fixture.componentInstance.retryAfterCheck();
+        confirmResult.next(true);
+        confirmResult.complete();
+
+        const secondKey = (
+          api.createAdjustment.mock.calls[1]![0] as { metadata: Record<string, unknown> }
+        ).metadata['idempotency_key'];
+        // Same logical write, same key — which is what lets the server-side
+        // firstOrCreate in backend-patches/finance-write-safety.patch dedupe it.
+        expect(secondKey).toBe(firstKey);
+      });
+    });
+
+    /**
      * Constraint 12: a non-existent `currency_id` passes validation and every
      * domain check, then violates the FK at insert → an unmapped 500.
+     *
+     * Deliberately **not** treated as an ambiguous outcome: the FK violation
+     * aborts the insert, so nothing was written and an ordinary retry is safe.
      */
     it('renders dedicated copy for the FK-violation 500', () => {
       submitAndFail({ statusCode: 500, message: 'Server Error' });

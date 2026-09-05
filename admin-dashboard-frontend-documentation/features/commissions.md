@@ -422,6 +422,22 @@ must tolerate a missing `statusCode` on this one endpoint.
     `frontend-implementation-plan.md:1380`), the submit button must be disabled for the whole
     in-flight request, and the success path must navigate away from the form rather than leaving it
     resubmittable.
+    > **Implemented mitigation (2026-09-05).** Beyond the three defences above, every submission is
+    > stamped with a client-generated uuid at `metadata.idempotency_key`
+    > (`commission-adjustment-payload.ts`). An **ambiguous** failure — a transport error
+    > (`statusCode 0`) or a gateway `502`/`503`/`504`, where the write may have committed before the
+    > reply was lost — no longer renders as an ordinary form error. It enters a distinct
+    > *outcome-unknown* state: submit stays disabled, and the only forward action is
+    > `CommissionsApiService.findAdjustmentByIdempotencyKey()`, which narrows the ledger on
+    > tenant/vendor/type/exact-amount and matches the key over the first page. Found → navigate to
+    > the row, never resubmit. Not found → an explicit "it was not recorded, submit again" appears,
+    > reusing the *same* key. Check failed → still unknown, and no retry is offered.
+    > A `500` is deliberately **excluded**: the only documented 500 here is the `currency_id` FK
+    > violation (Constraint 12), which aborts the insert, so it stays an ordinary retryable error.
+    > This makes the outcome *knowable*; only the backend can make the write *idempotent* —
+    > see `backend-patches/finance-write-safety.patch` and plan §14 **COMM-OPEN-1**. The single-page
+    > scan means a submission pushed past the first page by concurrent writes reports "could not
+    > determine", which the UI must never present as "it did not happen".
 12. **No `exists:` validation on `tenant_id` / `currency_id`.** `StoreCommissionAdjustmentRequest.php:23,25`
     check only `integer, min:1`. A non-existent `tenant_id` is caught indirectly by the
     tenant-vendor approval check (→ 422, Constraint 13), but a non-existent `currency_id` passes

@@ -132,9 +132,7 @@ export class CommissionsApiService extends CrudApiService<Commission, number, Co
       page: 1,
       per_page: perPage,
     }).pipe(
-      map((page) =>
-        page?.items.find((row) => adjustmentIdempotencyKey(row.metadata) === key),
-      ),
+      map((page) => page?.items.find((row) => adjustmentIdempotencyKey(row.metadata) === key)),
     );
   }
 
@@ -149,9 +147,7 @@ export class CommissionsApiService extends CrudApiService<Commission, number, Co
    * tenant id errors without ever reaching the network, so "pick a tenant" stays
    * a UI state instead of a wasted round trip whose payload must be sniffed.
    */
-  reports(
-    query: CommissionReportsQuery,
-  ): Observable<CommissionReportsResponse | undefined> {
+  reports(query: CommissionReportsQuery): Observable<CommissionReportsResponse | undefined> {
     if (!Number.isInteger(query.tenant_id) || query.tenant_id < 1) {
       return throwError(
         () =>

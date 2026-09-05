@@ -94,7 +94,9 @@ export function newIdempotencyKey(): string {
   // `randomUUID` needs a secure context; every browser this dashboard supports
   // serves over https, but a http://localhost dev origin is also secure. The
   // fallback keeps a non-secure origin from breaking the form outright.
-  return globalThis.crypto?.randomUUID?.() ?? `${Date.now()}-${Math.random().toString(36).slice(2)}`;
+  return (
+    globalThis.crypto?.randomUUID?.() ?? `${Date.now()}-${Math.random().toString(36).slice(2)}`
+  );
 }
 
 export function toCommissionAdjustmentPayload(

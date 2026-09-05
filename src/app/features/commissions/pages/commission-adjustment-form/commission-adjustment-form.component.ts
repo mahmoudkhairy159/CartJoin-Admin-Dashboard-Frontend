@@ -175,10 +175,7 @@ export class CommissionAdjustmentFormComponent implements CanLeaveWithUnsavedCha
       // Mirrors `regex:/^-?\d+(\.\d{1,2})?$/` + `not_in:0,0.00,-0.00`.
       moneyStringValidator({ signed: true, nonZero: true }),
     ]),
-    reason: this.fb.control('', [
-      Validators.required,
-      Validators.maxLength(REASON_MAX_LENGTH),
-    ]),
+    reason: this.fb.control('', [Validators.required, Validators.maxLength(REASON_MAX_LENGTH)]),
     order_id: this.fb.control<number | null>(null),
     order_item_id: this.fb.control<number | null>(null),
     order_item_commission_id: this.fb.control<number | null>(null),
@@ -236,7 +233,8 @@ export class CommissionAdjustmentFormComponent implements CanLeaveWithUnsavedCha
   }
 
   controlError(
-    path: 'amount' | 'reason' | 'metadata' | 'order_id' | 'order_item_id' | 'order_item_commission_id',
+    path:
+      'amount' | 'reason' | 'metadata' | 'order_id' | 'order_item_id' | 'order_item_commission_id',
   ): string | null {
     const control = this.form.get(path);
     if (!control) {
@@ -244,7 +242,8 @@ export class CommissionAdjustmentFormComponent implements CanLeaveWithUnsavedCha
     }
 
     return fieldError(control, {
-      maxlength: path === 'reason' ? 'commissions.adjustments.form.validation.reasonLength' : undefined,
+      maxlength:
+        path === 'reason' ? 'commissions.adjustments.form.validation.reasonLength' : undefined,
       // Constraint 7: the request's after-validator attaches
       // `commission::app.adjustments.not-found` → "Commission adjustment not
       // found." to the `reason` key. That message is simply wrong and would
