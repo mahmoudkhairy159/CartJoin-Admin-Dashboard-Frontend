@@ -96,7 +96,6 @@ describe('CommissionReportsComponent', () => {
       expect(host().textContent).toContain('5.08%');
       // A flat aggregate, not a paginated list (Constraint 6).
       expect(host().querySelector('mat-paginator')).toBeNull();
-      expect(host().querySelector('app-data-table')).toBeNull();
     });
 
     it('keeps the currency caveat visible alongside the numbers', () => {

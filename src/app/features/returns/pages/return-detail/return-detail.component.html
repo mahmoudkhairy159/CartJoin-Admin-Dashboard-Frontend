@@ -43,78 +43,47 @@
   @if (record(); as current) {
     <ng-template #itemsContent>
       @if (items().length > 0) {
-        <div class="tagus-mat-table return-detail__table-wrap">
-          <table
-            class="return-detail__table"
-            [attr.aria-label]="'returns.detail.tabs.items' | translate"
-          >
-            <thead>
-              <tr>
-                <th scope="col">{{ 'returns.detail.items.orderItem' | translate }}</th>
-                <th scope="col" class="return-detail__cell--end">
-                  {{ 'returns.detail.items.requested' | translate }}
-                </th>
-                <th scope="col" class="return-detail__cell--end">
-                  {{ 'returns.detail.items.received' | translate }}
-                </th>
-                <th scope="col">{{ 'returns.detail.items.condition' | translate }}</th>
-                <th scope="col">{{ 'returns.detail.items.restock' | translate }}</th>
-                <th scope="col">{{ 'returns.detail.items.vendorRecommendation' | translate }}</th>
-              </tr>
-            </thead>
-            <tbody>
-              @for (item of items(); track item.id) {
-                <tr>
-                  <td>
-                    <bdi dir="ltr">#{{ item.order_item_id }}</bdi>
-                  </td>
-                  <td class="return-detail__cell--end">
-                    <bdi dir="ltr">{{ item.quantity_requested }}</bdi>
-                  </td>
-                  <td class="return-detail__cell--end">
-                    <bdi dir="ltr">{{ item.quantity_received }}</bdi>
-                  </td>
-                  <td>
-                    <bdi dir="auto">{{ conditionLabel(item) }}</bdi>
-                  </td>
-                  <td>
-                    <!--
-                      Two-gate rule (returns.md): `restock` alone does not mean
-                      the line restocks — `ReturnItemCondition.isRestockable()`
-                      must also pass server-side. Both facts render together
-                      rather than implying one from the other.
-                    -->
-                    <span class="badge text-bg-light">
-                      {{
-                        (item.restock ? 'returns.detail.items.restockYes' : 'returns.detail.items.restockNo')
-                          | translate
-                      }}
-                    </span>
-                  </td>
-                  <td>
-                    @if (vendorRecommendationLabel(item); as recommendation) {
-                      <app-status-chip
-                        [value]="item.vendor_recommendation!"
-                        [labelMap]="vendorRecommendationLabels()"
-                        [variant]="recommendationVariant(item.vendor_recommendation)"
-                      />
-                    } @else {
-                      <bdi dir="ltr">{{ emptyValue() }}</bdi>
-                    }
-                  </td>
-                </tr>
-                @if (item.inspection_notes) {
-                  <tr class="return-detail__notes-row">
-                    <td colspan="6" dir="auto">
-                      <i class="ri-file-text-line" aria-hidden="true"></i>
-                      {{ item.inspection_notes }}
-                    </td>
-                  </tr>
-                }
-              }
-            </tbody>
-          </table>
-        </div>
+        <app-data-table
+          [rows]="items()"
+          [columns]="itemColumns()"
+          [compact]="true"
+          [tableLabel]="'returns.detail.tabs.items' | translate"
+        >
+          <ng-template appDataTableCell="order_item_id" let-row>
+            <bdi dir="ltr">#{{ row.order_item_id }}</bdi>
+            @if (row.inspection_notes) {
+              <span class="return-detail__notes" dir="auto">
+                <i class="ri-file-text-line" aria-hidden="true"></i>
+                {{ row.inspection_notes }}
+              </span>
+            }
+          </ng-template>
+          <ng-template appDataTableCell="condition" let-row>
+            <bdi dir="auto">{{ conditionLabel(row) }}</bdi>
+          </ng-template>
+          <ng-template appDataTableCell="restock" let-row>
+            <!--
+              Two-gate rule (returns.md): `restock` alone does not mean the line
+              restocks — `ReturnItemCondition.isRestockable()` must also pass
+              server-side. Both facts render together rather than implying one from
+              the other.
+            -->
+            <span class="badge text-bg-light">
+              {{ (row.restock ? 'returns.detail.items.restockYes' : 'returns.detail.items.restockNo') | translate }}
+            </span>
+          </ng-template>
+          <ng-template appDataTableCell="vendor_recommendation" let-row>
+            @if (vendorRecommendationLabel(row)) {
+              <app-status-chip
+                [value]="row.vendor_recommendation!"
+                [labelMap]="vendorRecommendationLabels()"
+                [variant]="recommendationVariant(row.vendor_recommendation)"
+              />
+            } @else {
+              <bdi dir="ltr">{{ emptyValue() }}</bdi>
+            }
+          </ng-template>
+        </app-data-table>
       } @else {
         <p class="return-detail__empty">{{ 'returns.detail.items.empty' | translate }}</p>
       }

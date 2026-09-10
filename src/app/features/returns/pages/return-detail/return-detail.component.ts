@@ -49,6 +49,8 @@ import { numericRouteId } from '@shared/utils/route-params';
 import { TenantLookup } from '@shared/utils/tenant-lookup';
 import { RETURN_PERMISSIONS } from '../../returns.permissions';
 import { ReturnsApiService } from '../../services/returns-api.service';
+import { DataTableCellDirective } from '@shared/components/data-table/data-table-cell.directive';
+import { DataTableColumn, DataTableComponent } from '@shared/components/data-table/data-table.component';
 
 /**
  * Read-only return-request (RMA) detail. `GET /returns/{return}` eager-loads
@@ -76,6 +78,8 @@ import { ReturnsApiService } from '../../services/returns-api.service';
     EntityLinkComponent,
     LocalDateTimePipe,
     StatusChipComponent,
+    DataTableCellDirective,
+    DataTableComponent,
   ],
   templateUrl: './return-detail.component.html',
   styleUrl: './return-detail.component.scss',
@@ -112,6 +116,15 @@ export class ReturnDetailComponent {
    * `show` call, so `undefined` never actually reaches this component.
    */
   readonly items = computed<readonly ReturnItem[]>(() => this.record()?.items ?? []);
+
+  readonly itemColumns = translatedComputed<readonly DataTableColumn<ReturnItem>[]>(() => [
+    { key: 'order_item_id', header: this.i18n.instant('returns.detail.items.orderItem') },
+    { key: 'quantity_requested', header: this.i18n.instant('returns.detail.items.requested'), align: 'end' },
+    { key: 'quantity_received', header: this.i18n.instant('returns.detail.items.received'), align: 'end' },
+    { key: 'condition', header: this.i18n.instant('returns.detail.items.condition') },
+    { key: 'restock', header: this.i18n.instant('returns.detail.items.restock') },
+    { key: 'vendor_recommendation', header: this.i18n.instant('returns.detail.items.vendorRecommendation') },
+  ]);
   readonly shipments = computed<readonly ReturnShipment[]>(() => this.record()?.shipments ?? []);
   /**
    * The relation carries no explicit ordering server-side — sorted here by

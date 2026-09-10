@@ -105,36 +105,6 @@
   font-weight: 600;
 }
 
-.report-view__table-wrap {
-  overflow-x: auto;
-}
-
-.report-view__table {
-  width: 100%;
-  border-collapse: collapse;
-
-  th,
-  td {
-    padding: 12px 15px;
-    text-align: start;
-    border-block-end: 1px solid var(--borderColor, rgba(0, 0, 0, 0.08));
-    white-space: nowrap;
-  }
-
-  th {
-    color: var(--headingColor);
-    font-weight: 600;
-  }
-
-  td {
-    color: var(--paragraphColor);
-  }
-}
-
-.report-view__cell--end {
-  text-align: end;
-}
-
 @media (max-width: 767px) {
   .report-view__toolbar {
     justify-content: stretch;

@@ -23,7 +23,7 @@ leakage *around* that layer.
 | A3 | `app-status-chip` had success / danger / neutral only, so pending, queued and draft rendered like "completed"; lists hand-rolled pills (`#2ed47e`, status dots) | `warning` and `muted` tones, optional `icon`, `outline` mode; Tagus class names (`delivered` / `outOfStock`) preserved for existing tests | 103 call sites; invoice PDF readiness migrated |
 | A4 | 20+ `badge text-bg-light` scope/meta markers ("All tenants") were Bootstrap `#000`-on-white `!important` pills — glaring in dark mode | One global restyle in `_list-toolbar.scss` to the muted outline chip; no template churn | Every cross-tenant list toolbar and enum-label cell |
 | A5 | 65 list SCSS files each re-declared `__toolbar`, `__filters`, `__actions-group`, `__body.is-refreshing`, their reduced-motion block and the 767 px stack (~2.6 k duplicated lines); `__toolbar`/`__actions-group` already existed globally and `__filters` on `app-filter-bar` was inert (`display: contents`) | Global `[class*='__body'].is-refreshing` + reduced-motion rule; the per-feature copies deleted by pattern | 65 lists |
-| A6 | 14 detail pages hand-rolled `<table>` markup with local `__table` SCSS — no Tagus chrome, no mobile card collapse, no `app-entity-link` cells | `app-data-table` gained `rows` (complete embedded set, no pager); order detail items + payments migrated as the reference; global `.tagus-mat-table` chrome applies to the rest until they follow | order detail; remaining 12 listed under limitations |
+| A6 | 14 detail pages hand-rolled `<table>` markup with local `__table` SCSS — no Tagus chrome, no mobile card collapse, no `app-entity-link` cells | `app-data-table` gained `rows` (complete embedded set, no pager) and `rowClass`; every embedded table migrated (order detail first, the remaining twelve pages in the follow-up pass) | 13 pages, 16 tables |
 | A7 | `app-stat-card` warning tone pointed at a non-existent `--orangeColor` (so warning == danger); `.single-stats-box:hover .icon` inverted colour on a non-actionable card | Tone classes on the tile (`app-stat-card--{success,warning,danger}`) colour the icon well and figure from the status tokens; hover inversion removed | 9 stat-card hosts + 4 hand-written `single-stats-box` pages |
 | A8 | 28 rules used Tagus `var(--transition)` (500 ms) while the motion layer is 220 ms; 97 ad-hoc `0.2s ease` | Everything on `var(--app-motion-duration) var(--app-motion-ease)`; color-list hover lift guarded for reduced motion | filter-bar pills/chips/search, dot-btn, dl links, all feature hovers |
 | A9 | 40 form-level error rows were `<p class="x__summary" role="alert">` with per-form SCSS; notices re-implemented per page | New `app-alert` (Tagus `ui-kit/alerts` port with the leading-edge rule the auth screens use): tones danger/success/warning/info, title, dismiss, autofocus on danger | 30 forms/detail pages migrated; `data-testid` keeps the old class name |
@@ -184,11 +184,14 @@ confirmed with `ng serve` when requested.
 
 ## Remaining limitations / next items
 
-- 12 detail pages still render hand-rolled `<table>` markup (invoice, refund, return,
-  webhook-delivery, notification detail, loyalty overview/reconciliation, gift-card overview/
-  reconciliation, commission reports, job center, report view). They now inherit the token
-  sweep and the global `.tagus-mat-table` chrome; migrate each to `app-data-table [rows]`
-  following the order-detail pattern.
+- All 14 embedded tables across 12 pages (invoice, refund, return, webhook-delivery and
+  notification details, job center, commission reports, gift-card overview/reconciliation,
+  invoice sequence integrity, loyalty overview, report view) now render through
+  `app-data-table [rows]` (2026-09-10): Tagus mat-table chrome, stacked mobile cards,
+  `app-entity-link` reference columns and a new `rowClass` input for divergent/negative/gap
+  highlights. No hand-rolled `<table>` remains under `src/app/features`. Per-page `__table`,
+  `__table-wrap` and `__cell--end` SCSS was deleted; specs that counted rows/links/chips are
+  scoped to `table …` because the mobile card layout duplicates every row in the DOM.
 - 4 pages still hand-write `single-stats-box` markup (admin/tenant/vendor detail, dashboard
   signal tiles) — visually correct after the global fix; convert to `app-stat-card` when touched.
 - Field-level errors in the FAQ forms keep their small red copy (correct); only form-level

@@ -30,34 +30,6 @@
   line-height: 1.6;
 }
 
-.notification-detail__table-wrap {
-  border-radius: 10px;
-}
-
-.notification-detail__table {
-  width: 100%;
-  border-collapse: collapse;
-
-  th,
-  td {
-    padding: 12px 14px;
-    text-align: start;
-    border-bottom: 1px solid var(--appBorderColor);
-    font-size: 14px;
-    vertical-align: top;
-  }
-
-  th {
-    font-weight: 600;
-    color: var(--blackColor);
-    white-space: nowrap;
-  }
-
-  tbody tr:last-child td {
-    border-bottom: none;
-  }
-}
-
 .notification-detail__empty {
   margin: 0;
   padding: 20px 0;
@@ -66,24 +38,12 @@
 }
 
 :host-context(body.dark-theme) {
-  .notification-detail__table {
-    th,
-    td {
-      border-bottom-color: var(--appBorderColor);
-    }
-
-    th {
-      color: var(--whiteColor);
-    }
-  }
 }
 
-@media (max-width: 767px) {
-  .notification-detail__table {
-    th,
-    td {
-      padding: 10px;
-      font-size: 13px;
-    }
-  }
+/* Long message bodies wrap inside the shared table instead of forcing a scroll. */
+.notification-detail__message-cell {
+  display: block;
+  max-width: 48ch;
+  white-space: normal;
+  overflow-wrap: anywhere;
 }

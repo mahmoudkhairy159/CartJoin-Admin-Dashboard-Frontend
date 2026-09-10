@@ -94,107 +94,50 @@
         </h6>
 
         <!-- Bare array: no pager, no page-size select. -->
-        <div class="tagus-mat-table gift-cards__table-wrap">
-          <table
-            class="gift-cards__table"
-            [attr.aria-label]="'giftCards.reconciliation.heading' | translate"
-          >
-            <thead>
-              <tr>
-                <th scope="col">{{ 'giftCards.columns.tenant' | translate }}</th>
-                <th scope="col">{{ 'giftCards.columns.card' | translate }}</th>
-                <th scope="col">{{ 'giftCards.columns.currency' | translate }}</th>
-                <th scope="col" class="gift-cards__cell--end">
-                  {{ 'giftCards.columns.cachedBalance' | translate }}
-                </th>
-                <th scope="col" class="gift-cards__cell--end">
-                  {{ 'giftCards.columns.ledgerBalance' | translate }}
-                </th>
-                <th scope="col" class="gift-cards__cell--end">
-                  {{ 'giftCards.columns.activeReserved' | translate }}
-                </th>
-                <th scope="col" class="gift-cards__cell--end">
-                  {{ 'giftCards.columns.redeemedLedger' | translate }}
-                </th>
-                <th scope="col" class="gift-cards__cell--end">
-                  {{ 'giftCards.columns.redeemedAllocated' | translate }}
-                </th>
-                <th scope="col" class="gift-cards__cell--end">
-                  {{ 'giftCards.columns.restoredLedger' | translate }}
-                </th>
-                <th scope="col" class="gift-cards__cell--end">
-                  {{ 'giftCards.columns.restoredAllocated' | translate }}
-                </th>
-                <th scope="col">{{ 'giftCards.columns.differences' | translate }}</th>
-              </tr>
-            </thead>
-            <tbody>
-              @for (row of group.rows; track rowKey(row)) {
-                <tr [class.gift-cards__row--divergent]="group.health === 'divergent'">
-                  <td>
-                    <app-entity-link type="tenant" [id]="row.tenant_id">
-                      <bdi dir="auto">{{ tenantName(row.tenant_id) }}</bdi>
-                    </app-entity-link>
-                  </td>
-                  <!--
-                    Masked by design — the backend exposes no raw code and no
-                    card detail route, so this cell is text, never a link.
-                  -->
-                  <td>
-                    <bdi dir="ltr" class="gift-cards__masked">{{
-                      row.masked_code || emptyValue()
-                    }}</bdi>
-                    <span class="gift-cards__public-id gray-color">
-                      <bdi dir="ltr">{{ row.public_id }}</bdi>
-                    </span>
-                  </td>
-                  <td>
-                    <app-entity-link type="currency" [id]="row.currency_id">
-                      <bdi dir="auto">{{ currencyName(row) }}</bdi>
-                    </app-entity-link>
-                  </td>
-                  <!-- Every balance below is a 2dp money string, printed verbatim. -->
-                  <td class="gift-cards__cell--end gift-cards__cell--money">
-                    <bdi dir="ltr">{{ row.cached_balance }}</bdi>
-                  </td>
-                  <td class="gift-cards__cell--end gift-cards__cell--money">
-                    <bdi dir="ltr">{{ row.ledger_balance }}</bdi>
-                  </td>
-                  <td class="gift-cards__cell--end gift-cards__cell--money">
-                    <bdi dir="ltr">{{ row.active_reserved }}</bdi>
-                  </td>
-                  <td class="gift-cards__cell--end gift-cards__cell--money">
-                    <bdi dir="ltr">{{ row.redeemed_ledger }}</bdi>
-                  </td>
-                  <td class="gift-cards__cell--end gift-cards__cell--money">
-                    <bdi dir="ltr">{{ row.redeemed_allocated }}</bdi>
-                  </td>
-                  <td class="gift-cards__cell--end gift-cards__cell--money">
-                    <bdi dir="ltr">{{ row.restored_ledger }}</bdi>
-                  </td>
-                  <td class="gift-cards__cell--end gift-cards__cell--money">
-                    <bdi dir="ltr">{{ row.restored_allocated }}</bdi>
-                  </td>
-                  <td>
-                    @if (row.differences.length > 0) {
-                      <ul class="gift-cards__differences">
-                        @for (code of row.differences; track code) {
-                          <li class="badge outOfStock gift-cards__difference">
-                            <bdi dir="auto">{{ differenceLabel(code) }}</bdi>
-                          </li>
-                        }
-                      </ul>
-                    } @else {
-                      <span class="gray-color">{{
-                        'giftCards.reconciliation.noDifferences' | translate
-                      }}</span>
-                    }
-                  </td>
-                </tr>
-              }
-            </tbody>
-          </table>
-        </div>
+        <!-- Bare array: no pager, no page-size select. -->
+        <app-data-table
+          [rows]="group.rows"
+          [columns]="columns()"
+          [compact]="true"
+          [rowClass]="group.health === 'divergent' ? divergentRowClass : null"
+          [tableLabel]="'giftCards.reconciliation.heading' | translate"
+        >
+          <ng-template appDataTableCell="tenant_id" let-row>
+            <bdi dir="auto">{{ tenantName(row.tenant_id) }}</bdi>
+          </ng-template>
+          <!--
+            Masked by design — the backend exposes no raw code and no card detail
+            route, so this cell is text, never a link.
+          -->
+          <ng-template appDataTableCell="masked_code" let-row>
+            <bdi dir="ltr" class="gift-cards__masked">{{ row.masked_code || emptyValue() }}</bdi>
+            <span class="gift-cards__public-id gray-color"><bdi dir="ltr">{{ row.public_id }}</bdi></span>
+          </ng-template>
+          <ng-template appDataTableCell="currency_id" let-row>
+            <bdi dir="auto">{{ currencyName(row) }}</bdi>
+          </ng-template>
+          <!-- Every balance is a 2dp money string, printed verbatim. -->
+          <ng-template appDataTableCell="cached_balance" let-row><bdi dir="ltr" class="gift-cards__cell--money">{{ row.cached_balance }}</bdi></ng-template>
+          <ng-template appDataTableCell="ledger_balance" let-row><bdi dir="ltr" class="gift-cards__cell--money">{{ row.ledger_balance }}</bdi></ng-template>
+          <ng-template appDataTableCell="active_reserved" let-row><bdi dir="ltr" class="gift-cards__cell--money">{{ row.active_reserved }}</bdi></ng-template>
+          <ng-template appDataTableCell="redeemed_ledger" let-row><bdi dir="ltr" class="gift-cards__cell--money">{{ row.redeemed_ledger }}</bdi></ng-template>
+          <ng-template appDataTableCell="redeemed_allocated" let-row><bdi dir="ltr" class="gift-cards__cell--money">{{ row.redeemed_allocated }}</bdi></ng-template>
+          <ng-template appDataTableCell="restored_ledger" let-row><bdi dir="ltr" class="gift-cards__cell--money">{{ row.restored_ledger }}</bdi></ng-template>
+          <ng-template appDataTableCell="restored_allocated" let-row><bdi dir="ltr" class="gift-cards__cell--money">{{ row.restored_allocated }}</bdi></ng-template>
+          <ng-template appDataTableCell="differences" let-row>
+            @if (row.differences.length > 0) {
+              <ul class="gift-cards__differences">
+                @for (code of row.differences; track code) {
+                  <li class="badge outOfStock gift-cards__difference">
+                    <bdi dir="auto">{{ differenceLabel(code) }}</bdi>
+                  </li>
+                }
+              </ul>
+            } @else {
+              <span class="gray-color">{{ 'giftCards.reconciliation.noDifferences' | translate }}</span>
+            }
+          </ng-template>
+        </app-data-table>
       </section>
     }
   } @else if (isFiltered()) {

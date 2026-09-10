@@ -25,33 +25,6 @@
   font-size: 13px;
 }
 
-.job-center__table-wrap {
-  overflow-x: auto;
-}
-
-.job-center__table {
-  width: 100%;
-  border-collapse: collapse;
-
-  th,
-  td {
-    padding: 12px 15px;
-    text-align: start;
-    vertical-align: top;
-    border-block-end: 1px solid var(--borderColor, rgba(0, 0, 0, 0.08));
-  }
-
-  th {
-    color: var(--headingColor);
-    font-weight: 600;
-    white-space: nowrap;
-  }
-
-  td {
-    color: var(--paragraphColor);
-  }
-}
-
 .job-center__status {
   display: flex;
   flex-direction: column;

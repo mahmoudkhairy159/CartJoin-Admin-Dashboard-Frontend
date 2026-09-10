@@ -56,6 +56,8 @@ import {
 } from '../../invoice-display.util';
 import { INVOICE_PERMISSIONS } from '../../invoices.permissions';
 import { InvoicesApiService } from '../../services/invoices-api.service';
+import { DataTableCellDirective } from '@shared/components/data-table/data-table-cell.directive';
+import { DataTableColumn, DataTableComponent } from '@shared/components/data-table/data-table.component';
 
 /** One flattened `billing_snapshot` / `issuer_snapshot` key-value row. */
 export interface InvoiceSnapshotEntry {
@@ -93,6 +95,8 @@ export interface InvoiceSnapshotEntry {
     EntityLinkComponent,
     LocalDateTimePipe,
     StatusChipComponent,
+    DataTableCellDirective,
+    DataTableComponent,
   ],
   templateUrl: './invoice-detail.component.html',
   styleUrl: './invoice-detail.component.scss',
@@ -139,6 +143,40 @@ export class InvoiceDetailComponent {
    * rendered directly instead of simulating pagination over a partial page.
    */
   readonly orders = computed<readonly InvoiceOrderLine[]>(() => this.record()?.orders ?? []);
+
+  /** Embedded line items — a complete set, rendered through the shared table. */
+  readonly itemColumns = translatedComputed<readonly DataTableColumn<InvoiceItemLine>[]>(() => [
+    {
+      key: 'sku',
+      header: this.i18n.instant('invoices.detail.items.sku'),
+      reference: (row) => ({ type: 'product' as const, id: row.product_id }),
+    },
+    { key: 'name', header: this.i18n.instant('invoices.detail.items.name') },
+    {
+      key: 'vendor_id',
+      header: this.i18n.instant('invoices.detail.items.vendor'),
+      reference: (row) => ({ type: 'vendor' as const, id: row.vendor_id }),
+    },
+    { key: 'quantity', header: this.i18n.instant('invoices.detail.items.quantity'), align: 'end' },
+    { key: 'unit_price', header: this.i18n.instant('invoices.detail.items.unitPrice'), align: 'end' },
+    { key: 'discount_amount', header: this.i18n.instant('invoices.detail.items.discount'), align: 'end' },
+    { key: 'tax_amount', header: this.i18n.instant('invoices.detail.items.tax'), align: 'end' },
+    { key: 'line_total', header: this.i18n.instant('invoices.detail.items.lineTotal'), align: 'end' },
+  ]);
+
+  readonly orderColumns = translatedComputed<readonly DataTableColumn<InvoiceOrderLine>[]>(() => [
+    {
+      key: 'order_number',
+      header: this.i18n.instant('invoices.detail.orders.orderNumber'),
+      reference: (row) => ({ type: 'order' as const, id: row.id }),
+    },
+    { key: 'status', header: this.i18n.instant('invoices.detail.orders.status') },
+    { key: 'shipping_status', header: this.i18n.instant('invoices.detail.orders.shippingStatus') },
+    { key: 'subtotal', header: this.i18n.instant('invoices.detail.orders.subtotal'), align: 'end' },
+    { key: 'tax_total', header: this.i18n.instant('invoices.detail.orders.tax'), align: 'end' },
+    { key: 'shipping_total', header: this.i18n.instant('invoices.detail.orders.shipping'), align: 'end' },
+    { key: 'grand_total', header: this.i18n.instant('invoices.detail.orders.grandTotal'), align: 'end' },
+  ]);
 
   readonly billingSnapshot = computed<readonly InvoiceSnapshotEntry[]>(() =>
     this.snapshotEntries(this.record()?.billing_snapshot),

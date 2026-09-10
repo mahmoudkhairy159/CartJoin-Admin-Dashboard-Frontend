@@ -43,45 +43,19 @@
   @if (record(); as current) {
     <ng-template #itemsContent>
       @if (items().length > 0) {
-        <div class="tagus-mat-table refund-detail__table-wrap">
-          <table
-            class="refund-detail__table"
-            [attr.aria-label]="'refunds.detail.tabs.items' | translate"
-          >
-            <thead>
-              <tr>
-                <th scope="col">{{ 'refunds.detail.items.orderItem' | translate }}</th>
-                <th scope="col" class="refund-detail__cell--end">
-                  {{ 'refunds.detail.items.quantity' | translate }}
-                </th>
-                <th scope="col" class="refund-detail__cell--end">
-                  {{ 'refunds.detail.items.amount' | translate }}
-                </th>
-                <th scope="col" class="refund-detail__cell--end">
-                  {{ 'refunds.detail.items.tax' | translate }}
-                </th>
-              </tr>
-            </thead>
-            <tbody>
-              @for (item of items(); track item.order_item_id) {
-                <tr>
-                  <td>
-                    <bdi dir="ltr">#{{ item.order_item_id }}</bdi>
-                  </td>
-                  <td class="refund-detail__cell--end">
-                    <bdi dir="ltr">{{ item.quantity }}</bdi>
-                  </td>
-                  <td class="refund-detail__cell--end">
-                    <bdi dir="ltr" class="refund-detail__amount">{{ item.amount }}</bdi>
-                  </td>
-                  <td class="refund-detail__cell--end">
-                    <bdi dir="ltr">{{ item.tax_amount }}</bdi>
-                  </td>
-                </tr>
-              }
-            </tbody>
-          </table>
-        </div>
+        <app-data-table
+          [rows]="items()"
+          [columns]="itemColumns()"
+          [compact]="true"
+          [tableLabel]="'refunds.detail.tabs.items' | translate"
+        >
+          <ng-template appDataTableCell="order_item_id" let-row>
+            <bdi dir="ltr">#{{ row.order_item_id }}</bdi>
+          </ng-template>
+          <ng-template appDataTableCell="amount" let-row>
+            <bdi dir="ltr" class="refund-detail__amount">{{ row.amount }}</bdi>
+          </ng-template>
+        </app-data-table>
       } @else {
         <p class="refund-detail__empty">{{ 'refunds.detail.items.empty' | translate }}</p>
       }

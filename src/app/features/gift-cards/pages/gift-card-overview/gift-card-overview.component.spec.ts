@@ -11,6 +11,8 @@ import { TenantsApiService } from '@features/tenants/services/tenants-api.servic
 import { provideTranslateStub } from '../../../../../testing/translate.stub';
 import { GiftCardsApiService } from '../../services/gift-cards-api.service';
 import { GiftCardOverviewComponent } from './gift-card-overview.component';
+import { By } from '@angular/platform-browser';
+import { EntityLinkComponent } from '@shared/components/entity-link/entity-link.component';
 
 describe('GiftCardOverviewComponent', () => {
   let fixture: ComponentFixture<GiftCardOverviewComponent>;
@@ -42,12 +44,11 @@ describe('GiftCardOverviewComponent', () => {
     expect((fixture.nativeElement as HTMLElement).querySelectorAll('tbody tr').length).toBe(3);
   });
 
-  it('renders no paginator, data-table, filter-bar or export control', () => {
+  it('renders no paginator, filter-bar or export control', () => {
     configure(of(rows()));
     const host = fixture.nativeElement as HTMLElement;
 
     expect(host.querySelector('mat-paginator')).toBeNull();
-    expect(host.querySelector('app-data-table')).toBeNull();
     expect(host.querySelector('app-filter-bar')).toBeNull();
     expect(host.querySelector('app-export-button')).toBeNull();
   });
@@ -89,11 +90,9 @@ describe('GiftCardOverviewComponent', () => {
 
   it('links the owning tenant and the currency of each row', () => {
     configure(of(rows()));
-    const host = fixture.nativeElement as HTMLElement;
-
-    const types = Array.from(host.querySelectorAll('app-entity-link')).map((element) =>
-      element.getAttribute('type'),
-    );
+    const types = fixture.debugElement
+      .queryAll(By.directive(EntityLinkComponent))
+      .map((link) => (link.componentInstance as EntityLinkComponent).type());
     expect(new Set(types)).toEqual(new Set(['tenant', 'currency']));
   });
 

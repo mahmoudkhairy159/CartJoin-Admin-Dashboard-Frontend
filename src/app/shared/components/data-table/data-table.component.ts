@@ -153,14 +153,14 @@ export class DataTableActionsDirective {}
           }
 
           <tr mat-header-row *matHeaderRowDef="columnKeys()"></tr>
-          <tr mat-row *matRowDef="let row; columns: columnKeys()"></tr>
+          <tr mat-row *matRowDef="let row; columns: columnKeys()" [class]="rowClassFor(row)"></tr>
         </table>
 
         <!-- Below Tagus's mobile breakpoint the rows collapse into stacked
              cards (global .tagus-table-cards styles in styles/_tables.scss). -->
         <div class="tagus-table-cards">
           @for (row of items(); track trackRow($index, row)) {
-            <article class="tagus-table-card">
+            <article class="tagus-table-card" [class]="'tagus-table-card ' + rowClassFor(row)">
               @for (column of columns(); track column.key) {
                 <div>
                   <span class="tagus-table-card-label">{{ column.header }}</span>
@@ -265,6 +265,11 @@ export class DataTableComponent<T extends object> {
   readonly compact = input(false);
   /** Accessible name for the table; screen readers announce it on focus. */
   readonly tableLabel = input<string>('');
+  /**
+   * Optional per-row class (e.g. a divergent/negative highlight), applied to
+   * the table row and its stacked mobile card alike.
+   */
+  readonly rowClass = input<((row: T) => string | null | undefined) | null>(null);
   /** Column keys rendered with a `mat-sort-header` (server-side sorting). */
   readonly sortableColumns = input<readonly string[]>([]);
   /** Current sort state, restored from the URL query by the host list page. */
@@ -323,6 +328,10 @@ export class DataTableComponent<T extends object> {
 
   cellContext(row: T): DataTableCellContext<T> {
     return { $implicit: row, row };
+  }
+
+  rowClassFor(row: T): string {
+    return this.rowClass()?.(row) ?? '';
   }
 
   trackRow(index: number, row: T): unknown {

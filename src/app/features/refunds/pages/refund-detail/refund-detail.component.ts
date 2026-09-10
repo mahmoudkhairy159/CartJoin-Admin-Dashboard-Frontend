@@ -48,6 +48,8 @@ import { numericRouteId } from '@shared/utils/route-params';
 import { TenantLookup } from '@shared/utils/tenant-lookup';
 import { REFUND_PERMISSIONS } from '../../refunds.permissions';
 import { RefundsApiService } from '../../services/refunds-api.service';
+import { DataTableCellDirective } from '@shared/components/data-table/data-table-cell.directive';
+import { DataTableColumn, DataTableComponent } from '@shared/components/data-table/data-table.component';
 
 /**
  * Read-only refund detail. `GET /refunds/{refund}` eager-loads `items` and
@@ -75,6 +77,8 @@ import { RefundsApiService } from '../../services/refunds-api.service';
     EntityLinkComponent,
     LocalDateTimePipe,
     StatusChipComponent,
+    DataTableCellDirective,
+    DataTableComponent,
   ],
   templateUrl: './refund-detail.component.html',
   styleUrl: './refund-detail.component.scss',
@@ -102,6 +106,13 @@ export class RefundDetailComponent {
   readonly statusVariant = refundStatusVariant;
 
   readonly items = computed<readonly RefundItemLine[]>(() => this.record()?.items ?? []);
+
+  readonly itemColumns = translatedComputed<readonly DataTableColumn<RefundItemLine>[]>(() => [
+    { key: 'order_item_id', header: this.i18n.instant('refunds.detail.items.orderItem') },
+    { key: 'quantity', header: this.i18n.instant('refunds.detail.items.quantity'), align: 'end' },
+    { key: 'amount', header: this.i18n.instant('refunds.detail.items.amount'), align: 'end' },
+    { key: 'tax_amount', header: this.i18n.instant('refunds.detail.items.tax'), align: 'end' },
+  ]);
   /**
    * Newest first. The backend applies no ordering to the eager-load, so the
    * order is imposed here (mirrors OrderDetail's history handling).

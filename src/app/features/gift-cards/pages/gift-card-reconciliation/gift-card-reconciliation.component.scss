@@ -55,45 +55,6 @@
   margin: 0 0 8px;
 }
 
-.gift-cards__table-wrap {
-  overflow-x: auto;
-}
-
-.gift-cards__table {
-  width: 100%;
-  border-collapse: collapse;
-
-  th,
-  td {
-    padding-block: 8px;
-    padding-inline: 12px;
-    text-align: start;
-    white-space: nowrap;
-    vertical-align: top;
-  }
-
-  thead th {
-    font-size: 12px;
-    text-transform: uppercase;
-    letter-spacing: 0.04em;
-    color: var(--paragraphColor);
-  }
-
-  tbody tr {
-    border-block-start: 1px solid var(--appBorderColor);
-    // Row highlight only; rows are data, so they never move or scale.
-    transition: background-color 150ms ease;
-  }
-
-  tbody tr:hover {
-    background: var(--appPrimarySoftColor);
-  }
-}
-
-.gift-cards__cell--end {
-  text-align: end;
-}
-
 .gift-cards__cell--money {
   font-variant-numeric: tabular-nums;
 }
@@ -142,18 +103,6 @@
     min-inline-size: 0;
   }
 
-  .gift-cards__table {
-    th,
-    td {
-      padding-inline: 8px;
-    }
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .gift-cards__table tbody tr {
-    transition: none;
-  }
 }
 
 :host-context(body.dark-theme) {

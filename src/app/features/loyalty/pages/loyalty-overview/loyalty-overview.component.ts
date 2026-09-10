@@ -15,13 +15,15 @@ import { ApiError } from '@core/models/api-error.model';
 import { LoyaltyTenantLiability } from '@domain/models/loyalty.model';
 import { EmptyStateComponent } from '@shared/components/empty-state/empty-state.component';
 import { EntityCardComponent } from '@shared/components/entity-card/entity-card.component';
-import { EntityLinkComponent } from '@shared/components/entity-link/entity-link.component';
 import { ErrorStateComponent } from '@shared/components/error-state/error-state.component';
 import { LoadingBlockComponent } from '@shared/components/loading-block/loading-block.component';
 import { StatCardComponent } from '@shared/components/stat-card/stat-card.component';
 import { TenantLookup } from '@shared/utils/tenant-lookup';
 import { formatPoints, formatSignedPoints } from '../../loyalty-display.util';
 import { LoyaltyApiService } from '../../services/loyalty-api.service';
+import { DataTableCellDirective } from '@shared/components/data-table/data-table-cell.directive';
+import { DataTableColumn, DataTableComponent } from '@shared/components/data-table/data-table.component';
+import { translatedComputed } from '@core/i18n/translated-computed';
 
 /**
  * `GET /loyalty/overview` — the cross-tenant loyalty **points**-liability
@@ -55,10 +57,11 @@ import { LoyaltyApiService } from '../../services/loyalty-api.service';
     TranslatePipe,
     EmptyStateComponent,
     EntityCardComponent,
-    EntityLinkComponent,
     ErrorStateComponent,
     LoadingBlockComponent,
     StatCardComponent,
+    DataTableCellDirective,
+    DataTableComponent,
   ],
   templateUrl: './loyalty-overview.component.html',
   styleUrl: './loyalty-overview.component.scss',
@@ -74,6 +77,21 @@ export class LoyaltyOverviewComponent {
   readonly status = signal<'loading' | 'ready' | 'error'>('loading');
   readonly errorMessage = signal('errors.generic');
   readonly rows = signal<readonly LoyaltyTenantLiability[]>([]);
+
+  readonly negativeRowClass = (row: LoyaltyTenantLiability): string | null =>
+    row.negative_points < 0 ? 'loyalty-overview__row--negative' : null;
+
+  readonly columns = translatedComputed<readonly DataTableColumn<LoyaltyTenantLiability>[]>(() => [
+    {
+      key: 'tenant_id',
+      header: this.i18n.instant('loyalty.overview.columns.tenant'),
+      reference: (row) => ({ type: 'tenant' as const, id: row.tenant_id }),
+    },
+    { key: 'outstanding_points', header: this.i18n.instant('loyalty.overview.columns.outstanding'), align: 'end' },
+    { key: 'reserved_points', header: this.i18n.instant('loyalty.overview.columns.reserved'), align: 'end' },
+    { key: 'available_points', header: this.i18n.instant('loyalty.overview.columns.available'), align: 'end' },
+    { key: 'negative_points', header: this.i18n.instant('loyalty.overview.columns.negative'), align: 'end' },
+  ]);
 
   /** Platform roll-up. Integer sums — safe, and never routed through money code. */
   readonly totals = computed(() => {

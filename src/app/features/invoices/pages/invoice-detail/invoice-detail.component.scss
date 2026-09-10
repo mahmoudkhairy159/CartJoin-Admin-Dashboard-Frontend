@@ -58,37 +58,6 @@
   }
 }
 
-.invoice-detail__table-wrap {
-  overflow-x: auto;
-}
-
-.invoice-detail__table {
-  width: 100%;
-  border-collapse: collapse;
-
-  th,
-  td {
-    padding: 8px 12px;
-    text-align: start;
-    white-space: nowrap;
-  }
-
-  thead th {
-    font-size: 12px;
-    text-transform: uppercase;
-    letter-spacing: 0.04em;
-    color: var(--paragraphColor);
-  }
-
-  tbody tr {
-    border-top: 1px solid rgba(0, 0, 0, 0.06);
-  }
-}
-
-.invoice-detail__cell--end {
-  text-align: end;
-}
-
 .invoice-detail__empty {
   color: var(--paragraphColor);
   padding: 16px 0;
@@ -158,12 +127,6 @@
     grid-template-columns: 1fr;
   }
 
-  .invoice-detail__table {
-    th,
-    td {
-      padding: 8px;
-    }
-  }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -175,9 +138,6 @@
 }
 
 :host-context(body.dark-theme) {
-  .invoice-detail__table tbody tr {
-    border-top-color: var(--appBorderColor);
-  }
 
   .invoice-detail__snapshot {
     border-color: var(--appBorderColor);

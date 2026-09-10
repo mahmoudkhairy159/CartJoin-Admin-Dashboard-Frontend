@@ -13,7 +13,6 @@ import { ActionButtonComponent } from '@shared/components/action-button/action-b
 import { DateFieldComponent } from '@shared/components/date-field/date-field.component';
 import { EmptyStateComponent } from '@shared/components/empty-state/empty-state.component';
 import { EntityCardComponent } from '@shared/components/entity-card/entity-card.component';
-import { EntityLinkComponent } from '@shared/components/entity-link/entity-link.component';
 import { ErrorStateComponent } from '@shared/components/error-state/error-state.component';
 import { LoadingBlockComponent } from '@shared/components/loading-block/loading-block.component';
 import { NotFoundStateComponent } from '@shared/components/not-found-state/not-found-state.component';
@@ -36,6 +35,8 @@ import {
 } from '../../reports.types';
 import { ReportExportAdapter, ReportExportState } from '../../services/report-export.adapter';
 import { ReportsApiService } from '../../services/reports-api.service';
+import { DataTableCellDirective } from '@shared/components/data-table/data-table-cell.directive';
+import { DataTableColumn, DataTableComponent } from '@shared/components/data-table/data-table.component';
 
 /**
  * `unknownType` is not an error state: the route param failed the union check,
@@ -76,12 +77,13 @@ type ViewStatus = 'loading' | 'ready' | 'unavailable' | 'error' | 'unknownType' 
     DateFieldComponent,
     EmptyStateComponent,
     EntityCardComponent,
-    EntityLinkComponent,
     ErrorStateComponent,
     HasPermissionDirective,
     LoadingBlockComponent,
     NotFoundStateComponent,
     StatCardComponent,
+    DataTableCellDirective,
+    DataTableComponent,
   ],
   templateUrl: './report-view.component.html',
   styleUrl: './report-view.component.scss',
@@ -124,6 +126,17 @@ export class ReportViewComponent {
   readonly metrics = computed<readonly ReportMetric[]>(() => this.sections()?.metrics ?? []);
   readonly breakdowns = computed<readonly ReportBreakdown[]>(() => this.sections()?.breakdowns ?? []);
   readonly topProducts = computed<readonly TopProductRow[]>(() => this.sections()?.topProducts ?? []);
+
+  readonly topProductColumns = translatedComputed<readonly DataTableColumn<TopProductRow>[]>(() => [
+    {
+      key: 'name',
+      header: this.i18n.instant('reports.topProducts.columns.product'),
+      reference: (row) => ({ type: 'product' as const, id: row.product_id === null ? null : +row.product_id }),
+    },
+    { key: 'quantity', header: this.i18n.instant('reports.topProducts.columns.quantity'), align: 'end' },
+    { key: 'revenue', header: this.i18n.instant('reports.topProducts.columns.revenue'), align: 'end' },
+    { key: 'refunded', header: this.i18n.instant('reports.topProducts.columns.refunded'), align: 'end' },
+  ]);
   readonly isEmptyAggregate = computed(
     () =>
       this.metrics().length === 0 &&

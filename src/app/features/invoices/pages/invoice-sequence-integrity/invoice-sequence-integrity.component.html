@@ -45,57 +45,30 @@
     </p>
 
     <!-- A bare array, not a paginated envelope: no pager, no page-size select. -->
-    <div class="tagus-mat-table invoice-sequences__table-wrap">
-      <table
-        class="invoice-sequences__table"
-        [attr.aria-label]="'invoices.sequences.heading' | translate"
-      >
-        <thead>
-          <tr>
-            <th scope="col">{{ 'invoices.sequences.columns.tenant' | translate }}</th>
-            <th scope="col">{{ 'invoices.sequences.columns.series' | translate }}</th>
-            <th scope="col">{{ 'invoices.sequences.columns.period' | translate }}</th>
-            <th scope="col" class="invoice-sequences__cell--end">
-              {{ 'invoices.sequences.columns.lastNumber' | translate }}
-            </th>
-            <th scope="col" class="invoice-sequences__cell--end">
-              {{ 'invoices.sequences.columns.expectedCount' | translate }}
-            </th>
-            <th scope="col">{{ 'invoices.sequences.columns.state' | translate }}</th>
-          </tr>
-        </thead>
-        <tbody>
-          @for (row of rows(); track row.tenant_id + '|' + row.series + '|' + row.period) {
-            <tr [class.invoice-sequences__row--gap]="row.gap">
-              <td>
-                <app-entity-link type="tenant" [id]="row.tenant_id">
-                  <bdi dir="auto">{{ tenantName(row) }}</bdi>
-                </app-entity-link>
-              </td>
-              <td>
-                <bdi dir="auto">{{ seriesLabel(row) }}</bdi>
-              </td>
-              <td>
-                <bdi dir="ltr">{{ row.period }}</bdi>
-              </td>
-              <td class="invoice-sequences__cell--end">
-                <bdi dir="ltr">{{ row.last_number }}</bdi>
-              </td>
-              <td class="invoice-sequences__cell--end">
-                <bdi dir="ltr">{{ row.expected_count }}</bdi>
-              </td>
-              <td>
-                <app-status-chip
-                  [value]="stateValue(row)"
-                  [labelMap]="stateLabels()"
-                  [variant]="row.gap ? 'danger' : 'success'"
-                />
-              </td>
-            </tr>
-          }
-        </tbody>
-      </table>
-    </div>
+    <app-data-table
+      [rows]="rows()"
+      [columns]="columns()"
+      [compact]="true"
+      [rowClass]="gapRowClass"
+      [tableLabel]="'invoices.sequences.heading' | translate"
+    >
+      <ng-template appDataTableCell="tenant_id" let-row>
+        <bdi dir="auto">{{ tenantName(row) }}</bdi>
+      </ng-template>
+      <ng-template appDataTableCell="series" let-row>
+        <bdi dir="auto">{{ seriesLabel(row) }}</bdi>
+      </ng-template>
+      <ng-template appDataTableCell="period" let-row>
+        <bdi dir="ltr">{{ row.period }}</bdi>
+      </ng-template>
+      <ng-template appDataTableCell="state" let-row>
+        <app-status-chip
+          [value]="stateValue(row)"
+          [labelMap]="stateLabels()"
+          [variant]="row.gap ? 'danger' : 'success'"
+        />
+      </ng-template>
+    </app-data-table>
   } @else if (!isAllTenants()) {
     <app-empty-state
       icon="ri-filter-off-line"

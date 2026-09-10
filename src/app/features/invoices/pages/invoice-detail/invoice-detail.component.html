@@ -46,80 +46,28 @@
   @if (record(); as current) {
     <ng-template #itemsContent>
       @if (items().length > 0) {
-        <div class="tagus-mat-table invoice-detail__table-wrap">
-          <table
-            class="invoice-detail__table"
-            [attr.aria-label]="'invoices.detail.tabs.items' | translate"
-          >
-            <thead>
-              <tr>
-                <th scope="col">{{ 'invoices.detail.items.sku' | translate }}</th>
-                <th scope="col">{{ 'invoices.detail.items.name' | translate }}</th>
-                <th scope="col">{{ 'invoices.detail.items.vendor' | translate }}</th>
-                <th scope="col" class="invoice-detail__cell--end">
-                  {{ 'invoices.detail.items.quantity' | translate }}
-                </th>
-                <th scope="col" class="invoice-detail__cell--end">
-                  {{ 'invoices.detail.items.unitPrice' | translate }}
-                </th>
-                <th scope="col" class="invoice-detail__cell--end">
-                  {{ 'invoices.detail.items.discount' | translate }}
-                </th>
-                <th scope="col" class="invoice-detail__cell--end">
-                  {{ 'invoices.detail.items.tax' | translate }}
-                </th>
-                <th scope="col" class="invoice-detail__cell--end">
-                  {{ 'invoices.detail.items.lineTotal' | translate }}
-                </th>
-              </tr>
-            </thead>
-            <tbody>
-              @for (item of items(); track item.id) {
-                <tr>
-                  <!-- product_id is a snapshot reference that may point at a
-                       deleted row; the SKU text is preserved either way. -->
-                  <td>
-                    @if (item.product_id) {
-                      <app-entity-link type="product" [id]="item.product_id">
-                        <bdi dir="ltr">{{ item.sku ?? emptyValue() }}</bdi>
-                      </app-entity-link>
-                    } @else {
-                      <bdi dir="ltr">{{ item.sku ?? emptyValue() }}</bdi>
-                    }
-                  </td>
-                  <td>
-                    <bdi dir="auto">{{ item.name ?? emptyValue() }}</bdi>
-                  </td>
-                  <td>
-                    @if (item.vendor_id) {
-                      <app-entity-link type="vendor" [id]="item.vendor_id">
-                        <bdi dir="ltr">#{{ item.vendor_id }}</bdi>
-                      </app-entity-link>
-                    } @else {
-                      <bdi dir="ltr">{{ emptyValue() }}</bdi>
-                    }
-                  </td>
-                  <td class="invoice-detail__cell--end">
-                    <bdi dir="ltr">{{ item.quantity }}</bdi>
-                  </td>
-                  <!-- DECIMAL strings, rendered verbatim — never parsed. -->
-                  <td class="invoice-detail__cell--end">
-                    <bdi dir="ltr">{{ item.unit_price }}</bdi>
-                  </td>
-                  <td class="invoice-detail__cell--end">
-                    <bdi dir="ltr">{{ item.discount_amount }}</bdi>
-                  </td>
-                  <td class="invoice-detail__cell--end">
-                    <bdi dir="ltr">{{ item.tax_amount }}</bdi>
-                  </td>
-                  <td class="invoice-detail__cell--end">
-                    <bdi dir="ltr" class="invoice-detail__amount">{{ item.line_total }}</bdi>
-                  </td>
-                </tr>
-              }
-            </tbody>
-          </table>
-        </div>
+        <app-data-table
+          [rows]="items()"
+          [columns]="itemColumns()"
+          [compact]="true"
+          [tableLabel]="'invoices.detail.tabs.items' | translate"
+        >
+          <!-- product_id is a snapshot reference that may point at a deleted row;
+               the SKU text is preserved either way. -->
+          <ng-template appDataTableCell="sku" let-row>
+            <bdi dir="ltr">{{ row.sku ?? emptyValue() }}</bdi>
+          </ng-template>
+          <ng-template appDataTableCell="name" let-row>
+            <bdi dir="auto">{{ row.name ?? emptyValue() }}</bdi>
+          </ng-template>
+          <ng-template appDataTableCell="vendor_id" let-row>
+            <bdi dir="ltr">{{ row.vendor_id ? '#' + row.vendor_id : emptyValue() }}</bdi>
+          </ng-template>
+          <!-- DECIMAL strings, rendered verbatim — never parsed. -->
+          <ng-template appDataTableCell="line_total" let-row>
+            <bdi dir="ltr" class="invoice-detail__amount">{{ row.line_total }}</bdi>
+          </ng-template>
+        </app-data-table>
       } @else {
         <p class="invoice-detail__empty">{{ 'invoices.detail.items.empty' | translate }}</p>
       }
@@ -135,69 +83,33 @@
     <ng-template #ordersContent>
       <p class="invoice-detail__hint">{{ 'invoices.detail.orders.hint' | translate }}</p>
       @if (orders().length > 0) {
-        <div class="tagus-mat-table invoice-detail__table-wrap">
-          <table
-            class="invoice-detail__table"
-            [attr.aria-label]="'invoices.detail.orders.title' | translate"
-          >
-            <thead>
-              <tr>
-                <th scope="col">{{ 'invoices.detail.orders.orderNumber' | translate }}</th>
-                <th scope="col">{{ 'invoices.detail.orders.status' | translate }}</th>
-                <th scope="col">{{ 'invoices.detail.orders.shippingStatus' | translate }}</th>
-                <th scope="col" class="invoice-detail__cell--end">
-                  {{ 'invoices.detail.orders.subtotal' | translate }}
-                </th>
-                <th scope="col" class="invoice-detail__cell--end">
-                  {{ 'invoices.detail.orders.tax' | translate }}
-                </th>
-                <th scope="col" class="invoice-detail__cell--end">
-                  {{ 'invoices.detail.orders.shipping' | translate }}
-                </th>
-                <th scope="col" class="invoice-detail__cell--end">
-                  {{ 'invoices.detail.orders.grandTotal' | translate }}
-                </th>
-              </tr>
-            </thead>
-            <tbody>
-              @for (order of orders(); track order.id) {
-                <tr>
-                  <td>
-                    <app-entity-link type="order" [id]="order.id">
-                      <bdi dir="ltr">{{ order.order_number ?? '#' + order.id }}</bdi>
-                    </app-entity-link>
-                  </td>
-                  <td>
-                    @if (order.status !== null && order.status !== undefined) {
-                      <app-status-chip
-                        [value]="order.status"
-                        [labelMap]="orderStatusLabels()"
-                        [variant]="orderStatusVariant(order.status)"
-                      />
-                    } @else {
-                      <bdi dir="ltr">{{ emptyValue() }}</bdi>
-                    }
-                  </td>
-                  <td>
-                    <bdi dir="auto">{{ orderShippingStatusLabel(order) }}</bdi>
-                  </td>
-                  <td class="invoice-detail__cell--end">
-                    <bdi dir="ltr">{{ order.subtotal }}</bdi>
-                  </td>
-                  <td class="invoice-detail__cell--end">
-                    <bdi dir="ltr">{{ order.tax_total }}</bdi>
-                  </td>
-                  <td class="invoice-detail__cell--end">
-                    <bdi dir="ltr">{{ order.shipping_total }}</bdi>
-                  </td>
-                  <td class="invoice-detail__cell--end">
-                    <bdi dir="ltr" class="invoice-detail__amount">{{ order.grand_total }}</bdi>
-                  </td>
-                </tr>
-              }
-            </tbody>
-          </table>
-        </div>
+        <app-data-table
+          [rows]="orders()"
+          [columns]="orderColumns()"
+          [compact]="true"
+          [tableLabel]="'invoices.detail.orders.title' | translate"
+        >
+          <ng-template appDataTableCell="order_number" let-row>
+            <bdi dir="ltr">{{ row.order_number ?? '#' + row.id }}</bdi>
+          </ng-template>
+          <ng-template appDataTableCell="status" let-row>
+            @if (row.status !== null && row.status !== undefined) {
+              <app-status-chip
+                [value]="row.status"
+                [labelMap]="orderStatusLabels()"
+                [variant]="orderStatusVariant(row.status)"
+              />
+            } @else {
+              <bdi dir="ltr">{{ emptyValue() }}</bdi>
+            }
+          </ng-template>
+          <ng-template appDataTableCell="shipping_status" let-row>
+            <bdi dir="auto">{{ orderShippingStatusLabel(row) }}</bdi>
+          </ng-template>
+          <ng-template appDataTableCell="grand_total" let-row>
+            <bdi dir="ltr" class="invoice-detail__amount">{{ row.grand_total }}</bdi>
+          </ng-template>
+        </app-data-table>
       } @else {
         <p class="invoice-detail__empty">{{ 'invoices.detail.orders.empty' | translate }}</p>
       }

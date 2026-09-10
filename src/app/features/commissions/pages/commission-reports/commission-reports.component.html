@@ -114,47 +114,16 @@
       >
         @if (byVendor().length > 0) {
           <!-- A plain array, not a paginated envelope: no pager, no page-size select. -->
-          <div class="tagus-mat-table commission-reports__table-wrap">
-            <table
-              class="commission-reports__table"
-              [attr.aria-label]="'commissions.reports.byVendor.title' | translate"
-            >
-              <thead>
-                <tr>
-                  <th scope="col">{{ 'commissions.columns.vendor' | translate }}</th>
-                  <th scope="col" class="commission-reports__cell--end">
-                    {{ 'commissions.reports.columns.commissionCount' | translate }}
-                  </th>
-                  <th scope="col" class="commission-reports__cell--end">
-                    {{ 'commissions.reports.columns.grossCommission' | translate }}
-                  </th>
-                  <th scope="col" class="commission-reports__cell--end">
-                    {{ 'commissions.reports.columns.grossBase' | translate }}
-                  </th>
-                </tr>
-              </thead>
-              <tbody>
-                @for (row of byVendor(); track row.vendor_id) {
-                  <tr>
-                    <td>
-                      <app-entity-link type="vendor" [id]="row.vendor_id">
-                        <bdi dir="ltr">#{{ row.vendor_id }}</bdi>
-                      </app-entity-link>
-                    </td>
-                    <td class="commission-reports__cell--end">
-                      <bdi dir="ltr">{{ row.commission_count }}</bdi>
-                    </td>
-                    <td class="commission-reports__cell--end">
-                      <bdi dir="ltr">{{ row.gross_commission }}</bdi>
-                    </td>
-                    <td class="commission-reports__cell--end">
-                      <bdi dir="ltr">{{ row.gross_base }}</bdi>
-                    </td>
-                  </tr>
-                }
-              </tbody>
-            </table>
-          </div>
+          <app-data-table
+            [rows]="byVendor()"
+            [columns]="vendorColumns()"
+            [compact]="true"
+            [tableLabel]="'commissions.reports.byVendor.title' | translate"
+          >
+            <ng-template appDataTableCell="vendor_id" let-row>
+              <bdi dir="ltr">#{{ row.vendor_id }}</bdi>
+            </ng-template>
+          </app-data-table>
         } @else {
           <!-- Partially-empty is normal: a period with no captures. -->
           <app-empty-state
@@ -170,51 +139,22 @@
         [count]="byCategory().length"
       >
         @if (byCategory().length > 0) {
-          <div class="tagus-mat-table commission-reports__table-wrap">
-            <table
-              class="commission-reports__table"
-              [attr.aria-label]="'commissions.reports.byCategory.title' | translate"
-            >
-              <thead>
-                <tr>
-                  <th scope="col">{{ 'commissions.reports.columns.category' | translate }}</th>
-                  <th scope="col" class="commission-reports__cell--end">
-                    {{ 'commissions.reports.columns.commissionCount' | translate }}
-                  </th>
-                  <th scope="col" class="commission-reports__cell--end">
-                    {{ 'commissions.reports.columns.grossCommission' | translate }}
-                  </th>
-                </tr>
-              </thead>
-              <tbody>
-                <!--
-                  `category_id` is nullable — the query LEFT JOINs products, so
-                  the null bucket is a real row and must not collapse with others.
-                -->
-                @for (row of byCategory(); track row.category_id ?? 'uncategorised') {
-                  <tr>
-                    <td>
-                      @if (row.category_id !== null) {
-                        <app-entity-link type="category" [id]="row.category_id">
-                          <bdi dir="ltr">{{ categoryLabel(row) }}</bdi>
-                        </app-entity-link>
-                      } @else {
-                        <bdi dir="auto" class="commission-reports__uncategorised">
-                          {{ categoryLabel(row) }}
-                        </bdi>
-                      }
-                    </td>
-                    <td class="commission-reports__cell--end">
-                      <bdi dir="ltr">{{ row.commission_count }}</bdi>
-                    </td>
-                    <td class="commission-reports__cell--end">
-                      <bdi dir="ltr">{{ row.gross_commission }}</bdi>
-                    </td>
-                  </tr>
-                }
-              </tbody>
-            </table>
-          </div>
+          <!--
+            `category_id` is nullable — the query LEFT JOINs products, so the null
+            bucket is a real row and must not collapse with others.
+          -->
+          <app-data-table
+            [rows]="byCategory()"
+            [columns]="categoryColumns()"
+            [compact]="true"
+            [tableLabel]="'commissions.reports.byCategory.title' | translate"
+          >
+            <ng-template appDataTableCell="category_id" let-row>
+              <bdi [attr.dir]="row.category_id !== null ? 'ltr' : 'auto'" [class.commission-reports__uncategorised]="row.category_id === null">
+                {{ categoryLabel(row) }}
+              </bdi>
+            </ng-template>
+          </app-data-table>
         } @else {
           <app-empty-state
             icon="ri-price-tag-3-line"

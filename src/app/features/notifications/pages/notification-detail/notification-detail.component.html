@@ -295,31 +295,22 @@
       <ng-template appDetailTabContent="translations">
         <div class="app-detail-tabs__panel">
           @if (translations().length > 0) {
-            <div class="tagus-mat-table notification-detail__table-wrap">
-              <table
-                class="notification-detail__table"
-                [attr.aria-label]="'notifications.detail.tabs.translations' | translate"
-              >
-                <thead>
-                  <tr>
-                    <th scope="col">{{ 'notifications.detail.translations.locale' | translate }}</th>
-                    <th scope="col">{{ 'notifications.columns.title' | translate }}</th>
-                    <th scope="col">{{ 'notifications.columns.message' | translate }}</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  @for (translation of translations(); track translation.locale) {
-                    <tr>
-                      <td>
-                        <bdi dir="ltr">{{ translation.locale }}</bdi>
-                      </td>
-                      <td dir="auto">{{ translation.title || emptyValue() }}</td>
-                      <td dir="auto">{{ translation.message || emptyValue() }}</td>
-                    </tr>
-                  }
-                </tbody>
-              </table>
-            </div>
+            <app-data-table
+              [rows]="translations()"
+              [columns]="translationColumns()"
+              [compact]="true"
+              [tableLabel]="'notifications.detail.tabs.translations' | translate"
+            >
+              <ng-template appDataTableCell="locale" let-row>
+                <bdi dir="ltr">{{ row.locale }}</bdi>
+              </ng-template>
+              <ng-template appDataTableCell="title" let-row>
+                <span dir="auto">{{ row.title || emptyValue() }}</span>
+              </ng-template>
+              <ng-template appDataTableCell="message" let-row>
+                <span dir="auto" class="notification-detail__message-cell">{{ row.message || emptyValue() }}</span>
+              </ng-template>
+            </app-data-table>
           } @else {
             <p class="notification-detail__empty">
               {{ 'notifications.detail.translations.empty' | translate }}
@@ -338,57 +329,34 @@
                 per-notification recipients endpoint, so simulating pagination
                 over a partial page would be a lie.
               -->
-              <div class="tagus-mat-table notification-detail__table-wrap">
-                <table
-                  class="notification-detail__table"
-                  [attr.aria-label]="'notifications.detail.tabs.recipients' | translate"
-                >
-                  <thead>
-                    <tr>
-                      <th scope="col">{{ 'notifications.detail.recipient' | translate }}</th>
-                      <th scope="col">{{ 'notifications.columns.audience' | translate }}</th>
-                      <th scope="col">{{ 'notifications.columns.status' | translate }}</th>
-                      <th scope="col">{{ 'notifications.columns.readState' | translate }}</th>
-                      <th scope="col">{{ 'notifications.columns.sentAt' | translate }}</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    @for (row of recipients(); track row.id) {
-                      <tr>
-                        <td>
-                          @if (recipientEntityType(row); as recipientType) {
-                            <app-entity-link [type]="recipientType" [id]="row.id">
-                              <bdi dir="auto">{{ recipientName(row) }}</bdi>
-                            </app-entity-link>
-                          } @else {
-                            <bdi dir="auto">{{ recipientName(row) }}</bdi>
-                          }
-                        </td>
-                        <td>
-                          <bdi dir="auto">{{ userTypeLabel(row.user_type) }}</bdi>
-                        </td>
-                        <td>
-                          <bdi dir="auto">{{ recipientStatusLabel(row) }}</bdi>
-                        </td>
-                        <td>
-                          <bdi dir="ltr">
-                            {{
-                              row.read_at
-                                ? (row.read_at | localDateTime)
-                                : ('notifications.readState.unread' | translate)
-                            }}
-                          </bdi>
-                        </td>
-                        <td>
-                          <bdi dir="ltr">
-                            {{ row.sent_at ? (row.sent_at | localDateTime) : emptyValue() }}
-                          </bdi>
-                        </td>
-                      </tr>
-                    }
-                  </tbody>
-                </table>
-              </div>
+              <app-data-table
+                [rows]="recipients()"
+                [columns]="recipientColumns()"
+                [compact]="true"
+                [tableLabel]="'notifications.detail.tabs.recipients' | translate"
+              >
+                <ng-template appDataTableCell="name" let-row>
+                  @if (recipientEntityType(row); as recipientType) {
+                    <app-entity-link [type]="recipientType" [id]="row.id">
+                      <bdi dir="auto">{{ recipientName(row) }}</bdi>
+                    </app-entity-link>
+                  } @else {
+                    <bdi dir="auto">{{ recipientName(row) }}</bdi>
+                  }
+                </ng-template>
+                <ng-template appDataTableCell="user_type" let-row>
+                  <bdi dir="auto">{{ userTypeLabel(row.user_type) }}</bdi>
+                </ng-template>
+                <ng-template appDataTableCell="status" let-row>
+                  <bdi dir="auto">{{ recipientStatusLabel(row) }}</bdi>
+                </ng-template>
+                <ng-template appDataTableCell="read_at" let-row>
+                  <bdi dir="ltr">{{ row.read_at ? (row.read_at | localDateTime) : ('notifications.readState.unread' | translate) }}</bdi>
+                </ng-template>
+                <ng-template appDataTableCell="sent_at" let-row>
+                  <bdi dir="ltr">{{ row.sent_at ? (row.sent_at | localDateTime) : emptyValue() }}</bdi>
+                </ng-template>
+              </app-data-table>
             } @else {
               <p class="notification-detail__empty">
                 {{ 'notifications.detail.recipients.empty' | translate }}

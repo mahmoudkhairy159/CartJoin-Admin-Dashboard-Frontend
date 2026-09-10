@@ -12,7 +12,6 @@ import { InvoiceSequenceIntegrityRow } from '@domain/models/invoice.model';
 import { TenantsApiService } from '@features/tenants/services/tenants-api.service';
 import { EmptyStateComponent } from '@shared/components/empty-state/empty-state.component';
 import { EntityCardComponent } from '@shared/components/entity-card/entity-card.component';
-import { EntityLinkComponent } from '@shared/components/entity-link/entity-link.component';
 import {
   EntitySelectComponent,
   EntitySelectSource,
@@ -25,6 +24,8 @@ import { TenantLookup } from '@shared/utils/tenant-lookup';
 import { invoiceSeriesLabels } from '../../invoice-display.util';
 import { INVOICE_PERMISSIONS } from '../../invoices.permissions';
 import { InvoicesApiService } from '../../services/invoices-api.service';
+import { DataTableCellDirective } from '@shared/components/data-table/data-table-cell.directive';
+import { DataTableColumn, DataTableComponent } from '@shared/components/data-table/data-table.component';
 
 /** Chip keys for the `gap` boolean — deliberately not an enum: the wire value is a bool. */
 const STATE_OK = 'ok';
@@ -56,11 +57,12 @@ const STATE_GAP = 'gap';
     TranslatePipe,
     EmptyStateComponent,
     EntityCardComponent,
-    EntityLinkComponent,
     EntitySelectComponent,
     ErrorStateComponent,
     LoadingBlockComponent,
     StatusChipComponent,
+    DataTableCellDirective,
+    DataTableComponent,
   ],
   templateUrl: './invoice-sequence-integrity.component.html',
   styleUrl: './invoice-sequence-integrity.component.scss',
@@ -80,6 +82,22 @@ export class InvoiceSequenceIntegrityComponent {
   readonly status = signal<'loading' | 'ready' | 'error'>('loading');
   readonly errorMessage = signal('errors.generic');
   readonly rows = signal<readonly InvoiceSequenceIntegrityRow[]>([]);
+
+  readonly gapRowClass = (row: InvoiceSequenceIntegrityRow): string | null =>
+    row.gap ? 'invoice-sequences__row--gap' : null;
+
+  readonly columns = translatedComputed<readonly DataTableColumn<InvoiceSequenceIntegrityRow>[]>(() => [
+    {
+      key: 'tenant_id',
+      header: this.i18n.instant('invoices.sequences.columns.tenant'),
+      reference: (row) => ({ type: 'tenant' as const, id: row.tenant_id }),
+    },
+    { key: 'series', header: this.i18n.instant('invoices.sequences.columns.series') },
+    { key: 'period', header: this.i18n.instant('invoices.sequences.columns.period') },
+    { key: 'last_number', header: this.i18n.instant('invoices.sequences.columns.lastNumber'), align: 'end' },
+    { key: 'expected_count', header: this.i18n.instant('invoices.sequences.columns.expectedCount'), align: 'end' },
+    { key: 'state', header: this.i18n.instant('invoices.sequences.columns.state') },
+  ]);
 
   /** Narrowing control; `null` means the cross-tenant report. */
   readonly tenantControl = new FormControl<number | null>(null);

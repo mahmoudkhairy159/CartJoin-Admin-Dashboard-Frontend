@@ -237,46 +237,18 @@
           [count]="topProducts().length"
         >
           <!-- At most ten rows straight from the aggregate: no pager, no sort. -->
-          <div class="tagus-mat-table report-view__table-wrap">
-            <table
-              class="report-view__table"
-              data-testid="report-top-products"
-              [attr.aria-label]="'reports.topProducts.title' | translate"
-            >
-              <thead>
-                <tr>
-                  <th scope="col">{{ 'reports.topProducts.columns.product' | translate }}</th>
-                  <th scope="col" class="report-view__cell--end">
-                    {{ 'reports.topProducts.columns.quantity' | translate }}
-                  </th>
-                  <th scope="col" class="report-view__cell--end">
-                    {{ 'reports.topProducts.columns.revenue' | translate }}
-                  </th>
-                  <th scope="col" class="report-view__cell--end">
-                    {{ 'reports.topProducts.columns.refunded' | translate }}
-                  </th>
-                </tr>
-              </thead>
-              <tbody>
-                @for (row of topProducts(); track row.product_id ?? row.name) {
-                  <tr>
-                    <td>
-                      @if (row.product_id !== null) {
-                        <app-entity-link type="product" [id]="+row.product_id">
-                          <bdi dir="auto">{{ row.name ?? '#' + row.product_id }}</bdi>
-                        </app-entity-link>
-                      } @else {
-                        <bdi dir="auto">{{ row.name ?? '—' }}</bdi>
-                      }
-                    </td>
-                    <td class="report-view__cell--end"><bdi dir="ltr">{{ row.quantity }}</bdi></td>
-                    <td class="report-view__cell--end"><bdi dir="ltr">{{ row.revenue }}</bdi></td>
-                    <td class="report-view__cell--end"><bdi dir="ltr">{{ row.refunded }}</bdi></td>
-                  </tr>
-                }
-              </tbody>
-            </table>
-          </div>
+          <!-- At most ten rows straight from the aggregate: no pager, no sort. -->
+          <app-data-table
+            data-testid="report-top-products"
+            [rows]="topProducts()"
+            [columns]="topProductColumns()"
+            [compact]="true"
+            [tableLabel]="'reports.topProducts.title' | translate"
+          >
+            <ng-template appDataTableCell="name" let-row>
+              <bdi dir="auto">{{ row.name ?? (row.product_id !== null ? '#' + row.product_id : '—') }}</bdi>
+            </ng-template>
+          </app-data-table>
         </app-entity-card>
       }
     }

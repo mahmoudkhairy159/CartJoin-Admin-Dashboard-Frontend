@@ -19,36 +19,6 @@
   word-break: break-all;
 }
 
-.webhook-delivery-detail__table-wrap {
-  overflow-x: auto;
-}
-
-.webhook-delivery-detail__table {
-  width: 100%;
-  border-collapse: collapse;
-
-  th,
-  td {
-    padding: 8px 12px;
-    text-align: start;
-  }
-
-  thead th {
-    font-size: 12px;
-    text-transform: uppercase;
-    letter-spacing: 0.04em;
-    color: var(--paragraphColor);
-  }
-
-  tbody tr {
-    border-top: 1px solid rgba(0, 0, 0, 0.06);
-  }
-}
-
-.webhook-delivery-detail__cell--end {
-  text-align: end;
-}
-
 .webhook-delivery-detail__error {
   display: inline-block;
   max-width: 320px;
@@ -87,9 +57,6 @@
 }
 
 :host-context(body.dark-theme) {
-  .webhook-delivery-detail__table tbody tr {
-    border-top-color: var(--appBorderColor);
-  }
 
   .webhook-delivery-detail__note {
     background: var(--appNeutralSoftColor);

@@ -47,6 +47,14 @@ describe('DataTableComponent', () => {
     expect(text).toContain('admin@example.com');
   });
 
+  it('applies the rowClass callback to the table row and its mobile card', () => {
+    fixture.componentRef.setInput('rowClass', (row: Row) => (row.id === 1 ? 'is-flagged' : null));
+    fixture.detectChanges();
+
+    expect(fixture.nativeElement.querySelector('tr.mat-mdc-row.is-flagged')).not.toBeNull();
+    expect(fixture.nativeElement.querySelector('.tagus-table-card.is-flagged')).not.toBeNull();
+  });
+
   it('right-aligns columns declared with align=end, header and cells alike', () => {
     fixture.componentRef.setInput('columns', [
       { key: 'id', header: 'ID', align: 'end' as const },

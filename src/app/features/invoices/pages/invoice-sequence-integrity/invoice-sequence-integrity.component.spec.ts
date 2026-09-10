@@ -84,7 +84,6 @@ describe('InvoiceSequenceIntegrityComponent', () => {
 
     expect(host.querySelector('mat-paginator')).toBeNull();
     expect(host.querySelector('.mat-mdc-paginator')).toBeNull();
-    expect(host.querySelector('app-data-table')).toBeNull();
   });
 
   it('treats a missing body as an empty report rather than an error', () => {
@@ -103,7 +102,8 @@ describe('InvoiceSequenceIntegrityComponent', () => {
     expect(instance.stateValue(rows()[2]!)).toBe('gap');
     expect(instance.gapCount()).toBe(1);
 
-    const chips = Array.from(host.querySelectorAll('app-status-chip .badge'));
+    // Scoped to the table: the stacked mobile cards repeat every chip.
+    const chips = Array.from(host.querySelectorAll('table app-status-chip .badge'));
     expect(chips.length).toBe(3);
     expect(chips[0]!.classList).toContain('delivered');
     expect(chips[0]!.textContent).toContain('invoices.sequences.state.ok');

@@ -55,6 +55,8 @@ import {
   NotificationTranslationRow,
 } from '../../models/notification.model';
 import { NotificationsApiService } from '../../services/notifications-api.service';
+import { DataTableCellDirective } from '@shared/components/data-table/data-table-cell.directive';
+import { DataTableColumn, DataTableComponent } from '@shared/components/data-table/data-table.component';
 
 /**
  * `GET /notifications/{id}` — the record's Overview plus its embedded
@@ -82,6 +84,8 @@ import { NotificationsApiService } from '../../services/notifications-api.servic
     HasPermissionDirective,
     LocalDateTimePipe,
     StatusChipComponent,
+    DataTableCellDirective,
+    DataTableComponent,
   ],
   templateUrl: './notification-detail.component.html',
   styleUrl: './notification-detail.component.scss',
@@ -125,6 +129,20 @@ export class NotificationDetailComponent {
   readonly translations = computed<readonly NotificationTranslationRow[]>(
     () => this.record()?.translations ?? [],
   );
+
+  readonly translationColumns = translatedComputed<readonly DataTableColumn<NotificationTranslationRow>[]>(() => [
+    { key: 'locale', header: this.i18n.instant('notifications.detail.translations.locale') },
+    { key: 'title', header: this.i18n.instant('notifications.columns.title') },
+    { key: 'message', header: this.i18n.instant('notifications.columns.message') },
+  ]);
+
+  readonly recipientColumns = translatedComputed<readonly DataTableColumn<NotificationRecipientRow>[]>(() => [
+    { key: 'name', header: this.i18n.instant('notifications.detail.recipient') },
+    { key: 'user_type', header: this.i18n.instant('notifications.columns.audience') },
+    { key: 'status', header: this.i18n.instant('notifications.columns.status') },
+    { key: 'read_at', header: this.i18n.instant('notifications.columns.readState') },
+    { key: 'sent_at', header: this.i18n.instant('notifications.columns.sentAt') },
+  ]);
 
   readonly isBroadcastRecord = computed(() => {
     const current = this.record();

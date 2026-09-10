@@ -70,7 +70,6 @@ describe('LoyaltyOverviewComponent', () => {
     configure(of(overview()));
 
     expect(host().querySelector('app-filter-bar')).toBeNull();
-    expect(host().querySelector('app-data-table')).toBeNull();
     expect(host().querySelector('mat-paginator')).toBeNull();
     expect(host().querySelector('.mat-mdc-paginator')).toBeNull();
     expect(host().querySelector('input[type="search"], .filter-bar__search-input')).toBeNull();
@@ -117,7 +116,8 @@ describe('LoyaltyOverviewComponent', () => {
     expect(fixture.componentInstance.totals().negative).toBe(-320);
     expect(fixture.componentInstance.negativeTenantCount()).toBe(1);
     expect(fixture.componentInstance.signedPoints(-320)).toBe('-320');
-    expect(host().querySelectorAll('.loyalty-overview__row--negative').length).toBe(1);
+    // The shared table renders each row twice (table row + stacked mobile card).
+    expect(host().querySelectorAll('tr.loyalty-overview__row--negative').length).toBe(1);
     expect(host().querySelector('.loyalty-overview__negative')).not.toBeNull();
     expect(host().textContent).toContain('loyalty.overview.kpis.negativeHint');
   });
@@ -150,7 +150,7 @@ describe('LoyaltyOverviewComponent', () => {
    */
   it('isolates every signed and grouped figure in an ltr bdi', () => {
     configure(of(overview()));
-    const cells = Array.from(host().querySelectorAll('td.loyalty-overview__cell--end'));
+    const cells = Array.from(host().querySelectorAll('td.app-datatable__cell--end'));
 
     expect(cells.length).toBeGreaterThan(0);
     cells.forEach((cell) => {
@@ -161,7 +161,7 @@ describe('LoyaltyOverviewComponent', () => {
   it('links each row to its owning tenant', () => {
     configure(of(overview()));
 
-    expect(host().querySelectorAll('app-entity-link').length).toBe(2);
+    expect(host().querySelectorAll('table app-entity-link').length).toBe(2);
   });
 
   it('treats a missing body as an empty aggregate rather than an error', () => {

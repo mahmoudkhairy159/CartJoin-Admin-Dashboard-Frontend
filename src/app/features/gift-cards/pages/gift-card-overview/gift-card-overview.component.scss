@@ -27,38 +27,6 @@
   margin: 0 0 16px;
 }
 
-.gift-cards__table-wrap {
-  overflow-x: auto;
-}
-
-.gift-cards__table {
-  width: 100%;
-  border-collapse: collapse;
-
-  th,
-  td {
-    padding-block: 8px;
-    padding-inline: 12px;
-    text-align: start;
-    white-space: nowrap;
-  }
-
-  thead th {
-    font-size: 12px;
-    text-transform: uppercase;
-    letter-spacing: 0.04em;
-    color: var(--paragraphColor);
-  }
-
-  tbody tr {
-    border-block-start: 1px solid var(--appBorderColor);
-  }
-}
-
-.gift-cards__cell--end {
-  text-align: end;
-}
-
 .gift-cards__cell--money {
   font-variant-numeric: tabular-nums;
   font-weight: 600;
@@ -70,10 +38,4 @@
     inline-size: 100%;
   }
 
-  .gift-cards__table {
-    th,
-    td {
-      padding-inline: 8px;
-    }
-  }
 }

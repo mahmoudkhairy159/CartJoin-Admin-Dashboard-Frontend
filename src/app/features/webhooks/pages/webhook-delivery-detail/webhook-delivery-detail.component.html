@@ -56,67 +56,30 @@
       </p>
 
       @if (attempts().length > 0) {
-        <div class="tagus-mat-table webhook-delivery-detail__table-wrap">
-          <table
-            class="webhook-delivery-detail__table"
-            [attr.aria-label]="'webhooks.deliveries.detail.tabs.attempts' | translate"
-          >
-            <thead>
-              <tr>
-                <th scope="col" class="webhook-delivery-detail__cell--end">
-                  {{ 'webhooks.deliveries.detail.attempts.number' | translate }}
-                </th>
-                <th scope="col">
-                  {{ 'webhooks.deliveries.detail.attempts.trigger' | translate }}
-                </th>
-                <th scope="col" class="webhook-delivery-detail__cell--end">
-                  {{ 'webhooks.deliveries.detail.attempts.httpStatusCode' | translate }}
-                </th>
-                <th scope="col">
-                  {{ 'webhooks.deliveries.detail.attempts.error' | translate }}
-                </th>
-                <th scope="col">
-                  {{ 'webhooks.deliveries.detail.attempts.startedAt' | translate }}
-                </th>
-                <th scope="col">
-                  {{ 'webhooks.deliveries.detail.attempts.completedAt' | translate }}
-                </th>
-              </tr>
-            </thead>
-            <tbody>
-              @for (attempt of attempts(); track attempt.id) {
-                <tr>
-                  <td class="webhook-delivery-detail__cell--end">
-                    <bdi dir="ltr">{{ attempt.attempt_number }}</bdi>
-                  </td>
-                  <td>
-                    <!-- A case NAME string on the wire, labelled from this
-                         feature's own map — not from a generated enum. -->
-                    <bdi dir="auto">{{ triggerLabel(attempt) }}</bdi>
-                  </td>
-                  <td class="webhook-delivery-detail__cell--end">
-                    <bdi dir="ltr">{{ attempt.http_status_code ?? emptyValue() }}</bdi>
-                  </td>
-                  <td>
-                    <span class="webhook-delivery-detail__error" dir="auto">{{
-                      attempt.error ?? emptyValue()
-                    }}</span>
-                  </td>
-                  <td>
-                    <bdi dir="ltr">{{
-                      attempt.started_at ? (attempt.started_at | localDateTime) : emptyValue()
-                    }}</bdi>
-                  </td>
-                  <td>
-                    <bdi dir="ltr">{{
-                      attempt.completed_at ? (attempt.completed_at | localDateTime) : emptyValue()
-                    }}</bdi>
-                  </td>
-                </tr>
-              }
-            </tbody>
-          </table>
-        </div>
+        <app-data-table
+          [rows]="attempts()"
+          [columns]="attemptColumns()"
+          [compact]="true"
+          [tableLabel]="'webhooks.deliveries.detail.tabs.attempts' | translate"
+        >
+          <ng-template appDataTableCell="trigger" let-row>
+            <!-- A case NAME string on the wire, labelled from this feature's own
+                 map — not from a generated enum. -->
+            <bdi dir="auto">{{ triggerLabel(row) }}</bdi>
+          </ng-template>
+          <ng-template appDataTableCell="http_status_code" let-row>
+            <bdi dir="ltr">{{ row.http_status_code ?? emptyValue() }}</bdi>
+          </ng-template>
+          <ng-template appDataTableCell="error" let-row>
+            <span class="webhook-delivery-detail__error" dir="auto">{{ row.error ?? emptyValue() }}</span>
+          </ng-template>
+          <ng-template appDataTableCell="started_at" let-row>
+            <bdi dir="ltr">{{ row.started_at ? (row.started_at | localDateTime) : emptyValue() }}</bdi>
+          </ng-template>
+          <ng-template appDataTableCell="completed_at" let-row>
+            <bdi dir="ltr">{{ row.completed_at ? (row.completed_at | localDateTime) : emptyValue() }}</bdi>
+          </ng-template>
+        </app-data-table>
       } @else {
         <p class="webhook-delivery-detail__empty">
           {{ 'webhooks.deliveries.detail.attempts.empty' | translate }}

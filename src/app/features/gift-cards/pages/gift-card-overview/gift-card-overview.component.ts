@@ -9,7 +9,6 @@ import { GiftCardLiabilityRow } from '@domain/models/gift-card.model';
 import { ActionButtonComponent } from '@shared/components/action-button/action-button.component';
 import { EmptyStateComponent } from '@shared/components/empty-state/empty-state.component';
 import { EntityCardComponent } from '@shared/components/entity-card/entity-card.component';
-import { EntityLinkComponent } from '@shared/components/entity-link/entity-link.component';
 import { ErrorStateComponent } from '@shared/components/error-state/error-state.component';
 import { LoadingBlockComponent } from '@shared/components/loading-block/loading-block.component';
 import { StatCardComponent } from '@shared/components/stat-card/stat-card.component';
@@ -17,6 +16,10 @@ import { CurrencyLookup } from '@shared/utils/currency-lookup';
 import { TenantLookup } from '@shared/utils/tenant-lookup';
 import { GIFT_CARD_PERMISSIONS } from '../../gift-cards.permissions';
 import { GiftCardsApiService } from '../../services/gift-cards-api.service';
+import { DataTableCellDirective } from '@shared/components/data-table/data-table-cell.directive';
+import { DataTableColumn, DataTableComponent } from '@shared/components/data-table/data-table.component';
+import { translatedComputed } from '@core/i18n/translated-computed';
+import { I18nService } from '@core/i18n/i18n.service';
 
 /**
  * `GET /gift-card-overview` — outstanding gift-card liability, grouped by
@@ -44,16 +47,18 @@ import { GiftCardsApiService } from '../../services/gift-cards-api.service';
     ActionButtonComponent,
     EmptyStateComponent,
     EntityCardComponent,
-    EntityLinkComponent,
     ErrorStateComponent,
     HasPermissionDirective,
     LoadingBlockComponent,
     StatCardComponent,
+    DataTableCellDirective,
+    DataTableComponent,
   ],
   templateUrl: './gift-card-overview.component.html',
   styleUrl: './gift-card-overview.component.scss',
 })
 export class GiftCardOverviewComponent {
+  private readonly i18n = inject(I18nService);
   private readonly api = inject(GiftCardsApiService);
   readonly tenantLookup = inject(TenantLookup);
   readonly currencyLookup = inject(CurrencyLookup);
@@ -65,6 +70,21 @@ export class GiftCardOverviewComponent {
   readonly status = signal<'loading' | 'ready' | 'error'>('loading');
   readonly errorMessage = signal('errors.generic');
   readonly rows = signal<readonly GiftCardLiabilityRow[]>([]);
+
+  readonly columns = translatedComputed<readonly DataTableColumn<GiftCardLiabilityRow>[]>(() => [
+    {
+      key: 'tenant_id',
+      header: this.i18n.instant('giftCards.columns.tenant'),
+      reference: (row) => ({ type: 'tenant' as const, id: row.tenant_id }),
+    },
+    {
+      key: 'currency_id',
+      header: this.i18n.instant('giftCards.columns.currency'),
+      reference: (row) => ({ type: 'currency' as const, id: row.currency_id }),
+    },
+    { key: 'cards', header: this.i18n.instant('giftCards.columns.cards'), align: 'end' },
+    { key: 'liability', header: this.i18n.instant('giftCards.columns.liability'), align: 'end' },
+  ]);
 
   /** Distinct tenants represented in the report — a count, not money. */
   readonly tenantCount = computed(() => new Set(this.rows().map((row) => row.tenant_id)).size);

@@ -61,42 +61,6 @@
   margin-block-end: 5px;
 }
 
-.commission-reports__tables {
-  display: grid;
-  gap: 25px;
-  grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
-}
-
-.commission-reports__table-wrap {
-  overflow-x: auto;
-}
-
-.commission-reports__table {
-  width: 100%;
-  border-collapse: collapse;
-
-  th,
-  td {
-    padding: 12px 15px;
-    text-align: start;
-    border-block-end: 1px solid var(--borderColor, rgba(0, 0, 0, 0.08));
-    white-space: nowrap;
-  }
-
-  th {
-    color: var(--headingColor);
-    font-weight: 600;
-  }
-
-  td {
-    color: var(--paragraphColor);
-  }
-}
-
-.commission-reports__cell--end {
-  text-align: end;
-}
-
 .commission-reports__uncategorised {
   color: var(--paragraphColor);
   font-style: italic;

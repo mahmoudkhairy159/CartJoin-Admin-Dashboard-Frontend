@@ -12,6 +12,8 @@ import { TenantsApiService } from '@features/tenants/services/tenants-api.servic
 import { provideTranslateStub } from '../../../../../testing/translate.stub';
 import { GiftCardsApiService } from '../../services/gift-cards-api.service';
 import { GiftCardReconciliationComponent } from './gift-card-reconciliation.component';
+import { By } from '@angular/platform-browser';
+import { EntityLinkComponent } from '@shared/components/entity-link/entity-link.component';
 
 describe('GiftCardReconciliationComponent', () => {
   let fixture: ComponentFixture<GiftCardReconciliationComponent>;
@@ -45,13 +47,12 @@ describe('GiftCardReconciliationComponent', () => {
     expect(fixture.componentInstance.rows().length).toBe(4);
   });
 
-  it('renders no paginator, data-table or filter-bar — the payload is a bare array', () => {
+  it('renders no paginator or filter-bar — the payload is a bare array', () => {
     configure(of(rows()));
     const host = fixture.nativeElement as HTMLElement;
 
     expect(host.querySelector('mat-paginator')).toBeNull();
     expect(host.querySelector('.mat-mdc-paginator')).toBeNull();
-    expect(host.querySelector('app-data-table')).toBeNull();
     expect(host.querySelector('app-filter-bar')).toBeNull();
   });
 
@@ -191,9 +192,9 @@ describe('GiftCardReconciliationComponent', () => {
     expect(host.textContent).toContain('****-****-4821');
     // Only tenant and currency references are links; there is no gift-card
     // destination and no reveal endpoint.
-    const linkTypes = Array.from(host.querySelectorAll('app-entity-link')).map((element) =>
-      element.getAttribute('type'),
-    );
+    const linkTypes = fixture.debugElement
+      .queryAll(By.directive(EntityLinkComponent))
+      .map((link) => (link.componentInstance as EntityLinkComponent).type());
     expect(new Set(linkTypes)).toEqual(new Set(['tenant', 'currency']));
   });
 

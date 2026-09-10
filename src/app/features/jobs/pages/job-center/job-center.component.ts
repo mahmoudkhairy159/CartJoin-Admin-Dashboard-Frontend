@@ -16,6 +16,8 @@ import { EntityCardComponent } from '@shared/components/entity-card/entity-card.
 import { ReportsApiService } from '@features/reports/services/reports-api.service';
 import { ReportExportAdapter } from '@features/reports/services/report-export.adapter';
 import { isReportType } from '@features/reports/reports.types';
+import { DataTableCellDirective } from '@shared/components/data-table/data-table-cell.directive';
+import { DataTableColumn, DataTableComponent } from '@shared/components/data-table/data-table.component';
 
 /**
  * The Job Center — every async export/import this **browser session** observed.
@@ -43,7 +45,7 @@ import { isReportType } from '@features/reports/reports.types';
   selector: 'app-job-center',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [TranslatePipe, ActionButtonComponent, EmptyStateComponent, EntityCardComponent],
+  imports: [TranslatePipe, ActionButtonComponent, EmptyStateComponent, EntityCardComponent, DataTableCellDirective, DataTableComponent],
   templateUrl: './job-center.component.html',
   styleUrl: './job-center.component.scss',
 })
@@ -56,6 +58,14 @@ export class JobCenterComponent {
   private readonly document = inject(DOCUMENT);
 
   readonly entries = this.registry.entries;
+
+  readonly columns = translatedComputed<readonly DataTableColumn<JobRegistryEntry>[]>(() => [
+    { key: 'resource', header: this.i18n.instant('jobs.columns.resource') },
+    { key: 'kind', header: this.i18n.instant('jobs.columns.kind') },
+    { key: 'status', header: this.i18n.instant('jobs.columns.status') },
+    { key: 'jobId', header: this.i18n.instant('jobs.columns.jobId') },
+    { key: 'actions', header: this.i18n.instant('jobs.columns.actions') },
+  ]);
   readonly activeCount = this.registry.activeCount;
   readonly downloadingId = signal<string | null>(null);
 

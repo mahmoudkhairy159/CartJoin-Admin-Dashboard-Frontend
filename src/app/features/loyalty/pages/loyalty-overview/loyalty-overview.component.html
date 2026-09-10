@@ -74,72 +74,42 @@
       (retry)="retry()"
     />
   } @else if (rows().length > 0) {
-    <div class="tagus-mat-table loyalty-overview__table-wrap">
-      <table
-        class="loyalty-overview__table"
-        [attr.aria-label]="'loyalty.overview.heading' | translate"
-      >
-        <thead>
-          <tr>
-            <th scope="col">{{ 'loyalty.overview.columns.tenant' | translate }}</th>
-            <th scope="col" class="loyalty-overview__cell--end">
-              {{ 'loyalty.overview.columns.outstanding' | translate }}
-            </th>
-            <th scope="col" class="loyalty-overview__cell--end">
-              {{ 'loyalty.overview.columns.reserved' | translate }}
-            </th>
-            <th scope="col" class="loyalty-overview__cell--end">
-              {{ 'loyalty.overview.columns.available' | translate }}
-            </th>
-            <th scope="col" class="loyalty-overview__cell--end">
-              {{ 'loyalty.overview.columns.negative' | translate }}
-            </th>
-          </tr>
-        </thead>
-        <tbody>
-          @for (row of rows(); track row.tenant_id) {
-            <tr [class.loyalty-overview__row--negative]="row.negative_points < 0">
-              <td>
-                <app-entity-link type="tenant" [id]="row.tenant_id">
-                  <bdi dir="auto">{{ tenantName(row) }}</bdi>
-                </app-entity-link>
-              </td>
-              <!-- Integer point counts, never currency. `dir="ltr"` keeps the
-                   grouping separators and any sign in reading order under RTL. -->
-              <td class="loyalty-overview__cell--end">
-                <bdi dir="ltr">{{ points(row.outstanding_points) }}</bdi>
-              </td>
-              <td class="loyalty-overview__cell--end">
-                <bdi dir="ltr">{{ points(row.reserved_points) }}</bdi>
-              </td>
-              <td class="loyalty-overview__cell--end">
-                <bdi dir="ltr">{{ points(row.available_points) }}</bdi>
-                @if (isClamped(row)) {
-                  <!-- max(0, outstanding − reserved): the server floors this,
-                       so a reservation overhang would otherwise read as a
-                       healthy zero. -->
-                  <span
-                    class="loyalty-overview__clamped"
-                    [title]="
-                      'loyalty.overview.clampedHint'
-                        | translate: { raw: signedPoints(rawAvailable(row)) }
-                    "
-                  >
-                    <i class="ri-information-line" aria-hidden="true"></i>
-                    <bdi dir="ltr">{{ signedPoints(rawAvailable(row)) }}</bdi>
-                  </span>
-                }
-              </td>
-              <td class="loyalty-overview__cell--end">
-                <bdi dir="ltr" [class.loyalty-overview__negative]="row.negative_points < 0">{{
-                  signedPoints(row.negative_points)
-                }}</bdi>
-              </td>
-            </tr>
-          }
-        </tbody>
-      </table>
-    </div>
+    <app-data-table
+      [rows]="rows()"
+      [columns]="columns()"
+      [compact]="true"
+      [rowClass]="negativeRowClass"
+      [tableLabel]="'loyalty.overview.heading' | translate"
+    >
+      <ng-template appDataTableCell="tenant_id" let-row>
+        <bdi dir="auto">{{ tenantName(row) }}</bdi>
+      </ng-template>
+      <!-- Integer point counts, never currency. `dir="ltr"` keeps the grouping
+           separators and any sign in reading order under RTL. -->
+      <ng-template appDataTableCell="outstanding_points" let-row>
+        <bdi dir="ltr">{{ points(row.outstanding_points) }}</bdi>
+      </ng-template>
+      <ng-template appDataTableCell="reserved_points" let-row>
+        <bdi dir="ltr">{{ points(row.reserved_points) }}</bdi>
+      </ng-template>
+      <ng-template appDataTableCell="available_points" let-row>
+        <bdi dir="ltr">{{ points(row.available_points) }}</bdi>
+        @if (isClamped(row)) {
+          <!-- max(0, outstanding − reserved): the server floors this, so a
+               reservation overhang would otherwise read as a healthy zero. -->
+          <span
+            class="loyalty-overview__clamped"
+            [title]="'loyalty.overview.clampedHint' | translate: { raw: signedPoints(rawAvailable(row)) }"
+          >
+            <i class="ri-information-line" aria-hidden="true"></i>
+            <bdi dir="ltr">{{ signedPoints(rawAvailable(row)) }}</bdi>
+          </span>
+        }
+      </ng-template>
+      <ng-template appDataTableCell="negative_points" let-row>
+        <bdi dir="ltr" [class.loyalty-overview__negative]="row.negative_points < 0">{{ signedPoints(row.negative_points) }}</bdi>
+      </ng-template>
+    </app-data-table>
 
     <p class="loyalty-overview__footnote">{{ 'loyalty.overview.footnote' | translate }}</p>
   } @else {

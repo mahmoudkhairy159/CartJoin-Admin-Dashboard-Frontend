@@ -16,7 +16,6 @@ import { TenantsApiService } from '@features/tenants/services/tenants-api.servic
 import { DateFieldComponent } from '@shared/components/date-field/date-field.component';
 import { EmptyStateComponent } from '@shared/components/empty-state/empty-state.component';
 import { EntityCardComponent } from '@shared/components/entity-card/entity-card.component';
-import { EntityLinkComponent } from '@shared/components/entity-link/entity-link.component';
 import {
   EntitySelectComponent,
   EntitySelectSource,
@@ -27,6 +26,9 @@ import { StatCardComponent } from '@shared/components/stat-card/stat-card.compon
 import { positiveIntegerQueryValue, stringQueryValue } from '@shared/utils/list-query';
 import { TenantLookup } from '@shared/utils/tenant-lookup';
 import { CommissionsApiService } from '../../services/commissions-api.service';
+import { DataTableCellDirective } from '@shared/components/data-table/data-table-cell.directive';
+import { DataTableColumn, DataTableComponent } from '@shared/components/data-table/data-table.component';
+import { translatedComputed } from '@core/i18n/translated-computed';
 
 type ReportsStatus = 'idle' | 'loading' | 'ready' | 'error';
 
@@ -64,11 +66,12 @@ type ReportsStatus = 'idle' | 'loading' | 'ready' | 'error';
     DateFieldComponent,
     EmptyStateComponent,
     EntityCardComponent,
-    EntityLinkComponent,
     EntitySelectComponent,
     ErrorStateComponent,
     LoadingBlockComponent,
     StatCardComponent,
+    DataTableCellDirective,
+    DataTableComponent,
   ],
   templateUrl: './commission-reports.component.html',
   styleUrl: './commission-reports.component.scss',
@@ -110,6 +113,27 @@ export class CommissionReportsComponent {
   readonly byCategory = computed<readonly CommissionReportCategoryRow[]>(
     () => this.reports()?.by_category ?? [],
   );
+
+  readonly vendorColumns = translatedComputed<readonly DataTableColumn<CommissionReportVendorRow>[]>(() => [
+    {
+      key: 'vendor_id',
+      header: this.i18n.instant('commissions.columns.vendor'),
+      reference: (row) => ({ type: 'vendor' as const, id: row.vendor_id }),
+    },
+    { key: 'commission_count', header: this.i18n.instant('commissions.reports.columns.commissionCount'), align: 'end' },
+    { key: 'gross_commission', header: this.i18n.instant('commissions.reports.columns.grossCommission'), align: 'end' },
+    { key: 'gross_base', header: this.i18n.instant('commissions.reports.columns.grossBase'), align: 'end' },
+  ]);
+
+  readonly categoryColumns = translatedComputed<readonly DataTableColumn<CommissionReportCategoryRow>[]>(() => [
+    {
+      key: 'category_id',
+      header: this.i18n.instant('commissions.reports.columns.category'),
+      reference: (row) => ({ type: 'category' as const, id: row.category_id }),
+    },
+    { key: 'commission_count', header: this.i18n.instant('commissions.reports.columns.commissionCount'), align: 'end' },
+    { key: 'gross_commission', header: this.i18n.instant('commissions.reports.columns.grossCommission'), align: 'end' },
+  ]);
 
   constructor() {
     const params = this.route.snapshot.queryParamMap;
