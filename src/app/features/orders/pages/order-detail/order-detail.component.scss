@@ -20,7 +20,7 @@
   gap: 20px;
 
   .mat-expansion-panel {
-    border: 1px solid #eef0f7;
+    border: 1px solid var(--appBorderColor);
     border-radius: 10px !important;
     box-shadow: none;
   }
@@ -64,7 +64,7 @@
     justify-content: space-between;
     gap: 15px;
     padding-block: 6px;
-    border-bottom: 1px solid #eef0f7;
+    border-bottom: 1px solid var(--appBorderColor);
   }
 
   > div:last-child {
@@ -97,44 +97,7 @@
   margin-inline-start: 8px;
 }
 
-/* --- items table ------------------------------------------------------- */
-
-.order-detail__table-wrap {
-  overflow-x: auto;
-  -webkit-overflow-scrolling: touch;
-}
-
-.order-detail__table {
-  width: 100%;
-  border-collapse: collapse;
-
-  th,
-  td {
-    padding: 12px 15px;
-    border-bottom: 1px solid #eef0f7;
-    text-align: start;
-    white-space: nowrap;
-  }
-
-  th {
-    color: var(--blackColor);
-    font-size: 14px;
-    font-weight: 600;
-  }
-
-  td {
-    color: var(--paragraphColor);
-    font-size: 14px;
-  }
-
-  tbody tr:last-child td {
-    border-bottom: 0;
-  }
-}
-
-.order-detail__cell--end {
-  text-align: end;
-}
+/* --- items / payments tables: shared app-data-table [rows] ------------ */
 
 .order-detail__variant {
   display: block;
@@ -152,9 +115,9 @@
 
 .order-detail__address {
   padding: 18px 20px;
-  border: 1px solid #eef0f7;
+  border: 1px solid var(--appBorderColor);
   border-radius: 10px;
-  background-color: #f7f8f7;
+  background-color: var(--appMutedSurfaceColor);
 
   h6 {
     margin: 0 0 10px;
@@ -188,7 +151,7 @@
 .order-detail__timeline-entry {
   position: relative;
   padding: 14px 18px;
-  border: 1px solid #eef0f7;
+  border: 1px solid var(--appBorderColor);
   border-radius: 10px;
   border-inline-start: 3px solid var(--heraBlueColor);
 }
@@ -230,7 +193,7 @@
 
 .order-detail__note {
   padding: 14px 18px;
-  border: 1px solid #eef0f7;
+  border: 1px solid var(--appBorderColor);
   border-radius: 10px;
 }
 
@@ -272,17 +235,15 @@
 
 :host-context(body.dark-theme) {
   .order-detail__totals > div,
-  .order-detail__table th,
-  .order-detail__table td,
   .order-detail__address,
   .order-detail__overview-sections .mat-expansion-panel,
   .order-detail__timeline-entry,
   .order-detail__note {
-    border-color: rgba(255, 255, 255, 0.08);
+    border-color: var(--appBorderColor);
   }
 
   .order-detail__address {
-    background-color: #1e2227;
+    background-color: var(--appElevatedSurfaceColor);
   }
 
   .order-detail__section-count {

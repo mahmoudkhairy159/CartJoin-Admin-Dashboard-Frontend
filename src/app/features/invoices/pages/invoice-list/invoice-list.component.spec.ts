@@ -147,27 +147,24 @@ describe('InvoiceListComponent', () => {
   it('renders the PDF state as a badge, not a download link', () => {
     const badge = (fixture.nativeElement as HTMLElement).querySelector('.invoice-list__pdf');
     expect(badge).not.toBeNull();
-    expect(badge?.tagName).toBe('SPAN');
+    expect(badge?.tagName).toBe('APP-STATUS-CHIP');
     expect(badge?.getAttribute('title')).toBe('invoices.pdf.hint');
     expect(badge?.textContent).toContain('invoices.pdf.ready');
   });
 
-  /**
-   * INV-OPEN-1 — no `tenantId()` filter exists, so unlike every other
-   * cross-tenant list the badge is unconditional and carries the explanation.
-   */
-  it('always shows the all-tenants badge with the missing-filter explanation', () => {
+  /** Plan §5.2 — the badge marks the unfiltered cross-tenant book. */
+  it('shows the all-tenants badge while no tenantId filter is set', () => {
     const badge = (fixture.nativeElement as HTMLElement).querySelector(
       '[data-testid="invoices-all-tenants"]',
     );
     expect(badge).not.toBeNull();
-    expect(badge?.getAttribute('title')).toBe('invoices.list.noTenantFilter');
-    expect(fixture.componentInstance.isAllTenants).toBe(true);
+    expect(fixture.componentInstance.isAllTenants()).toBe(true);
   });
 
   /** Only the keys `InvoiceFilter` implements and can honestly offer. */
-  it('exposes exactly the status and issuedAtRange controls', () => {
+  it('exposes exactly the tenant, status and issuedAtRange controls', () => {
     expect(fixture.componentInstance.filterDefinitions().map((filter) => filter.key)).toEqual([
+      'tenantId',
       'status',
       'issuedAtRange',
     ]);
@@ -254,6 +251,7 @@ describe('InvoiceListComponent', () => {
     /** The parent scope is immutable, so its control would be a dead input. */
     it('hides the filter control whose key the parent scope fixes', () => {
       expect(fixture.componentInstance.filterDefinitions().map((filter) => filter.key)).toEqual([
+        'tenantId',
         'issuedAtRange',
       ]);
     });

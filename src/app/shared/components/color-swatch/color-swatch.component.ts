@@ -23,7 +23,7 @@ import { ChangeDetectionStrategy, Component, computed, input } from '@angular/co
       max-width: 100%;
       min-height: 32px;
       padding: 5px 10px;
-      border: 1px solid #eef0f7;
+      border: 1px solid var(--appBorderColor);
       border-radius: 8px;
       background-color: var(--whiteColor);
       color: var(--blackColor);
@@ -58,8 +58,8 @@ import { ChangeDetectionStrategy, Component, computed, input } from '@angular/co
     }
 
     :host-context(body.dark-theme) .color-swatch {
-      background-color: #1e2227;
-      border-color: rgba(255, 255, 255, 0.08);
+      background-color: var(--appElevatedSurfaceColor);
+      border-color: var(--appBorderColor);
       color: var(--whiteColor);
     }
 

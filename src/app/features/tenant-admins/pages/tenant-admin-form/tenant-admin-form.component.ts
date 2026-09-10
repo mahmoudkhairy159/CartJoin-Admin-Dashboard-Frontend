@@ -61,6 +61,7 @@ import {
 } from '@shared/validators/admin-auth.validators';
 import { validateTenantAdminAvatar } from '@shared/validators/tenant.validators';
 import { TenantAdminsApiService } from '../../services/tenant-admins-api.service';
+import { AlertComponent } from '@shared/components/alert/alert.component';
 import {
   TenantAdminFormValue,
   toTenantAdminCreatePayload,
@@ -72,6 +73,7 @@ import {
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    AlertComponent,
     ReactiveFormsModule,
     RouterLink,
     TranslatePipe,

@@ -11,17 +11,9 @@
     }
   </div>
 
-  <!--
-    A GET that writes. The warning is part of the screen, not a tooltip: the
-    operator has to understand before pressing, not after.
-  -->
-  <div class="loyalty-reconciliation__notice" role="note">
-    <i class="ri-alert-line" aria-hidden="true"></i>
-    <div>
-      <p class="mb-0 fw-semibold">{{ 'loyalty.reconciliation.notice.title' | translate }}</p>
-      <p class="mb-0">{{ 'loyalty.reconciliation.notice.body' | translate }}</p>
-    </div>
-  </div>
+  <app-alert tone="info" [title]="'loyalty.reconciliation.notice.title' | translate" [autofocus]="false">
+    {{ 'loyalty.reconciliation.notice.body' | translate }}
+  </app-alert>
 
   <div class="loyalty-reconciliation__scope">
     <app-entity-select
@@ -87,11 +79,6 @@
     }
 
     @case ('running') {
-      <!--
-        Long-running indeterminate treatment: the call is fully synchronous with
-        no job/polling variant, so there is a progress bar and no client
-        timeout, not a short spinner.
-      -->
       <div
         class="loyalty-reconciliation__running"
         role="status"
@@ -105,9 +92,6 @@
             'loyalty.reconciliation.running.description'
               | translate: { scope: tenantName(tenantId()) }
           }}
-        </p>
-        <p class="muted-color mb-0">
-          {{ 'loyalty.reconciliation.running.leaveWarning' | translate }}
         </p>
       </div>
     }
@@ -132,29 +116,25 @@
         <div class="row loyalty-reconciliation__kpis" data-testid="loyalty-reconciliation-summary">
           <div class="col-sm-6">
             <app-stat-card
-              [label]="'loyalty.reconciliation.kpis.tenantsChecked' | translate"
-              [value]="count(run.tenants_checked)"
-              [hint]="'loyalty.reconciliation.kpis.tenantsCheckedHint' | translate"
+              [label]="'loyalty.reconciliation.kpis.tenantsQueued' | translate"
+              [value]="count(run.tenants_queued)"
+              [hint]="'loyalty.reconciliation.kpis.tenantsQueuedHint' | translate"
+              [tone]="hasQueued() ? 'success' : 'neutral'"
               icon="ri-building-line"
             />
           </div>
           <div class="col-sm-6">
-            <app-stat-card
-              [label]="'loyalty.reconciliation.kpis.mismatches' | translate"
-              [value]="count(run.mismatches)"
-              [hint]="'loyalty.reconciliation.kpis.mismatchesHint' | translate"
-              [tone]="hasMismatches() ? 'danger' : 'success'"
-              icon="ri-error-warning-line"
-            />
+            <app-alert tone="success" [autofocus]="false" [title]="'loyalty.reconciliation.queued.title' | translate">
+              {{ 'loyalty.reconciliation.queued.description' | translate }}
+            </app-alert>
           </div>
         </div>
 
-        @if (hasMismatches()) {
+        @if (hasQueued()) {
           <!--
-            The payload carries no per-account detail, no account ids and no
-            drift amounts, so this link is the only way to see what the run
-            actually found. It is gated on the alerts permission, which is a
-            different key from the one that allowed this run.
+            The findings never come back on this response: the queue writes
+            them to the risk-alert table. The link is gated on the alerts
+            permission, a different key from the one that allowed the run.
           -->
           <div class="loyalty-reconciliation__followup" *appHasPermission="permissions.riskMonitor">
             <a
@@ -165,51 +145,26 @@
               [queryParams]="alertsQueryParams()"
             >
               <i class="ri-shield-check-line" aria-hidden="true"></i>
-              {{
-                'loyalty.reconciliation.actions.viewAlerts' | translate: { count: run.mismatches }
-              }}
+              {{ 'loyalty.reconciliation.actions.viewAlertsQueued' | translate }}
             </a>
             <span class="muted-color">{{ 'loyalty.reconciliation.followupHint' | translate }}</span>
           </div>
-        } @else {
-          <p class="loyalty-reconciliation__clean" data-testid="loyalty-reconciliation-clean">
-            <i class="ri-check-double-line" aria-hidden="true"></i>
-            {{ 'loyalty.reconciliation.clean' | translate }}
-          </p>
-        }
 
-        @if (run.results.length > 0) {
-          <div class="tagus-mat-table loyalty-reconciliation__table-wrap">
-            <table
-              class="loyalty-reconciliation__table"
-              [attr.aria-label]="'loyalty.reconciliation.resultsHeading' | translate"
-            >
-              <thead>
-                <tr>
-                  <th scope="col">{{ 'loyalty.reconciliation.columns.tenant' | translate }}</th>
-                  <th scope="col" class="loyalty-reconciliation__cell--end">
-                    {{ 'loyalty.reconciliation.columns.mismatches' | translate }}
-                  </th>
-                </tr>
-              </thead>
-              <tbody>
-                @for (row of run.results; track row.tenant_id) {
-                  <tr [class.loyalty-reconciliation__row--mismatch]="row.mismatches > 0">
-                    <td>
-                      <app-entity-link type="tenant" [id]="row.tenant_id">
-                        <bdi dir="auto">{{ resultTenantName(row) }}</bdi>
-                      </app-entity-link>
-                    </td>
-                    <td class="loyalty-reconciliation__cell--end">
-                      <bdi dir="ltr">{{ count(row.mismatches) }}</bdi>
-                    </td>
-                  </tr>
-                }
-              </tbody>
-            </table>
-          </div>
+          <app-data-table
+            [rows]="run.jobs"
+            [columns]="jobColumns()"
+            [compact]="true"
+            [tableLabel]="'loyalty.reconciliation.resultsHeading' | translate"
+          >
+            <ng-template appDataTableCell="tenant_id" let-row>
+              <bdi dir="auto">{{ resultTenantName(row) }}</bdi>
+            </ng-template>
+            <ng-template appDataTableCell="job_id" let-row>
+              <code dir="ltr">{{ row.job_id }}</code>
+            </ng-template>
+          </app-data-table>
         } @else {
-          <p class="loyalty-reconciliation__empty muted-color">
+          <p class="loyalty-reconciliation__empty muted-color" data-testid="loyalty-reconciliation-clean">
             {{ 'loyalty.reconciliation.noTenants' | translate }}
           </p>
         }

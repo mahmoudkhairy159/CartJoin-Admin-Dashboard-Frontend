@@ -138,12 +138,20 @@ export interface OrderCurrencySummary {
  * | `addresses`      | ❌    | ✅   |
  * | `notes`          | ❌    | ✅   |
  *
- * `tenant` is **never** embedded (unlike coupons) — only `tenant_id` — so the
- * owning-tenant column resolves through the cached `TenantLookup`.
+ * `tenant {id, name, code}` is embedded on both surfaces since the 2026-09-10
+ * backend pass (ORDER-OPEN-4); `TenantLookup` remains the fallback for a
+ * `whenLoaded` elision.
  */
+export interface OrderTenantRef {
+  id: number;
+  name: string | null;
+  code: string | null;
+}
+
 export interface Order {
   id: number;
   tenant_id: number;
+  tenant?: OrderTenantRef | null;
   user_id: number | null;
   /**
    * The single vendor whose products this order holds. `null` means the order
@@ -164,11 +172,17 @@ export interface Order {
   /** All money fields are DECIMAL strings. */
   subtotal: string;
   discount_total: string;
+  /** `orders.coupon_id` — filterable via `?couponId=`; serialized since ORDER-OPEN-6. */
+  coupon_id?: number | null;
   coupon_discount: string;
   coupon_code: string | null;
   tax_total: string;
   shipping_total: string;
   grand_total: string;
+  /** DECIMAL string; the running refunded amount (ORDER-OPEN-6). */
+  refunded_total?: string;
+  /** ISO-8601; null until the order is paid (ORDER-OPEN-6). */
+  paid_at?: string | null;
   /**
    * Pre-tender payable amount. The tender breakdown
    * `gift_card_total + wallet_total + external_payment_due` must sum to it;

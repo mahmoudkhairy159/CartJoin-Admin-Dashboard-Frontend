@@ -103,7 +103,7 @@ const DEFAULT_ACCEPT = [...ADMIN_AVATAR_TYPES, '.jpg', '.jpeg', '.png', '.svg'].
       place-items: center;
       overflow: hidden;
       background: var(--heraBlueColor);
-      border: 1px solid #b1b5c3;
+      border: 1px solid var(--appControlBorderColor);
       border-radius: 50%;
     }
 
@@ -132,7 +132,7 @@ const DEFAULT_ACCEPT = [...ADMIN_AVATAR_TYPES, '.jpg', '.jpeg', '.png', '.svg'].
       font-weight: 600;
     }
 
-    /* Tagus input tokens: dashed #B1B5C3 border, 10px radius, hera blue focus. */
+    /* Tagus input tokens: dashed var(--appControlBorderColor) border, 10px radius, hera blue focus. */
     .avatar-field__drop {
       position: relative;
       display: grid;
@@ -141,11 +141,11 @@ const DEFAULT_ACCEPT = [...ADMIN_AVATAR_TYPES, '.jpg', '.jpeg', '.png', '.svg'].
       padding: 20px 25px;
       text-align: center;
       background: transparent;
-      border: 1px dashed #b1b5c3;
+      border: 1px dashed var(--appControlBorderColor);
       border-radius: 10px;
       transition:
-        border-color 0.15s ease,
-        background 0.15s ease;
+        border-color var(--app-motion-duration) var(--app-motion-ease),
+        background var(--app-motion-duration) var(--app-motion-ease);
     }
 
     .avatar-field__drop i {
@@ -230,11 +230,11 @@ const DEFAULT_ACCEPT = [...ADMIN_AVATAR_TYPES, '.jpg', '.jpeg', '.png', '.svg'].
 
     :host-context(body.dark-theme) {
       .avatar-field__preview {
-        border-color: #3c4452;
+        border-color: var(--appControlBorderColor);
       }
 
       .avatar-field__drop {
-        border-color: #3c4452;
+        border-color: var(--appControlBorderColor);
       }
 
       .avatar-field__prompt,

@@ -69,11 +69,11 @@ describe('OrderListComponent', () => {
     expect(api.listRecords.mock.calls[0]![0].page).toBe(1);
   });
 
-  /** Constraint 2 — page size is fixed at 15 and nothing is sortable. */
-  it('offers only the server-honoured page size and declares no sortable columns', () => {
-    expect(fixture.componentInstance.pageSizeOptions).toEqual([15]);
-    expect('sortState' in fixture.componentInstance).toBe(false);
-    expect('applySort' in fixture.componentInstance).toBe(false);
+  /** ORDER-OPEN-3 closed — the controller forwards per_page and sort. */
+  it('offers the honoured page sizes and the rendered sortable columns', () => {
+    expect(fixture.componentInstance.pageSizeOptions).toEqual([15, 25, 50]);
+    expect(fixture.componentInstance.sortableColumns).toContain('grand_total');
+    expect(fixture.componentInstance.sortState()).toBeNull();
   });
 
   /** Read-only surface: no create route, no mutation, so no CTA anywhere. */

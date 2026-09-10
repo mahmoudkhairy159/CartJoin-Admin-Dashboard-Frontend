@@ -6,12 +6,6 @@
   min-width: 0;
 }
 
-.search-log__filters {
-  flex: 1 1 240px;
-  min-width: 0;
-  margin-inline-end: 0;
-}
-
 /* Same bordered-pill recipe as the filter bar's own pills, so the toggle reads
    as part of the toolbar family rather than as a competing CTA. */
 .search-log__preset {
@@ -21,14 +15,20 @@
   height: 41px;
   padding-inline: 14px;
   background-color: var(--whiteColor);
-  border: 1px solid #b1b5c3;
+  border: 1px solid var(--appControlBorderColor);
   border-radius: 8px;
   color: var(--paragraphColor);
   font-size: 14px;
   font-weight: 500;
   line-height: 1;
   cursor: pointer;
-  transition: var(--transition);
+  transition:
+    color var(--app-motion-duration) var(--app-motion-ease),
+    background-color var(--app-motion-duration) var(--app-motion-ease),
+    border-color var(--app-motion-duration) var(--app-motion-ease),
+    box-shadow var(--app-motion-duration) var(--app-motion-ease),
+    transform var(--app-motion-duration) var(--app-motion-ease),
+    opacity var(--app-motion-duration) var(--app-motion-ease);
 
   i {
     font-size: 16px;
@@ -64,18 +64,12 @@
   position: relative;
 }
 
-.search-log__body.is-refreshing {
-  opacity: 0.65;
-  pointer-events: none;
-  transition: opacity 0.2s ease;
-}
-
 .search-log__summary {
   margin-block-end: 20px;
   padding: 15px 18px;
-  border: 1px solid #eef0f7;
+  border: 1px solid var(--appBorderColor);
   border-radius: 8px;
-  background-color: #f7f8f7;
+  background-color: var(--appMutedSurfaceColor);
 }
 
 .search-log__summary-header h6 {
@@ -105,7 +99,7 @@
   gap: 8px;
   max-width: 100%;
   padding: 6px 12px;
-  border: 1px solid #e5e9f2;
+  border: 1px solid var(--appBorderColor);
   border-radius: 8px;
   background-color: var(--whiteColor);
   font-size: 13px;
@@ -125,7 +119,7 @@
 }
 
 .search-log__summary-zero {
-  color: #ee368c;
+  color: var(--appNegativeColor);
 }
 
 .search-log__query {
@@ -145,7 +139,7 @@
 /* Zero results is the signal a merchandiser scans for, so it is the only
    value that carries colour in this column. */
 .search-log__count.is-zero {
-  color: #ee368c;
+  color: var(--appNegativeColor);
 }
 
 .search-log__chips {
@@ -161,7 +155,7 @@
   gap: 4px;
   padding: 2px 8px;
   border-radius: 6px;
-  background: rgba(117, 127, 239, 0.1);
+  background: var(--appNeutralSoftColor);
   color: var(--paragraphColor);
   font-size: 12px;
   line-height: 1.6;
@@ -177,7 +171,6 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .search-log__body.is-refreshing,
   .search-log__preset {
     transition: none;
   }
@@ -185,9 +178,9 @@
 
 :host-context(body.dark-theme) {
   .search-log__preset {
-    background-color: #1e2227;
-    border-color: rgba(255, 255, 255, 0.1);
-    color: #828690;
+    background-color: var(--appElevatedSurfaceColor);
+    border-color: var(--appControlBorderColor);
+    color: var(--appTextColor);
 
     &.is-active {
       color: var(--whiteColor);
@@ -197,8 +190,8 @@
   }
 
   .search-log__summary {
-    background-color: #15181d;
-    border-color: rgba(255, 255, 255, 0.08);
+    background-color: var(--appTintSurfaceColor);
+    border-color: var(--appBorderColor);
   }
 
   .search-log__summary-header h6,
@@ -207,8 +200,8 @@
   }
 
   .search-log__summary-item {
-    background-color: #1e2227;
-    border-color: rgba(255, 255, 255, 0.08);
+    background-color: var(--appElevatedSurfaceColor);
+    border-color: var(--appBorderColor);
   }
 }
 

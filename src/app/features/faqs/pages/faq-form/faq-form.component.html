@@ -101,7 +101,7 @@
         </mat-slide-toggle>
 
         @if (formError(); as summary) {
-          <p class="faq-form__summary">{{ summary | translate }}</p>
+          <app-alert tone="danger" data-testid="faq-form__summary">{{ summary | translate }}</app-alert>
         }
 
         <div class="faq-form__actions d-flex flex-wrap">

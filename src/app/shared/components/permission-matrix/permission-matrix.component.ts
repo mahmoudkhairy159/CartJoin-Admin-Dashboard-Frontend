@@ -77,7 +77,7 @@ import { PermissionGroupView } from '@domain/models/permission-catalogue.model';
 
     .permission-matrix__group-actions {
       padding-block-end: 15px;
-      border-bottom: 1px solid #eef0f7;
+      border-bottom: 1px solid var(--appBorderColor);
       margin-block-end: 15px;
     }
 
@@ -88,7 +88,7 @@ import { PermissionGroupView } from '@domain/models/permission-catalogue.model';
     }
 
     mat-expansion-panel {
-      border: 1px solid #eef0f7;
+      border: 1px solid var(--appBorderColor);
       border-radius: 10px;
       box-shadow: none;
     }
@@ -99,12 +99,12 @@ import { PermissionGroupView } from '@domain/models/permission-catalogue.model';
 
     :host-context(body.dark-theme) {
       .permission-matrix__group-actions {
-        border-bottom-color: #262b33;
+        border-bottom-color: var(--appBorderColor);
       }
 
       mat-expansion-panel {
-        border-color: #262b33;
-        background-color: #14171c;
+        border-color: var(--appBorderColor);
+        background-color: var(--appSurfaceColor);
       }
     }
   `,

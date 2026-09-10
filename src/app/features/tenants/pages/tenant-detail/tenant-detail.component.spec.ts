@@ -249,6 +249,8 @@ describe('TenantDetailComponent', () => {
         sortBy: null,
         sortDirection: null,
         tenantId: null,
+        // USER_FILTER_SPEC — membership scope (UserFilter::userGroupId(), UG-OPEN-1 closed).
+        userGroupId: null,
         countryId: null,
         roleId: null,
         isActive: null,
@@ -287,6 +289,9 @@ describe('TenantDetailComponent', () => {
         // when a tab changes, or a stale scope would leak across tabs.
         paymentId: null,
         invoiceId: null,
+        // INVOICE_FILTER_SPEC — the invoices tab on a tenant detail (INV-OPEN-1 closed).
+        invoiceableType: null,
+        issuedAtRange: null,
         // RETURN_FILTER_SPEC — the returns tab on a tenant detail.
         refundMethod: null,
         // INVENTORY_BALANCE_FILTER_SPEC — the inventory balances tab on a tenant detail.

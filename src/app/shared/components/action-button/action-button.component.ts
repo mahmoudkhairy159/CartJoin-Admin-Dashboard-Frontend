@@ -15,7 +15,7 @@ export type ActionButtonVariant = 'primary' | 'secondary' | 'danger';
 /**
  * Shared Tagus toolbar action control. Primary matches products-list Create
  * (`.default-btn.tagus.small`); secondary matches the gray Export/Import pills;
- * danger uses Tagus pink (`#ee368c`) for destructive actions.
+ * danger uses Tagus pink (`var(--appNegativeColor)`) for destructive actions.
  * Renders as a button by default, or as a router link when `routerLink` is set,
  * so Create stays an `<a>` while Import/Export stay `<button>`s — one style API.
  */

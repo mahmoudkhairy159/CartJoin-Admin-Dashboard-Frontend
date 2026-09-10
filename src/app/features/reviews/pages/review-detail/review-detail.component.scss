@@ -35,7 +35,7 @@
 }
 
 .review-detail__verified {
-  color: #00b69b;
+  color: var(--appPositiveColor);
   font-weight: 500;
 }
 
@@ -106,7 +106,7 @@
   unicode-bidi: isolate;
   font-size: 15px;
   line-height: 1;
-  color: #b1b5c3;
+  color: var(--appControlBorderColor);
 
   i.is-filled {
     color: var(--warningColor);

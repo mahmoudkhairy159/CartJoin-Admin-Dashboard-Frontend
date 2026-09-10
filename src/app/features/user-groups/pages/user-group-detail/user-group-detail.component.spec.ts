@@ -101,13 +101,15 @@ describe('UserGroupDetailComponent', () => {
     expect(fixture.componentInstance.subtitleReference()).toEqual({ type: 'tenant', id: 4 });
   });
 
-  /** UG-OPEN-1 — a `whenCounted` aggregate, never a link into a member list. */
-  it('renders member_count as a fact, with no members tab or link', () => {
+  /** UG-OPEN-1 closed — the count is a fact and the members drill-down is the scoped user list. */
+  it('renders member_count as a fact and offers a users tab scoped by userGroupId', () => {
     configure('7', of(userGroupRow()));
     expect(fixture.componentInstance.memberCount(userGroupRow())).toBe('24');
     expect(fixture.componentInstance.memberCount({ ...userGroupRow(), member_count: 0 })).toBe('0');
     expect(fixture.componentInstance.tabs().map((tab) => tab.id)).toEqual(['overview']);
-    expect(fixture.componentInstance.relatedTabs().map((tab) => tab.id)).not.toContain('members');
+    const users = fixture.componentInstance.relatedTabs().find((tab) => tab.id === 'users');
+    expect(users?.scope).toEqual({ userGroupId: 7 });
+    expect(Object.keys(users!.filters)).toContain('userGroupId');
   });
 
   /** Read-only surface: no write CTA anywhere on the screen. */
@@ -124,9 +126,9 @@ describe('UserGroupDetailComponent', () => {
   describe('the lazy "Price lists" related tab', () => {
     it('scopes the canonical price-list list to this group and gates it on price_lists.show', () => {
       configure('7', of(userGroupRow()));
-      const [tab] = fixture.componentInstance.relatedTabs();
+      const tab = fixture.componentInstance.relatedTabs().find((t) => t.id === 'price-lists');
 
-      expect(fixture.componentInstance.relatedTabs()).toHaveLength(1);
+      expect(fixture.componentInstance.relatedTabs()).toHaveLength(2);
       expect(tab!.id).toBe('price-lists');
       expect(tab!.permission).toBe(PRICE_LIST_PERMISSIONS.show);
       // The immutable parent scope `ListPageController` applies as fixedFilters.
@@ -139,7 +141,7 @@ describe('UserGroupDetailComponent', () => {
      */
     it('carries the price-list filter spec so a tab switch resets its query params', () => {
       configure('7', of(userGroupRow()));
-      const [tab] = fixture.componentInstance.relatedTabs();
+      const tab = fixture.componentInstance.relatedTabs().find((t) => t.id === 'price-lists');
       expect(tab!.filters).toBe(PRICE_LIST_FILTER_SPEC);
       expect(Object.keys(tab!.filters)).toEqual([
         'tenantId',
@@ -152,7 +154,7 @@ describe('UserGroupDetailComponent', () => {
 
     it('lazily loads the canonical price-list list component', async () => {
       configure('7', of(userGroupRow()));
-      const [tab] = fixture.componentInstance.relatedTabs();
+      const tab = fixture.componentInstance.relatedTabs().find((t) => t.id === 'price-lists');
       const component = await tab!.load();
       // The bundler prefixes the emitted class (`_PriceListListComponent`), so
       // match the identity rather than the exact symbol name.

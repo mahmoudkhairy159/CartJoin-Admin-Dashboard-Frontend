@@ -1,7 +1,6 @@
 import { Routes } from '@angular/router';
 
 import { permissionGuard } from '@core/guards/permission.guard';
-import { loyaltyReconciliationLeaveGuard } from './guards/reconciliation-leave.guard';
 import { LOYALTY_PERMISSIONS } from './loyalty.permissions';
 
 /**
@@ -40,10 +39,8 @@ export const loyaltyRoutes: Routes = [
         (module) => module.LoyaltyReconciliationComponent,
       ),
     canMatch: [permissionGuard],
-    // The run is a synchronous server-side job that keeps writing after the
-    // component is destroyed, and its report exists only in memory — leaving
-    // mid-run loses it, and re-running to see it again re-executes the job.
-    canDeactivate: [loyaltyReconciliationLeaveGuard],
+    // No leave guard: the run is queued (202) and its findings live in the
+    // risk-alert queue, so nothing is lost by navigating away.
     data: {
       permission: LOYALTY_PERMISSIONS.reconcile,
       title: 'loyalty.reconciliation.title',

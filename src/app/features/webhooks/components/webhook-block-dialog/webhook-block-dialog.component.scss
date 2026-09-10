@@ -6,7 +6,7 @@
 .webhook-block-dialog__target {
   padding: 8px 12px;
   border-radius: 8px;
-  background-color: rgba(117, 127, 239, 0.08);
+  background-color: var(--appNeutralSoftColor);
   color: var(--headingColor);
   font-size: 13px;
   line-height: 1.6;
@@ -52,7 +52,7 @@
 
 :host-context(body.dark-theme) {
   .webhook-block-dialog__target {
-    background-color: rgba(117, 127, 239, 0.16);
+    background-color: var(--appNeutralSoftColor);
   }
 
   .webhook-block-dialog__hint {

@@ -6,52 +6,6 @@
   min-width: 0;
 }
 
-.audit-log-list__filters {
-  flex: 1 1 240px;
-  min-width: 0;
-  margin-inline-end: 0;
-}
-
-/* Same bordered-pill recipe as the filter bar's own controls, so the toolbar
-   still reads as one family — this is a data action, not a primary CTA. */
-.audit-log-list__load {
-  display: inline-flex;
-  align-items: center;
-  column-gap: 6px;
-  height: 41px;
-  padding-inline: 14px;
-  background-color: var(--whiteColor);
-  border: 1px solid #b1b5c3;
-  border-radius: 8px;
-  color: var(--paragraphColor);
-  font-size: 14px;
-  font-weight: 500;
-  line-height: 1;
-  cursor: pointer;
-  transition: var(--transition);
-
-  i {
-    font-size: 16px;
-    line-height: 1;
-  }
-
-  &:not(:disabled):hover,
-  &:focus-visible {
-    color: var(--heraBlueColor);
-    border-color: var(--heraBlueColor);
-  }
-
-  &:focus-visible {
-    outline: 2px solid var(--heraBlueColor);
-    outline-offset: 2px;
-  }
-
-  &:disabled {
-    opacity: 0.5;
-    cursor: not-allowed;
-  }
-}
-
 .audit-log-list__all-tenants {
   display: inline-flex;
   align-items: center;
@@ -59,62 +13,8 @@
   white-space: nowrap;
 }
 
-.audit-log-list__export-panel {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 12px;
-  margin-block-end: 15px;
-  padding: 12px 15px;
-  border: 1px solid #eef0f7;
-  border-radius: 8px;
-  background-color: #f7f8f7;
-  font-size: 14px;
-}
-
-.audit-log-list__export-error {
-  color: #ee368c;
-}
-
-.audit-log-list__export-action {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  min-height: 34px;
-  padding-inline: 12px;
-  border: 1px solid #b1b5c3;
-  border-radius: 8px;
-  background-color: var(--whiteColor);
-  color: var(--paragraphColor);
-  font-size: 13px;
-  cursor: pointer;
-  transition: var(--transition);
-
-  &:not(:disabled):hover,
-  &:focus-visible {
-    color: var(--heraBlueColor);
-    border-color: var(--heraBlueColor);
-  }
-
-  &:disabled {
-    opacity: 0.5;
-    cursor: not-allowed;
-  }
-}
-
-.audit-log-list__export-action--muted {
-  border-style: dashed;
-  margin-inline-start: auto;
-}
-
 .audit-log-list__body {
   position: relative;
-}
-
-.audit-log-list__body.is-refreshing {
-  opacity: 0.65;
-  pointer-events: none;
-  transition: opacity 0.2s ease;
 }
 
 /* Audit descriptions are one-liners in practice but unbounded in the schema
@@ -138,13 +38,13 @@
   height: 38px;
   border-radius: 8px;
   color: var(--paragraphColor);
-  background-color: #f3f6f9;
-  box-shadow: inset 0 0 0 1px #e5e9f2;
+  background-color: var(--appMutedFillColor);
+  box-shadow: inset 0 0 0 1px var(--appBorderColor);
   transition:
-    color 0.2s ease,
-    background-color 0.2s ease,
-    box-shadow 0.2s ease,
-    transform 0.2s ease;
+    color var(--app-motion-duration) var(--app-motion-ease),
+    background-color var(--app-motion-duration) var(--app-motion-ease),
+    box-shadow var(--app-motion-duration) var(--app-motion-ease),
+    transform var(--app-motion-duration) var(--app-motion-ease);
 
   i {
     font-size: 18px;
@@ -157,7 +57,7 @@
     background-color: var(--heraBlueColor);
     box-shadow:
       inset 0 0 0 1px var(--heraBlueColor),
-      0 6px 14px -6px rgba(117, 127, 239, 0.55);
+      var(--appAccentShadow);
     transform: translateY(-1px);
   }
 
@@ -173,14 +73,6 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .audit-log-list__body.is-refreshing {
-    transition: none;
-  }
-
-  .audit-log-list__load,
-  .audit-log-list__export-action {
-    transition: none;
-  }
 
   .audit-log-list__view-action {
     transition: none;
@@ -189,22 +81,11 @@
 }
 
 :host-context(body.dark-theme) {
-  .audit-log-list__load,
-  .audit-log-list__export-action {
-    background-color: #1e2227;
-    border-color: rgba(255, 255, 255, 0.1);
-    color: #828690;
-  }
-
-  .audit-log-list__export-panel {
-    background-color: #15181d;
-    border-color: rgba(255, 255, 255, 0.08);
-  }
 
   .audit-log-list__view-action {
-    color: #c3c7d1;
-    background-color: #1e2227;
-    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.08);
+    color: var(--appControlBorderColor);
+    background-color: var(--appElevatedSurfaceColor);
+    box-shadow: inset 0 0 0 1px var(--appBorderColor);
   }
 }
 

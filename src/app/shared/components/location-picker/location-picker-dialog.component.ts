@@ -240,7 +240,7 @@ const PICKED_ZOOM = 15;
       top: 50%;
       inset-inline-start: 13px;
       transform: translateY(-50%);
-      color: #a9a9c8;
+      color: var(--appMutedTextColor);
       font-size: 17px;
       line-height: 1;
     }
@@ -250,12 +250,18 @@ const PICKED_ZOOM = 15;
       height: 41px;
       padding-inline: 38px 14px;
       background-color: var(--whiteColor);
-      border: 1px solid #b1b5c3;
+      border: 1px solid var(--appControlBorderColor);
       border-radius: 8px;
       color: var(--blackColor);
       font-size: 14px;
       outline: 0;
-      transition: var(--transition);
+      transition:
+    color var(--app-motion-duration) var(--app-motion-ease),
+    background-color var(--app-motion-duration) var(--app-motion-ease),
+    border-color var(--app-motion-duration) var(--app-motion-ease),
+    box-shadow var(--app-motion-duration) var(--app-motion-ease),
+    transform var(--app-motion-duration) var(--app-motion-ease),
+    opacity var(--app-motion-duration) var(--app-motion-ease);
     }
 
     .location-picker-dialog__search input:focus-visible {
@@ -285,7 +291,7 @@ const PICKED_ZOOM = 15;
       height: 41px;
       padding-inline: 12px;
       background-color: var(--whiteColor);
-      border: 1px solid #b1b5c3;
+      border: 1px solid var(--appControlBorderColor);
       border-radius: 8px;
       color: var(--blackColor);
       font-size: 14px;
@@ -293,8 +299,8 @@ const PICKED_ZOOM = 15;
     }
 
     :host-context(body.dark-theme) .location-picker-dialog__manual-input {
-      background-color: #1e2227;
-      border-color: rgba(255, 255, 255, 0.1);
+      background-color: var(--appElevatedSurfaceColor);
+      border-color: var(--appControlBorderColor);
       color: var(--whiteColor);
     }
 
@@ -331,8 +337,8 @@ const PICKED_ZOOM = 15;
     }
 
     :host-context(body.dark-theme) .location-picker-dialog__search input {
-      background-color: #1e2227;
-      border-color: rgba(255, 255, 255, 0.1);
+      background-color: var(--appElevatedSurfaceColor);
+      border-color: var(--appControlBorderColor);
       color: var(--whiteColor);
     }
   `,

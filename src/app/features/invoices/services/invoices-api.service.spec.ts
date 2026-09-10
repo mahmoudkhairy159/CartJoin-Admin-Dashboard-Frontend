@@ -59,23 +59,13 @@ describe('InvoicesApiService', () => {
     expect(result?.items[0]?.invoice_number).toBe('INV-2026-000123');
   });
 
-  /**
-   * `InvoiceFilter` implements no `tenantId()` (INV-OPEN-1), and
-   * `Admin\InvoiceController::index` forwards `$request->query()` wholesale
-   * with no whitelist — an unimplemented key is silently ignored rather than
-   * rejected, which would quietly return the unfiltered cross-tenant book. So
-   * `tenantId` may never reach the wire. `search` now has a matching
-   * `InvoiceFilter::search()` method, so it is forwarded like every other
-   * list.
-   */
-  it('sends search but never tenantId', () => {
-    service
-      .listRecords({ search: 'INV-2026', tenantId: 4 } as never)
-      .subscribe();
+  /** `InvoiceFilter::search()` and `InvoiceFilter::tenantId()` are both real filter methods. */
+  it('sends search and tenantId', () => {
+    service.listRecords({ search: 'INV-2026', tenantId: 4 }).subscribe();
 
     const request = http.expectOne((candidate) => candidate.url === apiUrl('/invoices'));
     expect(request.request.params.get('search')).toBe('INV-2026');
-    expect(request.request.params.has('tenantId')).toBe(false);
+    expect(request.request.params.get('tenantId')).toBe('4');
     request.flush(pageEnvelope([]));
   });
 

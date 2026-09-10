@@ -42,12 +42,14 @@ import { PageStatus } from '@shared/utils/page-status';
 import { numericRouteId } from '@shared/utils/route-params';
 import { FaqCategoriesApiService } from '../../services/faq-categories-api.service';
 import { FaqCategoryFormValue, toFaqCategoryPayload } from './faq-category-form-payload';
+import { AlertComponent } from '@shared/components/alert/alert.component';
 
 @Component({
   selector: 'app-faq-category-form',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    AlertComponent,
     ReactiveFormsModule,
     TranslatePipe,
     MatButtonModule,

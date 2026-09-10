@@ -57,6 +57,7 @@ import { numericRouteId } from '@shared/utils/route-params';
 import { translationField } from '@shared/utils/translations';
 import { EntityMultiPickerComponent } from '../../components/entity-multi-picker/entity-multi-picker.component';
 import { CouponsApiService } from '../../services/coupons-api.service';
+import { AlertComponent } from '@shared/components/alert/alert.component';
 import {
   CouponFormValue,
   isValidCouponCode,
@@ -104,6 +105,7 @@ interface OriginalSnapshot {
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    AlertComponent,
     ReactiveFormsModule,
     TranslatePipe,
     MatButtonModule,

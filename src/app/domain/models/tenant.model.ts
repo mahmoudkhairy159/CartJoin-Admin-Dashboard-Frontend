@@ -9,10 +9,9 @@ export interface TenantTranslation {
 }
 
 /**
- * One row of `GET /tenants`. `indexSelected()` never selects the `email`,
- * `phone` or `updated_at` columns, so those keys serialize as `null` on every
- * row — they are omitted from the type entirely so no component can read them
- * by accident (R-001). They are detail-only fields.
+ * One row of `GET /tenants`. `indexSelected()` selects `email`, `phone` and
+ * `updated_at` since the 2026-09-10 backend pass (OPEN-13 closed), so the
+ * list can carry a contact column; `email` stays nullable per the schema.
  */
 export interface TenantListItem {
   id: number;
@@ -22,7 +21,10 @@ export interface TenantListItem {
   image_url: string | null;
   name: string;
   slug: string;
+  email: string | null;
+  phone: string;
   created_at: string;
+  updated_at: string;
   users_count: number;
 }
 
@@ -37,9 +39,6 @@ export interface TenantListItem {
  * (R-002) and is what lets the edit form pre-fill both locale names.
  */
 export interface Tenant extends TenantListItem {
-  email: string | null;
-  phone: string;
-  updated_at: string;
   translations: TenantTranslation[];
   working_hours?: WorkingHour[];
   owners?: TenantOwner[];

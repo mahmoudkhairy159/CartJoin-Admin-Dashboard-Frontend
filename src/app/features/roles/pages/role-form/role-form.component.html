@@ -25,7 +25,7 @@
     } @else {
       <form class="role-form__form" [formGroup]="form" (ngSubmit)="submit()">
         @if (formError(); as summary) {
-          <p class="role-form__summary" role="alert">{{ summary | translate }}</p>
+          <app-alert tone="danger" data-testid="role-form__summary">{{ summary | translate }}</app-alert>
         }
 
         <app-translatable-input [form]="form" [locales]="locales()" [fields]="fields()" />
@@ -51,7 +51,7 @@
               {{ 'roles.form.permissions.description' | translate }}
             </p>
             @if (permissionError(); as error) {
-              <p class="role-form__summary" role="alert">{{ error | translate }}</p>
+              <app-alert tone="danger" data-testid="role-form__summary">{{ error | translate }}</app-alert>
             }
             <app-permission-matrix
               [groups]="permissionGroups()"

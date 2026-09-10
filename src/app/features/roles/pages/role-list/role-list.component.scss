@@ -2,15 +2,3 @@
 .roles-list__actions-group {
   gap: 8px;
 }
-
-.roles-list__body.is-refreshing {
-  opacity: 0.65;
-  pointer-events: none;
-  transition: opacity 0.2s ease;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .roles-list__body.is-refreshing {
-    transition: none;
-  }
-}

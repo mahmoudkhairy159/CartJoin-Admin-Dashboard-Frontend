@@ -117,7 +117,7 @@ import { LocalDateTimePipe } from '@shared/pipes/local-date-time.pipe';
       height: 16px;
       padding: 0 4px;
       border-radius: 999px;
-      background-color: #ee368c;
+      background-color: var(--appNegativeColor);
       color: #fff;
       font-size: 10px;
       font-weight: 600;

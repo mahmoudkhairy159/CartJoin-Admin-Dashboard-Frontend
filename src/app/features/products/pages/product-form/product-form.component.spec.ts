@@ -4,6 +4,7 @@ import { ActivatedRoute, convertToParamMap, provideRouter, Router } from '@angul
 import { BehaviorSubject, of, throwError } from 'rxjs';
 
 import { Product } from '@domain/models/product.model';
+import { CategoriesApiService } from '@features/categories/services/categories-api.service';
 import { TenantsApiService } from '@features/tenants/services/tenants-api.service';
 import { provideTranslateStub } from '../../../../../testing/translate.stub';
 import { ProductsApiService } from '../../services/products-api.service';
@@ -34,6 +35,12 @@ describe('product-form payload', () => {
     expect(payload.sku).toBeUndefined();
     expect(payload.slug).toBeUndefined();
     expect(payload.ar).toEqual({ name: 'ويدجت أكمي' });
+  });
+
+  it('sends categories only when chosen on create, and always on update so a clear sticks', () => {
+    expect(toProductCreatePayload(formValue()).categories).toBeUndefined();
+    expect(toProductCreatePayload({ ...formValue(), categories: [12, 9] }).categories).toEqual([12, 9]);
+    expect(toProductUpdatePayload(formValue()).categories).toEqual([]);
   });
 
   it('carries the enum selects when chosen', () => {
@@ -70,6 +77,7 @@ describe('ProductFormComponent', () => {
         provideTranslateStub(),
         { provide: ProductsApiService, useValue: productsApi },
         { provide: TenantsApiService, useValue: { listDropdown: () => of(tenantPage()) } },
+        { provide: CategoriesApiService, useValue: { dropdownSource: () => of(tenantPage()) } },
         {
           provide: ActivatedRoute,
           useValue: {
@@ -108,6 +116,8 @@ describe('ProductFormComponent', () => {
     expect(productsApi.show).toHaveBeenCalledWith(91);
     expect(fixture.componentInstance.form.controls.en.controls.name.value).toBe('Acme Widget');
     expect(fixture.componentInstance.form.controls.ar.controls.name.value).toBe('ويدجت أكمي');
+    // PROD-OPEN-3: the complete category set hydrates the picker.
+    expect(fixture.componentInstance.form.controls.categories.value).toEqual([12]);
     expect(fixture.componentInstance.form.controls.sku.value).toBe('ACME-001');
     expect(fixture.componentInstance.existingTenantLabel()).toBe('Acme Store (ACME)');
   });
@@ -227,6 +237,7 @@ function formValue(): ProductFormValue {
     type: 1,
     status: 2,
     weight_unit: 2,
+    categories: [],
   };
 }
 
@@ -248,6 +259,7 @@ function record(): Product {
     name: 'Acme Widget',
     tenant: { id: 7, name: 'Acme Store', code: 'ACME' },
     brand: { id: 3, name: 'Acme' },
+    categories: [{ id: 12, name: 'Widgets', primary: true }],
     translations: {
       en: { name: 'Acme Widget', slug: 'acme-widget', description: 'Nice product' },
       ar: { name: 'ويدجت أكمي', slug: 'acme-widget-ar', description: null },

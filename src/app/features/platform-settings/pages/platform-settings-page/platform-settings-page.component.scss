@@ -17,21 +17,12 @@
     padding: 7px 12px;
     border-radius: 999px;
     color: var(--heraBlueColor);
-    background-color: rgba(117, 127, 239, 0.1);
+    background-color: var(--appNeutralSoftColor);
     font-size: 13px;
     font-weight: 600;
   }
 }
 
-.platform-settings-page__summary {
-  margin: 0 0 25px;
-  padding: 12px 16px;
-  border-radius: 8px;
-  background-color: rgba(238, 54, 140, 0.1);
-  color: var(--dangerColor);
-  font-size: 0.875rem;
-}
-
 :host-context(body.dark-theme) .platform-settings-page__stats span {
-  background-color: rgba(117, 127, 239, 0.16);
+  background-color: var(--appNeutralSoftColor);
 }

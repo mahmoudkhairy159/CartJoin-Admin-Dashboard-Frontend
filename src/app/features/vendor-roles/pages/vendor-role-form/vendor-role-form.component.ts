@@ -47,12 +47,14 @@ import { PageStatus } from '@shared/utils/page-status';
 import { numericRouteId } from '@shared/utils/route-params';
 import { VendorPermissionsApiService } from '../../services/vendor-permissions-api.service';
 import { VendorRolesApiService } from '../../services/vendor-roles-api.service';
+import { AlertComponent } from '@shared/components/alert/alert.component';
 
 @Component({
   selector: 'app-vendor-role-form',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    AlertComponent,
     ReactiveFormsModule,
     TranslatePipe,
     MatButtonModule,

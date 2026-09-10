@@ -112,6 +112,20 @@ describe('DataTableComponent', () => {
     expect(events).toEqual([{ page: 2, per_page: 25 }]);
   });
 
+  it('renders an unpaginated row set without a pager when `rows` is supplied', () => {
+    fixture.componentRef.setInput('data', null);
+    fixture.componentRef.setInput('rows', [
+      { id: 7, name: 'Line one', email: 'one@example.com' },
+      { id: 8, name: 'Line two', email: 'two@example.com' },
+    ]);
+    fixture.detectChanges();
+
+    expect(fixture.nativeElement.querySelectorAll('tr[mat-row]').length).toBe(2);
+    expect(fixture.nativeElement.querySelectorAll('.tagus-table-card').length).toBe(2);
+    expect(fixture.debugElement.query(By.directive(PaginatorComponent))).toBeNull();
+    expect(textContent()).toContain('Line two');
+  });
+
   it('renders a stacked-card layout for the mobile breakpoint', () => {
     const cards = fixture.nativeElement.querySelectorAll('.tagus-table-card');
 

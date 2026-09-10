@@ -52,12 +52,14 @@ import {
 } from '@shared/validators/user.validators';
 import { UsersApiService } from '../../services/users-api.service';
 import { UserFormValue, toUserCreatePayload, toUserUpdatePayload } from './user-form-payload';
+import { AlertComponent } from '@shared/components/alert/alert.component';
 
 @Component({
   selector: 'app-user-form',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    AlertComponent,
     ReactiveFormsModule,
     TranslatePipe,
     MatButtonModule,

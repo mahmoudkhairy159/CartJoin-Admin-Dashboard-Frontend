@@ -236,8 +236,8 @@ export function isBrokenMenuLink(item: NavigationMenuItem): boolean {
       gap: 4px;
       padding: 2px 9px;
       border-radius: 6px;
-      background: rgba(238, 54, 140, 0.1);
-      color: #ee368c;
+      background: var(--appNegativeSoftColor);
+      color: var(--appNegativeColor);
       font-size: 12px;
       line-height: 1.6;
     }

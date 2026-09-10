@@ -43,6 +43,7 @@ import { numericRouteId } from '@shared/utils/route-params';
 import { TenantVendorsApiService } from '../../services/tenant-vendors-api.service';
 import { TENANT_VENDOR_PERMISSIONS } from '../../tenant-vendors.permissions';
 import { tenantVendorStatusLabels } from '../tenant-vendor-list/tenant-vendor-list-view';
+import { AlertComponent } from '@shared/components/alert/alert.component';
 
 type TransitionAction = 'approve' | 'suspend' | 'reject' | 'pending';
 
@@ -51,6 +52,7 @@ type TransitionAction = 'approve' | 'suspend' | 'reject' | 'pending';
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    AlertComponent,
     EntityLinkComponent,
     DetailTabsComponent,
     DetailTabContentDirective,

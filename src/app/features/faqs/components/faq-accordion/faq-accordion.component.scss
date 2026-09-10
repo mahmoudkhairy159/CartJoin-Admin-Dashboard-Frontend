@@ -1,5 +1,5 @@
 /*
- * Ported from Tagus course-details accordion tokens (#F7FAFF panels, 8px
+ * Ported from Tagus course-details accordion tokens (var(--appTintSurfaceColor) panels, 8px
  * radius, heraBlue badge) — custom markup so bilingual `dir` owns the Q&A.
  */
 
@@ -25,11 +25,11 @@
   flex-direction: column;
   height: 100%;
   min-height: 0;
-  background: #f7faff;
-  border: 1px solid #eef0f7;
+  background: var(--appTintSurfaceColor);
+  border: 1px solid var(--appBorderColor);
   border-radius: 8px;
   overflow: hidden;
-  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+  transition: border-color var(--app-motion-duration) var(--app-motion-ease), box-shadow var(--app-motion-duration) var(--app-motion-ease);
 }
 
 .faq-preview__card--open {
@@ -65,7 +65,7 @@
   flex: 0 0 auto;
   padding: 5px 16px 6px;
   border-radius: 4px;
-  background: rgba(117, 127, 239, 0.1);
+  background: var(--appNeutralSoftColor);
   color: var(--heraBlueColor);
   font-size: 13px;
   font-weight: 600;
@@ -83,7 +83,7 @@
   color: var(--heraBlueColor);
   font-size: 20px;
   line-height: 1;
-  transition: transform 0.2s ease;
+  transition: transform var(--app-motion-duration) var(--app-motion-ease);
 }
 
 .faq-preview__card--open .faq-preview__chevron {
@@ -124,8 +124,8 @@
 
 :host-context(body.dark-theme) {
   .faq-preview__card {
-    background: #1e2227;
-    border-color: rgba(255, 255, 255, 0.08);
+    background: var(--appElevatedSurfaceColor);
+    border-color: var(--appBorderColor);
   }
 
   .faq-preview__card--open {
@@ -137,7 +137,7 @@
     color: var(--whiteColor);
 
     &:hover {
-      background-color: rgba(117, 127, 239, 0.08);
+      background-color: var(--appNeutralSoftColor);
     }
   }
 

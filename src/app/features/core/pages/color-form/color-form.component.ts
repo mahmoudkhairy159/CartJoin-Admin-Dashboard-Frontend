@@ -49,6 +49,7 @@ import {
 } from '../../models/color.models';
 import { ColorLookupService } from '../../services/color-lookup.service';
 import { ColorsApiService } from '../../services/colors-api.service';
+import { AlertComponent } from '@shared/components/alert/alert.component';
 
 const HEX_VALIDATOR: ValidatorFn = (control) => {
   const value = String(control.value ?? '').trim();
@@ -60,6 +61,7 @@ const HEX_VALIDATOR: ValidatorFn = (control) => {
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    AlertComponent,
     ReactiveFormsModule,
     TranslatePipe,
     MatButtonModule,

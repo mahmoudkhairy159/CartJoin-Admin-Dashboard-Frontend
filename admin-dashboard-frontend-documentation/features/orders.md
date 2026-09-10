@@ -905,3 +905,23 @@ The admin surface aggregates across all tenants; money is always a bcmath **stri
 
 `by_status` keys are `RefundStatus` names (`pending`, `manual_pending`, `succeeded`, `failed`)
 and only statuses present appear — render missing keys as 0, not as an error.
+
+## Backend adjustment — 2026-09-10 design audit (closes ORDER-OPEN-3/-4, part of -6)
+
+Constraint 2, Constraint 5 (partly) and Constraint 6 in this guide are superseded:
+
+- `Admin\OrderController::index` now calls `getAll(filters:, with:, sortBy:, sortDirection:,
+  perPage:)` reading `sortBy`, `sortDirection` and `per_page` (default 15) from the query;
+  `CustomBaseRepository::applySorting()` accepts any plain column identifier and adds the stable
+  id tiebreaker. Both `index` and `show` eager-load `tenant`.
+- `OrderResource` adds `tenant {id, name, code}`, `coupon_id`, `refunded_total`, `paid_at`; the
+  model casts `refunded_total` (`decimal:2`) and `paid_at` (`datetime`).
+- Frontend: `ORDER_SORTABLE_COLUMNS` = id / order_number / grand_total / placed_at / created_at,
+  `ORDER_PAGE_SIZE_OPTIONS` = 15/25/50, `orderListParams()` forwards `per_page` + sort; the list
+  wires `sortableColumns`/`sort`/`sortChange`; `Order.tenant?` is read first for the tenant column
+  and fact; the overview gains **Paid at** and **Refunded total** facts. The items and payments
+  tables moved to `app-data-table [rows]` (Tagus chrome, mobile cards, entity links).
+- Specs updated: `orders-api.service.spec.ts` (sends `per_page`/`sortBy`/`sortDirection`; the
+  default list URL carries `per_page=15`), `order-list.component.spec.ts` (page sizes + sortable
+  columns).
+- Still open in ORDER-OPEN-6: `order_items.vendor_id`.

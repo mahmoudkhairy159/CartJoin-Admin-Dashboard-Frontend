@@ -43,6 +43,7 @@ import { numericRouteId } from '@shared/utils/route-params';
 import { FaqCategoriesApiService } from '../../services/faq-categories-api.service';
 import { FaqsApiService } from '../../services/faqs-api.service';
 import { FaqFormValue, toFaqPayload } from './faq-form-payload';
+import { AlertComponent } from '@shared/components/alert/alert.component';
 
 const QUESTION_MAX_LENGTH = 500;
 
@@ -51,6 +52,7 @@ const QUESTION_MAX_LENGTH = 500;
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    AlertComponent,
     ReactiveFormsModule,
     TranslatePipe,
     MatButtonModule,

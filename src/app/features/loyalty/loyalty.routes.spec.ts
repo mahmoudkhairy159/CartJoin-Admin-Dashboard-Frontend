@@ -1,5 +1,4 @@
 import { permissionGuard } from '@core/guards/permission.guard';
-import { loyaltyReconciliationLeaveGuard } from './guards/reconciliation-leave.guard';
 import { LOYALTY_PERMISSIONS } from './loyalty.permissions';
 import { loyaltyRoutes } from './loyalty.routes';
 
@@ -67,7 +66,8 @@ describe('loyaltyRoutes', () => {
   it('warns on leaving the reconciliation screen only', () => {
     const byPath = new Map(loyaltyRoutes.map((route) => [route.path, route]));
 
-    expect(byPath.get('reconciliation')!.canDeactivate).toEqual([loyaltyReconciliationLeaveGuard]);
+    // Queued since 2026-09-10 (POST → 202): nothing in-flight to protect.
+    expect(byPath.get('reconciliation')!.canDeactivate).toBeUndefined();
     expect(byPath.get('overview')!.canDeactivate).toBeUndefined();
     expect(byPath.get('risk-alerts')!.canDeactivate).toBeUndefined();
   });

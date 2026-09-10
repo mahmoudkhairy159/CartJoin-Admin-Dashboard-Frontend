@@ -301,13 +301,9 @@
         here by `createAsyncFormSubmit`. A naive `setErrors` loop would drop it.
       -->
       @if (formError(); as summary) {
-        <p
-          class="adjustment-form__summary"
-          role="alert"
-          data-testid="commission-adjustment-form-error"
-        >
+        <app-alert tone="danger" data-testid="commission-adjustment-form-error">
           {{ summary | translate }}
-        </p>
+        </app-alert>
       }
 
       <!--

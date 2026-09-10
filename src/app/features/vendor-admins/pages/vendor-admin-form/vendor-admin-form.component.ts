@@ -59,6 +59,7 @@ import {
   optionalAdminBirthDateValidators,
 } from '@shared/validators/admin-auth.validators';
 import { VendorAdminsApiService } from '../../services/vendor-admins-api.service';
+import { AlertComponent } from '@shared/components/alert/alert.component';
 import {
   VendorAdminFormValue,
   toVendorAdminCreatePayload,
@@ -70,6 +71,7 @@ import {
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    AlertComponent,
     ReactiveFormsModule,
     RouterLink,
     TranslatePipe,

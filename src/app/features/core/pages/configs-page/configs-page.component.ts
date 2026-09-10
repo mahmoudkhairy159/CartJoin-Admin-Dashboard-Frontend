@@ -28,6 +28,7 @@ import { PageStatus } from '@shared/utils/page-status';
 import { CONFIG_PERMISSIONS } from '../../core.permissions';
 import { CoreConfigEntry, CoreConfigMap } from '../../models/core-config.models';
 import { CoreConfigApiService } from '../../services/core-config-api.service';
+import { AlertComponent } from '@shared/components/alert/alert.component';
 
 const CONFIG_EDITOR_SECTION_ORDER = [
   'general',
@@ -45,6 +46,7 @@ type ConfigEditorSection = (typeof CONFIG_EDITOR_SECTION_ORDER)[number];
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    AlertComponent,
     TranslatePipe,
     MatCardModule,
     ErrorStateComponent,

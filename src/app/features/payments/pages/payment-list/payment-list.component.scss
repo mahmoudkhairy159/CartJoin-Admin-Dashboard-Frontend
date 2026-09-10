@@ -6,12 +6,6 @@
   min-width: 0;
 }
 
-.payment-list__filters {
-  flex: 1 1 240px;
-  min-width: 0;
-  margin-inline-end: 0;
-}
-
 .payment-list__all-tenants {
   display: inline-flex;
   align-items: center;
@@ -21,12 +15,6 @@
 
 .payment-list__body {
   position: relative;
-}
-
-.payment-list__body.is-refreshing {
-  opacity: 0.65;
-  pointer-events: none;
-  transition: opacity 0.2s ease;
 }
 
 /* Typography only. The cell is wrapped by `app-entity-link`, so the anchor —
@@ -51,12 +39,6 @@
 .payment-list__actions {
   gap: 10px;
   white-space: nowrap;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .payment-list__body.is-refreshing {
-    transition: none;
-  }
 }
 
 @media (max-width: 767px) {

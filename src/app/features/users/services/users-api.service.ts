@@ -122,6 +122,7 @@ function toUserQueryRecord(query: UserListQuery): Record<string, QueryParamValue
     per_page: query.per_page,
     search: query.search,
     tenantId: query.tenantId,
+    userGroupId: query.userGroupId,
     blocked: query.blocked,
     verified: query.verified,
     sortBy: sort?.field,

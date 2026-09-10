@@ -9,12 +9,6 @@
   gap: 20px;
 }
 
-.tenant-vendor-form__summary {
-  margin: 0;
-  color: var(--dangerColor);
-  font-size: 13px;
-}
-
 .tenant-vendor-form__actions {
   gap: 10px;
 }
@@ -25,7 +19,7 @@
   z-index: 2;
   padding-block: 12px;
   background: var(--whiteColor);
-  border-block-start: 1px solid #eef0f7;
+  border-block-start: 1px solid var(--appBorderColor);
 }
 
 @media (max-width: 767px) {
@@ -36,7 +30,7 @@
 
 :host-context(body.dark-theme) {
   .tenant-vendor-form__actions--sticky {
-    background: #1e2227;
-    border-block-start-color: rgba(255, 255, 255, 0.1);
+    background: var(--appElevatedSurfaceColor);
+    border-block-start-color: var(--appControlBorderColor);
   }
 }

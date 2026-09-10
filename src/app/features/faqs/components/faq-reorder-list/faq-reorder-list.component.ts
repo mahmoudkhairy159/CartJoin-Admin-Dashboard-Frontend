@@ -81,7 +81,7 @@ import { FaqListItem } from '@domain/models/faq.model';
          the track wider than the dialog and produce a horizontal scrollbar. */
       min-width: 0;
       padding: 12px 14px;
-      border: 1px solid #eef0f7;
+      border: 1px solid var(--appBorderColor);
       border-radius: 12px;
       background-color: var(--whiteColor);
     }
@@ -94,7 +94,7 @@ import { FaqListItem } from '@domain/models/faq.model';
       height: 46px;
       border: 1px dashed var(--heraBlueColor);
       border-radius: 12px;
-      background-color: rgba(117, 127, 239, 0.08);
+      background-color: var(--appNeutralSoftColor);
     }
 
     .faq-reorder__handle {
@@ -107,7 +107,7 @@ import { FaqListItem } from '@domain/models/faq.model';
       padding: 0;
       border: none;
       border-radius: 8px;
-      background-color: rgba(117, 127, 239, 0.08);
+      background-color: var(--appNeutralSoftColor);
       color: var(--heraBlueColor);
       cursor: grab;
     }
@@ -144,15 +144,15 @@ import { FaqListItem } from '@domain/models/faq.model';
       flex: 0 0 auto;
       padding: 2px 10px;
       border-radius: 999px;
-      background-color: rgba(117, 127, 239, 0.1);
+      background-color: var(--appNeutralSoftColor);
       color: var(--heraBlueColor);
       font-size: 12px;
       white-space: nowrap;
     }
 
     :host-context(body.dark-theme) .faq-reorder__item {
-      border-color: rgba(255, 255, 255, 0.08);
-      background-color: #1e2227;
+      border-color: var(--appBorderColor);
+      background-color: var(--appElevatedSurfaceColor);
     }
 
     :host-context(body.dark-theme) .faq-reorder__question {

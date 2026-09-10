@@ -11,6 +11,7 @@ import {
 import {
   LoyaltyPlatformOverview,
   LoyaltyPlatformReconciliation,
+  LoyaltyReconciliationQueued,
   LoyaltyRiskAlert,
 } from '@domain/models/loyalty.model';
 import { positiveIntegerQueryValue, withRequestedPageSize } from '@shared/utils/list-query';
@@ -24,7 +25,8 @@ import {
  *
  * ```php
  * Route::get('overview',       …)->middleware('permission:loyalty.programs.show-all');
- * Route::get('reconciliation', …)->middleware('permission:loyalty.reconcile');
+ * Route::post('reconciliation', …)->middleware('permission:loyalty.reconcile'); // 202, queues jobs
+ * Route::get('reconciliation', …)->middleware('permission:loyalty.reconcile');  // read-only preview
  * Route::get('risk-alerts',    …)->middleware('permission:loyalty.risk-monitor');
  * ```
  *
@@ -78,27 +80,24 @@ export class LoyaltyApiService {
   }
 
   /**
-   * `GET /loyalty/reconciliation` — **a heavy, side-effecting write disguised
-   * as a GET (Constraint 4).** It chunks every loyalty account of every matched
-   * tenant, runs three aggregate queries per account, and then either
-   * creates/updates a `loyalty_risk_alerts` row or flips existing
-   * OPEN/INVESTIGATING alerts to RESOLVED with a `resolved_at` stamp. Omitting
-   * `tenant_id` repeats that for **every tenant that owns a loyalty program**.
-   *
-   * Consequences enforced across this feature, not just documented:
-   *
-   * - It is called **only** from an explicit user action behind a
-   *   `ConfirmDialog`. Never on route activation, never on an interval, never
-   *   as a prefetch, never as a retry-on-error.
-   * - It is **not cacheable**. There is deliberately no `shareReplay`, no
-   *   memoisation, no reference-data cache entry and no auto-retry operator in
-   *   this method — a replayed subscription would re-run the whole job and can
-   *   resolve alerts a human was mid-investigation on.
-   * - It is fully synchronous with no job/polling variant, so the caller uses a
-   *   long-running indeterminate treatment and imposes no client timeout
-   *   shorter than the server's.
-   *
-   * @param tenantId narrows the run to one tenant; `undefined` runs every one.
+   * `POST /loyalty/reconciliation` → `202 { tenants_queued, jobs[] }`. Queues
+   * one `ReconcileLoyaltyBalancesJob` per tenant in scope (LOYALTY-OPEN-1
+   * closed 2026-09-10). The findings surface in the risk-alert queue; the
+   * response carries no drift data. Still confirmed first — it is a bulk
+   * operation over real tenants — but a replay is now a harmless re-queue.
+   */
+  queueReconciliation(tenantId?: number): Observable<LoyaltyReconciliationQueued | undefined> {
+    const scoped = positiveIntegerQueryValue(tenantId);
+    return this.api.post<LoyaltyReconciliationQueued>(
+      'loyalty/reconciliation',
+      scoped === undefined ? {} : { tenant_id: scoped },
+    );
+  }
+
+  /**
+   * `GET /loyalty/reconciliation` — since 2026-09-10 a **read-only preview**
+   * of the scope a run would cover (`mismatches` is always 0). It no longer
+   * writes. Kept for the preview; the runner screen posts.
    */
   reconciliation(tenantId?: number): Observable<LoyaltyPlatformReconciliation | undefined> {
     return this.api.get<LoyaltyPlatformReconciliation>('loyalty/reconciliation', {

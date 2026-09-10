@@ -69,17 +69,19 @@ export const ORDER_FILTER_SPEC: FilterSpec<OrderFilters> = {
 export type OrderListQuery = ListQuery<OrderFilters>;
 
 /**
- * **Nothing is sortable.** `Admin\OrderController::index` calls
- * `getAll(filters:, with:)` and never forwards `sortBy`/`sortDirection`, so
- * `BaseService::getAll` always falls through to the repository's default
- * ordering. Sending sort params would show a sorted header over unsorted data.
+ * `Admin\OrderController::index` forwards `sortBy`/`sortDirection` to
+ * `BaseService::getAll` since the 2026-09-10 backend pass (ORDER-OPEN-3);
+ * `CustomBaseRepository::applySorting()` accepts any plain column identifier
+ * and adds the stable id tiebreaker. These are the columns the list renders.
  */
-export const ORDER_SORTABLE_COLUMNS: readonly string[] = [];
+export const ORDER_SORTABLE_COLUMNS: readonly string[] = [
+  'id',
+  'order_number',
+  'grand_total',
+  'placed_at',
+  'created_at',
+];
 
-/**
- * The controller also never forwards `per_page`, so `BaseService::getAll`'s
- * default of 15 is the *only* page size the server will honour. The pager
- * offers this single option instead of a selector whose other values do
- * nothing.
- */
+/** `per_page` is forwarded too (`(int) $request->query('per_page', 15)`). */
 export const ORDER_PAGE_SIZE = 15;
+export const ORDER_PAGE_SIZE_OPTIONS: readonly number[] = [15, 25, 50];

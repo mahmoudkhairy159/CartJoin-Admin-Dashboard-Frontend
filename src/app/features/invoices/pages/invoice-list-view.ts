@@ -2,6 +2,7 @@ import { InvoiceStatus } from '@domain/enums/invoice-status';
 import { Invoice } from '@domain/models/invoice.model';
 import { I18nService } from '@core/i18n/i18n.service';
 import { DataTableColumn } from '@shared/components/data-table/data-table.component';
+import { EntitySelectSource } from '@shared/components/entity-select/entity-select.component';
 import { FilterDefinition } from '@shared/components/filter-bar/filter-bar.component';
 import { formatBackendUtcDateTime } from '@shared/pipes/local-date-time.pipe';
 import { CurrencyLookup } from '@shared/utils/currency-lookup';
@@ -110,10 +111,19 @@ export function invoiceColumns(
  * data (`InvoiceService::issueForOrders` writes `null`), so a picker over an
  * empty value domain would be a dead control.
  */
-export function invoiceFilters(i18n: I18nService): readonly FilterDefinition[] {
+export function invoiceFilters(
+  i18n: I18nService,
+  tenantSource: EntitySelectSource,
+): readonly FilterDefinition[] {
   const statusLabels = invoiceStatusLabels(i18n);
 
   return [
+    {
+      kind: 'entity',
+      key: 'tenantId',
+      label: i18n.instant('invoices.filters.tenant'),
+      source: tenantSource,
+    },
     {
       key: 'status',
       label: i18n.instant('invoices.filters.status'),

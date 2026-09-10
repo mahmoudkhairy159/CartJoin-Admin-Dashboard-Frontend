@@ -30,7 +30,7 @@
       }
 
       @if (formError(); as summary) {
-        <p class="configs-page__summary" role="alert">{{ summary | translate }}</p>
+        <app-alert tone="danger" data-testid="configs-page__summary">{{ summary | translate }}</app-alert>
       }
 
       <app-settings-form

@@ -189,16 +189,16 @@ describe('TenantListComponent', () => {
     expect(firstCall?.['sort']).toBeUndefined();
   });
 
-  it('renders no email or phone column — the list never populates them (R-001)', () => {
+  /** OPEN-13 closed — `indexSelected()` now selects email/phone, shown as one Contact column. */
+  it('renders a contact column from email, falling back to phone', () => {
     tenantsApi.list.mockReturnValueOnce(of(page([tenantListItem(7)])));
     fixture = TestBed.createComponent(TenantListComponent);
     fixture.detectChanges();
 
-    const columnKeys = fixture.componentInstance.columns().map((column) => column.key);
-    expect(columnKeys).not.toContain('email');
-    expect(columnKeys).not.toContain('phone');
-    expect(text()).not.toContain('tenants.list.columns.email');
-    expect(text()).not.toContain('tenants.list.columns.phone');
+    const contact = fixture.componentInstance.columns().find((column) => column.key === 'contact');
+    expect(contact).toBeDefined();
+    expect(text()).toContain('tenants.list.columns.contact');
+    expect(contact!.cell!({ ...tenantListItem(7), email: null, phone: '+2010' })).toBe('+2010');
   });
 
   it('shows the search hint noting that search also matches email and phone', () => {
@@ -664,7 +664,10 @@ function tenantListItem(
     image_url: null,
     name: `Acme ${id}`,
     slug: `acme-${id}`,
+    email: `ops@acme${id}.com`,
+    phone: '+201234567890',
     created_at: '2026-08-01T09:12:44+00:00',
+    updated_at: '2026-08-01T09:12:44+00:00',
     users_count: 4,
     ...overrides,
   };

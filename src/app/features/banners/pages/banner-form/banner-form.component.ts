@@ -53,6 +53,7 @@ import {
   toDateTimeInputValue,
 } from './banner-form-payload';
 import { bannerPlacementOptions } from '../banner-list-view';
+import { AlertComponent } from '@shared/components/alert/alert.component';
 
 const TITLE_MAX_LENGTH = 255;
 const URL_MAX_LENGTH = 255;
@@ -62,6 +63,7 @@ const URL_MAX_LENGTH = 255;
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    AlertComponent,
     ReactiveFormsModule,
     TranslatePipe,
     MatButtonModule,

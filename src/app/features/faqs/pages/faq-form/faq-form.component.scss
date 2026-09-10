@@ -32,6 +32,6 @@
 }
 
 :host-context(body.dark-theme) .faq-form__static-field {
-  background-color: #1e2227;
-  border-color: rgba(255, 255, 255, 0.08);
+  background-color: var(--appElevatedSurfaceColor);
+  border-color: var(--appBorderColor);
 }

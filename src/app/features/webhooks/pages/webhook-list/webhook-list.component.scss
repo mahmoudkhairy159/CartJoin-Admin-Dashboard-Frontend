@@ -3,20 +3,6 @@
 // the event chips and the two-state chip stack — both composed from the Tagus
 // `.badge` recipe already used by `app-status-chip`.
 
-.webhook-list__toolbar {
-  flex: 1 1 auto;
-  flex-wrap: wrap;
-  gap: 10px;
-  justify-content: flex-end;
-  min-width: 0;
-}
-
-.webhook-list__filters {
-  flex: 1 1 240px;
-  min-width: 0;
-  margin-inline-end: 0;
-}
-
 .webhook-list__all-tenants {
   display: inline-flex;
   align-items: center;
@@ -36,12 +22,6 @@
 
 .webhook-list__body {
   position: relative;
-}
-
-.webhook-list__body.is-refreshing {
-  opacity: 0.65;
-  pointer-events: none;
-  transition: opacity 0.2s ease;
 }
 
 // A subscriber URL can be very long; the cell truncates and the full value
@@ -67,7 +47,7 @@
   padding: 2px 8px 3px;
   border-radius: 4px;
   color: var(--heraBlueColor);
-  background: rgba(117, 127, 239, 0.1);
+  background: var(--appNeutralSoftColor);
   font-size: 12px;
   line-height: 1.5;
 }
@@ -101,13 +81,13 @@
   height: 38px;
   border-radius: 8px;
   color: var(--paragraphColor);
-  background-color: #f3f6f9;
-  box-shadow: inset 0 0 0 1px #e5e9f2;
+  background-color: var(--appMutedFillColor);
+  box-shadow: inset 0 0 0 1px var(--appBorderColor);
   transition:
-    color 0.2s ease,
-    background-color 0.2s ease,
-    box-shadow 0.2s ease,
-    transform 0.2s ease;
+    color var(--app-motion-duration) var(--app-motion-ease),
+    background-color var(--app-motion-duration) var(--app-motion-ease),
+    box-shadow var(--app-motion-duration) var(--app-motion-ease),
+    transform var(--app-motion-duration) var(--app-motion-ease);
 
   i {
     font-size: 18px;
@@ -120,7 +100,7 @@
     background-color: var(--heraBlueColor);
     box-shadow:
       inset 0 0 0 1px var(--heraBlueColor),
-      0 6px 14px -6px rgba(117, 127, 239, 0.55);
+      var(--appAccentShadow);
     transform: translateY(-1px);
   }
 
@@ -140,22 +120,18 @@
 .webhook-list__block-action {
   &:hover,
   &:focus-visible {
-    background-color: var(--dangerColor, #ee368c);
+    background-color: var(--dangerColor, var(--appNegativeColor));
     box-shadow:
-      inset 0 0 0 1px var(--dangerColor, #ee368c),
+      inset 0 0 0 1px var(--dangerColor, var(--appNegativeColor)),
       0 6px 14px -6px rgba(238, 54, 140, 0.55);
   }
 
   &:focus-visible {
-    outline-color: var(--dangerColor, #ee368c);
+    outline-color: var(--dangerColor, var(--appNegativeColor));
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .webhook-list__body.is-refreshing {
-    transition: none;
-  }
-
   .webhook-list__deliveries-action,
   .webhook-list__block-action,
   .webhook-list__unblock-action {
@@ -168,9 +144,9 @@
   .webhook-list__deliveries-action,
   .webhook-list__block-action,
   .webhook-list__unblock-action {
-    color: #c3c7d1;
-    background-color: #1e2227;
-    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.08);
+    color: var(--appControlBorderColor);
+    background-color: var(--appElevatedSurfaceColor);
+    box-shadow: inset 0 0 0 1px var(--appBorderColor);
   }
 
   .webhook-list__event {

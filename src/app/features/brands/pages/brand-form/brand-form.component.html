@@ -23,7 +23,7 @@
     } @else {
       <form class="brand-form__form" [formGroup]="form" (ngSubmit)="submit()">
         @if (formError(); as summary) {
-          <p class="brand-form__summary" role="alert">{{ summary | translate }}</p>
+          <app-alert tone="danger" data-testid="brand-form__summary">{{ summary | translate }}</app-alert>
         }
 
         <app-avatar-field

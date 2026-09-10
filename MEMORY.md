@@ -1,3 +1,4 @@
 - [Avoid git stash in this repo](avoid-git-stash-in-this-repo.md) — background tooling breaks `stash pop` and commits mid-session; compare against HEAD another way.
 - [Frontend docs lead the code](frontend-docs-lead-the-code.md) — the feature docs and plan are written ahead of implementation and are accurate; read them before re-deriving contracts.
 - [i18n file mechanics](i18n-file-mechanics.md) — the catalogue files are CRLF, and a spec rejects any Arabic value identical to its English one.
+- [Design tokens & sweep tooling](design-tokens-and-sweep-tooling.md) — feature SCSS uses _tokens.scss roles only; Tagus partials keep literals; use temp Python scripts, not quoted heredocs.

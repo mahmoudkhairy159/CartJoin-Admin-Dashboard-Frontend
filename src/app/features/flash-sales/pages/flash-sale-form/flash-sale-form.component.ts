@@ -42,6 +42,7 @@ import { translationField } from '@shared/utils/translations';
 import { FLASH_SALE_PERMISSIONS } from '../../flash-sales.permissions';
 import { validateFlashSaleImage } from '../../models/flash-sale-image.validator';
 import { FlashSalesApiService } from '../../services/flash-sales-api.service';
+import { AlertComponent } from '@shared/components/alert/alert.component';
 import {
   FlashSaleFormValue,
   toFlashSaleUpdatePayload,
@@ -66,6 +67,7 @@ const VALIDATION_ALIASES = {
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    AlertComponent,
     ReactiveFormsModule,
     TranslatePipe,
     MatButtonModule,

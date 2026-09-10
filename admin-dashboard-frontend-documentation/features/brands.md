@@ -542,3 +542,10 @@ No new visual design.
 
 TypeScript gates: `tsc -p tsconfig.app.json --noEmit` and `tsc -p tsconfig.spec.json --noEmit`
 both pass clean. `ng test` not run (per instruction).
+
+## Backend adjustment — 2026-09-10 design audit (closes BRAND-OPEN-2)
+
+`Admin\BrandController::indexWith()`/`showWith()` now return `['translations', 'tenant.translations']`,
+so the `tenant {id, name, code}` branch `BrandResource` already declared is populated. Frontend:
+`Brand.tenant?` (`BrandTenantRef`) is read first by the owning-tenant column; `TenantLookup` remains
+the fallback for a `whenLoaded` elision, so the "Known Limitations" entry above no longer applies.

@@ -158,6 +158,6 @@
 
 :host-context(body.dark-theme) {
   .gift-cards__row--divergent {
-    background: rgba(238, 54, 140, 0.08);
+    background: var(--appNegativeSoftColor);
   }
 }

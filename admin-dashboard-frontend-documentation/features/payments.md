@@ -119,3 +119,12 @@ src/app/features/payments/
    invoice-level payment cannot link back to its invoice. Ask the backend to
    add the field (plus optionally an `invoice:id,invoice_number` embed);
    until then the invoice↔payment link is one-directional (invoice → list).
+
+## Backend adjustment — 2026-09-10 design audit (closes PAY-OPEN-1 / Constraint 6)
+
+- `Admin\PaymentResource` serializes `invoice_id` and `invoice {id, invoice_number}`
+  (`whenLoaded`); `PaymentRepository::listGlobal()` / `findByIdGlobal()` eager-load
+  `invoice:id,invoice_number` beside `order` and `currency`.
+- Frontend: `Payment.invoice_id?` / `Payment.invoice?` (`PaymentInvoiceRef`), and the list gains an
+  **Invoice** column (`payments.columns.invoice`) whose `reference` links `/invoices/{id}`; a null
+  id renders the dash with no anchor.

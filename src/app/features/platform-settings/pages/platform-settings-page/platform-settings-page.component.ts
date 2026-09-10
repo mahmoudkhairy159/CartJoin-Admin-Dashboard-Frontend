@@ -28,6 +28,7 @@ import { PageStatus } from '@shared/utils/page-status';
 import { PlatformSettingFormEntry } from '../../services/platform-settings-api.service';
 import { PlatformSettingsApiService } from '../../services/platform-settings-api.service';
 import { PLATFORM_SETTINGS_PERMISSIONS } from '../../platform-settings.permissions';
+import { AlertComponent } from '@shared/components/alert/alert.component';
 
 /**
  * Platform-wide settings editor (`/settings/platform`), reusing the shared
@@ -39,7 +40,7 @@ import { PLATFORM_SETTINGS_PERMISSIONS } from '../../platform-settings.permissio
   selector: 'app-platform-settings-page',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [TranslatePipe, MatCardModule, ErrorStateComponent, LoadingBlockComponent, SettingsFormComponent],
+  imports: [AlertComponent, TranslatePipe, MatCardModule, ErrorStateComponent, LoadingBlockComponent, SettingsFormComponent],
   templateUrl: './platform-settings-page.component.html',
   styleUrl: './platform-settings-page.component.scss',
 })

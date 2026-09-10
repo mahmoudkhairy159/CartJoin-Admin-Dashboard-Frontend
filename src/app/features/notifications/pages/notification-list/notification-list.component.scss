@@ -5,20 +5,6 @@
   margin-bottom: 25px;
 }
 
-.notification-list__toolbar {
-  flex: 1 1 auto;
-  flex-wrap: wrap;
-  gap: 10px;
-  justify-content: flex-end;
-  min-width: 0;
-}
-
-.notification-list__filters {
-  flex: 1 1 240px;
-  min-width: 0;
-  margin-inline-end: 0;
-}
-
 .notification-list__inbox-link {
   display: inline-flex;
   align-items: center;
@@ -47,7 +33,7 @@
   margin: 0 0 15px;
   padding: 10px 14px;
   border-radius: 8px;
-  background-color: #f3f6f9;
+  background-color: var(--appMutedFillColor);
   color: var(--paragraphColor);
   font-size: 13px;
   line-height: 1.6;
@@ -60,21 +46,15 @@
   margin: 0 0 15px;
   padding: 10px 14px;
   border-radius: 8px;
-  background-color: rgba(238, 54, 140, 0.08);
+  background-color: var(--appNegativeSoftColor);
   box-shadow: inset 0 0 0 1px rgba(238, 54, 140, 0.25);
-  color: #ee368c;
+  color: var(--appNegativeColor);
   font-size: 13px;
   line-height: 1.6;
 }
 
 .notification-list__body {
   position: relative;
-}
-
-.notification-list__body.is-refreshing {
-  opacity: 0.65;
-  pointer-events: none;
-  transition: opacity 0.2s ease;
 }
 
 .notification-list__title {
@@ -108,13 +88,13 @@
   height: 38px;
   border-radius: 8px;
   color: var(--paragraphColor);
-  background-color: #f3f6f9;
-  box-shadow: inset 0 0 0 1px #e5e9f2;
+  background-color: var(--appMutedFillColor);
+  box-shadow: inset 0 0 0 1px var(--appBorderColor);
   transition:
-    color 0.2s ease,
-    background-color 0.2s ease,
-    box-shadow 0.2s ease,
-    transform 0.2s ease;
+    color var(--app-motion-duration) var(--app-motion-ease),
+    background-color var(--app-motion-duration) var(--app-motion-ease),
+    box-shadow var(--app-motion-duration) var(--app-motion-ease),
+    transform var(--app-motion-duration) var(--app-motion-ease);
 
   i {
     font-size: 18px;
@@ -127,7 +107,7 @@
     background-color: var(--heraBlueColor);
     box-shadow:
       inset 0 0 0 1px var(--heraBlueColor),
-      0 6px 14px -6px rgba(117, 127, 239, 0.55);
+      var(--appAccentShadow);
     transform: translateY(-1px);
   }
 
@@ -143,14 +123,10 @@
 }
 
 .notification-list__danger-item {
-  color: #ee368c;
+  color: var(--appNegativeColor);
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .notification-list__body.is-refreshing {
-    transition: none;
-  }
-
   .notification-list__row-action {
     transition: none;
     transform: none !important;
@@ -159,13 +135,13 @@
 
 :host-context(body.dark-theme) {
   .notification-list__channel-note {
-    background-color: #1e2227;
+    background-color: var(--appElevatedSurfaceColor);
   }
 
   .notification-list__row-action {
-    color: #c3c7d1;
-    background-color: #1e2227;
-    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.08);
+    color: var(--appControlBorderColor);
+    background-color: var(--appElevatedSurfaceColor);
+    box-shadow: inset 0 0 0 1px var(--appBorderColor);
   }
 }
 

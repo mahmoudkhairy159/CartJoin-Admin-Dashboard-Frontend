@@ -16,24 +16,6 @@
 }
 
 // A GET that writes: the warning is a first-class band, not a footnote.
-.loyalty-reconciliation__notice {
-  display: flex;
-  align-items: flex-start;
-  gap: 10px;
-  padding: 12px 14px;
-  margin-block-end: 20px;
-  border-radius: 8px;
-  border-inline-start: 3px solid var(--dangerColor, #ee368c);
-  background: rgba(238, 54, 140, 0.06);
-  color: var(--paragraphColor);
-  font-size: 13px;
-
-  i {
-    color: var(--dangerColor, #ee368c);
-    font-size: 18px;
-    line-height: 1.2;
-  }
-}
 
 .loyalty-reconciliation__scope {
   display: flex;
@@ -64,7 +46,7 @@
   width: 14px;
   height: 14px;
   flex: 0 0 auto;
-  border: 2px solid #eef0f7;
+  border: 2px solid var(--appBorderColor);
   border-top-color: var(--heraBlueColor);
   border-radius: 50%;
   animation: loyalty-reconciliation-spin 0.8s linear infinite;
@@ -143,51 +125,6 @@
   }
 }
 
-.loyalty-reconciliation__clean {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  margin-block-end: 20px;
-  color: var(--successColor, #00b69b);
-  font-weight: 600;
-}
-
-.loyalty-reconciliation__table-wrap {
-  overflow-x: auto;
-}
-
-.loyalty-reconciliation__table {
-  width: 100%;
-  border-collapse: collapse;
-
-  th,
-  td {
-    padding-block: 8px;
-    padding-inline: 12px;
-    text-align: start;
-    white-space: nowrap;
-  }
-
-  thead th {
-    font-size: 12px;
-    text-transform: uppercase;
-    letter-spacing: 0.04em;
-    color: var(--paragraphColor);
-  }
-
-  tbody tr {
-    border-block-start: 1px solid rgba(0, 0, 0, 0.06);
-  }
-}
-
-.loyalty-reconciliation__cell--end {
-  text-align: end;
-}
-
-.loyalty-reconciliation__row--mismatch {
-  background: rgba(238, 54, 140, 0.04);
-}
-
 .loyalty-reconciliation__empty {
   margin: 0;
   font-size: 13px;
@@ -229,19 +166,16 @@
 }
 
 :host-context(body.dark-theme) {
-  .loyalty-reconciliation__notice {
-    background: rgba(238, 54, 140, 0.1);
-  }
 
   .loyalty-reconciliation__spinner {
-    border-color: #262b33;
+    border-color: var(--appBorderColor);
   }
 
   .loyalty-reconciliation__table tbody tr {
-    border-block-start-color: rgba(255, 255, 255, 0.08);
+    border-block-start-color: var(--appBorderColor);
   }
 
   .loyalty-reconciliation__row--mismatch {
-    background: rgba(238, 54, 140, 0.08);
+    background: var(--appNegativeSoftColor);
   }
 }

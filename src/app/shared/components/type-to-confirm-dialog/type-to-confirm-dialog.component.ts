@@ -96,12 +96,12 @@ export interface TypeToConfirmDialogData {
     /* Destructive confirms swap hera blue for Tagus's danger color. Specificity
        outranks the global .tagus.mat-unthemed token mapping. */
     .app-dialog .mat-mdc-unelevated-button.app-dialog__destructive {
-      --mdc-filled-button-container-color: var(--dangerColor);
-      --mat-button-filled-container-color: var(--dangerColor);
+      --mdc-filled-button-container-color: var(--appNegativeColor);
+      --mat-button-filled-container-color: var(--appNegativeColor);
 
       &:hover {
-        --mdc-filled-button-container-color: var(--dangerColor);
-        --mat-button-filled-container-color: var(--dangerColor);
+        --mdc-filled-button-container-color: var(--appNegativeColor);
+        --mat-button-filled-container-color: var(--appNegativeColor);
       }
     }
   `,

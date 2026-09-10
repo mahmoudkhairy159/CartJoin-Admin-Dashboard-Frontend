@@ -533,3 +533,18 @@ TypeScript gates: app + spec both pass clean. `ng test` not run (per instruction
 
 See `relationship-navigation.md` for horizontal tabs, permission-aware entity links, and the
 authorized backend read-projection patch required by the new related table.
+
+## PROD-OPEN-3 closed (2026-09-10) — category assignment
+
+Backend: `Store/UpdateProductRequest` (admin) validate `categories` (`nullable|array|max:50`)
+and `categories.*` (`integer|distinct|exists:categories,id`); `ProductService::syncCategories()`
+already syncs the pivot with the first id as `is_primary`. `Admin\ProductResource` now serialises
+`categories[] { id, name, primary }` from the `categories` eager-load the controller already
+performed on index and show.
+
+Frontend: `Product.categories` is typed `ProductCategorySummary[]`; `ProductCreatePayload.categories`
+is optional (sent when non-empty on create, always on update so clearing sticks). The form
+gains a tenant-scoped `app-entity-multi-picker` fed by `CategoriesApiService.dropdownSource`
+with the chosen `tenant_id`, hydrated from the show payload with readable names. i18n:
+`products.form.{fields,placeholders,hints}.categories`. Specs: payload cases and edit
+hydration in `product-form.component.spec.ts`.

@@ -38,7 +38,7 @@
   overflow: hidden;
   line-height: 0;
   box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.08);
-  transition: box-shadow 0.2s ease;
+  transition: box-shadow var(--app-motion-duration) var(--app-motion-ease);
 
   &:hover,
   &:focus-visible {
@@ -70,7 +70,7 @@
 
 :host-context(body.dark-theme) {
   .support-ticket-detail__attachment {
-    border-block-start-color: rgba(255, 255, 255, 0.08);
+    border-block-start-color: var(--appBorderColor);
   }
 
   .support-ticket-detail__attachment-link {

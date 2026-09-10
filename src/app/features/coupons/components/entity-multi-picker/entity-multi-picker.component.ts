@@ -88,9 +88,9 @@ import {
       gap: 6px;
       max-width: 100%;
       padding: 4px 6px 4px 12px;
-      border: 1px solid #eef0f7;
+      border: 1px solid var(--appBorderColor);
       border-radius: 20px;
-      background-color: #f7f8f7;
+      background-color: var(--appMutedSurfaceColor);
       font-size: 0.8125rem;
 
       bdi {
@@ -131,8 +131,8 @@ import {
     }
 
     :host-context(body.dark-theme) .entity-multi-picker__chip {
-      border-color: rgba(255, 255, 255, 0.08);
-      background-color: #1e2227;
+      border-color: var(--appBorderColor);
+      background-color: var(--appElevatedSurfaceColor);
     }
   `,
 })

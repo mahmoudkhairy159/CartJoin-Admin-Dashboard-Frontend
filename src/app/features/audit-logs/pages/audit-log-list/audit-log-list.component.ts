@@ -1,4 +1,3 @@
-import { DOCUMENT } from '@angular/common';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -8,18 +7,14 @@ import {
   Signal,
   computed,
   inject,
-  signal,
 } from '@angular/core';
-import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { MatButtonModule } from '@angular/material/button';
-import { MatTooltipModule } from '@angular/material/tooltip';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
 
 import { HasPermissionDirective } from '@core/authorization/has-permission.directive';
 import { I18nService } from '@core/i18n/i18n.service';
 import { translatedComputed } from '@core/i18n/translated-computed';
-import { ApiError } from '@core/models/api-error.model';
 import { AuditLog } from '@domain/models/audit-log.model';
 
 import { DataTableCellDirective } from '@shared/components/data-table/data-table-cell.directive';
@@ -29,16 +24,20 @@ import { EntityCardComponent } from '@shared/components/entity-card/entity-card.
 import { EntityLinkComponent } from '@shared/components/entity-link/entity-link.component';
 import { ErrorStateComponent } from '@shared/components/error-state/error-state.component';
 import {
+  ExportButtonComponent,
+  SyncExportButtonApi,
+} from '@shared/components/export-button/export-button.component';
+import {
   FilterBarComponent,
   FilterBarQuery,
 } from '@shared/components/filter-bar/filter-bar.component';
 import { LoadingBlockComponent } from '@shared/components/loading-block/loading-block.component';
 import { StatusChipComponent } from '@shared/components/status-chip/status-chip.component';
+import { syncExportButtonApi } from '@shared/utils/crud-adapters';
 import { ListPageController } from '@shared/utils/list-page';
 import { TenantLookup } from '@shared/utils/tenant-lookup';
 import { AUDIT_LOG_PERMISSIONS } from '../../audit-logs.permissions';
 import {
-  AUDIT_LOG_EXPORT_ROW_CAP,
   AUDIT_LOG_FILTER_SPEC,
   AUDIT_LOG_PAGE_SIZE,
   AUDIT_LOG_PAGE_SIZE_OPTIONS,
@@ -53,8 +52,6 @@ import {
 } from '../../audit-log-display.util';
 import { auditLogColumns, auditLogFilters, auditTenantLabel } from '../audit-log-list-view';
 
-/** Lifecycle of the capped JSON fetch behind the "load matching entries" action. */
-type ExportLoadState = 'idle' | 'loading' | 'ready' | 'error';
 
 /**
  * Cross-tenant audit trail. **Read-only by contract** — the module has three
@@ -67,8 +64,8 @@ type ExportLoadState = 'idle' | 'loading' | 'ready' | 'error';
  *    filtering. The owning tenant is a column, never a control.
  * 2. **Sort affordances.** `getAllForAdmin()` pins `orderByDesc('created_at')`,
  *    so `sortableColumns` stays empty and the component exposes no `applySort`.
- * 3. **A file-download export.** `GET /audit-logs/export` returns JSON in the
- *    ordinary envelope, capped at 10,000 rows — see {@link loadExportRows}.
+ * 3. **A file-download export.** `GET /audit-logs/export` streams an `.xlsx`
+ *    for the current filters (C4 pattern B) — `<app-export-button mode="sync">`.
  */
 @Component({
   selector: 'app-audit-log-list',
@@ -78,7 +75,6 @@ type ExportLoadState = 'idle' | 'loading' | 'ready' | 'error';
     RouterLink,
     TranslatePipe,
     MatButtonModule,
-    MatTooltipModule,
     HasPermissionDirective,
     DataTableCellDirective,
     DataTableComponent,
@@ -86,6 +82,7 @@ type ExportLoadState = 'idle' | 'loading' | 'ready' | 'error';
     EntityCardComponent,
     EntityLinkComponent,
     ErrorStateComponent,
+    ExportButtonComponent,
     FilterBarComponent,
     LoadingBlockComponent,
     StatusChipComponent,
@@ -100,14 +97,14 @@ export class AuditLogListComponent implements OnInit {
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
   private readonly destroyRef = inject(DestroyRef);
-  private readonly document = inject(DOCUMENT);
   private readonly i18n = inject(I18nService);
   private readonly locale = inject(LOCALE_ID);
 
   readonly permissionsMap = AUDIT_LOG_PERMISSIONS;
   readonly pageSizeOptions = AUDIT_LOG_PAGE_SIZE_OPTIONS;
   readonly defaultPageSize = AUDIT_LOG_PAGE_SIZE;
-  readonly exportRowCap = AUDIT_LOG_EXPORT_ROW_CAP;
+  /** C4 pattern B: `GET /audit-logs/export` streams the workbook for the current filters. */
+  readonly exportApi: SyncExportButtonApi = syncExportButtonApi(this.api, () => this.query());
 
   private list!: ListPageController<AuditLog, AuditLogFilters>;
 
@@ -190,7 +187,6 @@ export class AuditLogListComponent implements OnInit {
 
   applyFilters(query: FilterBarQuery): void {
     this.list.applyFilters(query);
-    this.resetExport();
   }
 
   applyPage(event: { page: number; per_page: number }): void {
@@ -199,7 +195,6 @@ export class AuditLogListComponent implements OnInit {
 
   clearFilters(): void {
     this.list.clearFilters();
-    this.resetExport();
   }
 
   retry(): void {
@@ -208,69 +203,6 @@ export class AuditLogListComponent implements OnInit {
 
   detailLink(row: AuditLog): (string | number)[] {
     return ['/audit-logs', row.id];
-  }
-
-  // --- The export that isn't a download (AUDIT-OPEN-1) ----------------------
-
-  readonly exportState = signal<ExportLoadState>('idle');
-  readonly exportRows = signal<readonly AuditLog[]>([]);
-  readonly exportErrorMessage = signal('errors.generic');
-
-  /** True once the response filled the server's 10,000-row cap exactly. */
-  readonly exportHitCap = computed(() => this.exportRows().length >= this.exportRowCap);
-
-  /**
-   * `GET /audit-logs/export` re-runs the current filters, caps at 10,000 rows
-   * and returns **JSON in the ordinary envelope** — no CSV, no stream, no job,
-   * no `Content-Disposition`. `<app-export-button>` speaks the two patterns
-   * the plan §6.5 documents and neither one fits, so this screen offers the
-   * only honest affordance: load the matching entries, say how many arrived
-   * and whether the cap was hit, and let the operator save them **from the
-   * browser** if they want a file. There is no server-side file to link to.
-   */
-  loadExportRows(): void {
-    this.exportState.set('loading');
-    this.api
-      .loadExportRows(this.query())
-      .pipe(takeUntilDestroyed(this.destroyRef))
-      .subscribe({
-        next: (rows) => {
-          this.exportRows.set(rows);
-          this.exportState.set('ready');
-        },
-        error: (error: ApiError) => {
-          this.exportErrorMessage.set(error.message || 'errors.generic');
-          this.exportState.set('error');
-        },
-      });
-  }
-
-  /**
-   * Serializes the already-loaded rows in the browser. Named "save" rather
-   * than "download" everywhere in the copy: nothing is fetched here, the file
-   * is produced client-side from data that is already on the page.
-   */
-  saveLoadedRows(): void {
-    const rows = this.exportRows();
-    if (rows.length === 0) {
-      return;
-    }
-
-    const blob = new Blob([JSON.stringify(rows, null, 2)], { type: 'application/json' });
-    const url = URL.createObjectURL(blob);
-    const anchor = this.document.createElement('a');
-    anchor.href = url;
-    anchor.download = `audit-logs-${new Date().toISOString().slice(0, 10)}.json`;
-    anchor.click();
-    // The download binds to the URL at click time; revoking now avoids pinning
-    // up to 10,000 serialized rows in memory for the page's lifetime.
-    URL.revokeObjectURL(url);
-  }
-
-  /** A filter change invalidates a loaded set, so it is dropped rather than left stale. */
-  resetExport(): void {
-    this.exportState.set('idle');
-    this.exportRows.set([]);
   }
 
   private columnCell(key: string, row: AuditLog): string {

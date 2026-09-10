@@ -249,14 +249,14 @@ function isAsyncApi(api: ExportButtonSource): api is ExportButtonApi {
       width: 14px;
       height: 14px;
       flex: 0 0 auto;
-      border: 2px solid #eef0f7;
+      border: 2px solid var(--appBorderColor);
       border-top-color: var(--heraBlueColor);
       border-radius: 50%;
       animation: export-button-spin 0.8s linear infinite;
     }
 
     :host-context(body.dark-theme) .export-button__spinner {
-      border-color: #262b33;
+      border-color: var(--appBorderColor);
     }
 
     @keyframes export-button-spin {

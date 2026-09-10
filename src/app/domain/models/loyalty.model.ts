@@ -67,6 +67,22 @@ export interface LoyaltyPlatformReconciliation {
   results: LoyaltyReconciliationResult[];
 }
 
+/** One queued `ReconcileLoyaltyBalancesJob`, correlated per tenant. */
+export interface LoyaltyReconciliationJob {
+  tenant_id: number;
+  job_id: string;
+}
+
+/**
+ * `POST /loyalty/reconciliation` → `202`. The sweep runs on the maintenance
+ * queue; its findings land in `/loyalty/risk-alerts`. Nothing about drift is
+ * known at response time — only which tenants were queued.
+ */
+export interface LoyaltyReconciliationQueued {
+  tenants_queued: number;
+  jobs: LoyaltyReconciliationJob[];
+}
+
 /**
  * The `evidence` blob written by `LoyaltyReconciliationService::recordMismatch()`
  * for a `type = 1` (negative_breach) alert. Alerts of other types are written

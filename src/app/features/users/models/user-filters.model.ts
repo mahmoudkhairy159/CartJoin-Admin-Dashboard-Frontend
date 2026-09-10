@@ -14,12 +14,15 @@ import { FilterSpec, ListQuery, ListQuerySort, positiveIntegerQueryValue, zeroOr
  */
 export interface UserFilters {
   tenantId: number;
+  /** `UserFilter::userGroupId()` — membership via `user_group_members`; whitelisted by `Admin\UserController::indexFilters()`. */
+  userGroupId: number;
   blocked: 0 | 1;
   verified: 0 | 1;
 }
 
 export const USER_FILTER_SPEC: FilterSpec<UserFilters> = {
   tenantId: positiveIntegerQueryValue,
+  userGroupId: positiveIntegerQueryValue,
   blocked: zeroOrOneQueryValue,
   verified: zeroOrOneQueryValue,
 };

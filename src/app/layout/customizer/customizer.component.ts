@@ -78,7 +78,13 @@ import { ThemePreferences, ThemeService } from '@core/preferences/theme.service'
       position: fixed;
       visibility: hidden;
       border-radius: 10px 0 0 10px;
-      transition: var(--transition);
+      transition:
+    color var(--app-motion-duration) var(--app-motion-ease),
+    background-color var(--app-motion-duration) var(--app-motion-ease),
+    border-color var(--app-motion-duration) var(--app-motion-ease),
+    box-shadow var(--app-motion-duration) var(--app-motion-ease),
+    transform var(--app-motion-duration) var(--app-motion-ease),
+    opacity var(--app-motion-duration) var(--app-motion-ease);
 
       .settings-header {
         top: 0;
@@ -109,7 +115,13 @@ import { ThemePreferences, ThemeService } from '@core/preferences/theme.service'
             border-radius: 50%;
             position: absolute;
             background-color: #dad9d9;
-            transition: var(--transition);
+            transition:
+    color var(--app-motion-duration) var(--app-motion-ease),
+    background-color var(--app-motion-duration) var(--app-motion-ease),
+    border-color var(--app-motion-duration) var(--app-motion-ease),
+    box-shadow var(--app-motion-duration) var(--app-motion-ease),
+    transform var(--app-motion-duration) var(--app-motion-ease),
+    opacity var(--app-motion-duration) var(--app-motion-ease);
           }
 
           &.active::before {
@@ -132,7 +144,13 @@ import { ThemePreferences, ThemeService } from '@core/preferences/theme.service'
       z-index: 2221;
       position: fixed;
       color: var(--whiteColor);
-      transition: var(--transition);
+      transition:
+    color var(--app-motion-duration) var(--app-motion-ease),
+    background-color var(--app-motion-duration) var(--app-motion-ease),
+    border-color var(--app-motion-duration) var(--app-motion-ease),
+    box-shadow var(--app-motion-duration) var(--app-motion-ease),
+    transform var(--app-motion-duration) var(--app-motion-ease),
+    opacity var(--app-motion-duration) var(--app-motion-ease);
 
       &.active {
         inset-inline-end: 320px;

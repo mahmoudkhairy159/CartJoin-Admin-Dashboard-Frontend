@@ -1,18 +1,5 @@
 /* Shared with the redirects list — same toolbar family, duplicated rather than
    globalised because both are component-scoped and small. */
-.seo-list__toolbar {
-  flex: 1 1 auto;
-  flex-wrap: wrap;
-  gap: 10px;
-  justify-content: flex-end;
-  min-width: 0;
-}
-
-.seo-list__filters {
-  flex: 1 1 240px;
-  min-width: 0;
-  margin-inline-end: 0;
-}
 
 .seo-list__all-tenants {
   display: inline-flex;
@@ -23,12 +10,6 @@
 
 .seo-list__body {
   position: relative;
-}
-
-.seo-list__body.is-refreshing {
-  opacity: 0.65;
-  pointer-events: none;
-  transition: opacity var(--app-motion-duration, 220ms) var(--app-motion-ease, ease);
 }
 
 .seo-meta__title {
@@ -58,7 +39,7 @@
   column-gap: 6px;
   height: 38px;
   padding-inline: 16px;
-  border: 1px solid #b1b5c3;
+  border: 1px solid var(--appControlBorderColor);
   border-radius: 8px;
   background-color: var(--whiteColor);
   color: var(--paragraphColor);
@@ -103,7 +84,6 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .seo-list__body.is-refreshing,
   .seo-meta__pager-button {
     transition: none;
   }
@@ -111,9 +91,9 @@
 
 :host-context(body.dark-theme) {
   .seo-meta__pager-button {
-    background-color: #1e2227;
-    border-color: rgba(255, 255, 255, 0.1);
-    color: #828690;
+    background-color: var(--appElevatedSurfaceColor);
+    border-color: var(--appControlBorderColor);
+    color: var(--appTextColor);
   }
 
   .seo-meta__pager-position {

@@ -86,9 +86,9 @@ export function orderColumns(
       reference: (row) => ({ type: 'tenant' as const, id: row.tenant_id }),
       key: 'tenant_name',
       header: i18n.instant('orders.columns.tenant'),
-      // `OrderResource` never embeds a tenant object (unlike coupons), so the
-      // cached session-wide lookup is the only name source.
-      cell: (row) => tenantLookup.nameFor(row.tenant_id) ?? `#${row.tenant_id}`,
+      // Embedded `tenant` first (ORDER-OPEN-4); the session-wide lookup covers
+      // a `whenLoaded` elision.
+      cell: (row) => row.tenant?.name ?? tenantLookup.nameFor(row.tenant_id) ?? `#${row.tenant_id}`,
     },
     {
       // One vendor per order (079-multi-vendor-checkout). `vendor` is embedded

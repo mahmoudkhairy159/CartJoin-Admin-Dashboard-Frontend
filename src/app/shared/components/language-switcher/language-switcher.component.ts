@@ -86,7 +86,7 @@ import { APP_LANGUAGES, AppLanguage, I18nService } from '@core/i18n/i18n.service
       display: inline-flex;
       gap: 2px;
       padding: 3px;
-      background-color: #f4f4f4;
+      background-color: var(--appMutedFillColor);
       border-radius: 8px;
     }
 
@@ -99,7 +99,13 @@ import { APP_LANGUAGES, AppLanguage, I18nService } from '@core/i18n/i18n.service
       font-size: 13.5px;
       font-weight: 500;
       cursor: pointer;
-      transition: var(--transition);
+      transition:
+    color var(--app-motion-duration) var(--app-motion-ease),
+    background-color var(--app-motion-duration) var(--app-motion-ease),
+    border-color var(--app-motion-duration) var(--app-motion-ease),
+    box-shadow var(--app-motion-duration) var(--app-motion-ease),
+    transform var(--app-motion-duration) var(--app-motion-ease),
+    opacity var(--app-motion-duration) var(--app-motion-ease);
     }
 
     .language-switcher button:hover:not(.is-active) {
@@ -115,11 +121,11 @@ import { APP_LANGUAGES, AppLanguage, I18nService } from '@core/i18n/i18n.service
 
     :host-context(body.dark-theme) {
       .language-switcher {
-        background-color: #1e2227;
+        background-color: var(--appElevatedSurfaceColor);
       }
 
       .language-switcher button {
-        color: #828690;
+        color: var(--appTextColor);
       }
 
       .language-switcher button:hover:not(.is-active) {

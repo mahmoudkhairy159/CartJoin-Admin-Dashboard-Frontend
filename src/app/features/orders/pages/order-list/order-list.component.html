@@ -43,7 +43,10 @@
           [compact]="true"
           [tableLabel]="'orders.list.title' | translate"
           [pageSizeOptions]="pageSizeOptions"
+          [sortableColumns]="sortableColumns"
+          [sort]="sortState()"
           (pageChange)="applyPage($event)"
+          (sortChange)="applySort($event)"
         >
           <!--
             No inner anchor: the column's `reference` already wraps this cell in

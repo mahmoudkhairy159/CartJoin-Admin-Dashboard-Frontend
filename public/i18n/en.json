@@ -136,6 +136,8 @@
     "language": "Language",
     "search": "Search",
     "searchPlaceholder": "Search here..",
+    "jumpTo": "Jump to a page…",
+    "noJumpResults": "No pages match",
     "apps": "Web Apps",
     "notifications": "Notifications",
     "noNotifications": "No notifications yet",
@@ -701,7 +703,8 @@
         "createdAt": "Created at",
         "identity": "Tenant",
         "type": "Type",
-        "usersCount": "Users"
+        "usersCount": "Users",
+        "contact": "Contact"
       },
       "empty": {
         "description": "Create the first tenant to start onboarding storefronts.",
@@ -3994,16 +3997,19 @@
         "slug": "URL slug",
         "type": "Type",
         "status": "Status",
-        "weightUnit": "Weight unit"
+        "weightUnit": "Weight unit",
+        "categories": "Categories"
       },
       "placeholders": {
-        "tenant": "Select a tenant"
+        "tenant": "Select a tenant",
+        "categories": "Search categories…"
       },
       "hints": {
         "tenantLocked": "The owning tenant cannot change after creation.",
         "sku": "Unique within the tenant. A duplicate is rejected by the server as an internal error — pick carefully.",
         "slug": "Auto-suffixed on collision within the tenant; the stored value may differ from what you type.",
-        "status": "Status changes fire platform events. Some transitions affect storefront visibility."
+        "status": "Status changes fire platform events. Some transitions affect storefront visibility.",
+        "categories": "The first category becomes the primary category. Categories belong to the owning tenant."
       },
       "error": {
         "title": "Could not load product"
@@ -4614,6 +4620,8 @@
       "tenderHint": "Gift card, wallet and external payment must add up to the payable total.",
       "units": "Units",
       "platformOwned": "Tenant / platform-owned",
+      "paidAt": "Paid at",
+      "refundedTotal": "Refunded total",
       "customerEmail": "Customer email",
       "customerPhone": "Customer phone",
       "tabs": {
@@ -4707,6 +4715,7 @@
       "amount": "Amount",
       "status": "Status",
       "refundedAmount": "Refunded",
+      "invoice": "Invoice",
       "refundedAt": "Refunded at",
       "currency": "Currency",
       "paidAt": "Paid",
@@ -5242,7 +5251,8 @@
     "filters": {
       "status": "Status",
       "issuedAtRange": "Issued between",
-      "issuedAtRangePlaceholder": "2026-01-01,2026-12-31"
+      "issuedAtRangePlaceholder": "2026-01-01,2026-12-31",
+      "tenant": "Tenant"
     },
     "pdf": {
       "ready": "Ready",
@@ -5771,8 +5781,8 @@
       "heading": "Reconciliation run",
       "resultsHeading": "Per-tenant results",
       "notice": {
-        "title": "This run changes data.",
-        "body": "Reconciliation recomputes every loyalty account in scope and writes risk alerts: it opens or updates alerts for accounts that have drifted, and marks alerts as resolved for accounts that now balance — including alerts someone may be investigating. It runs only when you start it."
+        "title": "This starts a queued job.",
+        "body": "Reconciliation queues one background job per tenant in scope. Each job recomputes every loyalty account, opens or updates a risk alert for accounts that have drifted, and resolves alerts for accounts that now balance. Results appear in the risk-alert queue; nothing runs until you start it."
       },
       "scope": {
         "tenant": "Tenant",
@@ -5782,15 +5792,16 @@
       "actions": {
         "run": "Run reconciliation",
         "rerun": "Run again",
-        "viewAlerts": "View the {{count}} alert(s) this run created"
+        "viewAlerts": "View the {{count}} alert(s) this run created",
+        "viewAlertsQueued": "Open the risk-alert queue"
       },
       "idle": {
         "title": "No run yet",
         "description": "Choose a tenant, or confirm a platform-wide run, then start reconciliation. Nothing is requested until you do."
       },
       "running": {
-        "title": "Reconciliation in progress",
-        "description": "Checking every loyalty account for {{scope}}. Large tenants can take several minutes.",
+        "title": "Queueing reconciliation",
+        "description": "Dispatching a reconciliation job for {{scope}}.",
         "leaveWarning": "Leaving this page will not stop the run, but the report is not saved anywhere and cannot be retrieved afterwards."
       },
       "confirm": {
@@ -5810,18 +5821,25 @@
         "tenantsChecked": "Tenants checked",
         "tenantsCheckedHint": "Tenants processed by this run",
         "mismatches": "Mismatches found",
-        "mismatchesHint": "Accounts whose cached balance, ledger, lots or reservations disagree"
+        "mismatchesHint": "Accounts whose cached balance, ledger, lots or reservations disagree",
+        "tenantsQueued": "Tenants queued",
+        "tenantsQueuedHint": "One background job per tenant"
       },
       "columns": {
         "tenant": "Tenant",
-        "mismatches": "Mismatches"
+        "mismatches": "Mismatches",
+        "job": "Job id"
       },
       "clean": "Every account in scope balances. No new alerts were created.",
-      "followupHint": "This report carries no per-account detail — the alerts queue is where the drifted balances are listed.",
-      "noTenants": "No tenant in scope owns a loyalty program, so nothing was checked.",
+      "followupHint": "This response carries no findings — the alerts queue is where the drifted balances are listed once the jobs finish.",
+      "noTenants": "No tenant in scope owns a loyalty program, so nothing was queued.",
       "error": {
         "title": "The reconciliation run failed",
         "note": "The run may already have written some alerts before failing. Nothing is retried automatically — start a new run above when you are ready."
+      },
+      "queued": {
+        "title": "Reconciliation queued",
+        "description": "The jobs run on the maintenance queue. Open the risk-alert queue in a few minutes to review what drifted."
       }
     },
     "riskAlerts": {

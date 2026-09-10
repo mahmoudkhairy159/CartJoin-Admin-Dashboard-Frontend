@@ -116,10 +116,10 @@ describe('AuditLogsApiService', () => {
     expect(show.request.headers.has('X-Tenant-ID')).toBe(false);
     show.flush({ success: true, statusCode: 200, data: auditRow() });
 
-    service.loadExportRows().subscribe();
+    service.exportFile().subscribe();
     const exported = http.expectOne((candidate) => candidate.url === apiUrl('/audit-logs/export'));
     expect(exported.request.headers.has('X-Tenant-ID')).toBe(false);
-    exported.flush({ success: true, statusCode: 200, data: [] });
+    exported.flush(new Blob());
   });
 
   it('shows on /audit-logs/{id}', () => {
@@ -155,39 +155,26 @@ describe('AuditLogsApiService', () => {
     expect(error?.statusCode).toBe(404);
   });
 
-  describe('the export that is not a download', () => {
-    it('GETs /audit-logs/export with the filters but no paging', () => {
-      let rows: readonly AuditLog[] | undefined;
+  describe('the synchronous export (C4 pattern B)', () => {
+    it('GETs /audit-logs/export as a blob with the filters but no paging', () => {
+      let file: Blob | undefined;
 
       service
-        .loadExportRows({ page: 4, per_page: 50, event: 'deleted', dateRange: ['a', 'b'] })
+        .exportFile({ page: 4, per_page: 50, event: 'deleted', dateRange: ['a', 'b'] })
         .subscribe((value) => {
-          rows = value;
+          file = value;
         });
 
       const request = http.expectOne((candidate) => candidate.url === apiUrl('/audit-logs/export'));
       expect(request.request.method).toBe('GET');
+      expect(request.request.responseType).toBe('blob');
       expect(request.request.params.get('event')).toBe('deleted');
       expect(request.request.params.get('dateRange[0]')).toBe('a');
-      // `->limit(10000)->get()` — the endpoint never paginates.
       expect(request.request.params.has('page')).toBe(false);
       expect(request.request.params.has('per_page')).toBe(false);
 
-      request.flush({ success: true, statusCode: 200, data: [auditRow()] });
-      expect(rows).toHaveLength(1);
-    });
-
-    it('resolves to an empty array when the envelope is not a row array', () => {
-      let rows: readonly AuditLog[] | undefined;
-      service.loadExportRows().subscribe((value) => {
-        rows = value;
-      });
-
-      http
-        .expectOne((candidate) => candidate.url === apiUrl('/audit-logs/export'))
-        .flush({ success: true, statusCode: 200, data: null });
-
-      expect(rows).toEqual([]);
+      request.flush(new Blob(['x']));
+      expect(file).toBeInstanceOf(Blob);
     });
   });
 });

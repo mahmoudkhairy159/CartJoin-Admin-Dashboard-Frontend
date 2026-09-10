@@ -46,7 +46,7 @@ const TOAST_ICONS: Readonly<Record<ToastKind, string>> = {
         padding: 13px 16px;
         color: var(--blackColor, #260944);
         background:
-          linear-gradient(135deg, rgba(117, 127, 239, 0.1), transparent 42%),
+          linear-gradient(135deg, var(--appNeutralSoftColor), transparent 42%),
           var(--whiteColor, #ffffff);
         border: 1px solid var(--toast-border);
         border-inline-start: 4px solid var(--toast-accent);
@@ -57,14 +57,14 @@ const TOAST_ICONS: Readonly<Record<ToastKind, string>> = {
       }
 
       .app-toast-card--success {
-        --toast-accent: var(--aareRiverColor, #00b69b);
+        --toast-accent: var(--aareRiverColor, var(--appPositiveColor));
         --toast-accent-soft: rgba(0, 182, 155, 0.11);
         --toast-border: rgba(0, 182, 155, 0.24);
       }
 
       .app-toast-card--error {
-        --toast-accent: #ee368c;
-        --toast-accent-soft: rgba(238, 54, 140, 0.1);
+        --toast-accent: var(--appNegativeColor);
+        --toast-accent-soft: var(--appNegativeSoftColor);
         --toast-border: rgba(238, 54, 140, 0.22);
       }
 
@@ -117,7 +117,7 @@ const TOAST_ICONS: Readonly<Record<ToastKind, string>> = {
         background:
           linear-gradient(135deg, color-mix(in srgb, var(--toast-accent) 16%, transparent), transparent 42%),
           #1f232c;
-        border-color: color-mix(in srgb, var(--toast-accent) 30%, rgba(255, 255, 255, 0.08));
+        border-color: color-mix(in srgb, var(--toast-accent) 30%, var(--appBorderColor));
         box-shadow:
           0 16px 40px rgba(0, 0, 0, 0.38),
           0 6px 18px rgba(0, 0, 0, 0.22);

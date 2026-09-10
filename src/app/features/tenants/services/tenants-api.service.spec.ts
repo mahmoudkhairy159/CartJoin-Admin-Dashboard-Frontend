@@ -488,7 +488,10 @@ const tenantListItem: TenantListItem = {
   image_url: 'https://cdn.example.com/tenants/7.png',
   name: 'Acme Storefront',
   slug: 'acme-storefront',
+  email: 'ops@acme.com',
+  phone: '+201234567890',
   created_at: '2026-08-01T09:12:44+00:00',
+  updated_at: '2026-08-01T09:12:44+00:00',
   users_count: 4,
 };
 

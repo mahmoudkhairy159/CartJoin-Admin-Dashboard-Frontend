@@ -13,9 +13,9 @@
 
 .feature-flags-page__stat {
   padding: 16px;
-  border: 1px solid #eef0f7;
+  border: 1px solid var(--appBorderColor);
   border-radius: 10px;
-  background-color: #f7f8f7;
+  background-color: var(--appMutedSurfaceColor);
 
   span,
   strong {
@@ -46,8 +46,14 @@
   align-items: center;
   gap: 16px;
   padding: 15px 8px;
-  border-bottom: 1px solid #eef0f7;
-  transition: var(--transition);
+  border-bottom: 1px solid var(--appBorderColor);
+  transition:
+    color var(--app-motion-duration) var(--app-motion-ease),
+    background-color var(--app-motion-duration) var(--app-motion-ease),
+    border-color var(--app-motion-duration) var(--app-motion-ease),
+    box-shadow var(--app-motion-duration) var(--app-motion-ease),
+    transform var(--app-motion-duration) var(--app-motion-ease),
+    opacity var(--app-motion-duration) var(--app-motion-ease);
 
   &:last-child {
     border-bottom: none;
@@ -62,12 +68,12 @@
   width: 10px;
   height: 10px;
   border-radius: 50%;
-  background-color: #b1b5c3;
+  background-color: var(--appControlBorderColor);
 }
 
 .feature-flags-page__row.is-enabled .feature-flags-page__status-dot {
   background-color: var(--aareRiverColor);
-  box-shadow: 0 0 0 5px rgba(0, 182, 155, 0.12);
+  box-shadow: 0 0 0 5px var(--appPositiveSoftColor);
 }
 
 .feature-flags-page__info {
@@ -102,8 +108,8 @@
 
 :host-context(body.dark-theme) {
   .feature-flags-page__stat {
-    background-color: #1e2227;
-    border-color: rgba(255, 255, 255, 0.08);
+    background-color: var(--appElevatedSurfaceColor);
+    border-color: var(--appBorderColor);
 
     strong {
       color: var(--whiteColor);
@@ -111,7 +117,7 @@
   }
 
   .feature-flags-page__row {
-    border-color: rgba(255, 255, 255, 0.08);
+    border-color: var(--appBorderColor);
 
     &:hover {
       background-color: rgba(255, 255, 255, 0.03);
@@ -140,7 +146,7 @@
     align-items: start;
     gap: 10px;
     padding: 15px 15px 15px 34px;
-    border: 1px solid #eef0f7;
+    border: 1px solid var(--appBorderColor);
     border-radius: 10px;
     margin-bottom: 12px;
   }

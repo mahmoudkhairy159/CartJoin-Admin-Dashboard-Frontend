@@ -23,7 +23,7 @@
     } @else {
       <form class="banner-form__form" [formGroup]="form" (ngSubmit)="submit()">
         @if (formError(); as summary) {
-          <p class="banner-form__summary" role="alert">{{ summary | translate }}</p>
+          <app-alert tone="danger" data-testid="banner-form__summary">{{ summary | translate }}</app-alert>
         }
 
         <div class="row">

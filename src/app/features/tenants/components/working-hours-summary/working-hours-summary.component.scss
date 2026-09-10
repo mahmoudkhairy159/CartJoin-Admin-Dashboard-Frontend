@@ -9,15 +9,15 @@
   gap: 7px;
   padding: 4px 12px 5px;
   border-radius: 30px;
-  background: rgba(238, 54, 140, 0.1);
-  color: #ee368c;
+  background: var(--appNegativeSoftColor);
+  color: var(--appNegativeColor);
   font-size: 13px;
   font-weight: 500;
   white-space: nowrap;
 
   &.is-open {
-    background: rgba(0, 182, 155, 0.1);
-    color: #00b69b;
+    background: var(--appPositiveSoftColor);
+    color: var(--appPositiveColor);
   }
 }
 
@@ -52,7 +52,7 @@
   column-gap: 15px;
   padding-block: 10px;
   padding-inline-start: 12px;
-  border-block-end: 1px solid #f7faff;
+  border-block-end: 1px solid var(--appHairlineColor);
   border-inline-start: 2px solid transparent;
   font-size: 14px;
 
@@ -88,7 +88,7 @@
 .working-hours-summary__today {
   padding: 1px 7px;
   border-radius: 30px;
-  background: rgba(85, 112, 241, 0.12);
+  background: var(--appNeutralSoftColor);
   color: var(--heraBlueColor);
   font-size: 11px;
   font-weight: 600;
@@ -108,7 +108,7 @@
   gap: 5px;
   padding: 3px 10px 4px;
   border-radius: 6px;
-  background: rgba(85, 112, 241, 0.08);
+  background: var(--appNeutralSoftColor);
   color: var(--blackColor);
   font-size: 13.5px;
   /* Keeps ٩:٠٠–٥:٠٠ columns from jittering row to row. */
@@ -116,8 +116,8 @@
 
   /* The range the tenant is trading in right now. */
   &.is-live {
-    background: rgba(0, 182, 155, 0.12);
-    color: #00b69b;
+    background: var(--appPositiveSoftColor);
+    color: var(--appPositiveColor);
     font-weight: 600;
   }
 }
@@ -148,11 +148,11 @@
 
 :host-context(body.dark-theme) {
   .working-hours-summary__row {
-    border-block-end-color: #1f2226;
+    border-block-end-color: var(--appBorderColor);
   }
 
   .working-hours-summary__row.is-today {
-    background: rgba(85, 112, 241, 0.14);
+    background: var(--appNeutralSoftColor);
   }
 
   .working-hours-summary__day-name {
@@ -160,18 +160,18 @@
   }
 
   .working-hours-summary__slot {
-    background: #1e2227;
+    background: var(--appElevatedSurfaceColor);
     color: #d3d4d6;
 
     &.is-live {
       background: rgba(0, 182, 155, 0.16);
-      color: #00b69b;
+      color: var(--appPositiveColor);
     }
   }
 
   .working-hours-summary__summary,
   .working-hours-summary__total,
   .working-hours-summary__closed {
-    color: #828690;
+    color: var(--appTextColor);
   }
 }

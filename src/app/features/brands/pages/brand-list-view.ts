@@ -46,7 +46,7 @@ export function brandListColumns(
       reference: (row) => ({ type: 'tenant' as const, id: row.tenant_id }),
       key: 'tenant_name',
       header: i18n.instant('brands.columns.tenant'),
-      cell: (row) => tenantLookup.nameFor(row.tenant_id) || `#${row.tenant_id}`,
+      cell: (row) => row.tenant?.name || tenantLookup.nameFor(row.tenant_id) || `#${row.tenant_id}`,
     },
     {
       key: 'website_url',

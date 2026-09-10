@@ -56,6 +56,7 @@ import {
 import { AdminsApiService } from '../../services/admins-api.service';
 import { numericRouteId } from '@shared/utils/route-params';
 import { PageStatus } from '@shared/utils/page-status';
+import { AlertComponent } from '@shared/components/alert/alert.component';
 
 const ADMINS_CREATE_PERMISSION = 'admins.create' satisfies PermissionKey;
 const ADMINS_UPDATE_PERMISSION = 'admins.update' satisfies PermissionKey;
@@ -66,6 +67,7 @@ const ADMINS_UPDATE_PERMISSION = 'admins.update' satisfies PermissionKey;
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    AlertComponent,
     ReactiveFormsModule,
     TranslatePipe,
     MatButtonModule,

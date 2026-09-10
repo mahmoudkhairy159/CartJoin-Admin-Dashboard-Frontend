@@ -6,12 +6,6 @@
   min-width: 0;
 }
 
-.price-list-list__filters {
-  flex: 1 1 240px;
-  min-width: 0;
-  margin-inline-end: 0;
-}
-
 .price-list-list__all-tenants {
   display: inline-flex;
   align-items: center;
@@ -23,12 +17,6 @@
   position: relative;
 }
 
-.price-list-list__body.is-refreshing {
-  opacity: 0.65;
-  pointer-events: none;
-  transition: opacity 0.2s ease;
-}
-
 .price-list-list__name {
   font-weight: 600;
 }
@@ -36,12 +24,6 @@
 .price-list-list__actions {
   gap: 10px;
   white-space: nowrap;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .price-list-list__body.is-refreshing {
-    transition: none;
-  }
 }
 
 @media (max-width: 767px) {

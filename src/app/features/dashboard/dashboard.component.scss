@@ -46,7 +46,7 @@
   gap: 8px;
   min-height: 41px;
   padding: 10px 15px;
-  border: 1px solid #b1b5c3;
+  border: 1px solid var(--appControlBorderColor);
   border-radius: 5px;
   color: var(--blackColor);
   background: color-mix(in srgb, var(--appSurfaceColor) 84%, transparent);
@@ -97,7 +97,7 @@
   content: '';
   border-radius: inherit;
   background: var(--aareRiverColor);
-  box-shadow: 0 0 0 6px rgba(0, 182, 155, 0.12);
+  box-shadow: 0 0 0 6px var(--appPositiveSoftColor);
 }
 
 .dashboard-orbit--one {
@@ -129,7 +129,7 @@
     height: 60px;
     border-radius: 10px;
     color: var(--heraBlueColor);
-    background: rgba(85, 112, 241, 0.12);
+    background: var(--appNeutralSoftColor);
     text-align: center;
     transition:
       background-color var(--app-motion-duration) var(--app-motion-ease),
@@ -324,7 +324,7 @@
 }
 
 .dashboard-quick-link__arrow {
-  color: #a9a9c8;
+  color: var(--appMutedTextColor);
   font-size: 18px;
 }
 
@@ -348,7 +348,6 @@
   background-color: var(--appMutedSurfaceColor);
   border-color: var(--appBorderColor);
 }
-
 
 @media (min-width: 1600px) {
   .dashboard-hero {

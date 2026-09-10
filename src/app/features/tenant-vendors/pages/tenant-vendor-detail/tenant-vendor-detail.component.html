@@ -134,9 +134,9 @@
                 <mat-card-content>
                   <form class="tenant-vendor-detail__form" [formGroup]="transitionForm">
                     @if (transitionError(); as error) {
-                      <p class="tenant-vendor-detail__summary" role="alert">
+                      <app-alert tone="danger" data-testid="tenant-vendor-detail__summary">
                         {{ error | translate }}
-                      </p>
+                      </app-alert>
                     }
                     <div class="tagus-form-group without-icon">
                       <label
@@ -154,9 +154,9 @@
                         ></textarea>
                       </mat-form-field>
                       @if (transitionNotesError(); as error) {
-                        <p class="tenant-vendor-detail__summary" role="alert">
+                        <app-alert tone="danger" data-testid="tenant-vendor-detail__summary">
                           {{ error | translate }}
-                        </p>
+                        </app-alert>
                       }
                     </div>
 
@@ -227,9 +227,9 @@
                     (ngSubmit)="updateCommission(row)"
                   >
                     @if (commissionError(); as error) {
-                      <p class="tenant-vendor-detail__summary" role="alert">
+                      <app-alert tone="danger" data-testid="tenant-vendor-detail__summary">
                         {{ error | translate }}
-                      </p>
+                      </app-alert>
                     }
                     <div class="tagus-form-group without-icon">
                       <label
@@ -248,9 +248,9 @@
                         />
                       </mat-form-field>
                       @if (commissionControlError(); as error) {
-                        <p class="tenant-vendor-detail__summary" role="alert">
+                        <app-alert tone="danger" data-testid="tenant-vendor-detail__summary">
                           {{ error | translate }}
-                        </p>
+                        </app-alert>
                       }
                     </div>
                     <button

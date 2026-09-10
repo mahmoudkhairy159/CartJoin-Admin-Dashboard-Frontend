@@ -312,3 +312,9 @@ was built in isolation.
   fully-qualified class string the filter compares against, so the tab is deliberately absent
   rather than wired with an unsafe scope. Widening that scope type is the prerequisite —
   recorded as an open question, not worked around.
+
+## Backend adjustment — 2026-09-10 design audit (closes NOTIF-OPEN-1 / LIM-OPEN-1)
+
+`NotificationResource::recipients_count` now resolves `$this->recipients_count ?? $this->users_count ?? 0`,
+so the index query's `withCount(['users'])` backs the figure whenever the persisted column is empty.
+The caveat copy beside the count on the detail Overview can be relaxed once the change is deployed.

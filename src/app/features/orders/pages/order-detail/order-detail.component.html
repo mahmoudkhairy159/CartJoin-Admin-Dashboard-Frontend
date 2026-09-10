@@ -57,66 +57,22 @@
   @if (record(); as current) {
     <ng-template #itemsContent>
       @if (items().length > 0) {
-        <div class="tagus-mat-table order-detail__table-wrap">
-          <table
-            class="order-detail__table"
-            [attr.aria-label]="'orders.detail.tabs.items' | translate"
-          >
-            <thead>
-              <tr>
-                <th scope="col">{{ 'orders.items.columns.product' | translate }}</th>
-                <th scope="col">{{ 'orders.items.columns.sku' | translate }}</th>
-                <th scope="col" class="order-detail__cell--end">
-                  {{ 'orders.items.columns.unitPrice' | translate }}
-                </th>
-                <th scope="col" class="order-detail__cell--end">
-                  {{ 'orders.items.columns.unitDiscount' | translate }}
-                </th>
-                <th scope="col" class="order-detail__cell--end">
-                  {{ 'orders.items.columns.tax' | translate }}
-                </th>
-                <th scope="col" class="order-detail__cell--end">
-                  {{ 'orders.items.columns.quantity' | translate }}
-                </th>
-                <th scope="col" class="order-detail__cell--end">
-                  {{ 'orders.items.columns.lineTotal' | translate }}
-                </th>
-              </tr>
-            </thead>
-            <tbody>
-              @for (item of items(); track item.id) {
-                <tr>
-                  <td>
-                    <app-entity-link type="product" [id]="item.product_id">
-                      <bdi dir="auto">{{ item.product_name ?? emptyValue() }}</bdi>
-                    </app-entity-link>
-                    @if (item.variant_name) {
-                      <span class="order-detail__variant" dir="auto">{{ item.variant_name }}</span>
-                    }
-                  </td>
-                  <td>
-                    <bdi dir="ltr">{{ item.sku ?? emptyValue() }}</bdi>
-                  </td>
-                  <td class="order-detail__cell--end">
-                    <bdi dir="ltr">{{ item.unit_price }}</bdi>
-                  </td>
-                  <td class="order-detail__cell--end">
-                    <bdi dir="ltr">{{ item.unit_discount }}</bdi>
-                  </td>
-                  <td class="order-detail__cell--end">
-                    <bdi dir="ltr">{{ item.tax_amount }}</bdi>
-                  </td>
-                  <td class="order-detail__cell--end">
-                    <bdi dir="ltr">{{ item.quantity }}</bdi>
-                  </td>
-                  <td class="order-detail__cell--end">
-                    <bdi dir="ltr">{{ item.line_total }}</bdi>
-                  </td>
-                </tr>
-              }
-            </tbody>
-          </table>
-        </div>
+        <app-data-table
+          [rows]="items()"
+          [columns]="itemColumns()"
+          [compact]="true"
+          [tableLabel]="'orders.detail.tabs.items' | translate"
+        >
+          <ng-template appDataTableCell="product" let-item>
+            <bdi dir="auto">{{ item.product_name ?? emptyValue() }}</bdi>
+            @if (item.variant_name) {
+              <span class="order-detail__variant" dir="auto">{{ item.variant_name }}</span>
+            }
+          </ng-template>
+          <ng-template appDataTableCell="sku" let-item>
+            <bdi dir="ltr">{{ item.sku ?? emptyValue() }}</bdi>
+          </ng-template>
+        </app-data-table>
       } @else {
         <p class="order-detail__empty">{{ 'orders.items.empty' | translate }}</p>
       }
@@ -270,6 +226,27 @@
                     <bdi dir="ltr">
                       {{ current.placed_at ? (current.placed_at | localDateTime) : emptyValue() }}
                     </bdi>
+                  </dd>
+                </div>
+                <div class="entity-detail__fact">
+                  <dt>
+                    <i class="ri-secure-payment-line" aria-hidden="true"></i>
+                    {{ 'orders.detail.paidAt' | translate }}
+                  </dt>
+                  <dd>
+                    <bdi dir="ltr">
+                      {{ current.paid_at ? (current.paid_at | localDateTime) : emptyValue() }}
+                    </bdi>
+                  </dd>
+                </div>
+                <div class="entity-detail__fact">
+                  <dt>
+                    <i class="ri-refund-2-line" aria-hidden="true"></i>
+                    {{ 'orders.detail.refundedTotal' | translate }}
+                  </dt>
+                  <dd>
+                    <!-- DECIMAL string, rendered verbatim — never parsed. -->
+                    <bdi dir="ltr">{{ current.refunded_total ?? emptyValue() }}</bdi>
                   </dd>
                 </div>
                 <div class="entity-detail__fact">
@@ -503,65 +480,29 @@
       <ng-template appDetailTabContent="payments">
         <div class="app-detail-tabs__panel">
           @if (payments().length > 0) {
-            <div class="tagus-mat-table order-detail__table-wrap">
-              <table
-                class="order-detail__table"
-                [attr.aria-label]="'payments.title' | translate"
-              >
-                <thead>
-                  <tr>
-                    <th scope="col">{{ 'payments.columns.provider' | translate }}</th>
-                    <th scope="col">{{ 'payments.columns.transaction' | translate }}</th>
-                    <th scope="col" class="order-detail__cell--end">
-                      {{ 'payments.columns.amount' | translate }}
-                    </th>
-                    <th scope="col">{{ 'payments.columns.status' | translate }}</th>
-                    <th scope="col" class="order-detail__cell--end">
-                      {{ 'payments.columns.refundedAmount' | translate }}
-                    </th>
-                    <th scope="col" class="order-detail__cell--end">
-                      {{ 'payments.columns.paidAt' | translate }}
-                    </th>
-                  </tr>
-                </thead>
-                <tbody>
-                  @for (payment of payments(); track payment.id) {
-                    <tr>
-                      <td>
-                        <app-entity-link type="payment" [id]="payment.id">
-                          <bdi dir="auto">{{ providerLabel(payment.provider) }}</bdi>
-                        </app-entity-link>
-                      </td>
-                      <td>
-                        <bdi dir="ltr">{{ payment.provider_transaction_id ?? emptyValue() }}</bdi>
-                      </td>
-                      <td class="order-detail__cell--end">
-                        <bdi dir="ltr" class="order-detail__total">{{ payment.amount }}</bdi>
-                      </td>
-                      <td>
-                        @if (payment.status) {
-                          <app-status-chip
-                            [value]="payment.status"
-                            [labelMap]="paymentStatusChipLabels()"
-                            [variant]="paymentChipVariant(payment.status)"
-                          />
-                        } @else {
-                          <bdi dir="ltr">{{ 'payments.emptyValue' | translate }}</bdi>
-                        }
-                      </td>
-                      <td class="order-detail__cell--end">
-                        <bdi dir="ltr">{{ payment.refunded_amount }}</bdi>
-                      </td>
-                      <td class="order-detail__cell--end">
-                        <bdi dir="ltr">
-                          {{ payment.paid_at ? (payment.paid_at | localDateTime) : emptyValue() }}
-                        </bdi>
-                      </td>
-                    </tr>
-                  }
-                </tbody>
-              </table>
-            </div>
+            <app-data-table
+              [rows]="payments()"
+              [columns]="paymentColumns()"
+              [compact]="true"
+              [tableLabel]="'payments.title' | translate"
+            >
+              <ng-template appDataTableCell="status" let-payment>
+                @if (payment.status) {
+                  <app-status-chip
+                    [value]="payment.status"
+                    [labelMap]="paymentStatusChipLabels()"
+                    [variant]="paymentChipVariant(payment.status)"
+                  />
+                } @else {
+                  <bdi dir="ltr">{{ 'payments.emptyValue' | translate }}</bdi>
+                }
+              </ng-template>
+              <ng-template appDataTableCell="paid_at" let-payment>
+                <bdi dir="ltr">
+                  {{ payment.paid_at ? (payment.paid_at | localDateTime) : emptyValue() }}
+                </bdi>
+              </ng-template>
+            </app-data-table>
           } @else {
             <p class="order-detail__empty">{{ 'payments.list.empty.title' | translate }}</p>
           }

@@ -31,12 +31,14 @@ import { numericRouteId } from '@shared/utils/route-params';
 import { TagPayload } from '../../models/tag.models';
 import { TagLookupService } from '../../services/tag-lookup.service';
 import { TagsApiService } from '../../services/tags-api.service';
+import { AlertComponent } from '@shared/components/alert/alert.component';
 
 @Component({
   selector: 'app-tag-form',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    AlertComponent,
     ReactiveFormsModule,
     TranslatePipe,
     MatButtonModule,

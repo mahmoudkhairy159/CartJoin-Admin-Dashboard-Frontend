@@ -6,26 +6,8 @@
   min-width: 0;
 }
 
-.brand-list__filters {
-  flex: 1 1 240px;
-  min-width: 0;
-  margin-inline-end: 0;
-}
-
-.brand-list__actions-group {
-  flex: 0 0 auto;
-  flex-wrap: wrap;
-  gap: 8px;
-}
-
 .brand-list__body {
   position: relative;
-}
-
-.brand-list__body.is-refreshing {
-  opacity: 0.65;
-  pointer-events: none;
-  transition: opacity 0.2s ease;
 }
 
 .brand-list__actions {
@@ -46,30 +28,5 @@
   flex: 0 0 auto;
   object-fit: cover;
   border-radius: 6px;
-  border: 1px solid #eef0f7;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .brand-list__body.is-refreshing {
-    transition: none;
-  }
-}
-
-@media (max-width: 767px) {
-  .brand-list__toolbar {
-    justify-content: stretch;
-  }
-
-  .brand-list__filters,
-  .brand-list__actions-group {
-    width: 100%;
-  }
-
-  .brand-list__actions-group {
-    justify-content: flex-end;
-  }
-
-  .brand-list__actions {
-    justify-content: flex-start;
-  }
+  border: 1px solid var(--appBorderColor);
 }

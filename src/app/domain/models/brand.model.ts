@@ -16,11 +16,17 @@ export type BrandTranslations = TranslationMap<BrandTranslationFields>;
 
 /**
  * One row shape for list **and** detail — both resolve to `BrandResource`.
- * `tenant`/`created_by`/`updated_by` are declared on the resource but never
- * eager-loaded on this surface, so they are absent (not null) everywhere; the
- * owning tenant is resolved client-side from the dropdown cache. `updated_at`
- * serialises `null` on list rows (the index `select()` omits it).
+ * `tenant {id, name, code}` is eager-loaded on both surfaces since the
+ * 2026-09-10 backend pass (BRAND-OPEN-2 closed); `created_by`/`updated_by`
+ * remain declared-but-unloaded. `updated_at` serialises `null` on list rows
+ * (the index `select()` omits it).
  */
+export interface BrandTenantRef {
+  id: number;
+  name: string | null;
+  code: string | null;
+}
+
 export interface Brand {
   id: number;
   /** Current-locale projection; bind forms from `translations` instead. */
@@ -31,6 +37,7 @@ export interface Brand {
   website_url: string | null;
   sort_order: number | null;
   tenant_id: number;
+  tenant?: BrandTenantRef | null;
   /** Raw S3 storage key — never render as a URL (signed `image_url` exists). */
   image?: string | null;
   is_active: 0 | 1;

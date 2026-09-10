@@ -3,26 +3,23 @@ import {
   FilterSpec,
   ListQuery,
   intEnumQueryValue,
+  positiveIntegerQueryValue,
   stringQueryValue,
   twoElementRangeQueryValue,
 } from '@shared/utils/list-query';
 
 /**
- * `Modules/Invoice/App/Filters/InvoiceFilter.php` — three methods, and
+ * `Modules/Invoice/App/Filters/InvoiceFilter.php` — four methods, and
  * therefore the complete set of legal keys.
  * `Admin\InvoiceController::index` forwards `$request->query()` wholesale
  * (there is no `indexFilters()` whitelist), so a key with no matching filter
  * method is **silently ignored** rather than rejected; sending an invented one
  * would quietly return the unfiltered cross-tenant invoice book.
  *
- * Two absences are load-bearing:
- *
- * - **INV-OPEN-1 — there is no `tenantId()` method.** This is the only
- *   cross-tenant oversight list in the dashboard without the standard tenant
- *   narrowing filter (plan §5.2). Rows still carry `tenant_id`, so the
- *   owning-tenant column renders from `TenantLookup`, but the server cannot be
- *   asked for one tenant's invoices. Flagged to the backend — do not fake it
- *   with client-side filtering of a server page.
+ * `tenantId` landed with the 2026-09-10 design-audit backend pass (closes
+ * INV-OPEN-1): `InvoiceFilter::tenantId()` narrows on `invoices.tenant_id`, so
+ * this list carries the same owning-tenant filter and Tenant → Invoices
+ * related tab as every other cross-tenant oversight list (plan §5.2).
  *
  * `invoiceableType` *is* implemented but is deliberately not exposed as a
  * control: `invoices.invoiceable_type` is written as `null` by the only issuer
@@ -32,12 +29,14 @@ import {
  * day a second invoiceable lands.
  */
 export interface InvoiceFilters {
+  tenantId: number;
   status: InvoiceStatus;
   invoiceableType: string;
   issuedAtRange: readonly [string, string];
 }
 
 export const INVOICE_FILTER_SPEC: FilterSpec<InvoiceFilters> = {
+  tenantId: positiveIntegerQueryValue,
   status: intEnumQueryValue(InvoiceStatusValues),
   invoiceableType: stringQueryValue,
   issuedAtRange: twoElementRangeQueryValue,

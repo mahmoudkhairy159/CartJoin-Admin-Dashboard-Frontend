@@ -9,7 +9,7 @@
   gap: 12px;
   padding: 15px;
   border-radius: 10px;
-  background: rgba(85, 112, 241, 0.08);
+  background: var(--appNeutralSoftColor);
   color: var(--paragraphColor);
   font-size: 14px;
 
@@ -30,7 +30,7 @@
   display: grid;
   gap: 12px;
   padding: 15px;
-  border: 1px solid #f7faff;
+  border: 1px solid var(--appHairlineColor);
   border-radius: 10px;
 
   h6 {
@@ -45,7 +45,7 @@
 .role-detail__group-count {
   padding: 1px 8px;
   border-radius: 30px;
-  background-color: rgba(85, 112, 241, 0.12);
+  background-color: var(--appNeutralSoftColor);
   color: var(--heraBlueColor);
   font-size: 12px;
   font-weight: 600;
@@ -67,11 +67,11 @@
   }
 
   .role-detail__permission-group {
-    border-color: #1f2226;
+    border-color: var(--appBorderColor);
   }
 
   .role-detail__all-grant {
-    background: rgba(85, 112, 241, 0.16);
-    color: #828690;
+    background: var(--appNeutralSoftColor);
+    color: var(--appTextColor);
   }
 }

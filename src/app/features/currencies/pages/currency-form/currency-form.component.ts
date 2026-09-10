@@ -40,6 +40,7 @@ import { numericRouteId } from '@shared/utils/route-params';
 import { CurrencyLookupService } from '../../services/currency-lookup.service';
 import { CurrenciesApiService } from '../../services/currencies-api.service';
 import { CurrencyFormValue, toCurrencyPayload } from './currency-form-payload';
+import { AlertComponent } from '@shared/components/alert/alert.component';
 
 const NAME_MAX_LENGTH = 255;
 const CODE_MAX_LENGTH = 3;
@@ -62,6 +63,7 @@ function exchangeRateValidator(): ValidatorFn {
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    AlertComponent,
     ReactiveFormsModule,
     TranslatePipe,
     MatButtonModule,

@@ -47,12 +47,14 @@ import { numericRouteId } from '@shared/utils/route-params';
 import { positiveIntegerQueryValue } from '@shared/utils/list-query';
 import { TenantPermissionsApiService } from '../../services/tenant-permissions-api.service';
 import { TenantRolesApiService } from '../../services/tenant-roles-api.service';
+import { AlertComponent } from '@shared/components/alert/alert.component';
 
 @Component({
   selector: 'app-tenant-role-form',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    AlertComponent,
     ReactiveFormsModule,
     TranslatePipe,
     MatButtonModule,

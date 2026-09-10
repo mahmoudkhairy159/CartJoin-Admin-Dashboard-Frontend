@@ -30,6 +30,11 @@ export interface PaymentOrderRef {
   user_id: number | null;
 }
 
+export interface PaymentInvoiceRef {
+  id: number;
+  invoice_number: string | null;
+}
+
 export interface Payment {
   id: number;
   tenant_id: number;
@@ -40,12 +45,13 @@ export interface Payment {
    * — `payments.invoice_id` is set instead). Every consumer must handle the
    * null branch: `order` is then absent too.
    *
-   * PAY-OPEN-1: `Admin\PaymentResource` does **not** serialize `invoice_id`,
-   * so a checkout payment's owning invoice cannot be named or linked from this
-   * surface even though `PaymentFilter::invoiceId()` can filter by it. Flagged
-   * to the backend; see `features/payments.md`.
+   * `invoice_id` / `invoice {id, invoice_number}` are serialized since the
+   * 2026-09-10 backend pass (PAY-OPEN-1 closed), so the umbrella invoice is
+   * nameable and linkable on both surfaces.
    */
   order_id: number | null;
+  invoice_id?: number | null;
+  invoice?: PaymentInvoiceRef | null;
   payment_intent_id: number | null;
   provider: string;
   provider_transaction_id: string | null;

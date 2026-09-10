@@ -77,7 +77,7 @@
   color: var(--paragraphColor);
   font-size: 13px;
   line-height: 1.6;
-  background: rgba(117, 127, 239, 0.08);
+  background: var(--appNeutralSoftColor);
 
   i {
     margin-block-start: 2px;
@@ -88,11 +88,11 @@
 
 :host-context(body.dark-theme) {
   .webhook-delivery-detail__table tbody tr {
-    border-top-color: rgba(255, 255, 255, 0.08);
+    border-top-color: var(--appBorderColor);
   }
 
   .webhook-delivery-detail__note {
-    background: rgba(117, 127, 239, 0.16);
+    background: var(--appNeutralSoftColor);
   }
 }
 

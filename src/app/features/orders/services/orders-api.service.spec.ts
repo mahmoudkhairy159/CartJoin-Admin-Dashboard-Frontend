@@ -27,7 +27,7 @@ describe('OrdersApiService', () => {
 
   it('lists on /orders defaulting to page 1', () => {
     service.listRecords().subscribe();
-    const request = http.expectOne(apiUrl('/orders?page=1'));
+    const request = http.expectOne(apiUrl('/orders?page=1&per_page=15'));
     expect(request.request.method).toBe('GET');
     request.flush(pageEnvelope([]));
   });
@@ -90,19 +90,16 @@ describe('OrdersApiService', () => {
     expect(result?.items[0]?.vendor?.name).toBe('Nile Textiles');
   });
 
-  /**
-   * Constraint 2 — the admin controller forwards neither, so putting them on
-   * the wire would advertise control the endpoint does not offer.
-   */
-  it('never sends per_page, sortBy or sortDirection', () => {
+  /** ORDER-OPEN-3 closed — the admin controller forwards paging and sorting. */
+  it('sends per_page, sortBy and sortDirection', () => {
     service
       .listRecords({ per_page: 50, sort: { field: 'grand_total', direction: 'asc' } })
       .subscribe();
 
     const request = http.expectOne((candidate) => candidate.url === apiUrl('/orders'));
-    expect(request.request.params.has('per_page')).toBe(false);
-    expect(request.request.params.has('sortBy')).toBe(false);
-    expect(request.request.params.has('sortDirection')).toBe(false);
+    expect(request.request.params.get('per_page')).toBe('50');
+    expect(request.request.params.get('sortBy')).toBe('grand_total');
+    expect(request.request.params.get('sortDirection')).toBe('asc');
     request.flush(pageEnvelope([]));
   });
 

@@ -24,9 +24,9 @@
   min-height: 280px;
   margin: 0;
   overflow: hidden;
-  border: 1px solid #edf0f7;
+  border: 1px solid var(--appBorderColor);
   border-radius: 10px;
-  background-color: #f7faff;
+  background-color: var(--appTintSurfaceColor);
 
   img {
     display: block;
@@ -53,7 +53,7 @@
 
 .category-detail__media-item--empty {
   border-style: dashed;
-  border-color: #b1b5c3;
+  border-color: var(--appControlBorderColor);
 }
 
 .category-detail__media-placeholder {
@@ -62,7 +62,7 @@
   width: 72px;
   height: 72px;
   border-radius: 20px;
-  background: rgba(85, 112, 241, 0.12);
+  background: var(--appNeutralSoftColor);
   color: var(--heraBlueColor);
 
   i {
@@ -86,9 +86,9 @@
   justify-content: center;
   gap: 8px;
   padding: 16px;
-  border: 1px solid #edf0f7;
+  border: 1px solid var(--appBorderColor);
   border-radius: 10px;
-  background-color: #fbfcff;
+  background-color: var(--appTintFillColor);
 
   dt {
     display: flex;
@@ -129,9 +129,9 @@
 .category-detail__locale {
   min-width: 0;
   overflow: hidden;
-  border: 1px solid #edf0f7;
+  border: 1px solid var(--appBorderColor);
   border-radius: 10px;
-  background-color: #fbfcff;
+  background-color: var(--appTintFillColor);
 }
 
 .category-detail__locale-header {
@@ -139,8 +139,8 @@
   align-items: center;
   gap: 13px;
   padding: 16px 18px;
-  border-block-end: 1px solid #edf0f7;
-  background-color: #f7faff;
+  border-block-end: 1px solid var(--appBorderColor);
+  background-color: var(--appTintSurfaceColor);
 
   > div {
     min-width: 0;
@@ -181,7 +181,7 @@
 
   > div {
     padding-block: 14px;
-    border-block-end: 1px solid #edf0f7;
+    border-block-end: 1px solid var(--appBorderColor);
 
     &:last-child {
       border-block-end: 0;
@@ -209,18 +209,18 @@
   .category-detail__media-item,
   .category-detail__fact,
   .category-detail__locale {
-    border-color: #252a31;
-    background-color: #181b20;
+    border-color: var(--appBorderColor);
+    background-color: var(--appTintSurfaceColor);
   }
 
   .category-detail__media-item--empty {
-    border-color: #3c4452;
+    border-color: var(--appControlBorderColor);
   }
 
   .category-detail__media-item figcaption,
   .category-detail__locale-header {
-    border-color: #252a31;
-    background-color: #1e2227;
+    border-color: var(--appBorderColor);
+    background-color: var(--appElevatedSurfaceColor);
   }
 
   .category-detail__media-item figcaption {
@@ -234,7 +234,7 @@
   }
 
   .category-detail__locale-fields > div {
-    border-block-end-color: #252a31;
+    border-block-end-color: var(--appBorderColor);
   }
 }
 

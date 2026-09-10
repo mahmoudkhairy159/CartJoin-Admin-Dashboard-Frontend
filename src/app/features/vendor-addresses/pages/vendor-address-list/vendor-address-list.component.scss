@@ -2,9 +2,3 @@
   flex-wrap: wrap;
   gap: 10px;
 }
-
-.vendor-address-list__body.is-refreshing {
-  opacity: 0.65;
-  pointer-events: none;
-  transition: opacity 0.2s ease;
-}

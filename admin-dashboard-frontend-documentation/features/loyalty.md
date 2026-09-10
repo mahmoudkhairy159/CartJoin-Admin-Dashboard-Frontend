@@ -524,3 +524,27 @@ New concerns this feature introduces:
   code agree on the endpoint surface here — the drift in this module is in behaviour (the
   side-effecting GET, the missing Resource, the ignored filters), none of which the prose doc
   mentions. **The code is authoritative for everything above.**
+
+## LOYALTY-OPEN-1 closed (2026-09-10) — reconciliation is queued
+
+Constraint 4 and the "GET that writes" material above are historical. Backend
+(`backend-patches/finance-write-safety.patch` §1 applied by hand):
+
+- `POST /loyalty/reconciliation` (`permission:loyalty.reconcile`) validates
+  `tenant_id` (`nullable|integer|min:1`), resolves the scope through
+  `LoyaltyReportingService::reconcilableTenantIds()`, dispatches one
+  `ReconcileLoyaltyBalancesJob` per tenant on the maintenance queue and answers
+  `202 { tenants_queued, jobs: [{ tenant_id, job_id }] }` with message
+  `loyalty::app.reconciliation.queued`.
+- `GET /loyalty/reconciliation` is a **read-only preview** (`{tenants_checked, mismatches: 0,
+  results[{tenant_id, mismatches: 0}]}`); it writes nothing and must never regain the old
+  behaviour.
+
+Frontend: `LoyaltyApiService.queueReconciliation(tenantId?)` (POST, snake_case body) and the
+runner screen posts from the same guarded trigger (ConfirmDialog, all-tenants acknowledgement,
+idle landing state all kept). The result panel shows the queued-tenant count, a success
+`app-alert`, the queued tenants in `app-data-table [rows]`, and the link to the risk-alert
+queue, where the findings land. Removed: `loyaltyReconciliationLeaveGuard`, the `beforeunload`
+prompt, the "do not navigate away" copy and the synchronous-run notice. Models:
+`LoyaltyReconciliationQueued`, `LoyaltyReconciliationJob`. Specs updated accordingly
+(`loyalty-api.service.spec.ts`, `loyalty-reconciliation.component.spec.ts`, `loyalty.routes.spec.ts`).

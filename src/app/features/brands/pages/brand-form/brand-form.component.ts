@@ -47,6 +47,7 @@ import {
 } from '../../models/brand-image.validator';
 import { BrandsApiService } from '../../services/brands-api.service';
 import { BrandFormValue, toBrandCreatePayload, toBrandUpdatePayload } from './brand-form-payload';
+import { AlertComponent } from '@shared/components/alert/alert.component';
 
 const NAME_MAX_LENGTH = 255;
 const WEBSITE_MAX_LENGTH = 255;
@@ -56,6 +57,7 @@ const WEBSITE_MAX_LENGTH = 255;
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    AlertComponent,
     ReactiveFormsModule,
     TranslatePipe,
     MatButtonModule,

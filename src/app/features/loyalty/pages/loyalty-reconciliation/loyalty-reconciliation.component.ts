@@ -2,7 +2,6 @@ import {
   ChangeDetectionStrategy,
   Component,
   DestroyRef,
-  HostListener,
   LOCALE_ID,
   computed,
   inject,
@@ -19,18 +18,24 @@ import { filter, switchMap } from 'rxjs';
 
 import { HasPermissionDirective } from '@core/authorization/has-permission.directive';
 import { I18nService } from '@core/i18n/i18n.service';
+import { translatedComputed } from '@core/i18n/translated-computed';
 import { ApiError } from '@core/models/api-error.model';
 import {
-  LoyaltyPlatformReconciliation,
-  LoyaltyReconciliationResult,
+  LoyaltyReconciliationJob,
+  LoyaltyReconciliationQueued,
 } from '@domain/models/loyalty.model';
 import { TenantsApiService } from '@features/tenants/services/tenants-api.service';
 import {
   ConfirmDialogComponent,
   ConfirmDialogData,
 } from '@shared/components/confirm-dialog/confirm-dialog.component';
+import { AlertComponent } from '@shared/components/alert/alert.component';
+import { DataTableCellDirective } from '@shared/components/data-table/data-table-cell.directive';
+import {
+  DataTableColumn,
+  DataTableComponent,
+} from '@shared/components/data-table/data-table.component';
 import { EntityCardComponent } from '@shared/components/entity-card/entity-card.component';
-import { EntityLinkComponent } from '@shared/components/entity-link/entity-link.component';
 import {
   EntitySelectComponent,
   EntitySelectSource,
@@ -43,48 +48,21 @@ import { formatPoints } from '../../loyalty-display.util';
 import { LOYALTY_PERMISSIONS } from '../../loyalty.permissions';
 import { LoyaltyApiService } from '../../services/loyalty-api.service';
 
-/** Lifecycle of the run. `idle` is the landing state and must stay that way. */
+/** Lifecycle of the queue request. `idle` is the landing state and must stay that way. */
 export type ReconciliationRunStatus = 'idle' | 'running' | 'done' | 'error';
 
 /**
- * `GET /loyalty/reconciliation` — **the single highest-risk screen in this
- * feature.** The verb is GET; the behaviour is a heavy write.
+ * `POST /loyalty/reconciliation` → `202` (LOYALTY-OPEN-1 closed 2026-09-10).
+ * The screen queues one `ReconcileLoyaltyBalancesJob` per tenant in scope;
+ * the sweep runs on the maintenance queue and writes its findings to
+ * `loyalty_risk_alerts`, so the follow-up is always the risk-alert queue.
  *
- * `LoyaltyReconciliationService::reconcileTenant()` chunks every loyalty
- * account of every matched tenant in batches of
- * `loyalty.reconciliation_batch_size` (default 500), runs two aggregate
- * queries plus a reservation sum **per account**, and then either
- * creates/updates a `loyalty_risk_alerts` row or flips existing
- * OPEN/INVESTIGATING alerts to **RESOLVED** with a `resolved_at` stamp. With no
- * `tenant_id` that repeats for every tenant that owns a loyalty program.
- *
- * Everything about this component follows from that (Constraint 4):
- *
- * - **The landing state is `idle`.** The request is never issued on route
- *   activation. There is no `startWith`, no resolver, no prefetch, no polling
- *   and no interval anywhere in this file.
- * - **The only trigger is {@link run}**, which always goes through a
- *   `ConfirmDialog` first. There is no "refresh" button that silently re-runs,
- *   and the error state offers an explicit *re-run* that re-opens the dialog —
- *   never an automatic retry, because a retry would re-execute the whole job.
- * - **An all-tenants run needs a second, explicit acknowledgement** before the
- *   button enables, and the dialog copy names the blast radius.
- * - **Long-running treatment:** an indeterminate progress bar, a disabled
- *   trigger, and no client-side timeout at all — the call is fully synchronous
- *   with no job/polling variant, so any timeout shorter than the server's would
- *   abandon a run that is still mutating rows.
- * - **Navigating away mid-run is warned about**, in-app via
- *   {@link hasUnsavedChanges} (wired to `loyaltyReconciliationLeaveGuard`) and
- *   at the browser level via `beforeunload`.
- * - It is **idempotent in outcome but not in effect**: a re-run rewrites
- *   `evidence` on open alerts and can resolve an alert a human was
- *   mid-investigation on.
- *
- * The payload is only `{tenants_checked, mismatches, results[]}` — no
- * per-account detail, no account ids, no drift amounts, and no reference to the
- * alerts the run just created. So the result panel's most important control is
- * the link to `/loyalty/risk-alerts`; that is the only usable workflow the API
- * supports.
+ * It is still a bulk operation over real tenants, so the guard rails stay:
+ * the landing state is `idle` (nothing fires on activation), the only trigger
+ * is {@link run} behind a `ConfirmDialog`, and a platform-wide run needs an
+ * explicit acknowledgement. What went away with the synchronous GET: the
+ * leave guard, the browser `beforeunload` prompt and the "do not navigate
+ * away" copy — a queued job is not lost when the page is left.
  */
 @Component({
   selector: 'app-loyalty-reconciliation',
@@ -97,8 +75,10 @@ export type ReconciliationRunStatus = 'idle' | 'running' | 'done' | 'error';
     MatButtonModule,
     MatCheckboxModule,
     HasPermissionDirective,
+    AlertComponent,
+    DataTableCellDirective,
+    DataTableComponent,
     EntityCardComponent,
-    EntityLinkComponent,
     EntitySelectComponent,
     ErrorStateComponent,
     StatCardComponent,
@@ -121,7 +101,7 @@ export class LoyaltyReconciliationComponent {
 
   readonly runStatus = signal<ReconciliationRunStatus>('idle');
   readonly errorMessage = signal('errors.generic');
-  readonly result = signal<LoyaltyPlatformReconciliation | null>(null);
+  readonly result = signal<LoyaltyReconciliationQueued | null>(null);
   /** The scope the completed result actually describes, not the current picker. */
   readonly ranForTenantId = signal<number | null>(null);
 
@@ -144,6 +124,15 @@ export class LoyaltyReconciliationComponent {
   readonly isAllTenantsRun = computed(() => this.tenantId() === null);
 
   readonly tenantSource: EntitySelectSource = (query) => this.tenantsApi.listDropdown(query.search);
+
+  readonly jobColumns = translatedComputed<readonly DataTableColumn<LoyaltyReconciliationJob>[]>(() => [
+    {
+      key: 'tenant_id',
+      header: this.i18n.instant('loyalty.reconciliation.columns.tenant'),
+      reference: (row) => ({ type: 'tenant' as const, id: row.tenant_id }),
+    },
+    { key: 'job_id', header: this.i18n.instant('loyalty.reconciliation.columns.job') },
+  ]);
 
   constructor() {
     // The chosen scope lives in the URL so a narrowed run is shareable and
@@ -213,46 +202,22 @@ export class LoyaltyReconciliationComponent {
           this.runStatus.set('running');
           this.result.set(null);
           this.ranForTenantId.set(tenantId);
-          // No timeout operator, no retry operator, no shareReplay: each is a
-          // way to re-issue or abandon a synchronous job that is mutating rows.
-          return this.api.reconciliation(tenantId ?? undefined);
+          return this.api.queueReconciliation(tenantId ?? undefined);
         }),
         takeUntilDestroyed(this.destroyRef),
       )
       .subscribe({
-        next: (reconciliation) => {
-          this.result.set(reconciliation ?? emptyReconciliation());
+        next: (queued) => {
+          this.result.set(queued ?? emptyQueued());
           this.runStatus.set('done');
         },
         error: (error: ApiError) => {
-          // A 5xx here usually means the run exhausted time or memory on a
-          // large tenant set — and it may still have written alerts before
-          // failing, which is exactly why the recovery is a deliberate re-run
-          // through the dialog rather than an automatic retry.
+          // Queueing failed before any job was dispatched (validation, 5xx).
+          // Recovery stays behind the dialog: it is still a bulk operation.
           this.errorMessage.set(error.message || 'errors.generic');
           this.runStatus.set('error');
         },
       });
-  }
-
-  /**
-   * Consumed by `loyaltyReconciliationLeaveGuard`. The run is synchronous and
-   * server-side: leaving does not stop it, but the operator loses the only
-   * report of what it found, so it is worth a prompt.
-   */
-  hasUnsavedChanges(): boolean {
-    return this.running();
-  }
-
-  /** Browser-level counterpart of the route guard (reload, tab close, back). */
-  @HostListener('window:beforeunload', ['$event'])
-  onBeforeUnload(event: BeforeUnloadEvent): void {
-    if (this.running()) {
-      event.preventDefault();
-      // Browsers ignore custom text now, but assigning returnValue is still
-      // what makes the native prompt appear.
-      event.returnValue = '';
-    }
   }
 
   tenantName(tenantId: number | null): string {
@@ -262,7 +227,7 @@ export class LoyaltyReconciliationComponent {
     return this.tenantLookup.nameFor(tenantId) ?? `#${tenantId}`;
   }
 
-  resultTenantName(row: LoyaltyReconciliationResult): string {
+  resultTenantName(row: LoyaltyReconciliationJob): string {
     return this.tenantLookup.nameFor(row.tenant_id) ?? `#${row.tenant_id}`;
   }
 
@@ -276,12 +241,12 @@ export class LoyaltyReconciliationComponent {
     return tenantId === null ? {} : { tenantId };
   }
 
-  hasMismatches(): boolean {
-    return (this.result()?.mismatches ?? 0) > 0;
+  hasQueued(): boolean {
+    return (this.result()?.tenants_queued ?? 0) > 0;
   }
 }
 
-/** A 204-ish body is not an error; it is a run that checked nothing. */
-function emptyReconciliation(): LoyaltyPlatformReconciliation {
-  return { tenants_checked: 0, mismatches: 0, results: [] };
+/** A missing body is not an error; it is a run that queued nothing. */
+function emptyQueued(): LoyaltyReconciliationQueued {
+  return { tenants_queued: 0, jobs: [] };
 }

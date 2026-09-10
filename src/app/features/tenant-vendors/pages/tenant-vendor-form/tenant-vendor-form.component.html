@@ -3,7 +3,7 @@
   <mat-card-content>
     <form class="tenant-vendor-form__form" [formGroup]="form" (ngSubmit)="submit()">
       @if (formError(); as summary) {
-        <p class="tenant-vendor-form__summary" role="alert">{{ summary | translate }}</p>
+        <app-alert tone="danger" data-testid="tenant-vendor-form__summary">{{ summary | translate }}</app-alert>
       }
 
       <div class="tenant-vendor-form__grid">
@@ -37,7 +37,7 @@
           />
         </mat-form-field>
         @if (controlError('commission_percentage'); as error) {
-          <p class="tenant-vendor-form__summary" role="alert">{{ error | translate }}</p>
+          <app-alert tone="danger" data-testid="tenant-vendor-form__summary">{{ error | translate }}</app-alert>
         }
       </div>
 
@@ -54,7 +54,7 @@
           ></textarea>
         </mat-form-field>
         @if (controlError('notes'); as error) {
-          <p class="tenant-vendor-form__summary" role="alert">{{ error | translate }}</p>
+          <app-alert tone="danger" data-testid="tenant-vendor-form__summary">{{ error | translate }}</app-alert>
         }
       </div>
 

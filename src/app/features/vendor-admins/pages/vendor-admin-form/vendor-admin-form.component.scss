@@ -3,12 +3,6 @@
   gap: 25px;
 }
 
-.vendor-admin-form__summary {
-  margin: 0;
-  color: var(--dangerColor);
-  font-size: 13px;
-}
-
 .vendor-admin-form__notice {
   margin: 32px 0 5px;
   color: var(--paragraphColor);
@@ -22,7 +16,7 @@
 .vendor-admin-form__address {
   min-width: 0;
   padding: 20px;
-  border: 1px solid #eef0f7;
+  border: 1px solid var(--appBorderColor);
   border-radius: 10px;
 
   legend {
@@ -42,12 +36,12 @@
   gap: 10px;
   padding-block: 12px;
   background: var(--whiteColor);
-  border-block-start: 1px solid #eef0f7;
+  border-block-start: 1px solid var(--appBorderColor);
 }
 
 :host-context(body.dark-theme) {
   .vendor-admin-form__address {
-    border-color: #262b33;
+    border-color: var(--appBorderColor);
 
     legend {
       color: var(--whiteColor);
@@ -55,7 +49,7 @@
   }
 
   .vendor-admin-form__actions {
-    background: #1e2227;
-    border-block-start-color: rgba(255, 255, 255, 0.1);
+    background: var(--appElevatedSurfaceColor);
+    border-block-start-color: var(--appControlBorderColor);
   }
 }

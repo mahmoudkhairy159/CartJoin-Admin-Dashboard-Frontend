@@ -63,14 +63,20 @@ import { TranslatePipe } from '@ngx-translate/core';
       display: inline-block;
       padding: 10px 25px;
       color: var(--paragraphColor);
-      background-color: #f4f4f4;
+      background-color: var(--appMutedFillColor);
       border-radius: 5px;
       font: {
         size: var(--fontSize);
         weight: 600;
       }
       text-decoration: none;
-      transition: var(--transition);
+      transition:
+    color var(--app-motion-duration) var(--app-motion-ease),
+    background-color var(--app-motion-duration) var(--app-motion-ease),
+    border-color var(--app-motion-duration) var(--app-motion-ease),
+    box-shadow var(--app-motion-duration) var(--app-motion-ease),
+    transform var(--app-motion-duration) var(--app-motion-ease),
+    opacity var(--app-motion-duration) var(--app-motion-ease);
 
       &:hover,
       &.active {
@@ -81,8 +87,8 @@ import { TranslatePipe } from '@ngx-translate/core';
 
     :host-context(body.dark-theme) {
       a {
-        color: #828690;
-        background-color: #1e2227;
+        color: var(--appTextColor);
+        background-color: var(--appElevatedSurfaceColor);
 
         &:hover,
         &.active {

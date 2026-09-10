@@ -101,7 +101,6 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .loyalty-alerts__body.is-refreshing,
   .loyalty-alerts__caret {
     transition: none;
   }
@@ -110,6 +109,6 @@
 :host-context(body.dark-theme) {
   .loyalty-alerts__details {
     background: rgba(255, 255, 255, 0.03);
-    border-color: rgba(255, 255, 255, 0.08);
+    border-color: var(--appBorderColor);
   }
 }

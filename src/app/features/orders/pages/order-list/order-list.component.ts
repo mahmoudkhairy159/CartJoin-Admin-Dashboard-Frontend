@@ -21,7 +21,7 @@ import { UsersApiService } from '@features/users/services/users-api.service';
 import { VendorsApiService } from '@features/vendors/services/vendors-api.service';
 
 import { DataTableCellDirective } from '@shared/components/data-table/data-table-cell.directive';
-import { DataTableComponent } from '@shared/components/data-table/data-table.component';
+import { DataTableComponent, DataTableSort } from '@shared/components/data-table/data-table.component';
 import { EmptyStateComponent } from '@shared/components/empty-state/empty-state.component';
 import { EntityCardComponent } from '@shared/components/entity-card/entity-card.component';
 import { ErrorStateComponent } from '@shared/components/error-state/error-state.component';
@@ -37,7 +37,8 @@ import { TenantLookup } from '@shared/utils/tenant-lookup';
 import { ORDER_PERMISSIONS } from '../../orders.permissions';
 import {
   ORDER_FILTER_SPEC,
-  ORDER_PAGE_SIZE,
+  ORDER_PAGE_SIZE_OPTIONS,
+  ORDER_SORTABLE_COLUMNS,
   OrderFilters,
   OrderListQuery,
 } from '../../models/order-filters.model';
@@ -104,7 +105,8 @@ export class OrderListComponent implements OnInit {
   private readonly locale = inject(LOCALE_ID);
 
   readonly permissionsMap = ORDER_PERMISSIONS;
-  readonly pageSizeOptions = [ORDER_PAGE_SIZE];
+  readonly pageSizeOptions = ORDER_PAGE_SIZE_OPTIONS;
+  readonly sortableColumns = ORDER_SORTABLE_COLUMNS;
 
   private list!: ListPageController<Order, OrderFilters>;
 
@@ -137,6 +139,9 @@ export class OrderListComponent implements OnInit {
   get isFiltered() {
     return this.list.isFiltered;
   }
+  get sortState() {
+    return this.list.sortState;
+  }
 
   readonly statusLabels = translatedComputed(() => orderStatusLabels(this.i18n));
   readonly paymentStatusLabels = translatedComputed(() => orderPaymentStatusLabels(this.i18n));
@@ -164,7 +169,7 @@ export class OrderListComponent implements OnInit {
   readonly isAllTenants = computed(() => this.query().tenantId === undefined);
 
   tenantName(row: Order): string {
-    return this.tenantLookup.nameFor(row.tenant_id) ?? `#${row.tenant_id}`;
+    return row.tenant?.name ?? this.tenantLookup.nameFor(row.tenant_id) ?? `#${row.tenant_id}`;
   }
 
   customerName(row: Order): string {
@@ -205,6 +210,10 @@ export class OrderListComponent implements OnInit {
 
   applyPage(event: { page: number; per_page: number }): void {
     this.list.applyPage(event);
+  }
+
+  applySort(sort: DataTableSort | null): void {
+    this.list.applySort(sort);
   }
 
   clearFilters(): void {

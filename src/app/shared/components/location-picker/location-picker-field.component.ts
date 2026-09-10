@@ -114,13 +114,19 @@ let nextLocationPickerId = 0;
       min-height: 48px;
       padding-inline: 16px;
       background-color: var(--whiteColor);
-      border: 1px solid #b1b5c3;
+      border: 1px solid var(--appControlBorderColor);
       border-radius: 8px;
       color: var(--blackColor);
       font-size: 14px;
       text-align: start;
       cursor: pointer;
-      transition: var(--transition);
+      transition:
+    color var(--app-motion-duration) var(--app-motion-ease),
+    background-color var(--app-motion-duration) var(--app-motion-ease),
+    border-color var(--app-motion-duration) var(--app-motion-ease),
+    box-shadow var(--app-motion-duration) var(--app-motion-ease),
+    transform var(--app-motion-duration) var(--app-motion-ease),
+    opacity var(--app-motion-duration) var(--app-motion-ease);
     }
 
     .location-picker__trigger:hover:not(:disabled),
@@ -134,7 +140,7 @@ let nextLocationPickerId = 0;
     }
 
     .location-picker__trigger.is-empty .location-picker__value {
-      color: #a9a9c8;
+      color: var(--appMutedTextColor);
     }
 
     .location-picker__trigger.is-invalid {
@@ -187,8 +193,8 @@ let nextLocationPickerId = 0;
     }
 
     :host-context(body.dark-theme) .location-picker__trigger {
-      background-color: #1e2227;
-      border-color: rgba(255, 255, 255, 0.1);
+      background-color: var(--appElevatedSurfaceColor);
+      border-color: var(--appControlBorderColor);
       color: var(--whiteColor);
     }
   `,

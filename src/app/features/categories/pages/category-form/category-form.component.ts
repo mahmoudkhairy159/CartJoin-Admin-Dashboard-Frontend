@@ -56,6 +56,7 @@ import {
 } from '../../models/category-image.validator';
 import { CategoriesApiService } from '../../services/categories-api.service';
 import { CategoryFormValue, toCategoryCreatePayload, toCategoryUpdatePayload } from './category-form-payload';
+import { AlertComponent } from '@shared/components/alert/alert.component';
 
 const NAME_MAX_LENGTH = 255;
 const SLUG_MAX_LENGTH = 255;
@@ -76,6 +77,7 @@ export function deriveSlug(name: string): string {
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    AlertComponent,
     ReactiveFormsModule,
     TranslatePipe,
     MatButtonModule,

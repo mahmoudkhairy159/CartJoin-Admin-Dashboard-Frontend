@@ -443,3 +443,12 @@ shared with Admins.
   (`date_format:H:i`) and presence, not that `from < to` or that slots within a day don't overlap.
   Confirm server behavior before assuming the client validator is a complete backstop; consider
   adding a client-side `from < to` check regardless, since the backend does not enforce it.
+
+## Backend adjustment — 2026-09-10 design audit (closes OPEN-13 / R-001)
+
+`TenantController::indexSelected()` now selects `email`, `phone` and `updated_at`, so
+`BaseTenantResource` emits real values on list rows. `TenantListItem` carries the three fields
+and the list renders a **Contact** column (`tenants.list.columns.contact`: email, falling back
+to phone). The R-001 note at the top of this guide and the "list does not carry email/phone"
+paragraphs under *Models* are superseded. Spec: `tenant-list.component.spec.ts` asserts the
+column and its fallback; `tenants-api.service.spec.ts` fixtures carry the fields.

@@ -49,6 +49,12 @@ export function buildTenantColumns(
       cell: (tenant) => tenant.code ?? i18n.instant('tenants.detail.emptyCode'),
     },
     { key: 'type', header: i18n.instant('tenants.list.columns.type') },
+    // `email`/`phone` are selected by `indexSelected()` since 2026-09-10 (OPEN-13).
+    {
+      key: 'contact',
+      header: i18n.instant('tenants.list.columns.contact'),
+      cell: (tenant) => tenant.email ?? tenant.phone ?? i18n.instant('tenants.detail.emptyCode'),
+    },
     {
       key: 'is_active',
       header: i18n.instant('tenants.list.columns.active'),

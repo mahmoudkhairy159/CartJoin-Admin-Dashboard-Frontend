@@ -54,6 +54,7 @@ import { GeoRecord, GeoResourceService } from '../../services/geo-resource.servi
 import { GeoFormValue, toGeoPayload } from './geo-form-payload';
 import { CurrencyLookupService } from '../../../currencies/services/currency-lookup.service';
 import { TimezoneSelectComponent } from '@shared/components/timezone-select/timezone-select.component';
+import { AlertComponent } from '@shared/components/alert/alert.component';
 
 const NAME_MAX_LENGTH = 255;
 const CODE_MAX_LENGTH = 10;
@@ -99,6 +100,7 @@ function latLngRangeValidator(): ValidatorFn {
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    AlertComponent,
     ReactiveFormsModule,
     TranslatePipe,
     MatButtonModule,

@@ -71,7 +71,7 @@ export type AuthAlertTone = 'danger' | 'success' | 'warning';
 
     .alert-success {
       border-inline-start-color: var(--successColor);
-      background-color: rgba(0, 182, 155, 0.1);
+      background-color: var(--appPositiveSoftColor);
       color: var(--successColor);
     }
 

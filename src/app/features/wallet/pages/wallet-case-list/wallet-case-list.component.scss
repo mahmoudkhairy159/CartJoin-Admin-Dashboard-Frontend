@@ -35,11 +35,6 @@
 
 // A refresh dims the current page rather than replacing it with a spinner, so
 // the operator keeps their place in the queue.
-.wallet-cases__body.is-refreshing {
-  opacity: 0.65;
-  pointer-events: none;
-  transition: opacity 0.2s ease;
-}
 
 // A UUID is long and monospaced-ish by nature; letting it wrap would make the
 // column unreadable, and the table already scrolls horizontally.
@@ -57,12 +52,6 @@
 .wallet-cases__actions {
   gap: 10px;
   white-space: nowrap;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .wallet-cases__body.is-refreshing {
-    transition: none;
-  }
 }
 
 @media (max-width: 767px) {

@@ -179,3 +179,19 @@ carries the dark-theme, RTL-safe (logical properties only), `prefers-reduced-mot
 - **AUDIT-OPEN-4 (product).** `auditLogs.entityTypes.*` covers the models this dashboard
   implements; everything else humanizes its basename. That is safe but untranslated for Arabic
   operators on unusual models. Extend the map as new subjects start logging.
+
+## AUDIT-OPEN-1 closed (2026-09-10)
+
+`GET /audit-logs/export` is now a real synchronous export (C4 pattern B). Backend:
+`Modules/AuditLog/App/Exports/AuditLogsExport.php` (extends `BaseExportFile`; the query is
+`AuditLogService::listForAdmin($filters)` without the `subject`/`causer` eager-loads, chunked
+at 1,000) and `Admin\AuditLogController::export()` (`Excel::download`, `.xlsx`, `400`
+`auditlog::app.export-empty` when nothing matches; `page`/`per_page`/`tenant_id` stripped).
+The 10,000-row cap and the JSON envelope are gone.
+
+Frontend: `AuditLogsApiService.exportFile(query)` → `downloadSyncExport(auditLogExportParams)`;
+the list renders `<app-export-button mode="sync" [api]="exportApi" filenamePrefix="audit_logs_export">`
+behind `audit-logs.export`. `loadExportRows`, `saveLoadedRows`, the export panel, its SCSS and
+`AUDIT_LOG_EXPORT_ROW_CAP` usage are removed. The section "The export that isn't" above is
+historical. Specs: `audit-logs-api.service.spec.ts` (blob GET, no paging keys) and
+`audit-log-list.component.spec.ts` (button present in sync mode, hidden without the key).

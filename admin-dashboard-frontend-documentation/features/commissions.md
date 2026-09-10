@@ -606,3 +606,20 @@ New concerns this feature introduces:
 - **`documentation/modules/commission.md:134` describes the platform admin as owning "platform
   defaults, cross-tenant reports".** Neither exists on `admin-api.php`: there is no platform-default
   rule endpoint, and reports are per-tenant only. **The code is authoritative** — this doc is stale.
+
+## COMM-OPEN-1 closed (2026-09-10) — idempotent adjustment writes
+
+Constraint 11's "no idempotency" premise is historical. Backend
+(`backend-patches/finance-write-safety.patch` §2, applied without the MySQL-only generated
+column): `StoreCommissionAdjustmentRequest` validates `metadata.idempotency_key`
+(`nullable|string|max:64`); `Admin\CommissionAdjustmentController::store()` looks the key up
+scoped to `tenant_id` via `metadata->idempotency_key` and, when found, returns the original
+row with **200** and `commission::app.adjustments.already-recorded` instead of creating a
+second ledger row. First-time writes still answer 201.
+
+Frontend: unchanged on the wire — the form already stamps every submission with a uuid at
+`metadata.idempotency_key` and keeps it across a retry of the same submission. The
+outcome-unknown lookup after an ambiguous failure stays as a courtesy (it tells the operator
+which of the two outcomes happened), but a retry with the same key is now safe. Follow-up:
+a unique generated column on `(tenant_id, metadata->idempotency_key)` if write volume ever
+makes the lookup-then-insert window matter.

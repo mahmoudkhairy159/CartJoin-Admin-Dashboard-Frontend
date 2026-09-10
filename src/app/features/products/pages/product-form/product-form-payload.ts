@@ -17,6 +17,7 @@ export interface ProductFormValue {
   type: ProductType | null;
   status: ProductStatus | null;
   weight_unit: WeightUnit | null;
+  categories: readonly number[];
 }
 
 /**
@@ -32,6 +33,9 @@ export function toProductCreatePayload(value: ProductFormValue): ProductCreatePa
   };
 
   applyOptionalFields(payload, value);
+  if (value.categories.length > 0) {
+    payload.categories = [...value.categories];
+  }
 
   return payload;
 }
@@ -47,6 +51,8 @@ export function toProductUpdatePayload(value: ProductFormValue): ProductUpdatePa
   };
 
   applyOptionalFields(payload, value);
+  // Always sent on update so clearing the last category actually clears it.
+  payload.categories = [...value.categories];
 
   return payload;
 }

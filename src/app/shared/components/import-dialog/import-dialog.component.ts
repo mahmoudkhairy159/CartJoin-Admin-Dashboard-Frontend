@@ -353,7 +353,7 @@ const IMPORT_CHUNK_SIZE_DEFAULT = 500;
       flex-wrap: wrap;
       margin: 0;
       padding: 12px 15px;
-      border: 1px solid #eef0f7;
+      border: 1px solid var(--appBorderColor);
       border-radius: 10px;
       color: var(--paragraphColor);
       font-size: 0.875rem;
@@ -384,7 +384,7 @@ const IMPORT_CHUNK_SIZE_DEFAULT = 500;
       cursor: progress;
     }
 
-    /* Tagus input tokens: #B1B5C3 border, 10px radius, hera blue focus. */
+    /* Tagus input tokens: var(--appControlBorderColor) border, 10px radius, hera blue focus. */
     .app-dialog__drop {
       position: relative;
       display: grid;
@@ -392,11 +392,11 @@ const IMPORT_CHUNK_SIZE_DEFAULT = 500;
       gap: 4px;
       padding: 20px 25px;
       text-align: center;
-      border: 1px dashed #b1b5c3;
+      border: 1px dashed var(--appControlBorderColor);
       border-radius: 10px;
       transition:
-        border-color 0.15s ease,
-        background 0.15s ease;
+        border-color var(--app-motion-duration) var(--app-motion-ease),
+        background var(--app-motion-duration) var(--app-motion-ease);
     }
 
     .app-dialog__drop i {
@@ -488,7 +488,7 @@ const IMPORT_CHUNK_SIZE_DEFAULT = 500;
       gap: 8px;
       flex-wrap: wrap;
       padding: 12px 15px;
-      border: 1px solid #eef0f7;
+      border: 1px solid var(--appBorderColor);
       border-radius: 10px;
       color: var(--paragraphColor);
       font-size: 0.875rem;
@@ -502,7 +502,7 @@ const IMPORT_CHUNK_SIZE_DEFAULT = 500;
       display: grid;
       gap: 8px;
       padding: 15px 20px;
-      border: 1px solid #eef0f7;
+      border: 1px solid var(--appBorderColor);
       border-radius: 10px;
     }
 
@@ -552,7 +552,7 @@ const IMPORT_CHUNK_SIZE_DEFAULT = 500;
       width: 14px;
       height: 14px;
       flex: 0 0 auto;
-      border: 2px solid #eef0f7;
+      border: 2px solid var(--appBorderColor);
       border-top-color: var(--heraBlueColor);
       border-radius: 50%;
       animation: app-dialog-spin 0.8s linear infinite;
@@ -560,7 +560,7 @@ const IMPORT_CHUNK_SIZE_DEFAULT = 500;
 
     :host-context(body.dark-theme) {
       .app-dialog__template {
-        border-color: #262b33;
+        border-color: var(--appBorderColor);
       }
 
       .app-dialog__prompt,
@@ -571,16 +571,16 @@ const IMPORT_CHUNK_SIZE_DEFAULT = 500;
       }
 
       .app-dialog__drop {
-        border-color: #3c4452;
+        border-color: var(--appControlBorderColor);
       }
 
       .app-dialog__status,
       .app-dialog__preview {
-        border-color: #262b33;
+        border-color: var(--appBorderColor);
       }
 
       .app-dialog__spinner {
-        border-color: #262b33;
+        border-color: var(--appBorderColor);
       }
     }
 

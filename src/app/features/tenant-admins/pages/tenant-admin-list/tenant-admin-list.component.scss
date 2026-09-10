@@ -2,11 +2,6 @@
   gap: 10px;
 }
 
-.tenant-admin-list__body.is-refreshing {
-  opacity: 0.65;
-  pointer-events: none;
-}
-
 @media (max-width: 767px) {
   .tenant-admin-list__toolbar {
     align-items: stretch !important;

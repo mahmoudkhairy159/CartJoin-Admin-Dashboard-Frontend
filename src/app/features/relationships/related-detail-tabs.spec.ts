@@ -39,6 +39,13 @@ describe('relatedDetailTabs', () => {
    * no `invoiceId()` method, so an invoice's child orders come from the show
    * response's embedded `orders[]` and must never be faked as a paged tab.
    */
+  /** InvoiceFilter::tenantId() — added by the 2026-09-10 backend pass (INV-OPEN-1). */
+  it('registers an invoices tab on tenant, scoped by tenantId', () => {
+    expect(relatedDetailTabs('tenant', 4).find((tab) => tab.id === 'invoices')?.scope).toEqual({
+      tenantId: 4,
+    });
+  });
+
   it('gives an invoice only its payments tab, scoped by invoiceId', () => {
     const tabs = relatedDetailTabs('invoice', 501);
     expect(tabs.map((tab) => tab.id)).toEqual(['payments']);

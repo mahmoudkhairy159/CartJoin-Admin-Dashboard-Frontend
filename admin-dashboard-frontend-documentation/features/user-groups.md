@@ -95,3 +95,17 @@ terminal, and that is deliberate — never an unfiltered table or a guessed endp
 whitelisted filters on the wire, the two-element `dateRange` array, sort dropped for a
 non-allowlisted field, the absent `tenant` / `member_count` fallbacks, permission gating, and the
 empty/loading/error branches.
+
+## Backend adjustment — 2026-09-10 design audit (closes UG-OPEN-1)
+
+- `Modules/User/App/Models/User.php`: `userGroups(): BelongsToMany` over `user_group_members`
+  (inverse of `Modules/PriceList/App/Models/UserGroup::users()`).
+- `Modules/User/App/Filters/UserFilter.php`: `userGroupId($id)` → `whereHas('userGroups', id = ?)`.
+- `Modules/User/App/Http/Controllers/Admin/UserController.php`: `indexFilters()` = base whitelist
+  + `userGroupId` (the base `BaseController::indexFilters()` would otherwise drop it).
+- Frontend: `UserFilters.userGroupId` + `USER_FILTER_SPEC`, `users-api.service.ts` forwards it, and
+  the detail page's `relatedTabs` now leads with a **Users** tab (`nav.users`, gated on
+  `USERS_PERMISSIONS.show`, scope `{ userGroupId }`) ahead of Price lists. `member_count` keeps its
+  hint copy; the tab is the drill-down.
+- Specs updated: `user-group-detail.component.spec.ts` (two tabs, lookup by id), `user-list` and
+  `tenant-detail` reset-param sets include `userGroupId`.

@@ -312,3 +312,18 @@ order, so a summed-items total will not match them.
 - No proforma invoices, dunning/aging views, or installment invoices.
 - No admin-facing "resend invoice email" action (only a system notification
   fires automatically once the PDF renders).
+
+## Backend adjustment — 2026-09-10 design audit
+
+- `Modules/Invoice/App/Filters/InvoiceFilter.php` gained `tenantId($tenantId)` (`where tenant_id`),
+  closing the `tenantId` half of **INV-OPEN-1**. The controller still forwards `$request->query()`
+  wholesale, so the key is honoured with no whitelist change.
+- Frontend: `InvoiceFilters.tenantId` + `INVOICE_FILTER_SPEC`, `invoiceListParams()` forwards it,
+  the list renders an owning-tenant entity filter (chip labelled from `/tenants/list-dropdown`),
+  the "All tenants" badge is now conditional like every other cross-tenant list, and
+  `related-detail-tabs.ts` registers an **Invoices** tab on tenant detail (`tab('invoices',
+  'tenantId')`). PDF readiness renders through `app-status-chip` (`success` / `muted`).
+- Specs updated: `invoices-api.service.spec.ts` (sends `tenantId`), `invoice-list.component.spec.ts`
+  (conditional badge, `tenantId` in the control list, chip host tag), `related-detail-tabs.spec.ts`,
+  `tenant-detail.component.spec.ts` (reset set includes `invoiceableType`/`issuedAtRange`).
+- Still open: buyer is a bare `user_id`; no `/pdf` route on the admin guard.

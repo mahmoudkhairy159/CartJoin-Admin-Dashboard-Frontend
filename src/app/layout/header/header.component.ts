@@ -9,6 +9,7 @@ import { SessionStore } from '@core/auth/session.store';
 import { I18nService } from '@core/i18n/i18n.service';
 import { NavItem } from '@core/models/nav-item.model';
 import { ThemeService } from '@core/preferences/theme.service';
+import { NavSearchComponent } from '@layout/nav-search/nav-search.component';
 import { NAV_ITEMS } from '@layout/navigation/nav.config';
 import { NotificationBellComponent } from '@layout/notification-bell/notification-bell.component';
 import { SidebarCollapseService } from '@layout/sidebar/sidebar-collapse.service';
@@ -33,6 +34,7 @@ import { personInitials } from '@shared/utils/person-initials';
     RouterLink,
     TranslatePipe,
     LanguageSwitcherComponent,
+    NavSearchComponent,
     NotificationBellComponent,
   ],
   template: `
@@ -93,21 +95,9 @@ import { personInitials } from '@shared/utils/person-initials';
             </div>
           </mat-menu>
 
-          <form
-            class="search-box position-relative"
-            role="search"
-            (submit)="$event.preventDefault()"
-          >
-            <input
-              type="search"
-              class="input-search d-block"
-              [attr.aria-label]="'nav.search' | translate"
-              [placeholder]="'nav.searchPlaceholder' | translate"
-            />
-            <button type="submit" [attr.aria-label]="'nav.search' | translate">
-              <i class="ri-search-line" aria-hidden="true"></i>
-            </button>
-          </form>
+          <!-- Tagus's search box, wired as a jump-to-page control (no global
+               search endpoint exists on the admin guard). -->
+          <app-nav-search />
         </div>
 
         <ul class="header-right-side d-flex align-items-center mt-0 mb-0">

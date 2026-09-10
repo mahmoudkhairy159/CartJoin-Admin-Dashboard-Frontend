@@ -17,7 +17,7 @@
 
 .tenant-settings__derived div,
 .tenant-settings__toggle {
-  border: 1px solid #eef0f7;
+  border: 1px solid var(--appBorderColor);
   border-radius: 8px;
   padding: 16px;
 }
@@ -31,12 +31,6 @@
   margin-top: 6px;
   color: var(--blackColor);
   font-size: 16px;
-}
-
-.tenant-settings__summary {
-  margin: 0;
-  color: var(--dangerColor);
-  font-size: 13px;
 }
 
 .tenant-settings__actions {
@@ -57,7 +51,7 @@
 :host-context(.dark-theme) {
   .tenant-settings__derived div,
   .tenant-settings__toggle {
-    border-color: #1f2226;
+    border-color: var(--appBorderColor);
   }
 }
 

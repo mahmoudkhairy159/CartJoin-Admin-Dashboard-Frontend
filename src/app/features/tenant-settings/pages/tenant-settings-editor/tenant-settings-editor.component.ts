@@ -48,6 +48,7 @@ import {
   TenantSettingValues,
 } from '../../models/tenant-settings.model';
 import { TenantSettingsApiService } from '../../services/tenant-settings-api.service';
+import { AlertComponent } from '@shared/components/alert/alert.component';
 
 type ImportMode = 'snapshot' | 'clone';
 
@@ -56,6 +57,7 @@ type ImportMode = 'snapshot' | 'clone';
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    AlertComponent,
     EntityLinkComponent,
     ReactiveFormsModule,
     TranslatePipe,

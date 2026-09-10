@@ -17,6 +17,8 @@ import { ApiError } from '@core/models/api-error.model';
 import { UserGroup } from '@domain/models/user-group.model';
 import { PRICE_LIST_FILTER_SPEC } from '@features/price-lists/models/price-list-filters.model';
 import { PRICE_LIST_PERMISSIONS } from '@features/price-lists/price-lists.permissions';
+import { USER_FILTER_SPEC } from '@features/users/models/user-filters.model';
+import { USERS_PERMISSIONS } from '@features/users/users.permissions';
 import { ActionButtonComponent } from '@shared/components/action-button/action-button.component';
 import {
   DetailTabContentDirective,
@@ -54,11 +56,10 @@ import {
  * live on the tenant guard) and `config/acl.php` declares no key for them, so
  * the header carries navigation only.
  *
- * **Members are not reachable here.** `member_count` is a `whenCounted`
- * aggregate; the module publishes no admin members endpoint and `UserFilter`
- * has no `userGroupId()` method, so a "Members" tab would have to be either an
- * unfiltered user list or a guessed endpoint. Both are forbidden — the count is
- * shown as a fact instead. (UG-OPEN-1 in the report.)
+ * **Members** are the canonical user list scoped by `?userGroupId=` —
+ * `UserFilter::userGroupId()` (whitelisted by `Admin\UserController::
+ * indexFilters()`) landed with the 2026-09-10 backend pass and closed
+ * UG-OPEN-1, so `member_count` now has a drill-down.
  */
 @Component({
   selector: 'app-user-group-detail',
@@ -145,6 +146,18 @@ export class UserGroupDetailComponent {
       return [];
     }
     return [
+      {
+        id: 'users',
+        labelKey: 'nav.users',
+        icon: 'ri-user-line',
+        permission: USERS_PERMISSIONS.show,
+        filters: USER_FILTER_SPEC,
+        scope: { userGroupId: id },
+        load: () =>
+          import('@features/users/pages/user-list/user-list.component').then(
+            (module) => module.UserListComponent,
+          ),
+      },
       {
         id: 'price-lists',
         labelKey: 'priceLists.list.title',

@@ -13,7 +13,7 @@
 .banner-detail__media--mobile {
   margin: 0;
   padding: 12px;
-  border: 1px dashed #b1b5c3;
+  border: 1px dashed var(--appControlBorderColor);
   border-radius: 10px;
   text-align: center;
 
@@ -39,6 +39,6 @@
 
 :host-context(body.dark-theme) {
   .banner-detail__media--mobile {
-    border-color: #3c4452;
+    border-color: var(--appControlBorderColor);
   }
 }

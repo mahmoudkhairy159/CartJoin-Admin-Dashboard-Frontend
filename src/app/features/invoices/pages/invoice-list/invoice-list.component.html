@@ -11,20 +11,12 @@
       (queryChange)="applyFilters($event)"
     />
 
-    <!--
-      Unconditional, unlike every other cross-tenant list: `InvoiceFilter` has
-      no `tenantId()` method, so this list can never be narrowed to one tenant
-      (INV-OPEN-1). The title spells that out so the badge reads as a known
-      backend limitation rather than an unset filter.
-    -->
-    <span
-      class="invoice-list__all-tenants badge text-bg-light"
-      data-testid="invoices-all-tenants"
-      [attr.title]="'invoices.list.noTenantFilter' | translate"
-    >
-      <i class="ri-global-line" aria-hidden="true"></i>
-      {{ 'invoices.list.allTenants' | translate }}
-    </span>
+    @if (isAllTenants()) {
+      <span class="invoice-list__all-tenants badge text-bg-light" data-testid="invoices-all-tenants">
+        <i class="ri-global-line" aria-hidden="true"></i>
+        {{ 'invoices.list.allTenants' | translate }}
+      </span>
+    }
   </div>
 
   @if (status() === 'loading' && !page()) {
@@ -93,13 +85,14 @@
           <!-- Informational badge only: the admin guard exposes no `/pdf`
                route, so this must never look like a download button. -->
           <ng-template appDataTableCell="pdf_ready" let-row>
-            <span
-              class="invoice-list__pdf badge"
-              [class.is-ready]="row.pdf_ready"
+            <app-status-chip
+              class="invoice-list__pdf"
+              [value]="row.pdf_ready ? 1 : 0"
+              [labelMap]="pdfLabels()"
+              [variant]="row.pdf_ready ? 'success' : 'muted'"
+              icon="ri-file-pdf-line"
               [attr.title]="'invoices.pdf.hint' | translate"
-            >
-              {{ (row.pdf_ready ? 'invoices.pdf.ready' : 'invoices.pdf.pending') | translate }}
-            </span>
+            />
           </ng-template>
 
           <ng-template appDataTableCell="actions" let-row>

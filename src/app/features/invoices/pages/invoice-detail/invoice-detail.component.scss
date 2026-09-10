@@ -50,11 +50,11 @@
   border-radius: 4px;
   padding: 4px 13px 5px;
   color: var(--heraBlueColor);
-  background: rgba(117, 127, 239, 0.1);
+  background: var(--appNeutralSoftColor);
 
   &.delivered {
-    background: rgba(0, 182, 155, 0.1);
-    color: #00b69b;
+    background: var(--appPositiveSoftColor);
+    color: var(--appPositiveColor);
   }
 }
 
@@ -176,10 +176,10 @@
 
 :host-context(body.dark-theme) {
   .invoice-detail__table tbody tr {
-    border-top-color: rgba(255, 255, 255, 0.08);
+    border-top-color: var(--appBorderColor);
   }
 
   .invoice-detail__snapshot {
-    border-color: rgba(255, 255, 255, 0.08);
+    border-color: var(--appBorderColor);
   }
 }

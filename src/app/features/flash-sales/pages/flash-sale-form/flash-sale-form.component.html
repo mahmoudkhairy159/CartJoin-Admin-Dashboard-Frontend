@@ -23,7 +23,7 @@
     } @else {
       <form class="flash-sale-form__form" [formGroup]="form" (ngSubmit)="submit()">
         @if (formError(); as summary) {
-          <p class="flash-sale-form__summary" role="alert">{{ summary | translate }}</p>
+          <app-alert tone="danger" data-testid="flash-sale-form__summary">{{ summary | translate }}</app-alert>
         }
 
         <div class="row">

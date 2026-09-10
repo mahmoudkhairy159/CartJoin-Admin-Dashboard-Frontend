@@ -62,8 +62,15 @@ export interface Product {
   tenant?: ProductTenantSummary;
   vendor?: ProductVendorSummary;
   brand?: ProductBrandSummary;
-  categories?: { id: number; name: string | null }[];
+  /** Complete set on index and show; `primary` mirrors the pivot flag. */
+  categories?: ProductCategorySummary[];
   translations?: ProductTranslations;
+}
+
+export interface ProductCategorySummary {
+  id: number;
+  name: string | null;
+  primary: boolean;
 }
 
 export interface ProductLocalePayload {
@@ -85,6 +92,11 @@ export interface ProductCreatePayload {
   sku?: string | null;
   slug?: string | null;
   weight_unit?: WeightUnit;
+  /**
+   * Category ids; the first becomes the primary category. Omitted on update
+   * leaves the pivot alone, an empty array clears it (PROD-OPEN-3).
+   */
+  categories?: number[];
   en: ProductLocalePayload;
   ar: ProductLocalePayload;
 }

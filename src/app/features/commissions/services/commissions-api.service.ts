@@ -82,6 +82,8 @@ export class CommissionsApiService extends CrudApiService<Commission, number, Co
 
   /**
    * `POST /commission-adjustments` → **201 with the full created object**
+   * — or **200 with the original row** when `metadata.idempotency_key` was
+   * already recorded for the tenant (COMM-OPEN-1 closed 2026-09-10)
    * (`CommissionAdjustmentResource`), not the message-only convention used by
    * admins/roles. Callers read the returned row rather than echoing the form:
    * when `order_item_commission_id` is supplied the action overwrites the

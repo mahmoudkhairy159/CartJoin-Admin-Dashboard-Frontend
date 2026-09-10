@@ -6,45 +6,6 @@
   min-width: 0;
 }
 
-.color-list__filters {
-  flex: 1 1 240px;
-  min-width: 0;
-  margin-inline-end: 0;
-}
-
-.color-list__actions-group {
-  flex: 0 0 auto;
-  flex-wrap: wrap;
-  gap: 8px;
-}
-
-.color-list__body.is-refreshing {
-  opacity: 0.65;
-  pointer-events: none;
-  transition: opacity 0.2s ease;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .color-list__body.is-refreshing {
-    transition: none;
-  }
-}
-
-@media (max-width: 767px) {
-  .color-list__toolbar {
-    justify-content: stretch;
-  }
-
-  .color-list__filters,
-  .color-list__actions-group {
-    width: 100%;
-  }
-
-  .color-list__actions-group {
-    justify-content: flex-end;
-  }
-}
-
 .color-list__grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(235px, 1fr));
@@ -57,20 +18,24 @@
   gap: 18px;
   min-height: 156px;
   padding: 18px;
-  border: 1px solid #eef0f7;
+  border: 1px solid var(--appBorderColor);
   border-radius: 8px;
   background-color: var(--whiteColor);
   box-shadow: 0 4px 18px rgba(17, 24, 39, 0.03);
   transition:
-    border-color var(--transition),
-    box-shadow var(--transition),
-    transform var(--transition);
+    border-color var(--app-motion-duration) var(--app-motion-ease),
+    box-shadow var(--app-motion-duration) var(--app-motion-ease),
+    transform var(--app-motion-duration) var(--app-motion-ease);
 }
 
 .color-list__item:hover {
   border-color: rgba(117, 127, 239, 0.35);
   box-shadow: 0 10px 28px rgba(17, 24, 39, 0.08);
   transform: translateY(-2px);
+
+  @media (prefers-reduced-motion: reduce) {
+    transform: none;
+  }
 }
 
 .color-list__main {
@@ -108,7 +73,7 @@
   gap: 8px;
   justify-content: space-between;
   padding-block-start: 14px;
-  border-block-start: 1px solid #eef0f7;
+  border-block-start: 1px solid var(--appBorderColor);
 }
 
 .color-list__action {
@@ -121,8 +86,8 @@
   font-weight: 600;
   line-height: 34px;
   transition:
-    background-color var(--transition),
-    color var(--transition);
+    background-color var(--app-motion-duration) var(--app-motion-ease),
+    color var(--app-motion-duration) var(--app-motion-ease);
 }
 
 .color-list__action i {
@@ -132,7 +97,7 @@
 }
 
 .color-list__action--edit:hover {
-  background-color: rgba(117, 127, 239, 0.1);
+  background-color: var(--appNeutralSoftColor);
   color: var(--heraBlueColor);
 }
 
@@ -141,7 +106,7 @@
 }
 
 .color-list__action--delete:hover {
-  background-color: rgba(238, 54, 140, 0.1);
+  background-color: var(--appNegativeSoftColor);
 }
 
 .color-list__pager {
@@ -149,8 +114,8 @@
 }
 
 :host-context(body.dark-theme) .color-list__item {
-  background-color: #1e2227;
-  border-color: rgba(255, 255, 255, 0.08);
+  background-color: var(--appElevatedSurfaceColor);
+  border-color: var(--appBorderColor);
   box-shadow: none;
 }
 
@@ -164,7 +129,7 @@
 }
 
 :host-context(body.dark-theme) .color-list__actions {
-  border-color: rgba(255, 255, 255, 0.08);
+  border-color: var(--appBorderColor);
 }
 
 :host-context(body.dark-theme) .color-list__action {

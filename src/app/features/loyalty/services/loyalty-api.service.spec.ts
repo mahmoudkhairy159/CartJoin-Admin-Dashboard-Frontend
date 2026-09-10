@@ -103,7 +103,25 @@ describe('LoyaltyApiService', () => {
     });
   });
 
-  describe('reconciliation', () => {
+  describe('queueReconciliation (POST → 202)', () => {
+    it('POSTs tenant_id in snake_case for a narrowed run', () => {
+      service.queueReconciliation(4).subscribe();
+      const request = http.expectOne(apiUrl('/loyalty/reconciliation'));
+      expect(request.request.method).toBe('POST');
+      expect(request.request.body).toEqual({ tenant_id: 4 });
+      request.flush({ success: true, statusCode: 202, data: { tenants_queued: 1, jobs: [] } });
+    });
+
+    it('POSTs an empty body for a platform-wide run and drops an invalid id', () => {
+      service.queueReconciliation('abc' as unknown as number).subscribe();
+      const request = http.expectOne(apiUrl('/loyalty/reconciliation'));
+      expect(request.request.method).toBe('POST');
+      expect(request.request.body).toEqual({});
+      request.flush({ success: true, statusCode: 202, data: { tenants_queued: 0, jobs: [] } });
+    });
+  });
+
+  describe('reconciliation (read-only preview)', () => {
     it('serialises tenant_id in snake_case and never emits tenantId', () => {
       service.reconciliation(4).subscribe();
       const request = http.expectOne(

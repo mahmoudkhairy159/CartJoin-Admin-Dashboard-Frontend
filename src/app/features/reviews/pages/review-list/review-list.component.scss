@@ -3,20 +3,6 @@
    extension tokens in `styles/_tokens.scss`. No second palette, no new radius
    or shadow scale. Logical properties throughout so RTL needs no overrides. */
 
-.review-list__toolbar {
-  flex: 1 1 auto;
-  flex-wrap: wrap;
-  gap: 10px;
-  justify-content: flex-end;
-  min-width: 0;
-}
-
-.review-list__filters {
-  flex: 1 1 240px;
-  min-width: 0;
-  margin-inline-end: 0;
-}
-
 .review-list__scope {
   display: inline-flex;
   align-items: center;
@@ -26,13 +12,6 @@
 
 .review-list__body {
   position: relative;
-}
-
-/* Same refresh treatment as every other list: dim, don't move. */
-.review-list__body.is-refreshing {
-  opacity: 0.65;
-  pointer-events: none;
-  transition: opacity var(--app-motion-duration) var(--app-motion-ease);
 }
 
 .review-list__headline {
@@ -73,7 +52,7 @@
   unicode-bidi: isolate;
   font-size: 14px;
   line-height: 1;
-  color: #b1b5c3;
+  color: var(--appControlBorderColor);
 
   i.is-filled {
     color: var(--warningColor);
@@ -114,19 +93,13 @@
   display: inline-flex;
   align-items: center;
   gap: 4px;
-  color: #00b69b;
+  color: var(--appPositiveColor);
   font-weight: 500;
   white-space: nowrap;
 }
 
 .review-list__unverified {
   color: var(--paragraphColor);
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .review-list__body.is-refreshing {
-    transition: none;
-  }
 }
 
 :host-context(body.dark-theme) {

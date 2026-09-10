@@ -6,7 +6,7 @@ import { Observable, Subject, of, throwError } from 'rxjs';
 
 import { PermissionKey } from '@core/authorization/permission-keys';
 import { ApiError } from '@core/models/api-error.model';
-import { LoyaltyPlatformReconciliation } from '@domain/models/loyalty.model';
+import { LoyaltyReconciliationQueued } from '@domain/models/loyalty.model';
 import { TenantsApiService } from '@features/tenants/services/tenants-api.service';
 import { ConfirmDialogComponent } from '@shared/components/confirm-dialog/confirm-dialog.component';
 import { signInWith } from '../../../../../testing/session.stub';
@@ -24,7 +24,7 @@ import { LoyaltyReconciliationComponent } from './loyalty-reconciliation.compone
  */
 describe('LoyaltyReconciliationComponent', () => {
   let fixture: ComponentFixture<LoyaltyReconciliationComponent>;
-  let api: { reconciliation: ReturnType<typeof vi.fn> };
+  let api: { queueReconciliation: ReturnType<typeof vi.fn> };
   let dialog: { open: ReturnType<typeof vi.fn> };
   let navigate: ReturnType<typeof vi.fn>;
 
@@ -40,13 +40,13 @@ describe('LoyaltyReconciliationComponent', () => {
   }
 
   interface ConfigureOptions {
-    response?: Observable<LoyaltyPlatformReconciliation | undefined>;
+    response?: Observable<LoyaltyReconciliationQueued | undefined>;
     query?: Record<string, string>;
     permissions?: readonly PermissionKey[];
   }
 
   function configure(options: ConfigureOptions = {}) {
-    api = { reconciliation: vi.fn(() => options.response ?? of(runResult())) };
+    api = { queueReconciliation: vi.fn(() => options.response ?? of(runResult())) };
     dialog = { open: vi.fn() };
     dialog.open.mockReturnValue({ afterClosed: () => of(true) });
     navigate = vi.fn(() => Promise.resolve(true));
@@ -101,7 +101,7 @@ describe('LoyaltyReconciliationComponent', () => {
     it('never fires the request on activation and lands in the idle state', () => {
       configure();
 
-      expect(api.reconciliation).not.toHaveBeenCalled();
+      expect(api.queueReconciliation).not.toHaveBeenCalled();
       expect(dialog.open).not.toHaveBeenCalled();
       expect(fixture.componentInstance.runStatus()).toBe('idle');
       expect(fixture.componentInstance.result()).toBeNull();
@@ -120,7 +120,7 @@ describe('LoyaltyReconciliationComponent', () => {
       expect(fixture.componentInstance.tenantId()).toBe(4);
       expect(fixture.componentInstance.tenantControl.value).toBe(4);
       expect(fixture.componentInstance.isAllTenantsRun()).toBe(false);
-      expect(api.reconciliation).not.toHaveBeenCalled();
+      expect(api.queueReconciliation).not.toHaveBeenCalled();
       expect(fixture.componentInstance.runStatus()).toBe('idle');
     });
 
@@ -128,14 +128,14 @@ describe('LoyaltyReconciliationComponent', () => {
       configure({ query: { tenantId: 'abc' } });
 
       expect(fixture.componentInstance.tenantId()).toBeNull();
-      expect(api.reconciliation).not.toHaveBeenCalled();
+      expect(api.queueReconciliation).not.toHaveBeenCalled();
     });
 
     /** The warning is on the screen before the button, not in a tooltip after it. */
     it('states up front that the run changes data', () => {
       configure();
 
-      expect(host().querySelector('.loyalty-reconciliation__notice')).not.toBeNull();
+      expect(host().querySelector('app-alert')).not.toBeNull();
       expect(host().textContent).toContain('loyalty.reconciliation.notice.title');
     });
   });
@@ -166,7 +166,7 @@ describe('LoyaltyReconciliationComponent', () => {
       fixture.componentInstance.run();
 
       expect(dialog.open).not.toHaveBeenCalled();
-      expect(api.reconciliation).not.toHaveBeenCalled();
+      expect(api.queueReconciliation).not.toHaveBeenCalled();
     });
 
     it('retires the all-tenants acknowledgement as soon as a tenant is picked', () => {
@@ -187,8 +187,8 @@ describe('LoyaltyReconciliationComponent', () => {
 
       expect(dialog.open).toHaveBeenCalledTimes(1);
       expect(dialog.open.mock.calls[0]![0]).toBe(ConfirmDialogComponent);
-      expect(api.reconciliation).toHaveBeenCalledTimes(1);
-      expect(api.reconciliation).toHaveBeenCalledWith(undefined);
+      expect(api.queueReconciliation).toHaveBeenCalledTimes(1);
+      expect(api.queueReconciliation).toHaveBeenCalledWith(undefined);
     });
 
     it('issues nothing when the dialog is dismissed', () => {
@@ -199,7 +199,7 @@ describe('LoyaltyReconciliationComponent', () => {
       fixture.componentInstance.run();
 
       expect(dialog.open).toHaveBeenCalledTimes(1);
-      expect(api.reconciliation).not.toHaveBeenCalled();
+      expect(api.queueReconciliation).not.toHaveBeenCalled();
       expect(fixture.componentInstance.runStatus()).toBe('idle');
     });
 
@@ -230,7 +230,7 @@ describe('LoyaltyReconciliationComponent', () => {
         bodyParams: { tenant: 'Acme' },
         confirmLabel: 'loyalty.reconciliation.confirm.action',
       });
-      expect(api.reconciliation).toHaveBeenCalledWith(4);
+      expect(api.queueReconciliation).toHaveBeenCalledWith(4);
     });
 
     /**
@@ -252,15 +252,15 @@ describe('LoyaltyReconciliationComponent', () => {
 
       fixture.componentInstance.run();
       expect(dialog.open).toHaveBeenCalledTimes(2);
-      expect(api.reconciliation).toHaveBeenCalledTimes(2);
+      expect(api.queueReconciliation).toHaveBeenCalledTimes(2);
     });
   });
 
   describe('while running', () => {
-    let pending: Subject<LoyaltyPlatformReconciliation | undefined>;
+    let pending: Subject<LoyaltyReconciliationQueued | undefined>;
 
     beforeEach(() => {
-      pending = new Subject<LoyaltyPlatformReconciliation | undefined>();
+      pending = new Subject<LoyaltyReconciliationQueued | undefined>();
       configure({ response: pending });
       acknowledgeAllTenants();
       fixture.componentInstance.run();
@@ -280,41 +280,6 @@ describe('LoyaltyReconciliationComponent', () => {
       ).toBe(true);
     });
 
-    /** Wired to `loyaltyReconciliationLeaveGuard`. */
-    it('reports unsaved changes to the leave guard only while the run is in flight', () => {
-      expect(fixture.componentInstance.hasUnsavedChanges()).toBe(true);
-
-      pending.next(runResult());
-      pending.complete();
-      fixture.detectChanges();
-
-      expect(fixture.componentInstance.hasUnsavedChanges()).toBe(false);
-    });
-
-    it('warns at the browser level on reload or tab close', () => {
-      const event = {
-        preventDefault: vi.fn(),
-        returnValue: undefined,
-      } as unknown as BeforeUnloadEvent;
-
-      fixture.componentInstance.onBeforeUnload(event);
-
-      expect(event.preventDefault).toHaveBeenCalled();
-      expect(event.returnValue).toBe('');
-    });
-
-    it('leaves the browser prompt alone once the run has finished', () => {
-      pending.next(runResult());
-      pending.complete();
-      const event = {
-        preventDefault: vi.fn(),
-        returnValue: undefined,
-      } as unknown as BeforeUnloadEvent;
-
-      fixture.componentInstance.onBeforeUnload(event);
-
-      expect(event.preventDefault).not.toHaveBeenCalled();
-    });
   });
 
   describe('the result', () => {
@@ -326,7 +291,7 @@ describe('LoyaltyReconciliationComponent', () => {
 
       expect(fixture.componentInstance.runStatus()).toBe('done');
       expect(host().querySelector('[data-testid="loyalty-reconciliation-summary"]')).not.toBeNull();
-      expect(host().querySelectorAll('tbody tr').length).toBe(1);
+      expect(host().querySelectorAll('tbody tr, .tagus-table-card').length).toBeGreaterThan(0);
       expect(host().textContent).toContain('Acme');
       expect(fixture.componentInstance.count(3)).toBe('3');
     });
@@ -374,36 +339,32 @@ describe('LoyaltyReconciliationComponent', () => {
       fixture.componentInstance.run();
       fixture.detectChanges();
 
-      expect(fixture.componentInstance.hasMismatches()).toBe(true);
+      expect(fixture.componentInstance.hasQueued()).toBe(true);
       expect(host().querySelector('[data-testid="loyalty-reconciliation-view-alerts"]')).toBeNull();
       // The run itself is still allowed — one denial does not imply another.
       expect(host().querySelector('[data-testid="loyalty-reconciliation-run"]')).not.toBeNull();
     });
 
-    it('reports a clean run instead of an alerts link when nothing drifted', () => {
-      configure({ response: of({ tenants_checked: 2, mismatches: 0, results: [] }) });
+    it('reports nothing queued instead of an alerts link when no tenant is in scope', () => {
+      configure({ response: of({ tenants_queued: 0, jobs: [] }) });
       acknowledgeAllTenants();
       fixture.componentInstance.run();
       fixture.detectChanges();
 
-      expect(fixture.componentInstance.hasMismatches()).toBe(false);
+      expect(fixture.componentInstance.hasQueued()).toBe(false);
       expect(host().querySelector('[data-testid="loyalty-reconciliation-clean"]')).not.toBeNull();
       expect(host().querySelector('[data-testid="loyalty-reconciliation-view-alerts"]')).toBeNull();
       expect(host().textContent).toContain('loyalty.reconciliation.noTenants');
     });
 
-    it('treats a missing body as a run that checked nothing, not an error', () => {
+    it('treats a missing body as a run that queued nothing, not an error', () => {
       configure({ response: of(undefined) });
       acknowledgeAllTenants();
       fixture.componentInstance.run();
       fixture.detectChanges();
 
       expect(fixture.componentInstance.runStatus()).toBe('done');
-      expect(fixture.componentInstance.result()).toEqual({
-        tenants_checked: 0,
-        mismatches: 0,
-        results: [],
-      });
+      expect(fixture.componentInstance.result()).toEqual({ tenants_queued: 0, jobs: [] });
     });
   });
 
@@ -424,7 +385,7 @@ describe('LoyaltyReconciliationComponent', () => {
      */
     it('does not retry automatically', () => {
       expect(fixture.componentInstance.runStatus()).toBe('error');
-      expect(api.reconciliation).toHaveBeenCalledTimes(1);
+      expect(api.queueReconciliation).toHaveBeenCalledTimes(1);
       expect(host().textContent).toContain('loyalty.reconciliation.error.title');
       expect(host().textContent).toContain('loyalty.reconciliation.error.note');
     });
@@ -438,7 +399,7 @@ describe('LoyaltyReconciliationComponent', () => {
       fixture.componentInstance.run();
 
       expect(dialog.open).toHaveBeenCalledTimes(2);
-      expect(api.reconciliation).toHaveBeenCalledTimes(2);
+      expect(api.queueReconciliation).toHaveBeenCalledTimes(2);
     });
 
     it('surfaces the API message', () => {
@@ -486,6 +447,6 @@ describe('LoyaltyReconciliationComponent', () => {
   });
 });
 
-function runResult(): LoyaltyPlatformReconciliation {
-  return { tenants_checked: 1, mismatches: 3, results: [{ tenant_id: 4, mismatches: 3 }] };
+function runResult(): LoyaltyReconciliationQueued {
+  return { tenants_queued: 1, jobs: [{ tenant_id: 4, job_id: '6f1c0a2e-0000-4000-8000-000000000001' }] };
 }

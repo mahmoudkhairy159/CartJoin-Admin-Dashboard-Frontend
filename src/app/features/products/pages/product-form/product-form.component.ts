@@ -6,6 +6,7 @@ import {
   computed,
   inject,
   signal,
+  viewChild,
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
@@ -26,6 +27,8 @@ import { ProductStatus } from '@domain/enums/product-status';
 import { ProductType } from '@domain/enums/product-type';
 import { WeightUnit } from '@domain/enums/weight-unit';
 import { Product } from '@domain/models/product.model';
+import { CategoriesApiService } from '@features/categories/services/categories-api.service';
+import { EntityMultiPickerComponent } from '@features/coupons/components/entity-multi-picker/entity-multi-picker.component';
 import { TenantsApiService } from '@features/tenants/services/tenants-api.service';
 import { EntitySelectComponent } from '@shared/components/entity-select/entity-select.component';
 import { ErrorStateComponent } from '@shared/components/error-state/error-state.component';
@@ -45,6 +48,7 @@ import { numericRouteId } from '@shared/utils/route-params';
 import { translationField } from '@shared/utils/translations';
 import { ProductsApiService } from '../../services/products-api.service';
 import { ProductFormValue, toProductCreatePayload, toProductUpdatePayload } from './product-form-payload';
+import { AlertComponent } from '@shared/components/alert/alert.component';
 
 const NAME_MAX_LENGTH = 255;
 const IDENTIFIER_MAX_LENGTH = 255;
@@ -54,6 +58,7 @@ const IDENTIFIER_MAX_LENGTH = 255;
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    AlertComponent,
     ReactiveFormsModule,
     TranslatePipe,
     MatButtonModule,
@@ -61,6 +66,7 @@ const IDENTIFIER_MAX_LENGTH = 255;
     MatFormFieldModule,
     MatInputModule,
     MatSelectModule,
+    EntityMultiPickerComponent,
     EntitySelectComponent,
     ErrorStateComponent,
     LoadingBlockComponent,
@@ -74,6 +80,8 @@ export class ProductFormComponent implements CanLeaveWithUnsavedChanges {
   private readonly fb = inject(NonNullableFormBuilder);
   private readonly api = inject(ProductsApiService);
   private readonly tenantsApi = inject(TenantsApiService);
+  private readonly categoriesApi = inject(CategoriesApiService);
+  private readonly categoryPicker = viewChild(EntityMultiPickerComponent);
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
   private readonly toast = inject(ToastService);
@@ -98,6 +106,12 @@ export class ProductFormComponent implements CanLeaveWithUnsavedChanges {
   private initialFormSnapshot = '';
 
   readonly tenantSource = (query: { search?: string }) => this.tenantsApi.listDropdown(query.search);
+  /** Categories belong to a tenant; the feed follows the chosen owner. */
+  readonly categorySource = (query: { search?: string }) =>
+    this.categoriesApi.dropdownSource({
+      search: query.search,
+      tenantId: this.form.controls.tenant_id.value ?? undefined,
+    });
 
   readonly form = this.fb.group({
     tenant_id: this.fb.control<number | null>(null, Validators.required),
@@ -118,6 +132,7 @@ export class ProductFormComponent implements CanLeaveWithUnsavedChanges {
     type: this.fb.control<ProductType | null>(ProductType.SIMPLE),
     status: this.fb.control<ProductStatus | null>(ProductStatus.DRAFT),
     weight_unit: this.fb.control<WeightUnit | null>(WeightUnit.KG),
+    categories: this.fb.control<readonly number[]>([]),
   });
 
   readonly locales = translatedComputed<readonly TranslatableLocale[]>(() => [
@@ -179,6 +194,7 @@ export class ProductFormComponent implements CanLeaveWithUnsavedChanges {
         type: ProductType.SIMPLE,
         status: ProductStatus.DRAFT,
         weight_unit: WeightUnit.KG,
+        categories: [],
       });
       this.existingTenantLabel.set(null);
       this.rememberCleanForm();
@@ -290,7 +306,13 @@ export class ProductFormComponent implements CanLeaveWithUnsavedChanges {
       type: record.type,
       status: record.status,
       weight_unit: WeightUnit.KG,
+      categories: (record.categories ?? []).map((category) => category.id),
     });
+    this.categoryPicker()?.labelEntries(
+      Object.fromEntries(
+        (record.categories ?? []).map((category) => [category.id, category.name ?? `#${category.id}`]),
+      ),
+    );
     this.existingTenantLabel.set(
       record.tenant ? `${record.tenant.name} (${record.tenant.code})` : `#${record.tenant_id}`,
     );

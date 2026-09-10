@@ -9,20 +9,13 @@
   font-size: 0.8125rem;
 }
 
-.flash-sale-form__summary,
-.flash-sale-form__field-error {
-  margin: 0;
-  color: var(--dangerColor);
-  font-size: 13px;
-}
-
 .flash-sale-form__field-error {
   margin-top: 4px;
 }
 
 .flash-sale-form__translation-section {
   overflow: hidden;
-  border: 1px solid #eef0f7;
+  border: 1px solid var(--appBorderColor);
   border-radius: 12px;
   background: var(--whiteColor);
 }
@@ -32,7 +25,7 @@
   align-items: center;
   gap: 14px;
   padding: 18px 20px;
-  border-bottom: 1px solid #eef0f7;
+  border-bottom: 1px solid var(--appBorderColor);
 
   h6 {
     color: var(--blackColor);
@@ -53,7 +46,7 @@
   flex: 0 0 auto;
   place-items: center;
   color: var(--heraBlueColor);
-  background: rgba(117, 127, 239, 0.1);
+  background: var(--appNeutralSoftColor);
   border-radius: 10px;
   font-size: 20px;
 }
@@ -77,12 +70,12 @@
 
 :host-context(body.dark-theme) {
   .flash-sale-form__translation-section {
-    border-color: rgba(255, 255, 255, 0.08);
-    background: #1e2227;
+    border-color: var(--appBorderColor);
+    background: var(--appElevatedSurfaceColor);
   }
 
   .flash-sale-form__section-header {
-    border-color: rgba(255, 255, 255, 0.08);
+    border-color: var(--appBorderColor);
 
     h6 {
       color: var(--whiteColor);

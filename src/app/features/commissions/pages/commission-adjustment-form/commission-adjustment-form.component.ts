@@ -50,6 +50,7 @@ import {
   commissionAdjustmentTypeLabels,
 } from '../../commission-display.util';
 import { CommissionsApiService } from '../../services/commissions-api.service';
+import { AlertComponent } from '@shared/components/alert/alert.component';
 import {
   CommissionAdjustmentFormValue,
   metadataJsonValidator,
@@ -109,6 +110,7 @@ function isOutcomeUnknown(error: ApiError): boolean {
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    AlertComponent,
     ReactiveFormsModule,
     TranslatePipe,
     MatButtonModule,
@@ -427,11 +429,11 @@ export class CommissionAdjustmentFormComponent implements CanLeaveWithUnsavedCha
           });
         },
         error: (error: ApiError) => {
-          // An ambiguous failure is NOT an ordinary form error: the request may
-          // have committed before the connection died, and this endpoint has no
-          // idempotency, so a blind retry can move the money twice
-          // (Constraint 11). Route it to its own state with a lookup, not to a
-          // message that invites the operator to press submit again.
+          // An ambiguous failure: the request may have committed before the
+          // connection died. Since 2026-09-10 the server honours
+          // `metadata.idempotency_key` (a replay returns the original row with
+          // 200), so a retry with the SAME key is safe; the lookup state below
+          // still tells the operator which of the two happened.
           if (isOutcomeUnknown(error)) {
             this.submitState.finish();
             this.outcomeUnknown.set(true);

@@ -120,7 +120,7 @@ export interface TranslatableInputField {
     /* Matches the tab treatment in settings-form so every tabbed surface in
        the dashboard reads the same. */
     .translatable-input__tabs ::ng-deep .mat-mdc-tab-header {
-      border-bottom: 1px solid #eef0f7;
+      border-bottom: 1px solid var(--appBorderColor);
     }
 
     .translatable-input__tabs ::ng-deep .mat-mdc-tab {
@@ -160,11 +160,11 @@ export interface TranslatableInputField {
       display: grid;
       gap: 20px;
       padding: 20px;
-      border: 1px solid #eef0f7;
+      border: 1px solid var(--appBorderColor);
       border-block-start: 0;
       border-end-start-radius: 8px;
       border-end-end-radius: 8px;
-      background-color: #f7f8f7;
+      background-color: var(--appMutedSurfaceColor);
     }
 
     .translatable-input__panel mat-form-field {
@@ -172,12 +172,12 @@ export interface TranslatableInputField {
     }
 
     :host-context(body.dark-theme) .translatable-input__panel {
-      background-color: #1e2227;
-      border-color: rgba(255, 255, 255, 0.08);
+      background-color: var(--appElevatedSurfaceColor);
+      border-color: var(--appBorderColor);
     }
 
     :host-context(body.dark-theme) .translatable-input__tabs ::ng-deep .mat-mdc-tab-header {
-      border-color: rgba(255, 255, 255, 0.08);
+      border-color: var(--appBorderColor);
     }
 
     :host-context(body.dark-theme)

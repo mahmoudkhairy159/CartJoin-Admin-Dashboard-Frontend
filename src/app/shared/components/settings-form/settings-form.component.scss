@@ -120,13 +120,13 @@
 
 :host-context(body.dark-theme) .settings-form__file,
 :host-context(body.dark-theme) .settings-form__locale-panel {
-  background-color: #1e2227;
-  border-color: rgba(255, 255, 255, 0.08);
+  background-color: var(--appElevatedSurfaceColor);
+  border-color: var(--appBorderColor);
 }
 
 :host-context(body.dark-theme) .settings-form__tabs ::ng-deep .mat-mdc-tab-header,
 :host-context(body.dark-theme) .settings-form__locale-tabs ::ng-deep .mat-mdc-tab-header {
-  border-color: rgba(255, 255, 255, 0.08);
+  border-color: var(--appBorderColor);
 }
 
 :host-context(body.dark-theme) .settings-form__tabs ::ng-deep .mdc-tab--active .mdc-tab__text-label,

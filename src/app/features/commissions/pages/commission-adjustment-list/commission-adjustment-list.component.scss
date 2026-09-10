@@ -6,12 +6,6 @@
   min-width: 0;
 }
 
-.adjustment-list__filters {
-  flex: 1 1 240px;
-  min-width: 0;
-  margin-inline-end: 0;
-}
-
 .adjustment-list__all-tenants {
   display: inline-flex;
   align-items: center;
@@ -21,12 +15,6 @@
 
 .adjustment-list__body {
   position: relative;
-}
-
-.adjustment-list__body.is-refreshing {
-  opacity: 0.65;
-  pointer-events: none;
-  transition: opacity 0.2s ease;
 }
 
 .adjustment-list__amount {
@@ -46,12 +34,6 @@
   display: inline-block;
   max-inline-size: 32ch;
   overflow-wrap: anywhere;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .adjustment-list__body.is-refreshing {
-    transition: none;
-  }
 }
 
 @media (max-width: 767px) {

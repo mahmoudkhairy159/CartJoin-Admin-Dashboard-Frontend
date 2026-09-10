@@ -12,7 +12,7 @@
 
 .wallet-lifecycle-dialog__field-error {
   margin-block-start: 6px;
-  color: var(--dangerColor, #ee368c);
+  color: var(--dangerColor, var(--appNegativeColor));
   font-size: 12px;
 }
 

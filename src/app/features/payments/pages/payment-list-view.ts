@@ -41,6 +41,14 @@ export function paymentColumns(
       cell: (row) => paymentOrderLabel(row, i18n),
     },
     {
+      // 079: a checkout payment charges the umbrella invoice. Null id → no anchor.
+      reference: (row) => ({ type: 'invoice' as const, id: row.invoice_id ?? null }),
+      key: 'invoice',
+      header: i18n.instant('payments.columns.invoice'),
+      cell: (row) =>
+        row.invoice?.invoice_number ?? (row.invoice_id ? `#${row.invoice_id}` : dash),
+    },
+    {
       reference: (row) => ({ type: 'tenant' as const, id: row.tenant_id }),
       key: 'tenant_name',
       header: i18n.instant('payments.columns.tenant'),

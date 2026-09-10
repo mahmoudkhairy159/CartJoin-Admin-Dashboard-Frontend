@@ -98,7 +98,7 @@ import { ToastService } from '@core/notifications/toast.service';
     .app-path-cell__copy:hover,
     .app-path-cell__copy:focus-visible {
       color: var(--heraBlueColor);
-      background: rgba(117, 127, 239, 0.1);
+      background: var(--appNeutralSoftColor);
     }
 
     .app-path-cell__copy:focus-visible {

@@ -15,7 +15,9 @@ second palette, type scale, radius, or shadow system. Plan reference:
 | Form fields (`.tagus-form-group` label + filled field + absolute icon) | `src/styles/_form.scss` | verbatim port |
 | Sidebar (`.sidebar-area`, accordion nav, dark/bordered/radius themes, breakpoints) | `src/styles/_sidebar.scss` | verbatim port |
 | Header / horizontal navbar (`.header-area`, burger, search pill, circular icon buttons, date chip, profile) | `src/styles/_header.scss` | `/tagus/src/app/common/header/header.component.scss` (flaticon chevron → Remix `\EA4E`) |
-| Semantic status colors Tagus ships only as utilities | `src/styles/_tokens.scss` | extension tokens `--successColor/--warningColor/--dangerColor/--infoColor/--secondaryColor`, values lifted from Tagus `.text-bg-*` |
+| Semantic tokens (text, surface, border, radius, shadow roles; the Tagus data-status triad `--appPositive/Negative/Neutral/Warning/MutedColor` + soft tints; dark values flipped once under `body.dark-theme`) | `src/styles/_tokens.scss` | every value is a Tagus literal from `styles.scss` (hera blue, aare river, table-badge pink, card hairline, control border, dark card surfaces) or an rgba tint of one — feature SCSS uses roles, never literals (see `features/ui-ux-polish.md`) |
+| Motion timing, route entrance, reduced-motion | `src/styles/_motion.scss` | `--app-motion-duration` 220 ms replaces Tagus's 500 ms `--transition` everywhere in `src/app` |
+| List toolbar layout, refresh dimming, dark-safe `badge text-bg-light` scope markers | `src/styles/_list-toolbar.scss` | app addition composed from Tagus card-header rules |
 | Server-side table pagination + mobile stacked-card fallback | `src/styles/_tables.scss` | app addition composed from Tagus card tokens |
 
 Fonts are self-hosted via `@fontsource/open-sans` (400/500/600/700) and

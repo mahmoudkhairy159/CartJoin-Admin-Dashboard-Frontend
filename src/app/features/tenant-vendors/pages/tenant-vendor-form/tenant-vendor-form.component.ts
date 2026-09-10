@@ -28,12 +28,14 @@ import { formWriteOptions } from '@shared/forms/form-write-options';
 import { positiveIntegerQueryValue } from '@shared/utils/list-query';
 import { PageStatus } from '@shared/utils/page-status';
 import { TenantVendorsApiService } from '../../services/tenant-vendors-api.service';
+import { AlertComponent } from '@shared/components/alert/alert.component';
 
 @Component({
   selector: 'app-tenant-vendor-form',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    AlertComponent,
     ReactiveFormsModule,
     TranslatePipe,
     MatButtonModule,

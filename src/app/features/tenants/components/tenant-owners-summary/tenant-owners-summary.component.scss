@@ -11,7 +11,7 @@
   justify-content: space-between;
   gap: 10px;
   padding-block: 12px;
-  border-block-end: 1px solid #f7faff;
+  border-block-end: 1px solid var(--appHairlineColor);
 
   &:first-child {
     padding-block-start: 0;
@@ -29,7 +29,7 @@
   margin-inline-start: 8px;
   padding: 1px 8px;
   border-radius: 30px;
-  background: rgba(85, 112, 241, 0.12);
+  background: var(--appNeutralSoftColor);
   color: var(--heraBlueColor);
   font-size: 11px;
   font-weight: 600;
@@ -37,8 +37,8 @@
   vertical-align: middle;
 
   &.is-danger {
-    background: rgba(238, 54, 140, 0.12);
-    color: #ee368c;
+    background: var(--appNegativeSoftColor);
+    color: var(--appNegativeColor);
   }
 }
 
@@ -51,7 +51,13 @@
   font-size: 13.5px;
   text-decoration: none;
   overflow-wrap: anywhere;
-  transition: var(--transition);
+  transition:
+    color var(--app-motion-duration) var(--app-motion-ease),
+    background-color var(--app-motion-duration) var(--app-motion-ease),
+    border-color var(--app-motion-duration) var(--app-motion-ease),
+    box-shadow var(--app-motion-duration) var(--app-motion-ease),
+    transform var(--app-motion-duration) var(--app-motion-ease),
+    opacity var(--app-motion-duration) var(--app-motion-ease);
 
   i {
     flex: 0 0 auto;
@@ -68,10 +74,10 @@
 
 :host-context(body.dark-theme) {
   .tenant-owners-summary__row {
-    border-block-end-color: #1f2226;
+    border-block-end-color: var(--appBorderColor);
   }
 
   .tenant-owners-summary__email {
-    color: #828690;
+    color: var(--appTextColor);
   }
 }

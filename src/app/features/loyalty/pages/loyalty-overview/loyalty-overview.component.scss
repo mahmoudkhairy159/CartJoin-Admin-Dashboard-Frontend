@@ -64,7 +64,7 @@
 }
 
 .loyalty-overview__negative {
-  color: var(--dangerColor, #ee368c);
+  color: var(--dangerColor, var(--appNegativeColor));
   font-weight: 600;
 }
 
@@ -94,10 +94,10 @@
 
 :host-context(body.dark-theme) {
   .loyalty-overview__table tbody tr {
-    border-block-start-color: rgba(255, 255, 255, 0.08);
+    border-block-start-color: var(--appBorderColor);
   }
 
   .loyalty-overview__row--negative {
-    background: rgba(238, 54, 140, 0.08);
+    background: var(--appNegativeSoftColor);
   }
 }

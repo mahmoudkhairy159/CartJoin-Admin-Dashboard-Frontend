@@ -6,12 +6,6 @@
   min-width: 0;
 }
 
-.commission-list__filters {
-  flex: 1 1 240px;
-  min-width: 0;
-  margin-inline-end: 0;
-}
-
 .commission-list__all-tenants {
   display: inline-flex;
   align-items: center;
@@ -39,12 +33,6 @@
   position: relative;
 }
 
-.commission-list__body.is-refreshing {
-  opacity: 0.65;
-  pointer-events: none;
-  transition: opacity 0.2s ease;
-}
-
 .commission-list__amount {
   font-weight: 600;
 }
@@ -61,7 +49,6 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .commission-list__body.is-refreshing,
   .commission-list__reports-link {
     transition: none;
   }

@@ -147,7 +147,7 @@ type DevicesStatus = 'loading' | 'ready' | 'error';
       justify-content: space-between;
       gap: 12px;
       padding: 14px 16px;
-      border: 1px solid #eef0f7;
+      border: 1px solid var(--appBorderColor);
       border-radius: 10px;
       background: var(--whiteColor);
     }
@@ -170,7 +170,7 @@ type DevicesStatus = 'loading' | 'ready' | 'error';
       margin-inline-start: 8px;
       padding: 2px 8px;
       border-radius: 999px;
-      background: rgba(117, 127, 239, 0.12);
+      background: var(--appNeutralSoftColor);
       color: var(--heraBlueColor);
       font-size: 0.75rem;
       font-weight: 600;
@@ -178,8 +178,8 @@ type DevicesStatus = 'loading' | 'ready' | 'error';
     }
 
     :host-context(body.dark-theme) .devices__item {
-      border-color: rgba(255, 255, 255, 0.1);
-      background: #1e2227;
+      border-color: var(--appControlBorderColor);
+      background: var(--appElevatedSurfaceColor);
     }
   `,
   /* Card shell ported from Tagus pages/account + security Login History row

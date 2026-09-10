@@ -13,79 +13,18 @@
       (queryChange)="applyFilters($event)"
     />
 
-    <!--
-      Not an export button. `GET /audit-logs/export` returns JSON in the
-      standard envelope capped at 10,000 rows — there is no file to download,
-      so the control says exactly what it does and the saved file is produced
-      in the browser afterwards (AUDIT-OPEN-1).
-    -->
-    <button
+    <app-export-button
       *appHasPermission="permissionsMap.export"
-      type="button"
-      class="audit-log-list__load"
-      data-testid="audit-logs-load-matching"
-      [disabled]="exportState() === 'loading'"
-      [matTooltip]="'auditLogs.export.hint' | translate: { cap: exportRowCap }"
-      (click)="loadExportRows()"
-    >
-      <i class="ri-database-2-line" aria-hidden="true"></i>
-      <span>{{ 'auditLogs.export.load' | translate: { cap: exportRowCap } }}</span>
-    </button>
+      mode="sync"
+      [api]="exportApi"
+      filenamePrefix="audit_logs_export"
+    />
 
     <span class="audit-log-list__all-tenants badge text-bg-light" data-testid="audit-logs-all-tenants">
       <i class="ri-global-line" aria-hidden="true"></i>
       {{ 'auditLogs.list.allTenants' | translate }}
     </span>
   </div>
-
-  @if (exportState() !== 'idle') {
-    <div
-      class="audit-log-list__export-panel"
-      role="status"
-      data-testid="audit-logs-export-panel"
-    >
-      @switch (exportState()) {
-        @case ('loading') {
-          <p class="mb-0">{{ 'auditLogs.export.loading' | translate: { cap: exportRowCap } }}</p>
-        }
-        @case ('error') {
-          <p class="mb-0 audit-log-list__export-error">
-            {{ exportErrorMessage() | translate }}
-          </p>
-          <button type="button" class="audit-log-list__export-action" (click)="loadExportRows()">
-            {{ 'actions.retry' | translate }}
-          </button>
-        }
-        @case ('ready') {
-          <p class="mb-0">
-            {{ 'auditLogs.export.loaded' | translate: { count: exportRows().length } }}
-            @if (exportHitCap()) {
-              <strong data-testid="audit-logs-export-capped">
-                {{ 'auditLogs.export.capped' | translate: { cap: exportRowCap } }}
-              </strong>
-            }
-          </p>
-          <button
-            type="button"
-            class="audit-log-list__export-action"
-            data-testid="audit-logs-export-save"
-            [disabled]="exportRows().length === 0"
-            (click)="saveLoadedRows()"
-          >
-            <i class="ri-save-3-line" aria-hidden="true"></i>
-            {{ 'auditLogs.export.save' | translate }}
-          </button>
-        }
-      }
-      <button
-        type="button"
-        class="audit-log-list__export-action audit-log-list__export-action--muted"
-        (click)="resetExport()"
-      >
-        {{ 'auditLogs.export.dismiss' | translate }}
-      </button>
-    </div>
-  }
 
   @if (status() === 'loading' && !page()) {
     <app-loading-block [label]="'auditLogs.list.loading' | translate" />

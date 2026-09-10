@@ -5,6 +5,7 @@ import {
   LOCALE_ID,
   OnInit,
   Signal,
+  computed,
   inject,
 } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
@@ -30,6 +31,7 @@ import { ListPageController } from '@shared/utils/list-page';
 import { RELATED_LIST_SCOPE } from '@shared/utils/related-list';
 import { CurrencyLookup } from '@shared/utils/currency-lookup';
 import { TenantLookup } from '@shared/utils/tenant-lookup';
+import { TenantsApiService } from '@features/tenants/services/tenants-api.service';
 import { INVOICE_PERMISSIONS } from '../../invoices.permissions';
 import {
   INVOICE_FILTER_SPEC,
@@ -84,6 +86,7 @@ import { invoiceColumns, invoiceFilters } from '../invoice-list-view';
 export class InvoiceListComponent implements OnInit {
   readonly relatedScope = inject(RELATED_LIST_SCOPE, { optional: true });
   private readonly api = inject(InvoicesApiService);
+  private readonly tenantsApi = inject(TenantsApiService);
   readonly tenantLookup = inject(TenantLookup);
   readonly currencyLookup = inject(CurrencyLookup);
 
@@ -131,6 +134,11 @@ export class InvoiceListComponent implements OnInit {
 
   readonly statusLabels = translatedComputed(() => invoiceStatusLabels(this.i18n));
   readonly seriesLabels = translatedComputed(() => invoiceSeriesLabels(this.i18n));
+  /** Informational readiness only — the admin guard exposes no `/pdf` route. */
+  readonly pdfLabels = translatedComputed<Record<number, string>>(() => ({
+    1: this.i18n.instant('invoices.pdf.ready'),
+    0: this.i18n.instant('invoices.pdf.pending'),
+  }));
   readonly columns = translatedComputed(() =>
     invoiceColumns(this.i18n, this.locale, this.tenantLookup, this.currencyLookup),
   );
@@ -142,17 +150,13 @@ export class InvoiceListComponent implements OnInit {
    */
   readonly filterDefinitions = translatedComputed(() => {
     const scoped = this.relatedScope ?? {};
-    return invoiceFilters(this.i18n).filter((filter) => !(filter.key in scoped));
+    return invoiceFilters(this.i18n, (query) => this.tenantsApi.listDropdown(query.search)).filter(
+      (filter) => !(filter.key in scoped),
+    );
   });
 
-  /**
-   * INV-OPEN-1 — unconditionally true, unlike every other cross-tenant list.
-   * `InvoiceFilter` implements no `tenantId()`, so the server cannot be asked
-   * for one tenant's invoices and this view is *always* the whole book. The
-   * badge therefore carries `invoices.list.noTenantFilter` as its title, so it
-   * reads as a known backend limitation rather than an unset filter.
-   */
-  readonly isAllTenants = true;
+  /** "All tenants" badge whenever no `tenantId` filter is set (plan §5.2). */
+  readonly isAllTenants = computed(() => this.query().tenantId === undefined);
 
   tenantName(row: Invoice): string {
     return this.tenantLookup.nameFor(row.tenant_id) ?? `#${row.tenant_id}`;

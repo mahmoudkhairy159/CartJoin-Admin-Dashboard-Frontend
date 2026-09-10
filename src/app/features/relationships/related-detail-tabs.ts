@@ -33,6 +33,8 @@ import { COUNTRY_FILTER_SPEC } from '@features/geo/models/geo-filters.model';
 import { COUPON_REDEMPTION_FILTER_SPEC } from '@features/coupons/models/coupon-redemption-filters.model';
 import { ORDER_PERMISSIONS } from '@features/orders/orders.permissions';
 import { ORDER_FILTER_SPEC } from '@features/orders/models/order-filters.model';
+import { INVOICE_PERMISSIONS } from '@features/invoices/invoices.permissions';
+import { INVOICE_FILTER_SPEC } from '@features/invoices/models/invoice-filters.model';
 import { PAYMENT_PERMISSIONS } from '@features/payments/payments.permissions';
 import { PAYMENT_FILTER_SPEC } from '@features/payments/models/payment-filters.model';
 import { REFUND_PERMISSIONS } from '@features/refunds/refunds.permissions';
@@ -203,6 +205,16 @@ const lists = {
         (m) => m.OrderListComponent,
       ),
   },
+  invoices: {
+    labelKey: 'nav.invoices',
+    icon: 'ri-bill-line',
+    permission: INVOICE_PERMISSIONS.show,
+    filters: INVOICE_FILTER_SPEC,
+    load: () =>
+      import('@features/invoices/pages/invoice-list/invoice-list.component').then(
+        (m) => m.InvoiceListComponent,
+      ),
+  },
   payments: {
     labelKey: 'nav.payments',
     icon: 'ri-bank-card-line',
@@ -333,6 +345,8 @@ function buildRelatedDetailTabs(type: EntityType, id: number): readonly RelatedL
         tab('faq-categories', 'tenantId'),
         tab('faqs', 'tenantId'),
         tab('orders', 'tenantId'),
+        // InvoiceFilter::tenantId() — added by the 2026-09-10 backend pass.
+        tab('invoices', 'tenantId'),
         tab('payments', 'tenantId'),
         tab('refunds', 'tenantId'),
         // ReturnRequestFilter::tenantId() — cross-tenant RMA oversight.

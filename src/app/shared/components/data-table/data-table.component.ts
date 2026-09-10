@@ -193,7 +193,7 @@ export class DataTableActionsDirective {}
           }
         </div>
 
-        @if (showPaginator()) {
+        @if (hasPager()) {
           <app-paginator
             [data]="data()"
             [pageSizeOptions]="pageSizeOptions()"
@@ -253,6 +253,13 @@ export class DataTableComponent<T extends object> {
   readonly showPaginator = input(true);
   readonly columns = input.required<readonly DataTableColumn<T>[]>();
   readonly data = input<Paginated<T> | null>(null);
+  /**
+   * A complete, unpaginated row set — the line items, payments, events or
+   * notes a show resource embeds in full. Renders the same Tagus chrome,
+   * mobile card collapse and entity links as a paged list, without a pager.
+   * Mutually exclusive with `data`; never hand a partial API page here.
+   */
+  readonly rows = input<readonly T[] | null>(null);
   readonly pageSizeOptions = input<readonly number[]>([10, 25, 50]);
   /** Reduces horizontal cell padding for dense, wide result sets. */
   readonly compact = input(false);
@@ -272,7 +279,8 @@ export class DataTableComponent<T extends object> {
   private readonly titleSlots = contentChildren(DataTableTitleDirective);
   private readonly actionSlots = contentChildren(DataTableActionsDirective);
 
-  readonly items = computed(() => this.data()?.items ?? []);
+  readonly items = computed(() => this.rows() ?? this.data()?.items ?? []);
+  readonly hasPager = computed(() => this.showPaginator() && this.rows() === null && this.data() !== null);
   readonly columnKeys = computed(() => this.columns().map((column) => column.key));
   readonly cellTemplatesByKey = computed(
     () =>

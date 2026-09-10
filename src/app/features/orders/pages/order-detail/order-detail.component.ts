@@ -26,6 +26,11 @@ import {
 import { Payment } from '@domain/models/payment.model';
 import { relatedDetailTabs } from '@features/relationships/related-detail-tabs';
 import { ActionButtonComponent } from '@shared/components/action-button/action-button.component';
+import { DataTableCellDirective } from '@shared/components/data-table/data-table-cell.directive';
+import {
+  DataTableColumn,
+  DataTableComponent,
+} from '@shared/components/data-table/data-table.component';
 import {
   DetailTabContentDirective,
   DetailTabDescriptor,
@@ -82,6 +87,8 @@ import {
     TranslatePipe,
     MatExpansionModule,
     ActionButtonComponent,
+    DataTableCellDirective,
+    DataTableComponent,
     DetailHeaderComponent,
     DetailPageComponent,
     DetailTabContentDirective,
@@ -129,6 +136,50 @@ export class OrderDetailComponent {
   readonly shippingStatusVariant = orderShippingStatusVariant;
 
   readonly items = computed<readonly OrderItem[]>(() => this.record()?.items ?? []);
+
+  /**
+   * Embedded line items on the shared Tagus table (mobile card collapse and
+   * entity links included). Money stays a DECIMAL string end-to-end.
+   */
+  readonly itemColumns = translatedComputed<readonly DataTableColumn<OrderItem>[]>(() => [
+    {
+      reference: (item) => ({ type: 'product' as const, id: item.product_id }),
+      key: 'product',
+      header: this.i18n.instant('orders.items.columns.product'),
+    },
+    { key: 'sku', header: this.i18n.instant('orders.items.columns.sku') },
+    { key: 'unit_price', header: this.i18n.instant('orders.items.columns.unitPrice'), align: 'end' },
+    {
+      key: 'unit_discount',
+      header: this.i18n.instant('orders.items.columns.unitDiscount'),
+      align: 'end',
+    },
+    { key: 'tax_amount', header: this.i18n.instant('orders.items.columns.tax'), align: 'end' },
+    { key: 'quantity', header: this.i18n.instant('orders.items.columns.quantity'), align: 'end' },
+    { key: 'line_total', header: this.i18n.instant('orders.items.columns.lineTotal'), align: 'end' },
+  ]);
+
+  readonly paymentColumns = translatedComputed<readonly DataTableColumn<Payment>[]>(() => [
+    {
+      reference: (payment) => ({ type: 'payment' as const, id: payment.id }),
+      key: 'provider',
+      header: this.i18n.instant('payments.columns.provider'),
+      cell: (payment) => this.providerLabel(payment.provider),
+    },
+    {
+      key: 'provider_transaction_id',
+      header: this.i18n.instant('payments.columns.transaction'),
+      cell: (payment) => payment.provider_transaction_id ?? this.emptyValue(),
+    },
+    { key: 'amount', header: this.i18n.instant('payments.columns.amount'), align: 'end' },
+    { key: 'status', header: this.i18n.instant('payments.columns.status') },
+    {
+      key: 'refunded_amount',
+      header: this.i18n.instant('payments.columns.refundedAmount'),
+      align: 'end',
+    },
+    { key: 'paid_at', header: this.i18n.instant('payments.columns.paidAt'), align: 'end' },
+  ]);
   readonly addresses = computed<readonly OrderAddress[]>(() => this.record()?.addresses ?? []);
   readonly notes = computed<readonly OrderNote[]>(() => this.record()?.notes ?? []);
   /**

@@ -114,7 +114,7 @@ import { I18nService } from '@core/i18n/i18n.service';
 
     :host-context(body.dark-theme) {
       .tagus-form {
-        background-color: #14171c;
+        background-color: var(--appSurfaceColor);
       }
 
       .auth-card__wordmark {

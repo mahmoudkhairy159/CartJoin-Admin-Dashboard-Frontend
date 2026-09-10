@@ -12,13 +12,13 @@ import { AuditLogListComponent } from './audit-log-list.component';
 
 describe('AuditLogListComponent', () => {
   let fixture: ComponentFixture<AuditLogListComponent>;
-  let api: { listRecords: ReturnType<typeof vi.fn>; loadExportRows: ReturnType<typeof vi.fn> };
+  let api: { listRecords: ReturnType<typeof vi.fn>; exportFile: ReturnType<typeof vi.fn> };
 
   function configure(providers: unknown[] = []) {
     const queryParamMap = convertToParamMap({ page: '1' });
     api = {
       listRecords: vi.fn(() => of(page([auditRow()]))),
-      loadExportRows: vi.fn(() => of([auditRow()])),
+      exportFile: vi.fn(() => of(new Blob())),
     };
 
     return TestBed.configureTestingModule({
@@ -130,63 +130,17 @@ describe('AuditLogListComponent', () => {
     });
   });
 
-  describe('the export that is not a download', () => {
-    it('offers a load action, never a file-download button', () => {
+  describe('the synchronous export (AUDIT-OPEN-1 closed)', () => {
+    it('renders the shared export button in sync mode and streams the current filters', () => {
       const host = fixture.nativeElement as HTMLElement;
-      expect(host.querySelector('[data-testid="audit-logs-load-matching"]')).not.toBeNull();
-      expect(host.querySelector('app-export-button')).toBeNull();
-      expect(host.textContent).toContain('auditLogs.export.load');
-    });
+      expect(host.querySelector('app-export-button')).not.toBeNull();
 
-    it('loads the capped JSON result and reports how many rows arrived', () => {
-      const host = fixture.nativeElement as HTMLElement;
-      (host.querySelector('[data-testid="audit-logs-load-matching"]') as HTMLButtonElement).click();
-      fixture.detectChanges();
-
-      expect(api.loadExportRows).toHaveBeenCalled();
-      expect(fixture.componentInstance.exportState()).toBe('ready');
-      expect(fixture.componentInstance.exportRows()).toHaveLength(1);
-      expect(host.querySelector('[data-testid="audit-logs-export-panel"]')).not.toBeNull();
-      expect(host.querySelector('[data-testid="audit-logs-export-capped"]')).toBeNull();
-    });
-
-    it('says so when the server 10,000-row cap was reached', () => {
-      api.loadExportRows.mockReturnValueOnce(
-        of(Array.from({ length: 10000 }, () => auditRow())),
-      );
-      fixture.componentInstance.loadExportRows();
-      fixture.detectChanges();
-
-      expect(fixture.componentInstance.exportHitCap()).toBe(true);
-      expect(
-        (fixture.nativeElement as HTMLElement).querySelector(
-          '[data-testid="audit-logs-export-capped"]',
-        ),
-      ).not.toBeNull();
-    });
-
-    it('surfaces a failure inline instead of clearing the list', () => {
-      api.loadExportRows.mockReturnValueOnce(
-        throwError(() => ({ statusCode: 500, message: 'errors.generic' })),
-      );
-      fixture.componentInstance.loadExportRows();
-      fixture.detectChanges();
-
-      expect(fixture.componentInstance.exportState()).toBe('error');
-      expect(fixture.componentInstance.page()?.items).toHaveLength(1);
-    });
-
-    it('drops a loaded result when the filters change', () => {
-      fixture.componentInstance.loadExportRows();
-      expect(fixture.componentInstance.exportRows()).toHaveLength(1);
-
-      fixture.componentInstance.applyFilters({ event: 'deleted' });
-      expect(fixture.componentInstance.exportState()).toBe('idle');
-      expect(fixture.componentInstance.exportRows()).toEqual([]);
+      fixture.componentInstance.exportApi.download().subscribe();
+      expect(api.exportFile).toHaveBeenCalledWith(expect.objectContaining({ page: 1 }));
     });
   });
 
-  it('hides the load action from an admin without audit-logs.export', async () => {
+  it('hides the export button from an admin without audit-logs.export', async () => {
     TestBed.resetTestingModule();
     await configure();
     signInWith(['audit-logs.show']);

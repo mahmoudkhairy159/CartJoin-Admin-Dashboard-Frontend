@@ -4,12 +4,6 @@
   gap: 20px;
 }
 
-.tenant-role-form__summary {
-  margin: 0;
-  color: var(--dangerColor);
-  font-size: 13px;
-}
-
 .tenant-role-form__permission-type {
   min-width: 0;
   padding: 0;
@@ -32,7 +26,7 @@ mat-radio-group {
   z-index: 2;
   padding-block: 12px;
   background: var(--whiteColor);
-  border-block-start: 1px solid #eef0f7;
+  border-block-start: 1px solid var(--appBorderColor);
 }
 
 .tenant-role-form__all-grant {
@@ -41,7 +35,7 @@ mat-radio-group {
   gap: 12px;
   padding: 15px;
   border-radius: 10px;
-  background: rgba(85, 112, 241, 0.08);
+  background: var(--appNeutralSoftColor);
   color: var(--paragraphColor);
 
   i {
@@ -52,11 +46,11 @@ mat-radio-group {
 
 :host-context(body.dark-theme) {
   .tenant-role-form__actions--sticky {
-    background: #1e2227;
-    border-block-start-color: rgba(255, 255, 255, 0.1);
+    background: var(--appElevatedSurfaceColor);
+    border-block-start-color: var(--appControlBorderColor);
   }
 
   .tenant-role-form__all-grant {
-    background: rgba(85, 112, 241, 0.16);
+    background: var(--appNeutralSoftColor);
   }
 }

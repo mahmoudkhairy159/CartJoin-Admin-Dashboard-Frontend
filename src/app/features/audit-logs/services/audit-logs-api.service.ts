@@ -1,9 +1,8 @@
 import { Injectable } from '@angular/core';
-import { Observable, map } from 'rxjs';
+import { Observable } from 'rxjs';
 
 import { ApiClient } from '@core/api/api-client.service';
 import { CrudApiService } from '@core/api/crud-api.service';
-import { toQueryParams } from '@core/api/query-params.util';
 import { Paginated } from '@core/models/paginated.model';
 import { AuditLog } from '@domain/models/audit-log.model';
 import { AuditLogListQuery } from '../models/audit-log-filters.model';
@@ -20,7 +19,7 @@ import { auditLogExportParams, auditLogListParams } from './audit-log-query.util
  *
  * The module declares **no** write routes and **no** FormRequests, so every
  * mutator inherited from `CrudApiService` is unreachable here and must never
- * be called. `list`, `show` and {@link loadExportRows} are the whole surface.
+ * be called. `list`, `show` and {@link exportFile} are the whole surface.
  */
 @Injectable({ providedIn: 'root' })
 export class AuditLogsApiService extends CrudApiService<AuditLog, number, AuditLog> {
@@ -33,21 +32,12 @@ export class AuditLogsApiService extends CrudApiService<AuditLog, number, AuditL
   }
 
   /**
-   * **`GET /audit-logs/export` is not a file download.** It re-runs the
-   * filtered query, caps it with `->limit(10000)`, and returns
-   * `AuditLogResource::collection($rows)` inside the ordinary success envelope
-   * — no CSV, no stream, no job, no `Content-Disposition`.
-   *
-   * That is neither of the plan §6.5 export patterns, so `<app-export-button>`
-   * (which speaks async-job *and* blob-stream) cannot be pointed at it, and
-   * the inherited `startExport`/`downloadSyncExport` would both misread the
-   * response. This method is the honest shape: a plain read that resolves to
-   * an array of rows, which the screen renders in-app and can serialize to a
-   * file **in the browser**. See AUDIT-OPEN-1.
+   * Synchronous export (C4 pattern B): `GET /audit-logs/export` streams the
+   * `.xlsx` for the current filters — chunked, uncapped, no job. Paging keys
+   * never travel (AUDIT-OPEN-1 closed 2026-09-10; it was a JSON envelope
+   * capped at 10,000 rows before that). A 400 means nothing matched.
    */
-  loadExportRows(query: AuditLogListQuery = {}): Observable<readonly AuditLog[]> {
-    return this.api
-      .get<unknown>('audit-logs/export', { params: toQueryParams(auditLogExportParams(query)) })
-      .pipe(map((data) => (Array.isArray(data) ? (data as AuditLog[]) : [])));
+  exportFile(query: AuditLogListQuery = {}): Observable<Blob> {
+    return this.downloadSyncExport(auditLogExportParams(query));
   }
 }

@@ -33,6 +33,7 @@ import { PageStatus } from '@shared/utils/page-status';
 import { numericRouteId } from '@shared/utils/route-params';
 import { ShippingProvidersApiService } from '../../services/shipping-providers-api.service';
 import { ShippingProviderFormValue, toShippingProviderPayload } from './shipping-provider-form-payload';
+import { AlertComponent } from '@shared/components/alert/alert.component';
 
 const CODE_MAX_LENGTH = 64;
 const NAME_MAX_LENGTH = 255;
@@ -48,6 +49,7 @@ const NAME_MAX_LENGTH = 255;
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    AlertComponent,
     ReactiveFormsModule,
     TranslatePipe,
     MatButtonModule,

@@ -29,9 +29,9 @@
   min-height: 280px;
   margin: 0;
   overflow: hidden;
-  border: 1px solid #edf0f7;
-  border-radius: 10px;
-  background-color: #f7faff;
+  border: 1px solid var(--appBorderColor);
+  border-radius: var(--appRadiusCard);
+  background-color: var(--appTintSurfaceColor);
 
   img {
     display: block;
@@ -47,18 +47,18 @@
     inset-inline: 12px auto;
     inset-block-end: 12px;
     padding: 4px 10px;
-    border-radius: 20px;
-    background: rgba(255, 255, 255, 0.9);
-    color: var(--paragraphColor);
+    border-radius: var(--appRadiusPill);
+    background: var(--appElevatedSurfaceColor);
+    color: var(--appTextColor);
     font-size: 12px;
     font-weight: 600;
-    box-shadow: 0 2px 8px rgba(47, 143, 232, 0.08);
+    box-shadow: var(--appCardShadow);
   }
 }
 
 .entity-detail__media--empty {
   border-style: dashed;
-  border-color: #b1b5c3;
+  border-color: var(--appControlBorderColor);
 }
 
 .entity-detail__media-placeholder {
@@ -67,7 +67,7 @@
   width: 88px;
   height: 88px;
   border-radius: 24px;
-  background: rgba(85, 112, 241, 0.12);
+  background: var(--appNeutralSoftColor);
   color: var(--heraBlueColor);
 
   i {
@@ -91,16 +91,16 @@
   justify-content: center;
   gap: 8px;
   padding: 16px;
-  border: 1px solid #edf0f7;
-  border-radius: 10px;
-  background-color: #fbfcff;
+  border: 1px solid var(--appBorderColor);
+  border-radius: var(--appRadiusCard);
+  background-color: var(--appTintFillColor);
 
   dt {
     display: flex;
     align-items: center;
     gap: 7px;
     margin: 0;
-    color: var(--paragraphColor);
+    color: var(--appTextColor);
     font-size: 12.5px;
     font-weight: 600;
 
@@ -113,7 +113,7 @@
 
   dd {
     margin: 0;
-    color: var(--blackColor);
+    color: var(--appHeadingColor);
     font-size: 14px;
     font-weight: 600;
     line-height: 1.5;
@@ -130,9 +130,9 @@
 .entity-detail__locale {
   min-width: 0;
   overflow: hidden;
-  border: 1px solid #edf0f7;
-  border-radius: 10px;
-  background-color: #fbfcff;
+  border: 1px solid var(--appBorderColor);
+  border-radius: var(--appRadiusCard);
+  background-color: var(--appTintFillColor);
 }
 
 .entity-detail__locale-header {
@@ -140,8 +140,8 @@
   align-items: center;
   gap: 13px;
   padding: 16px 18px;
-  border-block-end: 1px solid #edf0f7;
-  background-color: #f7faff;
+  border-block-end: 1px solid var(--appBorderColor);
+  background-color: var(--appTintSurfaceColor);
 
   > div {
     min-width: 0;
@@ -149,14 +149,14 @@
 
   h6 {
     margin: 0 0 3px;
-    color: var(--blackColor);
+    color: var(--appHeadingColor);
     font-size: 14px;
     font-weight: 600;
   }
 
   p {
     margin: 0;
-    color: var(--paragraphColor);
+    color: var(--appTextColor);
     font-size: 12.5px;
     overflow-wrap: anywhere;
   }
@@ -168,7 +168,7 @@
   flex: 0 0 auto;
   width: 40px;
   height: 40px;
-  border-radius: 10px;
+  border-radius: var(--appRadiusCard);
   background-color: var(--heraBlueColor);
   color: var(--whiteColor);
   font-size: 12px;
@@ -182,7 +182,7 @@
 
   > div {
     padding-block: 14px;
-    border-block-end: 1px solid #edf0f7;
+    border-block-end: 1px solid var(--appBorderColor);
 
     &:last-child {
       border-block-end: 0;
@@ -191,52 +191,18 @@
 
   dt {
     margin: 0 0 6px;
-    color: var(--paragraphColor);
+    color: var(--appTextColor);
     font-size: 12.5px;
     font-weight: 600;
   }
 
   dd {
     margin: 0;
-    color: var(--blackColor);
+    color: var(--appHeadingColor);
     font-size: 14px;
     line-height: 1.65;
     white-space: pre-wrap;
     overflow-wrap: anywhere;
-  }
-}
-
-/* Dark theme */
-body.dark-theme {
-  .entity-detail__media,
-  .entity-detail__fact,
-  .entity-detail__locale {
-    border-color: #252a31;
-    background-color: #181b20;
-  }
-
-  .entity-detail__media--empty {
-    border-color: #3c4452;
-  }
-
-  .entity-detail__media figcaption,
-  .entity-detail__locale-header {
-    border-color: #252a31;
-    background-color: #1e2227;
-  }
-
-  .entity-detail__media figcaption {
-    color: #b8bdc7;
-  }
-
-  .entity-detail__fact dd,
-  .entity-detail__locale-header h6,
-  .entity-detail__locale-fields dd {
-    color: var(--whiteColor);
-  }
-
-  .entity-detail__locale-fields > div {
-    border-block-end-color: #252a31;
   }
 }
 

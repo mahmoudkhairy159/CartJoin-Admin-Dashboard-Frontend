@@ -23,18 +23,6 @@
   position: relative;
 }
 
-.coupon-redemptions__body.is-refreshing {
-  opacity: 0.65;
-  pointer-events: none;
-  transition: opacity 0.2s ease;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .coupon-redemptions__body.is-refreshing {
-    transition: none;
-  }
-}
-
 @media (max-width: 767px) {
   .coupon-redemptions__toolbar {
     justify-content: stretch;

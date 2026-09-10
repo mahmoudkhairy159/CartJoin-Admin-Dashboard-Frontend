@@ -90,7 +90,7 @@ describe('UserListComponent', () => {
     const navigate = vi.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(true);
     fixture.componentInstance.applyFilters({ search: 'jane', tenantId: 8, blocked: 0, verified: 1 });
     expect(navigate).toHaveBeenCalledWith([], expect.objectContaining({
-      queryParams: { search: 'jane', page: 1, tenantId: 8, blocked: 0, verified: 1 },
+      queryParams: { search: 'jane', page: 1, tenantId: 8, userGroupId: null, blocked: 0, verified: 1 },
     }));
   });
 

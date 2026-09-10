@@ -26,7 +26,7 @@
     } @else {
       <form class="admin-form__form" [formGroup]="form" (ngSubmit)="submit()">
         @if (formError(); as summary) {
-          <p class="admin-form__summary" role="alert">{{ summary | translate }}</p>
+          <app-alert tone="danger" data-testid="admin-form__summary">{{ summary | translate }}</app-alert>
         }
 
         <app-avatar-field
