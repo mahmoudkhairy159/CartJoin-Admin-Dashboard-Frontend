@@ -18,6 +18,7 @@ export function orderListParams(query: OrderListQuery): Record<string, QueryPara
     tenantId: query.tenantId,
     userId: query.userId,
     vendorId: query.vendorId,
+    productId: query.productId,
     currencyId: query.currencyId,
     couponId: query.couponId,
     status: query.status,

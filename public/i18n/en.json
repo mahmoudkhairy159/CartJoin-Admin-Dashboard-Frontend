@@ -224,23 +224,6 @@
     "dashboard": {
       "placeholder": "Authentication and shell are ready for feature modules.",
       "title": "Dashboard",
-      "eyebrow": "Platform command center",
-      "heroTitle": "Run the marketplace from one focused workspace.",
-      "heroCopy": "Use the quick links below to jump into the admin modules your role can access. The shell stays permission-aware, responsive, RTL-ready, and connected to the admin-api guard.",
-      "signals": {
-        "shell": "Shell status",
-        "ready": "Ready",
-        "modules": "Accessible shortcuts",
-        "guard": "Backend guard"
-      },
-      "actions": {
-        "platformSettings": "Review platform settings",
-        "featureFlags": "Manage feature flags"
-      },
-      "quickLinks": {
-        "title": "Quick access",
-        "empty": "No accessible modules for this role yet."
-      },
       "widgets": {
         "title": "Platform signals",
         "description": "Live counters from the admin dashboard widgets. Figures are cached on the server for five minutes.",
@@ -277,6 +260,70 @@
           "tenantVendors": "Review pending vendors",
           "supportTickets": "Open the support queue"
         }
+      },
+      "header": {
+        "greeting": "Good to see you, {{name}}",
+        "generatedAt": "Figures generated {{timestamp}} · cached for five minutes"
+      },
+      "jump": {
+        "title": "Jump to"
+      },
+      "kpis": {
+        "paidRevenue": "Paid revenue",
+        "ordersPlaced": "Orders placed",
+        "newCustomers": "New customers",
+        "totalCustomers": "{{count}} customers in total"
+      },
+      "links": {
+        "orders": "Open the order book",
+        "users": "Open customers"
+      },
+      "charts": {
+        "trendTitle": "Orders and revenue",
+        "trendSubtitle": "Orders placed and paid revenue per bucket in the selected period",
+        "statusTitle": "Orders by status",
+        "paymentsTitle": "Payments by status",
+        "orders": "Orders",
+        "revenue": "Revenue",
+        "payments": "Payments",
+        "empty": "Nothing recorded in this period yet."
+      },
+      "recentOrders": {
+        "title": "Recent orders",
+        "subtitle": "The eight newest orders across every tenant",
+        "viewAll": "View all orders",
+        "empty": "No orders have been placed yet.",
+        "columns": {
+          "order": "Order",
+          "tenant": "Tenant",
+          "customer": "Customer",
+          "status": "Status",
+          "payment": "Payment",
+          "total": "Total",
+          "placed": "Placed"
+        }
+      },
+      "attention": {
+        "title": "Needs attention",
+        "subtitle": "Queues that are waiting on the platform team",
+        "productsUnderReview": "Products under review",
+        "pendingReviews": "Reviews awaiting moderation"
+      },
+      "top": {
+        "tenantsTitle": "Top tenants",
+        "vendorsTitle": "Top vendors",
+        "byPaidRevenue": "By paid revenue in the period",
+        "byPaidOrders": "By paid order value in the period",
+        "orders": "{{count}} orders",
+        "empty": "No paid activity in this period."
+      },
+      "marketplace": {
+        "title": "Marketplace",
+        "activeTenants": "Active tenants",
+        "activeVendors": "Active vendors",
+        "approvedLinks": "Approved vendor links",
+        "activeProducts": "Active / all products",
+        "categoriesBrands": "Categories / brands"
       }
     }
   },

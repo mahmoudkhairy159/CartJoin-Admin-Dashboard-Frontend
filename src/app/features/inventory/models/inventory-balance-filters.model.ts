@@ -25,6 +25,9 @@ export interface InventoryBalanceFilters {
   locationId: number;
   /** `whereRaw('(on_hand - reserved) <= low_stock_threshold') + whereNotNull` — a boolean toggle. */
   lowStock: 0 | 1;
+  /** Relationship-scope keys (vendor / product detail tabs); whitelisted 2026-09-11. */
+  vendorId: number;
+  productId: number;
 }
 
 export const INVENTORY_BALANCE_FILTER_SPEC: FilterSpec<InventoryBalanceFilters> = {
@@ -32,6 +35,8 @@ export const INVENTORY_BALANCE_FILTER_SPEC: FilterSpec<InventoryBalanceFilters> 
   variantId: positiveIntegerQueryValue,
   locationId: positiveIntegerQueryValue,
   lowStock: zeroOrOneQueryValue,
+  vendorId: positiveIntegerQueryValue,
+  productId: positiveIntegerQueryValue,
 };
 
 export type InventoryBalanceListQuery = ListQuery<InventoryBalanceFilters>;

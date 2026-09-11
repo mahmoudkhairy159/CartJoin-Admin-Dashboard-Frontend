@@ -18,6 +18,7 @@ export function paymentListParams(query: PaymentListQuery): Record<string, Query
     tenantId: query.tenantId,
     orderId: query.orderId,
     invoiceId: query.invoiceId,
+    userId: query.userId,
     currencyId: query.currencyId,
     status: query.status,
     provider: query.provider,

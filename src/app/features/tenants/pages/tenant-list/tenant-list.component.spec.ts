@@ -165,6 +165,7 @@ describe('TenantListComponent', () => {
         search: 'store',
         type: 1,
         isActive: 1,
+        vendorId: null,
         page: 1,
       },
       queryParamsHandling: 'merge',

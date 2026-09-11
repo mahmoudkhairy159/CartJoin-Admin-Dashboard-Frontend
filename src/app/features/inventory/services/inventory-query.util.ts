@@ -27,5 +27,7 @@ export function inventoryBalanceListParams(
     variantId: query.variantId,
     locationId: query.locationId,
     lowStock: query.lowStock,
+    vendorId: query.vendorId,
+    productId: query.productId,
   };
 }

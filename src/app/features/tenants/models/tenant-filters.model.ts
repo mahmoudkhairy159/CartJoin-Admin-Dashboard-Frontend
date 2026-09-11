@@ -10,6 +10,8 @@ import {
 export interface TenantFilters {
   type: TenantTypeEnum;
   isActive: 0 | 1;
+  /** `TenantFilter::vendorId()` — tenants a vendor trades on (vendor detail → Tenants tab). */
+  vendorId: number;
 }
 
 /**
@@ -20,6 +22,7 @@ export interface TenantFilters {
 export const TENANT_FILTER_SPEC: FilterSpec<TenantFilters> = {
   type: tenantTypeQueryValue,
   isActive: zeroOrOneQueryValue,
+  vendorId: positiveIntegerQueryValue,
 };
 
 export type TenantListQuery = ListQuery<TenantFilters>;

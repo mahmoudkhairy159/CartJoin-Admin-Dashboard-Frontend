@@ -1,345 +1,510 @@
-<section class="dashboard-hero mb-25" aria-labelledby="dashboard-title">
-  <div class="dashboard-hero__content">
-    <span class="dashboard-hero__eyebrow">{{ 'page.dashboard.eyebrow' | translate }}</span>
-    <h2 id="dashboard-title">{{ 'page.dashboard.heroTitle' | translate }}</h2>
-    <p>{{ 'page.dashboard.heroCopy' | translate }}</p>
-    <div class="dashboard-hero__actions">
-      <a class="default-btn position-relative" routerLink="/platform-settings">
-        {{ 'page.dashboard.actions.platformSettings' | translate }}
-        <i class="ri-arrow-right-s-line" aria-hidden="true"></i>
-      </a>
-      <a class="dashboard-hero__secondary" routerLink="/feature-flags">
-        <i class="ri-flag-line" aria-hidden="true"></i>
-        {{ 'page.dashboard.actions.featureFlags' | translate }}
-      </a>
-    </div>
+<!--
+  Tagus dashboard/ecommerce composition: a slim page header with the period
+  control, a chip strip of permitted shortcuts, KPI tiles, then chart / table /
+  queue cards in the 8-4 rhythm of the template. Every widget is a
+  `app-dashboard-tile` with its own loading / error / unavailable state;
+  a 404 (key gone from the server registry) renders nothing at all.
+-->
+<header class="dashboard-header mb-25">
+  <div class="dashboard-header__copy">
+    <h2 class="mb-0" id="dashboard-title">
+      @if (greetingName(); as name) {
+        {{ 'page.dashboard.header.greeting' | translate: { name } }}
+      } @else {
+        {{ 'page.dashboard.title' | translate }}
+      }
+    </h2>
+    <p class="gray-color mb-0" data-testid="dashboard-generated">
+      {{ 'page.dashboard.header.generatedAt' | translate: { timestamp: generatedAt() } }}
+    </p>
   </div>
-  <div class="dashboard-hero__visual" aria-hidden="true">
-    <div class="dashboard-orbit dashboard-orbit--one"></div>
-    <div class="dashboard-orbit dashboard-orbit--two"></div>
-    <div class="dashboard-orbit dashboard-orbit--three"></div>
-    <div class="dashboard-core">
-      <i class="ri-store-3-line"></i>
-    </div>
+
+  <div class="dashboard-header__controls" *appHasPermission="permissionKeys.show">
+    <!-- Exactly the three periods `WidgetRequest` validates. -->
+    <mat-button-toggle-group
+      class="dashboard-header__period"
+      data-testid="dashboard-period"
+      [attr.aria-label]="'page.dashboard.widgets.period.label' | translate"
+      [value]="period()"
+      (change)="selectPeriod($event.value)"
+    >
+      @for (option of periods; track option) {
+        <mat-button-toggle [attr.data-testid]="'dashboard-period-' + option" [value]="option">
+          {{ 'page.dashboard.widgets.period.' + option | translate }}
+        </mat-button-toggle>
+      }
+    </mat-button-toggle-group>
+
+    <button
+      class="dashboard-header__refresh"
+      data-testid="dashboard-widgets-refresh"
+      type="button"
+      [disabled]="isLoading()"
+      (click)="refreshAll()"
+    >
+      <i class="ri-refresh-line" aria-hidden="true"></i>
+      {{ 'page.dashboard.widgets.refresh' | translate }}
+    </button>
   </div>
-</section>
+</header>
 
 <!--
-  The four dashboard widgets. Gated on `dashboard.show` — the single key the
-  Dashboard module's ACL exposes and the one the controller constructor
-  applies. The route itself is not gated (the landing screen must resolve for
-  every signed-in operator), so the gate lives here.
+  Shortcuts as a single chip strip — the same permission-filtered nav links
+  the old quick-access card grid held, in a tenth of the space.
 -->
+@if (jumpLinks().length > 0) {
+  <nav class="dashboard-jump mb-25" [attr.aria-label]="'page.dashboard.jump.title' | translate">
+    <span class="dashboard-jump__label">
+      <i class="ri-flashlight-line" aria-hidden="true"></i>
+      {{ 'page.dashboard.jump.title' | translate }}
+    </span>
+    <ul class="dashboard-jump__list">
+      @for (link of jumpLinks(); track link.route) {
+        <li>
+          <a class="dashboard-jump__chip" [routerLink]="link.route">
+            <i [class]="link.icon" aria-hidden="true"></i>
+            <span>{{ link.label | translate }}</span>
+          </a>
+        </li>
+      }
+    </ul>
+  </nav>
+}
+
 <ng-container *appHasPermission="permissionKeys.show">
   @if (hasVisibleWidgets()) {
-    <section class="dashboard-widgets mb-25" aria-labelledby="dashboard-widgets-title">
-      <header class="dashboard-widgets__header">
-        <div>
-          <h5 class="mb-0" id="dashboard-widgets-title">
-            {{ 'page.dashboard.widgets.title' | translate }}
-          </h5>
-          <p class="gray-color mb-0">{{ 'page.dashboard.widgets.description' | translate }}</p>
-        </div>
-
-        <div class="dashboard-widgets__controls">
-          <!--
-            Exactly the three periods `WidgetRequest` validates; anything else
-            is a 404, so there is nothing else to offer.
-          -->
-          <mat-button-toggle-group
-            class="dashboard-widgets__period"
-            data-testid="dashboard-period"
-            [attr.aria-label]="'page.dashboard.widgets.period.label' | translate"
-            [value]="period()"
-            (change)="selectPeriod($event.value)"
-          >
-            @for (option of periods; track option) {
-              <mat-button-toggle [attr.data-testid]="'dashboard-period-' + option" [value]="option">
-                {{ 'page.dashboard.widgets.period.' + option | translate }}
-              </mat-button-toggle>
-            }
-          </mat-button-toggle-group>
-
-          <button
-            class="dashboard-widgets__refresh"
-            data-testid="dashboard-widgets-refresh"
-            type="button"
-            [disabled]="isLoading()"
-            (click)="refreshAll()"
-          >
-            <i class="ri-refresh-line" aria-hidden="true"></i>
-            {{ 'page.dashboard.widgets.refresh' | translate }}
-          </button>
-        </div>
-      </header>
-
-      <div class="dashboard-widgets__grid">
-        @for (key of widgetKeys; track key) {
-          @let widgetState = state(key);
-
-          <!--
-            `hidden` is a 404: the key left `DashboardService::KEYS`. Nothing
-            renders at all — no tile, no error, no gap in the grid.
-          -->
-          @if (widgetState.status !== 'hidden') {
-            <mat-card
-              class="tagus-card app-motion-card dashboard-widget"
-              [class.dashboard-widget--wide]="key === 'overview'"
-              [attr.data-testid]="'dashboard-widget-' + key"
-            >
-              <mat-card-header>
-                <h5 class="mb-0">{{ 'page.dashboard.widgets.cards.' + key | translate }}</h5>
-              </mat-card-header>
-
-              <mat-card-content>
-                @switch (widgetState.status) {
-                  @case ('loading') {
-                    <!-- Each tile owns its skeleton: no shared blocking spinner. -->
-                    <app-skeleton
-                      [attr.data-testid]="'dashboard-widget-skeleton-' + key"
-                      [repeat]="key === 'overview' ? 4 : 2"
-                    />
-                  }
-
-                  @case ('error') {
-                    <app-error-state
-                      [attr.data-testid]="'dashboard-widget-error-' + key"
-                      [title]="'page.dashboard.widgets.error.title' | translate"
-                      [message]="widgetState.errorMessage | translate"
-                      [retryLabel]="'actions.retry' | translate"
-                      (retry)="retry(key)"
-                    />
-                  }
-
-                  @case ('unavailable') {
-                    <!-- `available: false` is in-band, not a failure. -->
-                    <p
-                      class="gray-color mb-0 dashboard-widget__unavailable"
-                      [attr.data-testid]="'dashboard-widget-unavailable-' + key"
-                    >
-                      <i class="ri-eye-off-line" aria-hidden="true"></i>
-                      {{ 'page.dashboard.widgets.unavailable' | translate }}
-                    </p>
-                  }
-
-                  @default {
-                    @if (key === 'overview') {
-                      <div class="dashboard-widget__metrics">
-                        <!--
-                          The one money field on this screen: a bcmath 2dp
-                          string, projected verbatim into `app-stat-card`.
-                          Never parsed, never locale-formatted.
-                        -->
-                        <app-stat-card
-                          data-testid="dashboard-metric-revenue"
-                          icon="ri-money-dollar-circle-line"
-                          [label]="'page.dashboard.widgets.metrics.revenue' | translate"
-                          [value]="revenue(key)"
-                        />
-
-                        @for (metric of plainOverviewCounters; track metric) {
-                          <app-stat-card
-                            [attr.data-testid]="'dashboard-metric-' + metric"
-                            [icon]="counterIcon(metric)"
-                            [label]="'page.dashboard.widgets.metrics.' + metric | translate"
-                            [value]="counter(key, metric)"
-                          />
-                        }
-
-                        <app-stat-card
-                          data-testid="dashboard-metric-failed_payments"
-                          [icon]="counterIcon('failed_payments')"
-                          [label]="'page.dashboard.widgets.metrics.failed_payments' | translate"
-                          [value]="counter(key, 'failed_payments')"
-                          [tone]="hasCounter(key, 'failed_payments') ? 'danger' : 'neutral'"
-                        >
-                          <ng-container
-                            *appHasPermission="permissionKeys.payments"
-                            [ngTemplateOutlet]="paymentsDrillDown"
-                          />
-                        </app-stat-card>
-
-                        <app-stat-card
-                          data-testid="dashboard-metric-pending_vendor_approvals"
-                          [icon]="counterIcon('pending_vendor_approvals')"
-                          [label]="
-                            'page.dashboard.widgets.metrics.pending_vendor_approvals' | translate
-                          "
-                          [value]="counter(key, 'pending_vendor_approvals')"
-                          [tone]="
-                            hasCounter(key, 'pending_vendor_approvals') ? 'warning' : 'neutral'
-                          "
-                        >
-                          <ng-container
-                            *appHasPermission="permissionKeys.tenantVendors"
-                            [ngTemplateOutlet]="vendorApprovalsDrillDown"
-                          />
-                        </app-stat-card>
-
-                        <app-stat-card
-                          data-testid="dashboard-metric-open_support_tickets"
-                          [icon]="counterIcon('open_support_tickets')"
-                          [label]="
-                            'page.dashboard.widgets.metrics.open_support_tickets' | translate
-                          "
-                          [value]="counter(key, 'open_support_tickets')"
-                          [tone]="hasCounter(key, 'open_support_tickets') ? 'warning' : 'neutral'"
-                        >
-                          <ng-container
-                            *appHasPermission="permissionKeys.supportTickets"
-                            [ngTemplateOutlet]="supportDrillDown"
-                          />
-                        </app-stat-card>
-                      </div>
-                    } @else if (key === 'payment_health') {
-                      <app-stat-card
-                        data-testid="dashboard-metric-payment_health"
-                        [icon]="counterIcon('failed_payments')"
-                        [label]="'page.dashboard.widgets.metrics.failed_payments' | translate"
-                        [value]="counter(key, 'failed_payments')"
-                        [tone]="hasCounter(key, 'failed_payments') ? 'danger' : 'neutral'"
-                      >
-                        <ng-container
-                          *appHasPermission="permissionKeys.payments"
-                          [ngTemplateOutlet]="paymentsDrillDown"
-                        />
-                      </app-stat-card>
-                    } @else if (key === 'vendor_approvals') {
-                      <app-stat-card
-                        data-testid="dashboard-metric-vendor_approvals"
-                        [icon]="counterIcon('pending_vendor_approvals')"
-                        [label]="
-                          'page.dashboard.widgets.metrics.pending_vendor_approvals' | translate
-                        "
-                        [value]="counter(key, 'pending_vendor_approvals')"
-                        [tone]="hasCounter(key, 'pending_vendor_approvals') ? 'warning' : 'neutral'"
-                      >
-                        <ng-container
-                          *appHasPermission="permissionKeys.tenantVendors"
-                          [ngTemplateOutlet]="vendorApprovalsDrillDown"
-                        />
-                      </app-stat-card>
-                    } @else {
-                      <app-stat-card
-                        data-testid="dashboard-metric-support"
-                        [icon]="counterIcon('open_support_tickets')"
-                        [label]="'page.dashboard.widgets.metrics.open_support_tickets' | translate"
-                        [value]="counter(key, 'open_support_tickets')"
-                        [tone]="hasCounter(key, 'open_support_tickets') ? 'warning' : 'neutral'"
-                      >
-                        <ng-container
-                          *appHasPermission="permissionKeys.supportTickets"
-                          [ngTemplateOutlet]="supportDrillDown"
-                        />
-                      </app-stat-card>
-                    }
-
-                    <p
-                      class="gray-color mb-0 dashboard-widget__generated"
-                      [attr.data-testid]="'dashboard-widget-generated-' + key"
-                    >
-                      <i class="ri-time-line" aria-hidden="true"></i>
-                      <span>
-                        {{
-                          'page.dashboard.widgets.generatedAt'
-                            | translate: { timestamp: generatedAt(key) }
-                        }}
-                      </span>
-                    </p>
-                  }
-                }
-              </mat-card-content>
-            </mat-card>
-          }
-        }
+    <!-- ---------------------------------------------------------------- KPIs -->
+    <div class="row dashboard-kpis">
+      <div class="col-xl-3 col-sm-6">
+        <app-dashboard-tile
+          widgetKey="kpi-revenue"
+          [status]="status('overview')"
+          [title]="'page.dashboard.widgets.metrics.revenue' | translate"
+          [divider]="false"
+          [skeletonRows]="2"
+          (retry)="retry('overview')"
+        >
+          <!-- bcmath 2dp string, projected verbatim: never parsed, never locale-formatted. -->
+          <app-stat-card
+            class="dashboard-kpi"
+            data-testid="dashboard-metric-revenue"
+            icon="ri-money-dollar-circle-line"
+            [label]="'page.dashboard.kpis.paidRevenue' | translate"
+            [value]="revenue('overview')"
+            tone="success"
+          />
+        </app-dashboard-tile>
       </div>
-    </section>
+      <div class="col-xl-3 col-sm-6">
+        <app-dashboard-tile
+          widgetKey="kpi-orders"
+          [status]="status('overview')"
+          [title]="'page.dashboard.widgets.metrics.orders' | translate"
+          [divider]="false"
+          [skeletonRows]="2"
+          (retry)="retry('overview')"
+        >
+          <app-stat-card
+            class="dashboard-kpi"
+            data-testid="dashboard-metric-orders"
+            [icon]="counterIcon('orders')"
+            [label]="'page.dashboard.kpis.ordersPlaced' | translate"
+            [value]="counter('overview', 'orders')"
+          >
+            <a
+              *appHasPermission="permissionKeys.orders"
+              class="dashboard-kpi__link main-color"
+              data-testid="dashboard-link-orders"
+              [routerLink]="ordersLink"
+            >
+              {{ 'page.dashboard.links.orders' | translate }}
+              <i class="ri-arrow-right-line dashboard-arrow" aria-hidden="true"></i>
+            </a>
+          </app-stat-card>
+        </app-dashboard-tile>
+      </div>
+      <div class="col-xl-3 col-sm-6">
+        <app-dashboard-tile
+          widgetKey="kpi-customers"
+          [status]="status('customers')"
+          [title]="'page.dashboard.kpis.newCustomers' | translate"
+          [divider]="false"
+          [skeletonRows]="2"
+          (retry)="retry('customers')"
+        >
+          <app-stat-card
+            class="dashboard-kpi"
+            data-testid="dashboard-metric-new_users"
+            icon="ri-user-add-line"
+            [label]="'page.dashboard.kpis.newCustomers' | translate"
+            [value]="figure(data('customers')?.new_users)"
+            [hint]="'page.dashboard.kpis.totalCustomers' | translate: { count: figure(data('customers')?.users) }"
+          >
+            <a
+              *appHasPermission="permissionKeys.users"
+              class="dashboard-kpi__link main-color"
+              data-testid="dashboard-link-users"
+              [routerLink]="usersLink"
+            >
+              {{ 'page.dashboard.links.users' | translate }}
+              <i class="ri-arrow-right-line dashboard-arrow" aria-hidden="true"></i>
+            </a>
+          </app-stat-card>
+        </app-dashboard-tile>
+      </div>
+      <div class="col-xl-3 col-sm-6">
+        <app-dashboard-tile
+          widgetKey="payment_health"
+          [status]="status('payment_health')"
+          [title]="'page.dashboard.widgets.cards.payment_health' | translate"
+          [divider]="false"
+          [skeletonRows]="2"
+          [errorMessage]="state('payment_health').errorMessage"
+          (retry)="retry('payment_health')"
+        >
+          <app-stat-card
+            class="dashboard-kpi"
+            data-testid="dashboard-metric-payment_health"
+            [icon]="counterIcon('failed_payments')"
+            [label]="'page.dashboard.widgets.metrics.failed_payments' | translate"
+            [value]="counter('payment_health', 'failed_payments')"
+            [tone]="hasCounter('payment_health', 'failed_payments') ? 'danger' : 'neutral'"
+          >
+            <a
+              *appHasPermission="permissionKeys.payments"
+              class="dashboard-kpi__link main-color"
+              data-testid="dashboard-link-payments"
+              [routerLink]="paymentsLink"
+              [queryParams]="paymentsQuery"
+            >
+              {{ 'page.dashboard.widgets.links.payments' | translate }}
+              <i class="ri-arrow-right-line dashboard-arrow" aria-hidden="true"></i>
+            </a>
+          </app-stat-card>
+        </app-dashboard-tile>
+      </div>
+    </div>
+
+    <!-- ------------------------------------------------------------- Charts -->
+    <div class="row">
+      <div class="col-xxl-8">
+        <app-dashboard-tile
+          widgetKey="orders_trend"
+          [status]="status('orders_trend')"
+          [title]="'page.dashboard.charts.trendTitle' | translate"
+          [subtitle]="'page.dashboard.charts.trendSubtitle' | translate"
+          [skeletonRows]="6"
+          [errorMessage]="state('orders_trend').errorMessage"
+          (retry)="retry('orders_trend')"
+        >
+          @if (trendPoints().length > 0) {
+            <div class="dashboard-chart" data-testid="dashboard-chart-trend">
+              <apx-chart
+                [series]="trendSeries()"
+                [chart]="trendChart"
+                [stroke]="trendStroke"
+                [fill]="trendFill()"
+                [colors]="trendColors()"
+                [plotOptions]="trendPlotOptions"
+                [dataLabels]="trendDataLabels"
+                [grid]="trendGrid()"
+                [xaxis]="trendXAxis()"
+                [yaxis]="trendYAxis()"
+                [legend]="trendLegend"
+                [tooltip]="trendTooltip"
+              />
+            </div>
+          } @else {
+            <app-empty-state
+              icon="ri-line-chart-line"
+              [title]="'page.dashboard.charts.empty' | translate"
+            />
+          }
+        </app-dashboard-tile>
+      </div>
+
+      <div class="col-xxl-4">
+        <app-dashboard-tile
+          widgetKey="orders_by_status"
+          [status]="status('orders_by_status')"
+          [title]="'page.dashboard.charts.statusTitle' | translate"
+          [skeletonRows]="5"
+          [errorMessage]="state('orders_by_status').errorMessage"
+          (retry)="retry('orders_by_status')"
+        >
+          @if (orderStatusBuckets().length > 0) {
+            <div class="dashboard-donut" data-testid="dashboard-chart-status">
+              <apx-chart
+                [series]="orderStatusSeries()"
+                [chart]="donutChart"
+                [labels]="orderStatusLabelsList()"
+                [colors]="orderStatusColors()"
+                [plotOptions]="donutPlotOptions"
+                [stroke]="donutStroke"
+                [legend]="donutLegend"
+                [dataLabels]="donutDataLabels"
+              />
+              <div class="dashboard-donut__center" aria-hidden="true">
+                <strong>{{ figure(orderStatusTotal()) }}</strong>
+                <span class="gray-color">{{ 'page.dashboard.charts.orders' | translate }}</span>
+              </div>
+            </div>
+            <ul class="dashboard-legend">
+              @for (bucket of orderStatusBuckets(); track bucket.status; let index = $index) {
+                <li>
+                  <span class="dashboard-legend__swatch" [style.background]="orderStatusColors()[index]"></span>
+                  <span class="dashboard-legend__label">{{ orderStatusLabelsList()[index] }}</span>
+                  <bdi dir="ltr" class="dashboard-legend__value">{{ figure(bucket.count) }}</bdi>
+                </li>
+              }
+            </ul>
+          } @else {
+            <app-empty-state
+              icon="ri-donut-chart-line"
+              [title]="'page.dashboard.charts.empty' | translate"
+            />
+          }
+        </app-dashboard-tile>
+      </div>
+    </div>
+
+    <!-- ---------------------------------------------------- Orders + queue -->
+    <div class="row">
+      <div class="col-xxl-8">
+        <app-dashboard-tile
+          widgetKey="recent_orders"
+          [status]="status('recent_orders')"
+          [title]="'page.dashboard.recentOrders.title' | translate"
+          [subtitle]="'page.dashboard.recentOrders.subtitle' | translate"
+          [skeletonRows]="6"
+          [flush]="true"
+          [errorMessage]="state('recent_orders').errorMessage"
+          (retry)="retry('recent_orders')"
+        >
+          <a
+            tileActions
+            *appHasPermission="permissionKeys.orders"
+            class="dashboard-tile__action main-color"
+            data-testid="dashboard-link-all-orders"
+            [routerLink]="ordersLink"
+          >
+            {{ 'page.dashboard.recentOrders.viewAll' | translate }}
+            <i class="ri-arrow-right-line dashboard-arrow" aria-hidden="true"></i>
+          </a>
+
+          @if (recentOrders().length > 0) {
+            <app-data-table
+              data-testid="dashboard-recent-orders"
+              [rows]="recentOrders()"
+              [columns]="recentOrderColumns()"
+              [compact]="true"
+              [tableLabel]="'page.dashboard.recentOrders.title' | translate"
+            >
+              <ng-template appDataTableCell="order_number" let-row>
+                <bdi dir="ltr" class="fw-semibold">{{ row.order_number }}</bdi>
+              </ng-template>
+              <ng-template appDataTableCell="status" let-row>
+                <app-status-chip
+                  [value]="row.status"
+                  [labelMap]="orderStatusLabels()"
+                  [variant]="orderStatusVariant(row.status)"
+                />
+              </ng-template>
+              <ng-template appDataTableCell="payment_status" let-row>
+                <bdi dir="auto">{{ orderPaymentStatusLabels()[row.payment_status] ?? row.payment_status }}</bdi>
+              </ng-template>
+              <!-- Money string, verbatim. -->
+              <ng-template appDataTableCell="grand_total" let-row>
+                <bdi dir="ltr" class="fw-semibold">{{ row.grand_total }}</bdi>
+              </ng-template>
+            </app-data-table>
+          } @else {
+            <app-empty-state
+              icon="ri-shopping-bag-3-line"
+              [title]="'page.dashboard.recentOrders.empty' | translate"
+            />
+          }
+        </app-dashboard-tile>
+      </div>
+
+      <div class="col-xxl-4">
+        <app-dashboard-tile
+          widgetKey="attention"
+          [status]="status('overview') === 'ready' ? status('catalog') : status('overview')"
+          [title]="'page.dashboard.attention.title' | translate"
+          [subtitle]="'page.dashboard.attention.subtitle' | translate"
+          [skeletonRows]="5"
+          (retry)="retry('catalog'); retry('overview')"
+        >
+          <ul class="dashboard-attention" data-testid="dashboard-attention">
+            @for (item of attention(); track item.id) {
+              <li
+                class="dashboard-attention__item"
+                [class.is-danger]="item.tone === 'danger' && (item.count ?? 0) > 0"
+                [class.is-warning]="item.tone === 'warning' && (item.count ?? 0) > 0"
+                [attr.data-testid]="'dashboard-attention-' + item.id"
+              >
+                <span class="dashboard-attention__icon"><i [class]="item.icon" aria-hidden="true"></i></span>
+                <span class="dashboard-attention__label">{{ item.labelKey | translate }}</span>
+                <bdi dir="ltr" class="dashboard-attention__count">{{ figure(item.count) }}</bdi>
+                <a
+                  *appHasPermission="item.permission"
+                  class="dashboard-attention__link"
+                  [attr.data-testid]="'dashboard-link-' + item.id"
+                  [attr.aria-label]="item.labelKey | translate"
+                  [routerLink]="item.link"
+                  [queryParams]="item.query"
+                >
+                  <i class="ri-arrow-right-s-line dashboard-arrow" aria-hidden="true"></i>
+                </a>
+              </li>
+            }
+          </ul>
+        </app-dashboard-tile>
+      </div>
+    </div>
+
+    <!-- --------------------------------------------- Leaders + payments -->
+    <div class="row">
+      <div class="col-xxl-4 col-lg-6">
+        <app-dashboard-tile
+          widgetKey="top_tenants"
+          [status]="status('top_tenants')"
+          [title]="'page.dashboard.top.tenantsTitle' | translate"
+          [subtitle]="'page.dashboard.top.byPaidRevenue' | translate"
+          [skeletonRows]="5"
+          [errorMessage]="state('top_tenants').errorMessage"
+          (retry)="retry('top_tenants')"
+        >
+          @if (topTenants().length > 0) {
+            <ul class="dashboard-ranking" data-testid="dashboard-top-tenants">
+              @for (row of topTenants(); track row.tenant_id) {
+                <li>
+                  <div class="dashboard-ranking__row">
+                    @if (can(permissionKeys.tenants)) {
+                      <a class="dashboard-ranking__name" [routerLink]="['/tenants', row.tenant_id]">
+                        <bdi dir="auto">{{ row.name ?? '#' + row.tenant_id }}</bdi>
+                      </a>
+                    } @else {
+                      <span class="dashboard-ranking__name"><bdi dir="auto">{{ row.name ?? '#' + row.tenant_id }}</bdi></span>
+                    }
+                    <span class="dashboard-ranking__meta gray-color">
+                      {{ 'page.dashboard.top.orders' | translate: { count: figure(row.orders) } }}
+                    </span>
+                    <bdi dir="ltr" class="dashboard-ranking__value">{{ row.revenue }}</bdi>
+                  </div>
+                  <mat-progress-bar mode="determinate" [value]="share(row, topTenants())" />
+                </li>
+              }
+            </ul>
+          } @else {
+            <app-empty-state icon="ri-community-line" [title]="'page.dashboard.top.empty' | translate" />
+          }
+        </app-dashboard-tile>
+      </div>
+
+      <div class="col-xxl-4 col-lg-6">
+        <app-dashboard-tile
+          widgetKey="top_vendors"
+          [status]="status('top_vendors')"
+          [title]="'page.dashboard.top.vendorsTitle' | translate"
+          [subtitle]="'page.dashboard.top.byPaidOrders' | translate"
+          [skeletonRows]="5"
+          [errorMessage]="state('top_vendors').errorMessage"
+          (retry)="retry('top_vendors')"
+        >
+          @if (topVendors().length > 0) {
+            <ul class="dashboard-ranking" data-testid="dashboard-top-vendors">
+              @for (row of topVendors(); track row.vendor_id) {
+                <li>
+                  <div class="dashboard-ranking__row">
+                    @if (can(permissionKeys.vendors)) {
+                      <a class="dashboard-ranking__name" [routerLink]="['/vendors', row.vendor_id]">
+                        <bdi dir="auto">{{ row.name ?? '#' + row.vendor_id }}</bdi>
+                      </a>
+                    } @else {
+                      <span class="dashboard-ranking__name"><bdi dir="auto">{{ row.name ?? '#' + row.vendor_id }}</bdi></span>
+                    }
+                    <span class="dashboard-ranking__meta gray-color">
+                      {{ 'page.dashboard.top.orders' | translate: { count: figure(row.orders) } }}
+                    </span>
+                    <bdi dir="ltr" class="dashboard-ranking__value">{{ row.revenue }}</bdi>
+                  </div>
+                  <mat-progress-bar mode="determinate" [value]="share(row, topVendors())" />
+                </li>
+              }
+            </ul>
+          } @else {
+            <app-empty-state icon="ri-store-2-line" [title]="'page.dashboard.top.empty' | translate" />
+          }
+        </app-dashboard-tile>
+      </div>
+
+      <div class="col-xxl-4">
+        <app-dashboard-tile
+          widgetKey="payments_by_status"
+          [status]="status('payments_by_status')"
+          [title]="'page.dashboard.charts.paymentsTitle' | translate"
+          [skeletonRows]="4"
+          [errorMessage]="state('payments_by_status').errorMessage"
+          (retry)="retry('payments_by_status')"
+        >
+          @if (paymentStatusBuckets().length > 0) {
+            <div class="dashboard-chart" data-testid="dashboard-chart-payments">
+              <apx-chart
+                [series]="paymentStatusSeries()"
+                [chart]="barChart"
+                [xaxis]="paymentStatusXAxis()"
+                [yaxis]="barYAxis()"
+                [colors]="paymentStatusColors()"
+                [plotOptions]="barPlotOptions"
+                [dataLabels]="donutDataLabels"
+                [legend]="barLegend"
+                [grid]="trendGrid()"
+              />
+            </div>
+          } @else {
+            <app-empty-state icon="ri-bank-card-line" [title]="'page.dashboard.charts.empty' | translate" />
+          }
+        </app-dashboard-tile>
+
+        <app-dashboard-tile
+          widgetKey="marketplace"
+          [status]="status('customers') === 'ready' ? status('catalog') : status('customers')"
+          [title]="'page.dashboard.marketplace.title' | translate"
+          [skeletonRows]="3"
+          (retry)="retry('customers'); retry('catalog')"
+        >
+          <dl class="dashboard-facts" data-testid="dashboard-marketplace">
+            <div>
+              <dt><i class="ri-community-line" aria-hidden="true"></i>{{ 'page.dashboard.marketplace.activeTenants' | translate }}</dt>
+              <dd><bdi dir="ltr">{{ figure(data('customers')?.active_tenants) }}</bdi></dd>
+            </div>
+            <div>
+              <dt><i class="ri-store-2-line" aria-hidden="true"></i>{{ 'page.dashboard.marketplace.activeVendors' | translate }}</dt>
+              <dd><bdi dir="ltr">{{ figure(data('customers')?.active_vendors) }}</bdi></dd>
+            </div>
+            <div>
+              <dt><i class="ri-links-line" aria-hidden="true"></i>{{ 'page.dashboard.marketplace.approvedLinks' | translate }}</dt>
+              <dd><bdi dir="ltr">{{ figure(data('customers')?.approved_vendor_links) }}</bdi></dd>
+            </div>
+            <div>
+              <dt><i class="ri-shopping-bag-line" aria-hidden="true"></i>{{ 'page.dashboard.marketplace.activeProducts' | translate }}</dt>
+              <dd>
+                <bdi dir="ltr">{{ figure(data('catalog')?.active_products) }}</bdi>
+                <span class="gray-color">/ {{ figure(data('catalog')?.products) }}</span>
+              </dd>
+            </div>
+            <div>
+              <dt><i class="ri-node-tree" aria-hidden="true"></i>{{ 'page.dashboard.marketplace.categoriesBrands' | translate }}</dt>
+              <dd>
+                <bdi dir="ltr">{{ figure(data('catalog')?.categories) }}</bdi>
+                <span class="gray-color">/ {{ figure(data('catalog')?.brands) }}</span>
+              </dd>
+            </div>
+          </dl>
+        </app-dashboard-tile>
+      </div>
+    </div>
   }
 </ng-container>
-
-<!--
-  Client-side drill-downs only — the widgets are read-only telemetry and the
-  module ships no drill-down endpoint. Each link is gated on its **destination's**
-  generated show key above, not on `dashboard.show`, so an operator without the
-  destination grant is never offered a link that would 403.
--->
-<ng-template #paymentsDrillDown>
-  <a
-    class="dashboard-widget__link main-color"
-    data-testid="dashboard-link-payments"
-    [routerLink]="paymentsLink"
-    [queryParams]="paymentsQuery"
-  >
-    {{ 'page.dashboard.widgets.links.payments' | translate }}
-    <i class="ri-arrow-right-line dashboard-widget__link-arrow" aria-hidden="true"></i>
-  </a>
-</ng-template>
-
-<ng-template #vendorApprovalsDrillDown>
-  <a
-    class="dashboard-widget__link main-color"
-    data-testid="dashboard-link-tenant-vendors"
-    [routerLink]="tenantVendorsLink"
-    [queryParams]="tenantVendorsQuery"
-  >
-    {{ 'page.dashboard.widgets.links.tenantVendors' | translate }}
-    <i class="ri-arrow-right-line dashboard-widget__link-arrow" aria-hidden="true"></i>
-  </a>
-</ng-template>
-
-<ng-template #supportDrillDown>
-  <a
-    class="dashboard-widget__link main-color"
-    data-testid="dashboard-link-support-tickets"
-    [routerLink]="supportTicketsLink"
-  >
-    {{ 'page.dashboard.widgets.links.supportTickets' | translate }}
-    <i class="ri-arrow-right-line dashboard-widget__link-arrow" aria-hidden="true"></i>
-  </a>
-</ng-template>
-
-<div class="row">
-  @for (card of signals(); track card.label) {
-    <div class="col-lg-4 col-md-6">
-      <mat-card class="single-stats-box tagus-card mb-25 app-motion-card">
-        <div class="d-flex justify-content-space-between align-items-center">
-          <div class="title">
-            <span class="d-block gray-color">{{ card.label | translate }}</span>
-            <h3 class="mb-0">
-              @if (card.translateValue) {
-                {{ card.value | translate }}
-              } @else {
-                {{ card.value }}
-              }
-            </h3>
-          </div>
-          <div class="icon">
-            <i [class]="card.icon" aria-hidden="true"></i>
-          </div>
-        </div>
-      </mat-card>
-    </div>
-  }
-</div>
-
-<mat-card class="tagus-card mb-25 dashboard-quick-links app-motion-card">
-  <mat-card-header>
-    <h5 class="mb-0">{{ 'page.dashboard.quickLinks.title' | translate }}</h5>
-  </mat-card-header>
-  <mat-card-content>
-    <div class="dashboard-quick-links__grid">
-      @for (link of quickLinks(); track link.route) {
-        <a class="dashboard-quick-link" [routerLink]="link.route">
-          <span class="dashboard-quick-link__icon"><i [class]="link.icon" aria-hidden="true"></i></span>
-          <span>
-            <strong>{{ link.label | translate }}</strong>
-            <small>{{ link.section | translate }}</small>
-          </span>
-          <i class="ri-arrow-right-s-line dashboard-quick-link__arrow" aria-hidden="true"></i>
-        </a>
-      } @empty {
-        <p class="gray-color mb-0">{{ 'page.dashboard.quickLinks.empty' | translate }}</p>
-      }
-    </div>
-  </mat-card-content>
-</mat-card>

@@ -32,6 +32,7 @@ import { StatusChipComponent } from '@shared/components/status-chip/status-chip.
 import { PageStatus } from '@shared/utils/page-status';
 import { numericRouteId } from '@shared/utils/route-params';
 import { translationField } from '@shared/utils/translations';
+import { relatedDetailTabs } from '@features/relationships/related-detail-tabs';
 import { PRODUCT_PERMISSIONS } from '../../products.permissions';
 import { ProductsApiService } from '../../services/products-api.service';
 import { productStatusLabels, productTypeLabels } from '../product-list-view';
@@ -80,6 +81,8 @@ export class ProductDetailComponent {
   readonly refreshing = signal(false);
   readonly errorMessage = signal('errors.generic');
   readonly record = signal<Product | null>(null);
+  /** Orders / inventory / reviews scoped to this product (registry-verified filters). */
+  readonly relatedTabs = computed(() => relatedDetailTabs('product', this.record()?.id));
   readonly statusLabels = translatedComputed(() => productStatusLabels(this.i18n));
   readonly typeLabels = translatedComputed(() => productTypeLabels(this.i18n));
 

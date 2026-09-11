@@ -76,11 +76,12 @@ describe('InventoryApiService', () => {
     request.flush(pageEnvelope([]));
   });
 
-  /** `vendorId`/`dateRange` exist on the filter class but are not whitelisted by the controller (INV2-OPEN-3). */
-  it('never sends vendorId or dateRange params', () => {
-    service.listRecords({ vendorId: 3, dateRange: ['2026-08-01', '2026-08-31'] } as never).subscribe();
+  /** `vendorId`/`productId` are whitelisted since 2026-09-11; `dateRange` still is not. */
+  it('sends vendorId and productId scopes, never dateRange', () => {
+    service.listRecords({ vendorId: 3, productId: 7, dateRange: ['2026-08-01', '2026-08-31'] } as never).subscribe();
     const request = http.expectOne((candidate) => candidate.url === apiUrl('/inventory/balances'));
-    expect(request.request.params.has('vendorId')).toBe(false);
+    expect(request.request.params.get('vendorId')).toBe('3');
+    expect(request.request.params.get('productId')).toBe('7');
     expect(request.request.params.has('dateRange[0]')).toBe(false);
     request.flush(pageEnvelope([]));
   });

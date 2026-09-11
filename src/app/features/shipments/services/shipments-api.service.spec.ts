@@ -58,14 +58,14 @@ describe('ShipmentsApiService', () => {
   });
 
   /**
-   * `orderId`/`vendorId`/`dateRange` are implemented on `ShipmentFilter` but
-   * are not in `ShipmentController`'s inherited whitelist — never send them.
+   * `orderId`/`vendorId` are whitelisted by `ShipmentController::indexFilters()`
+   * since 2026-09-11 (SHIP-OPEN-4 closed); `dateRange` still has no control.
    */
-  it('never sends orderId, vendorId or dateRange', () => {
-    service.listRecords({ tenantId: 4 }).subscribe();
+  it('sends orderId and vendorId scopes, never dateRange', () => {
+    service.listRecords({ tenantId: 4, orderId: 9, vendorId: 52 }).subscribe();
     const request = http.expectOne((candidate) => candidate.url === apiUrl('/shipments'));
-    expect(request.request.params.has('orderId')).toBe(false);
-    expect(request.request.params.has('vendorId')).toBe(false);
+    expect(request.request.params.get('orderId')).toBe('9');
+    expect(request.request.params.get('vendorId')).toBe('52');
     expect(request.request.params.has('dateRange[0]')).toBe(false);
     request.flush(pageEnvelope([]));
   });

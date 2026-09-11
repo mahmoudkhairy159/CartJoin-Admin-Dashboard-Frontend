@@ -17,6 +17,7 @@ describe('relatedDetailTabs', () => {
       'payment',
       'invoice',
       'user',
+      'product',
     ];
     for (const type of types) {
       const tabs = relatedDetailTabs(type, 37);
@@ -84,32 +85,23 @@ describe('relatedDetailTabs', () => {
    * exists on this admin surface to embed the other two scope keys onto, so
    * the tab is registered on tenant only.
    */
-  it('registers an inventory-balances tab on tenant only, scoped by tenantId', () => {
-    expect(
-      relatedDetailTabs('tenant', 4).find((tab) => tab.id === 'inventory-balances')?.scope,
-    ).toEqual({ tenantId: 4 });
-    expect(
-      relatedDetailTabs('user', 118).some((tab) => tab.id === 'inventory-balances'),
-    ).toBe(false);
-    expect(
-      relatedDetailTabs('order', 9001).some((tab) => tab.id === 'inventory-balances'),
-    ).toBe(false);
-    expect(
-      relatedDetailTabs('vendor', 7).some((tab) => tab.id === 'inventory-balances'),
-    ).toBe(false);
+  it('registers inventory-balances on tenant, vendor and product with the matching scope key', () => {
+    expect(relatedDetailTabs('tenant', 4).find((tab) => tab.id === 'inventory-balances')?.scope).toEqual({ tenantId: 4 });
+    expect(relatedDetailTabs('vendor', 7).find((tab) => tab.id === 'inventory-balances')?.scope).toEqual({ vendorId: 7 });
+    expect(relatedDetailTabs('product', 11).find((tab) => tab.id === 'inventory-balances')?.scope).toEqual({ productId: 11 });
+    expect(relatedDetailTabs('user', 118).some((tab) => tab.id === 'inventory-balances')).toBe(false);
+    expect(relatedDetailTabs('order', 9001).some((tab) => tab.id === 'inventory-balances')).toBe(false);
   });
+
   /**
-   * `ShipmentFilter::tenantId()` is the only filter key that survives
-   * `ShipmentController`'s inherited whitelist (SHIP-OPEN-4:
-   * `orderId`/`vendorId` are implemented on the filter class but dead on
-   * admin), so the tab is registered on tenant only — never order or vendor.
+   * `ShipmentController::indexFilters()` whitelists `orderId`/`vendorId`
+   * since 2026-09-11 (SHIP-OPEN-4 closed), so shipments hang off tenant,
+   * order and vendor — never a customer.
    */
-  it('registers a shipments tab on tenant only, scoped by tenantId', () => {
-    expect(relatedDetailTabs('tenant', 4).find((tab) => tab.id === 'shipments')?.scope).toEqual({
-      tenantId: 4,
-    });
-    expect(relatedDetailTabs('order', 9001).some((tab) => tab.id === 'shipments')).toBe(false);
-    expect(relatedDetailTabs('vendor', 7).some((tab) => tab.id === 'shipments')).toBe(false);
+  it('registers a shipments tab on tenant, order and vendor, scoped by the right key', () => {
+    expect(relatedDetailTabs('tenant', 4).find((tab) => tab.id === 'shipments')?.scope).toEqual({ tenantId: 4 });
+    expect(relatedDetailTabs('order', 9001).find((tab) => tab.id === 'shipments')?.scope).toEqual({ orderId: 9001 });
+    expect(relatedDetailTabs('vendor', 7).find((tab) => tab.id === 'shipments')?.scope).toEqual({ vendorId: 7 });
     expect(relatedDetailTabs('user', 118).some((tab) => tab.id === 'shipments')).toBe(false);
   });
   it('does not create tabs or requests for an unloaded or invalid parent', () => {
@@ -124,5 +116,26 @@ describe('relatedDetailTabs', () => {
     expect(relatedDetailTabs('brand', 9)).toBe(relatedDetailTabs('brand', 9));
     expect(relatedDetailTabs('tenant', null)).toBe(relatedDetailTabs('vendor', undefined));
     expect(relatedDetailTabs('brand', 9)).not.toBe(relatedDetailTabs('brand', 10));
+  });
+  it('gives a vendor the finance, inventory, shipment and tenant tabs scoped by vendorId', () => {
+    const ids = relatedDetailTabs('vendor', 52).map((tab) => tab.id);
+    for (const id of ['tenants', 'inventory-balances', 'shipments', 'commissions', 'settlements', 'payouts']) {
+      expect(ids).toContain(id);
+    }
+    expect(relatedDetailTabs('vendor', 52).find((tab) => tab.id === 'tenants')?.scope).toEqual({ vendorId: 52 });
+  });
+
+  it('gives a product orders, inventory and reviews scoped by productId', () => {
+    expect(relatedDetailTabs('product', 1113).map((tab) => tab.id)).toEqual([
+      'orders',
+      'inventory-balances',
+      'reviews',
+    ]);
+  });
+
+  it('gives an order its payments and shipments as well as refunds and returns', () => {
+    const ids = relatedDetailTabs('order', 9).map((tab) => tab.id);
+    expect(ids).toEqual(expect.arrayContaining(['payments', 'refunds', 'returns', 'shipments']));
+    expect(relatedDetailTabs('order', 9).find((tab) => tab.id === 'shipments')?.scope).toEqual({ orderId: 9 });
   });
 });

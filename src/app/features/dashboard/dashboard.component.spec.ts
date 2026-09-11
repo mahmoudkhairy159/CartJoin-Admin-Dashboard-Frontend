@@ -1,6 +1,7 @@
+import { Component, Input, signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { signal } from '@angular/core';
 import { provideRouter } from '@angular/router';
+import { NgApexchartsModule } from 'ng-apexcharts';
 import { Observable, Subject, of, throwError } from 'rxjs';
 
 import { SessionStore } from '@core/auth/session.store';
@@ -10,15 +11,42 @@ import { RolePermissionType } from '@domain/enums/role-permission-type';
 import { provideTranslateStub } from '../../../testing/translate.stub';
 import { DashboardComponent } from './dashboard.component';
 import {
+  DASHBOARD_WIDGET_KEYS,
   DashboardWidget,
+  DashboardWidgetDataByKey,
   DashboardWidgetKey,
-  DashboardWidgetMetrics,
   DashboardWidgetPeriod,
 } from './models/dashboard-widget.model';
 import { DashboardWidgetsApiService } from './services/dashboard-widgets-api.service';
 
 type WidgetResponse = Observable<DashboardWidget | undefined>;
 type ResponseFactory = (key: DashboardWidgetKey) => WidgetResponse;
+
+/**
+ * ApexCharts draws SVG through layout APIs jsdom does not implement, so the
+ * chart element is stubbed: the specs assert the series/labels the component
+ * derives, which is the whole contract between the data and the chart.
+ */
+@Component({
+  selector: 'apx-chart',
+  standalone: true,
+  template: '<span class="apx-stub"></span>',
+})
+class ApxChartStubComponent {
+  @Input() series: unknown;
+  @Input() chart: unknown;
+  @Input() stroke: unknown;
+  @Input() fill: unknown;
+  @Input() colors: unknown;
+  @Input() plotOptions: unknown;
+  @Input() dataLabels: unknown;
+  @Input() grid: unknown;
+  @Input() xaxis: unknown;
+  @Input() yaxis: unknown;
+  @Input() legend: unknown;
+  @Input() tooltip: unknown;
+  @Input() labels: unknown;
+}
 
 describe('DashboardComponent', () => {
   let fixture: ComponentFixture<DashboardComponent>;
@@ -31,7 +59,7 @@ describe('DashboardComponent', () => {
    * CUSTOM role with an explicit key list.
    */
   function configure(
-    respond: ResponseFactory = () => of(widget('overview')),
+    respond: ResponseFactory = (key) => of(widget(key)),
     permissions: readonly PermissionKey[] | 'all' = 'all',
   ) {
     TestBed.resetTestingModule();
@@ -45,6 +73,7 @@ describe('DashboardComponent', () => {
     };
 
     const admin = signal({
+      name: 'Mona Platform',
       role:
         permissions === 'all'
           ? { permission_type: RolePermissionType.ALL, permissions: null }
@@ -59,7 +88,12 @@ describe('DashboardComponent', () => {
         { provide: DashboardWidgetsApiService, useValue: api },
         { provide: SessionStore, useValue: { admin } },
       ],
-    }).compileComponents();
+    });
+    TestBed.overrideComponent(DashboardComponent, {
+      remove: { imports: [NgApexchartsModule] },
+      add: { imports: [ApxChartStubComponent] },
+    });
+    TestBed.compileComponents();
 
     fixture = TestBed.createComponent(DashboardComponent);
     fixture.detectChanges();
@@ -69,43 +103,39 @@ describe('DashboardComponent', () => {
     return fixture.nativeElement as HTMLElement;
   }
 
+  function testId(id: string): Element | null {
+    return host().querySelector(`[data-testid="${id}"]`);
+  }
+
   // ---------------------------------------------------------------------
   // Fetching
   // ---------------------------------------------------------------------
 
-  /**
-   * Four independent GETs fired in the same tick — not `forkJoin`, which would
-   * make the slowest widget the deadline for all four.
-   */
-  it('requests all four widgets in parallel on open', () => {
-    configure((key) => of(widget(key)));
+  it('requests every registry key in parallel on open, with the default period', () => {
+    configure();
 
-    expect(api.widget).toHaveBeenCalledTimes(4);
-    expect(calls.map((call) => call.key)).toEqual([
-      'overview',
-      'payment_health',
-      'vendor_approvals',
-      'support',
-    ]);
+    expect(api.widget).toHaveBeenCalledTimes(DASHBOARD_WIDGET_KEYS.length);
+    expect(calls.map((call) => call.key)).toEqual([...DASHBOARD_WIDGET_KEYS]);
     expect(calls.every((call) => call.period === 'today')).toBe(true);
   });
 
-  it('re-requests all four when the period changes, and only for allowed values', () => {
-    configure((key) => of(widget(key)));
+  it('re-requests every key when the period changes, and only for allowed values', () => {
+    configure();
+    const count = DASHBOARD_WIDGET_KEYS.length;
 
     fixture.componentInstance['selectPeriod']('30d');
     fixture.detectChanges();
 
-    expect(api.widget).toHaveBeenCalledTimes(8);
-    expect(calls.slice(4).every((call) => call.period === '30d')).toBe(true);
+    expect(api.widget).toHaveBeenCalledTimes(count * 2);
+    expect(calls.slice(count).every((call) => call.period === '30d')).toBe(true);
 
     // Re-selecting the current period is a no-op — no redundant round trip.
     fixture.componentInstance['selectPeriod']('30d');
-    expect(api.widget).toHaveBeenCalledTimes(8);
+    expect(api.widget).toHaveBeenCalledTimes(count * 2);
   });
 
   it('offers exactly the three backend periods in the segmented control', () => {
-    configure((key) => of(widget(key)));
+    configure();
 
     const toggles = host().querySelectorAll('[data-testid^="dashboard-period-"]');
     expect([...toggles].map((node) => node.getAttribute('data-testid'))).toEqual([
@@ -116,52 +146,44 @@ describe('DashboardComponent', () => {
   });
 
   it('refreshes every widget in the background so the global loading bar stays quiet', () => {
-    configure((key) => of(widget(key)));
+    configure();
 
     fixture.componentInstance['refreshAll']();
 
-    expect(api.widget).toHaveBeenCalledTimes(8);
-    expect(api.widget).toHaveBeenLastCalledWith('support', 'today', { background: true });
+    expect(api.widget).toHaveBeenCalledTimes(DASHBOARD_WIDGET_KEYS.length * 2);
+    expect(api.widget).toHaveBeenLastCalledWith('customers', 'today', { background: true });
   });
 
   // ---------------------------------------------------------------------
   // Independent per-tile states
   // ---------------------------------------------------------------------
 
-  /** Each tile owns its skeleton; a pending widget never blanks its siblings. */
   it('shows an independent skeleton per widget while each is in flight', () => {
     const pending = new Subject<DashboardWidget | undefined>();
-    configure((key) => (key === 'support' ? pending : of(widget(key))));
+    configure((key) => (key === 'top_tenants' ? pending : of(widget(key))));
 
-    expect(host().querySelector('[data-testid="dashboard-widget-skeleton-support"]')).not.toBeNull();
-    expect(
-      host().querySelector('[data-testid="dashboard-widget-skeleton-overview"]'),
-    ).toBeNull();
-    expect(host().querySelector('[data-testid="dashboard-metric-overview"]')).toBeNull();
-    expect(host().querySelector('[data-testid="dashboard-metric-payment_health"]')).not.toBeNull();
+    expect(testId('dashboard-widget-skeleton-top_tenants')).not.toBeNull();
+    expect(testId('dashboard-widget-skeleton-recent_orders')).toBeNull();
+    expect(testId('dashboard-top-tenants')).toBeNull();
+    expect(testId('dashboard-metric-payment_health')).not.toBeNull();
 
     pending.complete();
   });
 
-  /**
-   * 404 = the key left `DashboardService::KEYS`. Hide that tile; never crash
-   * the dashboard and never sign the operator out (hard rule 3).
-   */
-  it('hides a widget that 404s while the other three still render', () => {
+  /** 404 = the key left `DashboardService::KEYS`. Hide that tile; never crash. */
+  it('hides a widget that 404s while the others still render', () => {
     configure((key) =>
-      key === 'vendor_approvals'
+      key === 'top_vendors'
         ? throwError(() => ({ statusCode: 404, message: 'errors.notFound' }) as ApiError)
         : of(widget(key)),
     );
 
-    expect(host().querySelector('[data-testid="dashboard-widget-vendor_approvals"]')).toBeNull();
-    expect(host().querySelector('[data-testid="dashboard-widget-overview"]')).not.toBeNull();
-    expect(host().querySelector('[data-testid="dashboard-widget-payment_health"]')).not.toBeNull();
-    expect(host().querySelector('[data-testid="dashboard-widget-support"]')).not.toBeNull();
+    expect(testId('dashboard-widget-top_vendors')).toBeNull();
+    expect(testId('dashboard-widget-top_tenants')).not.toBeNull();
+    expect(testId('dashboard-widget-payment_health')).not.toBeNull();
     expect(host().querySelectorAll('app-error-state').length).toBe(0);
   });
 
-  /** A non-404 failure gets that tile's own inline error and its own retry. */
   it('shows a per-widget error with retry for a non-404 failure', () => {
     let fail = true;
     configure((key) => {
@@ -171,9 +193,7 @@ describe('DashboardComponent', () => {
       return of(widget(key));
     });
 
-    const errorTile = host().querySelector('[data-testid="dashboard-widget-error-payment_health"]');
-    expect(errorTile).not.toBeNull();
-    expect(host().querySelector('[data-testid="dashboard-widget-payment_health"]')).not.toBeNull();
+    expect(testId('dashboard-widget-error-payment_health')).not.toBeNull();
     expect(host().querySelectorAll('app-error-state').length).toBe(1);
 
     fail = false;
@@ -181,60 +201,51 @@ describe('DashboardComponent', () => {
     fixture.detectChanges();
 
     expect(api.widget).toHaveBeenLastCalledWith('payment_health', 'today', { background: true });
-    expect(host().querySelector('[data-testid="dashboard-widget-error-payment_health"]')).toBeNull();
-    expect(host().querySelector('[data-testid="dashboard-metric-payment_health"]')).not.toBeNull();
+    expect(testId('dashboard-widget-error-payment_health')).toBeNull();
+    expect(testId('dashboard-metric-payment_health')).not.toBeNull();
   });
 
-  /** `available: false` is an in-band unavailable tile, not an error. */
   it('renders the unavailable state for available:false', () => {
     configure((key) =>
-      key === 'support' ? of({ ...widget(key), available: false }) : of(widget(key)),
+      key === 'orders_trend' ? of({ ...widget(key), available: false }) : of(widget(key)),
     );
 
-    expect(
-      host().querySelector('[data-testid="dashboard-widget-unavailable-support"]'),
-    ).not.toBeNull();
-    expect(host().querySelector('[data-testid="dashboard-metric-support"]')).toBeNull();
+    expect(testId('dashboard-widget-unavailable-orders_trend')).not.toBeNull();
+    expect(testId('dashboard-chart-trend')).toBeNull();
     expect(host().querySelectorAll('app-error-state').length).toBe(0);
   });
 
-  it('hides the whole widget section only when every key 404s', () => {
+  it('hides the whole widget section only when every key 404s, keeping the shortcuts', () => {
     configure(() => throwError(() => ({ statusCode: 404, message: 'x' }) as ApiError));
 
-    expect(host().querySelector('[data-testid="dashboard-period"]')).toBeNull();
-    // The quick links below survive: they are unrelated to the widget API.
-    expect(host().querySelector('.dashboard-quick-links')).not.toBeNull();
+    expect(testId('dashboard-period')).not.toBeNull();
+    expect(host().querySelector('.dashboard-kpis')).toBeNull();
+    expect(host().querySelector('.dashboard-jump')).not.toBeNull();
   });
 
   // ---------------------------------------------------------------------
   // Values
   // ---------------------------------------------------------------------
 
-  /**
-   * `revenue` is a bcmath 2dp string (hard rule 6). It reaches the DOM
-   * byte-for-byte: no separators, no rounding, no locale reshaping.
-   */
-  it('renders revenue as the raw string, never through a number formatter', () => {
+  it('renders revenue and totals as raw strings, never through a number formatter', () => {
     configure((key) =>
-      of(widget(key, { revenue: '1234.50', orders: 42, tenants: 7, vendors: 19 })),
+      of(
+        widget(key, {
+          overview: { revenue: '1234.50', orders: 42 },
+          recent_orders: { items: [recentOrder({ grand_total: '99999.99' })] },
+        }),
+      ),
     );
 
     const text = host().textContent ?? '';
     expect(text).toContain('1234.50');
     expect(text).not.toContain('1,234.50');
-    expect(text).not.toContain('1234.5 ');
+    expect(text).toContain('99999.99');
     expect(fixture.componentInstance['revenue']('overview')).toBe('1234.50');
   });
 
-  it('renders the integer counters as their own digits', () => {
-    configure((key) => of(widget(key, { orders: 42, failed_payments: 3 })));
-
-    expect(fixture.componentInstance['counter']('overview', 'orders')).toBe('42');
-    expect(fixture.componentInstance['counter']('overview', 'failed_payments')).toBe('3');
-  });
-
   it('falls back to the empty placeholder for a missing metric rather than coercing it', () => {
-    configure((key) => of(widget(key, {})));
+    configure((key) => of(widget(key, { overview: {} })));
 
     expect(fixture.componentInstance['revenue']('overview')).toBe(
       'page.dashboard.widgets.emptyValue',
@@ -244,143 +255,247 @@ describe('DashboardComponent', () => {
     );
   });
 
+  it('greets the signed-in operator by first name', () => {
+    configure();
+    expect(host().querySelector('#dashboard-title')?.textContent).toContain(
+      'page.dashboard.header.greeting',
+    );
+    expect(fixture.componentInstance['greetingName']()).toBe('Mona');
+  });
+
   // ---------------------------------------------------------------------
-  // Drill-downs — gated on the DESTINATION key, not on dashboard.show
+  // Charts and lists derived from the composite widgets
   // ---------------------------------------------------------------------
 
-  it('offers all three drill-downs to a role holding every destination key', () => {
+  it('derives the trend series from the zero-filled buckets, coercing revenue only to plot it', () => {
     configure((key) =>
       of(
         widget(key, {
-          failed_payments: 4,
-          pending_vendor_approvals: 2,
-          open_support_tickets: 9,
+          orders_trend: {
+            granularity: 'day',
+            points: [
+              { bucket: '2026-09-09', orders: 3, revenue: '120.00' },
+              { bucket: '2026-09-10', orders: 5, revenue: '0.00' },
+            ],
+          },
         }),
       ),
     );
 
-    expect(host().querySelector('[data-testid="dashboard-link-payments"]')).not.toBeNull();
-    expect(host().querySelector('[data-testid="dashboard-link-tenant-vendors"]')).not.toBeNull();
-    expect(host().querySelector('[data-testid="dashboard-link-support-tickets"]')).not.toBeNull();
+    const series = fixture.componentInstance['trendSeries']();
+    expect(series[0]?.data).toEqual([3, 5]);
+    expect(series[1]?.data).toEqual([120, 0]);
+    expect(fixture.componentInstance['trendXAxis']().categories).toHaveLength(2);
+    expect(testId('dashboard-chart-trend')).not.toBeNull();
   });
 
-  it('links failed payments to /payments?status=failed', () => {
-    configure((key) => of(widget(key, { failed_payments: 4 })));
-
-    const link = host().querySelector<HTMLAnchorElement>(
-      '[data-testid="dashboard-link-payments"]',
+  it('maps order status buckets to the generated enum labels and a legend', () => {
+    configure((key) =>
+      of(
+        widget(key, {
+          orders_by_status: {
+            items: [
+              { status: 'delivered', count: 7 },
+              { status: 'cancelled', count: 2 },
+            ],
+          },
+        }),
+      ),
     );
-    expect(link?.getAttribute('href')).toBe('/payments?status=failed');
+
+    expect(fixture.componentInstance['orderStatusSeries']()).toEqual([7, 2]);
+    expect(fixture.componentInstance['orderStatusLabelsList']()).toEqual([
+      'orders.status.delivered',
+      'orders.status.cancelled',
+    ]);
+    expect(fixture.componentInstance['orderStatusTotal']()).toBe(9);
+    expect(host().querySelectorAll('.dashboard-legend li').length).toBe(2);
   });
 
-  it('links pending vendor approvals to the tenant-vendors screen', () => {
-    configure((key) => of(widget(key, { pending_vendor_approvals: 2 })));
-
-    const link = host().querySelector<HTMLAnchorElement>(
-      '[data-testid="dashboard-link-tenant-vendors"]',
+  it('renders the recent orders through the shared table with status chips and order links', () => {
+    configure((key) =>
+      of(
+        widget(key, {
+          recent_orders: {
+            items: [recentOrder({ id: 501, order_number: 'ORD-501', status: 'delivered' })],
+          },
+        }),
+      ),
     );
-    expect(link?.getAttribute('href')).toBe('/tenant-vendors?status=1');
+
+    const table = testId('dashboard-recent-orders');
+    expect(table).not.toBeNull();
+    expect(table?.querySelectorAll('tbody tr').length).toBe(1);
+    expect(table?.querySelector('a[href="/orders/501"]')).not.toBeNull();
+    expect(table?.querySelector('app-status-chip .delivered')).not.toBeNull();
   });
 
-  it('links open support tickets to /support-tickets', () => {
-    configure((key) => of(widget(key, { open_support_tickets: 9 })));
-
-    const link = host().querySelector<HTMLAnchorElement>(
-      '[data-testid="dashboard-link-support-tickets"]',
+  it('ranks top tenants with a share bar and links each to its tenant', () => {
+    configure((key) =>
+      of(
+        widget(key, {
+          top_tenants: {
+            items: [
+              { tenant_id: 4, name: 'Acme', revenue: '200.00', orders: 3 },
+              { tenant_id: 9, name: 'Beta', revenue: '50.00', orders: 1 },
+            ],
+          },
+        }),
+      ),
     );
-    expect(link?.getAttribute('href')).toBe('/support-tickets');
+
+    const rows = fixture.componentInstance['topTenants']();
+    expect(fixture.componentInstance['share'](rows[0]!, rows)).toBe(100);
+    expect(fixture.componentInstance['share'](rows[1]!, rows)).toBe(25);
+    expect(testId('dashboard-top-tenants')?.querySelector('a[href="/tenants/4"]')).not.toBeNull();
+    expect(host().textContent).toContain('200.00');
   });
 
-  /**
-   * `dashboard.show` alone must not offer a link that would 403 at its
-   * destination — each is gated on the destination's own generated show key.
-   */
+  it('shows an empty state instead of a chart when a period has no data', () => {
+    configure((key) => of(widget(key, { orders_trend: { granularity: 'day', points: [] } })));
+
+    expect(testId('dashboard-chart-trend')).toBeNull();
+    expect(testId('dashboard-widget-orders_trend')?.querySelector('app-empty-state')).not.toBeNull();
+  });
+
+  // ---------------------------------------------------------------------
+  // Attention queue and drill-down gating
+  // ---------------------------------------------------------------------
+
+  it('lists the attention queue with counts and highlights non-zero danger/warning rows', () => {
+    configure((key) =>
+      of(
+        widget(key, {
+          overview: { failed_payments: 3, open_support_tickets: 0 },
+          customers: { pending_vendor_approvals: 2 },
+          catalog: { products_under_review: 1, pending_reviews: 4 },
+        }),
+      ),
+    );
+
+    expect(testId('dashboard-attention-failed_payments')?.classList).toContain('is-danger');
+    expect(testId('dashboard-attention-pending_vendor_approvals')?.classList).toContain('is-warning');
+    expect(testId('dashboard-attention-open_support_tickets')?.classList).not.toContain('is-warning');
+    expect(testId('dashboard-attention-pending_reviews')?.textContent).toContain('4');
+  });
+
+  it('links failed payments to /payments?status=failed and products under review to the catalog', () => {
+    configure();
+
+    expect(testId('dashboard-link-failed_payments')?.getAttribute('href')).toBe(
+      '/payments?status=failed',
+    );
+    expect(testId('dashboard-link-products_under_review')?.getAttribute('href')).toBe(
+      '/products?status=5',
+    );
+    expect(testId('dashboard-link-pending_vendor_approvals')?.getAttribute('href')).toBe(
+      '/tenant-vendors?status=1',
+    );
+  });
+
   it('hides every drill-down from a role holding only dashboard.show', () => {
-    configure(
-      (key) =>
-        of(
-          widget(key, {
-            failed_payments: 4,
-            pending_vendor_approvals: 2,
-            open_support_tickets: 9,
-          }),
-        ),
-      ['dashboard.show'],
-    );
+    configure(undefined, ['dashboard.show']);
 
-    expect(host().querySelector('[data-testid="dashboard-metric-payment_health"]')).not.toBeNull();
-    expect(host().querySelector('[data-testid="dashboard-link-payments"]')).toBeNull();
-    expect(host().querySelector('[data-testid="dashboard-link-tenant-vendors"]')).toBeNull();
-    expect(host().querySelector('[data-testid="dashboard-link-support-tickets"]')).toBeNull();
+    expect(host().querySelectorAll('[data-testid^="dashboard-link-"]').length).toBe(0);
+    // The queue still reports the counts; only the navigation is withheld.
+    expect(testId('dashboard-attention')).not.toBeNull();
   });
 
-  it('offers only the destination the role actually holds', () => {
-    configure(
-      (key) =>
-        of(
-          widget(key, {
-            failed_payments: 4,
-            pending_vendor_approvals: 2,
-            open_support_tickets: 9,
-          }),
-        ),
-      ['dashboard.show', 'payments.transactions.show'],
-    );
+  it('offers only the destinations the role actually holds', () => {
+    configure(undefined, ['dashboard.show', 'payments.transactions.show', 'orders.show']);
 
-    expect(host().querySelector('[data-testid="dashboard-link-payments"]')).not.toBeNull();
-    expect(host().querySelector('[data-testid="dashboard-link-tenant-vendors"]')).toBeNull();
-    expect(host().querySelector('[data-testid="dashboard-link-support-tickets"]')).toBeNull();
+    expect(testId('dashboard-link-payments')).not.toBeNull();
+    expect(testId('dashboard-link-failed_payments')).not.toBeNull();
+    expect(testId('dashboard-link-all-orders')).not.toBeNull();
+    expect(testId('dashboard-link-pending_vendor_approvals')).toBeNull();
+    expect(testId('dashboard-link-users')).toBeNull();
   });
 
   it('hides the widget section entirely from a role without dashboard.show', () => {
-    configure((key) => of(widget(key)), ['payments.transactions.show']);
+    configure(undefined, ['payments.transactions.show']);
 
-    expect(host().querySelector('[data-testid="dashboard-period"]')).toBeNull();
-    expect(host().querySelector('[data-testid="dashboard-widget-overview"]')).toBeNull();
+    expect(testId('dashboard-period')).toBeNull();
+    expect(host().querySelector('.dashboard-kpis')).toBeNull();
+    expect(api.widget).toHaveBeenCalled();
   });
 
   // ---------------------------------------------------------------------
-  // Pre-existing behaviour that must survive the widget layer
+  // Shortcuts strip
   // ---------------------------------------------------------------------
 
-  it('keeps the hero, the three shell signals and the quick-links block', () => {
-    configure((key) => of(widget(key)));
-
-    expect(host().querySelector('.dashboard-hero')).not.toBeNull();
-    expect(host().querySelectorAll('.single-stats-box').length).toBeGreaterThanOrEqual(3);
-    expect(host().querySelector('.dashboard-quick-links')).not.toBeNull();
-    expect(host().querySelectorAll('.dashboard-quick-link').length).toBeGreaterThan(0);
-    expect(fixture.componentInstance['signals']().length).toBe(3);
-  });
-
-  it('still filters quick links by permission and never links back to /dashboard', () => {
-    configure((key) => of(widget(key)), ['payments.transactions.show']);
-    const permitted = fixture.componentInstance['quickLinks']();
+  it('renders the permission-filtered shortcuts as a chip strip, never linking back to /dashboard', () => {
+    configure(undefined, ['payments.transactions.show']);
+    const permitted = fixture.componentInstance['jumpLinks']();
 
     expect(permitted.length).toBeGreaterThan(0);
     expect(permitted.every((link) => link.route !== '/dashboard')).toBe(true);
     expect(permitted.length).toBeLessThanOrEqual(8);
+    expect(host().querySelectorAll('.dashboard-jump__chip').length).toBe(permitted.length);
   });
 
-  it('renders the empty quick-links copy for a role with no accessible module', () => {
-    configure((key) => of(widget(key)), ['dashboard.show']);
+  it('omits the shortcut strip for a role with no accessible module', () => {
+    configure(undefined, ['dashboard.show']);
 
-    expect(fixture.componentInstance['quickLinks']().length).toBe(0);
-    expect(host().textContent).toContain('page.dashboard.quickLinks.empty');
+    expect(fixture.componentInstance['jumpLinks']().length).toBe(0);
+    expect(host().querySelector('.dashboard-jump')).toBeNull();
   });
+
+  // ---------------------------------------------------------------------
 
   function widget(
     key: DashboardWidgetKey,
-    data: DashboardWidgetMetrics = {},
+    overrides: Partial<DashboardWidgetDataByKey> = {},
     period: DashboardWidgetPeriod = 'today',
   ): DashboardWidget {
+    const data = (overrides as Record<string, unknown>)[key] ?? defaultData(key);
     return {
       key,
       period,
       available: true,
-      data,
-      generated_at: '2026-09-05T10:00:00+00:00',
+      data: data as DashboardWidgetDataByKey[typeof key],
+      generated_at: '2026-09-11T10:00:00+00:00',
       cache_ttl_seconds: 300,
+    } as DashboardWidget;
+  }
+
+  function defaultData(key: DashboardWidgetKey): unknown {
+    switch (key) {
+      case 'overview':
+        return { revenue: '10.00', orders: 1, tenants: 2, vendors: 3, failed_payments: 1, pending_vendor_approvals: 1, open_support_tickets: 1 };
+      case 'payment_health':
+        return { failed_payments: 1 };
+      case 'vendor_approvals':
+        return { pending_vendor_approvals: 1 };
+      case 'support':
+        return { open_support_tickets: 1 };
+      case 'orders_trend':
+        return { granularity: 'day', points: [] };
+      case 'orders_by_status':
+      case 'payments_by_status':
+      case 'top_tenants':
+      case 'top_vendors':
+      case 'recent_orders':
+        return { items: [] };
+      case 'catalog':
+        return { products: 5, active_products: 4, products_under_review: 1, categories: 2, brands: 1, pending_reviews: 0 };
+      case 'customers':
+        return { users: 40, new_users: 4, active_tenants: 2, active_vendors: 3, approved_vendor_links: 3, pending_vendor_approvals: 1 };
+    }
+  }
+
+  function recentOrder(overrides: Partial<DashboardWidgetDataByKey['recent_orders']['items'] extends readonly (infer R)[] | undefined ? R : never> = {}) {
+    return {
+      id: 1,
+      order_number: 'ORD-1',
+      tenant_id: 4,
+      tenant: 'Acme',
+      vendor_id: null,
+      customer: 'Jane',
+      status: 'pending',
+      payment_status: 'paid',
+      grand_total: '10.00',
+      created_at: '2026-09-11T09:00:00+00:00',
+      ...overrides,
     };
   }
 });

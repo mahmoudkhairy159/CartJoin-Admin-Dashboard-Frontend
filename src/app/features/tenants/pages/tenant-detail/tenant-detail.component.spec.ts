@@ -16,6 +16,32 @@ import { DetailTabsComponent } from '@shared/components/detail-tabs/detail-tabs.
 import { provideTranslateStub } from '../../../../../testing/translate.stub';
 import { TenantsApiService } from '../../services/tenants-api.service';
 import { TenantDetailComponent } from './tenant-detail.component';
+import { relatedDetailTabs } from '@features/relationships/related-detail-tabs';
+import { TAX_FILTER_SPEC } from '@features/taxes/models/tax-filters.model';
+import { TENANT_ADMIN_FILTER_SPEC } from '@features/tenant-admins/models/tenant-admin-filters.model';
+import { TENANT_BRANCH_FILTER_SPEC } from '@features/tenant-branches/models/tenant-branch-filters.model';
+import { TENANT_ROLE_FILTER_SPEC } from '@features/tenant-roles/models/tenant-role-filters.model';
+import { TENANT_VENDOR_FILTER_SPEC } from '@features/tenant-vendors/models/tenant-vendor-filters.model';
+
+/**
+ * Every query key an embedded list on this page could have written — the
+ * page's own embedded specs plus every registry tab's filter spec — reset to
+ * null on a tab switch, plus the selected tab id.
+ */
+function expectedResetParams(tab: string): Record<string, unknown> {
+  const keys = new Set<string>(['page', 'per_page', 'search', 'sortBy', 'sortDirection']);
+  for (const spec of [
+    TENANT_BRANCH_FILTER_SPEC,
+    TENANT_ADMIN_FILTER_SPEC,
+    TENANT_ROLE_FILTER_SPEC,
+    TAX_FILTER_SPEC,
+    TENANT_VENDOR_FILTER_SPEC,
+    ...relatedDetailTabs('tenant', 4).map((related) => related.filters),
+  ]) {
+    Object.keys(spec).forEach((key) => keys.add(key));
+  }
+  return { ...Object.fromEntries([...keys].map((key) => [key, null])), tab };
+}
 
 describe('TenantDetailComponent', () => {
   let fixture: ComponentFixture<TenantDetailComponent>;
@@ -242,71 +268,7 @@ describe('TenantDetailComponent', () => {
 
     expect(navigate).toHaveBeenCalledWith([], {
       relativeTo: TestBed.inject(ActivatedRoute),
-      queryParams: {
-        page: null,
-        per_page: null,
-        search: null,
-        sortBy: null,
-        sortDirection: null,
-        tenantId: null,
-        // USER_FILTER_SPEC — membership scope (UserFilter::userGroupId(), UG-OPEN-1 closed).
-        userGroupId: null,
-        countryId: null,
-        roleId: null,
-        isActive: null,
-        blocked: null,
-        deletedByUser: null,
-        expired: null,
-        status: null,
-        vendorId: null,
-        brandId: null,
-        categoryId: null,
-        isFeatured: null,
-        type: null,
-        parentId: null,
-        websiteUrl: null,
-        placement: null,
-        active: null,
-        firstOrderOnly: null,
-        valueRange: null,
-        dateRange: null,
-        faqCategoryId: null,
-        provider: null,
-        isVerified: null,
-        verified: null,
-        // ORDER_FILTER_SPEC — the orders tab on a tenant detail.
-        userId: null,
-        currencyId: null,
-        couponId: null,
-        orderId: null,
-        paymentStatus: null,
-        shippingStatus: null,
-        amountRange: null,
-        // PAYMENT_FILTER_SPEC — the payments tab on a tenant detail.
-        // `invoiceId` joined it with spec 079: a checkout payment is charged to
-        // the umbrella invoice, and an invoice detail pins the key as a fixed
-        // scope. It is scope-only (no picker), but it still has to be cleared
-        // when a tab changes, or a stale scope would leak across tabs.
-        paymentId: null,
-        invoiceId: null,
-        // INVOICE_FILTER_SPEC — the invoices tab on a tenant detail (INV-OPEN-1 closed).
-        invoiceableType: null,
-        issuedAtRange: null,
-        // RETURN_FILTER_SPEC — the returns tab on a tenant detail.
-        refundMethod: null,
-        // INVENTORY_BALANCE_FILTER_SPEC — the inventory balances tab on a tenant detail.
-        variantId: null,
-        locationId: null,
-        lowStock: null,
-        // REVIEW_FILTER_SPEC — the reviews tab on a tenant detail. `userId`
-        // above is shared with the orders spec; these three are the keys the
-        // reviews list adds. `ReviewFilter` implements all of them, so a stale
-        // one would silently narrow the next tab's list if it were not cleared.
-        productId: null,
-        rating: null,
-        isVerifiedPurchase: null,
-        tab: 'admins',
-      },
+      queryParams: expectedResetParams('admins'),
       queryParamsHandling: 'merge',
       replaceUrl: true,
     });

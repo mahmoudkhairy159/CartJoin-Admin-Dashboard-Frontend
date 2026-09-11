@@ -1,254 +1,144 @@
-/* Tagus dashboard/ecommerce card composition, extended only with existing Tagus tokens. */
-.dashboard-hero {
-  position: relative;
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) 260px;
-  gap: 25px;
-  overflow: hidden;
-  padding: 30px;
-  border-radius: 10px;
-  background:
-    var(--appHeroGradient);
-  box-shadow: var(--borderBoxShadow);
-}
-
-.dashboard-hero__eyebrow {
-  display: inline-flex;
-  margin-bottom: 10px;
-  color: var(--heraBlueColor);
-  font-size: 13px;
-  font-weight: 700;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-}
-
-.dashboard-hero h2 {
-  max-width: 640px;
-  margin-bottom: 10px;
-  font-size: 32px;
-}
-
-.dashboard-hero p {
-  max-width: 680px;
-}
-
-.dashboard-hero__actions {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 12px;
-  margin-top: 22px;
-}
-
-.dashboard-hero__secondary {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  min-height: 41px;
-  padding: 10px 15px;
-  border: 1px solid var(--appControlBorderColor);
-  border-radius: 5px;
-  color: var(--blackColor);
-  background: color-mix(in srgb, var(--appSurfaceColor) 84%, transparent);
-  font-weight: 600;
-}
-
-.dashboard-hero__secondary:hover {
-  color: var(--heraBlueColor);
-  border-color: var(--heraBlueColor);
-}
-
-.dashboard-hero__visual {
-  position: relative;
-  min-height: 210px;
-}
-
-.dashboard-core,
-.dashboard-orbit {
-  position: absolute;
-  inset: 50% auto auto 50%;
-  transform: translate(-50%, -50%);
-  border-radius: 50%;
-}
-
-.dashboard-core {
-  z-index: 2;
-  display: grid;
-  width: 92px;
-  height: 92px;
-  place-items: center;
-  color: var(--whiteColor);
-  background: var(--heraBlueColor);
-  box-shadow: 0 18px 35px rgba(117, 127, 239, 0.28);
-  font-size: 42px;
-}
-
-.dashboard-orbit {
-  border: 1px solid rgba(117, 127, 239, 0.2);
-  animation: dashboard-orbit 440ms var(--app-motion-ease) 1;
-}
-
-.dashboard-orbit::after {
-  position: absolute;
-  top: 12%;
-  right: 18%;
-  width: 12px;
-  height: 12px;
-  content: '';
-  border-radius: inherit;
-  background: var(--aareRiverColor);
-  box-shadow: 0 0 0 6px var(--appPositiveSoftColor);
-}
-
-.dashboard-orbit--one {
-  width: 136px;
-  height: 136px;
-}
-
-.dashboard-orbit--two {
-  width: 188px;
-  height: 188px;
-  animation-duration: 520ms;
-}
-
-.dashboard-orbit--three {
-  width: 235px;
-  height: 235px;
-  animation-duration: 600ms;
-}
-
-.single-stats-box {
-  .title h3 {
-    margin-top: 8px;
-    font-size: 24px;
-  }
-
-  .icon {
-    position: relative;
-    width: 60px;
-    height: 60px;
-    border-radius: 10px;
-    color: var(--heraBlueColor);
-    background: var(--appNeutralSoftColor);
-    text-align: center;
-    transition:
-      background-color var(--app-motion-duration) var(--app-motion-ease),
-      color var(--app-motion-duration) var(--app-motion-ease);
-    font-size: 35px;
-
-    i {
-      position: absolute;
-      inset: 50% 0 auto;
-      line-height: 1;
-      transform: translateY(-50%);
-    }
-  }
-
-  &:hover .icon {
-    color: var(--whiteColor);
-    background-color: var(--heraBlueColor);
-  }
-}
-
 /*
- * Widget grid. Composed from the Tagus `tagus-card` + `single-stats-box`
- * primitives already used above — no new palette, radius or shadow.
+ * Tagus dashboard/ecommerce composition (ecommerce-stats, audience-overview,
+ * recent-orders, sales-by-locations, activity-timeline) on the shared tokens.
+ * Nothing here is decorative motion: the only transitions are on actionable
+ * chips and links, and they are bounded by prefers-reduced-motion.
  */
-.dashboard-widgets__header {
+
+/* ---- Page header --------------------------------------------------- */
+.dashboard-header {
   display: flex;
   flex-wrap: wrap;
-  align-items: flex-start;
+  align-items: flex-end;
   justify-content: space-between;
   gap: 15px;
-  margin-bottom: 20px;
 }
 
-.dashboard-widgets__header p {
-  margin-top: 6px;
+.dashboard-header h2 {
+  font-size: 26px;
+}
+
+.dashboard-header__copy p {
+  margin-top: 4px;
   font-size: 13px;
 }
 
-.dashboard-widgets__controls {
+.dashboard-header__controls {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: 10px;
 }
 
-.dashboard-widgets__refresh {
+.dashboard-header__refresh {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 40px;
+  padding: 0 15px;
+  border: 1px solid var(--appControlBorderColor);
+  border-radius: var(--appRadiusButton);
+  color: var(--appHeadingColor);
+  background: var(--appControlSurfaceColor);
+  font-weight: 600;
+  cursor: pointer;
+  transition:
+    color var(--app-motion-duration) var(--app-motion-ease),
+    border-color var(--app-motion-duration) var(--app-motion-ease);
+}
+
+.dashboard-header__refresh:disabled {
+  cursor: default;
+  opacity: 0.6;
+}
+
+.dashboard-header__refresh:focus-visible,
+.dashboard-header__refresh:hover:not(:disabled) {
+  color: var(--heraBlueColor);
+  border-color: var(--heraBlueColor);
+}
+
+/* ---- Jump strip (replaces the quick-access card grid) --------------- */
+.dashboard-jump {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 14px;
+}
+
+.dashboard-jump__label {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  min-height: 40px;
-  padding: 8px 14px;
-  border: 1px solid var(--appBorderColor);
-  border-radius: 5px;
-  color: var(--blackColor);
-  background: var(--appMutedSurfaceColor);
-  cursor: pointer;
-  font-weight: 600;
-  transition:
-    background-color var(--app-motion-duration) var(--app-motion-ease),
-    border-color var(--app-motion-duration) var(--app-motion-ease),
-    color var(--app-motion-duration) var(--app-motion-ease);
-}
-
-.dashboard-widgets__refresh:disabled {
-  opacity: 0.6;
-  cursor: not-allowed;
-}
-
-.dashboard-widgets__refresh:focus-visible {
-  border-color: var(--heraBlueColor);
-  color: var(--heraBlueColor);
-}
-
-@media (hover: hover) and (pointer: fine) {
-  .dashboard-widgets__refresh:not(:disabled):hover {
-    border-color: var(--heraBlueColor);
-    color: var(--heraBlueColor);
-    background: var(--appElevatedSurfaceColor);
-  }
-}
-
-.dashboard-widgets__grid {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  align-items: start;
-  gap: 15px;
-}
-
-/* The overview widget carries seven figures; it spans the whole row. */
-.dashboard-widget--wide {
-  grid-column: 1 / -1;
-}
-
-.dashboard-widget__metrics {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 15px;
-}
-
-/* The tiles already carry the Tagus 25px card rhythm; inside a grid it doubles. */
-.dashboard-widget ::ng-deep .app-stat-card {
-  margin-bottom: 0;
-}
-
-.dashboard-widget__generated,
-.dashboard-widget__unavailable {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  margin-top: 15px;
+  color: var(--appTextColor);
   font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
 }
 
-.dashboard-widget__unavailable {
-  margin-top: 0;
+.dashboard-jump__list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.dashboard-jump__chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 36px;
+  padding: 0 14px 0 10px;
+  border: 1px solid var(--appBorderColor);
+  border-radius: var(--appRadiusPill);
+  color: var(--appHeadingColor);
+  background: var(--appSurfaceColor);
+  font-size: 13.5px;
+  font-weight: 600;
+  text-decoration: none;
+  transition:
+    color var(--app-motion-duration) var(--app-motion-ease),
+    border-color var(--app-motion-duration) var(--app-motion-ease),
+    background-color var(--app-motion-duration) var(--app-motion-ease);
+}
+
+.dashboard-jump__chip i {
+  display: grid;
+  width: 22px;
+  height: 22px;
+  place-items: center;
+  border-radius: 50%;
+  color: var(--heraBlueColor);
+  background: var(--appNeutralSoftColor);
   font-size: 13px;
 }
 
-.dashboard-widget__link {
+.dashboard-jump__chip:focus-visible,
+.dashboard-jump__chip:hover {
+  color: var(--heraBlueColor);
+  border-color: var(--heraBlueColor);
+  background: var(--appNeutralSoftColor);
+}
+
+/* ---- KPI row -------------------------------------------------------- */
+.dashboard-kpis ::ng-deep .dashboard-tile .mat-mdc-card-header {
+  display: none;
+}
+
+.dashboard-kpis ::ng-deep .dashboard-tile .mat-mdc-card-content {
+  padding: 0;
+}
+
+.dashboard-kpi ::ng-deep .single-stats-box {
+  margin-bottom: 0 !important;
+  box-shadow: none;
+}
+
+.dashboard-kpi__link,
+.dashboard-tile__action {
   display: inline-flex;
   align-items: center;
   gap: 6px;
@@ -258,202 +148,316 @@
   overflow-wrap: anywhere;
 }
 
-.dashboard-widget__link:focus-visible {
+.dashboard-tile__action {
+  margin-top: 0;
+}
+
+.dashboard-kpi__link:hover,
+.dashboard-kpi__link:focus-visible,
+.dashboard-tile__action:hover,
+.dashboard-tile__action:focus-visible {
   text-decoration: underline;
 }
 
-@media (hover: hover) and (pointer: fine) {
-  .dashboard-widget__link:hover {
-    text-decoration: underline;
-  }
+/* ---- Charts --------------------------------------------------------- */
+.dashboard-chart {
+  margin-inline: -8px;
 }
 
-.dashboard-quick-links__grid {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 15px;
+.dashboard-donut {
+  position: relative;
 }
 
-.dashboard-quick-link {
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr) auto;
+.dashboard-donut__center {
+  position: absolute;
+  inset: 50% auto auto 50%;
+  display: flex;
+  flex-direction: column;
   align-items: center;
-  gap: 12px;
-  padding: 15px;
-  border: 1px solid var(--appBorderColor);
-  border-radius: 10px;
-  color: var(--blackColor);
-  background-color: var(--appMutedSurfaceColor);
-  transition:
-    background-color var(--app-motion-duration) var(--app-motion-ease),
-    color var(--app-motion-duration) var(--app-motion-ease),
-    border-color var(--app-motion-duration) var(--app-motion-ease),
-    box-shadow var(--app-motion-duration) var(--app-motion-ease),
-    transform var(--app-motion-duration) var(--app-motion-ease);
+  transform: translate(-50%, -50%);
+  pointer-events: none;
 }
 
-.dashboard-quick-link:focus-visible {
-  border-color: rgba(117, 127, 239, 0.45);
-  background-color: var(--appElevatedSurfaceColor);
-  box-shadow: var(--appHoverShadow);
-  transform: translateY(-2px);
+.dashboard-donut__center strong {
+  color: var(--appHeadingColor);
+  font-size: 26px;
+  font-weight: 700;
+  line-height: 1.1;
 }
 
-.dashboard-quick-link__icon {
-  display: grid;
-  width: 42px;
-  height: 42px;
-  place-items: center;
-  border-radius: 10px;
-  color: var(--heraBlueColor);
-  background: var(--appPrimarySoftColor);
-  font-size: 22px;
-}
-
-.dashboard-quick-link strong,
-.dashboard-quick-link small {
-  display: block;
-  overflow-wrap: anywhere;
-  line-height: 1.5;
-}
-
-.dashboard-quick-link small {
-  margin-top: 3px;
-  color: var(--paragraphColor);
+.dashboard-donut__center span {
   font-size: 12px;
 }
 
-.dashboard-quick-link__arrow {
-  color: var(--appMutedTextColor);
+.dashboard-legend {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px 16px;
+  margin: 15px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.dashboard-legend li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  font-size: 13px;
+}
+
+.dashboard-legend__swatch {
+  flex: 0 0 10px;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+}
+
+.dashboard-legend__label {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  color: var(--appTextColor);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.dashboard-legend__value {
+  color: var(--appHeadingColor);
+  font-weight: 600;
+}
+
+/* ---- Attention queue (Tagus activity-timeline list) ----------------- */
+.dashboard-attention {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.dashboard-attention__item {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 0;
+  border-top: 1px solid var(--appHairlineColor);
+}
+
+.dashboard-attention__item:first-child {
+  padding-top: 0;
+  border-top: 0;
+}
+
+.dashboard-attention__icon {
+  display: grid;
+  width: 38px;
+  height: 38px;
+  place-items: center;
+  border-radius: var(--appRadiusControl);
+  color: var(--heraBlueColor);
+  background: var(--appNeutralSoftColor);
   font-size: 18px;
 }
 
-@keyframes dashboard-orbit {
-  from {
-    transform: translate(-50%, -50%) rotate(-12deg);
-  }
-  to {
-    transform: translate(-50%, -50%);
-  }
+.dashboard-attention__item.is-danger .dashboard-attention__icon {
+  color: var(--appNegativeColor);
+  background: var(--appNegativeSoftColor);
 }
 
-:host-context(body.dark-theme) .dashboard-hero {
-  box-shadow: var(--borderWhiteBoxShadow);
+.dashboard-attention__item.is-warning .dashboard-attention__icon {
+  color: var(--appWarningColor);
+  background: var(--appWarningSoftColor);
 }
 
-:host-context(body.dark-theme) .dashboard-hero__secondary,
-:host-context(body.dark-theme) .dashboard-widgets__refresh,
-:host-context(body.dark-theme) .dashboard-quick-link {
+.dashboard-attention__label {
+  min-width: 0;
+  color: var(--appHeadingColor);
+  font-size: 14px;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.dashboard-attention__count {
+  min-width: 2ch;
+  color: var(--appHeadingColor);
+  font-size: 18px;
+  font-weight: 700;
+  text-align: end;
+}
+
+.dashboard-attention__item.is-danger .dashboard-attention__count {
+  color: var(--appNegativeColor);
+}
+
+.dashboard-attention__item.is-warning .dashboard-attention__count {
+  color: var(--appWarningColor);
+}
+
+.dashboard-attention__link {
+  display: grid;
+  width: 32px;
+  height: 32px;
+  place-items: center;
+  border-radius: 50%;
+  color: var(--appTextColor);
+  background: var(--appMutedFillColor);
+  font-size: 18px;
+  transition:
+    color var(--app-motion-duration) var(--app-motion-ease),
+    background-color var(--app-motion-duration) var(--app-motion-ease);
+}
+
+.dashboard-attention__link:hover,
+.dashboard-attention__link:focus-visible {
   color: var(--whiteColor);
-  background-color: var(--appMutedSurfaceColor);
-  border-color: var(--appBorderColor);
+  background: var(--heraBlueColor);
 }
 
-@media (min-width: 1600px) {
-  .dashboard-hero {
-    grid-template-columns: minmax(0, 1fr) 320px;
-    padding: 36px;
-  }
-
-  .dashboard-quick-links__grid {
-    grid-template-columns: repeat(5, minmax(0, 1fr));
-  }
-
-  .dashboard-widget__metrics {
-    grid-template-columns: repeat(7, minmax(0, 1fr));
-  }
+/* ---- Rankings (Tagus sales-by-locations) --------------------------- */
+.dashboard-ranking {
+  margin: 0;
+  padding: 0;
+  list-style: none;
 }
 
-@media (max-width: 1199px) {
-  .dashboard-hero {
-    grid-template-columns: 1fr;
-  }
-
-  .dashboard-hero__visual {
-    min-height: 160px;
-  }
-
-  .dashboard-quick-links__grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-
-  .dashboard-widgets__grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-
-  .dashboard-widget__metrics {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
+.dashboard-ranking li {
+  margin-bottom: 18px;
 }
 
-@media (max-width: 767px) {
-  .dashboard-hero {
-    padding: 20px;
-  }
-
-  .dashboard-hero h2 {
-    font-size: 24px;
-  }
-
-  .dashboard-hero__actions,
-  .dashboard-hero__actions a {
-    width: 100%;
-  }
-
-  .dashboard-hero__actions a {
-    justify-content: center;
-  }
-
-  .dashboard-quick-links__grid {
-    grid-template-columns: 1fr;
-  }
-
-  .dashboard-widgets__grid,
-  .dashboard-widget__metrics {
-    grid-template-columns: 1fr;
-  }
-
-  .dashboard-widgets__controls,
-  .dashboard-widgets__period,
-  .dashboard-widgets__refresh {
-    width: 100%;
-  }
-
-  .dashboard-widgets__refresh {
-    justify-content: center;
-  }
+.dashboard-ranking li:last-child {
+  margin-bottom: 0;
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .dashboard-orbit {
-    animation: none;
-  }
-
+.dashboard-ranking__row {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  margin-bottom: 7px;
 }
 
-// Lift only actionable links on devices with hover; keyboard gets equal feedback.
-@media (hover: hover) and (pointer: fine) {
-  .dashboard-quick-link:hover {
-    border-color: var(--heraBlueColor);
-    background-color: var(--appElevatedSurfaceColor);
-    box-shadow: var(--appHoverShadow);
-    transform: translateY(-2px);
-  }
+.dashboard-ranking__name {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  color: var(--appHeadingColor);
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
-:host-context(body.rtl-enabled) .dashboard-hero__eyebrow {
-  letter-spacing: normal;
+a.dashboard-ranking__name:hover,
+a.dashboard-ranking__name:focus-visible {
+  color: var(--heraBlueColor);
+  text-decoration: underline;
 }
 
-:host-context(body.rtl-enabled) .dashboard-quick-link__arrow,
-:host-context(body.rtl-enabled) .dashboard-widget__link-arrow,
-:host-context(body.rtl-enabled) .dashboard-hero__actions .ri-arrow-right-s-line {
+.dashboard-ranking__meta {
+  flex: 0 0 auto;
+  font-size: 12px;
+}
+
+.dashboard-ranking__value {
+  flex: 0 0 auto;
+  color: var(--appHeadingColor);
+  font-weight: 700;
+}
+
+.dashboard-ranking ::ng-deep .mdc-linear-progress {
+  height: 5px;
+  border-radius: 10px;
+}
+
+/* ---- Marketplace facts --------------------------------------------- */
+.dashboard-facts {
+  margin: 0;
+}
+
+.dashboard-facts > div {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 0;
+  border-top: 1px solid var(--appHairlineColor);
+}
+
+.dashboard-facts > div:first-child {
+  padding-top: 0;
+  border-top: 0;
+}
+
+.dashboard-facts dt {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--appTextColor);
+  font-size: 13.5px;
+  font-weight: 500;
+}
+
+.dashboard-facts dt i {
+  color: var(--heraBlueColor);
+  font-size: 16px;
+}
+
+.dashboard-facts dd {
+  margin: 0;
+  color: var(--appHeadingColor);
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.dashboard-facts dd span {
+  margin-inline-start: 4px;
+  font-size: 12px;
+  font-weight: 500;
+}
+
+/* ---- RTL, responsive, motion --------------------------------------- */
+:host-context(body.rtl-enabled) .dashboard-arrow {
   transform: scaleX(-1);
 }
 
+:host-context(body.rtl-enabled) .dashboard-jump__label {
+  letter-spacing: normal;
+}
+
+:host-context(body.rtl-enabled) .dashboard-jump__chip {
+  padding: 0 10px 0 14px;
+}
+
+@media (max-width: 767px) {
+  .dashboard-header h2 {
+    font-size: 22px;
+  }
+
+  .dashboard-header__controls,
+  .dashboard-header__period,
+  .dashboard-header__refresh {
+    width: 100%;
+  }
+
+  .dashboard-header__refresh {
+    justify-content: center;
+  }
+
+  .dashboard-legend {
+    grid-template-columns: 1fr;
+  }
+
+  .dashboard-attention__item {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+  }
+
+  .dashboard-attention__link {
+    grid-column: 3;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
-  .dashboard-quick-link:hover,
-  .dashboard-quick-link:focus-visible {
-    transform: none;
+  .dashboard-jump__chip,
+  .dashboard-header__refresh,
+  .dashboard-attention__link {
+    transition: none;
   }
 }

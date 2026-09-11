@@ -128,6 +128,7 @@ function toTenantQueryRecord(query: TenantListQuery): Record<string, QueryParamV
     search: query.search,
     type: query.type,
     isActive: query.isActive,
+    vendorId: query.vendorId,
   };
 }
 

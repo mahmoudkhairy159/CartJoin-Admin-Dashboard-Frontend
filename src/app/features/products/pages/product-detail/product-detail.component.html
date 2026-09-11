@@ -50,7 +50,7 @@
   }
 
   @if (record(); as current) {
-    <app-detail-tabs [tabs]="overviewTabs">
+    <app-detail-tabs [tabs]="overviewTabs" [relatedTabs]="relatedTabs()" testId="product-detail-tabs">
       <ng-template appDetailTabContent="overview">
         <div class="app-detail-tabs__panel">
           <div class="product-detail__content">

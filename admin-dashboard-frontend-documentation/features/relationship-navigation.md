@@ -81,3 +81,29 @@ Unimplemented detail destinations (for example redemption orders and product var
 ## Verification
 
 Automated validation and remaining live visual verification constraints are recorded in `progress.md`.
+
+## Registry expansion (2026-09-11)
+
+Backend (additive): `ShipmentController::indexFilters()` now whitelists every `ShipmentFilter`
+key (SHIP-OPEN-4 closed); `OrderFilter::productId()` and `InventoryBalanceFilter::productId()`
+were added; the admin inventory-balance whitelist now forwards `vendorId` and `productId`
+(INV2-OPEN-3 closed). Frontend filter specs gained the matching keys (`inventory: vendorId,
+productId`; `shipments: orderId, vendorId`; `payments: userId`; `tenants: vendorId`;
+`orders: productId`), the tenant list honours `RELATED_LIST_SCOPE`, and the registry gained
+list entries for settlements, payouts, commissions, commission adjustments, support tickets,
+webhooks, webhook deliveries, price lists, user groups, CMS pages / content blocks / navigation
+menus, SEO meta / redirects, search query log, tenants and notifications.
+
+| Parent | Related tabs (all server-filtered, scope key ∈ the list's filter spec) |
+|---|---|
+| Tenant | users, user groups, products, categories, brands, price lists, banners, coupons, flash sales, vendor addresses, payout accounts, FAQ categories, FAQs, orders, invoices, payments, refunds, returns, inventory balances, shipments, reviews, settlements, payouts, commissions, commission adjustments, support tickets, webhooks, webhook deliveries, CMS pages, content blocks, navigation menus, SEO meta, SEO redirects, search query log (+ the page's own branches / admins / roles / taxes / vendor links) |
+| Vendor | tenant links, tenants, products, inventory balances, orders, shipments, commissions, commission adjustments, settlements, payouts (+ the page's own admins / roles / documents / payout accounts / addresses) |
+| Tenant vendor | every vendor tab except tenant links / tenants, narrowed with `tenantId` wherever the list's spec carries it |
+| Product | orders, inventory balances, reviews |
+| Order | payments, refunds, returns, shipments, commissions, commission adjustments |
+| User | orders, payments, returns, reviews, notifications |
+| Currency | countries, orders, payments, price lists, commissions, commission adjustments, settlements, payouts |
+| Category | children, products · **Brand** products · **Coupon** redemptions, orders · **Country** vendor addresses |
+
+Banners and flash sales have no server-filterable children (flash-sale products arrive complete
+in the show payload and are rendered from it), so those detail pages keep Overview only.

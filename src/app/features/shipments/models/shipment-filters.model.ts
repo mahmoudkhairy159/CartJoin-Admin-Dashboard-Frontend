@@ -23,11 +23,16 @@ import {
 export interface ShipmentFilters {
   tenantId: number;
   status: ShipmentStatus;
+  /** Whitelisted by `ShipmentController::indexFilters()` since 2026-09-11 (SHIP-OPEN-4 closed). */
+  orderId: number;
+  vendorId: number;
 }
 
 export const SHIPMENT_FILTER_SPEC: FilterSpec<ShipmentFilters> = {
   tenantId: positiveIntegerQueryValue,
   status: intEnumQueryValue(ShipmentStatusValues),
+  orderId: positiveIntegerQueryValue,
+  vendorId: positiveIntegerQueryValue,
 };
 
 export type ShipmentListQuery = ListQuery<ShipmentFilters>;

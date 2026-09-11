@@ -61,13 +61,21 @@ describe('DashboardWidgetsApiService', () => {
     request.flush(envelope(widget('overview', 'today')));
   });
 
-  /** The four hardcoded keys — there is no key-registry endpoint to discover. */
-  it('requests each of the four admin keys at its own path', () => {
+  /** The twelve hardcoded keys — there is no key-registry endpoint to discover. */
+  it('requests each admin key at its own path', () => {
     expect(DASHBOARD_WIDGET_KEYS).toEqual([
       'overview',
       'payment_health',
       'vendor_approvals',
       'support',
+      'orders_trend',
+      'orders_by_status',
+      'payments_by_status',
+      'top_tenants',
+      'top_vendors',
+      'recent_orders',
+      'catalog',
+      'customers',
     ]);
 
     for (const key of DASHBOARD_WIDGET_KEYS) {
@@ -169,7 +177,7 @@ describe('DashboardWidgetsApiService', () => {
         }),
       );
 
-    expect(result?.data.revenue).toBe('1234.50');
+    expect((result?.data as { revenue?: string }).revenue).toBe('1234.50');
     expect(result?.cache_ttl_seconds).toBe(300);
   });
 

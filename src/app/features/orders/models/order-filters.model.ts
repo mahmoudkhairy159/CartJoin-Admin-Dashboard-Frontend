@@ -42,6 +42,8 @@ export interface OrderFilters {
   vendorId: number;
   currencyId: number;
   couponId: number;
+  /** `OrderFilter::productId()` — orders carrying a line of this product (added 2026-09-11). */
+  productId: number;
   status: OrderStatus;
   paymentStatus: OrderPaymentStatus;
   shippingStatus: ShippingStatus;
@@ -59,6 +61,7 @@ export const ORDER_FILTER_SPEC: FilterSpec<OrderFilters> = {
   vendorId: positiveIntegerQueryValue,
   currencyId: positiveIntegerQueryValue,
   couponId: positiveIntegerQueryValue,
+  productId: positiveIntegerQueryValue,
   status: orderStatusQueryValue,
   paymentStatus: orderPaymentStatusQueryValue,
   shippingStatus: orderShippingStatusQueryValue,

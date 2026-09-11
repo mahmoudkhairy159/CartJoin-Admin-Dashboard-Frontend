@@ -58,6 +58,7 @@ import {
 } from './tenant-list-view';
 import { TenantsApiService } from '../../services/tenants-api.service';
 import { exportButtonApi, importDialogApi } from '@shared/utils/crud-adapters';
+import { RELATED_LIST_SCOPE } from '@shared/utils/related-list';
 
 /** The tenants index has no sort parameter (A-001). */
 const SORTABLE_COLUMNS: readonly string[] = [];
@@ -99,7 +100,10 @@ export class TenantListComponent {
   private readonly locale = inject(LOCALE_ID);
   private readonly actions = createTenantActions(this.tenantsApi, this.i18n);
 
+  /** Parent scope when embedded as a related tab (vendor detail → Tenants). */
+  readonly relatedScope = inject(RELATED_LIST_SCOPE, { optional: true });
   private readonly list = new ListPageController<TenantListItem, TenantFilters>({
+    fixedFilters: this.relatedScope ?? undefined,
     fetch: (query) => this.tenantsApi.list(query),
     filters: TENANT_FILTER_SPEC,
   });

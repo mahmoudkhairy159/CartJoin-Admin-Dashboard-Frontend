@@ -23,6 +23,8 @@ export function shipmentListParams(query: ShipmentListQuery): Record<string, Que
     search: query.search,
     tenantId: query.tenantId,
     status: query.status,
+    orderId: query.orderId,
+    vendorId: query.vendorId,
     ...shipmentSortParams(query.sort),
   };
 }

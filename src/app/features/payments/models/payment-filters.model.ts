@@ -33,6 +33,8 @@ export interface PaymentFilters {
   tenantId: number;
   orderId: number;
   invoiceId: number;
+  /** `PaymentFilter::userId()` — the paying customer (user detail → Payments tab). */
+  userId: number;
   currencyId: number;
   status: PaymentPaymentStatus;
   provider: PaymentGatewayProvider;
@@ -44,6 +46,7 @@ export const PAYMENT_FILTER_SPEC: FilterSpec<PaymentFilters> = {
   tenantId: positiveIntegerQueryValue,
   orderId: positiveIntegerQueryValue,
   invoiceId: positiveIntegerQueryValue,
+  userId: positiveIntegerQueryValue,
   currencyId: positiveIntegerQueryValue,
   status: enumQueryValue(PaymentPaymentStatusValues),
   provider: enumQueryValue(PaymentGatewayProviderValues),

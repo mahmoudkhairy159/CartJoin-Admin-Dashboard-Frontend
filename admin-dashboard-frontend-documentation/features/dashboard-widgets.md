@@ -216,3 +216,60 @@ catalogues were not edited; the fragment is deep-merged centrally.
    `permission` would lock an operator without `dashboard.show` out of the landing page entirely.
 6. **Open question:** `DashboardWidgetSnapshot` exists as a model in the module but no admin route
    reads it. If snapshot history is later exposed, this screen is the natural consumer.
+
+## Landing dashboard redesign (2026-09-11)
+
+### Backend adjustments (additive, `Modules/Dashboard/`)
+
+`DashboardService::KEYS['admin-api']` grew from four to **twelve** keys. The new eight are
+**composite** widgets: `DashboardService::ADMIN_COMPOSITE` maps each to its own
+`DashboardRepository::platform*()` query instead of a slice of `platformMetrics()`. Same route,
+same envelope, same `period` validation, same 300 s cache, same 404 for an unknown key.
+
+| Key | `data` | Period-aware |
+|---|---|---|
+| `orders_trend` | `{ granularity: 'hour'|'day', points: [{ bucket, orders, revenue }] }` — zero-filled buckets; hourly for `today`, daily for `7d`/`30d`; `revenue` is paid-payment money per bucket (bcmath string) | yes |
+| `orders_by_status` | `{ items: [{ status, count }] }` — `OrderStatus` value strings | yes |
+| `payments_by_status` | `{ items: [{ status, count, amount }] }` — `PaymentStatus` value strings, `amount` bcmath | yes |
+| `top_tenants` | `{ items: [{ tenant_id, name, revenue, orders }] }` — top 5 by paid revenue; `name` resolved through the translatable model | yes |
+| `top_vendors` | `{ items: [{ vendor_id, name, revenue, orders }] }` — top 5 vendor-owned orders by paid `grand_total` | yes |
+| `recent_orders` | `{ items: [{ id, order_number, tenant_id, tenant, vendor_id, customer, status, payment_status, grand_total, created_at }] }` — newest 8 | no |
+| `catalog` | `{ products, active_products, products_under_review, categories, brands, pending_reviews }` | no |
+| `customers` | `{ users, new_users, active_tenants, active_vendors, approved_vendor_links, pending_vendor_approvals }` | `new_users` only |
+
+Date bucketing is driver-portable (`DATE_FORMAT` on MySQL, `strftime` on the SQLite test
+database). `php -l` passes; the module's PHPUnit suite could not be run here (no `vendor/`).
+
+### Frontend
+
+Tagus `dashboard/ecommerce` composition, ported with existing primitives:
+
+- **Page header** — greeting by first name, "figures generated … cached" line, the period
+  segmented control and background refresh (unchanged semantics).
+- **Jump strip** replaces the quick-access card grid: the same permission-filtered nav links as
+  compact icon chips (`.dashboard-jump__chip`), capped at eight.
+- **KPI row** — paid revenue, orders placed, new customers (with total), failed payments; each is
+  an `app-stat-card` inside an `app-dashboard-tile`, with destination-gated links.
+- **Orders and revenue** (`orders_trend`) — ApexCharts column + area with two axes; **Orders by
+  status** donut with a centre total and a legend; **Payments by status** horizontal bar. Chart
+  colours are read from the theme tokens at render time with Tagus's literals as fallback; every
+  chart has `animations: false` and an empty state when a period has no buckets.
+- **Recent orders** — `app-data-table [rows]` with order/tenant links, status chips, verbatim
+  money strings; **Needs attention** queue (failed payments, pending approvals, open tickets,
+  products under review, reviews awaiting moderation) with tone-highlighted non-zero rows and
+  destination-gated arrows; **Top tenants / Top vendors** ranking lists with share bars (Tagus
+  sales-by-locations); **Marketplace** facts list.
+- `app-dashboard-tile` (`components/dashboard-tile/`) owns the per-widget loading / error /
+  unavailable / hidden treatment so the page composes cards instead of repeating the switch.
+- Money never passes through a number for display. The single coercion is `trendSeries()`,
+  where revenue is converted only to place a point on the chart.
+
+Removed: the hero banner with the orbit animation, the three static "shell signal" tiles and the
+quick-access card grid; their i18n keys were dropped from `page.dashboard`.
+
+Specs: `dashboard.component.spec.ts` rewritten (fetching, per-tile states, raw money strings,
+chart/series derivation with `apx-chart` stubbed, recent-orders table, attention queue, permission
+gating, shortcut strip); `dashboard-widgets-api.service.spec.ts` asserts the twelve-key registry.
+
+Not verified visually (no running app): chart rendering, the donut centre overlay alignment, the
+KPI row at tablet widths, and dark-mode contrast of the chart axes.

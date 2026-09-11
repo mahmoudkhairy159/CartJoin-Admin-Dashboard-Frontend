@@ -3,6 +3,41 @@ import { VENDOR_ADDRESS_FILTER_SPEC } from '@features/vendor-addresses/models/ve
 import { VENDOR_PAYOUT_ACCOUNT_PERMISSIONS } from '@features/vendor-payout-accounts/vendor-payout-accounts.permissions';
 import { VENDOR_PAYOUT_ACCOUNT_FILTER_SPEC } from '@features/vendor-payout-accounts/models/vendor-payout-account-filters.model';
 import { RelatedListTab } from '@shared/utils/related-list';
+import { SETTLEMENT_PERMISSIONS } from '@features/settlements/settlements.permissions';
+import { SETTLEMENT_FILTER_SPEC } from '@features/settlements/models/settlement-filters.model';
+import { PAYOUT_FILTER_SPEC } from '@features/settlements/models/payout-filters.model';
+import { COMMISSION_PERMISSIONS } from '@features/commissions/commissions.permissions';
+import {
+  COMMISSION_ADJUSTMENT_FILTER_SPEC,
+  COMMISSION_FILTER_SPEC,
+} from '@features/commissions/models/commission-filters.model';
+import { SUPPORT_TICKET_PERMISSIONS } from '@features/support-tickets/support-tickets.permissions';
+import { SUPPORT_TICKET_FILTER_SPEC } from '@features/support-tickets/models/support-ticket-filters.model';
+import { WEBHOOK_PERMISSIONS } from '@features/webhooks/webhooks.permissions';
+import { WEBHOOK_FILTER_SPEC } from '@features/webhooks/models/webhook-filters.model';
+import { WEBHOOK_DELIVERY_FILTER_SPEC } from '@features/webhooks/models/webhook-delivery-filters.model';
+import { PRICE_LIST_PERMISSIONS } from '@features/price-lists/price-lists.permissions';
+import { PRICE_LIST_FILTER_SPEC } from '@features/price-lists/models/price-list-filters.model';
+import { USER_GROUP_PERMISSIONS } from '@features/user-groups/user-groups.permissions';
+import { USER_GROUP_FILTER_SPEC } from '@features/user-groups/models/user-group-filters.model';
+import {
+  CMS_PAGE_PERMISSIONS,
+  CONTENT_BLOCK_PERMISSIONS,
+  NAVIGATION_MENU_PERMISSIONS,
+} from '@features/cms-moderation/cms-moderation.permissions';
+import {
+  CMS_PAGE_FILTER_SPEC,
+  CONTENT_BLOCK_FILTER_SPEC,
+  NAVIGATION_MENU_FILTER_SPEC,
+} from '@features/cms-moderation/models/cms-filters.model';
+import { SEO_PERMISSIONS } from '@features/seo/seo.permissions';
+import { SEO_META_FILTER_SPEC, SEO_REDIRECT_FILTER_SPEC } from '@features/seo/models/seo-filters.model';
+import { SEARCH_QUERY_LOG_PERMISSIONS } from '@features/search-query-log/search-query-log.permissions';
+import { SEARCH_QUERY_LOG_FILTER_SPEC } from '@features/search-query-log/models/search-query-log-filters.model';
+import { TENANT_PERMISSIONS } from '@features/tenants/tenants.permissions';
+import { TENANT_FILTER_SPEC } from '@features/tenants/models/tenant-filters.model';
+import { NOTIFICATION_PERMISSIONS } from '@features/notifications/notifications.permissions';
+import { NOTIFICATION_FILTER_SPEC } from '@features/notifications/models/notification-filters.model';
 import { EntityType } from '@shared/utils/entity-destinations';
 import { PRODUCT_PERMISSIONS } from '@features/products/products.permissions';
 import { PRODUCT_FILTER_SPEC } from '@features/products/models/product-filters.model';
@@ -275,6 +310,176 @@ const lists = {
         (m) => m.ReviewListComponent,
       ),
   },
+  settlements: {
+    labelKey: 'nav.settlements',
+    icon: 'ri-exchange-dollar-line',
+    permission: SETTLEMENT_PERMISSIONS.showAll,
+    filters: SETTLEMENT_FILTER_SPEC,
+    load: () =>
+      import('@features/settlements/pages/settlement-list/settlement-list.component').then(
+        (m) => m.SettlementListComponent,
+      ),
+  },
+  payouts: {
+    labelKey: 'nav.payouts',
+    icon: 'ri-bank-line',
+    permission: SETTLEMENT_PERMISSIONS.showAll,
+    filters: PAYOUT_FILTER_SPEC,
+    load: () =>
+      import('@features/settlements/pages/payout-list/payout-list.component').then(
+        (m) => m.PayoutListComponent,
+      ),
+  },
+  commissions: {
+    labelKey: 'nav.commissions',
+    icon: 'ri-percent-line',
+    permission: COMMISSION_PERMISSIONS.show,
+    filters: COMMISSION_FILTER_SPEC,
+    load: () =>
+      import('@features/commissions/pages/commission-list/commission-list.component').then(
+        (m) => m.CommissionListComponent,
+      ),
+  },
+  'commission-adjustments': {
+    labelKey: 'nav.commissionAdjustments',
+    icon: 'ri-edit-2-line',
+    permission: COMMISSION_PERMISSIONS.show,
+    filters: COMMISSION_ADJUSTMENT_FILTER_SPEC,
+    load: () =>
+      import(
+        '@features/commissions/pages/commission-adjustment-list/commission-adjustment-list.component'
+      ).then((m) => m.CommissionAdjustmentListComponent),
+  },
+  'support-tickets': {
+    labelKey: 'nav.supportTickets',
+    icon: 'ri-customer-service-2-line',
+    permission: SUPPORT_TICKET_PERMISSIONS.show,
+    filters: SUPPORT_TICKET_FILTER_SPEC,
+    load: () =>
+      import('@features/support-tickets/pages/support-ticket-list/support-ticket-list.component').then(
+        (m) => m.SupportTicketListComponent,
+      ),
+  },
+  webhooks: {
+    labelKey: 'nav.webhooks',
+    icon: 'ri-webhook-line',
+    permission: WEBHOOK_PERMISSIONS.show,
+    filters: WEBHOOK_FILTER_SPEC,
+    load: () =>
+      import('@features/webhooks/pages/webhook-list/webhook-list.component').then(
+        (m) => m.WebhookListComponent,
+      ),
+  },
+  'webhook-deliveries': {
+    labelKey: 'nav.webhookDeliveries',
+    icon: 'ri-send-plane-line',
+    permission: WEBHOOK_PERMISSIONS.show,
+    filters: WEBHOOK_DELIVERY_FILTER_SPEC,
+    load: () =>
+      import('@features/webhooks/pages/webhook-delivery-list/webhook-delivery-list.component').then(
+        (m) => m.WebhookDeliveryListComponent,
+      ),
+  },
+  'price-lists': {
+    labelKey: 'nav.priceLists',
+    icon: 'ri-price-tag-3-line',
+    permission: PRICE_LIST_PERMISSIONS.show,
+    filters: PRICE_LIST_FILTER_SPEC,
+    load: () =>
+      import('@features/price-lists/pages/price-list-list/price-list-list.component').then(
+        (m) => m.PriceListListComponent,
+      ),
+  },
+  'user-groups': {
+    labelKey: 'nav.userGroups',
+    icon: 'ri-group-2-line',
+    permission: USER_GROUP_PERMISSIONS.show,
+    filters: USER_GROUP_FILTER_SPEC,
+    load: () =>
+      import('@features/user-groups/pages/user-group-list/user-group-list.component').then(
+        (m) => m.UserGroupListComponent,
+      ),
+  },
+  'cms-pages': {
+    labelKey: 'nav.cmsPages',
+    icon: 'ri-pages-line',
+    permission: CMS_PAGE_PERMISSIONS.show,
+    filters: CMS_PAGE_FILTER_SPEC,
+    load: () =>
+      import('@features/cms-moderation/pages/cms-page-list/cms-page-list.component').then(
+        (m) => m.CmsPageListComponent,
+      ),
+  },
+  'content-blocks': {
+    labelKey: 'nav.contentBlocks',
+    icon: 'ri-layout-grid-line',
+    permission: CONTENT_BLOCK_PERMISSIONS.show,
+    filters: CONTENT_BLOCK_FILTER_SPEC,
+    load: () =>
+      import('@features/cms-moderation/pages/content-block-list/content-block-list.component').then(
+        (m) => m.ContentBlockListComponent,
+      ),
+  },
+  'navigation-menus': {
+    labelKey: 'nav.navigationMenus',
+    icon: 'ri-menu-2-line',
+    permission: NAVIGATION_MENU_PERMISSIONS.show,
+    filters: NAVIGATION_MENU_FILTER_SPEC,
+    load: () =>
+      import('@features/cms-moderation/pages/navigation-menu-list/navigation-menu-list.component').then(
+        (m) => m.NavigationMenuListComponent,
+      ),
+  },
+  'seo-meta': {
+    labelKey: 'nav.seoMeta',
+    icon: 'ri-seo-line',
+    permission: SEO_PERMISSIONS.metaShow,
+    filters: SEO_META_FILTER_SPEC,
+    load: () =>
+      import('@features/seo/pages/seo-meta-list/seo-meta-list.component').then(
+        (m) => m.SeoMetaListComponent,
+      ),
+  },
+  'seo-redirects': {
+    labelKey: 'nav.seoRedirects',
+    icon: 'ri-arrow-left-right-line',
+    permission: SEO_PERMISSIONS.redirectsShow,
+    filters: SEO_REDIRECT_FILTER_SPEC,
+    load: () =>
+      import('@features/seo/pages/seo-redirect-list/seo-redirect-list.component').then(
+        (m) => m.SeoRedirectListComponent,
+      ),
+  },
+  'search-query-log': {
+    labelKey: 'nav.searchQueryLog',
+    icon: 'ri-search-eye-line',
+    permission: SEARCH_QUERY_LOG_PERMISSIONS.show,
+    filters: SEARCH_QUERY_LOG_FILTER_SPEC,
+    load: () =>
+      import(
+        '@features/search-query-log/pages/search-query-log-list/search-query-log-list.component'
+      ).then((m) => m.SearchQueryLogListComponent),
+  },
+  tenants: {
+    labelKey: 'nav.tenants',
+    icon: 'ri-building-line',
+    permission: TENANT_PERMISSIONS.show,
+    filters: TENANT_FILTER_SPEC,
+    load: () =>
+      import('@features/tenants/pages/tenant-list/tenant-list.component').then(
+        (m) => m.TenantListComponent,
+      ),
+  },
+  notifications: {
+    labelKey: 'nav.notifications',
+    icon: 'ri-notification-3-line',
+    permission: NOTIFICATION_PERMISSIONS.show,
+    filters: NOTIFICATION_FILTER_SPEC,
+    load: () =>
+      import('@features/notifications/pages/notification-list/notification-list.component').then(
+        (m) => m.NotificationListComponent,
+      ),
+  },
   redemptions: {
     labelKey: 'coupons.columns.redemptions',
     icon: 'ri-coupon-line',
@@ -331,12 +536,16 @@ function buildRelatedDetailTabs(type: EntityType, id: number): readonly RelatedL
   switch (type) {
     case 'tenant':
       // Grouped for scan-ability: people → vendor operations → catalog →
-      // marketing → support. Mirrors the sidebar's information architecture.
+      // marketing → commerce → finance → platform. Mirrors the sidebar. The
+      // tenant's own admins, branches, roles, taxes and vendor links are
+      // embedded by the detail page itself, so they are not repeated here.
       return [
         tab('users', 'tenantId'),
+        tab('user-groups', 'tenantId'),
         tab('products', 'tenantId'),
         tab('categories', 'tenantId'),
         tab('brands', 'tenantId'),
+        tab('price-lists', 'tenantId'),
         tab('banners', 'tenantId'),
         tab('coupons', 'tenantId'),
         tab('flash-sales', 'tenantId'),
@@ -351,21 +560,22 @@ function buildRelatedDetailTabs(type: EntityType, id: number): readonly RelatedL
         tab('refunds', 'tenantId'),
         // ReturnRequestFilter::tenantId() — cross-tenant RMA oversight.
         tab('returns', 'tenantId'),
-        // InventoryBalanceFilter::tenantId() — the only viable relationship
-        // tab for this feature: no product-variant or inventory-location
-        // list feature exists on this admin surface to embed the other two
-        // scope keys onto.
         tab('inventory-balances', 'tenantId'),
-        // ShipmentFilter::tenantId() — `tenantId` is the only filter key that
-        // survives `ShipmentController`'s inherited whitelist (SHIP-OPEN-4:
-        // `orderId`/`vendorId` are implemented on the filter class but dead
-        // on admin), so a tenant-scoped tab is the only reachable
-        // shipments relationship on this surface.
         tab('shipments', 'tenantId'),
-        // ReviewFilter::tenantId() — cross-tenant review oversight scoped to
-        // one storefront. Verified against the filter class; the admin
-        // controller forwards `$request->query()` wholesale, so the key lands.
         tab('reviews', 'tenantId'),
+        tab('settlements', 'tenantId'),
+        tab('payouts', 'tenantId'),
+        tab('commissions', 'tenantId'),
+        tab('commission-adjustments', 'tenantId'),
+        tab('support-tickets', 'tenantId'),
+        tab('webhooks', 'tenantId'),
+        tab('webhook-deliveries', 'tenantId'),
+        tab('cms-pages', 'tenantId'),
+        tab('content-blocks', 'tenantId'),
+        tab('navigation-menus', 'tenantId'),
+        tab('seo-meta', 'tenantId'),
+        tab('seo-redirects', 'tenantId'),
+        tab('search-query-log', 'tenantId'),
       ];
     case 'country':
       return [tab('vendor-addresses', 'countryId')];
@@ -374,19 +584,28 @@ function buildRelatedDetailTabs(type: EntityType, id: number): readonly RelatedL
       // so a guest/orphaned order simply never appears under a customer.
       return [
         tab('orders', 'userId'),
+        // PaymentFilter::userId() — the customer's payments.
+        tab('payments', 'userId'),
         // ReturnRequestFilter::userId() — the customer's return requests.
         tab('returns', 'userId'),
-        // ReviewFilter::userId() — every review this customer has written, the
-        // view an abuse investigation actually starts from.
+        // ReviewFilter::userId() — every review this customer has written.
         tab('reviews', 'userId'),
+        // NotificationFilter::userId() — what the platform sent this customer.
+        tab('notifications', 'userId'),
       ];
     case 'order':
-      // RefundFilter::orderId() — an order's refund history (its payment's
-      // refunds). Payments are already embedded in the order show response.
       return [
+        // PaymentFilter::orderId() — the payments charged against this order.
+        tab('payments', 'orderId'),
+        // RefundFilter::orderId() — an order's refund history.
         tab('refunds', 'orderId'),
         // ReturnRequestFilter::orderId() — the order's return requests (RMAs).
         tab('returns', 'orderId'),
+        // ShipmentFilter::orderId() — whitelisted on admin since 2026-09-11.
+        tab('shipments', 'orderId'),
+        // OrderItemCommissionFilter / CommissionAdjustmentFilter ::orderId().
+        tab('commissions', 'orderId'),
+        tab('commission-adjustments', 'orderId'),
       ];
     case 'payment':
       // RefundFilter::paymentId() — a payment's refund attempts.
@@ -406,15 +625,36 @@ function buildRelatedDetailTabs(type: EntityType, id: number): readonly RelatedL
       // hang off an order or a payment, so they are reachable one hop down.
       return [tab('payments', 'invoiceId')];
     case 'vendor':
-      // `orders.vendor_id` is a real FK since 079-multi-vendor-checkout (one
-      // order per vendor), and OrderFilter::vendorId() matches it directly, so
-      // the Orders tab lands on the list pre-filtered by `?vendorId=`.
-      return [tab('products', 'vendorId'), tab('tenant-vendors', 'vendorId'), tab('orders', 'vendorId')];
+      // The vendor's admins, roles, documents, payout accounts and addresses
+      // are embedded by the detail page itself. `orders.vendor_id` is a real
+      // FK since 079-multi-vendor-checkout, so the Orders tab lands on the
+      // list pre-filtered by `?vendorId=`.
+      return [
+        tab('tenant-vendors', 'vendorId'),
+        // TenantFilter::vendorId() — the storefronts this vendor trades on.
+        tab('tenants', 'vendorId'),
+        tab('products', 'vendorId'),
+        // InventoryBalanceFilter::vendorId() — whitelisted on admin 2026-09-11.
+        tab('inventory-balances', 'vendorId'),
+        tab('orders', 'vendorId'),
+        // ShipmentFilter::vendorId() — whitelisted on admin 2026-09-11.
+        tab('shipments', 'vendorId'),
+        tab('commissions', 'vendorId'),
+        tab('commission-adjustments', 'vendorId'),
+        tab('settlements', 'vendorId'),
+        tab('payouts', 'vendorId'),
+      ];
     case 'product':
-      // ReviewFilter::productId() — the reviews on one product. `product_id`
-      // is a soft reference (no FK, Review.php:63-71), so a review can outlive
-      // its product; the tab simply returns an empty list in that case.
-      return [tab('reviews', 'productId')];
+      return [
+        // OrderFilter::productId() — orders carrying a line of this product
+        // (added 2026-09-11).
+        tab('orders', 'productId'),
+        // InventoryBalanceFilter::productId() — every variant's balances.
+        tab('inventory-balances', 'productId'),
+        // ReviewFilter::productId() — `product_id` is a soft reference (no FK),
+        // so a review can outlive its product; the tab is simply empty then.
+        tab('reviews', 'productId'),
+      ];
     case 'brand':
       return [tab('products', 'brandId')];
     case 'category':
@@ -430,6 +670,11 @@ function buildRelatedDetailTabs(type: EntityType, id: number): readonly RelatedL
         tab('countries', 'currencyId', { level: 'country' }),
         tab('orders', 'currencyId'),
         tab('payments', 'currencyId'),
+        tab('price-lists', 'currencyId'),
+        tab('commissions', 'currencyId'),
+        tab('commission-adjustments', 'currencyId'),
+        tab('settlements', 'currencyId'),
+        tab('payouts', 'currencyId'),
       ];
     case 'tenant-role':
       return [tab('tenant-admins', 'roleId')];
