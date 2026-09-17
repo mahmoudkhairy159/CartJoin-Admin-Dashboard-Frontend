@@ -1,14 +1,4 @@
-import {
-  ChangeDetectionStrategy,
-  Component,
-  DestroyRef,
-  LOCALE_ID,
-  OnInit,
-  Signal,
-  computed,
-  inject,
-  signal,
-} from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, DestroyRef, inject, Injector, LOCALE_ID, OnInit, Signal, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { MatButtonModule } from '@angular/material/button';
 import { MatDialog } from '@angular/material/dialog';
@@ -106,6 +96,7 @@ export class NotificationListComponent implements OnInit {
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
   private readonly destroyRef = inject(DestroyRef);
+  private readonly injector = inject(Injector);
   private readonly dialog = inject(MatDialog);
   private readonly toast = inject(ToastService);
   private readonly i18n = inject(I18nService);
@@ -135,7 +126,7 @@ export class NotificationListComponent implements OnInit {
         fetch: (query: NotificationListQuery) => this.api.listRecords(query),
         filters: NOTIFICATION_FILTER_SPEC,
       },
-      { route: this.route, router: this.router, destroyRef: this.destroyRef },
+      { route: this.route, router: this.router, destroyRef: this.destroyRef, injector: this.injector },
     );
 
     this.loadStatistics();

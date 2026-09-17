@@ -4,6 +4,7 @@ import {
   Component,
   DestroyRef,
   EnvironmentInjector,
+  Injector,
   OnInit,
   Signal,
   computed,
@@ -106,6 +107,7 @@ export class GeoListComponent implements OnInit {
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
   private readonly destroyRef = inject(DestroyRef);
+  private readonly injector = inject(Injector);
   private readonly i18n = inject(I18nService);
   private readonly permissions = inject(PermissionService);
   private readonly session = inject(SessionStore);
@@ -240,7 +242,7 @@ export class GeoListComponent implements OnInit {
           this.geoApi.list(this.config.level, this.mergeScope(query as GeoListQuery)),
         filters: this.config.filterSpec as FilterSpec<GeoFilters>,
       },
-      { route: this.route, router: this.router, destroyRef: this.destroyRef },
+      { route: this.route, router: this.router, destroyRef: this.destroyRef, injector: this.injector },
     );
   }
 

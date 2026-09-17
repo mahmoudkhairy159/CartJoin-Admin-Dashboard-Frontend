@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, DestroyRef, OnInit, Signal, computed, inject, input } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, DestroyRef, inject, Injector, input, OnInit, Signal } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
 import { MatDividerModule } from '@angular/material/divider';
 import { MatMenuModule } from '@angular/material/menu';
@@ -72,6 +72,7 @@ export class TenantRoleListComponent implements OnInit {
   private readonly router = inject(Router);
   private readonly route = inject(ActivatedRoute);
   private readonly destroyRef = inject(DestroyRef);
+  private readonly injector = inject(Injector);
   private readonly i18n = inject(I18nService);
   private readonly permissions = inject(PermissionService);
   private readonly session = inject(SessionStore);
@@ -153,7 +154,7 @@ export class TenantRoleListComponent implements OnInit {
             : of(emptyPaginated<TenantRoleListItem>(query));
         },
       },
-      { route: this.route, router: this.router, destroyRef: this.destroyRef },
+      { route: this.route, router: this.router, destroyRef: this.destroyRef, injector: this.injector },
     );
   }
 

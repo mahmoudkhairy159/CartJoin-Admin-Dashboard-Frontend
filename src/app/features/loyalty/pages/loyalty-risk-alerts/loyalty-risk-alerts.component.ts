@@ -1,14 +1,4 @@
-import {
-  ChangeDetectionStrategy,
-  Component,
-  DestroyRef,
-  LOCALE_ID,
-  OnInit,
-  Signal,
-  computed,
-  inject,
-  signal,
-} from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, DestroyRef, inject, Injector, LOCALE_ID, OnInit, Signal, signal } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
 
@@ -103,6 +93,7 @@ export class LoyaltyRiskAlertsComponent implements OnInit {
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
   private readonly destroyRef = inject(DestroyRef);
+  private readonly injector = inject(Injector);
   private readonly i18n = inject(I18nService);
   private readonly locale = inject(LOCALE_ID);
   readonly tenantLookup = inject(TenantLookup);
@@ -131,7 +122,7 @@ export class LoyaltyRiskAlertsComponent implements OnInit {
         },
         filters: LOYALTY_RISK_ALERT_FILTER_SPEC,
       },
-      { route: this.route, router: this.router, destroyRef: this.destroyRef },
+      { route: this.route, router: this.router, destroyRef: this.destroyRef, injector: this.injector },
     );
   }
 

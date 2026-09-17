@@ -1,12 +1,4 @@
-import {
-  ChangeDetectionStrategy,
-  Component,
-  DestroyRef,
-  LOCALE_ID,
-  Signal,
-  computed,
-  inject,
-} from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, DestroyRef, inject, Injector, LOCALE_ID, Signal } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
 import { MatDividerModule } from '@angular/material/divider';
 import { MatMenuModule } from '@angular/material/menu';
@@ -64,6 +56,7 @@ export class CurrencyListComponent {
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
   private readonly destroyRef = inject(DestroyRef);
+  private readonly injector = inject(Injector);
   private readonly i18n = inject(I18nService);
   private readonly locale = inject(LOCALE_ID);
   private readonly permissions = inject(PermissionService);
@@ -81,7 +74,7 @@ export class CurrencyListComponent {
       fetch: (query) => this.api.listRecords(query),
       filters: CURRENCY_FILTER_SPEC,
     },
-    { route: this.route, router: this.router, destroyRef: this.destroyRef },
+    { route: this.route, router: this.router, destroyRef: this.destroyRef, injector: this.injector },
   );
 
   get query() {

@@ -1,15 +1,6 @@
 import { RELATED_LIST_SCOPE } from '@shared/utils/related-list';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import {
-  ChangeDetectionStrategy,
-  Component,
-  DestroyRef,
-  OnInit,
-  Signal,
-  computed,
-  inject,
-  input,
-} from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, DestroyRef, inject, Injector, input, OnInit, Signal } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
 import { MatDialog } from '@angular/material/dialog';
 import { MatMenuModule } from '@angular/material/menu';
@@ -81,6 +72,7 @@ export class VendorAddressListComponent implements OnInit {
   private readonly router = inject(Router);
   private readonly route = inject(ActivatedRoute);
   private readonly destroyRef = inject(DestroyRef);
+  private readonly injector = inject(Injector);
   private readonly i18n = inject(I18nService);
   private readonly dialog = inject(MatDialog);
   private readonly permissions = inject(PermissionService);
@@ -161,7 +153,7 @@ export class VendorAddressListComponent implements OnInit {
             vendorId: this.vendorId() ?? query.vendorId,
           } as VendorAddressListQuery),
       },
-      { route: this.route, router: this.router, destroyRef: this.destroyRef },
+      { route: this.route, router: this.router, destroyRef: this.destroyRef, injector: this.injector },
     );
   }
 

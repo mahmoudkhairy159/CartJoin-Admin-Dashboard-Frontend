@@ -1,4 +1,4 @@
-import { DestroyRef, computed, inject, signal } from '@angular/core';
+import { DestroyRef, Injector, computed, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router } from '@angular/router';
 
@@ -43,6 +43,14 @@ export interface ListPageControllerDependencies {
   route: ActivatedRoute;
   router: Router;
   destroyRef: DestroyRef;
+  /**
+   * The component's `Injector`. Pages construct the controller in
+   * `ngOnInit` — not an injection context — so the controller cannot call
+   * `inject()` itself; it resolves `TenantScopeService` through this
+   * injector instead. Optional only so tests that stub `tenantScope` can
+   * omit it.
+   */
+  injector?: Injector;
   tenantScope?: TenantScopeReader;
 }
 
@@ -79,7 +87,7 @@ export class ListPageController<T, TFilters extends object = NoListFilters> {
   private readonly route: ActivatedRoute;
   private readonly router: Router;
   private readonly destroyRef: DestroyRef;
-  private readonly tenantScope: TenantScopeReader;
+  private readonly tenantScope: TenantScopeReader | null;
   private readonly config: ListPageControllerConfig<T, TFilters>;
 
   readonly query = signal<ListQuery<TFilters>>({} as ListQuery<TFilters>);
@@ -122,7 +130,13 @@ export class ListPageController<T, TFilters extends object = NoListFilters> {
     this.route = dependencies?.route ?? inject(ActivatedRoute);
     this.router = dependencies?.router ?? inject(Router);
     this.destroyRef = dependencies?.destroyRef ?? inject(DestroyRef);
-    this.tenantScope = dependencies?.tenantScope ?? inject(TenantScopeService);
+    // Most pages construct the controller in `ngOnInit`, which is **not** an
+    // injection context, so a bare `inject(TenantScopeService)` here throws
+    // NG0203 and blanks the whole list. Every page passes its component
+    // `Injector`; tests may pass a stub `tenantScope` reader instead.
+    this.tenantScope =
+      dependencies?.tenantScope ??
+      (dependencies?.injector?.get(TenantScopeService) ?? inject(TenantScopeService));
 
     this.route.queryParamMap.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((params) => {
       const query = { ...readListQuery(params, this.config.filters), ...this.config.fixedFilters };
@@ -150,7 +164,7 @@ export class ListPageController<T, TFilters extends object = NoListFilters> {
     if (
       TENANT_FILTER_KEY in query &&
       !(TENANT_FILTER_KEY in (this.config.fixedFilters ?? {})) &&
-      this.tenantScope.isScoped()
+      (this.tenantScope?.isScoped() ?? false)
     ) {
       delete query[TENANT_FILTER_KEY];
     }
