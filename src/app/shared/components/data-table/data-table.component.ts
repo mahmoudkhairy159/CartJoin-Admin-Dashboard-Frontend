@@ -4,12 +4,17 @@ import { NgTemplateOutlet } from '@angular/common';
 import {
   ChangeDetectionStrategy,
   Component,
+  DestroyRef,
   Directive,
   TemplateRef,
   computed,
   contentChildren,
+  effect,
+  inject,
   input,
   output,
+  signal,
+  untracked,
 } from '@angular/core';
 import { MatCardModule } from '@angular/material/card';
 import { MatSortModule, Sort, SortDirection } from '@angular/material/sort';
@@ -27,6 +32,21 @@ export interface DataTableColumn<T extends object> {
   /** Right-align the column; numerics scan better against a shared edge. */
   align?: 'start' | 'end';
 }
+
+/**
+ * Rows past this index share one delay, so a 50-row page settles as fast as
+ * a 13-row one instead of tailing off for seconds.
+ */
+const STAGGER_INDEX_CAP = 12;
+
+/**
+ * How long the first-paint stagger stays armed: the shared
+ * `--app-motion-duration` (~200ms) plus the capped tail
+ * (12 steps × `--app-motion-stagger-step` 35ms ≈ 420ms), with headroom.
+ * After this the class comes off so refetches, sorts and filters never
+ * re-animate rows that are already on screen.
+ */
+const STAGGER_SETTLE_MS = 700;
 
 export interface DataTablePageEvent {
   page: number;
@@ -97,6 +117,7 @@ export class DataTableActionsDirective {}
         <table
           mat-table
           matSort
+          [class.app-stagger-in]="staggerIn()"
           [attr.aria-label]="tableLabel() || null"
           [dataSource]="items()"
           [matSortActive]="sort()?.field ?? ''"
@@ -153,14 +174,23 @@ export class DataTableActionsDirective {}
           }
 
           <tr mat-header-row *matHeaderRowDef="columnKeys()"></tr>
-          <tr mat-row *matRowDef="let row; columns: columnKeys()" [class]="rowClassFor(row)"></tr>
+          <tr
+            mat-row
+            *matRowDef="let row; let i = index; columns: columnKeys()"
+            [class]="rowClassFor(row)"
+            [style.--app-stagger-index]="staggerIndex(i)"
+          ></tr>
         </table>
 
         <!-- Below Tagus's mobile breakpoint the rows collapse into stacked
              cards (global .tagus-table-cards styles in styles/_tables.scss). -->
-        <div class="tagus-table-cards">
+        <div class="tagus-table-cards" [class.app-stagger-in]="staggerIn()">
           @for (row of items(); track trackRow($index, row)) {
-            <article class="tagus-table-card" [class]="'tagus-table-card ' + rowClassFor(row)">
+            <article
+              class="tagus-table-card"
+              [class]="'tagus-table-card ' + rowClassFor(row)"
+              [style.--app-stagger-index]="staggerIndex($index)"
+            >
               @for (column of columns(); track column.key) {
                 <div>
                   <span class="tagus-table-card-label">{{ column.header }}</span>
@@ -233,6 +263,23 @@ export class DataTableActionsDirective {}
       width: 100%;
     }
 
+    /*
+     * mat-table renders its own <thead>/<tbody>/<tfoot>, so the global
+     * \`.app-stagger-in > *\` rule (styles/_motion.scss) would fade the three
+     * sections as blocks rather than the rows. Neutralise it on the table's
+     * direct children and re-apply the same keyframe per data row, keyed on
+     * the same inline \`--app-stagger-index\` the mobile cards use. The global
+     * prefers-reduced-motion guard zeroes these durations too.
+     */
+    table.app-stagger-in > * {
+      animation: none;
+    }
+
+    table.app-stagger-in tr[mat-row] {
+      animation: app-fade-rise var(--app-motion-duration) var(--app-motion-ease) both;
+      animation-delay: calc(var(--app-stagger-index, 0) * var(--app-motion-stagger-step));
+    }
+
     .tagus-table-cards {
       display: none;
     }
@@ -299,6 +346,51 @@ export class DataTableComponent<T extends object> {
   readonly hasHeader = computed(
     () => this.titleSlots().length > 0 || this.actionSlots().length > 0,
   );
+
+  private readonly destroyRef = inject(DestroyRef);
+  /**
+   * True for the one window in which the rows first go from absent to
+   * present, so `.app-stagger-in` fade-rises them in sequence exactly once.
+   * Refetches, sorts and filters replace rows that are already visible and
+   * must stay stable, so the flag never re-arms (styles/_motion.scss).
+   */
+  readonly staggerIn = signal(false);
+  private staggerArmed = false;
+  private staggerTimer: ReturnType<typeof setTimeout> | null = null;
+
+  constructor() {
+    this.destroyRef.onDestroy(() => this.clearStaggerTimer());
+
+    // Signal-driven, so it needs no zone: the write inside the timer marks
+    // the view dirty by itself and the class comes off on the next tick.
+    effect(() => {
+      const populated = this.items().length > 0;
+      untracked(() => {
+        if (!populated || this.staggerArmed) {
+          return;
+        }
+
+        this.staggerArmed = true;
+        this.staggerIn.set(true);
+        this.staggerTimer = setTimeout(() => {
+          this.staggerTimer = null;
+          this.staggerIn.set(false);
+        }, STAGGER_SETTLE_MS);
+      });
+    });
+  }
+
+  /** Per-row delay step, capped so long pages settle as fast as short ones. */
+  staggerIndex(index: number): number {
+    return Math.min(index, STAGGER_INDEX_CAP);
+  }
+
+  private clearStaggerTimer(): void {
+    if (this.staggerTimer !== null) {
+      clearTimeout(this.staggerTimer);
+      this.staggerTimer = null;
+    }
+  }
 
   onSort(sort: Sort): void {
     if (!sort.direction) {

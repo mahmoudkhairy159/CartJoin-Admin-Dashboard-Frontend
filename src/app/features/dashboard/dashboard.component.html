@@ -74,7 +74,7 @@
 <ng-container *appHasPermission="permissionKeys.show">
   @if (hasVisibleWidgets()) {
     <!-- ---------------------------------------------------------------- KPIs -->
-    <div class="row dashboard-kpis">
+    <div class="row dashboard-kpis dashboard-stagger">
       <div class="col-xl-3 col-sm-6">
         <app-dashboard-tile
           widgetKey="kpi-revenue"
@@ -186,7 +186,7 @@
     </div>
 
     <!-- ------------------------------------------------------------- Charts -->
-    <div class="row">
+    <div class="row dashboard-stagger">
       <div class="col-xxl-8">
         <app-dashboard-tile
           widgetKey="orders_trend"
