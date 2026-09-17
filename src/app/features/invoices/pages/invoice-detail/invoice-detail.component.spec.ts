@@ -68,7 +68,7 @@ describe('InvoiceDetailComponent', () => {
   });
 
   /** Money is DECIMAL: a string end-to-end, never parseFloat'd (CLAUDE.md 6). */
-  it('renders DECIMAL money strings verbatim, trailing zeros intact', () => {
+  it('renders DECIMAL money strings verbatim in the totals summary, trailing zeros intact', () => {
     configure(
       '7001',
       of(
@@ -84,12 +84,19 @@ describe('InvoiceDetailComponent', () => {
     );
     const host = fixture.nativeElement as HTMLElement;
 
-    expect(host.textContent).toContain('1200.00');
-    expect(host.textContent).toContain('0.00');
-    expect(host.textContent).toContain('50.70');
-    expect(host.textContent).toContain('1260.70');
-    // A blended rate with four decimals must not be reformatted to 4.225.
-    expect(host.textContent).toContain('4.2250');
+    // The fact grid no longer repeats the money figures — they live once, in
+    // the Lines tab's totals summary block.
+    const summary = host.querySelector('[data-testid="invoice-summary"]');
+    expect(summary).not.toBeNull();
+    const text = summary?.textContent ?? '';
+    expect(text).toContain('1200.00');
+    expect(text).toContain('0.00');
+    expect(text).toContain('50.70');
+    expect(text).toContain('10.00');
+    expect(text).toContain('1260.70');
+    // The blended rate is metadata, not part of the build-up: not shown twice,
+    // and the grid no longer carries it at all.
+    expect(host.textContent).not.toContain('invoices.columns.taxRate');
   });
 
   /**
