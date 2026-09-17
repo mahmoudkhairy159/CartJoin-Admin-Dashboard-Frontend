@@ -29,7 +29,7 @@
 }
 
 .color-list__item:hover {
-  border-color: rgba(117, 127, 239, 0.35);
+  border-color: rgba(52, 84, 209, 0.35);
   box-shadow: 0 10px 28px rgba(17, 24, 39, 0.08);
   transform: translateY(-2px);
 
@@ -49,7 +49,7 @@
 
 .color-list__main:focus-visible {
   border-radius: 8px;
-  box-shadow: 0 0 0 3px rgba(117, 127, 239, 0.18);
+  box-shadow: 0 0 0 3px rgba(52, 84, 209, 0.18);
 }
 
 .color-list__sample {
@@ -120,7 +120,7 @@
 }
 
 :host-context(body.dark-theme) .color-list__item:hover {
-  border-color: rgba(117, 127, 239, 0.4);
+  border-color: rgba(52, 84, 209, 0.4);
   box-shadow: 0 10px 28px rgba(0, 0, 0, 0.18);
 }
 

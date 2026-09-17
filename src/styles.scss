@@ -13,19 +13,33 @@ html {
             primary: mat.$azure-palette,
             tertiary: mat.$blue-palette,
         ),
-        typography: Open Sans,
+        typography: 'Public Sans',
         density: 0,
     ));
 }
 
 /* You can add global styles to this file, and also import other style files */
 :root {
-    --fontFamily: 'Open Sans', sans-serif;
-    --headingFontFamily: 'Raleway', sans-serif;
-    --heraBlueColor: #757fef;
+    /* Font pairing (self-hosted via `@fontsource/*`, see angular.json
+       `build.options.styles` for the weight files loaded — `font-display: swap`
+       on every face, no runtime Google Fonts request, no FOUC).
+
+       Body/UI: Public Sans — the U.S. Web Design System's workhorse face:
+       tabular lining figures for dense money/data tables, calm and highly
+       legible at 13-15px.
+
+       Display: Fraunces — a warm, characterful variable serif used only for
+       page titles, the sidebar brand mark and card headings, at 560-620
+       weight, so it reads as a deliberate editorial accent rather than the
+       everyday body face. This is what separates the "refined editorial
+       console" direction from a generic Material admin template. */
+    --fontFamily: 'Public Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    --headingFontFamily: 'Fraunces', Georgia, 'Times New Roman', serif;
+    --fontFamilyMono: 'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    --heraBlueColor: #3454d1;
     --aareRiverColor: #00b69b;
-    --blackColor: #260944;
-    --paragraphColor: #5b5b98;
+    --blackColor: #161a2e;
+    --paragraphColor: #475569;
     --whiteColor: #ffffff;
     --fontSize: 15px;
     --transition: .5s;
@@ -81,7 +95,7 @@ a {
     transition: var(--transition);
     color: var(--blackColor);
     text-decoration: none;
-    outline: 0 !important;
+    outline: 0;
 
     &:hover {
         text-decoration: none;
@@ -336,10 +350,12 @@ button {
         }
     }
 }
+// Tenant-dashboard polish: the profile panel is wide enough that no label
+// ("Change password") ever wraps to a second line.
 .profile-menu-dropdown {
     &.mat-mdc-menu-panel {
         &.mat-mdc-menu-panel {
-            width: 150px;
+            width: 200px;
             min-width: unset;
             max-width: unset;
             min-height: auto;
@@ -477,7 +493,7 @@ button {
                     }
 
                     &:hover {
-                        background-color: rgba(117, 127, 239, 0.06);
+                        background-color: rgba(52, 84, 209, 0.06);
 
                         .mdc-list-item__primary-text {
                             color: var(--heraBlueColor);
@@ -685,7 +701,7 @@ button {
                     background-color: #f5F7fa;
                     padding: 0 15px 2px 15px;
                     color: var(--blackColor);
-                    outline: 0 !important;
+                    outline: 0;
                     border-radius: 5px;
                     height: 41px;
                     width: 100%;
@@ -798,7 +814,7 @@ button {
                                     border-radius: 4px;
                                     padding: 4px 13px 5px;
                                     color: var(--heraBlueColor);
-                                    background: rgba(117, 127, 239, 0.1);
+                                    background: rgba(52, 84, 209, 0.1);
 
                                     &.delivered {
                                         background: rgba(0, 182, 155, 0.1);
@@ -1046,7 +1062,7 @@ button {
                                     }
                                     &.completed {
                                         color: #757FEF;
-                                        background: rgba(117, 127, 239, 0.1);
+                                        background: rgba(52, 84, 209, 0.1);
                                     }
                                 }
                                 .name-info {
@@ -1442,7 +1458,7 @@ button {
                                                     border-radius: 4px;
                                                     padding: 4px 20px 5px;
                                                     color: var(--heraBlueColor);
-                                                    background: rgba(117, 127, 239, 0.1);
+                                                    background: rgba(52, 84, 209, 0.1);
                     
                                                     &.failed {
                                                         color: #ee368c;
@@ -2725,7 +2741,7 @@ quill-editor {
                         }
 
                         &:hover {
-                            background-color: rgba(117, 127, 239, 0.12);
+                            background-color: rgba(52, 84, 209, 0.12);
 
                             .mdc-list-item__primary-text {
                                 color: var(--heraBlueColor);

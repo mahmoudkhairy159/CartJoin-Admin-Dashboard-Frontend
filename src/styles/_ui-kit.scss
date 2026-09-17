@@ -465,7 +465,7 @@ a {
     --danger-text: #b02a37;
     --light-text: #6c757d;
     --dark-text: #495057;
-    --tagus-bg-subtle: rgba(117, 127, 239, 0.1);
+    --tagus-bg-subtle: rgba(52, 84, 209, 0.1);
     --primary-bg-subtle: #cfe2ff;
     --secondary-bg-subtle: #f8f9fa;
     --success-bg-subtle: #d1e7dd;
@@ -474,7 +474,7 @@ a {
     --danger-bg-subtle: #f8d7da;
     --light-bg-subtle: #fcfcfd;
     --dark-bg-subtle: #ced4da;
-    --tagus-border-subtle: rgba(117, 127, 239, 0.2);
+    --tagus-border-subtle: rgba(52, 84, 209, 0.2);
     --primary-border-subtle: #9ec5fe;
     --secondary-border-subtle: #e9ecef;
     --success-border-subtle: #a3cfbb;
@@ -820,7 +820,7 @@ a {
 }
 .text-soft-tagus {
     color: var(--heraBlueColor) !important;
-    background-color: rgba(117, 127, 239, 0.1) !important;
+    background-color: rgba(52, 84, 209, 0.1) !important;
 }
 .text-soft-primary {
     color: RGBA(13,110,253,var(--bg-opacity,1))!important;
@@ -1117,10 +1117,10 @@ a {
         --mdc-switch-selected-focus-handle-color: var(--heraBlueColor);
         --mdc-switch-selected-hover-handle-color: var(--heraBlueColor);
         --mdc-switch-selected-pressed-handle-color: var(--heraBlueColor);
-        --mdc-switch-selected-focus-track-color: rgba(117, 127, 239, 0.1);
-        --mdc-switch-selected-hover-track-color: rgba(117, 127, 239, 0.1);
-        --mdc-switch-selected-pressed-track-color: rgba(117, 127, 239, 0.1);
-        --mdc-switch-selected-track-color: rgba(117, 127, 239, 0.1);
+        --mdc-switch-selected-focus-track-color: rgba(52, 84, 209, 0.1);
+        --mdc-switch-selected-hover-track-color: rgba(52, 84, 209, 0.1);
+        --mdc-switch-selected-pressed-track-color: rgba(52, 84, 209, 0.1);
+        --mdc-switch-selected-track-color: rgba(52, 84, 209, 0.1);
         --mdc-switch-selected-icon-color: var(--whiteColor);
         --mat-switch-track-outline-color: #e0e0e0;
         --mdc-switch-unselected-track-color: #f1f1f1;

@@ -171,7 +171,7 @@ const DEFAULT_ACCEPT = [...ADMIN_AVATAR_TYPES, '.jpg', '.jpeg', '.png', '.svg'].
     .avatar-field__drop:has(.avatar-field__input:focus-visible),
     .avatar-field__drop.is-dragging {
       border-color: var(--heraBlueColor);
-      background: rgba(117, 127, 239, 0.06);
+      background: rgba(52, 84, 209, 0.06);
     }
 
     .avatar-field__drop.is-invalid {

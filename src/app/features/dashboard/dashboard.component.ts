@@ -46,6 +46,7 @@ import { orderPaymentStatusLabels, orderStatusLabels, orderStatusVariant } from 
 import { paymentStatusLabels } from '@features/payments/payment-display.util';
 import { NAV_ITEMS } from '@layout/navigation/nav.config';
 import { FlatNavLink, flattenNavLinks } from '@layout/navigation/nav-tree.utils';
+import { chartColors } from '@shared/charts/chart-colors.util';
 import { DataTableCellDirective } from '@shared/components/data-table/data-table-cell.directive';
 import {
   DataTableColumn,
@@ -118,31 +119,6 @@ const COUNTER_ICONS: Record<DashboardWidgetCounter, string> = {
   failed_payments: 'ri-bank-card-line',
   pending_vendor_approvals: 'ri-user-follow-line',
   open_support_tickets: 'ri-customer-service-2-line',
-};
-
-/**
- * Tagus chart palette (dashboard/ecommerce, dashboard/crypto), read from the
- * theme's custom properties at runtime so the charts follow `_tokens.scss`
- * and fall back to the same literals Tagus ships.
- */
-interface ChartColors {
-  primary: string;
-  positive: string;
-  negative: string;
-  info: string;
-  warning: string;
-  muted: string;
-  grid: string;
-}
-
-const CHART_FALLBACKS: ChartColors = {
-  primary: '#757fef',
-  positive: '#00b69b',
-  negative: '#ee368c',
-  info: '#2db6f5',
-  warning: '#f7931a',
-  muted: '#a9a9c8',
-  grid: '#edeff5',
 };
 
 /**
@@ -731,22 +707,4 @@ function initialStates(): Record<DashboardWidgetKey, DashboardWidgetState> {
     },
     {} as Record<DashboardWidgetKey, DashboardWidgetState>,
   );
-}
-
-/** Theme tokens for the charts, with Tagus's own literals as the fallback. */
-function chartColors(): ChartColors {
-  if (typeof getComputedStyle !== 'function' || typeof document === 'undefined') {
-    return CHART_FALLBACKS;
-  }
-  const style = getComputedStyle(document.body);
-  const read = (name: string, fallback: string): string => style.getPropertyValue(name).trim() || fallback;
-  return {
-    primary: read('--heraBlueColor', CHART_FALLBACKS.primary),
-    positive: read('--appPositiveColor', CHART_FALLBACKS.positive),
-    negative: read('--appNegativeColor', CHART_FALLBACKS.negative),
-    info: CHART_FALLBACKS.info,
-    warning: CHART_FALLBACKS.warning,
-    muted: read('--appMutedTextColor', CHART_FALLBACKS.muted),
-    grid: read('--appBorderColor', CHART_FALLBACKS.grid),
-  };
 }
