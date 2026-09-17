@@ -5403,3 +5403,227 @@ body.dark-theme {
 @include meta.load-css("./styles/overlays");
 
 @include meta.load-css("./styles/entity-detail");
+
+/*
+ * PRINT — the invoice detail page as a single A4 paper document.
+ *
+ * Lives in the GLOBAL stylesheet (not the component's view-encapsulated
+ * styles) because it must reach the layout chrome — sidebar, header, footer —
+ * which the component's scoped rules cannot. Gated on `app-invoice-detail`
+ * being present, so no other page is ever affected by printing.
+ *
+ * The sheet is the DOCUMENT: invoice number + dates, Bill from / Bill to,
+ * the line items and the totals block. Dashboard-only surfaces (tab strip,
+ * orders panel, snapshot accordion, PDF badge, machine metadata like the
+ * internal id and raw currency id) do not print.
+ */
+@media print {
+    @page {
+        size: A4 portrait;
+        margin: 14mm;
+    }
+
+    html,
+    body {
+        background: #fff !important;
+        overflow: visible !important;
+    }
+
+    * {
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+        box-shadow: none !important;
+        text-shadow: none !important;
+    }
+
+    /* ---- Dashboard chrome, hidden whenever the invoice page is up. ---- */
+    body:has(app-invoice-detail) {
+        app-sidebar,
+        app-header,
+        app-footer,
+        app-page-header,
+        app-customizer,
+        .skip-link,
+        .toast-container,
+        .cdk-overlay-container {
+            display: none !important;
+        }
+
+        .main-content,
+        .main-content main {
+            margin: 0 !important;
+            padding: 0 !important;
+            width: 100% !important;
+            max-width: 100% !important;
+            margin-inline-start: 0 !important;
+        }
+
+        /* ---- Inside the page, keep only the document parts. ---- */
+        app-detail-header,
+        .mat-mdc-tab-header,
+        .invoice-detail__overview-sections mat-expansion-panel:not([data-testid="invoice-overview-items"]),
+        .invoice-detail__read-only,
+        .invoice-detail__hint,
+        .invoice-detail__empty {
+            display: none !important;
+        }
+
+        /* The summary fact grid carries machine metadata (internal id,
+           raw currency id, PDF badge, created/updated stamps) — not part of
+           a paper invoice. The document header (number, dates) is rebuilt
+           below from the parties block. */
+        app-entity-card:has(.invoice-detail__facts) {
+            display: none !important;
+        }
+
+        /* ---- Flat paper treatment for what remains. ---- */
+        .card,
+        .mat-mdc-card,
+        .tagus-card,
+        .app-detail-tabs__panel {
+            border: none !important;
+            box-shadow: none !important;
+            background: #fff !important;
+            color: #111 !important;
+            padding: 0 !important;
+            margin: 0 !important;
+        }
+
+        /* Document masthead, rebuilt in CSS: tenant legal name + invoice
+           number + issued date are the paper header. The parties cards
+           already carry legal name; this line adds the invoice identity. */
+        app-invoice-detail .invoice-parties::before {
+            content: '';
+            display: block;
+        }
+
+        .invoice-parties {
+            gap: 14px;
+            margin: 0 0 14px;
+            break-inside: avoid;
+        }
+
+        .invoice-parties__masthead {
+            border: none !important;
+            border-block-end: 2px solid #111 !important;
+            border-radius: 0 !important;
+            background: #fff !important;
+            padding: 0 0 10px !important;
+            margin: 0 0 14px !important;
+        }
+
+        .invoice-parties__masthead-label {
+            color: #555 !important;
+            font-size: 9px !important;
+        }
+
+        .invoice-parties__masthead-value {
+            color: #111 !important;
+            font-size: 13px !important;
+        }
+
+        .invoice-parties__card {
+            border: none;
+            border-radius: 0;
+            background: #fff !important;
+            padding: 0 0 10px;
+        }
+
+        .invoice-parties__role {
+            color: #666 !important;
+        }
+
+        .invoice-parties__name {
+            color: #111 !important;
+            font-size: 15px !important;
+        }
+
+        .invoice-parties__line {
+            color: #333 !important;
+            font-size: 11.5px !important;
+        }
+
+        .tagus-mat-table,
+        .table-responsive {
+            overflow: visible !important;
+            max-height: none !important;
+        }
+
+        table {
+            width: 100% !important;
+            font-size: 11px !important;
+            color: #111 !important;
+            border-collapse: collapse !important;
+        }
+
+        thead th {
+            border-block-end: 1.5px solid #111 !important;
+            color: #111 !important;
+            background: #fff !important;
+            padding: 5px 6px !important;
+            white-space: nowrap !important;
+        }
+
+        tbody td {
+            border-block-end: 1px solid #e2e2e2 !important;
+            padding: 5px 6px !important;
+            background: #fff !important;
+            color: #111 !important;
+        }
+
+        tbody tr {
+            break-inside: avoid;
+            background: #fff !important;
+        }
+
+        /* The items table collapses to stacked cards under a 767px media
+           query; print is always sheet-like, so flip the pair back. */
+        app-data-content table[mat-table],
+        table[mat-table] {
+            display: table !important;
+        }
+
+        .tagus-table-cards {
+            display: none !important;
+        }
+
+        .invoice-summary {
+            width: 62mm !important;
+            margin: 10px 0 0 auto !important;
+            font-size: 11px;
+            break-inside: avoid;
+        }
+
+        .invoice-summary__row {
+            padding: 3px 0 !important;
+            border-block-end: 1px solid #eee !important;
+
+            dt {
+                color: #444 !important;
+            }
+
+            dd {
+                color: #111 !important;
+            }
+        }
+
+        .invoice-summary__row--total dd {
+            font-size: 13px;
+        }
+
+        .invoice-summary__due {
+            background: #f2f2f2 !important;
+            border-radius: 0 !important;
+            padding: 6px 8px !important;
+
+            .invoice-summary__due-label > span:first-child,
+            dd {
+                color: #111 !important;
+            }
+
+            .invoice-summary__due-note {
+                color: #555 !important;
+            }
+        }
+    }
+}

@@ -206,8 +206,57 @@ describe('InvoiceDetailComponent', () => {
     const text = host.textContent ?? '';
 
     expect(text).not.toContain('invoices.actions.cancel');
-    expect(text).not.toContain('invoices.actions.download');
     expect(text).not.toContain('invoices.actions.export');
+    // Download/Print are presentation-only (browser print pipeline) — they
+    // mutate nothing. The contract bars *mutating* actions, not document ones.
+    expect(text).toContain('invoices.actions.print');
+    expect(text).toContain('invoices.actions.download');
+    // And neither is a server request: no export job, no PDF fetch.
+    expect(text).not.toContain('invoices.pdf.ready');
+  });
+
+  it('exposes the snapshot parties as readable bill-from / bill-to cards', () => {
+    configure(
+      '7001',
+      of(
+        invoiceRow({
+          billing_snapshot: {
+            name: 'Sara Nabil',
+            phone: '201041100052',
+            address_line_1: '8 Market Square',
+            city: 'Cairo',
+            state: 'Cairo',
+            country: 'Egypt',
+            postal_code: '11511',
+            address_line_2: null,
+          },
+          issuer_snapshot: {
+            legal_name: 'Pawsket',
+            email: 'admin@pawsket.seed.test',
+            phone: '+201****0052',
+            logo_path: null,
+            footer_terms: null,
+            billing_address: null,
+            tax_registration_number: null,
+          },
+        }),
+      ),
+    );
+    fixture.detectChanges();
+    const host = fixture.nativeElement as HTMLElement;
+
+    // Bill from: issuer legal name + contacts.
+    const from = host.querySelector('[data-testid="invoice-parties-from"]');
+    expect(from?.textContent).toContain('Pawsket');
+    expect(from?.textContent).toContain('admin@pawsket.seed.test');
+
+    // Bill to: buyer name + envelope-ordered address, no raw JSON keys.
+    const to = host.querySelector('[data-testid="invoice-parties-to"]');
+    expect(to?.textContent).toContain('Sara Nabil');
+    expect(to?.textContent).toContain('8 Market Square');
+    expect(to?.textContent).toContain('11511 Cairo');
+    expect(to?.textContent).not.toContain('address_line_1');
+    expect(to?.textContent).not.toContain('postal_code');
   });
 
   it('offers the related Payments tab for the invoice', () => {

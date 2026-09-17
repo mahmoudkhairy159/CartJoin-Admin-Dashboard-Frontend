@@ -20,6 +20,102 @@
 }
 
 /*
+ * Bill from / Bill to — the two-party header of a paper invoice. Two equal
+ * cards separated by a dashed divider that mirrors in RTL automatically
+ * (border-inline-*). All theme tokens.
+ */
+.invoice-parties {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 20px;
+}
+
+/* Invoice identity strip above the two parties — also the printed sheet's
+   masthead (number / issue date / status). */
+.invoice-parties__masthead {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px 48px;
+  margin: 0 0 4px;
+  padding: 12px 18px;
+  border: 1px solid var(--appBorderColor);
+  border-inline-start: 3px solid var(--appAccentFillColor);
+  border-radius: var(--appRadiusCard);
+  background: var(--appSurfaceColor);
+}
+
+.invoice-parties__masthead-label {
+  display: block;
+  color: var(--appMutedColor);
+  font-size: 11.5px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.invoice-parties__masthead-value {
+  color: var(--appHeadingColor);
+  font-family: var(--headingFontFamily);
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.invoice-parties__card {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 16px 18px;
+  border: 1px solid var(--appBorderColor);
+  border-radius: var(--appRadiusCard);
+  background: var(--appTintSurfaceColor);
+  min-width: 0;
+}
+
+.invoice-parties__role {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0 0 8px;
+  color: var(--appMutedColor);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+
+  i {
+    font-size: 14px;
+  }
+}
+
+.invoice-parties__name {
+  margin: 0 0 4px;
+  color: var(--appHeadingColor);
+  font-family: var(--headingFontFamily);
+  font-size: 17px;
+  font-weight: 700;
+}
+
+.invoice-parties__line {
+  margin: 0;
+  color: var(--appTextColor);
+  font-size: 13.5px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+.invoice-parties__meta {
+  color: var(--appMutedColor);
+  font-size: 12.5px;
+}
+
+@media (max-width: 767px) {
+  .invoice-parties {
+    grid-template-columns: 1fr;
+  }
+}
+
+/*
  * Invoice summary — a paper-invoice totals block right-aligned under the
  * line items. All theme tokens, so dark mode and RTL follow automatically:
  * the block hugs the inline-end (right in LTR, left in RTL) via margin-inline-start.
@@ -222,3 +318,13 @@
     animation: none !important;
   }
 }
+
+/*
+ * PRINT — the invoice as a single A4 page.
+ *
+ * Triggered from the header's Print / Download buttons. Everything around
+ * the invoice document (sidebar, header, footer, breadcrumbs, tabs, action
+ * buttons, expansion panels, toasts) is hidden; the line-items table and
+ * totals block become the sheet's body. Inputs keep their system colors so
+ * the sheet stays black-on-white in a dark dashboard.
+ */

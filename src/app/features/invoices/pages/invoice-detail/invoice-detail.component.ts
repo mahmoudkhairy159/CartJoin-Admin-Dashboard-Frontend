@@ -18,6 +18,7 @@ import { PermissionService } from '@core/authorization/permission.service';
 import { I18nService } from '@core/i18n/i18n.service';
 import { translatedComputed } from '@core/i18n/translated-computed';
 import { ApiError } from '@core/models/api-error.model';
+import { ToastService } from '@core/notifications/toast.service';
 import { InvoiceStatus } from '@domain/enums/invoice-status';
 import {
   Invoice,
@@ -117,6 +118,7 @@ export class InvoiceDetailComponent {
   private readonly i18n = inject(I18nService);
   private readonly permissionService = inject(PermissionService);
   private readonly session = inject(SessionStore);
+  private readonly toast = inject(ToastService);
   readonly tenantLookup = inject(TenantLookup);
   readonly currencyLookup = inject(CurrencyLookup);
   private readonly currencyCodesLookup = inject(CurrencyLookupService);
@@ -209,6 +211,96 @@ export class InvoiceDetailComponent {
   readonly issuerSnapshot = computed<readonly InvoiceSnapshotEntry[]>(() =>
     this.snapshotEntries(this.record()?.issuer_snapshot),
   );
+
+  /** A raw snapshot field by key; `null` when absent or blank. */
+  snapshotField(snapshot: InvoiceSnapshot | null | undefined, key: string): string | null {
+    const value = (snapshot as Record<string, unknown> | null | undefined)?.[key];
+    if (value === null || value === undefined || value === '') {
+      return null;
+    }
+    return typeof value === 'string' ? value : String(value);
+  }
+
+  billingSnapshotValue(key: string): string | null {
+    return this.snapshotField(this.record()?.billing_snapshot, key);
+  }
+
+  issuerSnapshotValue(key: string): string | null {
+    return this.snapshotField(this.record()?.issuer_snapshot, key);
+  }
+
+  /**
+   * Issuer contact lines for the "Bill from" card — email, then phone.
+   * Address/Tax-ID/logo are separate (address goes to the print sheet's
+   * meta line; the rest render conditionally in the template).
+   */
+  readonly issuerParty = computed<readonly { key: string; value: string }[]>(() => {
+    const lines: { key: string; value: string }[] = [];
+    for (const key of ['email', 'phone'] as const) {
+      const value = this.issuerSnapshotValue(key);
+      if (value) {
+        lines.push({ key, value });
+      }
+    }
+    return lines;
+  });
+
+  /** Billing contact lines for the "Bill to" card — the postal address block. */
+  readonly billingParty = computed<readonly { key: string; value: string }[]>(() => {
+    const lines: { key: string; value: string }[] = [];
+    for (const key of ['address_line_1', 'address_line_2', 'city', 'state', 'country', 'postal_code'] as const) {
+      const value = this.billingSnapshotValue(key);
+      if (value) {
+        lines.push({ key, value });
+      }
+    }
+    return lines;
+  });
+
+  /** The postal address joined the way an envelope reads, city line compacted. */
+  readonly billingAddressLines = computed<readonly string[]>(() => {
+    const get = (key: string) => this.billingSnapshotValue(key);
+    const lines: string[] = [];
+    for (const key of ['address_line_1', 'address_line_2'] as const) {
+      const value = get(key);
+      if (value) {
+        lines.push(value);
+      }
+    }
+    const city = get('city');
+    const state = get('state');
+    const postal = get('postal_code');
+    const cityLine = [postal, city].filter(Boolean).join(' ');
+    const locality = [cityLine, state].filter(Boolean).join(', ');
+    if (locality) {
+      lines.push(locality);
+    }
+    const country = get('country');
+    if (country) {
+      lines.push(country);
+    }
+    return lines;
+  });
+
+  /**
+   * Print: the browser's own print pipeline over a dedicated `@media print`
+   * stylesheet that hides the dashboard chrome and lays the invoice out as a
+   * single A4 page. No server render exists on this guard (no `/pdf` route),
+   * and `window.print()` needs no new contract.
+   */
+  printInvoice(): void {
+    window.print();
+  }
+
+  /**
+   * Download = print-to-PDF: `window.print()` with guidance, since browsers
+   * expose "Save as PDF" as a destination in the same dialog. The admin-api
+   * has no invoice render route to fetch instead.
+   */
+  downloadInvoice(): void {
+    this.toast.info('invoices.pdf.printToPdf');
+    window.print();
+  }
 
   readonly title = computed(() => {
     const current = this.record();

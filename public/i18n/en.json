@@ -5305,7 +5305,8 @@
     "pdf": {
       "ready": "Ready",
       "pending": "Not rendered",
-      "hint": "A rendered PDF exists on the tenant’s storage. The platform-admin API exposes no download route for it."
+      "hint": "A rendered PDF exists on the tenant’s storage. The platform-admin API exposes no download route for it.",
+      "printToPdf": "Choose \"Save as PDF\" in the print dialog to download the invoice."
     },
     "list": {
       "title": "Invoices",
@@ -5382,10 +5383,17 @@
         "total": "Total",
         "dueAmount": "Due Amount",
         "dueNote": "Included all items"
+      },
+      "parties": {
+        "from": "Bill from",
+        "to": "Bill to",
+        "taxId": "Tax ID"
       }
     },
     "actions": {
-      "backToList": "Back to invoices"
+      "backToList": "Back to invoices",
+      "print": "Print",
+      "download": "Download"
     },
     "sequences": {
       "title": "Invoice numbering",

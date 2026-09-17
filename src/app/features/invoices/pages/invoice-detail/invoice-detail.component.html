@@ -34,6 +34,22 @@
       <ng-container detailHeaderActions>
         <app-action-button
           variant="secondary"
+          icon="ri-printer-line"
+          testId="invoice-print"
+          (clicked)="printInvoice()"
+        >
+          {{ 'invoices.actions.print' | translate }}
+        </app-action-button>
+        <app-action-button
+          variant="secondary"
+          icon="ri-download-2-line"
+          testId="invoice-download"
+          (clicked)="downloadInvoice()"
+        >
+          {{ 'invoices.actions.download' | translate }}
+        </app-action-button>
+        <app-action-button
+          variant="secondary"
           icon="ri-arrow-go-back-line"
           (clicked)="backToList()"
         >
@@ -333,6 +349,88 @@
                 </div>
               </dl>
             </app-entity-card>
+
+            <!--
+              Bill from / Bill to — the issuance-time snapshots presented as a
+              paper invoice's two-party header. Both sides come from the
+              frozen snapshot JSON (never live relations), so what printed
+              when the invoice was issued is exactly what shows now.
+            -->
+            @if (billingParty().length > 0 || issuerParty().length > 0) {
+              <section class="invoice-parties" data-testid="invoice-parties">
+                <header class="invoice-parties__masthead">
+                  <div>
+                    <span class="invoice-parties__masthead-label">
+                      {{ 'invoices.columns.invoiceNumber' | translate }}
+                    </span>
+                    <strong class="invoice-parties__masthead-value">
+                      <bdi dir="ltr">{{ current.invoice_number }}</bdi>
+                    </strong>
+                  </div>
+                  <div>
+                    <span class="invoice-parties__masthead-label">
+                      {{ 'invoices.columns.issuedAt' | translate }}
+                    </span>
+                    <strong class="invoice-parties__masthead-value">
+                      @if (current.issued_at) {
+                        {{ current.issued_at | localDateTime }}
+                      } @else {
+                        —
+                      }
+                    </strong>
+                  </div>
+                  @if (current.status !== null && current.status !== undefined) {
+                    <div>
+                      <span class="invoice-parties__masthead-label">
+                        {{ 'invoices.columns.status' | translate }}
+                      </span>
+                      <strong class="invoice-parties__masthead-value">
+                        {{ statusLabels()[current.status] }}
+                      </strong>
+                    </div>
+                  }
+                </header>
+                @if (issuerParty().length > 0) {
+                  <div class="invoice-parties__card" data-testid="invoice-parties-from">
+                    <h6 class="invoice-parties__role">
+                      <i class="ri-building-2-line" aria-hidden="true"></i>
+                      {{ 'invoices.detail.parties.from' | translate }}
+                    </h6>
+                    <p class="invoice-parties__name">{{ issuerSnapshotValue('legal_name') }}</p>
+                    @for (entry of issuerParty(); track entry.key) {
+                      <p class="invoice-parties__line">
+                        @if (entry.key === 'phone') {
+                          <bdi dir="ltr">{{ entry.value }}</bdi>
+                        } @else {
+                          {{ entry.value }}
+                        }
+                      </p>
+                    }
+                    @if (issuerSnapshotValue('tax_registration_number'); as trn) {
+                      <p class="invoice-parties__line">
+                        <span class="invoice-parties__meta">{{ 'invoices.detail.parties.taxId' | translate }}:</span>
+                        <bdi dir="ltr">{{ trn }}</bdi>
+                      </p>
+                    }
+                  </div>
+                }
+                @if (billingParty().length > 0) {
+                  <div class="invoice-parties__card" data-testid="invoice-parties-to">
+                    <h6 class="invoice-parties__role">
+                      <i class="ri-user-location-line" aria-hidden="true"></i>
+                      {{ 'invoices.detail.parties.to' | translate }}
+                    </h6>
+                    <p class="invoice-parties__name">{{ billingSnapshotValue('name') }}</p>
+                    @for (line of billingAddressLines(); track $index) {
+                      <p class="invoice-parties__line">{{ line }}</p>
+                    }
+                    @if (billingSnapshotValue('phone'); as phone) {
+                      <p class="invoice-parties__line"><bdi dir="ltr">{{ phone }}</bdi></p>
+                    }
+                  </div>
+                }
+              </section>
+            }
 
             <mat-accordion class="invoice-detail__overview-sections" multi>
               <mat-expansion-panel expanded data-testid="invoice-overview-items">
