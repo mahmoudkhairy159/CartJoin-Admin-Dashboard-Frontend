@@ -121,7 +121,7 @@
   }
 
   &.is-warning {
-    background-color: rgba(255, 193, 7, 0.16);
+    background-color: var(--appWarningSoftColor);
     color: #8a6100;
   }
 }

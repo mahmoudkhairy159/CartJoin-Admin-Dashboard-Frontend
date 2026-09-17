@@ -15,7 +15,7 @@
   border-radius: 8px;
   color: var(--appNegativeColor);
   background-color: var(--appNegativeSoftColor);
-  box-shadow: inset 0 0 0 1px rgba(238, 54, 140, 0.25);
+  box-shadow: inset 0 0 0 1px var(--appNegativeSoftColor);
   font-size: 14px;
 }
 
