@@ -19,6 +19,92 @@
   font-weight: 600;
 }
 
+/*
+ * Invoice summary — a paper-invoice totals block right-aligned under the
+ * line items. All theme tokens, so dark mode and RTL follow automatically:
+ * the block hugs the inline-end (right in LTR, left in RTL) via margin-inline-start.
+ */
+.invoice-summary {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  width: min(420px, 100%);
+  margin: 4px 12px 0 auto; // inline-end alignment in both directions
+
+  dt,
+  dd {
+    margin: 0;
+  }
+}
+
+.invoice-summary__row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 9px 14px;
+  border-bottom: 1px solid var(--appHairlineColor);
+
+  dt {
+    color: var(--appMutedColor);
+    font-size: 13.5px;
+  }
+
+  dd {
+    font-variant-numeric: tabular-nums;
+    font-size: 14px;
+  }
+
+  &--total {
+    border-bottom: none;
+
+    dt {
+      color: var(--appHeadingColor);
+      font-weight: 600;
+    }
+
+    dd {
+      font-size: 16px;
+      font-weight: 700;
+    }
+  }
+}
+
+.invoice-summary__due {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-top: 10px;
+  padding: 12px 14px;
+  border-radius: var(--appRadiusControl);
+  background: var(--appPrimarySoftColor);
+
+  dd {
+    font-variant-numeric: tabular-nums;
+    font-size: 15px;
+    font-weight: 700;
+  }
+}
+
+.invoice-summary__due-label {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+
+  > span:first-child {
+    color: var(--appHeadingColor);
+    font-size: 14px;
+    font-weight: 700;
+  }
+}
+
+.invoice-summary__due-note {
+  color: var(--appMutedColor);
+  font-size: 12px;
+  font-weight: 400;
+}
+
 .invoice-detail__read-only {
   display: flex;
   align-items: flex-start;

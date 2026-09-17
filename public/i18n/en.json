@@ -5372,6 +5372,16 @@
       },
       "error": {
         "title": "Could not load this invoice"
+      },
+      "totals": {
+        "title": "Invoice summary",
+        "subtotal": "Sub Total",
+        "discount": "Discount",
+        "tax": "Tax",
+        "shipping": "Shipping",
+        "total": "Total",
+        "dueAmount": "Due Amount",
+        "dueNote": "Included all items"
       }
     },
     "actions": {

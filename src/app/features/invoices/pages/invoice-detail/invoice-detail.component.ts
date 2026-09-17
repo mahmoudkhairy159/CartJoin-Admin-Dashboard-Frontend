@@ -18,6 +18,7 @@ import { PermissionService } from '@core/authorization/permission.service';
 import { I18nService } from '@core/i18n/i18n.service';
 import { translatedComputed } from '@core/i18n/translated-computed';
 import { ApiError } from '@core/models/api-error.model';
+import { InvoiceStatus } from '@domain/enums/invoice-status';
 import {
   Invoice,
   InvoiceItemLine,
@@ -47,6 +48,7 @@ import { EntityLinkComponent } from '@shared/components/entity-link/entity-link.
 import { StatusChipComponent } from '@shared/components/status-chip/status-chip.component';
 import { LocalDateTimePipe } from '@shared/pipes/local-date-time.pipe';
 import { CurrencyLookup } from '@shared/utils/currency-lookup';
+import { CurrencyLookupService } from '@features/currencies/services/currency-lookup.service';
 import {
   ENTITY_DESTINATIONS,
   EntityReference,
@@ -117,6 +119,10 @@ export class InvoiceDetailComponent {
   private readonly session = inject(SessionStore);
   readonly tenantLookup = inject(TenantLookup);
   readonly currencyLookup = inject(CurrencyLookup);
+  private readonly currencyCodesLookup = inject(CurrencyLookupService);
+
+  /** ISO-code map for the summary figures (`EGP 1,000`) — one shared request. */
+  readonly currencyCodes = signal<ReadonlyMap<number, string>>(new Map());
 
   private readonly reloadRequest = new Subject<void>();
 
@@ -249,6 +255,13 @@ export class InvoiceDetailComponent {
   constructor() {
     const destroyRef = inject(DestroyRef);
 
+    // ISO codes for the summary figures. A failure just leaves the code
+    // absent — figures still render as the bare DECIMAL string.
+    this.currencyCodesLookup
+      .codes()
+      .pipe(takeUntilDestroyed(destroyRef))
+      .subscribe({ next: (codes) => this.currencyCodes.set(codes), error: () => undefined });
+
     this.route.paramMap
       .pipe(
         switchMap((params) => {
@@ -287,6 +300,35 @@ export class InvoiceDetailComponent {
       return this.emptyValue();
     }
     return this.currencyLookup.nameFor(record.currency_id) ?? `#${record.currency_id}`;
+  }
+
+  /** ISO code for the invoice's currency (`EGP`), or null when unknown. */
+  currencyCode(record: Invoice): string | null {
+    if (record.currency_id === null || record.currency_id === undefined) {
+      return null;
+    }
+    return this.currencyCodes().get(record.currency_id) ?? null;
+  }
+
+  /**
+   * Summary figure: `code + DECIMAL string` concatenated with a thin space,
+   * never arithmetic (CLAUDE.md rule 6). Falls back to the bare string when
+   * the code is unknown.
+   */
+  money(record: Invoice, value: string): string {
+    const code = this.currencyCode(record);
+    return code ? `${code}\u2009${value}` : value;
+  }
+
+  /**
+   * Amount still owed. The admin surface serializes no `amount_paid` and no
+   * credit-note totals (checked: BaseInvoiceResource + InvoiceResource), so
+   * the signal available client-side is binary: `paid_at` set / status `paid`
+   * means fully settled, anything else is the full grand total outstanding.
+   * The DECIMAL string is echoed verbatim — never arithmetic (rule 6).
+   */
+  dueAmount(record: Invoice): string {
+    return record.paid_at || record.status === InvoiceStatus.PAID ? zeroOf(record.grand_total) : record.grand_total;
   }
 
   seriesLabel(record: Invoice): string {
@@ -386,4 +428,10 @@ export class InvoiceDetailComponent {
       }),
     );
   }
+}
+
+/** `DECIMAL(x,2)` string → zeroed string of the same scale (`0.00`). */
+function zeroOf(value: string): string {
+  const dot = value.indexOf('.');
+  return dot === -1 ? '0' : `0.${'0'.repeat(value.length - dot - 1)}`;
 }
