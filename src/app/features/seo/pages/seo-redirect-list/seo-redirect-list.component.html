@@ -46,6 +46,7 @@
           mat-sort-header and no sort state is ever written to the URL.
         -->
         <app-data-table
+          [rowLink]="rowLinkFor"
           [columns]="columns()"
           [data]="redirectPage"
           [compact]="true"

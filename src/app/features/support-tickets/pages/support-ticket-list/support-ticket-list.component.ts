@@ -212,6 +212,9 @@ export class SupportTicketListComponent implements OnInit {
     this.list.retry();
   }
 
+  /** Whole-row destination for the shared data table; mirrors the row's View link. */
+  readonly rowLinkFor = (row: SupportTicket): (string | number)[] => this.detailLink(row);
+
   detailLink(row: SupportTicket): (string | number)[] {
     return ['/support-tickets', row.id];
   }

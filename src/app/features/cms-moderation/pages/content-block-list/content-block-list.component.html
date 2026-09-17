@@ -49,6 +49,7 @@
         -->
         <app-data-table
           [columns]="columns()"
+          [rowLink]="rowLinkFor"
           [data]="blockPage"
           [tableLabel]="'cms.blocks.list.title' | translate"
           [pageSizeOptions]="pageSizeOptions"

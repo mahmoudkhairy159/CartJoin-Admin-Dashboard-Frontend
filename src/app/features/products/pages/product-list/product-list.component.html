@@ -50,6 +50,7 @@
       @if (productPage.items.length > 0) {
         <app-data-table
           [columns]="columns()"
+          [rowLink]="rowLinkFor"
           [data]="productPage"
           [tableLabel]="'products.list.title' | translate"
           [sortableColumns]="sortableColumns"
@@ -79,11 +80,15 @@
           </ng-template>
 
           <ng-template appDataTableCell="type" let-row>
-            <app-status-chip [value]="row.type" [labelMap]="typeLabels()" />
+            <app-status-chip [value]="row.type" [labelMap]="typeLabels()" variant="neutral" />
           </ng-template>
 
           <ng-template appDataTableCell="status" let-row>
-            <app-status-chip [value]="row.status" [labelMap]="statusLabels()" />
+            <app-status-chip
+              [value]="row.status"
+              [labelMap]="statusLabels()"
+              [variant]="statusVariant(row.status)"
+            />
           </ng-template>
 
           <ng-template appDataTableCell="actions" let-row>

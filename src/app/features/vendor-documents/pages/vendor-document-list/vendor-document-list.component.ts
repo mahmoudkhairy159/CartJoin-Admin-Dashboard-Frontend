@@ -54,6 +54,7 @@ import {
 import {
   vendorDocumentColumns,
   vendorDocumentStatusLabels,
+  vendorDocumentStatusVariant,
   vendorDocumentTypeLabels,
 } from './vendor-document-list-view';
 
@@ -130,6 +131,7 @@ export class VendorDocumentListComponent implements OnInit {
   );
   readonly typeLabels = translatedComputed(() => vendorDocumentTypeLabels(this.i18n));
   readonly statusLabels = translatedComputed(() => vendorDocumentStatusLabels(this.i18n));
+  readonly statusVariant = vendorDocumentStatusVariant;
   readonly columns = translatedComputed(() => vendorDocumentColumns(this.i18n));
   readonly filters = translatedComputed<readonly FilterDefinition[]>(() => [
     {

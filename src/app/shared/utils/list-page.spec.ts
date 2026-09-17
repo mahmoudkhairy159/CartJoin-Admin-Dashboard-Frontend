@@ -1,4 +1,4 @@
-import { Component, InjectionToken, inject } from '@angular/core';
+import { Component, DestroyRef, InjectionToken, inject } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ActivatedRoute, convertToParamMap, provideRouter, Router } from '@angular/router';
 import { BehaviorSubject, Observable, of, Subject, throwError } from 'rxjs';
@@ -57,6 +57,53 @@ describe('ListPageController', () => {
     queryParamMap$.next(convertToParamMap({}));
     expect(scoped.isFiltered()).toBe(false);
     scoped.retry();
+    expect(fetch).toHaveBeenLastCalledWith({ tenantId: 42 });
+  });
+
+  it('ignores a URL tenantId while the global tenant scope is active', () => {
+    const scoped = TestBed.runInInjectionContext(
+      () =>
+        new ListPageController<Row, { tenantId: number }>(
+          {
+            fetch: (query) => fetch(query),
+            filters: { tenantId: positiveIntegerQueryValue },
+          },
+          {
+            route: TestBed.inject(ActivatedRoute),
+            router: TestBed.inject(Router),
+            destroyRef: TestBed.inject(DestroyRef),
+            tenantScope: { isScoped: () => true },
+          },
+        ),
+    );
+    queryParamMap$.next(convertToParamMap({ tenantId: '999', page: '2' }));
+
+    // The scoped id is appended on the wire by tenantScopeInterceptor, so the
+    // request must go out *without* the stale URL value.
+    expect(fetch).toHaveBeenLastCalledWith({ page: 2 });
+    expect(scoped.filterQuery()['tenantId']).toBeUndefined();
+    expect(scoped.isFiltered()).toBe(false);
+  });
+
+  it('keeps a fixed parent tenantId even while the global tenant scope is active', () => {
+    TestBed.runInInjectionContext(
+      () =>
+        new ListPageController<Row, { tenantId: number }>(
+          {
+            fetch: (query) => fetch(query),
+            filters: { tenantId: positiveIntegerQueryValue },
+            fixedFilters: { tenantId: 42 },
+          },
+          {
+            route: TestBed.inject(ActivatedRoute),
+            router: TestBed.inject(Router),
+            destroyRef: TestBed.inject(DestroyRef),
+            tenantScope: { isScoped: () => true },
+          },
+        ),
+    );
+    queryParamMap$.next(convertToParamMap({ tenantId: '999' }));
+
     expect(fetch).toHaveBeenLastCalledWith({ tenantId: 42 });
   });
 

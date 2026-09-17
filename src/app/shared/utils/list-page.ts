@@ -5,6 +5,7 @@ import { ActivatedRoute, Router } from '@angular/router';
 import { QueryParamValue } from '@core/api/query-params.util';
 import { ApiError } from '@core/models/api-error.model';
 import { Paginated } from '@core/models/paginated.model';
+import { TenantScopeService } from '@core/tenant-scope/tenant-scope.service';
 import { Observable, Subscription } from 'rxjs';
 import {
   FilterSpec,
@@ -42,7 +43,16 @@ export interface ListPageControllerDependencies {
   route: ActivatedRoute;
   router: Router;
   destroyRef: DestroyRef;
+  tenantScope?: TenantScopeReader;
 }
+
+/** What the controller needs from `TenantScopeService`; a plain reader so tests can stub it. */
+export interface TenantScopeReader {
+  isScoped: () => boolean;
+}
+
+/** The cross-tenant list filter the header's global tenant scope supersedes. */
+const TENANT_FILTER_KEY = 'tenantId';
 
 /**
  * The URL-driven list pipeline every feature list page shares: read the
@@ -69,6 +79,7 @@ export class ListPageController<T, TFilters extends object = NoListFilters> {
   private readonly route: ActivatedRoute;
   private readonly router: Router;
   private readonly destroyRef: DestroyRef;
+  private readonly tenantScope: TenantScopeReader;
   private readonly config: ListPageControllerConfig<T, TFilters>;
 
   readonly query = signal<ListQuery<TFilters>>({} as ListQuery<TFilters>);
@@ -111,9 +122,11 @@ export class ListPageController<T, TFilters extends object = NoListFilters> {
     this.route = dependencies?.route ?? inject(ActivatedRoute);
     this.router = dependencies?.router ?? inject(Router);
     this.destroyRef = dependencies?.destroyRef ?? inject(DestroyRef);
+    this.tenantScope = dependencies?.tenantScope ?? inject(TenantScopeService);
 
     this.route.queryParamMap.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((params) => {
       const query = { ...readListQuery(params, this.config.filters), ...this.config.fixedFilters };
+      this.dropUrlTenantFilterWhileScoped(query);
       this.query.set(query);
       this.load(query);
     });
@@ -121,6 +134,26 @@ export class ListPageController<T, TFilters extends object = NoListFilters> {
 
   private get filterKeys(): readonly string[] {
     return filterKeys(this.config.filters);
+  }
+
+  /**
+   * While the header's global tenant scope is active, a `?tenantId=` left in
+   * the URL (a bookmark, or a filter set before the scope was chosen) is
+   * ignored so the scope wins: the request then goes out without the param
+   * and `tenantScopeInterceptor` appends the scoped id. Chosen over rewriting
+   * the URL because it touches no navigation and no feature code — the
+   * filter bar hides the same control, so nothing can re-set it. A parent's
+   * `fixedFilters` (a related-list tab under a tenant detail page) is
+   * immutable and is left alone; the interceptor honours an explicit param.
+   */
+  private dropUrlTenantFilterWhileScoped(query: Record<string, unknown>): void {
+    if (
+      TENANT_FILTER_KEY in query &&
+      !(TENANT_FILTER_KEY in (this.config.fixedFilters ?? {})) &&
+      this.tenantScope.isScoped()
+    ) {
+      delete query[TENANT_FILTER_KEY];
+    }
   }
 
   /**

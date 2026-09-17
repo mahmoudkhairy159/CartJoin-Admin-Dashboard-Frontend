@@ -16,6 +16,8 @@ import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
 
 import { HasPermissionDirective } from '@core/authorization/has-permission.directive';
+import { SessionStore } from '@core/auth/session.store';
+import { PermissionService } from '@core/authorization/permission.service';
 import { I18nService } from '@core/i18n/i18n.service';
 import { translatedComputed } from '@core/i18n/translated-computed';
 import { FlashSale } from '@domain/models/flash-sale.model';
@@ -48,6 +50,7 @@ import {
   flashSaleColumns,
   flashSaleFilters,
   flashSaleSortDefinition,
+  flashSaleStatusVariant,
   flashSaleStatusLabels,
 } from '../flash-sale-list-view';
 
@@ -86,6 +89,8 @@ export class FlashSaleListComponent implements OnInit {
   private readonly destroyRef = inject(DestroyRef);
   private readonly i18n = inject(I18nService);
   private readonly locale = inject(LOCALE_ID);
+  private readonly permissionService = inject(PermissionService);
+  private readonly session = inject(SessionStore);
 
   readonly permissionsMap = FLASH_SALE_PERMISSIONS;
 
@@ -114,6 +119,7 @@ export class FlashSaleListComponent implements OnInit {
   }
 
   readonly statusLabels = translatedComputed(() => flashSaleStatusLabels(this.i18n));
+  readonly statusVariant = flashSaleStatusVariant;
   readonly sortDefinition = translatedComputed(() => flashSaleSortDefinition(this.i18n));
   readonly columns = translatedComputed(() => flashSaleColumns(this.i18n, this.locale));
   readonly filterDefinitions = translatedComputed(() =>
@@ -150,6 +156,12 @@ export class FlashSaleListComponent implements OnInit {
   retry(): void {
     this.list.retry();
   }
+
+  /** Row destination for the shared table; null when the admin may not open the record. */
+  readonly rowLinkFor = (row: FlashSale): (string | number)[] | null =>
+    this.permissionService.has(this.session.admin()?.role, FLASH_SALE_PERMISSIONS.show)
+      ? this.detailLink(row)
+      : null;
 
   detailLink(row: FlashSale): (string | number)[] {
     return ['/flash-sales', row.id];

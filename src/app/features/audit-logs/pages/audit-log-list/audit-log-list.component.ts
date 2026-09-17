@@ -201,6 +201,9 @@ export class AuditLogListComponent implements OnInit {
     this.list.retry();
   }
 
+  /** Row destination for the shared table (the view action is not permission-gated here). */
+  readonly rowLinkFor = (row: AuditLog): (string | number)[] => this.detailLink(row);
+
   detailLink(row: AuditLog): (string | number)[] {
     return ['/audit-logs', row.id];
   }

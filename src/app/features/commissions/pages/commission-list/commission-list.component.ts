@@ -193,6 +193,9 @@ export class CommissionListComponent implements OnInit {
     this.list.retry();
   }
 
+  /** Row destination for the shared table (the view action is not permission-gated here). */
+  readonly rowLinkFor = (row: Commission): (string | number)[] => this.detailLink(row);
+
   detailLink(row: Commission): (string | number)[] {
     return ['/commissions', row.id];
   }

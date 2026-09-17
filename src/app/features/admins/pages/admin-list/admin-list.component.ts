@@ -125,6 +125,16 @@ export class AdminListComponent {
   readonly adminsReactivatePermission = ADMIN_PERMISSIONS.reactivate;
   readonly adminsExportPermission = ADMIN_PERMISSIONS.export;
   readonly adminsImportPermission = ADMIN_PERMISSIONS.import;
+
+  detailLink(row: AdministratorListItem): (string | number)[] {
+    return ['/admins', row.id];
+  }
+
+  /** Row destination for the shared table; null when the admin may not open the record. */
+  readonly rowLinkFor = (row: AdministratorListItem): (string | number)[] | null =>
+    this.permissions.has(this.session.admin()?.role, this.adminsShowPermission)
+      ? this.detailLink(row)
+      : null;
   readonly sortableColumns = SORTABLE_COLUMNS;
 
   /**

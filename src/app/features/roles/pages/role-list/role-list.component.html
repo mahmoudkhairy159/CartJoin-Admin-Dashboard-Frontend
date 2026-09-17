@@ -41,6 +41,7 @@
       >
         @if (rolesPage.items.length > 0) {
           <app-data-table
+            [rowLink]="rowLinkFor"
             [columns]="columns()"
             [data]="rolesPage"
             [tableLabel]="'roles.list.title' | translate"

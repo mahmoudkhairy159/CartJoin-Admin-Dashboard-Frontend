@@ -142,6 +142,12 @@ export class TagListComponent {
     void this.router.navigate(['/tags/new']);
   }
 
+  /** Row destination for the shared table; null when the admin may not open the record. */
+  readonly rowLinkFor = (row: Tag): (string | number)[] | null =>
+    this.permissions.has(this.session.admin()?.role, TAG_PERMISSIONS.show)
+      ? this.detailLink(row)
+      : null;
+
   detailLink(row: Tag): (string | number)[] {
     return ['/tags', row.id];
   }

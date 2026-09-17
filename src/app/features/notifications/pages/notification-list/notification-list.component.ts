@@ -208,6 +208,9 @@ export class NotificationListComponent implements OnInit {
     this.loadStatistics();
   }
 
+  /** Row destination for the shared table (the view action is not permission-gated here). */
+  readonly rowLinkFor = (row: AdminNotification): (string | number)[] => this.detailLink(row);
+
   detailLink(row: AdminNotification): (string | number)[] {
     return ['/notifications', row.id];
   }

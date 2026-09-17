@@ -17,6 +17,12 @@
     <p class="gray-color mb-0" data-testid="dashboard-generated">
       {{ 'page.dashboard.header.generatedAt' | translate: { timestamp: generatedAt() } }}
     </p>
+    @if (tenantScope.tenant(); as tenant) {
+      <p class="dashboard-header__scope mb-0" data-testid="dashboard-tenant-scope">
+        <i class="ri-store-2-line" aria-hidden="true"></i>
+        <span>{{ 'page.dashboard.header.scopedTo' | translate: { tenant: tenant.name } }}</span>
+      </p>
+    }
   </div>
 
   <div class="dashboard-header__controls" *appHasPermission="permissionKeys.show">
@@ -290,6 +296,7 @@
             <app-data-table
               data-testid="dashboard-recent-orders"
               [rows]="recentOrders()"
+              [rowLink]="recentOrderRowLink"
               [columns]="recentOrderColumns()"
               [compact]="true"
               [tableLabel]="'page.dashboard.recentOrders.title' | translate"

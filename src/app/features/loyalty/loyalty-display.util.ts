@@ -123,24 +123,50 @@ export function loyaltyRiskAlertStatusVariant(value: number | null | undefined):
   switch (value) {
     case LoyaltyRiskAlertStatus.OPEN:
       return 'danger';
+    case LoyaltyRiskAlertStatus.INVESTIGATING:
+      return 'progress';
     case LoyaltyRiskAlertStatus.RESOLVED:
       return 'success';
+    case LoyaltyRiskAlertStatus.DISMISSED:
+      return 'muted';
     default:
-      // INVESTIGATING, DISMISSED and anything unrecognised.
       return 'neutral';
   }
 }
 
-/** Only HIGH earns the danger treatment; unknown severities stay neutral. */
+/** Low gray, medium amber, high rose; unknown severities stay neutral. */
 export function loyaltyRiskAlertSeverityVariant(
   value: number | null | undefined,
 ): StatusChipVariant {
-  return value === LoyaltyRiskAlertSeverity.HIGH ? 'danger' : 'neutral';
+  switch (value) {
+    case LoyaltyRiskAlertSeverity.LOW:
+      return 'muted';
+    case LoyaltyRiskAlertSeverity.MEDIUM:
+      return 'warning';
+    case LoyaltyRiskAlertSeverity.HIGH:
+      return 'danger';
+    default:
+      return 'neutral';
+  }
 }
 
-/** A negative-breach alert is the one the reconciliation run writes. */
+/**
+ * A negative-breach alert is the one the reconciliation run writes (rose);
+ * refund abuse is orange, a velocity spike amber, a manual flag cobalt.
+ */
 export function loyaltyRiskAlertTypeVariant(value: number | null | undefined): StatusChipVariant {
-  return value === LoyaltyRiskAlertType.NEGATIVE_BREACH ? 'danger' : 'neutral';
+  switch (value) {
+    case LoyaltyRiskAlertType.NEGATIVE_BREACH:
+      return 'danger';
+    case LoyaltyRiskAlertType.REFUND_ABUSE:
+      return 'caution';
+    case LoyaltyRiskAlertType.VELOCITY:
+      return 'warning';
+    case LoyaltyRiskAlertType.MANUAL:
+      return 'neutral';
+    default:
+      return 'neutral';
+  }
 }
 
 /**

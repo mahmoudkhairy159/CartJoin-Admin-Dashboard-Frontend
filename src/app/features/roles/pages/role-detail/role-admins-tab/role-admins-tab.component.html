@@ -15,6 +15,7 @@
     >
       @if (adminsPage.items.length > 0) {
         <app-data-table
+          [rowLink]="rowLinkFor"
           [columns]="columns()"
           [data]="adminsPage"
           [tableLabel]="'roles.detail.tabs.admins' | translate"

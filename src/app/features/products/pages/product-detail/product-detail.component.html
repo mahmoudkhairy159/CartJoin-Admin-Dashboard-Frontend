@@ -19,8 +19,12 @@
       icon="ri-shopping-bag-3-line"
     >
       <ng-container detailHeaderChips>
-        <app-status-chip [value]="current.type" [labelMap]="typeLabels()" />
-        <app-status-chip [value]="current.status" [labelMap]="statusLabels()" />
+        <app-status-chip [value]="current.type" [labelMap]="typeLabels()" variant="neutral" />
+        <app-status-chip
+          [value]="current.status"
+          [labelMap]="statusLabels()"
+          [variant]="statusVariant(current.status)"
+        />
         @if (current.is_featured) {
           <span class="product-detail__featured">
             <i class="ri-star-fill" aria-hidden="true"></i>

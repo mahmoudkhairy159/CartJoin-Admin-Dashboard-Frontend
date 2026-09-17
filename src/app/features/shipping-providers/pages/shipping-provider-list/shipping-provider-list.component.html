@@ -46,6 +46,7 @@
     >
       @if (providerPage.items.length > 0) {
         <app-data-table
+          [rowLink]="rowLinkFor"
           [columns]="columns()"
           [data]="providerPage"
           [tableLabel]="'shippingProviders.list.title' | translate"

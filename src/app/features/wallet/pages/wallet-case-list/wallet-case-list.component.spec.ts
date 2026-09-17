@@ -136,11 +136,14 @@ describe('WalletCaseListComponent', () => {
     const instance = fixture.componentInstance;
 
     expect(instance.statusVariant(WalletReconciliationStatus.OPEN)).toBe('danger');
+    expect(instance.statusVariant(WalletReconciliationStatus.INVESTIGATING)).toBe('progress');
     expect(instance.statusVariant(WalletReconciliationStatus.RESOLVED)).toBe('success');
     // A judgement call, not a fixed discrepancy — never coloured as success.
-    expect(instance.statusVariant(WalletReconciliationStatus.DISMISSED)).toBe('neutral');
+    expect(instance.statusVariant(WalletReconciliationStatus.DISMISSED)).toBe('muted');
     expect(instance.severityVariant(WalletReconciliationSeverity.CRITICAL)).toBe('danger');
-    expect(instance.severityVariant(WalletReconciliationSeverity.LOW)).toBe('neutral');
+    expect(instance.severityVariant(WalletReconciliationSeverity.HIGH)).toBe('caution');
+    expect(instance.severityVariant(WalletReconciliationSeverity.MEDIUM)).toBe('warning');
+    expect(instance.severityVariant(WalletReconciliationSeverity.LOW)).toBe('muted');
   });
 
   /**

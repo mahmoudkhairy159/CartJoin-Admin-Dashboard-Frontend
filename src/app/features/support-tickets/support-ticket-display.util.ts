@@ -40,11 +40,15 @@ export function supportTicketPriorityLabels(
   };
 }
 
-/** Resolved is settled-good; rejected is a hard stop; submitted/reviewing are in-flight. */
+/** Submitted waits (amber), reviewing is being worked (violet), resolved is green, rejected rose. */
 export function supportTicketStatusVariant(
   status: SupportTicketStatus | null | undefined,
 ): StatusChipVariant {
   switch (status) {
+    case SupportTicketStatus.SUBMITTED:
+      return 'warning';
+    case SupportTicketStatus.REVIEWING:
+      return 'progress';
     case SupportTicketStatus.RESOLVED:
       return 'success';
     case SupportTicketStatus.REJECTED:
@@ -54,11 +58,25 @@ export function supportTicketStatusVariant(
   }
 }
 
-/** Urgent reads as an alarm; the rest stay neutral so the queue is not all red. */
+/**
+ * A four-step ramp: low gray, normal cobalt, high orange, urgent rose — so
+ * the queue sorts visually by heat without every row being red.
+ */
 export function supportTicketPriorityVariant(
   priority: SupportTicketPriority | null | undefined,
 ): StatusChipVariant {
-  return priority === SupportTicketPriority.URGENT ? 'danger' : 'neutral';
+  switch (priority) {
+    case SupportTicketPriority.LOW:
+      return 'muted';
+    case SupportTicketPriority.NORMAL:
+      return 'neutral';
+    case SupportTicketPriority.HIGH:
+      return 'caution';
+    case SupportTicketPriority.URGENT:
+      return 'danger';
+    default:
+      return 'neutral';
+  }
 }
 
 /**

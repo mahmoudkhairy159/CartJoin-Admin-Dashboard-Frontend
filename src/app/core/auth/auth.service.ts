@@ -2,6 +2,7 @@ import { Injectable, inject } from '@angular/core';
 import { Router } from '@angular/router';
 import { Observable, catchError, finalize, map, of, tap } from 'rxjs';
 
+import { TenantScopeService } from '@core/tenant-scope/tenant-scope.service';
 import { AuthApiService } from '@features/auth/services/auth-api.service';
 import { Administrator } from '@domain/models/admin.model';
 import { LoginRequest, SessionCredential } from './auth.models';
@@ -16,6 +17,7 @@ export class AuthService {
   private readonly storage = inject(TokenStorage);
   private readonly scheduler = inject(RefreshScheduler);
   private readonly router = inject(Router);
+  private readonly tenantScope = inject(TenantScopeService);
 
   login(payload: LoginRequest): Observable<Administrator> {
     return this.api.login(payload).pipe(
@@ -92,6 +94,8 @@ export class AuthService {
     this.scheduler.cancel();
     this.storage.clear();
     this.session.clear();
+    // A UI preference, but one that narrows data: the next sign-in must start unscoped.
+    this.tenantScope.clear();
   }
 
   closeSessionAndRedirect(): void {

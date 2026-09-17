@@ -53,6 +53,7 @@ import {
   TENANT_VENDOR_SORTABLE_COLUMNS,
   tenantVendorColumns,
   tenantVendorStatusLabels,
+  tenantVendorStatusVariant,
 } from './tenant-vendor-list-view';
 
 @Component({
@@ -101,6 +102,11 @@ export class TenantVendorListComponent implements OnInit {
   });
 
   readonly showPermission = TENANT_VENDOR_PERMISSIONS.show;
+  /** Whole-row destination; null when the admin lacks the show permission that gates View. */
+  readonly rowLinkFor = (row: TenantVendorListItem): (string | number)[] | null =>
+    this.permissions.has(this.session.admin()?.role, this.showPermission)
+      ? ['/tenant-vendors', row.id]
+      : null;
   readonly createPermission = TENANT_VENDOR_PERMISSIONS.create;
   readonly sortableColumns = TENANT_VENDOR_SORTABLE_COLUMNS;
   get query() {
@@ -129,6 +135,7 @@ export class TenantVendorListComponent implements OnInit {
       : null,
   );
   readonly statusLabels = translatedComputed(() => tenantVendorStatusLabels(this.i18n));
+  readonly statusVariant = tenantVendorStatusVariant;
   readonly columns = translatedComputed(() =>
     tenantVendorColumns(this.i18n, { includeTenant: !this.isScoped() }),
   );

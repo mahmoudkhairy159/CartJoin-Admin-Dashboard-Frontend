@@ -104,15 +104,20 @@ export function auditDescriptionText(i18n: I18nService, row: AuditLog): string {
 export function auditEventVariant(event: string | null | undefined): StatusChipVariant {
   switch (event?.trim().toLowerCase()) {
     case 'created':
-    case 'restored':
       return 'success';
+    case 'restored':
+      // Undoing a delete: good, but visibly not the same event as a create.
+      return 'info';
+    case 'updated':
+      return 'progress';
     case 'deleted':
+      return 'danger';
     case 'force-deleted':
     case 'force_deleted':
-      return 'danger';
+      return 'caution';
     default:
-      // Includes `updated` and every logger-defined verb: the chip stays
-      // hera-blue rather than guessing a polarity for a string we do not own.
+      // Every logger-defined verb: the chip stays hera-blue rather than
+      // guessing a polarity for a string we do not own.
       return 'neutral';
   }
 }

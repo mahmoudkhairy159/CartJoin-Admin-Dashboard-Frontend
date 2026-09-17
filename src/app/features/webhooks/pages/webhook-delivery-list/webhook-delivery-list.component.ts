@@ -167,6 +167,9 @@ export class WebhookDeliveryListComponent implements OnInit {
   }
 
   /** Both ids — the endpoint scopes by `tenant_webhook_id` AND `public_id`. */
+  /** Whole-row destination for the shared data table; mirrors the row's View link. */
+  readonly rowLinkFor = (row: WebhookDelivery): (string | number)[] => this.detailLink(row);
+
   detailLink(row: WebhookDelivery): (string | number)[] {
     return ['/webhooks', row.webhook_id, 'deliveries', row.id];
   }

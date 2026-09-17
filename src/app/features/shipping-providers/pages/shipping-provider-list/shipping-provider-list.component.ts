@@ -146,6 +146,12 @@ export class ShippingProviderListComponent {
     void this.router.navigate(['/shipping-providers/new']);
   }
 
+  /** Whole-row destination; null when the admin lacks the show permission that gates View. */
+  readonly rowLinkFor = (row: ShippingProvider): (string | number)[] | null =>
+    this.permissions.has(this.session.admin()?.role, this.permissionsMap.show)
+      ? this.detailLink(row)
+      : null;
+
   detailLink(row: ShippingProvider): (string | number)[] {
     return ['/shipping-providers', row.id];
   }

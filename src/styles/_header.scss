@@ -84,9 +84,12 @@
                 color: var(--blackColor);
                 outline: 0 !important;
                 // Tagus strips the native outline; keep a visible keyboard
-                // focus ring that survives the dark surface.
+                // focus ring that survives the dark surface. Same recipe as
+                // the boxed form-field ring in `_form.scss`.
                 &:focus-visible {
-                    box-shadow: 0 0 0 2px var(--heraBlueColor);
+                    box-shadow:
+                        0 0 0 1px var(--heraBlueColor),
+                        0 0 0 4px var(--appNeutralSoftColor);
                 }
                 border-radius: 30px;
                 height: 45px;
@@ -199,6 +202,109 @@
                     line-height: 1;
                     position: absolute;
                     transform: translateY(-50%);
+                }
+            }
+            /* Global tenant scope pill (layout/tenant-scope-picker). Same
+               border, radius, type and height as `.date-btn` so the two read as
+               one family; logical properties cover RTL without a mirror block. */
+            .tenant-scope {
+                display: flex;
+                align-items: stretch;
+                position: relative;
+
+                .tenant-scope-btn {
+                    cursor: pointer;
+                    display: inline-flex;
+                    align-items: center;
+                    gap: 8px;
+                    max-width: 240px;
+                    padding: 9px 12px 9px 15px;
+                    background-color: transparent;
+                    border: 1px solid #e2e8f0;
+                    border-radius: 4px;
+                    font-size: 15px;
+                    font-family: inherit;
+                    line-height: 22px;
+                    text-align: start;
+                    transition:
+                        color var(--app-motion-duration) var(--app-motion-ease),
+                        border-color var(--app-motion-duration) var(--app-motion-ease);
+
+                    &:hover {
+                        border-color: var(--heraBlueColor);
+                    }
+                    &:focus-visible {
+                        outline: 2px solid var(--heraBlueColor);
+                        outline-offset: 2px;
+                    }
+                }
+                .tenant-scope-icon {
+                    font-size: 18px;
+                    line-height: 1;
+                }
+                .tenant-scope-avatar {
+                    flex: none;
+                    width: 22px;
+                    height: 22px;
+                    display: grid;
+                    place-items: center;
+                    overflow: hidden;
+                    border-radius: 50%;
+                    color: var(--whiteColor);
+                    background-color: var(--heraBlueColor);
+                    font-size: 10px;
+                    font-weight: 700;
+                    line-height: 1;
+
+                    img {
+                        width: 100%;
+                        height: 100%;
+                        object-fit: cover;
+                    }
+                }
+                .tenant-scope-label {
+                    min-width: 0;
+                    overflow: hidden;
+                    white-space: nowrap;
+                    text-overflow: ellipsis;
+                }
+                .tenant-scope-chevron {
+                    flex: none;
+                    font-size: 18px;
+                    line-height: 1;
+                    transition: transform var(--app-motion-duration) var(--app-motion-ease);
+
+                    &.is-open {
+                        transform: rotate(180deg);
+                    }
+                }
+                .tenant-scope-clear {
+                    cursor: pointer;
+                    display: inline-flex;
+                    align-items: center;
+                    padding: 0 8px;
+                    margin-inline-start: -1px;
+                    background-color: transparent;
+                    border: 1px solid #e2e8f0;
+                    border-inline-start: 0;
+                    border-start-end-radius: 4px;
+                    border-end-end-radius: 4px;
+                    color: var(--paragraphColor);
+                    font-size: 16px;
+                    line-height: 1;
+                    transition: color var(--app-motion-duration) var(--app-motion-ease);
+
+                    &:hover {
+                        color: var(--dangerColor);
+                    }
+                    &:focus-visible {
+                        outline: 2px solid var(--heraBlueColor);
+                        outline-offset: 2px;
+                    }
+                }
+                &.is-scoped .tenant-scope-btn {
+                    border-start-end-radius: 0;
+                    border-end-end-radius: 0;
                 }
             }
             .profile-btn {
@@ -334,6 +440,15 @@
                 .date-btn {
                     border-color: #1f2226;
                 }
+                .tenant-scope {
+                    .tenant-scope-btn,
+                    .tenant-scope-clear {
+                        border-color: #1f2226;
+                    }
+                    .tenant-scope-clear {
+                        color: rgba(255, 255, 255, 0.7);
+                    }
+                }
                 .profile-btn {
                     span.fw-semibold {
                         color: var(--whiteColor);
@@ -393,6 +508,15 @@
                 }
                 .date-btn {
                     border-color: #1f2226;
+                }
+                .tenant-scope {
+                    .tenant-scope-btn,
+                    .tenant-scope-clear {
+                        border-color: #1f2226;
+                    }
+                    .tenant-scope-clear {
+                        color: rgba(255, 255, 255, 0.7);
+                    }
                 }
                 .profile-btn {
                     span.fw-semibold {
@@ -1059,6 +1183,10 @@
             li {
                 .date-btn {
                     font-size: 14px;
+                }
+                .tenant-scope .tenant-scope-btn {
+                    font-size: 14px;
+                    max-width: 180px;
                 }
                 .profile-btn {
                     padding: 2px 20px 2px 55px;

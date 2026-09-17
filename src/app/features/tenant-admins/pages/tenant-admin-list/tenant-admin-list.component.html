@@ -32,6 +32,7 @@
     <div class="tenant-admin-list__body" [class.is-refreshing]="status() === 'loading'">
       @if (adminsPage.items.length > 0) {
         <app-data-table
+          [rowLink]="rowLinkFor"
           [columns]="columns()"
           [data]="adminsPage"
           [tableLabel]="'tenantAdmins.list.title' | translate"

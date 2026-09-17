@@ -35,16 +35,28 @@ export function shippingMethodTypeLabels(
 
 /**
  * `status-chip` polarity: delivered reads as the resolved-good outcome,
- * returned (a shipment that came back to the warehouse) is the negative
- * outcome, everything else (pending/picked/packed/dispatched/in-transit)
- * stays neutral in-flight.
+ * returned (a shipment that came back to the warehouse) is orange — a
+ * reversal, not a failure — and the five in-flight stages each get their own
+ * tone so the timeline reads as a progression: amber (pending) → violet
+ * (picked) → gray (packed, sitting on the dock) → cobalt (dispatched) → sky
+ * (in transit) → green.
  */
 export function shipmentStatusVariant(status: Shipment['status'] | null | undefined): StatusChipVariant {
   switch (status) {
+    case ShipmentStatus.PENDING:
+      return 'warning';
+    case ShipmentStatus.PICKED:
+      return 'progress';
+    case ShipmentStatus.PACKED:
+      return 'muted';
+    case ShipmentStatus.DISPATCHED:
+      return 'neutral';
+    case ShipmentStatus.IN_TRANSIT:
+      return 'info';
     case ShipmentStatus.DELIVERED:
       return 'success';
     case ShipmentStatus.RETURNED:
-      return 'danger';
+      return 'caution';
     default:
       return 'neutral';
   }

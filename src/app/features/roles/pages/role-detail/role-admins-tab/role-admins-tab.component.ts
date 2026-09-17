@@ -28,6 +28,7 @@ import { LoadingBlockComponent } from '@shared/components/loading-block/loading-
 import { StatusChipComponent } from '@shared/components/status-chip/status-chip.component';
 import { UserInfoComponent } from '@shared/components/user-info/user-info.component';
 import { emptyPaginated, positiveIntegerQueryValue } from '@shared/utils/list-query';
+import { entityCommands } from '@shared/utils/entity-destinations';
 import { AdminsApiService } from '@features/admins/services/admins-api.service';
 
 type AdminsStatus = 'idle' | 'loading' | 'ready' | 'error';
@@ -93,6 +94,10 @@ export class RoleAdminsTabComponent {
     0: this.i18n.instant('admins.status.inactive'),
     1: this.i18n.instant('admins.status.active'),
   }));
+  /** Whole-row destination: each row is an admin, so it opens the admin detail page. */
+  readonly rowLinkFor = (row: AdministratorListItem): (string | number)[] | null =>
+    entityCommands('admin', row.id);
+
   readonly columns = translatedComputed<readonly DataTableColumn<AdministratorListItem>[]>(() => {
     return [
       // Every list leads with the record id — see admin-list for the rationale.

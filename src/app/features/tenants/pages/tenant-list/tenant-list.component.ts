@@ -109,6 +109,11 @@ export class TenantListComponent {
   });
 
   readonly tenantsShowPermission = TENANT_PERMISSIONS.show;
+  /** Whole-row destination; null when the admin lacks the show permission that gates View. */
+  readonly rowLinkFor = (row: TenantListItem): (string | number)[] | null =>
+    this.permissions.has(this.session.admin()?.role, this.tenantsShowPermission)
+      ? ['/tenants', row.id]
+      : null;
   readonly tenantsCreatePermission = TENANT_PERMISSIONS.create;
   readonly tenantsUpdatePermission = TENANT_PERMISSIONS.update;
   readonly tenantsDestroyPermission = TENANT_PERMISSIONS.destroy;

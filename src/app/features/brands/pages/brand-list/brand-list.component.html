@@ -51,6 +51,7 @@
       @if (brandPage.items.length > 0) {
         <app-data-table
           [columns]="columns()"
+          [rowLink]="rowLinkFor"
           [data]="brandPage"
           [tableLabel]="'brands.list.title' | translate"
           [sortableColumns]="sortableColumns"

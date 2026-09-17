@@ -50,6 +50,7 @@
         -->
         <app-data-table
           [columns]="columns()"
+          [rowLink]="rowLinkFor"
           [data]="menuPage"
           [tableLabel]="'cms.menus.list.title' | translate"
           [pageSizeOptions]="pageSizeOptions"

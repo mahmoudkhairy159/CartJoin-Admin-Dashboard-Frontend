@@ -35,7 +35,7 @@ import { translationField } from '@shared/utils/translations';
 import { relatedDetailTabs } from '@features/relationships/related-detail-tabs';
 import { PRODUCT_PERMISSIONS } from '../../products.permissions';
 import { ProductsApiService } from '../../services/products-api.service';
-import { productStatusLabels, productTypeLabels } from '../product-list-view';
+import { productStatusLabels, productStatusVariant, productTypeLabels } from '../product-list-view';
 
 @Component({
   selector: 'app-product-detail',
@@ -84,6 +84,7 @@ export class ProductDetailComponent {
   /** Orders / inventory / reviews scoped to this product (registry-verified filters). */
   readonly relatedTabs = computed(() => relatedDetailTabs('product', this.record()?.id));
   readonly statusLabels = translatedComputed(() => productStatusLabels(this.i18n));
+  readonly statusVariant = productStatusVariant;
   readonly typeLabels = translatedComputed(() => productTypeLabels(this.i18n));
 
   readonly tenantLabel = computed(() => {

@@ -62,6 +62,7 @@
       @if (categoryPage.items.length > 0) {
         <app-data-table
           [columns]="columns()"
+          [rowLink]="rowLinkFor"
           [data]="categoryPage"
           [tableLabel]="'categories.list.title' | translate"
           [sortableColumns]="sortableColumns"

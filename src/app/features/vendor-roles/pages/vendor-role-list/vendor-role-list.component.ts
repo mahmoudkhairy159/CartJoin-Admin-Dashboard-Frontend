@@ -98,6 +98,11 @@ export class VendorRoleListComponent implements OnInit {
   });
 
   readonly showPermission = VENDOR_ROLE_PERMISSIONS.show;
+  /** Whole-row destination; null when the admin lacks the show permission that gates View. */
+  readonly rowLinkFor = (row: VendorRoleListItem): (string | number)[] | null =>
+    this.permissions.has(this.session.admin()?.role, this.showPermission)
+      ? ['/vendor-roles', row.id]
+      : null;
   readonly createPermission = VENDOR_ROLE_PERMISSIONS.create;
   readonly updatePermission = VENDOR_ROLE_PERMISSIONS.update;
   readonly destroyPermission = VENDOR_ROLE_PERMISSIONS.destroy;

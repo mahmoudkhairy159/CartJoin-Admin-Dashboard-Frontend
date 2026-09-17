@@ -51,3 +51,23 @@ function toAbsolute(url: string): URL | null {
     return null;
   }
 }
+
+/**
+ * The request path relative to the configured API root (`/dashboard`,
+ * `/tenants/list-dropdown`), or `null` when the request is not an API call.
+ * Lets a rule such as "skip the tenants resource" be written once, however
+ * the environment's base URL is configured.
+ */
+export function apiPath(request: HttpRequest<unknown>): string | null {
+  if (!isApiRequest(request)) {
+    return null;
+  }
+
+  const target = toAbsolute(request.url);
+  if (!target || !API_ROOT) {
+    return null;
+  }
+
+  const relative = target.pathname.slice(API_ROOT.pathname.length);
+  return relative.startsWith('/') ? relative : `/${relative}`;
+}

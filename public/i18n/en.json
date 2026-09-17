@@ -263,7 +263,8 @@
       },
       "header": {
         "greeting": "Good to see you, {{name}}",
-        "generatedAt": "Figures generated {{timestamp}} · cached for five minutes"
+        "generatedAt": "Figures generated {{timestamp}} · cached for five minutes",
+        "scopedTo": "Scoped to {{tenant}}"
       },
       "jump": {
         "title": "Jump to"
@@ -7937,6 +7938,19 @@
     "customCss": {
       "note": "Shown as plain text only. This dashboard never applies tenant CSS and offers no storefront preview.",
       "empty": "This tenant has no custom CSS."
+    }
+  },
+  "header": {
+    "tenantScope": {
+      "label": "Tenant scope",
+      "all": "All tenants",
+      "search": "Search tenants",
+      "clear": "Clear tenant scope",
+      "empty": "No tenants match your search.",
+      "loading": "Loading tenants…",
+      "error": "Tenants could not be loaded.",
+      "aria": "Tenant scope: {{tenant}}",
+      "scopedChip": "Tenant: {{tenant}}"
     }
   }
 }

@@ -180,6 +180,12 @@ export class BannerListComponent implements OnInit {
     });
   }
 
+  /** Row destination for the shared table; null when the admin may not open the record. */
+  readonly rowLinkFor = (row: Banner): (string | number)[] | null =>
+    this.permissions.has(this.session.admin()?.role, BANNER_PERMISSIONS.show)
+      ? this.detailLink(row)
+      : null;
+
   detailLink(row: Banner): (string | number)[] {
     return ['/banners', row.id];
   }

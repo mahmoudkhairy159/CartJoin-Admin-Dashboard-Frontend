@@ -3,6 +3,7 @@ import { VendorDocumentStatus } from '@domain/enums/vendor-document-status';
 import { VendorDocumentType } from '@domain/enums/vendor-document-type';
 import { VendorDocument } from '@domain/models/vendor-document.model';
 import { DataTableColumn } from '@shared/components/data-table/data-table.component';
+import { StatusChipVariant } from '@shared/components/status-chip/status-chip.component';
 
 export function vendorDocumentTypeLabels(i18n: I18nService): Readonly<Record<number, string>> {
   return {
@@ -20,6 +21,25 @@ export function vendorDocumentStatusLabels(i18n: I18nService): Readonly<Record<n
     [VendorDocumentStatus.APPROVED]: i18n.instant('vendorDocuments.status.approved'),
     [VendorDocumentStatus.REJECTED]: i18n.instant('vendorDocuments.status.rejected'),
   };
+}
+
+/**
+ * `status-chip` would otherwise derive polarity from the raw int and paint
+ * `PENDING = 1` green. Pending amber, approved green, rejected rose.
+ */
+export function vendorDocumentStatusVariant(
+  status: VendorDocumentStatus | null | undefined,
+): StatusChipVariant {
+  switch (status) {
+    case VendorDocumentStatus.PENDING:
+      return 'warning';
+    case VendorDocumentStatus.APPROVED:
+      return 'success';
+    case VendorDocumentStatus.REJECTED:
+      return 'danger';
+    default:
+      return 'neutral';
+  }
 }
 
 export function vendorDocumentColumns(

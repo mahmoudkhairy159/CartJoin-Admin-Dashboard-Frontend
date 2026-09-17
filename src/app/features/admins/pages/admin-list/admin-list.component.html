@@ -60,6 +60,7 @@
       @if (adminsPage.items.length > 0) {
         <app-data-table
           [columns]="columns()"
+          [rowLink]="rowLinkFor"
           [data]="adminsPage"
           [tableLabel]="'admins.list.title' | translate"
           [sortableColumns]="sortableColumns"

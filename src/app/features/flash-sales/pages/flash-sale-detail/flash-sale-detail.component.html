@@ -19,7 +19,11 @@
       icon="ri-flashlight-line"
     >
       <ng-container detailHeaderChips>
-        <app-status-chip [value]="current.status" [labelMap]="statusLabels()" />
+        <app-status-chip
+          [value]="current.status"
+          [labelMap]="statusLabels()"
+          [variant]="statusVariant(current.status)"
+        />
       </ng-container>
 
       <ng-container detailHeaderActions>
@@ -199,6 +203,7 @@
           @if (productPage().items.length) {
             <app-data-table
               [columns]="productColumns()"
+              [rowLink]="productRowLink"
               [data]="productPage()"
               [showPaginator]="false"
               [tableLabel]="'nav.products' | translate"

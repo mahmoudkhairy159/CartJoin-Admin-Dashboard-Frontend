@@ -188,6 +188,9 @@ export class RefundListComponent implements OnInit {
     this.list.retry();
   }
 
+  /** Whole-row destination for the shared data table; mirrors the row's View link. */
+  readonly rowLinkFor = (row: Refund): (string | number)[] => this.detailLink(row);
+
   detailLink(row: Refund): (string | number)[] {
     return ['/refunds', row.id];
   }

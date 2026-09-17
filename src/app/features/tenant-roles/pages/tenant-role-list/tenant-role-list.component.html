@@ -51,6 +51,7 @@
     <div class="tenant-role-list__body" [class.is-refreshing]="status() === 'loading'">
       @if (rolesPage.items.length > 0) {
         <app-data-table
+          [rowLink]="rowLinkFor"
           [columns]="columns()"
           [data]="rolesPage"
           [tableLabel]="'tenantRoles.list.title' | translate"

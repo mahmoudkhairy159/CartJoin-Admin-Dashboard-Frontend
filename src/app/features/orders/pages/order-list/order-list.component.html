@@ -39,6 +39,7 @@
       @if (orderPage.items.length > 0) {
         <app-data-table
           [columns]="columns()"
+          [rowLink]="rowLinkFor"
           [data]="orderPage"
           [compact]="true"
           [tableLabel]="'orders.list.title' | translate"

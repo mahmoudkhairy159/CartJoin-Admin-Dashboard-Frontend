@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, computed, signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { MatButtonModule } from '@angular/material/button';
 import { MatMenuModule } from '@angular/material/menu';
@@ -6,6 +6,7 @@ import { provideNoopAnimations } from '@angular/platform-browser/animations';
 import { of } from 'rxjs';
 
 import { Paginated } from '@core/models/paginated.model';
+import { TenantScopeService } from '@core/tenant-scope/tenant-scope.service';
 import { DropdownOption } from '@domain/models/dropdown-option.model';
 import {
   EntitySelectQuery,
@@ -507,6 +508,62 @@ describe('FilterBarComponent entity filters', () => {
       },
     };
   }
+});
+
+describe('FilterBarComponent under a global tenant scope', () => {
+  let fixture: ComponentFixture<FilterBarComponent>;
+  let sourceRequests: EntitySelectQuery[];
+
+  beforeEach(async () => {
+    sourceRequests = [];
+    const source: EntitySelectSource = (query) => {
+      sourceRequests.push(query);
+      return of(undefined);
+    };
+    const scoped = signal<DropdownOption | null>({ id: 7, name: 'Acme' });
+
+    await TestBed.configureTestingModule({
+      imports: [FilterBarComponent],
+      providers: [
+        provideNoopAnimations(),
+        provideTranslateStub(),
+        {
+          provide: TenantScopeService,
+          useValue: { tenant: scoped, isScoped: computed(() => scoped() !== null) },
+        },
+      ],
+    }).compileComponents();
+
+    fixture = TestBed.createComponent(FilterBarComponent);
+    fixture.componentRef.setInput('filters', [
+      { key: 'tenantId', label: 'Owning tenant', kind: 'entity', source },
+      ...filters,
+    ] satisfies readonly FilterDefinition[]);
+    fixture.detectChanges();
+  });
+
+  it('hides the tenantId picker and shows a static scope chip instead', () => {
+    const component = fixture.componentInstance;
+
+    expect(component.visibleFilters().map((filter) => filter.key)).toEqual(['isActive']);
+    expect(component.scopedTenantName()).toBe('Acme');
+
+    const chip = fixture.nativeElement.querySelector('[data-testid="filter-bar-tenant-scope"]');
+    expect(chip).not.toBeNull();
+    expect(chip.tagName).toBe('SPAN');
+    // No "clear all" while the only chip is the non-interactive scope.
+    expect(fixture.nativeElement.querySelector('.filter-bar__chip--clear')).toBeNull();
+    // The hidden picker must never resolve a name either.
+    expect(sourceRequests).toEqual([]);
+  });
+
+  it('does not count a stale tenantId query as an active filter', () => {
+    fixture.componentRef.setInput('initialQuery', { tenantId: 3 });
+    fixture.detectChanges();
+
+    expect(fixture.componentInstance.activeFilterCount()).toBe(0);
+    expect(fixture.componentInstance.activeChips()).toEqual([]);
+  });
 });
 
 const filters: readonly FilterDefinition[] = [

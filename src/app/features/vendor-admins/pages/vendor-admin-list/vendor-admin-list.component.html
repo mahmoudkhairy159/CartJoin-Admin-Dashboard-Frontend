@@ -33,6 +33,7 @@
     <div class="vendor-admin-list__body" [class.is-refreshing]="status() === 'loading'">
       @if (adminsPage.items.length > 0) {
         <app-data-table
+          [rowLink]="rowLinkFor"
           [columns]="columns()"
           [data]="adminsPage"
           [tableLabel]="'vendorAdmins.list.title' | translate"

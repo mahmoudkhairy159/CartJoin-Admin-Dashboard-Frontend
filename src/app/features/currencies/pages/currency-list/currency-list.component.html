@@ -47,6 +47,7 @@
       @if (currencyPage.items.length > 0) {
         <app-data-table
           [columns]="columns()"
+          [rowLink]="rowLinkFor"
           [data]="currencyPage"
           [tableLabel]="'currencies.list.title' | translate"
           [sortableColumns]="['id', 'created_at', 'updated_at']"

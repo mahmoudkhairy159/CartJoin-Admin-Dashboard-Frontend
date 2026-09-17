@@ -28,11 +28,35 @@
 
 /* Single visible-focus treatment for the whole app. Never overridden or
    removed per-component — an element that hides its outline (e.g. a custom
-   `.input-control`) still picks this up on keyboard focus. */
+   `.input-control`) still picks this up on keyboard focus.
+
+   One deliberate exception: the *control* inside a boxed form field. There
+   the field container is the visual unit, so the ring moves to the container
+   (see `_form.scss` "Field focus ring"); the rule below only suppresses the
+   inner rectangle that would otherwise be drawn tightly around the native
+   `<input>`/`<textarea>`/`<select>` or the mat-select trigger, inside the
+   rounded border. Buttons, chips, links, checkboxes and radios that happen to
+   sit inside a field (datepicker toggle, suffix icon buttons, chip rows) are
+   *not* listed, so they keep the global ring. */
 :focus-visible {
     outline: var(--appFocusRingWidth) solid var(--appFocusRingColor);
     outline-offset: 2px;
     border-radius: 4px;
+}
+
+.mat-mdc-form-field,
+.tagus-form-group,
+.input-control {
+    input:focus-visible,
+    textarea:focus-visible,
+    select:focus-visible,
+    .mat-mdc-input-element:focus-visible,
+    .mat-mdc-select:focus-visible,
+    .mat-mdc-select-trigger:focus-visible,
+    .mat-mdc-chip-grid:focus-visible {
+        outline: none;
+        outline-offset: 0;
+    }
 }
 
 .tagus-mat-table table tbody tr,
@@ -48,6 +72,37 @@
 .tagus-mat-table table tbody tr:focus-within,
 .tagus-table-card:focus-within {
     background-color: var(--appPrimarySoftColor);
+}
+
+/* Every data row answers hover with a soft tint. Rows that open a detail
+   page (`rowLink` on app-data-table) go further: a pointer cursor, a slightly
+   stronger tint and a primary rule along the reading edge so the affordance
+   reads as "this row is a link", in light and dark alike. */
+.tagus-mat-table table tbody tr:hover,
+.tagus-table-card:hover {
+    background-color: var(--appHoverSurfaceColor);
+}
+
+.tagus-mat-table table tbody tr.app-datatable__row--link,
+.tagus-table-card.app-datatable__row--link {
+    cursor: pointer;
+    box-shadow: inset 3px 0 0 transparent;
+}
+
+.tagus-mat-table table tbody tr.app-datatable__row--link:hover,
+.tagus-table-card.app-datatable__row--link:hover,
+.tagus-mat-table table tbody tr.app-datatable__row--link:focus-visible,
+.tagus-table-card.app-datatable__row--link:focus-visible {
+    background-color: var(--appPrimarySoftColor);
+    box-shadow: inset 3px 0 0 var(--heraBlueColor);
+    outline: none;
+}
+
+body.rtl-enabled .tagus-mat-table table tbody tr.app-datatable__row--link:hover,
+body.rtl-enabled .tagus-table-card.app-datatable__row--link:hover,
+body.rtl-enabled .tagus-mat-table table tbody tr.app-datatable__row--link:focus-visible,
+body.rtl-enabled .tagus-table-card.app-datatable__row--link:focus-visible {
+    box-shadow: inset -3px 0 0 var(--heraBlueColor);
 }
 
 .dot-btn,

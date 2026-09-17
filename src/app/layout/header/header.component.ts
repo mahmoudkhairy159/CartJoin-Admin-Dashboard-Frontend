@@ -13,6 +13,7 @@ import { NavSearchComponent } from '@layout/nav-search/nav-search.component';
 import { NAV_ITEMS } from '@layout/navigation/nav.config';
 import { NotificationBellComponent } from '@layout/notification-bell/notification-bell.component';
 import { SidebarCollapseService } from '@layout/sidebar/sidebar-collapse.service';
+import { TenantScopePickerComponent } from '@layout/tenant-scope-picker/tenant-scope-picker.component';
 import { LanguageSwitcherComponent } from '@shared/components/language-switcher/language-switcher.component';
 import { personInitials } from '@shared/utils/person-initials';
 
@@ -36,6 +37,7 @@ import { personInitials } from '@shared/utils/person-initials';
     LanguageSwitcherComponent,
     NavSearchComponent,
     NotificationBellComponent,
+    TenantScopePickerComponent,
   ],
   template: `
     <header
@@ -129,6 +131,12 @@ import { personInitials } from '@shared/utils/person-initials';
                 aria-hidden="true"
               ></i>
             </button>
+          </li>
+
+          <li class="d-none d-md-block">
+            <!-- Global tenant scope: narrows every tenant-related admin page via
+                 ?tenantId= (never X-Tenant-ID). Styled as a sibling of the date chip. -->
+            <app-tenant-scope-picker />
           </li>
 
           <li class="d-none d-lg-block">

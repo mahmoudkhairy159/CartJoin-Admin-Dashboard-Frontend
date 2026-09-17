@@ -65,6 +65,7 @@
     >
       @if (deliveryPage.items.length > 0) {
         <app-data-table
+          [rowLink]="rowLinkFor"
           [columns]="columns()"
           [data]="deliveryPage"
           [compact]="true"

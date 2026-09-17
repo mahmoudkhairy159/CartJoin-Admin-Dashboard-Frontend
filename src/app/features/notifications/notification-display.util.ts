@@ -95,11 +95,13 @@ export function notificationUserTypeLabels(
   };
 }
 
-/** `status-chip` polarity: delivered is green, failed is pink, queued is neutral. */
+/** `status-chip` polarity: sent is green, failed is rose, pending (queued) is amber. */
 export function notificationStatusVariant(
   status: NotificationStatus | string | null | undefined,
 ): StatusChipVariant {
   switch (status) {
+    case 'pending':
+      return 'warning';
     case 'sent':
       return 'success';
     case 'failed':

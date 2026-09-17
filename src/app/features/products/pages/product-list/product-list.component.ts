@@ -59,6 +59,7 @@ import {
   productFilters,
   productSortDefinition,
   productStatusLabels,
+  productStatusVariant,
   productTypeLabels,
 } from '../product-list-view';
 
@@ -133,6 +134,7 @@ export class ProductListComponent implements OnInit {
   readonly isAllTenants = computed(() => this.query().tenantId === undefined);
 
   readonly statusLabels = translatedComputed(() => productStatusLabels(this.i18n));
+  readonly statusVariant = productStatusVariant;
   readonly typeLabels = translatedComputed(() => productTypeLabels(this.i18n));
   readonly sortDefinition = translatedComputed(() => productSortDefinition(this.i18n));
   readonly columns = translatedComputed(() => productColumns(this.i18n, this.locale));
@@ -195,6 +197,12 @@ export class ProductListComponent implements OnInit {
       queryParams: { tenantId: this.query().tenantId },
     });
   }
+
+  /** Row destination for the shared table; null when the admin may not open the record. */
+  readonly rowLinkFor = (row: Product): (string | number)[] | null =>
+    this.permissions.has(this.session.admin()?.role, PRODUCT_PERMISSIONS.show)
+      ? this.detailLink(row)
+      : null;
 
   detailLink(row: Product): (string | number)[] {
     return ['/products', row.id];

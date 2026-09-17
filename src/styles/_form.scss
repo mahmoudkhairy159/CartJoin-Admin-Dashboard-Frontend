@@ -67,6 +67,22 @@ input[type="file"] {
         border: 1px solid #B1B5C3;
         border-radius: 10px;
         padding: 0 15px 0 60px;
+        transition:
+            border-color var(--app-motion-duration) var(--app-motion-ease),
+            box-shadow var(--app-motion-duration) var(--app-motion-ease);
+    }
+    /* Field focus ring. The global `:focus-visible` outline is suppressed on
+       the control itself (see `_motion.scss`), so the container carries the
+       indication instead: any focus tints the border (mouse or keyboard,
+       matching the label colour Tagus already flips), and keyboard focus adds
+       a soft halo so the field still reads as focused at a glance. Box-shadow
+       has no direction, so LTR and RTL share one rule. */
+    .mat-mdc-form-field.mat-focused .mat-mdc-text-field-wrapper,
+    .mat-mdc-form-field:has(:focus-visible) .mat-mdc-text-field-wrapper {
+        border-color: var(--heraBlueColor);
+    }
+    .mat-mdc-form-field:has(:focus-visible) .mat-mdc-text-field-wrapper {
+        box-shadow: 0 0 0 3px var(--appNeutralSoftColor);
     }
     .date-input {
         .mat-mdc-text-field-wrapper {
@@ -260,9 +276,12 @@ input[type="file"] {
         color: var(--blackColor);
         outline: 0 !important;
         // Tagus strips the native outline; keyboard focus still needs a
-        // visible ring, and it must survive the dark surface.
+        // visible ring, and it must survive the dark surface. Same recipe as
+        // the boxed form-field ring: 1px accent edge plus a soft halo.
         &:focus-visible {
-            box-shadow: 0 0 0 2px var(--heraBlueColor);
+            box-shadow:
+                0 0 0 1px var(--heraBlueColor),
+                0 0 0 4px var(--appNeutralSoftColor);
         }
         border-radius: 30px;
         display: block;
@@ -448,6 +467,12 @@ input[type="file"] {
     .tagus-form-group {
         .mat-mdc-text-field-wrapper {
             border-color: rgba(255, 255, 255, .10);
+        }
+        // Restated so it beats the dark border above; the tokens themselves
+        // already carry their dark values.
+        .mat-mdc-form-field.mat-focused .mat-mdc-text-field-wrapper,
+        .mat-mdc-form-field:has(:focus-visible) .mat-mdc-text-field-wrapper {
+            border-color: var(--heraBlueColor);
         }
         .mdc-text-field {
             &:not(.mdc-text-field--disabled) {

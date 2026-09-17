@@ -40,7 +40,11 @@
             <app-status-chip [value]="document.type" [labelMap]="typeLabels()" variant="neutral" />
           </ng-template>
           <ng-template appDataTableCell="status" let-document>
-            <app-status-chip [value]="document.status" [labelMap]="statusLabels()" />
+            <app-status-chip
+              [value]="document.status"
+              [labelMap]="statusLabels()"
+              [variant]="statusVariant(document.status)"
+            />
           </ng-template>
           <ng-template appDataTableCell="preview" let-document>
             @if (document.url) {

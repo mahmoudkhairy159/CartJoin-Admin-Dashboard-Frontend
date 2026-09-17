@@ -87,6 +87,11 @@ export class TenantRoleListComponent implements OnInit {
   });
 
   readonly showPermission = TENANT_ROLE_PERMISSIONS.show;
+  /** Whole-row destination; null when the admin lacks the show permission that gates View. */
+  readonly rowLinkFor = (row: TenantRoleListItem): (string | number)[] | null =>
+    this.permissions.has(this.session.admin()?.role, this.showPermission)
+      ? ['/tenant-roles', row.id]
+      : null;
   readonly createPermission = TENANT_ROLE_PERMISSIONS.create;
   readonly updatePermission = TENANT_ROLE_PERMISSIONS.update;
   readonly destroyPermission = TENANT_ROLE_PERMISSIONS.destroy;

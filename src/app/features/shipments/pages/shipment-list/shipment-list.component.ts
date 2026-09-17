@@ -178,6 +178,9 @@ export class ShipmentListComponent implements OnInit {
     this.list.retry();
   }
 
+  /** Whole-row destination for the shared data table; mirrors the row's View link. */
+  readonly rowLinkFor = (row: Shipment): (string | number)[] => this.detailLink(row);
+
   detailLink(row: Shipment): (string | number)[] {
     return ['/shipments', row.id];
   }

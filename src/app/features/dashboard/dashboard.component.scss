@@ -23,6 +23,21 @@
   font-size: 13px;
 }
 
+/* Eyebrow naming the header's global tenant scope, so the figures below are
+   never mistaken for platform-wide totals. */
+.dashboard-header__scope {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--heraBlueColor);
+  font-weight: 600;
+}
+
+.dashboard-header__scope i {
+  font-size: 15px;
+  line-height: 1;
+}
+
 .dashboard-header__controls {
   display: flex;
   flex-wrap: wrap;

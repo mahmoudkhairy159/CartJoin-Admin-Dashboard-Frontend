@@ -19,6 +19,7 @@ import {
 import { MatCardModule } from '@angular/material/card';
 import { MatSortModule, Sort, SortDirection } from '@angular/material/sort';
 import { MatTableModule } from '@angular/material/table';
+import { Router } from '@angular/router';
 
 import { Paginated } from '@core/models/paginated.model';
 import { PaginatorComponent } from '@shared/components/paginator/paginator.component';
@@ -47,6 +48,11 @@ const STAGGER_INDEX_CAP = 12;
  * re-animate rows that are already on screen.
  */
 const STAGGER_SETTLE_MS = 700;
+
+/** Descendants whose own click must win over the row-level navigation. */
+const INTERACTIVE_SELECTOR =
+  'a, button, input, select, textarea, label, [role="button"], [role="menuitem"], ' +
+  '[mat-menu-trigger], .mat-mdc-menu-trigger, mat-checkbox, mat-slide-toggle, app-entity-link, .mat-mdc-select';
 
 export interface DataTablePageEvent {
   page: number;
@@ -178,7 +184,12 @@ export class DataTableActionsDirective {}
             mat-row
             *matRowDef="let row; let i = index; columns: columnKeys()"
             [class]="rowClassFor(row)"
+            [class.app-datatable__row--link]="hasRowLink(row)"
             [style.--app-stagger-index]="staggerIndex(i)"
+            [attr.tabindex]="hasRowLink(row) ? 0 : null"
+            [attr.role]="hasRowLink(row) ? 'link' : null"
+            (click)="openRow(row, $event)"
+            (keydown.enter)="openRow(row, $event)"
           ></tr>
         </table>
 
@@ -189,7 +200,12 @@ export class DataTableActionsDirective {}
             <article
               class="tagus-table-card"
               [class]="'tagus-table-card ' + rowClassFor(row)"
+              [class.app-datatable__row--link]="hasRowLink(row)"
               [style.--app-stagger-index]="staggerIndex($index)"
+              [attr.tabindex]="hasRowLink(row) ? 0 : null"
+              [attr.role]="hasRowLink(row) ? 'link' : null"
+              (click)="openRow(row, $event)"
+              (keydown.enter)="openRow(row, $event)"
             >
               @for (column of columns(); track column.key) {
                 <div>
@@ -317,6 +333,17 @@ export class DataTableComponent<T extends object> {
    * the table row and its stacked mobile card alike.
    */
   readonly rowClass = input<((row: T) => string | null | undefined) | null>(null);
+  /**
+   * Optional per-row destination. When it returns a router command array the
+   * whole row (and its stacked mobile card) becomes a pointer target: hover
+   * tints it, click or Enter navigates there. Clicks that land on a nested
+   * link, button, form control or menu trigger are left to that control, so
+   * inline entity links and the row action menu keep working. Return `null`
+   * for rows the current admin may not open (e.g. no `show` permission).
+   */
+  readonly rowLink = input<((row: T) => readonly (string | number)[] | null | undefined) | null>(
+    null,
+  );
   /** Column keys rendered with a `mat-sort-header` (server-side sorting). */
   readonly sortableColumns = input<readonly string[]>([]);
   /** Current sort state, restored from the URL query by the host list page. */
@@ -348,6 +375,7 @@ export class DataTableComponent<T extends object> {
   );
 
   private readonly destroyRef = inject(DestroyRef);
+  private readonly router = inject(Router);
   /**
    * True for the one window in which the rows first go from absent to
    * present, so `.app-stagger-in` fade-rises them in sequence exactly once.
@@ -390,6 +418,36 @@ export class DataTableComponent<T extends object> {
       clearTimeout(this.staggerTimer);
       this.staggerTimer = null;
     }
+  }
+
+  hasRowLink(row: T): boolean {
+    return !!this.rowLink()?.(row);
+  }
+
+  /** Navigates to the row's destination unless the event targets a nested control. */
+  openRow(row: T, event: Event): void {
+    const commands = this.rowLink()?.(row);
+    if (!commands) {
+      return;
+    }
+    const target = event.target as HTMLElement | null;
+    const rowElement = event.currentTarget as HTMLElement | null;
+    if (target && rowElement && target !== rowElement) {
+      const control = target.closest(INTERACTIVE_SELECTOR);
+      if (control && rowElement.contains(control)) {
+        return;
+      }
+    }
+    // Text selection inside a cell must not be hijacked into a navigation.
+    if (event.type === 'click' && (document.getSelection()?.toString() ?? '') !== '') {
+      return;
+    }
+    if (event instanceof MouseEvent && (event.ctrlKey || event.metaKey)) {
+      window.open(this.router.serializeUrl(this.router.createUrlTree([...commands])), '_blank');
+      return;
+    }
+    event.preventDefault();
+    void this.router.navigate([...commands]);
   }
 
   onSort(sort: Sort): void {

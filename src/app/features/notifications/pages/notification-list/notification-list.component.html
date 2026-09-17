@@ -87,6 +87,7 @@
       @if (notificationPage.items.length > 0) {
         <app-data-table
           [columns]="columns()"
+          [rowLink]="rowLinkFor"
           [data]="notificationPage"
           [compact]="true"
           [tableLabel]="'notifications.list.title' | translate"

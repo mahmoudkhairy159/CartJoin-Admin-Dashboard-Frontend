@@ -59,6 +59,7 @@
       @if (items().length > 0) {
         <app-data-table
           [rows]="items()"
+          [rowLink]="itemRowLink"
           [columns]="itemColumns()"
           [compact]="true"
           [tableLabel]="'orders.detail.tabs.items' | translate"
@@ -482,6 +483,7 @@
           @if (payments().length > 0) {
             <app-data-table
               [rows]="payments()"
+              [rowLink]="paymentRowLink"
               [columns]="paymentColumns()"
               [compact]="true"
               [tableLabel]="'payments.title' | translate"

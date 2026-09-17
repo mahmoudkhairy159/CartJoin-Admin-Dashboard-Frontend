@@ -17,11 +17,13 @@ import { catchError, of, tap } from 'rxjs';
 import { HasPermissionDirective } from '@core/authorization/has-permission.directive';
 import { PermissionKey } from '@core/authorization/permission-keys';
 import { PermissionService } from '@core/authorization/permission.service';
+import { ENTITY_DESTINATIONS, entityCommands } from '@shared/utils/entity-destinations';
 import { SessionStore } from '@core/auth/session.store';
 import { I18nService } from '@core/i18n/i18n.service';
 import { translatedComputed } from '@core/i18n/translated-computed';
 import { ApiError } from '@core/models/api-error.model';
 import { ThemeService } from '@core/preferences/theme.service';
+import { TenantScopeService } from '@core/tenant-scope/tenant-scope.service';
 import { OrderStatus } from '@domain/enums/order-status';
 import { PaymentPaymentStatus } from '@domain/enums/payment-payment-status';
 import { ProductStatus } from '@domain/enums/product-status';
@@ -153,6 +155,8 @@ const COUNTER_ICONS: Record<DashboardWidgetCounter, string> = {
 })
 export class DashboardComponent {
   private readonly permissions = inject(PermissionService);
+  /** Widgets are GETs, so the interceptor scopes them; this only labels the header. */
+  readonly tenantScope = inject(TenantScopeService);
   private readonly session = inject(SessionStore);
   private readonly api = inject(DashboardWidgetsApiService);
   private readonly i18n = inject(I18nService);
@@ -300,6 +304,10 @@ export class DashboardComponent {
   protected readonly recentOrders = computed<readonly DashboardRecentOrder[]>(
     () => this.data('recent_orders')?.items ?? [],
   );
+
+  /** Recent-order rows open the order when the admin holds the order show key. */
+  protected readonly recentOrderRowLink = (row: DashboardRecentOrder): (string | number)[] | null =>
+    this.can(ENTITY_DESTINATIONS.order.permission) ? entityCommands('order', row.id) : null;
 
   protected readonly recentOrderColumns = translatedComputed<
     readonly DataTableColumn<DashboardRecentOrder>[]
@@ -547,36 +555,47 @@ export class DashboardComponent {
       : new Intl.DateTimeFormat(this.locale, { day: 'numeric', month: 'short' }).format(date);
   }
 
+  /** Same hue per status as `orderStatusVariant`, so the donut legend and the recent-orders chips agree. */
   private statusRole(status: string): ChartColorRole {
     switch (status) {
-      case OrderStatus.DELIVERED:
-        return 'positive';
-      case OrderStatus.SHIPPED:
-        return 'info';
-      case OrderStatus.CANCELLED:
-      case OrderStatus.REFUNDED:
-      case OrderStatus.REFUND_REQUESTED:
-        return 'negative';
       case OrderStatus.PENDING:
         return 'warning';
+      case OrderStatus.CONFIRMED:
+        return 'primary';
+      case OrderStatus.PROCESSING:
+        return 'progress';
+      case OrderStatus.SHIPPED:
+        return 'info';
+      case OrderStatus.DELIVERED:
+        return 'positive';
+      case OrderStatus.CANCELLED:
+        return 'negative';
+      case OrderStatus.REFUND_REQUESTED:
+        return 'caution';
+      case OrderStatus.REFUNDED:
+        return 'muted';
       default:
         return 'primary';
     }
   }
 
+  /** Same hue per status as `paymentStatusVariant`. */
   private paymentRole(status: string): ChartColorRole {
     switch (status) {
+      case PaymentPaymentStatus.PENDING:
+        return 'warning';
+      case PaymentPaymentStatus.AWAITING_CONFIRMATION:
+        return 'info';
+      case PaymentPaymentStatus.PENDING_APPROVAL:
+        return 'progress';
       case PaymentPaymentStatus.PAID:
         return 'positive';
       case PaymentPaymentStatus.FAILED:
         return 'negative';
-      case PaymentPaymentStatus.REFUNDED:
       case PaymentPaymentStatus.PARTIAL_REFUND:
-        return 'info';
-      case PaymentPaymentStatus.PENDING:
-      case PaymentPaymentStatus.AWAITING_CONFIRMATION:
-      case PaymentPaymentStatus.PENDING_APPROVAL:
-        return 'warning';
+        return 'caution';
+      case PaymentPaymentStatus.REFUNDED:
+        return 'muted';
       default:
         return 'primary';
     }

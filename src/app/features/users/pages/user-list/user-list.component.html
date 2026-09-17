@@ -59,6 +59,7 @@
     >
       @if (usersPage.items.length > 0) {
         <app-data-table
+          [rowLink]="rowLinkFor"
           [columns]="columns()"
           [data]="usersPage"
           [tableLabel]="'users.list.title' | translate"

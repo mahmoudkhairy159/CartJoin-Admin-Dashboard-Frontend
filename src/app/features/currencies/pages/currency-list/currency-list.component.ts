@@ -139,6 +139,12 @@ export class CurrencyListComponent {
     void this.router.navigate(['/currencies/new']);
   }
 
+  /** Row destination for the shared table; null when the admin may not open the record. */
+  readonly rowLinkFor = (row: CurrencyListItem): (string | number)[] | null =>
+    this.permissions.has(this.session.admin()?.role, CURRENCY_PERMISSIONS.show)
+      ? this.detailLink(row)
+      : null;
+
   detailLink(row: CurrencyListItem): (string | number)[] {
     return ['/currencies', row.id];
   }

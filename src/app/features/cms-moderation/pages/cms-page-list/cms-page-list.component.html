@@ -51,6 +51,7 @@
       @if (pagePage.items.length > 0) {
         <app-data-table
           [columns]="columns()"
+          [rowLink]="rowLinkFor"
           [data]="pagePage"
           [tableLabel]="'cms.pages.list.title' | translate"
           [pageSizeOptions]="pageSizeOptions"

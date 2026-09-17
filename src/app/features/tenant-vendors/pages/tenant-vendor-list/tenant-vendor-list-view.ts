@@ -2,6 +2,7 @@ import { I18nService } from '@core/i18n/i18n.service';
 import { TenantVendorStatus } from '@domain/enums/tenant-vendor-status';
 import { TenantVendorListItem } from '@domain/models/tenant-vendor.model';
 import { DataTableColumn } from '@shared/components/data-table/data-table.component';
+import { StatusChipVariant } from '@shared/components/status-chip/status-chip.component';
 
 export const TENANT_VENDOR_SORTABLE_COLUMNS = ['id', 'created_at', 'updated_at'] as const;
 
@@ -14,6 +15,28 @@ export function tenantVendorStatusLabels(
     [TenantVendorStatus.SUSPENDED]: i18n.instant('tenantVendors.status.suspended'),
     [TenantVendorStatus.REJECTED]: i18n.instant('tenantVendors.status.rejected'),
   };
+}
+
+/**
+ * `status-chip` would otherwise derive polarity from the raw int and paint
+ * `PENDING = 1` green. Pending amber, approved green, suspended orange (a
+ * reversible hold), rejected rose.
+ */
+export function tenantVendorStatusVariant(
+  status: TenantVendorStatus | null | undefined,
+): StatusChipVariant {
+  switch (status) {
+    case TenantVendorStatus.PENDING:
+      return 'warning';
+    case TenantVendorStatus.APPROVED:
+      return 'success';
+    case TenantVendorStatus.SUSPENDED:
+      return 'caution';
+    case TenantVendorStatus.REJECTED:
+      return 'danger';
+    default:
+      return 'neutral';
+  }
 }
 
 export function tenantVendorColumns(

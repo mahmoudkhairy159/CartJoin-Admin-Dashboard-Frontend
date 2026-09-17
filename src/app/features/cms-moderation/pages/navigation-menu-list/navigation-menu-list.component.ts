@@ -14,6 +14,8 @@ import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
 
 import { HasPermissionDirective } from '@core/authorization/has-permission.directive';
+import { SessionStore } from '@core/auth/session.store';
+import { PermissionService } from '@core/authorization/permission.service';
 import { I18nService } from '@core/i18n/i18n.service';
 import { translatedComputed } from '@core/i18n/translated-computed';
 import { ApiError } from '@core/models/api-error.model';
@@ -97,6 +99,8 @@ export class NavigationMenuListComponent implements OnInit {
   private readonly destroyRef = inject(DestroyRef);
   private readonly i18n = inject(I18nService);
   private readonly locale = inject(LOCALE_ID);
+  private readonly permissionService = inject(PermissionService);
+  private readonly session = inject(SessionStore);
   private readonly toast = inject(ToastService);
 
   readonly permissions = NAVIGATION_MENU_PERMISSIONS;
@@ -156,6 +160,12 @@ export class NavigationMenuListComponent implements OnInit {
   });
 
   readonly isAllTenants = computed(() => this.query().tenantId === undefined);
+
+  /** Row destination for the shared table; null when the admin may not open the record. */
+  readonly rowLinkFor = (row: NavigationMenu): (string | number)[] | null =>
+    this.permissionService.has(this.session.admin()?.role, NAVIGATION_MENU_PERMISSIONS.show)
+      ? this.detailLink(row)
+      : null;
 
   detailLink(row: NavigationMenu): (string | number)[] {
     return ['/cms/navigation-menus', row.id];

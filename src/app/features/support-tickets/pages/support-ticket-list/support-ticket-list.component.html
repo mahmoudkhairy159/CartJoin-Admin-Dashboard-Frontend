@@ -67,6 +67,7 @@
           no sort header at all (Constraint 3).
         -->
         <app-data-table
+          [rowLink]="rowLinkFor"
           [columns]="columns()"
           [data]="ticketPage"
           [compact]="true"

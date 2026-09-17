@@ -210,6 +210,12 @@ export class TaxListComponent implements OnInit {
     });
   }
 
+  /** Whole-row destination; null when the admin lacks the show permission that gates View. */
+  readonly rowLinkFor = (row: TaxListItem): (string | number)[] | null =>
+    this.permissions.has(this.session.admin()?.role, this.permissionsMap.show)
+      ? this.detailLink(row)
+      : null;
+
   detailLink(row: TaxListItem): (string | number)[] {
     return ['/taxes', row.id];
   }

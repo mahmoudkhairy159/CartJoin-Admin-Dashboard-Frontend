@@ -44,6 +44,7 @@
       @if (bannerPage.items.length > 0) {
         <app-data-table
           [columns]="columns()"
+          [rowLink]="rowLinkFor"
           [data]="bannerPage"
           [tableLabel]="'banners.list.title' | translate"
           [sortableColumns]="sortableColumns"

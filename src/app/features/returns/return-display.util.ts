@@ -56,18 +56,28 @@ export function vendorReturnRecommendationLabels(
 }
 
 /**
- * `status-chip` polarity: refunded/restocked/approved read as resolved-good,
- * rejected is the negative outcome, everything else (pending/received/
- * exchanged) stays neutral in-flight.
+ * One tone per RMA stage: pending amber, approved sky (the request may now
+ * ship back), received violet (warehouse is working it), restocked cobalt,
+ * refunded green (the customer outcome), rejected rose, exchanged gray — it
+ * closed through a different path, and gray keeps it out of a scan for
+ * "still owed money".
  */
 export function returnStatusVariant(status: ReturnRequest['status'] | null): StatusChipVariant {
   switch (status) {
-    case ReturnStatus.REFUNDED:
-    case ReturnStatus.RESTOCKED:
+    case ReturnStatus.PENDING:
+      return 'warning';
     case ReturnStatus.APPROVED:
+      return 'info';
+    case ReturnStatus.RECEIVED:
+      return 'progress';
+    case ReturnStatus.RESTOCKED:
+      return 'neutral';
+    case ReturnStatus.REFUNDED:
       return 'success';
     case ReturnStatus.REJECTED:
       return 'danger';
+    case ReturnStatus.EXCHANGED:
+      return 'muted';
     default:
       return 'neutral';
   }

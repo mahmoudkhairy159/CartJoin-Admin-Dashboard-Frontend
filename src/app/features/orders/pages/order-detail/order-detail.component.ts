@@ -13,6 +13,8 @@ import { MatExpansionModule } from '@angular/material/expansion';
 import { TranslatePipe } from '@ngx-translate/core';
 import { EMPTY, Subject, catchError, of, startWith, switchMap, tap } from 'rxjs';
 
+import { SessionStore } from '@core/auth/session.store';
+import { PermissionService } from '@core/authorization/permission.service';
 import { I18nService } from '@core/i18n/i18n.service';
 import { translatedComputed } from '@core/i18n/translated-computed';
 import { ApiError } from '@core/models/api-error.model';
@@ -43,7 +45,11 @@ import { EntityLinkComponent } from '@shared/components/entity-link/entity-link.
 import { StatusChipComponent } from '@shared/components/status-chip/status-chip.component';
 import { LocalDateTimePipe } from '@shared/pipes/local-date-time.pipe';
 
-import { EntityType } from '@shared/utils/entity-destinations';
+import {
+  ENTITY_DESTINATIONS,
+  EntityType,
+  entityCommands,
+} from '@shared/utils/entity-destinations';
 import { PageStatus } from '@shared/utils/page-status';
 import { numericRouteId } from '@shared/utils/route-params';
 import { TenantLookup } from '@shared/utils/tenant-lookup';
@@ -106,6 +112,8 @@ export class OrderDetailComponent {
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
   private readonly i18n = inject(I18nService);
+  private readonly permissionService = inject(PermissionService);
+  private readonly session = inject(SessionStore);
   readonly tenantLookup = inject(TenantLookup);
 
   private readonly reloadRequest = new Subject<void>();
@@ -141,6 +149,16 @@ export class OrderDetailComponent {
    * Embedded line items on the shared Tagus table (mobile card collapse and
    * entity links included). Money stays a DECIMAL string end-to-end.
    */
+  /** Line-item rows open the product; payment rows open the payment — each gated on its own show key. */
+  readonly itemRowLink = (item: OrderItem): (string | number)[] | null =>
+    this.canOpen('product') ? entityCommands('product', item.product_id) : null;
+  readonly paymentRowLink = (payment: Payment): (string | number)[] | null =>
+    this.canOpen('payment') ? entityCommands('payment', payment.id) : null;
+
+  private canOpen(type: EntityType): boolean {
+    return this.permissionService.has(this.session.admin()?.role, ENTITY_DESTINATIONS[type].permission);
+  }
+
   readonly itemColumns = translatedComputed<readonly DataTableColumn<OrderItem>[]>(() => [
     {
       reference: (item) => ({ type: 'product' as const, id: item.product_id }),

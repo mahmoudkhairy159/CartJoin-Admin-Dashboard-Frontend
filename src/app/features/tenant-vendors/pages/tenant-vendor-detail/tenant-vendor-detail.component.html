@@ -20,7 +20,11 @@
       icon="ri-store-3-line"
     >
       <ng-container detailHeaderChips>
-        <app-status-chip [value]="row.status" [labelMap]="statusLabels()" />
+        <app-status-chip
+          [value]="row.status"
+          [labelMap]="statusLabels()"
+          [variant]="statusVariant(row.status)"
+        />
       </ng-container>
       <ng-container detailHeaderActions>
         <app-action-button
@@ -61,7 +65,13 @@
                   </div>
                   <div>
                     <dt>{{ 'tenantVendors.detail.fields.status' | translate }}</dt>
-                    <dd><app-status-chip [value]="row.status" [labelMap]="statusLabels()" /></dd>
+                    <dd>
+                      <app-status-chip
+                        [value]="row.status"
+                        [labelMap]="statusLabels()"
+                        [variant]="statusVariant(row.status)"
+                      />
+                    </dd>
                   </div>
                   <div>
                     <dt>{{ 'tenantVendors.detail.fields.commission' | translate }}</dt>

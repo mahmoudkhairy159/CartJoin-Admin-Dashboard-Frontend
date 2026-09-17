@@ -107,6 +107,11 @@ export class VendorAdminListComponent implements OnInit {
     return vendorId ? { vendorId } : null;
   });
   readonly showPermission = VENDOR_ADMIN_PERMISSIONS.show;
+  /** Whole-row destination; null when the admin lacks the show permission that gates View. */
+  readonly rowLinkFor = (row: VendorAdminListItem): (string | number)[] | null =>
+    this.permissions.has(this.session.admin()?.role, this.showPermission)
+      ? ['/vendor-admins', row.id]
+      : null;
   readonly createPermission = VENDOR_ADMIN_PERMISSIONS.create;
   readonly updatePermission = VENDOR_ADMIN_PERMISSIONS.update;
   readonly destroyPermission = VENDOR_ADMIN_PERMISSIONS.destroy;

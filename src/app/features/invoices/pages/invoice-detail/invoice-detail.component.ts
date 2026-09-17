@@ -13,6 +13,8 @@ import { MatExpansionModule } from '@angular/material/expansion';
 import { TranslatePipe } from '@ngx-translate/core';
 import { EMPTY, Subject, catchError, of, startWith, switchMap, tap } from 'rxjs';
 
+import { SessionStore } from '@core/auth/session.store';
+import { PermissionService } from '@core/authorization/permission.service';
 import { I18nService } from '@core/i18n/i18n.service';
 import { translatedComputed } from '@core/i18n/translated-computed';
 import { ApiError } from '@core/models/api-error.model';
@@ -45,7 +47,12 @@ import { EntityLinkComponent } from '@shared/components/entity-link/entity-link.
 import { StatusChipComponent } from '@shared/components/status-chip/status-chip.component';
 import { LocalDateTimePipe } from '@shared/pipes/local-date-time.pipe';
 import { CurrencyLookup } from '@shared/utils/currency-lookup';
-import { EntityReference } from '@shared/utils/entity-destinations';
+import {
+  ENTITY_DESTINATIONS,
+  EntityReference,
+  EntityType,
+  entityCommands,
+} from '@shared/utils/entity-destinations';
 import { PageStatus } from '@shared/utils/page-status';
 import { numericRouteId } from '@shared/utils/route-params';
 import { TenantLookup } from '@shared/utils/tenant-lookup';
@@ -106,6 +113,8 @@ export class InvoiceDetailComponent {
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
   private readonly i18n = inject(I18nService);
+  private readonly permissionService = inject(PermissionService);
+  private readonly session = inject(SessionStore);
   readonly tenantLookup = inject(TenantLookup);
   readonly currencyLookup = inject(CurrencyLookup);
 
@@ -143,6 +152,16 @@ export class InvoiceDetailComponent {
    * rendered directly instead of simulating pagination over a partial page.
    */
   readonly orders = computed<readonly InvoiceOrderLine[]>(() => this.record()?.orders ?? []);
+
+  /** Item rows open the product; order rows open the order — each gated on its own show key. */
+  readonly itemRowLink = (row: InvoiceItemLine): (string | number)[] | null =>
+    this.canOpen('product') ? entityCommands('product', row.product_id) : null;
+  readonly orderRowLink = (row: InvoiceOrderLine): (string | number)[] | null =>
+    this.canOpen('order') ? entityCommands('order', row.id) : null;
+
+  private canOpen(type: EntityType): boolean {
+    return this.permissionService.has(this.session.admin()?.role, ENTITY_DESTINATIONS[type].permission);
+  }
 
   /** Embedded line items — a complete set, rendered through the shared table. */
   readonly itemColumns = translatedComputed<readonly DataTableColumn<InvoiceItemLine>[]>(() => [

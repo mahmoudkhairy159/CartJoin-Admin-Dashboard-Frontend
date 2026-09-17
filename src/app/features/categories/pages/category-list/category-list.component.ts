@@ -195,6 +195,12 @@ export class CategoryListComponent implements OnInit {
     });
   }
 
+  /** Row destination for the shared table; null when the admin may not open the record. */
+  readonly rowLinkFor = (row: Category): (string | number)[] | null =>
+    this.permissions.has(this.session.admin()?.role, CATEGORY_PERMISSIONS.show)
+      ? this.detailLink(row)
+      : null;
+
   detailLink(row: Category): (string | number)[] {
     return ['/categories', row.id];
   }

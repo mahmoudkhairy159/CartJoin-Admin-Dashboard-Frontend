@@ -41,6 +41,7 @@
     <div class="tenant-vendor-list__body" [class.is-refreshing]="status() === 'loading'">
       @if (tenantVendorsPage.items.length > 0) {
         <app-data-table
+          [rowLink]="rowLinkFor"
           [columns]="columns()"
           [data]="tenantVendorsPage"
           [tableLabel]="'tenantVendors.list.title' | translate"
@@ -50,7 +51,11 @@
           (sortChange)="applySort($event)"
         >
           <ng-template appDataTableCell="status" let-row>
-            <app-status-chip [value]="row.status" [labelMap]="statusLabels()" />
+            <app-status-chip
+              [value]="row.status"
+              [labelMap]="statusLabels()"
+              [variant]="statusVariant(row.status)"
+            />
           </ng-template>
           <ng-template appDataTableCell="created_at" let-row>
             {{ row.created_at | localDateTime }}

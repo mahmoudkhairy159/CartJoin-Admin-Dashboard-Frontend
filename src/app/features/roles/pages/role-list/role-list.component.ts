@@ -86,6 +86,11 @@ export class RoleListComponent {
   });
 
   readonly rolesShowPermission = ROLE_PERMISSIONS.show;
+  /** Whole-row destination; null when the admin lacks the show permission that gates View. */
+  readonly rowLinkFor = (row: Role): (string | number)[] | null =>
+    this.permissions.has(this.session.admin()?.role, this.rolesShowPermission)
+      ? ['/roles', row.id]
+      : null;
   readonly rolesCreatePermission = ROLE_PERMISSIONS.create;
   readonly rolesUpdatePermission = ROLE_PERMISSIONS.update;
   readonly rolesDestroyPermission = ROLE_PERMISSIONS.destroy;

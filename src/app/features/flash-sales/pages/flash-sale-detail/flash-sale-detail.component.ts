@@ -24,6 +24,9 @@ import { TranslatePipe } from '@ngx-translate/core';
 import { EMPTY, Subject, catchError, of, startWith, switchMap, tap } from 'rxjs';
 
 import { HasPermissionDirective } from '@core/authorization/has-permission.directive';
+import { SessionStore } from '@core/auth/session.store';
+import { PermissionService } from '@core/authorization/permission.service';
+import { entityCommands } from '@shared/utils/entity-destinations';
 import { I18nService } from '@core/i18n/i18n.service';
 import { translatedComputed } from '@core/i18n/translated-computed';
 import { ApiError } from '@core/models/api-error.model';
@@ -39,7 +42,7 @@ import { numericRouteId } from '@shared/utils/route-params';
 import { translationField } from '@shared/utils/translations';
 import { FLASH_SALE_PERMISSIONS } from '../../flash-sales.permissions';
 import { FlashSalesApiService } from '../../services/flash-sales-api.service';
-import { flashSaleStatusLabels } from '../flash-sale-list-view';
+import { flashSaleStatusLabels, flashSaleStatusVariant } from '../flash-sale-list-view';
 
 @Component({
   selector: 'app-flash-sale-detail',
@@ -78,6 +81,8 @@ export class FlashSaleDetailComponent {
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
   private readonly i18n = inject(I18nService);
+  private readonly permissionService = inject(PermissionService);
+  private readonly session = inject(SessionStore);
   private readonly reloadRequest = new Subject<void>();
 
   readonly permissions = FLASH_SALE_PERMISSIONS;
@@ -87,6 +92,13 @@ export class FlashSaleDetailComponent {
   readonly errorMessage = signal('errors.generic');
   readonly record = signal<FlashSale | null>(null);
   readonly statusLabels = translatedComputed(() => flashSaleStatusLabels(this.i18n));
+  readonly statusVariant = flashSaleStatusVariant;
+
+  /** Product rows open the product when the admin holds the product show key. */
+  readonly productRowLink = (row: FlashSaleProduct): (string | number)[] | null =>
+    this.permissionService.has(this.session.admin()?.role, PRODUCT_PERMISSIONS.show)
+      ? entityCommands('product', row.product_id)
+      : null;
 
   readonly productColumns = translatedComputed<readonly DataTableColumn<FlashSaleProduct>[]>(() => [
     {

@@ -27,6 +27,7 @@ import { authTokenInterceptor } from '@core/interceptors/auth-token.interceptor'
 import { errorInterceptor } from '@core/interceptors/error.interceptor';
 import { loadingInterceptor } from '@core/interceptors/loading.interceptor';
 import { localeInterceptor } from '@core/interceptors/locale.interceptor';
+import { tenantScopeInterceptor } from '@core/interceptors/tenant-scope.interceptor';
 import { routes } from './app.routes';
 
 export const appConfig: ApplicationConfig = {
@@ -38,6 +39,8 @@ export const appConfig: ApplicationConfig = {
       withInterceptors([
         authTokenInterceptor,
         localeInterceptor,
+        // Query-param only (`?tenantId=`); the chain still never sends X-Tenant-ID.
+        tenantScopeInterceptor,
         loadingInterceptor,
         errorInterceptor,
       ]),

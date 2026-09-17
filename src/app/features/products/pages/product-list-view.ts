@@ -4,6 +4,7 @@ import { ProductType } from '@domain/enums/product-type';
 import { WeightUnit } from '@domain/enums/weight-unit';
 import { Product } from '@domain/models/product.model';
 import { DataTableColumn } from '@shared/components/data-table/data-table.component';
+import { StatusChipVariant } from '@shared/components/status-chip/status-chip.component';
 import {
   FilterBarSortDefinition,
   FilterDefinition,
@@ -21,6 +22,28 @@ export function productStatusLabels(i18n: I18nService): Readonly<Record<string |
     [ProductStatus.ARCHIVED]: i18n.instant('products.status.archived'),
     [ProductStatus.UNDER_REVIEW]: i18n.instant('products.status.underReview'),
   };
+}
+
+/**
+ * `status-chip` would otherwise derive polarity from the raw int and paint
+ * `DRAFT = 1` green. Draft gray, active green, inactive rose, archived cobalt,
+ * under review amber.
+ */
+export function productStatusVariant(status: ProductStatus | null | undefined): StatusChipVariant {
+  switch (status) {
+    case ProductStatus.DRAFT:
+      return 'muted';
+    case ProductStatus.ACTIVE:
+      return 'success';
+    case ProductStatus.INACTIVE:
+      return 'danger';
+    case ProductStatus.ARCHIVED:
+      return 'neutral';
+    case ProductStatus.UNDER_REVIEW:
+      return 'warning';
+    default:
+      return 'neutral';
+  }
 }
 
 export function productTypeLabels(i18n: I18nService): Readonly<Record<string | number, string>> {

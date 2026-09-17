@@ -64,16 +64,29 @@ export function orderShippingStatusLabels(
 /**
  * `status-chip` derives its polarity from `0 | 1`, which never matches a
  * string-backed enum, so every lifecycle chip would render neutral. These pin
- * it: terminal-good is green, terminal-bad is pink, in-flight stays neutral.
+ * a distinct tone per stage so a list scan separates "waiting" from "on its
+ * way" from "done": amber → cobalt → violet → sky → green for the happy path,
+ * rose for cancelled, orange for the refund that still needs a decision, gray
+ * once the money has gone back.
  */
 export function orderStatusVariant(status: OrderStatus | null): StatusChipVariant {
   switch (status) {
+    case OrderStatus.PENDING:
+      return 'warning';
+    case OrderStatus.CONFIRMED:
+      return 'neutral';
+    case OrderStatus.PROCESSING:
+      return 'progress';
+    case OrderStatus.SHIPPED:
+      return 'info';
     case OrderStatus.DELIVERED:
       return 'success';
     case OrderStatus.CANCELLED:
-    case OrderStatus.REFUNDED:
-    case OrderStatus.REFUND_REQUESTED:
       return 'danger';
+    case OrderStatus.REFUND_REQUESTED:
+      return 'caution';
+    case OrderStatus.REFUNDED:
+      return 'muted';
     default:
       return 'neutral';
   }
@@ -81,12 +94,20 @@ export function orderStatusVariant(status: OrderStatus | null): StatusChipVarian
 
 export function orderPaymentStatusVariant(status: OrderPaymentStatus | null): StatusChipVariant {
   switch (status) {
+    case OrderPaymentStatus.PENDING:
+      return 'warning';
+    case OrderPaymentStatus.AWAITING_CONFIRMATION:
+      return 'info';
+    case OrderPaymentStatus.PENDING_APPROVAL:
+      return 'progress';
     case OrderPaymentStatus.PAID:
       return 'success';
     case OrderPaymentStatus.FAILED:
-    case OrderPaymentStatus.REFUNDED:
-    case OrderPaymentStatus.PARTIAL_REFUND:
       return 'danger';
+    case OrderPaymentStatus.PARTIAL_REFUND:
+      return 'caution';
+    case OrderPaymentStatus.REFUNDED:
+      return 'muted';
     default:
       return 'neutral';
   }
@@ -94,10 +115,16 @@ export function orderPaymentStatusVariant(status: OrderPaymentStatus | null): St
 
 export function orderShippingStatusVariant(status: ShippingStatus | null): StatusChipVariant {
   switch (status) {
+    case ShippingStatus.PENDING:
+      return 'warning';
+    case ShippingStatus.PROCESSING:
+      return 'progress';
+    case ShippingStatus.SHIPPED:
+      return 'info';
     case ShippingStatus.DELIVERED:
       return 'success';
     case ShippingStatus.RETURNED:
-      return 'danger';
+      return 'caution';
     default:
       return 'neutral';
   }

@@ -201,6 +201,12 @@ export class CouponListComponent implements OnInit {
     });
   }
 
+  /** Row destination for the shared table; null when the admin may not open the record. */
+  readonly rowLinkFor = (row: Coupon): (string | number)[] | null =>
+    this.permissions.has(this.session.admin()?.role, COUPON_PERMISSIONS.show)
+      ? this.detailLink(row)
+      : null;
+
   detailLink(row: Coupon): (string | number)[] {
     return ['/coupons', row.id];
   }

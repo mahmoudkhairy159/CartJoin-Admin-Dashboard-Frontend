@@ -217,6 +217,209 @@ body.dark-theme {
   }
 }
 
+// ---------------------------------------------------------------------------
+// Header tenant-scope picker (`<mat-menu class="menu-dropdown tenant-scope-menu">`)
+// ---------------------------------------------------------------------------
+//
+// Tagus `.menu-dropdown` supplies the panel width, radius, shadow and the
+// blue `.menu-header`. Added here: the search field under the header, and
+// rows that are real `mat-menu-item`s (keyboard navigation) dressed as the
+// avatar + name list with a check marking the active scope. Global for the
+// same reason as the language menu above: the panel lives in the CDK overlay.
+.tenant-scope-menu.mat-mdc-menu-panel.mat-mdc-menu-panel {
+  width: 320px;
+
+  .tenant-scope-menu__search {
+    position: relative;
+    padding: 12px 15px;
+    border-bottom: 1px solid #eeeeee;
+
+    i {
+      position: absolute;
+      inset-inline-start: 27px;
+      inset-block-start: 50%;
+      transform: translateY(-50%);
+      color: var(--paragraphColor);
+      font-size: 16px;
+      line-height: 1;
+      pointer-events: none;
+    }
+
+    input {
+      width: 100%;
+      height: 40px;
+      padding-inline: 38px 12px;
+      border: 1px solid var(--appControlBorderColor);
+      border-radius: 6px;
+      background-color: var(--whiteColor);
+      color: var(--blackColor);
+      font-size: 14px;
+      font-family: inherit;
+
+      &::placeholder {
+        color: var(--paragraphColor);
+      }
+      &:focus {
+        outline: none;
+        border-color: var(--heraBlueColor);
+      }
+      // The native search clear affordance duplicates the row-level actions.
+      &::-webkit-search-cancel-button {
+        display: none;
+      }
+    }
+  }
+
+  .tenant-scope-menu__body {
+    max-height: 320px;
+    padding: 8px;
+    overflow-y: auto;
+  }
+
+  .tenant-scope-menu__row.mat-mdc-menu-item {
+    position: relative;
+    min-height: 44px;
+    padding-inline: 10px 36px;
+    border-radius: 6px;
+    color: var(--blackColor);
+    font-size: 14px;
+
+    .mat-mdc-menu-item-text {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+      width: 100%;
+    }
+
+    &.is-active {
+      color: var(--heraBlueColor);
+      font-weight: 600;
+      background-color: rgba(52, 84, 209, 0.08);
+
+      .tenant-scope-menu__check {
+        opacity: 1;
+      }
+    }
+  }
+
+  .tenant-scope-menu__avatar {
+    flex: none;
+    width: 28px;
+    height: 28px;
+    display: grid;
+    place-items: center;
+    overflow: hidden;
+    border-radius: 50%;
+    color: var(--whiteColor);
+    background-color: var(--heraBlueColor);
+    font-size: 11px;
+    font-weight: 700;
+    line-height: 1;
+
+    img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    &--all {
+      color: var(--heraBlueColor);
+      background-color: var(--appNeutralSoftColor);
+      font-size: 16px;
+    }
+  }
+
+  .tenant-scope-menu__name {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+
+  // Reserved slot so rows never shift as the selection moves between them.
+  .tenant-scope-menu__check {
+    position: absolute;
+    inset-inline-end: 12px;
+    inset-block-start: 50%;
+    transform: translateY(-50%);
+    color: var(--heraBlueColor);
+    font-size: 16px;
+    line-height: 1;
+    opacity: 0;
+  }
+
+  .tenant-scope-menu__state {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    margin: 0;
+    padding: 14px 12px;
+    color: var(--paragraphColor);
+    font-size: 14px;
+    text-align: center;
+
+    &--error {
+      color: var(--dangerColor);
+    }
+  }
+
+  .tenant-scope-menu__retry {
+    cursor: pointer;
+    padding: 4px 12px;
+    border: 1px solid var(--appControlBorderColor);
+    border-radius: 6px;
+    background-color: transparent;
+    color: var(--heraBlueColor);
+    font-size: 13px;
+    font-weight: 600;
+
+    &:hover,
+    &:focus-visible {
+      border-color: var(--heraBlueColor);
+    }
+  }
+}
+
+body.dark-theme {
+  .tenant-scope-menu.mat-mdc-menu-panel.mat-mdc-menu-panel {
+    .tenant-scope-menu__search {
+      border-bottom-color: rgba(255, 255, 255, 0.15);
+
+      input {
+        border-color: #1f2226;
+        background-color: #1e2227;
+        color: var(--whiteColor);
+      }
+    }
+
+    .tenant-scope-menu__row.mat-mdc-menu-item {
+      color: var(--whiteColor);
+
+      &.is-active {
+        color: var(--whiteColor);
+        background-color: var(--heraBlueColor);
+
+        .tenant-scope-menu__check,
+        .tenant-scope-menu__avatar--all {
+          color: var(--whiteColor);
+        }
+      }
+    }
+
+    .tenant-scope-menu__state {
+      color: rgba(255, 255, 255, 0.7);
+    }
+
+    .tenant-scope-menu__retry {
+      border-color: #1f2226;
+      color: var(--whiteColor);
+    }
+  }
+}
+
 /*
  * Shared chrome for the record-editing dialogs (vendor addresses, documents,
  * payout accounts). These live in the CDK overlay, outside any feature's

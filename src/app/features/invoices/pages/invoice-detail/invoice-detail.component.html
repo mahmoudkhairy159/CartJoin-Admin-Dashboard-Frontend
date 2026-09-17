@@ -48,6 +48,7 @@
       @if (items().length > 0) {
         <app-data-table
           [rows]="items()"
+          [rowLink]="itemRowLink"
           [columns]="itemColumns()"
           [compact]="true"
           [tableLabel]="'invoices.detail.tabs.items' | translate"
@@ -85,6 +86,7 @@
       @if (orders().length > 0) {
         <app-data-table
           [rows]="orders()"
+          [rowLink]="orderRowLink"
           [columns]="orderColumns()"
           [compact]="true"
           [tableLabel]="'invoices.detail.orders.title' | translate"

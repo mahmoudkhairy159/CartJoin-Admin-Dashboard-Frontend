@@ -57,6 +57,7 @@
       @if (commissionPage.items.length > 0) {
         <app-data-table
           [columns]="columns()"
+          [rowLink]="rowLinkFor"
           [data]="commissionPage"
           [compact]="true"
           [tableLabel]="'commissions.list.title' | translate"

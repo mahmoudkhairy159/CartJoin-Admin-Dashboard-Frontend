@@ -60,6 +60,7 @@
     >
       @if (vendorsPage.items.length > 0) {
         <app-data-table
+          [rowLink]="rowLinkFor"
           [columns]="columns()"
           [data]="vendorsPage"
           [tableLabel]="'vendors.list.title' | translate"

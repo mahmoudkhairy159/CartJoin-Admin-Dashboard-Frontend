@@ -12,6 +12,7 @@ import { authTokenInterceptor } from './auth-token.interceptor';
 import { errorInterceptor } from './error.interceptor';
 import { loadingInterceptor } from './loading.interceptor';
 import { localeInterceptor } from './locale.interceptor';
+import { tenantScopeInterceptor } from './tenant-scope.interceptor';
 import { apiUrl } from '../../../testing/api-url';
 
 describe('tenant header contract', () => {
@@ -23,6 +24,7 @@ describe('tenant header contract', () => {
           withInterceptors([
             authTokenInterceptor,
             localeInterceptor,
+            tenantScopeInterceptor,
             loadingInterceptor,
             errorInterceptor,
           ]),
@@ -55,6 +57,7 @@ describe('tenant header contract', () => {
           withInterceptors([
             authTokenInterceptor,
             localeInterceptor,
+            tenantScopeInterceptor,
             loadingInterceptor,
             errorInterceptor,
           ]),

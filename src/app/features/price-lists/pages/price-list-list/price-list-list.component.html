@@ -45,6 +45,7 @@
       @if (priceListPage.items.length > 0) {
         <app-data-table
           [columns]="columns()"
+          [rowLink]="rowLinkFor"
           [data]="priceListPage"
           [compact]="true"
           [tableLabel]="'priceLists.list.title' | translate"

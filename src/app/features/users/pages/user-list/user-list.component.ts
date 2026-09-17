@@ -97,6 +97,11 @@ export class UserListComponent {
   });
 
   readonly showPermission = USERS_PERMISSIONS.show;
+  /** Whole-row destination; null when the admin lacks the show permission that gates View. */
+  readonly rowLinkFor = (row: User): (string | number)[] | null =>
+    this.permissions.has(this.session.admin()?.role, this.showPermission)
+      ? ['/users', row.id]
+      : null;
   readonly createPermission = USERS_PERMISSIONS.create;
   readonly updatePermission = USERS_PERMISSIONS.update;
   readonly destroyPermission = USERS_PERMISSIONS.destroy;

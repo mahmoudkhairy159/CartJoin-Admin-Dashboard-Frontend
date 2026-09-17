@@ -46,12 +46,17 @@ export function reviewStatusLabels(i18n: I18nService): Readonly<Record<string | 
  */
 export function reviewStatusVariant(status: ReviewStatus): StatusChipVariant {
   switch (status) {
+    case ReviewStatus.PENDING:
+      return 'warning';
     case ReviewStatus.APPROVED:
       return 'success';
+    case ReviewStatus.REJECTED:
+      // A tenant decision, not a platform one: orange keeps it distinct from
+      // the rose HIDDEN chip that *is* the platform's own action.
+      return 'caution';
     case ReviewStatus.HIDDEN:
       return 'danger';
     default:
-      // PENDING and REJECTED: neither is a platform outcome.
       return 'neutral';
   }
 }

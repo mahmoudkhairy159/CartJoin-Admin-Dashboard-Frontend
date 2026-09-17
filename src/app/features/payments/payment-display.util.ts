@@ -67,14 +67,27 @@ export function paymentOrderLabel(payment: Payment, i18n: I18nService): string {
     : (payment.order?.order_number?.trim() || `#${payment.order_id}`);
 }
 
+/**
+ * One tone per case (mirrors `orderPaymentStatusVariant`): the three
+ * pre-capture states get amber / sky / violet, paid is green, failed rose, a
+ * partial refund orange (money still moving) and a full refund gray (closed).
+ */
 export function paymentStatusVariant(status: Payment['status'] | null): StatusChipVariant {
   switch (status) {
+    case PaymentPaymentStatus.PENDING:
+      return 'warning';
+    case PaymentPaymentStatus.AWAITING_CONFIRMATION:
+      return 'info';
+    case PaymentPaymentStatus.PENDING_APPROVAL:
+      return 'progress';
     case PaymentPaymentStatus.PAID:
       return 'success';
     case PaymentPaymentStatus.FAILED:
-    case PaymentPaymentStatus.REFUNDED:
-    case PaymentPaymentStatus.PARTIAL_REFUND:
       return 'danger';
+    case PaymentPaymentStatus.PARTIAL_REFUND:
+      return 'caution';
+    case PaymentPaymentStatus.REFUNDED:
+      return 'muted';
     default:
       return 'neutral';
   }

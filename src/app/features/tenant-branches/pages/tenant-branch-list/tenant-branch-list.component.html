@@ -62,6 +62,7 @@
     >
       @if (branchesPage.items.length > 0) {
         <app-data-table
+          [rowLink]="rowLinkFor"
           [columns]="columns()"
           [data]="branchesPage"
           [tableLabel]="'tenantBranches.list.title' | translate"

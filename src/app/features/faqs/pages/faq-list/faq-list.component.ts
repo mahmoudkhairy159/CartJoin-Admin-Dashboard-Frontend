@@ -250,6 +250,12 @@ export class FaqListComponent implements OnInit {
     });
   }
 
+  /** Row destination for the shared table; null when the admin may not open the record. */
+  readonly rowLinkFor = (row: FaqListItem): (string | number)[] | null =>
+    this.permissions.has(this.session.admin()?.role, FAQ_PERMISSIONS.show)
+      ? this.detailLink(row)
+      : null;
+
   detailLink(row: FaqListItem): (string | number)[] {
     return ['/faqs', row.id];
   }

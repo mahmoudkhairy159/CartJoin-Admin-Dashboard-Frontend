@@ -273,6 +273,12 @@ export class GeoListComponent implements OnInit {
     });
   }
 
+  /** Row destination for the shared table; null when the admin may not open the record. */
+  readonly rowLinkFor = (row: GeoListItem): (string | number)[] | null =>
+    this.permissions.has(this.session.admin()?.role, this.config.permissions.show)
+      ? this.detailLink(row)
+      : null;
+
   detailLink(row: GeoListItem): (string | number)[] {
     return ['/geo', this.config.route, row.id];
   }

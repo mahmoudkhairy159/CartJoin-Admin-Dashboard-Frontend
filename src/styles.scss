@@ -32,9 +32,25 @@ html {
        page titles, the sidebar brand mark and card headings, at 560-620
        weight, so it reads as a deliberate editorial accent rather than the
        everyday body face. This is what separates the "refined editorial
-       console" direction from a generic Material admin template. */
-    --fontFamily: 'Public Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
-    --headingFontFamily: 'Fraunces', Georgia, 'Times New Roman', serif;
+       console" direction from a generic Material admin template.
+
+       Arabic (body, UI *and* headings): IBM Plex Sans Arabic — a humanist
+       Naskh-flavoured sans that stays crisp at 13-15px, ships its own Latin
+       subset (so a SKU or email inside an Arabic sentence matches), and has
+       lining tabular-friendly figures. Fraunces has no Arabic glyphs, so the
+       display face is switched off entirely under RTL rather than letting a
+       heading fall back to whatever serif the OS picks.
+
+       `--appFontSans` / `--appFontDisplay` / `--appFontArabic` are the raw
+       stacks; `--fontFamily` / `--headingFontFamily` are the *active* stacks
+       every Tagus rule, Material token (`_ui-kit.scss`) and chart
+       (`fontFamily: 'inherit'`) reads. RTL switching re-points only the
+       active pair — see `body.rtl-enabled` below. */
+    --appFontSans: 'Public Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    --appFontDisplay: 'Fraunces', Georgia, 'Times New Roman', serif;
+    --appFontArabic: 'IBM Plex Sans Arabic', 'Noto Sans Arabic', 'Tajawal', 'Segoe UI', system-ui, sans-serif;
+    --fontFamily: var(--appFontSans);
+    --headingFontFamily: var(--appFontDisplay);
     --fontFamilyMono: 'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
     --heraBlueColor: #3454d1;
     --aareRiverColor: #14b8a6;
@@ -124,6 +140,43 @@ p {
     };
     &:last-child {
         margin-bottom: 0;
+    }
+}
+/* Arabic typography. `I18nService` sets both `<html lang>` and the Tagus
+   `body.rtl-enabled` hook, so either alone selects the Arabic stack.
+
+   The active stacks are re-pointed on <html>, not <body>: `_ui-kit.scss`
+   declares every Material `--mat-*-font` token on `html` as
+   `var(--fontFamily)`, and a `var()` resolves where it is *declared*, so a
+   body-level override would restyle Tagus markup but leave form fields,
+   selects, chips, dialogs and tooltips on Public Sans. `html:has()` is
+   supported by every browser in Angular's default target set. */
+html[lang='ar'],
+html:has(body.rtl-enabled) {
+    --fontFamily: var(--appFontArabic);
+    --headingFontFamily: var(--appFontArabic);
+}
+/* Metrics that belong on the text itself rather than the stack:
+   - Headings drop the Fraunces serif: Arabic headings are the same face as
+     body at 600/700, which is how Plex Sans Arabic is meant to be paired.
+   - Line-height rises to 1.7: Arabic ascenders/descenders and diacritics
+     need the extra leading that Latin 1.5 does not.
+   - Letter-spacing is forced to 0 everywhere. Arabic is a connected script;
+     tracking (even the +0.02em on small uppercase labels) breaks the joins,
+     and negative tracking is never acceptable. `!important` is deliberate:
+     component styles carry the `_ngcontent` attribute and would otherwise win.
+   - Tabular figures for tables/KPIs are unaffected: `font-variant-numeric`
+     is set on the cells themselves and Plex Sans Arabic honours `tnum`. */
+body.rtl-enabled,
+html[lang='ar'] body {
+    line-height: 1.7;
+
+    &, * {
+        letter-spacing: 0 !important;
+    }
+
+    .h1, .h2, .h3, .h4, .h5, .h6, h1, h2, h3, h4, h5, h6 {
+        line-height: 1.45;
     }
 }
 input {

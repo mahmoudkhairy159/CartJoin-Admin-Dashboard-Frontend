@@ -12,7 +12,8 @@
  */
 
 /** The semantic roles a page may ask a chart to paint with. */
-export type ChartColorRole = 'primary' | 'positive' | 'negative' | 'warning' | 'info' | 'muted';
+export type ChartColorRole =
+  'primary' | 'positive' | 'negative' | 'warning' | 'info' | 'progress' | 'caution' | 'muted';
 
 export interface ChartColors extends Record<ChartColorRole, string> {
   readonly primary: string;
@@ -20,6 +21,10 @@ export interface ChartColors extends Record<ChartColorRole, string> {
   readonly negative: string;
   readonly warning: string;
   readonly info: string;
+  /** Violet — actively-being-worked lifecycle stages (mirrors the `progress` chip). */
+  readonly progress: string;
+  /** Orange — reversals and holds (mirrors the `caution` chip). */
+  readonly caution: string;
   readonly muted: string;
   /** Grid rules and axis borders. */
   readonly grid: string;
@@ -34,7 +39,9 @@ const CHART_FALLBACKS: ChartColors = {
   positive: '#0f7b4b',
   negative: '#9d174d',
   warning: '#92400e',
-  info: '#0369a1',
+  info: '#075985',
+  progress: '#5b21b6',
+  caution: '#b3400a',
   muted: '#6b6b8a',
   grid: '#eef0f7',
   text: '#475569',
@@ -47,7 +54,9 @@ const CHART_TOKENS: Readonly<Record<keyof ChartColors, string>> = {
   positive: '--appPositiveColor',
   negative: '--appNegativeColor',
   warning: '--appWarningColor',
-  info: '--infoColor',
+  info: '--appInfoColor',
+  progress: '--appProgressColor',
+  caution: '--appCautionColor',
   muted: '--appMutedTextColor',
   grid: '--appBorderColor',
   text: '--appTextColor',
@@ -68,6 +77,8 @@ export function chartColors(): ChartColors {
     negative: read('negative'),
     warning: read('warning'),
     info: read('info'),
+    progress: read('progress'),
+    caution: read('caution'),
     muted: read('muted'),
     grid: read('grid'),
     text: read('text'),

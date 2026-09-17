@@ -14,6 +14,8 @@ import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
 
 import { HasPermissionDirective } from '@core/authorization/has-permission.directive';
+import { SessionStore } from '@core/auth/session.store';
+import { PermissionService } from '@core/authorization/permission.service';
 import { I18nService } from '@core/i18n/i18n.service';
 import { translatedComputed } from '@core/i18n/translated-computed';
 import { ApiError } from '@core/models/api-error.model';
@@ -106,6 +108,8 @@ export class CmsPageListComponent implements OnInit {
   private readonly destroyRef = inject(DestroyRef);
   private readonly i18n = inject(I18nService);
   private readonly locale = inject(LOCALE_ID);
+  private readonly permissionService = inject(PermissionService);
+  private readonly session = inject(SessionStore);
   private readonly toast = inject(ToastService);
 
   readonly permissions = CMS_PAGE_PERMISSIONS;
@@ -168,6 +172,12 @@ export class CmsPageListComponent implements OnInit {
 
   /** "All tenants" badge whenever no `tenantId` narrows the list (plan §5.2). */
   readonly isAllTenants = computed(() => this.query().tenantId === undefined);
+
+  /** Row destination for the shared table; null when the admin may not open the record. */
+  readonly rowLinkFor = (row: CmsPage): (string | number)[] | null =>
+    this.permissionService.has(this.session.admin()?.role, CMS_PAGE_PERMISSIONS.show)
+      ? this.detailLink(row)
+      : null;
 
   detailLink(row: CmsPage): (string | number)[] {
     return ['/cms/pages', row.id];

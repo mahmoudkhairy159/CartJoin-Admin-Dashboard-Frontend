@@ -32,11 +32,16 @@ export function refundDestinationLabels(i18n: I18nService): Readonly<Record<stri
 }
 
 /**
- * `status-chip` polarity: settled-good is green, failed is pink, in-flight
- * stays neutral.
+ * `status-chip` polarity: succeeded is green, failed is rose, an automatic
+ * refund still queued is amber, and one waiting on a human (`MANUAL_PENDING`)
+ * is violet so the two kinds of "not done yet" never look alike.
  */
 export function refundStatusVariant(status: Refund['status'] | null): StatusChipVariant {
   switch (status) {
+    case RefundStatus.PENDING:
+      return 'warning';
+    case RefundStatus.MANUAL_PENDING:
+      return 'progress';
     case RefundStatus.SUCCEEDED:
       return 'success';
     case RefundStatus.FAILED:

@@ -17,6 +17,8 @@ import { TranslatePipe } from '@ngx-translate/core';
 import { tap } from 'rxjs';
 
 import { HasPermissionDirective } from '@core/authorization/has-permission.directive';
+import { PermissionService } from '@core/authorization/permission.service';
+import { SessionStore } from '@core/auth/session.store';
 import { I18nService } from '@core/i18n/i18n.service';
 import { translatedComputed } from '@core/i18n/translated-computed';
 import { ReviewStatus } from '@domain/enums/review-status';
@@ -125,6 +127,8 @@ export class ReviewListComponent implements OnInit {
 
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
+  private readonly permissionService = inject(PermissionService);
+  private readonly session = inject(SessionStore);
   private readonly destroyRef = inject(DestroyRef);
   private readonly i18n = inject(I18nService);
   private readonly locale = inject(LOCALE_ID);
@@ -220,6 +224,12 @@ export class ReviewListComponent implements OnInit {
   emptyValue(): string {
     return this.i18n.instant('reviews.emptyValue');
   }
+
+  /** Whole-row destination; null when the admin lacks the show permission that gates View. */
+  readonly rowLinkFor = (row: Review): (string | number)[] | null =>
+    this.permissionService.has(this.session.admin()?.role, this.permissions.show)
+      ? ['/reviews', row.id]
+      : null;
 
   openDetail(review: Review): void {
     void this.router.navigate(['/reviews', review.id]);

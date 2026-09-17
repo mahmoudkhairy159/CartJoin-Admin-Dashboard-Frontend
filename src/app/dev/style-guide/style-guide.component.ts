@@ -16,7 +16,10 @@ import { DataTableCellDirective } from '@shared/components/data-table/data-table
 import { EmptyStateComponent } from '@shared/components/empty-state/empty-state.component';
 import { ErrorStateComponent } from '@shared/components/error-state/error-state.component';
 import { SkeletonComponent } from '@shared/components/skeleton/skeleton.component';
-import { StatusChipComponent } from '@shared/components/status-chip/status-chip.component';
+import {
+  StatusChipComponent,
+  StatusChipVariant,
+} from '@shared/components/status-chip/status-chip.component';
 import { Paginated } from '@core/models/paginated.model';
 
 interface DemoRow {
@@ -84,6 +87,12 @@ const STATUS_LABELS: Readonly<Record<string | number, string>> = { 0: 'Inactive'
               <app-status-chip [value]="0" [labelMap]="statusLabels" />
               <app-status-chip [value]="2" [labelMap]="enumLabels" variant="neutral" />
               <app-status-chip [value]="1" [labelMap]="blockedLabels" variant="danger" />
+            </div>
+            <p class="text-muted mt-3 mb-2">Lifecycle tones</p>
+            <div class="d-flex align-items-center flex-wrap gap-2">
+              @for (tone of lifecycleTones; track tone.variant) {
+                <app-status-chip [value]="tone.label" [variant]="tone.variant" />
+              }
             </div>
           </mat-card-content>
         </mat-card>
@@ -200,6 +209,17 @@ export class StyleGuideComponent {
   readonly statusLabels = STATUS_LABELS;
   readonly enumLabels: Readonly<Record<string | number, string>> = { 2: 'Pending review' };
   readonly blockedLabels: Readonly<Record<string | number, string>> = { 1: 'Blocked' };
+  /** One chip per `StatusChipVariant`, in lifecycle order, for a side-by-side theme check. */
+  readonly lifecycleTones: readonly { variant: StatusChipVariant; label: string }[] = [
+    { variant: 'warning', label: 'Pending' },
+    { variant: 'neutral', label: 'Confirmed' },
+    { variant: 'progress', label: 'Processing' },
+    { variant: 'info', label: 'Shipped' },
+    { variant: 'success', label: 'Delivered' },
+    { variant: 'danger', label: 'Cancelled' },
+    { variant: 'caution', label: 'Refund requested' },
+    { variant: 'muted', label: 'Refunded' },
+  ];
 
   readonly columns: readonly DataTableColumn<DemoRow>[] = [
     { key: 'id', header: 'ID' },

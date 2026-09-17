@@ -52,10 +52,12 @@ export function cmsPageStatusLabels(i18n: I18nService): Record<CmsPageStatus, st
  */
 export function cmsPageStatusVariant(status: CmsPageStatus | null): StatusChipVariant {
   switch (status) {
+    case CmsPageStatus.DRAFT:
+      return 'warning';
     case CmsPageStatus.PUBLISHED:
       return 'success';
     case CmsPageStatus.ARCHIVED:
-      return 'danger';
+      return 'muted';
     default:
       return 'neutral';
   }

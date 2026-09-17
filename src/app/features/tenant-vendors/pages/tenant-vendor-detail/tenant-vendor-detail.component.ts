@@ -42,7 +42,10 @@ import { PageStatus } from '@shared/utils/page-status';
 import { numericRouteId } from '@shared/utils/route-params';
 import { TenantVendorsApiService } from '../../services/tenant-vendors-api.service';
 import { TENANT_VENDOR_PERMISSIONS } from '../../tenant-vendors.permissions';
-import { tenantVendorStatusLabels } from '../tenant-vendor-list/tenant-vendor-list-view';
+import {
+  tenantVendorStatusLabels,
+  tenantVendorStatusVariant,
+} from '../tenant-vendor-list/tenant-vendor-list-view';
 import { AlertComponent } from '@shared/components/alert/alert.component';
 
 type TransitionAction = 'approve' | 'suspend' | 'reject' | 'pending';
@@ -124,6 +127,7 @@ export class TenantVendorDetailComponent {
     this.i18n.catalogueVersion();
     return tenantVendorStatusLabels(this.i18n);
   });
+  readonly statusVariant = tenantVendorStatusVariant;
   readonly title = computed(() => {
     const row = this.tenantVendor();
     return row

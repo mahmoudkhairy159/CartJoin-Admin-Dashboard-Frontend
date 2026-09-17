@@ -44,6 +44,7 @@
     >
       @if (casePage.items.length > 0) {
         <app-data-table
+          [rowLink]="rowLinkFor"
           [columns]="columns()"
           [data]="casePage"
           [compact]="true"

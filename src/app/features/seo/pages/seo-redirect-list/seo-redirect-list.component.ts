@@ -188,6 +188,9 @@ export class SeoRedirectListComponent implements OnInit {
   }
 
   /** `/seo/redirects/:id` — the only navigation this screen offers. */
+  /** Whole-row destination for the shared data table; mirrors the row's View link. */
+  readonly rowLinkFor = (row: SeoRedirect): readonly string[] => this.detailLink(row);
+
   detailLink(row: SeoRedirect): readonly string[] {
     return ['/seo/redirects', String(row.id)];
   }

@@ -196,6 +196,9 @@ export class UserGroupListComponent implements OnInit {
     this.list.retry();
   }
 
+  /** Whole-row destination for the shared data table; mirrors the row's View link. */
+  readonly rowLinkFor = (row: UserGroup): (string | number)[] => this.detailLink(row);
+
   detailLink(row: UserGroup): (string | number)[] {
     return ['/user-groups', row.id];
   }

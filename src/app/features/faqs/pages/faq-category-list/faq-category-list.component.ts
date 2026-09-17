@@ -180,6 +180,12 @@ export class FaqCategoryListComponent implements OnInit {
     });
   }
 
+  /** Row destination for the shared table; null when the admin may not open the record. */
+  readonly rowLinkFor = (row: FaqCategoryListItem): (string | number)[] | null =>
+    this.permissions.has(this.session.admin()?.role, FAQ_CATEGORY_PERMISSIONS.show)
+      ? this.detailLink(row)
+      : null;
+
   detailLink(row: FaqCategoryListItem): (string | number)[] {
     return ['/faq-categories', row.id];
   }

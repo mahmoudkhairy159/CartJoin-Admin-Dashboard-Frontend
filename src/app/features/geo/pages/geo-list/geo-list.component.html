@@ -54,6 +54,7 @@
       @if (geoPage.items.length > 0) {
         <app-data-table
           [columns]="columns()"
+          [rowLink]="rowLinkFor"
           [data]="geoPage"
           [tableLabel]="config.namespace + '.list.title' | translate"
           [sortableColumns]="['id']"

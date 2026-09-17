@@ -24,15 +24,20 @@ export function commissionStatusLabels(i18n: I18nService): Readonly<Record<strin
 }
 
 /**
- * Settled is the terminal-good state; reversed is terminal-bad. Pending and
- * available are still in flight and stay neutral.
+ * Settled is the terminal-good state; reversed is a reversal (orange, not the
+ * rose of a failure). Pending is amber, available — earned and waiting for a
+ * settlement run — is sky.
  */
 export function commissionStatusVariant(status: CommissionStatus | null): StatusChipVariant {
   switch (status) {
+    case CommissionStatus.PENDING:
+      return 'warning';
+    case CommissionStatus.AVAILABLE:
+      return 'info';
     case CommissionStatus.SETTLED:
       return 'success';
     case CommissionStatus.REVERSED:
-      return 'danger';
+      return 'caution';
     default:
       return 'neutral';
   }

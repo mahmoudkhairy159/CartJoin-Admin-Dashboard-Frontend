@@ -49,6 +49,7 @@
         -->
         <app-data-table
           [columns]="columns()"
+          [rowLink]="rowLinkFor"
           [data]="logPage"
           [compact]="true"
           [tableLabel]="'auditLogs.list.title' | translate"

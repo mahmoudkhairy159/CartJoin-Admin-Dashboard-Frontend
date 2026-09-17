@@ -101,6 +101,11 @@ export class VendorListComponent {
   });
 
   readonly vendorsShowPermission = VENDOR_PERMISSIONS.show;
+  /** Whole-row destination; null when the admin lacks the show permission that gates View. */
+  readonly rowLinkFor = (row: VendorListItem): (string | number)[] | null =>
+    this.permissions.has(this.session.admin()?.role, this.vendorsShowPermission)
+      ? ['/vendors', row.id]
+      : null;
   readonly vendorsCreatePermission = VENDOR_PERMISSIONS.create;
   readonly vendorsUpdatePermission = VENDOR_PERMISSIONS.update;
   readonly vendorsDestroyPermission = VENDOR_PERMISSIONS.destroy;

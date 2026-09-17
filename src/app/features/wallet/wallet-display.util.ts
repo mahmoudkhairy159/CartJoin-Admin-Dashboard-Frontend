@@ -93,21 +93,33 @@ export function walletChipValue(raw: unknown): number | null {
  */
 export function walletCaseStatusVariant(raw: unknown): StatusChipVariant {
   switch (raw) {
-    case WalletReconciliationStatus.RESOLVED:
-      return 'success';
     case WalletReconciliationStatus.OPEN:
       return 'danger';
+    case WalletReconciliationStatus.INVESTIGATING:
+      return 'progress';
+    case WalletReconciliationStatus.RESOLVED:
+      return 'success';
+    case WalletReconciliationStatus.DISMISSED:
+      return 'muted';
     default:
       return 'neutral';
   }
 }
 
-/** Only HIGH and CRITICAL earn the danger treatment; unknown stays neutral. */
+/** A heat ramp — low gray, medium amber, high orange, critical rose; unknown stays neutral. */
 export function walletCaseSeverityVariant(raw: unknown): StatusChipVariant {
-  return raw === WalletReconciliationSeverity.HIGH ||
-    raw === WalletReconciliationSeverity.CRITICAL
-    ? 'danger'
-    : 'neutral';
+  switch (raw) {
+    case WalletReconciliationSeverity.LOW:
+      return 'muted';
+    case WalletReconciliationSeverity.MEDIUM:
+      return 'warning';
+    case WalletReconciliationSeverity.HIGH:
+      return 'caution';
+    case WalletReconciliationSeverity.CRITICAL:
+      return 'danger';
+    default:
+      return 'neutral';
+  }
 }
 
 /**

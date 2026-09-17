@@ -41,18 +41,24 @@ export function webhookAttemptTriggerLabels(
 }
 
 /**
- * `DELIVERED` is the only good outcome. `FAILED` and `EXHAUSTED` are bad;
- * `PENDING` and `CANCELLED` are neither, so they stay neutral.
+ * `DELIVERED` is the only good outcome. `FAILED` is rose; `EXHAUSTED` (the
+ * retry budget ran out) is orange so an operator can tell "one attempt
+ * bounced" from "we gave up". `PENDING` is amber and `CANCELLED` gray.
  */
 export function webhookDeliveryStatusVariant(
   status: WebhookDeliveryStatus | null | undefined,
 ): StatusChipVariant {
   switch (status) {
+    case 'PENDING':
+      return 'warning';
     case 'DELIVERED':
       return 'success';
     case 'FAILED':
-    case 'EXHAUSTED':
       return 'danger';
+    case 'EXHAUSTED':
+      return 'caution';
+    case 'CANCELLED':
+      return 'muted';
     default:
       return 'neutral';
   }
@@ -94,7 +100,18 @@ export function webhookStateLabels(i18n: I18nService): Readonly<Record<string | 
 }
 
 export function webhookStateVariant(state: WebhookState): StatusChipVariant {
-  return state === 'active' ? 'success' : state === 'inactive' ? 'neutral' : 'danger';
+  switch (state) {
+    case 'active':
+      return 'success';
+    case 'inactive':
+      return 'muted';
+    case 'auto-disabled':
+      // The platform paused it after repeated failures — recoverable, so
+      // orange rather than the rose of an operator block.
+      return 'caution';
+    case 'blocked':
+      return 'danger';
+  }
 }
 
 /**

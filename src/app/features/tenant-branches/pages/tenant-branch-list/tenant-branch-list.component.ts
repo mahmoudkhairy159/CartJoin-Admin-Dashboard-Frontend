@@ -109,6 +109,11 @@ export class TenantBranchListComponent implements OnInit {
   });
 
   readonly branchesShowPermission = TENANT_BRANCH_PERMISSIONS.show;
+  /** Whole-row destination; null when the admin lacks the show permission that gates View. */
+  readonly rowLinkFor = (row: TenantBranchListItem): (string | number)[] | null =>
+    this.permissions.has(this.session.admin()?.role, this.branchesShowPermission)
+      ? ['/tenant-branches', row.id]
+      : null;
   readonly branchesCreatePermission = TENANT_BRANCH_PERMISSIONS.create;
   readonly branchesUpdatePermission = TENANT_BRANCH_PERMISSIONS.update;
   readonly branchesDestroyPermission = TENANT_BRANCH_PERMISSIONS.destroy;

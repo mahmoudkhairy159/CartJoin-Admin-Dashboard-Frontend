@@ -3,7 +3,7 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { Sort } from '@angular/material/sort';
 import { By } from '@angular/platform-browser';
 import { provideNoopAnimations } from '@angular/platform-browser/animations';
-import { provideRouter } from '@angular/router';
+import { Router, provideRouter } from '@angular/router';
 
 import { Paginated } from '@core/models/paginated.model';
 import { PaginatorComponent } from '@shared/components/paginator/paginator.component';
@@ -28,8 +28,8 @@ describe('DataTableComponent', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [DataTableComponent, DataTableHostComponent],
-      providers: [provideNoopAnimations()],
+      imports: [DataTableComponent, DataTableHostComponent, RowLinkHostComponent],
+      providers: [provideNoopAnimations(), provideRouter([])],
     }).compileComponents();
 
     fixture = TestBed.createComponent(DataTableComponent<Row>);
@@ -261,6 +261,52 @@ describe('DataTableComponent', () => {
     }
   });
 
+  describe('rowLink', () => {
+    it('marks a row as a link target only when rowLink returns commands for it', () => {
+      fixture.componentRef.setInput('rowLink', (row: Row) =>
+        row.id === 1 ? ['/admins', row.id] : null,
+      );
+      fixture.detectChanges();
+
+      const row = fixture.nativeElement.querySelector('tr[mat-row]') as HTMLElement;
+      expect(row.classList).toContain('app-datatable__row--link');
+      expect(row.getAttribute('role')).toBe('link');
+      expect(row.getAttribute('tabindex')).toBe('0');
+      const card = fixture.nativeElement.querySelector('.tagus-table-card') as HTMLElement;
+      expect(card.classList).toContain('app-datatable__row--link');
+
+      fixture.componentRef.setInput('rowLink', () => null);
+      fixture.detectChanges();
+      expect(row.classList).not.toContain('app-datatable__row--link');
+      expect(row.getAttribute('role')).toBeNull();
+    });
+
+    it('navigates to the returned commands when the row itself is clicked', () => {
+      const router = TestBed.inject(Router);
+      const navigate = vi.spyOn(router, 'navigate').mockResolvedValue(true);
+      fixture.componentRef.setInput('rowLink', (row: Row) => ['/admins', row.id]);
+      fixture.detectChanges();
+
+      (fixture.nativeElement.querySelector('td.mat-column-name') as HTMLElement).click();
+
+      expect(navigate).toHaveBeenCalledTimes(1);
+      expect(navigate).toHaveBeenCalledWith(['/admins', 1]);
+    });
+
+    it('leaves a click on a nested button to that control instead of navigating', () => {
+      const router = TestBed.inject(Router);
+      const navigate = vi.spyOn(router, 'navigate').mockResolvedValue(true);
+      const hostFixture = TestBed.createComponent(RowLinkHostComponent);
+      hostFixture.detectChanges();
+
+      const button = hostFixture.nativeElement.querySelector('button.row-action') as HTMLElement;
+      button.click();
+
+      expect(hostFixture.componentInstance.clicked).toBe(1);
+      expect(navigate).not.toHaveBeenCalled();
+    });
+  });
+
   /**
    * A column that declares `reference` has its cell — templated or not —
    * wrapped in `app-entity-link`, which renders the `<a routerLink>`. The
@@ -430,6 +476,25 @@ class ReferencedCellHostComponent {
       header: 'Name',
     },
   ];
+}
+
+/** A linkable row whose cell carries its own button — the row action-menu shape. */
+@Component({
+  standalone: true,
+  imports: [DataTableComponent, DataTableCellDirective],
+  template: `
+    <app-data-table [columns]="hostColumns" [data]="hostPage" [rowLink]="rowLinkFor">
+      <ng-template appDataTableCell="email" let-row>
+        <button class="row-action" type="button" (click)="clicked = clicked + 1">Act</button>
+      </ng-template>
+    </app-data-table>
+  `,
+})
+class RowLinkHostComponent {
+  clicked = 0;
+  readonly hostPage = page;
+  readonly hostColumns = columns;
+  readonly rowLinkFor = (row: Row): (string | number)[] => ['/admins', row.id];
 }
 
 function textContent(): string {

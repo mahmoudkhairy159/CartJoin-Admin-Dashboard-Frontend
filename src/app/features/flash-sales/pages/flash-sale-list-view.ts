@@ -7,6 +7,7 @@ import {
   FilterDefinition,
 } from '@shared/components/filter-bar/filter-bar.component';
 import { EntitySelectSource } from '@shared/components/entity-select/entity-select.component';
+import { StatusChipVariant } from '@shared/components/status-chip/status-chip.component';
 import { formatBackendUtcDateTime } from '@shared/pipes/local-date-time.pipe';
 
 const FLASH_SALE_STATUS_TRANSLATION_KEYS: Readonly<Record<FlashSaleStatus, string>> = {
@@ -25,6 +26,27 @@ export function flashSaleStatusLabels(
       i18n.instant(FLASH_SALE_STATUS_TRANSLATION_KEYS[status]),
     ]),
   ) as Readonly<Record<FlashSaleStatus, string>>;
+}
+
+/**
+ * `status-chip` would otherwise derive polarity from the raw int and paint
+ * `DRAFT = 1` green. Draft gray, active green, ended cobalt, cancelled rose.
+ */
+export function flashSaleStatusVariant(
+  status: FlashSaleStatus | null | undefined,
+): StatusChipVariant {
+  switch (status) {
+    case FlashSaleStatus.DRAFT:
+      return 'muted';
+    case FlashSaleStatus.ACTIVE:
+      return 'success';
+    case FlashSaleStatus.ENDED:
+      return 'neutral';
+    case FlashSaleStatus.CANCELLED:
+      return 'danger';
+    default:
+      return 'neutral';
+  }
 }
 
 export function flashSaleStatusOptions(

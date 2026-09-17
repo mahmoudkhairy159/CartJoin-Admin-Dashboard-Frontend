@@ -218,6 +218,9 @@ export class WalletCaseListComponent implements OnInit {
    * not a UUID — `whereUuid('case')` would answer 404 for anything else, so the
    * anchor is dropped rather than pointed at a guaranteed failure.
    */
+  /** Whole-row destination for the shared data table; mirrors the row's View link. */
+  readonly rowLinkFor = (row: WalletReconciliationCaseRow): (string | number)[] | null => this.detailLink(row);
+
   detailLink(row: WalletReconciliationCaseRow): (string | number)[] | null {
     return typeof row.public_id === 'string' && isWalletUuid(row.public_id)
       ? ['/wallet', 'reconciliation-cases', row.public_id]

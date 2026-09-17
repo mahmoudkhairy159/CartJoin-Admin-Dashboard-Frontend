@@ -21,6 +21,7 @@ import { MatMenu, MatMenuModule } from '@angular/material/menu';
 import { MatSelectModule } from '@angular/material/select';
 import { TranslatePipe } from '@ngx-translate/core';
 
+import { TenantScopeService } from '@core/tenant-scope/tenant-scope.service';
 import { DropdownOption } from '@domain/models/dropdown-option.model';
 import {
   EntitySelectComponent,
@@ -114,6 +115,9 @@ let nextFilterBarId = 0;
 
 /** Matches `entity-select`'s own page size, so both resolve from the same window. */
 const ENTITY_LOOKUP_PAGE_SIZE = 100;
+
+/** The cross-tenant list filter the header's global tenant scope supersedes. */
+const TENANT_FILTER_KEY = 'tenantId';
 
 /**
  * List toolbar: pill-shaped triggers on the left (surface background, 1px
@@ -241,8 +245,20 @@ const ENTITY_LOOKUP_PAGE_SIZE = 100;
         }
       </div>
 
-      @if (activeChips().length > 0) {
+      @if (activeChips().length > 0 || scopedTenantName() !== null) {
         <div class="filter-bar__chips" role="list" [attr.aria-label]="'filters.active' | translate">
+          @if (scopedTenantName(); as tenant) {
+            <!-- The header's global tenant scope stands in for this list's own
+                 tenant filter; it is cleared from the header, not from here. -->
+            <span
+              class="filter-bar__chip filter-bar__chip--static"
+              role="listitem"
+              data-testid="filter-bar-tenant-scope"
+            >
+              <i class="ri-store-2-line" aria-hidden="true"></i>
+              <span>{{ 'header.tenantScope.scopedChip' | translate: { tenant } }}</span>
+            </span>
+          }
           @for (chip of activeChips(); track chip.key) {
             <button
               type="button"
@@ -255,13 +271,15 @@ const ENTITY_LOOKUP_PAGE_SIZE = 100;
               <i class="ri-close-line" aria-hidden="true"></i>
             </button>
           }
-          <button
-            type="button"
-            class="filter-bar__chip filter-bar__chip--clear"
-            (click)="clearAll()"
-          >
-            {{ clearLabel() | translate }}
-          </button>
+          @if (activeChips().length > 0) {
+            <button
+              type="button"
+              class="filter-bar__chip filter-bar__chip--clear"
+              (click)="clearAll()"
+            >
+              {{ clearLabel() | translate }}
+            </button>
+          }
         </div>
       }
     </div>
@@ -564,6 +582,8 @@ const ENTITY_LOOKUP_PAGE_SIZE = 100;
 
     .filter-bar__search-input:focus-visible {
       border-color: var(--heraBlueColor);
+      /* Same halo as the boxed form-field ring in _form.scss. */
+      box-shadow: 0 0 0 3px var(--appNeutralSoftColor);
     }
 
     .filter-bar__search-icon {
@@ -665,6 +685,19 @@ const ENTITY_LOOKUP_PAGE_SIZE = 100;
     .filter-bar__chip--clear {
       border-style: dashed;
       font-weight: 500;
+    }
+
+    .filter-bar__chip--static {
+      cursor: default;
+      color: var(--heraBlueColor);
+      border-color: var(--heraBlueColor);
+      background-color: var(--appNeutralSoftColor);
+      font-weight: 500;
+    }
+
+    .filter-bar__chip--static i {
+      font-size: 14px;
+      line-height: 1;
     }
 
     /* Popover content; lives in the MatMenu overlay. Panel chrome
@@ -833,9 +866,30 @@ const ENTITY_LOOKUP_PAGE_SIZE = 100;
 })
 export class FilterBarComponent {
   private readonly relatedScope = inject(RELATED_LIST_SCOPE, { optional: true });
+  private readonly tenantScope = inject(TenantScopeService);
+  /**
+   * Filters the user can actually operate: a parent's fixed scope and, while
+   * the header's global tenant scope is active, the list's own `tenantId`
+   * picker are hidden — the scope is applied on the wire by
+   * `tenantScopeInterceptor`, and two controls over one param would fight.
+   */
   readonly visibleFilters = computed(() =>
-    this.filters().filter((filter) => !(filter.key in (this.relatedScope ?? {}))),
+    this.filters().filter(
+      (filter) =>
+        !(filter.key in (this.relatedScope ?? {})) &&
+        !(filter.key === TENANT_FILTER_KEY && this.tenantScope.isScoped()),
+    ),
   );
+  /** The scoped tenant name when it replaces this list's `tenantId` filter; otherwise `null`. */
+  readonly scopedTenantName = computed<string | null>(() => {
+    if (!this.filters().some((filter) => filter.key === TENANT_FILTER_KEY)) {
+      return null;
+    }
+    if (TENANT_FILTER_KEY in (this.relatedScope ?? {})) {
+      return null;
+    }
+    return this.tenantScope.tenant()?.name ?? null;
+  });
   private readonly destroyRef = inject(DestroyRef);
   /** Unique per instance so several filter bars can coexist on one page. */
   readonly searchHintId = `filter-bar-search-hint-${nextFilterBarId++}`;

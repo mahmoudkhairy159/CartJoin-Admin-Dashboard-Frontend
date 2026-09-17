@@ -33,7 +33,10 @@ import {
 } from '@shared/components/filter-bar/filter-bar.component';
 import { LoadingBlockComponent } from '@shared/components/loading-block/loading-block.component';
 import { NotFoundStateComponent } from '@shared/components/not-found-state/not-found-state.component';
-import { StatusChipComponent } from '@shared/components/status-chip/status-chip.component';
+import {
+  StatusChipComponent,
+  StatusChipVariant,
+} from '@shared/components/status-chip/status-chip.component';
 import { formatBackendUtcDateTime, LocalDateTimePipe } from '@shared/pipes/local-date-time.pipe';
 import { ListPageController } from '@shared/utils/list-page';
 import { PageStatus } from '@shared/utils/page-status';
@@ -169,6 +172,21 @@ export class CouponRedemptionsComponent implements OnInit {
     [CouponRedemptionStatus.CONFIRMED]: this.i18n.instant('coupons.redemptions.status.confirmed'),
     [CouponRedemptionStatus.RELEASED]: this.i18n.instant('coupons.redemptions.status.released'),
   }));
+
+  /** String-backed enum, so the chip cannot derive a tone: pending amber, confirmed green, released gray. */
+  statusVariant(status: CouponRedemption['status'] | null | undefined): StatusChipVariant {
+    switch (status) {
+      case CouponRedemptionStatus.PENDING:
+        return 'warning';
+      case CouponRedemptionStatus.CONFIRMED:
+        return 'success';
+      case CouponRedemptionStatus.RELEASED:
+        return 'muted';
+      default:
+        return 'neutral';
+    }
+  }
+
 
   readonly columns = translatedComputed(() => [
     { key: 'id', header: this.i18n.instant('table.columns.id'), align: 'end' as const },

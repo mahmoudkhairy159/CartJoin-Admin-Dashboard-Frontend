@@ -186,6 +186,12 @@ export class BrandListComponent implements OnInit {
     });
   }
 
+  /** Row destination for the shared table; null when the admin may not open the record. */
+  readonly rowLinkFor = (row: Brand): (string | number)[] | null =>
+    this.permissions.has(this.session.admin()?.role, BRAND_PERMISSIONS.show)
+      ? this.detailLink(row)
+      : null;
+
   detailLink(row: Brand): (string | number)[] {
     return ['/brands', row.id];
   }
