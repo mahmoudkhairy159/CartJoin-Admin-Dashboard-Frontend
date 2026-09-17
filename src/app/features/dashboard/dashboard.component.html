@@ -199,19 +199,15 @@
         >
           @if (trendPoints().length > 0) {
             <div class="dashboard-chart" data-testid="dashboard-chart-trend">
-              <apx-chart
+              <app-chart
+                type="line"
+                [height]="320"
                 [series]="trendSeries()"
-                [chart]="trendChart"
-                [stroke]="trendStroke"
-                [fill]="trendFill()"
-                [colors]="trendColors()"
-                [plotOptions]="trendPlotOptions"
-                [dataLabels]="trendDataLabels"
-                [grid]="trendGrid()"
-                [xaxis]="trendXAxis()"
-                [yaxis]="trendYAxis()"
-                [legend]="trendLegend"
-                [tooltip]="trendTooltip"
+                [categories]="trendCategories()"
+                [colors]="trendColors"
+                [yFormatter]="wholeNumber"
+                [secondaryYAxis]="revenueAxis"
+                legend="top"
               />
             </div>
           } @else {
@@ -234,15 +230,13 @@
         >
           @if (orderStatusBuckets().length > 0) {
             <div class="dashboard-donut" data-testid="dashboard-chart-status">
-              <apx-chart
+              <app-chart
+                type="donut"
+                [height]="260"
                 [series]="orderStatusSeries()"
-                [chart]="donutChart"
                 [labels]="orderStatusLabelsList()"
-                [colors]="orderStatusColors()"
-                [plotOptions]="donutPlotOptions"
-                [stroke]="donutStroke"
-                [legend]="donutLegend"
-                [dataLabels]="donutDataLabels"
+                [colors]="orderStatusRoles()"
+                legend="none"
               />
               <div class="dashboard-donut__center" aria-hidden="true">
                 <strong>{{ figure(orderStatusTotal()) }}</strong>
@@ -451,16 +445,15 @@
         >
           @if (paymentStatusBuckets().length > 0) {
             <div class="dashboard-chart" data-testid="dashboard-chart-payments">
-              <apx-chart
+              <app-chart
+                type="bar"
+                [height]="240"
                 [series]="paymentStatusSeries()"
-                [chart]="barChart"
-                [xaxis]="paymentStatusXAxis()"
-                [yaxis]="barYAxis()"
-                [colors]="paymentStatusColors()"
-                [plotOptions]="barPlotOptions"
-                [dataLabels]="donutDataLabels"
-                [legend]="barLegend"
-                [grid]="trendGrid()"
+                [categories]="paymentStatusCategories()"
+                [colors]="paymentStatusRoles()"
+                [horizontal]="true"
+                [distributed]="true"
+                legend="none"
               />
             </div>
           } @else {

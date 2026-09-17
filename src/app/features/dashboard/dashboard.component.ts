@@ -12,21 +12,6 @@ import { RouterLink } from '@angular/router';
 import { MatButtonToggleModule } from '@angular/material/button-toggle';
 import { MatProgressBarModule } from '@angular/material/progress-bar';
 import { TranslatePipe } from '@ngx-translate/core';
-import {
-  ApexAxisChartSeries,
-  ApexChart,
-  ApexDataLabels,
-  ApexFill,
-  ApexGrid,
-  ApexLegend,
-  ApexNonAxisChartSeries,
-  ApexPlotOptions,
-  ApexStroke,
-  ApexTooltip,
-  ApexXAxis,
-  ApexYAxis,
-  NgApexchartsModule,
-} from 'ng-apexcharts';
 import { catchError, of, tap } from 'rxjs';
 
 import { HasPermissionDirective } from '@core/authorization/has-permission.directive';
@@ -46,7 +31,13 @@ import { orderPaymentStatusLabels, orderStatusLabels, orderStatusVariant } from 
 import { paymentStatusLabels } from '@features/payments/payment-display.util';
 import { NAV_ITEMS } from '@layout/navigation/nav.config';
 import { FlatNavLink, flattenNavLinks } from '@layout/navigation/nav-tree.utils';
-import { chartColors } from '@shared/charts/chart-colors.util';
+import { ChartColorRole, chartColors } from '@shared/charts/chart-colors.util';
+import {
+  ChartAxisSeries,
+  ChartAxisSpec,
+  ChartComponent,
+  ChartValueSeries,
+} from '@shared/components/chart/chart.component';
 import { DataTableCellDirective } from '@shared/components/data-table/data-table-cell.directive';
 import {
   DataTableColumn,
@@ -147,8 +138,8 @@ const COUNTER_ICONS: Record<DashboardWidgetCounter, string> = {
     RouterLink,
     MatButtonToggleModule,
     MatProgressBarModule,
-    NgApexchartsModule,
     TranslatePipe,
+    ChartComponent,
     HasPermissionDirective,
     DashboardTileComponent,
     DataTableCellDirective,
@@ -225,8 +216,13 @@ export class DashboardComponent {
   // Charts
   // ------------------------------------------------------------------
 
+  /**
+   * Resolved palette for the HTML legend swatches beside the donut. The charts
+   * themselves take semantic roles and resolve them inside `app-chart`; only
+   * the swatches, which are ordinary DOM, need the hex. Recomputed when the
+   * appearance flips so they follow the theme.
+   */
   private readonly colors = computed(() => {
-    // Recomputed when the appearance flips so the grid rule follows the theme.
     void this.theme.state().appearance;
     return chartColors();
   });
@@ -236,7 +232,7 @@ export class DashboardComponent {
   );
 
   /** Orders (count) and revenue (money, coerced only to place the point). */
-  protected readonly trendSeries = computed<ApexAxisChartSeries>(() => [
+  protected readonly trendSeries = computed<ChartAxisSeries>(() => [
     {
       name: this.i18n.instant('page.dashboard.charts.orders'),
       type: 'column',
@@ -248,118 +244,48 @@ export class DashboardComponent {
       data: this.trendPoints().map((point) => Number(point.revenue)),
     },
   ]);
-
-  protected readonly trendChart: ApexChart = {
-    type: 'line',
-    height: 320,
-    toolbar: { show: false },
-    fontFamily: 'inherit',
-    animations: { enabled: false },
-  };
-  protected readonly trendStroke: ApexStroke = { width: [0, 3], curve: 'smooth' };
-  protected readonly trendFill = computed<ApexFill>(() => ({
-    type: ['solid', 'gradient'],
-    gradient: { shadeIntensity: 1, opacityFrom: 0.35, opacityTo: 0.02, stops: [0, 90, 100] },
-  }));
-  protected readonly trendColors = computed(() => [this.colors().primary, this.colors().positive]);
-  protected readonly trendPlotOptions: ApexPlotOptions = {
-    bar: { columnWidth: '45%', borderRadius: 3, borderRadiusApplication: 'end' },
-  };
-  protected readonly trendDataLabels: ApexDataLabels = { enabled: false };
-  protected readonly trendGrid = computed<ApexGrid>(() => ({
-    show: true,
-    strokeDashArray: 5,
-    borderColor: this.colors().grid,
-  }));
-  protected readonly trendXAxis = computed<ApexXAxis>(() => ({
-    categories: this.trendPoints().map((point) => this.bucketLabel(point.bucket)),
-    labels: { style: { colors: this.colors().muted, fontSize: '13px' }, rotate: 0, hideOverlappingLabels: true },
-    axisBorder: { show: false },
-    axisTicks: { show: false },
-  }));
-  protected readonly trendYAxis = computed<ApexYAxis[]>(() => [
-    {
-      seriesName: this.i18n.instant('page.dashboard.charts.orders'),
-      labels: { style: { colors: this.colors().muted, fontSize: '13px' }, formatter: (value) => String(Math.round(value)) },
-      forceNiceScale: true,
-      min: 0,
-    },
-    {
-      seriesName: this.i18n.instant('page.dashboard.charts.revenue'),
-      opposite: true,
-      labels: { style: { colors: this.colors().muted, fontSize: '13px' } },
-      forceNiceScale: true,
-      min: 0,
-    },
-  ]);
-  protected readonly trendLegend: ApexLegend = {
-    position: 'top',
-    horizontalAlign: 'left',
-    fontSize: '14px',
-    offsetY: 0,
-  };
-  protected readonly trendTooltip: ApexTooltip = { shared: true, intersect: false };
+  protected readonly trendCategories = computed(() =>
+    this.trendPoints().map((point) => this.bucketLabel(point.bucket)),
+  );
+  protected readonly trendColors: readonly ChartColorRole[] = ['primary', 'positive'];
+  protected readonly wholeNumber = (value: number): string => String(Math.round(value));
+  /** Revenue is plotted against its own axis on the opposite edge. */
+  protected readonly revenueAxis: ChartAxisSpec = {};
 
   protected readonly orderStatusBuckets = computed<readonly DashboardStatusBucket[]>(
     () => this.data('orders_by_status')?.items ?? [],
   );
-  protected readonly orderStatusSeries = computed<ApexNonAxisChartSeries>(() =>
+  protected readonly orderStatusSeries = computed<ChartValueSeries>(() =>
     this.orderStatusBuckets().map((bucket) => bucket.count),
   );
   protected readonly orderStatusLabelsList = computed(() =>
     this.orderStatusBuckets().map((bucket) => this.orderStatusLabels()[bucket.status] ?? bucket.status),
   );
+  protected readonly orderStatusRoles = computed<readonly ChartColorRole[]>(() =>
+    this.orderStatusBuckets().map((bucket) => this.statusRole(bucket.status)),
+  );
   protected readonly orderStatusColors = computed(() =>
-    this.orderStatusBuckets().map((bucket) => this.statusColor(bucket.status)),
+    this.orderStatusRoles().map((role) => this.colors()[role]),
   );
   protected readonly orderStatusTotal = computed(() =>
     this.orderStatusBuckets().reduce((sum, bucket) => sum + bucket.count, 0),
   );
-  protected readonly donutChart: ApexChart = {
-    type: 'donut',
-    height: 260,
-    fontFamily: 'inherit',
-    animations: { enabled: false },
-  };
-  protected readonly donutPlotOptions: ApexPlotOptions = { pie: { donut: { size: '78%' } } };
-  protected readonly donutStroke: ApexStroke = { width: 0, show: true };
-  protected readonly donutLegend: ApexLegend = { show: false };
-  protected readonly donutDataLabels: ApexDataLabels = { enabled: false };
 
   protected readonly paymentStatusBuckets = computed<readonly DashboardStatusBucket[]>(
     () => this.data('payments_by_status')?.items ?? [],
   );
-  protected readonly paymentStatusSeries = computed<ApexAxisChartSeries>(() => [
+  protected readonly paymentStatusSeries = computed<ChartAxisSeries>(() => [
     {
       name: this.i18n.instant('page.dashboard.charts.payments'),
       data: this.paymentStatusBuckets().map((bucket) => bucket.count),
     },
   ]);
-  protected readonly paymentStatusXAxis = computed<ApexXAxis>(() => ({
-    categories: this.paymentStatusBuckets().map(
-      (bucket) => this.paymentStatusLabels()[bucket.status] ?? bucket.status,
-    ),
-    labels: { style: { colors: this.colors().muted, fontSize: '13px' } },
-    axisBorder: { show: false },
-    axisTicks: { show: false },
-  }));
-  protected readonly paymentStatusColors = computed(() =>
-    this.paymentStatusBuckets().map((bucket) => this.paymentColor(bucket.status)),
+  protected readonly paymentStatusCategories = computed(() =>
+    this.paymentStatusBuckets().map((bucket) => this.paymentStatusLabels()[bucket.status] ?? bucket.status),
   );
-  protected readonly barChart: ApexChart = {
-    type: 'bar',
-    height: 240,
-    toolbar: { show: false },
-    fontFamily: 'inherit',
-    animations: { enabled: false },
-  };
-  protected readonly barPlotOptions: ApexPlotOptions = {
-    bar: { horizontal: true, barHeight: '55%', borderRadius: 3, distributed: true },
-  };
-  protected readonly barLegend: ApexLegend = { show: false };
-  protected readonly barYAxis = computed<ApexYAxis>(() => ({
-    labels: { style: { colors: this.colors().muted, fontSize: '13px' } },
-  }));
+  protected readonly paymentStatusRoles = computed<readonly ChartColorRole[]>(() =>
+    this.paymentStatusBuckets().map((bucket) => this.paymentRole(bucket.status)),
+  );
 
   // ------------------------------------------------------------------
   // Lists and tables
@@ -621,40 +547,38 @@ export class DashboardComponent {
       : new Intl.DateTimeFormat(this.locale, { day: 'numeric', month: 'short' }).format(date);
   }
 
-  private statusColor(status: string): string {
-    const colors = this.colors();
+  private statusRole(status: string): ChartColorRole {
     switch (status) {
       case OrderStatus.DELIVERED:
-        return colors.positive;
+        return 'positive';
       case OrderStatus.SHIPPED:
-        return colors.info;
+        return 'info';
       case OrderStatus.CANCELLED:
       case OrderStatus.REFUNDED:
       case OrderStatus.REFUND_REQUESTED:
-        return colors.negative;
+        return 'negative';
       case OrderStatus.PENDING:
-        return colors.warning;
+        return 'warning';
       default:
-        return colors.primary;
+        return 'primary';
     }
   }
 
-  private paymentColor(status: string): string {
-    const colors = this.colors();
+  private paymentRole(status: string): ChartColorRole {
     switch (status) {
       case PaymentPaymentStatus.PAID:
-        return colors.positive;
+        return 'positive';
       case PaymentPaymentStatus.FAILED:
-        return colors.negative;
+        return 'negative';
       case PaymentPaymentStatus.REFUNDED:
       case PaymentPaymentStatus.PARTIAL_REFUND:
-        return colors.info;
+        return 'info';
       case PaymentPaymentStatus.PENDING:
       case PaymentPaymentStatus.AWAITING_CONFIRMATION:
       case PaymentPaymentStatus.PENDING_APPROVAL:
-        return colors.warning;
+        return 'warning';
       default:
-        return colors.primary;
+        return 'primary';
     }
   }
 

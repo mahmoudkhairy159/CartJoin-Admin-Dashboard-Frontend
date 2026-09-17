@@ -1,13 +1,13 @@
 import { Component, Input, signal } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
-import { NgApexchartsModule } from 'ng-apexcharts';
 import { Observable, Subject, of, throwError } from 'rxjs';
 
 import { SessionStore } from '@core/auth/session.store';
 import { PermissionKey } from '@core/authorization/permission-keys';
 import { ApiError } from '@core/models/api-error.model';
 import { RolePermissionType } from '@domain/enums/role-permission-type';
+import { ChartComponent } from '@shared/components/chart/chart.component';
 import { provideTranslateStub } from '../../../testing/translate.stub';
 import { DashboardComponent } from './dashboard.component';
 import {
@@ -24,28 +24,30 @@ type ResponseFactory = (key: DashboardWidgetKey) => WidgetResponse;
 
 /**
  * ApexCharts draws SVG through layout APIs jsdom does not implement, so the
- * chart element is stubbed: the specs assert the series/labels the component
- * derives, which is the whole contract between the data and the chart.
+ * shared chart wrapper is stubbed: the specs assert the series/labels the
+ * component derives, which is the whole contract between the data and the
+ * chart. The wrapper's own option building is covered by its own spec.
  */
 @Component({
-  selector: 'apx-chart',
+  selector: 'app-chart',
   standalone: true,
   template: '<span class="apx-stub"></span>',
 })
-class ApxChartStubComponent {
+class ChartStubComponent {
+  @Input() type: unknown;
   @Input() series: unknown;
-  @Input() chart: unknown;
-  @Input() stroke: unknown;
-  @Input() fill: unknown;
-  @Input() colors: unknown;
-  @Input() plotOptions: unknown;
-  @Input() dataLabels: unknown;
-  @Input() grid: unknown;
-  @Input() xaxis: unknown;
-  @Input() yaxis: unknown;
-  @Input() legend: unknown;
-  @Input() tooltip: unknown;
   @Input() labels: unknown;
+  @Input() categories: unknown;
+  @Input() height: unknown;
+  @Input() colors: unknown;
+  @Input() yFormatter: unknown;
+  @Input() tooltipFormatter: unknown;
+  @Input() yAxis: unknown;
+  @Input() secondaryYAxis: unknown;
+  @Input() legend: unknown;
+  @Input() horizontal: unknown;
+  @Input() distributed: unknown;
+  @Input() donutTotalLabel: unknown;
 }
 
 describe('DashboardComponent', () => {
@@ -90,8 +92,8 @@ describe('DashboardComponent', () => {
       ],
     });
     TestBed.overrideComponent(DashboardComponent, {
-      remove: { imports: [NgApexchartsModule] },
-      add: { imports: [ApxChartStubComponent] },
+      remove: { imports: [ChartComponent] },
+      add: { imports: [ChartStubComponent] },
     });
     TestBed.compileComponents();
 
@@ -285,7 +287,7 @@ describe('DashboardComponent', () => {
     const series = fixture.componentInstance['trendSeries']();
     expect(series[0]?.data).toEqual([3, 5]);
     expect(series[1]?.data).toEqual([120, 0]);
-    expect(fixture.componentInstance['trendXAxis']().categories).toHaveLength(2);
+    expect(fixture.componentInstance['trendCategories']()).toHaveLength(2);
     expect(testId('dashboard-chart-trend')).not.toBeNull();
   });
 
