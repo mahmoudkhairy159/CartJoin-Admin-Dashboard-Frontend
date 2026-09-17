@@ -41,7 +41,7 @@
   padding-inline: 16px;
   border: 1px solid var(--appControlBorderColor);
   border-radius: 8px;
-  background-color: var(--whiteColor);
+  background-color: var(--appElevatedSurfaceColor);
   color: var(--paragraphColor);
   font-size: 14px;
   font-weight: 500;
@@ -72,7 +72,7 @@
 .seo-meta__pager-position {
   font-size: 14px;
   font-weight: 600;
-  color: var(--blackColor);
+  color: var(--appHeadingColor);
 }
 
 .seo-meta__pager-note {
@@ -86,18 +86,6 @@
 @media (prefers-reduced-motion: reduce) {
   .seo-meta__pager-button {
     transition: none;
-  }
-}
-
-:host-context(body.dark-theme) {
-  .seo-meta__pager-button {
-    background-color: var(--appElevatedSurfaceColor);
-    border-color: var(--appControlBorderColor);
-    color: var(--appTextColor);
-  }
-
-  .seo-meta__pager-position {
-    color: var(--whiteColor);
   }
 }
 

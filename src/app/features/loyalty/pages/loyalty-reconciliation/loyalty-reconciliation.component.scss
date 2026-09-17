@@ -130,6 +130,12 @@
   font-size: 13px;
 }
 
+// A mismatch is the finding this run exists to surface; the row carries the
+// same pink wash the other integrity reports use.
+.loyalty-reconciliation__row--mismatch {
+  background: var(--appNegativeTintColor);
+}
+
 @media (max-width: 767px) {
   .loyalty-reconciliation__scope {
     align-items: stretch;
@@ -162,20 +168,5 @@
     animation: none;
     width: 100%;
     opacity: 0.7;
-  }
-}
-
-:host-context(body.dark-theme) {
-
-  .loyalty-reconciliation__spinner {
-    border-color: var(--appBorderColor);
-  }
-
-  .loyalty-reconciliation__table tbody tr {
-    border-block-start-color: var(--appBorderColor);
-  }
-
-  .loyalty-reconciliation__row--mismatch {
-    background: var(--appNegativeSoftColor);
   }
 }

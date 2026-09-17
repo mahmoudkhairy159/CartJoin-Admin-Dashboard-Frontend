@@ -38,15 +38,9 @@ mat-radio-group {
   z-index: 2;
   margin-block-start: 8px;
   padding-block: 12px;
-  background: var(--whiteColor);
-  border-block-start: 1px solid var(--appBorderColor);
-}
-
-:host-context(body.dark-theme) .role-form__actions--sticky {
   background: var(--appElevatedSurfaceColor);
-  border-block-start-color: var(--appControlBorderColor);
+  border-block-start: 1px solid var(--appActionBarBorderColor);
 }
-  
 
 /* Same recipe as the role-detail all-grant panel: a tinted hera-blue note,
    not a status chip — it describes the grant, not a state. */
@@ -66,9 +60,4 @@ mat-radio-group {
     line-height: 1;
     color: var(--heraBlueColor);
   }
-}
-
-:host-context(body.dark-theme) .role-form__all-grant {
-  background: var(--appNeutralSoftColor);
-  color: var(--appTextColor);
 }

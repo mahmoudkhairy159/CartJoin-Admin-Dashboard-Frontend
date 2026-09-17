@@ -56,13 +56,6 @@
   }
 }
 
-:host-context(body.dark-theme) {
-
-  .webhook-delivery-detail__note {
-    background: var(--appNeutralSoftColor);
-  }
-}
-
 @media (max-width: 767px) {
   .webhook-delivery-detail__error {
     max-width: none;

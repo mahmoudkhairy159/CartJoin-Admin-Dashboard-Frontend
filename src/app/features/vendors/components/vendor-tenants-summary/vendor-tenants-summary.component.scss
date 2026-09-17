@@ -34,7 +34,7 @@
 }
 
 .vendor-tenants-summary__tenant {
-  color: var(--blackColor);
+  color: var(--appHeadingColor);
   font-size: 14px;
   font-weight: 600;
   text-decoration: none;
@@ -100,7 +100,7 @@
 
   dd {
     margin: 0;
-    color: var(--blackColor);
+    color: var(--appHeadingColor);
     font-size: 12.5px;
     font-weight: 600;
   }
@@ -110,7 +110,7 @@
   margin: 10px 0 0;
   padding: 9px 11px;
   border-radius: 6px;
-  background: var(--appTintSurfaceColor);
+  background: var(--appRaisedSurfaceColor);
   color: var(--paragraphColor);
   font-size: 12.5px;
   line-height: 1.6;
@@ -149,30 +149,4 @@
   margin: 14px 0 0;
   color: var(--paragraphColor);
   font-size: 12.5px;
-}
-
-:host-context(body.dark-theme) {
-  .vendor-tenants-summary__item {
-    border-color: var(--appBorderColor);
-    background: var(--appTintSurfaceColor);
-  }
-
-  .vendor-tenants-summary__tenant {
-    color: var(--whiteColor);
-  }
-
-  .vendor-tenants-summary__meta dd {
-    color: var(--whiteColor);
-  }
-
-  .vendor-tenants-summary__meta dt,
-  .vendor-tenants-summary__notes,
-  .vendor-tenants-summary__id,
-  .vendor-tenants-summary__hint {
-    color: var(--appTextColor);
-  }
-
-  .vendor-tenants-summary__notes {
-    background: var(--appBorderColor);
-  }
 }

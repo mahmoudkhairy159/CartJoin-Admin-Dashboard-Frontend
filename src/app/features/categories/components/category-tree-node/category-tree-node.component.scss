@@ -22,7 +22,7 @@
   padding: 10px 14px;
   border: 1px solid var(--appBorderColor);
   border-radius: 8px;
-  background: var(--appTintSurfaceColor);
+  background: var(--appRaisedSurfaceColor);
   transition: border-color var(--app-motion-duration) var(--app-motion-ease);
 
   &:hover {
@@ -73,7 +73,7 @@
 .category-tree-node__label {
   flex: 1 1 auto;
   min-width: 0;
-  color: var(--blackColor);
+  color: var(--appHeadingColor);
   font-weight: 600;
   text-decoration: none;
   overflow-wrap: anywhere;
@@ -111,23 +111,6 @@
   padding-inline-start: 24px;
   padding-inline-end: 0;
   list-style: none;
-}
-
-:host-context(body.dark-theme) {
-  .category-tree-node__row {
-    background: var(--appElevatedSurfaceColor);
-    border-color: var(--appBorderColor);
-  }
-
-  .category-tree-node__label {
-    color: var(--whiteColor);
-  }
-
-  .category-tree-node__slug,
-  .category-tree-node__order,
-  .category-tree-node__toggle--leaf {
-    color: rgba(255, 255, 255, 0.72);
-  }
 }
 
 @media (max-width: 767px) {

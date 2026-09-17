@@ -71,13 +71,3 @@
     text-decoration: underline;
   }
 }
-
-:host-context(body.dark-theme) {
-  .tenant-owners-summary__row {
-    border-block-end-color: var(--appBorderColor);
-  }
-
-  .tenant-owners-summary__email {
-    color: var(--appTextColor);
-  }
-}

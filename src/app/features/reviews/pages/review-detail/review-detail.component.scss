@@ -74,7 +74,7 @@
 .review-detail__quote-title {
   font-size: 15px;
   font-weight: 600;
-  color: var(--blackColor);
+  color: var(--appHeadingColor);
 }
 
 .review-detail__quote-body {
@@ -106,7 +106,7 @@
   unicode-bidi: isolate;
   font-size: 15px;
   line-height: 1;
-  color: var(--appControlBorderColor);
+  color: var(--appInactiveIconColor);
 
   i.is-filled {
     color: var(--warningColor);
@@ -186,7 +186,7 @@
   flex-wrap: wrap;
   margin-block-end: 6px;
   font-weight: 500;
-  color: var(--blackColor);
+  color: var(--appHeadingColor);
 
   small {
     font-weight: 400;
@@ -199,17 +199,6 @@
   line-height: 1.8;
   overflow-wrap: anywhere;
   white-space: pre-line;
-}
-
-:host-context(body.dark-theme) {
-  .review-detail__quote-title,
-  .review-detail__response-meta {
-    color: var(--whiteColor);
-  }
-
-  .review-detail__stars {
-    color: rgba(255, 255, 255, 0.25);
-  }
 }
 
 @media (max-width: 991px) {

@@ -30,7 +30,7 @@
   font-size: 13px;
   line-height: 1.6;
   color: var(--headingColor);
-  background: rgba(238, 155, 54, 0.1);
+  background: var(--appWarningTintColor);
 
   i {
     margin-block-start: 2px;
@@ -47,15 +47,5 @@
   &:hover {
     --mdc-filled-button-container-color: var(--dangerColor);
     --mat-button-filled-container-color: var(--dangerColor);
-  }
-}
-
-:host-context(body.dark-theme) {
-  .webhook-block-dialog__target {
-    background-color: var(--appNeutralSoftColor);
-  }
-
-  .webhook-block-dialog__hint {
-    background: rgba(238, 155, 54, 0.16);
   }
 }

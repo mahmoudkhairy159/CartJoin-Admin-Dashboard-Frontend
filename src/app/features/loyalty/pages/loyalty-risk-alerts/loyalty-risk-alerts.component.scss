@@ -40,8 +40,8 @@
   margin-block-start: 20px;
   padding: 16px 18px;
   border-radius: 10px;
-  border: 1px solid var(--borderColor, rgba(0, 0, 0, 0.08));
-  background: rgba(52, 84, 209, 0.04);
+  border: 1px solid var(--appBorderColor);
+  background: var(--appNeutralTintColor);
 }
 
 .loyalty-alerts__details-header {
@@ -103,12 +103,5 @@
 @media (prefers-reduced-motion: reduce) {
   .loyalty-alerts__caret {
     transition: none;
-  }
-}
-
-:host-context(body.dark-theme) {
-  .loyalty-alerts__details {
-    background: rgba(255, 255, 255, 0.03);
-    border-color: var(--appBorderColor);
   }
 }

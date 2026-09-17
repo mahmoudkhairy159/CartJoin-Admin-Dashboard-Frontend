@@ -5,7 +5,7 @@
 
 .notification-edit__subject {
   margin: 0 0 20px;
-  color: var(--blackColor);
+  color: var(--appHeadingColor);
   font-size: 16px;
   font-weight: 600;
 }
@@ -33,7 +33,7 @@
   border-radius: 8px;
   background-color: rgba(255, 176, 15, 0.12);
   box-shadow: inset 0 0 0 1px rgba(255, 176, 15, 0.35);
-  color: #b57500;
+  color: var(--appWarningColor);
   font-size: 13px;
   line-height: 1.6;
 }
@@ -54,7 +54,7 @@
 
 .notification-edit__locale-title {
   margin: 0 0 10px;
-  color: var(--blackColor);
+  color: var(--appHeadingColor);
   font-size: 14px;
   font-weight: 600;
 }
@@ -78,17 +78,6 @@
   flex-wrap: wrap;
   gap: 12px;
   justify-content: flex-end;
-}
-
-:host-context(body.dark-theme) {
-  .notification-edit__subject,
-  .notification-edit__locale-title {
-    color: var(--whiteColor);
-  }
-
-  .notification-edit__warning {
-    color: #ffb00f;
-  }
 }
 
 @media (max-width: 767px) {

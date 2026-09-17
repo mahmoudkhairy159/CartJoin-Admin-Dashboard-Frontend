@@ -21,7 +21,7 @@
 }
 
 .shipment-detail__event-entry {
-  border: 1px solid rgba(0, 0, 0, 0.06);
+  border: 1px solid var(--appBorderColor);
   border-radius: 8px;
   padding: 12px 14px;
 }
@@ -51,10 +51,4 @@
 
 .shipment-detail__event-description {
   margin: 6px 0 0;
-}
-
-:host-context(body.dark-theme) {
-  .shipment-detail__event-entry {
-    border-color: var(--appBorderColor);
-  }
 }

@@ -89,7 +89,7 @@
 // A divergence is the finding this report exists to surface; the row carries the
 // same pink tint the danger badge uses rather than a new colour.
 .gift-cards__row--divergent {
-  background: rgba(238, 54, 140, 0.04);
+  background: var(--appNegativeTintColor);
 }
 
 @media (max-width: 767px) {
@@ -103,10 +103,4 @@
     min-inline-size: 0;
   }
 
-}
-
-:host-context(body.dark-theme) {
-  .gift-cards__row--divergent {
-    background: var(--appNegativeSoftColor);
-  }
 }

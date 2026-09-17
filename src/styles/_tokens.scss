@@ -35,6 +35,12 @@
     --appWarningSoftColor: rgba(255, 193, 7, 0.16);
     --appMutedSoftColor: rgba(91, 91, 152, 0.1);
 
+    /* ---- Washes: quieter than the *Soft fills, for a whole table row, a
+            hover state or an inset note rather than a chip ------------- */
+    --appNeutralTintColor: rgba(52, 84, 209, 0.04);
+    --appNegativeTintColor: rgba(238, 54, 140, 0.04);
+    --appWarningTintColor: rgba(238, 155, 54, 0.1);
+
     /* Legacy aliases retained for existing consumers. */
     --appPrimarySoftColor: var(--appNeutralSoftColor);
     --appSuccessSoftColor: rgba(0, 182, 155, 0.12);
@@ -42,8 +48,15 @@
     /* ---- Text --------------------------------------------------------- */
     --appHeadingColor: var(--blackColor);
     --appTextColor: var(--paragraphColor);
-    --appMutedTextColor: #a9a9c8;
+    /* 5.13:1 on white and 4.82:1 on the muted surface. The Tagus original
+            (#a9a9c8) measured 2.28:1 — legible enough to look deliberate, and
+            well below AA, so every hint in the application failed it. */
+    --appMutedTextColor: #6b6b8a;
     --appOnAccentColor: var(--whiteColor);
+    /* An unfilled rating star or other glyph that must stay legible as a
+            placeholder: the control border in light, a stronger white wash
+            in dark where the control border reads as nothing. */
+    --appInactiveIconColor: var(--appControlBorderColor);
 
     /* ---- Surfaces ----------------------------------------------------- */
     --appSurfaceColor: var(--whiteColor);
@@ -53,12 +66,19 @@
     --appMutedFillColor: #f3f6f9;
     --appTintSurfaceColor: #f7faff;
     --appTintFillColor: #fbfcff;
+    /* A row or panel header that steps up from its tint surface: the tint in
+            light, the card-elevated surface in dark (where tint and card
+            converge and the step would otherwise vanish). */
+    --appRaisedSurfaceColor: var(--appTintSurfaceColor);
 
     /* ---- Borders ------------------------------------------------------ */
     --appBorderColor: #eef0f7;
     --appHairlineColor: #f7faff;
     --appControlBorderColor: #b1b5c3;
     --appSubtleBorderColor: rgba(52, 84, 209, 0.16);
+    /* Sticky action bars: the card hairline in light, the stronger control
+            border in dark where a hairline disappears against the card. */
+    --appActionBarBorderColor: var(--appBorderColor);
 
     /* ---- Radii (Tagus: 10px cards, 8px controls, 5px buttons, 4px badges,
             30px pills) ------------------------------------------------- */
@@ -87,7 +107,16 @@
 
 body.dark-theme {
     --appWarningColor: #ffc107;
-    --appMutedColor: #828690;
+    /* `#828690` measures 4.39:1 on the card surface, so every hint and
+       secondary label on a card failed WCAG AA by a hair. `#8f949f` measures
+       5.26:1 there and 5.91:1 on the page. */
+    --appMutedColor: #8f949f;
+
+    /* The Tagus base paragraph colour has no dark value, so every direct
+       consumer — form hints, table captions — rendered #475569 on #14171c.
+       It follows the muted role in dark rather than being overridden per
+       feature. */
+    --paragraphColor: #8f949f;
 
     --appNegativeSoftColor: rgba(238, 54, 140, 0.16);
     --appNeutralSoftColor: rgba(52, 84, 209, 0.16);
@@ -95,10 +124,14 @@ body.dark-theme {
     --appWarningSoftColor: rgba(255, 193, 7, 0.18);
     --appMutedSoftColor: rgba(255, 255, 255, 0.08);
     --appSuccessSoftColor: rgba(0, 182, 155, 0.14);
+    --appNeutralTintColor: rgba(255, 255, 255, 0.03);
+    --appNegativeTintColor: rgba(238, 54, 140, 0.16);
+    --appWarningTintColor: rgba(238, 155, 54, 0.16);
 
     --appHeadingColor: var(--whiteColor);
-    --appTextColor: #828690;
-    --appMutedTextColor: #828690;
+    --appTextColor: #8f949f;
+    --appMutedTextColor: #8f949f;
+    --appInactiveIconColor: rgba(255, 255, 255, 0.25);
 
     --appSurfaceColor: #14171c;
     --appElevatedSurfaceColor: #1e2227;
@@ -107,11 +140,13 @@ body.dark-theme {
     --appMutedFillColor: #1d2024;
     --appTintSurfaceColor: #181b20;
     --appTintFillColor: #181b20;
+    --appRaisedSurfaceColor: var(--appElevatedSurfaceColor);
 
     --appBorderColor: rgba(255, 255, 255, 0.08);
     --appHairlineColor: rgba(255, 255, 255, 0.06);
     --appControlBorderColor: rgba(255, 255, 255, 0.1);
     --appSubtleBorderColor: rgba(255, 255, 255, 0.12);
+    --appActionBarBorderColor: var(--appControlBorderColor);
 
     --appCardShadow: none;
     --appHoverShadow: 0 10px 30px rgba(0, 0, 0, 0.22);

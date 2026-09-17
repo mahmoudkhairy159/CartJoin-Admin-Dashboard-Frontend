@@ -37,9 +37,6 @@
   text-align: center;
 }
 
-:host-context(body.dark-theme) {
-}
-
 /* Long message bodies wrap inside the shared table instead of forcing a scroll. */
 .notification-detail__message-cell {
   display: block;

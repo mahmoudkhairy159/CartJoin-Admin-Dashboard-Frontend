@@ -25,7 +25,7 @@
   flex-direction: column;
   height: 100%;
   min-height: 0;
-  background: var(--appTintSurfaceColor);
+  background: var(--appRaisedSurfaceColor);
   border: 1px solid var(--appBorderColor);
   border-radius: 8px;
   overflow: hidden;
@@ -46,13 +46,13 @@
   padding: 16px 20px;
   border: 0;
   background: transparent;
-  color: var(--blackColor);
+  color: var(--appHeadingColor);
   cursor: pointer;
   text-align: start;
   font: inherit;
 
   &:hover {
-    background-color: rgba(52, 84, 209, 0.04);
+    background-color: var(--appNeutralTintColor);
   }
 
   &:focus-visible {
@@ -98,7 +98,7 @@
 
 .faq-preview__question {
   margin: 0 0 14px;
-  color: var(--blackColor);
+  color: var(--appHeadingColor);
   font-family: var(--headingFontFamily, var(--fontFamily));
   font-size: 18px;
   font-weight: 600;
@@ -119,33 +119,5 @@
 
   :where(p:last-child, ul:last-child, ol:last-child, blockquote:last-child) {
     margin-block-end: 0;
-  }
-}
-
-:host-context(body.dark-theme) {
-  .faq-preview__card {
-    background: var(--appElevatedSurfaceColor);
-    border-color: var(--appBorderColor);
-  }
-
-  .faq-preview__card--open {
-    border-color: rgba(52, 84, 209, 0.35);
-    box-shadow: none;
-  }
-
-  .faq-preview__toggle {
-    color: var(--whiteColor);
-
-    &:hover {
-      background-color: var(--appNeutralSoftColor);
-    }
-  }
-
-  .faq-preview__question {
-    color: var(--whiteColor);
-  }
-
-  .faq-preview__answer {
-    color: rgba(255, 255, 255, 0.72);
   }
 }

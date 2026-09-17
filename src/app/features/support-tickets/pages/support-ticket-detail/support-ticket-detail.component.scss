@@ -23,7 +23,7 @@
 .support-ticket-detail__attachment {
   margin-block-start: 20px;
   padding-block-start: 18px;
-  border-block-start: 1px solid rgba(0, 0, 0, 0.08);
+  border-block-start: 1px solid var(--appBorderColor);
 }
 
 .support-ticket-detail__attachment-title {
@@ -37,7 +37,7 @@
   border-radius: 10px;
   overflow: hidden;
   line-height: 0;
-  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.08);
+  box-shadow: 0 0 0 1px var(--appBorderColor);
   transition: box-shadow var(--app-motion-duration) var(--app-motion-ease);
 
   &:hover,
@@ -65,16 +65,6 @@
 @media (prefers-reduced-motion: reduce) {
   .support-ticket-detail__attachment-link {
     transition: none;
-  }
-}
-
-:host-context(body.dark-theme) {
-  .support-ticket-detail__attachment {
-    border-block-start-color: var(--appBorderColor);
-  }
-
-  .support-ticket-detail__attachment-link {
-    box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.12);
   }
 }
 

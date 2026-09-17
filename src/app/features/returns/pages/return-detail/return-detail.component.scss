@@ -36,7 +36,7 @@
 }
 
 .return-detail__shipment-card {
-  border: 1px solid rgba(0, 0, 0, 0.06);
+  border: 1px solid var(--appBorderColor);
   border-radius: 8px;
   padding: 12px 14px;
 }
@@ -59,7 +59,7 @@
 }
 
 .return-detail__timeline-entry {
-  border: 1px solid rgba(0, 0, 0, 0.06);
+  border: 1px solid var(--appBorderColor);
   border-radius: 8px;
   padding: 12px 14px;
 }
@@ -95,12 +95,4 @@
   margin: 6px 0 0;
   color: var(--paragraphColor);
   font-size: 13px;
-}
-
-:host-context(body.dark-theme) {
-
-  .return-detail__timeline-entry,
-  .return-detail__shipment-card {
-    border-color: var(--appBorderColor);
-  }
 }

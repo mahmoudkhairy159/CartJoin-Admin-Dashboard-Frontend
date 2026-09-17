@@ -41,7 +41,7 @@
 // A gap is the finding this report exists to surface; the row is tinted with
 // the same pink the danger chip uses rather than a new accent.
 .invoice-sequences__row--gap {
-  background: rgba(238, 54, 140, 0.04);
+  background: var(--appNegativeTintColor);
 }
 
 @media (max-width: 767px) {
@@ -55,11 +55,4 @@
     min-width: 0;
   }
 
-}
-
-:host-context(body.dark-theme) {
-
-  .invoice-sequences__row--gap {
-    background: var(--appNegativeSoftColor);
-  }
 }

@@ -26,7 +26,7 @@
 }
 
 .refund-detail__timeline-entry {
-  border: 1px solid rgba(0, 0, 0, 0.06);
+  border: 1px solid var(--appBorderColor);
   border-radius: 8px;
   padding: 12px 14px;
 }
@@ -68,11 +68,4 @@
   margin-inline-start: 6px;
   color: var(--paragraphColor);
   font-weight: 400;
-}
-
-:host-context(body.dark-theme) {
-
-  .refund-detail__timeline-entry {
-    border-color: var(--appBorderColor);
-  }
 }

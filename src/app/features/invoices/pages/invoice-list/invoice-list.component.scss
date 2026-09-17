@@ -84,15 +84,6 @@
   }
 }
 
-:host-context(body.dark-theme) {
-
-  .invoice-list__view-action {
-    color: var(--appControlBorderColor);
-    background-color: var(--appElevatedSurfaceColor);
-    box-shadow: inset 0 0 0 1px var(--appBorderColor);
-  }
-}
-
 @media (max-width: 767px) {
   .invoice-list__toolbar {
     justify-content: stretch;

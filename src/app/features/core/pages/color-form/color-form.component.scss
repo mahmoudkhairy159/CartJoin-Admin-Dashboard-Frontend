@@ -18,8 +18,3 @@
 .color-form__actions {
   gap: 12px;
 }
-
-:host-context(body.dark-theme) .color-form__preview {
-  background-color: var(--appElevatedSurfaceColor);
-  border-color: var(--appBorderColor);
-}

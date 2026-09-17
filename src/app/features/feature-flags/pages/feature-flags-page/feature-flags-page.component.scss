@@ -29,7 +29,7 @@
 
   strong {
     margin-top: 6px;
-    color: var(--blackColor);
+    color: var(--appHeadingColor);
     font-family: var(--headingFontFamily);
     font-size: 24px;
   }
@@ -60,7 +60,7 @@
   }
 
   &:hover {
-    background-color: rgba(52, 84, 209, 0.04);
+    background-color: var(--appNeutralTintColor);
   }
 }
 
@@ -83,7 +83,7 @@
 }
 
 .feature-flags-page__name {
-  color: var(--blackColor);
+  color: var(--appHeadingColor);
   font-weight: 600;
 }
 
@@ -104,29 +104,6 @@
 
 .feature-flags-page__toggle {
   margin-inline-start: auto;
-}
-
-:host-context(body.dark-theme) {
-  .feature-flags-page__stat {
-    background-color: var(--appElevatedSurfaceColor);
-    border-color: var(--appBorderColor);
-
-    strong {
-      color: var(--whiteColor);
-    }
-  }
-
-  .feature-flags-page__row {
-    border-color: var(--appBorderColor);
-
-    &:hover {
-      background-color: rgba(255, 255, 255, 0.03);
-    }
-  }
-
-  .feature-flags-page__name {
-    color: var(--whiteColor);
-  }
 }
 
 @media (max-width: 991px) {

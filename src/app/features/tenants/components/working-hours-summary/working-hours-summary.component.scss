@@ -63,7 +63,7 @@
   /* The one row an operator scans for first, so it gets the only accent. */
   &.is-today {
     border-inline-start-color: var(--heraBlueColor);
-    background: rgba(85, 112, 241, 0.05);
+    background: var(--appNeutralTintColor);
     border-radius: 6px;
   }
 
@@ -81,7 +81,7 @@
 }
 
 .working-hours-summary__day-name {
-  color: var(--blackColor);
+  color: var(--appHeadingColor);
   font-weight: 600;
 }
 
@@ -108,8 +108,8 @@
   gap: 5px;
   padding: 3px 10px 4px;
   border-radius: 6px;
-  background: var(--appNeutralSoftColor);
-  color: var(--blackColor);
+  background: var(--appMutedSoftColor);
+  color: var(--appHeadingColor);
   font-size: 13.5px;
   /* Keeps ٩:٠٠–٥:٠٠ columns from jittering row to row. */
   font-variant-numeric: tabular-nums;
@@ -143,35 +143,5 @@
     grid-template-columns: minmax(0, 1fr);
     row-gap: 5px;
     font-size: 13.5px;
-  }
-}
-
-:host-context(body.dark-theme) {
-  .working-hours-summary__row {
-    border-block-end-color: var(--appBorderColor);
-  }
-
-  .working-hours-summary__row.is-today {
-    background: var(--appNeutralSoftColor);
-  }
-
-  .working-hours-summary__day-name {
-    color: var(--whiteColor);
-  }
-
-  .working-hours-summary__slot {
-    background: var(--appElevatedSurfaceColor);
-    color: #d3d4d6;
-
-    &.is-live {
-      background: rgba(0, 182, 155, 0.16);
-      color: var(--appPositiveColor);
-    }
-  }
-
-  .working-hours-summary__summary,
-  .working-hours-summary__total,
-  .working-hours-summary__closed {
-    color: var(--appTextColor);
   }
 }

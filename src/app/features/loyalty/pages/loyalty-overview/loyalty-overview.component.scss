@@ -28,7 +28,7 @@
 // A negative balance is a data-integrity finding, tinted with the same pink the
 // danger chip already uses rather than a new accent.
 .loyalty-overview__row--negative {
-  background: rgba(238, 54, 140, 0.04);
+  background: var(--appNegativeTintColor);
 }
 
 .loyalty-overview__negative {
@@ -52,11 +52,4 @@
     width: 100%;
   }
 
-}
-
-:host-context(body.dark-theme) {
-
-  .loyalty-overview__row--negative {
-    background: var(--appNegativeSoftColor);
-  }
 }

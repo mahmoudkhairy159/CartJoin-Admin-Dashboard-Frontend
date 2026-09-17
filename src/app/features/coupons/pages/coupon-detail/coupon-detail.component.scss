@@ -15,7 +15,7 @@
 
   h6 {
     margin: 0 0 8px;
-    color: var(--blackColor);
+    color: var(--appHeadingColor);
     font-size: 14px;
     font-weight: 600;
   }
@@ -47,9 +47,4 @@
   .coupon-detail__facts {
     grid-template-columns: minmax(0, 1fr);
   }
-}
-
-:host-context(body.dark-theme) .coupon-detail__chip {
-  border-color: var(--appBorderColor);
-  background-color: var(--appElevatedSurfaceColor);
 }

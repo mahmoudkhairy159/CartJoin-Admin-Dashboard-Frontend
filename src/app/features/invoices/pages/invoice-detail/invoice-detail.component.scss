@@ -77,7 +77,7 @@
 }
 
 .invoice-detail__snapshot {
-  border: 1px solid rgba(0, 0, 0, 0.06);
+  border: 1px solid var(--appBorderColor);
   border-radius: 8px;
   padding: 12px 14px;
   min-width: 0;
@@ -134,12 +134,5 @@
   .invoice-detail__overview-sections ::ng-deep .mat-expansion-panel-content {
     transition: none !important;
     animation: none !important;
-  }
-}
-
-:host-context(body.dark-theme) {
-
-  .invoice-detail__snapshot {
-    border-color: var(--appBorderColor);
   }
 }

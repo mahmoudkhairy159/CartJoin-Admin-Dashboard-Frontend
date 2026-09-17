@@ -37,7 +37,7 @@
     display: flex;
     align-items: center;
     gap: 8px;
-    color: var(--blackColor);
+    color: var(--appHeadingColor);
     font-size: 14px;
   }
 }
@@ -59,19 +59,4 @@
   margin: 0;
   padding: 0;
   list-style: none;
-}
-
-:host-context(body.dark-theme) {
-  .role-detail__permission-group h6 {
-    color: var(--whiteColor);
-  }
-
-  .role-detail__permission-group {
-    border-color: var(--appBorderColor);
-  }
-
-  .role-detail__all-grant {
-    background: var(--appNeutralSoftColor);
-    color: var(--appTextColor);
-  }
 }

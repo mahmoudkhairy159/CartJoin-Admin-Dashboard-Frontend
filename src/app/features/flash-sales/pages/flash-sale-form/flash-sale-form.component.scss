@@ -17,7 +17,7 @@
   overflow: hidden;
   border: 1px solid var(--appBorderColor);
   border-radius: 12px;
-  background: var(--whiteColor);
+  background: var(--appElevatedSurfaceColor);
 }
 
 .flash-sale-form__section-header {
@@ -28,7 +28,7 @@
   border-bottom: 1px solid var(--appBorderColor);
 
   h6 {
-    color: var(--blackColor);
+    color: var(--appHeadingColor);
     font-size: 15px;
   }
 
@@ -65,21 +65,6 @@
 
   button {
     border-radius: 20px;
-  }
-}
-
-:host-context(body.dark-theme) {
-  .flash-sale-form__translation-section {
-    border-color: var(--appBorderColor);
-    background: var(--appElevatedSurfaceColor);
-  }
-
-  .flash-sale-form__section-header {
-    border-color: var(--appBorderColor);
-
-    h6 {
-      color: var(--whiteColor);
-    }
   }
 }
 

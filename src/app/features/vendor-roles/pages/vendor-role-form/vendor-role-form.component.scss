@@ -25,8 +25,8 @@ mat-radio-group {
   bottom: 0;
   z-index: 2;
   padding-block: 12px;
-  background: var(--whiteColor);
-  border-block-start: 1px solid var(--appBorderColor);
+  background: var(--appElevatedSurfaceColor);
+  border-block-start: 1px solid var(--appActionBarBorderColor);
 }
 
 .vendor-role-form__all-grant {
@@ -41,16 +41,5 @@ mat-radio-group {
   i {
     color: var(--heraBlueColor);
     font-size: 24px;
-  }
-}
-
-:host-context(body.dark-theme) {
-  .vendor-role-form__actions--sticky {
-    background: var(--appElevatedSurfaceColor);
-    border-block-start-color: var(--appControlBorderColor);
-  }
-
-  .vendor-role-form__all-grant {
-    background: var(--appNeutralSoftColor);
   }
 }

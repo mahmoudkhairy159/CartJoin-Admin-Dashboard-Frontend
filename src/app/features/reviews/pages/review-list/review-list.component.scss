@@ -23,7 +23,7 @@
 
 .review-list__title {
   font-weight: 500;
-  color: var(--blackColor);
+  color: var(--appHeadingColor);
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -52,7 +52,7 @@
   unicode-bidi: isolate;
   font-size: 14px;
   line-height: 1;
-  color: var(--appControlBorderColor);
+  color: var(--appInactiveIconColor);
 
   i.is-filled {
     color: var(--warningColor);
@@ -100,16 +100,6 @@
 
 .review-list__unverified {
   color: var(--paragraphColor);
-}
-
-:host-context(body.dark-theme) {
-  .review-list__title {
-    color: var(--whiteColor);
-  }
-
-  .review-list__stars {
-    color: rgba(255, 255, 255, 0.25);
-  }
 }
 
 @media (max-width: 767px) {
