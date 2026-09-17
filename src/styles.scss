@@ -5476,6 +5476,27 @@ body.dark-theme {
             display: none !important;
         }
 
+        /* The Lines block is a Material expansion panel: in a dark dashboard
+           its surface paints near-black and every figure inside prints
+           dark-on-dark. Force the whole panel to paper. */
+        .invoice-detail__overview-sections .mat-expansion-panel,
+        .invoice-detail__overview-sections .mat-expansion-panel-content,
+        .invoice-detail__overview-sections .mat-expansion-panel-body {
+            background: #fff !important;
+            color: #111 !important;
+            box-shadow: none !important;
+            border: none !important;
+            padding: 0 !important;
+            margin: 0 !important;
+            overflow: visible !important;
+        }
+
+        /* The panel title ("Lines 2") is app chrome — the sheet's own totals
+           block already says what the section is. */
+        .invoice-detail__overview-sections .mat-expansion-panel-header {
+            display: none !important;
+        }
+
         /* ---- Flat paper treatment for what remains. ---- */
         .card,
         .mat-mdc-card,
@@ -5544,16 +5565,29 @@ body.dark-theme {
         }
 
         .tagus-mat-table,
-        .table-responsive {
+        .table-responsive,
+        .mat-mdc-table,
+        .table-wrapper {
+            display: block !important;
             overflow: visible !important;
             max-height: none !important;
+            width: 100% !important;
         }
 
         table {
             width: 100% !important;
-            font-size: 11px !important;
+            max-width: 100% !important;
+            table-layout: fixed !important;
+            font-size: 10.5px !important;
             color: #111 !important;
             border-collapse: collapse !important;
+        }
+
+        th,
+        td {
+            overflow-wrap: break-word !important;
+            word-break: break-word !important;
+            white-space: normal !important;
         }
 
         thead th {

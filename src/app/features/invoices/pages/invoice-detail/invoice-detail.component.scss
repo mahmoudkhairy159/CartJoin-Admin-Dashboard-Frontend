@@ -11,12 +11,21 @@
 
 .invoice-detail__facts {
   display: grid;
-  gap: 14px 24px;
-  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  align-content: stretch;
+  gap: 12px;
 }
 
 .invoice-detail__amount {
   font-weight: 600;
+}
+
+/* Secondary qualifier after a primary value ("EGP — Egyptian Pound",
+   "Sara Nabil #55"): quieter, so the primary value still reads first. */
+.invoice-detail__value-meta {
+  color: var(--appMutedColor);
+  font-size: 12.5px;
+  font-weight: 500;
 }
 
 /*

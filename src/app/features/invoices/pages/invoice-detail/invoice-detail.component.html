@@ -227,10 +227,18 @@
                     {{ 'invoices.detail.customer' | translate }}
                   </dt>
                   <dd>
-                    <!-- No customer name is serialized — only `user_id`. -->
+                    <!-- The buyer's name IS serialized — inside the frozen
+                         billing snapshot. `user_id` stays the link target. -->
                     @if (current.user_id) {
                       <app-entity-link type="user" [id]="current.user_id">
-                        <bdi dir="ltr">{{ customerLabel(current) }}</bdi>
+                        <bdi dir="auto">
+                          @if (billingSnapshotValue('name'); as buyerName) {
+                            {{ buyerName }}
+                            <span class="invoice-detail__value-meta">#{{ current.user_id }}</span>
+                          } @else {
+                            {{ customerLabel(current) }}
+                          }
+                        </bdi>
                       </app-entity-link>
                     } @else {
                       <bdi dir="ltr">{{ emptyValue() }}</bdi>
@@ -260,7 +268,22 @@
                     {{ 'invoices.columns.currency' | translate }}
                   </dt>
                   <dd>
-                    <bdi dir="ltr">{{ currencyName(current) }}</bdi>
+                    <!-- ISO code + display name — the raw `#41` id is machine
+                         data, not something an operator can read. -->
+                    @if (current.currency_id !== null && current.currency_id !== undefined) {
+                      <app-entity-link type="currency" [id]="current.currency_id">
+                        <bdi dir="ltr">
+                          {{ currencyCode(current) ?? current.currency_id }}
+                          @if (currencyName(current); as name) {
+                            @if (!name.startsWith('#')) {
+                              <span class="invoice-detail__value-meta">— {{ name }}</span>
+                            }
+                          }
+                        </bdi>
+                      </app-entity-link>
+                    } @else {
+                      <bdi dir="ltr">{{ emptyValue() }}</bdi>
+                    }
                   </dd>
                 </div>
 

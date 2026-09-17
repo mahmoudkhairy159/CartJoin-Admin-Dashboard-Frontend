@@ -46,13 +46,14 @@ export class CurrencyLookupService {
   private codeMap: Observable<ReadonlyMap<number, string>> | null = null;
 
   /**
-   * Cached id → ISO-code map of the active currencies (e.g. for inline money
-   * suffixes). Cold observable; shareReplay'd so every consumer shares one
-   * request per locale/invalidations.
+   * Cached id → ISO-code map of every currency (e.g. for inline money
+   * suffixes). Unfiltered and beyond one page — a historical invoice may
+   * reference a currency that is inactive now or sorts past the first page.
+   * Cold observable; shareReplay'd so every consumer shares one request.
    */
   codes(): Observable<ReadonlyMap<number, string>> {
     this.codeMap ??= this.api
-      .listRecords({ isActive: 1, per_page: 100 })
+      .listRecords({ per_page: 300 })
       .pipe(
         map((page) => {
           const map = new Map<number, string>();
