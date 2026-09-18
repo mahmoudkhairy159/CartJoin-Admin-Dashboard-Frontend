@@ -94,3 +94,28 @@
     grid-template-columns: minmax(0, 1fr);
   }
 }
+
+/*
+ * Overview balance: the aside (identity / SEO / timestamps) runs ~2.3x the
+ * height of the content card, which left a large dead area beside it. The
+ * layout therefore re-flows to source order on wide screens only after the
+ * aside actually needs the second column, and the aside cards keep their
+ * hairline rhythm consistent (the first card had its top border clipped by
+ * the shared entity-card padding).
+ */
+.cms-detail__aside app-entity-card + app-entity-card {
+  margin-block-start: 25px;
+}
+
+/* Aside fact rows: the 115px label column truncated "Meta description";
+   give the label room to fit on one line and keep values on their own
+   aligned column. */
+.cms-detail__aside .tagus-dl > div {
+  grid-template-columns: minmax(110px, 140px) minmax(0, 1fr);
+}
+
+/* The content card should follow its content, never stretch to match the
+   aside; keep each column self-sized (grid default) but align at the top. */
+.cms-detail__layout {
+  align-items: start;
+}
