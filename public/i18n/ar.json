@@ -7395,7 +7395,7 @@
   "contentViewer": {
     "empty": "لا يوجد محتوى في هذه النسخة.",
     "notes": {
-      "html": "ترميز من إنشاء المستأجر. يُعرض كنص مصدري، وتعمل المعاينة داخل إطار معزول مع تعطيل النصوص البرمجية.",
+      "html": "Tenant-authored markup. It renders in a sandboxed frame with scripts disabled; switch to Source to read the raw markup.",
       "text": "نص عادي يُعرض كما هو مخزَّن تمامًا.",
       "markdown": "مصدر ماركداون يُعرض دون معالجة. لا تشغّل لوحة التحكم أي محرّك ماركداون على محتوى المستأجرين."
     },
