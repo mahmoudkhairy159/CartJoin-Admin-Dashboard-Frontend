@@ -226,7 +226,9 @@ export type ContentViewerMode = 'source' | 'rendered';
       overflow-wrap: anywhere;
       font-size: 13px;
       line-height: 1.7;
-      color: var(--blackColor);
+      /* Theme-aware: --blackColor is a literal, so in dark mode the source
+         rendered as dark-on-dark and was unreadable (CMS page body). */
+      color: var(--headingColor);
       background: transparent;
     }
 
