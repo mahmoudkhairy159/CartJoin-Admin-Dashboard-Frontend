@@ -1,18 +1,19 @@
-.commission-reports__toolbar {
-  flex: 1 1 auto;
-  flex-wrap: wrap;
-  gap: 10px;
-  justify-content: flex-end;
-  min-width: 0;
+// Filters sit in the card body (not the header actions row) so the three
+// labelled fields align on one row and get real proportions: the tenant
+// selector takes the lion's share, both dates are equal and compact.
+.commission-reports__filters {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(150px, 1fr) minmax(150px, 1fr);
+  gap: 14px;
+  align-items: start;
+  margin-block-end: 20px;
 }
 
 .commission-reports__tenant {
-  flex: 1 1 220px;
   min-width: 0;
 }
 
 .commission-reports__date {
-  flex: 0 1 180px;
   min-width: 0;
 }
 
@@ -66,13 +67,18 @@
   font-style: italic;
 }
 
-@media (max-width: 767px) {
-  .commission-reports__toolbar {
-    justify-content: stretch;
+@media (max-width: 991px) {
+  .commission-reports__filters {
+    grid-template-columns: 1fr 1fr;
   }
 
-  .commission-reports__tenant,
-  .commission-reports__date {
-    flex-basis: 100%;
+  .commission-reports__tenant {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (max-width: 575px) {
+  .commission-reports__filters {
+    grid-template-columns: 1fr;
   }
 }

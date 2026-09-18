@@ -1,5 +1,12 @@
 <app-entity-card [title]="'commissions.reports.title' | translate">
-  <div entityCardActions class="d-flex align-items-center commission-reports__toolbar">
+  <!--
+    The filter row is body content, not header chrome: three labelled
+    Material fields cannot sit inside mat-card-header's action row without
+    the crushed, misaligned strip the header forces (title on one baseline,
+    three 56px fields floating at another). As body content they get the
+    full card width and align on one row at every breakpoint.
+  -->
+  <div class="commission-reports__filters">
     <app-entity-select
       class="commission-reports__tenant"
       [compact]="true"
