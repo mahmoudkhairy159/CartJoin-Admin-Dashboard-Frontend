@@ -235,7 +235,11 @@ export type ContentViewerMode = 'source' | 'rendered';
     .content-viewer__frame {
       display: block;
       inline-size: 100%;
-      block-size: 460px;
+      /* The sandbox is opaque-origin (no allow-same-origin — spec-asserted
+         security invariant), so the parent can never measure the framed
+         document to auto-fit; the frame scrolls internally instead. The
+         height is a moderate viewport, not a stretched page-sized box. */
+      block-size: 300px;
       border: 0;
       background-color: var(--whiteColor);
     }
