@@ -171,9 +171,8 @@ describe('WalletCaseListComponent', () => {
       chip.textContent?.includes('99'),
     );
     expect(unknownChip).toBeTruthy();
-    // Neutral: the plain Tagus badge, with neither the success nor the danger
-    // modifier applied.
-    expect(Array.from(unknownChip!.classList)).toEqual(['badge']);
+    // Neutral: neither the success nor the danger modifier applied.
+    expect(Array.from(unknownChip!.classList)).toEqual(['badge', 'app-status-chip__badge']);
   });
 
   it('renders a null severity as the em-dash rather than an empty chip', async () => {
