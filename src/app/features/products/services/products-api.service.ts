@@ -2,6 +2,7 @@ import { Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
 
 import { ApiClient } from '@core/api/api-client.service';
+import { isFormData, toRequestBody } from '@core/api/request-body.util';
 import { CrudApiService } from '@core/api/crud-api.service';
 import { toQueryParams } from '@core/api/query-params.util';
 import { Paginated } from '@core/models/paginated.model';
@@ -33,7 +34,8 @@ export class ProductsApiService extends CrudApiService<Product, number, Product>
     payload: ProductCreatePayload,
     options: { context?: import('@angular/common/http').HttpContext } = {},
   ): Observable<Product | undefined> {
-    return this.api.post<Product>(this.resourcePath, payload, options);
+    // An `image`/`images[]` payload switches the whole write to multipart.
+    return this.api.post<Product>(this.resourcePath, toRequestBody(payload), options);
   }
 
   updateRecord(
@@ -41,6 +43,11 @@ export class ProductsApiService extends CrudApiService<Product, number, Product>
     payload: ProductUpdatePayload,
     options: { context?: import('@angular/common/http').HttpContext } = {},
   ): Observable<Product | undefined> {
-    return this.api.put<Product>(`${this.resourcePath}/${id}`, payload, options);
+    // Files make the body multipart; PHP leaves $_FILES empty on a real PUT,
+    // so the multipart branch spoofs the verb with POST + _method=PUT.
+    const body = toRequestBody(payload);
+    return isFormData(body)
+      ? this.updateMultipart(id, body, options)
+      : this.api.put<Product>(`${this.resourcePath}/${id}`, body, options);
   }
 }

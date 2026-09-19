@@ -3798,6 +3798,10 @@
       },
       "errors": {
         "depth": "This parent would exceed the maximum nesting depth of 5 levels."
+      },
+      "labels": {
+        "uploadImage": "Upload Image",
+        "uploadIcon": "Upload Icon"
       }
     },
     "detail": {
@@ -4066,7 +4070,8 @@
         "type": "Type",
         "status": "Status",
         "weightUnit": "Weight unit",
-        "categories": "Categories"
+        "categories": "Categories",
+        "image": "Upload Image"
       },
       "placeholders": {
         "tenant": "Select a tenant",
@@ -4077,13 +4082,26 @@
         "sku": "Unique within the tenant. A duplicate is rejected by the server as an internal error — pick carefully.",
         "slug": "Auto-suffixed on collision within the tenant; the stored value may differ from what you type.",
         "status": "Status changes fire platform events. Some transitions affect storefront visibility.",
-        "categories": "The first category becomes the primary category. Categories belong to the owning tenant."
+        "categories": "The first category becomes the primary category. Categories belong to the owning tenant.",
+        "image": "JPG, PNG, WEBP, GIF or SVG, up to 5 MB.",
+        "gallery": "Up to 10 images per save. JPG, PNG, WEBP up to 5 MB each."
       },
       "error": {
         "title": "Could not load product"
       },
       "errors": {
-        "saveHint": "Save failed. Check that the name is filled for both locales and the SKU is not already used by this tenant, then retry."
+        "saveHint": "Save failed. Check that the name is filled for both locales and the SKU is not already used by this tenant, then retry.",
+        "imageInvalid": "That file is not a supported image or exceeds 5 MB.",
+        "tooManyImages": "You can attach up to 10 images per save."
+      },
+      "image": {
+        "title": "Cover image",
+        "remove": "Remove"
+      },
+      "gallery": {
+        "title": "Gallery",
+        "add": "Drop images here, or click to browse",
+        "remove": "Remove image"
       }
     },
     "detail": {
