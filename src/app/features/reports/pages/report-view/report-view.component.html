@@ -1,28 +1,42 @@
 <app-entity-card [title]="title()">
-  <div entityCardActions class="report-view__toolbar">
+  <!--
+    The filter bar is body content, not header chrome: a labelled period
+    group plus two labelled date fields cannot sit inside mat-card-header's
+    action row without crushing the title onto their baseline (the same
+    defect commission-reports had). As body content the bar gets the full
+    card width and one aligned row at every breakpoint.
+  -->
+  <div class="report-view__toolbar">
     <!--
       Period control. Three values and no more: `ReportController::period()`
       aborts 422 on anything outside `daily|weekly|monthly`, so this is a
       segmented control rather than a select with an "other" affordance.
+      Wrapped in a labelled group so it carries the same visual grammar as
+      the From/To fields beside it.
     -->
-    <div
-      class="report-view__segmented"
-      role="group"
-      [attr.aria-label]="'reports.filters.period' | translate"
-      data-testid="report-period-control"
-    >
-      @for (option of periods; track option) {
-        <button
-          type="button"
-          class="report-view__segment"
-          [class.report-view__segment--active]="period() === option"
-          [attr.aria-pressed]="period() === option"
-          [attr.data-testid]="'report-period-' + option"
-          (click)="selectPeriod(option)"
-        >
-          {{ 'reports.periods.' + option | translate }}
-        </button>
-      }
+    <div class="report-view__period-group">
+      <span class="report-view__group-label" id="report-period-label">
+        {{ 'reports.filters.period' | translate }}
+      </span>
+      <div
+        class="report-view__segmented"
+        role="group"
+        [attr.aria-labelledby]="'report-period-label'"
+        data-testid="report-period-control"
+      >
+        @for (option of periods; track option) {
+          <button
+            type="button"
+            class="report-view__segment"
+            [class.report-view__segment--active]="period() === option"
+            [attr.aria-pressed]="period() === option"
+            [attr.data-testid]="'report-period-' + option"
+            (click)="selectPeriod(option)"
+          >
+            {{ 'reports.periods.' + option | translate }}
+          </button>
+        }
+      </div>
     </div>
 
     <app-date-field

@@ -1,34 +1,55 @@
+/*
+ * Filter bar: one aligned row beneath the card title — period segments, then
+ * the From/To fields, then Export at the far edge. The labelled date fields
+ * define the row's height (the tallest control), so the segments and the
+ * export button align to their vertical center instead of floating on a
+ * mismatched baseline.
+ */
 .report-view__toolbar {
   display: flex;
-  flex: 1 1 auto;
   flex-wrap: wrap;
   align-items: center;
-  justify-content: flex-end;
-  gap: 10px;
+  gap: 14px;
   min-width: 0;
+  margin-block-end: 22px;
+}
+
+.report-view__period-group {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+
+.report-view__group-label {
+  padding-inline-start: 4px;
+  color: var(--paragraphColor);
+  font-size: 12.5px;
+  font-weight: 500;
 }
 
 /* Tagus button-group treatment: one pill, three mutually exclusive segments. */
 .report-view__segmented {
   display: inline-flex;
   padding: 3px;
-  border: 1px solid var(--borderColor, rgba(0, 0, 0, 0.08));
+  border: 1px solid var(--appBorderColor);
   border-radius: 30px;
   background-color: color-mix(in srgb, var(--heraBlueColor) 5%, transparent);
 }
 
 .report-view__segment {
-  padding: 6px 16px;
+  padding: 7px 18px;
   border: none;
   border-radius: 30px;
   background: transparent;
   color: var(--paragraphColor);
-  font-size: 13px;
+  font-size: 13.5px;
   font-weight: 500;
   cursor: pointer;
   transition:
     background-color var(--app-motion-duration, 220ms) var(--app-motion-ease, ease),
-    color var(--app-motion-duration, 220ms) var(--app-motion-ease, ease);
+    color var(--app-motion-duration, 220ms) var(--app-motion-ease, ease),
+    box-shadow var(--app-motion-duration, 220ms) var(--app-motion-ease, ease);
 
   &:focus-visible {
     outline: 2px solid var(--heraBlueColor);
@@ -39,10 +60,11 @@
 .report-view__segment--active {
   background-color: var(--heraBlueColor);
   color: #fff;
+  box-shadow: 0 1px 4px color-mix(in srgb, var(--heraBlueColor) 35%, transparent);
 }
 
 .report-view__date {
-  flex: 0 1 180px;
+  flex: 0 1 170px;
   min-width: 0;
 }
 
@@ -51,6 +73,14 @@
   align-items: center;
   gap: 8px;
   flex-wrap: wrap;
+  /* Optically center the button against the labelled field row. */
+  margin-block-start: 21px;
+}
+
+@media (max-width: 767px) {
+  .report-view__export {
+    margin-block-start: 0;
+  }
 }
 
 .report-view__job {
@@ -63,11 +93,15 @@
 }
 
 .report-view__period {
-  display: flex;
+  display: inline-flex;
   align-items: center;
   gap: 8px;
-  margin-block-end: 20px;
+  margin-block: 0 18px;
+  padding: 7px 14px;
+  border-radius: 30px;
+  background-color: color-mix(in srgb, var(--heraBlueColor) 6%, transparent);
   color: var(--headingColor);
+  font-size: 13.5px;
   font-weight: 600;
 }
 
@@ -89,9 +123,15 @@
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  padding: 10px 14px;
-  border: 1px solid var(--borderColor, rgba(0, 0, 0, 0.08));
-  border-radius: 8px;
+  padding: 12px 16px;
+  border: 1px solid var(--appBorderColor);
+  border-radius: 10px;
+  background-color: var(--appMutedSurfaceColor);
+  transition: border-color var(--app-motion-duration, 220ms) var(--app-motion-ease, ease);
+
+  &:hover {
+    border-color: color-mix(in srgb, var(--heraBlueColor) 35%, var(--appBorderColor));
+  }
 }
 
 .report-view__bucket-label {
@@ -114,6 +154,10 @@
   .report-view__date,
   .report-view__export {
     flex-basis: 100%;
+  }
+
+  .report-view__export {
+    margin-block-start: 0;
   }
 
   .report-view__segmented {
