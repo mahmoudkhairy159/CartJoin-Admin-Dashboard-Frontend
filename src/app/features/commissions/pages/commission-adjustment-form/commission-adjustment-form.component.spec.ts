@@ -8,6 +8,7 @@ import { ToastService } from '@core/notifications/toast.service';
 import { CommissionAdjustmentType } from '@domain/enums/commission-adjustment-type';
 import { CommissionAdjustment } from '@domain/models/commission.model';
 import { CurrenciesApiService } from '@features/currencies/services/currencies-api.service';
+import { OrdersApiService } from '@features/orders/services/orders-api.service';
 import { TenantsApiService } from '@features/tenants/services/tenants-api.service';
 import { VendorsApiService } from '@features/vendors/services/vendors-api.service';
 import { ConfirmDialogComponent } from '@shared/components/confirm-dialog/confirm-dialog.component';
@@ -20,6 +21,11 @@ describe('CommissionAdjustmentFormComponent', () => {
   let api: {
     createAdjustment: ReturnType<typeof vi.fn>;
     findAdjustmentByIdempotencyKey: ReturnType<typeof vi.fn>;
+    commissionDropdown: ReturnType<typeof vi.fn>;
+  };
+  let ordersApi: {
+    orderDropdown: ReturnType<typeof vi.fn>;
+    orderItemDropdown: ReturnType<typeof vi.fn>;
   };
   let dialog: { open: ReturnType<typeof vi.fn> };
   let toast: { success: ReturnType<typeof vi.fn>; error: ReturnType<typeof vi.fn> };
@@ -32,6 +38,17 @@ describe('CommissionAdjustmentFormComponent', () => {
     api = {
       createAdjustment: vi.fn(() => of(createdRow())),
       findAdjustmentByIdempotencyKey: vi.fn(() => of(undefined)),
+      commissionDropdown: vi.fn(() =>
+        of(dropdown([{ id: 91, name: '#91 · 001-202601-00042 · item #5570 · 25.00 EGP' }])),
+      ),
+    };
+    ordersApi = {
+      orderDropdown: vi.fn(() =>
+        of(dropdown([{ id: 1201, name: '001-202601-00042 — 250.00 EGP' }])),
+      ),
+      orderItemDropdown: vi.fn(() =>
+        of(dropdown([{ id: 5570, name: 'Blue Mug · Large · SKU SKU-1 · ×3' }])),
+      ),
     };
     dialog = { open: vi.fn(() => ({ afterClosed: () => confirmResult.asObservable() })) };
     toast = { success: vi.fn(), error: vi.fn() };
@@ -45,6 +62,7 @@ describe('CommissionAdjustmentFormComponent', () => {
         provideNoopAnimations(),
         provideTranslateStub(),
         { provide: CommissionsApiService, useValue: api },
+        { provide: OrdersApiService, useValue: ordersApi },
         {
           provide: TenantsApiService,
           useValue: { listDropdown: () => of(dropdown([{ id: 4, name: 'Acme Retail' }])) },
@@ -168,6 +186,187 @@ describe('CommissionAdjustmentFormComponent', () => {
     expect(value.order_item_commission_id).toBe(91);
     expect(fixture.componentInstance.form.pristine).toBe(true);
     expect(fixture.componentInstance.hasUnsavedChanges()).toBe(false);
+  });
+
+  /**
+   * The seeded commission id is only resolvable to a label by a feed already
+   * narrowed to its tenant, vendor and currency — an unscoped commission feed
+   * would miss it and the picker would render a bare `#91`. So the scope has to
+   * be in place by the time the commission picker asks for options.
+   */
+  it('scopes the commission feed by the seeded tenant, vendor and currency', async () => {
+    TestBed.resetTestingModule();
+    await configure({
+      tenantId: '4',
+      vendorId: '42',
+      currencyId: '1',
+      orderItemCommissionId: '91',
+    });
+    fixture = TestBed.createComponent(CommissionAdjustmentFormComponent);
+    fixture.detectChanges();
+
+    expect(api.commissionDropdown).toHaveBeenCalled();
+    for (const call of api.commissionDropdown.mock.calls) {
+      expect(call[0]).toMatchObject({ tenantId: 4, vendorId: 42, currencyId: 1 });
+    }
+  });
+
+  describe('the link pickers', () => {
+    /**
+     * A numeric id box cannot express any of the cross-field rules the server
+     * enforces, and every one of those rules reports under the literal key
+     * `commission`, which maps onto no control.
+     */
+    it('renders all three links as entity pickers, never as number inputs', () => {
+      for (const testId of [
+        'commission-adjustment-commission-picker',
+        'commission-adjustment-order-picker',
+        'commission-adjustment-order-item-picker',
+      ]) {
+        const wrapper = host().querySelector(`[data-testid="${testId}"]`);
+        expect(wrapper, testId).not.toBeNull();
+        expect(wrapper?.querySelector('app-entity-select'), testId).not.toBeNull();
+        expect(wrapper?.querySelector('input[type="number"]'), testId).toBeNull();
+      }
+    });
+
+    it('asks for no commissions until tenant, vendor and currency are all chosen', () => {
+      expect(fixture.componentInstance.commissionScopeReady()).toBe(false);
+      expect(api.commissionDropdown).not.toHaveBeenCalled();
+      expect(
+        host().querySelector('[data-testid="commission-adjustment-scope-hint"]'),
+      ).not.toBeNull();
+
+      fillValidForm();
+
+      expect(fixture.componentInstance.commissionScopeReady()).toBe(true);
+    });
+
+    it('never calls the order-item feed without an order id', () => {
+      fillValidForm();
+      expect(ordersApi.orderItemDropdown).not.toHaveBeenCalled();
+      expect(fixture.componentInstance.form.controls.order_item_id.disabled).toBe(true);
+
+      fixture.componentInstance.form.controls.order_id.setValue(1201);
+      fixture.detectChanges();
+
+      expect(fixture.componentInstance.form.controls.order_item_id.enabled).toBe(true);
+      expect(ordersApi.orderItemDropdown).toHaveBeenCalled();
+      for (const call of ordersApi.orderItemDropdown.mock.calls) {
+        expect(call[0]).toMatchObject({ orderId: 1201 });
+      }
+    });
+
+    it('scopes the order feed by the chosen tenant', () => {
+      fillValidForm();
+      ordersApi.orderDropdown.mockClear();
+
+      fixture.componentInstance.form.controls.tenant_id.setValue(9);
+      fixture.detectChanges();
+
+      expect(ordersApi.orderDropdown).toHaveBeenCalled();
+      for (const call of ordersApi.orderDropdown.mock.calls) {
+        expect(call[0]).toMatchObject({ tenantId: 9 });
+      }
+    });
+
+    /** A vendor, order or commission from the previous tenant is a domain 422. */
+    it('clears every dependent link when the tenant changes', () => {
+      fillValidForm();
+      const controls = fixture.componentInstance.form.controls;
+      controls.order_id.setValue(1201);
+      controls.order_item_id.setValue(5570);
+
+      controls.tenant_id.setValue(9);
+      fixture.detectChanges();
+
+      expect(controls.vendor_id.value).toBeNull();
+      expect(controls.order_id.value).toBeNull();
+      expect(controls.order_item_id.value).toBeNull();
+      expect(controls.order_item_commission_id.value).toBeNull();
+    });
+
+    it('clears the commission when the vendor or the currency changes', () => {
+      const controls = fixture.componentInstance.form.controls;
+
+      fillValidForm();
+      controls.order_item_commission_id.setValue(91);
+      controls.vendor_id.setValue(43);
+      expect(controls.order_item_commission_id.value).toBeNull();
+
+      fillValidForm();
+      controls.order_item_commission_id.setValue(91);
+      controls.currency_id.setValue(2);
+      expect(controls.order_item_commission_id.value).toBeNull();
+    });
+
+    it('clears the order item when the order changes', () => {
+      const controls = fixture.componentInstance.form.controls;
+      fillValidForm();
+      controls.order_id.setValue(1201);
+      controls.order_item_id.setValue(5570);
+
+      controls.order_id.setValue(1202);
+
+      expect(controls.order_item_id.value).toBeNull();
+    });
+
+    /**
+     * Constraint 13: the action overwrites `order_id`/`order_item_id` with the
+     * linked commission's own. Freezing and clearing them keeps both out of the
+     * payload, so the `for('order', …)` / `for('order_item', …)` mismatch 422s
+     * become unreachable rather than merely unlikely.
+     */
+    it('clears and freezes both order links once a commission is picked', () => {
+      const controls = fixture.componentInstance.form.controls;
+      fillValidForm();
+      controls.order_id.setValue(1201);
+      controls.order_item_id.setValue(5570);
+
+      controls.order_item_commission_id.setValue(91);
+      fixture.detectChanges();
+
+      expect(controls.order_id.disabled).toBe(true);
+      expect(controls.order_item_id.disabled).toBe(true);
+      // `getRawValue()` includes disabled controls — so they must be null, not
+      // merely frozen, or the payload would still carry them.
+      const raw = fixture.componentInstance.form.getRawValue();
+      expect(raw.order_id).toBeNull();
+      expect(raw.order_item_id).toBeNull();
+      expect(
+        host().querySelector('[data-testid="commission-adjustment-order-locked"]'),
+      ).not.toBeNull();
+    });
+
+    it('re-enables the order link when the commission is cleared', () => {
+      const controls = fixture.componentInstance.form.controls;
+      fillValidForm();
+      controls.order_item_commission_id.setValue(91);
+      expect(controls.order_id.disabled).toBe(true);
+
+      controls.order_item_commission_id.setValue(null);
+
+      expect(controls.order_id.enabled).toBe(true);
+      // The order item stays frozen: it still has no order to hang off.
+      expect(controls.order_item_id.disabled).toBe(true);
+    });
+
+    it('omits the frozen order links from the payload', () => {
+      vi.spyOn(router, 'navigate').mockResolvedValue(true);
+      fillValidForm();
+      fixture.componentInstance.form.controls.order_id.setValue(1201);
+      fixture.componentInstance.form.controls.order_item_commission_id.setValue(91);
+
+      fixture.componentInstance.submit();
+      confirmResult.next(true);
+      confirmResult.complete();
+      fixture.detectChanges();
+
+      const payload = api.createAdjustment.mock.calls[0]![0] as Record<string, unknown>;
+      expect(payload['order_item_commission_id']).toBe(91);
+      expect('order_id' in payload).toBe(false);
+      expect('order_item_id' in payload).toBe(false);
+    });
   });
 
   describe('the mandatory confirmation (Constraint 11)', () => {

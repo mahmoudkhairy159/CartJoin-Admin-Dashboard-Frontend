@@ -35,6 +35,7 @@ import { LocalDateTimePipe } from '@shared/pipes/local-date-time.pipe';
 import { positiveIntegerQueryValue } from '@shared/utils/list-query';
 import { PageStatus } from '@shared/utils/page-status';
 import { numericRouteId } from '@shared/utils/route-params';
+import { permissionTypeVariant } from '@shared/utils/permission-type-variant';
 import { VendorPermissionsApiService } from '../../services/vendor-permissions-api.service';
 import { VendorRolesApiService } from '../../services/vendor-roles-api.service';
 import { VENDOR_ROLE_PERMISSIONS } from '../../vendor-roles.permissions';
@@ -89,6 +90,9 @@ export class VendorRoleDetailComponent {
     return vendorId ? { vendorId } : null;
   });
   readonly permissionGroups = signal<readonly PermissionGroupView[]>([]);
+  /** `ALL` must not inherit the chip's `1 = success` heuristic — see the helper. */
+  readonly permissionTypeVariant = permissionTypeVariant;
+
   readonly permissionTypeLabels = computed<Readonly<Record<number, string>>>(() => {
     this.i18n.catalogueVersion();
     return {

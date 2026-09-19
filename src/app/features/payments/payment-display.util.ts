@@ -1,5 +1,6 @@
 import { PaymentPaymentStatus } from '@domain/enums/payment-payment-status';
 import { PaymentGatewayProvider } from '@domain/enums/payment-gateway-provider';
+import { PaymentIntentStatus } from '@domain/enums/payment-intent-status';
 import { Payment } from '@domain/models/payment.model';
 import { I18nService } from '@core/i18n/i18n.service';
 import { StatusChipVariant } from '@shared/components/status-chip/status-chip.component';
@@ -26,6 +27,50 @@ export function paymentStatusLabels(i18n: I18nService): Readonly<Record<string |
   };
 }
 
+/**
+ * Labels for the gateway **intent** status embedded on the show payload
+ * (`PaymentIntentStatus`, string-backed). Mirrors `paymentStatusLabels` —
+ * built from the generated enum, never hand-transcribed (CLAUDE.md rule 7).
+ */
+export function paymentIntentStatusLabels(
+  i18n: I18nService,
+): Readonly<Record<string | number, string>> {
+  return {
+    [PaymentIntentStatus.PENDING]: i18n.instant('payments.intentStatus.pending'),
+    [PaymentIntentStatus.REQUIRES_ACTION]: i18n.instant('payments.intentStatus.requiresAction'),
+    [PaymentIntentStatus.PROCESSING]: i18n.instant('payments.intentStatus.processing'),
+    [PaymentIntentStatus.SUCCEEDED]: i18n.instant('payments.intentStatus.succeeded'),
+    [PaymentIntentStatus.FAILED]: i18n.instant('payments.intentStatus.failed'),
+    [PaymentIntentStatus.CANCELLED]: i18n.instant('payments.intentStatus.cancelled'),
+  };
+}
+
+/**
+ * Intent-status polarity, mirroring `paymentStatusVariant`: succeeded is
+ * green, failed rose, cancelled gray (closed), and the three in-flight states
+ * take amber / sky / violet.
+ */
+export function paymentIntentStatusVariant(
+  status: string | null | undefined,
+): StatusChipVariant {
+  switch (status) {
+    case PaymentIntentStatus.PENDING:
+      return 'warning';
+    case PaymentIntentStatus.REQUIRES_ACTION:
+      return 'info';
+    case PaymentIntentStatus.PROCESSING:
+      return 'progress';
+    case PaymentIntentStatus.SUCCEEDED:
+      return 'success';
+    case PaymentIntentStatus.FAILED:
+      return 'danger';
+    case PaymentIntentStatus.CANCELLED:
+      return 'muted';
+    default:
+      return 'neutral';
+  }
+}
+
 export function paymentProviderLabels(i18n: I18nService): Readonly<Record<string | number, string>> {
   return {
     [PaymentGatewayProvider.COD]: i18n.instant('payments.provider.cod'),
@@ -50,11 +95,13 @@ export function paymentProviderLabels(i18n: I18nService): Readonly<Record<string
  * `payments.invoiceLevel` (hint: `payments.invoiceLevelHint`) instead of a dash
  * — and never a `#null` label or a link to `/orders/null`.
  *
- * PAY-OPEN-1: `Admin\PaymentResource` does **not** serialize `invoice_id`
- * (verified against the resource), so the owning invoice cannot be named or
- * linked from this surface even though `PaymentFilter::invoiceId()` exists.
- * Do not synthesise the field — an invoice detail page reaches its payments the
- * other way round, by injecting `invoiceId` through `RELATED_LIST_SCOPE`.
+ * **PAY-OPEN-1 is closed.** `Admin\PaymentResource` *does* serialize
+ * `invoice_id` and `invoice {id, invoice_number}` (verified against the
+ * resource and the repository eager-load), so the umbrella invoice IS nameable
+ * and linkable here: the detail page renders a real `app-entity-link` to
+ * `/invoices/{invoice_id}`. The italic `payments.invoiceLevel` text survives
+ * only as the fallback for the genuinely orphan case where `order_id` **and**
+ * `invoice_id` are both null.
  */
 export function paymentIsInvoiceLevel(payment: Payment): boolean {
   return payment.order_id === null || payment.order_id === undefined;

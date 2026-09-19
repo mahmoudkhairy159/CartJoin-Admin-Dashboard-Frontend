@@ -56,14 +56,17 @@ describe('createVendorActions', () => {
 
     fixture.componentInstance.actions.confirmDelete(vendor, { onSuccess });
 
-    expect(dialog.open).toHaveBeenCalledWith(TypeToConfirmDialogComponent, {
-      data: {
-        title: 'vendors.delete.title',
-        prompt: 'vendors.delete.prompt',
-        expectedValue: 'Acme',
-        confirmLabel: 'vendors.actions.delete',
-      },
-    });
+    expect(dialog.open).toHaveBeenCalledWith(
+      TypeToConfirmDialogComponent,
+      expect.objectContaining({
+        data: {
+          title: 'vendors.delete.title',
+          prompt: 'vendors.delete.prompt',
+          expectedValue: 'Acme',
+          confirmLabel: 'vendors.actions.delete',
+        },
+      }),
+    );
     expect(vendorsApi.destroy).toHaveBeenCalledWith(7);
     expect(toast.success).toHaveBeenCalledWith('vendors.delete.success');
     expect(onSuccess).toHaveBeenCalledOnce();
@@ -84,15 +87,18 @@ describe('createVendorActions', () => {
       onSuccess: vi.fn(),
     });
 
-    expect(dialog.open).toHaveBeenCalledWith(ConfirmDialogComponent, {
-      data: {
-        title: 'vendors.statusActions.toggle.title',
-        body: 'vendors.statusActions.toggle.body',
-        // Active now, so the prompt promises "inactive".
-        bodyParams: { name: 'Acme', state: 'vendors.status.inactive' },
-        confirmLabel: 'vendors.actions.toggleActive',
-      },
-    });
+    expect(dialog.open).toHaveBeenCalledWith(
+      ConfirmDialogComponent,
+      expect.objectContaining({
+        data: {
+          title: 'vendors.statusActions.toggle.title',
+          body: 'vendors.statusActions.toggle.body',
+          // Active now, so the prompt promises "inactive".
+          bodyParams: { name: 'Acme', state: 'vendors.status.inactive' },
+          confirmLabel: 'vendors.actions.toggleActive',
+        },
+      }),
+    );
     expect(vendorsApi.toggleActive).toHaveBeenCalledWith(7);
   });
 

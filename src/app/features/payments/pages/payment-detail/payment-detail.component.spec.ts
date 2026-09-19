@@ -4,8 +4,12 @@ import { Router } from '@angular/router';
 import { Observable, of, throwError } from 'rxjs';
 
 import { ApiError } from '@core/models/api-error.model';
+import { OrderPaymentStatus } from '@domain/enums/order-payment-status';
+import { OrderStatus } from '@domain/enums/order-status';
 import { PaymentPaymentStatus } from '@domain/enums/payment-payment-status';
 import { PaymentGatewayProvider } from '@domain/enums/payment-gateway-provider';
+import { PaymentIntentStatus } from '@domain/enums/payment-intent-status';
+import { RefundStatus } from '@domain/enums/refund-status';
 import { Payment } from '@domain/models/payment.model';
 import { provideTranslateStub } from '../../../../../testing/translate.stub';
 import { PaymentsApiService } from '../../services/payments-api.service';
@@ -93,9 +97,9 @@ describe('PaymentDetailComponent', () => {
 
   /**
    * 079-multi-vendor-checkout — a checkout payment charges the umbrella invoice
-   * and leaves `payments.order_id` NULL. PAY-OPEN-1 means `PaymentResource`
-   * omits `invoice_id`, so the invoice cannot be named or linked either: the
-   * fact is a label, never a `#null` link.
+   * and leaves `payments.order_id` NULL. PAY-OPEN-1 is **closed**: `invoice_id`
+   * and `invoice.invoice_number` are serialized, so the invoice is a real link
+   * while the Order fact keeps its labelled (never `#null`) branch.
    */
   describe('invoice-level payment (order_id null)', () => {
     it('renders the invoice-level label instead of a broken order link', () => {
@@ -111,13 +115,135 @@ describe('PaymentDetailComponent', () => {
       ).toBe('payments.invoiceLevelHint');
     });
 
-    it('labels the header subtitle and exposes no order-scoped related tabs', () => {
+    /**
+     * `app-entity-link` degrades to plain text without the destination's show
+     * permission (the stub session grants none), so the assertion is on the
+     * readable invoice NUMBER — never `#null` and never the bare id.
+     */
+    it('names the umbrella invoice by its number', () => {
       configure('9002', of(invoiceLevelRow()));
+      const host = fixture.nativeElement as HTMLElement;
+
+      expect(host.textContent).toContain('INV-2026-0042');
+      expect(host.textContent).not.toContain('#88');
+    });
+
+    /**
+     * The regression this page existed with: an invoice-level payment got
+     * `relatedDetailTabs('order', null)` and therefore NO tabs at all. The
+     * payment-scoped Refunds list is always reachable now.
+     */
+    it('still offers the payment-scoped refunds tab with no owning order', () => {
+      configure('9002', of(invoiceLevelRow()));
+
       expect(fixture.componentInstance.subtitle()).toBe('payments.invoiceLevel');
       expect(fixture.componentInstance.orderNumber(invoiceLevelRow())).toBe(
         'payments.invoiceLevel',
       );
-      expect(fixture.componentInstance.relatedTabs()).toEqual([]);
+      const tabIds = fixture.componentInstance.relatedTabs().map((tab) => tab.id);
+      expect(tabIds).toContain('refunds');
+    });
+  });
+
+  describe('enriched overview', () => {
+    it('renders the KPI row from string money and stringified counts', () => {
+      configure('9001', of(enrichedRow()));
+      const host = fixture.nativeElement as HTMLElement;
+      const kpis = host.querySelector('[data-testid="payment-detail-kpis"]');
+
+      expect(kpis).not.toBeNull();
+      // Charged / refunded / net are concatenated strings — never arithmetic.
+      expect(kpis?.textContent).toContain('440.20 EGP');
+      expect(kpis?.textContent).toContain('40.20 EGP');
+      expect(kpis?.textContent).toContain('400.00 EGP');
+      expect(kpis?.textContent).toContain('2');
+    });
+
+    it('prefers the embedded tenant name over the session lookup', () => {
+      configure('9001', of(enrichedRow()));
+      expect(fixture.componentInstance.tenantName(enrichedRow())).toBe('Acme Marketplace');
+    });
+
+    it('names the payment intent and chips its status, but never links it', () => {
+      configure('9001', of(enrichedRow()));
+      const host = fixture.nativeElement as HTMLElement;
+
+      expect(host.textContent).toContain('pi_abc123');
+      expect(host.textContent).toContain('payments.intentStatus.succeeded');
+      expect(host.querySelector('a[href^="/payment-intents"]')).toBeNull();
+    });
+
+    /** The raw PHP FQCN must never reach the screen. */
+    it('reduces the confirmed-by morph to a known actor kind', () => {
+      configure('9001', of(enrichedRow()));
+      const host = fixture.nativeElement as HTMLElement;
+
+      expect(host.textContent).toContain('Root Admin');
+      expect(host.textContent).not.toContain('Modules\\Admin');
+      expect(fixture.componentInstance.actorType(enrichedRow().confirmed_by)).toBe('admin');
+    });
+
+    it('falls back to a neutral kind label for a nameless actor', () => {
+      configure('9001', of(enrichedRow()));
+      expect(
+        fixture.componentInstance.actorLabel({
+          type: 'Modules\\Admin\\App\\Models\\Admin',
+          id: 12,
+          name: null,
+        }),
+      ).toBe('payments.actors.admin #12');
+      expect(
+        fixture.componentInstance.actorLabel({ type: 'Modules\\Odd\\Thing', id: 3, name: null }),
+      ).toBe('payments.actors.unknown #3');
+    });
+
+    it('renders the metadata viewer when metadata has content', () => {
+      configure('9001', of(enrichedRow()));
+      expect(
+        (fixture.nativeElement as HTMLElement).querySelector(
+          '[data-testid="payment-detail-metadata"]',
+        ),
+      ).not.toBeNull();
+    });
+
+    it('omits the metadata viewer for an empty payload', () => {
+      configure('9003', of({ ...enrichedRow(), id: 9003, metadata: {} }));
+      expect(
+        (fixture.nativeElement as HTMLElement).querySelector(
+          '[data-testid="payment-detail-metadata"]',
+        ),
+      ).toBeNull();
+    });
+
+    it('lists the settled orders and the embedded refunds in the overview', () => {
+      configure('9001', of(enrichedRow()));
+      const host = fixture.nativeElement as HTMLElement;
+
+      expect(host.querySelector('[data-testid="payment-overview-settled-orders"]')).not.toBeNull();
+      expect(host.querySelector('[data-testid="payment-overview-refunds"]')).not.toBeNull();
+      expect(host.textContent).toContain('SEED-034-004');
+      expect(host.textContent).toContain('orders.status.delivered');
+      expect(host.textContent).toContain('refunds.status.succeeded');
+      // DECIMAL strings rendered verbatim.
+      expect(host.textContent).toContain('20.10');
+    });
+
+    it('exposes a settled-orders tab carrying the row count', () => {
+      configure('9001', of(enrichedRow()));
+      const settled = fixture.componentInstance.tabs().find((tab) => tab.id === 'settled-orders');
+
+      expect(settled?.count).toBe(1);
+    });
+
+    it('degrades to safe defaults when the show-only keys are absent', () => {
+      configure('9004', of(paymentRow()));
+
+      expect(fixture.componentInstance.status()).toBe('ready');
+      expect(fixture.componentInstance.affectedOrders()).toEqual([]);
+      expect(fixture.componentInstance.refunds()).toEqual([]);
+      expect(fixture.componentInstance.refundCount(paymentRow())).toBe('0');
+      // No `net_amount` on the wire → the gross figure, still a string.
+      expect(fixture.componentInstance.netAmount(paymentRow())).toBe('440.20 EGP');
     });
   });
 });
@@ -145,7 +271,67 @@ function paymentRow(): Payment {
   };
 }
 
-/** Checkout-originated payment: `order_id` NULL, and no `order` embed. */
+/**
+ * Checkout-originated payment: `order_id` NULL, no `order` embed — but the
+ * umbrella invoice IS named and linkable (PAY-OPEN-1 closed).
+ */
 function invoiceLevelRow(): Payment {
-  return { ...paymentRow(), id: 9002, order_id: null, order: null };
+  return {
+    ...paymentRow(),
+    id: 9002,
+    order_id: null,
+    order: null,
+    invoice_id: 88,
+    invoice: { id: 88, invoice_number: 'INV-2026-0042' },
+  };
+}
+
+/** The full `PaymentDetailResource` shape the show endpoint now returns. */
+function enrichedRow(): Payment {
+  return {
+    ...paymentRow(),
+    refunded_amount: '40.20',
+    metadata: { gateway: 'paymob', attempt: 2 },
+    tenant: { id: 4, name: 'Acme Marketplace', code: 'ACME' },
+    payment_intent: {
+      id: 55,
+      provider: PaymentGatewayProvider.PAYMOB,
+      provider_intent_id: 'pi_abc123',
+      status: PaymentIntentStatus.SUCCEEDED,
+      amount: '440.20',
+      currency_id: 1,
+      expires_at: '2026-08-01T13:00:00.000000Z',
+    },
+    confirmed_by: { type: 'Modules\\Admin\\App\\Models\\Admin', id: 1, name: 'Root Admin' },
+    refunds: [
+      {
+        id: 21,
+        status: RefundStatus.SUCCEEDED,
+        amount: '20.10',
+        currency_id: 1,
+        created_at: '2026-08-03T09:00:00.000000Z',
+      },
+      {
+        id: 20,
+        status: RefundStatus.SUCCEEDED,
+        amount: '20.10',
+        currency_id: 1,
+        created_at: '2026-08-02T09:00:00.000000Z',
+      },
+    ],
+    refunds_count: 2,
+    refunds_total: '40.20',
+    affected_orders: [
+      {
+        id: 367,
+        order_number: 'SEED-034-004',
+        status: OrderStatus.DELIVERED,
+        payment_status: OrderPaymentStatus.PAID,
+        grand_total: '440.20',
+        vendor_id: null,
+      },
+    ],
+    affected_order_ids: [367],
+    net_amount: '400.00',
+  };
 }

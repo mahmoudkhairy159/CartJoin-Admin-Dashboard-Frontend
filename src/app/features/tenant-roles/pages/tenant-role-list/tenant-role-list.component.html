@@ -64,6 +64,7 @@
             <app-status-chip
               [value]="role.permission_type"
               [labelMap]="permissionTypeLabels()"
+              [variant]="permissionTypeVariant(role.permission_type)"
             />
           </ng-template>
           <ng-template appDataTableCell="actions" let-role>

@@ -7,6 +7,10 @@ import { Injectable, signal } from '@angular/core';
  * (`.sidebar-area.active` / `.main-content.active` in the ported `_sidebar.scss`).
  * Reimplemented as a signal; unlike Tagus we deliberately do not persist it —
  * the persisted "no sidebar" variant is the customizer's hide-sidebar toggle.
+ *
+ * Below the 767px breakpoint the same flag means "drawer open" rather than
+ * "rail collapsed" (`_sidebar.scss:1186+`), which is why `close()` exists: the
+ * sidebar closes the drawer on navigation and on a scrim tap.
  */
 @Injectable({ providedIn: 'root' })
 export class SidebarCollapseService {
@@ -16,5 +20,9 @@ export class SidebarCollapseService {
 
   toggle(): void {
     this.collapsedSignal.update((value) => !value);
+  }
+
+  close(): void {
+    this.collapsedSignal.set(false);
   }
 }

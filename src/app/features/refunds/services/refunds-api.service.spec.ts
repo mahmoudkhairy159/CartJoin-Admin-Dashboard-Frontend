@@ -3,6 +3,7 @@ import { HttpTestingController, provideHttpClientTesting } from '@angular/common
 import { TestBed } from '@angular/core/testing';
 
 import { Paginated } from '@core/models/paginated.model';
+import { PaymentGatewayProvider } from '@domain/enums/payment-gateway-provider';
 import { RefundStatus } from '@domain/enums/refund-status';
 import { RefundDestination } from '@domain/enums/refund-destination';
 import { Refund } from '@domain/models/refund.model';
@@ -96,6 +97,45 @@ describe('RefundsApiService', () => {
 
     expect(result?.id).toBe(9001);
   });
+
+  /**
+   * `findGlobal()` eager-loads the whole detail screen, so the show envelope
+   * carries readable labels — not just foreign keys. The invoice arrives
+   * through `orders.invoice_id`; there is no `refunds.invoice_id`.
+   */
+  it('passes the show response embeds through untouched', () => {
+    let result: Refund | undefined;
+    service.show(9001).subscribe((value) => {
+      result = value;
+    });
+
+    http
+      .expectOne(apiUrl('/refunds/9001'))
+      .flush({ success: true, statusCode: 200, data: refundRow() });
+
+    expect(result?.order?.order_number).toBe('ORD-2026-000367');
+    expect(result?.invoice?.invoice_number).toBe('INV-2026-000512');
+    expect(result?.payment?.provider).toBe(PaymentGatewayProvider.BANK_TRANSFER);
+    expect(result?.tenant?.name).toBe('Northwind Retail');
+    expect(result?.user?.name).toBe('Layla Hassan');
+    expect(result?.vendor?.name).toBe('Cairo Crafts');
+    expect(result?.items?.[0]?.product_name).toBe('Hand-woven rug');
+    // Money stays a string end-to-end.
+    expect(result?.amount).toBe('220.10');
+  });
+
+  it('accepts a show response whose order was never invoiced', () => {
+    let result: Refund | undefined;
+    service.show(9002).subscribe((value) => {
+      result = value;
+    });
+
+    http
+      .expectOne(apiUrl('/refunds/9002'))
+      .flush({ success: true, statusCode: 200, data: { ...refundRow(), invoice: null } });
+
+    expect(result?.invoice).toBeNull();
+  });
 });
 
 function pageEnvelope(items: readonly Refund[]) {
@@ -136,7 +176,28 @@ function refundRow(): Refund {
     failure_reason: null,
     withdrawn_at: null,
     withdrawn_by: null,
-    items: [{ order_item_id: 19, quantity: 2, amount: '220.10', tax_amount: '0.00' }],
+    tenant: { id: 4, name: 'Northwind Retail', code: 'NWR' },
+    order: { id: 367, order_number: 'ORD-2026-000367' },
+    invoice: { id: 512, invoice_number: 'INV-2026-000512' },
+    user: { id: 88, name: 'Layla Hassan', email: 'layla@example.test' },
+    vendor: { id: 21, name: 'Cairo Crafts', slug: 'cairo-crafts' },
+    payment: {
+      id: 173,
+      provider: PaymentGatewayProvider.BANK_TRANSFER,
+      provider_transaction_id: 'txn-9f3a',
+    },
+    items: [
+      {
+        order_item_id: 19,
+        quantity: 2,
+        amount: '220.10',
+        tax_amount: '0.00',
+        product_id: 640,
+        product_name: 'Hand-woven rug',
+        variant_name: 'Large / Indigo',
+        sku: 'RUG-L-IND',
+      },
+    ],
     status_history: [
       {
         from_status: null,

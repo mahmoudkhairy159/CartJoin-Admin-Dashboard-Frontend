@@ -115,6 +115,90 @@ describe('ReturnsApiService', () => {
   });
 
   /**
+   * `show` resolves the whole commercial context the `return_requests` row
+   * cannot supply: the tenant name, the order, the umbrella invoice reached
+   * through `orders.invoice_id`, the customer, the vendor (null =
+   * platform-owned), the currency, the payments and the refunds raised
+   * through `refund_commands.source_type = 'return'`.
+   */
+  it('passes the resolved show embeds through untouched', () => {
+    let result: ReturnRequest | undefined;
+    service.show(3312).subscribe((value) => {
+      result = value;
+    });
+
+    http.expectOne(apiUrl('/returns/3312')).flush({
+      success: true,
+      statusCode: 200,
+      data: {
+        ...returnRow(),
+        tenant: { id: 4, name: 'Nile Retail', code: 'NILE' },
+        order: {
+          id: 9001,
+          order_number: 'T4-ORD-202608-0031',
+          status: 'delivered',
+          payment_status: 'paid',
+          shipping_status: 'delivered',
+          grand_total: '480.00',
+          refunded_total: '240.00',
+          placed_at: '2026-08-01T10:00:00.000000Z',
+          paid_at: '2026-08-01T10:05:00.000000Z',
+        },
+        invoice: {
+          id: 615,
+          invoice_number: 'INV-2026-0615',
+          status: 3,
+          grand_total: '480.00',
+          issued_at: '2026-08-01T10:06:00.000000Z',
+          paid_at: '2026-08-01T10:06:00.000000Z',
+        },
+        vendor: null,
+        currency: { id: 1, code: 'EGP', name: 'Egyptian Pound', symbol: 'E£' },
+        customer: { id: 118, name: 'Nadia Farouk', email: 'n@example.test', phone: null },
+        exchange_order_id: null,
+        exchange_order: null,
+        approved_by: { type: 'tenant_admin', id: 3, name: 'Hala Saeed' },
+        quantity_requested_total: 3,
+        quantity_received_total: 2,
+        items_count: 1,
+        shipments_count: 0,
+        status_history_count: 2,
+        payments: [],
+        refunds: [],
+      },
+    });
+
+    expect(result?.tenant?.name).toBe('Nile Retail');
+    expect(result?.order?.order_number).toBe('T4-ORD-202608-0031');
+    // Money stays a verbatim string — never parsed, never recomputed.
+    expect(result?.order?.refunded_total).toBe('240.00');
+    expect(result?.invoice?.invoice_number).toBe('INV-2026-0615');
+    // Null vendor is meaningful (platform-owned), not a missing key.
+    expect(result?.vendor).toBeNull();
+    expect(result?.customer?.name).toBe('Nadia Farouk');
+    expect(result?.approved_by?.name).toBe('Hala Saeed');
+    expect(result?.quantity_received_total).toBe(2);
+    expect(result?.refunds).toEqual([]);
+  });
+
+  /** List rows carry none of the show-only embeds — absent, not null. */
+  it('leaves the show-only embeds absent on a list row', () => {
+    let result: Paginated<ReturnRequest> | undefined;
+    service.listRecords().subscribe((value) => {
+      result = value;
+    });
+
+    http.expectOne((candidate) => candidate.url === apiUrl('/returns')).flush(
+      pageEnvelope([returnRow()]),
+    );
+
+    const row = result?.items[0];
+    expect(row?.order).toBeUndefined();
+    expect(row?.invoice).toBeUndefined();
+    expect(row?.refunds).toBeUndefined();
+  });
+
+  /**
    * `CrudApiService` provides generic mutators for every feature, but no
    * create/update/destroy/export **endpoint** exists on this admin surface
    * (`Modules/OrderReturn/routes/admin-api.php` declares only the two `GET`

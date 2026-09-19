@@ -38,6 +38,7 @@ import { PermissionsApiService } from '../../services/permissions-api.service';
 import { RolesApiService } from '../../services/roles-api.service';
 import { RoleAdminsTabComponent } from './role-admins-tab/role-admins-tab.component';
 import { numericRouteId } from '@shared/utils/route-params';
+import { permissionTypeVariant } from '@shared/utils/permission-type-variant';
 import { PageStatus } from '@shared/utils/page-status';
 
 const ROLES_UPDATE_PERMISSION = 'roles.update' satisfies PermissionKey;
@@ -141,6 +142,9 @@ export class RoleDetailComponent {
 
     return grouped;
   });
+  /** `ALL` must not inherit the chip's `1 = success` heuristic — see the helper. */
+  readonly permissionTypeVariant = permissionTypeVariant;
+
   readonly permissionTypeLabels = computed<Readonly<Record<RolePermissionType, string>>>(() => {
     this.i18n.catalogueVersion();
     return {

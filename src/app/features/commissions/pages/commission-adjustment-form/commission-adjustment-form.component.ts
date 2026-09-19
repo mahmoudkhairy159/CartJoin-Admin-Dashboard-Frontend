@@ -8,7 +8,12 @@ import {
   signal,
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
+import {
+  FormControl,
+  NonNullableFormBuilder,
+  ReactiveFormsModule,
+  Validators,
+} from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
 import { MatCardModule } from '@angular/material/card';
 import { MatDialog } from '@angular/material/dialog';
@@ -17,7 +22,7 @@ import { MatInputModule } from '@angular/material/input';
 import { MatSelectModule } from '@angular/material/select';
 import { ActivatedRoute, Router } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
-import { take } from 'rxjs';
+import { of, take } from 'rxjs';
 
 import { CanLeaveWithUnsavedChanges } from '@core/guards/unsaved-changes.guard';
 import { I18nService } from '@core/i18n/i18n.service';
@@ -28,13 +33,17 @@ import { CommissionAdjustmentType } from '@domain/enums/commission-adjustment-ty
 import { CommissionAdjustment } from '@domain/models/commission.model';
 import { DropdownOption } from '@domain/models/dropdown-option.model';
 import { CurrenciesApiService } from '@features/currencies/services/currencies-api.service';
+import { OrdersApiService } from '@features/orders/services/orders-api.service';
 import { TenantsApiService } from '@features/tenants/services/tenants-api.service';
 import { VendorsApiService } from '@features/vendors/services/vendors-api.service';
 import {
   ConfirmDialogComponent,
   ConfirmDialogData,
 } from '@shared/components/confirm-dialog/confirm-dialog.component';
-import { EntitySelectComponent } from '@shared/components/entity-select/entity-select.component';
+import {
+  EntitySelectComponent,
+  EntitySelectSource,
+} from '@shared/components/entity-select/entity-select.component';
 import {
   MoneyInputComponent,
   moneyStringValidator,
@@ -130,6 +139,7 @@ export class CommissionAdjustmentFormComponent implements CanLeaveWithUnsavedCha
   private readonly tenantsApi = inject(TenantsApiService);
   private readonly vendorsApi = inject(VendorsApiService);
   private readonly currenciesApi = inject(CurrenciesApiService);
+  private readonly ordersApi = inject(OrdersApiService);
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
   private readonly dialog = inject(MatDialog);
@@ -159,6 +169,96 @@ export class CommissionAdjustmentFormComponent implements CanLeaveWithUnsavedCha
     this.vendorsApi.listDropdown(query.search);
   readonly currencySource = (query: { search?: string; per_page: number }) =>
     this.currenciesApi.listDropdown(query.search);
+
+  /**
+   * The link scope, mirrored into signals so the sources and reload tokens can
+   * read it without subscribing to the form from a template expression.
+   */
+  private readonly tenantId = signal<number | null>(null);
+  private readonly vendorId = signal<number | null>(null);
+  private readonly currencyId = signal<number | null>(null);
+  private readonly orderId = signal<number | null>(null);
+  private readonly commissionId = signal<number | null>(null);
+
+  /**
+   * The commission picker is only meaningful once the triplet the server
+   * cross-checks against exists. Until then the field shows a hint instead of
+   * an option list that could only ever offer out-of-scope rows.
+   */
+  readonly commissionScopeReady = computed(
+    () => this.tenantId() !== null && this.vendorId() !== null && this.currencyId() !== null,
+  );
+
+  /** True while the order links are frozen because a commission supplies them. */
+  readonly orderLinksLockedByCommission = computed(() => this.commissionId() !== null);
+
+  /** The order-item picker is meaningless — and its endpoint 422s — without an order. */
+  readonly orderItemReady = computed(() => this.orderId() !== null);
+
+  /**
+   * Only in-scope commissions are offered, because
+   * `CreateCommissionAdjustmentAction::validate()` rejects a commission whose
+   * tenant, vendor or currency differs from the adjustment's — and reports it
+   * under the literal key `commission`, which matches no control and so can
+   * only ever appear in the form-level summary. Preventing the combination
+   * beats explaining it afterwards.
+   *
+   * `order_id`, when set, narrows further: it is a real constraint on which
+   * commissions are relevant, and a smaller feed is also what lets
+   * `app-entity-select` resolve a seeded id to its label instead of `#412`.
+   */
+  readonly commissionSource: EntitySelectSource = (query) => {
+    if (!this.commissionScopeReady()) {
+      return of(undefined);
+    }
+
+    return this.api.commissionDropdown({
+      search: query.search,
+      per_page: query.per_page,
+      tenantId: this.tenantId() ?? undefined,
+      vendorId: this.vendorId() ?? undefined,
+      currencyId: this.currencyId() ?? undefined,
+      orderId: this.orderId() ?? undefined,
+    });
+  };
+
+  readonly orderSource: EntitySelectSource = (query) =>
+    this.ordersApi.orderDropdown({
+      search: query.search,
+      per_page: query.per_page,
+      tenantId: this.tenantId() ?? undefined,
+      vendorId: this.vendorId() ?? undefined,
+    });
+
+  /**
+   * `order-items/list-dropdown` requires `orderId`. Answering `of(undefined)`
+   * rather than calling without one keeps that 422 unreachable instead of
+   * surfacing it as an empty picker with a mystery error line.
+   */
+  readonly orderItemSource: EntitySelectSource = (query) => {
+    const orderId = this.orderId();
+    if (orderId === null) {
+      return of(undefined);
+    }
+
+    return this.ordersApi.orderItemDropdown({
+      orderId,
+      search: query.search,
+      per_page: query.per_page,
+    });
+  };
+
+  /**
+   * `app-entity-select` refetches when this changes. The commission feed
+   * depends on four ids, so the token has to name all four — a scalar would
+   * leave the previous tenant's commissions on screen, which look plausible and
+   * are exactly the ones the server will reject.
+   */
+  readonly commissionReloadToken = computed(
+    () => `${this.tenantId()}|${this.vendorId()}|${this.currencyId()}|${this.orderId()}`,
+  );
+  readonly orderReloadToken = computed(() => this.tenantId());
+  readonly orderItemReloadToken = computed(() => this.orderId());
 
   /** Captured from the pickers purely to name the records in the confirm dialog. */
   private readonly selectedTenant = signal<DropdownOption | null>(null);
@@ -195,27 +295,174 @@ export class CommissionAdjustmentFormComponent implements CanLeaveWithUnsavedCha
   readonly amountSign = signal<'debit' | 'credit' | 'zero'>('zero');
 
   constructor() {
-    // The commission detail page hands over tenant/vendor/currency and the
-    // commission being adjusted, so the operator does not retype a scope the
-    // server will cross-check anyway (Constraint 13).
-    const params = this.route.snapshot.queryParamMap;
-    this.form.patchValue(
-      {
-        tenant_id: positiveIntegerQueryValue(params.get('tenantId')) ?? null,
-        vendor_id: positiveIntegerQueryValue(params.get('vendorId')) ?? null,
-        currency_id: positiveIntegerQueryValue(params.get('currencyId')) ?? null,
-        order_id: positiveIntegerQueryValue(params.get('orderId')) ?? null,
-        order_item_id: positiveIntegerQueryValue(params.get('orderItemId')) ?? null,
-        order_item_commission_id:
-          positiveIntegerQueryValue(params.get('orderItemCommissionId')) ?? null,
-      },
-      { emitEvent: false },
-    );
-    this.form.markAsPristine();
+    // Order matters. The dependency subscriptions go in **first**, then the
+    // query-param seed is applied with `emitEvent: false` — so the seed cannot
+    // trip the very cascade that would wipe it, and a later operator edit still
+    // cascades normally.
+    this.wireDependentControls();
+    this.seedFromQueryParams();
 
     this.form.controls.amount.valueChanges
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe((value) => this.amountSign.set(adjustmentAmountSign(value)));
+  }
+
+  /**
+   * The link fields form a dependency chain, and every edge of it exists to
+   * keep an invalid combination from ever being submitted:
+   *
+   * - **tenant** changes ⇒ vendor, order, order item and commission are all
+   *   from the previous tenant and are cleared. Not cosmetic: a vendor from
+   *   another tenant is a domain 422 under `commission`.
+   * - **vendor** or **currency** changes ⇒ the commission is cleared, because
+   *   a linked commission must match both.
+   * - **order** changes ⇒ the order item is cleared, and its *control* is
+   *   enabled or disabled — disabled on the control, not merely in the view,
+   *   so a stale id cannot ride along in `getRawValue()`.
+   * - **a commission is picked** ⇒ both order controls are cleared and
+   *   disabled. The server overwrites `order_id`/`order_item_id` with the
+   *   commission's own anyway, so leaving them editable only invites a
+   *   contradiction the operator will never see resolved. Clearing them also
+   *   removes them from the payload, which makes the action's
+   *   `for('order', …)` / `for('order_item', …)` mismatch errors unreachable.
+   */
+  private wireDependentControls(): void {
+    const controls = this.form.controls;
+
+    controls.tenant_id.valueChanges.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((value) => {
+      this.tenantId.set(value);
+      this.clearControl(controls.vendor_id);
+      this.clearControl(controls.order_id);
+      this.clearControl(controls.order_item_id);
+      this.clearControl(controls.order_item_commission_id);
+      this.syncScopeSignals();
+      this.syncLinkControls();
+    });
+
+    controls.vendor_id.valueChanges.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((value) => {
+      this.vendorId.set(value);
+      this.clearControl(controls.order_item_commission_id);
+      this.syncScopeSignals();
+      this.syncLinkControls();
+    });
+
+    controls.currency_id.valueChanges
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe((value) => {
+        this.currencyId.set(value);
+        this.clearControl(controls.order_item_commission_id);
+        this.syncScopeSignals();
+        this.syncLinkControls();
+      });
+
+    controls.order_id.valueChanges.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((value) => {
+      this.orderId.set(value);
+      this.clearControl(controls.order_item_id);
+      this.syncLinkControls();
+    });
+
+    controls.order_item_id.valueChanges
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe(() => this.syncScopeSignals());
+
+    controls.order_item_commission_id.valueChanges
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe((value) => {
+        this.commissionId.set(value);
+        this.syncLinkControls();
+      });
+  }
+
+  /**
+   * The commission detail page hands over tenant/vendor/currency, the order and
+   * the commission being adjusted, so the operator does not retype a scope the
+   * server will cross-check anyway (Constraint 13).
+   *
+   * Patched **one control at a time, outermost first** and with
+   * `emitEvent: false`, because each id only resolves to a label once its
+   * parents are in place: an unscoped commission feed cannot find commission
+   * #412 in the pages `app-entity-select` is willing to fetch, and the picker
+   * would render `#412` instead of the row's name.
+   */
+  private seedFromQueryParams(): void {
+    const params = this.route.snapshot.queryParamMap;
+    const controls = this.form.controls;
+    const seed = { emitEvent: false } as const;
+
+    controls.tenant_id.setValue(positiveIntegerQueryValue(params.get('tenantId')) ?? null, seed);
+    controls.vendor_id.setValue(positiveIntegerQueryValue(params.get('vendorId')) ?? null, seed);
+    controls.currency_id.setValue(
+      positiveIntegerQueryValue(params.get('currencyId')) ?? null,
+      seed,
+    );
+    controls.order_id.setValue(positiveIntegerQueryValue(params.get('orderId')) ?? null, seed);
+    controls.order_item_id.setValue(
+      positiveIntegerQueryValue(params.get('orderItemId')) ?? null,
+      seed,
+    );
+    controls.order_item_commission_id.setValue(
+      positiveIntegerQueryValue(params.get('orderItemCommissionId')) ?? null,
+      seed,
+    );
+
+    this.syncScopeSignals();
+    this.syncLinkControls();
+    this.form.markAsPristine();
+  }
+
+  /** Mirrors the current control values into the signals the sources read. */
+  private syncScopeSignals(): void {
+    const value = this.form.getRawValue();
+    this.tenantId.set(value.tenant_id);
+    this.vendorId.set(value.vendor_id);
+    this.currencyId.set(value.currency_id);
+    this.orderId.set(value.order_id);
+    this.commissionId.set(value.order_item_commission_id);
+  }
+
+  /**
+   * `reset(null)` **before** `disable()`, in that order and never the reverse.
+   * `getRawValue()` includes disabled controls, and
+   * `toCommissionAdjustmentPayload` omits an optional FK only when it is
+   * `null` — so disabling a control that still held an id would send it
+   * anyway, which is the exact bug this lock exists to prevent.
+   */
+  private syncLinkControls(): void {
+    const controls = this.form.controls;
+    const lockedByCommission = controls.order_item_commission_id.value !== null;
+
+    this.setLinkEnabled(controls.order_id, !lockedByCommission);
+    this.setLinkEnabled(
+      controls.order_item_id,
+      !lockedByCommission && controls.order_id.value !== null,
+    );
+  }
+
+  private setLinkEnabled(control: FormControl<number | null>, enabled: boolean): void {
+    if (enabled === control.enabled) {
+      return;
+    }
+
+    if (enabled) {
+      control.enable({ emitEvent: false });
+      return;
+    }
+
+    control.reset(null, { emitEvent: false });
+    control.disable({ emitEvent: false });
+  }
+
+  /**
+   * Clearing a dependent never re-enters the cascade: the child's own
+   * subscription is what would fire, and everything it would do is already
+   * being done by the caller in the same pass.
+   */
+  private clearControl(control: FormControl<number | null>): void {
+    if (control.value === null) {
+      return;
+    }
+
+    control.setValue(null, { emitEvent: false });
   }
 
   hasUnsavedChanges(): boolean {
@@ -234,10 +481,14 @@ export class CommissionAdjustmentFormComponent implements CanLeaveWithUnsavedCha
     this.selectedCurrency.set(option);
   }
 
-  controlError(
-    path:
-      'amount' | 'reason' | 'metadata' | 'order_id' | 'order_item_id' | 'order_item_commission_id',
-  ): string | null {
+  /**
+   * Only the three hand-rolled controls remain here. The link fields are
+   * `app-entity-select`s now, and that component renders its own error line off
+   * the same `fieldError()` helper — including the `api` key
+   * `mapLaravelErrorsToForm` sets — so a second one in this template would be a
+   * duplicate, not a fallback.
+   */
+  controlError(path: 'amount' | 'reason' | 'metadata'): string | null {
     const control = this.form.get(path);
     if (!control) {
       return null;

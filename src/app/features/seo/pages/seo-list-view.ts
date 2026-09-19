@@ -41,12 +41,26 @@ export function seoRedirectTypeLabels(
 }
 
 /**
- * A permanent redirect is the consequential one — it is what search engines
- * bake in — so it carries the neutral (informational) treatment, and the
- * temporary 302 does too. Neither is a success or a failure; only `is_active`
- * has polarity on this screen.
+ * Neither code is a success or a failure — only `is_active` has polarity on
+ * this screen — but a single shared constant painted 301 and 302 the same
+ * cobalt, so the column carried no signal at all.
+ *
+ * The permanent redirect is the consequential one (search engines bake it
+ * in), so it keeps the neutral informational treatment and the temporary 302
+ * takes `info` (sky). `warning` is deliberately not used: a 302 is not an
+ * error and nothing is waiting on anyone. An unrecognised code — the column
+ * renders whatever the wire sent — falls to `muted`.
  */
-export const SEO_REDIRECT_TYPE_VARIANT: StatusChipVariant = 'neutral';
+export function seoRedirectTypeVariant(type: SeoRedirectType | null): StatusChipVariant {
+  switch (type) {
+    case SeoRedirectType.MOVED_PERMANENTLY:
+      return 'neutral';
+    case SeoRedirectType.FOUND:
+      return 'info';
+    default:
+      return 'muted';
+  }
+}
 
 export function seoRedirectTypeOptions(i18n: I18nService) {
   const labels = seoRedirectTypeLabels(i18n);

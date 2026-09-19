@@ -46,6 +46,7 @@ import {
   cmsSortDefinition,
   contentBlockColumns,
   contentBlockFilters,
+  contentBlockTypeVariant,
   contentBlockTypeLabels,
 } from '../cms-list-view';
 
@@ -141,6 +142,7 @@ export class ContentBlockListComponent implements OnInit {
     contentBlockColumns(this.i18n, this.locale, this.tenantLookup),
   );
   readonly typeLabels = translatedComputed(() => contentBlockTypeLabels(this.i18n));
+  readonly typeVariant = contentBlockTypeVariant;
   readonly statusLabels = translatedComputed(() => activeStatusLabels(this.i18n));
   readonly sortDefinition = translatedComputed(() => cmsSortDefinition(this.i18n));
 

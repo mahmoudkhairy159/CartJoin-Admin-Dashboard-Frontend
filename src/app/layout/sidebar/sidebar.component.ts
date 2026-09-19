@@ -1,3 +1,4 @@
+import { NgTemplateOutlet } from '@angular/common';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -24,22 +25,46 @@ interface NavSection {
   readonly items: readonly NavItem[];
 }
 
+/** Tagus's mobile breakpoint (`_sidebar.scss:1186`), where `active` means "drawer open". */
+const MOBILE_BREAKPOINT = 767;
+
 /**
  * Tagus's sidebar (`common/sidebar/sidebar.component.html`) re-implemented
  * data-driven over `NavItem[]` with permission filtering (plan §8.3), instead
  * of the template's ~900 lines of hand-written nav markup. The DOM keeps
  * Tagus's structure — `.sidebar-area`, `.logo`, `.burger-menu`,
  * `.sidebar-menu` > `mat-accordion` with `.sub-title` section headings,
- * expansion panels for parents, `sidebar-menu-link` for leaf routes — so the
- * ported `_sidebar.scss` styles it as-is. Icons are Remix Icon classes; Tagus
- * mixes `flaticon-*` and `ri-*`, and the plan ships Remix Icon only.
+ * expansion panels for parents, `sidebar-menu-link` for depth-1 routes and
+ * `.sidebar-sub-menu > .sidemenu-item > .sidemenu-link` below — so the ported
+ * `_sidebar.scss` styles it as-is.
+ *
+ * Levels 2 and 3 render through one recursive `#subLevel` template, mirroring
+ * Tagus's "Multi Level Menu" markup (`tagus/.../sidebar.component.html:843-898`):
+ * a nested group is a `.sidemenu-item` wrapping its own `mat-accordion`, and
+ * icons stop at depth 1 (deeper levels are text plus the CSS dot).
+ *
+ * Icons are Remix Icon classes; Tagus mixes `flaticon-*` and `ri-*`, and the
+ * plan ships Remix Icon only.
  */
 @Component({
   selector: 'app-sidebar',
   changeDetection: ChangeDetectionStrategy.OnPush,
   standalone: true,
-  imports: [RouterLink, RouterLinkActive, TranslatePipe, MatExpansionModule],
+  imports: [NgTemplateOutlet, RouterLink, RouterLinkActive, TranslatePipe, MatExpansionModule],
   template: `
+    <!--
+      Mobile-only scrim. Under 767px the collapse flag opens a 250px drawer over
+      the content; without a backdrop a three-level tree is easy to get lost in
+      and impossible to dismiss by tapping away. Hidden (and non-interactive)
+      at every larger width, where the same flag means the 60px rail.
+    -->
+    <div
+      class="sidebar-scrim"
+      [class.visible]="collapse.collapsed()"
+      aria-hidden="true"
+      (click)="collapse.close()"
+    ></div>
+
     <aside
       class="sidebar-area bg-white box-shadow"
       [class.active]="collapse.collapsed()"
@@ -75,16 +100,22 @@ interface NavSection {
       <div class="sidebar-scroll-area">
         <div class="sidebar-inner">
           <div class="sidebar-menu">
-            <mat-accordion [displayMode]="'flat'">
+            <!--
+              multi is required, not cosmetic: without it MatAccordion closes
+              every other panel when one opens, which would fight both the
+              ancestor-chain expansion and the "keep what the operator opened"
+              merge below.
+            -->
+            <mat-accordion [displayMode]="'flat'" [multi]="true">
               @for (group of navSections(); track group.section) {
                 <span class="sub-title gray-color">{{ group.section | translate }}</span>
-                @for (item of group.items; track item.label) {
+                @for (item of group.items; track item.id) {
                   @if (item.route) {
                     <a
                       class="sidebar-menu-link"
                       [routerLink]="item.route"
                       routerLinkActive="active"
-                      [routerLinkActiveOptions]="{ exact: true }"
+                      [routerLinkActiveOptions]="{ exact: item.exact ?? false }"
                       #leafActive="routerLinkActive"
                       [attr.aria-current]="leafActive.isActive ? 'page' : null"
                     >
@@ -104,20 +135,10 @@ interface NavSection {
                         </mat-panel-title>
                       </mat-expansion-panel-header>
                       <ul class="sidebar-sub-menu">
-                        @for (child of item.children; track child.label) {
-                          <li class="sidemenu-item">
-                            <a
-                              class="sidemenu-link"
-                              [routerLink]="child.route"
-                              routerLinkActive="active"
-                              [routerLinkActiveOptions]="{ exact: true }"
-                              #childActive="routerLinkActive"
-                              [attr.aria-current]="childActive.isActive ? 'page' : null"
-                            >
-                              {{ child.label | translate }}
-                            </a>
-                          </li>
-                        }
+                        <ng-container
+                          [ngTemplateOutlet]="subLevel"
+                          [ngTemplateOutletContext]="{ $implicit: item.children }"
+                        />
                       </ul>
                     </mat-expansion-panel>
                   }
@@ -128,6 +149,49 @@ interface NavSection {
         </div>
       </div>
     </aside>
+
+    <!--
+      Levels 2 and 3. Recursive: a nested group re-enters this same template,
+      which is what keeps L2 and L3 on one code path and one set of styles.
+    -->
+    <ng-template #subLevel let-items>
+      @for (child of items; track child.id) {
+        <li class="sidemenu-item">
+          @if (child.route) {
+            <a
+              class="sidemenu-link"
+              [routerLink]="child.route"
+              routerLinkActive="active"
+              [routerLinkActiveOptions]="{ exact: child.exact ?? false }"
+              #childActive="routerLinkActive"
+              [attr.aria-current]="childActive.isActive ? 'page' : null"
+            >
+              {{ child.label | translate }}
+            </a>
+          } @else {
+            <mat-accordion [displayMode]="'flat'" [multi]="true">
+              <mat-expansion-panel
+                [expanded]="isOpen(child)"
+                (opened)="setOpen(child, true)"
+                (closed)="setOpen(child, false)"
+              >
+                <mat-expansion-panel-header>
+                  <mat-panel-title>
+                    <span class="title">{{ child.label | translate }}</span>
+                  </mat-panel-title>
+                </mat-expansion-panel-header>
+                <ul class="sidebar-sub-menu">
+                  <ng-container
+                    [ngTemplateOutlet]="subLevel"
+                    [ngTemplateOutletContext]="{ $implicit: child.children }"
+                  />
+                </ul>
+              </mat-expansion-panel>
+            </mat-accordion>
+          }
+        </li>
+      }
+    </ng-template>
   `,
   styles: `
     /* ngx-scrollbar replacement: plain scrolling area over the fixed logo. */
@@ -195,6 +259,34 @@ interface NavSection {
       border: none;
       cursor: pointer;
     }
+
+    /*
+     * The drawer scrim. Inset/logical properties only, so it needs no RTL
+     * mirror. One below the sidebar's z-index (222 in the ported SCSS) and
+     * inert above the mobile breakpoint, where the flag means "rail".
+     */
+    .sidebar-scrim {
+      position: fixed;
+      inset: 0;
+      z-index: 221;
+      display: none;
+      opacity: 0;
+      background: rgb(0 0 0 / 45%);
+      transition: opacity 0.25s ease;
+    }
+
+    @media only screen and (width <= 767px) {
+      .sidebar-scrim.visible {
+        display: block;
+        opacity: 1;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .sidebar-scrim {
+        transition: none;
+      }
+    }
   `,
 })
 export class SidebarComponent {
@@ -207,6 +299,7 @@ export class SidebarComponent {
   private readonly router = inject(Router);
   private readonly destroyRef = inject(DestroyRef);
 
+  /** Open panels, keyed by `NavItem.id` — labels repeat across the tree. */
   private readonly expandedSignal = signal<ReadonlySet<string>>(new Set());
 
   readonly visibleItems = computed(() => this.items().flatMap((item) => this.filterItem(item)));
@@ -235,51 +328,102 @@ export class SidebarComponent {
     this.router.events.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((event) => {
       if (event instanceof NavigationEnd) {
         this.expandActiveGroup();
+        this.closeMobileDrawer();
       }
     });
   }
 
   isOpen(item: NavItem): boolean {
-    return this.expandedSignal().has(item.label);
+    return this.expandedSignal().has(item.id);
   }
 
   setOpen(item: NavItem, open: boolean): void {
     this.expandedSignal.update((current) => {
       const next = new Set(current);
       if (open) {
-        next.add(item.label);
+        next.add(item.id);
       } else {
-        next.delete(item.label);
+        next.delete(item.id);
       }
       return next;
     });
   }
 
-  /** The group containing the active route starts expanded (Tagus marks it `.active`). */
+  /**
+   * Opens the whole ancestor chain of the active route — a grandchild's route
+   * must open its parent *and* its grandparent — and **merges** that chain into
+   * the existing set rather than replacing it, so panels the operator opened by
+   * hand survive the next navigation.
+   */
   private expandActiveGroup(): void {
     const url = this.router.url;
-    const expanded = new Set<string>();
+    const activeTrail = new Set<string>();
 
-    for (const item of this.visibleItems()) {
-      const hasActiveChild = item.children?.some(
-        (child) => child.route !== undefined && url.startsWith(child.route),
-      );
-      if (hasActiveChild) {
-        expanded.add(item.label);
+    const walk = (items: readonly NavItem[], ancestors: readonly string[]): void => {
+      for (const item of items) {
+        if (item.children?.length) {
+          walk(item.children, [...ancestors, item.id]);
+          continue;
+        }
+        if (item.route !== undefined && matchesUrl(url, item.route)) {
+          for (const id of ancestors) {
+            activeTrail.add(id);
+          }
+        }
       }
+    };
+
+    walk(this.visibleItems(), []);
+
+    if (activeTrail.size === 0) {
+      return;
     }
 
-    this.expandedSignal.set(expanded);
+    this.expandedSignal.update((current) => new Set([...current, ...activeTrail]));
   }
 
+  /**
+   * Below 767px `collapse.collapsed()` means "drawer open" rather than "rail",
+   * so leaving it open after a navigation buries the destination behind the
+   * menu that launched it.
+   */
+  private closeMobileDrawer(): void {
+    if (typeof window === 'undefined' || window.innerWidth > MOBILE_BREAKPOINT) {
+      return;
+    }
+    this.collapse.close();
+  }
+
+  /**
+   * Drops leaves the role cannot see, then drops groups left empty. A group
+   * left with exactly **one** surviving child and no route of its own is
+   * replaced by that child: a `commission.report`-only role would otherwise
+   * open Finance → Commissions → Commission reports — three chevrons for one
+   * link — and a `cities.show`-only role four. The hoisted child inherits the
+   * group's `section` so it stays under the right `.sub-title`.
+   */
   private filterItem(item: NavItem): readonly NavItem[] {
     const role = this.session.admin()?.role ?? null;
 
     if (item.children?.length) {
       const children = item.children.flatMap((child) => this.filterItem(child));
-      return children.length ? [{ ...item, children }] : [];
+
+      if (children.length === 0) {
+        return [];
+      }
+      const [only] = children;
+      if (children.length === 1 && only !== undefined && item.route === undefined) {
+        return [{ ...only, section: only.section ?? item.section }];
+      }
+      return [{ ...item, children }];
     }
 
     return this.permissions.hasAny(role, item.permission) ? [item] : [];
   }
+}
+
+/** Segment-aware prefix match, mirroring `routerLinkActive` with `exact: false`. */
+function matchesUrl(url: string, route: string): boolean {
+  const path = url.split(/[?#]/)[0] ?? url;
+  return path === route || path.startsWith(`${route}/`);
 }

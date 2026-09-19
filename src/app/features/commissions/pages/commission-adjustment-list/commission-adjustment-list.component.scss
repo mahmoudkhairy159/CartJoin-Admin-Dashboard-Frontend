@@ -21,13 +21,15 @@
   font-weight: 600;
 }
 
-/* Sign carries real semantics: negative claws money back from the vendor. */
+/* Sign carries real semantics: negative claws money back from the vendor.
+   The classes are driven by `adjustmentAmountVariant`, so the Amount cell
+   and the status chips share one set of themed tone tokens. */
 .adjustment-list__amount.is-debit {
-  color: var(--dangerColor);
+  color: var(--appNegativeColor);
 }
 
 .adjustment-list__amount.is-credit {
-  color: var(--successColor);
+  color: var(--appPositiveColor);
 }
 
 .adjustment-list__reason {

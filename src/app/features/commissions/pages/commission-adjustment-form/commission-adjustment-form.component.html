@@ -177,81 +177,63 @@
         </p>
 
         <div class="row">
-          <div class="col-lg-4">
-            <div class="tagus-form-group without-icon">
-              <label class="d-block mb-12 fw-semibold gray-color" for="adjustment-commission">
-                {{ 'commissions.adjustments.form.fields.commission' | translate }}
-              </label>
-              <mat-form-field appearance="fill" subscriptSizing="dynamic">
-                <mat-label>
-                  {{ 'commissions.adjustments.form.fields.commission' | translate }}
-                </mat-label>
-                <input
-                  matInput
-                  id="adjustment-commission"
-                  type="number"
-                  min="1"
-                  step="1"
-                  inputmode="numeric"
-                  dir="ltr"
-                  formControlName="order_item_commission_id"
-                />
-              </mat-form-field>
-            </div>
-            @if (controlError('order_item_commission_id'); as linkError) {
-              <p class="app-field-error">{{ linkError | translate }}</p>
+          <div class="col-lg-4" data-testid="commission-adjustment-commission-picker">
+            <!--
+              Scoped to the chosen tenant + vendor + currency (+ order). The
+              server cross-checks all three and answers a 422 under the literal
+              key `commission`, which matches no control and can only surface in
+              the form-level summary — so the picker's job is to make that
+              combination unofferable, not to explain it afterwards.
+            -->
+            <app-entity-select
+              formControlName="order_item_commission_id"
+              [label]="'commissions.adjustments.form.fields.commission' | translate"
+              [placeholder]="'commissions.adjustments.form.placeholders.commission' | translate"
+              [source]="commissionSource"
+              [reloadToken]="commissionReloadToken()"
+            />
+            @if (!commissionScopeReady()) {
+              <p class="adjustment-form__hint" data-testid="commission-adjustment-scope-hint">
+                {{ 'commissions.adjustments.form.hints.commissionScope' | translate }}
+              </p>
             }
           </div>
 
-          <div class="col-lg-4">
-            <div class="tagus-form-group without-icon">
-              <label class="d-block mb-12 fw-semibold gray-color" for="adjustment-order">
-                {{ 'commissions.adjustments.form.fields.order' | translate }}
-              </label>
-              <mat-form-field appearance="fill" subscriptSizing="dynamic">
-                <mat-label>
-                  {{ 'commissions.adjustments.form.fields.order' | translate }}
-                </mat-label>
-                <input
-                  matInput
-                  id="adjustment-order"
-                  type="number"
-                  min="1"
-                  step="1"
-                  inputmode="numeric"
-                  dir="ltr"
-                  formControlName="order_id"
-                />
-              </mat-form-field>
-            </div>
-            @if (controlError('order_id'); as linkError) {
-              <p class="app-field-error">{{ linkError | translate }}</p>
+          <div class="col-lg-4" data-testid="commission-adjustment-order-picker">
+            <!-- Narrowed to the chosen tenant (and vendor), so an order from
+                 another tenant is never on the list to begin with. -->
+            <app-entity-select
+              formControlName="order_id"
+              [label]="'commissions.adjustments.form.fields.order' | translate"
+              [placeholder]="'commissions.adjustments.form.placeholders.order' | translate"
+              [source]="orderSource"
+              [reloadToken]="orderReloadToken()"
+            />
+            @if (orderLinksLockedByCommission()) {
+              <p class="adjustment-form__hint" data-testid="commission-adjustment-order-locked">
+                {{ 'commissions.adjustments.form.hints.orderFromCommission' | translate }}
+              </p>
             }
           </div>
 
-          <div class="col-lg-4">
-            <div class="tagus-form-group without-icon">
-              <label class="d-block mb-12 fw-semibold gray-color" for="adjustment-order-item">
-                {{ 'commissions.adjustments.form.fields.orderItem' | translate }}
-              </label>
-              <mat-form-field appearance="fill" subscriptSizing="dynamic">
-                <mat-label>
-                  {{ 'commissions.adjustments.form.fields.orderItem' | translate }}
-                </mat-label>
-                <input
-                  matInput
-                  id="adjustment-order-item"
-                  type="number"
-                  min="1"
-                  step="1"
-                  inputmode="numeric"
-                  dir="ltr"
-                  formControlName="order_item_id"
-                />
-              </mat-form-field>
-            </div>
-            @if (controlError('order_item_id'); as linkError) {
-              <p class="app-field-error">{{ linkError | translate }}</p>
+          <div class="col-lg-4" data-testid="commission-adjustment-order-item-picker">
+            <!-- `order-items/list-dropdown` requires `orderId`; the control is
+                 disabled until there is one, so no call is made without it. -->
+            <app-entity-select
+              formControlName="order_item_id"
+              [label]="'commissions.adjustments.form.fields.orderItem' | translate"
+              [placeholder]="'commissions.adjustments.form.placeholders.orderItem' | translate"
+              [source]="orderItemSource"
+              [reloadToken]="orderItemReloadToken()"
+            />
+            @if (orderLinksLockedByCommission()) {
+              <p class="adjustment-form__hint">
+                {{ 'commissions.adjustments.form.hints.orderFromCommission' | translate }}
+              </p>
+            } @else if (!orderItemReady()) {
+              <p class="adjustment-form__hint" data-testid="commission-adjustment-order-item-hint">
+                {{ 'commissions.adjustments.form.hints.chooseOrderFirst' | translate }}
+              </p>
             }
           </div>
         </div>
@@ -261,7 +243,7 @@
           submitted order / order-item with the commission's own, so the created
           row is read back from the 201 rather than echoed from this form.
         -->
-        @if (form.controls.order_item_commission_id.value !== null) {
+        @if (orderLinksLockedByCommission()) {
           <p class="adjustment-form__hint" data-testid="commission-adjustment-link-override">
             {{ 'commissions.adjustments.form.hints.commissionOverride' | translate }}
           </p>

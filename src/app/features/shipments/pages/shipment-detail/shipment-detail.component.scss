@@ -1,8 +1,23 @@
+// Composed from existing ports only: the Tagus dashboard stats row (already
+// ported as `app-stat-card`), the order detail's timeline, and the invoice
+// detail's two-party block and overview accordion. No new palette, no new
+// accent, no new radius — every value is an existing token.
+
 .shipment-detail__content {
   display: flex;
   flex-direction: column;
   gap: 16px;
 }
+
+/* --- KPI row ----------------------------------------------------------- */
+
+.shipment-detail__tiles {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 0 20px;
+}
+
+/* --- summary facts ----------------------------------------------------- */
 
 .shipment-detail__facts {
   display: grid;
@@ -10,36 +25,119 @@
   grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
 }
 
-.shipment-detail__method-type {
+.shipment-detail__method-type,
+.shipment-detail__expired {
   margin-inline-start: 8px;
 }
 
-.shipment-detail__events {
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
+.shipment-detail__inline-chip {
+  margin-inline-start: 8px;
 }
 
-.shipment-detail__event-entry {
+/* --- ship-to / bill-to (mirrors `.invoice-parties`) --------------------- */
+
+.shipment-parties {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 16px;
+}
+
+.shipment-parties__card {
+  padding: 16px 18px;
   border: 1px solid var(--appBorderColor);
-  border-radius: 8px;
-  padding: 12px 14px;
+  border-radius: 10px;
 }
 
-.shipment-detail__event-head {
+.shipment-parties__role {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  flex-wrap: wrap;
+  gap: 6px;
+  margin: 0 0 10px;
+  color: var(--paragraphColor);
+  font-size: 13px;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
 }
 
-.shipment-detail__event-time {
+.shipment-parties__name {
+  margin: 0 0 4px;
+  color: var(--appHeadingColor) !important;
+  font-weight: 600;
+}
+
+.shipment-parties__line {
+  margin: 0 0 2px;
+  color: var(--paragraphColor);
+  font-size: 14px;
+}
+
+/* --- overview sections ------------------------------------------------- */
+
+.shipment-detail__overview-sections {
+  display: block;
+
+  mat-panel-title {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+}
+
+.shipment-detail__section-count {
+  padding: 1px 8px;
+  border-radius: 999px;
+  background-color: var(--whiteColor);
+  border: 1px solid var(--appBorderColor);
+  color: var(--paragraphColor);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+
+.shipment-detail__hint,
+.shipment-detail__empty {
+  margin: 0 0 12px;
   color: var(--paragraphColor);
   font-size: 13px;
 }
 
-.shipment-detail__event-location {
+.shipment-detail__amount {
+  font-variant-numeric: tabular-nums;
+}
+
+/* --- tracking timeline (ported from the order detail) ------------------- */
+
+.shipment-detail__timeline {
+  display: grid;
+  gap: 16px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.shipment-detail__timeline-entry {
+  position: relative;
+  padding: 14px 18px;
+  border: 1px solid var(--appBorderColor);
+  border-radius: 10px;
+  border-inline-start: 3px solid var(--heraBlueColor);
+}
+
+.shipment-detail__timeline-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  color: var(--appHeadingColor);
+  font-size: 14px;
+}
+
+.shipment-detail__timeline-time {
+  color: var(--paragraphColor);
+  font-size: 12px;
+}
+
+.shipment-detail__timeline-location {
   margin: 8px 0 0;
   color: var(--paragraphColor);
   font-size: 13px;
@@ -49,6 +147,8 @@
   }
 }
 
-.shipment-detail__event-description {
+.shipment-detail__timeline-comment {
   margin: 6px 0 0;
+  color: var(--paragraphColor);
+  font-size: 14px;
 }

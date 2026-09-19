@@ -31,6 +31,7 @@ import { LoadingBlockComponent } from '@shared/components/loading-block/loading-
 import { createConfirmAction } from '@shared/components/confirm-dialog/confirm-action';
 import { StatusChipComponent } from '@shared/components/status-chip/status-chip.component';
 import { ListPageController } from '@shared/utils/list-page';
+import { permissionTypeVariant } from '@shared/utils/permission-type-variant';
 import { RolesApiService } from '../../services/roles-api.service';
 
 const SUPER_ADMIN_ROLE_ID = 1;
@@ -110,6 +111,9 @@ export class RoleListComponent {
       ? this.i18n.instant('roles.actions.create')
       : null,
   );
+  /** `ALL` must not inherit the chip's `1 = success` heuristic — see the helper. */
+  readonly permissionTypeVariant = permissionTypeVariant;
+
   readonly permissionTypeLabels = translatedComputed<Readonly<Record<RolePermissionType, string>>>(
     () => ({
       [RolePermissionType.ALL]: this.i18n.instant('roles.permissionType.all'),

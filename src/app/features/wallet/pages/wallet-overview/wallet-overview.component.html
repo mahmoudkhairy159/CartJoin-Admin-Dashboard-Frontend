@@ -1,8 +1,39 @@
-<app-entity-card [title]="'wallet.overview.heading' | translate">
-  <div entityCardActions class="d-flex align-items-center wallet-overview__toolbar">
+<!--
+  Tagus dashboard/ecommerce composition, the same one `dashboard.component.html`
+  uses: a slim page header carrying the scope and the window, then Bootstrap
+  `row`/`col-*` bands of `app-dashboard-tile` cards. Every tile owns its own
+  loading / error state and is driven by one of the three sources
+  (`overview`, `insights`, `recentCases`), so a failing aggregate costs one
+  card rather than the page.
+-->
+<header class="wallet-overview__header mb-25">
+  <div class="wallet-overview__copy">
+    <h2 class="mb-0">{{ 'wallet.overview.heading' | translate }}</h2>
+    <p class="gray-color mb-0" data-testid="wallet-overview-as-of">
+      {{ 'wallet.overview.asOf' | translate: { timestamp: asOf() } }}
+    </p>
+    <p class="wallet-overview__scope-line mb-0">
+      @if (isAllTenants()) {
+        <span data-testid="wallet-overview-all-tenants">
+          <i class="ri-global-line" aria-hidden="true"></i>
+          {{ 'wallet.allTenants' | translate }}
+        </span>
+      } @else {
+        <span data-testid="wallet-overview-scoped">
+          <i class="ri-store-2-line" aria-hidden="true"></i>
+          {{ 'wallet.overview.header.scoped' | translate }}
+        </span>
+      }
+    </p>
+    <p class="wallet-overview__description mb-0">
+      {{ 'wallet.overview.description' | translate }}
+    </p>
+  </div>
+
+  <div class="wallet-overview__controls">
     <!--
-      The only two params this endpoint reads. Both stay camelCase in the URL;
-      `WalletApiService.overview()` sends them snake_case at the wire edge.
+      The only two scope params these endpoints read. Both stay camelCase in
+      the URL; the service sends them snake_case at the wire edge.
     -->
     <app-entity-select
       class="wallet-overview__scope"
@@ -22,128 +53,476 @@
       [source]="currencySource"
     />
 
-    @if (isAllTenants()) {
-      <span class="wallet-overview__all-tenants badge text-bg-light" data-testid="wallet-overview-all-tenants">
-        <i class="ri-global-line" aria-hidden="true"></i>
-        {{ 'wallet.allTenants' | translate }}
-      </span>
-    }
-
-    <app-action-button
-      *appHasPermission="permissions.overview"
-      icon="ri-refresh-line"
-      testId="wallet-overview-refresh"
-      [disabled]="status() === 'loading'"
-      (clicked)="retry()"
+    <!-- Exactly the windows `insights()` validates (min 7, max 90). -->
+    <mat-button-toggle-group
+      class="wallet-overview__period"
+      data-testid="wallet-overview-period"
+      [attr.aria-label]="'wallet.overview.period.label' | translate"
+      [value]="period()"
+      (change)="selectPeriod($event.value)"
     >
+      @for (option of periods; track option) {
+        <mat-button-toggle [attr.data-testid]="'wallet-overview-period-' + option" [value]="option">
+          {{ 'wallet.overview.period.days' | translate: { count: option } }}
+        </mat-button-toggle>
+      }
+    </mat-button-toggle-group>
+
+    <button
+      class="wallet-overview__refresh"
+      data-testid="wallet-overview-refresh"
+      type="button"
+      [disabled]="isLoading()"
+      (click)="retry()"
+    >
+      <i class="ri-refresh-line" aria-hidden="true"></i>
       {{ 'wallet.actions.refresh' | translate }}
-    </app-action-button>
+    </button>
   </div>
+</header>
 
-  <p class="wallet-overview__description">{{ 'wallet.overview.description' | translate }}</p>
-
-  @if (status() === 'loading') {
-    <app-loading-block [label]="'wallet.overview.loading' | translate" />
-  } @else if (status() === 'error') {
-    <app-error-state
-      [title]="'wallet.overview.error.title' | translate"
-      [message]="errorMessage() | translate"
-      [retryLabel]="'actions.retry' | translate"
-      (retry)="retry()"
-    />
-  } @else if (overview()) {
-    <!--
-      A flat aggregate: one object, nothing to page. No `app-data-table`, no
-      paginator, no page-size selector anywhere on this screen.
-    -->
-    <div class="wallet-overview__tiles" data-testid="wallet-overview-money">
+<!-- ------------------------------------------------------------------ KPIs -->
+<div class="row wallet-overview__stagger">
+  <div class="col-xl-3 col-sm-6">
+    <app-dashboard-tile
+      widgetKey="wallet-posted-liability"
+      [status]="status('overview')"
+      [title]="'wallet.overview.tiles.postedLiability' | translate"
+      [divider]="false"
+      [skeletonRows]="2"
+      [errorMessage]="errorMessage('overview')"
+      (retry)="retrySource('overview')"
+    >
       <!-- bcmath money strings, rendered verbatim — never parsed or summed. -->
       <app-stat-card
+        class="wallet-overview__kpi"
+        data-testid="wallet-overview-posted"
         icon="ri-scales-3-line"
         [label]="'wallet.overview.tiles.postedLiability' | translate"
         [value]="money('total_posted_liability')"
-        [hint]="'wallet.overview.tiles.postedLiabilityHint' | translate"
+        [hint]="
+          isMixedCurrency()
+            ? ('wallet.overview.tiles.mixedCurrency' | translate: { count: byCurrency().length })
+            : ('wallet.overview.tiles.postedLiabilityHint' | translate)
+        "
       />
+    </app-dashboard-tile>
+  </div>
+
+  <div class="col-xl-3 col-sm-6">
+    <app-dashboard-tile
+      widgetKey="wallet-held"
+      [status]="status('overview')"
+      [title]="'wallet.overview.tiles.held' | translate"
+      [divider]="false"
+      [skeletonRows]="2"
+      [errorMessage]="errorMessage('overview')"
+      (retry)="retrySource('overview')"
+    >
       <app-stat-card
+        class="wallet-overview__kpi"
+        data-testid="wallet-overview-held"
         icon="ri-lock-2-line"
         [label]="'wallet.overview.tiles.held' | translate"
         [value]="money('total_held')"
-        [hint]="'wallet.overview.tiles.heldHint' | translate"
+        [hint]="
+          'wallet.overview.tiles.heldHintWithHolds'
+            | translate: { count: figure(holdPressure().active_holds) }
+        "
       />
+    </app-dashboard-tile>
+  </div>
+
+  <div class="col-xl-3 col-sm-6">
+    <app-dashboard-tile
+      widgetKey="wallet-available"
+      [status]="status('overview')"
+      [title]="'wallet.overview.tiles.available' | translate"
+      [divider]="false"
+      [skeletonRows]="2"
+      [errorMessage]="errorMessage('overview')"
+      (retry)="retrySource('overview')"
+    >
       <app-stat-card
+        class="wallet-overview__kpi"
+        data-testid="wallet-overview-available"
         icon="ri-wallet-3-line"
         [label]="'wallet.overview.tiles.available' | translate"
         [value]="money('total_available')"
         [tone]="availableTone()"
-        [hint]="'wallet.overview.tiles.availableHint' | translate"
+        [hint]="
+          isMixedCurrency()
+            ? ('wallet.overview.tiles.mixedCurrency' | translate: { count: byCurrency().length })
+            : ('wallet.overview.tiles.availableHint' | translate)
+        "
       />
-    </div>
+    </app-dashboard-tile>
+  </div>
 
-    <div class="wallet-overview__tiles" data-testid="wallet-overview-counts">
+  <div class="col-xl-3 col-sm-6">
+    <app-dashboard-tile
+      widgetKey="wallet-credited"
+      [status]="status('insights')"
+      [title]="'wallet.overview.tiles.credited' | translate"
+      [divider]="false"
+      [skeletonRows]="2"
+      [errorMessage]="errorMessage('insights')"
+      (retry)="retrySource('insights')"
+    >
       <app-stat-card
-        icon="ri-bank-line"
-        [label]="'wallet.overview.tiles.accounts' | translate"
-        [value]="count('total_accounts')"
-        [hint]="'wallet.overview.tiles.accountsHint' | translate"
+        class="wallet-overview__kpi"
+        data-testid="wallet-overview-credited"
+        icon="ri-arrow-up-circle-line"
+        [label]="'wallet.overview.tiles.credited' | translate: { days: period() }"
+        [value]="creditedThisPeriod()"
+        tone="success"
+        [hint]="
+          'wallet.overview.tiles.creditedHint' | translate: { amount: debitedThisPeriod() }
+        "
       />
-      <app-stat-card
-        icon="ri-snowflake-line"
-        [label]="'wallet.overview.tiles.frozen' | translate"
-        [value]="count('frozen_accounts')"
-        [tone]="frozenTone()"
-        [hint]="'wallet.overview.tiles.frozenHint' | translate"
-      />
-      <app-stat-card
-        icon="ri-archive-line"
-        [label]="'wallet.overview.tiles.closed' | translate"
-        [value]="count('closed_accounts')"
-        [hint]="'wallet.overview.tiles.closedHint' | translate"
-      />
-      <app-stat-card
-        icon="ri-alarm-warning-line"
-        [label]="'wallet.overview.tiles.openCases' | translate"
-        [value]="count('open_cases')"
-        [tone]="openCasesTone()"
-        [hint]="'wallet.overview.tiles.openCasesHint' | translate"
-      />
-    </div>
+    </app-dashboard-tile>
+  </div>
+</div>
 
-    <div class="wallet-overview__footer">
-      <p class="wallet-overview__as-of mb-0" data-testid="wallet-overview-as-of">
-        <i class="ri-time-line" aria-hidden="true"></i>
-        <span>{{ 'wallet.overview.asOf' | translate: { timestamp: asOf() } }}</span>
-      </p>
+<!-- --------------------------------------------- Movement + currency split -->
+<div class="row wallet-overview__stagger">
+  <div class="col-xxl-8">
+    <app-dashboard-tile
+      widgetKey="wallet-movement"
+      [status]="status('insights')"
+      [title]="'wallet.overview.movement.title' | translate"
+      [subtitle]="'wallet.overview.movement.subtitle' | translate: { days: period() }"
+      [skeletonRows]="6"
+      [errorMessage]="errorMessage('insights')"
+      (retry)="retrySource('insights')"
+    >
+      @if (ledgerBuckets().length > 0) {
+        <div class="wallet-overview__chart" data-testid="wallet-overview-movement-chart">
+          <app-chart
+            type="line"
+            [height]="300"
+            [series]="ledgerSeries()"
+            [categories]="ledgerCategories()"
+            [colors]="ledgerColors"
+            legend="top"
+          />
+        </div>
+      } @else {
+        <app-empty-state
+          icon="ri-line-chart-line"
+          [title]="'wallet.overview.movement.empty' | translate"
+        />
+      }
+    </app-dashboard-tile>
+  </div>
 
-      <!--
-        Gated on `wallet.reconciliation.show`, not on the overview key: the two
-        grants are independent (route-level `permission:` middleware), so an
-        operator holding only the overview must not be offered a dead link.
-      -->
-      @if (hasOpenCases()) {
+  <div class="col-xxl-4">
+    <app-dashboard-tile
+      widgetKey="wallet-by-currency"
+      [status]="status('insights')"
+      [title]="'wallet.overview.byCurrency.title' | translate"
+      [subtitle]="'wallet.overview.byCurrency.subtitle' | translate"
+      [skeletonRows]="5"
+      [errorMessage]="errorMessage('insights')"
+      (retry)="retrySource('insights')"
+    >
+      @if (byCurrency().length > 0) {
+        <div class="wallet-overview__donut" data-testid="wallet-overview-currency-chart">
+          <app-chart
+            type="donut"
+            [height]="240"
+            [series]="currencySeries()"
+            [labels]="currencyLabels()"
+            [colors]="currencyRoles()"
+            legend="none"
+          />
+        </div>
+        <!--
+          The legend carries each currency's money string **verbatim** — the
+          donut only plots a coerced number, and this list is what an operator
+          actually reads a figure off.
+        -->
+        <ul class="wallet-overview__legend" data-testid="wallet-overview-currency-legend">
+          @for (row of byCurrency(); track row.currency_id; let index = $index) {
+            <li>
+              <span
+                class="wallet-overview__swatch"
+                [style.background]="currencySwatches()[index]"
+                aria-hidden="true"
+              ></span>
+              <span class="wallet-overview__legend-label">
+                <bdi dir="ltr">{{ row.currency_code ?? '#' + row.currency_id }}</bdi>
+                <span class="gray-color">
+                  {{ 'wallet.overview.byCurrency.accounts' | translate: { count: figure(row.accounts) } }}
+                </span>
+              </span>
+              <bdi dir="ltr" class="wallet-overview__legend-value">{{ amount(row.posted_liability) }}</bdi>
+            </li>
+          }
+        </ul>
+      } @else {
+        <app-empty-state
+          icon="ri-donut-chart-line"
+          [title]="'wallet.overview.byCurrency.empty' | translate"
+        />
+      }
+    </app-dashboard-tile>
+  </div>
+</div>
+
+<!-- ------------------------------------------ Account health + attention -->
+<div class="row">
+  <div class="col-xxl-4 col-lg-6">
+    <app-dashboard-tile
+      widgetKey="wallet-account-health"
+      [status]="status('insights')"
+      [title]="'wallet.overview.accountHealth.title' | translate"
+      [subtitle]="'wallet.overview.accountHealth.subtitle' | translate"
+      [skeletonRows]="4"
+      [errorMessage]="errorMessage('insights')"
+      (retry)="retrySource('insights')"
+    >
+      @if (byStatus().length > 0) {
+        <ul class="wallet-overview__ranking" data-testid="wallet-overview-account-health">
+          @for (row of byStatus(); track row.status) {
+            <li>
+              <div class="wallet-overview__ranking-row">
+                <!--
+                  Bare int on the wire with no `*_label`: the copy comes from
+                  the generated enum's map, and an unrecognised code falls
+                  through to the neutral chip carrying the raw value.
+                -->
+                @if (chipValue(row.status); as accountStatus) {
+                  <app-status-chip
+                    [value]="accountStatus"
+                    [labelMap]="accountStatusLabels()"
+                    [variant]="accountStatusVariant(accountStatus)"
+                  />
+                } @else {
+                  <bdi dir="ltr">{{ emptyValue() }}</bdi>
+                }
+                <bdi dir="ltr" class="wallet-overview__ranking-value">{{ figure(row.accounts) }}</bdi>
+              </div>
+              <mat-progress-bar mode="determinate" [value]="statusShare(row)" />
+            </li>
+          }
+        </ul>
+      } @else {
+        <app-empty-state
+          icon="ri-bank-line"
+          [title]="'wallet.overview.accountHealth.empty' | translate"
+        />
+      }
+    </app-dashboard-tile>
+  </div>
+
+  <div class="col-xxl-4 col-lg-6">
+    <!--
+      Always visible. The old screen hid its only drill-down whenever the queue
+      was clear — exactly when an operator most wants the zero confirmed. Each
+      row reports its figure regardless; only the destination is gated.
+    -->
+    <app-dashboard-tile
+      widgetKey="wallet-attention"
+      [status]="status('insights') === 'ready' ? status('overview') : status('insights')"
+      [title]="'wallet.overview.attention.title' | translate"
+      [subtitle]="'wallet.overview.attention.subtitle' | translate"
+      [skeletonRows]="4"
+      [errorMessage]="errorMessage('insights')"
+      (retry)="retrySource('insights'); retrySource('overview')"
+    >
+      <ul class="wallet-overview__attention" data-testid="wallet-overview-attention">
+        @for (item of attention(); track item.id) {
+          <li
+            class="wallet-overview__attention-item"
+            [class.is-danger]="item.tone === 'danger' && item.count > 0"
+            [class.is-warning]="item.tone === 'warning' && item.count > 0"
+            [attr.data-testid]="'wallet-overview-attention-' + item.id"
+          >
+            <span class="wallet-overview__attention-icon">
+              <i [class]="item.icon" aria-hidden="true"></i>
+            </span>
+            <span class="wallet-overview__attention-label">
+              {{ item.labelKey | translate }}
+              @if (item.amount) {
+                <!-- Money string, verbatim. -->
+                <bdi dir="ltr" class="gray-color d-block">{{ item.amount }}</bdi>
+              }
+            </span>
+            <bdi dir="ltr" class="wallet-overview__attention-count">{{ figure(item.count) }}</bdi>
+            @if (item.link && item.permission) {
+              <a
+                *appHasPermission="item.permission"
+                class="wallet-overview__attention-link"
+                [attr.data-testid]="'wallet-overview-link-' + item.id"
+                [attr.aria-label]="item.labelKey | translate"
+                [routerLink]="item.link"
+              >
+                <i class="ri-arrow-right-s-line wallet-overview__arrow" aria-hidden="true"></i>
+              </a>
+            }
+          </li>
+        }
+      </ul>
+    </app-dashboard-tile>
+  </div>
+
+  <div class="col-xxl-4">
+    <app-dashboard-tile
+      widgetKey="wallet-case-severity"
+      [status]="status('insights')"
+      [title]="'wallet.overview.severity.title' | translate"
+      [subtitle]="'wallet.overview.severity.subtitle' | translate"
+      [skeletonRows]="4"
+      [errorMessage]="errorMessage('insights')"
+      (retry)="retrySource('insights')"
+    >
+      @if (severityBuckets().length > 0) {
+        <div class="wallet-overview__chart" data-testid="wallet-overview-severity-chart">
+          <app-chart
+            type="bar"
+            [height]="220"
+            [series]="severitySeries()"
+            [categories]="severityCategories()"
+            [colors]="severityRoles()"
+            [horizontal]="true"
+            [distributed]="true"
+            legend="none"
+          />
+        </div>
+        @if (oldestCaseAt(); as oldest) {
+          <p class="wallet-overview__note mb-0" data-testid="wallet-overview-oldest-case">
+            <i class="ri-history-line" aria-hidden="true"></i>
+            <span>{{ 'wallet.overview.severity.oldest' | translate: { timestamp: oldest } }}</span>
+          </p>
+        }
+      } @else {
+        <app-empty-state
+          icon="ri-shield-check-line"
+          [title]="'wallet.overview.severity.empty' | translate"
+        />
+      }
+    </app-dashboard-tile>
+  </div>
+</div>
+
+<!-- --------------------------------------- Largest balances + open cases -->
+<div class="row">
+  <div class="col-xxl-8">
+    <app-dashboard-tile
+      widgetKey="wallet-top-balances"
+      [status]="status('insights')"
+      [title]="'wallet.overview.topBalances.title' | translate"
+      [subtitle]="'wallet.overview.topBalances.subtitle' | translate"
+      [skeletonRows]="6"
+      [flush]="true"
+      [errorMessage]="errorMessage('insights')"
+      (retry)="retrySource('insights')"
+    >
+      @if (topBalances().length > 0) {
+        <!--
+          No `rowLink`: there is no admin wallet-account detail route on this
+          guard, so a clickable row would lead nowhere. The owning tenant is
+          the one reference the row can resolve.
+        -->
+        <app-data-table
+          data-testid="wallet-overview-top-balances"
+          [rows]="topBalances()"
+          [columns]="topBalanceColumns()"
+          [compact]="true"
+          [showPaginator]="false"
+          [tableLabel]="'wallet.overview.topBalances.title' | translate"
+        >
+          <ng-template appDataTableCell="public_id" let-row>
+            <bdi dir="ltr" class="wallet-overview__uuid">{{ row.public_id ?? emptyValue() }}</bdi>
+          </ng-template>
+          <!-- Money strings, verbatim. -->
+          <ng-template appDataTableCell="balance" let-row>
+            <bdi dir="ltr" class="fw-semibold">{{ amount(row.balance) }}</bdi>
+          </ng-template>
+          <ng-template appDataTableCell="held_balance" let-row>
+            <bdi dir="ltr">{{ amount(row.held_balance) }}</bdi>
+          </ng-template>
+          <ng-template appDataTableCell="status" let-row>
+            @if (chipValue(row.status); as accountStatus) {
+              <app-status-chip
+                [value]="accountStatus"
+                [labelMap]="accountStatusLabels()"
+                [variant]="accountStatusVariant(accountStatus)"
+              />
+            } @else {
+              <bdi dir="ltr">{{ emptyValue() }}</bdi>
+            }
+          </ng-template>
+        </app-data-table>
+      } @else {
+        <app-empty-state
+          icon="ri-bank-line"
+          [title]="'wallet.overview.topBalances.empty' | translate"
+        />
+      }
+    </app-dashboard-tile>
+  </div>
+
+  <div class="col-xxl-4">
+    <!--
+      Gated on `wallet.reconciliation.show`, not the overview key: the two
+      grants are independent, so an operator holding only the overview never
+      sees this card and never issues the request that would 403.
+    -->
+    <ng-container *appHasPermission="permissions.reconciliation">
+      <app-dashboard-tile
+        widgetKey="wallet-recent-cases"
+        [status]="status('recentCases')"
+        [title]="'wallet.overview.recentCases.title' | translate"
+        [subtitle]="'wallet.overview.recentCases.subtitle' | translate"
+        [skeletonRows]="5"
+        [errorMessage]="errorMessage('recentCases')"
+        (retry)="retrySource('recentCases')"
+      >
         <a
-          *appHasPermission="permissions.reconciliation"
-          class="wallet-overview__queue-link main-color"
+          tileActions
+          class="wallet-overview__tile-action main-color"
           data-testid="wallet-overview-cases-link"
           [routerLink]="casesLink"
         >
-          {{ 'wallet.overview.viewCases' | translate: { count: count('open_cases') } }}
-          <i class="ri-arrow-right-line" aria-hidden="true"></i>
+          {{ 'wallet.overview.recentCases.viewAll' | translate }}
+          <i class="ri-arrow-right-line wallet-overview__arrow" aria-hidden="true"></i>
         </a>
-      }
-    </div>
-  } @else if (isScoped()) {
-    <app-empty-state
-      icon="ri-filter-off-line"
-      [title]="'wallet.overview.filteredEmpty.title' | translate"
-      [description]="'wallet.overview.filteredEmpty.description' | translate"
-      [actionLabel]="'wallet.overview.filteredEmpty.action' | translate"
-      (action)="clearScope()"
-    />
-  } @else {
-    <app-empty-state
-      icon="ri-wallet-3-line"
-      [title]="'wallet.overview.empty.title' | translate"
-      [description]="'wallet.overview.empty.description' | translate"
-    />
-  }
-</app-entity-card>
+
+        @if (recentCases().length > 0) {
+          <ul class="wallet-overview__cases" data-testid="wallet-overview-recent-cases">
+            @for (row of recentCases(); track row.public_id) {
+              <li class="wallet-overview__case">
+                <div class="wallet-overview__case-head">
+                  @if (caseLink(row); as link) {
+                    <a class="wallet-overview__case-ref" [routerLink]="link">
+                      <bdi dir="ltr">{{ row.public_id }}</bdi>
+                    </a>
+                  } @else {
+                    <span class="wallet-overview__case-ref">{{ emptyValue() }}</span>
+                  }
+                  @if (chipValue(row.severity); as severity) {
+                    <app-status-chip
+                      [value]="severity"
+                      [labelMap]="caseSeverityLabels()"
+                      [variant]="caseSeverityVariant(severity)"
+                    />
+                  }
+                </div>
+                <span class="gray-color wallet-overview__case-meta">
+                  {{ caseDetectedAt(row) }}
+                </span>
+              </li>
+            }
+          </ul>
+        } @else {
+          <app-empty-state
+            icon="ri-shield-check-line"
+            [title]="'wallet.overview.recentCases.empty' | translate"
+          />
+        }
+      </app-dashboard-tile>
+    </ng-container>
+  </div>
+</div>

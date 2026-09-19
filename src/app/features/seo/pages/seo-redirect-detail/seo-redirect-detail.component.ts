@@ -26,7 +26,7 @@ import { LocalDateTimePipe } from '@shared/pipes/local-date-time.pipe';
 import { PageStatus } from '@shared/utils/page-status';
 import { numericRouteId } from '@shared/utils/route-params';
 import { TenantLookup } from '@shared/utils/tenant-lookup';
-import { SEO_REDIRECT_TYPE_VARIANT, seoRedirectTypeLabels } from '../seo-list-view';
+import { seoRedirectTypeLabels, seoRedirectTypeVariant } from '../seo-list-view';
 import { SeoApiService } from '../../services/seo-api.service';
 
 /**
@@ -86,7 +86,7 @@ export class SeoRedirectDetailComponent {
   readonly errorMessage = signal('errors.generic');
   readonly record = signal<SeoRedirect | null>(null);
 
-  readonly typeVariant = SEO_REDIRECT_TYPE_VARIANT;
+  readonly typeVariant = seoRedirectTypeVariant;
   readonly typeLabels = translatedComputed(() => seoRedirectTypeLabels(this.i18n));
 
   readonly statusLabels = translatedComputed<Readonly<Record<string | number, string>>>(() => ({

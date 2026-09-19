@@ -7,21 +7,28 @@ import { FilterDefinition } from '@shared/components/filter-bar/filter-bar.compo
 import { formatBackendUtcDateTime } from '@shared/pipes/local-date-time.pipe';
 import { CurrencyLookup } from '@shared/utils/currency-lookup';
 import { TenantLookup } from '@shared/utils/tenant-lookup';
-import { refundDestinationLabels, refundStatusLabels } from '../refund-display.util';
+import {
+  refundDestinationLabels,
+  refundOrderLabel,
+  refundStatusLabels,
+  refundTenantLabel,
+} from '../refund-display.util';
 
 export {
   refundDestinationLabels,
+  refundOrderLabel,
   refundStatusLabels,
   refundStatusVariant,
+  refundTenantLabel,
 } from '../refund-display.util';
 
 /**
  * `RefundRepository::listGlobal()` eager-loads `currency:id,code,symbol` and
  * `RefundResource` emits it via `whenLoaded`, so **list** rows carry the
  * currency **code** (the projection is narrower than Order/Payment — there is
- * deliberately no `name`). `findGlobal()` loads only `items` + `statusHistory`,
- * so a **detail** row has no embed and keeps `CurrencyLookup` as its only
- * source.
+ * deliberately no `name`). `findGlobal()` loads the relation too, so detail
+ * rows carry it as well; `CurrencyLookup` remains the only *name* source
+ * either way.
  *
  * Order of preference here: embedded `code` → cached session-wide dropdown name
  * → raw id.
@@ -48,15 +55,17 @@ export function refundColumns(
       reference: (row) => ({ type: 'order' as const, id: row.order_id }),
       key: 'order_id',
       header: i18n.instant('refunds.columns.orderNumber'),
-      cell: (row) => `#${row.order_id}`,
+      // `listGlobal()` eager-loads `order:id,order_number`, so the column shows
+      // the real order number; `#<id>` only survives as the unloaded fallback.
+      cell: (row) => refundOrderLabel(row),
     },
     {
       reference: (row) => ({ type: 'tenant' as const, id: row.tenant_id }),
       key: 'tenant_name',
       header: i18n.instant('refunds.columns.tenant'),
-      // `RefundResource` never embeds a tenant object, so the cached
-      // session-wide lookup is the only name source.
-      cell: (row) => tenantLookup.nameFor(row.tenant_id) ?? `#${row.tenant_id}`,
+      // The list now embeds the tenant (translatable `name` + `code`); the
+      // cached session-wide lookup fills the gap for an unloaded row.
+      cell: (row) => refundTenantLabel(row, (id) => tenantLookup.nameFor(id)),
     },
     {
       key: 'amount',

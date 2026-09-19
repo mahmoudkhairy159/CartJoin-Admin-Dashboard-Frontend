@@ -40,7 +40,11 @@
         >
           <ng-template appDataTableCell="type" let-address>
             @if (address.type !== null) {
-              <app-status-chip [value]="address.type" [labelMap]="typeLabels()" variant="neutral" />
+              <app-status-chip
+                [value]="address.type"
+                [labelMap]="typeLabels()"
+                [variant]="typeVariant(address.type)"
+              />
             } @else {
               {{ 'vendorAddresses.detail.emptyValue' | translate }}
             }

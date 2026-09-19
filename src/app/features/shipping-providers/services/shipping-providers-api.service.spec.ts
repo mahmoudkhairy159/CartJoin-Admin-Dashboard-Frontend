@@ -101,6 +101,31 @@ describe('ShippingProvidersApiService', () => {
     expect(result?.id).toBe(7);
   });
 
+  /**
+   * The detail response carries the adoption/usage aggregates and the two
+   * embedded activity sets. `credentials` is NOT among them by contract —
+   * only the derived `has_credentials` boolean per binding.
+   */
+  it('passes the detail aggregates and embedded collections through untouched', () => {
+    let result: ShippingProvider | undefined;
+    service.show(7).subscribe((value) => {
+      result = value;
+    });
+
+    const request = http.expectOne(apiUrl('/shipping-providers/7'));
+    request.flush({ success: true, statusCode: 200, data: providerDetailRow() });
+
+    expect(result?.tenant_bindings_count).toBe(2);
+    expect(result?.active_tenant_bindings_count).toBe(1);
+    expect(result?.shipment_status_breakdown?.['6']).toBe(2);
+    expect(result?.driver?.binding).toBe('carrier.manual');
+    expect(result?.tenant_bindings?.[0]?.has_credentials).toBe(true);
+    expect(result?.tenant_bindings?.[0]).not.toHaveProperty('credentials');
+    // DECIMAL(10,2) arrives — and stays — a string.
+    expect(result?.recent_rate_quotes?.[0]?.amount).toBe('12.50');
+    expect(result?.recent_labels?.[0]).not.toHaveProperty('label_url');
+  });
+
   it('creates and updates with JSON payloads, resolving to undefined on a message-only response', () => {
     let createResult: unknown = 'pending';
     let updateResult: unknown = 'pending';
@@ -153,6 +178,61 @@ function providerRow(): ShippingProvider {
     supports_tracking: 0,
     created_at: '2026-08-01T10:00:00+00:00',
     updated_at: '2026-08-01T10:00:00+00:00',
+  };
+}
+
+function providerDetailRow(): ShippingProvider {
+  return {
+    ...providerRow(),
+    tenant_bindings_count: 2,
+    active_tenant_bindings_count: 1,
+    credentialed_tenant_bindings_count: 1,
+    vendor_label_purchase_tenants_count: 0,
+    labels_count: 4,
+    rate_quotes_count: 2,
+    active_rate_quotes_count: 1,
+    last_label_at: '2026-08-10T10:00:00+00:00',
+    last_rate_quote_at: '2026-08-09T10:00:00+00:00',
+    last_used_at: '2026-08-10T10:00:00+00:00',
+    shipments_count: 2,
+    shipment_status_breakdown: { '1': 0, '2': 0, '3': 0, '4': 0, '5': 0, '6': 2, '7': 0 },
+    webhook_url: 'https://api.example.test/api/webhooks/shipping-providers/manual',
+    driver: { binding: 'carrier.manual', bound: false, default: 'manual' },
+    tenant_bindings: [
+      {
+        id: 31,
+        tenant_id: 4,
+        tenant: { id: 4, code: 'ACME', name: 'Acme Retail' },
+        is_active: 1,
+        has_credentials: true,
+        vendor_label_purchase_enabled: 0,
+        created_at: '2026-07-01T09:00:00+00:00',
+        updated_at: '2026-08-01T09:00:00+00:00',
+      },
+    ],
+    recent_labels: [
+      {
+        id: 91,
+        tenant_id: 4,
+        tenant_name: 'Acme Retail',
+        shipment_id: 501,
+        tracking_number: 'TRK-501',
+        created_at: '2026-08-10T10:00:00+00:00',
+      },
+    ],
+    recent_rate_quotes: [
+      {
+        id: 71,
+        tenant_id: 4,
+        tenant_name: 'Acme Retail',
+        shipment_id: 501,
+        amount: '12.50',
+        currency_code: 'USD',
+        expires_at: null,
+        is_expired: false,
+        created_at: '2026-08-09T10:00:00+00:00',
+      },
+    ],
   };
 }
 

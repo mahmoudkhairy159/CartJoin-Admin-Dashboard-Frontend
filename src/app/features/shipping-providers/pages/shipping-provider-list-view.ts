@@ -11,7 +11,11 @@ import {
   shippingProviderStatusLabels,
 } from '../shipping-provider-display.util';
 
-export { shippingProviderBooleanLabels, shippingProviderStatusLabels } from '../shipping-provider-display.util';
+export {
+  shippingProviderBooleanLabels,
+  shippingProviderCapabilityVariant,
+  shippingProviderStatusLabels,
+} from '../shipping-provider-display.util';
 
 export function shippingProviderSortDefinition(i18n: I18nService): FilterBarSortDefinition {
   return {

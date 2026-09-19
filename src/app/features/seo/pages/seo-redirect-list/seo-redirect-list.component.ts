@@ -31,10 +31,10 @@ import {
 } from '../../models/seo-filters.model';
 import { SeoApiService } from '../../services/seo-api.service';
 import {
-  SEO_REDIRECT_TYPE_VARIANT,
   seoRedirectColumns,
   seoRedirectFilterDefinitions,
   seoRedirectTypeLabels,
+  seoRedirectTypeVariant,
 } from '../seo-list-view';
 
 /**
@@ -93,7 +93,7 @@ export class SeoRedirectListComponent implements OnInit {
 
   readonly pageSizeOptions = SEO_PAGE_SIZE_OPTIONS;
   readonly defaultPageSize = SEO_PAGE_SIZE;
-  readonly typeVariant = SEO_REDIRECT_TYPE_VARIANT;
+  readonly typeVariant = seoRedirectTypeVariant;
 
   private list!: ListPageController<SeoRedirect, SeoRedirectFilters>;
 

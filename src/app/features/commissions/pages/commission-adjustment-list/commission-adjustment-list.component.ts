@@ -41,6 +41,7 @@ import {
   commissionAdjustmentColumns,
   commissionAdjustmentFilters,
   commissionAdjustmentTypeLabels,
+  commissionAdjustmentTypeVariant,
   truncateReason,
 } from '../commission-adjustment-list-view';
 
@@ -161,6 +162,7 @@ export class CommissionAdjustmentListComponent implements OnInit {
 
   amountSign = adjustmentAmountSign;
   amountVariant = adjustmentAmountVariant;
+  typeVariant = commissionAdjustmentTypeVariant;
 
   applyFilters(query: FilterBarQuery): void {
     this.list.applyFilters(query);

@@ -16,15 +16,16 @@ import { apiUrl } from '../../../../testing/api-url';
 import { CommissionsApiService } from './commissions-api.service';
 
 /**
- * Pinned against `Modules/Commission/routes/admin-api.php:21-28` — five routes,
- * no more:
+ * Pinned against `Modules/Commission/routes/admin-api.php` — six routes, no
+ * more:
  *
  * ```php
- * Route::get ('commissions',             'index');
- * Route::get ('commissions/reports',     'reports');
- * Route::get ('commissions/{commission}','show')->whereNumber('commission');
- * Route::get ('commission-adjustments',  'index');
- * Route::post('commission-adjustments',  'store');
+ * Route::get ('commissions',              'index');
+ * Route::get ('commissions/reports',      'reports');
+ * Route::get ('commissions/list-dropdown','listDropdown');
+ * Route::get ('commissions/{commission}', 'show')->whereNumber('commission');
+ * Route::get ('commission-adjustments',   'index');
+ * Route::post('commission-adjustments',   'store');
  * ```
  */
 describe('CommissionsApiService', () => {
@@ -110,15 +111,17 @@ describe('CommissionsApiService', () => {
         result = value;
       });
 
-      http.expectOne((candidate) => candidate.url === apiUrl('/commissions')).flush({
-        success: true,
-        statusCode: 200,
-        message: 'Commissions retrieved.',
-        data: {
-          data: [commissionRow()],
-          meta: { current_page: 1, last_page: 7, per_page: 15, total: 100 },
-        },
-      });
+      http
+        .expectOne((candidate) => candidate.url === apiUrl('/commissions'))
+        .flush({
+          success: true,
+          statusCode: 200,
+          message: 'Commissions retrieved.',
+          data: {
+            data: [commissionRow()],
+            meta: { current_page: 1, last_page: 7, per_page: 15, total: 100 },
+          },
+        });
 
       expect(result?.items).toHaveLength(1);
       expect(result?.pagination.total).toBe(100);
@@ -299,7 +302,9 @@ describe('CommissionsApiService', () => {
     it('sends tenant_id in snake_case', () => {
       service.reports({ tenant_id: 4 }).subscribe();
 
-      const request = http.expectOne((candidate) => candidate.url === apiUrl('/commissions/reports'));
+      const request = http.expectOne(
+        (candidate) => candidate.url === apiUrl('/commissions/reports'),
+      );
       expect(request.request.method).toBe('GET');
       expect(request.request.params.get('tenant_id')).toBe('4');
       expect(request.request.params.has('tenantId')).toBe(false);
@@ -309,7 +314,9 @@ describe('CommissionsApiService', () => {
     it('sends from/to as a pair', () => {
       service.reports({ tenant_id: 4, from: '2026-07-01', to: '2026-07-31' }).subscribe();
 
-      const request = http.expectOne((candidate) => candidate.url === apiUrl('/commissions/reports'));
+      const request = http.expectOne(
+        (candidate) => candidate.url === apiUrl('/commissions/reports'),
+      );
       expect(request.request.params.get('from')).toBe('2026-07-01');
       expect(request.request.params.get('to')).toBe('2026-07-31');
       request.flush({ success: true, statusCode: 200, data: reportsPayload() });
@@ -329,7 +336,9 @@ describe('CommissionsApiService', () => {
       fromOnly.flush({ success: true, statusCode: 200, data: reportsPayload() });
 
       service.reports({ tenant_id: 4, to: '2026-07-31' }).subscribe();
-      const toOnly = http.expectOne((candidate) => candidate.url === apiUrl('/commissions/reports'));
+      const toOnly = http.expectOne(
+        (candidate) => candidate.url === apiUrl('/commissions/reports'),
+      );
       expect(toOnly.request.params.has('from')).toBe(false);
       expect(toOnly.request.params.has('to')).toBe(false);
       toOnly.flush({ success: true, statusCode: 200, data: reportsPayload() });
@@ -380,24 +389,93 @@ describe('CommissionsApiService', () => {
         result = value;
       });
 
-      http.expectOne((candidate) => candidate.url === apiUrl('/commissions/reports')).flush({
-        success: true,
-        statusCode: 200,
-        data: {
-          message: 'Specify a tenant_id for per-tenant reports (cross-tenant aggregation not supported in v1).',
-        },
-      });
+      http
+        .expectOne((candidate) => candidate.url === apiUrl('/commissions/reports'))
+        .flush({
+          success: true,
+          statusCode: 200,
+          data: {
+            message:
+              'Specify a tenant_id for per-tenant reports (cross-tenant aggregation not supported in v1).',
+          },
+        });
 
       expect(result?.take_rate).toBeUndefined();
     });
 
     it('sends no per_page, page or sort params', () => {
       service.reports({ tenant_id: 4 }).subscribe();
-      const request = http.expectOne((candidate) => candidate.url === apiUrl('/commissions/reports'));
+      const request = http.expectOne(
+        (candidate) => candidate.url === apiUrl('/commissions/reports'),
+      );
       expect(request.request.params.has('per_page')).toBe(false);
       expect(request.request.params.has('page')).toBe(false);
       expect(request.request.params.has('sortBy')).toBe(false);
       request.flush({ success: true, statusCode: 200, data: reportsPayload() });
+    });
+  });
+
+  describe('GET /commissions/list-dropdown', () => {
+    it('hits the literal dropdown path with an explicit per_page', () => {
+      service.commissionDropdown().subscribe();
+
+      const request = http.expectOne(
+        (candidate) => candidate.url === apiUrl('/commissions/list-dropdown'),
+      );
+      expect(request.request.method).toBe('GET');
+      // Never left to the platform default of ten arbitrary rows.
+      expect(request.request.params.get('per_page')).toBe('100');
+      request.flush(dropdownEnvelope([]));
+    });
+
+    /**
+     * The scope filters are the whole reason this endpoint exists: the create
+     * action rejects a commission whose tenant, vendor or currency differs from
+     * the adjustment's, under the literal key `commission`.
+     */
+    it('sends the tenant, vendor, currency and order scope', () => {
+      service
+        .commissionDropdown({ tenantId: 4, vendorId: 42, currencyId: 1, orderId: 1201 })
+        .subscribe();
+
+      const request = http.expectOne(
+        (candidate) => candidate.url === apiUrl('/commissions/list-dropdown'),
+      );
+      expect(request.request.params.get('tenantId')).toBe('4');
+      expect(request.request.params.get('vendorId')).toBe('42');
+      expect(request.request.params.get('currencyId')).toBe('1');
+      expect(request.request.params.get('orderId')).toBe('1201');
+      request.flush(dropdownEnvelope([]));
+    });
+
+    it('omits absent scope keys rather than sending empties', () => {
+      service.commissionDropdown({ search: 'INV-9' }).subscribe();
+
+      const request = http.expectOne(
+        (candidate) => candidate.url === apiUrl('/commissions/list-dropdown'),
+      );
+      expect(request.request.params.get('search')).toBe('INV-9');
+      expect(request.request.params.has('tenantId')).toBe(false);
+      expect(request.request.params.has('vendorId')).toBe(false);
+      expect(request.request.params.has('currencyId')).toBe(false);
+      expect(request.request.params.has('orderId')).toBe(false);
+      request.flush(dropdownEnvelope([]));
+    });
+
+    /** The dropdown uses `pagination`, not the ledger's `meta`. */
+    it('parses the standard dropdown envelope', () => {
+      let page: Paginated<{ id: number; name: string }> | undefined;
+      service.commissionDropdown().subscribe((value) => (page = value));
+
+      http
+        .expectOne((candidate) => candidate.url === apiUrl('/commissions/list-dropdown'))
+        .flush(
+          dropdownEnvelope([{ id: 91, name: '#91 · 001-202601-00042 · item #5570 · 25.00 EGP' }]),
+        );
+
+      expect(page?.items).toHaveLength(1);
+      expect(page?.items[0]?.id).toBe(91);
+      expect(page?.pagination.total).toBe(1);
     });
   });
 
@@ -406,7 +484,7 @@ describe('CommissionsApiService', () => {
    * `tenantId` query filter, the snake_case `tenant_id` report param and the
    * `tenant_id` body field — never a header.
    */
-  it('never attaches X-Tenant-ID on any of the five methods', () => {
+  it('never attaches X-Tenant-ID on any of the six methods', () => {
     service.listRecords({ tenantId: 4 }).subscribe();
     const list = http.expectOne((candidate) => candidate.url === apiUrl('/commissions'));
     expect(list.request.headers.has('X-Tenant-ID')).toBe(false);
@@ -423,7 +501,9 @@ describe('CommissionsApiService', () => {
     reports.flush({ success: true, statusCode: 200, data: reportsPayload() });
 
     service.listAdjustments({ tenantId: 4 }).subscribe();
-    const ledger = http.expectOne((candidate) => candidate.url === apiUrl('/commission-adjustments'));
+    const ledger = http.expectOne(
+      (candidate) => candidate.url === apiUrl('/commission-adjustments'),
+    );
     expect(ledger.request.headers.has('X-Tenant-ID')).toBe(false);
     ledger.flush(metaEnvelope([]));
 
@@ -442,8 +522,35 @@ describe('CommissionsApiService', () => {
     // The body field, however, is legitimate here (CLAUDE.md hard rule 1).
     expect((write.request.body as Record<string, unknown>)['tenant_id']).toBe(4);
     write.flush({ success: true, statusCode: 201, data: adjustmentRow() });
+
+    service.commissionDropdown({ tenantId: 4 }).subscribe();
+    const dropdown = http.expectOne(
+      (candidate) => candidate.url === apiUrl('/commissions/list-dropdown'),
+    );
+    expect(dropdown.request.headers.has('X-Tenant-ID')).toBe(false);
+    expect(dropdown.request.params.get('tenantId')).toBe('4');
+    dropdown.flush(dropdownEnvelope([]));
   });
 });
+
+/** The `data.data[]` + `data.pagination{…}` shape every `list-dropdown` answers with. */
+function dropdownEnvelope(items: readonly { id: number; name: string }[]) {
+  return {
+    success: true,
+    statusCode: 200,
+    data: {
+      data: items,
+      pagination: {
+        total: items.length,
+        per_page: 100,
+        current_page: 1,
+        last_page: 1,
+        from: items.length ? 1 : null,
+        to: items.length || null,
+      },
+    },
+  };
+}
 
 /** Constraint 1: `{data: [...], meta: {...}}` — no `pagination`, no `from`/`to`. */
 function metaEnvelope(items: readonly object[]) {

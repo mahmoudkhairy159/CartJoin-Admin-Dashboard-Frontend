@@ -7,3 +7,54 @@
 .shipping-provider-detail__grid-item {
   min-width: 0;
 }
+
+/* The KPI row uses the Tagus bootstrap grid; the tiles carry their own
+   bottom margin, so only the trailing gap is added here. */
+.shipping-provider-detail__kpis {
+  margin-bottom: 0;
+}
+
+.shipping-provider-detail__breakdown {
+  display: block;
+}
+
+/* An address, not a link: the webhook endpoint is POST-only, so it reads as
+   monospaced copyable text with no affordance suggesting navigation. */
+.shipping-provider-detail__endpoint,
+.shipping-provider-detail__code {
+  display: inline-block;
+  max-width: 100%;
+  padding: 2px 7px;
+  border-radius: 6px;
+  background: var(--appRaisedSurfaceColor);
+  color: var(--appHeadingColor);
+  font-family: var(--bs-font-monospace, monospace);
+  font-size: 12.5px;
+  line-height: 1.7;
+  overflow-wrap: anywhere;
+  user-select: all;
+}
+
+.shipping-provider-detail__note {
+  display: block;
+  margin-block-start: 4px;
+  color: var(--paragraphColor);
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+.shipping-provider-detail__hint {
+  margin: 0 0 14px;
+  color: var(--paragraphColor);
+  font-size: 12.5px;
+  line-height: 1.6;
+}
+
+.shipping-provider-detail__amount {
+  font-variant-numeric: tabular-nums;
+}
+
+.shipping-provider-detail__expiry.is-expired {
+  color: var(--appMutedColor);
+  text-decoration: line-through;
+}

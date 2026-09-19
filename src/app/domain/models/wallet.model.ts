@@ -59,6 +59,163 @@ export interface WalletOverviewQuery {
 }
 
 /**
+ * Snake_case wire params for `GET /wallet/overview/insights`.
+ *
+ * `days` is validated `7..90` and `limit` `3..10` server-side; both are
+ * optional and default to 30 / 5. Sending a value outside the range is a 422,
+ * so the UI only ever offers values inside it.
+ */
+export interface WalletInsightsQuery extends WalletOverviewQuery {
+  days?: number;
+  limit?: number;
+}
+
+/**
+ * One row of `data.by_currency` — the honest breakdown behind the overview's
+ * three mixed-currency money tiles. Every amount is a bcmath string.
+ */
+export interface WalletCurrencyLiability {
+  currency_id?: number | null;
+  /** ISO 4217, from `currencies.code`. */
+  currency_code?: string | null;
+  posted_liability?: string | null;
+  held_amount?: string | null;
+  /** `posted - held`, computed with bcmath server-side. */
+  available_liability?: string | null;
+  accounts?: number | null;
+  [key: string]: unknown;
+}
+
+/**
+ * One row of `data.by_status`. The backend emits **every** case of
+ * `WalletAccountStatus`, including the empty ones, so the list has a stable
+ * order and always sums back to `total_accounts`.
+ */
+export interface WalletStatusBreakdownRow {
+  /** Int-backed `WalletAccountStatus`; no label on the wire. */
+  status?: WalletAccountStatus | number | null;
+  accounts?: number | null;
+  posted_liability?: string | null;
+  held_amount?: string | null;
+  [key: string]: unknown;
+}
+
+/**
+ * One day of ledger movement. `bucket` is a plain **`YYYY-MM-DD` string** with
+ * no zone: label it by slicing the string, never by constructing a `Date`,
+ * which would shift the last bucket for any operator outside UTC.
+ *
+ * Gaps are filled server-side, so a window of `n` days always has `n` buckets.
+ */
+export interface WalletLedgerVolumeBucket {
+  bucket?: string | null;
+  credit_amount?: string | null;
+  debit_amount?: string | null;
+  credit_count?: number | null;
+  debit_count?: number | null;
+  [key: string]: unknown;
+}
+
+export interface WalletLedgerVolumeTotals {
+  credit_amount?: string | null;
+  debit_amount?: string | null;
+  credit_count?: number | null;
+  debit_count?: number | null;
+  /** `credits - debits`; may legitimately be negative. */
+  net_amount?: string | null;
+  [key: string]: unknown;
+}
+
+/** `data.ledger_volume` — the trailing window and its buckets. */
+export interface WalletLedgerVolume {
+  days?: number | null;
+  /** `YYYY-MM-DD`, inclusive. */
+  from?: string | null;
+  to?: string | null;
+  buckets?: readonly WalletLedgerVolumeBucket[] | null;
+  totals?: WalletLedgerVolumeTotals | null;
+  [key: string]: unknown;
+}
+
+/**
+ * `data.hold_pressure` — what is pressing on held funds. `overdue` is an
+ * ACTIVE hold already past `expires_at`: the sweeper has not caught up and the
+ * money is held against no live claim.
+ */
+export interface WalletHoldPressure {
+  active_holds?: number | null;
+  active_amount?: string | null;
+  expiring_24h?: number | null;
+  expiring_24h_amount?: string | null;
+  overdue?: number | null;
+  overdue_amount?: string | null;
+  /** `wallet_adjustment_requests` at PENDING — a human decision is owed. */
+  pending_adjustments?: number | null;
+  pending_adjustment_amount?: string | null;
+  [key: string]: unknown;
+}
+
+/**
+ * One row of `data.top_balances`.
+ *
+ * **Carries no customer identity by design** — the query does not join
+ * `users`. `public_id` (the UUID the compliance freeze endpoint takes) plus
+ * tenant and currency is the whole identifier available on this surface, and
+ * there is no admin account-detail route to link it to.
+ */
+export interface WalletTopBalanceRow {
+  public_id?: string | null;
+  tenant_id?: number | null;
+  /** Resolved through the Tenant model's translated name; may be null. */
+  tenant_name?: string | null;
+  currency_code?: string | null;
+  balance?: string | null;
+  held_balance?: string | null;
+  status?: WalletAccountStatus | number | null;
+  [key: string]: unknown;
+}
+
+export interface WalletCaseSeverityBucket {
+  severity?: WalletReconciliationSeverity | number | null;
+  cases?: number | null;
+  [key: string]: unknown;
+}
+
+export interface WalletCaseTypeBucket {
+  case_type?: WalletReconciliationCaseType | number | null;
+  cases?: number | null;
+  [key: string]: unknown;
+}
+
+/** `data.cases` — live cases (OPEN **or** INVESTIGATING) split two ways. */
+export interface WalletCaseBreakdown {
+  by_severity?: readonly WalletCaseSeverityBucket[] | null;
+  by_type?: readonly WalletCaseTypeBucket[] | null;
+  /** Raw SQL datetime of the oldest live case, or null when the queue is clear. */
+  oldest_detected_at?: string | null;
+  [key: string]: unknown;
+}
+
+/**
+ * `GET /wallet/overview/insights` — `WalletController::insights()`.
+ *
+ * **Additive to `overview`, on the same `wallet.overview.show` grant.** The two
+ * are fetched independently so a deploy skew (or a slow ledger aggregate)
+ * degrades one tile rather than the page. Cached server-side on the exact
+ * scope, so `as_of` is the instant the figures were computed.
+ */
+export interface WalletPlatformInsights {
+  by_currency?: readonly WalletCurrencyLiability[] | null;
+  by_status?: readonly WalletStatusBreakdownRow[] | null;
+  ledger_volume?: WalletLedgerVolume | null;
+  hold_pressure?: WalletHoldPressure | null;
+  top_balances?: readonly WalletTopBalanceRow[] | null;
+  cases?: WalletCaseBreakdown | null;
+  as_of?: string | null;
+  [key: string]: unknown;
+}
+
+/**
  * One row of `GET /wallet/reconciliation-cases`, and the payload of
  * `GET /wallet/reconciliation-cases/{case}`.
  *

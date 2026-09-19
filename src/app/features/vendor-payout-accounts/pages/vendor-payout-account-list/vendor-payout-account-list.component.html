@@ -46,7 +46,7 @@
           </ng-template>
           <ng-template appDataTableCell="is_verified" let-account>
             <app-status-chip
-              [value]="account.is_verified ? 'true' : 'false'"
+              [value]="account.is_verified ? 1 : 0"
               [labelMap]="verifiedLabels()"
             />
           </ng-template>

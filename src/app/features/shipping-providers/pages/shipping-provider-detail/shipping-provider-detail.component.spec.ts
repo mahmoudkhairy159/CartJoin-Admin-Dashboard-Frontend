@@ -64,11 +64,93 @@ describe('ShippingProviderDetailComponent', () => {
     expect(rendered).toContain('shippingProviders.boolean.no');
   });
 
-  it('renders no relationship tabs — no verified admin-list relation exists', () => {
+  /**
+   * No `relatedTabs`: no admin list endpoint accepts a `providerId`. The
+   * embedded label/rate-quote sets take their place, so the tab strip is
+   * Overview + the two embedded collections and nothing else.
+   */
+  it('renders the embedded collection tabs and no related-list tabs', () => {
     fixture = TestBed.createComponent(ShippingProviderDetailComponent);
     fixture.detectChanges();
 
-    expect(fixture.componentInstance.overviewTabs).toHaveLength(1);
+    const ids = fixture.componentInstance.tabs().map((tab) => tab.id);
+    expect(ids).toEqual(['overview', 'labels', 'rate-quotes']);
+    expect(query('app-related-list')).toBeNull();
+  });
+
+  it('renders the KPI tiles from the detail aggregates', () => {
+    fixture = TestBed.createComponent(ShippingProviderDetailComponent);
+    fixture.detectChanges();
+
+    const rendered = text();
+    expect(rendered).toContain('shippingProviders.detail.kpis.tenants');
+    expect(rendered).toContain('shippingProviders.detail.kpis.labels');
+    expect(rendered).toContain('shippingProviders.detail.kpis.rateQuotes');
+    expect(rendered).toContain('shippingProviders.detail.kpis.lastUsed');
+  });
+
+  /**
+   * The webhook address is public, unauthenticated and POST-only, so it is
+   * rendered as plain text — never as a link the admin could click into a 405.
+   */
+  it('renders the webhook endpoint as plain text and the driver binding', () => {
+    fixture = TestBed.createComponent(ShippingProviderDetailComponent);
+    fixture.detectChanges();
+
+    const endpoint = query('.shipping-provider-detail__endpoint');
+    expect(endpoint?.textContent).toContain('/api/webhooks/shipping-providers/manual');
+    expect(endpoint?.closest('a')).toBeNull();
+    expect(text()).toContain('carrier.manual');
+    expect(text()).toContain('shippingProviders.detail.driverFallback');
+  });
+
+  it('renders the tenant activation roster without ever exposing credentials', () => {
+    fixture = TestBed.createComponent(ShippingProviderDetailComponent);
+    fixture.detectChanges();
+
+    expect(query('app-shipping-provider-tenants-summary')).not.toBeNull();
+    expect(query('[data-testid="shipping-provider-tenant-31"]')).not.toBeNull();
+    const rendered = text();
+    expect(rendered).toContain('shippingProviders.tenants.credentialsSet');
+    expect(rendered).toContain('shippingProviders.tenants.credentialsMissing');
+    expect(rendered).not.toContain('super-secret');
+  });
+
+  it('zero-fills the labelled-shipment status breakdown', () => {
+    fixture = TestBed.createComponent(ShippingProviderDetailComponent);
+    fixture.detectChanges();
+
+    const rows = fixture.componentInstance.shipmentBreakdown();
+    expect(rows).toHaveLength(7);
+    expect(rows.find((row) => row.status === 6)?.count).toBe(2);
+    expect(rows.find((row) => row.status === 1)?.count).toBe(0);
+  });
+
+  it('shows an empty state for a provider that has never labelled a shipment', () => {
+    api.show.mockReturnValue(
+      of(
+        providerRow({
+          shipments_count: 0,
+          shipment_status_breakdown: { '1': 0, '2': 0, '3': 0, '4': 0, '5': 0, '6': 0, '7': 0 },
+        }),
+      ),
+    );
+    fixture = TestBed.createComponent(ShippingProviderDetailComponent);
+    fixture.detectChanges();
+
+    expect(text()).toContain('shippingProviders.detail.shipmentBreakdown.empty.title');
+  });
+
+  /**
+   * The embedded sets are hard-capped at 10 by the backend and are never
+   * paginated, so each tab must say so rather than imply more pages exist.
+   */
+  it('renders the embedded rate quotes with the money string untouched', () => {
+    fixture = TestBed.createComponent(ShippingProviderDetailComponent);
+    fixture.detectChanges();
+
+    const quote = providerRow().recent_rate_quotes![0]!;
+    expect(fixture.componentInstance.quoteAmount(quote)).toBe('USD 12.50');
   });
 
   it('renders the not-found state on a 404 without navigating or ending the session', () => {
@@ -177,6 +259,68 @@ function providerRow(overrides: Partial<ShippingProvider> = {}): ShippingProvide
     supports_tracking: 0,
     created_at: '2026-08-01T09:12:44+00:00',
     updated_at: '2026-08-01T09:12:44+00:00',
+
+    // Detail-only aggregates. The list endpoint never sends these.
+    tenant_bindings_count: 2,
+    active_tenant_bindings_count: 1,
+    credentialed_tenant_bindings_count: 1,
+    vendor_label_purchase_tenants_count: 1,
+    labels_count: 12,
+    rate_quotes_count: 3,
+    active_rate_quotes_count: 1,
+    last_label_at: '2026-08-10T10:00:00+00:00',
+    last_rate_quote_at: '2026-08-09T10:00:00+00:00',
+    last_used_at: '2026-08-10T10:00:00+00:00',
+    shipments_count: 2,
+    shipment_status_breakdown: { '1': 0, '2': 0, '3': 0, '4': 0, '5': 0, '6': 2, '7': 0 },
+    webhook_url: 'https://api.example.test/api/webhooks/shipping-providers/manual',
+    driver: { binding: 'carrier.manual', bound: false, default: 'manual' },
+    tenant_bindings: [
+      {
+        id: 31,
+        tenant_id: 4,
+        tenant: { id: 4, code: 'ACME', name: 'Acme Retail' },
+        is_active: 1,
+        // Boolean only — the encrypted blob is never on the wire.
+        has_credentials: true,
+        vendor_label_purchase_enabled: 1,
+        created_at: '2026-07-01T09:00:00+00:00',
+        updated_at: '2026-08-01T09:00:00+00:00',
+      },
+      {
+        id: 32,
+        tenant_id: 5,
+        tenant: { id: 5, code: 'BETA', name: 'Beta Foods' },
+        is_active: 0,
+        has_credentials: false,
+        vendor_label_purchase_enabled: 0,
+        created_at: '2026-07-02T09:00:00+00:00',
+        updated_at: '2026-08-02T09:00:00+00:00',
+      },
+    ],
+    recent_labels: [
+      {
+        id: 91,
+        tenant_id: 4,
+        tenant_name: 'Acme Retail',
+        shipment_id: 501,
+        tracking_number: 'TRK-501',
+        created_at: '2026-08-10T10:00:00+00:00',
+      },
+    ],
+    recent_rate_quotes: [
+      {
+        id: 71,
+        tenant_id: 4,
+        tenant_name: 'Acme Retail',
+        shipment_id: 501,
+        amount: '12.50',
+        currency_code: 'USD',
+        expires_at: '2026-09-01T10:00:00+00:00',
+        is_expired: false,
+        created_at: '2026-08-09T10:00:00+00:00',
+      },
+    ],
     ...overrides,
   };
 }

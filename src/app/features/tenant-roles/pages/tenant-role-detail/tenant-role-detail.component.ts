@@ -34,6 +34,7 @@ import { LocalDateTimePipe } from '@shared/pipes/local-date-time.pipe';
 import { PageStatus } from '@shared/utils/page-status';
 import { positiveIntegerQueryValue } from '@shared/utils/list-query';
 import { numericRouteId } from '@shared/utils/route-params';
+import { permissionTypeVariant } from '@shared/utils/permission-type-variant';
 import { TenantPermissionsApiService } from '../../services/tenant-permissions-api.service';
 import { TenantRolesApiService } from '../../services/tenant-roles-api.service';
 import { TENANT_ROLE_PERMISSIONS } from '../../tenant-roles.permissions';
@@ -87,6 +88,9 @@ export class TenantRoleDetailComponent {
     return tenantId ? { tenantId } : null;
   });
   readonly permissionGroups = signal<readonly PermissionGroupView[]>([]);
+  /** `ALL` must not inherit the chip's `1 = success` heuristic — see the helper. */
+  readonly permissionTypeVariant = permissionTypeVariant;
+
   readonly permissionTypeLabels = computed<Readonly<Record<number, string>>>(() => {
     this.i18n.catalogueVersion();
     return {

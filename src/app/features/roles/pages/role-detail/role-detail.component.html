@@ -22,6 +22,7 @@
         <app-status-chip
           [value]="currentRole.permission_type"
           [labelMap]="permissionTypeLabels()"
+          [variant]="permissionTypeVariant(currentRole.permission_type)"
         />
         <span class="app-detail-header__meta-chip">
           <i class="ri-team-line" aria-hidden="true"></i>

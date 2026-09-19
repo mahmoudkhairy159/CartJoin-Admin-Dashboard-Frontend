@@ -23,10 +23,13 @@ import {
   RefundStatusHistoryEntry,
 } from '@domain/models/refund.model';
 import { relatedDetailTabs } from '@features/relationships/related-detail-tabs';
+import { paymentProviderLabels } from '@features/payments/payment-display.util';
 import {
   refundDestinationLabels,
+  refundOrderLabel,
   refundStatusLabels,
   refundStatusVariant,
+  refundTenantLabel,
 } from '@features/refunds/refund-display.util';
 import { ActionButtonComponent } from '@shared/components/action-button/action-button.component';
 import {
@@ -52,10 +55,13 @@ import { DataTableCellDirective } from '@shared/components/data-table/data-table
 import { DataTableColumn, DataTableComponent } from '@shared/components/data-table/data-table.component';
 
 /**
- * Read-only refund detail. `GET /refunds/{refund}` eager-loads `items` and
- * `statusHistory`, so every tab renders from the **one** show response —
- * complete embedded collections, not partial API pages (CLAUDE.md
- * "Relationship navigation").
+ * Read-only refund detail. `GET /refunds/{refund}` eager-loads the whole
+ * screen — `order` (+ its `invoice`, `user`, `vendor`), `payment`, `tenant`,
+ * `currency`, the three morph actors, `items` (+ their `orderItem` snapshot)
+ * and `statusHistory` (+ `changedBy`) — so every tab renders from the **one**
+ * show response: complete embedded collections, not partial API pages
+ * (CLAUDE.md "Relationship navigation"). Every related fact is therefore a
+ * readable label linked by real model id, never a bare `#<fk>`.
  *
  * There is no admin settle/withdraw endpoint (tenant-guard operations), so
  * the header carries navigation only.
@@ -102,13 +108,19 @@ export class RefundDetailComponent {
 
   readonly statusLabels = translatedComputed(() => refundStatusLabels(this.i18n));
   readonly destinationLabels = translatedComputed(() => refundDestinationLabels(this.i18n));
+  /**
+   * The gateway is a Payments concept and its copy already exists there —
+   * reusing the map keeps one source of truth for provider names (same
+   * cross-feature dependency Orders already takes on Payments).
+   */
+  readonly providerLabels = translatedComputed(() => paymentProviderLabels(this.i18n));
 
   readonly statusVariant = refundStatusVariant;
 
   readonly items = computed<readonly RefundItemLine[]>(() => this.record()?.items ?? []);
 
   readonly itemColumns = translatedComputed<readonly DataTableColumn<RefundItemLine>[]>(() => [
-    { key: 'order_item_id', header: this.i18n.instant('refunds.detail.items.orderItem') },
+    { key: 'order_item_id', header: this.i18n.instant('refunds.detail.items.product') },
     { key: 'quantity', header: this.i18n.instant('refunds.detail.items.quantity'), align: 'end' },
     { key: 'amount', header: this.i18n.instant('refunds.detail.items.amount'), align: 'end' },
     { key: 'tax_amount', header: this.i18n.instant('refunds.detail.items.tax'), align: 'end' },
@@ -132,8 +144,7 @@ export class RefundDetailComponent {
   readonly subtitle = computed(() => {
     const current = this.record();
     if (!current) return '';
-    const tenant = this.tenantLookup.nameFor(current.tenant_id);
-    return tenant ?? `#${current.tenant_id}`;
+    return this.tenantName(current);
   });
 
   readonly tabs = computed<readonly DetailTabDescriptor[]>(() => [
@@ -186,8 +197,66 @@ export class RefundDetailComponent {
     void this.router.navigate(['/refunds']);
   }
 
+  /**
+   * Embedded tenant name first (`whenLoaded('tenant')`, translatable), then the
+   * cached session-wide lookup, then the tenant's plain `code` column, then the
+   * raw id.
+   */
   tenantName(record: Refund): string {
-    return this.tenantLookup.nameFor(record.tenant_id) ?? `#${record.tenant_id}`;
+    return refundTenantLabel(record, (id) => this.tenantLookup.nameFor(id));
+  }
+
+  /** Real order number from the `order` embed; `#<id>` only when unloaded. */
+  orderLabel(record: Refund): string {
+    return refundOrderLabel(record);
+  }
+
+  /**
+   * Gateway name from the generated `PaymentGatewayProvider` map, never the raw
+   * enum value. Falls back to `#<id>` for a payment the API left unloaded, and
+   * to the dash when the refund has no payment at all (`payment_id` is
+   * nullable — a wallet refund has none).
+   */
+  paymentLabel(record: Refund): string {
+    if (!record.payment_id) {
+      return this.emptyValue();
+    }
+    const provider = record.payment?.provider;
+    return (provider ? this.providerLabels()[provider] : null) ?? `#${record.payment_id}`;
+  }
+
+  /** The gateway's own transaction reference, shown as secondary meta. */
+  paymentReference(record: Refund): string | null {
+    return record.payment?.provider_transaction_id?.trim() || null;
+  }
+
+  /**
+   * The umbrella invoice number, reached through `orders.invoice_id`. That
+   * column is NULLABLE and there is no `refunds.invoice_id`, so "no invoice" is
+   * a real state — rendered as the dash, never as a link to `/invoices/null`.
+   */
+  invoiceLabel(record: Refund): string {
+    return record.invoice?.invoice_number?.trim() || this.emptyValue();
+  }
+
+  /** Buyer name from the `order.user` embed; email is the fallback label. */
+  customerLabel(record: Refund): string {
+    return record.user?.name?.trim() || record.user?.email?.trim() || `#${record.user?.id}`;
+  }
+
+  /** Vendor name (translatable) with the plain `slug` column as fallback. */
+  vendorLabel(record: Refund): string {
+    return record.vendor?.name?.trim() || record.vendor?.slug?.trim() || `#${record.vendor?.id}`;
+  }
+
+  /** Line label: the denormalised product name, `#<order_item_id>` when absent. */
+  itemLabel(item: RefundItemLine): string {
+    return item.product_name?.trim() || `#${item.order_item_id}`;
+  }
+
+  /** Variant + SKU, joined for the line's secondary row; null when neither exists. */
+  itemMeta(item: RefundItemLine): string | null {
+    return [item.variant_name?.trim(), item.sku?.trim()].filter(Boolean).join(' · ') || null;
   }
 
   destinationLabel(record: Refund): string {
@@ -212,13 +281,20 @@ export class RefundDetailComponent {
   }
 
   /**
-   * The payload carries the actor's **id only** — no name — so the best
-   * available label is "kind #id". An unrecognised or absent kind degrades to
-   * a neutral string rather than echoing the namespace.
+   * The show payload now carries the actor's `name` whenever the morph target
+   * was loaded **and** has one — that is the label. The morph is unconstrained
+   * (a target can be missing, or be a model with no `name` at all), so the
+   * original "kind #id" fallback stays for every nameless or system actor, and
+   * an unrecognised kind still degrades to a neutral string rather than
+   * echoing the PHP namespace.
    */
   actorLabel(actor: RefundActorRef | null | undefined): string {
     if (!actor) {
       return this.i18n.instant('refunds.detail.timeline.systemActor');
+    }
+    const actorName = actor.name?.trim();
+    if (actorName) {
+      return actorName;
     }
     const labelKey = actorLabelKey(actor.type, 'refunds.actors');
     if (!labelKey) {
@@ -235,14 +311,18 @@ export class RefundDetailComponent {
   }
 
   /**
-   * Detail genuinely has **no** currency embed: `RefundRepository::findGlobal()`
-   * loads only `items` + `statusHistory` (unlike `listGlobal()`, which pulls
-   * `currency:id,code,symbol`), so `whenLoaded('currency')` omits the key here.
-   * `CurrencyLookup` is therefore the only name source on this page — do not
-   * "prefer `record.currency?.code`" as the list does; it is never present.
+   * `RefundRepository::findGlobal()` now eager-loads `currency` as well, so
+   * detail rows carry the same three-field embed the list has. The embed has no
+   * `name`, so the cached `CurrencyLookup` is still the preferred *name*
+   * source, with the embedded `code` as the offline fallback and the raw id
+   * last.
    */
   currencyName(record: Refund): string {
-    return this.currencyLookup.nameFor(record.currency_id) ?? `#${record.currency_id}`;
+    return (
+      this.currencyLookup.nameFor(record.currency_id)?.trim() ||
+      record.currency?.code?.trim() ||
+      `#${record.currency_id}`
+    );
   }
 
   emptyValue(): string {

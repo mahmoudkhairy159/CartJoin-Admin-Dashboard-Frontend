@@ -4,10 +4,13 @@ import { DataTableColumn } from '@shared/components/data-table/data-table.compon
 
 export function vendorPayoutAccountVerifiedLabels(
   i18n: I18nService,
-): Readonly<Record<string, string>> {
+): Readonly<Record<string | number, string>> {
+  // Keyed `1`/`0`, not `'true'`/`'false'`: the chip derives its tone from the
+  // value (`1` -> success, `0` -> danger) and the string forms match neither,
+  // so both states used to render identically neutral.
   return {
-    true: i18n.instant('vendorPayoutAccounts.status.verified'),
-    false: i18n.instant('vendorPayoutAccounts.status.unverified'),
+    1: i18n.instant('vendorPayoutAccounts.status.verified'),
+    0: i18n.instant('vendorPayoutAccounts.status.unverified'),
   };
 }
 

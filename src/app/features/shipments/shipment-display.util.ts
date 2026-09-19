@@ -3,6 +3,8 @@ import { ShippingMethodType } from '@domain/enums/shipping-method-type';
 import { Shipment } from '@domain/models/shipment.model';
 import { I18nService } from '@core/i18n/i18n.service';
 import { StatusChipVariant } from '@shared/components/status-chip/status-chip.component';
+import { actorLabelKey, resolveActorEntityType } from '@shared/utils/actor-label';
+import { EntityType } from '@shared/utils/entity-destinations';
 
 /**
  * Chip label maps built from the **generated** int-backed enums. The
@@ -60,4 +62,37 @@ export function shipmentStatusVariant(status: Shipment['status'] | null | undefi
     default:
       return 'neutral';
   }
+}
+
+/**
+ * `shipments.created_by_type` is a polymorphic actor column serialized raw —
+ * `ShippingServiceProvider` registers no morph map, so the value on the wire
+ * is a PHP fully-qualified class name (`Modules\Admin\App\Models\Admin`).
+ * That string must never reach the screen, so these thin wrappers reduce it
+ * through the shared resolver under the `shipments.actors` namespace, exactly
+ * as `features/orders/pages/order-actors.ts` does for the order timeline.
+ */
+export function shipmentActorEntityType(type: string | null | undefined): EntityType | null {
+  return resolveActorEntityType(type);
+}
+
+export function shipmentActorLabelKey(type: string | null | undefined): string | null {
+  return actorLabelKey(type, 'shipments.actors');
+}
+
+/**
+ * `ISO code` + `DECIMAL(10,2) string`, joined with a thin space. **Pure string
+ * concatenation** — money on this surface (the embedded order's totals and a
+ * carrier rate quote) is a string end-to-end and is never routed through a JS
+ * number (CLAUDE.md hard rule 6). Falls back to the bare amount when the code
+ * is unknown, and returns `null` when there is no amount at all.
+ */
+export function shipmentMoney(
+  amount: string | null | undefined,
+  currencyCode: string | null | undefined,
+): string | null {
+  if (amount === null || amount === undefined || amount === '') {
+    return null;
+  }
+  return currencyCode ? `${currencyCode}\u2009${amount}` : amount;
 }

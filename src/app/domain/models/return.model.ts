@@ -5,26 +5,54 @@
  * (approve/reject/receive/restock/refund) lives on the **tenant** guard, so no
  * payload types live here (`admin-dashboard-frontend-documentation/features/returns.md`).
  *
- * There are **no money fields anywhere** in this module — a return's
- * financial value lives in the `Refund` module and is not reachable from this
- * feature's payload (Known Limitations).
+ * `return_requests` itself has **no money column at all** and the OrderReturn
+ * module deliberately performs no money arithmetic. Every figure that reaches
+ * this payload is a verbatim DECIMAL **string** copied from the row that owns
+ * it — the order, the umbrella invoice, the `order_items` snapshot, or an
+ * embedded `Refund`. Never `parseFloat` one for arithmetic (CLAUDE.md rule 6),
+ * and never read an order-line `line_total` as a *refund* amount: it is the
+ * original purchase amount. The actual refunded figures live in `refunds[]`.
  *
  * `status`/`refund_method`/`condition`/`vendor_recommendation` are all
  * **int-backed** enums on the wire (unlike `orders.md`, which is entirely
  * string-backed) — Constraint/verification note in the doc's "Testing" section.
+ * The embedded `order`/`invoice` summaries carry their own modules' enums,
+ * which are string-backed.
  */
+import { InvoiceStatus } from '@domain/enums/invoice-status';
+import { OrderStatus } from '@domain/enums/order-status';
+import { OrderPaymentStatus } from '@domain/enums/order-payment-status';
 import { ReturnItemCondition } from '@domain/enums/return-item-condition';
 import { ReturnRefundMethod } from '@domain/enums/return-refund-method';
 import { ReturnStatus } from '@domain/enums/return-status';
+import { ShippingStatus } from '@domain/enums/shipping-status';
 import { VendorReturnRecommendation } from '@domain/enums/vendor-return-recommendation';
+import { Payment } from '@domain/models/payment.model';
+import { Refund } from '@domain/models/refund.model';
 
 /**
- * `ReturnItemResource` (show only). No product name/SKU/variant name/image —
- * only soft references to the order line and variant.
+ * `ReturnItemResource` (show only).
+ *
+ * The purchase snapshot keys below come from `whenLoaded('orderItem')` — the
+ * admin `show` endpoint eager-loads `items.orderItem`, so they are present
+ * there and **absent** anywhere the relation is not loaded. `line_total` /
+ * `unit_price` are the ORIGINAL order-line amounts, not a requested or
+ * approved refund (neither of which this module records).
  */
 export interface ReturnItem {
   id: number;
   order_item_id: number;
+  /** `order_items.product_id` — a soft reference; the product may be gone. */
+  product_id?: number | null;
+  product_name?: string | null;
+  variant_name?: string | null;
+  sku?: string | null;
+  vendor_id?: number | null;
+  image_url?: string | null;
+  /** DECIMAL string — the purchase unit price, verbatim. */
+  unit_price?: string | null;
+  /** DECIMAL string — the ORIGINAL order line amount, verbatim. */
+  line_total?: string | null;
   variant_id: number | null;
   quantity_requested: number;
   quantity_received: number;
@@ -77,17 +105,123 @@ export interface ReturnStatusHistoryEntry {
   comment: string | null;
   changed_by_type: string | null;
   changed_by_id: number | null;
+  /**
+   * `whenLoaded('changedBy')` — the actor's real name. `null` for a system
+   * transition (no actor) and for an actor model without a `name`; absent
+   * wherever the relation is not eager-loaded. Keep the "kind #id" fallback.
+   */
+  changed_by_name?: string | null;
   created_at: string | null;
+}
+
+/** `whenLoaded('tenant')` — the full relation, so the translatable name resolves. */
+export interface ReturnTenantRef {
+  id: number;
+  name: string | null;
+  code: string | null;
+}
+
+/**
+ * `whenLoaded('order')`. Money is verbatim DECIMAL string and belongs to the
+ * **order**, not to the return — label it as such on screen.
+ */
+export interface ReturnOrderSummary {
+  id: number;
+  order_number: string | null;
+  status: OrderStatus | null;
+  payment_status: OrderPaymentStatus | null;
+  shipping_status: ShippingStatus | null;
+  grand_total: string;
+  refunded_total: string;
+  placed_at: string | null;
+  paid_at: string | null;
+}
+
+/**
+ * `whenLoaded('invoice')` — reached through `orders.invoice_id`
+ * (`ReturnRequest::invoice()` is a `HasOneThrough`; there is no
+ * `return_requests.invoice_id` column). `null` when the order predates
+ * invoicing.
+ */
+export interface ReturnInvoiceSummary {
+  id: number;
+  invoice_number: string | null;
+  status: InvoiceStatus | null;
+  grand_total: string;
+  issued_at: string | null;
+  paid_at: string | null;
+}
+
+/**
+ * `whenLoaded('order')` → `order.vendor`. `null` is meaningful: the order is
+ * **platform-owned**, not "unknown" — render that explicitly, never a dash.
+ */
+export interface ReturnVendorRef {
+  id: number;
+  name: string | null;
+  slug: string | null;
+}
+
+/** `whenLoaded('order')` → `order.currency`. */
+export interface ReturnCurrencyRef {
+  id: number;
+  code: string | null;
+  name: string | null;
+  symbol: string | null;
+}
+
+/** `whenLoaded('order')` → `order.user`. The return row itself has only `user_id`. */
+export interface ReturnCustomerRef {
+  id: number;
+  name: string | null;
+  email: string | null;
+  phone: string | null;
+}
+
+/** `whenLoaded('exchangeOrder')` — set only when `refund_method` was EXCHANGE. */
+export interface ReturnExchangeOrderRef {
+  id: number;
+  order_number: string | null;
+}
+
+/**
+ * `whenLoaded('approvedBy')` — the resolved polymorphic approver. `type` is a
+ * snake_cased basename (`tenant_admin`), never the PHP FQCN, so it feeds
+ * `@shared/utils/actor-label` directly. `name` may still be `null`.
+ */
+export interface ReturnApproverRef {
+  type: string | null;
+  id: number | null;
+  name: string | null;
 }
 
 export interface ReturnRequest {
   id: number;
-  /** The ONLY owning-tenant signal — no embedded `tenant` object. */
   tenant_id: number;
-  /** Soft reference, no FK — no embedded `order` object either. */
+  /**
+   * SHOW ONLY. The owning tenant, loaded as the full relation so the
+   * Astrotomic-translatable `name` resolves. `TenantLookup` stays the
+   * fallback for list rows, where the key is absent.
+   */
+  tenant?: ReturnTenantRef | null;
+  /** Soft reference, no FK. */
   order_id: number;
-  /** Soft reference — no embedded `user` object either. */
+  /** SHOW ONLY — the resolved order this return was raised against. */
+  order?: ReturnOrderSummary | null;
+  /** SHOW ONLY — the umbrella invoice, via `orders.invoice_id`. */
+  invoice?: ReturnInvoiceSummary | null;
+  /** SHOW ONLY — `null` means the order is platform-owned. */
+  vendor?: ReturnVendorRef | null;
+  /** SHOW ONLY — the order's currency. */
+  currency?: ReturnCurrencyRef | null;
+  /** Soft reference. */
   user_id: number;
+  /** SHOW ONLY — the resolved customer, via the order. */
+  customer?: ReturnCustomerRef | null;
+  /** `return_requests.exchange_order_id` — set only for an EXCHANGE return. */
+  exchange_order_id?: number | null;
+  /** SHOW ONLY — the resolved exchange order. */
+  exchange_order?: ReturnExchangeOrderRef | null;
   return_number: string;
   status: ReturnStatus;
   status_label?: string | null;
@@ -98,8 +232,12 @@ export interface ReturnRequest {
   refund_method_label?: string | null;
   /** Raw PHP FQCN, nullable — never render directly. */
   approved_by_type: string | null;
-  /** Id only — no actor name. */
   approved_by_id: number | null;
+  /**
+   * SHOW ONLY — the resolved approver (`{type, id, name}`). The two raw
+   * columns above are kept alongside it, not replaced.
+   */
+  approved_by?: ReturnApproverRef | null;
   approved_at: string | null;
   rejected_at: string | null;
   /** The tenant's justification — a *different* field from `reason`. */
@@ -118,4 +256,31 @@ export interface ReturnRequest {
   items?: readonly ReturnItem[];
   shipments?: readonly ReturnShipment[];
   status_history?: readonly ReturnStatusHistoryEntry[];
+
+  /**
+   * SHOW ONLY — integer totals over `items`. Quantities are the only figures
+   * this module is allowed to sum; no money total exists or may be derived.
+   */
+  quantity_requested_total?: number;
+  quantity_received_total?: number;
+
+  /** SHOW ONLY — `loadCount` results, for tab badges without walking arrays. */
+  items_count?: number;
+  shipments_count?: number;
+  status_history_count?: number;
+
+  /**
+   * SHOW ONLY — the money trail that funded the order, via the Payment
+   * module's admin projection. Falls back to the umbrella invoice's payments
+   * when the order has none (a checkout-originated payment carries
+   * `invoice_id` with `order_id` NULL).
+   */
+  payments?: readonly Payment[];
+  /**
+   * SHOW ONLY — the refunds this return produced, reached through
+   * `refund_commands.source_type = 'return'`. `[]` until a refund is issued.
+   * These carry the **actual refunded** figures; nothing on the return itself
+   * does.
+   */
+  refunds?: readonly Refund[];
 }

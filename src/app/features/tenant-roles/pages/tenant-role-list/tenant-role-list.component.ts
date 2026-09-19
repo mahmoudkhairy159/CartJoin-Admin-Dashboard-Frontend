@@ -32,6 +32,7 @@ import { StatusChipComponent } from '@shared/components/status-chip/status-chip.
 import { emptyPaginated } from '@shared/utils/list-query';
 import { ListPageController } from '@shared/utils/list-page';
 import { TenantLookup } from '@shared/utils/tenant-lookup';
+import { permissionTypeVariant } from '@shared/utils/permission-type-variant';
 import {
   TenantRoleFilters,
   TenantRoleListQuery,
@@ -133,6 +134,9 @@ export class TenantRoleListComponent implements OnInit {
     ],
   }));
   readonly columns = translatedComputed(() => tenantRoleColumns(this.i18n));
+  /** `ALL` must not inherit the chip's `1 = success` heuristic — see the helper. */
+  readonly permissionTypeVariant = permissionTypeVariant;
+
   readonly permissionTypeLabels = translatedComputed<Readonly<Record<number, string>>>(() => ({
     [TenantRolePermissionType.ALL]: this.i18n.instant('tenantRoles.form.permissionType.all'),
     [TenantRolePermissionType.CUSTOM]: this.i18n.instant('tenantRoles.form.permissionType.custom'),

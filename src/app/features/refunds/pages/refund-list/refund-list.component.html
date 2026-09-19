@@ -54,7 +54,7 @@
             action in the actions column.
           -->
           <ng-template appDataTableCell="order_id" let-row>
-            <bdi dir="ltr" class="refund-list__number">#{{ row.order_id }}</bdi>
+            <bdi dir="ltr" class="refund-list__number">{{ orderLabel(row) }}</bdi>
           </ng-template>
 
           <ng-template appDataTableCell="tenant_name" let-row>

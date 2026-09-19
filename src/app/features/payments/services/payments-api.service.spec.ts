@@ -3,8 +3,12 @@ import { HttpTestingController, provideHttpClientTesting } from '@angular/common
 import { TestBed } from '@angular/core/testing';
 
 import { Paginated } from '@core/models/paginated.model';
+import { OrderPaymentStatus } from '@domain/enums/order-payment-status';
+import { OrderStatus } from '@domain/enums/order-status';
 import { PaymentPaymentStatus } from '@domain/enums/payment-payment-status';
 import { PaymentGatewayProvider } from '@domain/enums/payment-gateway-provider';
+import { PaymentIntentStatus } from '@domain/enums/payment-intent-status';
+import { RefundStatus } from '@domain/enums/refund-status';
 import { Payment } from '@domain/models/payment.model';
 import { apiUrl } from '../../../../testing/api-url';
 import { PaymentsApiService } from './payments-api.service';
@@ -145,6 +149,42 @@ describe('PaymentsApiService', () => {
 
     expect(result?.id).toBe(9001);
   });
+
+  /**
+   * `show` returns `PaymentDetailResource`, which is strictly wider than the
+   * list/embedded `PaymentResource`: the extra keys must survive the envelope
+   * unwrapping untouched, and money must stay a string.
+   */
+  it('passes the show-only detail keys through the envelope', () => {
+    let result: Payment | undefined;
+    service.show(9001).subscribe((value) => {
+      result = value;
+    });
+
+    http
+      .expectOne(apiUrl('/payments/9001'))
+      .flush({ success: true, statusCode: 200, data: paymentDetailRow() });
+
+    expect(result?.tenant?.name).toBe('Acme Marketplace');
+    expect(result?.payment_intent?.provider_intent_id).toBe('pi_abc123');
+    expect(result?.confirmed_by?.name).toBe('Root Admin');
+    expect(result?.refunds).toHaveLength(1);
+    expect(result?.refunds_count).toBe(1);
+    expect(result?.refunds_total).toBe('40.20');
+    expect(result?.net_amount).toBe('400.00');
+    expect(result?.affected_order_ids).toEqual([367]);
+    expect(result?.affected_orders?.[0]?.grand_total).toBe('440.20');
+    // Money never round-trips through a JS number (CLAUDE.md rule 6).
+    expect(typeof result?.net_amount).toBe('string');
+  });
+
+  /** A secret must never appear in a fixture, let alone on the wire. */
+  it('carries no gateway secret on the embedded intent', () => {
+    const intent = paymentDetailRow().payment_intent as unknown as Record<string, unknown>;
+
+    expect(intent['client_secret_reference']).toBeUndefined();
+    expect(intent['metadata']).toBeUndefined();
+  });
 });
 
 function pageEnvelope(items: readonly Payment[]) {
@@ -185,5 +225,56 @@ function paymentRow(): Payment {
     order: { id: 367, order_number: 'SEED-034-004', user_id: 37 },
     created_at: '2026-08-01T10:03:58.000000Z',
     updated_at: '2026-08-02T08:12:40.000000Z',
+  };
+}
+
+/** `PaymentDetailResource` — the wider shape only `show()` returns. */
+function paymentDetailRow(): Payment {
+  return {
+    ...paymentRow(),
+    refunded_amount: '40.20',
+    tenant: { id: 4, name: 'Acme Marketplace', code: 'ACME' },
+    order: {
+      id: 367,
+      order_number: 'SEED-034-004',
+      user_id: 37,
+      status: OrderStatus.DELIVERED,
+      payment_status: OrderPaymentStatus.PAID,
+      grand_total: '440.20',
+      vendor_id: null,
+    },
+    payment_intent: {
+      id: 55,
+      provider: PaymentGatewayProvider.PAYMOB,
+      provider_intent_id: 'pi_abc123',
+      status: PaymentIntentStatus.SUCCEEDED,
+      amount: '440.20',
+      currency_id: 1,
+      expires_at: '2026-08-01T13:00:00.000000Z',
+    },
+    confirmed_by: { type: 'Modules\\Admin\\App\\Models\\Admin', id: 1, name: 'Root Admin' },
+    refunds: [
+      {
+        id: 21,
+        status: RefundStatus.SUCCEEDED,
+        amount: '40.20',
+        currency_id: 1,
+        created_at: '2026-08-03T09:00:00.000000Z',
+      },
+    ],
+    refunds_count: 1,
+    refunds_total: '40.20',
+    affected_orders: [
+      {
+        id: 367,
+        order_number: 'SEED-034-004',
+        status: OrderStatus.DELIVERED,
+        payment_status: OrderPaymentStatus.PAID,
+        grand_total: '440.20',
+        vendor_id: null,
+      },
+    ],
+    affected_order_ids: [367],
+    net_amount: '400.00',
   };
 }

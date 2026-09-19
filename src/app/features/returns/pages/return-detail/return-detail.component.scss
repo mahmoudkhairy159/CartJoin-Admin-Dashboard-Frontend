@@ -10,6 +10,64 @@
   grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
 }
 
+/** Free text (customer reason / notes / rejection) spans the whole grid. */
+.return-detail__fact--wide {
+  grid-column: 1 / -1;
+}
+
+/** Secondary line under a fact value — email, currency name, actor kind. */
+.return-detail__fact-meta {
+  display: block;
+  margin-block-start: 2px;
+  font-size: 13px;
+  color: var(--paragraphColor);
+}
+
+/** Secondary line inside a table cell — variant/SKU, order-line id. */
+.return-detail__line-meta {
+  display: block;
+  margin-block-start: 2px;
+  font-size: 12px;
+  color: var(--paragraphColor);
+}
+
+.return-detail__amount {
+  font-weight: 600;
+}
+
+.return-detail__card-hint {
+  margin: 0 0 12px;
+  font-size: 13px;
+  color: var(--paragraphColor);
+}
+
+.return-detail__refunds {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.return-detail__refund {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.return-detail__refund-amount {
+  font-weight: 600;
+}
+
+.return-detail__overview-sections {
+  display: block;
+}
+
+.return-detail__section-count {
+  margin-inline-start: 6px;
+  color: var(--paragraphColor);
+  font-weight: 400;
+}
+
 .return-detail__notes {
   display: block;
   margin-block-start: 4px;
@@ -22,11 +80,6 @@
   i {
     margin-inline-end: 4px;
   }
-}
-
-.return-detail__empty {
-  color: var(--paragraphColor);
-  padding: 16px 0;
 }
 
 .return-detail__shipments {

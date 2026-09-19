@@ -50,14 +50,17 @@ describe('createUserActions', () => {
 
     fixture.componentInstance.actions.confirmToggleActive({ id: 9, name: 'Jane Shopper' }, { onSuccess });
 
-    expect(dialog.open).toHaveBeenCalledWith(ConfirmDialogComponent, {
-      data: {
-        title: 'users.lifecycle.toggleTitle',
-        body: 'users.lifecycle.togglePrompt',
-        bodyParams: { name: 'Jane Shopper' },
-        confirmLabel: 'users.actions.toggleActive',
-      },
-    });
+    expect(dialog.open).toHaveBeenCalledWith(
+      ConfirmDialogComponent,
+      expect.objectContaining({
+        data: {
+          title: 'users.lifecycle.toggleTitle',
+          body: 'users.lifecycle.togglePrompt',
+          bodyParams: { name: 'Jane Shopper' },
+          confirmLabel: 'users.actions.toggleActive',
+        },
+      }),
+    );
     expect(usersApi.toggleActive).toHaveBeenCalledWith(9);
     expect(toast.success).toHaveBeenCalledWith('users.lifecycle.toggleSuccess');
     expect(onSuccess).toHaveBeenCalledOnce();

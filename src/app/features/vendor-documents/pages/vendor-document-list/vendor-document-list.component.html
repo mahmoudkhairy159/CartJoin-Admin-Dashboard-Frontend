@@ -37,7 +37,12 @@
           (pageChange)="applyPage($event)"
         >
           <ng-template appDataTableCell="type" let-document>
-            <app-status-chip [value]="document.type" [labelMap]="typeLabels()" variant="neutral" />
+            <app-status-chip
+              [value]="document.type"
+              [labelMap]="typeLabels()"
+              variant="muted"
+              [outline]="true"
+            />
           </ng-template>
           <ng-template appDataTableCell="status" let-document>
             <app-status-chip

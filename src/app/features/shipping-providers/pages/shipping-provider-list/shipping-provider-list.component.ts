@@ -30,6 +30,7 @@ import { ShippingProvidersApiService } from '../../services/shipping-providers-a
 import { createShippingProviderActions } from '../../shipping-provider-actions';
 import {
   shippingProviderBooleanLabels,
+  shippingProviderCapabilityVariant,
   shippingProviderColumns,
   shippingProviderFilters,
   shippingProviderSortDefinition,
@@ -106,6 +107,8 @@ export class ShippingProviderListComponent {
   readonly isFiltered = this.list.isFiltered;
   readonly statusLabels = translatedComputed(() => shippingProviderStatusLabels(this.i18n));
   readonly booleanLabels = translatedComputed(() => shippingProviderBooleanLabels(this.i18n));
+  /** A missing capability is gray, not rose — it is not an error state. */
+  readonly capabilityVariant = shippingProviderCapabilityVariant;
   readonly columns = translatedComputed(() => shippingProviderColumns(this.i18n, this.locale));
   readonly filterDefinitions = translatedComputed(() => shippingProviderFilters(this.i18n));
   readonly sortDefinition = translatedComputed(() => shippingProviderSortDefinition(this.i18n));

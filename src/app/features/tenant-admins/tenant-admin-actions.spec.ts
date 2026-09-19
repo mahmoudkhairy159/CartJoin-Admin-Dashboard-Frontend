@@ -47,14 +47,14 @@ describe('createTenantAdminActions', () => {
 
     expect(dialog.open).toHaveBeenCalledWith(
       ConfirmDialogComponent,
-      {
+      expect.objectContaining({
         data: {
           title: 'tenantAdmins.lifecycle.activateTitle',
           body: 'tenantAdmins.lifecycle.activatePrompt',
           bodyParams: { name: 'Inactive Admin' },
           confirmLabel: 'tenantAdmins.actions.activate',
         },
-      },
+      }),
     );
     expect(adminsApi.deactivate).toHaveBeenCalledWith(9);
     expect(toast.success).toHaveBeenCalledWith('tenantAdmins.lifecycle.activateSuccess');

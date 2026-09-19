@@ -37,7 +37,13 @@ import {
   refundStatusLabels,
   refundStatusVariant,
 } from '../../refund-display.util';
-import { refundColumns, refundCurrencyLabel, refundFilters } from '../refund-list-view';
+import {
+  refundColumns,
+  refundCurrencyLabel,
+  refundFilters,
+  refundOrderLabel,
+  refundTenantLabel,
+} from '../refund-list-view';
 
 /**
  * Cross-tenant refund oversight. **Read-only by contract** — the admin route
@@ -142,8 +148,16 @@ export class RefundListComponent implements OnInit {
   /** "All tenants" badge whenever no `tenantId` filter is set (plan §5.2). */
   readonly isAllTenants = computed(() => this.query().tenantId === undefined);
 
+  /**
+   * `listGlobal()` eager-loads `order:id,order_number`, so the cell renders the
+   * real order number; `#<id>` is only the unloaded fallback.
+   */
+  orderLabel(row: Refund): string {
+    return refundOrderLabel(row);
+  }
+
   tenantName(row: Refund): string {
-    return this.tenantLookup.nameFor(row.tenant_id) ?? `#${row.tenant_id}`;
+    return refundTenantLabel(row, (id) => this.tenantLookup.nameFor(id));
   }
 
   destinationLabel(row: Refund): string {

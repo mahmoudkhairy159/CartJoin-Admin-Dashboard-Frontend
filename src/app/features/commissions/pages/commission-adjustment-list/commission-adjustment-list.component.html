@@ -80,8 +80,8 @@
             <bdi
               dir="ltr"
               class="adjustment-list__amount"
-              [class.is-debit]="amountSign(row.amount) === 'debit'"
-              [class.is-credit]="amountSign(row.amount) === 'credit'"
+              [class.is-debit]="amountVariant(row.amount) === 'danger'"
+              [class.is-credit]="amountVariant(row.amount) === 'success'"
               >{{ row.amount }}</bdi
             >
           </ng-template>
@@ -95,7 +95,7 @@
               <app-status-chip
                 [value]="row.type"
                 [labelMap]="typeLabels()"
-                [variant]="amountVariant(row.amount)"
+                [variant]="typeVariant(row.type)"
               />
             } @else {
               <bdi dir="ltr">{{ 'commissions.emptyValue' | translate }}</bdi>

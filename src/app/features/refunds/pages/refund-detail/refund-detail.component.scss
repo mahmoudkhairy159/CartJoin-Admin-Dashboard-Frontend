@@ -14,6 +14,25 @@
   font-weight: 600;
 }
 
+/* Secondary line under a fact's primary label (gateway reference, etc.). */
+.refund-detail__fact-meta {
+  display: block;
+  margin-top: 2px;
+  color: var(--paragraphColor);
+  font-size: 12px;
+}
+
+.refund-detail__item {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.refund-detail__item-meta {
+  color: var(--paragraphColor);
+  font-size: 12px;
+}
+
 .refund-detail__empty {
   color: var(--paragraphColor);
   padding: 16px 0;

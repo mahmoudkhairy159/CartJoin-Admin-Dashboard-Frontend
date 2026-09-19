@@ -3,6 +3,7 @@ import { ActivatedRoute, Router, convertToParamMap, provideRouter } from '@angul
 import { Observable, of, throwError } from 'rxjs';
 
 import { ApiError } from '@core/models/api-error.model';
+import { PaymentGatewayProvider } from '@domain/enums/payment-gateway-provider';
 import { RefundStatus } from '@domain/enums/refund-status';
 import { RefundDestination } from '@domain/enums/refund-destination';
 import { Refund } from '@domain/models/refund.model';
@@ -125,19 +126,98 @@ describe('RefundDetailComponent', () => {
   });
 
   /**
-   * `RefundRepository::findGlobal()` loads only `items` + `statusHistory` — no
-   * `currency` — so `whenLoaded('currency')` omits the key on this endpoint and
-   * `CurrencyLookup` is the only name source here. (The **list** endpoint does
-   * embed `currency:id,code,symbol`; the two paths differ on purpose.)
+   * `findGlobal()` now loads `currency`, but the embed has no `name` — so
+   * `CurrencyLookup` stays the preferred name source, the embedded `code` is
+   * the offline fallback, and the raw id is last.
    */
-  it('names the currency from CurrencyLookup, with an id fallback', () => {
+  it('names the currency from CurrencyLookup, then the embedded code, then the id', () => {
     configure('9001', of(refundRow()));
+    const component = fixture.componentInstance;
 
-    expect(refundRow().currency).toBeUndefined();
-    expect(fixture.componentInstance.currencyName(refundRow())).toBe('#1');
     expect(
-      fixture.componentInstance.currencyName(refundRow({ currency_id: 77 })),
-    ).toBe('#77');
+      component.currencyName(refundRow({ currency: { id: 1, code: 'EGP', symbol: 'E£' } })),
+    ).toBe('EGP');
+    expect(component.currencyName(refundRow({ currency: undefined }))).toBe('#1');
+    expect(component.currencyName(refundRow({ currency_id: 77, currency: undefined }))).toBe('#77');
+  });
+
+  it('renders readable order, payment and invoice facts instead of raw ids', () => {
+    configure('9001', of(refundRow()));
+    const host = fixture.nativeElement as HTMLElement;
+
+    expect(host.textContent).toContain('ORD-2026-000367');
+    expect(host.textContent).toContain('INV-2026-000512');
+    // Gateway label comes from the generated enum map, never the raw value.
+    expect(host.textContent).toContain('payments.provider.bankTransfer');
+    expect(host.textContent).not.toContain('bank_transfer');
+    expect(host.textContent).toContain('txn-9f3a');
+    expect(host.textContent).not.toContain('#367');
+  });
+
+  it('links the invoice by its own id and degrades to the dash when there is none', () => {
+    configure('9001', of(refundRow({ invoice: null })));
+    const host = fixture.nativeElement as HTMLElement;
+    const component = fixture.componentInstance;
+
+    // `orders.invoice_id` is nullable — no invoice is a real state.
+    expect(component.invoiceLabel(refundRow({ invoice: null }))).toBe('refunds.emptyValue');
+    expect(host.querySelector('a[href="/invoices/null"]')).toBeNull();
+  });
+
+  it('prefers the embedded tenant name over the lookup and the code', () => {
+    configure('9001', of(refundRow()));
+    const component = fixture.componentInstance;
+
+    expect(component.tenantName(refundRow())).toBe('Northwind Retail');
+    expect(component.subtitle()).toBe('Northwind Retail');
+    expect(
+      component.tenantName(refundRow({ tenant: { id: 4, name: null, code: 'NWR' } })),
+    ).toBe('NWR');
+    expect(component.tenantName(refundRow({ tenant: undefined }))).toBe('#4');
+  });
+
+  it('renders the customer and vendor facts only when the keys are present', () => {
+    configure('9001', of(refundRow()));
+    expect((fixture.nativeElement as HTMLElement).textContent).toContain('Layla Hassan');
+    expect((fixture.nativeElement as HTMLElement).textContent).toContain('Cairo Crafts');
+
+    // A platform-owned order has no vendor — the fact disappears, no "#null".
+    TestBed.resetTestingModule();
+    configure('9001', of(refundRow({ vendor: null, user: null })));
+    const host = fixture.nativeElement as HTMLElement;
+    expect(host.textContent).not.toContain('refunds.columns.vendor');
+    expect(host.textContent).not.toContain('refunds.columns.customer');
+  });
+
+  it('prefers the actor name but keeps the "kind #id" fallback for nameless actors', () => {
+    configure('9001', of(refundRow()));
+    const component = fixture.componentInstance;
+
+    expect(component.actorLabel({ type: 'admin', id: 7, name: 'Mona Fahmy' })).toBe('Mona Fahmy');
+    expect(component.actorLabel({ type: 'admin', id: 7 })).toBe('refunds.actors.admin #7');
+    expect(component.actorLabel(null)).toBe('refunds.detail.timeline.systemActor');
+    expect(
+      component.historyActorLabel({
+        from_status: null,
+        to_status: RefundStatus.PENDING,
+        comment: null,
+        changed_by: { type: 'admin', id: 7, name: 'Mona Fahmy' },
+        created_at: null,
+      }),
+    ).toBe('Mona Fahmy');
+  });
+
+  it('labels refund lines by product name, demoting the order-item id to meta', () => {
+    configure('9001', of(refundRow()));
+    const host = fixture.nativeElement as HTMLElement;
+    const component = fixture.componentInstance;
+
+    expect(host.textContent).toContain('Hand-woven rug');
+    expect(component.itemMeta(refundRow().items![0]!)).toBe('Large / Indigo · RUG-L-IND');
+    // Snapshot missing (pre-backfill row) → the id fallback survives.
+    expect(
+      component.itemLabel({ order_item_id: 19, quantity: 1, amount: '1.00', tax_amount: '0.00' }),
+    ).toBe('#19');
   });
 });
 
@@ -161,7 +241,28 @@ function refundRow(overrides: Partial<Refund> = {}): Refund {
     failure_reason: null,
     withdrawn_at: null,
     withdrawn_by: null,
-    items: [{ order_item_id: 19, quantity: 2, amount: '220.10', tax_amount: '0.00' }],
+    tenant: { id: 4, name: 'Northwind Retail', code: 'NWR' },
+    order: { id: 367, order_number: 'ORD-2026-000367' },
+    invoice: { id: 512, invoice_number: 'INV-2026-000512' },
+    user: { id: 88, name: 'Layla Hassan', email: 'layla@example.test' },
+    vendor: { id: 21, name: 'Cairo Crafts', slug: 'cairo-crafts' },
+    payment: {
+      id: 173,
+      provider: PaymentGatewayProvider.BANK_TRANSFER,
+      provider_transaction_id: 'txn-9f3a',
+    },
+    items: [
+      {
+        order_item_id: 19,
+        quantity: 2,
+        amount: '220.10',
+        tax_amount: '0.00',
+        product_id: 640,
+        product_name: 'Hand-woven rug',
+        variant_name: 'Large / Indigo',
+        sku: 'RUG-L-IND',
+      },
+    ],
     status_history: [
       {
         from_status: RefundStatus.PENDING,

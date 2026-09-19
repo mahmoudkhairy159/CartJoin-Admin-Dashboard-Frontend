@@ -1,7 +1,49 @@
+// Composed from existing ports only: the Tagus dashboard stats row (already
+// ported as `app-stat-card`) and the invoice detail's overview accordion.
+// No new palette, no new radius, no new shadow — every value is an existing
+// token or an existing rule copied verbatim from those two screens.
+
 .payment-detail__content {
   display: flex;
   flex-direction: column;
   gap: 16px;
+}
+
+/* --- A. KPI row -------------------------------------------------------- */
+
+.payment-detail__tiles {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 0 20px;
+}
+
+/* --- C/D. metadata + overview accordion -------------------------------- */
+
+.payment-detail__metadata {
+  margin-block-start: 16px;
+}
+
+.payment-detail__overview-sections {
+  display: block;
+}
+
+/* Same treatment the invoice detail's accordion headers already use. */
+.payment-detail__section-count {
+  margin-inline-start: 6px;
+  color: var(--paragraphColor);
+  font-weight: 400;
+  font-variant-numeric: tabular-nums;
+}
+
+.payment-detail__hint,
+.payment-detail__empty {
+  margin-bottom: 0;
+  color: var(--paragraphColor);
+  font-size: 13px;
+}
+
+.payment-detail__hint {
+  margin-block-end: 10px;
 }
 
 .payment-detail__facts {

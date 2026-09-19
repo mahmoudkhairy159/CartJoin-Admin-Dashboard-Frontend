@@ -39,10 +39,203 @@
   }
 
   @if (record(); as current) {
-    <app-detail-tabs [tabs]="tabs()" testId="shipment-detail-tabs">
+    <!--
+      Each section body is declared ONCE here and re-projected into both the
+      overview accordion and its own tab via `ngTemplateOutlet`, the pattern
+      the invoice detail established — one source of truth per section.
+    -->
+    <ng-template #timelineContent>
+      @if (hasEvents()) {
+        <ol class="shipment-detail__timeline">
+          @for (event of events(); track event.id) {
+            <li class="shipment-detail__timeline-entry">
+              <div class="shipment-detail__timeline-head">
+                <app-status-chip
+                  [value]="event.status"
+                  [labelMap]="statusLabels()"
+                  [variant]="statusVariant(event.status)"
+                />
+                <bdi class="shipment-detail__timeline-time" dir="ltr">
+                  {{ event.occurred_at ? (event.occurred_at | localDateTime) : emptyValue() }}
+                </bdi>
+              </div>
+              @if (event.location) {
+                <p class="shipment-detail__timeline-location" dir="auto">
+                  <i class="ri-map-pin-line" aria-hidden="true"></i>
+                  {{ event.location }}
+                </p>
+              }
+              @if (event.description) {
+                <p class="shipment-detail__timeline-comment" dir="auto">{{ event.description }}</p>
+              }
+            </li>
+          }
+        </ol>
+      } @else {
+        <p class="shipment-detail__empty">{{ 'shipments.detail.timeline.empty' | translate }}</p>
+      }
+    </ng-template>
+
+    <!--
+      The platform records a shipment against the WHOLE order — there is no
+      per-shipment line split table anywhere in the schema — so these are the
+      order's lines, shown as context with an explicit hint saying so.
+    -->
+    <ng-template #itemsContent>
+      <p class="shipment-detail__hint">{{ 'shipments.detail.items.hint' | translate }}</p>
+      @if (orderItems().length > 0) {
+        <app-data-table
+          [rows]="orderItems()"
+          [rowLink]="itemRowLink"
+          [columns]="itemColumns()"
+          [compact]="true"
+          [tableLabel]="'shipments.detail.tabs.items' | translate"
+        >
+          <ng-template appDataTableCell="sku" let-row>
+            <bdi dir="ltr">{{ row.sku ?? emptyValue() }}</bdi>
+          </ng-template>
+          <ng-template appDataTableCell="product_name" let-row>
+            <bdi dir="auto">{{ row.product_name ?? emptyValue() }}</bdi>
+          </ng-template>
+          <!-- DECIMAL strings + the order's ISO code, concatenated verbatim. -->
+          <ng-template appDataTableCell="unit_price" let-row>
+            <bdi dir="ltr" class="shipment-detail__amount">{{ orderMoney(row.unit_price) }}</bdi>
+          </ng-template>
+          <ng-template appDataTableCell="line_total" let-row>
+            <bdi dir="ltr" class="shipment-detail__amount">{{ orderMoney(row.line_total) }}</bdi>
+          </ng-template>
+        </app-data-table>
+      } @else {
+        <p class="shipment-detail__empty">{{ 'shipments.detail.items.empty' | translate }}</p>
+      }
+    </ng-template>
+
+    <ng-template #labelsContent>
+      @if (labels().length > 0) {
+        <app-data-table
+          [rows]="labels()"
+          [columns]="labelColumns()"
+          [compact]="true"
+          [tableLabel]="'shipments.detail.tabs.labels' | translate"
+        >
+          <ng-template appDataTableCell="provider" let-row>
+            @if (row.provider?.id) {
+              <app-entity-link type="shipping-provider" [id]="row.provider.id">
+                <bdi dir="auto">{{ row.provider.name ?? row.provider.code ?? '#' + row.provider.id }}</bdi>
+              </app-entity-link>
+            } @else {
+              <bdi dir="ltr">{{ emptyValue() }}</bdi>
+            }
+          </ng-template>
+          <ng-template appDataTableCell="tracking_number" let-row>
+            <bdi dir="ltr">{{ row.tracking_number ?? emptyValue() }}</bdi>
+          </ng-template>
+          <ng-template appDataTableCell="created_at" let-row>
+            <bdi dir="ltr">{{ row.created_at ? (row.created_at | localDateTime) : emptyValue() }}</bdi>
+          </ng-template>
+          <ng-template appDataTableCell="label_url" let-row>
+            @if (row.label_url) {
+              <a
+                [href]="row.label_url"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="main-color"
+              >
+                <i class="ri-external-link-line" aria-hidden="true"></i>
+                {{ 'shipments.detail.labels.open' | translate }}
+              </a>
+            } @else {
+              <bdi dir="ltr">{{ emptyValue() }}</bdi>
+            }
+          </ng-template>
+        </app-data-table>
+      } @else {
+        <p class="shipment-detail__empty">{{ 'shipments.detail.labels.empty' | translate }}</p>
+      }
+    </ng-template>
+
+    <!--
+      A rate quote is an INDICATIVE carrier price captured at quote time. The
+      platform never charges it and the shipments table has no cost column, so
+      it is never presented as "shipment cost".
+    -->
+    <ng-template #quotesContent>
+      <p class="shipment-detail__hint">{{ 'shipments.detail.quotes.hint' | translate }}</p>
+      @if (rateQuotes().length > 0) {
+        <app-data-table
+          [rows]="rateQuotes()"
+          [columns]="quoteColumns()"
+          [compact]="true"
+          [tableLabel]="'shipments.detail.tabs.quotes' | translate"
+        >
+          <ng-template appDataTableCell="provider" let-row>
+            @if (row.provider?.id) {
+              <app-entity-link type="shipping-provider" [id]="row.provider.id">
+                <bdi dir="auto">{{ row.provider.name ?? row.provider.code ?? '#' + row.provider.id }}</bdi>
+              </app-entity-link>
+            } @else {
+              <bdi dir="ltr">{{ emptyValue() }}</bdi>
+            }
+          </ng-template>
+          <ng-template appDataTableCell="amount" let-row>
+            <bdi dir="ltr" class="shipment-detail__amount">{{ quoteAmount(row) }}</bdi>
+          </ng-template>
+          <ng-template appDataTableCell="expires_at" let-row>
+            <bdi dir="ltr">{{ row.expires_at ? (row.expires_at | localDateTime) : emptyValue() }}</bdi>
+            @if (row.is_expired) {
+              <span class="badge text-bg-light shipment-detail__expired">
+                {{ 'shipments.detail.quotes.expired' | translate }}
+              </span>
+            }
+          </ng-template>
+        </app-data-table>
+      } @else {
+        <p class="shipment-detail__empty">{{ 'shipments.detail.quotes.empty' | translate }}</p>
+      }
+    </ng-template>
+
+    <app-detail-tabs
+      [tabs]="tabs()"
+      [relatedTabs]="relatedTabs()"
+      testId="shipment-detail-tabs"
+    >
       <ng-template appDetailTabContent="overview">
         <div class="app-detail-tabs__panel">
           <div class="shipment-detail__content">
+            <!-- A. KPI row — counts stringified, money concatenated. -->
+            <div class="shipment-detail__tiles" data-testid="shipment-detail-kpis">
+              <app-stat-card
+                icon="ri-truck-line"
+                [label]="'shipments.detail.kpis.stage' | translate"
+                [value]="statusLabels()[current.status] ?? emptyValue()"
+                [hint]="'shipments.detail.kpis.stageHint' | translate"
+                valueDir="auto"
+              />
+              <app-stat-card
+                icon="ri-time-line"
+                [label]="'shipments.detail.kpis.events' | translate"
+                [value]="'' + eventsCount()"
+                [hint]="'shipments.detail.kpis.eventsHint' | translate"
+              />
+              @if (current.order?.grand_total; as grandTotal) {
+                <app-stat-card
+                  icon="ri-shopping-bag-line"
+                  [label]="'shipments.detail.kpis.orderTotal' | translate"
+                  [value]="orderMoney(grandTotal)"
+                  [hint]="'shipments.detail.kpis.orderTotalHint' | translate"
+                />
+              }
+              @if (labels().length > 0) {
+                <app-stat-card
+                  icon="ri-price-tag-3-line"
+                  [label]="'shipments.detail.kpis.labels' | translate"
+                  [value]="'' + labels().length"
+                  [hint]="'shipments.detail.kpis.labelsHint' | translate"
+                />
+              }
+            </div>
+
+            <!-- B. Summary card. -->
             <app-entity-card [title]="'shipments.detail.summary' | translate">
               <dl class="entity-detail__facts shipment-detail__facts">
                 <div class="entity-detail__fact">
@@ -72,10 +265,44 @@
                   </dt>
                   <dd>
                     <app-entity-link type="order" [id]="current.order_id">
-                      <bdi dir="ltr">#{{ current.order_id }}</bdi>
+                      <bdi dir="ltr">{{ orderLabel(current) }}</bdi>
                     </app-entity-link>
+                    @if (current.order?.shipping_status !== null && current.order?.shipping_status !== undefined) {
+                      <app-status-chip
+                        class="shipment-detail__inline-chip"
+                        [value]="current.order!.shipping_status!"
+                        [labelMap]="orderShippingStatusLabels()"
+                        [variant]="orderShippingStatusVariant(current.order!.shipping_status!)"
+                      />
+                    }
                   </dd>
                 </div>
+                @if (current.order?.invoice; as invoice) {
+                  <div class="entity-detail__fact">
+                    <dt>
+                      <i class="ri-bill-line" aria-hidden="true"></i>
+                      {{ 'shipments.detail.invoice' | translate }}
+                    </dt>
+                    <dd>
+                      <app-entity-link type="invoice" [id]="invoice.id">
+                        <bdi dir="ltr">{{ invoice.invoice_number ?? '#' + invoice.id }}</bdi>
+                      </app-entity-link>
+                    </dd>
+                  </div>
+                }
+                @if (current.order?.customer; as customer) {
+                  <div class="entity-detail__fact">
+                    <dt>
+                      <i class="ri-user-line" aria-hidden="true"></i>
+                      {{ 'shipments.detail.customer' | translate }}
+                    </dt>
+                    <dd>
+                      <app-entity-link type="user" [id]="customer.id">
+                        <bdi dir="auto">{{ customer.name ?? '#' + customer.id }}</bdi>
+                      </app-entity-link>
+                    </dd>
+                  </div>
+                }
                 @if (current.vendor_id) {
                   <div class="entity-detail__fact">
                     <dt>
@@ -133,6 +360,46 @@
                       }
                     </dd>
                   </div>
+                  @if (method.zone; as zone) {
+                    <div class="entity-detail__fact">
+                      <dt>
+                        <i class="ri-map-2-line" aria-hidden="true"></i>
+                        {{ 'shipments.detail.shippingZone' | translate }}
+                      </dt>
+                      <dd>
+                        <bdi dir="auto">{{ zone.name }}</bdi>
+                      </dd>
+                    </div>
+                  }
+                  @if (method.carrier) {
+                    <div class="entity-detail__fact">
+                      <dt>
+                        <i class="ri-roadster-line" aria-hidden="true"></i>
+                        {{ 'shipments.detail.methodCarrier' | translate }}
+                      </dt>
+                      <dd>
+                        <bdi dir="auto">{{ method.carrier }}</bdi>
+                      </dd>
+                    </div>
+                  }
+                  <!--
+                    NOT an ETA. The schema has no estimated-delivery column and
+                    nothing is computed client-side — this is the shipping
+                    method's declared transit window, verbatim.
+                  -->
+                  @if (estimatedTransitDays(current); as days) {
+                    <div class="entity-detail__fact">
+                      <dt>
+                        <i class="ri-timer-line" aria-hidden="true"></i>
+                        {{ 'shipments.detail.estimatedTransit' | translate }}
+                      </dt>
+                      <dd>
+                        <bdi dir="auto">{{
+                          'shipments.detail.estimatedTransitValue' | translate: { days: days }
+                        }}</bdi>
+                      </dd>
+                    </div>
+                  }
                 } @else {
                   <div class="entity-detail__fact">
                     <dt>
@@ -168,6 +435,23 @@
                     </bdi>
                   </dd>
                 </div>
+                @if (current.created_by; as actor) {
+                  <div class="entity-detail__fact">
+                    <dt>
+                      <i class="ri-user-settings-line" aria-hidden="true"></i>
+                      {{ 'shipments.detail.createdBy' | translate }}
+                    </dt>
+                    <dd>
+                      @if (actorType(actor.type); as resolved) {
+                        <app-entity-link [type]="resolved" [id]="actor.id">
+                          <bdi dir="auto">{{ actorLabel(actor.type, actor.id) }}</bdi>
+                        </app-entity-link>
+                      } @else {
+                        <bdi dir="auto">{{ actorLabel(actor.type, actor.id) }}</bdi>
+                      }
+                    </dd>
+                  </div>
+                }
                 <div class="entity-detail__fact">
                   <dt>
                     <i class="ri-calendar-line" aria-hidden="true"></i>
@@ -188,40 +472,139 @@
                 </div>
               </dl>
             </app-entity-card>
+
+            <!--
+              C. Ship to / Bill to — the order's addresses, laid out like the
+              invoice detail's two-party block. There is no origin address
+              anywhere in the schema, so only the destination side exists.
+            -->
+            <section class="shipment-parties" data-testid="shipment-parties">
+              @if (destinationAddress() || billingAddress()) {
+                @if (destinationAddress(); as shipTo) {
+                  <div class="shipment-parties__card" data-testid="shipment-parties-to">
+                    <h6 class="shipment-parties__role">
+                      <i class="ri-user-location-line" aria-hidden="true"></i>
+                      {{ 'shipments.detail.parties.shipTo' | translate }}
+                    </h6>
+                    @if (addressName(shipTo); as name) {
+                      <p class="shipment-parties__name" dir="auto">{{ name }}</p>
+                    }
+                    @for (line of addressLines(shipTo); track $index) {
+                      <p class="shipment-parties__line" dir="auto">{{ line }}</p>
+                    }
+                    @if (shipTo.phone) {
+                      <p class="shipment-parties__line"><bdi dir="ltr">{{ shipTo.phone }}</bdi></p>
+                    }
+                  </div>
+                }
+                @if (billingAddress(); as billTo) {
+                  <div class="shipment-parties__card" data-testid="shipment-parties-billing">
+                    <h6 class="shipment-parties__role">
+                      <i class="ri-bill-line" aria-hidden="true"></i>
+                      {{ 'shipments.detail.parties.billTo' | translate }}
+                    </h6>
+                    @if (addressName(billTo); as name) {
+                      <p class="shipment-parties__name" dir="auto">{{ name }}</p>
+                    }
+                    @for (line of addressLines(billTo); track $index) {
+                      <p class="shipment-parties__line" dir="auto">{{ line }}</p>
+                    }
+                    @if (billTo.phone) {
+                      <p class="shipment-parties__line"><bdi dir="ltr">{{ billTo.phone }}</bdi></p>
+                    }
+                  </div>
+                }
+              } @else {
+                <app-empty-state
+                  icon="ri-map-pin-line"
+                  [title]="'shipments.detail.parties.empty.title' | translate"
+                  [description]="'shipments.detail.parties.empty.description' | translate"
+                />
+              }
+            </section>
+
+            <!-- D. Overview sections — each body re-projected from above. -->
+            <mat-accordion class="shipment-detail__overview-sections" multi>
+              <mat-expansion-panel expanded data-testid="shipment-overview-timeline">
+                <mat-expansion-panel-header>
+                  <mat-panel-title>
+                    <i class="ri-time-line" aria-hidden="true"></i>
+                    {{ 'shipments.detail.tabs.events' | translate }}
+                    <span class="shipment-detail__section-count">{{ eventsCount() }}</span>
+                  </mat-panel-title>
+                </mat-expansion-panel-header>
+                <ng-container [ngTemplateOutlet]="timelineContent" />
+              </mat-expansion-panel>
+
+              <mat-expansion-panel expanded data-testid="shipment-overview-items">
+                <mat-expansion-panel-header>
+                  <mat-panel-title>
+                    <i class="ri-list-check-2" aria-hidden="true"></i>
+                    {{ 'shipments.detail.tabs.items' | translate }}
+                    <span class="shipment-detail__section-count">{{ orderItems().length }}</span>
+                  </mat-panel-title>
+                </mat-expansion-panel-header>
+                <ng-container [ngTemplateOutlet]="itemsContent" />
+              </mat-expansion-panel>
+
+              @if (labels().length > 0) {
+                <mat-expansion-panel expanded data-testid="shipment-overview-labels">
+                  <mat-expansion-panel-header>
+                    <mat-panel-title>
+                      <i class="ri-price-tag-3-line" aria-hidden="true"></i>
+                      {{ 'shipments.detail.tabs.labels' | translate }}
+                      <span class="shipment-detail__section-count">{{ labels().length }}</span>
+                    </mat-panel-title>
+                  </mat-expansion-panel-header>
+                  <ng-container [ngTemplateOutlet]="labelsContent" />
+                </mat-expansion-panel>
+              }
+
+              @if (rateQuotes().length > 0) {
+                <mat-expansion-panel expanded data-testid="shipment-overview-quotes">
+                  <mat-expansion-panel-header>
+                    <mat-panel-title>
+                      <i class="ri-price-tag-line" aria-hidden="true"></i>
+                      {{ 'shipments.detail.tabs.quotes' | translate }}
+                      <span class="shipment-detail__section-count">{{ rateQuotes().length }}</span>
+                    </mat-panel-title>
+                  </mat-expansion-panel-header>
+                  <ng-container [ngTemplateOutlet]="quotesContent" />
+                </mat-expansion-panel>
+              }
+            </mat-accordion>
           </div>
         </div>
       </ng-template>
 
       @if (hasEvents()) {
-        <ng-template appDetailTabContent="events">
+        <ng-template appDetailTabContent="timeline">
           <div class="app-detail-tabs__panel">
-            <div class="shipment-detail__events">
-              @for (event of events(); track event.id) {
-                <article class="shipment-detail__event-entry">
-                  <header class="shipment-detail__event-head">
-                    <app-status-chip
-                      [value]="event.status"
-                      [labelMap]="statusLabels()"
-                      [variant]="statusVariant(event.status)"
-                    />
-                    <bdi class="shipment-detail__event-time" dir="ltr">
-                      {{ event.occurred_at ? (event.occurred_at | localDateTime) : emptyValue() }}
-                    </bdi>
-                  </header>
-                  @if (event.location) {
-                    <p class="shipment-detail__event-location" dir="auto">
-                      <i class="ri-map-pin-line" aria-hidden="true"></i>
-                      {{ event.location }}
-                    </p>
-                  }
-                  @if (event.description) {
-                    <p class="shipment-detail__event-description" dir="auto">
-                      {{ event.description }}
-                    </p>
-                  }
-                </article>
-              }
-            </div>
+            <ng-container [ngTemplateOutlet]="timelineContent" />
+          </div>
+        </ng-template>
+      }
+
+      @if (orderItems().length > 0) {
+        <ng-template appDetailTabContent="items">
+          <div class="app-detail-tabs__panel">
+            <ng-container [ngTemplateOutlet]="itemsContent" />
+          </div>
+        </ng-template>
+      }
+
+      @if (labels().length > 0) {
+        <ng-template appDetailTabContent="labels">
+          <div class="app-detail-tabs__panel">
+            <ng-container [ngTemplateOutlet]="labelsContent" />
+          </div>
+        </ng-template>
+      }
+
+      @if (rateQuotes().length > 0) {
+        <ng-template appDetailTabContent="quotes">
+          <div class="app-detail-tabs__panel">
+            <ng-container [ngTemplateOutlet]="quotesContent" />
           </div>
         </ng-template>
       }

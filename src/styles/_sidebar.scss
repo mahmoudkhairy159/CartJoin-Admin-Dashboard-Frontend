@@ -321,12 +321,67 @@
                         }
                     }
                 }
+                // Nested group header, toned down. Tagus paints a nested header
+                // solid heraBlue on hover (the `!important` rule just above),
+                // which is the *same* fill it gives an active destination link.
+                // At one nested level that reads as emphasis; with a real
+                // three-level tree it means a container two clicks from the
+                // page shouts louder than the page itself. Chosen treatment:
+                // containers get a tint of the brand hue, destinations keep the
+                // solid fill. The `!important` is inherited from the rule it
+                // overrides, not new.
+                .mat-expansion-panel-header {
+                    &:hover {
+                        background-color: rgba(52, 84, 209, 0.08) !important;
+                        color: var(--heraBlueColor);
+
+                        .mat-content {
+                            .mat-expansion-panel-header-title, .mat-expansion-panel-header-description {
+                                color: var(--heraBlueColor);
+                            }
+                        }
+                        &::after {
+                            background-color: var(--heraBlueColor);
+                        }
+                        .mat-expansion-indicator {
+                            svg {
+                                fill: var(--heraBlueColor);
+                            }
+                        }
+                    }
+                }
+                // Tagus indents each nested level by 20px (template line 324).
+                // The selector is a descendant pair, so it already reaches the
+                // third level too, and because the boxes nest the indents add
+                // up — L2 sits 20px in, L3 40px. Spelled out here so a later
+                // change to a child combinator cannot silently flatten L3.
                 .mat-expansion-panel-body {
                     padding-left: 20px;
+
+                    .mat-expansion-panel-body {
+                        padding-left: 20px;
+                    }
+                    // At the third level the chevron is a hint about what is
+                    // below, not a target to aim for: smaller than L1/L2.
+                    .mat-expansion-panel-header {
+                        .mat-expansion-indicator {
+                            svg {
+                                width: 18px;
+                                height: 18px;
+                            }
+                        }
+                    }
                 }
             }
-            &:has(> .mat-expansion-panel-content-wrapper > .mat-expansion-panel-content > .mat-expansion-panel-body > .sidebar-sub-menu > .sidemenu-item > .sidemenu-link.active) {
-                .mat-expansion-panel-header {
+            // Active trail. Tagus's original is a strict direct-child chain, so
+            // it tints a parent only when a *direct* child link is active and
+            // leaves a grandparent untouched. Descendant `:has()` restores the
+            // trail at any depth; `> .mat-expansion-panel-header` keeps each
+            // panel tinting its own header instead of every header beneath it.
+            // (Nested panels match this same `.mat-accordion .mat-expansion-panel`
+            // selector, so every level of the trail is covered by this one rule.)
+            &:has(.sidemenu-link.active) {
+                > .mat-expansion-panel-header {
                     background-color: #f5f5f9;
                 }
             }
@@ -772,9 +827,46 @@
                             }
                         }
                     }
-                }
-                &:has(> .mat-expansion-panel-content-wrapper > .mat-expansion-panel-content > .mat-expansion-panel-body > .sidebar-sub-menu > .sidemenu-item > .sidemenu-link.active) {
+                    // Dark copy of the nested-header tone-down (light mode, the
+                    // block above `.mat-expansion-panel-body`): a white wash
+                    // instead of solid heraBlue, so a container never outshouts
+                    // the active destination nested inside it.
                     .mat-expansion-panel-header {
+                        &:hover {
+                            background-color: rgba(255, 255, 255, 0.07) !important;
+                            color: var(--whiteColor);
+
+                            .mat-content {
+                                .mat-expansion-panel-header-title, .mat-expansion-panel-header-description {
+                                    color: var(--whiteColor);
+                                }
+                            }
+                            &::after {
+                                background-color: var(--whiteColor);
+                            }
+                            .mat-expansion-indicator {
+                                svg {
+                                    fill: var(--whiteColor);
+                                }
+                            }
+                        }
+                    }
+                    .mat-expansion-panel-body {
+                        .mat-expansion-panel-header {
+                            .mat-expansion-indicator {
+                                svg {
+                                    width: 18px;
+                                    height: 18px;
+                                }
+                            }
+                        }
+                    }
+                }
+                // Active trail at any depth — see the light-mode note. Descendant
+                // `:has()` reaches a grandparent; the child combinator keeps each
+                // panel tinting only its own header.
+                &:has(.sidemenu-link.active) {
+                    > .mat-expansion-panel-header {
                         background-color: #1e2227;
                     }
                 }
@@ -901,9 +993,46 @@
                             }
                         }
                     }
-                }
-                &:has(> .mat-expansion-panel-content-wrapper > .mat-expansion-panel-content > .mat-expansion-panel-body > .sidebar-sub-menu > .sidemenu-item > .sidemenu-link.active) {
+                    // Dark copy of the nested-header tone-down (light mode, the
+                    // block above `.mat-expansion-panel-body`): a white wash
+                    // instead of solid heraBlue, so a container never outshouts
+                    // the active destination nested inside it.
                     .mat-expansion-panel-header {
+                        &:hover {
+                            background-color: rgba(255, 255, 255, 0.07) !important;
+                            color: var(--whiteColor);
+
+                            .mat-content {
+                                .mat-expansion-panel-header-title, .mat-expansion-panel-header-description {
+                                    color: var(--whiteColor);
+                                }
+                            }
+                            &::after {
+                                background-color: var(--whiteColor);
+                            }
+                            .mat-expansion-indicator {
+                                svg {
+                                    fill: var(--whiteColor);
+                                }
+                            }
+                        }
+                    }
+                    .mat-expansion-panel-body {
+                        .mat-expansion-panel-header {
+                            .mat-expansion-indicator {
+                                svg {
+                                    width: 18px;
+                                    height: 18px;
+                                }
+                            }
+                        }
+                    }
+                }
+                // Active trail at any depth — see the light-mode note. Descendant
+                // `:has()` reaches a grandparent; the child combinator keeps each
+                // panel tinting only its own header.
+                &:has(.sidemenu-link.active) {
+                    > .mat-expansion-panel-header {
                         background-color: #1e2227;
                     }
                 }
@@ -1036,11 +1165,22 @@
                             right: 20px;
                         }
                     }
+                    // Every indent in this file is physical, so each nesting
+                    // level needs its mirror here. L2 flips to padding-right;
+                    // the L3 copy below keeps the third level stepping inward
+                    // in Arabic exactly as it does in English.
                     .mat-expansion-panel-body {
                         padding: {
                             left: 0;
                             right: 20px;
                         };
+
+                        .mat-expansion-panel-body {
+                            padding: {
+                                left: 0;
+                                right: 20px;
+                            };
+                        }
                     }
                 }
             }

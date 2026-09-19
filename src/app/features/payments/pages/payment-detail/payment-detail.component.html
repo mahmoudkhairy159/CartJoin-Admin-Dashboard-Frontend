@@ -41,10 +41,136 @@
   }
 
   @if (record(); as current) {
-    <app-detail-tabs [tabs]="overviewTabs" [relatedTabs]="relatedTabs()" testId="payment-detail-tabs">
+    <!--
+      Declared once, projected twice: the Overview accordion and the
+      "Orders settled" tab render the same body (invoice-detail house pattern).
+    -->
+    <ng-template #settledOrdersContent>
+      <p class="payment-detail__hint">
+        {{ 'payments.detail.settledOrders.hint' | translate }}
+      </p>
+      @if (affectedOrders().length > 0) {
+        <app-data-table
+          [rows]="affectedOrders()"
+          [rowLink]="settledOrderRowLink"
+          [columns]="settledOrderColumns()"
+          [compact]="true"
+          [tableLabel]="'payments.detail.settledOrders.title' | translate"
+        >
+          <ng-template appDataTableCell="order_number" let-row>
+            <bdi dir="ltr">{{ row.order_number ?? '#' + row.id }}</bdi>
+          </ng-template>
+          <ng-template appDataTableCell="status" let-row>
+            @if (row.status) {
+              <app-status-chip
+                [value]="row.status"
+                [labelMap]="orderStatusLabels()"
+                [variant]="orderStatusVariant(row.status)"
+              />
+            } @else {
+              <bdi dir="ltr">{{ emptyValue() }}</bdi>
+            }
+          </ng-template>
+          <ng-template appDataTableCell="payment_status" let-row>
+            @if (row.payment_status) {
+              <app-status-chip
+                [value]="row.payment_status"
+                [labelMap]="orderPaymentStatusLabels()"
+                [variant]="orderPaymentStatusVariant(row.payment_status)"
+              />
+            } @else {
+              <bdi dir="ltr">{{ emptyValue() }}</bdi>
+            }
+          </ng-template>
+          <!-- null vendor_id means a platform-owned order, not missing data. -->
+          <ng-template appDataTableCell="vendor_id" let-row>
+            <bdi dir="ltr">{{
+              row.vendor_id ? '#' + row.vendor_id : ('payments.detail.settledOrders.platformOwned' | translate)
+            }}</bdi>
+          </ng-template>
+          <!-- DECIMAL strings, rendered verbatim — never parsed. -->
+          <ng-template appDataTableCell="grand_total" let-row>
+            <bdi dir="ltr" class="payment-detail__amount">{{ row.grand_total }}</bdi>
+          </ng-template>
+        </app-data-table>
+      } @else {
+        <p class="payment-detail__empty">
+          {{ 'payments.detail.settledOrders.empty' | translate }}
+        </p>
+      }
+    </ng-template>
+
+    <ng-template #refundsContent>
+      @if (refunds().length > 0) {
+        <app-data-table
+          [rows]="refunds()"
+          [rowLink]="refundRowLink"
+          [columns]="refundColumns()"
+          [compact]="true"
+          [tableLabel]="'payments.detail.refunds.title' | translate"
+        >
+          <ng-template appDataTableCell="id" let-row>
+            <bdi dir="ltr">#{{ row.id }}</bdi>
+          </ng-template>
+          <ng-template appDataTableCell="status" let-row>
+            @if (row.status !== null && row.status !== undefined) {
+              <app-status-chip
+                [value]="row.status"
+                [labelMap]="refundStatusLabels()"
+                [variant]="refundStatusVariant(row.status)"
+              />
+            } @else {
+              <bdi dir="ltr">{{ emptyValue() }}</bdi>
+            }
+          </ng-template>
+          <ng-template appDataTableCell="amount" let-row>
+            <bdi dir="ltr" class="payment-detail__amount">{{ row.amount }}</bdi>
+          </ng-template>
+          <ng-template appDataTableCell="created_at" let-row>
+            <bdi dir="ltr">{{
+              row.created_at ? (row.created_at | localDateTime) : emptyValue()
+            }}</bdi>
+          </ng-template>
+        </app-data-table>
+      } @else {
+        <p class="payment-detail__empty">{{ 'payments.detail.refunds.empty' | translate }}</p>
+      }
+    </ng-template>
+
+    <app-detail-tabs [tabs]="tabs()" [relatedTabs]="relatedTabs()" testId="payment-detail-tabs">
       <ng-template appDetailTabContent="overview">
         <div class="app-detail-tabs__panel">
           <div class="payment-detail__content">
+            <!-- A. KPI row — money is string-concatenated, counts stringified. -->
+            <div class="payment-detail__tiles" data-testid="payment-detail-kpis">
+              <app-stat-card
+                icon="ri-money-dollar-circle-line"
+                [label]="'payments.detail.kpis.charged' | translate"
+                [value]="money(current, current.amount)"
+                [hint]="'payments.detail.kpis.chargedHint' | translate"
+              />
+              <app-stat-card
+                icon="ri-arrow-go-back-line"
+                tone="warning"
+                [label]="'payments.detail.kpis.refunded' | translate"
+                [value]="refundedTotal(current)"
+                [hint]="'payments.detail.kpis.refundedHint' | translate"
+              />
+              <app-stat-card
+                icon="ri-safe-2-line"
+                tone="success"
+                [label]="'payments.detail.kpis.netRetained' | translate"
+                [value]="netAmount(current)"
+                [hint]="'payments.detail.kpis.netRetainedHint' | translate"
+              />
+              <app-stat-card
+                icon="ri-refund-2-line"
+                [label]="'payments.detail.kpis.refundCount' | translate"
+                [value]="refundCount(current)"
+                [hint]="'payments.detail.kpis.refundCountHint' | translate"
+              />
+            </div>
+
             <app-entity-card [title]="'payments.detail.summary' | translate">
               <dl class="entity-detail__facts payment-detail__facts">
                 <div class="entity-detail__fact">
@@ -63,10 +189,8 @@
                   </dt>
                   <!--
                     079-multi-vendor-checkout: `order_id` is null for a
-                    checkout payment (it charges the umbrella invoice), and
-                    PAY-OPEN-1 means `PaymentResource` never exposes
-                    `invoice_id` — so that branch is a labelled fact, not a
-                    link and not a dash.
+                    checkout payment, which charges the umbrella invoice
+                    instead — see the Invoice fact below for the real link.
                   -->
                   <dd>
                     @if (isInvoiceLevel(current)) {
@@ -80,6 +204,31 @@
                       <app-entity-link type="order" [id]="current.order_id">
                         <bdi dir="ltr">{{ orderNumber(current) }}</bdi>
                       </app-entity-link>
+                    }
+                  </dd>
+                </div>
+                <div class="entity-detail__fact">
+                  <dt>
+                    <i class="ri-bill-line" aria-hidden="true"></i>
+                    {{ 'payments.columns.invoice' | translate }}
+                  </dt>
+                  <!--
+                    PAY-OPEN-1 is closed: `invoice_id` and
+                    `invoice {invoice_number}` ARE serialized, so the umbrella
+                    invoice is a real link. The italic fallback survives only
+                    for the genuinely orphan case — no order AND no invoice.
+                  -->
+                  <dd>
+                    @if (current.invoice_id) {
+                      <app-entity-link type="invoice" [id]="current.invoice_id">
+                        <bdi dir="ltr">{{
+                          current.invoice?.invoice_number ?? '#' + current.invoice_id
+                        }}</bdi>
+                      </app-entity-link>
+                    } @else {
+                      <bdi dir="auto" class="payment-detail__invoice-level">{{
+                        emptyValue()
+                      }}</bdi>
                     }
                   </dd>
                 </div>
@@ -163,6 +312,73 @@
                     </dd>
                   </div>
                 }
+                <!--
+                  Gateway intent. There is no `/payment-intents` admin route,
+                  so this is named and never linked.
+                -->
+                @if (current.payment_intent; as intent) {
+                  <div class="entity-detail__fact">
+                    <dt>
+                      <i class="ri-flashlight-line" aria-hidden="true"></i>
+                      {{ 'payments.detail.intent.reference' | translate }}
+                    </dt>
+                    <dd>
+                      <bdi dir="ltr">{{
+                        intent.provider_intent_id ?? '#' + intent.id
+                      }}</bdi>
+                    </dd>
+                  </div>
+                  <div class="entity-detail__fact">
+                    <dt>
+                      <i class="ri-pulse-line" aria-hidden="true"></i>
+                      {{ 'payments.detail.intent.status' | translate }}
+                    </dt>
+                    <dd>
+                      @if (intent.status) {
+                        <app-status-chip
+                          [value]="intent.status"
+                          [labelMap]="intentStatusLabels()"
+                          [variant]="intentStatusVariant(intent.status)"
+                        />
+                      } @else {
+                        <bdi dir="ltr">{{ emptyValue() }}</bdi>
+                      }
+                    </dd>
+                  </div>
+                  <div class="entity-detail__fact">
+                    <dt>
+                      <i class="ri-timer-line" aria-hidden="true"></i>
+                      {{ 'payments.detail.intent.expiresAt' | translate }}
+                    </dt>
+                    <dd>
+                      <bdi dir="ltr">{{
+                        intent.expires_at ? (intent.expires_at | localDateTime) : emptyValue()
+                      }}</bdi>
+                    </dd>
+                  </div>
+                }
+                <!--
+                  Manual/offline capture confirmer. `type` is a raw PHP class
+                  name (no morph map), so it is reduced to a known kind before
+                  display and only linked when that kind has a detail route.
+                -->
+                @if (current.confirmed_by; as confirmedBy) {
+                  <div class="entity-detail__fact">
+                    <dt>
+                      <i class="ri-user-follow-line" aria-hidden="true"></i>
+                      {{ 'payments.detail.confirmedBy' | translate }}
+                    </dt>
+                    <dd>
+                      @if (actorType(confirmedBy); as confirmedByType) {
+                        <app-entity-link [type]="confirmedByType" [id]="confirmedBy.id">
+                          <bdi dir="auto">{{ actorLabel(confirmedBy) }}</bdi>
+                        </app-entity-link>
+                      } @else {
+                        <bdi dir="auto">{{ actorLabel(confirmedBy) }}</bdi>
+                      }
+                    </dd>
+                  </div>
+                }
                 @if (current.has_proof) {
                   <div class="entity-detail__fact">
                     <dt>
@@ -191,8 +407,51 @@
                   </dd>
                 </div>
               </dl>
+
+              <!-- C. Gateway payload — fetched all along, never rendered. -->
+              @if (hasMetadata(current)) {
+                <div class="payment-detail__metadata" data-testid="payment-detail-metadata">
+                  <app-json-viewer
+                    [title]="'payments.detail.metadata.title' | translate"
+                    [data]="current.metadata"
+                  />
+                  <p class="payment-detail__hint">
+                    {{ 'payments.detail.metadata.hint' | translate }}
+                  </p>
+                </div>
+              }
             </app-entity-card>
+
+            <mat-accordion class="payment-detail__overview-sections" multi>
+              <mat-expansion-panel expanded data-testid="payment-overview-settled-orders">
+                <mat-expansion-panel-header>
+                  <mat-panel-title>
+                    <i class="ri-shopping-bag-line" aria-hidden="true"></i>
+                    {{ 'payments.detail.settledOrders.title' | translate }}
+                    <span class="payment-detail__section-count">{{ affectedOrders().length }}</span>
+                  </mat-panel-title>
+                </mat-expansion-panel-header>
+                <ng-container [ngTemplateOutlet]="settledOrdersContent" />
+              </mat-expansion-panel>
+
+              <mat-expansion-panel expanded data-testid="payment-overview-refunds">
+                <mat-expansion-panel-header>
+                  <mat-panel-title>
+                    <i class="ri-refund-2-line" aria-hidden="true"></i>
+                    {{ 'payments.detail.refunds.title' | translate }}
+                    <span class="payment-detail__section-count">{{ refunds().length }}</span>
+                  </mat-panel-title>
+                </mat-expansion-panel-header>
+                <ng-container [ngTemplateOutlet]="refundsContent" />
+              </mat-expansion-panel>
+            </mat-accordion>
           </div>
+        </div>
+      </ng-template>
+
+      <ng-template appDetailTabContent="settled-orders">
+        <div class="app-detail-tabs__panel">
+          <ng-container [ngTemplateOutlet]="settledOrdersContent" />
         </div>
       </ng-template>
     </app-detail-tabs>

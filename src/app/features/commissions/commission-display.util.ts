@@ -84,6 +84,41 @@ export function commissionAdjustmentTypeLabels(
 }
 
 /**
+ * Adjustment types are not interchangeable labels; they say *why* money moved,
+ * so the Type column carries its own hue per case instead of one flat cobalt:
+ *
+ * - `REFUND`     -> `caution`  — money in motion back to the customer, the
+ *                               house tone for a reversal.
+ * - `RETURN`     -> `info`     — goods came back; informational, not a risk.
+ * - `CORRECTION` -> `progress` — the books are actively being put right.
+ * - `GOODWILL`   -> `success`  — a deliberate credit to the vendor.
+ * - `MANUAL`     -> `neutral`  — plain informational, no built-in meaning.
+ *
+ * `warning` and `danger` are deliberately absent: no adjustment type is an
+ * error state, and `warning` would sit next to `caution` on adjacent rows.
+ * The credit/debit polarity lives on the Amount cell via
+ * `adjustmentAmountVariant`, so the two columns say different things.
+ */
+export function commissionAdjustmentTypeVariant(
+  type: CommissionAdjustmentType | null,
+): StatusChipVariant {
+  switch (type) {
+    case CommissionAdjustmentType.REFUND:
+      return 'caution';
+    case CommissionAdjustmentType.RETURN:
+      return 'info';
+    case CommissionAdjustmentType.CORRECTION:
+      return 'progress';
+    case CommissionAdjustmentType.GOODWILL:
+      return 'success';
+    case CommissionAdjustmentType.MANUAL:
+      return 'neutral';
+    default:
+      return 'neutral';
+  }
+}
+
+/**
  * `CommissionAdjustmentType::systemOnly()` returns `[1, 2]` — refund and return
  * are written only by the clawback pipeline and are rejected by
  * `StoreCommissionAdjustmentRequest` (`Rule::in(array_diff(getValues(),

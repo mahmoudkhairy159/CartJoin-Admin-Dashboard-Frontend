@@ -59,8 +59,13 @@ export function supportTicketStatusVariant(
 }
 
 /**
- * A four-step ramp: low gray, normal cobalt, high orange, urgent rose — so
+ * A four-step ramp: low gray, normal cobalt, high amber, urgent rose — so
  * the queue sorts visually by heat without every row being red.
+ *
+ * HIGH is `warning` (amber) rather than `caution` (orange): orange beside the
+ * rose of URGENT is close to indistinguishable on the dark palette, and the
+ * top two rungs of a severity ramp have to differ in hue, not only lightness.
+ * Nothing adjacent uses `warning`, so no two rungs collide.
  */
 export function supportTicketPriorityVariant(
   priority: SupportTicketPriority | null | undefined,
@@ -71,7 +76,7 @@ export function supportTicketPriorityVariant(
     case SupportTicketPriority.NORMAL:
       return 'neutral';
     case SupportTicketPriority.HIGH:
-      return 'caution';
+      return 'warning';
     case SupportTicketPriority.URGENT:
       return 'danger';
     default:

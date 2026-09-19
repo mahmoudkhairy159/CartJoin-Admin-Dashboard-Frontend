@@ -35,6 +35,7 @@ import { LoadingBlockComponent } from '@shared/components/loading-block/loading-
 import { StatusChipComponent } from '@shared/components/status-chip/status-chip.component';
 import { emptyPaginated } from '@shared/utils/list-query';
 import { ListPageController } from '@shared/utils/list-page';
+import { permissionTypeVariant } from '@shared/utils/permission-type-variant';
 import {
   VendorRoleFilters,
   VendorRoleListQuery,
@@ -148,6 +149,9 @@ export class VendorRoleListComponent implements OnInit {
     ],
   }));
   readonly columns = translatedComputed(() => vendorRoleColumns(this.i18n));
+  /** `ALL` must not inherit the chip's `1 = success` heuristic — see the helper. */
+  readonly permissionTypeVariant = permissionTypeVariant;
+
   readonly permissionTypeLabels = translatedComputed<Readonly<Record<number, string>>>(() => ({
     [VendorRolePermissionType.ALL]: this.i18n.instant('vendorRoles.form.permissionType.all'),
     [VendorRolePermissionType.CUSTOM]: this.i18n.instant('vendorRoles.form.permissionType.custom'),

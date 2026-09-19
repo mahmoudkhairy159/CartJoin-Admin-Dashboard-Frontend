@@ -106,15 +106,25 @@ export function walletCaseStatusVariant(raw: unknown): StatusChipVariant {
   }
 }
 
-/** A heat ramp — low gray, medium amber, high orange, critical rose; unknown stays neutral. */
+/**
+ * A heat ramp — low gray, medium sky, high amber, critical rose; unknown stays
+ * neutral.
+ *
+ * The top two rungs must differ in **hue**, not only in lightness: `caution`
+ * (orange) beside `danger` (rose) is close to indistinguishable on the dark
+ * palette, so HIGH is amber. That in turn moves MEDIUM off amber — `warning`
+ * and `caution` are the closest pair in both themes and may never sit on two
+ * adjacent rungs of the same ramp — onto sky, giving four separated hues:
+ * gray -> sky -> amber -> rose.
+ */
 export function walletCaseSeverityVariant(raw: unknown): StatusChipVariant {
   switch (raw) {
     case WalletReconciliationSeverity.LOW:
       return 'muted';
     case WalletReconciliationSeverity.MEDIUM:
-      return 'warning';
+      return 'info';
     case WalletReconciliationSeverity.HIGH:
-      return 'caution';
+      return 'warning';
     case WalletReconciliationSeverity.CRITICAL:
       return 'danger';
     default:

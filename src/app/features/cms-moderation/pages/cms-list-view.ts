@@ -63,6 +63,31 @@ export function cmsPageStatusVariant(status: CmsPageStatus | null): StatusChipVa
   }
 }
 
+/**
+ * The three block formats are not equally consequential, so the column no
+ * longer paints them all cobalt:
+ *
+ * - `HTML`     -> `caution`  — raw markup is the injection-risk format; the
+ *                             one an operator should notice in a list.
+ * - `MARKDOWN` -> `info`     — structured but sanitised on render.
+ * - `TEXT`     -> `neutral`  — plain informational, the inert default.
+ *
+ * `warning` is avoided next to `caution` (adjacent hues in both themes), and
+ * an unrecognised value falls to `muted` rather than implying a format.
+ */
+export function contentBlockTypeVariant(type: ContentBlockType | null): StatusChipVariant {
+  switch (type) {
+    case ContentBlockType.HTML:
+      return 'caution';
+    case ContentBlockType.MARKDOWN:
+      return 'info';
+    case ContentBlockType.TEXT:
+      return 'neutral';
+    default:
+      return 'muted';
+  }
+}
+
 export function contentBlockTypeLabels(i18n: I18nService): Record<ContentBlockType, string> {
   return {
     [ContentBlockType.HTML]: i18n.instant('cms.blocks.types.html'),

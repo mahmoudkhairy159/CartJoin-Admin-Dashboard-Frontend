@@ -22,6 +22,7 @@
         <app-status-chip
           [value]="currentRole.permission_type"
           [labelMap]="permissionTypeLabels()"
+          [variant]="permissionTypeVariant(currentRole.permission_type)"
         />
       </ng-container>
       <ng-container detailHeaderActions>
@@ -78,6 +79,7 @@
                   <app-status-chip
                     [value]="currentRole.permission_type"
                     [labelMap]="permissionTypeLabels()"
+                    [variant]="permissionTypeVariant(currentRole.permission_type)"
                   />
                 </dd>
               </div>

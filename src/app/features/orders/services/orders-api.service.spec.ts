@@ -25,6 +25,53 @@ describe('OrdersApiService', () => {
 
   afterEach(() => http.verify());
 
+  describe('the dropdown feeds', () => {
+    it('lists order options on the literal /orders/list-dropdown path', () => {
+      service.orderDropdown({ tenantId: 4, vendorId: 12 }).subscribe();
+
+      const request = http.expectOne(
+        (candidate) => candidate.url === apiUrl('/orders/list-dropdown'),
+      );
+      expect(request.request.method).toBe('GET');
+      expect(request.request.params.get('tenantId')).toBe('4');
+      expect(request.request.params.get('vendorId')).toBe('12');
+      // Never the platform default of ten arbitrary rows.
+      expect(request.request.params.get('per_page')).toBe('100');
+      request.flush(dropdownEnvelope([{ id: 1201, name: '001-202601-00042 — 250.00 EGP' }]));
+    });
+
+    /** Order lines are their own resource root, not a sub-path of `orders`. */
+    it('lists order-item options on /order-items/list-dropdown, always with an orderId', () => {
+      let page: Paginated<{ id: number; name: string }> | undefined;
+      service.orderItemDropdown({ orderId: 1201 }).subscribe((value) => (page = value));
+
+      const request = http.expectOne(
+        (candidate) => candidate.url === apiUrl('/order-items/list-dropdown'),
+      );
+      expect(request.request.params.get('orderId')).toBe('1201');
+      request.flush(dropdownEnvelope([{ id: 5570, name: 'Blue Mug · Large · SKU SKU-1 · ×3' }]));
+
+      expect(page?.items[0]?.id).toBe(5570);
+      expect(page?.pagination.total).toBe(1);
+    });
+
+    it('never attaches X-Tenant-ID on either feed', () => {
+      service.orderDropdown().subscribe();
+      const orders = http.expectOne(
+        (candidate) => candidate.url === apiUrl('/orders/list-dropdown'),
+      );
+      expect(orders.request.headers.has('X-Tenant-ID')).toBe(false);
+      orders.flush(dropdownEnvelope([]));
+
+      service.orderItemDropdown({ orderId: 1201 }).subscribe();
+      const items = http.expectOne(
+        (candidate) => candidate.url === apiUrl('/order-items/list-dropdown'),
+      );
+      expect(items.request.headers.has('X-Tenant-ID')).toBe(false);
+      items.flush(dropdownEnvelope([]));
+    });
+  });
+
   it('lists on /orders defaulting to page 1', () => {
     service.listRecords().subscribe();
     const request = http.expectOne(apiUrl('/orders?page=1&per_page=15'));
@@ -136,21 +183,23 @@ describe('OrdersApiService', () => {
       result = value;
     });
 
-    http.expectOne((candidate) => candidate.url === apiUrl('/orders')).flush({
-      success: true,
-      statusCode: 200,
-      data: {
-        data: [orderRow()],
-        pagination: {
-          total: 412,
-          per_page: 15,
-          current_page: 1,
-          last_page: 28,
-          from: 1,
-          to: 15,
+    http
+      .expectOne((candidate) => candidate.url === apiUrl('/orders'))
+      .flush({
+        success: true,
+        statusCode: 200,
+        data: {
+          data: [orderRow()],
+          pagination: {
+            total: 412,
+            per_page: 15,
+            current_page: 1,
+            last_page: 28,
+            from: 1,
+            to: 15,
+          },
         },
-      },
-    });
+      });
 
     expect(result?.items).toHaveLength(1);
     expect(result?.pagination.per_page).toBe(15);
@@ -218,5 +267,24 @@ function orderRow(): Order {
     created_at: '2026-08-01T10:03:58.000000Z',
     updated_at: '2026-08-02T08:12:40.000000Z',
     vendor: { id: 12, name: 'Nile Textiles', slug: 'nile-textiles' },
+  };
+}
+
+/** The `data.data[]` + `data.pagination{…}` shape every `list-dropdown` answers with. */
+function dropdownEnvelope(items: readonly { id: number; name: string }[]) {
+  return {
+    success: true,
+    statusCode: 200,
+    data: {
+      data: items,
+      pagination: {
+        total: items.length,
+        per_page: 100,
+        current_page: 1,
+        last_page: 1,
+        from: items.length ? 1 : null,
+        to: items.length || null,
+      },
+    },
   };
 }

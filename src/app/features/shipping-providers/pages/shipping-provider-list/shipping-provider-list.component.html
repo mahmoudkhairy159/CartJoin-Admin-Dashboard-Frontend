@@ -68,11 +68,19 @@
           </ng-template>
 
           <ng-template appDataTableCell="supports_labels" let-row>
-            <app-status-chip [value]="row.supports_labels" [labelMap]="booleanLabels()" />
+            <app-status-chip
+              [value]="row.supports_labels"
+              [labelMap]="booleanLabels()"
+              [variant]="capabilityVariant(row.supports_labels)"
+            />
           </ng-template>
 
           <ng-template appDataTableCell="supports_tracking" let-row>
-            <app-status-chip [value]="row.supports_tracking" [labelMap]="booleanLabels()" />
+            <app-status-chip
+              [value]="row.supports_tracking"
+              [labelMap]="booleanLabels()"
+              [variant]="capabilityVariant(row.supports_tracking)"
+            />
           </ng-template>
 
           <ng-template appDataTableCell="actions" let-row>

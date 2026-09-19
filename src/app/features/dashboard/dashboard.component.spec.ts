@@ -435,11 +435,17 @@ describe('DashboardComponent', () => {
     expect(host().querySelectorAll('.dashboard-jump__chip').length).toBe(permitted.length);
   });
 
-  it('omits the shortcut strip for a role with no accessible module', () => {
+  it('leaves only the ungated inbox for a role with no accessible module', () => {
     configure(undefined, ['dashboard.show']);
 
-    expect(fixture.componentInstance['jumpLinks']().length).toBe(0);
-    expect(host().querySelector('.dashboard-jump')).toBeNull();
+    // `/notifications/inbox` carries no permission by design — `GET
+    // /me/notifications` is absent from every `->only([...])` in the backend
+    // controller, so every authenticated operator reaches their own messages.
+    // It is therefore the one shortcut a dashboard-only role still sees.
+    const permitted = fixture.componentInstance['jumpLinks']();
+
+    expect(permitted.map((link) => link.route)).toEqual(['/notifications/inbox']);
+    expect(host().querySelector('.dashboard-jump')).not.toBeNull();
   });
 
   // ---------------------------------------------------------------------

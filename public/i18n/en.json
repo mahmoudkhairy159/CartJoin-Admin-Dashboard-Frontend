@@ -145,7 +145,13 @@
     "primary": "Primary navigation",
     "toggleSidebar": "Toggle sidebar",
     "sections": {
-      "main": "Main"
+      "main": "Main",
+      "commerce": "Commerce",
+      "content": "Content & Support",
+      "finance": "Finance",
+      "overview": "Overview",
+      "people": "People & Partners",
+      "system": "System"
     },
     "geo": "Geography",
     "countries": "Countries",
@@ -218,7 +224,21 @@
     "seo": "SEO",
     "seoRedirects": "Redirects",
     "seoMeta": "Meta overrides",
-    "storefrontSettings": "Storefront settings"
+    "storefrontSettings": "Storefront settings",
+    "allOrders": "All Orders",
+    "billing": "Billing",
+    "categoryTree": "Category Tree",
+    "customers": "Customers",
+    "fulfilment": "Fulfilment",
+    "giftCards": "Gift Cards",
+    "loyalty": "Loyalty",
+    "merchandising": "Merchandising",
+    "notificationBroadcast": "Broadcast",
+    "notificationInbox": "My Inbox",
+    "notificationsGroup": "Notifications",
+    "referenceData": "Reference Data",
+    "settlementsGroup": "Settlements & Payouts",
+    "wallet": "Wallet"
   },
   "page": {
     "dashboard": {
@@ -4811,10 +4831,60 @@
       },
       "error": {
         "title": "Could not load this payment"
+      },
+      "confirmedBy": "Confirmed by",
+      "intent": {
+        "expiresAt": "Intent expires",
+        "reference": "Intent reference",
+        "status": "Intent status"
+      },
+      "kpis": {
+        "charged": "Charged",
+        "chargedHint": "Gross amount captured by the gateway",
+        "netRetained": "Net retained",
+        "netRetainedHint": "Charged minus refunded",
+        "refundCount": "Refunds",
+        "refundCountHint": "Refunds raised against this payment",
+        "refunded": "Refunded",
+        "refundedHint": "Total returned to the customer"
+      },
+      "metadata": {
+        "hint": "Raw data stored with the transaction. Read-only.",
+        "title": "Gateway payload"
+      },
+      "refunds": {
+        "amount": "Amount",
+        "createdAt": "Raised on",
+        "empty": "No refund has been raised against this payment.",
+        "status": "Status",
+        "title": "Refunds"
+      },
+      "settledOrders": {
+        "empty": "This payment settles no order yet.",
+        "grandTotal": "Order total",
+        "hint": "Every order this payment settles. One order for a direct payment; all sibling orders for a checkout invoice.",
+        "orderNumber": "Order number",
+        "paymentStatus": "Payment status",
+        "platformOwned": "Platform-owned",
+        "status": "Order status",
+        "title": "Orders settled",
+        "vendor": "Vendor"
       }
     },
     "actions": {
       "backToList": "Back to payments"
+    },
+    "actors": {
+      "system": "System",
+      "unknown": "Unknown actor"
+    },
+    "intentStatus": {
+      "cancelled": "Cancelled",
+      "failed": "Failed",
+      "pending": "Pending",
+      "processing": "Processing",
+      "requiresAction": "Requires action",
+      "succeeded": "Succeeded"
     }
   },
   "refunds": {
@@ -4842,7 +4912,10 @@
       "payment": "Payment",
       "settledAt": "Settled",
       "createdAt": "Created",
-      "updatedAt": "Updated"
+      "updatedAt": "Updated",
+      "customer": "Customer",
+      "invoice": "Invoice",
+      "vendor": "Vendor"
     },
     "filters": {
       "tenant": "Tenant",
@@ -4884,7 +4957,8 @@
         "quantity": "Quantity",
         "amount": "Amount",
         "tax": "Tax",
-        "empty": "No lines recorded for this refund."
+        "empty": "No lines recorded for this refund.",
+        "product": "Product"
       },
       "timeline": {
         "empty": "No status changes recorded for this refund.",
@@ -4999,17 +5073,23 @@
         "restockYes": "Restock",
         "restockNo": "Do not restock",
         "vendorRecommendation": "Vendor recommendation",
-        "empty": "No lines recorded for this return."
+        "empty": "No lines recorded for this return.",
+        "emptyTitle": "No returned lines",
+        "inspectionNotes": "Vendor's inspection notes",
+        "lineTotal": "Original line total",
+        "product": "Product"
       },
       "shipments": {
         "tracking": "Tracking",
         "shippedAt": "Shipped",
         "receivedAt": "Received",
-        "empty": "No return shipment recorded."
+        "empty": "No return shipment recorded.",
+        "emptyTitle": "No return shipment"
       },
       "timeline": {
         "empty": "No status changes recorded for this return.",
-        "systemActor": "System"
+        "systemActor": "System",
+        "emptyTitle": "No status changes"
       },
       "notFound": {
         "title": "Return not found",
@@ -5017,6 +5097,39 @@
       },
       "error": {
         "title": "Could not load this return"
+      },
+      "lifecycle": {
+        "title": "Lifecycle"
+      },
+      "notes": {
+        "customerNotes": "Customer's notes",
+        "customerReason": "Customer's reason",
+        "tenantRejectionReason": "Tenant's rejection reason"
+      },
+      "orderSnapshot": {
+        "grandTotal": "Order total",
+        "hint": "These figures belong to the order, not to this return.",
+        "orderStatus": "Order status",
+        "paidAt": "Paid",
+        "paymentStatus": "Payment status",
+        "placedAt": "Placed",
+        "refundedTotal": "Refunded on the order",
+        "shippingStatus": "Shipping status",
+        "title": "Order snapshot"
+      },
+      "related": {
+        "currency": "Currency",
+        "exchangeOrder": "Exchange order",
+        "invoice": "Invoice",
+        "payment": "Payment",
+        "platformOwned": "Platform-owned",
+        "refund": "Refund",
+        "title": "Related records",
+        "vendor": "Vendor"
+      },
+      "summaryFields": {
+        "quantities": "Quantities (received / requested)",
+        "quantitiesHint": "Units only — this return records no monetary amount."
       }
     },
     "actions": {
@@ -5090,7 +5203,10 @@
       "loading": "Loading shipment…",
       "summary": "Shipment summary",
       "tabs": {
-        "events": "Tracking events"
+        "events": "Tracking events",
+        "items": "Order contents",
+        "labels": "Carrier labels",
+        "quotes": "Rate quotes"
       },
       "notFound": {
         "title": "Shipment not found",
@@ -5098,10 +5214,65 @@
       },
       "error": {
         "title": "Could not load this shipment"
+      },
+      "createdBy": "Created by",
+      "customer": "Customer",
+      "estimatedTransit": "Estimated transit",
+      "estimatedTransitValue": "{{days}} days",
+      "invoice": "Invoice",
+      "items": {
+        "empty": "This order has no items.",
+        "hint": "The platform records a shipment against the whole order and does not split lines per shipment. These are the order's items.",
+        "lineTotal": "Line total",
+        "name": "Item",
+        "quantity": "Qty",
+        "sku": "SKU",
+        "unitPrice": "Unit price"
+      },
+      "kpis": {
+        "events": "Tracking events",
+        "eventsHint": "Updates recorded against this shipment.",
+        "labels": "Carrier labels",
+        "labelsHint": "Labels issued for this shipment.",
+        "orderTotal": "Order total",
+        "orderTotalHint": "Grand total of the order this shipment belongs to.",
+        "stage": "Current stage",
+        "stageHint": "Latest recorded shipment status."
+      },
+      "labels": {
+        "document": "Label",
+        "empty": "No carrier label has been issued for this shipment.",
+        "open": "Open label",
+        "provider": "Provider"
+      },
+      "methodCarrier": "Carrier service",
+      "parties": {
+        "billTo": "Bill to",
+        "empty": {
+          "description": "The order behind this shipment has no stored shipping or billing address.",
+          "title": "No address on file"
+        },
+        "shipTo": "Ship to"
+      },
+      "quotes": {
+        "amount": "Quoted amount",
+        "empty": "No rate quote has been recorded for this shipment.",
+        "expired": "Expired",
+        "expiresAt": "Expires",
+        "hint": "A rate quote is an indicative carrier price captured at quote time — it is not a charged shipping cost.",
+        "provider": "Provider"
+      },
+      "shippingZone": "Shipping zone",
+      "timeline": {
+        "empty": "No tracking event has been recorded for this shipment yet."
       }
     },
     "actions": {
       "backToList": "Back to shipments"
+    },
+    "actors": {
+      "system": "System",
+      "unknown": "Unknown actor"
     }
   },
   "shippingProviders": {
@@ -5175,7 +5346,70 @@
       },
       "error": {
         "title": "Unable to load shipping provider"
-      }
+      },
+      "activeRateQuotes": "Still valid",
+      "adoption": "Adoption",
+      "driverBinding": "Driver binding",
+      "driverFallback": "No dedicated driver — falls back to \"{{driver}}\".",
+      "driverRegistered": "Driver registered",
+      "integration": "Integration",
+      "kpis": {
+        "labels": "Labels issued",
+        "labelsHint": "Last {{date}}",
+        "labelsNone": "No labels yet",
+        "lastUsed": "Last used",
+        "lastUsedHint": "Newest label or rate quote",
+        "neverUsed": "Never used",
+        "rateQuotes": "Rate quotes",
+        "rateQuotesHint": "{{count}} still valid",
+        "tenants": "Tenants enabled",
+        "tenantsHint": "{{count}} active"
+      },
+      "labels": {
+        "createdAt": "Issued at",
+        "empty": {
+          "description": "No tenant has issued a label through this provider.",
+          "title": "No labels yet"
+        },
+        "hint": "The 10 most recent labels, newest first. This view is not paginated.",
+        "shipment": "Shipment",
+        "tenant": "Tenant",
+        "title": "Recent labels",
+        "trackingNumber": "Tracking number"
+      },
+      "labelsIssued": "Labels issued",
+      "lastLabelAt": "Last label issued",
+      "lastRateQuoteAt": "Last rate quote",
+      "rateQuotes": {
+        "amount": "Amount",
+        "createdAt": "Quoted at",
+        "empty": {
+          "description": "No tenant has requested a rate from this provider.",
+          "title": "No rate quotes yet"
+        },
+        "expiresAt": "Expires at",
+        "hint": "The 10 most recent rate quotes, newest first. This view is not paginated.",
+        "noExpiry": "No expiry",
+        "shipment": "Shipment",
+        "tenant": "Tenant",
+        "title": "Recent rate quotes"
+      },
+      "rateQuotesRecorded": "Rate quotes recorded",
+      "shipmentBreakdown": {
+        "empty": {
+          "description": "No shipment has been labelled through this provider yet.",
+          "title": "No labelled shipments"
+        },
+        "hint": "{{count}} shipment(s) reached through this provider's labels. Shipments moved without a label are not counted.",
+        "title": "Shipments labelled through this provider"
+      },
+      "tenantsActive": "Active activations",
+      "tenantsCredentialed": "Tenants with credentials",
+      "tenantsEnabled": "Tenants enabled",
+      "usage": "Usage",
+      "vendorLabelPurchase": "Tenants allowing vendor label purchase",
+      "webhookUrl": "Webhook endpoint",
+      "webhookUrlNote": "Public POST-only endpoint the carrier calls. Not a link."
     },
     "form": {
       "createTitle": "Create shipping provider",
@@ -5215,6 +5449,18 @@
       "save": "Save shipping provider",
       "update": "Save changes",
       "backToList": "Back to shipping providers"
+    },
+    "tenants": {
+      "empty": {
+        "description": "This carrier is in the registry but no tenant has activated it yet.",
+        "title": "No tenant has enabled this provider"
+      },
+      "enabledAt": "Enabled at",
+      "readOnlyHint": "Activation, credentials and the vendor purchase policy are managed on the tenant portal.",
+      "tenantFallback": "Tenant #{{id}}",
+      "tenantId": "Tenant ID",
+      "title": "Tenant activations",
+      "updatedAt": "Updated at"
     }
   },
   "inventoryBalances": {
@@ -5658,14 +5904,20 @@
           "tenant": "Search tenants",
           "vendor": "Search vendors",
           "currency": "Search currencies",
-          "amount": "-25.00"
+          "amount": "-25.00",
+          "commission": "Search commissions",
+          "order": "Search orders",
+          "orderItem": "Search order items"
         },
         "hints": {
           "type": "Only corrections, goodwill credits and manual entries can be recorded here. Refund and return clawbacks are posted automatically by the refund pipeline.",
           "reason": "Required. Explains the entry to whoever audits this ledger later; up to 2000 characters.",
           "links": "Link this adjustment to the commission, order or order item it relates to. Leave blank for a standalone entry.",
           "commissionOverride": "Because a commission is linked, the server replaces the order and order item above with that commission's own. The saved entry may therefore differ from what you typed here.",
-          "metadata": "Optional JSON object, for example {\"ticket\": \"SUP-991\"}. Must be an object, not a list or a plain value."
+          "metadata": "Optional JSON object, for example {\"ticket\": \"SUP-991\"}. Must be an object, not a list or a plain value.",
+          "chooseOrderFirst": "Choose an order first to list its items.",
+          "commissionScope": "Choose a tenant, a vendor and a currency first — only commissions matching all three can be linked.",
+          "orderFromCommission": "Taken from the linked commission."
         },
         "sign": {
           "hint": "Enter a negative amount to claw money back from the vendor, or a positive one to credit it.",
@@ -6361,7 +6613,11 @@
         "closed": "Closed accounts",
         "closedHint": "Accounts closed for good; balances are settled",
         "openCases": "Open cases",
-        "openCasesHint": "Reconciliation cases that are open or under investigation"
+        "openCasesHint": "Reconciliation cases that are open or under investigation",
+        "credited": "Credited in the window",
+        "creditedHint": "Debited {{amount}} over the same window",
+        "heldHintWithHolds": "Reserved by {{count}} active hold(s)",
+        "mixedCurrency": "Mixes {{count}} currencies — filter by one currency for a meaningful total."
       },
       "empty": {
         "title": "No liability to report",
@@ -6374,6 +6630,67 @@
       },
       "error": {
         "title": "Could not load the wallet liability"
+      },
+      "accountHealth": {
+        "empty": "No wallet accounts in this scope",
+        "subtitle": "Every wallet account in scope, by status",
+        "title": "Account health"
+      },
+      "accountStatus": {
+        "active": "Active",
+        "closed": "Closed",
+        "closing": "Closing",
+        "frozen": "Frozen"
+      },
+      "attention": {
+        "subtitle": "Open work on the platform wallet",
+        "title": "Needs attention"
+      },
+      "byCurrency": {
+        "accounts": "{{count}} accounts",
+        "empty": "No wallet balances to split",
+        "subtitle": "Posted balances, split by the currency they are owed in",
+        "title": "Liability by currency"
+      },
+      "header": {
+        "scoped": "Filtered scope"
+      },
+      "movement": {
+        "credits": "Credits",
+        "debits": "Debits",
+        "empty": "No ledger movement in this window",
+        "subtitle": "Credits and debits per day, last {{days}} days",
+        "title": "Wallet movement"
+      },
+      "period": {
+        "days": "{{count}} days",
+        "label": "Reporting window"
+      },
+      "recentCases": {
+        "empty": "The reconciliation queue is clear",
+        "subtitle": "Cross-tenant: this queue takes no tenant filter",
+        "title": "Latest open cases",
+        "viewAll": "View the queue"
+      },
+      "severity": {
+        "cases": "Cases",
+        "empty": "No open reconciliation cases",
+        "oldest": "Oldest open case detected {{timestamp}}",
+        "subtitle": "Open and investigating cases only",
+        "title": "Open cases by severity"
+      },
+      "topBalances": {
+        "columns": {
+          "account": "Account",
+          "balance": "Balance",
+          "currency": "Currency",
+          "held": "Held",
+          "status": "Status",
+          "tenant": "Tenant"
+        },
+        "empty": "No wallet balances to rank",
+        "subtitle": "Concentration risk — accounts holding the most, by public ID",
+        "title": "Largest balances"
       }
     },
     "cases": {

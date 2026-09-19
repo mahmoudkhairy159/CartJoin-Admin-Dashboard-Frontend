@@ -52,14 +52,17 @@ describe('createVendorAdminActions', () => {
 
     fixture.componentInstance.actions.confirmActivate(admin, { onSuccess });
 
-    expect(dialog.open).toHaveBeenCalledWith(ConfirmDialogComponent, {
-      data: {
-        title: 'vendorAdmins.lifecycle.activateTitle',
-        body: 'vendorAdmins.lifecycle.activatePrompt',
-        bodyParams: { name: 'Sam Vendor' },
-        confirmLabel: 'vendorAdmins.actions.activate',
-      },
-    });
+    expect(dialog.open).toHaveBeenCalledWith(
+      ConfirmDialogComponent,
+      expect.objectContaining({
+        data: {
+          title: 'vendorAdmins.lifecycle.activateTitle',
+          body: 'vendorAdmins.lifecycle.activatePrompt',
+          bodyParams: { name: 'Sam Vendor' },
+          confirmLabel: 'vendorAdmins.actions.activate',
+        },
+      }),
+    );
     expect(adminsApi.toggleActive).toHaveBeenCalledWith(9);
     expect(toast.success).toHaveBeenCalledWith('vendorAdmins.lifecycle.activateSuccess');
     expect(onSuccess).toHaveBeenCalledOnce();
@@ -68,15 +71,18 @@ describe('createVendorAdminActions', () => {
   it('marks deactivation destructive while using the same flip endpoint', () => {
     fixture.componentInstance.actions.confirmDeactivate(admin, { onSuccess: vi.fn() });
 
-    expect(dialog.open).toHaveBeenCalledWith(ConfirmDialogComponent, {
-      data: {
-        title: 'vendorAdmins.lifecycle.deactivateTitle',
-        body: 'vendorAdmins.lifecycle.deactivatePrompt',
-        bodyParams: { name: 'Sam Vendor' },
-        confirmLabel: 'vendorAdmins.actions.deactivate',
-        destructive: true,
-      },
-    });
+    expect(dialog.open).toHaveBeenCalledWith(
+      ConfirmDialogComponent,
+      expect.objectContaining({
+        data: {
+          title: 'vendorAdmins.lifecycle.deactivateTitle',
+          body: 'vendorAdmins.lifecycle.deactivatePrompt',
+          bodyParams: { name: 'Sam Vendor' },
+          confirmLabel: 'vendorAdmins.actions.deactivate',
+          destructive: true,
+        },
+      }),
+    );
     expect(adminsApi.toggleActive).toHaveBeenCalledWith(9);
   });
 
@@ -91,15 +97,18 @@ describe('createVendorAdminActions', () => {
   it('confirms delete as destructive and calls destroy', () => {
     fixture.componentInstance.actions.confirmDelete(admin, { onSuccess: vi.fn() });
 
-    expect(dialog.open).toHaveBeenCalledWith(ConfirmDialogComponent, {
-      data: {
-        title: 'vendorAdmins.delete.title',
-        body: 'vendorAdmins.delete.prompt',
-        bodyParams: { name: 'Sam Vendor' },
-        confirmLabel: 'vendorAdmins.actions.delete',
-        destructive: true,
-      },
-    });
+    expect(dialog.open).toHaveBeenCalledWith(
+      ConfirmDialogComponent,
+      expect.objectContaining({
+        data: {
+          title: 'vendorAdmins.delete.title',
+          body: 'vendorAdmins.delete.prompt',
+          bodyParams: { name: 'Sam Vendor' },
+          confirmLabel: 'vendorAdmins.actions.delete',
+          destructive: true,
+        },
+      }),
+    );
     expect(adminsApi.destroy).toHaveBeenCalledWith(9);
   });
 

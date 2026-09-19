@@ -10,6 +10,7 @@ import { WalletReconciliationSeverity } from '@domain/enums/wallet-reconciliatio
 import { WalletReconciliationStatus } from '@domain/enums/wallet-reconciliation-status';
 import {
   WalletAccountLifecycleResult,
+  WalletPlatformInsights,
   WalletPlatformOverview,
   WalletReconciliationCaseRow,
 } from '@domain/models/wallet.model';
@@ -88,6 +89,68 @@ describe('WalletApiService', () => {
       expect(result?.total_accounts).toBe(812);
       expect(result?.open_cases).toBe(3);
       expect(result?.as_of).toBe('2026-09-04T10:00:00+00:00');
+    });
+  });
+
+  /**
+   * `GET wallet/overview/insights` — additive, on the **same**
+   * `wallet.overview.show` grant, with two extra window params the controller
+   * validates (`days` 7..90, `limit` 3..10).
+   */
+  describe('insights', () => {
+    it('GETs /wallet/overview/insights with no params when unscoped', () => {
+      service.insights().subscribe();
+
+      const request = http.expectOne(apiUrl('/wallet/overview/insights'));
+      expect(request.request.method).toBe('GET');
+      expect(request.request.params.keys()).toEqual([]);
+      request.flush(envelope(insightsPayload()));
+    });
+
+    it('sends every param in snake_case, never camelCase', () => {
+      service.insights({ tenant_id: 4, currency_id: 2, days: 7, limit: 5 }).subscribe();
+
+      const request = http.expectOne(
+        (candidate) => candidate.url === apiUrl('/wallet/overview/insights'),
+      );
+      expect(request.request.params.get('tenant_id')).toBe('4');
+      expect(request.request.params.get('currency_id')).toBe('2');
+      expect(request.request.params.get('days')).toBe('7');
+      expect(request.request.params.get('limit')).toBe('5');
+      expect(request.request.params.has('tenantId')).toBe(false);
+      request.flush(envelope(insightsPayload()));
+    });
+
+    /** Flat aggregate, money strings untouched, no pagination anywhere. */
+    it('returns the sections with their money strings untouched', () => {
+      let result: WalletPlatformInsights | undefined;
+      service.insights().subscribe((value) => {
+        result = value;
+      });
+
+      http.expectOne(apiUrl('/wallet/overview/insights')).flush(envelope(insightsPayload()));
+
+      expect(result?.by_currency?.[0]?.posted_liability).toBe('152340.75');
+      expect(typeof result?.by_currency?.[0]?.available_liability).toBe('string');
+      expect(result?.by_status?.length).toBe(4);
+      expect(result?.ledger_volume?.buckets?.length).toBe(2);
+      expect(result?.hold_pressure?.overdue).toBe(2);
+      expect(result?.top_balances?.[0]?.public_id).toBe(ACCOUNT_UUID);
+      expect(result?.cases?.oldest_detected_at).toBe('2026-09-01 08:00:00');
+    });
+
+    /** No PII: the query does not join `users`, so no row may carry one. */
+    it('never surfaces a customer identity on a top balance row', () => {
+      let result: WalletPlatformInsights | undefined;
+      service.insights().subscribe((value) => {
+        result = value;
+      });
+
+      http.expectOne(apiUrl('/wallet/overview/insights')).flush(envelope(insightsPayload()));
+
+      const row = result?.top_balances?.[0] ?? {};
+      expect(Object.keys(row)).not.toContain('user_id');
+      expect(Object.keys(row)).not.toContain('email');
     });
   });
 
@@ -375,6 +438,83 @@ function casesEnvelope(items: readonly WalletReconciliationCaseRow[]) {
       items,
       pagination: { current_page: 1, last_page: 1, total: items.length },
     },
+  };
+}
+
+function insightsPayload(): WalletPlatformInsights {
+  return {
+    by_currency: [
+      {
+        currency_id: 1,
+        currency_code: 'SAR',
+        posted_liability: '152340.75',
+        held_amount: '12000.00',
+        available_liability: '140340.75',
+        accounts: 800,
+      },
+      {
+        currency_id: 2,
+        currency_code: 'USD',
+        posted_liability: '900.00',
+        held_amount: '0.00',
+        available_liability: '900.00',
+        accounts: 12,
+      },
+    ],
+    // Every case of the enum, including the empty ones.
+    by_status: [
+      { status: WalletAccountStatus.ACTIVE, accounts: 780, posted_liability: '150000.00', held_amount: '12000.00' },
+      { status: WalletAccountStatus.FROZEN, accounts: 6, posted_liability: '2340.75', held_amount: '0.00' },
+      { status: WalletAccountStatus.CLOSING, accounts: 5, posted_liability: '900.00', held_amount: '0.00' },
+      { status: WalletAccountStatus.CLOSED, accounts: 21, posted_liability: '0.00', held_amount: '0.00' },
+    ],
+    ledger_volume: {
+      days: 30,
+      from: '2026-08-06',
+      to: '2026-09-04',
+      buckets: [
+        { bucket: '2026-09-03', credit_amount: '100.00', debit_amount: '40.00', credit_count: 3, debit_count: 1 },
+        { bucket: '2026-09-04', credit_amount: '0.00', debit_amount: '0.00', credit_count: 0, debit_count: 0 },
+      ],
+      totals: {
+        credit_amount: '100.00',
+        debit_amount: '40.00',
+        credit_count: 3,
+        debit_count: 1,
+        net_amount: '60.00',
+      },
+    },
+    hold_pressure: {
+      active_holds: 9,
+      active_amount: '12000.00',
+      expiring_24h: 4,
+      expiring_24h_amount: '500.00',
+      overdue: 2,
+      overdue_amount: '120.00',
+      pending_adjustments: 1,
+      pending_adjustment_amount: '10.00',
+    },
+    top_balances: [
+      {
+        public_id: 'c1f4a2b3-8d55-4e77-b0a1-6f3c9d2e5a10',
+        tenant_id: 4,
+        tenant_name: 'Northwind',
+        currency_code: 'SAR',
+        balance: '9000.00',
+        held_balance: '250.00',
+        status: WalletAccountStatus.ACTIVE,
+      },
+    ],
+    cases: {
+      by_severity: [
+        { severity: WalletReconciliationSeverity.LOW, cases: 0 },
+        { severity: WalletReconciliationSeverity.CRITICAL, cases: 3 },
+      ],
+      by_type: [{ case_type: WalletReconciliationCaseType.BALANCE_DRIFT, cases: 3 }],
+      // Raw SQL datetime — `DB::table()` bypasses every cast.
+      oldest_detected_at: '2026-09-01 08:00:00',
+    },
+    as_of: '2026-09-04T10:00:00+00:00',
   };
 }
 

@@ -46,15 +46,18 @@ describe('createShippingProviderActions', () => {
       { onSuccess },
     );
 
-    expect(dialog.open).toHaveBeenCalledWith(ConfirmDialogComponent, {
-      data: {
-        title: 'shippingProviders.delete.title',
-        body: 'shippingProviders.delete.prompt',
-        bodyParams: { code: 'manual', name: 'Manual carrier' },
-        confirmLabel: 'shippingProviders.actions.delete',
-        destructive: true,
-      },
-    });
+    expect(dialog.open).toHaveBeenCalledWith(
+      ConfirmDialogComponent,
+      expect.objectContaining({
+        data: {
+          title: 'shippingProviders.delete.title',
+          body: 'shippingProviders.delete.prompt',
+          bodyParams: { code: 'manual', name: 'Manual carrier' },
+          confirmLabel: 'shippingProviders.actions.delete',
+          destructive: true,
+        },
+      }),
+    );
     expect(api.destroy).toHaveBeenCalledWith(7);
     expect(toast.success).toHaveBeenCalledWith('shippingProviders.delete.success');
     expect(onSuccess).toHaveBeenCalledOnce();

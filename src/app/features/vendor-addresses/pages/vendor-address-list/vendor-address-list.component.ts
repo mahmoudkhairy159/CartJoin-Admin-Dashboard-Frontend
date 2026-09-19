@@ -41,6 +41,7 @@ import {
   VendorAddressDialogData,
 } from '../../components/vendor-address-dialog/vendor-address-dialog.component';
 import { VENDOR_ADDRESS_PERMISSIONS } from '../../vendor-addresses.permissions';
+import { vendorAddressTypeVariant } from '../../vendor-address-display.util';
 import { vendorAddressColumns, vendorAddressTypeLabels } from './vendor-address-list-view';
 
 @Component({
@@ -112,6 +113,7 @@ export class VendorAddressListComponent implements OnInit {
   );
   readonly isFiltered = computed(() => this.list.isFiltered());
   readonly typeLabels = translatedComputed(() => vendorAddressTypeLabels(this.i18n));
+  readonly typeVariant = vendorAddressTypeVariant;
   readonly columns = translatedComputed(() => vendorAddressColumns(this.i18n));
   readonly filters = translatedComputed<readonly FilterDefinition[]>(() => [
     {

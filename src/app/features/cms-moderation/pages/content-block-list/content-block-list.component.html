@@ -64,7 +64,11 @@
 
           <ng-template appDataTableCell="type" let-row>
             @if (row.type !== null) {
-              <app-status-chip [value]="row.type" [labelMap]="typeLabels()" variant="neutral" />
+              <app-status-chip
+                [value]="row.type"
+                [labelMap]="typeLabels()"
+                [variant]="typeVariant(row.type)"
+              />
             } @else {
               <bdi dir="auto">{{ row.type_label || emptyValue() }}</bdi>
             }

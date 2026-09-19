@@ -7,6 +7,7 @@ import { CrudApiService } from '@core/api/crud-api.service';
 import { toQueryParams } from '@core/api/query-params.util';
 import { ApiError } from '@core/models/api-error.model';
 import { Paginated } from '@core/models/paginated.model';
+import { DropdownOption } from '@domain/models/dropdown-option.model';
 import {
   Commission,
   CommissionAdjustment,
@@ -30,27 +31,49 @@ export interface CommissionWriteOptions {
   context?: HttpContext;
 }
 
+/** What the commission picker narrows its option feed by. */
+export interface CommissionDropdownQuery {
+  search?: string;
+  per_page?: number;
+  tenantId?: number;
+  vendorId?: number;
+  currencyId?: number;
+  orderId?: number;
+}
+
 /** The adjustment resource lives at its own root path, not under `commissions/`. */
 const ADJUSTMENTS_PATH = 'commission-adjustments';
 const REPORTS_PATH = 'commissions/reports';
+const DROPDOWN_PATH = 'commissions/list-dropdown';
 
 /**
- * `Modules/Commission/routes/admin-api.php:21-28` — five routes, verified
- * verbatim:
+ * Always explicit: the platform's own default is ten rows, which would quietly
+ * turn a picker into "ten arbitrary commissions".
+ */
+const DROPDOWN_PAGE_SIZE = 100;
+
+/**
+ * `Modules/Commission/routes/admin-api.php` — six routes, verified verbatim:
  *
  * ```php
- * Route::get ('commissions',            'index');
- * Route::get ('commissions/reports',    'reports');                       // before {commission}
- * Route::get ('commissions/{commission}','show')->whereNumber('commission');
- * Route::get ('commission-adjustments', 'index');
- * Route::post('commission-adjustments', 'store');
+ * Route::get ('commissions',              'index');
+ * Route::get ('commissions/reports',      'reports');                       // before {commission}
+ * Route::get ('commissions/list-dropdown','listDropdown');                  // before {commission}
+ * Route::get ('commissions/{commission}', 'show')->whereNumber('commission');
+ * Route::get ('commission-adjustments',   'index');
+ * Route::post('commission-adjustments',   'store');
  * ```
  *
- * There is **no** update, delete, export, import or `list-dropdown` anywhere on
- * this surface, so the inherited `CrudApiService` mutators
- * (`update`/`destroy`/`startExport`/…) must never be called from this feature —
- * only `list()`/`show()` map to real endpoints. `create()` is overridden away
- * from the base path: the adjustment write posts to a **different resource**.
+ * There is **no** update, delete, export or import anywhere on this surface, so
+ * the inherited `CrudApiService` mutators (`update`/`destroy`/`startExport`/…)
+ * must never be called from this feature — only `list()`, `show()` and
+ * `list-dropdown` map to real endpoints. `create()` is overridden away from the
+ * base path: the adjustment write posts to a **different resource**.
+ *
+ * `commissions/list-dropdown` is newer than the rest of this file and exists
+ * for exactly one caller — the commission picker on the adjustment form. It is
+ * reached through {@link commissionDropdown}, not the base `listDropdown()`,
+ * because the scope filters are the entire point (see that method).
  *
  * Both ledgers return the `meta` pagination block rather than `pagination`
  * (Constraint 1); `ApiClient` normalizes `pagination ?? meta` centrally, so
@@ -69,6 +92,42 @@ export class CommissionsApiService extends CrudApiService<Commission, number, Co
   /** `GET /commissions` — cross-tenant ledger. No `search`, no sort params. */
   listRecords(query: CommissionListQuery = {}): Observable<Paginated<Commission> | undefined> {
     return this.list(commissionListParams(query));
+  }
+
+  /**
+   * `GET /commissions/list-dropdown` — `{id, name}` options for the commission
+   * picker on the adjustment form.
+   *
+   * **The scope filters are not a nicety.**
+   * `CreateCommissionAdjustmentAction::validate()` rejects a linked commission
+   * whose `tenant_id`, `vendor_id` or `currency_id` differs from the
+   * adjustment's, and that rejection comes back as a 422 under the literal key
+   * `commission` — which matches no form control, so it can only be rendered as
+   * a form-level summary. Offering only in-scope commissions is what makes that
+   * error unreachable rather than merely explained after the fact.
+   *
+   * There is a second reason the scope must travel with every call.
+   * `app-entity-select` resolves a stored id to its label by asking the source
+   * for a page and looking the id up in it; an unscoped feed over the whole
+   * commission ledger would miss a seeded id and render a bare `#412`.
+   *
+   * `search` maps onto the backend's `dropdownSearch` filter (commission id,
+   * order-item id, order number) — not the ledger's `search`, which matches
+   * vendor and tenant names.
+   */
+  commissionDropdown(
+    query: CommissionDropdownQuery = {},
+  ): Observable<Paginated<DropdownOption> | undefined> {
+    return this.api.get<Paginated<DropdownOption>>(DROPDOWN_PATH, {
+      params: toQueryParams({
+        search: query.search,
+        per_page: query.per_page ?? DROPDOWN_PAGE_SIZE,
+        tenantId: query.tenantId,
+        vendorId: query.vendorId,
+        currencyId: query.currencyId,
+        orderId: query.orderId,
+      }),
+    });
   }
 
   /** `GET /commission-adjustments` — separate resource, same `meta` envelope. */

@@ -10,7 +10,9 @@ import {
   WalletAccountLifecycleResult,
   WalletAccountStatusPayload,
   WalletCaseShowResponse,
+  WalletInsightsQuery,
   WalletOverviewQuery,
+  WalletPlatformInsights,
   WalletPlatformOverview,
   WalletReconciliationCaseRow,
 } from '@domain/models/wallet.model';
@@ -34,6 +36,7 @@ export interface WalletWriteOptions {
  * ```php
  * Route::prefix('wallet')->group(function () {
  *   Route::get ('overview',                        'overview')  ->middleware('permission:wallet.overview.show');
+ *   Route::get ('overview/insights',               'insights')  ->middleware('permission:wallet.overview.show');
  *   Route::get ('reconciliation-cases',            'cases')     ->middleware('permission:wallet.reconciliation.show');
  *   Route::get ('reconciliation-cases/{case}',     'showCase')  ->whereUuid('case')   ->middleware('permission:wallet.reconciliation.show');
  *   Route::post('accounts/{account}/freeze',       'freeze')    ->whereUuid('account')->middleware('permission:wallet.accounts.compliance-freeze');
@@ -79,6 +82,30 @@ export class WalletApiService {
       params: toQueryParams({
         tenant_id: query.tenant_id,
         currency_id: query.currency_id,
+      }),
+    });
+  }
+
+  /**
+   * `GET /wallet/overview/insights` — also `wallet.overview.show`.
+   *
+   * The breakdown behind `overview`'s flat totals: per-currency liability,
+   * the full account-status split, daily ledger volume, hold pressure, the
+   * largest balances and the live-case shape. Same snake_case wire convention
+   * and the same flat (non-paginated) envelope as `overview`, plus two window
+   * params the controller validates — `days` 7..90 and `limit` 3..10.
+   *
+   * Kept a **separate call** rather than folded into `overview()`: both are on
+   * the same grant, but one request per aggregate means a slow or failing
+   * insights query costs one tile instead of the whole screen.
+   */
+  insights(query: WalletInsightsQuery = {}): Observable<WalletPlatformInsights | undefined> {
+    return this.api.get<WalletPlatformInsights>('wallet/overview/insights', {
+      params: toQueryParams({
+        tenant_id: query.tenant_id,
+        currency_id: query.currency_id,
+        days: query.days,
+        limit: query.limit,
       }),
     });
   }

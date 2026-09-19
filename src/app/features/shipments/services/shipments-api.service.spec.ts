@@ -3,7 +3,10 @@ import { HttpTestingController, provideHttpClientTesting } from '@angular/common
 import { TestBed } from '@angular/core/testing';
 
 import { Paginated } from '@core/models/paginated.model';
+import { OrderPaymentStatus } from '@domain/enums/order-payment-status';
+import { OrderStatus } from '@domain/enums/order-status';
 import { ShipmentStatus } from '@domain/enums/shipment-status';
+import { ShippingStatus } from '@domain/enums/shipping-status';
 import { Shipment } from '@domain/models/shipment.model';
 import { apiUrl } from '../../../../testing/api-url';
 import { ShipmentsApiService } from './shipments-api.service';
@@ -112,6 +115,45 @@ describe('ShipmentsApiService', () => {
   });
 
   /**
+   * `ShipmentController::showWith()` now loads the full detail context (the
+   * order with its currency/customer/invoice/addresses/items, the method's
+   * zone, labels, rate quotes and `created_by`) plus
+   * `withCount('events')` — the show payload is a **superset** of a list row,
+   * not the `['tenant']`-only inheritance it used to be. The envelope is
+   * passed through untouched, and money stays a string end-to-end.
+   */
+  it('passes the enriched show payload through verbatim, money as strings', () => {
+    let result: Shipment | undefined;
+    service.show(301).subscribe((value) => {
+      result = value;
+    });
+
+    http
+      .expectOne(apiUrl('/shipments/301'))
+      .flush({ success: true, statusCode: 200, data: shipmentDetail() });
+
+    expect(result?.order?.order_number).toBe('ORD-1001');
+    expect(result?.order?.currency?.code).toBe('USD');
+    expect(result?.order?.customer?.name).toBe('Dana Scully');
+    expect(result?.order?.invoice?.invoice_number).toBe('INV-2001');
+    expect(result?.destination_address?.city).toBe('Riyadh');
+    expect(result?.billing_address?.city).toBe('Jeddah');
+    expect(result?.order_items?.length).toBe(1);
+    expect(result?.labels?.[0]?.provider?.code).toBe('dhl');
+    expect(result?.rate_quotes?.[0]?.is_expired).toBe(false);
+    expect(result?.events_count).toBe(2);
+    expect(result?.shipping_method?.estimated_days).toBe(3);
+    expect(result?.shipping_method?.zone?.name).toBe('Gulf');
+    expect(result?.created_by?.type).toBe('Modules\\Admin\\App\\Models\\Admin');
+
+    // DECIMAL(10,2) is a string on the wire and must stay one (rule 6).
+    expect(typeof result?.order?.grand_total).toBe('string');
+    expect(result?.order?.grand_total).toBe('150.00');
+    expect(typeof result?.rate_quotes?.[0]?.amount).toBe('string');
+    expect(result?.rate_quotes?.[0]?.amount).toBe('12.50');
+  });
+
+  /**
    * `CrudApiService` provides generic mutators for every feature, but no
    * create/update/destroy/export **endpoint** exists on this admin surface
    * (`Modules/Shipping/routes/admin-api.php` declares only the two `GET`
@@ -167,5 +209,103 @@ function shipmentRow(): Shipment {
     events: [],
     created_at: '2026-08-04T18:40:11.000000Z',
     updated_at: '2026-08-05T09:12:00.000000Z',
+  };
+}
+
+/**
+ * The `show` projection: everything `ShipmentController::showWith()` +
+ * `showWithCount()` now eager-load. Shares the `Shipment` interface with a
+ * list row — every relation key is optional for exactly that reason.
+ */
+function shipmentDetail(): Shipment {
+  return {
+    ...shipmentRow(),
+    events_count: 2,
+    shipping_method: {
+      id: 2,
+      name: 'Standard',
+      type: 1,
+      type_label: 'Flat Rate',
+      carrier: 'DHL',
+      estimated_days: 3,
+      zone: { id: 11, name: 'Gulf' },
+    },
+    order: {
+      id: 9001,
+      order_number: 'ORD-1001',
+      status: OrderStatus.SHIPPED,
+      payment_status: OrderPaymentStatus.PENDING,
+      shipping_status: ShippingStatus.SHIPPED,
+      subtotal: '140.00',
+      shipping_total: '10.00',
+      grand_total: '150.00',
+      placed_at: '2026-08-03T10:00:00.000000Z',
+      currency: { id: 1, code: 'USD', symbol: '$', name: 'US Dollar' },
+      customer: { id: 21, name: 'Dana Scully', email: 'dana@example.test', phone: '+100' },
+      invoice: { id: 8, invoice_number: 'INV-2001' },
+    },
+    destination_address: {
+      id: 1,
+      type: 'shipping',
+      first_name: 'Dana',
+      last_name: 'Scully',
+      phone: '+100',
+      address_line_1: '12 King Fahd Rd',
+      address_line_2: null,
+      city: 'Riyadh',
+      state: 'Riyadh',
+      country: 'SA',
+      postal_code: '11564',
+    },
+    billing_address: {
+      id: 2,
+      type: 'billing',
+      first_name: 'Dana',
+      last_name: 'Scully',
+      phone: '+100',
+      address_line_1: '9 Corniche',
+      address_line_2: null,
+      city: 'Jeddah',
+      state: 'Makkah',
+      country: 'SA',
+      postal_code: '23442',
+    },
+    order_items: [
+      {
+        id: 501,
+        order_id: 9001,
+        variant_id: null,
+        product_id: 77,
+        product_name: 'Widget',
+        variant_name: null,
+        sku: 'WID-1',
+        unit_price: '70.00',
+        unit_discount: '0.00',
+        tax_amount: '0.00',
+        quantity: 2,
+        line_total: '140.00',
+        image_url: null,
+      },
+    ],
+    labels: [
+      {
+        id: 31,
+        provider: { id: 2, code: 'dhl', name: 'DHL' },
+        tracking_number: 'TRK-9',
+        label_url: 'https://cdn.example.test/labels/31.pdf',
+        created_at: '2026-08-04T18:00:00.000000Z',
+      },
+    ],
+    rate_quotes: [
+      {
+        id: 71,
+        provider: { id: 2, code: 'dhl', name: 'DHL' },
+        amount: '12.50',
+        currency: { id: 1, code: 'USD', symbol: '$' },
+        expires_at: null,
+        is_expired: false,
+      },
+    ],
+    created_by: { type: 'Modules\\Admin\\App\\Models\\Admin', id: 5 },
   };
 }

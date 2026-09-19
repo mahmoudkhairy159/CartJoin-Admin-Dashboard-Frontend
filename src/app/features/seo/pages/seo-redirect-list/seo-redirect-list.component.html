@@ -78,7 +78,7 @@
             so no separate 301/302 badge is rendered beside it.
           -->
           <ng-template appDataTableCell="type" let-row>
-            <app-status-chip [value]="typeLabel(row)" [variant]="typeVariant" />
+            <app-status-chip [value]="typeLabel(row)" [variant]="typeVariant(row.type)" />
           </ng-template>
 
           <!-- Real boolean in this resource; no 0|1 conversion is applied. -->

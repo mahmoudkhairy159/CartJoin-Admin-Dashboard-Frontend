@@ -32,6 +32,32 @@ export function refundDestinationLabels(i18n: I18nService): Readonly<Record<stri
 }
 
 /**
+ * Human order number from the `order` embed (both endpoints eager-load it),
+ * degrading to `#<id>` for a row the API left unloaded. `order_id` is
+ * non-nullable, so there is always something to show.
+ */
+export function refundOrderLabel(refund: Refund): string {
+  return refund.order?.order_number?.trim() || `#${refund.order_id}`;
+}
+
+/**
+ * Owning tenant name. Preference order: the `tenant` embed's translated
+ * `name` → the cached session-wide `TenantLookup` → the tenant's plain `code`
+ * column → `#<id>`.
+ */
+export function refundTenantLabel(
+  refund: Refund,
+  lookupName: (id: number) => string | null | undefined,
+): string {
+  return (
+    refund.tenant?.name?.trim() ||
+    lookupName(refund.tenant_id)?.trim() ||
+    refund.tenant?.code?.trim() ||
+    `#${refund.tenant_id}`
+  );
+}
+
+/**
  * `status-chip` polarity: succeeded is green, failed is rose, an automatic
  * refund still queued is amber, and one waiting on a human (`MANUAL_PENDING`)
  * is violet so the two kinds of "not done yet" never look alike.

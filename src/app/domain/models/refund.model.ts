@@ -24,18 +24,78 @@ export interface RefundCurrencyRef {
   symbol: string | null;
 }
 
-/** Polymorphic actor reference — id + morph alias only, no name. */
+/** `whenLoaded('order')` — enough to name and link the owning order. */
+export interface RefundOrderRef {
+  id: number;
+  order_number: string | null;
+}
+
+/**
+ * The umbrella invoice, reached **through the order**: there is no
+ * `refunds.invoice_id` column, and `orders.invoice_id` is nullable, so `null`
+ * is a legitimate value meaning "this order was never invoiced".
+ */
+export interface RefundInvoiceRef {
+  id: number;
+  invoice_number: string | null;
+}
+
+/** `whenLoaded('payment')` — gateway identity, not the full payment record. */
+export interface RefundPaymentRef {
+  id: number;
+  /** `PaymentGatewayProvider` — string-backed; render via `paymentProviderLabels`. */
+  provider: string | null;
+  provider_transaction_id: string | null;
+}
+
+/** `whenLoaded('tenant')` — `name` is translatable, `code` is the plain-column fallback. */
+export interface RefundTenantRef {
+  id: number;
+  name: string | null;
+  code: string | null;
+}
+
+/** The buyer, reached through the order (a refund carries no `user_id`). */
+export interface RefundUserRef {
+  id: number;
+  name: string | null;
+  email: string | null;
+}
+
+/** The owning vendor, through the order; absent/null means platform-owned. */
+export interface RefundVendorRef {
+  id: number;
+  name: string | null;
+  slug: string | null;
+}
+
+/**
+ * Polymorphic actor reference. `name` is present only when the morph target was
+ * eager-loaded **and** actually has a name — the morph is unconstrained, so
+ * callers keep a "kind #id" fallback.
+ */
 export interface RefundActorRef {
   type: string | null;
   id: number | null;
+  name?: string | null;
 }
 
-/** `RefundResource::items` — a per-line allocation, not an OrderItem. */
+/**
+ * `RefundResource::items` — a per-line allocation, not an OrderItem. The
+ * `product_*`/`sku` fields are the denormalised checkout snapshot copied from
+ * `order_items`, so a line stays readable after the product is renamed or
+ * deleted. There is no `order-item` detail route; `product_id` is the
+ * linkable id.
+ */
 export interface RefundItemLine {
   order_item_id: number;
   quantity: number;
   amount: string;
   tax_amount: string;
+  product_id?: number | null;
+  product_name?: string | null;
+  variant_name?: string | null;
+  sku?: string | null;
 }
 
 /** `RefundResource::status_history` entry. */
@@ -50,16 +110,30 @@ export interface RefundStatusHistoryEntry {
 export interface Refund {
   id: number;
   tenant_id: number;
+  /** `whenLoaded('tenant')` — present on **both** list and show. */
+  tenant?: RefundTenantRef | null;
   order_id: number;
+  /** `whenLoaded('order')` — present on **both** list and show. */
+  order?: RefundOrderRef | null;
+  /**
+   * Show only, and legitimately `null`: the invoice hangs off the order's
+   * nullable `invoice_id`, so an un-invoiced order has none.
+   */
+  invoice?: RefundInvoiceRef | null;
+  /** Show only — the buyer, through the order. */
+  user?: RefundUserRef | null;
+  /** Show only — `null` means the order is platform-owned, not missing data. */
+  vendor?: RefundVendorRef | null;
   payment_id: number | null;
+  /** Show only; `null` when `payment_id` is null. */
+  payment?: RefundPaymentRef | null;
   amount: string;
   currency_id: number;
   /**
-   * `RefundRepository::listGlobal()` eager-loads `currency:id,code,symbol`, so
-   * **list** rows embed it; `findGlobal()` loads only `items` + `statusHistory`,
-   * so **detail** does not. Optional on both, and name-less either way — the
-   * cached `CurrencyLookup` stays the source for a display name, with `code`
-   * as the offline fallback.
+   * Eager-loaded on **both** endpoints (`listGlobal()` projects
+   * `currency:id,code,symbol`, `findGlobal()` loads the relation), so it is
+   * normally present. Still name-less either way — `CurrencyLookup` remains the
+   * source for a display name, with `code` as the offline fallback.
    */
   currency?: RefundCurrencyRef | null;
   status: RefundStatus;

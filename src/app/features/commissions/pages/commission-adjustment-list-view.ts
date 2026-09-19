@@ -18,6 +18,7 @@ export {
   adjustmentAmountSign,
   adjustmentAmountVariant,
   commissionAdjustmentTypeLabels,
+  commissionAdjustmentTypeVariant,
   truncateReason,
 } from '../commission-display.util';
 

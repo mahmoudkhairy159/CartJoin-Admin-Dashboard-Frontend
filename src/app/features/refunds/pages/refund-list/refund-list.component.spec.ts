@@ -80,8 +80,20 @@ describe('RefundListComponent', () => {
     expect(host.textContent).not.toContain('refunds.actions.create');
   });
 
-  it('resolves the owning tenant name from the cached lookup', () => {
-    expect((fixture.nativeElement as HTMLElement).textContent).toContain('Acme');
+  /**
+   * `listGlobal()` now embeds the owning tenant, so the translated embed wins;
+   * the cached `TenantLookup` (and then the plain `code` column) only fills in
+   * for a row the API left unloaded.
+   */
+  it('prefers the embedded tenant name, falling back to the cached lookup', () => {
+    expect((fixture.nativeElement as HTMLElement).textContent).toContain('Northwind Retail');
+
+    const component = fixture.componentInstance;
+    expect(component.tenantName({ ...refundRow(), tenant: undefined })).toBe('Acme');
+    expect(
+      component.tenantName({ ...refundRow(), tenant_id: 99, tenant: { id: 99, name: null, code: 'ZZ' } }),
+    ).toBe('ZZ');
+    expect(component.tenantName({ ...refundRow(), tenant_id: 99, tenant: undefined })).toBe('#99');
   });
 
   it('renders the amount, destination and currency with a view action', () => {
@@ -156,7 +168,9 @@ describe('RefundListComponent', () => {
       expect(anchors.length).toBe(1);
       expect(anchors[0]!.getAttribute('href')).toBe('/orders/367');
       expect(anchors[0]!.getAttribute('href')).not.toBe('/refunds/9001');
-      expect(anchors[0]!.textContent).toContain('#367');
+      // Readable order number, not the raw foreign key.
+      expect(anchors[0]!.textContent).toContain('ORD-2026-000367');
+      expect(anchors[0]!.textContent).not.toContain('#367');
     });
 
     it('keeps the actions eye pointing at the refund detail', () => {
@@ -191,6 +205,10 @@ function refundRow(): Refund {
     // `RefundRepository::listGlobal()` eager-loads `currency:id,code,symbol`,
     // so list rows carry a code (and deliberately no name).
     currency: { id: 1, code: 'EGP', symbol: 'ج.م' },
+    // `listGlobal()` also eager-loads `order:id,order_number` and the owning
+    // tenant, so rows carry readable labels instead of bare foreign keys.
+    order: { id: 367, order_number: 'ORD-2026-000367' },
+    tenant: { id: 4, name: 'Northwind Retail', code: 'NWR' },
     status: RefundStatus.SUCCEEDED,
     status_label: 'refund::app.refund-status.succeeded',
     destination: RefundDestination.ORIGINAL_PAYMENT,

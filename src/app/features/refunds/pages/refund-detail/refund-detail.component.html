@@ -49,8 +49,26 @@
           [compact]="true"
           [tableLabel]="'refunds.detail.tabs.items' | translate"
         >
+          <!--
+            The denormalised checkout snapshot (`order_items.product_name` /
+            `sku` / `variant_name`) is the readable label; the refund line's own
+            `order_item_id` is demoted to meta because there is no order-item
+            detail route to link to. The link target is the PRODUCT.
+          -->
           <ng-template appDataTableCell="order_item_id" let-row>
-            <bdi dir="ltr">#{{ row.order_item_id }}</bdi>
+            <span class="refund-detail__item">
+              @if (row.product_id) {
+                <app-entity-link type="product" [id]="row.product_id">
+                  <bdi dir="auto">{{ itemLabel(row) }}</bdi>
+                </app-entity-link>
+              } @else {
+                <bdi dir="auto">{{ itemLabel(row) }}</bdi>
+              }
+              @if (itemMeta(row); as meta) {
+                <bdi dir="auto" class="refund-detail__item-meta">{{ meta }}</bdi>
+              }
+              <bdi dir="ltr" class="refund-detail__item-meta">#{{ row.order_item_id }}</bdi>
+            </span>
           </ng-template>
           <ng-template appDataTableCell="amount" let-row>
             <bdi dir="ltr" class="refund-detail__amount">{{ row.amount }}</bdi>
@@ -118,7 +136,7 @@
                   </dt>
                   <dd>
                     <app-entity-link type="order" [id]="current.order_id">
-                      <bdi dir="ltr">#{{ current.order_id }}</bdi>
+                      <bdi dir="auto">{{ orderLabel(current) }}</bdi>
                     </app-entity-link>
                   </dd>
                 </div>
@@ -130,7 +148,30 @@
                   <dd>
                     @if (current.payment_id) {
                       <app-entity-link type="payment" [id]="current.payment_id">
-                        <bdi dir="ltr">#{{ current.payment_id }}</bdi>
+                        <bdi dir="auto">{{ paymentLabel(current) }}</bdi>
+                      </app-entity-link>
+                      @if (paymentReference(current); as reference) {
+                        <bdi dir="ltr" class="refund-detail__fact-meta">{{ reference }}</bdi>
+                      }
+                    } @else {
+                      <bdi dir="ltr">{{ emptyValue() }}</bdi>
+                    }
+                  </dd>
+                </div>
+                <!--
+                  The refund has no `invoice_id` of its own — the umbrella
+                  invoice hangs off the order's NULLABLE `invoice_id`, so an
+                  un-invoiced order legitimately shows the dash here.
+                -->
+                <div class="entity-detail__fact">
+                  <dt>
+                    <i class="ri-bill-line" aria-hidden="true"></i>
+                    {{ 'refunds.columns.invoice' | translate }}
+                  </dt>
+                  <dd>
+                    @if (current.invoice) {
+                      <app-entity-link type="invoice" [id]="current.invoice.id">
+                        <bdi dir="auto">{{ invoiceLabel(current) }}</bdi>
                       </app-entity-link>
                     } @else {
                       <bdi dir="ltr">{{ emptyValue() }}</bdi>
@@ -148,6 +189,33 @@
                     </app-entity-link>
                   </dd>
                 </div>
+                @if (current.user) {
+                  <div class="entity-detail__fact">
+                    <dt>
+                      <i class="ri-user-3-line" aria-hidden="true"></i>
+                      {{ 'refunds.columns.customer' | translate }}
+                    </dt>
+                    <dd>
+                      <app-entity-link type="user" [id]="current.user.id">
+                        <bdi dir="auto">{{ customerLabel(current) }}</bdi>
+                      </app-entity-link>
+                    </dd>
+                  </div>
+                }
+                <!-- Absent/null vendor = platform-owned order, not missing data. -->
+                @if (current.vendor) {
+                  <div class="entity-detail__fact">
+                    <dt>
+                      <i class="ri-store-3-line" aria-hidden="true"></i>
+                      {{ 'refunds.columns.vendor' | translate }}
+                    </dt>
+                    <dd>
+                      <app-entity-link type="vendor" [id]="current.vendor.id">
+                        <bdi dir="auto">{{ vendorLabel(current) }}</bdi>
+                      </app-entity-link>
+                    </dd>
+                  </div>
+                }
                 <div class="entity-detail__fact">
                   <dt>
                     <i class="ri-money-dollar-circle-line" aria-hidden="true"></i>
@@ -163,7 +231,9 @@
                     {{ 'refunds.columns.currency' | translate }}
                   </dt>
                   <dd>
-                    <bdi dir="ltr">{{ currencyName(current) }}</bdi>
+                    <app-entity-link type="currency" [id]="current.currency_id">
+                      <bdi dir="auto">{{ currencyName(current) }}</bdi>
+                    </app-entity-link>
                   </dd>
                 </div>
                 <div class="entity-detail__fact">

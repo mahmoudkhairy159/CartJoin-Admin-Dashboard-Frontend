@@ -1,0 +1,92 @@
+/* Shape language ported from the vendor tenants roster so the two
+   read-only marketplace rosters read as one component family. */
+.shipping-provider-tenants__grid {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: 12px;
+}
+
+.shipping-provider-tenants__item {
+  padding: 14px;
+  border: 1px solid var(--appHairlineColor);
+  border-radius: 8px;
+  background: var(--appTintFillColor);
+}
+
+.shipping-provider-tenants__header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.shipping-provider-tenants__tenant {
+  min-width: 0;
+  color: var(--appHeadingColor);
+  font-size: 14px;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.shipping-provider-tenants__flags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.shipping-provider-tenants__flag {
+  display: inline-block;
+  padding: 1px 8px;
+  border-radius: 30px;
+  background: var(--appNeutralSoftColor);
+  color: var(--heraBlueColor);
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 18px;
+
+  &.is-success {
+    background: var(--appPositiveSoftColor);
+    color: var(--appPositiveColor);
+  }
+
+  /* An unset capability is gray, never rose: not configured is not a fault. */
+  &.is-muted {
+    background: var(--appMutedSoftColor);
+    color: var(--appMutedColor);
+  }
+}
+
+.shipping-provider-tenants__meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 20px;
+  margin: 10px 0 0;
+
+  div {
+    display: flex;
+    align-items: baseline;
+    gap: 6px;
+  }
+
+  dt {
+    color: var(--paragraphColor);
+    font-size: 12.5px;
+    font-weight: 500;
+  }
+
+  dd {
+    margin: 0;
+    color: var(--appHeadingColor);
+    font-size: 12.5px;
+    font-weight: 600;
+  }
+}
+
+.shipping-provider-tenants__hint {
+  margin: 14px 0 0;
+  color: var(--paragraphColor);
+  font-size: 12.5px;
+}
