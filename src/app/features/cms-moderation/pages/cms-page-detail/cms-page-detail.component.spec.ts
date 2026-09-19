@@ -2,6 +2,7 @@ import { ViewContainerRef } from '@angular/core';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { DetailTabsComponent } from '@shared/components/detail-tabs/detail-tabs.component';
 import { MatDialog } from '@angular/material/dialog';
+import { By } from '@angular/platform-browser';
 import { provideNoopAnimations } from '@angular/platform-browser/animations';
 import { ActivatedRoute, convertToParamMap, provideRouter } from '@angular/router';
 import { of, throwError } from 'rxjs';
@@ -9,6 +10,7 @@ import { of, throwError } from 'rxjs';
 import { CmsPageStatus } from '@domain/enums/cms-page-status';
 import { CmsPage } from '@domain/models/cms.model';
 import { TenantsApiService } from '@features/tenants/services/tenants-api.service';
+import { ContentViewerComponent } from '@shared/components/content-viewer/content-viewer.component';
 import { signInWith } from '../../../../../testing/session.stub';
 import { provideTranslateStub } from '../../../../../testing/translate.stub';
 import { CmsPagesApiService } from '../../services/cms-pages-api.service';
@@ -139,6 +141,19 @@ describe('CmsPageDetailComponent', () => {
 
   it('escapes hostile page content instead of rendering it', () => {
     const host = fixture.nativeElement as HTMLElement;
+
+    // Rendered preview is the default view. Hostile markup reaches the
+    // sandboxed frame as a `srcdoc` string, so it must never become a live
+    // element in THIS document, in either mode.
+    expect(host.querySelector('script')).toBeNull();
+
+    // Source mode is the one place the raw markup is shown to a moderator,
+    // so that is where escaping is observable as text.
+    fixture.debugElement
+      .query(By.directive(ContentViewerComponent))
+      .componentInstance.setMode('source');
+    fixture.detectChanges();
+
     expect(host.querySelector('script')).toBeNull();
     expect(host.textContent).toContain('<script>alert(1)</script>');
   });

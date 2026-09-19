@@ -1,5 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { MatDialog } from '@angular/material/dialog';
+import { By } from '@angular/platform-browser';
 import { provideNoopAnimations } from '@angular/platform-browser/animations';
 import { ActivatedRoute, convertToParamMap, provideRouter } from '@angular/router';
 import { of, throwError } from 'rxjs';
@@ -7,6 +8,7 @@ import { of, throwError } from 'rxjs';
 import { ContentBlockType } from '@domain/enums/content-block-type';
 import { ContentBlock } from '@domain/models/cms.model';
 import { TenantsApiService } from '@features/tenants/services/tenants-api.service';
+import { ContentViewerComponent } from '@shared/components/content-viewer/content-viewer.component';
 import { signInWith } from '../../../../../testing/session.stub';
 import { provideTranslateStub } from '../../../../../testing/translate.stub';
 import { ContentBlocksApiService } from '../../services/content-blocks-api.service';
@@ -85,6 +87,21 @@ describe('ContentBlockDetailComponent', () => {
 
   it('escapes a hostile body rather than rendering it', () => {
     const host = fixture.nativeElement as HTMLElement;
+
+    // Rendered preview is the default view. The hostile markup reaches the
+    // sandboxed frame as a `srcdoc` string, so it must never materialise as a
+    // live element in THIS document, in either mode.
+    expect(host.querySelector('script')).toBeNull();
+    expect(host.querySelector('img')).toBeNull();
+
+    // Source mode is where the raw markup is actually shown to a moderator —
+    // the one place escaping is observable as text. Assert it there rather
+    // than dropping the check now that preview renders by default.
+    fixture.debugElement
+      .query(By.directive(ContentViewerComponent))
+      .componentInstance.setMode('source');
+    fixture.detectChanges();
+
     expect(host.querySelector('script')).toBeNull();
     expect(host.querySelector('img')).toBeNull();
     expect(host.textContent).toContain('<script>alert(1)</script>');
