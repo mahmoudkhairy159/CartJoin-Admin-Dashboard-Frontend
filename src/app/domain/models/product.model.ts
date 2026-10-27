@@ -86,6 +86,9 @@ export interface ProductVariantSummary {
   name: string | null;
   price: string | null;
   compare_at_price: string | null;
+  cost_price: string | null;
+  weight: string | null;
+  image_url: string | null;
   is_active: boolean;
   sort_order: number | null;
 }

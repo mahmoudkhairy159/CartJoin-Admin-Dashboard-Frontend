@@ -92,12 +92,37 @@ export class ProductDetailComponent {
   }));
   /** Variant matrix rendered through the shared data-table (Tagus styling). */
   readonly variantColumns = computed<readonly DataTableColumn<ProductVariantSummary>[]>(() => [
+    { key: 'id', header: this.i18n.instant('table.columns.id') },
     { key: 'sku', header: this.i18n.instant('products.variantColumns.sku') },
     { key: 'name', header: this.i18n.instant('products.variantColumns.name') },
-    { key: 'price', header: this.i18n.instant('products.variantColumns.price'), align: 'end' },
+    {
+      key: 'price',
+      header: this.i18n.instant('products.variantColumns.price'),
+      cell: (row) => row.price ?? '—',
+      align: 'end',
+    },
     {
       key: 'compare_at_price',
       header: this.i18n.instant('products.variantColumns.compareAtPrice'),
+      cell: (row) => row.compare_at_price ?? '—',
+      align: 'end',
+    },
+    {
+      key: 'cost_price',
+      header: this.i18n.instant('products.variantColumns.costPrice'),
+      cell: (row) => row.cost_price ?? '—',
+      align: 'end',
+    },
+    {
+      key: 'weight',
+      header: this.i18n.instant('products.variantColumns.weight'),
+      cell: (row) => row.weight ?? '—',
+      align: 'end',
+    },
+    {
+      key: 'sort_order',
+      header: this.i18n.instant('products.variantColumns.sortOrder'),
+      cell: (row) => row.sort_order ?? '—',
       align: 'end',
     },
     { key: 'is_active', header: this.i18n.instant('products.variantColumns.status') },
@@ -110,6 +135,15 @@ export class ProductDetailComponent {
       status: this.i18n.instant(v.is_active ? 'products.variantStatus.active' : 'products.variantStatus.inactive'),
     })),
   );
+  /**
+   * Readable variant name: the translation name when authored, otherwise the
+   * SKU-derived fallback — never a bare "—".
+   */
+  variantDisplayName(variant: ProductVariantSummary): string {
+    return variant.name?.trim() || variant.sku || `#${variant.id}`;
+  }
+  /** Whole-row click target: the owning product (variants have no own page). */
+  readonly variantRowLink = () => ['/products', this.record()?.id ?? 0];
   readonly statusVariant = productStatusVariant;
   readonly typeLabels = translatedComputed(() => productTypeLabels(this.i18n));
 

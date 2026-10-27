@@ -4,10 +4,13 @@
 }
 
 .product-form__static-field {
-  min-height: 46px;
-  padding: 12px 16px;
-  border: 1px solid var(--appBorderColor);
-  border-radius: 8px;
+  min-height: 48px;
+  display: flex;
+  align-items: center;
+  padding: 10px 15px;
+  /* Quiet filled surface — same language as the inputs beside it, no box. */
+  border-radius: 10px;
+  background-color: color-mix(in srgb, var(--appBorderColor) 28%, transparent);
   color: var(--appHeadingColor);
   overflow-wrap: anywhere;
 }

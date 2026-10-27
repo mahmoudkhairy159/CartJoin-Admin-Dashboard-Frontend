@@ -67,10 +67,13 @@ input[type="file"] {
         /* Quiet filled field: no drawn border — a soft surface tint answers
            hover, focus gets the house-blue underline + halo. Borderless reads
            calmer on form-heavy screens and the surface still marks the hit
-           area. (Border kept only via the focus underline.) */
+           area. (Border kept only via the focus underline.) Must outrank the
+           legacy `.tagus-form-group .mdc-text-field--filled` transparent reset
+           below AND MDC's own filled-container color, hence the element+class
+           chain. */
         border: none;
         border-radius: 10px;
-        background-color: color-mix(in srgb, var(--appBorderColor) 28%, transparent);
+        background-color: color-mix(in srgb, var(--appBorderColor) 28%, transparent) !important;
         padding: 0 15px 0 60px;
         transition:
             background-color var(--app-motion-duration) var(--app-motion-ease),

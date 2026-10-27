@@ -4143,7 +4143,10 @@
       "name": "Name",
       "price": "Price",
       "compareAtPrice": "Compare at price",
-      "status": "Status"
+      "status": "Status",
+      "costPrice": "Cost price",
+      "weight": "Weight",
+      "sortOrder": "Sort order"
     },
     "variantStatus": {
       "active": "Active",

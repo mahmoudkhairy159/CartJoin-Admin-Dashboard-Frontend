@@ -4143,7 +4143,10 @@
       "name": "الاسم",
       "price": "السعر",
       "compareAtPrice": "السعر للمقارنة",
-      "status": "الحالة"
+      "status": "الحالة",
+      "costPrice": "سعر التكلفة",
+      "weight": "الوزن",
+      "sortOrder": "ترتيب العرض"
     },
     "variantStatus": {
       "active": "نشط",

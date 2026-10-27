@@ -118,3 +118,9 @@
   color: var(--appSecondaryTextColor, inherit);
   font-size: 13.5px;
 }
+
+/* Variant name cell: readable label styling within the shared table. */
+.product-detail__variant-name {
+  font-weight: 600;
+  color: var(--appHeadingColor);
+}
