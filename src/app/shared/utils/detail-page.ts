@@ -1,0 +1,123 @@
+import { DestroyRef, inject, signal } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { ActivatedRoute } from '@angular/router';
+import { EMPTY, Observable, Subject, catchError, of, startWith, switchMap, tap } from 'rxjs';
+
+import { ApiError } from '@core/models/api-error.model';
+import { PageStatus } from '@shared/utils/page-status';
+import { numericRouteId } from '@shared/utils/route-params';
+
+/**
+ * The route-parameter-driven load scaffold every detail screen used to repeat:
+ * resolve the numeric id, fetch, and own the status machine.
+ *
+ * Semantics (unchanged from the extracted per-page implementations):
+ * - missing/invalid route id → `not-found`;
+ * - successful fetch of a falsy payload → `not-found` (defensive: the API
+ *   envelope unwraps to `undefined` for empty data);
+ * - 404 → `not-found`;
+ * - any other failure → `error` on first load, but only the inline message on
+ *   a refresh (stale content stays visible);
+ * - id change resets to `loading`; same id reload runs as `refreshing`;
+ * - `reload()` refetches the current id.
+ *
+ * Exposes readonly signals plus `reload()`, so a page aliases them into its
+ * public surface (`readonly status = detail.status;`) and templates keep
+ * calling `status()`, `record()`, `refreshing()`, `errorMessage()`.
+ *
+ * Must be called from an injection context (a component field initializer or
+ * constructor).
+ */
+export function createDetailPage<T extends { id: number }>(options: {
+  route: ActivatedRoute;
+  /** Fetches the record; a falsy result renders the not-found state. */
+  fetch: (id: number) => Observable<T | undefined>;
+  /** Route parameter holding the numeric id; defaults to `'id'`. */
+  paramName?: string;
+}): {
+  readonly status: () => PageStatus;
+  readonly refreshing: () => boolean;
+  readonly errorMessage: () => string;
+  readonly record: () => T | null;
+  reload: () => void;
+  /** Forces the not-found state, e.g. after a mutation 404s on a stale record. */
+  markNotFound: () => void;
+} {
+  const { route, fetch } = options;
+  const paramName = options.paramName ?? 'id';
+  const status = signal<PageStatus>('loading');
+  const refreshing = signal(false);
+  const errorMessage = signal('errors.generic');
+  const record = signal<T | null>(null);
+  const reloadRequest = new Subject<void>();
+  const destroyRef = inject(DestroyRef);
+
+  function load(id: number) {
+    const isRefresh = record()?.id === id;
+    if (isRefresh) {
+      refreshing.set(true);
+    } else {
+      record.set(null);
+      status.set('loading');
+    }
+
+    return fetch(id).pipe(
+      tap((result) => {
+        refreshing.set(false);
+        if (!result) {
+          status.set('not-found');
+          record.set(null);
+          return;
+        }
+        record.set(result);
+        status.set('ready');
+      }),
+      catchError((error: ApiError) => {
+        refreshing.set(false);
+        if (error.statusCode === 404) {
+          status.set('not-found');
+          record.set(null);
+          return of(undefined);
+        }
+        errorMessage.set(error.message || 'errors.generic');
+        if (!isRefresh) {
+          status.set('error');
+        }
+        return of(undefined);
+      }),
+    );
+  }
+
+  route.paramMap
+    .pipe(
+      switchMap((params) => {
+        const id = numericRouteId(params.get(paramName));
+        if (id === null) {
+          status.set('not-found');
+          refreshing.set(false);
+          record.set(null);
+          return EMPTY;
+        }
+
+        return reloadRequest.pipe(
+          startWith(undefined),
+          switchMap(() => load(id)),
+        );
+      }),
+      takeUntilDestroyed(destroyRef),
+    )
+    .subscribe();
+
+  return {
+    status: status.asReadonly(),
+    refreshing: refreshing.asReadonly(),
+    errorMessage: errorMessage.asReadonly(),
+    record: record.asReadonly(),
+    reload: () => reloadRequest.next(),
+    markNotFound: () => {
+      status.set('not-found');
+      record.set(null);
+      refreshing.set(false);
+    },
+  };
+}
