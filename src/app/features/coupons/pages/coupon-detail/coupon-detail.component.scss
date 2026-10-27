@@ -48,3 +48,37 @@
     grid-template-columns: minmax(0, 1fr);
   }
 }
+
+/* Empty-state for the Products/Categories tabs (mirrors related-list empty). */
+.coupon-detail__empty {
+  display: grid;
+  justify-items: center;
+  gap: 6px;
+  padding: 48px 24px;
+  text-align: center;
+
+  .coupon-detail__empty-icon {
+    display: grid;
+    place-items: center;
+    width: 56px;
+    height: 56px;
+    margin-bottom: 6px;
+    border-radius: 50%;
+    background-color: color-mix(in srgb, var(--heraBlueColor) 10%, transparent);
+    color: var(--heraBlueColor);
+    font-size: 26px;
+  }
+
+  h6 {
+    margin: 0;
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--appHeadingColor);
+  }
+
+  p {
+    margin: 0;
+    color: var(--paragraphColor);
+    font-size: 13px;
+  }
+}

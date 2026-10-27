@@ -4079,11 +4079,11 @@
         "categories": "Search categories…"
       },
       "hints": {
-        "tenantLocked": "The owning tenant cannot change after creation.",
-        "sku": "Unique within the tenant. A duplicate is rejected by the server as an internal error — pick carefully.",
-        "slug": "Auto-suffixed on collision within the tenant; the stored value may differ from what you type.",
-        "status": "Status changes fire platform events. Some transitions affect storefront visibility.",
-        "categories": "The first category becomes the primary category. Categories belong to the owning tenant.",
+        "tenantLocked": "Locked to the tenant the product was created under.",
+        "sku": "Must be unique within the tenant.",
+        "slug": "Auto-suffixed on collision.",
+        "status": "Some transitions affect storefront visibility.",
+        "categories": "The first category becomes the primary.",
         "image": "JPG, PNG, WEBP, GIF or SVG, up to 5 MB.",
         "gallery": "Up to 10 images per save. JPG, PNG, WEBP up to 5 MB each."
       },
@@ -4579,6 +4579,14 @@
       },
       "error": {
         "title": "Could not load coupon"
+      },
+      "noProducts": {
+        "title": "No product restrictions",
+        "body": "This coupon applies to all products. Add products on the edit page to restrict it."
+      },
+      "noCategories": {
+        "title": "No category restrictions",
+        "body": "This coupon applies to all categories. Add categories on the edit page to restrict it."
       }
     },
     "redemptions": {

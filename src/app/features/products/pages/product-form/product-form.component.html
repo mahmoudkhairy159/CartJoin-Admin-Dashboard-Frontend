@@ -37,11 +37,11 @@
                 [required]="true"
               />
             } @else {
-              <div class="tagus-form-group without-icon">
-                <label class="d-block mb-12 fw-semibold gray-color">
-                  {{ 'products.form.fields.tenant' | translate }}
-                </label>
-                <div class="product-form__static-field">
+              <div class="product-form__cell-static">
+                <span class="product-form__static-label" id="tenant-static-label">{{
+                  'products.form.fields.tenant' | translate
+                }}</span>
+                <div class="product-form__static-field" aria-labelledby="tenant-static-label">
                   <bdi dir="auto">{{ existingTenantLabel() ?? ('products.emptyValue' | translate) }}</bdi>
                 </div>
               </div>

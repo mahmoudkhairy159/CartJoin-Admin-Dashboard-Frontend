@@ -40,23 +40,24 @@
                 <p class="coupon-form__field-error" role="alert">{{ error | translate }}</p>
               }
             } @else {
-              <div class="tagus-form-group without-icon">
-                <label class="d-block mb-12 fw-semibold gray-color">
-                  {{ 'coupons.form.fields.tenant' | translate }}
-                </label>
-                <div class="coupon-form__static-field">
-                  <bdi dir="auto">{{ '#' + form.controls.tenant_id.value }}</bdi>
-                </div>
-              </div>
-              <button
-                type="button"
-                mat-stroked-button
-                class="coupon-form__reassign"
-                (click)="confirmTenantReassignment()"
-              >
-                <i class="ri-swap-line" aria-hidden="true"></i>
-                {{ 'coupons.form.reassign.action' | translate }}
-              </button>
+              <app-entity-select
+                formControlName="tenant_id"
+                [label]="'coupons.form.fields.tenant' | translate"
+                [placeholder]="'coupons.form.placeholders.tenant' | translate"
+                [source]="tenantSource"
+                [required]="true"
+              />
+              @if (tenantReassignmentConfirmed() || tenantDirty()) {
+                <button
+                  type="button"
+                  mat-stroked-button
+                  class="coupon-form__reassign"
+                  (click)="confirmTenantReassignment()"
+                >
+                  <i class="ri-swap-line" aria-hidden="true"></i>
+                  {{ 'coupons.form.reassign.action' | translate }}
+                </button>
+              }
               @if (controlError('tenant_id'); as error) {
                 <p class="coupon-form__field-error" role="alert">{{ error | translate }}</p>
               }

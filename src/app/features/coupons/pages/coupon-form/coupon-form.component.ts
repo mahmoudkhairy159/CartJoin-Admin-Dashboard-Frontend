@@ -157,6 +157,14 @@ export class CouponFormComponent implements CanLeaveWithUnsavedChanges {
   private original: OriginalSnapshot | null = null;
   readonly tenantReassignmentConfirmed = signal(false);
   readonly restrictionsDirty = signal(false);
+  /** True once edit-mode tenant diverges from the loaded coupon. */
+  readonly tenantDirty = computed(() => {
+    const original = this.original;
+    if (original === null) {
+      return false;
+    }
+    return this.form.controls.tenant_id.value !== original.tenantId;
+  });
 
   /**
    * What the restriction picks looked like before the operator started a

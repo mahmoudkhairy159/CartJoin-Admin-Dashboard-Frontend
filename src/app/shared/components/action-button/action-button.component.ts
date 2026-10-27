@@ -3,11 +3,12 @@ import {
   ChangeDetectionStrategy,
   Component,
   computed,
+  inject,
   input,
   output,
 } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
-import { RouterLink } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 
 /** Card-header / toolbar action look: primary = Create, secondary = Export/Import, danger = Delete and other destructive actions. */
 export type ActionButtonVariant = 'primary' | 'secondary' | 'danger';
@@ -51,7 +52,9 @@ export type ActionButtonVariant = 'primary' | 'secondary' | 'danger';
         [attr.aria-disabled]="disabled() || null"
         [tabindex]="disabled() ? -1 : null"
         [class.is-disabled]="disabled()"
+        draggable="false"
         (click)="onAnchorClick($event)"
+        (dragstart)="onAnchorDragStart($event)"
       >
         <ng-container [ngTemplateOutlet]="label" />
       </a>
@@ -83,6 +86,8 @@ export type ActionButtonVariant = 'primary' | 'secondary' | 'danger';
   `,
 })
 export class ActionButtonComponent {
+  private readonly router = inject(Router);
+
   readonly variant = input<ActionButtonVariant>('secondary');
   /** Remix Icon class, e.g. `ri-add-fill`. Omitted when empty. */
   readonly icon = input<string | null>(null);
@@ -118,5 +123,23 @@ export class ActionButtonComponent {
       return;
     }
     this.clicked.emit(event);
+  }
+
+  /**
+   * A native `<a href>` is draggable by default: a click that slides one
+   * pixel starts a link-drag instead of firing `click`, so the button reads
+   * as dead (the coupon-detail "Redemption history" report). Action buttons
+   * are buttons, not drag sources — kill the drag and fall back to program-
+   * matic navigation so even a botched gesture still routes.
+   */
+  onAnchorDragStart(event: DragEvent): void {
+    event.preventDefault();
+    if (this.disabled()) {
+      return;
+    }
+    const route = this.link();
+    if (route) {
+      this.router.navigate(Array.isArray(route) ? [...route] : [route]);
+    }
   }
 }

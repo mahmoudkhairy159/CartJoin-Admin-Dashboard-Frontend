@@ -95,24 +95,44 @@
   }
 }
 
+/* Static (locked) Tenant field mirrors the Material fields' two-lane look:
+   small label top-left INSIDE the surface, value below — same 52px height,
+   same tint, same radius. */
+.product-form__cell-static {
+  min-width: 0;
+  /* The absolute label anchors here — without this it resolves to the
+     nearest positioned ancestor and lands OUTSIDE the field surface. */
+  position: relative;
+}
+
+.product-form__static-label {
+  position: absolute;
+  inset-block-start: 7px;
+  inset-inline-start: 16px;
+  font-size: 12px;
+  color: var(--appSecondaryTextColor, inherit);
+  pointer-events: none;
+}
+
 .product-form__static-field {
-  min-height: 48px;
-  height: 48px;
+  position: relative;
+  height: 52px;
   display: flex;
-  align-items: center;
-  padding: 10px 16px;
+  align-items: flex-end;
+  padding: 6px 16px 8px;
   /* Quiet filled surface — same language as the inputs beside it, no box. */
   border-radius: 10px;
   background-color: color-mix(in srgb, var(--appBorderColor) 28%, transparent);
   color: var(--appHeadingColor);
   overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
 
   bdi {
+    display: block;
+    max-width: 100%;
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
+    font-weight: 500;
   }
 }
 

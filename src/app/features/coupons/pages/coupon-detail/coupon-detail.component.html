@@ -266,7 +266,59 @@
         </div>
       </app-entity-card>
     </div>
-  
+
+        </div>
+      </ng-template>
+
+      <ng-template appDetailTabContent="products">
+        <div class="app-detail-tabs__panel">
+          @if ((current.product_ids?.length ?? 0) > 0) {
+            <app-entity-card [title]="'coupons.detail.restrictions' | translate">
+              <div class="coupon-detail__chips">
+                @for (id of current.product_ids ?? []; track id) {
+                  <span class="coupon-detail__chip"
+                    ><app-entity-link type="product" [id]="id"
+                      ><bdi dir="ltr">#{{ id }}</bdi></app-entity-link
+                    ></span
+                  >
+                }
+              </div>
+            </app-entity-card>
+          } @else {
+            <div class="coupon-detail__empty" data-testid="coupon-products-empty">
+              <span class="coupon-detail__empty-icon" aria-hidden="true"
+                ><i class="ri-shopping-bag-line"></i
+              ></span>
+              <h6>{{ 'coupons.detail.noProducts.title' | translate }}</h6>
+              <p>{{ 'coupons.detail.noProducts.body' | translate }}</p>
+            </div>
+          }
+        </div>
+      </ng-template>
+
+      <ng-template appDetailTabContent="categories">
+        <div class="app-detail-tabs__panel">
+          @if ((current.category_ids?.length ?? 0) > 0) {
+            <app-entity-card [title]="'coupons.detail.restrictions' | translate">
+              <div class="coupon-detail__chips">
+                @for (id of current.category_ids ?? []; track id) {
+                  <span class="coupon-detail__chip"
+                    ><app-entity-link type="category" [id]="id"
+                      ><bdi dir="ltr">#{{ id }}</bdi></app-entity-link
+                    ></span
+                  >
+                }
+              </div>
+            </app-entity-card>
+          } @else {
+            <div class="coupon-detail__empty" data-testid="coupon-categories-empty">
+              <span class="coupon-detail__empty-icon" aria-hidden="true"
+                ><i class="ri-node-tree"></i
+              ></span>
+              <h6>{{ 'coupons.detail.noCategories.title' | translate }}</h6>
+              <p>{{ 'coupons.detail.noCategories.body' | translate }}</p>
+            </div>
+          }
         </div>
       </ng-template>
     </app-detail-tabs>
