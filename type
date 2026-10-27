@@ -1,7 +1,0 @@
-src/app/features/admins/pages/admin-form/admin-form.component.html -="date"
-src/app/features/profile/pages/profile/profile.component.ts -="date"
-src/app/features/tenant-admins/pages/tenant-admin-form/tenant-admin-form.component.html -="date" formControlName="birth_date" />
-src/app/features/tenants/pages/tenant-working-hours/tenant-working-hours.component.spec.ts -="time"]`,
-src/app/shared/components/working-hours-editor/working-hours-editor.component.spec.ts -="time"]`,
-src/app/shared/components/working-hours-editor/working-hours-editor.component.ts -="time"
-src/app/shared/components/working-hours-editor/working-hours-editor.component.ts -="time"
