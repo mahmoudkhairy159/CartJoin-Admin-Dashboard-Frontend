@@ -1,4 +1,3 @@
-import { CATEGORY_PERMISSIONS } from '@features/categories/categories.permissions';
 import { RelatedIdsTableComponent } from '@shared/components/related-ids-table/related-ids-table.component';
 import {
   DetailTabsComponent,
@@ -62,12 +61,6 @@ import { productStatusLabels, productStatusVariant, productTypeLabels } from '..
 export class ProductDetailComponent {
   readonly overviewTabs = [
     { id: 'overview', labelKey: 'relationships.overview', icon: 'ri-information-line' },
-    {
-      id: 'categories',
-      labelKey: 'nav.categories',
-      icon: 'ri-node-tree',
-      permission: CATEGORY_PERMISSIONS.show,
-    },
   ];
   private readonly api = inject(ProductsApiService);
   private readonly route = inject(ActivatedRoute);
