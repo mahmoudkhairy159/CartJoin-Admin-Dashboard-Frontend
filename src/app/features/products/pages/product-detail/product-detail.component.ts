@@ -77,6 +77,11 @@ export class ProductDetailComponent {
   /** Orders / inventory / reviews scoped to this product (registry-verified filters). */
   readonly relatedTabs = computed(() => relatedDetailTabs('product', this.record()?.id));
   readonly statusLabels = translatedComputed(() => productStatusLabels(this.i18n));
+  /** Simple Active/Inactive pair for the variant matrix chips. */
+  readonly activeLabels = translatedComputed(() => ({
+    0: this.i18n.instant('products.variantStatus.inactive'),
+    1: this.i18n.instant('products.variantStatus.active'),
+  }));
   readonly statusVariant = productStatusVariant;
   readonly typeLabels = translatedComputed(() => productTypeLabels(this.i18n));
 

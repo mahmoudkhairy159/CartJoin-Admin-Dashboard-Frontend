@@ -4125,13 +4125,27 @@
       },
       "error": {
         "title": "تعذّر تحميل المنتج"
-      }
+      },
+      "gallery": "المعرض",
+      "primaryImage": "أساسية",
+      "variants": "المتغيرات"
     },
     "delete": {
       "title": "حذف المنتج",
       "prompt": "حذف \"{{name}}\" نهائيًا؟ لا يمكن التراجع، وتُحذف متغيراته وصوره معه.",
       "success": "تم حذف المنتج.",
       "notFound": "هذا المنتج لم يعد موجودًا."
+    },
+    "variantColumns": {
+      "sku": "رمز المنتج",
+      "name": "الاسم",
+      "price": "السعر",
+      "compareAtPrice": "السعر للمقارنة",
+      "status": "الحالة"
+    },
+    "variantStatus": {
+      "active": "نشط",
+      "inactive": "غير نشط"
     }
   },
   "banners": {

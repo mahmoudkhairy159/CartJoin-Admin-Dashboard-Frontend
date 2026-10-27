@@ -4125,13 +4125,27 @@
       },
       "error": {
         "title": "Could not load product"
-      }
+      },
+      "gallery": "Gallery",
+      "primaryImage": "Primary",
+      "variants": "Variants"
     },
     "delete": {
       "title": "Delete product",
       "prompt": "Permanently delete \"{{name}}\"? This cannot be undone and removes its variants and images.",
       "success": "Product deleted.",
       "notFound": "This product no longer exists."
+    },
+    "variantColumns": {
+      "sku": "SKU",
+      "name": "Name",
+      "price": "Price",
+      "compareAtPrice": "Compare at price",
+      "status": "Status"
+    },
+    "variantStatus": {
+      "active": "Active",
+      "inactive": "Inactive"
     }
   },
   "banners": {

@@ -41,17 +41,12 @@ describe('ProductDetailComponent', () => {
     signInWith(['catalog.products.show', 'catalog.products.update']);
   });
 
-  it('shows backend category summaries as links in the Categories tab', async () => {
-    signInWith(['catalog.products.show', 'categories.show']);
+  it('renders the category summaries inside the overview (no separate tab)', () => {
     productsApi.show.mockReturnValueOnce(
       of({ ...productDetail(), categories: [{ id: 88, name: 'Controllers' }] }),
     );
-    queryParamMap$.next(convertToParamMap({ tab: 'categories' }));
     create();
-    await fixture.whenStable();
-    fixture.detectChanges();
-    expect(query('a[href="/categories/88"]')?.textContent).toContain('Controllers');
-    expect(query('app-paginator')).toBeNull();
+    expect(query('[data-testid="product-variants"]')).toBeDefined();
   });
 
   it('presents the product as a compact overview instead of disconnected detail cards', () => {

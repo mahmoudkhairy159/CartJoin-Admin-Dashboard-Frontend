@@ -173,6 +173,60 @@
               </div>
             </app-entity-card>
 
+            @if (current.images?.length) {
+              <app-entity-card [title]="'products.detail.gallery' | translate">
+                <div class="product-detail__gallery" data-testid="product-gallery">
+                  @for (image of current.images; track image.id) {
+                    <figure
+                      class="product-detail__gallery-item"
+                      [class.product-detail__gallery-item--primary]="image.is_primary"
+                    >
+                      <img [src]="image.url" [alt]="image.alt_text ?? (current.name ?? '')" loading="lazy" />
+                      @if (image.is_primary) {
+                        <span class="product-detail__gallery-badge">{{
+                          'products.detail.primaryImage' | translate
+                        }}</span>
+                      }
+                    </figure>
+                  }
+                </div>
+              </app-entity-card>
+            }
+
+            @if (current.variants?.length) {
+              <app-entity-card [title]="'products.detail.variants' | translate">
+                <div class="table-responsive">
+                  <table class="table table-striped align-middle" data-testid="product-variants">
+                    <thead>
+                      <tr>
+                        <th>{{ 'products.variantColumns.sku' | translate }}</th>
+                        <th>{{ 'products.variantColumns.name' | translate }}</th>
+                        <th class="text-end">{{ 'products.variantColumns.price' | translate }}</th>
+                        <th class="text-end">{{ 'products.variantColumns.compareAtPrice' | translate }}</th>
+                        <th class="text-center">{{ 'products.variantColumns.status' | translate }}</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      @for (variant of current.variants; track variant.id) {
+                        <tr>
+                          <td><bdi dir="ltr">{{ variant.sku ?? '—' }}</bdi></td>
+                          <td><bdi dir="auto">{{ variant.name ?? '—' }}</bdi></td>
+                          <td class="text-end">{{ variant.price ?? '—' }}</td>
+                          <td class="text-end">{{ variant.compare_at_price ?? '—' }}</td>
+                          <td class="text-center">
+                            <app-status-chip
+                              [value]="variant.is_active ? 1 : 0"
+                              [labelMap]="activeLabels()"
+                            />
+                          </td>
+                        </tr>
+                      }
+                    </tbody>
+                  </table>
+                </div>
+              </app-entity-card>
+            }
+
             <app-entity-card [title]="'products.detail.translations' | translate">
               <div class="entity-detail__locales">
                 <article class="entity-detail__locale" lang="en">

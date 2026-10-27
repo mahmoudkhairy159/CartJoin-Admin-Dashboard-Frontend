@@ -16,3 +16,43 @@
   font-size: 0.8125rem;
   font-weight: 600;
 }
+
+/* Gallery: primary-first thumbnails with a badge on the cover shot. */
+.product-detail__gallery {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+  gap: 12px;
+}
+
+.product-detail__gallery-item {
+  position: relative;
+  margin: 0;
+  border-radius: 10px;
+  overflow: hidden;
+  border: 1px solid var(--appBorderColor);
+  background-color: var(--appHoverSurfaceColor, rgba(0, 0, 0, 0.03));
+
+  img {
+    display: block;
+    width: 100%;
+    aspect-ratio: 1;
+    object-fit: cover;
+  }
+}
+
+.product-detail__gallery-item--primary {
+  border-color: color-mix(in srgb, var(--heraBlueColor) 45%, transparent);
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--heraBlueColor) 45%, transparent);
+}
+
+.product-detail__gallery-badge {
+  position: absolute;
+  inset-block-start: 8px;
+  inset-inline-start: 8px;
+  padding: 3px 10px;
+  border-radius: 30px;
+  background-color: color-mix(in srgb, var(--heraBlueColor) 90%, transparent);
+  color: #fff;
+  font-size: 11.5px;
+  font-weight: 600;
+}
