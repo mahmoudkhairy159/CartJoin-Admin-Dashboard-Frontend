@@ -65,7 +65,29 @@ export interface Product {
   brand?: ProductBrandSummary;
   /** Complete set on index and show; `primary` mirrors the pivot flag. */
   categories?: ProductCategorySummary[];
+  /** Gallery rows (show only, eager-loaded): primary first by sort_order. */
+  images?: ProductImageSummary[];
+  /** Variant matrix (show only, eager-loaded) — read-only on this surface. */
+  variants?: ProductVariantSummary[];
   translations?: ProductTranslations;
+}
+
+export interface ProductImageSummary {
+  id: number;
+  url: string | null;
+  alt_text: string | null;
+  is_primary: boolean;
+  sort_order: number | null;
+}
+
+export interface ProductVariantSummary {
+  id: number;
+  sku: string | null;
+  name: string | null;
+  price: string | null;
+  compare_at_price: string | null;
+  is_active: boolean;
+  sort_order: number | null;
 }
 
 export interface ProductCategorySummary {

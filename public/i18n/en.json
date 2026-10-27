@@ -4019,7 +4019,8 @@
       "type": "Type",
       "status": "Status",
       "createdAt": "Created",
-      "updatedAt": "Updated"
+      "updatedAt": "Updated",
+      "categories": "Categories"
     },
     "filters": {
       "searchHint": "Searches names, SKUs, slugs, and tenant names.",
