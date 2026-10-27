@@ -5383,10 +5383,26 @@ body.dark-theme {
 // App semantic tokens: derived from Tagus palette, shared by feature SCSS
 @include meta.load-css("./styles/tokens");
 
-// Keyboard focus ring (DoD a11y; Tagus does not define one globally)
+// Keyboard focus ring (DoD a11y; Tagus does not define one globally).
+// Text-entry surfaces are EXCLUDED: a 2px blue box around the typing area
+// inside a field that already carries the quiet-fill focus treatment reads
+// as a double border (the recurring "remove the blue border" ask). Those
+// get the container-level focus treatment from _form.scss instead. The
+// exclusions MUST be top-level: nesting them under `:focus-visible` compiles
+// to `:focus-visible input:focus-visible`, which demands a focused ANCESTOR
+// and never matches the focused input itself.
 :focus-visible {
     outline: 2px solid var(--heraBlueColor) !important; // Override Tagus outline resets.
     outline-offset: 2px;
+}
+
+input:not([type='checkbox']):not([type='radio']):not([type='file']):focus-visible,
+textarea:focus-visible,
+select:focus-visible,
+.mat-mdc-input-element:focus-visible,
+.mat-mdc-select:focus-visible,
+.mat-mdc-select-trigger:focus-visible {
+    outline: none !important;
 }
 
 // App table additions: server-side pagination toolbar + mobile stacked-card fallback

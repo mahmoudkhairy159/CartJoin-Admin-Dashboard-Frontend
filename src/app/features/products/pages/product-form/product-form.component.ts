@@ -1,5 +1,6 @@
 import {
   ChangeDetectionStrategy,
+  afterNextRender,
   Component,
   DestroyRef,
   ElementRef,
@@ -394,11 +395,16 @@ export class ProductFormComponent implements CanLeaveWithUnsavedChanges {
       weight_unit: WeightUnit.KG,
       categories: (record.categories ?? []).map((category) => category.id),
     });
-    this.categoryPicker()?.labelEntries(
-      Object.fromEntries(
-        (record.categories ?? []).map((category) => [category.id, category.name ?? `#${category.id}`]),
-      ),
-    );
+    // labelEntries must run AFTER Angular flushes the CVA writeValue that
+    // form.reset() schedules — otherwise writeValue's `#id` placeholders win
+    // and the chips render "#17" instead of the category name.
+    afterNextRender(() => {
+      this.categoryPicker()?.labelEntries(
+        Object.fromEntries(
+          (record.categories ?? []).map((category) => [category.id, category.name ?? `#${category.id}`]),
+        ),
+      );
+    });
     this.existingTenantLabel.set(
       record.tenant ? `${record.tenant.name} (${record.tenant.code})` : `#${record.tenant_id}`,
     );
