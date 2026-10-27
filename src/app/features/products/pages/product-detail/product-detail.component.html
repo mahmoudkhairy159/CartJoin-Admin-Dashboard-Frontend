@@ -115,10 +115,9 @@
                     </dt>
                     <dd>
                       <app-entity-link type="vendor" [id]="current.vendor_id"
-                        ><bdi dir="ltr">{{
-                          current.vendor
-                            ? '#' + current.vendor.id
-                            : ('products.emptyValue' | translate)
+                        ><bdi dir="auto">{{
+                          current.vendor?.name ??
+                            ('products.emptyValue' | translate)
                         }}</bdi></app-entity-link
                       >
                     </dd>

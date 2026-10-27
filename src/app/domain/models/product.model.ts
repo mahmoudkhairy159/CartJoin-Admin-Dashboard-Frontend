@@ -23,9 +23,10 @@ export interface ProductTenantSummary {
   code: string;
 }
 
-/** `vendor` is serialized as an ID ONLY (`whenLoaded` emits `{id}`). */
+/** `vendor` summary (`whenLoaded`): id + active-locale name. */
 export interface ProductVendorSummary {
   id: number;
+  name?: string | null;
 }
 
 export interface ProductBrandSummary {

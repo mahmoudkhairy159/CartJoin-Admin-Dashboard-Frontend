@@ -790,6 +790,31 @@ const TENANT_FILTER_KEY = 'tenantId';
       width: 100%;
     }
 
+    /* Filter-panel fields: quiet filled style — no drawn border, soft surface
+       tint, hairline underline on hover only. Focus keeps the house blue
+       underline + halo. Sits inside a popover panel, so the heavy 1px box
+       (the global .tagus-form-group treatment) reads as clutter here. */
+    .filter-bar__control {
+      .mat-mdc-text-field-wrapper {
+        border: none;
+        border-radius: 8px;
+        background-color: color-mix(in srgb, var(--appBorderColor) 30%, transparent);
+        transition:
+          background-color var(--app-motion-duration) var(--app-motion-ease),
+          box-shadow var(--app-motion-duration) var(--app-motion-ease);
+      }
+
+      &:hover .mat-mdc-text-field-wrapper:not(:focus-within) {
+        background-color: color-mix(in srgb, var(--appBorderColor) 45%, transparent);
+      }
+
+      .mat-mdc-form-field.mat-focused .mat-mdc-text-field-wrapper,
+      .mat-mdc-form-field:has(:focus-visible) .mat-mdc-text-field-wrapper {
+        background-color: color-mix(in srgb, var(--heraBlueColor) 6%, transparent);
+        box-shadow: inset 0 -2px 0 var(--heraBlueColor);
+      }
+    }
+
     .filter-bar__footer {
       padding: 12px 18px 16px;
       border-top: 1px solid var(--appBorderColor);

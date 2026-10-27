@@ -9,11 +9,13 @@
     {{ 'reports.index.snapshotNote' | translate }}
   </p>
 
-  <div class="report-index__grid" data-testid="report-index-grid">
-    @for (tile of tiles(); track tile.type) {
+  <!-- First-paint stagger: tiles rise in sequence once the list is ready. -->
+  <div class="report-index__grid app-stagger-in" data-testid="report-index-grid">
+    @for (tile of tiles(); track tile.type; let i = index) {
       <a
-        class="report-index__tile"
+        class="report-index__tile app-pressable"
         [routerLink]="['/reports', tile.type]"
+        [style.--app-stagger-index]="i"
         [attr.data-testid]="'report-tile-' + tile.type"
       >
         <span class="report-index__icon" aria-hidden="true">

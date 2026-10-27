@@ -1,3 +1,10 @@
+/*
+ * Report index: the note explains the nightly snapshot cadence once, then the
+ * ten report tiles carry the page. Tiles answer hover with lift + accent —
+ * the whole grid is a navigation surface, so the affordance is allowed to
+ * move here (unlike static rows) — and the grid staggers in on first paint
+ * via the shared .app-stagger-in + .app-pressable motion primitives.
+ */
 .report-index__note {
   display: flex;
   align-items: flex-start;
@@ -10,6 +17,12 @@
   color: var(--paragraphColor);
   font-size: 13px;
   line-height: 1.6;
+
+  i {
+    color: var(--heraBlueColor);
+    font-size: 15px;
+    margin-block-start: 2px;
+  }
 }
 
 .report-index__grid {
@@ -19,23 +32,54 @@
 }
 
 .report-index__tile {
+  position: relative;
   display: flex;
   align-items: center;
   gap: 14px;
   padding: 16px 18px;
   border: 1px solid var(--borderColor, rgba(0, 0, 0, 0.08));
-  border-radius: 10px;
+  border-radius: 12px;
   color: inherit;
   text-decoration: none;
-  /* Actionable element, so hover may move — but colour only, no transform:
-     a ten-tile grid that lifts under the cursor reads as noise. */
+  background-color: var(--boxContainerColor, transparent);
+  overflow: hidden;
   transition:
     border-color var(--app-motion-duration, 220ms) var(--app-motion-ease, ease),
-    background-color var(--app-motion-duration, 220ms) var(--app-motion-ease, ease);
+    background-color var(--app-motion-duration, 220ms) var(--app-motion-ease, ease),
+    box-shadow var(--app-motion-duration, 220ms) var(--app-motion-ease, ease),
+    transform var(--app-motion-duration, 220ms) var(--app-motion-ease, ease);
+
+  /* Reading-edge accent rule — matches the data-table row-link affordance. */
+  &::before {
+    content: '';
+    position: absolute;
+    inset-block: 0;
+    inset-inline-start: 0;
+    width: 3px;
+    background-color: var(--heraBlueColor);
+    opacity: 0;
+    transition: opacity var(--app-motion-duration, 220ms) var(--app-motion-ease, ease);
+  }
 
   &:hover,
   &:focus-visible {
-    border-color: var(--heraBlueColor);
+    border-color: color-mix(in srgb, var(--heraBlueColor) 45%, transparent);
+    box-shadow: 0 6px 18px color-mix(in srgb, var(--heraBlueColor) 14%, transparent);
+    transform: translateY(-2px);
+
+    .report-index__icon {
+      background-color: var(--heraBlueColor);
+      color: #fff;
+    }
+
+    .report-index__chevron {
+      color: var(--heraBlueColor);
+      transform: translateX(3px);
+    }
+
+    &::before {
+      opacity: 1;
+    }
   }
 
   /* Focus must read as clearly as hover for keyboard users. */
@@ -56,6 +100,9 @@
   background-color: color-mix(in srgb, var(--heraBlueColor) 12%, transparent);
   color: var(--heraBlueColor);
   font-size: 20px;
+  transition:
+    background-color var(--app-motion-duration, 220ms) var(--app-motion-ease, ease),
+    color var(--app-motion-duration, 220ms) var(--app-motion-ease, ease);
 }
 
 .report-index__body {
@@ -79,15 +126,33 @@
 .report-index__chevron {
   margin-inline-start: auto;
   color: var(--paragraphColor);
+  transition:
+    color var(--app-motion-duration, 220ms) var(--app-motion-ease, ease),
+    transform var(--app-motion-duration, 220ms) var(--app-motion-ease, ease);
 }
 
 /* The glyph is directional; mirror it rather than swapping the icon name. */
 [dir='rtl'] .report-index__chevron {
   transform: scaleX(-1);
+
+  .report-index__tile:hover &,
+  .report-index__tile:focus-visible & {
+    transform: scaleX(-1) translateX(3px);
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
   .report-index__tile {
+    transition: none;
+
+    &:hover,
+    &:focus-visible {
+      transform: none;
+    }
+  }
+
+  .report-index__chevron,
+  .report-index__icon {
     transition: none;
   }
 }
