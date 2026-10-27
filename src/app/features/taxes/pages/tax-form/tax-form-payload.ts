@@ -26,4 +26,3 @@ export function toTaxPayload(value: TaxFormValue): TaxPayload {
     ar: { name: value.ar.name.trim() },
   };
 }
-

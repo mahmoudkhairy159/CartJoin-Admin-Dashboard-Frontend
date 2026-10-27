@@ -44,7 +44,9 @@
                   {{ 'faqCategories.form.fields.tenant' | translate }}
                 </label>
                 <div class="faq-category-form__static-field">
-                  <bdi dir="auto">{{ existingTenantLabel() ?? ('faqCategories.emptyValue' | translate) }}</bdi>
+                  <bdi dir="auto">{{
+                    existingTenantLabel() ?? ('faqCategories.emptyValue' | translate)
+                  }}</bdi>
                 </div>
               </div>
             }
@@ -60,7 +62,7 @@
                   {{
                     isCreateMode()
                       ? ('faqCategories.form.slugGeneratedLater' | translate)
-                      : existingSlugLabel() ?? ('faqCategories.emptyValue' | translate)
+                      : (existingSlugLabel() ?? ('faqCategories.emptyValue' | translate))
                   }}
                 </bdi>
               </div>
@@ -98,7 +100,9 @@
         </mat-slide-toggle>
 
         @if (formError(); as summary) {
-          <app-alert tone="danger" data-testid="faq-category-form__summary">{{ summary | translate }}</app-alert>
+          <app-alert tone="danger" data-testid="faq-category-form__summary">{{
+            summary | translate
+          }}</app-alert>
         }
 
         <div class="faq-category-form__actions d-flex flex-wrap">

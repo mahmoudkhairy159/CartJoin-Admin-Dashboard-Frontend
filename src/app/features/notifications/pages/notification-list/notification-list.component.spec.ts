@@ -113,14 +113,7 @@ describe('NotificationListComponent', () => {
   it('offers no channel filter, because the controller overwrites it', () => {
     const keys = fixture.componentInstance.filterDefinitions().map((filter) => filter.key);
     expect(keys).not.toContain('channel');
-    expect(keys).toEqual([
-      'status',
-      'type',
-      'userType',
-      'readAt',
-      'isBroadcast',
-      'createdAtRange',
-    ]);
+    expect(keys).toEqual(['status', 'type', 'userType', 'readAt', 'isBroadcast', 'createdAtRange']);
   });
 
   it('shows the broadcast CTA only with notifications.send', async () => {
@@ -171,9 +164,9 @@ describe('NotificationListComponent', () => {
     api.destroyRecord.mockReturnValue(throwError(() => ({ statusCode: 400, message: 'failed' })));
     const before = api.listRecords.mock.calls.length;
 
-    (
-      fixture.componentInstance as unknown as { destroy(row: AdminNotification): void }
-    ).destroy(notificationRow());
+    (fixture.componentInstance as unknown as { destroy(row: AdminNotification): void }).destroy(
+      notificationRow(),
+    );
 
     expect(api.listRecords.mock.calls.length).toBeGreaterThan(before);
   });

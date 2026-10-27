@@ -45,9 +45,7 @@
             "security": {
               "allowedHosts": []
             },
-            "allowedCommonJsDependencies": [
-              "quill-delta"
-            ]
+            "allowedCommonJsDependencies": ["quill-delta"]
           },
           "configurations": {
             "production": {

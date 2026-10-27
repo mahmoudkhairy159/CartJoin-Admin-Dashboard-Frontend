@@ -166,7 +166,9 @@ const SEARCH_DEBOUNCE_MS = 250;
                 {{ initials(option.name) }}
               }
             </span>
-            <span class="tenant-scope-menu__name"><bdi>{{ option.name }}</bdi></span>
+            <span class="tenant-scope-menu__name"
+              ><bdi>{{ option.name }}</bdi></span
+            >
             <i class="ri-check-line tenant-scope-menu__check" aria-hidden="true"></i>
           </button>
         }

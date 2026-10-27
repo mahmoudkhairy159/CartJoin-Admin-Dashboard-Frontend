@@ -32,58 +32,64 @@ Every feature area is lazily loaded (FR-053). Only core, auth infrastructure and
 
 ## 2. Guards
 
-| Guard | Type | Behavior |
-|---|---|---|
-| `authGuard` | `CanMatch` | Credential present, else `/auth/login?returnUrl=<attempted>` |
-| `guestGuard` | `CanMatch` | Already authenticated → `/dashboard` |
-| `permissionGuard` | `CanMatch` | `route.data.permission` (one key or an array) → `/forbidden` |
-| `unsavedChangesGuard` | `CanDeactivate` | Dirty form → confirmation dialog |
-| `recoveryStepGuard` | `CanMatch` | Required recovery state present, else `/auth/forgot-password` |
+| Guard                 | Type            | Behavior                                                      |
+| --------------------- | --------------- | ------------------------------------------------------------- |
+| `authGuard`           | `CanMatch`      | Credential present, else `/auth/login?returnUrl=<attempted>`  |
+| `guestGuard`          | `CanMatch`      | Already authenticated → `/dashboard`                          |
+| `permissionGuard`     | `CanMatch`      | `route.data.permission` (one key or an array) → `/forbidden`  |
+| `unsavedChangesGuard` | `CanDeactivate` | Dirty form → confirmation dialog                              |
+| `recoveryStepGuard`   | `CanMatch`      | Required recovery state present, else `/auth/forgot-password` |
 
 `recoveryStepGuard` is what makes "reload discards the in-progress code" deterministic (FR-024).
 
 ## 3. Screen behavior
 
 ### Sign-in
+
 Single `identity` field (never labelled "Email"), password field with a reveal toggle, submit.
 Links to forgot-password only. **No registration link, no social sign-in, no "remember me"** — none
 exists on this guard. Renders the five refusal states from the error contract. Warns as
 `login_attempts` approaches 3, and after a block explains that another administrator must clear it.
 
 ### Recovery, three routed steps
+
 Request → verify → reset, with the state machine in `data-model.md`. Resend is available on the verify
 step. No message anywhere states whether an account exists (FR-020). Password entry lists each unmet
 policy rule individually.
 
 ### Profile
+
 Reactive form over the fields in `auth-endpoints.md`. `phone` is required and E.164. Avatar validated
 locally for type and size before any upload; submits multipart only when an avatar is present.
 Uniqueness conflicts map to `username` / `email`. Unsaved changes are guarded.
 
 ### Change password
+
 Current password, new password, confirmation. `401` maps to the current-password field. Same policy
 component as the reset step.
 
 ### Devices
+
 Shows the registered count and whether this browser is registered, plus a register action, plus an
 empty state. **Never renders a token value, whole or partial** (FR-034).
 
 ### Account closure
+
 Type-to-confirm dialog: the destructive button stays disabled until the administrator types their own
 `username` exactly. States that closure is not self-reversible. On success, ends the session.
 
 ## 4. Shared components built here
 
-| Component | Contract |
-|---|---|
-| `<app-confirm-dialog>` | Title, body, confirm/cancel labels, destructive flag → boolean |
+| Component                      | Contract                                                              |
+| ------------------------------ | --------------------------------------------------------------------- |
+| `<app-confirm-dialog>`         | Title, body, confirm/cancel labels, destructive flag → boolean        |
 | `<app-type-to-confirm-dialog>` | Adds `expectedValue` and a prompt; confirm disabled until exact match |
-| `<app-password-field>` | Reveal toggle, policy rule list, confirmation matching |
-| `<app-empty-state>` | Icon, title, description, optional action |
-| `<app-error-state>` | Message and retry callback |
-| `<app-skeleton>` | Shape and repeat count |
-| `<app-status-chip>` | Value plus a generated label map — **never a literal** |
-| `<app-page-header>` | Title and breadcrumbs from route `data` |
+| `<app-password-field>`         | Reveal toggle, policy rule list, confirmation matching                |
+| `<app-empty-state>`            | Icon, title, description, optional action                             |
+| `<app-error-state>`            | Message and retry callback                                            |
+| `<app-skeleton>`               | Shape and repeat count                                                |
+| `<app-status-chip>`            | Value plus a generated label map — **never a literal**                |
+| `<app-page-header>`            | Title and breadcrumbs from route `data`                               |
 
 ## 5. Layout and presentation
 

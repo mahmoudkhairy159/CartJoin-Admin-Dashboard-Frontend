@@ -14,7 +14,10 @@
     />
 
     @if (isAllTenants()) {
-      <span class="webhook-list__all-tenants badge text-bg-light" data-testid="webhooks-all-tenants">
+      <span
+        class="webhook-list__all-tenants badge text-bg-light"
+        data-testid="webhooks-all-tenants"
+      >
         <i class="ri-global-line" aria-hidden="true"></i>
         {{ 'webhooks.list.allTenants' | translate }}
       </span>
@@ -71,7 +74,9 @@
             @if (row.events.length > 0) {
               <span class="webhook-list__events">
                 @for (event of row.events; track event) {
-                  <span class="badge webhook-list__event"><bdi dir="ltr">{{ event }}</bdi></span>
+                  <span class="badge webhook-list__event"
+                    ><bdi dir="ltr">{{ event }}</bdi></span
+                  >
                 }
               </span>
             } @else {

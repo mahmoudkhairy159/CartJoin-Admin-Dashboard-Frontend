@@ -47,11 +47,11 @@ Source: `Modules/Seo/routes/admin-api.php`,
 Base: `/api/admin/v1` · Guard: `admin-api` (JWT bearer) · Route source of truth:
 `Modules/Seo/routes/admin-api.php:17-21` (three routes, whole file is 21 lines).
 
-| Operation           | Method | Path                        | Permission middleware   | Frontend method            |
-| ------------------- | ------ | --------------------------- | ----------------------- | -------------------------- |
-| List redirects      | `GET`  | `/seo/redirects`            | `seo.redirects.show`    | `redirects.list(query)`    |
-| Show redirect       | `GET`  | `/seo/redirects/{redirect}` | `seo.redirects.show`    | `redirects.show(id)`       |
-| List meta overrides | `GET`  | `/seo/meta`                 | `seo.meta.show`         | `meta.list(query)`         |
+| Operation           | Method | Path                        | Permission middleware | Frontend method         |
+| ------------------- | ------ | --------------------------- | --------------------- | ----------------------- |
+| List redirects      | `GET`  | `/seo/redirects`            | `seo.redirects.show`  | `redirects.list(query)` |
+| Show redirect       | `GET`  | `/seo/redirects/{redirect}` | `seo.redirects.show`  | `redirects.show(id)`    |
+| List meta overrides | `GET`  | `/seo/meta`                 | `seo.meta.show`       | `meta.list(query)`      |
 
 Middleware is applied in the controller constructor, not the route file
 (`SeoController.php:30-32`) — the route file says so explicitly (`admin-api.php:12`).
@@ -124,13 +124,20 @@ Goes through `SeoRedirectCollection`, which emits the project's `pagination` key
 
 ```jsonc
 {
-  "success": true, "statusCode": 200,
-  "message": "Redirects retrieved.",              // from seo::app.redirects.list-retrieved
+  "success": true,
+  "statusCode": 200,
+  "message": "Redirects retrieved.", // from seo::app.redirects.list-retrieved
   "data": {
-    "data": [ /* SeoRedirectResource */ ],
-    "pagination": { "total": 42, "per_page": 15, "current_page": 1,
-                    "last_page": 3, "from": 1, "to": 15 }
-  }
+    "data": [/* SeoRedirectResource */],
+    "pagination": {
+      "total": 42,
+      "per_page": 15,
+      "current_page": 1,
+      "last_page": 3,
+      "from": 1,
+      "to": 15,
+    },
+  },
 }
 ```
 
@@ -139,15 +146,15 @@ Row (`SeoRedirectResource.php:17-28`):
 ```jsonc
 {
   "id": 17,
-  "tenant_id": 3,                     // int; no nested tenant object — Constraint 5
+  "tenant_id": 3, // int; no nested tenant object — Constraint 5
   "from_path": "/old-shoes",
   "to_path": "/shoes",
-  "type": 301,                        // SeoRedirectType — the HTTP code itself
+  "type": 301, // SeoRedirectType — the HTTP code itself
   "type_label": "Moved Permanently (301)",
-  "is_active": true,                  // real boolean, cast in the resource
-  "hit_count": 128,                   // int; how many times the redirect fired
+  "is_active": true, // real boolean, cast in the resource
+  "hit_count": 128, // int; how many times the redirect fired
   "created_at": "2026-07-01T09:00:00.000000Z",
-  "updated_at": "2026-07-04T11:00:00.000000Z"
+  "updated_at": "2026-07-04T11:00:00.000000Z",
 }
 ```
 
@@ -167,13 +174,14 @@ see Constraint 4: it is **not actually sortable**.
 the consequence is that Laravel's paginator metadata is **not** attached — a nested
 `AnonymousResourceCollection` serialises through `toArray()` (the plain item array), and the
 pagination wrapper is only added by Laravel's `PaginatedResourceResponse` when a resource
-collection is *returned as the response*, which it is not here. The expected body is therefore:
+collection is _returned as the response_, which it is not here. The expected body is therefore:
 
 ```jsonc
 {
-  "success": true, "statusCode": 200,
+  "success": true,
+  "statusCode": 200,
   "message": "SEO meta list retrieved.",
-  "data": [ /* SeoMetaResource, …, one page's worth — NO pagination object */ ]
+  "data": [/* SeoMetaResource, …, one page's worth — NO pagination object */],
 }
 ```
 
@@ -203,14 +211,15 @@ Row (`SeoMetaResource.php:13-25`):
 {
   "id": 5,
   "tenant_id": 3,
-  "entity_type": "product",           // STRING slug, not the int — Constraint 3
+  "entity_type": "product", // STRING slug, not the int — Constraint 3
   "entity_type_label": "Product",
-  "entity_id": 91,                    // id in the target module; not resolvable from here
+  "entity_id": 91, // id in the target module; not resolvable from here
   "title": "Blue Running Shoe",
   "description": "…",
   "canonical_url": "https://…",
-  "noindex": false,                   // real boolean, cast in the resource
-  "created_at": "…", "updated_at": "…"
+  "noindex": false, // real boolean, cast in the resource
+  "created_at": "…",
+  "updated_at": "…",
 }
 ```
 
@@ -230,10 +239,10 @@ wholesale into the service (`SeoController.php:37-40`, `:64-67`), which hands it
 `SeoMetaOverrideRepository.php:96`). So the effective filter set **is exactly the Filter class**,
 with no possibility of a whitelisted-but-unimplemented key:
 
-| List      | Working filters                                                                | Filter class                                    |
-| --------- | ------------------------------------------------------------------------------ | ----------------------------------------------- |
-| Redirects | `search` (matches `from_path` **or** `to_path`), `tenantId`, `type`, `isActive`, `dateRange` | `SeoRedirectFilter.php:11,19,24,29,34`          |
-| Meta      | `search` (matches `title` **or** `canonical_url`), `tenantId`, `entityType`, `entityId`, `noindex`, `dateRange` | `SeoMetaOverrideFilter.php:11,19,24,29,34,39`   |
+| List      | Working filters                                                                                                 | Filter class                                  |
+| --------- | --------------------------------------------------------------------------------------------------------------- | --------------------------------------------- |
+| Redirects | `search` (matches `from_path` **or** `to_path`), `tenantId`, `type`, `isActive`, `dateRange`                    | `SeoRedirectFilter.php:11,19,24,29,34`        |
+| Meta      | `search` (matches `title` **or** `canonical_url`), `tenantId`, `entityType`, `entityId`, `noindex`, `dateRange` | `SeoMetaOverrideFilter.php:11,19,24,29,34,39` |
 
 `dateRange` must be a **two-element indexed array** (`whereBetween('created_at', $dates)` guarded
 by `count($dates) === 2`, `SeoRedirectFilter.php:34-41`) — serialize as
@@ -331,7 +340,7 @@ and will never appear on this surface.
    "`is_active` etc. are `0 | 1` in payloads; convert at the DTO boundary"
    (`frontend-implementation-plan.md:554`) — **not true here.** Type the models as `boolean`, and
    do not run the shared `0|1 → boolean` DTO converter over these two fields (it would be
-   harmless but misleading). Note the filters still expect the *filter* value to coerce via
+   harmless but misleading). Note the filters still expect the _filter_ value to coerce via
    `(bool)` (`SeoRedirectFilter.php:29-32`) — `isActive=0` and `isActive=false` both work; be aware
    that PHP `(bool) "0"` is `false` but `(bool) "false"` is **`true`**, so send `1`/`0`.
    The meta resource also **omits `keywords`, `og_image` and `og_image_url`** entirely
@@ -346,7 +355,7 @@ and will never appear on this surface.
    Verified because the opposite would have made the whole `isActive=0` filter dead — it is not.
    (`SeoMetaOverride` has no such trait and no `is_active` column.)
 
-8. **Cross-tenant reads work because tenancy is never initialised on this guard, *and* because
+8. **Cross-tenant reads work because tenancy is never initialised on this guard, _and_ because
    these repository methods are hand-written to bypass it.** Both models use
    `BelongsToCurrentTenant` (`SeoRedirect.php:19`, `SeoMetaOverride.php:19`), whose stancl scope
    only binds when a tenant is initialised — which `admin-api` never does
@@ -364,12 +373,12 @@ and will never appear on this surface.
 
 ## Error Handling
 
-| Status | Where it occurs                              | Rendering                                                                                                                                                                              |
-| ------ | -------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `404`  | unknown id on `GET /seo/redirects/{id}`      | **Raw Laravel body — `{"message": "SEO resource not found."}`, no envelope** (Constraint 2). Not-found state; classify on the HTTP status, never on `body.statusCode`. Never log out (`frontend-implementation-plan.md:422`). |
-| `403`  | permission denied at the constructor middleware | Toast "You don't have permission"; route-level failure → `/forbidden`. Never ends the session.                                                                                        |
-| `401`  | expired/invalid token                        | One refresh + replay, then `/auth/login?returnUrl=…` (§4.5). This one **does** come back enveloped — `bootstrap/app.php:101-113`.                                                      |
-| `500`  | any unhandled exception in either index      | Neither index has a `try/catch` (`SeoController.php:35-46`, `:62-73`) — unlike `BaseController::handleIndex`, which wraps everything. Anything that throws surfaces as a raw 500. Error state + retry. |
+| Status | Where it occurs                                 | Rendering                                                                                                                                                                                                                     |
+| ------ | ----------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `404`  | unknown id on `GET /seo/redirects/{id}`         | **Raw Laravel body — `{"message": "SEO resource not found."}`, no envelope** (Constraint 2). Not-found state; classify on the HTTP status, never on `body.statusCode`. Never log out (`frontend-implementation-plan.md:422`). |
+| `403`  | permission denied at the constructor middleware | Toast "You don't have permission"; route-level failure → `/forbidden`. Never ends the session.                                                                                                                                |
+| `401`  | expired/invalid token                           | One refresh + replay, then `/auth/login?returnUrl=…` (§4.5). This one **does** come back enveloped — `bootstrap/app.php:101-113`.                                                                                             |
+| `500`  | any unhandled exception in either index         | Neither index has a `try/catch` (`SeoController.php:35-46`, `:62-73`) — unlike `BaseController::handleIndex`, which wraps everything. Anything that throws surfaces as a raw 500. Error state + retry.                        |
 
 **Never happens on this surface:** `422` (no FormRequest, no request body — see Validation Rules);
 `429` (no throttle middleware in `Modules/Seo/routes/admin-api.php`); a redirect-loop or
@@ -378,10 +387,10 @@ mutation (there are no mutations).
 
 ## Screen States
 
-| Screen          | States                                                                                                                                                                                                                                                                                        |
-| --------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Redirects list  | loading · error + retry · ready: table (owning tenant [Constraint 5], `from_path` → `to_path`, `type` chip 301/302, `is_active` chip, `hit_count`, `created_at`) with **non-sortable headers** (Constraint 4) · filters `search`/`tenantId`/`type`/`isActive`/`dateRange` · plain empty state — **no "create" CTA** · out-of-range page recovery |
-| Redirect detail | loading · error + retry · not-found (raw-body 404, Constraint 2) · ready: read-only summary of the same nine fields — **no edit, no delete, no toggle** · a copy-to-clipboard on `from_path`/`to_path` is the only useful action                                                              |
+| Screen          | States                                                                                                                                                                                                                                                                                                                                                                                                    |
+| --------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Redirects list  | loading · error + retry · ready: table (owning tenant [Constraint 5], `from_path` → `to_path`, `type` chip 301/302, `is_active` chip, `hit_count`, `created_at`) with **non-sortable headers** (Constraint 4) · filters `search`/`tenantId`/`type`/`isActive`/`dateRange` · plain empty state — **no "create" CTA** · out-of-range page recovery                                                          |
+| Redirect detail | loading · error + retry · not-found (raw-body 404, Constraint 2) · ready: read-only summary of the same nine fields — **no edit, no delete, no toggle** · a copy-to-clipboard on `from_path`/`to_path` is the only useful action                                                                                                                                                                          |
 | Meta list       | loading · error + retry · ready: table (owning tenant, `entity_type` chip, `entity_id`, `title`, `canonical_url`, `noindex` chip, `updated_at`) · filters `search`/`tenantId`/`entityType` (**send the int**, Constraint 3)/`entityId`/`noindex`/`dateRange` · **no numbered pager until the envelope is fixed — use "load more"** (see Payload section) · empty · **no create CTA, no row detail route** |
 
 Because the meta pagination metadata is missing, the meta list must also handle the
@@ -490,23 +499,23 @@ this document alone.
 
 ### Files created
 
-| File | Role |
-| --- | --- |
-| `src/app/domain/models/seo.model.ts` | `SeoRedirect` and `SeoMeta`, typed field-for-field from the two resources. Records the two boolean carve-outs and the fields the meta resource omits. |
-| `src/app/features/seo/seo.permissions.ts` | `SEO_PERMISSIONS`, `as const satisfies Record<string, PermissionKey>`, from the generated union. |
-| `src/app/features/seo/seo.routes.ts` | Three lazy routes plus an `''` → `redirects` redirect; `canMatch: [permissionGuard]`, per-route `permission`/`title`/`breadcrumb`. |
-| `src/app/features/seo/models/seo-entity-type.map.ts` | The `entity_type` read/write mismatch, isolated: `SeoEntityTypeSlug`, both lookup tables, `seoEntityTypeSlug()`, `seoEntityTypeValue()`, and the `?entityType=` URL parser. |
-| `src/app/features/seo/models/seo-filters.model.ts` | The two `FilterSpec`s, the empty `SEO_SORTABLE_COLUMNS`, and `SEO_PAGE_SIZE = 15`. |
-| `src/app/features/seo/services/seo-query.util.ts` | The two list param builders. Neither can emit `sortBy`/`sortDirection`. |
-| `src/app/features/seo/services/seo-meta-page.adapter.ts` | The `GET /seo/meta` envelope bypass, plus `SEO_META_UNKNOWN_TOTAL`, `seoMetaTotalIsKnown()`, `seoMetaHasMore()`. |
-| `src/app/features/seo/services/seo-api.service.ts` | `SeoApiService extends CrudApiService<SeoRedirect>` on `seo/redirects`; `listRedirects`, `showRedirect`, `listMeta`. |
-| `src/app/features/seo/pages/seo-list-view.ts` | Column and filter builders, the redirect-type and entity-type label maps, and the entity-type option list valued by the int. |
-| `src/app/features/seo/pages/seo-redirect-list/**` | List screen (component, template, SCSS, spec). |
-| `src/app/features/seo/pages/seo-redirect-detail/**` | Detail screen (component, template, SCSS, spec). |
-| `src/app/features/seo/pages/seo-meta-list/**` | Meta list screen (component, template, SCSS, spec). |
-| `src/app/shared/components/path-cell/path-cell.component.ts` | **New shared primitive** — `<bdi dir="ltr">` + `unicode-bidi: isolate`, optional copy-to-clipboard. Reusable by anything rendering a slug or URL. |
-| `src/app/shared/components/path-cell/path-pair.component.ts` | **New shared primitive** — the `from → to` pair whose order and arrow flip logically. |
-| `admin-dashboard-frontend-documentation/.i18n-fragments/seo.json` | The `en`/`ar` fragment, including `nav.seo`, `nav.seoRedirects`, `nav.seoMeta`. Not merged into `public/i18n/*.json` by this change. |
+| File                                                              | Role                                                                                                                                                                        |
+| ----------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `src/app/domain/models/seo.model.ts`                              | `SeoRedirect` and `SeoMeta`, typed field-for-field from the two resources. Records the two boolean carve-outs and the fields the meta resource omits.                       |
+| `src/app/features/seo/seo.permissions.ts`                         | `SEO_PERMISSIONS`, `as const satisfies Record<string, PermissionKey>`, from the generated union.                                                                            |
+| `src/app/features/seo/seo.routes.ts`                              | Three lazy routes plus an `''` → `redirects` redirect; `canMatch: [permissionGuard]`, per-route `permission`/`title`/`breadcrumb`.                                          |
+| `src/app/features/seo/models/seo-entity-type.map.ts`              | The `entity_type` read/write mismatch, isolated: `SeoEntityTypeSlug`, both lookup tables, `seoEntityTypeSlug()`, `seoEntityTypeValue()`, and the `?entityType=` URL parser. |
+| `src/app/features/seo/models/seo-filters.model.ts`                | The two `FilterSpec`s, the empty `SEO_SORTABLE_COLUMNS`, and `SEO_PAGE_SIZE = 15`.                                                                                          |
+| `src/app/features/seo/services/seo-query.util.ts`                 | The two list param builders. Neither can emit `sortBy`/`sortDirection`.                                                                                                     |
+| `src/app/features/seo/services/seo-meta-page.adapter.ts`          | The `GET /seo/meta` envelope bypass, plus `SEO_META_UNKNOWN_TOTAL`, `seoMetaTotalIsKnown()`, `seoMetaHasMore()`.                                                            |
+| `src/app/features/seo/services/seo-api.service.ts`                | `SeoApiService extends CrudApiService<SeoRedirect>` on `seo/redirects`; `listRedirects`, `showRedirect`, `listMeta`.                                                        |
+| `src/app/features/seo/pages/seo-list-view.ts`                     | Column and filter builders, the redirect-type and entity-type label maps, and the entity-type option list valued by the int.                                                |
+| `src/app/features/seo/pages/seo-redirect-list/**`                 | List screen (component, template, SCSS, spec).                                                                                                                              |
+| `src/app/features/seo/pages/seo-redirect-detail/**`               | Detail screen (component, template, SCSS, spec).                                                                                                                            |
+| `src/app/features/seo/pages/seo-meta-list/**`                     | Meta list screen (component, template, SCSS, spec).                                                                                                                         |
+| `src/app/shared/components/path-cell/path-cell.component.ts`      | **New shared primitive** — `<bdi dir="ltr">` + `unicode-bidi: isolate`, optional copy-to-clipboard. Reusable by anything rendering a slug or URL.                           |
+| `src/app/shared/components/path-cell/path-pair.component.ts`      | **New shared primitive** — the `from → to` pair whose order and arrow flip logically.                                                                                       |
+| `admin-dashboard-frontend-documentation/.i18n-fragments/seo.json` | The `en`/`ar` fragment, including `nav.seo`, `nav.seoRedirects`, `nav.seoMeta`. Not merged into `public/i18n/*.json` by this change.                                        |
 
 `src/app/app.routes.ts` and `src/app/layout/navigation/nav.config.ts` were **not** edited; the
 blocks to add are reported to the integrator.
@@ -547,7 +556,7 @@ Both lists use the shared controller unchanged, including the meta list. The con
 URL round-trip, the filter spec, request cancellation and the retry path — none of which the
 broken envelope touches. Subclassing was rejected because `load()` and the page signal are private
 and typed to `Paginated<T>`; forking would have duplicated four behaviours to change one. Instead
-only the page *shape* is adapted, once, in `seo-meta-page.adapter.ts`, and the screen reads
+only the page _shape_ is adapted, once, in `seo-meta-page.adapter.ts`, and the screen reads
 `hasMore` / `hasTotal` / `isBeyondEnd` from that shape rather than from an invented total. Setting
 `last_page` to `current_page` (or `+1`) also guarantees the controller's automatic out-of-range
 recovery can never fire on a guess — the "past the end" case is handled explicitly and visibly.
@@ -569,7 +578,7 @@ recovery can never fire on a guess — the "past the end" case is handled explic
 
 ### Tests and verbatim results
 
-Command: `npx ng test --filter "Seo"` — note that this builder's `--filter` matches test *names*,
+Command: `npx ng test --filter "Seo"` — note that this builder's `--filter` matches test _names_,
 not file paths, so a path glob silently matches nothing.
 
 ```
@@ -616,7 +625,7 @@ not against a screenshot. What was actually verified, by reading:
 - the `from → to` order flips with `dir` via a plain flex row, and the arrow glyph is already
   remapped under `[dir='rtl']` by `styles/_rtl.scss:5-7` — no physical positioning is used;
 - `<bdi dir="ltr">` on every path is asserted in the specs under an `ar` locale, at the attribute
-  level only; jsdom does not run the bidi algorithm, so the *rendered* result is unverified;
+  level only; jsdom does not run the bidi algorithm, so the _rendered_ result is unverified;
 - dark-theme overrides are declared for the meta step footer (`:host-context(body.dark-theme)`),
   following the existing search-query-log port;
 - `prefers-reduced-motion` disables every transition this feature adds;

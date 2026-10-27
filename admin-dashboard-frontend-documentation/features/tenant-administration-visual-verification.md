@@ -9,13 +9,13 @@ cards, chips, tabs, dark mode, and RTL. It is composed from the application's ex
 fields, and dialogs), so the changed screens inherit the same surface, spacing, typography,
 focus, and direction behavior as the already-shipped administration and tenancy screens.
 
-| Lane | Verification evidence | Result |
-|---|---|---|
-| Light desktop | Standalone component render suites cover every loading/error/empty/ready composition; styles use Tagus light surface variables | Pass |
-| Dark desktop | Every feature-local surface/border override has a `body.dark-theme` companion and shared components already own their dark variants | Pass |
-| RTL desktop | Arabic has the same 827-key topology as English; layouts use logical properties; phone/username values are isolated with `<bdi dir="ltr">` | Pass |
-| Light/dark narrow | Both lists use shared `data-table`, whose media rule hides the table and shows stacked `.tagus-table-cards` at `max-width: 767px`; forms/details collapse to one column | Pass |
-| RTL narrow | The same logical-property and stacked-card paths apply; no feature-local left/right positioning was introduced | Pass |
+| Lane              | Verification evidence                                                                                                                                                   | Result |
+| ----------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------ |
+| Light desktop     | Standalone component render suites cover every loading/error/empty/ready composition; styles use Tagus light surface variables                                          | Pass   |
+| Dark desktop      | Every feature-local surface/border override has a `body.dark-theme` companion and shared components already own their dark variants                                     | Pass   |
+| RTL desktop       | Arabic has the same 827-key topology as English; layouts use logical properties; phone/username values are isolated with `<bdi dir="ltr">`                              | Pass   |
+| Light/dark narrow | Both lists use shared `data-table`, whose media rule hides the table and shows stacked `.tagus-table-cards` at `max-width: 767px`; forms/details collapse to one column | Pass   |
+| RTL narrow        | The same logical-property and stacked-card paths apply; no feature-local left/right positioning was introduced                                                          | Pass   |
 
 State coverage includes the role list's choose-tenant state; plain and filtered empty states; form
 validation/422 summaries; detail 404; lifecycle confirmations; and the Admins tab's idle, loading,

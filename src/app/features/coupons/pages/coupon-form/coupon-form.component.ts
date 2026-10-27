@@ -165,35 +165,40 @@ export class CouponFormComponent implements CanLeaveWithUnsavedChanges {
    * with `product_ids: []` / `category_ids: []` — silently dropping
    * restrictions the operator never agreed to touch.
    */
-  private restrictionsBeforeTenantChange:
-    | { productIds: readonly number[]; categoryIds: readonly number[]; dirty: boolean }
-    | null = null;
+  private restrictionsBeforeTenantChange: {
+    productIds: readonly number[];
+    categoryIds: readonly number[];
+    dirty: boolean;
+  } | null = null;
   /** Suppresses the clearing handler while the cancel path restores the tenant. */
   private revertingTenant = false;
 
-  readonly tenantSource = (query: { search?: string }) => this.tenantsApi.listDropdown(query.search);
+  readonly tenantSource = (query: { search?: string }) =>
+    this.tenantsApi.listDropdown(query.search);
 
   /** Products have no dropdown endpoint — list results adapted to options. */
   readonly productSource = (query: { search?: string; per_page: number }) =>
-    this.productsApi.listRecords({
-      search: query.search,
-      per_page: query.per_page,
-      tenantId: this.selectedTenantId() ?? undefined,
-    }).pipe(
-      // Adapt Product rows to the DropdownOption shape the picker consumes;
-      // an unnamed product falls back to its id so `name` is always a string.
-      map((page) =>
-        page
-          ? {
-              ...page,
-              items: page.items.map((product) => ({
-                id: product.id,
-                name: product.name ?? `#${product.id}`,
-              })),
-            }
-          : page,
-      ),
-    );
+    this.productsApi
+      .listRecords({
+        search: query.search,
+        per_page: query.per_page,
+        tenantId: this.selectedTenantId() ?? undefined,
+      })
+      .pipe(
+        // Adapt Product rows to the DropdownOption shape the picker consumes;
+        // an unnamed product falls back to its id so `name` is always a string.
+        map((page) =>
+          page
+            ? {
+                ...page,
+                items: page.items.map((product) => ({
+                  id: product.id,
+                  name: product.name ?? `#${product.id}`,
+                })),
+              }
+            : page,
+        ),
+      );
 
   readonly categorySource = (query: { search?: string; per_page: number }) =>
     this.categoriesApi.dropdown({
@@ -215,8 +220,14 @@ export class CouponFormComponent implements CanLeaveWithUnsavedChanges {
       value: this.fb.control('', [Validators.required, Validators.pattern(DECIMAL_PATTERN)]),
       min_order_amount: this.fb.control('', Validators.pattern(DECIMAL_PATTERN)),
       max_discount_amount: this.fb.control('', Validators.pattern(DECIMAL_PATTERN)),
-      usage_limit_global: this.fb.control<number | null>(null, [Validators.min(1), Validators.pattern(/^\d+$/)]),
-      usage_limit_per_user: this.fb.control<number | null>(null, [Validators.min(1), Validators.pattern(/^\d+$/)]),
+      usage_limit_global: this.fb.control<number | null>(null, [
+        Validators.min(1),
+        Validators.pattern(/^\d+$/),
+      ]),
+      usage_limit_per_user: this.fb.control<number | null>(null, [
+        Validators.min(1),
+        Validators.pattern(/^\d+$/),
+      ]),
       is_active: this.fb.control(true),
       is_stackable: this.fb.control(false),
       first_order_only: this.fb.control(false),
@@ -551,9 +562,7 @@ export class CouponFormComponent implements CanLeaveWithUnsavedChanges {
   periodError(): string | null {
     const scheduleTouched =
       this.form.controls.ends_at_date.touched || this.form.controls.ends_at_time.touched;
-    return this.form.hasError('dateRange') && scheduleTouched
-      ? 'coupons.form.errors.period'
-      : null;
+    return this.form.hasError('dateRange') && scheduleTouched ? 'coupons.form.errors.period' : null;
   }
 
   percentageError(): string | null {
@@ -623,7 +632,9 @@ export class CouponFormComponent implements CanLeaveWithUnsavedChanges {
       this.form.controls.code.markAsTouched();
     }
     if (error.errors?.['value'] || error.errors?.['value.numeric']) {
-      this.form.controls.value.setErrors({ api: error.errors?.['value']?.[0] ?? 'validation.pattern' });
+      this.form.controls.value.setErrors({
+        api: error.errors?.['value']?.[0] ?? 'validation.pattern',
+      });
       this.form.controls.value.markAsTouched();
     }
   }

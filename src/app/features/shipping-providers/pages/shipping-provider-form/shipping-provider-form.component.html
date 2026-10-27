@@ -23,7 +23,9 @@
     <mat-card-content>
       <form class="shipping-provider-form__form" [formGroup]="form" (ngSubmit)="submit()">
         @if (formError(); as summary) {
-          <app-alert tone="danger" data-testid="shipping-provider-form__summary">{{ summary | translate }}</app-alert>
+          <app-alert tone="danger" data-testid="shipping-provider-form__summary">{{
+            summary | translate
+          }}</app-alert>
         }
 
         <div class="row">
@@ -97,7 +99,10 @@
           </div>
 
           <div class="col-lg-4 col-md-6">
-            <div class="tagus-form-group without-icon" data-testid="shipping-provider-supports-labels">
+            <div
+              class="tagus-form-group without-icon"
+              data-testid="shipping-provider-supports-labels"
+            >
               <label class="d-block mb-12 fw-semibold gray-color">
                 {{ 'shippingProviders.form.fields.supportsLabels' | translate }}
               </label>
@@ -139,7 +144,13 @@
               ) | translate
             }}
           </button>
-          <button mat-flat-button class="gray" type="button" [disabled]="busy()" (click)="backToList()">
+          <button
+            mat-flat-button
+            class="gray"
+            type="button"
+            [disabled]="busy()"
+            (click)="backToList()"
+          >
             {{ 'actions.cancel' | translate }}
           </button>
         </div>

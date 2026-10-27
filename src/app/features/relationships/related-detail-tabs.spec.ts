@@ -86,11 +86,21 @@ describe('relatedDetailTabs', () => {
    * the tab is registered on tenant only.
    */
   it('registers inventory-balances on tenant, vendor and product with the matching scope key', () => {
-    expect(relatedDetailTabs('tenant', 4).find((tab) => tab.id === 'inventory-balances')?.scope).toEqual({ tenantId: 4 });
-    expect(relatedDetailTabs('vendor', 7).find((tab) => tab.id === 'inventory-balances')?.scope).toEqual({ vendorId: 7 });
-    expect(relatedDetailTabs('product', 11).find((tab) => tab.id === 'inventory-balances')?.scope).toEqual({ productId: 11 });
-    expect(relatedDetailTabs('user', 118).some((tab) => tab.id === 'inventory-balances')).toBe(false);
-    expect(relatedDetailTabs('order', 9001).some((tab) => tab.id === 'inventory-balances')).toBe(false);
+    expect(
+      relatedDetailTabs('tenant', 4).find((tab) => tab.id === 'inventory-balances')?.scope,
+    ).toEqual({ tenantId: 4 });
+    expect(
+      relatedDetailTabs('vendor', 7).find((tab) => tab.id === 'inventory-balances')?.scope,
+    ).toEqual({ vendorId: 7 });
+    expect(
+      relatedDetailTabs('product', 11).find((tab) => tab.id === 'inventory-balances')?.scope,
+    ).toEqual({ productId: 11 });
+    expect(relatedDetailTabs('user', 118).some((tab) => tab.id === 'inventory-balances')).toBe(
+      false,
+    );
+    expect(relatedDetailTabs('order', 9001).some((tab) => tab.id === 'inventory-balances')).toBe(
+      false,
+    );
   });
 
   /**
@@ -99,9 +109,15 @@ describe('relatedDetailTabs', () => {
    * order and vendor — never a customer.
    */
   it('registers a shipments tab on tenant, order and vendor, scoped by the right key', () => {
-    expect(relatedDetailTabs('tenant', 4).find((tab) => tab.id === 'shipments')?.scope).toEqual({ tenantId: 4 });
-    expect(relatedDetailTabs('order', 9001).find((tab) => tab.id === 'shipments')?.scope).toEqual({ orderId: 9001 });
-    expect(relatedDetailTabs('vendor', 7).find((tab) => tab.id === 'shipments')?.scope).toEqual({ vendorId: 7 });
+    expect(relatedDetailTabs('tenant', 4).find((tab) => tab.id === 'shipments')?.scope).toEqual({
+      tenantId: 4,
+    });
+    expect(relatedDetailTabs('order', 9001).find((tab) => tab.id === 'shipments')?.scope).toEqual({
+      orderId: 9001,
+    });
+    expect(relatedDetailTabs('vendor', 7).find((tab) => tab.id === 'shipments')?.scope).toEqual({
+      vendorId: 7,
+    });
     expect(relatedDetailTabs('user', 118).some((tab) => tab.id === 'shipments')).toBe(false);
   });
   it('does not create tabs or requests for an unloaded or invalid parent', () => {
@@ -119,10 +135,19 @@ describe('relatedDetailTabs', () => {
   });
   it('gives a vendor the finance, inventory, shipment and tenant tabs scoped by vendorId', () => {
     const ids = relatedDetailTabs('vendor', 52).map((tab) => tab.id);
-    for (const id of ['tenants', 'inventory-balances', 'shipments', 'commissions', 'settlements', 'payouts']) {
+    for (const id of [
+      'tenants',
+      'inventory-balances',
+      'shipments',
+      'commissions',
+      'settlements',
+      'payouts',
+    ]) {
       expect(ids).toContain(id);
     }
-    expect(relatedDetailTabs('vendor', 52).find((tab) => tab.id === 'tenants')?.scope).toEqual({ vendorId: 52 });
+    expect(relatedDetailTabs('vendor', 52).find((tab) => tab.id === 'tenants')?.scope).toEqual({
+      vendorId: 52,
+    });
   });
 
   it('gives a product orders, inventory and reviews scoped by productId', () => {
@@ -136,6 +161,8 @@ describe('relatedDetailTabs', () => {
   it('gives an order its payments and shipments as well as refunds and returns', () => {
     const ids = relatedDetailTabs('order', 9).map((tab) => tab.id);
     expect(ids).toEqual(expect.arrayContaining(['payments', 'refunds', 'returns', 'shipments']));
-    expect(relatedDetailTabs('order', 9).find((tab) => tab.id === 'shipments')?.scope).toEqual({ orderId: 9 });
+    expect(relatedDetailTabs('order', 9).find((tab) => tab.id === 'shipments')?.scope).toEqual({
+      orderId: 9,
+    });
   });
 });

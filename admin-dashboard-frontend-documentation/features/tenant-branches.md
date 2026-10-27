@@ -2,7 +2,7 @@
 
 ## Feature status (implementation 004)
 
-- **B-001 — phone, email and timestamps are never returned on list *or* detail.** Both
+- **B-001 — phone, email and timestamps are never returned on list _or_ detail.** Both
   `indexSelected()` and `showSelected()` return only `['id', 'tenant_id']`, so the resource still
   emits `phone`, `email`, `created_at` and `updated_at` as `null` everywhere. The list and detail
   screens render none of those four fields. The create/edit forms still accept phone and email, and
@@ -44,21 +44,21 @@ Base: `/api/admin/v1` · Guard: `admin-api` (JWT bearer) · Route source of trut
 `Modules/Tenant/routes/admin-api.php:30-45` · Middleware:
 `TenantBranchController.php:43-49`
 
-| Operation                | Method   | Path                                          | Permission middleware      | Frontend method                |
-| ------------------------ | -------- | ---------------------------------------------- | --------------------------- | ------------------------------- |
-| List branches            | `GET`    | `/tenant-branches`                              | `tenant-branches.show`      | `list(query)`                   |
-| Branch dropdown          | `GET`    | `/tenant-branches/list-dropdown`                | `tenant-branches.show`      | `listDropdown(search?)`         |
-| Branches by tenant       | `GET`    | `/tenant-branches/tenant/{tenantId}`            | `tenant-branches.show`      | `listByTenant(tenantId, query)` |
-| Show branch               | `GET`    | `/tenant-branches/{id}`                         | `tenant-branches.show`      | `show(id)`                      |
-| Create branch             | `POST`   | `/tenant-branches`                              | `tenant-branches.create`    | `create(payload)`               |
-| Update branch             | `PUT`    | `/tenant-branches/{id}`                         | `tenant-branches.update`    | `update(id, payload)`           |
-| Delete branch             | `DELETE` | `/tenant-branches/{id}`                         | `tenant-branches.destroy`   | `destroy(id)`                   |
-| Start export              | `POST`   | `/tenant-branches/export`                       | `tenant-branches.export`    | `startExport(filters)`          |
-| Export status             | `GET`    | `/tenant-branches/export/{job}/status`          | `tenant-branches.export`    | `exportStatus(jobId)`           |
-| Export download           | `GET`    | `/tenant-branches/export/{job}/download`        | `tenant-branches.export`    | `downloadExport(jobId)` (blob)  |
-| Import                    | `POST`   | `/tenant-branches/import`                       | `tenant-branches.import`    | `startImport(payload)`          |
-| Import validation         | `POST`   | `/tenant-branches/import/validate`              | `tenant-branches.import`    | `startImportValidation(payload)`|
-| Import validation status  | `GET`    | `/tenant-branches/import/validate/{job}/status` | `tenant-branches.import`    | `importValidationStatus(jobId)` |
+| Operation                | Method   | Path                                            | Permission middleware     | Frontend method                  |
+| ------------------------ | -------- | ----------------------------------------------- | ------------------------- | -------------------------------- |
+| List branches            | `GET`    | `/tenant-branches`                              | `tenant-branches.show`    | `list(query)`                    |
+| Branch dropdown          | `GET`    | `/tenant-branches/list-dropdown`                | `tenant-branches.show`    | `listDropdown(search?)`          |
+| Branches by tenant       | `GET`    | `/tenant-branches/tenant/{tenantId}`            | `tenant-branches.show`    | `listByTenant(tenantId, query)`  |
+| Show branch              | `GET`    | `/tenant-branches/{id}`                         | `tenant-branches.show`    | `show(id)`                       |
+| Create branch            | `POST`   | `/tenant-branches`                              | `tenant-branches.create`  | `create(payload)`                |
+| Update branch            | `PUT`    | `/tenant-branches/{id}`                         | `tenant-branches.update`  | `update(id, payload)`            |
+| Delete branch            | `DELETE` | `/tenant-branches/{id}`                         | `tenant-branches.destroy` | `destroy(id)`                    |
+| Start export             | `POST`   | `/tenant-branches/export`                       | `tenant-branches.export`  | `startExport(filters)`           |
+| Export status            | `GET`    | `/tenant-branches/export/{job}/status`          | `tenant-branches.export`  | `exportStatus(jobId)`            |
+| Export download          | `GET`    | `/tenant-branches/export/{job}/download`        | `tenant-branches.export`  | `downloadExport(jobId)` (blob)   |
+| Import                   | `POST`   | `/tenant-branches/import`                       | `tenant-branches.import`  | `startImport(payload)`           |
+| Import validation        | `POST`   | `/tenant-branches/import/validate`              | `tenant-branches.import`  | `startImportValidation(payload)` |
+| Import validation status | `GET`    | `/tenant-branches/import/validate/{job}/status` | `tenant-branches.import`  | `importValidationStatus(jobId)`  |
 
 - **`tenant-branches.*` are distinct permission keys from `tenants.*`** — branch
   management can be granted independently of tenant management
@@ -83,13 +83,13 @@ Sidebar group **Tenancy → Tenant Branches**; hidden unless `tenant-branches.sh
 granted. All routes lazy-loaded; guard failure redirects to `/forbidden` and never ends the
 session (project-wide convention, consistent with admins.md/roles.md).
 
-| Route                        | Screen             | Route permission        | Other guards           |
-| ----------------------------- | ------------------ | ------------------------ | ----------------------- |
-| `/tenant-branches`             | Branch list         | `tenant-branches.show`   | —                        |
-| `/tenant-branches/new`         | Create form         | `tenant-branches.create` | `unsavedChangesGuard`    |
-| `/tenant-branches/:id`         | Detail              | `tenant-branches.show`   | —                        |
-| `/tenant-branches/:id/edit`    | Edit form           | `tenant-branches.update` | `unsavedChangesGuard`    |
-| Tenant detail Branches tab     | Tenant-scoped list  | `tenant-branches.show`   | consumes `/tenant/{tenantId}` and opens `/tenant-branches/new?tenantId={id}` |
+| Route                       | Screen             | Route permission         | Other guards                                                                 |
+| --------------------------- | ------------------ | ------------------------ | ---------------------------------------------------------------------------- |
+| `/tenant-branches`          | Branch list        | `tenant-branches.show`   | —                                                                            |
+| `/tenant-branches/new`      | Create form        | `tenant-branches.create` | `unsavedChangesGuard`                                                        |
+| `/tenant-branches/:id`      | Detail             | `tenant-branches.show`   | —                                                                            |
+| `/tenant-branches/:id/edit` | Edit form          | `tenant-branches.update` | `unsavedChangesGuard`                                                        |
+| Tenant detail Branches tab  | Tenant-scoped list | `tenant-branches.show`   | consumes `/tenant/{tenantId}` and opens `/tenant-branches/new?tenantId={id}` |
 
 The tenant-detail tab lazily mounts the same canonical branch list as `/tenant-branches`, fixed
 to its parent tenant. It therefore retains id, identity/address columns, search, server paging,
@@ -115,9 +115,9 @@ frontend imports it rather than hand-writing wire values.
 {
   "en": { "name": "Downtown Store" },
   "ar": { "name": "متجر وسط البلد" },
-  "tenant_id": 7,                       // required on create — see Constraint 1
-  "phone": "+201234567890",             // optional
-  "email": "downtown@tenant.com",       // optional
+  "tenant_id": 7, // required on create — see Constraint 1
+  "phone": "+201234567890", // optional
+  "email": "downtown@tenant.com", // optional
   "address": {
     // Only the street address is translatable; metadata stays flat.
     "en": { "address": "12 Main St, Cairo" },
@@ -128,9 +128,9 @@ frontend imports it rather than hand-writing wire values.
     "state_id": 2,
     "city_id": 3,
     "postal_code": "11511",
-    "latitude": 30.0444,                // required, -90..90
-    "longitude": 31.2357                // required, -180..180
-  }
+    "latitude": 30.0444, // required, -90..90
+    "longitude": 31.2357, // required, -180..180
+  },
 }
 ```
 
@@ -204,17 +204,17 @@ Admins. Status responses add `requested_at`, `completed_at`, and per state `expi
 Mirrors `StoreTenantBranchRequest` / `UpdateTenantBranchRequest`
 (`Modules/Tenant/App/Http/Requests/Admin/TenantBranch/`).
 
-| Field                     | Create                                   | Update                              | Notes |
-| -------------------------- | ----------------------------------------- | ------------------------------------ | ----- |
-| `en.name` / `ar.name`      | required, string, max 255, unique per tenant per locale | same, excludes current branch id | one rule per `core()->getSupportedLanguagesKeys()` locale |
-| `tenant_id`                | required, `exists:tenants,id`             | **never sent / not a field**         | immutable after create — Constraint 1 |
-| `address` (object)         | required, array                            | required, array                      | whole object required even when unchanged |
-| `address.{locale}.address` | required, string, max 5000                 | same                                  | one entry per supported locale |
-| `address.latitude`         | required, numeric, between -90 and 90      | same                                  | DB column is nullable — mismatch, see Known Limitations |
-| `address.longitude`        | required, numeric, between -180 and 180    | same                                  | DB column is nullable — mismatch, see Known Limitations |
-| `address.type/phone/city_id/state_id/country_id/postal_code` | accepted and validated by `ValidatesBranchAddress` | same | writable metadata; 422 keys map to the nested address form |
-| `phone`                    | nullable, `^\+\d{10,15}$`, max 255          | same                                  | E.164-style, same pattern family as Admins' phone |
-| `email`                    | nullable, email, max 255                    | same                                  | |
+| Field                                                        | Create                                                  | Update                           | Notes                                                      |
+| ------------------------------------------------------------ | ------------------------------------------------------- | -------------------------------- | ---------------------------------------------------------- |
+| `en.name` / `ar.name`                                        | required, string, max 255, unique per tenant per locale | same, excludes current branch id | one rule per `core()->getSupportedLanguagesKeys()` locale  |
+| `tenant_id`                                                  | required, `exists:tenants,id`                           | **never sent / not a field**     | immutable after create — Constraint 1                      |
+| `address` (object)                                           | required, array                                         | required, array                  | whole object required even when unchanged                  |
+| `address.{locale}.address`                                   | required, string, max 5000                              | same                             | one entry per supported locale                             |
+| `address.latitude`                                           | required, numeric, between -90 and 90                   | same                             | DB column is nullable — mismatch, see Known Limitations    |
+| `address.longitude`                                          | required, numeric, between -180 and 180                 | same                             | DB column is nullable — mismatch, see Known Limitations    |
+| `address.type/phone/city_id/state_id/country_id/postal_code` | accepted and validated by `ValidatesBranchAddress`      | same                             | writable metadata; 422 keys map to the nested address form |
+| `phone`                                                      | nullable, `^\+\d{10,15}$`, max 255                      | same                             | E.164-style, same pattern family as Admins' phone          |
+| `email`                                                      | nullable, email, max 255                                | same                             |                                                            |
 
 Import file (`ImportTenantBranchesRequest.php:15-30`): `mimes:xlsx,xls,csv`, max `10240` KB;
 `chunk_size` optional integer 10–1000 (default 500, `getChunkSize()` line 40-42); `override`
@@ -247,7 +247,7 @@ one of `'true'|'false'|'1'|'0'|1|0` (default true via `filter_var`, `getOverride
    and the full `address.translations` map; writes take the nested per-locale form shown
    above. `type`, `phone`, `postal_code`, coordinates and geo foreign keys stay on the base
    table and are all writable. `label` was removed end-to-end.
-4. **Filters are effectively only `search` and `tenantId`.** The admin controller forwards
+6. **Filters are effectively only `search` and `tenantId`.** The admin controller forwards
    `search`, `tenantId`, `tenant_id`, `createdBetween`, `createdBy`, `updatedBy`
    (`TenantBranchController.php:99-106`), but `TenantBranchFilter` implements only
    `tenantId()` and `search()` (`TenantBranchFilter.php:17-42`) — `tucker-eric/eloquentfilter`
@@ -255,60 +255,60 @@ one of `'true'|'false'|'1'|'0'|1|0` (default true via `filter_var`, `getOverride
    (snake_case duplicate), `createdBetween`, `createdBy`, `updatedBy` are accepted by the
    controller but have **zero effect** on the query. Build the filter bar with only `search`
    and `tenantId`; do not wire the other four to controls that imply they work.
-5. **The full branch address payload is writable.** `ValidatesBranchAddress` now covers
+7. **The full branch address payload is writable.** `ValidatesBranchAddress` now covers
    `type`, `phone`, `city_id`, `state_id`, `country_id` and `postal_code` in addition to
    coordinates and per-locale address text. The service whitelist persists the same set.
-6. **Omitting `address.type` on create leaves the DB default (`STORE` = 1), not `null`.**
+8. **Omitting `address.type` on create leaves the DB default (`STORE` = 1), not `null`.**
    Because `extractAddressData()` uses `array_intersect_key`, an absent key is dropped from
    the payload entirely rather than sent as `null`, so the migration's
    `default(BranchAddressType::STORE->value)` (`create_branch_addresses_table.php:16`)
    applies. If the create form omits a type selector, every branch silently becomes a STORE.
-7. **`list-dropdown` requires `tenant-branches.show`**, unlike Admins'/Roles' auth-only
+9. **`list-dropdown` requires `tenant-branches.show`**, unlike Admins'/Roles' auth-only
    dropdown routes (`TenantBranchController.php:44`). An operator holding only
    `tenant-branches.create` cannot use the branch picker anywhere it appears.
-8. **No status/active field and no status action exists on a branch.** `TenantBranch`'s
-   fillable list has no boolean/status column (`TenantBranch.php:34-42`), and no
-   deactivate/reactivate/toggle route exists in `admin-api.php:30-45`. Do not build a status
-   chip, filter, or action button for this resource.
-9. **Branches never use multipart.** There is no image/file field in the branch payload;
-   `TenantBranchRepository::fileFields()` returns `[]` explicitly
-   (`TenantBranchRepository.php:25-28`). Update is always `PUT` JSON.
-10. **Writes are message-only.** Create (201)/update (200)/delete (200) return no `data`
+10. **No status/active field and no status action exists on a branch.** `TenantBranch`'s
+    fillable list has no boolean/status column (`TenantBranch.php:34-42`), and no
+    deactivate/reactivate/toggle route exists in `admin-api.php:30-45`. Do not build a status
+    chip, filter, or action button for this resource.
+11. **Branches never use multipart.** There is no image/file field in the branch payload;
+    `TenantBranchRepository::fileFields()` returns `[]` explicitly
+    (`TenantBranchRepository.php:25-28`). Update is always `PUT` JSON.
+12. **Writes are message-only.** Create (201)/update (200)/delete (200) return no `data`
     (`TenantBranchController.php:170-252`); an `undefined` result **is** success and no
     returned id may be read.
-11. **An export matching zero branches is a `400`** with `no_tenant_branches_found` and no
+13. **An export matching zero branches is a `400`** with `no_tenant_branches_found` and no
     job dispatched (`TenantBranchService.php:163-169`, mirrors Admins' `no_admins_found`
     pattern) — surface the message, start no polling.
-12. **The real import is fire-and-forget**, exactly like Admins: `POST /tenant-branches/import`
+14. **The real import is fire-and-forget**, exactly like Admins: `POST /tenant-branches/import`
     returns a job id (`TenantBranchService.php:317-325`) with no pollable status route; only
     `import/validate/{job}/status` exists. Do not poll after the real import dispatch.
-13. **Job status is the enum NAME string** (`TenantBranchExportJobStatus`, int-backed
+15. **Job status is the enum NAME string** (`TenantBranchExportJobStatus`, int-backed
     generated enum cannot parse it) — same C4-style contract as Admins.
-14. **Job ownership is enforced server-side and presents as 404, not 403.**
+16. **Job ownership is enforced server-side and presents as 404, not 403.**
     `findOwnedExportJob()` (`TenantBranchService.php:290-298`) returns `null` for a job that
     exists but belongs to a different admin, and the controller/service turn that into a
     generic not-found — never leaking that the job exists.
-15. **`getByTenantId` (admin) does an unscoped cross-tenant lookup by design** — it is a
+17. **`getByTenantId` (admin) does an unscoped cross-tenant lookup by design** — it is a
     deliberate Platform Admin capability, not a tenant-isolation bug
     (`documentation/modules/branch.md:138-144` explains the tenant-guard/user-guard
     equivalents were removed for exactly the leak this admin route is allowed to have).
-16. **`X-Tenant-ID` is not required and `tenant_id` legitimately appears in the create
+18. **`X-Tenant-ID` is not required and `tenant_id` legitimately appears in the create
     body** — this is the documented plan.md §5 exception for tenant-owned resources created
     by a Platform Admin; do not flag it as a tenant-isolation violation the way a bare
     `tenant_id` in a request body normally would be.
-17. **Gating is UX only.** Every control should be behind `*appHasPermission` with the six
+19. **Gating is UX only.** Every control should be behind `*appHasPermission` with the six
     `tenant-branches.*` keys (`show`, `create`, `update`, `destroy`, `export`, `import`);
     the server re-checks via the six `permission:` middleware entries
     (`TenantBranchController.php:44-49`).
 
 ## Error Handling
 
-| Status | Where it occurs                                    | Rendering |
-| ------ | --------------------------------------------------- | --------- |
-| `422`  | create/update validation                             | Field-level mapping onto `en.name`/`ar.name`, `tenant_id` (create only), `address.address`/`address.latitude`/`address.longitude`, `phone`, `email`; unmapped keys become the inline summary |
-| `404`  | unknown id (show/update/destroy), another admin's export/import-preview job, `downloadExported` for a missing/unowned/unfinished/expired job | Not-found state or toast; never a logout |
-| `400`  | delete failure (`deleted-failed` message), empty export (`no_tenant_branches_found`), import file errors (invalid type/too large/upload failure) surfaced via `handleImportResult` | Message shown; for export, no polling starts |
-| `403`  | permission denial on any of the six `tenant-branches.*` middleware entries | Standard forbidden handling — redirect to `/forbidden` on direct navigation, toast on an in-page action; never signs out |
+| Status | Where it occurs                                                                                                                                                                    | Rendering                                                                                                                                                                                    |
+| ------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `422`  | create/update validation                                                                                                                                                           | Field-level mapping onto `en.name`/`ar.name`, `tenant_id` (create only), `address.address`/`address.latitude`/`address.longitude`, `phone`, `email`; unmapped keys become the inline summary |
+| `404`  | unknown id (show/update/destroy), another admin's export/import-preview job, `downloadExported` for a missing/unowned/unfinished/expired job                                       | Not-found state or toast; never a logout                                                                                                                                                     |
+| `400`  | delete failure (`deleted-failed` message), empty export (`no_tenant_branches_found`), import file errors (invalid type/too large/upload failure) surfaced via `handleImportResult` | Message shown; for export, no polling starts                                                                                                                                                 |
+| `403`  | permission denial on any of the six `tenant-branches.*` middleware entries                                                                                                         | Standard forbidden handling — redirect to `/forbidden` on direct navigation, toast on an in-page action; never signs out                                                                     |
 
 Never happens here: a status/toggle action (none exists), a delete refusal for "last branch"
 or similar business-rule 400 body (unlike Admins' privilege refusals, `TenantBranchController`
@@ -317,14 +317,14 @@ link offered for an expired/failed export job (falls back to not-found treatment
 
 ## Screen States
 
-| Screen             | States |
-| -------------------- | ------ |
-| Branch list          | loading · error + retry · ready: table (name, owning tenant, address summary, actions) · filtered-empty (search/tenant filter active → clear filters) · plain empty (→ create when permitted) · out-of-range page recovery · toolbar: export + import + create, each independently gated · no sortable columns and no phone/email/timestamp columns (B-001) |
-| Branch form          | loading (edit) · error + retry · not-found (bad id) · ready: translatable name (en/ar), tenant picker (create only; disabled and preselected when reached with `?tenantId=`; read-only context on edit — Constraint 1), full address sub-form (per-locale street, type, address phone, postal code, country/state/city cascade and required location), branch phone/email, inline summary + field errors · unsaved-changes confirm |
-| Branch detail        | loading · error + retry · not-found · ready: identity header, tenant summary, full address block with `type_label` and nested geography names, names by language, audit actors; no branch phone/email/timestamps (B-001) |
-| Tenant detail Branches tab (`GET /tenant-branches/tenant/{tenantId}`) | same states as the main list, no owning-tenant column, first fetch deferred until the tab is selected, add action opens create with the tenant fixed |
-| Export button         | phases: `starting` → `polling` (status label) → `ready` (download) · `failed` (server message + retry) · `expired`/`not-found` (message + re-run, no download — job ownership and expiry both present as 404, Constraint 14) · `timeout` (manual re-check resumes polling) |
-| Import dialog         | file rejected locally before any request (extension/size) · validation job phases as above · preview rendered defensively as labelled key/value rows (`stats_snapshot`, no fixed shape) · import dispatch confirmation ("processing in the background") · dispatch failure surfaced |
+| Screen                                                                | States                                                                                                                                                                                                                                                                                                                                                                                                                             |
+| --------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Branch list                                                           | loading · error + retry · ready: table (name, owning tenant, address summary, actions) · filtered-empty (search/tenant filter active → clear filters) · plain empty (→ create when permitted) · out-of-range page recovery · toolbar: export + import + create, each independently gated · no sortable columns and no phone/email/timestamp columns (B-001)                                                                        |
+| Branch form                                                           | loading (edit) · error + retry · not-found (bad id) · ready: translatable name (en/ar), tenant picker (create only; disabled and preselected when reached with `?tenantId=`; read-only context on edit — Constraint 1), full address sub-form (per-locale street, type, address phone, postal code, country/state/city cascade and required location), branch phone/email, inline summary + field errors · unsaved-changes confirm |
+| Branch detail                                                         | loading · error + retry · not-found · ready: identity header, tenant summary, full address block with `type_label` and nested geography names, names by language, audit actors; no branch phone/email/timestamps (B-001)                                                                                                                                                                                                           |
+| Tenant detail Branches tab (`GET /tenant-branches/tenant/{tenantId}`) | same states as the main list, no owning-tenant column, first fetch deferred until the tab is selected, add action opens create with the tenant fixed                                                                                                                                                                                                                                                                               |
+| Export button                                                         | phases: `starting` → `polling` (status label) → `ready` (download) · `failed` (server message + retry) · `expired`/`not-found` (message + re-run, no download — job ownership and expiry both present as 404, Constraint 14) · `timeout` (manual re-check resumes polling)                                                                                                                                                         |
+| Import dialog                                                         | file rejected locally before any request (extension/size) · validation job phases as above · preview rendered defensively as labelled key/value rows (`stats_snapshot`, no fixed shape) · import dispatch confirmation ("processing in the background") · dispatch failure surfaced                                                                                                                                                |
 
 ## i18n and RTL
 
@@ -353,17 +353,17 @@ entity filter needed for the owning-tenant picker.
 
 Since the 2026-08-21 hardening pass the feature also consumes:
 
-| Block | Why |
-|---|---|
+| Block                                                     | Why                                                                                                                                                                          |
+| --------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `shared/components/location-picker/location-picker-field` | The "Select location" control. Its form value is the `{latitude, longitude}` pair; it opens a Google Maps dialog and emits reverse-geocoded per-locale addresses separately. |
-| `shared/components/location-picker/location-map` | Read-only marker map on the detail screen. |
-| `shared/components/translatable-input` | Separate locale groups carry branch `name` and address `address`; the removed `label` control is no longer rendered or submitted. |
-| `features/geo/components/geo-cascade` | Correlated country/state/city selectors for the writable address ids. |
-| `shared/utils/crud-adapters` | `exportButtonApi()` / `importDialogApi()` replace the five-line adapters each list used to repeat. |
-| `shared/utils/route-params` | `numericRouteId()` — one definition, previously copied into ten components. |
-| `shared/utils/page-status` | `PageStatus` — replaces the eight local `DetailStatus`/`FormStatus` aliases. |
-| `shared/utils/text` | `normalizeOptionalText()`. |
-| `shared/utils/translations` | `translationField()` for the locale-keyed map. |
+| `shared/components/location-picker/location-map`          | Read-only marker map on the detail screen.                                                                                                                                   |
+| `shared/components/translatable-input`                    | Separate locale groups carry branch `name` and address `address`; the removed `label` control is no longer rendered or submitted.                                            |
+| `features/geo/components/geo-cascade`                     | Correlated country/state/city selectors for the writable address ids.                                                                                                        |
+| `shared/utils/crud-adapters`                              | `exportButtonApi()` / `importDialogApi()` replace the five-line adapters each list used to repeat.                                                                           |
+| `shared/utils/route-params`                               | `numericRouteId()` — one definition, previously copied into ten components.                                                                                                  |
+| `shared/utils/page-status`                                | `PageStatus` — replaces the eight local `DetailStatus`/`FormStatus` aliases.                                                                                                 |
+| `shared/utils/text`                                       | `normalizeOptionalText()`.                                                                                                                                                   |
+| `shared/utils/translations`                               | `translationField()` for the locale-keyed map.                                                                                                                               |
 
 **Maps configuration.** The picker reads `environment.googleMapsApiKey`, which ships blank.
 `GoogleMapsLoader` loads the SDK on demand (Maps JavaScript + Places + Geocoding) and

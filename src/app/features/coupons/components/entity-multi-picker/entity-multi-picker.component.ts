@@ -1,10 +1,4 @@
-import {
-  ChangeDetectionStrategy,
-  Component,
-  forwardRef,
-  input,
-  signal,
-} from '@angular/core';
+import { ChangeDetectionStrategy, Component, forwardRef, input, signal } from '@angular/core';
 import {
   ControlValueAccessor,
   FormsModule,
@@ -58,7 +52,9 @@ import {
                 type="button"
                 class="entity-multi-picker__remove"
                 [disabled]="disabled()"
-                [attr.aria-label]="'coupons.form.restrictions.remove' | translate: { name: entry.name }"
+                [attr.aria-label]="
+                  'coupons.form.restrictions.remove' | translate: { name: entry.name }
+                "
                 (click)="remove(entry.id)"
               >
                 <i class="ri-close-line" aria-hidden="true"></i>

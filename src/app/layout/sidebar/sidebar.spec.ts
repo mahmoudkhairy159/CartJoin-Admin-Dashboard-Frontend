@@ -162,8 +162,8 @@ describe('SidebarComponent', () => {
   it('renders the six section headings', () => {
     const fixture = render(null, RolePermissionType.ALL);
 
-    const headings = [...fixture.nativeElement.querySelectorAll('.sub-title')].map(
-      (node) => (node as HTMLElement).textContent?.trim(),
+    const headings = [...fixture.nativeElement.querySelectorAll('.sub-title')].map((node) =>
+      (node as HTMLElement).textContent?.trim(),
     );
 
     expect(headings).toEqual([
@@ -196,14 +196,18 @@ describe('SidebarComponent', () => {
   it('hoists a payouts.reconcile-only role straight to the payouts link', () => {
     const fixture = render([PAYOUT_PERMISSIONS.reconcile]);
 
-    expect(fixture.nativeElement.querySelector('a.sidebar-menu-link[href="/payouts"]')).not.toBeNull();
+    expect(
+      fixture.nativeElement.querySelector('a.sidebar-menu-link[href="/payouts"]'),
+    ).not.toBeNull();
     expect(fixture.nativeElement.textContent).not.toContain('nav.settlementsGroup');
   });
 
   it('hoists a seo.meta.show-only role straight to the SEO meta link', () => {
     const fixture = render([SEO_PERMISSIONS.metaShow]);
 
-    expect(fixture.nativeElement.querySelector('a.sidebar-menu-link[href="/seo/meta"]')).not.toBeNull();
+    expect(
+      fixture.nativeElement.querySelector('a.sidebar-menu-link[href="/seo/meta"]'),
+    ).not.toBeNull();
     expect(fixture.nativeElement.textContent).not.toContain('nav.seoRedirects');
   });
 
@@ -211,7 +215,9 @@ describe('SidebarComponent', () => {
     const fixture = render([CITY_PERMISSIONS.show]);
     const content = fixture.nativeElement.textContent as string;
 
-    expect(fixture.nativeElement.querySelector('a.sidebar-menu-link[href="/geo/cities"]')).not.toBeNull();
+    expect(
+      fixture.nativeElement.querySelector('a.sidebar-menu-link[href="/geo/cities"]'),
+    ).not.toBeNull();
     expect(content).not.toContain('nav.configurations');
     expect(content).not.toContain('nav.referenceData');
   });

@@ -210,9 +210,7 @@ describe('TenantFormComponent', () => {
     tenantsApi.create.mockImplementationOnce(
       (_payload: unknown, options: { context: HttpContext }) => {
         expect(options.context.get(SKIP_FORBIDDEN_TOAST)).toBe(true);
-        return throwError(() =>
-          forbidden('You are not allowed to create tenants.'),
-        );
+        return throwError(() => forbidden('You are not allowed to create tenants.'));
       },
     );
     const session = authenticatedSession();

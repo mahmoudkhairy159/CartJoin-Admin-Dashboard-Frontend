@@ -44,7 +44,9 @@
                   {{ 'faqs.form.fields.tenant' | translate }}
                 </label>
                 <div class="faq-form__static-field">
-                  <bdi dir="auto">{{ existingTenantLabel() ?? ('faqs.emptyValue' | translate) }}</bdi>
+                  <bdi dir="auto">{{
+                    existingTenantLabel() ?? ('faqs.emptyValue' | translate)
+                  }}</bdi>
                 </div>
               </div>
             }
@@ -65,7 +67,9 @@
                   {{ 'faqs.form.fields.category' | translate }}
                 </label>
                 <div class="faq-form__static-field">
-                  <bdi dir="auto">{{ existingCategoryLabel() ?? ('faqs.emptyValue' | translate) }}</bdi>
+                  <bdi dir="auto">{{
+                    existingCategoryLabel() ?? ('faqs.emptyValue' | translate)
+                  }}</bdi>
                 </div>
               </div>
               <p class="faq-form__hint">{{ 'faqs.form.hints.categoryLocked' | translate }}</p>
@@ -101,7 +105,9 @@
         </mat-slide-toggle>
 
         @if (formError(); as summary) {
-          <app-alert tone="danger" data-testid="faq-form__summary">{{ summary | translate }}</app-alert>
+          <app-alert tone="danger" data-testid="faq-form__summary">{{
+            summary | translate
+          }}</app-alert>
         }
 
         <div class="faq-form__actions d-flex flex-wrap">

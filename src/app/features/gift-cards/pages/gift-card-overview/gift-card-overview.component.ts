@@ -17,7 +17,10 @@ import { TenantLookup } from '@shared/utils/tenant-lookup';
 import { GIFT_CARD_PERMISSIONS } from '../../gift-cards.permissions';
 import { GiftCardsApiService } from '../../services/gift-cards-api.service';
 import { DataTableCellDirective } from '@shared/components/data-table/data-table-cell.directive';
-import { DataTableColumn, DataTableComponent } from '@shared/components/data-table/data-table.component';
+import {
+  DataTableColumn,
+  DataTableComponent,
+} from '@shared/components/data-table/data-table.component';
 import { translatedComputed } from '@core/i18n/translated-computed';
 import { I18nService } from '@core/i18n/i18n.service';
 

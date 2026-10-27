@@ -51,7 +51,9 @@ export interface JsonViewerRow {
               @for (row of rows(); track row.key) {
                 <div>
                   <dt class="fw-semibold">{{ row.label }}</dt>
-                  <dd class="gray-color"><bdi dir="auto">{{ row.value }}</bdi></dd>
+                  <dd class="gray-color">
+                    <bdi dir="auto">{{ row.value }}</bdi>
+                  </dd>
                 </div>
               }
             </dl>

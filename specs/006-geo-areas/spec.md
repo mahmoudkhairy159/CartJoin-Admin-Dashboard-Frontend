@@ -68,7 +68,7 @@ below names the source that settles it.
   integer (`StoreTenantAdminRequest.php:57-59`). Nothing an already-shipped screen reads is
   changed or removed.
 
-## User Scenarios & Testing *(mandatory)*
+## User Scenarios & Testing _(mandatory)_
 
 ### User Story 1 - Maintain the country list (Priority: P1)
 
@@ -215,7 +215,7 @@ only the filtered rows.
 - Deleting a state or country fails because something still references it: the failure is explained
   in the operator's language rather than shown as a generic error.
 
-## Requirements *(mandatory)*
+## Requirements _(mandatory)_
 
 ### Functional Requirements
 
@@ -332,7 +332,7 @@ only the filtered rows.
 - **Address geography reference**: The country/state/city a stored address points at, together with
   the resolved names needed to display it.
 
-## Success Criteria *(mandatory)*
+## Success Criteria _(mandatory)_
 
 ### Measurable Outcomes
 

@@ -134,10 +134,7 @@ export function supportTicketCreatorId(
  * possible in the data — nothing validates the column (Constraint 7) — and is
  * rendered as a neutral "unknown" rather than as the stored class name.
  */
-export function supportTicketAssigneeLabel(
-  ticket: SupportTicket,
-  i18n: I18nService,
-): string {
+export function supportTicketAssigneeLabel(ticket: SupportTicket, i18n: I18nService): string {
   const assigned = ticket.assigned;
   if (!assigned || assigned.id === null || assigned.id === undefined) {
     return i18n.instant('supportTickets.assignee.unassigned');

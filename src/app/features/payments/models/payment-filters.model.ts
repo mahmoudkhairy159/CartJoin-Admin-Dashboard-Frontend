@@ -1,5 +1,11 @@
-import { PaymentPaymentStatus, PaymentPaymentStatusValues } from '@domain/enums/payment-payment-status';
-import { PaymentGatewayProvider, PaymentGatewayProviderValues } from '@domain/enums/payment-gateway-provider';
+import {
+  PaymentPaymentStatus,
+  PaymentPaymentStatusValues,
+} from '@domain/enums/payment-payment-status';
+import {
+  PaymentGatewayProvider,
+  PaymentGatewayProviderValues,
+} from '@domain/enums/payment-gateway-provider';
 import {
   FilterSpec,
   ListQuery,

@@ -105,7 +105,6 @@ function normalizeTranslation(translation: RoleTranslationPayload): RoleTranslat
   };
 }
 
-
 function distinctKeys(keys: readonly string[]): string[] {
   return Array.from(new Set(keys));
 }

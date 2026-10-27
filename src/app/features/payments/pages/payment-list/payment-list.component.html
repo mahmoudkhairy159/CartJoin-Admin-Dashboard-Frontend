@@ -14,7 +14,10 @@
     />
 
     @if (isAllTenants()) {
-      <span class="payment-list__all-tenants badge text-bg-light" data-testid="payments-all-tenants">
+      <span
+        class="payment-list__all-tenants badge text-bg-light"
+        data-testid="payments-all-tenants"
+      >
         <i class="ri-global-line" aria-hidden="true"></i>
         {{ 'payments.list.allTenants' | translate }}
       </span>
@@ -108,7 +111,10 @@
           </ng-template>
 
           <ng-template appDataTableCell="currency" let-row>
-            <bdi dir="ltr">{{ row.currency?.code?.trim() || (row.currency_id ? '#' + row.currency_id : ('payments.emptyValue' | translate)) }}</bdi>
+            <bdi dir="ltr">{{
+              row.currency?.code?.trim() ||
+                (row.currency_id ? '#' + row.currency_id : ('payments.emptyValue' | translate))
+            }}</bdi>
           </ng-template>
 
           <ng-template appDataTableCell="actions" let-row>

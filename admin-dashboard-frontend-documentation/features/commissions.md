@@ -37,20 +37,20 @@ Source: `Modules/Commission/routes/admin-api.php`,
 Base: `/api/admin/v1` · Guard: `admin-api` (JWT bearer) · Route source of truth:
 `Modules/Commission/routes/admin-api.php:20-29`
 
-| Operation           | Method | Path                      | Permission middleware  | Frontend method             |
-| ------------------- | ------ | ------------------------- | ---------------------- | --------------------------- |
-| List commissions    | `GET`  | `/commissions`            | `commission.show`      | `list(query)`               |
-| Reports (aggregate) | `GET`  | `/commissions/reports`    | `commission.report`    | `reports(query)`            |
-| Show commission     | `GET`  | `/commissions/{id}`       | `commission.show`      | `show(id)`                  |
-| List adjustments    | `GET`  | `/commission-adjustments` | `commission.show`      | `listAdjustments(query)`    |
-| Create adjustment   | `POST` | `/commission-adjustments` | `commission.adjust`    | `createAdjustment(payload)` |
+| Operation           | Method | Path                      | Permission middleware | Frontend method             |
+| ------------------- | ------ | ------------------------- | --------------------- | --------------------------- |
+| List commissions    | `GET`  | `/commissions`            | `commission.show`     | `list(query)`               |
+| Reports (aggregate) | `GET`  | `/commissions/reports`    | `commission.report`   | `reports(query)`            |
+| Show commission     | `GET`  | `/commissions/{id}`       | `commission.show`     | `show(id)`                  |
+| List adjustments    | `GET`  | `/commission-adjustments` | `commission.show`     | `listAdjustments(query)`    |
+| Create adjustment   | `POST` | `/commission-adjustments` | `commission.adjust`   | `createAdjustment(payload)` |
 
 - **The permission middleware is declared in the controller constructors, not the route file.**
   `admin-api.php:20` applies only `auth:admin-api`; the `permission:` layer lives at
   `CommissionController.php:28-29` and `CommissionAdjustmentController.php:29-30`. This differs from
   `loyalty.md`/`wallet.md`, where the permission sits inline on the route. Read the controller, not
   the route file, when auditing this module's gating.
-- Route ordering is safe: `commissions/reports` is registered *before* `commissions/{commission}`
+- Route ordering is safe: `commissions/reports` is registered _before_ `commissions/{commission}`
   and the wildcard is constrained with `->whereNumber('commission')` (`admin-api.php:22-25`), so
   `/commissions/reports` can never be swallowed by the show route.
 - **No `/export`, no `/import`, no `/list-dropdown`, no `PUT`/`PATCH`/`DELETE` anywhere on this
@@ -66,13 +66,13 @@ Sidebar group **Finance → Commissions**; group/entry hidden when `commission.s
 permitted. Routes lazy-loaded; guard failure redirects to `/forbidden`, never ends the session
 (`frontend-implementation-plan.md:670-675`).
 
-| Route                          | Screen                | Route permission     | Other guards          |
-| ------------------------------ | --------------------- | -------------------- | --------------------- |
-| `/commissions`                 | Commission ledger     | `commission.show`    | —                     |
-| `/commissions/:id`             | Commission detail     | `commission.show`    | —                     |
-| `/commissions/reports`         | Reports dashboard     | `commission.report`  | —                     |
-| `/commission-adjustments`      | Adjustment ledger     | `commission.show`    | —                     |
-| `/commission-adjustments/new`  | Record adjustment     | `commission.adjust`  | `unsavedChangesGuard` |
+| Route                         | Screen            | Route permission    | Other guards          |
+| ----------------------------- | ----------------- | ------------------- | --------------------- |
+| `/commissions`                | Commission ledger | `commission.show`   | —                     |
+| `/commissions/:id`            | Commission detail | `commission.show`   | —                     |
+| `/commissions/reports`        | Reports dashboard | `commission.report` | —                     |
+| `/commission-adjustments`     | Adjustment ledger | `commission.show`   | —                     |
+| `/commission-adjustments/new` | Record adjustment | `commission.adjust` | `unsavedChangesGuard` |
 
 Deviations from the standard feature route shape (`frontend-implementation-plan.md:664-667`): there
 is no `:id/edit` for either resource and no `:id` detail for adjustments — the API exposes neither.
@@ -95,13 +95,13 @@ required for cross-tenant oversight screens (`frontend-implementation-plan.md:45
 **Enum backing types (state them per enum — `frontend-implementation-plan.md:554`).** The
 assumption that "all `Commission\*` enums are string-backed" is **wrong**; the code is mixed:
 
-| Enum                         | Backing    | Values                                                                                          | Appears on this surface as             |
-| ---------------------------- | ---------- | ----------------------------------------------------------------------------------------------- | -------------------------------------- |
-| `CommissionStatus`           | **int**    | 1 pending / 2 available / 3 settled / 4 reversed (`CommissionStatus.php:14-17`)                   | `status` (+ `status_label`)            |
-| `CommissionAdjustmentType`   | **int**    | 1 refund / 2 return / 3 correction / 4 goodwill / 5 manual (`CommissionAdjustmentType.php:9-13`)  | `type` (+ `type_label`), `type` filter |
-| `CommissionResolutionSource` | **string** | `product_rule`…`config_default` (`CommissionResolutionSource.php:11-17`)                          | `resolution_source`                    |
-| `CommissionRuleType`         | **string** | `percentage` / `fixed` (`CommissionRuleType.php:11-12`)                                           | `commission_type` — **broken, Constraint 9** |
-| `TaxTreatment`               | **string** | `exclusive` / `inclusive` / `inherit` (`TaxTreatment.php:11-13`)                                  | not serialised on this surface         |
+| Enum                         | Backing    | Values                                                                                           | Appears on this surface as                   |
+| ---------------------------- | ---------- | ------------------------------------------------------------------------------------------------ | -------------------------------------------- |
+| `CommissionStatus`           | **int**    | 1 pending / 2 available / 3 settled / 4 reversed (`CommissionStatus.php:14-17`)                  | `status` (+ `status_label`)                  |
+| `CommissionAdjustmentType`   | **int**    | 1 refund / 2 return / 3 correction / 4 goodwill / 5 manual (`CommissionAdjustmentType.php:9-13`) | `type` (+ `type_label`), `type` filter       |
+| `CommissionResolutionSource` | **string** | `product_rule`…`config_default` (`CommissionResolutionSource.php:11-17`)                         | `resolution_source`                          |
+| `CommissionRuleType`         | **string** | `percentage` / `fixed` (`CommissionRuleType.php:11-12`)                                          | `commission_type` — **broken, Constraint 9** |
+| `TaxTreatment`               | **string** | `exclusive` / `inclusive` / `inherit` (`TaxTreatment.php:11-13`)                                 | not serialised on this surface               |
 
 `CommissionAdjustmentType::systemOnly()` returns `[1, 2]` (`CommissionAdjustmentType.php:30-33`) —
 refund and return are written only by the clawback pipeline and are **rejected** on the admin
@@ -125,13 +125,13 @@ pagination block is **`meta`, not `pagination`** — see Constraint 1.
 // GET /commissions → NOT the standard Paginated<T>; see Constraint 1
 {
   "data": {
-    "data": [ /* OrderItemCommissionResource[] */ ],
-    "meta": { "current_page": 1, "last_page": 7, "per_page": 15, "total": 100 }
+    "data": [/* OrderItemCommissionResource[] */],
+    "meta": { "current_page": 1, "last_page": 7, "per_page": 15, "total": 100 },
     //         ^ no "from"/"to"; key is "meta", not "pagination"
   },
   "success": true,
   "statusCode": 200,
-  "message": "Commissions retrieved."
+  "message": "Commissions retrieved.",
 }
 ```
 
@@ -140,29 +140,29 @@ Row / detail shape (`OrderItemCommissionResource.php:11-35` — identical for in
 ```jsonc
 {
   "id": 91,
-  "tenant_id": 4,                       // int only — NO nested "tenant" object (Constraint 4)
+  "tenant_id": 4, // int only — NO nested "tenant" object (Constraint 4)
   "order_id": 1201,
   "order_item_id": 5570,
   "vendor_id": 42,
-  "currency_id": 1,                     // int only — NO nested "currency" object (Constraint 8)
+  "currency_id": 1, // int only — NO nested "currency" object (Constraint 8)
 
   // ---- money: DECIMAL, cast decimal:2, explicitly (string)-cast in the Resource ----
-  "gross_amount": "250.00",             // string
-  "commission_base_amount": "250.00",   // string
-  "commission_amount": "25.00",         // string
-  "commission_percentage": "10.00",     // string | null (null for a fixed-rate rule)
-  "commission_value": "10.00",          // string — the raw rule value (percent or fixed amount)
+  "gross_amount": "250.00", // string
+  "commission_base_amount": "250.00", // string
+  "commission_amount": "25.00", // string
+  "commission_percentage": "10.00", // string | null (null for a fixed-rate rule)
+  "commission_value": "10.00", // string — the raw rule value (percent or fixed amount)
 
-  "commission_type": "percentage",      // BROKEN in practice — Constraint 9
-  "commission_rule_id": 7,              // int | null
-  "resolution_source": "vendor_rule",   // raw string, NOT cast to the enum on the model
-  "resolution_trace": { /* free-form JSON */ },   // array | null
-  "base_components": { /* free-form JSON */ },    // array | null
+  "commission_type": "percentage", // BROKEN in practice — Constraint 9
+  "commission_rule_id": 7, // int | null
+  "resolution_source": "vendor_rule", // raw string, NOT cast to the enum on the model
+  "resolution_trace": {/* free-form JSON */}, // array | null
+  "base_components": {/* free-form JSON */}, // array | null
 
-  "status": 2,                          // CommissionStatus int
-  "status_label": "Available",          // server-localised, see i18n
-  "settled_at": "2026-08-01T10:00:00.000000Z",   // datetime | null
-  "created_at": "2026-08-01T10:00:00.000000Z"
+  "status": 2, // CommissionStatus int
+  "status_label": "Available", // server-localised, see i18n
+  "settled_at": "2026-08-01T10:00:00.000000Z", // datetime | null
+  "created_at": "2026-08-01T10:00:00.000000Z",
   // there is NO updated_at — const UPDATED_AT = null (OrderItemCommission.php:29)
 }
 ```
@@ -184,40 +184,48 @@ shared `data-table` / `Paginated<T>` machinery **does not apply**. There is no `
 
 Query params (validated inline, `CommissionController.php:65-69`):
 
-| Param       | Rule                        | Behaviour                                              |
-| ----------- | --------------------------- | ------------------------------------------------------ |
-| `tenant_id` | `nullable, integer, min:1`  | **snake_case, not `tenantId`.** Effectively required — Constraint 2 |
-| `from`      | `nullable, date`            | Applied **only if `to` is also present** — Constraint 2 |
-| `to`        | `nullable, date`            | Applied **only if `from` is also present** — Constraint 2 |
+| Param       | Rule                       | Behaviour                                                           |
+| ----------- | -------------------------- | ------------------------------------------------------------------- |
+| `tenant_id` | `nullable, integer, min:1` | **snake_case, not `tenantId`.** Effectively required — Constraint 2 |
+| `from`      | `nullable, date`           | Applied **only if `to` is also present** — Constraint 2             |
+| `to`        | `nullable, date`           | Applied **only if `from` is also present** — Constraint 2           |
 
 ```jsonc
 // GET /commissions/reports?tenant_id=4&from=2026-07-01&to=2026-07-31
 {
   "data": {
-    "by_vendor": [                       // CommissionByVendorQuery.php:34-39 — array, may be []
-      { "vendor_id": 42,
-        "commission_count": 118,         // number
-        "gross_commission": "2950.00",   // STRING money
-        "gross_base": "29500.00" }       // STRING money
+    "by_vendor": [
+      // CommissionByVendorQuery.php:34-39 — array, may be []
+      {
+        "vendor_id": 42,
+        "commission_count": 118, // number
+        "gross_commission": "2950.00", // STRING money
+        "gross_base": "29500.00",
+      }, // STRING money
     ],
-    "by_category": [                     // CommissionByCategoryQuery.php:76-80
-      { "category_id": 12,               // number | null  ← LEFT JOIN, null bucket is real
+    "by_category": [
+      // CommissionByCategoryQuery.php:76-80
+      {
+        "category_id": 12, // number | null  ← LEFT JOIN, null bucket is real
         "commission_count": 40,
-        "gross_commission": "900.00" }   // STRING money
+        "gross_commission": "900.00",
+      }, // STRING money
     ],
-    "take_rate": {                       // MarketplaceTakeRateQuery.php:112-116 — single object
-      "total_commission": "2950.00",     // STRING money
-      "total_gross": "29500.00",         // STRING money
-      "take_rate": "10.00"               // STRING percentage (already ×100, 2dp)
+    "take_rate": {
+      // MarketplaceTakeRateQuery.php:112-116 — single object
+      "total_commission": "2950.00", // STRING money
+      "total_gross": "29500.00", // STRING money
+      "take_rate": "10.00", // STRING percentage (already ×100, 2dp)
     },
-    "clawback_ratio": {                  // ClawbackRatioQuery.php:160-164 — single object
-      "total_commission": "2950.00",     // STRING money
-      "total_clawback": "150.00",        // STRING money, sign-stripped to positive
-      "clawback_ratio": "5.08"           // STRING percentage (already ×100, 2dp)
-    }
+    "clawback_ratio": {
+      // ClawbackRatioQuery.php:160-164 — single object
+      "total_commission": "2950.00", // STRING money
+      "total_clawback": "150.00", // STRING money, sign-stripped to positive
+      "clawback_ratio": "5.08", // STRING percentage (already ×100, 2dp)
+    },
   },
   "success": true,
-  "statusCode": 200
+  "statusCode": 200,
 }
 ```
 
@@ -248,21 +256,21 @@ Query: `per_page` (default 15, `CommissionAdjustmentController.php:38`) plus any
 // one row (CommissionAdjustmentResource.php:11-31); identical to the 201 create response body
 {
   "id": 33,
-  "tenant_id": 4,                        // int only — no nested tenant (Constraint 4)
+  "tenant_id": 4, // int only — no nested tenant (Constraint 4)
   "vendor_id": 42,
-  "order_id": 1201,                      // int | null
-  "order_item_id": 5570,                 // int | null
-  "refund_id": null,                     // int | null — set only by the clawback pipeline
-  "order_item_commission_id": 91,        // int | null
-  "currency_id": 1,                      // int only (Constraint 8)
-  "amount": "-25.00",                    // STRING money; signed — negative = clawback
-  "type": 4,                             // CommissionAdjustmentType int
-  "type_label": "Goodwill",              // server-localised
+  "order_id": 1201, // int | null
+  "order_item_id": 5570, // int | null
+  "refund_id": null, // int | null — set only by the clawback pipeline
+  "order_item_commission_id": 91, // int | null
+  "currency_id": 1, // int only (Constraint 8)
+  "amount": "-25.00", // STRING money; signed — negative = clawback
+  "type": 4, // CommissionAdjustmentType int
+  "type_label": "Goodwill", // server-localised
   "reason": "Goodwill credit for late delivery",
-  "actor_id": 3,                         // int | null
-  "actor_type": "Modules\\Admin\\App\\Models\\Admin",  // FQCN string | null — Constraint 10
-  "metadata": { /* free-form JSON */ },  // array | null
-  "created_at": "2026-08-02T09:12:00.000000Z"
+  "actor_id": 3, // int | null
+  "actor_type": "Modules\\Admin\\App\\Models\\Admin", // FQCN string | null — Constraint 10
+  "metadata": {/* free-form JSON */}, // array | null
+  "created_at": "2026-08-02T09:12:00.000000Z",
   // no updated_at — const UPDATED_AT = null (CommissionAdjustment.php:19)
 }
 ```
@@ -272,16 +280,16 @@ Query: `per_page` (default 15, `CommissionAdjustmentController.php:38`) plus any
 ```jsonc
 // POST /commission-adjustments  (application/json)
 {
-  "tenant_id": 4,                  // required — legitimate body field on the admin surface (§5.1)
-  "vendor_id": 42,                 // required
-  "currency_id": 1,                // required
-  "amount": "-25.00",              // required STRING — see Validation Rules; NEVER send a number
-  "type": 4,                       // required int; only 3 | 4 | 5 accepted (Constraint 7)
-  "reason": "Goodwill credit…",    // effectively required for every admin-allowed type (Constraint 7)
-  "order_id": 1201,                // optional
-  "order_item_id": 5570,           // optional
-  "order_item_commission_id": 91,  // optional — link to the commission being adjusted
-  "metadata": { "ticket": "SUP-991" } // optional object
+  "tenant_id": 4, // required — legitimate body field on the admin surface (§5.1)
+  "vendor_id": 42, // required
+  "currency_id": 1, // required
+  "amount": "-25.00", // required STRING — see Validation Rules; NEVER send a number
+  "type": 4, // required int; only 3 | 4 | 5 accepted (Constraint 7)
+  "reason": "Goodwill credit…", // effectively required for every admin-allowed type (Constraint 7)
+  "order_id": 1201, // optional
+  "order_item_id": 5570, // optional
+  "order_item_commission_id": 91, // optional — link to the commission being adjusted
+  "metadata": { "ticket": "SUP-991" }, // optional object
 }
 ```
 
@@ -301,18 +309,18 @@ admin (`CommissionAdjustmentController.php:48`, `:62-63`) — never send them.
 Mirrors `StoreCommissionAdjustmentRequest`
 (`Modules/Commission/App/Http/Requests/Admin/CommissionAdjustment/StoreCommissionAdjustmentRequest.php:17-50`).
 
-| Field                      | Rule                                                                        | Frontend handling |
-| -------------------------- | --------------------------------------------------------------------------- | ----------------- |
-| `tenant_id`                | required, integer, `min:1` — **no `exists:` rule** (Constraint 12)           | `<app-tenant-select>` from `/tenants/list-dropdown` |
-| `vendor_id`                | required, integer, `min:1` — **no `exists:` rule**                          | vendor picker; the real check is the tenant-vendor approval (Constraint 13) |
-| `currency_id`              | required, integer, `min:1` — **no `exists:` rule** (Constraint 12)          | currency select from the Currency feature |
-| `amount`                   | required, **`string`**, `regex:/^-?\d+(\.\d{1,2})?$/`, `not_in:0,0.00,-0.00` | text input, not `<input type="number">` — Constraint 14 |
-| `type`                     | required, integer, `Rule::in(getValues() minus systemOnly())` → **3, 4, 5**  | select restricted to correction/goodwill/manual |
-| `reason`                   | nullable, string, `max:2000` — **but see the after-validator**              | required in practice for 3/4/5 (Constraint 7) |
-| `order_id`                 | nullable, integer, `min:1`                                                   | optional link |
-| `order_item_id`            | nullable, integer, `min:1`                                                   | optional link |
-| `order_item_commission_id` | nullable, integer, `min:1`                                                   | optional link; drives cross-field checks (Constraint 13) |
-| `metadata`                 | nullable, array                                                              | key/value editor or hidden |
+| Field                      | Rule                                                                         | Frontend handling                                                           |
+| -------------------------- | ---------------------------------------------------------------------------- | --------------------------------------------------------------------------- |
+| `tenant_id`                | required, integer, `min:1` — **no `exists:` rule** (Constraint 12)           | `<app-tenant-select>` from `/tenants/list-dropdown`                         |
+| `vendor_id`                | required, integer, `min:1` — **no `exists:` rule**                           | vendor picker; the real check is the tenant-vendor approval (Constraint 13) |
+| `currency_id`              | required, integer, `min:1` — **no `exists:` rule** (Constraint 12)           | currency select from the Currency feature                                   |
+| `amount`                   | required, **`string`**, `regex:/^-?\d+(\.\d{1,2})?$/`, `not_in:0,0.00,-0.00` | text input, not `<input type="number">` — Constraint 14                     |
+| `type`                     | required, integer, `Rule::in(getValues() minus systemOnly())` → **3, 4, 5**  | select restricted to correction/goodwill/manual                             |
+| `reason`                   | nullable, string, `max:2000` — **but see the after-validator**               | required in practice for 3/4/5 (Constraint 7)                               |
+| `order_id`                 | nullable, integer, `min:1`                                                   | optional link                                                               |
+| `order_item_id`            | nullable, integer, `min:1`                                                   | optional link                                                               |
+| `order_item_commission_id` | nullable, integer, `min:1`                                                   | optional link; drives cross-field checks (Constraint 13)                    |
+| `metadata`                 | nullable, array                                                              | key/value editor or hidden                                                  |
 
 422 body from this request follows the project envelope
 (`BaseFormRequest.php:18-25`): `{errors: {field: [msg]}, message, statusCode: 422}` — note it does
@@ -337,7 +345,7 @@ must tolerate a missing `statusCode` on this one endpoint.
 2. **`GET /commissions/reports` without `tenant_id` returns a 200 with a completely different
    payload.** `CommissionController.php:77-81`: when `tenant_id` is absent (or 0) the response is
    `{"data": {"message": "Specify a tenant_id for per-tenant reports (cross-tenant aggregation not
-   supported in v1)."}, "success": true, "statusCode": 200}` — **not** an error, and none of
+supported in v1)."}, "success": true, "statusCode": 200}` — **not** an error, and none of
    `by_vendor`/`by_category`/`take_rate`/`clawback_ratio` are present. Treat `tenant_id` as
    **required** in the UI: block the request until a tenant is chosen and never render the reports
    dashboard in an "all tenants" mode. Guard the render on the presence of `data.take_rate`, not on
@@ -348,7 +356,7 @@ must tolerate a missing `statusCode` on this one endpoint.
    `MarketplaceTakeRateQuery.php:101`, `ClawbackRatioQuery.php:145`). A half-filled date range is
    silently ignored and you get all-time figures labelled with the operator's partial range — make
    the date-range control atomic (both or neither) in the UI.
-3. **Commission *rules* have no admin endpoint, but the ACL ships a key for them.**
+3. **Commission _rules_ have no admin endpoint, but the ACL ships a key for them.**
    `config/acl.php:19-25` registers `commission-rules.show`, yet `admin-api.php` contains no
    `commission-rules` route — rules are tenant-surface only (`Modules/Commission/routes/tenant-api.php`).
    Do not build a rules screen on this surface and do not gate anything on `commission-rules.show`;
@@ -377,7 +385,7 @@ must tolerate a missing `statusCode` on this one endpoint.
    the shared `data-table`. `by_vendor` and `by_category` are plain arrays that may be empty and
    may be arbitrarily long — if they need paging, that must be done client-side.
 7. **Refund (1) and Return (2) adjustment types are rejected on this surface, and `reason` is
-   mandatory for every type that *is* accepted.** `StoreCommissionAdjustmentRequest.php:20`
+   mandatory for every type that _is_ accepted.** `StoreCommissionAdjustmentRequest.php:20`
    computes `array_diff(getValues(), systemOnly())` → `{3, 4, 5}`; `:36-50` adds an after-validator
    requiring a non-blank `reason` for **correction (3), goodwill (4), and manual (5)** — i.e. for
    all three remaining types. So `reason` is effectively `required`, and the `nullable` in the rules
@@ -427,14 +435,14 @@ must tolerate a missing `statusCode` on this one endpoint.
     > (`commission-adjustment-payload.ts`). An **ambiguous** failure — a transport error
     > (`statusCode 0`) or a gateway `502`/`503`/`504`, where the write may have committed before the
     > reply was lost — no longer renders as an ordinary form error. It enters a distinct
-    > *outcome-unknown* state: submit stays disabled, and the only forward action is
+    > _outcome-unknown_ state: submit stays disabled, and the only forward action is
     > `CommissionsApiService.findAdjustmentByIdempotencyKey()`, which narrows the ledger on
     > tenant/vendor/type/exact-amount and matches the key over the first page. Found → navigate to
     > the row, never resubmit. Not found → an explicit "it was not recorded, submit again" appears,
-    > reusing the *same* key. Check failed → still unknown, and no retry is offered.
+    > reusing the _same_ key. Check failed → still unknown, and no retry is offered.
     > A `500` is deliberately **excluded**: the only documented 500 here is the `currency_id` FK
     > violation (Constraint 12), which aborts the insert, so it stays an ordinary retryable error.
-    > This makes the outcome *knowable*; only the backend can make the write *idempotent* —
+    > This makes the outcome _knowable_; only the backend can make the write _idempotent_ —
     > see `backend-patches/finance-write-safety.patch` and plan §14 **COMM-OPEN-1**. The single-page
     > scan means a submission pushed past the first page by concurrent writes reports "could not
     > determine", which the UI must never present as "it did not happen".
@@ -460,7 +468,7 @@ must tolerate a missing `statusCode` on this one endpoint.
     When `order_item_commission_id` is supplied, the action **overwrites** the submitted `order_id`
     and `order_item_id` with the linked commission's values (`:42-43`) — the returned object may
     therefore differ from what was posted; always read the 201 body rather than echoing the form.
-14. **`amount` is a signed decimal *string*, and sign carries the semantics.** The regex
+14. **`amount` is a signed decimal _string_, and sign carries the semantics.** The regex
     `/^-?\d+(\.\d{1,2})?$/` (`StoreCommissionAdjustmentRequest.php:19,26`) accepts a leading minus
     and at most 2 decimal places; `not_in:0,0.00,-0.00` blocks zero. Use a **text** input with a
     regex mask, not `<input type="number">` (which will emit `25` or `2.5e1` and can drop the
@@ -481,15 +489,15 @@ must tolerate a missing `statusCode` on this one endpoint.
 
 ## Error Handling
 
-| Status | Where it occurs                                                       | Rendering |
-| ------ | ---------------------------------------------------------------------- | --------- |
-| `422`  | `POST /commission-adjustments` field validation                        | Standard field mapping onto `tenant_id`, `vendor_id`, `currency_id`, `amount`, `type`, `reason`, `metadata`; override the bogus `reason` message (Constraint 7) |
+| Status | Where it occurs                                                                                                                   | Rendering                                                                                                                                                                                                                                                                                                                     |
+| ------ | --------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `422`  | `POST /commission-adjustments` field validation                                                                                   | Standard field mapping onto `tenant_id`, `vendor_id`, `currency_id`, `amount`, `type`, `reason`, `metadata`; override the bogus `reason` message (Constraint 7)                                                                                                                                                               |
 | `422`  | `POST /commission-adjustments` domain failure (vendor not approved on tenant; linked commission mismatch; amount 0; blank reason) | `CommissionConfigurationException::render()` (`:25-35`) returns `{success:false, message, statusCode:422, errors: {"commission": [msg]}}` — the errors key is the literal string **`commission`**, not a form field. Route this to a **form-level summary**, not to a control; a naive `setErrors` loop will silently drop it |
-| `422`  | `GET /commissions/reports` bad `tenant_id`/`from`/`to`                 | Laravel default shape — `{message, errors}` with **no `statusCode`** (`CommissionController.php:65`); tolerate the missing key |
-| `404`  | unknown id on `GET /commissions/{id}`                                  | `abort(404, __('commission::app.commissions.not-found'))` (`CommissionController.php:47-50`) — a bare `{"message": "…"}`, **not** the `{data, success, statusCode}` envelope. Not-found state, never a logout (`frontend-implementation-plan.md:420`) |
-| `403`  | permission denied at the controller middleware                          | Toast + redirect to `/forbidden`; never ends the session |
-| `500`  | non-existent `currency_id` on create (Constraint 12)                    | Generic error state with retry; the FK violation surfaces as an unmapped exception |
-| `401`  | expired token                                                           | One refresh + replay, else `/auth/login?returnUrl=…` (`frontend-implementation-plan.md:418`) |
+| `422`  | `GET /commissions/reports` bad `tenant_id`/`from`/`to`                                                                            | Laravel default shape — `{message, errors}` with **no `statusCode`** (`CommissionController.php:65`); tolerate the missing key                                                                                                                                                                                                |
+| `404`  | unknown id on `GET /commissions/{id}`                                                                                             | `abort(404, __('commission::app.commissions.not-found'))` (`CommissionController.php:47-50`) — a bare `{"message": "…"}`, **not** the `{data, success, statusCode}` envelope. Not-found state, never a logout (`frontend-implementation-plan.md:420`)                                                                         |
+| `403`  | permission denied at the controller middleware                                                                                    | Toast + redirect to `/forbidden`; never ends the session                                                                                                                                                                                                                                                                      |
+| `500`  | non-existent `currency_id` on create (Constraint 12)                                                                              | Generic error state with retry; the FK violation surfaces as an unmapped exception                                                                                                                                                                                                                                            |
+| `401`  | expired token                                                                                                                     | One refresh + replay, else `/auth/login?returnUrl=…` (`frontend-implementation-plan.md:418`)                                                                                                                                                                                                                                  |
 
 Never happens here: a `400` "already adjusted" (no idempotency, Constraint 11); a settled-commission
 rejection on the adjustment path (Constraint 13); a `429` (no `throttle:` middleware on any of the
@@ -497,13 +505,13 @@ five routes); a tenant-header refusal (`X-Tenant-ID` is never sent).
 
 ## Screen States
 
-| Screen                  | States |
-| ----------------------- | ------ |
-| Commission ledger       | loading · error + retry · ready: table (owning tenant resolved client-side per Constraint 4, vendor, order/order-item, `commission_amount`, `commission_percentage`, `status` chip, `resolution_source` chip, `created_at`) · filtered by `tenantId`/`vendorId`/`currencyId`/`status`/`resolutionSource`/`orderId`/`orderItemId`/`amountRange`/`dateRange` — **no free-text search on this list** · "All tenants" badge when `tenantId` is unset · plain empty (no create action — read-only) · out-of-range page recovery (note the `meta` pager, Constraint 1) |
-| Commission detail       | loading · error + retry · not-found (bare-`message` 404) · ready: money summary (all string-formatted), rule/resolution panel, collapsible `resolution_trace` and `base_components` JSON viewers, settled banner when `status === 3` · **no edit, no delete, no actions** |
-| Reports dashboard       | **tenant-not-selected** (initial state — do not call the endpoint; Constraint 2) · loading · error + retry · ready: take-rate and clawback KPI cards + `by_vendor` / `by_category` tables, with a persistent "not currency-segregated" caveat (Constraint 8) · partially-empty (`by_vendor: []` while `take_rate` is present is normal for a period with no captures) · degraded (`data.take_rate` absent → the tenant-required message shape; re-render the tenant prompt) |
-| Adjustment ledger       | loading · error + retry · ready: table (tenant, vendor, `amount` with sign colouring, `type` chip, `reason` truncated, actor label, `created_at`) · free-text `search` **is** supported here · create button gated on `commission.adjust` · plain empty |
-| Record adjustment form  | ready: tenant select → vendor select → currency select → type select (3/4/5 only) → amount text input with regex mask → required reason → optional order/order-item/commission links → optional metadata · **ConfirmDialog summarising tenant, vendor, signed amount and type before submit (mandatory, Constraint 11)** · submitting (button disabled for the full round-trip) · success → navigate to the ledger with the 201 row highlighted · failure → field 422s inline, domain 422s in a form-level summary · unsaved-changes confirm on navigate-away |
+| Screen                 | States                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           |
+| ---------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Commission ledger      | loading · error + retry · ready: table (owning tenant resolved client-side per Constraint 4, vendor, order/order-item, `commission_amount`, `commission_percentage`, `status` chip, `resolution_source` chip, `created_at`) · filtered by `tenantId`/`vendorId`/`currencyId`/`status`/`resolutionSource`/`orderId`/`orderItemId`/`amountRange`/`dateRange` — **no free-text search on this list** · "All tenants" badge when `tenantId` is unset · plain empty (no create action — read-only) · out-of-range page recovery (note the `meta` pager, Constraint 1) |
+| Commission detail      | loading · error + retry · not-found (bare-`message` 404) · ready: money summary (all string-formatted), rule/resolution panel, collapsible `resolution_trace` and `base_components` JSON viewers, settled banner when `status === 3` · **no edit, no delete, no actions**                                                                                                                                                                                                                                                                                        |
+| Reports dashboard      | **tenant-not-selected** (initial state — do not call the endpoint; Constraint 2) · loading · error + retry · ready: take-rate and clawback KPI cards + `by_vendor` / `by_category` tables, with a persistent "not currency-segregated" caveat (Constraint 8) · partially-empty (`by_vendor: []` while `take_rate` is present is normal for a period with no captures) · degraded (`data.take_rate` absent → the tenant-required message shape; re-render the tenant prompt)                                                                                      |
+| Adjustment ledger      | loading · error + retry · ready: table (tenant, vendor, `amount` with sign colouring, `type` chip, `reason` truncated, actor label, `created_at`) · free-text `search` **is** supported here · create button gated on `commission.adjust` · plain empty                                                                                                                                                                                                                                                                                                          |
+| Record adjustment form | ready: tenant select → vendor select → currency select → type select (3/4/5 only) → amount text input with regex mask → required reason → optional order/order-item/commission links → optional metadata · **ConfirmDialog summarising tenant, vendor, signed amount and type before submit (mandatory, Constraint 11)** · submitting (button disabled for the full round-trip) · success → navigate to the ledger with the 201 row highlighted · failure → field 422s inline, domain 422s in a form-level summary · unsaved-changes confirm on navigate-away    |
 
 ## i18n and RTL
 

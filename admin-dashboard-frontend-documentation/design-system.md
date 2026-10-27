@@ -7,18 +7,18 @@ second palette, type scale, radius, or shadow system. Plan reference:
 
 ## What lives where
 
-| Layer | File(s) | Origin |
-|---|---|---|
-| Global theme, tokens, `.tagus-card`, dropdowns, `.tagus-mat-table`, dark/RTL/card-theme blocks | `src/styles.scss` | `/tagus/src/styles.scss` (trimmed: ngx-editor, fullcalendar, owl-carousel blocks removed) |
-| Utilities (flex/grid/spacing/typography helpers, `.row/.col-lg-*`) | `src/styles/_utilities.scss` | verbatim port |
-| Material component overrides (buttons, fields, table, chips, badges, pagination, dialogs…) | `src/styles/_ui-kit.scss` | verbatim port; 3 flaticon glyphs swapped for Remix Icon codepoints (`\EA6E` arrow-right-s, `\EA13` add) |
-| Form fields (`.tagus-form-group` label + filled field + absolute icon) | `src/styles/_form.scss` | verbatim port |
-| Sidebar (`.sidebar-area`, accordion nav, dark/bordered/radius themes, breakpoints) | `src/styles/_sidebar.scss` | verbatim port |
-| Header / horizontal navbar (`.header-area`, burger, search pill, circular icon buttons, date chip, profile) | `src/styles/_header.scss` | `/tagus/src/app/common/header/header.component.scss` (flaticon chevron → Remix `\EA4E`) |
-| Semantic tokens (text, surface, border, radius, shadow roles; the Tagus data-status triad `--appPositive/Negative/Neutral/Warning/MutedColor` + soft tints; dark values flipped once under `body.dark-theme`) | `src/styles/_tokens.scss` | every value is a Tagus literal from `styles.scss` (hera blue, aare river, table-badge pink, card hairline, control border, dark card surfaces) or an rgba tint of one — feature SCSS uses roles, never literals (see `features/ui-ux-polish.md`) |
-| Motion timing, route entrance, reduced-motion | `src/styles/_motion.scss` | `--app-motion-duration` 220 ms replaces Tagus's 500 ms `--transition` everywhere in `src/app` |
-| List toolbar layout, refresh dimming, dark-safe `badge text-bg-light` scope markers | `src/styles/_list-toolbar.scss` | app addition composed from Tagus card-header rules |
-| Server-side table pagination + mobile stacked-card fallback | `src/styles/_tables.scss` | app addition composed from Tagus card tokens |
+| Layer                                                                                                                                                                                                         | File(s)                         | Origin                                                                                                                                                                                                                                           |
+| ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Global theme, tokens, `.tagus-card`, dropdowns, `.tagus-mat-table`, dark/RTL/card-theme blocks                                                                                                                | `src/styles.scss`               | `/tagus/src/styles.scss` (trimmed: ngx-editor, fullcalendar, owl-carousel blocks removed)                                                                                                                                                        |
+| Utilities (flex/grid/spacing/typography helpers, `.row/.col-lg-*`)                                                                                                                                            | `src/styles/_utilities.scss`    | verbatim port                                                                                                                                                                                                                                    |
+| Material component overrides (buttons, fields, table, chips, badges, pagination, dialogs…)                                                                                                                    | `src/styles/_ui-kit.scss`       | verbatim port; 3 flaticon glyphs swapped for Remix Icon codepoints (`\EA6E` arrow-right-s, `\EA13` add)                                                                                                                                          |
+| Form fields (`.tagus-form-group` label + filled field + absolute icon)                                                                                                                                        | `src/styles/_form.scss`         | verbatim port                                                                                                                                                                                                                                    |
+| Sidebar (`.sidebar-area`, accordion nav, dark/bordered/radius themes, breakpoints)                                                                                                                            | `src/styles/_sidebar.scss`      | verbatim port                                                                                                                                                                                                                                    |
+| Header / horizontal navbar (`.header-area`, burger, search pill, circular icon buttons, date chip, profile)                                                                                                   | `src/styles/_header.scss`       | `/tagus/src/app/common/header/header.component.scss` (flaticon chevron → Remix `\EA4E`)                                                                                                                                                          |
+| Semantic tokens (text, surface, border, radius, shadow roles; the Tagus data-status triad `--appPositive/Negative/Neutral/Warning/MutedColor` + soft tints; dark values flipped once under `body.dark-theme`) | `src/styles/_tokens.scss`       | every value is a Tagus literal from `styles.scss` (hera blue, aare river, table-badge pink, card hairline, control border, dark card surfaces) or an rgba tint of one — feature SCSS uses roles, never literals (see `features/ui-ux-polish.md`) |
+| Motion timing, route entrance, reduced-motion                                                                                                                                                                 | `src/styles/_motion.scss`       | `--app-motion-duration` 220 ms replaces Tagus's 500 ms `--transition` everywhere in `src/app`                                                                                                                                                    |
+| List toolbar layout, refresh dimming, dark-safe `badge text-bg-light` scope markers                                                                                                                           | `src/styles/_list-toolbar.scss` | app addition composed from Tagus card-header rules                                                                                                                                                                                               |
+| Server-side table pagination + mobile stacked-card fallback                                                                                                                                                   | `src/styles/_tables.scss`       | app addition composed from Tagus card tokens                                                                                                                                                                                                     |
 
 Fonts are self-hosted via `@fontsource/open-sans` (400/500/600/700) and
 `@fontsource/raleway` (600/700), wired in `angular.json` — no Google Fonts CDN.
@@ -62,7 +62,7 @@ Tagus's model, driven by `ThemeService` / `I18nService`:
 - Customizer flags (`ThemeService.state()`): `sidebarDark`, `headerDark`,
   `sidebarRight`, `sidebarHidden` (`.hide-sidebar`), `cardBorder`
   (`.card-borderd-theme`), `cardRounded` (off ⇒ `.card-border-radius`, which is
-  Tagus's *square corners* theme). The burger collapse
+  Tagus's _square corners_ theme). The burger collapse
   (`SidebarCollapseService`, `.active`) is session-only and not persisted.
 
 Component styles written by us use CSS **logical properties** so Tagus's
@@ -80,16 +80,16 @@ the purchase record private.
 
 ## Screen mapping (our feature → closest Tagus source)
 
-| Our screen | Port from `/tagus/src/app/` |
-|---|---|
-| Dashboard shell | `app.html` + `app.scss` (`.main-content`) + `common/sidebar|header|footer` + `customizer-settings/` |
-| Sidebar nav | `common/sidebar/` accordion rebuilt data-driven over `NavItem[]` + permission filter |
-| Auth screens | `authentication/login` / `forgot-password` / `reset-password` (centered `.tagus-form`; no social buttons) |
-| Lists (roles/admins) | `tables/data-table/dt-tasks` + `dashboard/ecommerce/recent-orders` chrome; `pages/ecommerce-page/products-customers` cell pattern |
-| Create/edit forms | `forms/basic-form/` |
-| Detail pages | `pages/profile/` + `pages/account/` cards |
-| Permission matrix | composed: `ui-kit/checkbox` + `ui-kit/expansion` (no Tagus equivalent, plan §8.5) |
-| Profile | `pages/profile/personal-info` + `pages/account` tabs |
-| 404 / 500 / 403 | `common/not-found`, `common/internal-error` |
-| Empty/blank states | `pages/blank-page/` + typography utilities (no invented illustrations) |
-| Dashboard (placeholder) | `pages/blank-page` + `ecommerce-stats` card skeleton; real widgets are Phase 12 |
+| Our screen              | Port from `/tagus/src/app/`                                                                                                       |
+| ----------------------- | --------------------------------------------------------------------------------------------------------------------------------- |
+| Dashboard shell         | `app.html` + `app.scss` (`.main-content`) + `common/sidebar                                                                       | header | footer`+`customizer-settings/` |
+| Sidebar nav             | `common/sidebar/` accordion rebuilt data-driven over `NavItem[]` + permission filter                                              |
+| Auth screens            | `authentication/login` / `forgot-password` / `reset-password` (centered `.tagus-form`; no social buttons)                         |
+| Lists (roles/admins)    | `tables/data-table/dt-tasks` + `dashboard/ecommerce/recent-orders` chrome; `pages/ecommerce-page/products-customers` cell pattern |
+| Create/edit forms       | `forms/basic-form/`                                                                                                               |
+| Detail pages            | `pages/profile/` + `pages/account/` cards                                                                                         |
+| Permission matrix       | composed: `ui-kit/checkbox` + `ui-kit/expansion` (no Tagus equivalent, plan §8.5)                                                 |
+| Profile                 | `pages/profile/personal-info` + `pages/account` tabs                                                                              |
+| 404 / 500 / 403         | `common/not-found`, `common/internal-error`                                                                                       |
+| Empty/blank states      | `pages/blank-page/` + typography utilities (no invented illustrations)                                                            |
+| Dashboard (placeholder) | `pages/blank-page` + `ecommerce-stats` card skeleton; real widgets are Phase 12                                                   |

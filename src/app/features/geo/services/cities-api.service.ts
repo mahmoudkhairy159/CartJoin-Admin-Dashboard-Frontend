@@ -15,7 +15,12 @@ import { GeoApiService } from './geo-api.service';
  * so both parent names ride along on every row.
  */
 @Injectable({ providedIn: 'root' })
-export class CitiesApiService extends GeoApiService<City, CityListItem, CityListQuery, CityPayload> {
+export class CitiesApiService extends GeoApiService<
+  City,
+  CityListItem,
+  CityListQuery,
+  CityPayload
+> {
   constructor(api: ApiClient) {
     super(api, 'area/cities');
   }

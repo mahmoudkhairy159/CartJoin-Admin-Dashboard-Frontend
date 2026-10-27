@@ -468,7 +468,8 @@ export const routes: Routes = [
       {
         path: 'banners',
         canMatch: [permissionGuard],
-        loadChildren: () => import('@features/banners/banners.routes').then((module) => module.bannersRoutes),
+        loadChildren: () =>
+          import('@features/banners/banners.routes').then((module) => module.bannersRoutes),
         data: {
           permission: BANNER_PERMISSIONS.show,
           title: 'banners.title',

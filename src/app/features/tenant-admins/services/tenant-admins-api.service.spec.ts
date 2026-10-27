@@ -29,7 +29,7 @@ describe('TenantAdminsApiService', () => {
 
   afterEach(() => http.verify());
 
-  it('lists a tenant\'s administrators at tenant-admins/tenant/{tenantId} (R-106)', () => {
+  it("lists a tenant's administrators at tenant-admins/tenant/{tenantId} (R-106)", () => {
     let result: Paginated<TenantAdminOption> | undefined;
 
     service.listByTenant(7, { page: 1, per_page: 100, search: 'ali' }).subscribe((value) => {
@@ -93,19 +93,21 @@ describe('TenantAdminsApiService', () => {
   });
 
   it('creates with multipart form data when an avatar is present', () => {
-    service.create({
-      tenant_id: 7,
-      role_id: 3,
-      name: 'Ali Owner',
-      email: 'ali@acme.com',
-      phone: '+201234567890',
-      password: 'Str0ng!Pass',
-      password_confirmation: 'Str0ng!Pass',
-      is_active: 1,
-      blocked: 0,
-      image: new File(['avatar'], 'avatar.png', { type: 'image/png' }),
-      address: { address: '12 Main St', type: 1 },
-    }).subscribe();
+    service
+      .create({
+        tenant_id: 7,
+        role_id: 3,
+        name: 'Ali Owner',
+        email: 'ali@acme.com',
+        phone: '+201234567890',
+        password: 'Str0ng!Pass',
+        password_confirmation: 'Str0ng!Pass',
+        is_active: 1,
+        blocked: 0,
+        image: new File(['avatar'], 'avatar.png', { type: 'image/png' }),
+        address: { address: '12 Main St', type: 1 },
+      })
+      .subscribe();
 
     const request = http.expectOne(apiUrl('/tenant-admins'));
     expect(request.request.method).toBe('POST');
@@ -114,20 +116,25 @@ describe('TenantAdminsApiService', () => {
     expect(request.request.body.get('is_active')).toBe('1');
     expect(request.request.body.get('blocked')).toBe('0');
     expect(request.request.body.get('address[address]')).toBe('12 Main St');
-    request.flush({ success: true, statusCode: 201, message: 'created' }, { status: 201, statusText: 'Created' });
+    request.flush(
+      { success: true, statusCode: 201, message: 'created' },
+      { status: 201, statusText: 'Created' },
+    );
   });
 
   it('updates an image-bearing admin through method-spoofed multipart PUT', () => {
-    service.update(4, {
-      tenant_id: 7,
-      role_id: 3,
-      name: 'Ali Owner',
-      email: 'ali@acme.com',
-      phone: '+201234567890',
-      image: new File(['avatar'], 'avatar.svg', { type: 'image/svg+xml' }),
-      password: '',
-      password_confirmation: '',
-    }).subscribe();
+    service
+      .update(4, {
+        tenant_id: 7,
+        role_id: 3,
+        name: 'Ali Owner',
+        email: 'ali@acme.com',
+        phone: '+201234567890',
+        image: new File(['avatar'], 'avatar.svg', { type: 'image/svg+xml' }),
+        password: '',
+        password_confirmation: '',
+      })
+      .subscribe();
 
     const request = http.expectOne(apiUrl('/tenant-admins/4'));
     expect(request.request.method).toBe('POST');

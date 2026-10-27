@@ -51,10 +51,14 @@ import { FaqListItem } from '@domain/models/faq.model';
 
           <span class="faq-reorder__position">{{ index + 1 }}</span>
 
-          <span class="faq-reorder__question"><bdi dir="auto">{{ item.question }}</bdi></span>
+          <span class="faq-reorder__question"
+            ><bdi dir="auto">{{ item.question }}</bdi></span
+          >
 
           @if (item.faq_category?.name; as categoryName) {
-            <span class="faq-reorder__category"><bdi dir="auto">{{ categoryName }}</bdi></span>
+            <span class="faq-reorder__category"
+              ><bdi dir="auto">{{ categoryName }}</bdi></span
+            >
           }
         </li>
       }

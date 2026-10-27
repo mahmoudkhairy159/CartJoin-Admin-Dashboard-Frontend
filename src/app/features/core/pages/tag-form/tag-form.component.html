@@ -22,7 +22,9 @@
     } @else {
       <form class="tag-form__form" [formGroup]="form" (ngSubmit)="submit()">
         @if (formError(); as summary) {
-          <app-alert tone="danger" data-testid="tag-form__summary">{{ summary | translate }}</app-alert>
+          <app-alert tone="danger" data-testid="tag-form__summary">{{
+            summary | translate
+          }}</app-alert>
         }
         <div class="row">
           <div class="col-lg-6 col-md-6">

@@ -188,9 +188,9 @@ describe('ReturnsApiService', () => {
       result = value;
     });
 
-    http.expectOne((candidate) => candidate.url === apiUrl('/returns')).flush(
-      pageEnvelope([returnRow()]),
-    );
+    http
+      .expectOne((candidate) => candidate.url === apiUrl('/returns'))
+      .flush(pageEnvelope([returnRow()]));
 
     const row = result?.items[0];
     expect(row?.order).toBeUndefined();
@@ -210,7 +210,9 @@ describe('ReturnsApiService', () => {
     http.expectOne((candidate) => candidate.url === apiUrl('/returns')).flush(pageEnvelope([]));
 
     service.show(3312).subscribe();
-    http.expectOne(apiUrl('/returns/3312')).flush({ success: true, statusCode: 200, data: returnRow() });
+    http
+      .expectOne(apiUrl('/returns/3312'))
+      .flush({ success: true, statusCode: 200, data: returnRow() });
   });
 });
 

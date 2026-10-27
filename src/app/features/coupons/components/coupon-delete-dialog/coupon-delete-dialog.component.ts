@@ -18,9 +18,7 @@ export interface CouponDeleteDialogData {
   code: string;
 }
 
-export type CouponDeleteDialogResult =
-  | { kind: 'deleted' }
-  | { kind: 'not-found'; error: ApiError };
+export type CouponDeleteDialogResult = { kind: 'deleted' } | { kind: 'not-found'; error: ApiError };
 
 /**
  * Coupon-specific destructive confirmation. Unlike the generic confirm action,

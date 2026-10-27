@@ -52,7 +52,10 @@ import { TenantLookup } from '@shared/utils/tenant-lookup';
 import { REFUND_PERMISSIONS } from '../../refunds.permissions';
 import { RefundsApiService } from '../../services/refunds-api.service';
 import { DataTableCellDirective } from '@shared/components/data-table/data-table-cell.directive';
-import { DataTableColumn, DataTableComponent } from '@shared/components/data-table/data-table.component';
+import {
+  DataTableColumn,
+  DataTableComponent,
+} from '@shared/components/data-table/data-table.component';
 
 /**
  * Read-only refund detail. `GET /refunds/{refund}` eager-loads the whole
@@ -130,8 +133,8 @@ export class RefundDetailComponent {
    * order is imposed here (mirrors OrderDetail's history handling).
    */
   readonly history = computed<readonly RefundStatusHistoryEntry[]>(() =>
-    [...(this.record()?.status_history ?? [])].sort(
-      (a, b) => (b.created_at ?? '').localeCompare(a.created_at ?? ''),
+    [...(this.record()?.status_history ?? [])].sort((a, b) =>
+      (b.created_at ?? '').localeCompare(a.created_at ?? ''),
     ),
   );
 

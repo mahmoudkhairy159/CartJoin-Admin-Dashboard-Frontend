@@ -357,7 +357,9 @@ describe('DashboardComponent', () => {
     configure((key) => of(widget(key, { orders_trend: { granularity: 'day', points: [] } })));
 
     expect(testId('dashboard-chart-trend')).toBeNull();
-    expect(testId('dashboard-widget-orders_trend')?.querySelector('app-empty-state')).not.toBeNull();
+    expect(
+      testId('dashboard-widget-orders_trend')?.querySelector('app-empty-state'),
+    ).not.toBeNull();
   });
 
   // ---------------------------------------------------------------------
@@ -376,8 +378,12 @@ describe('DashboardComponent', () => {
     );
 
     expect(testId('dashboard-attention-failed_payments')?.classList).toContain('is-danger');
-    expect(testId('dashboard-attention-pending_vendor_approvals')?.classList).toContain('is-warning');
-    expect(testId('dashboard-attention-open_support_tickets')?.classList).not.toContain('is-warning');
+    expect(testId('dashboard-attention-pending_vendor_approvals')?.classList).toContain(
+      'is-warning',
+    );
+    expect(testId('dashboard-attention-open_support_tickets')?.classList).not.toContain(
+      'is-warning',
+    );
     expect(testId('dashboard-attention-pending_reviews')?.textContent).toContain('4');
   });
 
@@ -469,7 +475,15 @@ describe('DashboardComponent', () => {
   function defaultData(key: DashboardWidgetKey): unknown {
     switch (key) {
       case 'overview':
-        return { revenue: '10.00', orders: 1, tenants: 2, vendors: 3, failed_payments: 1, pending_vendor_approvals: 1, open_support_tickets: 1 };
+        return {
+          revenue: '10.00',
+          orders: 1,
+          tenants: 2,
+          vendors: 3,
+          failed_payments: 1,
+          pending_vendor_approvals: 1,
+          open_support_tickets: 1,
+        };
       case 'payment_health':
         return { failed_payments: 1 };
       case 'vendor_approvals':
@@ -485,13 +499,33 @@ describe('DashboardComponent', () => {
       case 'recent_orders':
         return { items: [] };
       case 'catalog':
-        return { products: 5, active_products: 4, products_under_review: 1, categories: 2, brands: 1, pending_reviews: 0 };
+        return {
+          products: 5,
+          active_products: 4,
+          products_under_review: 1,
+          categories: 2,
+          brands: 1,
+          pending_reviews: 0,
+        };
       case 'customers':
-        return { users: 40, new_users: 4, active_tenants: 2, active_vendors: 3, approved_vendor_links: 3, pending_vendor_approvals: 1 };
+        return {
+          users: 40,
+          new_users: 4,
+          active_tenants: 2,
+          active_vendors: 3,
+          approved_vendor_links: 3,
+          pending_vendor_approvals: 1,
+        };
     }
   }
 
-  function recentOrder(overrides: Partial<DashboardWidgetDataByKey['recent_orders']['items'] extends readonly (infer R)[] | undefined ? R : never> = {}) {
+  function recentOrder(
+    overrides: Partial<
+      DashboardWidgetDataByKey['recent_orders']['items'] extends readonly (infer R)[] | undefined
+        ? R
+        : never
+    > = {},
+  ) {
     return {
       id: 1,
       order_number: 'ORD-1',

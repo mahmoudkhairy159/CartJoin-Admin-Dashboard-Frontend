@@ -64,9 +64,7 @@ describe('SupportTicketsApiService', () => {
           result = value;
         });
 
-      const request = http.expectOne(
-        (candidate) => candidate.url === apiUrl('/support-tickets'),
-      );
+      const request = http.expectOne((candidate) => candidate.url === apiUrl('/support-tickets'));
       const params = request.request.params;
 
       expect(params.get('page')).toBe('2');
@@ -139,7 +137,8 @@ describe('SupportTicketsApiService', () => {
       expect(show.request.headers.has('X-Tenant-ID')).toBe(false);
       show.flush({ success: true, statusCode: 200, data: ticketRow() });
 
-      service.updateTicket(1204, { status: SupportTicketStatus.RESOLVED }, formWriteOptions())
+      service
+        .updateTicket(1204, { status: SupportTicketStatus.RESOLVED }, formWriteOptions())
         .subscribe();
       const update = http.expectOne(apiUrl('/support-tickets/1204'));
       expect(update.request.headers.has('X-Tenant-ID')).toBe(false);
@@ -261,8 +260,8 @@ describe('SupportTicketsApiService', () => {
         blob = value;
       });
 
-      const request = http.expectOne((candidate) =>
-        candidate.url === apiUrl('/support-tickets/export'),
+      const request = http.expectOne(
+        (candidate) => candidate.url === apiUrl('/support-tickets/export'),
       );
       expect(request.request.method).toBe('GET');
       expect(request.request.responseType).toBe('blob');
@@ -292,8 +291,8 @@ describe('SupportTicketsApiService', () => {
         })
         .subscribe();
 
-      const request = http.expectOne((candidate) =>
-        candidate.url === apiUrl('/support-tickets/export'),
+      const request = http.expectOne(
+        (candidate) => candidate.url === apiUrl('/support-tickets/export'),
       );
       const params = request.request.params;
 

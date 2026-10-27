@@ -99,9 +99,7 @@ export function payoutStatusVariant(status: Payout['status']): StatusChipVariant
 }
 
 /** True when the generated enum recognises the row's status value. */
-export function settlementStatusIsKnown(
-  status: Settlement['status'],
-): status is SettlementStatus {
+export function settlementStatusIsKnown(status: Settlement['status']): status is SettlementStatus {
   return isSettlementStatus(status);
 }
 

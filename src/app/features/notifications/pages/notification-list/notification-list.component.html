@@ -120,7 +120,9 @@
                 mat-icon-button
                 class="notification-list__row-action"
                 [routerLink]="detailLink(row)"
-                [attr.aria-label]="'notifications.list.viewNotification' | translate: { id: row.id }"
+                [attr.aria-label]="
+                  'notifications.list.viewNotification' | translate: { id: row.id }
+                "
               >
                 <i class="ri-eye-line" aria-hidden="true"></i>
               </a>

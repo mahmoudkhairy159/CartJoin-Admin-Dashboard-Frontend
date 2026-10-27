@@ -49,7 +49,7 @@ describe('category-form payload', () => {
 
 describe('deriveSlug', () => {
   it('kebab-cases latin names, lowercases, and allows Arabic through', () => {
-    expect(deriveSlug('  Men\'s Shoes & Boots ')).toBe('mens-shoes-boots');
+    expect(deriveSlug("  Men's Shoes & Boots ")).toBe('mens-shoes-boots');
     expect(deriveSlug('إلكترونيات')).toBe('إلكترونيات');
   });
 });
@@ -85,7 +85,10 @@ describe('CategoryFormComponent', () => {
           provide: CategoriesApiService,
           useValue: categoriesApi,
         },
-        { provide: TenantsApiService, useValue: { listDropdown: () => of({ items: [], pagination: emptyPagination() }) } },
+        {
+          provide: TenantsApiService,
+          useValue: { listDropdown: () => of({ items: [], pagination: emptyPagination() }) },
+        },
         {
           provide: ActivatedRoute,
           useValue: {
@@ -236,9 +239,7 @@ describe('CategoryFormComponent', () => {
     fixture.componentInstance.submit();
 
     const slugControl = form.controls.ar.controls.slug;
-    expect(slugControl.errors?.['api']).toBe(
-      'category::app.categories.slug-already-taken',
-    );
+    expect(slugControl.errors?.['api']).toBe('category::app.categories.slug-already-taken');
   });
 });
 
@@ -286,8 +287,20 @@ function record(): Category {
     parent: { id: 4, name: 'Root' },
     tenant: { id: 3, name: 'Acme', code: 'ACME' },
     translations: {
-      en: { name: 'Electronics', slug: 'electronics', meta_title: null, meta_description: null, description: null },
-      ar: { name: 'إلكترونيات', slug: 'electronics-ar', meta_title: null, meta_description: null, description: null },
+      en: {
+        name: 'Electronics',
+        slug: 'electronics',
+        meta_title: null,
+        meta_description: null,
+        description: null,
+      },
+      ar: {
+        name: 'إلكترونيات',
+        slug: 'electronics-ar',
+        meta_title: null,
+        meta_description: null,
+        description: null,
+      },
     },
   };
 }

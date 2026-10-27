@@ -19,7 +19,7 @@ Unauthenticated. Rate limited at the route level.
 
 ```jsonc
 // request
-{ "identity": "admin@example.com", "password": "…" }   // identity = email OR username OR phone
+{ "identity": "admin@example.com", "password": "…" } // identity = email OR username OR phone
 ```
 
 ```jsonc
@@ -28,17 +28,17 @@ Unauthenticated. Rate limited at the route level.
   "data": { "admin": { …Administrator }, "token": "…", "expires_in_minutes": 43200 } }
 ```
 
-| Status | Meaning | UI behavior |
-|---|---|---|
-| 200 | Signed in | Store credential, schedule renewal, route to `returnUrl` or dashboard |
-| 401 | Invalid credentials **or unknown identity** | One generic message. Never distinguish (FR-002) |
-| 400 | Account blocked | "Contact an administrator" — **permanent, not a cooldown** (N3, FR-003) |
-| 403 | Account inactive | Distinct inactive message (FR-004) |
-| 429 | Rate limited | Cooldown from `Retry-After`; disable submit (FR-005) |
-| 422 | Validation | Map `errors` to fields (FR-006) |
+| Status | Meaning                                     | UI behavior                                                             |
+| ------ | ------------------------------------------- | ----------------------------------------------------------------------- |
+| 200    | Signed in                                   | Store credential, schedule renewal, route to `returnUrl` or dashboard   |
+| 401    | Invalid credentials **or unknown identity** | One generic message. Never distinguish (FR-002)                         |
+| 400    | Account blocked                             | "Contact an administrator" — **permanent, not a cooldown** (N3, FR-003) |
+| 403    | Account inactive                            | Distinct inactive message (FR-004)                                      |
+| 429    | Rate limited                                | Cooldown from `Retry-After`; disable submit (FR-005)                    |
+| 422    | Validation                                  | Map `errors` to fields (FR-006)                                         |
 
 > **Lockout (N3)**: the threshold is **3** failed attempts, and crossing it sets `blocked = 1`
-> permanently. The backend's "temporarily blocked" 429 branch requires the account *not* to be
+> permanently. The backend's "temporarily blocked" 429 branch requires the account _not_ to be
 > blocked and is therefore unreachable — every 429 seen here comes from the route throttle. Warn the
 > administrator as `login_attempts` approaches 3 (FR-007).
 
@@ -59,8 +59,12 @@ Authenticated. No request body.
 
 ```jsonc
 // 200
-{ "success": true, "statusCode": 200, "message": "…",
-  "data": { "token": "…", "expires_in_minutes": 43200 } }
+{
+  "success": true,
+  "statusCode": 200,
+  "message": "…",
+  "data": { "token": "…", "expires_in_minutes": 43200 },
+}
 ```
 
 > **Returns no administrator (N6).** Renewal updates the credential and the expiry only. Restoring
@@ -75,14 +79,14 @@ restore call (FR-011).
 
 Authenticated. **POST, not PUT/PATCH.** Multipart when an avatar is included; JSON otherwise.
 
-| Field | Required | Rule |
-|---|---|---|
-| `name` | yes | min 6, max 256 |
-| `username` | yes | min 6, max 256, unique |
-| `email` | yes | valid, unique |
-| `phone` | **yes** | `+` then 10–15 digits |
-| `birth_date` | no | date |
-| `image` | no | file; jpeg/png/jpg/svg; ≤ 5 MB |
+| Field        | Required | Rule                           |
+| ------------ | -------- | ------------------------------ |
+| `name`       | yes      | min 6, max 256                 |
+| `username`   | yes      | min 6, max 256, unique         |
+| `email`      | yes      | valid, unique                  |
+| `phone`      | **yes**  | `+` then 10–15 digits          |
+| `birth_date` | no       | date                           |
+| `image`      | no       | file; jpeg/png/jpg/svg; ≤ 5 MB |
 
 Returns the updated `Administrator`. 422 maps uniqueness conflicts onto `username` / `email`.
 
@@ -99,11 +103,11 @@ Returns the updated `Administrator`. 422 maps uniqueness conflicts onto `usernam
 { "old_password": "…", "password": "…", "password_confirmation": "…" }
 ```
 
-| Status | Meaning |
-|---|---|
-| 200 | Changed — **message-only, no data** (N1) |
-| 401 | Current password incorrect → map to the `old_password` field |
-| 422 | Policy violation → map to `password` |
+| Status | Meaning                                                      |
+| ------ | ------------------------------------------------------------ |
+| 200    | Changed — **message-only, no data** (N1)                     |
+| 401    | Current password incorrect → map to the `old_password` field |
+| 422    | Policy violation → map to `password`                         |
 
 Policy (N10): min 8, max 256, at least one lowercase, one uppercase, one digit, one symbol, and a
 matching confirmation.
@@ -111,7 +115,7 @@ matching confirmation.
 ### `POST /me/update-fcm-token`
 
 ```jsonc
-{ "token": "…", "device_id": "…" }   // device_id optional
+{ "token": "…", "device_id": "…" } // device_id optional
 ```
 
 `201` on success, `400` on failure. Message-only (N1).
@@ -158,10 +162,10 @@ Same request. Succeeds with **`201`**, not `200` (N5).
 { "email": "admin@example.com", "code": "123456" }
 ```
 
-| Status | Meaning |
-|---|---|
+| Status  | Meaning                                                                                        |
+| ------- | ---------------------------------------------------------------------------------------------- |
 | **201** | Code valid — **and no credential is returned** (N5). The code must be re-sent at the next step |
-| 400 | Invalid or expired code — indistinguishable from an unknown email, by design |
+| 400     | Invalid or expired code — indistinguishable from an unknown email, by design                   |
 
 ### `POST /reset-password`
 

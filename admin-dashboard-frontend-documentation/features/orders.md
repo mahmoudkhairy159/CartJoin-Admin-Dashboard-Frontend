@@ -1,6 +1,6 @@
 # Orders — Commerce oversight
 
-> **Status: implemented.** Rev 1 of this file was written from backend source *before* the screens
+> **Status: implemented.** Rev 1 of this file was written from backend source _before_ the screens
 > existed. Rev 2 kept that contract analysis intact and added [Implementation](#implementation),
 > recording what was actually built and where rev 1 was wrong.
 >
@@ -33,7 +33,7 @@
 > the camelCase alias), which **resolves ORDER-OPEN-7**: the vendor filter and the Vendor →
 > Orders tab are now audit-grade, not approximate; (3) the order list gains a **Vendor** column
 > and the detail summary a vendor fact, both linking to `/vendors/:id` via `<app-entity-link
-> type="vendor">`. Constraint 9 below is retained as history and marked resolved. The vendor
+type="vendor">`. Constraint 9 below is retained as history and marked resolved. The vendor
 > guard's `GET /api/vendor/v1/orders*` is likewise scoped on `orders.vendor_id` now.
 
 ## Scope
@@ -79,19 +79,19 @@ Cross-checked against `documentation/postman/Admin APIs.postman_collection.json`
 
 ### Files
 
-| Concern | File |
-| --- | --- |
-| Read-only models (no create/update payloads exist) | `src/app/domain/models/order.model.ts` |
-| Permission allowlist (one key) | `src/app/features/orders/orders.permissions.ts` |
-| Routes — list + detail only | `src/app/features/orders/orders.routes.ts` |
-| Filter spec, page-size and sortable-column constants | `src/app/features/orders/models/order-filters.model.ts` |
-| Query-param builder | `src/app/features/orders/services/order-query.util.ts` |
-| API service | `src/app/features/orders/services/orders-api.service.ts` |
-| Columns, filter definitions, chip label maps + variants | `src/app/features/orders/pages/order-list-view.ts` |
-| Polymorphic actor FQCN → entity type / label key | `src/app/features/orders/pages/order-actors.ts` |
-| List screen | `src/app/features/orders/pages/order-list/` |
-| Detail screen | `src/app/features/orders/pages/order-detail/` |
-| Shared: `currency_id` → name projection (new) | `src/app/shared/utils/currency-lookup.ts` |
+| Concern                                                 | File                                                     |
+| ------------------------------------------------------- | -------------------------------------------------------- |
+| Read-only models (no create/update payloads exist)      | `src/app/domain/models/order.model.ts`                   |
+| Permission allowlist (one key)                          | `src/app/features/orders/orders.permissions.ts`          |
+| Routes — list + detail only                             | `src/app/features/orders/orders.routes.ts`               |
+| Filter spec, page-size and sortable-column constants    | `src/app/features/orders/models/order-filters.model.ts`  |
+| Query-param builder                                     | `src/app/features/orders/services/order-query.util.ts`   |
+| API service                                             | `src/app/features/orders/services/orders-api.service.ts` |
+| Columns, filter definitions, chip label maps + variants | `src/app/features/orders/pages/order-list-view.ts`       |
+| Polymorphic actor FQCN → entity type / label key        | `src/app/features/orders/pages/order-actors.ts`          |
+| List screen                                             | `src/app/features/orders/pages/order-list/`              |
+| Detail screen                                           | `src/app/features/orders/pages/order-detail/`            |
+| Shared: `currency_id` → name projection (new)           | `src/app/shared/utils/currency-lookup.ts`                |
 
 Wired into `app.routes.ts` (`/orders`), `layout/navigation/nav.config.ts` (new **Commerce** group),
 `shared/utils/entity-destinations.ts` (`order` destination) and
@@ -103,7 +103,7 @@ Wired into `app.routes.ts` (`/orders`), `layout/navigation/nav.config.ts` (new *
    permission keys; Orders has neither. `orders.routes.ts` declares the two routes by hand, with no
    `unsavedChangesGuard` anywhere in the feature.
 2. **Status labels come from the frontend dictionary, not `*_label`.** Constraint 7 establishes that
-   the server labels *are* localized and permits rendering them. They are not rendered anyway, for
+   the server labels _are_ localized and permits rendering them. They are not rendered anyway, for
    three reasons: the app-wide rule is that generated enums own their copy; switching language would
    otherwise require a refetch to relabel a rendered row; and `from_status`/`to_status` in the
    timeline carry no label companion, so a dictionary is needed regardless — one source beats two.
@@ -115,11 +115,11 @@ Wired into `app.routes.ts` (`/orders`), `layout/navigation/nav.config.ts` (new *
    the UI. `orderListParams()` omits all three. The pager is given a single-option
    `pageSizeOptions=[15]`, which Material renders as static text rather than a select, so the fixed
    size is stated honestly instead of being silently ignored.
-4. **404 *and* 500 both render the not-found state** on the detail screen (Constraint 8), with a
+4. **404 _and_ 500 both render the not-found state** on the detail screen (Constraint 8), with a
    comment at the branch pointing back here so the 500 arm can be removed once **ORDER-OPEN-2** is
    fixed.
 5. **Actor class names are reduced to a basename before mapping** (`order-actors.ts`). The shared
-   `auditEntityType()` helper handles the `Str::snake(class_basename())` aliases that *Resource*-
+   `auditEntityType()` helper handles the `Str::snake(class_basename())` aliases that _Resource_-
    serialized actors carry; these are unresourced and carry FQCNs, so they need their own mapper.
    It normalises `Modules\Admin\App\Models\Admin`, `Admin` and `admin` to one key, which also makes
    it correct if the backend later enforces a morph map. An unrecognised kind renders
@@ -164,10 +164,10 @@ endpoint that the nine-line route file does not declare.
 Base: `/api/admin/v1` · Guard: `admin-api` (JWT bearer) · Route source of truth:
 `Modules/Order/routes/admin-api.php:6-9`
 
-| Operation  | Method | Path           | Permission middleware | Frontend method |
-| ---------- | ------ | -------------- | --------------------- | --------------- |
-| List orders| `GET`  | `/orders`      | `orders.show`         | `list(query)`   |
-| Show order | `GET`  | `/orders/{id}` | `orders.show`         | `show(id)`      |
+| Operation   | Method | Path           | Permission middleware | Frontend method |
+| ----------- | ------ | -------------- | --------------------- | --------------- |
+| List orders | `GET`  | `/orders`      | `orders.show`         | `list(query)`   |
+| Show order  | `GET`  | `/orders/{id}` | `orders.show`         | `show(id)`      |
 
 - **The route file carries no middleware at all** — `Route::prefix('v1')->name('admin-api.')` is
   the whole group (`admin-api.php:6`). Both `auth:admin-api` and `permission:orders.show` are
@@ -222,11 +222,11 @@ This module is where the string-backed enums live
 (`frontend-implementation-plan.md:554` — 110 int-backed vs 20 string-backed, C3). **Do not treat
 these as ints and do not compare them numerically.**
 
-| Field             | Generated symbol      | Backing         | Values |
-| ----------------- | --------------------- | --------------- | ------ |
-| `status`          | `OrderStatus`         | **`string`**    | `pending`, `confirmed`, `processing`, `shipped`, `delivered`, `cancelled`, `refund_requested`, `refunded` (`Modules/Order/App/Enums/OrderStatus.php:7-16`) |
-| `payment_status`  | **`OrderPaymentStatus`** | **`string`** | `pending`, `awaiting_confirmation`, `pending_approval`, `paid`, `failed`, `refunded`, `partial_refund` (`Modules/Order/App/Enums/PaymentStatus.php:7-15`) |
-| `shipping_status` | `ShippingStatus`      | **`string`**    | `pending`, `processing`, `shipped`, `delivered`, `returned` (`Modules/Order/App/Enums/ShippingStatus.php:7-13`) |
+| Field             | Generated symbol         | Backing      | Values                                                                                                                                                     |
+| ----------------- | ------------------------ | ------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `status`          | `OrderStatus`            | **`string`** | `pending`, `confirmed`, `processing`, `shipped`, `delivered`, `cancelled`, `refund_requested`, `refunded` (`Modules/Order/App/Enums/OrderStatus.php:7-16`) |
+| `payment_status`  | **`OrderPaymentStatus`** | **`string`** | `pending`, `awaiting_confirmation`, `pending_approval`, `paid`, `failed`, `refunded`, `partial_refund` (`Modules/Order/App/Enums/PaymentStatus.php:7-15`)  |
+| `shipping_status` | `ShippingStatus`         | **`string`** | `pending`, `processing`, `shipped`, `delivered`, `returned` (`Modules/Order/App/Enums/ShippingStatus.php:7-13`)                                            |
 
 **`payment_status` is generated as `OrderPaymentStatus`, not `PaymentStatus`.** The bare name
 collides with `Modules/Payment`'s own `PaymentStatus`, and the type generator emits every contested
@@ -257,6 +257,7 @@ The controller passes the **entire raw query bag** straight into the filter — 
 $filters = $request->query();
 $paginator = $this->orderService->getAll(filters: $filters, with: ['currency', 'user', 'items', 'statusHistory', 'invoice']);
 ```
+
 (`OrderController.php:34-35`; rev 2 quoted the pre-079 eager-load set — `currency` and `invoice`
 joined it in 079.)
 
@@ -264,22 +265,22 @@ That means the set of working filters is exactly the set of public methods on `O
 nothing is dropped before reaching `filter()`. Verified one-by-one against
 `Modules/Order/App/Filters/OrderFilter.php`:
 
-| Query param       | Implemented? | Behavior |
-| ----------------- | ------------ | -------- |
-| `search`          | ✅ `OrderFilter.php:11-26` | `LIKE` across `order_number`, `coupon_code`, and (via `whereHas`) the customer's `name`/`email`/`phone` and the tenant's translated `name`/`code`. This is a real free-text search — unlike `vendor-documents` (Constraint 4 there), it is **not** dead code. |
-| `status`          | ✅ `:28-31`  | exact match on the string enum value |
-| `paymentStatus`   | ✅ `:33-36`  | exact match on `payment_status` |
-| `shippingStatus`  | ✅ `:38-41`  | exact match on `shipping_status` |
-| `tenantId`        | ✅ `:43-46`  | exact `tenant_id` — **the cross-tenant filter required by `frontend-implementation-plan.md:440`** |
-| `userId`          | ✅ `:48-51`  | exact `user_id` |
-| `currencyId`      | ✅ `:53-56`  | exact `currency_id` |
-| `couponId`        | ✅ `:58-61`  | exact `coupon_id` (note: `coupon_id` is **not serialised** in the response — Constraint 5) |
-| `vendor_id` / `vendorId` | ✅ | exact `orders.vendor_id` (rev 3.2, 2026-09-05) — orders owned by that vendor; `NULL`-owned (tenant/platform) orders are excluded. Replaces the mutable `items.product` hop recorded in Constraint 9 (resolved) |
-| `amountRange`     | ✅ `:81-88`  | `whereBetween('grand_total', [a, b])`; **silently no-ops unless the value is an array of exactly 2** |
-| `dateRange`       | ✅ `:90-97`  | `whereBetween('created_at', [a, b])`; same 2-element requirement |
-| `page`            | ✅ (Laravel) | standard paginator page |
-| `per_page`        | ❌ **ignored** | see Constraint 2 — page size is hardcoded to 15 |
-| `sortBy` / `sortDirection` | ❌ **ignored** | see Constraint 2 — always `created_at desc, id desc` |
+| Query param                | Implemented?               | Behavior                                                                                                                                                                                                                                                      |
+| -------------------------- | -------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `search`                   | ✅ `OrderFilter.php:11-26` | `LIKE` across `order_number`, `coupon_code`, and (via `whereHas`) the customer's `name`/`email`/`phone` and the tenant's translated `name`/`code`. This is a real free-text search — unlike `vendor-documents` (Constraint 4 there), it is **not** dead code. |
+| `status`                   | ✅ `:28-31`                | exact match on the string enum value                                                                                                                                                                                                                          |
+| `paymentStatus`            | ✅ `:33-36`                | exact match on `payment_status`                                                                                                                                                                                                                               |
+| `shippingStatus`           | ✅ `:38-41`                | exact match on `shipping_status`                                                                                                                                                                                                                              |
+| `tenantId`                 | ✅ `:43-46`                | exact `tenant_id` — **the cross-tenant filter required by `frontend-implementation-plan.md:440`**                                                                                                                                                             |
+| `userId`                   | ✅ `:48-51`                | exact `user_id`                                                                                                                                                                                                                                               |
+| `currencyId`               | ✅ `:53-56`                | exact `currency_id`                                                                                                                                                                                                                                           |
+| `couponId`                 | ✅ `:58-61`                | exact `coupon_id` (note: `coupon_id` is **not serialised** in the response — Constraint 5)                                                                                                                                                                    |
+| `vendor_id` / `vendorId`   | ✅                         | exact `orders.vendor_id` (rev 3.2, 2026-09-05) — orders owned by that vendor; `NULL`-owned (tenant/platform) orders are excluded. Replaces the mutable `items.product` hop recorded in Constraint 9 (resolved)                                                |
+| `amountRange`              | ✅ `:81-88`                | `whereBetween('grand_total', [a, b])`; **silently no-ops unless the value is an array of exactly 2**                                                                                                                                                          |
+| `dateRange`                | ✅ `:90-97`                | `whereBetween('created_at', [a, b])`; same 2-element requirement                                                                                                                                                                                              |
+| `page`                     | ✅ (Laravel)               | standard paginator page                                                                                                                                                                                                                                       |
+| `per_page`                 | ❌ **ignored**             | see Constraint 2 — page size is hardcoded to 15                                                                                                                                                                                                               |
+| `sortBy` / `sortDirection` | ❌ **ignored**             | see Constraint 2 — always `created_at desc, id desc`                                                                                                                                                                                                          |
 
 `amountRange`/`dateRange` accept either a positional array (`?dateRange[]=2026-01-01&dateRange[]=2026-02-01`)
 or a two-key associative array (`?dateRange[from]=…&dateRange[to]=…` as
@@ -296,12 +297,18 @@ Envelope per `frontend-implementation-plan.md:463-475` (C1); the collection uses
 {
   "success": true,
   "statusCode": 200,
-  "message": "Orders retrieved.",              // order::app.orders.list-retrieved, localized
+  "message": "Orders retrieved.", // order::app.orders.list-retrieved, localized
   "data": {
-    "data": [ /* OrderResource[] — shape below */ ],
-    "pagination": { "total": 412, "per_page": 15, "current_page": 1,
-                    "last_page": 28, "from": 1, "to": 15 }
-  }
+    "data": [/* OrderResource[] — shape below */],
+    "pagination": {
+      "total": 412,
+      "per_page": 15,
+      "current_page": 1,
+      "last_page": 28,
+      "from": 1,
+      "to": 15,
+    },
+  },
 }
 ```
 
@@ -313,16 +320,16 @@ the only difference is which relations are hydrated.
 ```jsonc
 {
   "id": 9001,
-  "tenant_id": 4,                      // ← the ONLY owning-tenant signal; no `tenant` object (Constraint 6)
+  "tenant_id": 4, // ← the ONLY owning-tenant signal; no `tenant` object (Constraint 6)
   "user_id": 118,
-  "vendor_id": 12,                     // rev 3.2 — nullable; null = tenant/platform-owned products
-  "vendor": { "id": 12, "name": "Nike", "slug": "nike" },   // whenLoaded('vendor') — eager-loaded on BOTH endpoints; null when vendor_id is null
-  "order_number": "001-202609-00412",  // {tenantId 3-digit}-{YYYYMM}-{5-digit sequence}
-  "status": "confirmed",               // OrderStatus — STRING
-  "status_label": "Confirmed",         // localized via Accept-Language (Constraint 7)
-  "payment_status": "paid",            // OrderPaymentStatus — STRING
+  "vendor_id": 12, // rev 3.2 — nullable; null = tenant/platform-owned products
+  "vendor": { "id": 12, "name": "Nike", "slug": "nike" }, // whenLoaded('vendor') — eager-loaded on BOTH endpoints; null when vendor_id is null
+  "order_number": "001-202609-00412", // {tenantId 3-digit}-{YYYYMM}-{5-digit sequence}
+  "status": "confirmed", // OrderStatus — STRING
+  "status_label": "Confirmed", // localized via Accept-Language (Constraint 7)
+  "payment_status": "paid", // OrderPaymentStatus — STRING
   "payment_status_label": "Paid",
-  "shipping_status": "processing",     // ShippingStatus — STRING
+  "shipping_status": "processing", // ShippingStatus — STRING
   "shipping_status_label": "Processing",
 
   // ---- MONEY: every one of these is DECIMAL(*,2) → a STRING in JSON. Never parseFloat. ----
@@ -338,24 +345,30 @@ the only difference is which relations are hydrated.
   "external_payment_due": "360.20",
   // ---------------------------------------------------------------------------------------
 
-  "coupon_code": "SUMMER20",           // string|null
-  "currency_id": 1,                    // id only — no code, no symbol
-  "currency": {                        // whenLoaded('currency') — eager-loaded on BOTH endpoints (079)
-    "id": 1, "name": "UAE Dirham", "code": "AED", "symbol": "د.إ"
+  "coupon_code": "SUMMER20", // string|null
+  "currency_id": 1, // id only — no code, no symbol
+  "currency": {
+    // whenLoaded('currency') — eager-loaded on BOTH endpoints (079)
+    "id": 1,
+    "name": "UAE Dirham",
+    "code": "AED",
+    "symbol": "د.إ",
   },
-  "invoice_id": 501,                   // 079: the umbrella invoice — present on EVERY row (never null via checkout)
-  "invoice_number": "INV-202609-00501",// whenLoaded('invoice') — eager-loaded on BOTH endpoints (079)
-  "placed_at": "2026-08-01T10:04:11.000000Z",   // nullable
+  "invoice_id": 501, // 079: the umbrella invoice — present on EVERY row (never null via checkout)
+  "invoice_number": "INV-202609-00501", // whenLoaded('invoice') — eager-loaded on BOTH endpoints (079)
+  "placed_at": "2026-08-01T10:04:11.000000Z", // nullable
   "created_at": "2026-08-01T10:03:58.000000Z",
   "updated_at": "2026-08-02T08:12:40.000000Z",
 
   // ---- relations: present only when eager-loaded (whenLoaded) ----
   "user": { "id": 118, "name": "Sara N.", "email": "s@example.com", "phone": "+9715…" },
-  "items": [ /* OrderItemResource[] */ ],
-  "addresses": [ /* OrderAddressResource[] — SHOW ONLY */ ],
-  "status_history": [ /* raw OrderStatusHistory models */ ],
-  "notes": [ /* raw OrderNote models — SHOW ONLY, and see Constraint 10 */ ],
-  "payments": [ /* PaymentResource[] — SHOW ONLY (079 money trail); see the umbrella caveat below */ ]
+  "items": [/* OrderItemResource[] */],
+  "addresses": [/* OrderAddressResource[] — SHOW ONLY */],
+  "status_history": [/* raw OrderStatusHistory models */],
+  "notes": [/* raw OrderNote models — SHOW ONLY, and see Constraint 10 */],
+  "payments": [
+    /* PaymentResource[] — SHOW ONLY (079 money trail); see the umbrella caveat below */
+  ],
 }
 ```
 
@@ -392,18 +405,18 @@ and is **not** part of that identity.
 This is the load-bearing difference between the two screens. The eager-load sets are hardcoded in
 the controller, not driven by a `?with=` param:
 
-| Relation         | `index` (`OrderController.php:35`)            | `show` (`OrderController.php:50`) | Serialized by |
-| ---------------- | --------------------------------------------- | --------------------------------- | ------------- |
-| `currency`       | ✅ eager-loaded (079)                          | ✅ eager-loaded (079)              | inline `{id, name, code, symbol}` literal, `OrderResource.php:37-42` |
-| `user`           | ✅ eager-loaded                                 | ✅ eager-loaded                    | inline 4-field literal, `OrderResource.php:44-49` |
-| `vendor`         | ✅ eager-loaded (rev 3.2)                       | ✅ eager-loaded (rev 3.2)          | inline `{id, name, slug}` literal; `null` for tenant-owned orders |
-| `items`          | ✅ eager-loaded                                 | ✅ eager-loaded                    | `OrderItemResource` |
-| `statusHistory`  | ✅ eager-loaded                                 | ✅ eager-loaded                    | **none** — raw model (Constraint 4) |
-| `invoice`        | ✅ eager-loaded (079)                           | ✅ eager-loaded (079)              | scalar `invoice_number` only, `OrderResource.php:62` |
-| `addresses`      | ❌ **absent** → key omitted                     | ✅ eager-loaded                    | `OrderAddressResource` |
-| `notes`          | ❌ **absent** → key omitted                     | ✅ eager-loaded                    | **none** — raw model (Constraint 4) |
-| `payments`       | ❌ **absent** → key omitted (079)               | ✅ eager-loaded (079)              | `PaymentResource` (`OrderResource.php:57`) |
-| `tenant`         | ❌ never                                        | ❌ never                           | — (Constraint 6) |
+| Relation        | `index` (`OrderController.php:35`) | `show` (`OrderController.php:50`) | Serialized by                                                        |
+| --------------- | ---------------------------------- | --------------------------------- | -------------------------------------------------------------------- |
+| `currency`      | ✅ eager-loaded (079)              | ✅ eager-loaded (079)             | inline `{id, name, code, symbol}` literal, `OrderResource.php:37-42` |
+| `user`          | ✅ eager-loaded                    | ✅ eager-loaded                   | inline 4-field literal, `OrderResource.php:44-49`                    |
+| `vendor`        | ✅ eager-loaded (rev 3.2)          | ✅ eager-loaded (rev 3.2)         | inline `{id, name, slug}` literal; `null` for tenant-owned orders    |
+| `items`         | ✅ eager-loaded                    | ✅ eager-loaded                   | `OrderItemResource`                                                  |
+| `statusHistory` | ✅ eager-loaded                    | ✅ eager-loaded                   | **none** — raw model (Constraint 4)                                  |
+| `invoice`       | ✅ eager-loaded (079)              | ✅ eager-loaded (079)             | scalar `invoice_number` only, `OrderResource.php:62`                 |
+| `addresses`     | ❌ **absent** → key omitted        | ✅ eager-loaded                   | `OrderAddressResource`                                               |
+| `notes`         | ❌ **absent** → key omitted        | ✅ eager-loaded                   | **none** — raw model (Constraint 4)                                  |
+| `payments`      | ❌ **absent** → key omitted (079)  | ✅ eager-loaded (079)             | `PaymentResource` (`OrderResource.php:57`)                           |
+| `tenant`        | ❌ never                           | ❌ never                          | — (Constraint 6)                                                     |
 
 So `show` adds exactly three things: **`addresses`**, **`notes`**, and the **`payments[]` money
 trail**. `invoice_id` + `invoice_number` + the `currency` object are **already on every list
@@ -436,19 +449,20 @@ Four consequences for the frontend:
 {
   "id": 5501,
   "order_id": 9001,
-  "variant_id": 77,           // nullable
-  "product_id": 310,          // nullable — soft reference, survives product deletion
-  "product_name": "Linen Shirt",   // immutable snapshot captured at placement
-  "variant_name": "M / Sand",      // nullable snapshot
-  "sku": "LS-M-SAND",              // nullable snapshot
-  "unit_price": "140.00",     // money → string
-  "unit_discount": "0.00",    // money → string
-  "tax_amount": "8.40",       // money → string
-  "quantity": 3,              // integer (cast, Modules/Order/App/Models/OrderItem.php:48)
-  "line_total": "420.00",     // money → string
-  "image_url": "https://…"    // nullable
+  "variant_id": 77, // nullable
+  "product_id": 310, // nullable — soft reference, survives product deletion
+  "product_name": "Linen Shirt", // immutable snapshot captured at placement
+  "variant_name": "M / Sand", // nullable snapshot
+  "sku": "LS-M-SAND", // nullable snapshot
+  "unit_price": "140.00", // money → string
+  "unit_discount": "0.00", // money → string
+  "tax_amount": "8.40", // money → string
+  "quantity": 3, // integer (cast, Modules/Order/App/Models/OrderItem.php:48)
+  "line_total": "420.00", // money → string
+  "image_url": "https://…", // nullable
 }
 ```
+
 (`OrderItemResource.php:13-27`.) The name/sku/price fields are deliberate **snapshots** taken at
 order placement (`…_create_order_items_table.php:29-33`) — render them as-is; never re-resolve
 them against the current product, and never link `product_id` as if it is guaranteed to still
@@ -463,12 +477,20 @@ even though the column exists — see Known Limitations.
 
 ```jsonc
 {
-  "id": 88, "type": "shipping",       // "billing" | "shipping" — a raw DB string, NOT a PHP enum
-  "first_name": "Sara", "last_name": "N.", "phone": "+9715…",
-  "address_line_1": "…", "address_line_2": null,
-  "city": "Dubai", "state": null, "country": "AE", "postal_code": null
+  "id": 88,
+  "type": "shipping", // "billing" | "shipping" — a raw DB string, NOT a PHP enum
+  "first_name": "Sara",
+  "last_name": "N.",
+  "phone": "+9715…",
+  "address_line_1": "…",
+  "address_line_2": null,
+  "city": "Dubai",
+  "state": null,
+  "country": "AE",
+  "postal_code": null,
 }
 ```
+
 (`OrderAddressResource.php:13-25`.) `type` is a native DB `enum('billing','shipping')` column with
 **no PHP enum class and no cast** (`…_create_order_addresses_table.php:95`;
 `Modules/Order/App/Models/OrderAddress.php` declares no cast for it) — so nothing will be emitted
@@ -512,6 +534,7 @@ Sources: `…_create_order_notes_table.php:50-68`,
 > new timeline affordances on it.
 
 Practical notes for the timeline component:
+
 - `from_status` / `to_status` are **plain strings**, not enum-cast, and carry **no `*_label`
   companion**. Map them through the same `OrderStatus` label dictionary you use for the header
   chip; treat an unrecognised value defensively rather than crashing.
@@ -663,11 +686,11 @@ enum all return `200` with a possibly-empty result set rather than a 422 (Constr
    snapshot column~~ — RESOLVED (rev 3.2, 2026-09-05).** `OrderFilter::vendorId()` now matches
    the order-level `orders.vendor_id` column stamped at checkout (query param `vendor_id`, alias
    `vendorId`), so the vendor filter and the Vendor → Orders tab are exact. The original finding
-   is kept below as history. *Previously:* `OrderFilter::vendorId()` did
+   is kept below as history. _Previously:_ `OrderFilter::vendorId()` did
    `whereHas('items', fn => whereHas('product', fn => where('vendor_id', …)))`
    (`OrderFilter.php:72-79`), but `order_items` carries an immutable `vendor_id` snapshot column
-   explicitly annotated *"AUTH-001 — immutable vendor-ownership snapshot captured at order
-   placement; do not derive ownership from the current, mutable product row"*
+   explicitly annotated _"AUTH-001 — immutable vendor-ownership snapshot captured at order
+   placement; do not derive ownership from the current, mutable product row"_
    (`…_create_order_items_table.php:15-19`). So filtering by vendor returns orders based on **who
    owns the product today**, which can differ from who owned it when the order was placed, and
    drops items whose `product_id` no longer resolves. Present `?vendorId=` as an approximate
@@ -715,13 +738,13 @@ enum all return `200` with a possibly-empty result set rather than a 422 (Constr
 
 ## Error Handling
 
-| Status | Where it occurs | Rendering |
-| ------ | --------------- | --------- |
-| `401`  | missing/expired JWT on either endpoint; rendered by `bootstrap/app.php:103-123` as `{success:false, message, statusCode:401}` | One refresh + replay, else clear session → `/auth/login?returnUrl=…` (`frontend-implementation-plan.md:418`) |
-| `403`  | admin lacks `orders.show` — raised by `permission:` middleware | Toast "You don't have permission"; **do not log out** (`frontend-implementation-plan.md:419`) |
-| `404`  | **Expected by contract but not currently produced on `show`** — see Constraint 8 | Not-found state; never imply the record exists elsewhere |
-| `500`  | `show` with an unknown id (Constraint 8); also genuine server errors | Render the not-found state for `GET /orders/{id}`; generic error + retry elsewhere. Body may not be the standard envelope. |
-| `5xx` / network | any | Error state with retry (`frontend-implementation-plan.md:423`) |
+| Status          | Where it occurs                                                                                                               | Rendering                                                                                                                  |
+| --------------- | ----------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------- |
+| `401`           | missing/expired JWT on either endpoint; rendered by `bootstrap/app.php:103-123` as `{success:false, message, statusCode:401}` | One refresh + replay, else clear session → `/auth/login?returnUrl=…` (`frontend-implementation-plan.md:418`)               |
+| `403`           | admin lacks `orders.show` — raised by `permission:` middleware                                                                | Toast "You don't have permission"; **do not log out** (`frontend-implementation-plan.md:419`)                              |
+| `404`           | **Expected by contract but not currently produced on `show`** — see Constraint 8                                              | Not-found state; never imply the record exists elsewhere                                                                   |
+| `500`           | `show` with an unknown id (Constraint 8); also genuine server errors                                                          | Render the not-found state for `GET /orders/{id}`; generic error + retry elsewhere. Body may not be the standard envelope. |
+| `5xx` / network | any                                                                                                                           | Error state with retry (`frontend-implementation-plan.md:423`)                                                             |
 
 **Never happens on this feature:** `422` (no FormRequest, no body, no query validation —
 Constraint 1); `429` (no throttle middleware on `Modules/Order/routes/admin-api.php`); `413`
@@ -730,11 +753,11 @@ the backend contract changed — treat it as a regression, not a form error.
 
 ## Screen States
 
-| Screen       | States |
-| ------------ | ------ |
-| Order list   | loading · error + retry · ready: table (order number, owning tenant — see Constraint 6, customer name from `user`, **vendor** from the embedded `vendor` object linking to `/vendors/:id` — "Tenant-owned" when null (rev 3.2), `status`/`payment_status`/`shipping_status` chips, `grand_total` formatted from the string, `placed_at`) · filtered (`search`, `tenantId`, `status`, `paymentStatus`, `shippingStatus`, `userId`, `currencyId`, `vendor_id`, `amountRange`, `dateRange`) · plain empty ("No orders match these filters" — **never** a "Create order" CTA) · out-of-range page recovery · **no** page-size control and **no** sortable headers (Constraint 2) |
-| Order detail | loading · error + retry · not-found (covers both a real 404 and the current 500, Constraint 8) · ready: header (order number + three status chips + umbrella-invoice number link + vendor link from `vendor` — "Tenant-owned" when null, rev 3.2), tender-breakdown panel (the ten money strings), customer panel from `user`, billing/shipping address panels grouped by `addresses[].type`, line-items table from `items[]`, payments panel from `payments[]` (empty on invoice-paid orders — see the umbrella caveat), status timeline from `status_history[]` **sorted client-side**, internal-notes list from `notes[]` · **no action buttons of any kind** |
-| Empty nested collections | `addresses` absent on an index row is normal, not an error; `notes: []` on show is common — render "No notes" rather than hiding the panel; `status_history: []` should be rare but must not crash the timeline |
+| Screen                   | States                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       |
+| ------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Order list               | loading · error + retry · ready: table (order number, owning tenant — see Constraint 6, customer name from `user`, **vendor** from the embedded `vendor` object linking to `/vendors/:id` — "Tenant-owned" when null (rev 3.2), `status`/`payment_status`/`shipping_status` chips, `grand_total` formatted from the string, `placed_at`) · filtered (`search`, `tenantId`, `status`, `paymentStatus`, `shippingStatus`, `userId`, `currencyId`, `vendor_id`, `amountRange`, `dateRange`) · plain empty ("No orders match these filters" — **never** a "Create order" CTA) · out-of-range page recovery · **no** page-size control and **no** sortable headers (Constraint 2) |
+| Order detail             | loading · error + retry · not-found (covers both a real 404 and the current 500, Constraint 8) · ready: header (order number + three status chips + umbrella-invoice number link + vendor link from `vendor` — "Tenant-owned" when null, rev 3.2), tender-breakdown panel (the ten money strings), customer panel from `user`, billing/shipping address panels grouped by `addresses[].type`, line-items table from `items[]`, payments panel from `payments[]` (empty on invoice-paid orders — see the umbrella caveat), status timeline from `status_history[]` **sorted client-side**, internal-notes list from `notes[]` · **no action buttons of any kind**             |
+| Empty nested collections | `addresses` absent on an index row is normal, not an error; `notes: []` on show is common — render "No notes" rather than hiding the panel; `status_history: []` should be rare but must not crash the timeline                                                                                                                                                                                                                                                                                                                                                                                                                                                              |
 
 ## i18n and RTL
 
@@ -772,6 +795,7 @@ Does **not** consume: any form control, `unsavedChangesGuard`, `ConfirmDialog`,
 
 New concerns introduced by this feature that later oversight screens (`returns.md`,
 `shipments.md`) should reuse:
+
 - a **read-only detail layout** (panels + nested tables, zero actions);
 - a **status-timeline** component fed by an unordered, unlabelled, unresourced history array;
 - a **tenant-id → tenant-name resolver** built on the cached tenant dropdown, standing in for the
@@ -781,12 +805,12 @@ New concerns introduced by this feature that later oversight screens (`returns.m
 
 Four spec files, all passing (`npx ng test --watch=false` — 207 files / 1408 tests green):
 
-| File | Covers |
-| --- | --- |
-| `services/orders-api.service.spec.ts` | Paths and verbs match the route file; every `OrderFilter` key is sent; `per_page`/`sortBy`/`sortDirection` are **never** sent (Constraint 2); ranges serialize as two-element query arrays and malformed ones are dropped; `X-Tenant-ID` is absent from list **and** show; the C1 envelope normalizes via `data.data`, not `items`. |
-| `orders.routes.spec.ts` | Exactly `['', ':id']` — no create/edit route; both guarded by `permissionGuard` with `orders.show`; no `canDeactivate` anywhere; every permission comes from the feature allowlist. |
-| `pages/order-list/order-list.component.spec.ts` | URL query round-trips into the request; `pageSizeOptions` is `[15]` and the component exposes no sort API at all; no create CTA is rendered; owning-tenant resolves from the cached lookup and falls back to `#id`; the all-tenants badge tracks `tenantId`; filters round-trip through the URL; the units column sums item quantities. Embedded mode: parent scope is forced onto every request and its filter control is hidden. |
-| `pages/order-detail/order-detail.component.spec.ts` | Ready/404/**500**/error branches (Constraint 8 — 500 renders not-found); timeline sorted newest-first before render; actor FQCNs map to a friendly label and `Modules\` never appears in the DOM; embedded collections exposed whole with no simulated paging; address lines skip blank parts; currency name resolves with an `#id` fallback; no edit/delete control is rendered. |
+| File                                                | Covers                                                                                                                                                                                                                                                                                                                                                                                                                             |
+| --------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `services/orders-api.service.spec.ts`               | Paths and verbs match the route file; every `OrderFilter` key is sent; `per_page`/`sortBy`/`sortDirection` are **never** sent (Constraint 2); ranges serialize as two-element query arrays and malformed ones are dropped; `X-Tenant-ID` is absent from list **and** show; the C1 envelope normalizes via `data.data`, not `items`.                                                                                                |
+| `orders.routes.spec.ts`                             | Exactly `['', ':id']` — no create/edit route; both guarded by `permissionGuard` with `orders.show`; no `canDeactivate` anywhere; every permission comes from the feature allowlist.                                                                                                                                                                                                                                                |
+| `pages/order-list/order-list.component.spec.ts`     | URL query round-trips into the request; `pageSizeOptions` is `[15]` and the component exposes no sort API at all; no create CTA is rendered; owning-tenant resolves from the cached lookup and falls back to `#id`; the all-tenants badge tracks `tenantId`; filters round-trip through the URL; the units column sums item quantities. Embedded mode: parent scope is forced onto every request and its filter control is hidden. |
+| `pages/order-detail/order-detail.component.spec.ts` | Ready/404/**500**/error branches (Constraint 8 — 500 renders not-found); timeline sorted newest-first before render; actor FQCNs map to a friendly label and `Modules\` never appears in the DOM; embedded collections exposed whole with no simulated paging; address lines skip blank parts; currency name resolves with an `#id` fallback; no edit/delete control is rendered.                                                  |
 
 Two suite-wide regressions were also repaired, both caused by `ORDER_FILTER_SPEC` joining the
 tab-switch reset patch: `tenant-detail.component.spec.ts`'s exhaustive `queryParams` expectation
@@ -911,7 +935,7 @@ and only statuses present appear — render missing keys as 0, not as an error.
 Constraint 2, Constraint 5 (partly) and Constraint 6 in this guide are superseded:
 
 - `Admin\OrderController::index` now calls `getAll(filters:, with:, sortBy:, sortDirection:,
-  perPage:)` reading `sortBy`, `sortDirection` and `per_page` (default 15) from the query;
+perPage:)` reading `sortBy`, `sortDirection` and `per_page` (default 15) from the query;
   `CustomBaseRepository::applySorting()` accepts any plain column identifier and adds the stable
   id tiebreaker. Both `index` and `show` eager-load `tenant`.
 - `OrderResource` adds `tenant {id, name, code}`, `coupon_id`, `refunded_total`, `paid_at`; the

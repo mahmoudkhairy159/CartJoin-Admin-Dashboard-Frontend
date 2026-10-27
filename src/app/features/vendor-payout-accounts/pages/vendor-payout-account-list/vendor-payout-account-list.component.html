@@ -45,10 +45,7 @@
             <bdi dir="ltr">{{ account.external_account_reference_masked }}</bdi>
           </ng-template>
           <ng-template appDataTableCell="is_verified" let-account>
-            <app-status-chip
-              [value]="account.is_verified ? 1 : 0"
-              [labelMap]="verifiedLabels()"
-            />
+            <app-status-chip [value]="account.is_verified ? 1 : 0" [labelMap]="verifiedLabels()" />
           </ng-template>
           <ng-template appDataTableCell="created_at" let-account>
             {{ account.created_at | localDateTime }}

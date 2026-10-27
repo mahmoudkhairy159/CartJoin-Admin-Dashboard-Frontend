@@ -161,9 +161,7 @@ function toCreateRequestPayload(
  * so the server drops it anyway — and blank password halves are omitted so a
  * skipped password change is not validated as a mismatched pair.
  */
-function toUpdateRequestPayload(
-  payload: UserUpdatePayload | Partial<User>,
-): UserUpdatePayload {
+function toUpdateRequestPayload(payload: UserUpdatePayload | Partial<User>): UserUpdatePayload {
   const {
     username: _username,
     password,

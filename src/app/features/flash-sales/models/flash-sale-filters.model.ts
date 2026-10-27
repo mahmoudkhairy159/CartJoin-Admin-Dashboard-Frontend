@@ -1,8 +1,4 @@
-import {
-  FilterSpec,
-  ListQuery,
-  positiveIntegerQueryValue,
-} from '@shared/utils/list-query';
+import { FilterSpec, ListQuery, positiveIntegerQueryValue } from '@shared/utils/list-query';
 import { FlashSaleStatus } from '@domain/enums/flash-sale-status';
 
 /** Whitelisted scalars: `search` (base), `tenantId`, `status`. */

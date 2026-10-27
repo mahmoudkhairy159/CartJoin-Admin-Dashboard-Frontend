@@ -5,14 +5,14 @@
 
 ## Automated / structural checks (completed)
 
-| Surface | Light/dark tokens | RTL-ready markup | Narrow (&lt;768px) |
-|---|---|---|---|
-| Branch list | Uses Tagus `entity-card` / `data-table` / filter-bar — inherits theme | `margin-inline-*`, no hardcoded LTR | List toolbar wraps; `data-table` stacked-card layout under 768px |
-| Branch detail | Tagus `mat-card` / entity patterns | Same | Single-column hero + sections |
-| Branch form | Tagus form groups / Material fields | Translatable name dirs set per locale | Stacked fields |
-| Tenant Branches tab | Same list primitives minus owning-tenant column | Same | Same as list |
-| Working-hours editor | Expansion + slide-toggle + time fields | Inline-start/end spacing | Panels stack |
-| Owners editor | Autocomplete + chips | Same | Chips wrap |
+| Surface              | Light/dark tokens                                                     | RTL-ready markup                      | Narrow (&lt;768px)                                               |
+| -------------------- | --------------------------------------------------------------------- | ------------------------------------- | ---------------------------------------------------------------- |
+| Branch list          | Uses Tagus `entity-card` / `data-table` / filter-bar — inherits theme | `margin-inline-*`, no hardcoded LTR   | List toolbar wraps; `data-table` stacked-card layout under 768px |
+| Branch detail        | Tagus `mat-card` / entity patterns                                    | Same                                  | Single-column hero + sections                                    |
+| Branch form          | Tagus form groups / Material fields                                   | Translatable name dirs set per locale | Stacked fields                                                   |
+| Tenant Branches tab  | Same list primitives minus owning-tenant column                       | Same                                  | Same as list                                                     |
+| Working-hours editor | Expansion + slide-toggle + time fields                                | Inline-start/end spacing              | Panels stack                                                     |
+| Owners editor        | Autocomplete + chips                                                  | Same                                  | Chips wrap                                                       |
 
 ## Filter-bar regression (T056)
 

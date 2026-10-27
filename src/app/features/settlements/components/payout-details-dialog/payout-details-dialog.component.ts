@@ -91,7 +91,9 @@ export type PayoutDetailsDialogResult = { kind: 'filter-settlement'; settlementI
           <div>
             <dt class="fw-semibold">{{ 'payouts.columns.amount' | translate }}</dt>
             <!-- DECIMAL string, printed verbatim. -->
-            <dd><bdi dir="ltr">{{ payout.amount }}</bdi></dd>
+            <dd>
+              <bdi dir="ltr">{{ payout.amount }}</bdi>
+            </dd>
           </div>
 
           <div>
@@ -131,17 +133,23 @@ export type PayoutDetailsDialogResult = { kind: 'filter-settlement'; settlementI
 
           <div>
             <dt class="fw-semibold">{{ 'payouts.columns.provider' | translate }}</dt>
-            <dd><bdi dir="auto">{{ payout.provider || empty }}</bdi></dd>
+            <dd>
+              <bdi dir="auto">{{ payout.provider || empty }}</bdi>
+            </dd>
           </div>
 
           <div>
             <dt class="fw-semibold">{{ 'payouts.columns.transferReference' | translate }}</dt>
-            <dd><bdi dir="ltr">{{ payout.transfer_reference || empty }}</bdi></dd>
+            <dd>
+              <bdi dir="ltr">{{ payout.transfer_reference || empty }}</bdi>
+            </dd>
           </div>
 
           <div>
             <dt class="fw-semibold">{{ 'payouts.fields.proofReference' | translate }}</dt>
-            <dd><bdi dir="ltr">{{ payout.proof_reference || empty }}</bdi></dd>
+            <dd>
+              <bdi dir="ltr">{{ payout.proof_reference || empty }}</bdi>
+            </dd>
           </div>
 
           <div>
@@ -156,7 +164,9 @@ export type PayoutDetailsDialogResult = { kind: 'filter-settlement'; settlementI
           @for (entry of timestamps(); track entry.key) {
             <div>
               <dt class="fw-semibold">{{ entry.key | translate }}</dt>
-              <dd><bdi dir="ltr">{{ entry.value }}</bdi></dd>
+              <dd>
+                <bdi dir="ltr">{{ entry.value }}</bdi>
+              </dd>
             </div>
           }
         </dl>
@@ -166,7 +176,9 @@ export type PayoutDetailsDialogResult = { kind: 'filter-settlement'; settlementI
             @for (note of notes(); track note.key) {
               <div>
                 <dt class="fw-semibold">{{ note.key | translate }}</dt>
-                <dd><bdi dir="auto">{{ note.value }}</bdi></dd>
+                <dd>
+                  <bdi dir="auto">{{ note.value }}</bdi>
+                </dd>
               </div>
             }
           </dl>
@@ -264,9 +276,7 @@ export class PayoutDetailsDialogComponent {
   readonly chipStatus = computed<PayoutStatus | null>(() =>
     payoutStatusIsKnown(this.payout.status) ? this.payout.status : null,
   );
-  readonly payoutNumber = computed(
-    () => this.payout.payout_number?.trim() || `#${this.payout.id}`,
-  );
+  readonly payoutNumber = computed(() => this.payout.payout_number?.trim() || `#${this.payout.id}`);
   readonly tenantName = computed(
     () => this.tenantLookup.nameFor(this.payout.tenant_id) ?? `#${this.payout.tenant_id}`,
   );

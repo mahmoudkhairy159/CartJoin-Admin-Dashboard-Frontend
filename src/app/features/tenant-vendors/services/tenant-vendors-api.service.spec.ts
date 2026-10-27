@@ -61,7 +61,10 @@ describe('TenantVendorsApiService', () => {
       notes: 'Needs review',
     });
     expect(request.request.body.status).toBeUndefined();
-    request.flush({ success: true, statusCode: 201, message: 'created' }, { status: 201, statusText: 'Created' });
+    request.flush(
+      { success: true, statusCode: 201, message: 'created' },
+      { status: 201, statusText: 'Created' },
+    );
   });
 
   it('posts notes-only status transition bodies to the dedicated routes', () => {

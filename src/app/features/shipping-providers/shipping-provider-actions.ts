@@ -28,7 +28,10 @@ export function createShippingProviderActions(api: ShippingProviderMutations) {
   const confirm = createConfirmAction();
 
   return {
-    confirmDelete(target: ShippingProviderActionTarget, outcome: ShippingProviderActionOutcome): void {
+    confirmDelete(
+      target: ShippingProviderActionTarget,
+      outcome: ShippingProviderActionOutcome,
+    ): void {
       const data: ConfirmDialogData = {
         title: 'shippingProviders.delete.title',
         body: 'shippingProviders.delete.prompt',

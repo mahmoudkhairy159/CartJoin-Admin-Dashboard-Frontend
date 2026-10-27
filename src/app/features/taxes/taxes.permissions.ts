@@ -7,4 +7,3 @@ export const TAX_PERMISSIONS = {
   destroy: 'taxes.destroy',
   export: 'taxes.export',
 } as const satisfies Record<string, PermissionKey>;
-

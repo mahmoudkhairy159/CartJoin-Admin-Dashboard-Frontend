@@ -48,10 +48,7 @@ import {
   notificationTypeLabels,
   notificationUserTypeLabels,
 } from '../../notification-display.util';
-import {
-  NOTIFICATION_CHANNELS,
-  NotificationChannel,
-} from '../../models/notification.model';
+import { NOTIFICATION_CHANNELS, NotificationChannel } from '../../models/notification.model';
 import { NotificationsApiService } from '../../services/notifications-api.service';
 import {
   NOTIFICATION_LOCALES,
@@ -176,7 +173,9 @@ export class NotificationBroadcastComponent implements CanLeaveWithUnsavedChange
    * in the feature doc.
    */
   readonly hasRecipientPicker = computed(
-    () => this.selectedUserType() !== null && this.selectedUserType() !== NotificationUserType.VENDOR_ADMIN,
+    () =>
+      this.selectedUserType() !== null &&
+      this.selectedUserType() !== NotificationUserType.VENDOR_ADMIN,
   );
 
   readonly recipientSource: EntitySelectSource = (query) => {
@@ -294,7 +293,9 @@ export class NotificationBroadcastComponent implements CanLeaveWithUnsavedChange
     }
 
     const entry = this.form.controls.translations.controls[locale].getRawValue();
-    return isPartialTranslation(entry) ? 'notifications.broadcast.validation.translationPair' : null;
+    return isPartialTranslation(entry)
+      ? 'notifications.broadcast.validation.translationPair'
+      : null;
   }
 
   cancel(): void {

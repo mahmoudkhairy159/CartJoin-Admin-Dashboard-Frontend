@@ -32,14 +32,20 @@ describe('ReportViewComponent', () => {
         provideNoopAnimations(),
         provideTranslateStub(),
         { provide: ReportsApiService, useValue: api },
-        { provide: ReportExportAdapter, useValue: { startAndPoll: () => of(), pollStatus: () => of() } },
+        {
+          provide: ReportExportAdapter,
+          useValue: { startAndPoll: () => of(), pollStatus: () => of() },
+        },
         {
           provide: ActivatedRoute,
           useValue: {
             paramMap: of(convertToParamMap({ type })),
             queryParamMap: of(convertToParamMap({})),
             queryParams: of({}),
-            snapshot: { queryParamMap: convertToParamMap({}), paramMap: convertToParamMap({ type }) },
+            snapshot: {
+              queryParamMap: convertToParamMap({}),
+              paramMap: convertToParamMap({ type }),
+            },
           },
         },
       ],

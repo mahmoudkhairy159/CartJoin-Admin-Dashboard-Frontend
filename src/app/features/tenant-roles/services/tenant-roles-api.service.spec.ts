@@ -83,7 +83,10 @@ describe('TenantRolesApiService', () => {
       permission_type: 'custom',
       permissions: ['orders.show'],
     });
-    request.flush({ success: true, statusCode: 201, message: 'created' }, { status: 201, statusText: 'Created' });
+    request.flush(
+      { success: true, statusCode: 201, message: 'created' },
+      { status: 201, statusText: 'Created' },
+    );
   });
 
   it('omits permissions for an all-permissions payload', () => {

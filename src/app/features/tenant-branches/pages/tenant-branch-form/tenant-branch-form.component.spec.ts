@@ -187,9 +187,7 @@ describe('TenantBranchFormComponent', () => {
     // The platform emits getTranslationsArray() - an object keyed by locale.
     // Treating it as an array silently yields blank names (or throws).
     expect(Array.isArray(branchDetail().translations)).toBe(false);
-    expect(fixture.componentInstance.form.getRawValue().ar.name).toBe(
-      'متجر وسط المدينة',
-    );
+    expect(fixture.componentInstance.form.getRawValue().ar.name).toBe('متجر وسط المدينة');
   });
 
   it('omits phone and email from the update payload when the operator did not type in them', () => {
@@ -343,9 +341,7 @@ describe('TenantBranchFormComponent', () => {
     fixture.componentInstance.submit();
 
     const address = fixture.componentInstance.form.controls.address;
-    expect(address.controls.city_id.getError('api')).toBe(
-      'Choose a city from the selected state.',
-    );
+    expect(address.controls.city_id.getError('api')).toBe('Choose a city from the selected state.');
     expect(address.controls.location.getError('api')).toBe(
       'The latitude must be between -90 and 90.',
     );

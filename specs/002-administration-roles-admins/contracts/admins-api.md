@@ -13,23 +13,23 @@ Frontend service: `src/app/features/admins/services/admins-api.service.ts` exten
 
 ## Endpoint table
 
-| # | Method | Path | Permission | Success | Service method |
-|---|---|---|---|---|---|
-| 1 | `GET` | `/admins` | `admins.show` | `200` paginated | `list(query)` |
-| 2 | `GET` | `/admins/list-dropdown` | auth only | `200` paginated | `listDropdown(search?)` |
-| 3 | `GET` | `/admins/{id}` | `admins.show` | `200` | `show(id)` |
-| 4 | `POST` | `/admins` | `admins.create` | `201` message-only | `create(payload)` |
-| 5 | `PUT` \| `POST`+spoof | `/admins/{id}` | `admins.update` | `200` message-only | `update(id, payload)` |
-| 6 | `DELETE` | `/admins/{id}` | `admins.destroy` | `200` message-only | `destroy(id)` |
-| 7 | `POST` | `/admins/{id}/deactivate` | `admins.deactivate` | `200` message-only | `deactivate(id)` |
-| 8 | `POST` | `/admins/{id}/reactivate` | `admins.reactivate` | `200` message-only | `reactivate(id)` |
-| 9 | `POST` | `/admins/{id}/toggle-status` | **`admins.update`** | `200` message-only | `toggleStatus(id)` |
-| 10 | `POST` | `/admins/export` | `admins.export` | `202` | `startExport(filters)` |
-| 11 | `GET` | `/admins/export/{job}/status` | `admins.export` | `200` | `exportStatus(jobId)` |
-| 12 | `GET` | `/admins/export/{job}/download` | `admins.export` | `200` file stream | `downloadExport(jobId)` |
-| 13 | `POST` | `/admins/import` | `admins.import` | `200` | `startImport(payload)` |
-| 14 | `POST` | `/admins/import/validate` | `admins.import` | `200` | `startImportValidation(payload)` |
-| 15 | `GET` | `/admins/import/validate/{job}/status` | `admins.import` | `200` | `importValidationStatus(jobId)` |
+| #   | Method                | Path                                   | Permission          | Success            | Service method                   |
+| --- | --------------------- | -------------------------------------- | ------------------- | ------------------ | -------------------------------- |
+| 1   | `GET`                 | `/admins`                              | `admins.show`       | `200` paginated    | `list(query)`                    |
+| 2   | `GET`                 | `/admins/list-dropdown`                | auth only           | `200` paginated    | `listDropdown(search?)`          |
+| 3   | `GET`                 | `/admins/{id}`                         | `admins.show`       | `200`              | `show(id)`                       |
+| 4   | `POST`                | `/admins`                              | `admins.create`     | `201` message-only | `create(payload)`                |
+| 5   | `PUT` \| `POST`+spoof | `/admins/{id}`                         | `admins.update`     | `200` message-only | `update(id, payload)`            |
+| 6   | `DELETE`              | `/admins/{id}`                         | `admins.destroy`    | `200` message-only | `destroy(id)`                    |
+| 7   | `POST`                | `/admins/{id}/deactivate`              | `admins.deactivate` | `200` message-only | `deactivate(id)`                 |
+| 8   | `POST`                | `/admins/{id}/reactivate`              | `admins.reactivate` | `200` message-only | `reactivate(id)`                 |
+| 9   | `POST`                | `/admins/{id}/toggle-status`           | **`admins.update`** | `200` message-only | `toggleStatus(id)`               |
+| 10  | `POST`                | `/admins/export`                       | `admins.export`     | `202`              | `startExport(filters)`           |
+| 11  | `GET`                 | `/admins/export/{job}/status`          | `admins.export`     | `200`              | `exportStatus(jobId)`            |
+| 12  | `GET`                 | `/admins/export/{job}/download`        | `admins.export`     | `200` file stream  | `downloadExport(jobId)`          |
+| 13  | `POST`                | `/admins/import`                       | `admins.import`     | `200`              | `startImport(payload)`           |
+| 14  | `POST`                | `/admins/import/validate`              | `admins.import`     | `200`              | `startImportValidation(payload)` |
+| 15  | `GET`                 | `/admins/import/validate/{job}/status` | `admins.import`     | `200`              | `importValidationStatus(jobId)`  |
 
 > **There is no `admins.toggle` permission key.** #9 is gated by `admins.update`
 > (`AdminController.php:38`). Never invent a key.
@@ -44,12 +44,12 @@ Frontend service: `src/app/features/admins/services/admins-api.service.ts` exten
 **Query**: `page`, `per_page` (default 10), plus exactly the four filters declared by `AdminsFilter`
 and whitelisted by `AdminController::indexFilters` (`:65-68`):
 
-| Param | Type | Matches |
-|---|---|---|
-| `search` | string | `name` \| `username` \| `phone` \| `email` \| `role.name` (LIKE) |
-| `isActive` | `0` \| `1` | `where('is_active', …)` — numeric, not `true`/`false` |
-| `roleId` | number | `where('role_id', …)` |
-| `blocked` | `0` \| `1` | `where('blocked', …)` |
+| Param      | Type       | Matches                                                          |
+| ---------- | ---------- | ---------------------------------------------------------------- |
+| `search`   | string     | `name` \| `username` \| `phone` \| `email` \| `role.name` (LIKE) |
+| `isActive` | `0` \| `1` | `where('is_active', …)` — numeric, not `true`/`false`            |
+| `roleId`   | number     | `where('role_id', …)`                                            |
+| `blocked`  | `0` \| `1` | `where('blocked', …)`                                            |
 
 Casing is mixed and deliberate: `per_page` is snake_case, the filters are camelCase.
 **No sort parameter exists** (research R1).
@@ -105,15 +105,15 @@ implemented for blueprint completeness.
 ```jsonc
 {
   "name": "Operations Lead",
-  "username": "ops_lead",          // OMIT the key entirely to let the server generate it
+  "username": "ops_lead", // OMIT the key entirely to let the server generate it
   "email": "ops@platform.com",
-  "phone": "+201234567890",        // ^\+\d{10,15}$
-  "birth_date": "1990-04-02",      // optional, must be before today
-  "is_active": 1,                  // required 0|1
-  "blocked": 0,                    // required 0|1
+  "phone": "+201234567890", // ^\+\d{10,15}$
+  "birth_date": "1990-04-02", // optional, must be before today
+  "is_active": 1, // required 0|1
+  "blocked": 0, // required 0|1
   "role_id": 3,
   "password": "Str0ng!Pass",
-  "password_confirmation": "Str0ng!Pass"
+  "password_confirmation": "Str0ng!Pass",
 }
 ```
 
@@ -162,11 +162,11 @@ image=<binary>
 
 **Errors** (create and update):
 
-| Status | Cause | Handling |
-|---|---|---|
-| `422` | validation | Map to fields: `name`, `username`, `email`, `phone`, `birth_date`, `is_active`, `blocked`, `role_id`, `password`, `image`. Unique email/phone land on their own field. |
-| `403` | `AdminPrivilegeDeniedException` | Inline server message; stay on the form; **stay signed in** |
-| `404` | unknown id | Not-found state |
+| Status | Cause                           | Handling                                                                                                                                                               |
+| ------ | ------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `422`  | validation                      | Map to fields: `name`, `username`, `email`, `phone`, `birth_date`, `is_active`, `blocked`, `role_id`, `password`, `image`. Unique email/phone land on their own field. |
+| `403`  | `AdminPrivilegeDeniedException` | Inline server message; stay on the form; **stay signed in**                                                                                                            |
+| `404`  | unknown id                      | Not-found state                                                                                                                                                        |
 
 **403 messages that can occur here** (`AdminPrivilegePolicy`):
 `cannot-assign-privileged-role`, `cannot-assign-role-beyond-grant`, `cannot-mutate-privileged-admin`,
@@ -186,11 +186,11 @@ Behind a confirm dialog. `403` `cannot-delete-self` when deleting your own accou
 
 All three are `POST` with **no request body** and return `200` message-only.
 
-| Action | Idempotent | Permission | Notes |
-|---|---|---|---|
-| `deactivate` | yes → `is_active = 0` | `admins.deactivate` | Repeat = 200 no-op |
-| `reactivate` | yes → `is_active = 1` | `admins.reactivate` | Repeat = 200 no-op |
-| `toggle-status` | **no** — flips `1 ⇄ 0` | `admins.update` | Separate labelled switch only |
+| Action          | Idempotent             | Permission          | Notes                         |
+| --------------- | ---------------------- | ------------------- | ----------------------------- |
+| `deactivate`    | yes → `is_active = 0`  | `admins.deactivate` | Repeat = 200 no-op            |
+| `reactivate`    | yes → `is_active = 1`  | `admins.reactivate` | Repeat = 200 no-op            |
+| `toggle-status` | **no** — flips `1 ⇄ 0` | `admins.update`     | Separate labelled switch only |
 
 The server distinguishes "changed" from "already in that state" **only by message text**, which
 `ApiClient.unwrap` discards. After success, refetch the record (or reload the list) and show the
@@ -209,8 +209,11 @@ Filters come from the current list query (`exportFilters()` → `$request->all()
 mirrors what the operator is looking at.
 
 ```jsonc
-{ "success": true, "statusCode": 202,
-  "data": { "job_id": "9f1c…-uuid", "status": "QUEUED", "estimated_count": 12 } }
+{
+  "success": true,
+  "statusCode": 202,
+  "data": { "job_id": "9f1c…-uuid", "status": "QUEUED", "estimated_count": 12 },
+}
 ```
 
 > **`status` is the enum NAME string**, not the int backing (`$job->status->name`). Wire values:
@@ -224,8 +227,7 @@ the message; do not start polling.
 ### `GET /admins/export/{job}/status` → `200`
 
 ```jsonc
-{ "data": { "job_id": "9f1c…", "status": "PROCESSING",
-            "requested_at": "…", "completed_at": null } }
+{ "data": { "job_id": "9f1c…", "status": "PROCESSING", "requested_at": "…", "completed_at": null } }
 ```
 
 `COMPLETED` adds `expires_at` and `row_count`. `FAILED` adds `error`.
@@ -250,11 +252,11 @@ envelope. Errors return `404` with a message for missing, unowned, unfinished, o
 
 `POST /admins/import` and `POST /admins/import/validate` both take `multipart/form-data`:
 
-| Field | Rule | Client check before upload |
-|---|---|---|
-| `file` | required, `mimes:xlsx,xls,csv`, `max:10240` (KB) | extension + `10240 * 1024` bytes |
-| `chunk_size` | nullable, integer, 10–1000 (default 500) | range-validated |
-| `override` | nullable, `true\|false\|1\|0` (default true) | sent as `1`/`0` |
+| Field        | Rule                                             | Client check before upload       |
+| ------------ | ------------------------------------------------ | -------------------------------- |
+| `file`       | required, `mimes:xlsx,xls,csv`, `max:10240` (KB) | extension + `10240 * 1024` bytes |
+| `chunk_size` | nullable, integer, 10–1000 (default 500)         | range-validated                  |
+| `override`   | nullable, `true\|false\|1\|0` (default true)     | sent as `1`/`0`                  |
 
 **`POST /admins/import` is fire-and-forget.** It returns `{ job_id, file_name, file_size }` but there
 is **no import status route** — the route list has `import.validate.status` only, and

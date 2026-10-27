@@ -1,9 +1,6 @@
 import { QueryParamValue } from '@core/api/query-params.util';
 import { ListQuerySort } from '@shared/utils/list-query';
-import {
-  COUPON_SORTABLE_COLUMNS,
-  CouponListQuery,
-} from '../models/coupon-filters.model';
+import { COUPON_SORTABLE_COLUMNS, CouponListQuery } from '../models/coupon-filters.model';
 import { CouponRedemptionListQuery } from '../models/coupon-redemption-filters.model';
 
 function couponSortParams(sort: ListQuerySort | undefined): Record<string, QueryParamValue> {

@@ -1,4 +1,12 @@
-import { ChangeDetectionStrategy, Component, DestroyRef, DOCUMENT, computed, inject, signal } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  DestroyRef,
+  DOCUMENT,
+  computed,
+  inject,
+  signal,
+} from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormControl, ReactiveFormsModule } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
@@ -36,7 +44,10 @@ import {
 import { ReportExportAdapter, ReportExportState } from '../../services/report-export.adapter';
 import { ReportsApiService } from '../../services/reports-api.service';
 import { DataTableCellDirective } from '@shared/components/data-table/data-table-cell.directive';
-import { DataTableColumn, DataTableComponent } from '@shared/components/data-table/data-table.component';
+import {
+  DataTableColumn,
+  DataTableComponent,
+} from '@shared/components/data-table/data-table.component';
 
 /**
  * `unknownType` is not an error state: the route param failed the union check,
@@ -120,22 +131,43 @@ export class ReportViewComponent {
 
   readonly title = translatedComputed(() => {
     const type = this.reportType();
-    return type ? this.i18n.instant(`reports.types.${type}.title`) : this.i18n.instant('reports.title');
+    return type
+      ? this.i18n.instant(`reports.types.${type}.title`)
+      : this.i18n.instant('reports.title');
   });
 
   readonly metrics = computed<readonly ReportMetric[]>(() => this.sections()?.metrics ?? []);
-  readonly breakdowns = computed<readonly ReportBreakdown[]>(() => this.sections()?.breakdowns ?? []);
-  readonly topProducts = computed<readonly TopProductRow[]>(() => this.sections()?.topProducts ?? []);
+  readonly breakdowns = computed<readonly ReportBreakdown[]>(
+    () => this.sections()?.breakdowns ?? [],
+  );
+  readonly topProducts = computed<readonly TopProductRow[]>(
+    () => this.sections()?.topProducts ?? [],
+  );
 
   readonly topProductColumns = translatedComputed<readonly DataTableColumn<TopProductRow>[]>(() => [
     {
       key: 'name',
       header: this.i18n.instant('reports.topProducts.columns.product'),
-      reference: (row) => ({ type: 'product' as const, id: row.product_id === null ? null : +row.product_id }),
+      reference: (row) => ({
+        type: 'product' as const,
+        id: row.product_id === null ? null : +row.product_id,
+      }),
     },
-    { key: 'quantity', header: this.i18n.instant('reports.topProducts.columns.quantity'), align: 'end' },
-    { key: 'revenue', header: this.i18n.instant('reports.topProducts.columns.revenue'), align: 'end' },
-    { key: 'refunded', header: this.i18n.instant('reports.topProducts.columns.refunded'), align: 'end' },
+    {
+      key: 'quantity',
+      header: this.i18n.instant('reports.topProducts.columns.quantity'),
+      align: 'end',
+    },
+    {
+      key: 'revenue',
+      header: this.i18n.instant('reports.topProducts.columns.revenue'),
+      align: 'end',
+    },
+    {
+      key: 'refunded',
+      header: this.i18n.instant('reports.topProducts.columns.refunded'),
+      align: 'end',
+    },
   ]);
   readonly isEmptyAggregate = computed(
     () =>

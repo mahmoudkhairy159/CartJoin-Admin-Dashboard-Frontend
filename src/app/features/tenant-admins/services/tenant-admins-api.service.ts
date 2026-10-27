@@ -55,12 +55,9 @@ export class TenantAdminsApiService extends CrudApiService<
     tenantId: number,
     query: TenantAdminListQuery = {},
   ): Observable<Paginated<TenantAdminListItem> | undefined> {
-    return this.api.get<Paginated<TenantAdminListItem>>(
-      `${this.resourcePath}/tenant/${tenantId}`,
-      {
-        params: toQueryParams(toTenantAdminQueryRecord(query, true)),
-      },
-    );
+    return this.api.get<Paginated<TenantAdminListItem>>(`${this.resourcePath}/tenant/${tenantId}`, {
+      params: toQueryParams(toTenantAdminQueryRecord(query, true)),
+    });
   }
 
   override create(
@@ -136,7 +133,9 @@ function withoutBlankPassword<TPayload extends object>(payload: TPayload): TPayl
     password_confirmation?: string | null;
   };
   const changesPassword = !!password?.trim() || !!password_confirmation?.trim();
-  return (changesPassword
-    ? { ...rest, password: password ?? '', password_confirmation: password_confirmation ?? '' }
-    : rest) as TPayload;
+  return (
+    changesPassword
+      ? { ...rest, password: password ?? '', password_confirmation: password_confirmation ?? '' }
+      : rest
+  ) as TPayload;
 }

@@ -131,7 +131,11 @@ describe('CommissionAdjustmentListComponent', () => {
       }),
     ).toBe('commissions.actors.unknown');
     expect(
-      fixture.componentInstance.actorLabel({ ...adjustmentRow(), actor_type: null, actor_id: null }),
+      fixture.componentInstance.actorLabel({
+        ...adjustmentRow(),
+        actor_type: null,
+        actor_id: null,
+      }),
     ).toBe('commissions.actors.system');
   });
 
@@ -149,7 +153,9 @@ describe('CommissionAdjustmentListComponent', () => {
   it('renders no row actions column', () => {
     const keys = fixture.componentInstance.columns().map((column) => column.key);
     expect(keys).not.toContain('actions');
-    expect((fixture.nativeElement as HTMLElement).querySelector('td.mat-column-actions')).toBeNull();
+    expect(
+      (fixture.nativeElement as HTMLElement).querySelector('td.mat-column-actions'),
+    ).toBeNull();
   });
 
   it('links the create form behind commission.adjust', () => {

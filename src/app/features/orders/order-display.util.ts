@@ -129,4 +129,3 @@ export function orderShippingStatusVariant(status: ShippingStatus | null): Statu
       return 'neutral';
   }
 }
-

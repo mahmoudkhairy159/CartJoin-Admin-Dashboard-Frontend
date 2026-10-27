@@ -1,8 +1,5 @@
 import { CouponType } from '@domain/enums/coupon-type';
-import {
-  CouponCreatePayload,
-  CouponUpdatePayload,
-} from '@domain/models/coupon.model';
+import { CouponCreatePayload, CouponUpdatePayload } from '@domain/models/coupon.model';
 import { normalizeOptionalText } from '@shared/utils/text';
 
 /** Shape of `couponForm.getRawValue()`. Schedule fields are `YYYY-MM-DD` + `HH:mm` pairs. */
@@ -103,15 +100,11 @@ export function isSameInstant(left: string | null, right: string | null): boolea
   }
   const leftTime = new Date(left).getTime();
   const rightTime = new Date(right).getTime();
-  return (
-    !Number.isNaN(leftTime) && !Number.isNaN(rightTime) && leftTime === rightTime
-  );
+  return !Number.isNaN(leftTime) && !Number.isNaN(rightTime) && leftTime === rightTime;
 }
 
 /** ISO-8601 from the API → the `{date, time}` pair the pickers consume. */
-export function toDateTimeInputValues(
-  iso: string | null,
-): { date: string; time: string } {
+export function toDateTimeInputValues(iso: string | null): { date: string; time: string } {
   if (!iso) {
     return { date: '', time: '' };
   }
@@ -141,9 +134,7 @@ function restrictionValue(
   return intent === 'clear' ? [] : [...ids];
 }
 
-export function toCouponCreatePayload(
-  value: CouponFormValue,
-): CouponCreatePayload {
+export function toCouponCreatePayload(value: CouponFormValue): CouponCreatePayload {
   return {
     tenant_id: requiredTenant(value.tenant_id),
     currency_id: value.currency_id,
@@ -196,7 +187,11 @@ export function toCouponUpdatePayload(
 ): CouponUpdatePayload {
   const payload: CouponUpdatePayload = {};
 
-  if (intent.tenantReassigned && value.tenant_id !== null && value.tenant_id !== original.tenantId) {
+  if (
+    intent.tenantReassigned &&
+    value.tenant_id !== null &&
+    value.tenant_id !== original.tenantId
+  ) {
     payload.tenant_id = value.tenant_id;
   }
 

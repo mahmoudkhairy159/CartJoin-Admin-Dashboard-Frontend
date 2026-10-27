@@ -41,7 +41,9 @@ describe('CurrenciesApiService', () => {
       });
 
     const request = http.expectOne(
-      apiUrl('/currencies?page=2&per_page=25&search=dollar&code=US&isActive=0&createdBy=7&updatedBy=8'),
+      apiUrl(
+        '/currencies?page=2&per_page=25&search=dollar&code=US&isActive=0&createdBy=7&updatedBy=8',
+      ),
     );
     expect(request.request.method).toBe('GET');
     expect(request.request.params.get('isActive')).toBe('0');
@@ -88,7 +90,10 @@ describe('CurrenciesApiService', () => {
     const create = http.expectOne(apiUrl('/currencies'));
     expect(create.request.method).toBe('POST');
     expect(create.request.body).toEqual(payload);
-    create.flush({ success: true, statusCode: 201, message: 'created' }, { status: 201, statusText: 'Created' });
+    create.flush(
+      { success: true, statusCode: 201, message: 'created' },
+      { status: 201, statusText: 'Created' },
+    );
     expect(createResult).toBeUndefined();
 
     service.updateRecord(1, payload).subscribe((value) => {
@@ -158,4 +163,3 @@ function pageEnvelope<T>(items: readonly T[]) {
     },
   };
 }
-

@@ -5,14 +5,14 @@ Platform-admin management of the roles assigned to tenant staff. Implemented by 
 
 ## Routes and permissions
 
-| UI route | API operation | Platform permission |
-|---|---|---|
-| `/tenant-roles` | `GET /tenant-roles` | `tenant-roles.show` |
-| role picker | `GET /tenant-roles/all?tenantId={id}` | `tenant-roles.show` |
-| `/tenant-roles/new` | `POST /tenant-roles` | `tenant-roles.create` |
-| `/tenant-roles/:id` | `GET /tenant-roles/{id}` | `tenant-roles.show` |
-| `/tenant-roles/:id/edit` | `PUT /tenant-roles/{id}` | `tenant-roles.update` |
-| delete action | `DELETE /tenant-roles/{id}` | `tenant-roles.destroy` |
+| UI route                 | API operation                         | Platform permission    |
+| ------------------------ | ------------------------------------- | ---------------------- |
+| `/tenant-roles`          | `GET /tenant-roles`                   | `tenant-roles.show`    |
+| role picker              | `GET /tenant-roles/all?tenantId={id}` | `tenant-roles.show`    |
+| `/tenant-roles/new`      | `POST /tenant-roles`                  | `tenant-roles.create`  |
+| `/tenant-roles/:id`      | `GET /tenant-roles/{id}`              | `tenant-roles.show`    |
+| `/tenant-roles/:id/edit` | `PUT /tenant-roles/{id}`              | `tenant-roles.update`  |
+| delete action            | `DELETE /tenant-roles/{id}`           | `tenant-roles.destroy` |
 
 The permission catalogue is `GET /tenant-permissions` and is authentication-gated, not
 `tenant-roles.show`-gated. Tenant permission keys are opaque `TenantPermissionKey` strings and

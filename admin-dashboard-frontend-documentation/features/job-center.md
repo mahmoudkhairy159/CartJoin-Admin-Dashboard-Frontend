@@ -27,13 +27,13 @@ nor the token they were issued under, so a restored list would be a wall of expi
 
 ## Files
 
-| Path | Role |
-|---|---|
-| `src/app/core/api/job-registry.service.ts` | The registry — signals, discriminated union, `actionsFor` |
-| `src/app/core/api/job-registry.service.spec.ts` | 13 tests |
-| `src/app/features/jobs/jobs.permissions.ts` | Route gate (any-of over seven export keys) |
-| `src/app/features/jobs/jobs.routes.ts` | `/jobs` |
-| `src/app/features/jobs/pages/job-center/*` | The screen |
+| Path                                            | Role                                                      |
+| ----------------------------------------------- | --------------------------------------------------------- |
+| `src/app/core/api/job-registry.service.ts`      | The registry — signals, discriminated union, `actionsFor` |
+| `src/app/core/api/job-registry.service.spec.ts` | 13 tests                                                  |
+| `src/app/features/jobs/jobs.permissions.ts`     | Route gate (any-of over seven export keys)                |
+| `src/app/features/jobs/jobs.routes.ts`          | `/jobs`                                                   |
+| `src/app/features/jobs/pages/job-center/*`      | The screen                                                |
 
 ## Entry model — a discriminated union, never merged
 
@@ -41,11 +41,11 @@ nor the token they were issued under, so a restored list would be a wall of expi
 type JobRegistryEntry = StandardJobEntry | ReportJobEntry;
 ```
 
-| | `kind: 'export' \| 'import'` | `kind: 'report-export'` |
-|---|---|---|
-| status | `QUEUED PROCESSING COMPLETED FAILED EXPIRED` | `queued processing ready failed` |
-| extra fields | — | `downloadUrl` (JSON), `expiresAt` |
-| status copy | `export.status.*` | `reports.export.status.*` |
+|              | `kind: 'export' \| 'import'`                 | `kind: 'report-export'`           |
+| ------------ | -------------------------------------------- | --------------------------------- |
+| status       | `QUEUED PROCESSING COMPLETED FAILED EXPIRED` | `queued processing ready failed`  |
+| extra fields | —                                            | `downloadUrl` (JSON), `expiresAt` |
+| status copy  | `export.status.*`                            | `reports.export.status.*`         |
 
 The two status vocabularies are kept in **separate i18n namespaces** deliberately: a shared map
 would have to assert `ready ≟ COMPLETED`, an equivalence the backend does not make.
@@ -99,7 +99,7 @@ the same information sighted users read off the rows — not a spinner alone.
 
 There is no `jobs.*` ACL group, and inventing one would mean inventing a permission the server
 never checks. The route is gated on the **union of the export grants that can put a row on this
-screen** (`permissionGuard` treats an array as *any of*):
+screen** (`permissionGuard` treats an array as _any of_):
 
 ```
 admins.export, users.export, tenants.export, tenant-branches.export,
@@ -182,7 +182,7 @@ activation come from the shared port.
 
 - **Import jobs have no status route.** `POST /{resource}/import` is fire-and-forget; only
   `import/validate/{job}/status` exists. So an `import` row can only ever reflect the
-  *validation* job, never the import itself. Surfacing real import progress needs a backend
+  _validation_ job, never the import itself. Surfacing real import progress needs a backend
   status route.
 - **Cross-tab visibility.** Two tabs each see only their own jobs. A `BroadcastChannel` would
   share them within one browser, but not across devices, and would still not be a history —

@@ -1,4 +1,10 @@
-import { FilterSpec, ListQuery, ListQuerySort, positiveIntegerQueryValue, zeroOrOneQueryValue } from '@shared/utils/list-query';
+import {
+  FilterSpec,
+  ListQuery,
+  ListQuerySort,
+  positiveIntegerQueryValue,
+  zeroOrOneQueryValue,
+} from '@shared/utils/list-query';
 
 /**
  * The filters `GET /users` can actually reach. `BaseController::indexFilters()`

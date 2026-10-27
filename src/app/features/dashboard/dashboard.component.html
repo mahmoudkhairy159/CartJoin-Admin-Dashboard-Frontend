@@ -144,7 +144,10 @@
             icon="ri-user-add-line"
             [label]="'page.dashboard.kpis.newCustomers' | translate"
             [value]="figure(data('customers')?.new_users)"
-            [hint]="'page.dashboard.kpis.totalCustomers' | translate: { count: figure(data('customers')?.users) }"
+            [hint]="
+              'page.dashboard.kpis.totalCustomers'
+                | translate: { count: figure(data('customers')?.users) }
+            "
           >
             <a
               *appHasPermission="permissionKeys.users"
@@ -252,7 +255,10 @@
             <ul class="dashboard-legend">
               @for (bucket of orderStatusBuckets(); track bucket.status; let index = $index) {
                 <li>
-                  <span class="dashboard-legend__swatch" [style.background]="orderStatusColors()[index]"></span>
+                  <span
+                    class="dashboard-legend__swatch"
+                    [style.background]="orderStatusColors()[index]"
+                  ></span>
                   <span class="dashboard-legend__label">{{ orderStatusLabelsList()[index] }}</span>
                   <bdi dir="ltr" class="dashboard-legend__value">{{ figure(bucket.count) }}</bdi>
                 </li>
@@ -312,7 +318,9 @@
                 />
               </ng-template>
               <ng-template appDataTableCell="payment_status" let-row>
-                <bdi dir="auto">{{ orderPaymentStatusLabels()[row.payment_status] ?? row.payment_status }}</bdi>
+                <bdi dir="auto">{{
+                  orderPaymentStatusLabels()[row.payment_status] ?? row.payment_status
+                }}</bdi>
               </ng-template>
               <!-- Money string, verbatim. -->
               <ng-template appDataTableCell="grand_total" let-row>
@@ -345,7 +353,9 @@
                 [class.is-warning]="item.tone === 'warning' && (item.count ?? 0) > 0"
                 [attr.data-testid]="'dashboard-attention-' + item.id"
               >
-                <span class="dashboard-attention__icon"><i [class]="item.icon" aria-hidden="true"></i></span>
+                <span class="dashboard-attention__icon"
+                  ><i [class]="item.icon" aria-hidden="true"></i
+                ></span>
                 <span class="dashboard-attention__label">{{ item.labelKey | translate }}</span>
                 <bdi dir="ltr" class="dashboard-attention__count">{{ figure(item.count) }}</bdi>
                 <a
@@ -387,7 +397,9 @@
                         <bdi dir="auto">{{ row.name ?? '#' + row.tenant_id }}</bdi>
                       </a>
                     } @else {
-                      <span class="dashboard-ranking__name"><bdi dir="auto">{{ row.name ?? '#' + row.tenant_id }}</bdi></span>
+                      <span class="dashboard-ranking__name"
+                        ><bdi dir="auto">{{ row.name ?? '#' + row.tenant_id }}</bdi></span
+                      >
                     }
                     <span class="dashboard-ranking__meta gray-color">
                       {{ 'page.dashboard.top.orders' | translate: { count: figure(row.orders) } }}
@@ -399,7 +411,10 @@
               }
             </ul>
           } @else {
-            <app-empty-state icon="ri-community-line" [title]="'page.dashboard.top.empty' | translate" />
+            <app-empty-state
+              icon="ri-community-line"
+              [title]="'page.dashboard.top.empty' | translate"
+            />
           }
         </app-dashboard-tile>
       </div>
@@ -424,7 +439,9 @@
                         <bdi dir="auto">{{ row.name ?? '#' + row.vendor_id }}</bdi>
                       </a>
                     } @else {
-                      <span class="dashboard-ranking__name"><bdi dir="auto">{{ row.name ?? '#' + row.vendor_id }}</bdi></span>
+                      <span class="dashboard-ranking__name"
+                        ><bdi dir="auto">{{ row.name ?? '#' + row.vendor_id }}</bdi></span
+                      >
                     }
                     <span class="dashboard-ranking__meta gray-color">
                       {{ 'page.dashboard.top.orders' | translate: { count: figure(row.orders) } }}
@@ -436,7 +453,10 @@
               }
             </ul>
           } @else {
-            <app-empty-state icon="ri-store-2-line" [title]="'page.dashboard.top.empty' | translate" />
+            <app-empty-state
+              icon="ri-store-2-line"
+              [title]="'page.dashboard.top.empty' | translate"
+            />
           }
         </app-dashboard-tile>
       </div>
@@ -464,7 +484,10 @@
               />
             </div>
           } @else {
-            <app-empty-state icon="ri-bank-card-line" [title]="'page.dashboard.charts.empty' | translate" />
+            <app-empty-state
+              icon="ri-bank-card-line"
+              [title]="'page.dashboard.charts.empty' | translate"
+            />
           }
         </app-dashboard-tile>
 
@@ -477,26 +500,47 @@
         >
           <dl class="dashboard-facts" data-testid="dashboard-marketplace">
             <div>
-              <dt><i class="ri-community-line" aria-hidden="true"></i>{{ 'page.dashboard.marketplace.activeTenants' | translate }}</dt>
-              <dd><bdi dir="ltr">{{ figure(data('customers')?.active_tenants) }}</bdi></dd>
+              <dt>
+                <i class="ri-community-line" aria-hidden="true"></i
+                >{{ 'page.dashboard.marketplace.activeTenants' | translate }}
+              </dt>
+              <dd>
+                <bdi dir="ltr">{{ figure(data('customers')?.active_tenants) }}</bdi>
+              </dd>
             </div>
             <div>
-              <dt><i class="ri-store-2-line" aria-hidden="true"></i>{{ 'page.dashboard.marketplace.activeVendors' | translate }}</dt>
-              <dd><bdi dir="ltr">{{ figure(data('customers')?.active_vendors) }}</bdi></dd>
+              <dt>
+                <i class="ri-store-2-line" aria-hidden="true"></i
+                >{{ 'page.dashboard.marketplace.activeVendors' | translate }}
+              </dt>
+              <dd>
+                <bdi dir="ltr">{{ figure(data('customers')?.active_vendors) }}</bdi>
+              </dd>
             </div>
             <div>
-              <dt><i class="ri-links-line" aria-hidden="true"></i>{{ 'page.dashboard.marketplace.approvedLinks' | translate }}</dt>
-              <dd><bdi dir="ltr">{{ figure(data('customers')?.approved_vendor_links) }}</bdi></dd>
+              <dt>
+                <i class="ri-links-line" aria-hidden="true"></i
+                >{{ 'page.dashboard.marketplace.approvedLinks' | translate }}
+              </dt>
+              <dd>
+                <bdi dir="ltr">{{ figure(data('customers')?.approved_vendor_links) }}</bdi>
+              </dd>
             </div>
             <div>
-              <dt><i class="ri-shopping-bag-line" aria-hidden="true"></i>{{ 'page.dashboard.marketplace.activeProducts' | translate }}</dt>
+              <dt>
+                <i class="ri-shopping-bag-line" aria-hidden="true"></i
+                >{{ 'page.dashboard.marketplace.activeProducts' | translate }}
+              </dt>
               <dd>
                 <bdi dir="ltr">{{ figure(data('catalog')?.active_products) }}</bdi>
                 <span class="gray-color">/ {{ figure(data('catalog')?.products) }}</span>
               </dd>
             </div>
             <div>
-              <dt><i class="ri-node-tree" aria-hidden="true"></i>{{ 'page.dashboard.marketplace.categoriesBrands' | translate }}</dt>
+              <dt>
+                <i class="ri-node-tree" aria-hidden="true"></i
+                >{{ 'page.dashboard.marketplace.categoriesBrands' | translate }}
+              </dt>
               <dd>
                 <bdi dir="ltr">{{ figure(data('catalog')?.categories) }}</bdi>
                 <span class="gray-color">/ {{ figure(data('catalog')?.brands) }}</span>

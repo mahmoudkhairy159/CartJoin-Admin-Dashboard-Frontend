@@ -3,10 +3,7 @@ import { ReviewStatus } from '@domain/enums/review-status';
 import { Review } from '@domain/models/review.model';
 import { DataTableColumn } from '@shared/components/data-table/data-table.component';
 import { EntitySelectSource } from '@shared/components/entity-select/entity-select.component';
-import {
-  FilterDefinition,
-  FilterOption,
-} from '@shared/components/filter-bar/filter-bar.component';
+import { FilterDefinition, FilterOption } from '@shared/components/filter-bar/filter-bar.component';
 import { formatBackendUtcDateTime } from '@shared/pipes/local-date-time.pipe';
 import { REVIEW_RATINGS } from '../models/review-filters.model';
 import { reviewHeadline } from '../review-display.util';

@@ -8,7 +8,7 @@
 
 **Input**: User description: "Tenants feature for the Platform Admin dashboard (admin-api guard): list with server-side paging/filtering, detail, create, edit, toggle-is-active, async export/import — contract taken from `Modules/Tenant` route files, and ALL UI design ported from the Tagus template (its list tables, forms, cards, dialogs, tokens, dark mode and RTL behaviour). No invented visual design."
 
-## User Scenarios & Testing *(mandatory)*
+## User Scenarios & Testing _(mandatory)_
 
 ### User Story 1 — Find and review the tenants on the platform (Priority: P1)
 
@@ -161,7 +161,7 @@ An operator only ever sees the parts of Tenancy their own grant covers. The **Te
 - A logo or import file is rejected locally — no request is sent at all.
 - Deleting a tenant that still has users, branches or administrators — the platform applies no safeguard, so the typed-name confirmation and its explicit warning are the only guard (**D-002**).
 
-## Requirements *(mandatory)*
+## Requirements _(mandatory)_
 
 ### Functional Requirements
 
@@ -218,17 +218,17 @@ An operator only ever sees the parts of Tenancy their own grant covers. The **Te
 
 - **FR-035**: This feature MUST NOT present a trading-hours editor or an owners editor, and MUST NOT invoke the platform's trading-hours or owners write actions, for the reason recorded in **D-001**.
 - **FR-036**: The tenant detail screen MUST NOT display, imply, or link to trading hours or owners, so that no operator is led to believe either is recorded or viewable through this application.
-- **FR-037**: *(reserved — trading hours, deferred)*
-- **FR-038**: *(reserved — trading hours, deferred)*
-- **FR-039**: *(reserved — trading hours, deferred)*
-- **FR-040**: *(reserved — trading hours, deferred)*
-- **FR-041**: *(reserved — trading hours, deferred)*
-- **FR-042**: *(reserved — owners, deferred)*
-- **FR-043**: *(reserved — owners, deferred)*
-- **FR-044**: *(reserved — owners, deferred)*
-- **FR-045**: *(reserved — owners, deferred)*
-- **FR-046**: *(reserved — owners, deferred)*
-- **FR-047**: *(reserved — owners, deferred)*
+- **FR-037**: _(reserved — trading hours, deferred)_
+- **FR-038**: _(reserved — trading hours, deferred)_
+- **FR-039**: _(reserved — trading hours, deferred)_
+- **FR-040**: _(reserved — trading hours, deferred)_
+- **FR-041**: _(reserved — trading hours, deferred)_
+- **FR-042**: _(reserved — owners, deferred)_
+- **FR-043**: _(reserved — owners, deferred)_
+- **FR-044**: _(reserved — owners, deferred)_
+- **FR-045**: _(reserved — owners, deferred)_
+- **FR-046**: _(reserved — owners, deferred)_
+- **FR-047**: _(reserved — owners, deferred)_
 
 **Export and import**
 
@@ -255,7 +255,7 @@ An operator only ever sees the parts of Tenancy their own grant covers. The **Te
 - **FR-062**: A rate-limited request MUST be surfaced as a cooldown with a retry affordance.
 - **FR-063**: Every destructive or irreversible action MUST be behind an explicit confirmation: the state flip behind a standard confirmation naming the tenant and its resulting state, and deletion behind the type-the-name confirmation of FR-030.
 - **FR-064**: Every user-visible string MUST come from the translation layer with both English and Arabic copy present.
-- **FR-065**: No request originating from this feature may carry a tenant-identifying header, and no tenant payload or list filter may carry a tenant identifier — the tenant record *is* the scope, identified by its own identifier.
+- **FR-065**: No request originating from this feature may carry a tenant-identifying header, and no tenant payload or list filter may carry a tenant identifier — the tenant record _is_ the scope, identified by its own identifier.
 - **FR-066**: This feature MUST supply the tenant option source that every other cross-tenant screen in the application uses, drawn from the platform's dedicated tenant-dropdown source rather than by paging the full list.
 - **FR-067**: No control anywhere in this feature may be gated on the two permissions the platform's catalogue declares but implements no behaviour for (see **A-005**).
 - **FR-068**: Every poll, timer and subscription introduced by this feature MUST have explicit teardown.
@@ -263,11 +263,11 @@ An operator only ever sees the parts of Tenancy their own grant covers. The **Te
 ### Key Entities
 
 - **Tenant**: An independent storefront business hosted by the marketplace. Carries a translatable name, a short code fixed at creation, a business type drawn from a fixed set, an active state, a phone, an optional email, an optional logo, a count of users belonging to it, and creation and update timestamps. A tenant is the scope other records across the platform point at; it does not itself belong to a tenant.
-- **Trading Week** *(deferred)*: A tenant's opening schedule across the seven days of the week. Recorded by the platform but not readable through it; out of scope for this feature (**D-001**).
-- **Tenant Owner** *(deferred)*: An administrator of a tenant who is additionally designated its owner. Recorded by the platform but not readable through it; out of scope for this feature (**D-001**).
+- **Trading Week** _(deferred)_: A tenant's opening schedule across the seven days of the week. Recorded by the platform but not readable through it; out of scope for this feature (**D-001**).
+- **Tenant Owner** _(deferred)_: An administrator of a tenant who is additionally designated its owner. Recorded by the platform but not readable through it; out of scope for this feature (**D-001**).
 - **Export/Import Job**: A background unit of work started by an operator, identified by a job reference, progressing through queued, processing, and then one of completed, failed or expired. A completed export yields a downloadable file until it expires. A completed import validation yields a preview. Jobs are visible only to the operator who started them.
 
-## Success Criteria *(mandatory)*
+## Success Criteria _(mandatory)_
 
 ### Measurable Outcomes
 
@@ -304,16 +304,16 @@ An operator only ever sees the parts of Tenancy their own grant covers. The **Te
 
 ## Resolved Decisions
 
-- **D-001 — Trading hours and owners are deferred.** *(resolved 2026-08-21)* The platform accepts writes for both but exposes no read path: its tenant detail controller loads neither relation, and no administrator record anywhere carries an owner flag. An editor that cannot show current state is a blind overwrite — an operator who opens it and saves an incomplete entry silently erases state they were never shown. **Decision: withhold both editors** (User Stories 4 and 5) from this feature. FR-035 and FR-036 make the exclusion testable, so the screens cannot reappear by accident.
+- **D-001 — Trading hours and owners are deferred.** _(resolved 2026-08-21)_ The platform accepts writes for both but exposes no read path: its tenant detail controller loads neither relation, and no administrator record anywhere carries an owner flag. An editor that cannot show current state is a blind overwrite — an operator who opens it and saves an incomplete entry silently erases state they were never shown. **Decision: withhold both editors** (User Stories 4 and 5) from this feature. FR-035 and FR-036 make the exclusion testable, so the screens cannot reappear by accident.
 
-  *Follow-up to raise with the platform team*: eager-load the tenant's trading hours and owners on the tenant detail response, and add an owner flag to the administrator record so owners are distinguishable elsewhere in the application. Both stories return to scope once either lands.
+  _Follow-up to raise with the platform team_: eager-load the tenant's trading hours and owners on the tenant detail response, and add an owner flag to the administrator record so owners are distinguishable elsewhere in the application. Both stories return to scope once either lands.
 
-- **D-002 — Tenant deletion requires a typed name.** *(resolved 2026-08-21)* The platform applies no protection against deleting a tenant that still has users, branches or administrators, and no equivalent of the protected-record rule that exists for roles. Deleting a tenant removes its trading hours automatically; the fate of its other dependent records is not stated. **Decision: offer deletion, guarded by a confirmation that requires the operator to type the tenant's name exactly** and that states the deletion is irreversible and unguarded (FR-030, FR-063). The friction is deliberately proportionate to an unbounded cascade.
+- **D-002 — Tenant deletion requires a typed name.** _(resolved 2026-08-21)_ The platform applies no protection against deleting a tenant that still has users, branches or administrators, and no equivalent of the protected-record rule that exists for roles. Deleting a tenant removes its trading hours automatically; the fate of its other dependent records is not stated. **Decision: offer deletion, guarded by a confirmation that requires the operator to type the tenant's name exactly** and that states the deletion is irreversible and unguarded (FR-030, FR-063). The friction is deliberately proportionate to an unbounded cascade.
 
-  *Follow-up to raise with the platform team*: a dependent-record check on tenant deletion, so the guard is enforced rather than merely presented.
+  _Follow-up to raise with the platform team_: a dependent-record check on tenant deletion, so the guard is enforced rather than merely presented.
 
 ## Open Items
 
-- **OPEN-3 — Submitting an update that carries a logo.** ***Closed 2026-08-21 by research finding R-003.*** The application's shared write layer already implements method spoofing for exactly this case, and the administration slice already uses it. The tenant update reuses it unchanged; no new mechanism is needed.
-- **OPEN-5 — The tenant list returns no contact details.** *(raised 2026-08-21 by research finding R-001)* The platform's list query selects only identifier, code, image, type, active state and creation date, yet its list representation still emits `email`, `phone` and `updated_at` — so all three arrive empty on every row. FR-012 and FR-014 were amended to drop the phone and email columns and show them on the detail screen instead. Recommend the platform either select those columns for the list or stop advertising fields it never fills. Non-blocking; search still matches on both fields server-side.
-- **OPEN-4 — Trading-hours range validation.** *(dormant — reopens with **D-001**)* The platform validates that each trading-hours time value is well-formed but does not check that a range's start precedes its end, nor that ranges within a day do not overlap. Not actionable while the trading-hours editor is out of scope; recorded here so it is not rediscovered when User Story 4 returns. Both checks should be raised with the platform team alongside the **D-001** read-path request.
+- **OPEN-3 — Submitting an update that carries a logo.** _**Closed 2026-08-21 by research finding R-003.**_ The application's shared write layer already implements method spoofing for exactly this case, and the administration slice already uses it. The tenant update reuses it unchanged; no new mechanism is needed.
+- **OPEN-5 — The tenant list returns no contact details.** _(raised 2026-08-21 by research finding R-001)_ The platform's list query selects only identifier, code, image, type, active state and creation date, yet its list representation still emits `email`, `phone` and `updated_at` — so all three arrive empty on every row. FR-012 and FR-014 were amended to drop the phone and email columns and show them on the detail screen instead. Recommend the platform either select those columns for the list or stop advertising fields it never fills. Non-blocking; search still matches on both fields server-side.
+- **OPEN-4 — Trading-hours range validation.** _(dormant — reopens with **D-001**)_ The platform validates that each trading-hours time value is well-formed but does not check that a range's start precedes its end, nor that ranges within a day do not overlap. Not actionable while the trading-hours editor is out of scope; recorded here so it is not rediscovered when User Story 4 returns. Both checks should be raised with the platform team alongside the **D-001** read-path request.

@@ -25,7 +25,10 @@ import { invoiceSeriesLabels } from '../../invoice-display.util';
 import { INVOICE_PERMISSIONS } from '../../invoices.permissions';
 import { InvoicesApiService } from '../../services/invoices-api.service';
 import { DataTableCellDirective } from '@shared/components/data-table/data-table-cell.directive';
-import { DataTableColumn, DataTableComponent } from '@shared/components/data-table/data-table.component';
+import {
+  DataTableColumn,
+  DataTableComponent,
+} from '@shared/components/data-table/data-table.component';
 
 /** Chip keys for the `gap` boolean — deliberately not an enum: the wire value is a bool. */
 const STATE_OK = 'ok';
@@ -86,18 +89,28 @@ export class InvoiceSequenceIntegrityComponent {
   readonly gapRowClass = (row: InvoiceSequenceIntegrityRow): string | null =>
     row.gap ? 'invoice-sequences__row--gap' : null;
 
-  readonly columns = translatedComputed<readonly DataTableColumn<InvoiceSequenceIntegrityRow>[]>(() => [
-    {
-      key: 'tenant_id',
-      header: this.i18n.instant('invoices.sequences.columns.tenant'),
-      reference: (row) => ({ type: 'tenant' as const, id: row.tenant_id }),
-    },
-    { key: 'series', header: this.i18n.instant('invoices.sequences.columns.series') },
-    { key: 'period', header: this.i18n.instant('invoices.sequences.columns.period') },
-    { key: 'last_number', header: this.i18n.instant('invoices.sequences.columns.lastNumber'), align: 'end' },
-    { key: 'expected_count', header: this.i18n.instant('invoices.sequences.columns.expectedCount'), align: 'end' },
-    { key: 'state', header: this.i18n.instant('invoices.sequences.columns.state') },
-  ]);
+  readonly columns = translatedComputed<readonly DataTableColumn<InvoiceSequenceIntegrityRow>[]>(
+    () => [
+      {
+        key: 'tenant_id',
+        header: this.i18n.instant('invoices.sequences.columns.tenant'),
+        reference: (row) => ({ type: 'tenant' as const, id: row.tenant_id }),
+      },
+      { key: 'series', header: this.i18n.instant('invoices.sequences.columns.series') },
+      { key: 'period', header: this.i18n.instant('invoices.sequences.columns.period') },
+      {
+        key: 'last_number',
+        header: this.i18n.instant('invoices.sequences.columns.lastNumber'),
+        align: 'end',
+      },
+      {
+        key: 'expected_count',
+        header: this.i18n.instant('invoices.sequences.columns.expectedCount'),
+        align: 'end',
+      },
+      { key: 'state', header: this.i18n.instant('invoices.sequences.columns.state') },
+    ],
+  );
 
   /** Narrowing control; `null` means the cross-tenant report. */
   readonly tenantControl = new FormControl<number | null>(null);

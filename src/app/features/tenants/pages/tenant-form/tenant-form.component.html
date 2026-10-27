@@ -23,7 +23,9 @@
     } @else {
       <form class="tenant-form__form" [formGroup]="form" (ngSubmit)="submit()">
         @if (formError(); as summary) {
-          <app-alert tone="danger" data-testid="tenant-form__summary">{{ summary | translate }}</app-alert>
+          <app-alert tone="danger" data-testid="tenant-form__summary">{{
+            summary | translate
+          }}</app-alert>
         }
 
         <app-avatar-field
@@ -36,11 +38,7 @@
           (validationChange)="onLogoValidation($event)"
         />
 
-        <app-translatable-input
-          [form]="form"
-          [locales]="locales()"
-          [fields]="nameFields()"
-        />
+        <app-translatable-input [form]="form" [locales]="locales()" [fields]="nameFields()" />
 
         <div class="row">
           @if (isCreateMode()) {
@@ -94,9 +92,7 @@
                 <mat-label>{{ 'tenants.form.fields.active' | translate }}</mat-label>
                 <mat-select id="tenant-active" formControlName="is_active">
                   <mat-option [value]="1">{{ 'tenants.status.active' | translate }}</mat-option>
-                  <mat-option [value]="0">{{
-                    'tenants.status.inactive' | translate
-                  }}</mat-option>
+                  <mat-option [value]="0">{{ 'tenants.status.inactive' | translate }}</mat-option>
                 </mat-select>
                 @if (controlError('is_active'); as error) {
                   <mat-error>{{ error | translate }}</mat-error>

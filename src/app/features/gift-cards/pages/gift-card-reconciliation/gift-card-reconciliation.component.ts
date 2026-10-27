@@ -23,7 +23,10 @@ import { giftCardDifferenceLabel, giftCardDifferenceLabels } from '../../gift-ca
 import { GIFT_CARD_PERMISSIONS } from '../../gift-cards.permissions';
 import { GiftCardsApiService } from '../../services/gift-cards-api.service';
 import { DataTableCellDirective } from '@shared/components/data-table/data-table-cell.directive';
-import { DataTableColumn, DataTableComponent } from '@shared/components/data-table/data-table.component';
+import {
+  DataTableColumn,
+  DataTableComponent,
+} from '@shared/components/data-table/data-table.component';
 
 /** Health of one card: the primary grouping of this screen. */
 export type GiftCardHealth = 'divergent' | 'healthy';
@@ -100,27 +103,57 @@ export class GiftCardReconciliationComponent {
   /** Highlights every row of a divergent group; the shared table applies it to row and card. */
   readonly divergentRowClass = (): string => 'gift-cards__row--divergent';
 
-  readonly columns = translatedComputed<readonly DataTableColumn<GiftCardReconciliationRow>[]>(() => [
-    {
-      key: 'tenant_id',
-      header: this.i18n.instant('giftCards.columns.tenant'),
-      reference: (row) => ({ type: 'tenant' as const, id: row.tenant_id }),
-    },
-    { key: 'masked_code', header: this.i18n.instant('giftCards.columns.card') },
-    {
-      key: 'currency_id',
-      header: this.i18n.instant('giftCards.columns.currency'),
-      reference: (row) => ({ type: 'currency' as const, id: row.currency_id }),
-    },
-    { key: 'cached_balance', header: this.i18n.instant('giftCards.columns.cachedBalance'), align: 'end' },
-    { key: 'ledger_balance', header: this.i18n.instant('giftCards.columns.ledgerBalance'), align: 'end' },
-    { key: 'active_reserved', header: this.i18n.instant('giftCards.columns.activeReserved'), align: 'end' },
-    { key: 'redeemed_ledger', header: this.i18n.instant('giftCards.columns.redeemedLedger'), align: 'end' },
-    { key: 'redeemed_allocated', header: this.i18n.instant('giftCards.columns.redeemedAllocated'), align: 'end' },
-    { key: 'restored_ledger', header: this.i18n.instant('giftCards.columns.restoredLedger'), align: 'end' },
-    { key: 'restored_allocated', header: this.i18n.instant('giftCards.columns.restoredAllocated'), align: 'end' },
-    { key: 'differences', header: this.i18n.instant('giftCards.columns.differences') },
-  ]);
+  readonly columns = translatedComputed<readonly DataTableColumn<GiftCardReconciliationRow>[]>(
+    () => [
+      {
+        key: 'tenant_id',
+        header: this.i18n.instant('giftCards.columns.tenant'),
+        reference: (row) => ({ type: 'tenant' as const, id: row.tenant_id }),
+      },
+      { key: 'masked_code', header: this.i18n.instant('giftCards.columns.card') },
+      {
+        key: 'currency_id',
+        header: this.i18n.instant('giftCards.columns.currency'),
+        reference: (row) => ({ type: 'currency' as const, id: row.currency_id }),
+      },
+      {
+        key: 'cached_balance',
+        header: this.i18n.instant('giftCards.columns.cachedBalance'),
+        align: 'end',
+      },
+      {
+        key: 'ledger_balance',
+        header: this.i18n.instant('giftCards.columns.ledgerBalance'),
+        align: 'end',
+      },
+      {
+        key: 'active_reserved',
+        header: this.i18n.instant('giftCards.columns.activeReserved'),
+        align: 'end',
+      },
+      {
+        key: 'redeemed_ledger',
+        header: this.i18n.instant('giftCards.columns.redeemedLedger'),
+        align: 'end',
+      },
+      {
+        key: 'redeemed_allocated',
+        header: this.i18n.instant('giftCards.columns.redeemedAllocated'),
+        align: 'end',
+      },
+      {
+        key: 'restored_ledger',
+        header: this.i18n.instant('giftCards.columns.restoredLedger'),
+        align: 'end',
+      },
+      {
+        key: 'restored_allocated',
+        header: this.i18n.instant('giftCards.columns.restoredAllocated'),
+        align: 'end',
+      },
+      { key: 'differences', header: this.i18n.instant('giftCards.columns.differences') },
+    ],
+  );
 
   /**
    * Client-side only. Deliberately **not** mirrored into the URL query: unlike a

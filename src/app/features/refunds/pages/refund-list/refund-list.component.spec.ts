@@ -91,7 +91,11 @@ describe('RefundListComponent', () => {
     const component = fixture.componentInstance;
     expect(component.tenantName({ ...refundRow(), tenant: undefined })).toBe('Acme');
     expect(
-      component.tenantName({ ...refundRow(), tenant_id: 99, tenant: { id: 99, name: null, code: 'ZZ' } }),
+      component.tenantName({
+        ...refundRow(),
+        tenant_id: 99,
+        tenant: { id: 99, name: null, code: 'ZZ' },
+      }),
     ).toBe('ZZ');
     expect(component.tenantName({ ...refundRow(), tenant_id: 99, tenant: undefined })).toBe('#99');
   });

@@ -11,11 +11,13 @@ import {
   CouponRedemption,
   CouponUpdatePayload,
 } from '@domain/models/coupon.model';
-import {
-  CouponListQuery,
-} from '../models/coupon-filters.model';
+import { CouponListQuery } from '../models/coupon-filters.model';
 import { CouponRedemptionListQuery } from '../models/coupon-redemption-filters.model';
-import { couponExportParams, couponListParams, couponRedemptionListParams } from './coupon-query.util';
+import {
+  couponExportParams,
+  couponListParams,
+  couponRedemptionListParams,
+} from './coupon-query.util';
 
 /**
  * `Modules/Coupon/routes/admin-api.php` — CRUD + `GET /export` (synchronous,
@@ -55,10 +57,9 @@ export class CouponsApiService extends CrudApiService<Coupon, number, Coupon> {
     id: number,
     query: CouponRedemptionListQuery = {},
   ): Observable<Paginated<CouponRedemption> | undefined> {
-    return this.api.get<Paginated<CouponRedemption>>(
-      `${this.resourcePath}/${id}/redemptions`,
-      { params: toQueryParams(couponRedemptionListParams(query)) },
-    );
+    return this.api.get<Paginated<CouponRedemption>>(`${this.resourcePath}/${id}/redemptions`, {
+      params: toQueryParams(couponRedemptionListParams(query)),
+    });
   }
 
   /**

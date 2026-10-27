@@ -223,7 +223,9 @@ describe('InvoiceListComponent', () => {
   it('renders the loading block before the first page arrives', async () => {
     TestBed.resetTestingModule();
     const loading = await createWith(() => NEVER);
-    expect((loading.nativeElement as HTMLElement).querySelector('app-loading-block')).not.toBeNull();
+    expect(
+      (loading.nativeElement as HTMLElement).querySelector('app-loading-block'),
+    ).not.toBeNull();
   });
 
   it('renders the error state and retries on demand', async () => {
@@ -241,9 +243,7 @@ describe('InvoiceListComponent', () => {
   describe('embedded in a parent detail page', () => {
     beforeEach(async () => {
       TestBed.resetTestingModule();
-      await configure([
-        { provide: RELATED_LIST_SCOPE, useValue: { status: InvoiceStatus.PAID } },
-      ]);
+      await configure([{ provide: RELATED_LIST_SCOPE, useValue: { status: InvoiceStatus.PAID } }]);
       fixture = TestBed.createComponent(InvoiceListComponent);
       fixture.detectChanges();
     });

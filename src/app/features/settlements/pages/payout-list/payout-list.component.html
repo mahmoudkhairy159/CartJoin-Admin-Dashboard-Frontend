@@ -9,14 +9,20 @@
       they sit on the toolbar as one-click toggles instead of inside the
       filters popover.
     -->
-    <div class="payout-list__presets" role="group" [attr.aria-label]="'payouts.presets.label' | translate">
+    <div
+      class="payout-list__presets"
+      role="group"
+      [attr.aria-label]="'payouts.presets.label' | translate"
+    >
       <button
         type="button"
         class="payout-list__preset"
         data-testid="payout-preset-stale"
         [class.is-active]="staleProcessingActive()"
         [attr.aria-pressed]="staleProcessingActive()"
-        [matTooltip]="'payouts.presets.staleProcessingHint' | translate: { hours: staleProcessingHours }"
+        [matTooltip]="
+          'payouts.presets.staleProcessingHint' | translate: { hours: staleProcessingHours }
+        "
         (click)="toggleStaleProcessing()"
       >
         <i class="ri-time-line" aria-hidden="true"></i>
@@ -133,9 +139,7 @@
           </ng-template>
 
           <ng-template appDataTableCell="transfer_reference" let-row>
-            <bdi dir="ltr">{{
-              row.transfer_reference || ('payouts.emptyValue' | translate)
-            }}</bdi>
+            <bdi dir="ltr">{{ row.transfer_reference || ('payouts.emptyValue' | translate) }}</bdi>
           </ng-template>
 
           <ng-template appDataTableCell="status" let-row>

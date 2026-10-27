@@ -59,7 +59,9 @@
               <i class="ri-hashtag" aria-hidden="true"></i>
               {{ 'table.columns.id' | translate }}
             </dt>
-            <dd><bdi dir="ltr">{{ current.id }}</bdi></dd>
+            <dd>
+              <bdi dir="ltr">{{ current.id }}</bdi>
+            </dd>
           </div>
 
           <!--
@@ -94,7 +96,9 @@
               <i class="ri-price-tag-3-line" aria-hidden="true"></i>
               {{ 'supportTickets.columns.subject' | translate }}
             </dt>
-            <dd><bdi dir="auto">{{ current.subject }}</bdi></dd>
+            <dd>
+              <bdi dir="auto">{{ current.subject }}</bdi>
+            </dd>
           </div>
 
           <div class="entity-detail__fact entity-detail__fact--wide">
@@ -141,14 +145,18 @@
                 {{ 'supportTickets.fields.creatorEmail' | translate }}
               </dt>
               <!-- Addresses are LTR by nature even in an RTL layout. -->
-              <dd><bdi dir="ltr">{{ contact.email ?? emptyValue() }}</bdi></dd>
+              <dd>
+                <bdi dir="ltr">{{ contact.email ?? emptyValue() }}</bdi>
+              </dd>
             </div>
             <div class="entity-detail__fact">
               <dt>
                 <i class="ri-phone-line" aria-hidden="true"></i>
                 {{ 'supportTickets.fields.creatorPhone' | translate }}
               </dt>
-              <dd><bdi dir="ltr">{{ contact.phone ?? emptyValue() }}</bdi></dd>
+              <dd>
+                <bdi dir="ltr">{{ contact.phone ?? emptyValue() }}</bdi>
+              </dd>
             </div>
           }
 

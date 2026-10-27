@@ -154,14 +154,14 @@ export class GeoFormComponent implements CanLeaveWithUnsavedChanges {
     phone_code: this.fb.control('', this.phoneCodeValidators()),
     timezone: this.fb.control('', this.timezoneValidators()),
     currency_id: this.fb.control<number | null>(null, this.currencyValidators()),
-    country_id: this.fb.control<number | null>(null, this.parentValidators(this.config.fields.country)),
+    country_id: this.fb.control<number | null>(
+      null,
+      this.parentValidators(this.config.fields.country),
+    ),
     state_id: this.fb.control<number | null>(null, this.parentValidators(this.config.fields.state)),
     // One control for the pair: a half-picked point is not a point, and the map
     // hands both numbers back together.
-    location: this.fb.control<LatLng | null>(null, [
-      Validators.required,
-      latLngRangeValidator(),
-    ]),
+    location: this.fb.control<LatLng | null>(null, [Validators.required, latLngRangeValidator()]),
     is_active: this.fb.control(true),
   });
 

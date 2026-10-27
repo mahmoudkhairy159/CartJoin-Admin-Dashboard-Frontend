@@ -1,4 +1,13 @@
-import { ChangeDetectionStrategy, Component, computed, DestroyRef, inject, Injector, OnInit, signal } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  DestroyRef,
+  inject,
+  Injector,
+  OnInit,
+  signal,
+} from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { MatButtonModule } from '@angular/material/button';
 import { ActivatedRoute, Router } from '@angular/router';
@@ -91,7 +100,12 @@ export class NotificationInboxComponent implements OnInit {
             per_page: query.per_page ?? NOTIFICATION_PAGE_SIZE,
           }),
       },
-      { route: this.route, router: this.router, destroyRef: this.destroyRef, injector: this.injector },
+      {
+        route: this.route,
+        router: this.router,
+        destroyRef: this.destroyRef,
+        injector: this.injector,
+      },
     );
   }
 

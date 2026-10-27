@@ -17,7 +17,9 @@ describe('ContentBlockListComponent', () => {
   let api: { listRecords: ReturnType<typeof vi.fn>; moderate: ReturnType<typeof vi.fn> };
   let dialog: { open: ReturnType<typeof vi.fn> };
 
-  async function configure(tenants: readonly { id: number; name: string }[] = [{ id: 3, name: 'Acme' }]) {
+  async function configure(
+    tenants: readonly { id: number; name: string }[] = [{ id: 3, name: 'Acme' }],
+  ) {
     const queryParamMap = convertToParamMap({ page: '1' });
     api = {
       listRecords: vi.fn(() => of(paginated([blockRow()]))),
@@ -71,7 +73,15 @@ describe('ContentBlockListComponent', () => {
   it('does not render the block body as a column', () => {
     const keys = fixture.componentInstance.columns().map((column) => column.key);
     expect(keys).not.toContain('content');
-    expect(keys).toEqual(['id', 'key', 'type', 'is_active', 'tenant_name', 'updated_at', 'actions']);
+    expect(keys).toEqual([
+      'id',
+      'key',
+      'type',
+      'is_active',
+      'tenant_name',
+      'updated_at',
+      'actions',
+    ]);
   });
 
   it('offers exactly the whitelisted filters', () => {
@@ -81,7 +91,9 @@ describe('ContentBlockListComponent', () => {
 
   it('renders the type chip from the generated enum map, not the payload label', () => {
     // `type_label` on the fixture is deliberately wrong; the chip must not use it.
-    expect(fixture.componentInstance.typeLabels()[ContentBlockType.HTML]).toBe('cms.blocks.types.html');
+    expect(fixture.componentInstance.typeLabels()[ContentBlockType.HTML]).toBe(
+      'cms.blocks.types.html',
+    );
   });
 
   it('marks only the three backend-supported columns sortable', () => {
@@ -90,7 +102,9 @@ describe('ContentBlockListComponent', () => {
 
   it('badges the cross-tenant scope and degrades an unknown tenant to #<id>', async () => {
     expect(
-      (fixture.nativeElement as HTMLElement).querySelector('[data-testid="cms-blocks-all-tenants"]'),
+      (fixture.nativeElement as HTMLElement).querySelector(
+        '[data-testid="cms-blocks-all-tenants"]',
+      ),
     ).not.toBeNull();
 
     TestBed.resetTestingModule();

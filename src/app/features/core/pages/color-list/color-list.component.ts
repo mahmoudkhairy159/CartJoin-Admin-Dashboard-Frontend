@@ -1,4 +1,12 @@
-import { ChangeDetectionStrategy, Component, computed, DestroyRef, inject, Injector, Signal } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  DestroyRef,
+  inject,
+  Injector,
+  Signal,
+} from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
@@ -64,7 +72,12 @@ export class ColorListComponent {
       fetch: (query) => this.api.listRecords(query),
       filters: COLOR_FILTER_SPEC,
     },
-    { route: this.route, router: this.router, destroyRef: this.destroyRef, injector: this.injector },
+    {
+      route: this.route,
+      router: this.router,
+      destroyRef: this.destroyRef,
+      injector: this.injector,
+    },
   );
   private readonly actions = createColorActions({ destroy: (id) => this.api.destroy(id) });
 

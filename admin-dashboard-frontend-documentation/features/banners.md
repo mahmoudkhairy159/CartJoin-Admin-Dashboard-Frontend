@@ -46,14 +46,14 @@ Cross-checked against the `Banners (cross-tenant moderation)` Postman folder in
 Base: `/api/admin/v1` · Guard: `admin-api` (JWT bearer) · Route source of truth:
 `Modules/Banner/routes/admin-api.php:15-27` · Middleware: `BannerController.php:32-35`
 
-| Operation        | Method   | Path                          | Permission middleware | Frontend method       |
-| ---------------- | -------- | ----------------------------- | --------------------- | --------------------- |
-| List banners     | `GET`    | `/banners`                    | `banners.show`        | `list(query)`         |
-| Show banner      | `GET`    | `/banners/{id}`               | `banners.show`        | `show(id)`            |
-| Create banner    | `POST`   | `/banners`                    | `banners.create`      | `create(payload)`     |
-| Update banner    | `PUT`    | `/banners/{id}`               | `banners.update`      | `update(id, payload)` |
-| Toggle is-active | `PATCH`  | `/banners/{id}/toggle-is-active` | **`banners.update`** | `toggleIsActive(id)`  |
-| Delete banner    | `DELETE` | `/banners/{id}`               | `banners.destroy`     | `destroy(id)`         |
+| Operation        | Method   | Path                             | Permission middleware | Frontend method       |
+| ---------------- | -------- | -------------------------------- | --------------------- | --------------------- |
+| List banners     | `GET`    | `/banners`                       | `banners.show`        | `list(query)`         |
+| Show banner      | `GET`    | `/banners/{id}`                  | `banners.show`        | `show(id)`            |
+| Create banner    | `POST`   | `/banners`                       | `banners.create`      | `create(payload)`     |
+| Update banner    | `PUT`    | `/banners/{id}`                  | `banners.update`      | `update(id, payload)` |
+| Toggle is-active | `PATCH`  | `/banners/{id}/toggle-is-active` | **`banners.update`**  | `toggleIsActive(id)`  |
+| Delete banner    | `DELETE` | `/banners/{id}`                  | `banners.destroy`     | `destroy(id)`         |
 
 - **The toggle is `PATCH`.** `Route::patch('/{id}/toggle-is-active', 'toggleIsActive')`
   (`admin-api.php:16`), declared **before** the `apiResource` so `toggle-is-active` is not captured
@@ -77,12 +77,12 @@ Sidebar group **Catalog → Banners**; group/entry hidden when `banners.show` is
 Lazy-loaded; guard failure redirects to `/forbidden` and never ends the session
 (`frontend-implementation-plan.md:669-674`).
 
-| Route                | Screen      | Route permission  | Other guards          |
-| -------------------- | ----------- | ----------------- | --------------------- |
-| `/banners`           | List        | `banners.show`    | —                     |
-| `/banners/new`       | Create form | `banners.create`  | `unsavedChangesGuard` |
-| `/banners/:id`       | Detail      | `banners.show`    | —                     |
-| `/banners/:id/edit`  | Edit form   | `banners.update`  | `unsavedChangesGuard` |
+| Route               | Screen      | Route permission | Other guards          |
+| ------------------- | ----------- | ---------------- | --------------------- |
+| `/banners`          | List        | `banners.show`   | —                     |
+| `/banners/new`      | Create form | `banners.create` | `unsavedChangesGuard` |
+| `/banners/:id`      | Detail      | `banners.show`   | —                     |
+| `/banners/:id/edit` | Edit form   | `banners.update` | `unsavedChangesGuard` |
 
 The standard four-route shape (`frontend-implementation-plan.md:660-667`). The toggle lives as a
 switch on the list row and on the detail screen, gated by `banners.update` — the **same** key as the
@@ -128,20 +128,20 @@ target stack, and otherwise to omit image replacement from the edit form.
 ```jsonc
 // POST /banners   (multipart/form-data when a file is attached, JSON otherwise)
 {
-  "tenant_id": 7,             // REQUIRED — the admin carve-out; exists:tenants,id
-  "placement": 1,             // REQUIRED — BannerPlacement int
-  "is_active": 1,             // REQUIRED — "0" | "1", never true/false
-  "link_url": "https://acme.example/sale",   // optional, must be a valid URL
-  "link_target": "_blank",    // optional; one of _self | _blank | _parent | _top
-  "sort_order": 1,            // optional, integer, min 1
-  "starts_at": "2026-09-01 00:00:00",        // optional
-  "ends_at":   "2026-09-30 23:59:59",        // optional, >= starts_at
+  "tenant_id": 7, // REQUIRED — the admin carve-out; exists:tenants,id
+  "placement": 1, // REQUIRED — BannerPlacement int
+  "is_active": 1, // REQUIRED — "0" | "1", never true/false
+  "link_url": "https://acme.example/sale", // optional, must be a valid URL
+  "link_target": "_blank", // optional; one of _self | _blank | _parent | _top
+  "sort_order": 1, // optional, integer, min 1
+  "starts_at": "2026-09-01 00:00:00", // optional
+  "ends_at": "2026-09-30 23:59:59", // optional, >= starts_at
 
   "en": { "title": "Eid Sale", "subtitle": "Up to 50% off", "description": "…" },
   "ar": { "title": "تخفيضات العيد", "subtitle": "…", "description": "…" },
 
-  "image": "<File>",          // optional, appended as a file part
-  "mobile_image": "<File>"    // optional, appended as a file part
+  "image": "<File>", // optional, appended as a file part
+  "mobile_image": "<File>", // optional, appended as a file part
 }
 ```
 
@@ -212,22 +212,22 @@ Envelope: `BannerCollection` emits `{ data: [...], pagination: {...} }`
 Mirrors `StoreBannerRequest` (`:28-52`) / `UpdateBannerRequest` (`:26-48`). The two rule sets are
 identical except that `tenant_id` exists only on create.
 
-| Field                  | Create                                                   | Update                    | Notes |
-| ---------------------- | -------------------------------------------------------- | ------------------------- | ----- |
-| `tenant_id`            | **required**, `exists:tenants,id` (`Store…:40`)            | **not accepted**          | `<app-tenant-select>` from `GET /tenants/list-dropdown` (`frontend-implementation-plan.md:447-448`) |
-| `{locale}.title`       | **required**, string, max 255 (`Store…:35`)                | **required** (`Update…:29` region) | required for **every** supported locale — `en` **and** `ar` (Constraint 1) |
-| `{locale}.subtitle`    | `nullable`, string, max 255                                | same                      | |
-| `{locale}.description` | `nullable`, string                                         | same                      | plain `string`, and the DB column is a `string`, not `text` (`…create_banner_translations_table.php:21` region) — keep it short, not rich text |
-| `{locale}.slug`        | **not accepted**                                           | **not accepted**          | server-generated from `title` (Constraint 2) |
-| `image`                | `nullable`, `image` (`Store…:41`)                          | same (`Update…:31` region)| **no `mimes` and no `max`** — Constraint 5 |
-| `mobile_image`         | `nullable`, `image`                                        | same                      | same caveat |
-| `link_url`             | `nullable`, `url`, max 255                                 | same                      | Laravel's `url` rule requires a scheme — a bare `acme.example` is a 422 |
-| `link_target`          | `nullable`, `in:_self,_blank,_parent,_top`                 | same                      | **string** values, not an enum; DB default `_self` (`…create_banners_table.php:44`) |
-| `placement`            | **required**, integer, `Rule::in(BannerPlacement::values())` (`Store…:45`) | **required** (`Update…:41`) | select bound to the generated enum |
-| `sort_order`           | `nullable`, integer, **`min:1`**                            | same                      | `0` is a 422; DB default is `1` (`…create_banners_table.php:47`) |
-| `is_active`            | **required**, `in:0,1` (`Store…:47`)                        | **required** (`Update…:43`) | send `1`/`0` (or `"1"`/`"0"` under multipart), never `true`/`false` |
-| `starts_at`            | `nullable`, `date`                                          | same                      | |
-| `ends_at`              | `nullable`, `date`, **`after_or_equal:starts_at`**           | same                      | note: `after_or_equal`, unlike Flash Sales' stricter `after` (`flash-sales.md`, Validation Rules) |
+| Field                  | Create                                                                     | Update                             | Notes                                                                                                                                          |
+| ---------------------- | -------------------------------------------------------------------------- | ---------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- |
+| `tenant_id`            | **required**, `exists:tenants,id` (`Store…:40`)                            | **not accepted**                   | `<app-tenant-select>` from `GET /tenants/list-dropdown` (`frontend-implementation-plan.md:447-448`)                                            |
+| `{locale}.title`       | **required**, string, max 255 (`Store…:35`)                                | **required** (`Update…:29` region) | required for **every** supported locale — `en` **and** `ar` (Constraint 1)                                                                     |
+| `{locale}.subtitle`    | `nullable`, string, max 255                                                | same                               |                                                                                                                                                |
+| `{locale}.description` | `nullable`, string                                                         | same                               | plain `string`, and the DB column is a `string`, not `text` (`…create_banner_translations_table.php:21` region) — keep it short, not rich text |
+| `{locale}.slug`        | **not accepted**                                                           | **not accepted**                   | server-generated from `title` (Constraint 2)                                                                                                   |
+| `image`                | `nullable`, `image` (`Store…:41`)                                          | same (`Update…:31` region)         | **no `mimes` and no `max`** — Constraint 5                                                                                                     |
+| `mobile_image`         | `nullable`, `image`                                                        | same                               | same caveat                                                                                                                                    |
+| `link_url`             | `nullable`, `url`, max 255                                                 | same                               | Laravel's `url` rule requires a scheme — a bare `acme.example` is a 422                                                                        |
+| `link_target`          | `nullable`, `in:_self,_blank,_parent,_top`                                 | same                               | **string** values, not an enum; DB default `_self` (`…create_banners_table.php:44`)                                                            |
+| `placement`            | **required**, integer, `Rule::in(BannerPlacement::values())` (`Store…:45`) | **required** (`Update…:41`)        | select bound to the generated enum                                                                                                             |
+| `sort_order`           | `nullable`, integer, **`min:1`**                                           | same                               | `0` is a 422; DB default is `1` (`…create_banners_table.php:47`)                                                                               |
+| `is_active`            | **required**, `in:0,1` (`Store…:47`)                                       | **required** (`Update…:43`)        | send `1`/`0` (or `"1"`/`"0"` under multipart), never `true`/`false`                                                                            |
+| `starts_at`            | `nullable`, `date`                                                         | same                               |                                                                                                                                                |
+| `ends_at`              | `nullable`, `date`, **`after_or_equal:starts_at`**                         | same                               | note: `after_or_equal`, unlike Flash Sales' stricter `after` (`flash-sales.md`, Validation Rules)                                              |
 
 `core()->getSupportedLanguagesKeys()` drives the locale loop (`Store…:30,34`;
 `Update…:26 region`) — `en` + `ar` (`frontend-implementation-plan.md:1205`).
@@ -241,7 +241,7 @@ identical except that `tenant_id` exists only on create.
 1. **Update is a full replace, not a partial patch.** `UpdateBannerRequest` marks
    `{locale}.title`, `placement` and `is_active` as **`required`** (not `sometimes`) —
    `UpdateBannerRequest.php:29 region, :41, :43`. A partial payload 422s. **The edit form must load
-   the entity first and resubmit every required field**, including the titles for *both* locales,
+   the entity first and resubmit every required field**, including the titles for _both_ locales,
    even when only `sort_order` changed. Corollary: an operator who can only speak one language still
    has to have the other locale's title present in the form model, so hydrate the form from
    `translations[]` (Constraint 2) rather than from the active-locale accessors.
@@ -309,7 +309,7 @@ identical except that `tenant_id` exists only on create.
    display order — is not sortable**, which is a real usability gap for this feature specifically.
    Mark only the three supported headers as sortable and surface `sort_order` as a plain numeric
    column.
-9. **Cross-tenant reads are widened *and* the active-status filter is lifted for the admin guard.**
+9. **Cross-tenant reads are widened _and_ the active-status filter is lifted for the admin guard.**
    `Banner` uses both `BelongsToCurrentTenant` and `HasActiveScope` (`Banner.php:24-29`). The
    `ActiveScope` global scope no-ops entirely when the `admin-api` or `tenant-api` guard is
    authenticated (`app/Scopes/ActiveScope.php:15-23`), and
@@ -351,14 +351,14 @@ identical except that `tenant_id` exists only on create.
 
 ## Error Handling
 
-| Status | Where it occurs | Rendering |
-| ------ | --------------- | --------- |
-| `422`  | create/update validation — most often a **missing required field on an intended partial update** (Constraint 1), a bare-hostname `link_url`, `sort_order: 0`, or `ends_at` before `starts_at` | Field mapping via dotted keys (`tenant_id`, `en.title`, `ar.title`, `placement`, `is_active`, `link_url`, `link_target`, `sort_order`, `starts_at`, `ends_at`, `image`, `mobile_image`); no `success` key (`BaseFormRequest.php:20-24`) |
-| `404`  | unknown id on show/update/delete/**toggle** | `handleNotFoundException` (`BaseController.php:321-336`); message is `banner::app.banners.not-found` (`BannerController.php:87-90`). Not-found state or toast; **never** a logout (`frontend-implementation-plan.md:419`) |
-| `403`  | permission middleware | Toast / `/forbidden`; never ends the session (`frontend-implementation-plan.md:418`) |
-| `405`  | calling the toggle with `PUT`/`POST` instead of `PATCH` | Should never happen — assert the verb in the service spec |
-| `500`  | any repository failure (oversized upload rejected downstream, DB constraint) | `{ message: "Something went wrong", success: false, statusCode: 500, errors: ["…"] }` (`BaseController.php:312-319`, `ApiResponseTrait.php:37-47`). `errors` is a **numeric list**, not the `{field:[msg]}` 422 map — do not feed it to the 422 mapper |
-| `401`  | expired token | One refresh + replay, else `/auth/login?returnUrl=…` (`frontend-implementation-plan.md:417`) |
+| Status | Where it occurs                                                                                                                                                                               | Rendering                                                                                                                                                                                                                                              |
+| ------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `422`  | create/update validation — most often a **missing required field on an intended partial update** (Constraint 1), a bare-hostname `link_url`, `sort_order: 0`, or `ends_at` before `starts_at` | Field mapping via dotted keys (`tenant_id`, `en.title`, `ar.title`, `placement`, `is_active`, `link_url`, `link_target`, `sort_order`, `starts_at`, `ends_at`, `image`, `mobile_image`); no `success` key (`BaseFormRequest.php:20-24`)                |
+| `404`  | unknown id on show/update/delete/**toggle**                                                                                                                                                   | `handleNotFoundException` (`BaseController.php:321-336`); message is `banner::app.banners.not-found` (`BannerController.php:87-90`). Not-found state or toast; **never** a logout (`frontend-implementation-plan.md:419`)                              |
+| `403`  | permission middleware                                                                                                                                                                         | Toast / `/forbidden`; never ends the session (`frontend-implementation-plan.md:418`)                                                                                                                                                                   |
+| `405`  | calling the toggle with `PUT`/`POST` instead of `PATCH`                                                                                                                                       | Should never happen — assert the verb in the service spec                                                                                                                                                                                              |
+| `500`  | any repository failure (oversized upload rejected downstream, DB constraint)                                                                                                                  | `{ message: "Something went wrong", success: false, statusCode: 500, errors: ["…"] }` (`BaseController.php:312-319`, `ApiResponseTrait.php:37-47`). `errors` is a **numeric list**, not the `{field:[msg]}` 422 map — do not feed it to the 422 mapper |
+| `401`  | expired token                                                                                                                                                                                 | One refresh + replay, else `/auth/login?returnUrl=…` (`frontend-implementation-plan.md:417`)                                                                                                                                                           |
 
 Never happens here: a scheduling-conflict refusal (overlapping banners in one placement are
 allowed — there is no uniqueness rule on `(tenant_id, placement)` anywhere in
@@ -367,13 +367,13 @@ a 404), or a returned entity after a write.
 
 ## Screen States
 
-| Screen | States |
-| ------ | ------ |
-| Banner list | loading · error + retry · ready: table (image thumb from `image_url`, **title picked out of `translations[]`** (Constraint 2), **owning tenant name joined client-side from the tenant dropdown** (Constraint 4), placement chip, `sort_order`, active switch, schedule window, `created_at`, actions) · "All tenants" badge when no `tenantId` filter · filtered-empty (clear filters) vs plain empty (→ create when permitted) · out-of-range page recovery · only ID/Created/Updated headers sortable (Constraint 8) |
-| Banner form | loading (edit) · error + retry · not-found (bad id) · ready: tenant select (create-only, read-only on edit), **per-locale title (required for every locale) / subtitle / description tabs hydrated from `translations[]`**, placement select, active switch, `sort_order`, `link_url` + `link_target`, schedule pickers, desktop + mobile image pickers with **client-side mime/size preflight** (Constraint 5) · unsaved-changes confirm · 422 dotted-key mapping · **on edit the form always resubmits every required field** (Constraint 1) |
-| Banner detail | loading · error + retry · not-found · ready: desktop and mobile previews (placeholder when the URL is `null`), all translations side by side, placement chip, active switch, schedule, link, `sort_order`, timestamps. **No "created by" / "updated by"** (Constraint 4) |
-| Toggle action | idle → submitting (switch disabled, no optimistic flip) → success (refetch row, toast) → failure (revert the switch, toast). **Never double-fireable** — the toggle is not idempotent (Endpoints) |
-| Delete | confirm dialog wording "permanently delete … this changes the live storefront immediately" (Constraints 10, 13) → submitting → refetch list → toast |
+| Screen        | States                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         |
+| ------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Banner list   | loading · error + retry · ready: table (image thumb from `image_url`, **title picked out of `translations[]`** (Constraint 2), **owning tenant name joined client-side from the tenant dropdown** (Constraint 4), placement chip, `sort_order`, active switch, schedule window, `created_at`, actions) · "All tenants" badge when no `tenantId` filter · filtered-empty (clear filters) vs plain empty (→ create when permitted) · out-of-range page recovery · only ID/Created/Updated headers sortable (Constraint 8)                        |
+| Banner form   | loading (edit) · error + retry · not-found (bad id) · ready: tenant select (create-only, read-only on edit), **per-locale title (required for every locale) / subtitle / description tabs hydrated from `translations[]`**, placement select, active switch, `sort_order`, `link_url` + `link_target`, schedule pickers, desktop + mobile image pickers with **client-side mime/size preflight** (Constraint 5) · unsaved-changes confirm · 422 dotted-key mapping · **on edit the form always resubmits every required field** (Constraint 1) |
+| Banner detail | loading · error + retry · not-found · ready: desktop and mobile previews (placeholder when the URL is `null`), all translations side by side, placement chip, active switch, schedule, link, `sort_order`, timestamps. **No "created by" / "updated by"** (Constraint 4)                                                                                                                                                                                                                                                                       |
+| Toggle action | idle → submitting (switch disabled, no optimistic flip) → success (refetch row, toast) → failure (revert the switch, toast). **Never double-fireable** — the toggle is not idempotent (Endpoints)                                                                                                                                                                                                                                                                                                                                              |
+| Delete        | confirm dialog wording "permanently delete … this changes the live storefront immediately" (Constraints 10, 13) → submitting → refetch list → toast                                                                                                                                                                                                                                                                                                                                                                                            |
 
 ## i18n and RTL
 
@@ -484,7 +484,7 @@ Introduces two concerns not yet exercised elsewhere in this folder:
 
 - **Errors now render on the inputs**, in both create and edit: `placement` and `link_target`
   selects gained `mat-error` slots; `image`/`mobile_image` upload failures (client-side validator
-  *and* backend 422 `image`/`mobile_image` keys) render as inline `role="alert"` paragraphs under
+  _and_ backend 422 `image`/`mobile_image` keys) render as inline `role="alert"` paragraphs under
   the matching drop zone instead of only the summary banner. Backend 422 image errors are mapped in
   the submit failure handler.
 - **Client-side validation runs before any request** (it already did for title/URL/sort/period via

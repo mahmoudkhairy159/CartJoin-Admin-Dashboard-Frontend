@@ -98,9 +98,7 @@ describe('ShippingProviderListComponent', () => {
   });
 
   it('round-trips the working filters through the URL and resets the page', () => {
-    query$.next(
-      convertToParamMap({ supportsLabels: '1', supportsTracking: '0', page: '3' }),
-    );
+    query$.next(convertToParamMap({ supportsLabels: '1', supportsTracking: '0', page: '3' }));
     fixture = TestBed.createComponent(ShippingProviderListComponent);
     fixture.detectChanges();
 
@@ -113,7 +111,13 @@ describe('ShippingProviderListComponent', () => {
     expect(navigate).toHaveBeenCalledWith(
       [],
       expect.objectContaining({
-        queryParams: { search: null, page: 1, supportsLabels: 0, supportsTracking: null, dateRange: null },
+        queryParams: {
+          search: null,
+          page: 1,
+          supportsLabels: 0,
+          supportsTracking: null,
+          dateRange: null,
+        },
       }),
     );
   });

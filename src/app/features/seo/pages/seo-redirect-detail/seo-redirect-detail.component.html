@@ -53,7 +53,9 @@
               <i class="ri-hashtag" aria-hidden="true"></i>
               {{ 'table.columns.id' | translate }}
             </dt>
-            <dd><bdi dir="ltr">{{ current.id }}</bdi></dd>
+            <dd>
+              <bdi dir="ltr">{{ current.id }}</bdi>
+            </dd>
           </div>
 
           <!--
@@ -120,7 +122,9 @@
               <i class="ri-exchange-line" aria-hidden="true"></i>
               {{ 'seo.redirects.columns.type' | translate }}
             </dt>
-            <dd><bdi dir="auto">{{ typeLabel(current) }}</bdi></dd>
+            <dd>
+              <bdi dir="auto">{{ typeLabel(current) }}</bdi>
+            </dd>
           </div>
 
           <div class="entity-detail__fact">
@@ -138,7 +142,9 @@
               <i class="ri-pulse-line" aria-hidden="true"></i>
               {{ 'seo.redirects.columns.hitCount' | translate }}
             </dt>
-            <dd><bdi dir="ltr">{{ current.hit_count }}</bdi></dd>
+            <dd>
+              <bdi dir="ltr">{{ current.hit_count }}</bdi>
+            </dd>
           </div>
 
           <div class="entity-detail__fact">
@@ -146,7 +152,9 @@
               <i class="ri-calendar-line" aria-hidden="true"></i>
               {{ 'seo.columns.createdAt' | translate }}
             </dt>
-            <dd><bdi dir="ltr">{{ current.created_at | localDateTime }}</bdi></dd>
+            <dd>
+              <bdi dir="ltr">{{ current.created_at | localDateTime }}</bdi>
+            </dd>
           </div>
 
           <div class="entity-detail__fact">
@@ -154,7 +162,9 @@
               <i class="ri-time-line" aria-hidden="true"></i>
               {{ 'seo.columns.updatedAt' | translate }}
             </dt>
-            <dd><bdi dir="ltr">{{ current.updated_at | localDateTime }}</bdi></dd>
+            <dd>
+              <bdi dir="ltr">{{ current.updated_at | localDateTime }}</bdi>
+            </dd>
           </div>
         </dl>
       </app-entity-card>

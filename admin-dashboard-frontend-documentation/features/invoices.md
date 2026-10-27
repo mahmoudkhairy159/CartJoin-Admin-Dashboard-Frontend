@@ -54,11 +54,11 @@ kept here as the cross-reference the backend team and that app's builders use.
 `Modules/Invoice/routes/admin-api.php` — three GET routes; auth in the route
 group, permissions in the controller constructors:
 
-| Verb | Path | Permission | Purpose |
-|---|---|---|---|
-| GET | `/api/admin/v1/invoices` | `invoices.show` | Cross-tenant invoice list |
-| GET | `/api/admin/v1/invoices/{invoice}` | `invoices.show` | Detail with `items[]` + `orders[]` |
-| GET | `/api/admin/v1/invoice-sequences/integrity` | `invoices.export` | Per-tenant numbering-gap report (optional `?tenant_id=`) |
+| Verb | Path                                        | Permission        | Purpose                                                  |
+| ---- | ------------------------------------------- | ----------------- | -------------------------------------------------------- |
+| GET  | `/api/admin/v1/invoices`                    | `invoices.show`   | Cross-tenant invoice list                                |
+| GET  | `/api/admin/v1/invoices/{invoice}`          | `invoices.show`   | Detail with `items[]` + `orders[]`                       |
+| GET  | `/api/admin/v1/invoice-sequences/integrity` | `invoices.export` | Per-tenant numbering-gap report (optional `?tenant_id=`) |
 
 - **Read-only, by design** — the controller docblock states no admin surface
   issues or cancels an invoice. No cancel, PDF, export, credit-note, or
@@ -98,17 +98,17 @@ group, permissions in the controller constructors:
 
 ### Tenant screens
 
-| Screen | Endpoint | Notes |
-|---|---|---|
-| Invoice list | `GET /invoices` | Filters: `status`, `issuedAtRange` (2-element date array), `invoiceableType`. Paginated envelope `{data, pagination}`. |
-| Invoice detail | `GET /invoices/{invoice}` | Includes `items[]`, `billing_snapshot`, `issuer_snapshot`, and (since 079) `orders[]` — see "Order breakdown is now 1..N" below. |
-| Cancel invoice | `POST /invoices/{invoice}/cancel` | Body `{reason}`. Only enabled in the UI while `status` is `draft` (1) or `issued` (2) — disable the button for any other status rather than relying solely on the 422 the API returns. |
-| Download PDF | `GET /invoices/{invoice}/pdf` | See **PDF download UX** below. |
-| Export | `GET /invoices/export` | Fire-and-forget: dispatches a background CSV job and returns `{tracking_id}`. There is currently no polling/status endpoint for the export job itself — treat this as "queued for email/log delivery," not an inline download. |
-| Credit note list | `GET /credit-notes` | Filters: `invoiceId`, date range. |
-| Credit note detail | `GET /credit-notes/{creditNote}` | |
-| Credit note PDF | `GET /credit-notes/{creditNote}/pdf` | Same pending/ready convention as invoice PDFs. |
-| Invoice settings | `GET` / `PUT /invoice-settings` | One row per tenant, auto-created with defaults on first `GET` — there is no "not configured yet" empty state to design for. |
+| Screen             | Endpoint                             | Notes                                                                                                                                                                                                                          |
+| ------------------ | ------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Invoice list       | `GET /invoices`                      | Filters: `status`, `issuedAtRange` (2-element date array), `invoiceableType`. Paginated envelope `{data, pagination}`.                                                                                                         |
+| Invoice detail     | `GET /invoices/{invoice}`            | Includes `items[]`, `billing_snapshot`, `issuer_snapshot`, and (since 079) `orders[]` — see "Order breakdown is now 1..N" below.                                                                                               |
+| Cancel invoice     | `POST /invoices/{invoice}/cancel`    | Body `{reason}`. Only enabled in the UI while `status` is `draft` (1) or `issued` (2) — disable the button for any other status rather than relying solely on the 422 the API returns.                                         |
+| Download PDF       | `GET /invoices/{invoice}/pdf`        | See **PDF download UX** below.                                                                                                                                                                                                 |
+| Export             | `GET /invoices/export`               | Fire-and-forget: dispatches a background CSV job and returns `{tracking_id}`. There is currently no polling/status endpoint for the export job itself — treat this as "queued for email/log delivery," not an inline download. |
+| Credit note list   | `GET /credit-notes`                  | Filters: `invoiceId`, date range.                                                                                                                                                                                              |
+| Credit note detail | `GET /credit-notes/{creditNote}`     |                                                                                                                                                                                                                                |
+| Credit note PDF    | `GET /credit-notes/{creditNote}/pdf` | Same pending/ready convention as invoice PDFs.                                                                                                                                                                                 |
+| Invoice settings   | `GET` / `PUT /invoice-settings`      | One row per tenant, auto-created with defaults on first `GET` — there is no "not configured yet" empty state to design for.                                                                                                    |
 
 ## Status model (render as a badge, not free text)
 
@@ -116,15 +116,15 @@ group, permissions in the controller constructors:
 `status` (int) for logic/styling and `status_label` for display text (already
 localized server-side per `Accept-Language`).
 
-| Value | Key | Suggested badge tone |
-|---|---|---|
-| 1 | `draft` | neutral/grey |
-| 2 | `issued` | info/blue |
-| 3 | `paid` | success/green |
-| 4 | `partially_paid` | warning/amber |
-| 5 | `cancelled` | neutral/strikethrough |
-| 6 | `credited` | neutral/purple |
-| 7 | `partially_credited` | warning/purple |
+| Value | Key                  | Suggested badge tone  |
+| ----- | -------------------- | --------------------- |
+| 1     | `draft`              | neutral/grey          |
+| 2     | `issued`             | info/blue             |
+| 3     | `paid`               | success/green         |
+| 4     | `partially_paid`     | warning/amber         |
+| 5     | `cancelled`          | neutral/strikethrough |
+| 6     | `credited`           | neutral/purple        |
+| 7     | `partially_credited` | warning/purple        |
 
 **Changed by `079-multi-vendor-checkout`**: an auto-issued invoice now lands
 on **`issued` (2)**, not `paid` (3) — issuance happens at checkout, before
@@ -195,7 +195,12 @@ Payments screens) no longer returns a bare invoice. `data` is now:
     "status_label": "Issued",
     "grand_total": "125.00",
     "orders": [
-      { "id": 42, "order_number": "TEN-202609-000123", "status": "pending", "grand_total": "65.00" },
+      {
+        "id": 42,
+        "order_number": "TEN-202609-000123",
+        "status": "pending",
+        "grand_total": "65.00"
+      },
       { "id": 43, "order_number": "TEN-202609-000124", "status": "pending", "grand_total": "60.00" }
     ]
   },
@@ -226,12 +231,12 @@ Payments screens) no longer returns a bare invoice. `data` is now:
   `statusCode`, never on the message string; if a frontend mirrors backend i18n
   keys, rename them to the `invoice::app.checkout.*` namespace.
 
-| Status | Meaning |
-|---|---|
-| **201** | First placement — invoice + per-vendor orders created, cart emptied, payment initiated. |
-| **200** | Idempotent replay of the same `Idempotency-Key` by the same buyer — the original invoice, gateway never re-called. |
-| **422** | Validation (missing key, expired/empty cart, address, stock, coupon) — nothing persisted; **or** `errors.payment` + `errors.invoice_id` when payment initiation failed *after* the invoice was committed — the invoice and orders persist as `issued`/`pending` and the buyer retries with `POST /orders/{order}/pay`. |
-| **503** | `errors.invoice_id` — the Payment module is unavailable; invoice + orders persist as `issued`/`pending`, retry payment later. |
+| Status  | Meaning                                                                                                                                                                                                                                                                                                                |
+| ------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **201** | First placement — invoice + per-vendor orders created, cart emptied, payment initiated.                                                                                                                                                                                                                                |
+| **200** | Idempotent replay of the same `Idempotency-Key` by the same buyer — the original invoice, gateway never re-called.                                                                                                                                                                                                     |
+| **422** | Validation (missing key, expired/empty cart, address, stock, coupon) — nothing persisted; **or** `errors.payment` + `errors.invoice_id` when payment initiation failed _after_ the invoice was committed — the invoice and orders persist as `issued`/`pending` and the buyer retries with `POST /orders/{order}/pay`. |
+| **503** | `errors.invoice_id` — the Payment module is unavailable; invoice + orders persist as `issued`/`pending`, retry payment later.                                                                                                                                                                                          |
 
 Redirect handling on the buyer side, keyed on `payment.status`:
 
@@ -283,12 +288,12 @@ initiates a credit note directly. Do not add an "Edit Invoice" button.
 
 `PUT /invoice-settings` fields:
 
-| Field | Type | Notes |
-|---|---|---|
-| `is_enabled` | boolean | Turning this off pauses **future** auto-issuance for the tenant; it does not retroactively touch existing invoices. |
-| `numbering_reset` | int enum (1=never, 2=yearly, 3=monthly) | Changes only affect the *next* period's numbering — explain this in the UI rather than implying an instant renumber. |
-| `due_days` | int, nullable | Currently unused by any invoice lifecycle logic (reserved for future dunning) — safe to render as a plain number field. |
-| `legal_name`, `tax_registration_number`, `billing_address`, `footer_terms`, `logo_path` | strings/object | Feed the **next** invoice's frozen `issuer_snapshot` — changing these never rewrites a PDF already issued. Make this explicit near the save button ("Applies to invoices issued from now on"). |
+| Field                                                                                   | Type                                    | Notes                                                                                                                                                                                          |
+| --------------------------------------------------------------------------------------- | --------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `is_enabled`                                                                            | boolean                                 | Turning this off pauses **future** auto-issuance for the tenant; it does not retroactively touch existing invoices.                                                                            |
+| `numbering_reset`                                                                       | int enum (1=never, 2=yearly, 3=monthly) | Changes only affect the _next_ period's numbering — explain this in the UI rather than implying an instant renumber.                                                                           |
+| `due_days`                                                                              | int, nullable                           | Currently unused by any invoice lifecycle logic (reserved for future dunning) — safe to render as a plain number field.                                                                        |
+| `legal_name`, `tax_registration_number`, `billing_address`, `footer_terms`, `logo_path` | strings/object                          | Feed the **next** invoice's frozen `issuer_snapshot` — changing these never rewrites a PDF already issued. Make this explicit near the save button ("Applies to invoices issued from now on"). |
 
 ## Vendor-facing note (if a Vendor dashboard consumes this API)
 
@@ -322,7 +327,7 @@ order, so a summed-items total will not match them.
   the list renders an owning-tenant entity filter (chip labelled from `/tenants/list-dropdown`),
   the "All tenants" badge is now conditional like every other cross-tenant list, and
   `related-detail-tabs.ts` registers an **Invoices** tab on tenant detail (`tab('invoices',
-  'tenantId')`). PDF readiness renders through `app-status-chip` (`success` / `muted`).
+'tenantId')`). PDF readiness renders through `app-status-chip` (`success` / `muted`).
 - Specs updated: `invoices-api.service.spec.ts` (sends `tenantId`), `invoice-list.component.spec.ts`
   (conditional badge, `tenantId` in the control list, chip host tag), `related-detail-tabs.spec.ts`,
   `tenant-detail.component.spec.ts` (reset set includes `invoiceableType`/`issuedAtRange`).

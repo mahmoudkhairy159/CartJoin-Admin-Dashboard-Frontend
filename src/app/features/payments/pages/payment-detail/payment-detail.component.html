@@ -85,7 +85,9 @@
           <!-- null vendor_id means a platform-owned order, not missing data. -->
           <ng-template appDataTableCell="vendor_id" let-row>
             <bdi dir="ltr">{{
-              row.vendor_id ? '#' + row.vendor_id : ('payments.detail.settledOrders.platformOwned' | translate)
+              row.vendor_id
+                ? '#' + row.vendor_id
+                : ('payments.detail.settledOrders.platformOwned' | translate)
             }}</bdi>
           </ng-template>
           <!-- DECIMAL strings, rendered verbatim — never parsed. -->
@@ -226,9 +228,7 @@
                         }}</bdi>
                       </app-entity-link>
                     } @else {
-                      <bdi dir="auto" class="payment-detail__invoice-level">{{
-                        emptyValue()
-                      }}</bdi>
+                      <bdi dir="auto" class="payment-detail__invoice-level">{{ emptyValue() }}</bdi>
                     }
                   </dd>
                 </div>
@@ -323,9 +323,7 @@
                       {{ 'payments.detail.intent.reference' | translate }}
                     </dt>
                     <dd>
-                      <bdi dir="ltr">{{
-                        intent.provider_intent_id ?? '#' + intent.id
-                      }}</bdi>
+                      <bdi dir="ltr">{{ intent.provider_intent_id ?? '#' + intent.id }}</bdi>
                     </dd>
                   </div>
                   <div class="entity-detail__fact">

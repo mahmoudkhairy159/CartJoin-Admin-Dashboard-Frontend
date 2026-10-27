@@ -53,7 +53,10 @@ describe('CategoryListComponent', () => {
         { provide: MatDialog, useValue: dialog },
         { provide: TenantsApiService, useValue: { listDropdown: () => of(page([])) } },
         { provide: SessionStore, useValue: { admin: () => ({ role: { permission_type: 1 } }) } },
-        { provide: TenantLookup, useValue: { nameFor: (id: number) => (id === 3 ? 'Acme' : undefined) } },
+        {
+          provide: TenantLookup,
+          useValue: { nameFor: (id: number) => (id === 3 ? 'Acme' : undefined) },
+        },
         {
           provide: PermissionService,
           useValue: {
@@ -128,7 +131,12 @@ describe('CategoryListComponent', () => {
     );
 
     const navigate = vi.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(true);
-    fixture.componentInstance.applyFilters({ search: 'elect', tenantId: 3, parentId: 8, isActive: 1 });
+    fixture.componentInstance.applyFilters({
+      search: 'elect',
+      tenantId: 3,
+      parentId: 8,
+      isActive: 1,
+    });
     expect(navigate).toHaveBeenCalledWith(
       [],
       expect.objectContaining({
@@ -193,10 +201,7 @@ describe('CategoryListComponent', () => {
 
     const navigate = vi.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(true);
     fixture.componentInstance.create();
-    expect(navigate).toHaveBeenCalledWith(
-      ['/categories/new'],
-      { queryParams: { tenantId: 3 } },
-    );
+    expect(navigate).toHaveBeenCalledWith(['/categories/new'], { queryParams: { tenantId: 3 } });
   });
 
   function text(): string {

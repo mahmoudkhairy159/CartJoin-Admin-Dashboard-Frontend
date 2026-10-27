@@ -90,7 +90,7 @@
           </ng-template>
 
           <ng-template appDataTableCell="tenant_name" let-row>
-            <bdi dir="auto">{{ row.tenant?.name ?? ('#' + row.tenant_id) }}</bdi>
+            <bdi dir="auto">{{ row.tenant?.name ?? '#' + row.tenant_id }}</bdi>
           </ng-template>
 
           <ng-template appDataTableCell="order_id" let-row>

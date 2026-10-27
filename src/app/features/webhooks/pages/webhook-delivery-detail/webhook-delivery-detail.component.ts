@@ -41,7 +41,10 @@ import {
 import { WEBHOOK_PERMISSIONS } from '../../webhooks.permissions';
 import { WebhooksApiService } from '../../services/webhooks-api.service';
 import { DataTableCellDirective } from '@shared/components/data-table/data-table-cell.directive';
-import { DataTableColumn, DataTableComponent } from '@shared/components/data-table/data-table.component';
+import {
+  DataTableColumn,
+  DataTableComponent,
+} from '@shared/components/data-table/data-table.component';
 
 /**
  * One delivery — `GET /webhooks/{webhook}/deliveries/{delivery}`.
@@ -113,14 +116,30 @@ export class WebhookDeliveryDetailComponent {
     [...(this.record()?.attempts ?? [])].sort((a, b) => a.attempt_number - b.attempt_number),
   );
 
-  readonly attemptColumns = translatedComputed<readonly DataTableColumn<WebhookDeliveryAttempt>[]>(() => [
-    { key: 'attempt_number', header: this.i18n.instant('webhooks.deliveries.detail.attempts.number'), align: 'end' },
-    { key: 'trigger', header: this.i18n.instant('webhooks.deliveries.detail.attempts.trigger') },
-    { key: 'http_status_code', header: this.i18n.instant('webhooks.deliveries.detail.attempts.httpStatusCode'), align: 'end' },
-    { key: 'error', header: this.i18n.instant('webhooks.deliveries.detail.attempts.error') },
-    { key: 'started_at', header: this.i18n.instant('webhooks.deliveries.detail.attempts.startedAt') },
-    { key: 'completed_at', header: this.i18n.instant('webhooks.deliveries.detail.attempts.completedAt') },
-  ]);
+  readonly attemptColumns = translatedComputed<readonly DataTableColumn<WebhookDeliveryAttempt>[]>(
+    () => [
+      {
+        key: 'attempt_number',
+        header: this.i18n.instant('webhooks.deliveries.detail.attempts.number'),
+        align: 'end',
+      },
+      { key: 'trigger', header: this.i18n.instant('webhooks.deliveries.detail.attempts.trigger') },
+      {
+        key: 'http_status_code',
+        header: this.i18n.instant('webhooks.deliveries.detail.attempts.httpStatusCode'),
+        align: 'end',
+      },
+      { key: 'error', header: this.i18n.instant('webhooks.deliveries.detail.attempts.error') },
+      {
+        key: 'started_at',
+        header: this.i18n.instant('webhooks.deliveries.detail.attempts.startedAt'),
+      },
+      {
+        key: 'completed_at',
+        header: this.i18n.instant('webhooks.deliveries.detail.attempts.completedAt'),
+      },
+    ],
+  );
 
   /** See `isAwaitingRetrySweep` — a due retry is expected, not a fault. */
   readonly awaitingSweep = computed(() => {

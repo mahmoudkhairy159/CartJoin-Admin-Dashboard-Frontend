@@ -187,11 +187,7 @@ describe('WalletCaseListComponent', () => {
   it('links a UUID reference and drops the anchor for a malformed one', () => {
     const instance = fixture.componentInstance;
 
-    expect(instance.detailLink(caseRow())).toEqual([
-      '/wallet',
-      'reconciliation-cases',
-      CASE_UUID,
-    ]);
+    expect(instance.detailLink(caseRow())).toEqual(['/wallet', 'reconciliation-cases', CASE_UUID]);
     expect(instance.detailLink({ ...caseRow(), public_id: '41' })).toBeNull();
     expect(instance.detailLink({ ...caseRow(), public_id: null })).toBeNull();
   });
@@ -263,7 +259,9 @@ describe('WalletCaseListComponent', () => {
   });
 });
 
-function page(items: readonly WalletReconciliationCaseRow[]): Paginated<WalletReconciliationCaseRow> {
+function page(
+  items: readonly WalletReconciliationCaseRow[],
+): Paginated<WalletReconciliationCaseRow> {
   return {
     items: [...items],
     pagination: {

@@ -29,7 +29,11 @@ import { PaymentPaymentStatus } from '@domain/enums/payment-payment-status';
 import { ProductStatus } from '@domain/enums/product-status';
 import { ReviewStatus } from '@domain/enums/review-status';
 import { TenantVendorStatus } from '@domain/enums/tenant-vendor-status';
-import { orderPaymentStatusLabels, orderStatusLabels, orderStatusVariant } from '@features/orders/order-display.util';
+import {
+  orderPaymentStatusLabels,
+  orderStatusLabels,
+  orderStatusVariant,
+} from '@features/orders/order-display.util';
 import { paymentStatusLabels } from '@features/payments/payment-display.util';
 import { NAV_ITEMS } from '@layout/navigation/nav.config';
 import { FlatNavLink, flattenNavLinks } from '@layout/navigation/nav-tree.utils';
@@ -49,7 +53,10 @@ import { EmptyStateComponent } from '@shared/components/empty-state/empty-state.
 import { StatCardComponent } from '@shared/components/stat-card/stat-card.component';
 import { StatusChipComponent } from '@shared/components/status-chip/status-chip.component';
 import { formatBackendUtcDateTime } from '@shared/pipes/local-date-time.pipe';
-import { DashboardTileComponent, DashboardTileStatus } from './components/dashboard-tile/dashboard-tile.component';
+import {
+  DashboardTileComponent,
+  DashboardTileStatus,
+} from './components/dashboard-tile/dashboard-tile.component';
 import { DASHBOARD_PERMISSIONS } from './dashboard.permissions';
 import {
   DASHBOARD_WIDGET_KEYS,
@@ -174,9 +181,8 @@ export class DashboardComponent {
    */
   protected readonly period = signal<DashboardWidgetPeriod>(DEFAULT_DASHBOARD_WIDGET_PERIOD);
 
-  private readonly states = signal<Record<DashboardWidgetKey, DashboardWidgetState>>(
-    initialStates(),
-  );
+  private readonly states =
+    signal<Record<DashboardWidgetKey, DashboardWidgetState>>(initialStates());
 
   /** True while any tile is still in flight — drives the refresh button only. */
   protected readonly isLoading = computed(() =>
@@ -263,7 +269,9 @@ export class DashboardComponent {
     this.orderStatusBuckets().map((bucket) => bucket.count),
   );
   protected readonly orderStatusLabelsList = computed(() =>
-    this.orderStatusBuckets().map((bucket) => this.orderStatusLabels()[bucket.status] ?? bucket.status),
+    this.orderStatusBuckets().map(
+      (bucket) => this.orderStatusLabels()[bucket.status] ?? bucket.status,
+    ),
   );
   protected readonly orderStatusRoles = computed<readonly ChartColorRole[]>(() =>
     this.orderStatusBuckets().map((bucket) => this.statusRole(bucket.status)),
@@ -285,7 +293,9 @@ export class DashboardComponent {
     },
   ]);
   protected readonly paymentStatusCategories = computed(() =>
-    this.paymentStatusBuckets().map((bucket) => this.paymentStatusLabels()[bucket.status] ?? bucket.status),
+    this.paymentStatusBuckets().map(
+      (bucket) => this.paymentStatusLabels()[bucket.status] ?? bucket.status,
+    ),
   );
   protected readonly paymentStatusRoles = computed<readonly ChartColorRole[]>(() =>
     this.paymentStatusBuckets().map((bucket) => this.paymentRole(bucket.status)),
@@ -306,7 +316,9 @@ export class DashboardComponent {
   );
 
   /** Recent-order rows open the order when the admin holds the order show key. */
-  protected readonly recentOrderRowLink = (row: DashboardRecentOrder): (string | number)[] | null =>
+  protected readonly recentOrderRowLink = (
+    row: DashboardRecentOrder,
+  ): (string | number)[] | null =>
     this.can(ENTITY_DESTINATIONS.order.permission) ? entityCommands('order', row.id) : null;
 
   protected readonly recentOrderColumns = translatedComputed<

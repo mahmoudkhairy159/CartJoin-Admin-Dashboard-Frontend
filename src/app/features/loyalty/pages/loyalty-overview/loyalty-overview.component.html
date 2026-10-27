@@ -99,7 +99,9 @@
                reservation overhang would otherwise read as a healthy zero. -->
           <span
             class="loyalty-overview__clamped"
-            [title]="'loyalty.overview.clampedHint' | translate: { raw: signedPoints(rawAvailable(row)) }"
+            [title]="
+              'loyalty.overview.clampedHint' | translate: { raw: signedPoints(rawAvailable(row)) }
+            "
           >
             <i class="ri-information-line" aria-hidden="true"></i>
             <bdi dir="ltr">{{ signedPoints(rawAvailable(row)) }}</bdi>
@@ -107,7 +109,9 @@
         }
       </ng-template>
       <ng-template appDataTableCell="negative_points" let-row>
-        <bdi dir="ltr" [class.loyalty-overview__negative]="row.negative_points < 0">{{ signedPoints(row.negative_points) }}</bdi>
+        <bdi dir="ltr" [class.loyalty-overview__negative]="row.negative_points < 0">{{
+          signedPoints(row.negative_points)
+        }}</bdi>
       </ng-template>
     </app-data-table>
 

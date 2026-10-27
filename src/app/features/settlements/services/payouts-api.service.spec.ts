@@ -108,14 +108,16 @@ describe('PayoutsApiService', () => {
       result = value;
     });
 
-    http.expectOne((candidate) => candidate.url === apiUrl('/payouts')).flush({
-      success: true,
-      statusCode: 200,
-      data: {
-        data: [payoutRow()],
-        meta: { current_page: 1, last_page: 4, per_page: 15, total: 52 },
-      },
-    });
+    http
+      .expectOne((candidate) => candidate.url === apiUrl('/payouts'))
+      .flush({
+        success: true,
+        statusCode: 200,
+        data: {
+          data: [payoutRow()],
+          meta: { current_page: 1, last_page: 4, per_page: 15, total: 52 },
+        },
+      });
 
     expect(result?.items).toHaveLength(1);
     expect(result?.pagination).toEqual({

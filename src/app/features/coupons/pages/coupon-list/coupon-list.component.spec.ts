@@ -97,9 +97,7 @@ describe('CouponListComponent', () => {
   });
 
   it('exposes the expired filter but no stackable filter control', () => {
-    const keys = fixture.componentInstance
-      .filterDefinitions()
-      .map((definition) => definition.key);
+    const keys = fixture.componentInstance.filterDefinitions().map((definition) => definition.key);
     expect(keys).not.toContain('isStackable');
     expect(keys).toEqual(
       expect.arrayContaining([

@@ -62,7 +62,10 @@ import { TenantLookup } from '@shared/utils/tenant-lookup';
 import { RETURN_PERMISSIONS } from '../../returns.permissions';
 import { ReturnsApiService } from '../../services/returns-api.service';
 import { DataTableCellDirective } from '@shared/components/data-table/data-table-cell.directive';
-import { DataTableColumn, DataTableComponent } from '@shared/components/data-table/data-table.component';
+import {
+  DataTableColumn,
+  DataTableComponent,
+} from '@shared/components/data-table/data-table.component';
 
 /**
  * Read-only return-request (RMA) detail.
@@ -161,12 +164,27 @@ export class ReturnDetailComponent {
 
   readonly itemColumns = translatedComputed<readonly DataTableColumn<ReturnItem>[]>(() => [
     { key: 'product_name', header: this.i18n.instant('returns.detail.items.product') },
-    { key: 'line_total', header: this.i18n.instant('returns.detail.items.lineTotal'), align: 'end' },
-    { key: 'quantity_requested', header: this.i18n.instant('returns.detail.items.requested'), align: 'end' },
-    { key: 'quantity_received', header: this.i18n.instant('returns.detail.items.received'), align: 'end' },
+    {
+      key: 'line_total',
+      header: this.i18n.instant('returns.detail.items.lineTotal'),
+      align: 'end',
+    },
+    {
+      key: 'quantity_requested',
+      header: this.i18n.instant('returns.detail.items.requested'),
+      align: 'end',
+    },
+    {
+      key: 'quantity_received',
+      header: this.i18n.instant('returns.detail.items.received'),
+      align: 'end',
+    },
     { key: 'condition', header: this.i18n.instant('returns.detail.items.condition') },
     { key: 'restock', header: this.i18n.instant('returns.detail.items.restock') },
-    { key: 'vendor_recommendation', header: this.i18n.instant('returns.detail.items.vendorRecommendation') },
+    {
+      key: 'vendor_recommendation',
+      header: this.i18n.instant('returns.detail.items.vendorRecommendation'),
+    },
   ]);
   readonly shipments = computed<readonly ReturnShipment[]>(() => this.record()?.shipments ?? []);
   /**
@@ -280,7 +298,10 @@ export class ReturnDetailComponent {
 
   /** `invoice_number`, or the empty dash — an order may predate invoicing. */
   invoiceLabel(record: ReturnRequest): string {
-    return record.invoice?.invoice_number ?? (record.invoice ? `#${record.invoice.id}` : this.emptyValue());
+    return (
+      record.invoice?.invoice_number ??
+      (record.invoice ? `#${record.invoice.id}` : this.emptyValue())
+    );
   }
 
   customerLabel(record: ReturnRequest): string {

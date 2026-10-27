@@ -22,7 +22,10 @@ import { TenantLookup } from '@shared/utils/tenant-lookup';
 import { formatPoints, formatSignedPoints } from '../../loyalty-display.util';
 import { LoyaltyApiService } from '../../services/loyalty-api.service';
 import { DataTableCellDirective } from '@shared/components/data-table/data-table-cell.directive';
-import { DataTableColumn, DataTableComponent } from '@shared/components/data-table/data-table.component';
+import {
+  DataTableColumn,
+  DataTableComponent,
+} from '@shared/components/data-table/data-table.component';
 import { translatedComputed } from '@core/i18n/translated-computed';
 
 /**
@@ -87,10 +90,26 @@ export class LoyaltyOverviewComponent {
       header: this.i18n.instant('loyalty.overview.columns.tenant'),
       reference: (row) => ({ type: 'tenant' as const, id: row.tenant_id }),
     },
-    { key: 'outstanding_points', header: this.i18n.instant('loyalty.overview.columns.outstanding'), align: 'end' },
-    { key: 'reserved_points', header: this.i18n.instant('loyalty.overview.columns.reserved'), align: 'end' },
-    { key: 'available_points', header: this.i18n.instant('loyalty.overview.columns.available'), align: 'end' },
-    { key: 'negative_points', header: this.i18n.instant('loyalty.overview.columns.negative'), align: 'end' },
+    {
+      key: 'outstanding_points',
+      header: this.i18n.instant('loyalty.overview.columns.outstanding'),
+      align: 'end',
+    },
+    {
+      key: 'reserved_points',
+      header: this.i18n.instant('loyalty.overview.columns.reserved'),
+      align: 'end',
+    },
+    {
+      key: 'available_points',
+      header: this.i18n.instant('loyalty.overview.columns.available'),
+      align: 'end',
+    },
+    {
+      key: 'negative_points',
+      header: this.i18n.instant('loyalty.overview.columns.negative'),
+      align: 'end',
+    },
   ]);
 
   /** Platform roll-up. Integer sums — safe, and never routed through money code. */

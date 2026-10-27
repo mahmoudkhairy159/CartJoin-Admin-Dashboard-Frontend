@@ -9,41 +9,41 @@ Base `/api/admin/v1` · guard `admin-api` · verified against `Modules/Area/rout
 `area/cities`. The base class defaults (`PATCH`, `toggle-is-active`) are correct as-is, so no
 `CrudApiOptions` are passed.
 
-| Method | Verb + path | Notes |
-| --- | --- | --- |
-| `list(query)` | `GET /area/{r}` | Emits only the whitelisted filters for that level plus `page`, `per_page`, `sortBy`, `sortDirection`. |
-| `show(id)` | `GET /area/{r}/{id}` | |
-| `create(payload)` | `POST /area/{r}` | 201, message-only. Resolves `undefined`. |
-| `update(id, payload)` | `PUT /area/{r}/{id}` | Full replacement (R8). Message-only. |
-| `destroy(id)` | `DELETE /area/{r}/{id}` | Message-only. Cascades (R9). |
-| `toggleActive(id)` | `PATCH /area/{r}/{id}/toggle-is-active` | Inherited default. Message-only; caller refetches. |
-| `listDropdown(query)` | `GET /area/{r}/list-dropdown` | **Overridden.** Always sends an explicit `per_page` (default 100) plus `search` and, for states/cities, the parent id. Never sends `isActive` (R4). |
-| `downloadSyncExport(filters)` | `GET /area/{r}/export` | Inherited. `responseType: blob`. |
-| `childCount(...)` | `GET /area/states?countryId=…&per_page=1` / `GET /area/cities?…&per_page=1` | Reads `pagination.total` for the cascade-delete dialog (R9). |
+| Method                        | Verb + path                                                                 | Notes                                                                                                                                               |
+| ----------------------------- | --------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `list(query)`                 | `GET /area/{r}`                                                             | Emits only the whitelisted filters for that level plus `page`, `per_page`, `sortBy`, `sortDirection`.                                               |
+| `show(id)`                    | `GET /area/{r}/{id}`                                                        |                                                                                                                                                     |
+| `create(payload)`             | `POST /area/{r}`                                                            | 201, message-only. Resolves `undefined`.                                                                                                            |
+| `update(id, payload)`         | `PUT /area/{r}/{id}`                                                        | Full replacement (R8). Message-only.                                                                                                                |
+| `destroy(id)`                 | `DELETE /area/{r}/{id}`                                                     | Message-only. Cascades (R9).                                                                                                                        |
+| `toggleActive(id)`            | `PATCH /area/{r}/{id}/toggle-is-active`                                     | Inherited default. Message-only; caller refetches.                                                                                                  |
+| `listDropdown(query)`         | `GET /area/{r}/list-dropdown`                                               | **Overridden.** Always sends an explicit `per_page` (default 100) plus `search` and, for states/cities, the parent id. Never sends `isActive` (R4). |
+| `downloadSyncExport(filters)` | `GET /area/{r}/export`                                                      | Inherited. `responseType: blob`.                                                                                                                    |
+| `childCount(...)`             | `GET /area/states?countryId=…&per_page=1` / `GET /area/cities?…&per_page=1` | Reads `pagination.total` for the cascade-delete dialog (R9).                                                                                        |
 
 Not wired, deliberately: `GET /area/states/country/{id}`, `GET /area/cities/country/{id}`,
 `GET /area/cities/state/{id}` — see research R3. The services carry a comment saying so.
 
 ## Query parameters emitted
 
-| Level | Params |
-| --- | --- |
+| Level     | Params                                                              |
+| --------- | ------------------------------------------------------------------- |
 | Countries | `page`, `per_page`, `search`, `isActive`, `sortBy`, `sortDirection` |
-| States | the above plus `countryId` |
-| Cities | the above plus `countryId`, `stateId` |
+| States    | the above plus `countryId`                                          |
+| Cities    | the above plus `countryId`, `stateId`                               |
 
 `sortBy` is emitted only for `id`, `created_at`, `updated_at`.
 
 ## Error contract
 
-| Status | Where | Rendering |
-| --- | --- | --- |
-| 422 | create/update | Field mapping including dotted `en.name` / `ar.name`; `country_id` / `state_id` `exists` failures land on the cascade selects |
-| 404 | show/update/destroy/toggle with an unknown id | Not-found state. Never a logout. |
-| 400 | export with an empty filtered set | Blob read as text, envelope parsed, platform message shown as an **informational** state |
-| 403 | permission denied | `/forbidden` on route entry; controls hidden so a 403 is unreachable in practice |
-| 500 | index failure, or a delete blocked by a constraint | Error state + retry; delete shows the "may still be in use" copy |
-| 401 | expired token | Existing one-refresh-and-replay policy |
+| Status | Where                                              | Rendering                                                                                                                     |
+| ------ | -------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------- |
+| 422    | create/update                                      | Field mapping including dotted `en.name` / `ar.name`; `country_id` / `state_id` `exists` failures land on the cascade selects |
+| 404    | show/update/destroy/toggle with an unknown id      | Not-found state. Never a logout.                                                                                              |
+| 400    | export with an empty filtered set                  | Blob read as text, envelope parsed, platform message shown as an **informational** state                                      |
+| 403    | permission denied                                  | `/forbidden` on route entry; controls hidden so a 403 is unreachable in practice                                              |
+| 500    | index failure, or a delete blocked by a constraint | Error state + retry; delete shows the "may still be in use" copy                                                              |
+| 401    | expired token                                      | Existing one-refresh-and-replay policy                                                                                        |
 
 429 never occurs — there is no throttle middleware on these routes.
 

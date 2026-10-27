@@ -40,9 +40,7 @@ export class BrandsApiService extends CrudApiService<Brand, number, Brand> {
    * (`listDropdown()` calls the generic `getAll()` with no `active()` scope),
    * so pass `isActive: 1` explicitly when a picker should hide disabled brands.
    */
-  dropdown(
-    query: BrandDropdownQuery = {},
-  ): Observable<Paginated<BrandDropdownOption> | undefined> {
+  dropdown(query: BrandDropdownQuery = {}): Observable<Paginated<BrandDropdownOption> | undefined> {
     return this.api.get<Paginated<BrandDropdownOption>>(`${this.resourcePath}/list-dropdown`, {
       params: toQueryParams({
         search: query.search,

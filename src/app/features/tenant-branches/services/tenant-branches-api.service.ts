@@ -88,10 +88,7 @@ export class TenantBranchesApiService extends CrudApiService<
     payload: TenantBranchUpdateInput,
     options?: TenantBranchWriteOptions,
   ): Observable<TenantBranch | undefined>;
-  override update(
-    id: number,
-    payload: Partial<TenantBranch>,
-  ): Observable<TenantBranch | undefined>;
+  override update(id: number, payload: Partial<TenantBranch>): Observable<TenantBranch | undefined>;
   override update(
     id: number,
     payload: TenantBranchUpdateInput | Partial<TenantBranch>,

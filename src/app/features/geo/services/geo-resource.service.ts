@@ -136,9 +136,7 @@ export class GeoResourceService {
     };
   }
 
-  private forLevel(
-    level: GeoLevel,
-  ): CountriesApiService | StatesApiService | CitiesApiService {
+  private forLevel(level: GeoLevel): CountriesApiService | StatesApiService | CitiesApiService {
     switch (level) {
       case 'country':
         return this.countries;

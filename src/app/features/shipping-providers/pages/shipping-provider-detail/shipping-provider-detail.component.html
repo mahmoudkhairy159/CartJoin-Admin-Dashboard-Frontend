@@ -197,7 +197,9 @@
                     </dd>
                   </div>
                   <div>
-                    <dt class="fw-semibold">{{ 'shippingProviders.columns.status' | translate }}</dt>
+                    <dt class="fw-semibold">
+                      {{ 'shippingProviders.columns.status' | translate }}
+                    </dt>
                     <dd class="gray-color">
                       <app-status-chip [value]="current.status" [labelMap]="statusLabels()" />
                     </dd>
@@ -351,7 +353,9 @@
                     </dt>
                     <dd class="gray-color">
                       <bdi dir="ltr">{{
-                        current.last_label_at ? (current.last_label_at | localDateTime) : emptyValue()
+                        current.last_label_at
+                          ? (current.last_label_at | localDateTime)
+                          : emptyValue()
                       }}</bdi>
                     </dd>
                   </div>
@@ -391,13 +395,17 @@
               <app-info-card [title]="'shippingProviders.detail.audit' | translate">
                 <ng-container infoCardRow>
                   <div>
-                    <dt class="fw-semibold">{{ 'shippingProviders.detail.createdAt' | translate }}</dt>
+                    <dt class="fw-semibold">
+                      {{ 'shippingProviders.detail.createdAt' | translate }}
+                    </dt>
                     <dd class="gray-color">
                       <bdi dir="ltr">{{ current.created_at | localDateTime }}</bdi>
                     </dd>
                   </div>
                   <div>
-                    <dt class="fw-semibold">{{ 'shippingProviders.detail.updatedAt' | translate }}</dt>
+                    <dt class="fw-semibold">
+                      {{ 'shippingProviders.detail.updatedAt' | translate }}
+                    </dt>
                     <dd class="gray-color">
                       <bdi dir="ltr">{{ current.updated_at | localDateTime }}</bdi>
                     </dd>

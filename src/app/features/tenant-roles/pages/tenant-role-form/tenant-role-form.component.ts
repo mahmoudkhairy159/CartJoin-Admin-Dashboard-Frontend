@@ -135,16 +135,18 @@ export class TenantRoleFormComponent implements CanLeaveWithUnsavedChanges {
       name: ['', [Validators.required, Validators.maxLength(255)]],
       description: ['', [optionalDescriptionValidator]],
     }),
-    permission_type: this.fb.control<TenantRolePermissionType>(
-      TenantRolePermissionType.CUSTOM,
-      { validators: [Validators.required] },
-    ),
+    permission_type: this.fb.control<TenantRolePermissionType>(TenantRolePermissionType.CUSTOM, {
+      validators: [Validators.required],
+    }),
     permissions: this.fb.control<readonly string[]>([]),
   });
 
   constructor() {
     this.form.controls.permission_type.valueChanges
-      .pipe(startWith(this.form.controls.permission_type.value), takeUntilDestroyed(this.destroyRef))
+      .pipe(
+        startWith(this.form.controls.permission_type.value),
+        takeUntilDestroyed(this.destroyRef),
+      )
       .subscribe((value) => {
         this.isCustom.set(value === TenantRolePermissionType.CUSTOM);
         if (value === TenantRolePermissionType.ALL) {
@@ -155,9 +157,12 @@ export class TenantRoleFormComponent implements CanLeaveWithUnsavedChanges {
     this.route.paramMap.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((params) => {
       const id = numericRouteId(params.get('id'));
       this.roleId.set(id);
-      const tenantId = positiveIntegerQueryValue(this.route.snapshot.queryParamMap.get('tenantId')) ?? null;
+      const tenantId =
+        positiveIntegerQueryValue(this.route.snapshot.queryParamMap.get('tenantId')) ?? null;
       this.contextTenantId.set(tenantId);
-      this.tenantLocked.set(id === null && this.route.snapshot.queryParamMap.get('lockTenant') === '1');
+      this.tenantLocked.set(
+        id === null && this.route.snapshot.queryParamMap.get('lockTenant') === '1',
+      );
       if (id === null) {
         this.form.controls.tenant_id.setValidators(Validators.required);
         if (tenantId) {
@@ -210,27 +215,28 @@ export class TenantRoleFormComponent implements CanLeaveWithUnsavedChanges {
 
     const raw = this.form.getRawValue();
     const id = this.roleId();
-    const request = id === null
-      ? this.rolesApi.create(
-          this.rolesApi.toCreatePayload({
-            tenant_id: raw.tenant_id!,
-            en: raw.en,
-            ar: raw.ar,
-            permission_type: raw.permission_type,
-            permissions: raw.permissions,
-          }),
-          formWriteOptions(),
-        )
-      : this.rolesApi.update(
-          id,
-          this.rolesApi.toUpdatePayload({
-            en: raw.en,
-            ar: raw.ar,
-            permission_type: raw.permission_type,
-            permissions: raw.permissions,
-          }),
-          formWriteOptions(),
-        );
+    const request =
+      id === null
+        ? this.rolesApi.create(
+            this.rolesApi.toCreatePayload({
+              tenant_id: raw.tenant_id!,
+              en: raw.en,
+              ar: raw.ar,
+              permission_type: raw.permission_type,
+              permissions: raw.permissions,
+            }),
+            formWriteOptions(),
+          )
+        : this.rolesApi.update(
+            id,
+            this.rolesApi.toUpdatePayload({
+              en: raw.en,
+              ar: raw.ar,
+              permission_type: raw.permission_type,
+              permissions: raw.permissions,
+            }),
+            formWriteOptions(),
+          );
 
     request.pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
       next: () => {
@@ -269,24 +275,27 @@ export class TenantRoleFormComponent implements CanLeaveWithUnsavedChanges {
   }
 
   private loadRole(id: number): void {
-    this.rolesApi.show(id).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
-      next: (role) => {
-        if (!role) {
-          this.status.set('not-found');
-          return;
-        }
-        this.patchRole(role);
-        this.status.set('ready');
-      },
-      error: (error: ApiError) => {
-        if (error.statusCode === 404) {
-          this.status.set('not-found');
-          return;
-        }
-        this.loadError.set(error.message || 'errors.generic');
-        this.status.set('error');
-      },
-    });
+    this.rolesApi
+      .show(id)
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: (role) => {
+          if (!role) {
+            this.status.set('not-found');
+            return;
+          }
+          this.patchRole(role);
+          this.status.set('ready');
+        },
+        error: (error: ApiError) => {
+          if (error.statusCode === 404) {
+            this.status.set('not-found');
+            return;
+          }
+          this.loadError.set(error.message || 'errors.generic');
+          this.status.set('error');
+        },
+      });
   }
 
   private patchRole(role: TenantRole): void {
@@ -317,7 +326,8 @@ function optionalDescriptionValidator(control: AbstractControl): ValidationError
   const value = typeof control.value === 'string' ? control.value.trim() : '';
   if (!value) return null;
   if (value.length < 3) return { minlength: { requiredLength: 3, actualLength: value.length } };
-  if (value.length > 5000) return { maxlength: { requiredLength: 5000, actualLength: value.length } };
+  if (value.length > 5000)
+    return { maxlength: { requiredLength: 5000, actualLength: value.length } };
   return null;
 }
 

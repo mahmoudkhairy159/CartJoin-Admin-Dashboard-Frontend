@@ -11,7 +11,7 @@ The original spec's B-003 conclusion was corrected on 2026-08-22: `required|arra
 
 ---
 
-## R-101 — This feature *does* add shared components, unlike feature 003
+## R-101 — This feature _does_ add shared components, unlike feature 003
 
 **Decision**: Accept three additions to `src/app/shared/`, each composed from Tagus primitives. Record the
 departure from feature 003's zero-new-components property explicitly rather than letting it pass unnoticed.
@@ -21,7 +21,10 @@ departure from feature 003's zero-new-components property explicitly rather than
 ```ts
 export type FilterValue = string | number;
 export interface FilterDefinition {
-  key: string; label: string; options: readonly FilterOption[]; allLabel?: string;
+  key: string;
+  label: string;
+  options: readonly FilterOption[];
+  allLabel?: string;
 }
 export type FilterBarQuery = Record<string, FilterValue | undefined>;
 ```
@@ -39,10 +42,10 @@ cross-tenant feature could not reuse it.
 
 **What gets added**:
 
-| Addition | Composed from | Tagus anchor |
-|---|---|---|
-| Remote entity filter in `filter-bar` | The existing `entity-select` component, already a `mat-autocomplete` over a `list-dropdown` source | `tagus/src/app/ui-kit/autocomplete` |
-| `shared/components/working-hours-editor` | Per-day expansion panels + slide toggle + native time inputs | `tagus/src/app/ui-kit/expansion`, `slide-toggle`, `form-field` |
+| Addition                                 | Composed from                                                                                      | Tagus anchor                                                   |
+| ---------------------------------------- | -------------------------------------------------------------------------------------------------- | -------------------------------------------------------------- |
+| Remote entity filter in `filter-bar`     | The existing `entity-select` component, already a `mat-autocomplete` over a `list-dropdown` source | `tagus/src/app/ui-kit/autocomplete`                            |
+| `shared/components/working-hours-editor` | Per-day expansion panels + slide toggle + native time inputs                                       | `tagus/src/app/ui-kit/expansion`, `slide-toggle`, `form-field` |
 
 A date-range filter was in the first draft of this plan and has been **removed** — see **R-111**. The branch
 list has no working date filter to bind it to.
@@ -53,9 +56,9 @@ feature-local because the tenant-facing and vendor-facing surfaces will need the
 
 **Alternatives considered**:
 
-- *Static tenant select populated by paging the full tenant list.* Rejected — violates FR-013 and Principle IV.
-- *Free-text tenant ID input.* Rejected — unusable, and the operator does not know numeric IDs.
-- *Keep all three inside `features/tenant-branches/`.* Rejected — feature 005 needs the tenant filter
+- _Static tenant select populated by paging the full tenant list._ Rejected — violates FR-013 and Principle IV.
+- _Free-text tenant ID input._ Rejected — unusable, and the operator does not know numeric IDs.
+- _Keep all three inside `features/tenant-branches/`._ Rejected — feature 005 needs the tenant filter
   immediately, and duplicating it is exactly the copy-paste the constitution's Principle I forbids.
 
 **Constitution note**: Principle III requires written rationale for a one-off visual or interaction pattern.
@@ -78,9 +81,9 @@ context (name, logo, active state) on screen while the operator works through it
 
 **Alternatives considered**:
 
-- *A separate `/tenants/:id/branches` route.* Rejected — loses the tenant header context and creates a second
+- _A separate `/tenants/:id/branches` route._ Rejected — loses the tenant header context and creates a second
   place to navigate for something that is part of viewing a tenant.
-- *An inline section below the overview.* Rejected — feature 005 adds a second collection to the same screen;
+- _An inline section below the overview._ Rejected — feature 005 adds a second collection to the same screen;
   two stacked lists on one page is worse than two tabs.
 
 **Constraint**: The tab must lazy-load its content. The branch list must not be fetched when an operator opens
@@ -109,8 +112,8 @@ remain visible/removable; only adding candidates is unavailable and explained.
 
 **Alternatives considered**:
 
-- *Duplicate a throwaway service inside this feature.* Rejected — guarantees two services for one resource.
-- *Have the owners editor call the endpoint through a generic client.* Rejected — Principle I forbids
+- _Duplicate a throwaway service inside this feature._ Rejected — guarantees two services for one resource.
+- _Have the owners editor call the endpoint through a generic client._ Rejected — Principle I forbids
   components reaching HTTP outside a feature API service.
 
 ---
@@ -139,7 +142,7 @@ forms.
 `StoreTenantBranchRequest` nor `UpdateTenantBranchRequest` contains an `is_active` rule. `BaseTenantBranchResource`
 emits no such field.
 
-**Rationale**: The Tenants blueprint this feature clones *does* have a state flip, so its absence here is
+**Rationale**: The Tenants blueprint this feature clones _does_ have a state flip, so its absence here is
 exactly the kind of thing a clone silently carries over. Recording it makes the omission deliberate.
 
 ---
@@ -180,7 +183,7 @@ layer.
 `src/app/domain/enums/week-day.ts` is already generated. Time values are validated `date_format:H:i` — 24-hour,
 no seconds, matching FR-036.
 
-**Rationale**: FR-034 requires day *names* from our own translation layer, because the PHP `label()` methods
+**Rationale**: FR-034 requires day _names_ from our own translation layer, because the PHP `label()` methods
 return translation keys rather than copy. The generated enum supplies the values; i18n supplies the words.
 
 ---
@@ -210,7 +213,7 @@ No `X-Tenant-ID` header is sent; the owning tenant travels as an ordinary `tenan
 filter, which is legitimate on this surface (FR-063, Principle V).
 
 **Note on Principle V**: this is the first feature where the "every cross-tenant list must display the owning
-tenant" obligation actually binds. In feature 003 the tenant *was* the scope, so it was vacuous. Here it is
+tenant" obligation actually binds. In feature 003 the tenant _was_ the scope, so it was vacuous. Here it is
 FR-012 and **SC-001**, and it is satisfiable directly: `indexWith()` eager-loads the `tenant` relation and
 `BaseTenantBranchResource` emits it with id, name, slug, email, phone and image — everything an
 owning-tenant cell needs, with no extra request.
@@ -254,9 +257,9 @@ nothing". Building three inert controls plus a shared date-range component to dr
 
 **Alternatives considered**:
 
-- *Build the controls anyway so the UI is ready when the backend catches up.* Rejected — they would ship
+- _Build the controls anyway so the UI is ready when the backend catches up._ Rejected — they would ship
   actively misleading for however long that takes.
-- *Filter client-side on the returned page.* Rejected outright — filters a single page, not the collection, so
+- _Filter client-side on the returned page._ Rejected outright — filters a single page, not the collection, so
   results would be wrong; also violates Principle IV.
 
 Recorded as **OPEN-14**.
@@ -266,10 +269,10 @@ Recorded as **OPEN-14**.
 ## Open items after Phase 0
 
 - **OPEN-6**, **OPEN-7**, **OPEN-8** — carried from the spec, all backend follow-ups, none blocking.
-- **OPEN-13** *(new)* — This feature adds a read-only `TenantAdminsApiService` that feature 005 must extend
+- **OPEN-13** _(new)_ — This feature adds a read-only `TenantAdminsApiService` that feature 005 must extend
   rather than replace (**R-103**). If 005 is implemented by a different developer or session, that constraint
   must be honoured or the application ends up with two services for one resource.
-- **OPEN-14** *(new)* — The branch list controller accepts `createdBetween`, `createdBy` and `updatedBy`, but
+- **OPEN-14** _(new)_ — The branch list controller accepts `createdBetween`, `createdBy` and `updatedBy`, but
   `TenantBranchFilter` implements none of them, so all three are silently discarded (**R-111**). Recommend
   implementing them — `createdBetween` already exists in `UserFilter` and `PlatformSettingFilter` and can be
   copied — or removing them from `indexFilters()` so the contract stops advertising filters that do nothing.

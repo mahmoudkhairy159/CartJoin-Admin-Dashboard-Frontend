@@ -47,21 +47,21 @@ upload and the tree endpoint are new here.
 Base: `/api/admin/v1` · Guard: `admin-api` (JWT bearer) · Route source of truth:
 `Modules/Category/routes/admin-api.php:12-28` · Middleware: `CategoryController.php:34-39`
 
-| Operation           | Method           | Path                                                | Permission middleware   | Frontend method               |
-| ------------------- | ---------------- | --------------------------------------------------- | ----------------------- | ----------------------------- |
-| List categories     | `GET`            | `/category/categories`                              | `categories.show`       | `list(query)`                 |
-| Category dropdown   | `GET`            | `/category/categories/list-dropdown`                | **`categories.show`**   | `listDropdown(query)`         |
-| Category tree       | `GET`            | `/category/categories/tree?tenant_id=…`             | **`categories.show`**   | `tree(tenantId)`              |
-| Export categories   | `GET`            | `/category/categories/export`                       | `categories.export`     | `exportSync(filters)` (blob)  |
-| Show category       | `GET`            | `/category/categories/{category}`                   | `categories.show`       | `show(id)`                    |
-| Create category     | `POST`           | `/category/categories`                              | `categories.create`     | `create(payload)`             |
-| Update category     | `PUT` \| `PATCH` | `/category/categories/{category}`                   | `categories.update`     | `update(id, payload)`         |
-| Toggle active state | **`PATCH`**      | `/category/categories/{id}/toggle-is-active`        | **`categories.update`** | `toggleIsActive(id)`          |
-| Delete category     | `DELETE`         | `/category/categories/{category}`                   | `categories.destroy`    | `destroy(id)`                 |
+| Operation           | Method           | Path                                         | Permission middleware   | Frontend method              |
+| ------------------- | ---------------- | -------------------------------------------- | ----------------------- | ---------------------------- |
+| List categories     | `GET`            | `/category/categories`                       | `categories.show`       | `list(query)`                |
+| Category dropdown   | `GET`            | `/category/categories/list-dropdown`         | **`categories.show`**   | `listDropdown(query)`        |
+| Category tree       | `GET`            | `/category/categories/tree?tenant_id=…`      | **`categories.show`**   | `tree(tenantId)`             |
+| Export categories   | `GET`            | `/category/categories/export`                | `categories.export`     | `exportSync(filters)` (blob) |
+| Show category       | `GET`            | `/category/categories/{category}`            | `categories.show`       | `show(id)`                   |
+| Create category     | `POST`           | `/category/categories`                       | `categories.create`     | `create(payload)`            |
+| Update category     | `PUT` \| `PATCH` | `/category/categories/{category}`            | `categories.update`     | `update(id, payload)`        |
+| Toggle active state | **`PATCH`**      | `/category/categories/{id}/toggle-is-active` | **`categories.update`** | `toggleIsActive(id)`         |
+| Delete category     | `DELETE`         | `/category/categories/{category}`            | `categories.destroy`    | `destroy(id)`                |
 
 - **Module route prefix.** Every path carries `category/` before `categories`
   (`admin-api.php:15`, `:21`). The service's `path` is `'category/categories'`, not `'categories'`.
-  The *permission keys* and *route names* stay `categories.*` (`config/acl.php:5-30`,
+  The _permission keys_ and _route names_ stay `categories.*` (`config/acl.php:5-30`,
   `admin-api.php:15`) — prefix and key namespace do not match, which is the trap.
 - **`toggle-is-active` is `PATCH`, not `PUT`** (`admin-api.php:19`) — same as Brands and Taxes;
   Tenants and Vendors use `PUT` (`frontend-implementation-plan.md:546`).
@@ -74,7 +74,7 @@ Base: `/api/admin/v1` · Guard: `admin-api` (JWT bearer) · Route source of trut
 - **`list-dropdown` and `tree` both require `categories.show`** (`CategoryController.php:35`).
   Unlike `GET /roles/list-dropdown` (auth-only, `admins.md:194-196`), an operator with
   `categories.create` but not `categories.show` cannot populate the parent picker.
-- **`tree` takes `tenant_id` as a snake_case *query* parameter**, not `tenantId`
+- **`tree` takes `tenant_id` as a snake_case _query_ parameter**, not `tenantId`
   (`CategoryController.php:158`) — inconsistent with every list filter on this surface, which is
   camelCase. See Constraint 4.
 - `Route::apiResource` registers update as `match(['PUT','PATCH'])`
@@ -90,13 +90,13 @@ Sidebar group **Catalog → Categories** (plan §3.4, `frontend-implementation-p
 hidden when `categories.show` is not permitted. Routes lazy-loaded; guard failure redirects to
 `/forbidden` and never ends the session (`frontend-implementation-plan.md:418`).
 
-| Route                  | Screen      | Route permission     | Other guards          |
-| ---------------------- | ----------- | -------------------- | --------------------- |
-| `/categories`          | List        | `categories.show`    | —                     |
-| `/categories/tree`     | Tree view   | `categories.show`    | —                     |
-| `/categories/new`      | Create form | `categories.create`  | `unsavedChangesGuard` |
-| `/categories/:id`      | Detail      | `categories.show`    | —                     |
-| `/categories/:id/edit` | Edit form   | `categories.update`  | `unsavedChangesGuard` |
+| Route                  | Screen      | Route permission    | Other guards          |
+| ---------------------- | ----------- | ------------------- | --------------------- |
+| `/categories`          | List        | `categories.show`   | —                     |
+| `/categories/tree`     | Tree view   | `categories.show`   | —                     |
+| `/categories/new`      | Create form | `categories.create` | `unsavedChangesGuard` |
+| `/categories/:id`      | Detail      | `categories.show`   | —                     |
+| `/categories/:id/edit` | Edit form   | `categories.update` | `unsavedChangesGuard` |
 
 The **frontend** route path stays `/categories` (plan §3, "routes live at the root",
 `frontend-implementation-plan.md:246-247`); only the **API** path carries the `category/` prefix.
@@ -128,12 +128,12 @@ There are **two** file fields — `image` and `icon` (`CategoryRepository.php:23
 on create and update. Apply the `admins.md` conditional-transport rule (admins.md:73-83), keyed on
 whether **either** file is present:
 
-| Scenario                 | Request                                                  | Body                  | Why                                                                                                                                                    |
-| ------------------------ | -------------------------------------------------------- | --------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| Create, no files         | `POST /category/categories`                              | JSON                  | Default transport                                                                                                                                       |
-| Create, with image/icon  | `POST /category/categories`                              | `multipart/form-data` | Only multipart carries files                                                                                                                            |
-| Update, no files         | `PUT /category/categories/{id}`                          | JSON                  | The route's declared verb                                                                                                                               |
-| Update, with image/icon  | `POST /category/categories/{id}` + `_method=PUT` in the form data | `multipart/form-data` | PHP does not populate `$_FILES` for a `PUT` body, and each upload is gated on `request()->hasFile($inputKey)` (`CustomBaseRepository.php:109-119`) — without the spoof the file is **silently dropped** while everything else saves. Laravel resolves `_method` before routing (`public/index.php:20` → `Request::capture()`) |
+| Scenario                | Request                                                           | Body                  | Why                                                                                                                                                                                                                                                                                                                           |
+| ----------------------- | ----------------------------------------------------------------- | --------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Create, no files        | `POST /category/categories`                                       | JSON                  | Default transport                                                                                                                                                                                                                                                                                                             |
+| Create, with image/icon | `POST /category/categories`                                       | `multipart/form-data` | Only multipart carries files                                                                                                                                                                                                                                                                                                  |
+| Update, no files        | `PUT /category/categories/{id}`                                   | JSON                  | The route's declared verb                                                                                                                                                                                                                                                                                                     |
+| Update, with image/icon | `POST /category/categories/{id}` + `_method=PUT` in the form data | `multipart/form-data` | PHP does not populate `$_FILES` for a `PUT` body, and each upload is gated on `request()->hasFile($inputKey)` (`CustomBaseRepository.php:109-119`) — without the spoof the file is **silently dropped** while everything else saves. Laravel resolves `_method` before routing (`public/index.php:20` → `Request::capture()`) |
 
 Each file is handled independently: uploading a new `image` leaves an existing `icon` untouched,
 and vice versa (`CustomBaseRepository.php:109-119` loops the `fileFields()` map).
@@ -145,20 +145,22 @@ and vice versa (`CustomBaseRepository.php:109-119` loops the `fileFields()` map)
 {
   "en": {
     "name": "Electronics",
-    "slug": "electronics",          // REQUIRED — client-supplied, unlike Brands (Constraint 2)
-    "meta_title": null,             // optional, ≤ 255
-    "meta_description": null,       // optional, TEXT
-    "description": null             // optional, TEXT
+    "slug": "electronics", // REQUIRED — client-supplied, unlike Brands (Constraint 2)
+    "meta_title": null, // optional, ≤ 255
+    "meta_description": null, // optional, TEXT
+    "description": null, // optional, TEXT
   },
   "ar": {
     "name": "إلكترونيات",
     "slug": "electronics-ar",
-    "meta_title": null, "meta_description": null, "description": null
+    "meta_title": null,
+    "meta_description": null,
+    "description": null,
   },
-  "tenant_id": 1,        // REQUIRED on create — admin surface only (plan §5.1)
-  "parent_id": null,     // optional; MUST belong to the same tenant_id (Constraint 3)
-  "sort_order": 1,       // optional, integer ≥ 1
-  "is_active": 1         // REQUIRED, numeric 0|1
+  "tenant_id": 1, // REQUIRED on create — admin surface only (plan §5.1)
+  "parent_id": null, // optional; MUST belong to the same tenant_id (Constraint 3)
+  "sort_order": 1, // optional, integer ≥ 1
+  "is_active": 1, // REQUIRED, numeric 0|1
   // "image": <File>, "icon": <File>  — optional FormData parts named exactly `image` / `icon`
 }
 ```
@@ -168,11 +170,23 @@ and vice versa (`CustomBaseRepository.php:109-119` loops the `fileFields()` map)
 ```jsonc
 // PUT /category/categories/{id}   (or POST + _method=PUT when replacing image/icon)
 {
-  "en": { "name": "Electronics", "slug": "electronics", "meta_title": null, "meta_description": null, "description": null },
-  "ar": { "name": "إلكترونيات", "slug": "electronics-ar", "meta_title": null, "meta_description": null, "description": null },
-  "parent_id": 4,        // optional; same tenant, and MUST NOT be this category's own id
+  "en": {
+    "name": "Electronics",
+    "slug": "electronics",
+    "meta_title": null,
+    "meta_description": null,
+    "description": null,
+  },
+  "ar": {
+    "name": "إلكترونيات",
+    "slug": "electronics-ar",
+    "meta_title": null,
+    "meta_description": null,
+    "description": null,
+  },
+  "parent_id": 4, // optional; same tenant, and MUST NOT be this category's own id
   "sort_order": 2,
-  "is_active": 0
+  "is_active": 0,
   // NO tenant_id — not in UpdateCategoryRequest::rules(); immutable (Constraint 5)
 }
 ```
@@ -184,13 +198,13 @@ Query: `page`, `per_page` (snake_case, default **10** — `BaseController.php:17
 controller whitelists (`CategoryController.php:57-60`): `search`, `isActive`, `tenantId`,
 `parentId`, `dateRange`. All five are implemented in `CategoryFilter` (`CategoryFilter.php:11-54`).
 
-| Filter      | Behaviour                                                                                  | Source                     |
-| ----------- | -------------------------------------------------------------------------------------------- | -------------------------- |
-| `search`    | `LIKE` across translated `name`, translated `slug`, and the **parent's** translated `name`     | `CategoryFilter.php:11-20` |
-| `isActive`  | exact `is_active` match — numeric `1`/`0`, never `true`/`false`                                | `CategoryFilter.php:32-35` |
-| `tenantId`  | exact `tenant_id` match — the cross-tenant list filter (plan §5.1)                             | `CategoryFilter.php:22-25` |
+| Filter      | Behaviour                                                                                                                                                                                           | Source                     |
+| ----------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------- |
+| `search`    | `LIKE` across translated `name`, translated `slug`, and the **parent's** translated `name`                                                                                                          | `CategoryFilter.php:11-20` |
+| `isActive`  | exact `is_active` match — numeric `1`/`0`, never `true`/`false`                                                                                                                                     | `CategoryFilter.php:32-35` |
+| `tenantId`  | exact `tenant_id` match — the cross-tenant list filter (plan §5.1)                                                                                                                                  | `CategoryFilter.php:22-25` |
 | `parentId`  | exact `parent_id` match. **Note:** it uses `where('parent_id', $id)`, so `parentId=null` in a query string arrives as the string `"null"` and matches nothing — there is **no "roots only" filter** | `CategoryFilter.php:27-30` |
-| `dateRange` | `whereBetween('created_at', [from, to])` — two-element array only, anything else a silent no-op | `CategoryFilter.php:47-54` |
+| `dateRange` | `whereBetween('created_at', [from, to])` — two-element array only, anything else a silent no-op                                                                                                     | `CategoryFilter.php:47-54` |
 
 `CategoryFilter` also defines unwhitelisted `active()` / `status()` aliases
 (`CategoryFilter.php:37-45`) — the controller drops them, so sending them does nothing.
@@ -203,26 +217,38 @@ collection wrapper key is **`data`**, not `items`, `CategoryCollection.php:19-28
 {
   "id": 12,
   "parent_id": null,
-  "name": "Electronics",              // current-locale projection
-  "slug": "electronics",              // current-locale projection
-  "description": null,                // current-locale projection
-  "image_url": "https://…s3…?X-Amz-Signature=…",  // temporary signed URL — Constraint 10
-  "icon_url": null,                                // same, for the icon
+  "name": "Electronics", // current-locale projection
+  "slug": "electronics", // current-locale projection
+  "description": null, // current-locale projection
+  "image_url": "https://…s3…?X-Amz-Signature=…", // temporary signed URL — Constraint 10
+  "icon_url": null, // same, for the icon
   "sort_order": 1,
   "tenant_id": 1,
-  "image": "categories/ab12cd.png",   // raw storage key — do not render directly
+  "image": "categories/ab12cd.png", // raw storage key — do not render directly
   "icon": null,
-  "meta_title": null,                 // current-locale projection
-  "meta_description": null,           // current-locale projection
+  "meta_title": null, // current-locale projection
+  "meta_description": null, // current-locale projection
   "is_active": 1,
-  "updated_at": "2026-08-01T10:00:00+00:00",   // ISO-8601 with offset; null on LIST rows (Constraint 8)
+  "updated_at": "2026-08-01T10:00:00+00:00", // ISO-8601 with offset; null on LIST rows (Constraint 8)
   "created_at": "2026-08-01T10:00:00+00:00",
-  "parent": { "id": 4, "name": "Root" },        // present on list AND detail; null for a root category
-  "tenant": { "id": 1, "name": "Acme", "code": "ACME" },  // DETAIL ONLY (Constraint 6)
+  "parent": { "id": 4, "name": "Root" }, // present on list AND detail; null for a root category
+  "tenant": { "id": 1, "name": "Acme", "code": "ACME" }, // DETAIL ONLY (Constraint 6)
   "translations": {
-    "en": { "name": "Electronics", "slug": "electronics", "meta_title": null, "meta_description": null, "description": null },
-    "ar": { "name": "إلكترونيات",  "slug": "electronics-ar", "meta_title": null, "meta_description": null, "description": null }
-  }
+    "en": {
+      "name": "Electronics",
+      "slug": "electronics",
+      "meta_title": null,
+      "meta_description": null,
+      "description": null,
+    },
+    "ar": {
+      "name": "إلكترونيات",
+      "slug": "electronics-ar",
+      "meta_title": null,
+      "meta_description": null,
+      "description": null,
+    },
+  },
   // "children"   — ABSENT on list and detail; present only on /tree (Constraint 7)
   // "created_by" / "updated_by" — never present on this surface (Constraint 6)
 }
@@ -284,19 +310,19 @@ Mirrors `StoreCategoryRequest.php:16-39` / `UpdateCategoryRequest.php:16-46`. Bo
 `{ errors, message, statusCode: 422 }` — **no `success` key on a 422 body**
 (`BaseFormRequest.php:18-25`).
 
-| Field                       | Create                                                        | Update                                                                | Notes |
-| --------------------------- | --------------------------------------------------------------- | ---------------------------------------------------------------------- | ----- |
-| `{locale}.name`             | **required**, string, `max:255` — for **every** locale (`en`, `ar`) | same                                                                   | both locales mandatory |
-| `{locale}.slug`             | **required**, string, `max:255`                                  | **required**                                                            | client-supplied (Constraint 2); no format rule — any string ≤ 255 passes, including spaces and Arabic script |
-| `{locale}.meta_title`       | nullable, string, `max:255`                                      | same                                                                    | SEO |
-| `{locale}.meta_description` | nullable, string                                                 | same                                                                    | `TEXT` column |
-| `{locale}.description`      | nullable, string                                                 | same                                                                    | `TEXT` column |
-| `tenant_id`                 | **required**, integer, `exists:tenants,id`                       | **absent from the rule set** (Constraint 5)                             | picker from `GET /tenants/list-dropdown`, which is **auth-only** (`Modules/Tenant/routes/admin-api.php:12`; not in any `permission:` `only()` list, `TenantController.php:48-53`) |
-| `parent_id`                 | nullable, integer, `Rule::exists('categories','id')->where('tenant_id', $tenantId)` | nullable, integer, same **plus `->whereNot('id', $categoryId)`** (self-parent guard) | Constraint 3 |
-| `image`                     | nullable, `image`                                                | same                                                                    | **`image` in Laravel 12 = `jpg,jpeg,png,gif,bmp,webp` — SVG NOT allowed** without `allow_svg` (`ValidatesAttributes.php:1490-1499`). **No `max:` size rule** — Constraint 11 |
-| `icon`                      | nullable, `image`                                                | same                                                                    | same rule as `image`; ironically SVG — the natural icon format — is rejected |
-| `sort_order`                | nullable, integer, `min:1`                                       | same                                                                    | omit → DB default `1`; `0`/negatives are 422 |
-| `is_active`                 | **required**, `in:0,1`                                           | **required**                                                            | numeric `0`/`1`; multipart stringifies to `"1"`, still accepted |
+| Field                       | Create                                                                              | Update                                                                               | Notes                                                                                                                                                                             |
+| --------------------------- | ----------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `{locale}.name`             | **required**, string, `max:255` — for **every** locale (`en`, `ar`)                 | same                                                                                 | both locales mandatory                                                                                                                                                            |
+| `{locale}.slug`             | **required**, string, `max:255`                                                     | **required**                                                                         | client-supplied (Constraint 2); no format rule — any string ≤ 255 passes, including spaces and Arabic script                                                                      |
+| `{locale}.meta_title`       | nullable, string, `max:255`                                                         | same                                                                                 | SEO                                                                                                                                                                               |
+| `{locale}.meta_description` | nullable, string                                                                    | same                                                                                 | `TEXT` column                                                                                                                                                                     |
+| `{locale}.description`      | nullable, string                                                                    | same                                                                                 | `TEXT` column                                                                                                                                                                     |
+| `tenant_id`                 | **required**, integer, `exists:tenants,id`                                          | **absent from the rule set** (Constraint 5)                                          | picker from `GET /tenants/list-dropdown`, which is **auth-only** (`Modules/Tenant/routes/admin-api.php:12`; not in any `permission:` `only()` list, `TenantController.php:48-53`) |
+| `parent_id`                 | nullable, integer, `Rule::exists('categories','id')->where('tenant_id', $tenantId)` | nullable, integer, same **plus `->whereNot('id', $categoryId)`** (self-parent guard) | Constraint 3                                                                                                                                                                      |
+| `image`                     | nullable, `image`                                                                   | same                                                                                 | **`image` in Laravel 12 = `jpg,jpeg,png,gif,bmp,webp` — SVG NOT allowed** without `allow_svg` (`ValidatesAttributes.php:1490-1499`). **No `max:` size rule** — Constraint 11      |
+| `icon`                      | nullable, `image`                                                                   | same                                                                                 | same rule as `image`; ironically SVG — the natural icon format — is rejected                                                                                                      |
+| `sort_order`                | nullable, integer, `min:1`                                                          | same                                                                                 | omit → DB default `1`; `0`/negatives are 422                                                                                                                                      |
+| `is_active`                 | **required**, `in:0,1`                                                              | **required**                                                                         | numeric `0`/`1`; multipart stringifies to `"1"`, still accepted                                                                                                                   |
 
 **Cross-field rule (both create and update):** `withValidator()` rejects a `(tenant, locale, slug)`
 collision with a 422 on `{locale}.slug` carrying `category::app.categories.slug-already-taken`
@@ -304,7 +330,7 @@ collision with a 422 on `{locale}.slug` carrying `category::app.categories.slug-
 id). Cross-tenant slug reuse is allowed. **Unlike Brands, this check works on update too** — the
 request reads the correct route parameter (`UpdateCategoryRequest.php:21`).
 
-**Not a validation rule:** the 5-level nesting cap is enforced in the *service*, not the request,
+**Not a validation rule:** the 5-level nesting cap is enforced in the _service_, not the request,
 and it does **not** produce a 422 — see Constraint 1.
 
 ## Verified Contract Constraints
@@ -319,8 +345,12 @@ and it does **not** produce a 422 — see Constraint 1.
    swallowed. The client receives:
 
    ```jsonc
-   { "message": "…something went wrong", "success": false, "statusCode": 500,
-     "errors": ["Maximum nesting depth of 5 levels exceeded."] }
+   {
+     "message": "…something went wrong",
+     "success": false,
+     "statusCode": 500,
+     "errors": ["Maximum nesting depth of 5 levels exceeded."],
+   }
    ```
 
    `errors` is a **flat string array**, not the field-keyed `{ parent_id: [...] }` map a 422 would
@@ -331,6 +361,7 @@ and it does **not** produce a 422 — see Constraint 1.
    `/tree` response to compute the target parent's depth, and additionally surface any `500` whose
    `errors[0]` is non-empty as an inline form-level message rather than a generic crash toast.
    Escalated below.
+
 2. **`slug` is client-supplied and required per locale** — the opposite of Brands
    (`brands.md` Constraint 3), where `eloquent-sluggable` generates it and the client must never
    send it. `CategoryTranslation` has no `Sluggable` trait; `StoreCategoryRequest.php:25` and
@@ -355,13 +386,13 @@ and it does **not** produce a 422 — see Constraint 1.
    the project's `failedValidation()` 422 override never runs; and the surrounding
    `catch (\Exception $e)` (`:165-167`) converts the thrown `ValidationException` into
    `internalServerErrorResponse()` → **500**. Never call `/tree` without a tenant. The tree screen
-   must therefore require a tenant selection *before* its first request, rather than loading
+   must therefore require a tenant selection _before_ its first request, rather than loading
    "all tenants" and filtering. Note the parameter casing: **`tenant_id`**, while every list filter
    on this surface is camelCase `tenantId` (`CategoryController.php:57-60`). Do not "tidy" this.
 5. **`tenant_id` is create-only and immutable.** `StoreCategoryRequest.php:31` requires it;
    `UpdateCategoryRequest` has no `tenant_id` rule (`:16-46`), so `$request->validated()` never
    carries it into `updateOne()` — a client-supplied `tenant_id` on update is silently dropped,
-   not rejected. (`CategoryService::updateOne()` only strips it for *non*-admin guards,
+   not rejected. (`CategoryService::updateOne()` only strips it for _non_-admin guards,
    `CategoryService.php:63-68`; on the admin surface the request layer has already removed it.)
    The edit form must render the owning tenant read-only.
 6. **`tenant` is detail-only; `created_by`/`updated_by` never appear.** `CategoryResource` declares
@@ -374,7 +405,7 @@ and it does **not** produce a 422 — see Constraint 1.
    (`frontend-implementation-plan.md:454`) must therefore be resolved client-side on the **list**
    from the cached `/tenants/list-dropdown` feed (plan §6.7,
    `frontend-implementation-plan.md:625-626`), even though the detail screen gets a real
-   `{ id, name, code }`. Note this is *better* than Brands, where `tenant` is absent on both.
+   `{ id, name, code }`. Note this is _better_ than Brands, where `tenant` is absent on both.
 7. **`children` is absent on list and detail; it exists only on `/tree`.** The key is emitted from
    `childrenRecursive` / `activeChildrenRecursive` (`CategoryResource.php:43-47`), and neither is
    eager-loaded by `indexWith()`/`showWith()`. The resulting `AnonymousResourceCollection` wraps a
@@ -383,11 +414,11 @@ and it does **not** produce a 422 — see Constraint 1.
    model; model it as optional and treat the tree as a separate query.
 8. **List and detail share one Resource shape** — `resourceClass()`/`collectionClass()` both
    resolve to `CategoryResource` (`CategoryController.php:47-55`, `CategoryCollection.php:20`).
-   `BaseCategoryResource` is a *cross-surface* base (Admin/Tenant/Vendor/User),
+   `BaseCategoryResource` is a _cross-surface_ base (Admin/Tenant/Vendor/User),
    **not** a list-vs-detail split (`BaseCategoryResource.php:7-15`) — do not model a
    `CategoryListItem` `Pick<>` the way `admins.md:59-67` does. The only difference is a SQL-level
    `select()` narrowing on index (`CategoryController.php:67-70`: `id, tenant_id, parent_id, image,
-   icon, sort_order, is_active, created_at`) — **`updated_at` is not selected**, so it serialises
+icon, sort_order, is_active, created_at`) — **`updated_at` is not selected**, so it serialises
    as `null` in list rows while being real on show. `meta_title` / `meta_description` /
    `description` still arrive on list rows because they come from the eager-loaded translations,
    not the narrowed parent select.
@@ -420,7 +451,7 @@ and it does **not** produce a 422 — see Constraint 1.
     `handleImportResult()` turns into a `400` error envelope (`BaseController.php:292-300`). Because
     the request is issued with `responseType: 'blob'`, the client must sniff the response
     `Content-Type` and parse a JSON error out of the blob before saving it. Same class of failure as
-    `admins.md:178`, but on the *download* call rather than a dispatch call.
+    `admins.md:178`, but on the _download_ call rather than a dispatch call.
 13. **Writes are message-only.** `store`/`update`/`destroy` delegate to
     `handleStore`/`handleUpdate`/`handleDestroy` (`CategoryController.php:117-135`), which return
     `messageResponse()` with **no `data`** (`BaseController.php:211-248`); create is `201`, update
@@ -447,13 +478,13 @@ and it does **not** produce a 422 — see Constraint 1.
 
 ## Error Handling
 
-| Status | Where it occurs | Rendering |
-| ------ | --------------- | --------- |
-| `422`  | create/update validation; `(tenant, locale, slug)` collision; cross-tenant or self `parent_id` | Field-level mapping. **Translatable error keys are dotted paths** — `en.name`, `ar.slug`, `en.meta_title` — so `setErrors` must target the nested form group, not a flat control. Non-translatable keys (`tenant_id`, `parent_id`, `image`, `icon`, `sort_order`, `is_active`) map normally. Body is `{ errors, message, statusCode }` with **no `success` key** (`BaseFormRequest.php:20-24`) |
-| `404`  | unknown id on show/update/delete/toggle | `handleNotFoundException()` maps `ModelNotFoundException` or a "not found" message to `404` carrying `category::app.categories.not-found` (`BaseController.php:321-336`, `CategoryController.php:92-95`). Not-found state or toast — never a logout (`frontend-implementation-plan.md:419`) |
-| `403`  | permission denied at route middleware | Toast + redirect to `/forbidden`; never ends the session |
-| `400`  | export with zero matching rows (`no_categories_found`) | Info toast, no download. Constraint 12 |
-| **`500`** | **max-nesting-depth exceeded on create/update (Constraint 1)**; **missing/invalid `tenant_id` on `/tree` (Constraint 4)**; any repository failure | `{ message, success: false, statusCode: 500, errors: ["<message>"] }` (`BaseController.php:312-319`, `ApiResponseTrait.php:37-47`). `errors` is a **flat string array**, never a field map. Render `errors[0]` as an inline form-level message when present, falling back to a generic retry state — do **not** treat every 500 here as an unrecoverable crash |
+| Status    | Where it occurs                                                                                                                                   | Rendering                                                                                                                                                                                                                                                                                                                                                                                      |
+| --------- | ------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `422`     | create/update validation; `(tenant, locale, slug)` collision; cross-tenant or self `parent_id`                                                    | Field-level mapping. **Translatable error keys are dotted paths** — `en.name`, `ar.slug`, `en.meta_title` — so `setErrors` must target the nested form group, not a flat control. Non-translatable keys (`tenant_id`, `parent_id`, `image`, `icon`, `sort_order`, `is_active`) map normally. Body is `{ errors, message, statusCode }` with **no `success` key** (`BaseFormRequest.php:20-24`) |
+| `404`     | unknown id on show/update/delete/toggle                                                                                                           | `handleNotFoundException()` maps `ModelNotFoundException` or a "not found" message to `404` carrying `category::app.categories.not-found` (`BaseController.php:321-336`, `CategoryController.php:92-95`). Not-found state or toast — never a logout (`frontend-implementation-plan.md:419`)                                                                                                    |
+| `403`     | permission denied at route middleware                                                                                                             | Toast + redirect to `/forbidden`; never ends the session                                                                                                                                                                                                                                                                                                                                       |
+| `400`     | export with zero matching rows (`no_categories_found`)                                                                                            | Info toast, no download. Constraint 12                                                                                                                                                                                                                                                                                                                                                         |
+| **`500`** | **max-nesting-depth exceeded on create/update (Constraint 1)**; **missing/invalid `tenant_id` on `/tree` (Constraint 4)**; any repository failure | `{ message, success: false, statusCode: 500, errors: ["<message>"] }` (`BaseController.php:312-319`, `ApiResponseTrait.php:37-47`). `errors` is a **flat string array**, never a field map. Render `errors[0]` as an inline form-level message when present, falling back to a generic retry state — do **not** treat every 500 here as an unrecoverable crash                                 |
 
 Never happens here: an async export job id, a returned entity after any write (Constraint 13), an
 `X-Tenant-ID`-related refusal, a 403 or 404 ending the session, a `422` for exceeding the nesting
@@ -461,14 +492,14 @@ depth (it is a 500 — Constraint 1), or a `children` array on a list/detail row
 
 ## Screen States
 
-| Screen         | States |
-| -------------- | ------ |
-| Category list  | loading · error + retry · ready: table (image/icon thumbs with placeholder fallback, name, slug, parent name from the embedded `parent` object, tenant name resolved client-side (Constraint 6), `sort_order`, active chip, `created_at`, actions) · sortable on `id`/`created_at`/`updated_at` only (Constraint 9) · filter bar: `search`, `tenantId` (`<app-tenant-select>`), `parentId`, `isActive`, `dateRange` · filtered-empty vs plain empty · out-of-range page recovery · toolbar: sync export + create + "Tree view" link, each gated |
-| Category tree  | **tenant-required gate first** — no request until a tenant is chosen (Constraint 4) · loading · error + retry · ready: expandable nodes ordered by `sort_order`, inactive nodes visibly dimmed (the admin tree includes them, `CategoryController.php:161`) · empty (tenant has no roots) · doubles as the source of truth for the parent picker's descendant exclusion (Constraint 3) |
-| Category form  | loading (edit) · error + retry · not-found (bad id) · ready: per-locale tabs (`en` + `ar`) each with name / slug / meta title / meta description / description, name→slug auto-derivation that stays editable (Constraint 2), tenant picker (create only; read-only on edit — Constraint 5), parent picker filtered to the selected tenant and excluding self + descendants, `sort_order`, active toggle, **two** independent file pickers (`image`, `icon`) with mime/size preflight (Constraint 11), client-side depth pre-check before submit (Constraint 1) · unsaved-changes confirm (dirty form **or** a chosen file) |
-| Category detail | loading · error + retry · not-found · ready: image + icon, per-locale name/slug/meta/description from `translations`, parent link, tenant `{ id, name, code }` (detail only), sort order, active chip, timestamps. **No audit-actor section** — `created_by`/`updated_by` never arrive (Constraint 6), same as `admins.md:225`. **No children list** — link to the tree view instead (Constraint 7) |
-| Active toggle  | idle → submitting (switch disabled) → success (refetch + toast from `is-active-updated-successfully`) → failure (revert, toast). Never optimistic (Constraint 13). Copy must not imply children are affected (Constraint 14) |
-| Export button  | `mode="sync"`: idle → downloading → saved (blob → object URL, revoked after save) · zero-rows `400` → info toast, no file (Constraint 12) · failure → toast. No polling, no job phases |
+| Screen          | States                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      |
+| --------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Category list   | loading · error + retry · ready: table (image/icon thumbs with placeholder fallback, name, slug, parent name from the embedded `parent` object, tenant name resolved client-side (Constraint 6), `sort_order`, active chip, `created_at`, actions) · sortable on `id`/`created_at`/`updated_at` only (Constraint 9) · filter bar: `search`, `tenantId` (`<app-tenant-select>`), `parentId`, `isActive`, `dateRange` · filtered-empty vs plain empty · out-of-range page recovery · toolbar: sync export + create + "Tree view" link, each gated                                                                             |
+| Category tree   | **tenant-required gate first** — no request until a tenant is chosen (Constraint 4) · loading · error + retry · ready: expandable nodes ordered by `sort_order`, inactive nodes visibly dimmed (the admin tree includes them, `CategoryController.php:161`) · empty (tenant has no roots) · doubles as the source of truth for the parent picker's descendant exclusion (Constraint 3)                                                                                                                                                                                                                                      |
+| Category form   | loading (edit) · error + retry · not-found (bad id) · ready: per-locale tabs (`en` + `ar`) each with name / slug / meta title / meta description / description, name→slug auto-derivation that stays editable (Constraint 2), tenant picker (create only; read-only on edit — Constraint 5), parent picker filtered to the selected tenant and excluding self + descendants, `sort_order`, active toggle, **two** independent file pickers (`image`, `icon`) with mime/size preflight (Constraint 11), client-side depth pre-check before submit (Constraint 1) · unsaved-changes confirm (dirty form **or** a chosen file) |
+| Category detail | loading · error + retry · not-found · ready: image + icon, per-locale name/slug/meta/description from `translations`, parent link, tenant `{ id, name, code }` (detail only), sort order, active chip, timestamps. **No audit-actor section** — `created_by`/`updated_by` never arrive (Constraint 6), same as `admins.md:225`. **No children list** — link to the tree view instead (Constraint 7)                                                                                                                                                                                                                         |
+| Active toggle   | idle → submitting (switch disabled) → success (refetch + toast from `is-active-updated-successfully`) → failure (revert, toast). Never optimistic (Constraint 13). Copy must not imply children are affected (Constraint 14)                                                                                                                                                                                                                                                                                                                                                                                                |
+| Export button   | `mode="sync"`: idle → downloading → saved (blob → object URL, revoked after save) · zero-rows `400` → info toast, no file (Constraint 12) · failure → toast. No polling, no job phases                                                                                                                                                                                                                                                                                                                                                                                                                                      |
 
 ## i18n and RTL
 

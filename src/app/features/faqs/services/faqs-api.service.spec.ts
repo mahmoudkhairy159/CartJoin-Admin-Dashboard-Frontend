@@ -69,7 +69,10 @@ describe('FaqsApiService', () => {
     const create = http.expectOne(apiUrl('/faqs'));
     expect(create.request.method).toBe('POST');
     expect(create.request.body).toEqual(payload);
-    create.flush({ success: true, statusCode: 201, message: 'created' }, { status: 201, statusText: 'Created' });
+    create.flush(
+      { success: true, statusCode: 201, message: 'created' },
+      { status: 201, statusText: 'Created' },
+    );
 
     service.updateRecord(41, updatePayload).subscribe();
     const update = http.expectOne(apiUrl('/faqs/41'));

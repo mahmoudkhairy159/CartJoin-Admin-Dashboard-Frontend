@@ -23,10 +23,7 @@ import { I18nService } from '@core/i18n/i18n.service';
 import { translatedComputed } from '@core/i18n/translated-computed';
 import { ApiError } from '@core/models/api-error.model';
 import { ToastService } from '@core/notifications/toast.service';
-import {
-  Category,
-  CategoryTreeNode,
-} from '@domain/models/category.model';
+import { Category, CategoryTreeNode } from '@domain/models/category.model';
 import { TenantsApiService } from '@features/tenants/services/tenants-api.service';
 import { AvatarFieldComponent } from '@shared/components/avatar-field/avatar-field.component';
 import { EntitySelectComponent } from '@shared/components/entity-select/entity-select.component';
@@ -55,7 +52,11 @@ import {
   validateCategoryImage,
 } from '../../models/category-image.validator';
 import { CategoriesApiService } from '../../services/categories-api.service';
-import { CategoryFormValue, toCategoryCreatePayload, toCategoryUpdatePayload } from './category-form-payload';
+import {
+  CategoryFormValue,
+  toCategoryCreatePayload,
+  toCategoryUpdatePayload,
+} from './category-form-payload';
 import { AlertComponent } from '@shared/components/alert/alert.component';
 
 const NAME_MAX_LENGTH = 255;
@@ -165,7 +166,8 @@ export class CategoryFormComponent implements CanLeaveWithUnsavedChanges {
 
   readonly selectedTenantId = computed(() => this.form.controls.tenant_id.value);
 
-  readonly tenantSource = (query: { search?: string }) => this.tenantsApi.listDropdown(query.search);
+  readonly tenantSource = (query: { search?: string }) =>
+    this.tenantsApi.listDropdown(query.search);
 
   /**
    * The parent picker must offer only same-tenant categories and must exclude
@@ -185,9 +187,7 @@ export class CategoryFormComponent implements CanLeaveWithUnsavedChanges {
           page
             ? {
                 ...page,
-                items: page.items.filter(
-                  (item) => !this.excludedParentIds()?.has(item.id),
-                ),
+                items: page.items.filter((item) => !this.excludedParentIds()?.has(item.id)),
               }
             : page,
         ),
@@ -199,7 +199,11 @@ export class CategoryFormComponent implements CanLeaveWithUnsavedChanges {
   ]);
 
   readonly translatableFields = translatedComputed<readonly TranslatableInputField[]>(() => [
-    { controlName: 'name', label: this.i18n.instant('categories.form.fields.name'), required: true },
+    {
+      controlName: 'name',
+      label: this.i18n.instant('categories.form.fields.name'),
+      required: true,
+    },
     {
       controlName: 'slug',
       label: this.i18n.instant('categories.form.fields.slug'),
@@ -262,7 +266,11 @@ export class CategoryFormComponent implements CanLeaveWithUnsavedChanges {
   }
 
   hasUnsavedChanges(): boolean {
-    return this.formSnapshot() !== this.initialFormSnapshot || this.imageFile() !== null || this.iconFile() !== null;
+    return (
+      this.formSnapshot() !== this.initialFormSnapshot ||
+      this.imageFile() !== null ||
+      this.iconFile() !== null
+    );
   }
 
   reload(): void {
@@ -397,8 +405,8 @@ export class CategoryFormComponent implements CanLeaveWithUnsavedChanges {
 
   private onFile(
     file: File | null,
-    error: (typeof this.imageError),
-    target: (typeof this.imageFile),
+    error: typeof this.imageError,
+    target: typeof this.imageFile,
   ): void {
     if (!file) {
       error.set(null);

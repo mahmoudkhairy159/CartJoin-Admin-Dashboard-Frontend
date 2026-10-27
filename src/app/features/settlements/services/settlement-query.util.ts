@@ -8,9 +8,7 @@ import { PayoutListQuery } from '../models/payout-filters.model';
  * the admin controller actually honours. `sortBy`/`sortDirection` are
  * deliberately absent — the repository orders by `period_end` unconditionally.
  */
-export function settlementListParams(
-  query: SettlementListQuery,
-): Record<string, QueryParamValue> {
+export function settlementListParams(query: SettlementListQuery): Record<string, QueryParamValue> {
   return {
     page: query.page ?? 1,
     per_page: query.per_page ?? 15,

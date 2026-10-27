@@ -18,7 +18,10 @@
     />
 
     @if (isAllTenants()) {
-      <span class="wallet-cases__all-tenants badge text-bg-light" data-testid="wallet-cases-all-tenants">
+      <span
+        class="wallet-cases__all-tenants badge text-bg-light"
+        data-testid="wallet-cases-all-tenants"
+      >
         <i class="ri-global-line" aria-hidden="true"></i>
         {{ 'wallet.allTenants' | translate }}
       </span>
@@ -87,10 +90,7 @@
           -->
           <ng-template appDataTableCell="severity" let-row>
             @if (chipValue(row.severity); as severity) {
-              <app-status-chip
-                [value]="severityLabel(row)"
-                [variant]="severityVariant(severity)"
-              />
+              <app-status-chip [value]="severityLabel(row)" [variant]="severityVariant(severity)" />
             } @else {
               <bdi dir="ltr">{{ emptyValue() }}</bdi>
             }
@@ -115,7 +115,9 @@
                 <a
                   class="dot-btn"
                   [routerLink]="target"
-                  [attr.aria-label]="'wallet.cases.actions.view' | translate: { reference: reference(row) }"
+                  [attr.aria-label]="
+                    'wallet.cases.actions.view' | translate: { reference: reference(row) }
+                  "
                 >
                   <i class="ri-eye-line" aria-hidden="true"></i>
                 </a>

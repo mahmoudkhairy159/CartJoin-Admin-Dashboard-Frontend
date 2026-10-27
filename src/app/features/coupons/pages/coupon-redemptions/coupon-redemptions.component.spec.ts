@@ -3,7 +3,6 @@ import { provideNoopAnimations } from '@angular/platform-browser/animations';
 import { ActivatedRoute, Router, convertToParamMap, provideRouter } from '@angular/router';
 import { of, throwError } from 'rxjs';
 
-
 import { CouponRedemptionStatus } from '@domain/enums/coupon-redemption-status';
 import { CouponType } from '@domain/enums/coupon-type';
 import { Coupon, CouponRedemption } from '@domain/models/coupon.model';
@@ -65,13 +64,9 @@ describe('CouponRedemptionsComponent', () => {
       per_page: 10,
       status: CouponRedemptionStatus.PENDING,
     });
-    expect(fixture.componentInstance.filterDefinitions().map((definition) => definition.key)).toEqual([
-      'userId',
-      'orderId',
-      'status',
-      'amountRange',
-      'dateRange',
-    ]);
+    expect(
+      fixture.componentInstance.filterDefinitions().map((definition) => definition.key),
+    ).toEqual(['userId', 'orderId', 'status', 'amountRange', 'dateRange']);
     expect('sortBy' in fixture.componentInstance).toBe(false);
   });
 

@@ -71,9 +71,10 @@ export function invoiceColumns(
       reference: (row) => ({ type: 'currency' as const, id: row.currency_id }),
       key: 'currency',
       header: i18n.instant('invoices.columns.currency'),
-      cell: (row) => (row.currency_id === null
-        ? dash
-        : currencyLookup.nameFor(row.currency_id) ?? `#${row.currency_id}`),
+      cell: (row) =>
+        row.currency_id === null
+          ? dash
+          : (currencyLookup.nameFor(row.currency_id) ?? `#${row.currency_id}`),
     },
     {
       key: 'issued_at',

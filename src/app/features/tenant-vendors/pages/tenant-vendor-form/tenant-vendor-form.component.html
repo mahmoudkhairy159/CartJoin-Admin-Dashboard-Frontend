@@ -1,9 +1,13 @@
 <mat-card class="mb-25 tagus-card">
-  <mat-card-header><h5 class="mb-0">{{ 'tenantVendors.form.createTitle' | translate }}</h5></mat-card-header>
+  <mat-card-header
+    ><h5 class="mb-0">{{ 'tenantVendors.form.createTitle' | translate }}</h5></mat-card-header
+  >
   <mat-card-content>
     <form class="tenant-vendor-form__form" [formGroup]="form" (ngSubmit)="submit()">
       @if (formError(); as summary) {
-        <app-alert tone="danger" data-testid="tenant-vendor-form__summary">{{ summary | translate }}</app-alert>
+        <app-alert tone="danger" data-testid="tenant-vendor-form__summary">{{
+          summary | translate
+        }}</app-alert>
       }
 
       <div class="tenant-vendor-form__grid">
@@ -37,7 +41,9 @@
           />
         </mat-form-field>
         @if (controlError('commission_percentage'); as error) {
-          <app-alert tone="danger" data-testid="tenant-vendor-form__summary">{{ error | translate }}</app-alert>
+          <app-alert tone="danger" data-testid="tenant-vendor-form__summary">{{
+            error | translate
+          }}</app-alert>
         }
       </div>
 
@@ -46,23 +52,28 @@
           {{ 'tenantVendors.form.fields.notes' | translate }}
         </label>
         <mat-form-field appearance="fill">
-          <textarea
-            matInput
-            id="tenant-vendor-notes"
-            formControlName="notes"
-            rows="5"
-          ></textarea>
+          <textarea matInput id="tenant-vendor-notes" formControlName="notes" rows="5"></textarea>
         </mat-form-field>
         @if (controlError('notes'); as error) {
-          <app-alert tone="danger" data-testid="tenant-vendor-form__summary">{{ error | translate }}</app-alert>
+          <app-alert tone="danger" data-testid="tenant-vendor-form__summary">{{
+            error | translate
+          }}</app-alert>
         }
       </div>
 
       <div class="d-flex flex-wrap tenant-vendor-form__actions tenant-vendor-form__actions--sticky">
         <button mat-flat-button class="tagus" type="submit" [disabled]="busy()">
-          {{ (busy() ? 'tenantVendors.form.submitting' : 'tenantVendors.actions.save') | translate }}
+          {{
+            (busy() ? 'tenantVendors.form.submitting' : 'tenantVendors.actions.save') | translate
+          }}
         </button>
-        <button mat-flat-button class="gray" type="button" [disabled]="busy()" (click)="backToList()">
+        <button
+          mat-flat-button
+          class="gray"
+          type="button"
+          [disabled]="busy()"
+          (click)="backToList()"
+        >
           {{ 'tenantVendors.actions.cancel' | translate }}
         </button>
       </div>

@@ -90,7 +90,10 @@
         <app-stat-card
           [label]="'commissions.reports.takeRate.totalCommission' | translate"
           [value]="report.take_rate.total_commission"
-          [hint]="'commissions.reports.takeRate.totalGross' | translate: { value: report.take_rate.total_gross }"
+          [hint]="
+            'commissions.reports.takeRate.totalGross'
+              | translate: { value: report.take_rate.total_gross }
+          "
           icon="ri-money-dollar-circle-line"
         />
       </div>
@@ -157,7 +160,10 @@
             [tableLabel]="'commissions.reports.byCategory.title' | translate"
           >
             <ng-template appDataTableCell="category_id" let-row>
-              <bdi [attr.dir]="row.category_id !== null ? 'ltr' : 'auto'" [class.commission-reports__uncategorised]="row.category_id === null">
+              <bdi
+                [attr.dir]="row.category_id !== null ? 'ltr' : 'auto'"
+                [class.commission-reports__uncategorised]="row.category_id === null"
+              >
                 {{ categoryLabel(row) }}
               </bdi>
             </ng-template>

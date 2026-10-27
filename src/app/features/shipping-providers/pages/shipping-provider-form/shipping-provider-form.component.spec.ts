@@ -198,9 +198,7 @@ describe('ShippingProviderFormComponent', () => {
     });
     component.submit();
 
-    expect(component.form.controls.code.getError('api')).toBe(
-      'The code has already been taken.',
-    );
+    expect(component.form.controls.code.getError('api')).toBe('The code has already been taken.');
   });
 
   it('guards navigation only while the form is dirty', () => {

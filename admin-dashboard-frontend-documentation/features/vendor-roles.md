@@ -50,15 +50,15 @@ Base: `/api/admin/v1` · Guard: `admin-api` (JWT bearer) · Route source of trut
 `Modules/VendorAdmin/routes/admin-api.php:26-38` · Middleware: `VendorRoleController.php:31-35`,
 `PermissionsController.php:30`
 
-| Operation                    | Method   | Path                  | Permission middleware | Frontend method                       |
-| ----------------------------- | -------- | ---------------------- | ---------------------- | --------------------------------------- |
-| Vendor permission catalogue   | `GET`    | `/vendor-permissions`  | auth only               | `VendorPermissionsApiService.catalogue()` |
-| List vendor roles             | `GET`    | `/vendor-roles`        | `vendor-roles.show`     | `VendorRolesApiService.list(query)`     |
-| Vendor role list (unpaged)    | `GET`    | `/vendor-roles/all`    | `vendor-roles.show`     | `VendorRolesApiService.listAll(vendorId)` |
-| Show vendor role              | `GET`    | `/vendor-roles/{id}`   | `vendor-roles.show`     | `VendorRolesApiService.show(id)`        |
-| Create vendor role            | `POST`   | `/vendor-roles`        | `vendor-roles.create`   | `VendorRolesApiService.create(payload)` |
-| Update vendor role            | `PUT`    | `/vendor-roles/{id}`   | `vendor-roles.update`   | `VendorRolesApiService.update(id, payload)` |
-| Delete vendor role            | `DELETE` | `/vendor-roles/{id}`   | `vendor-roles.destroy`  | `VendorRolesApiService.destroy(id)`     |
+| Operation                   | Method   | Path                  | Permission middleware  | Frontend method                             |
+| --------------------------- | -------- | --------------------- | ---------------------- | ------------------------------------------- |
+| Vendor permission catalogue | `GET`    | `/vendor-permissions` | auth only              | `VendorPermissionsApiService.catalogue()`   |
+| List vendor roles           | `GET`    | `/vendor-roles`       | `vendor-roles.show`    | `VendorRolesApiService.list(query)`         |
+| Vendor role list (unpaged)  | `GET`    | `/vendor-roles/all`   | `vendor-roles.show`    | `VendorRolesApiService.listAll(vendorId)`   |
+| Show vendor role            | `GET`    | `/vendor-roles/{id}`  | `vendor-roles.show`    | `VendorRolesApiService.show(id)`            |
+| Create vendor role          | `POST`   | `/vendor-roles`       | `vendor-roles.create`  | `VendorRolesApiService.create(payload)`     |
+| Update vendor role          | `PUT`    | `/vendor-roles/{id}`  | `vendor-roles.update`  | `VendorRolesApiService.update(id, payload)` |
+| Delete vendor role          | `DELETE` | `/vendor-roles/{id}`  | `vendor-roles.destroy` | `VendorRolesApiService.destroy(id)`         |
 
 7 endpoints total, matching `frontend-implementation-plan.md` §3.3/§10 Marketplace table
 ("Vendor Roles & Permissions | 7 | `/vendor-roles` (+ `/all`), CRUD, `/vendor-permissions`") —
@@ -72,7 +72,7 @@ confirmed against the route file, no drift.
   `tenant-roles.md`'s equivalent.** See Verified Contract Constraints #2 and #3 for the full
   mechanics; in short: `VendorRoleController` never overrides `BaseController::indexFilters()`
   (default whitelist: `search, status, blocked, tenantId, verified, createdBetween, createdBy,
-  updatedBy, deletedBy` — `BaseController.php:42-53`), and none of those keys match a method on
+updatedBy, deletedBy` — `BaseController.php:42-53`), and none of those keys match a method on
   `VendorRoleFilter` (which only implements `vendorId()`, `permissionType()`, `dateRange()` —
   `VendorRoleFilter.php:16-33`). **`GET /vendor-roles` therefore applies no filter at all,
   regardless of query string** — it always returns every vendor's roles, unfiltered.
@@ -97,12 +97,12 @@ Tenant-Vendors, Vendor Documents, Vendor Payout Accounts, Vendor Addresses per
 `frontend-implementation-plan.md` §3.3). All routes lazy-loaded; guard failure redirects to
 `/forbidden` and never ends the session.
 
-| Route                     | Screen      | Route permission        | Other guards          |
-| --------------------------- | ----------- | ------------------------ | ---------------------- |
-| `/vendor-roles`             | Role list   | `vendor-roles.show`      | —                      |
-| `/vendor-roles/new`         | Create form | `vendor-roles.create`    | `unsavedChangesGuard`  |
-| `/vendor-roles/:id`         | Detail      | `vendor-roles.show`      | —                      |
-| `/vendor-roles/:id/edit`    | Edit form   | `vendor-roles.update`    | `unsavedChangesGuard`  |
+| Route                    | Screen      | Route permission      | Other guards          |
+| ------------------------ | ----------- | --------------------- | --------------------- |
+| `/vendor-roles`          | Role list   | `vendor-roles.show`   | —                     |
+| `/vendor-roles/new`      | Create form | `vendor-roles.create` | `unsavedChangesGuard` |
+| `/vendor-roles/:id`      | Detail      | `vendor-roles.show`   | —                     |
+| `/vendor-roles/:id/edit` | Edit form   | `vendor-roles.update` | `unsavedChangesGuard` |
 
 The list screen must expose a vendor filter (`<app-vendor-select>`, fed by an appropriate
 `/vendors` dropdown source) and show an "owning vendor" column, per the cross-tenant-analogue UI
@@ -142,11 +142,11 @@ and are treated as opaque strings outside the catalogue boundary.
 
 ```jsonc
 {
-  "vendor_id": 14,                             // REQUIRED on create only
+  "vendor_id": 14, // REQUIRED on create only
   "en": { "name": "Owner", "description": "Full access…" },
   "ar": { "name": "المالك", "description": "…" },
-  "permission_type": "custom",                 // STRING on write
-  "permissions": ["vendor-staff.show", "vendor-staff.update"]
+  "permission_type": "custom", // STRING on write
+  "permissions": ["vendor-staff.show", "vendor-staff.update"],
 }
 ```
 
@@ -164,19 +164,22 @@ permission keys de-duplicated, `permissions` omitted when `permission_type` is `
 `GET /vendor-roles/{id}` → `VendorRole`; translations loaded on index/show):
 
 ```jsonc
-{ "id": 12,
+{
+  "id": 12,
   "vendor_id": 14,
-  "name": "Owner",                      // current locale
-  "description": "Full access…",        // current locale, nullable
-  "permission_type": 2,                 // INT on read
-  "permissions": ["…"],                 // null for an ALL role
+  "name": "Owner", // current locale
+  "description": "Full access…", // current locale, nullable
+  "permission_type": 2, // INT on read
+  "permissions": ["…"], // null for an ALL role
   "admins_count": 3,
   "created_at": "…",
   "updated_at": "…",
-  "translations": [                     // when eager-loaded
+  "translations": [
+    // when eager-loaded
     { "locale": "en", "name": "Owner", "description": "Full access…" },
-    { "locale": "ar", "name": "المالك", "description": "…" }
-  ] }
+    { "locale": "ar", "name": "المالك", "description": "…" },
+  ],
+}
 ```
 
 > **Unlike `tenant-roles.md`'s `BaseTenantRoleResource`/`TenantRoleResource` (both of which omit
@@ -188,27 +191,38 @@ permission keys de-duplicated, `permissions` omitted when `permission_type` is `
 platform and tenant catalogues:
 
 ```jsonc
-{ "my-vendor": { "name": "…", "sort": 10,
-                 "permissions": [
-                   { "key": "my-vendor.show", "name": "…" },
-                   { "key": "my-vendor.update", "name": "…" }
-                 ] },
-  "vendor-staff": { "name": "…", "sort": 11,
-                 "permissions": [
-                   { "key": "vendor-staff.show", "name": "…" },
-                   { "key": "vendor-staff.create", "name": "…" },
-                   { "key": "vendor-staff.update", "name": "…" },
-                   { "key": "vendor-staff.destroy", "name": "…" },
-                   { "key": "vendor-staff.export", "name": "…" },
-                   { "key": "vendor-staff.import", "name": "…" }
-                 ] },
-  "vendor-roles": { "name": "…", "sort": 12,
-                 "permissions": [
-                   { "key": "vendor-roles.show", "name": "…" },
-                   { "key": "vendor-roles.create", "name": "…" },
-                   { "key": "vendor-roles.update", "name": "…" },
-                   { "key": "vendor-roles.destroy", "name": "…" }
-                 ] } }
+{
+  "my-vendor": {
+    "name": "…",
+    "sort": 10,
+    "permissions": [
+      { "key": "my-vendor.show", "name": "…" },
+      { "key": "my-vendor.update", "name": "…" },
+    ],
+  },
+  "vendor-staff": {
+    "name": "…",
+    "sort": 11,
+    "permissions": [
+      { "key": "vendor-staff.show", "name": "…" },
+      { "key": "vendor-staff.create", "name": "…" },
+      { "key": "vendor-staff.update", "name": "…" },
+      { "key": "vendor-staff.destroy", "name": "…" },
+      { "key": "vendor-staff.export", "name": "…" },
+      { "key": "vendor-staff.import", "name": "…" },
+    ],
+  },
+  "vendor-roles": {
+    "name": "…",
+    "sort": 12,
+    "permissions": [
+      { "key": "vendor-roles.show", "name": "…" },
+      { "key": "vendor-roles.create", "name": "…" },
+      { "key": "vendor-roles.update", "name": "…" },
+      { "key": "vendor-roles.destroy", "name": "…" },
+    ],
+  },
+}
 ```
 
 This is the **entire** catalogue as of `Modules/VendorAdmin/config/vendor_acl.php:9-78` — three
@@ -228,13 +242,13 @@ the session with `shareReplay`, cache cleared on failure.
 Mirrors `StoreVendorRoleRequest` / `UpdateVendorRoleRequest`
 (`Modules/VendorAdmin/App/Http/Requests/Admin/VendorRole/`).
 
-| Field              | Backend rule                                                                                   | Client enforcement |
-| -------------------- | -------------------------------------------------------------------------------------------------- | ------------------- |
-| `en.name` / `ar.name` | required, string, max 255; unique per vendor + locale | `Validators.required` + `maxLength(255)` on each locale group |
-| `en.description` / `ar.description` | nullable; when present min 3 / max 5000 | optional description validator |
-| `permission_type`   | required, `in:all,custom`      | radio bound to the int enum; converted to string on submit |
-| `permissions`       | array, `required_if:permission_type,custom`; each element a known vendor ACL key | `applyPermissionRequirement()` sets `required` on submit when Custom and empty; matrix restricted to catalogue keys |
-| `vendor_id`         | **create only**: required, integer, `exists:vendors,id`; **absent** on update | required select on create; not rendered/sent on edit |
+| Field                               | Backend rule                                                                     | Client enforcement                                                                                                  |
+| ----------------------------------- | -------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------- |
+| `en.name` / `ar.name`               | required, string, max 255; unique per vendor + locale                            | `Validators.required` + `maxLength(255)` on each locale group                                                       |
+| `en.description` / `ar.description` | nullable; when present min 3 / max 5000                                          | optional description validator                                                                                      |
+| `permission_type`                   | required, `in:all,custom`                                                        | radio bound to the int enum; converted to string on submit                                                          |
+| `permissions`                       | array, `required_if:permission_type,custom`; each element a known vendor ACL key | `applyPermissionRequirement()` sets `required` on submit when Custom and empty; matrix restricted to catalogue keys |
+| `vendor_id`                         | **create only**: required, integer, `exists:vendors,id`; **absent** on update    | required select on create; not rendered/sent on edit                                                                |
 
 Form uses `<app-translatable-input>` for EN/AR name + description, matching Tenant Roles.
 
@@ -260,7 +274,7 @@ Form uses `<app-translatable-input>` for EN/AR name + description, matching Tena
 2. **`GET /vendor-roles` (paginated) applies no server-side filter at all, regardless of query
    string.** `VendorRoleController` does not override `BaseController::indexFilters()`, so it
    inherits the default whitelist (`search, status, blocked, tenantId, verified, createdBetween,
-   createdBy, updatedBy, deletedBy` — `BaseController.php:42-53`). `VendorRoleFilter` implements
+createdBy, updatedBy, deletedBy` — `BaseController.php:42-53`). `VendorRoleFilter` implements
    only `vendorId()`, `permissionType()`, `dateRange()` (`VendorRoleFilter.php:16-33`) — **none of
    which are in that whitelist**. Every filter key the frontend could send is therefore silently
    dropped before it ever reaches `EloquentFilter`. There is no `search` because there is no name
@@ -369,12 +383,12 @@ Form uses `<app-translatable-input>` for EN/AR name + description, matching Tena
 
 ## Error Handling
 
-| Status | Where it occurs                                             | Rendering |
-| ------ | ------------------------------------------------------------- | ----------- |
-| `500`  | **every** `GET /vendor-roles` and `GET /vendor-roles/{id}` call (Constraint #1) | Error state with retry; this is the default/expected response today, not an edge case — treat the whole list/detail screen as broken pending a backend fix |
-| `422`  | create/update validation, including an unknown permission key (Constraint #5) | Field-level (`permission_type`, `permissions`, `vendor_id` are all top-level keys — no dotted mapping needed); unmapped keys become the inline summary |
+| Status | Where it occurs                                                                                                                                                                | Rendering                                                                                                                                                                                                                                                                                               |
+| ------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `500`  | **every** `GET /vendor-roles` and `GET /vendor-roles/{id}` call (Constraint #1)                                                                                                | Error state with retry; this is the default/expected response today, not an edge case — treat the whole list/detail screen as broken pending a backend fix                                                                                                                                              |
+| `422`  | create/update validation, including an unknown permission key (Constraint #5)                                                                                                  | Field-level (`permission_type`, `permissions`, `vendor_id` are all top-level keys — no dotted mapping needed); unmapped keys become the inline summary                                                                                                                                                  |
 | `404`  | unknown id on update/delete (the service's `findOneById()` throws a not-found `Exception` whose message contains "not found", correctly detected by `handleNotFoundException`) | Not-found state (form); never a logout. **Note:** `show()`'s 404 path is masked by the Constraint #1 bug — a genuinely-missing id and an existing id both currently surface as 500 on `GET /vendor-roles/{id}`, because the `RelationNotFoundException` fires before the not-found check can be reached |
-| `500`  | delete refusal for a role still assigned to vendor admins (Constraint #9 — 500, not the `vendor-api` surface's 422) | Generic error-state rendering (retry / toast); the specific in-use message never reaches the client on this surface — documented backend gap, not an intended contract |
+| `500`  | delete refusal for a role still assigned to vendor admins (Constraint #9 — 500, not the `vendor-api` surface's 422)                                                            | Generic error-state rendering (retry / toast); the specific in-use message never reaches the client on this surface — documented backend gap, not an intended contract                                                                                                                                  |
 
 Never happens here: a 403 for a privilege-ceiling refusal (Constraint #8 — structurally impossible
 from this surface), a 422/400 delete-in-use response (Constraint #9 — the surface returns 500
@@ -383,11 +397,11 @@ triggers renewal).
 
 ## Screen States
 
-| Screen             | States |
-| -------------------- | -------- |
-| Vendor role list    | loading · error + retry · choose-vendor prompt · ready: table rows from `/vendor-roles/all`, locally filtered by `vendor_id`, sorted/paginated in memory · plain empty (→ "create" only when permitted). **No trusted server-side vendor filter** — Constraint #2/#3 remains a backend gap |
-| Vendor role form    | loading (catalogue, then role on edit) · error + retry · not-found (bad id on edit) · ready: form with `vendor_id` select shown **only on create** and disabled/absent on edit, permission-type radio, permission matrix — **no name/description field anywhere** (Scope) · inline summary + per-field errors (all top-level, no dotted keys) · unsaved-changes confirm on navigate away |
-| Vendor role detail  | **Currently always the error state**, per Constraint #1. Once fixed: loading · error + retry · not-found · ready: summary (`vendor_id` as owning vendor, permission type, `admins_count`) + permission list ("grants everything" for ALL; labelled keys for custom) — no name/description to render |
+| Screen             | States                                                                                                                                                                                                                                                                                                                                                                                   |
+| ------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Vendor role list   | loading · error + retry · choose-vendor prompt · ready: table rows from `/vendor-roles/all`, locally filtered by `vendor_id`, sorted/paginated in memory · plain empty (→ "create" only when permitted). **No trusted server-side vendor filter** — Constraint #2/#3 remains a backend gap                                                                                               |
+| Vendor role form   | loading (catalogue, then role on edit) · error + retry · not-found (bad id on edit) · ready: form with `vendor_id` select shown **only on create** and disabled/absent on edit, permission-type radio, permission matrix — **no name/description field anywhere** (Scope) · inline summary + per-field errors (all top-level, no dotted keys) · unsaved-changes confirm on navigate away |
+| Vendor role detail | **Currently always the error state**, per Constraint #1. Once fixed: loading · error + retry · not-found · ready: summary (`vendor_id` as owning vendor, permission type, `admins_count`) + permission list ("grants everything" for ALL; labelled keys for custom) — no name/description to render                                                                                      |
 
 Double-submit protection mirrors `roles.md`: submit disabled while busy; `begin()` refuses a
 second start while busy or under a 429 cooldown.

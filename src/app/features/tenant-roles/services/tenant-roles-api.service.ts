@@ -38,11 +38,7 @@ export interface TenantRoleUpdateFormValue extends TenantRoleFormValueBase {
 }
 
 @Injectable({ providedIn: 'root' })
-export class TenantRolesApiService extends CrudApiService<
-  TenantRole,
-  number,
-  TenantRoleListItem
-> {
+export class TenantRolesApiService extends CrudApiService<TenantRole, number, TenantRoleListItem> {
   /** No role export route exists (FR-018); shadow inherited bulk helpers. */
   override readonly startExport = undefined as never;
   override readonly exportStatus = undefined as never;

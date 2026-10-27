@@ -8,12 +8,12 @@ Every write lives on the tenant guard. Verified against source 2026-09-04.
 `Modules/PriceList/routes/admin-api.php` — four routes; permissions in the controller
 constructors (both extend `BaseController`):
 
-| Verb | Path | Permission |
-|---|---|---|
-| GET | `/api/admin/v1/price-lists`          | `price_lists.show` |
-| GET | `/api/admin/v1/price-lists/{id}`     | `price_lists.show` |
-| GET | `/api/admin/v1/user-groups`          | `user_groups.show` |
-| GET | `/api/admin/v1/user-groups/{id}`     | `user_groups.show` |
+| Verb | Path                             | Permission         |
+| ---- | -------------------------------- | ------------------ |
+| GET  | `/api/admin/v1/price-lists`      | `price_lists.show` |
+| GET  | `/api/admin/v1/price-lists/{id}` | `price_lists.show` |
+| GET  | `/api/admin/v1/user-groups`      | `user_groups.show` |
+| GET  | `/api/admin/v1/user-groups/{id}` | `user_groups.show` |
 
 ACL (`config/acl.php`): exactly **two keys — and they are snake_case resources**:
 `price_lists.show`, `user_groups.show` (the plan's "not always `{resource}.{action}` kebab-case"

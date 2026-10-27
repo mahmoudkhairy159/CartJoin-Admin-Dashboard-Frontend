@@ -6,11 +6,7 @@ import { ApiClient } from '@core/api/api-client.service';
 import { CrudApiService } from '@core/api/crud-api.service';
 import { toQueryParams } from '@core/api/query-params.util';
 import { Paginated } from '@core/models/paginated.model';
-import {
-  TenantWebhook,
-  WebhookBlockPayload,
-  WebhookDelivery,
-} from '@domain/models/webhook.model';
+import { TenantWebhook, WebhookBlockPayload, WebhookDelivery } from '@domain/models/webhook.model';
 import { WebhookListQuery } from '../models/webhook-filters.model';
 import { WebhookDeliveryListQuery } from '../models/webhook-delivery-filters.model';
 import { webhookDeliveryListParams, webhookListParams } from './webhook-query.util';

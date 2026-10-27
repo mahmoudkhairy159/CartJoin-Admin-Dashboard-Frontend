@@ -13,7 +13,10 @@ export interface TenantFormValue {
   phone: string;
 }
 
-export function toTenantCreatePayload(value: TenantFormValue, image: File | null): TenantCreatePayload {
+export function toTenantCreatePayload(
+  value: TenantFormValue,
+  image: File | null,
+): TenantCreatePayload {
   const payload: TenantCreatePayload = {
     en: { name: value.en.name },
     ar: { name: value.ar.name },
@@ -37,7 +40,10 @@ export function toTenantCreatePayload(value: TenantFormValue, image: File | null
  * creation, so it is stripped here — a stale form model can never submit it
  * (FR-021). The service strips it again at its own boundary.
  */
-export function toTenantUpdatePayload(value: TenantFormValue, image: File | null): TenantUpdatePayload {
+export function toTenantUpdatePayload(
+  value: TenantFormValue,
+  image: File | null,
+): TenantUpdatePayload {
   const payload: TenantUpdatePayload = {
     en: { name: value.en.name },
     ar: { name: value.ar.name },
@@ -59,4 +65,3 @@ function requiredType(type: TenantTypeEnum | null): TenantTypeEnum {
   }
   return type;
 }
-

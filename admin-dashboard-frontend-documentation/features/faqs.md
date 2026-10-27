@@ -61,29 +61,29 @@ Base: `/api/admin/v1` · Guard: `admin-api` (JWT bearer) · Route source of trut
 
 ### FAQs
 
-| Operation            | Method              | Path                             | Permission middleware | Frontend method              |
-| -------------------- | ------------------- | -------------------------------- | --------------------- | ---------------------------- |
-| List FAQs            | `GET`               | `/faqs`                          | `faqs.show`           | `list(query)`                |
-| Export FAQs (SYNC)   | `GET`               | `/faqs/export`                   | `faqs.export`         | `exportSync(filters)` (blob) |
-| Show FAQ             | `GET`               | `/faqs/{faq}`                    | `faqs.show`           | `show(id)`                   |
-| Create FAQ           | `POST`              | `/faqs`                          | `faqs.create`         | `store(payload)`             |
-| Update FAQ           | `PUT` \| `PATCH`    | `/faqs/{faq}`                    | `faqs.update`         | `update(id, payload)`        |
-| Delete FAQ           | `DELETE`            | `/faqs/{faq}`                    | `faqs.destroy`        | `destroy(id)`                |
-| Reorder FAQs         | **`PUT`**           | `/faqs/reorder`                  | **`faqs.update`**     | `reorder(ids)`               |
-| Toggle active state  | **`PATCH`**         | `/faqs/{id}/toggle-is-active`    | **`faqs.update`**     | `toggleIsActive(id)`         |
+| Operation           | Method           | Path                          | Permission middleware | Frontend method              |
+| ------------------- | ---------------- | ----------------------------- | --------------------- | ---------------------------- |
+| List FAQs           | `GET`            | `/faqs`                       | `faqs.show`           | `list(query)`                |
+| Export FAQs (SYNC)  | `GET`            | `/faqs/export`                | `faqs.export`         | `exportSync(filters)` (blob) |
+| Show FAQ            | `GET`            | `/faqs/{faq}`                 | `faqs.show`           | `show(id)`                   |
+| Create FAQ          | `POST`           | `/faqs`                       | `faqs.create`         | `store(payload)`             |
+| Update FAQ          | `PUT` \| `PATCH` | `/faqs/{faq}`                 | `faqs.update`         | `update(id, payload)`        |
+| Delete FAQ          | `DELETE`         | `/faqs/{faq}`                 | `faqs.destroy`        | `destroy(id)`                |
+| Reorder FAQs        | **`PUT`**        | `/faqs/reorder`               | **`faqs.update`**     | `reorder(ids)`               |
+| Toggle active state | **`PATCH`**      | `/faqs/{id}/toggle-is-active` | **`faqs.update`**     | `toggleIsActive(id)`         |
 
 ### FAQ Categories
 
-| Operation             | Method           | Path                                    | Permission middleware      | Frontend method              |
-| --------------------- | ---------------- | --------------------------------------- | -------------------------- | ---------------------------- |
-| List categories       | `GET`            | `/faq-categories`                       | `faq-categories.show`      | `list(query)`                |
-| Dropdown feed         | `GET`            | `/faq-categories/list-dropdown`         | **`faq-categories.show`**  | `listDropdown(query)`        |
-| Export (SYNC)         | `GET`            | `/faq-categories/export`                | `faq-categories.export`    | `exportSync(filters)` (blob) |
-| Show category         | `GET`            | `/faq-categories/{faq_category}`        | `faq-categories.show`      | `show(id)`                   |
-| Create category       | `POST`           | `/faq-categories`                       | `faq-categories.create`    | `store(payload)`             |
-| Update category       | `PUT` \| `PATCH` | `/faq-categories/{faq_category}`        | `faq-categories.update`    | `update(id, payload)`        |
-| Delete category       | `DELETE`         | `/faq-categories/{faq_category}`        | `faq-categories.destroy`   | `destroy(id)`                |
-| Toggle active state   | **`PATCH`**      | `/faq-categories/{id}/toggle-is-active` | **`faq-categories.update`**| `toggleIsActive(id)`         |
+| Operation           | Method           | Path                                    | Permission middleware       | Frontend method              |
+| ------------------- | ---------------- | --------------------------------------- | --------------------------- | ---------------------------- |
+| List categories     | `GET`            | `/faq-categories`                       | `faq-categories.show`       | `list(query)`                |
+| Dropdown feed       | `GET`            | `/faq-categories/list-dropdown`         | **`faq-categories.show`**   | `listDropdown(query)`        |
+| Export (SYNC)       | `GET`            | `/faq-categories/export`                | `faq-categories.export`     | `exportSync(filters)` (blob) |
+| Show category       | `GET`            | `/faq-categories/{faq_category}`        | `faq-categories.show`       | `show(id)`                   |
+| Create category     | `POST`           | `/faq-categories`                       | `faq-categories.create`     | `store(payload)`             |
+| Update category     | `PUT` \| `PATCH` | `/faq-categories/{faq_category}`        | `faq-categories.update`     | `update(id, payload)`        |
+| Delete category     | `DELETE`         | `/faq-categories/{faq_category}`        | `faq-categories.destroy`    | `destroy(id)`                |
+| Toggle active state | **`PATCH`**      | `/faq-categories/{id}/toggle-is-active` | **`faq-categories.update`** | `toggleIsActive(id)`         |
 
 - **`toggle-is-active` is `PATCH` for both resources** (`admin-api.php:19`, `:33`) — same as
   `brands.md` and Categories, and **not** the `PUT` that Tenants and Vendors use
@@ -122,16 +122,16 @@ Sidebar group **Support → FAQs** with two entries (`frontend-implementation-pl
 hidden when its own `*.show` key is missing. Routes lazy-loaded; guard failure redirects to
 `/forbidden` and never ends the session (`frontend-implementation-plan.md:419`, `:674`).
 
-| Route                          | Screen           | Route permission          | Other guards          |
-| ------------------------------ | ---------------- | ------------------------- | --------------------- |
-| `/faqs`                        | FAQ list         | `faqs.show`               | —                     |
-| `/faqs/create`                 | FAQ create form  | `faqs.create`             | `unsavedChangesGuard` |
-| `/faqs/:id`                    | FAQ detail       | `faqs.show`               | —                     |
-| `/faqs/:id/edit`               | FAQ edit form    | `faqs.update`             | `unsavedChangesGuard` |
-| `/faq-categories`              | Category list    | `faq-categories.show`     | —                     |
-| `/faq-categories/create`       | Category create  | `faq-categories.create`   | `unsavedChangesGuard` |
-| `/faq-categories/:id`          | Category detail  | `faq-categories.show`     | —                     |
-| `/faq-categories/:id/edit`     | Category edit    | `faq-categories.update`   | `unsavedChangesGuard` |
+| Route                      | Screen          | Route permission        | Other guards          |
+| -------------------------- | --------------- | ----------------------- | --------------------- |
+| `/faqs`                    | FAQ list        | `faqs.show`             | —                     |
+| `/faqs/create`             | FAQ create form | `faqs.create`           | `unsavedChangesGuard` |
+| `/faqs/:id`                | FAQ detail      | `faqs.show`             | —                     |
+| `/faqs/:id/edit`           | FAQ edit form   | `faqs.update`           | `unsavedChangesGuard` |
+| `/faq-categories`          | Category list   | `faq-categories.show`   | —                     |
+| `/faq-categories/create`   | Category create | `faq-categories.create` | `unsavedChangesGuard` |
+| `/faq-categories/:id`      | Category detail | `faq-categories.show`   | —                     |
+| `/faq-categories/:id/edit` | Category edit   | `faq-categories.update` | `unsavedChangesGuard` |
 
 Both follow the plan's standard four-route feature shape
 (`frontend-implementation-plan.md:663-668`) — this is the only one of the three Ops & Support
@@ -144,7 +144,7 @@ disabled until a `tenantId` filter is selected.
 ## Models
 
 `Faq` and `FaqCategory` both use a `Base…Resource` / `…Resource` split — the pattern `brands.md`
-Constraint 6 notes is *absent* there is **present here**: `BaseFaqResource::baseFields()` and
+Constraint 6 notes is _absent_ there is **present here**: `BaseFaqResource::baseFields()` and
 `BaseFaqCategoryResource::baseFields()` hold the cross-surface intersection, and the Admin
 resources merge admin-only extras on top (`BaseFaqResource.php:25-39`, `FaqResource.php:16-36`;
 `BaseFaqCategoryResource.php:25-32`, `FaqCategoryResource.php:16-25`). Both admin Resources are
@@ -175,18 +175,19 @@ Query: `page`, `per_page` (**default 10**, `BaseController.php:176`), `sortBy` /
 {
   "id": 41,
   "faq_category_id": 8,
-  "question": "How do I request a refund?",   // active-locale value (astrotomic accessor)
+  "question": "How do I request a refund?", // active-locale value (astrotomic accessor)
   "answer": "<p>…</p>",
   "sort_order": 3,
-  "faq_category": { "id": 8, "name": "Payments" },  // only when `faqCategory` is loaded — it is
-  "tenant_id": 3,                                    // raw id only — NO tenant name, Constraint 7
+  "faq_category": { "id": 8, "name": "Payments" }, // only when `faqCategory` is loaded — it is
+  "tenant_id": 3, // raw id only — NO tenant name, Constraint 7
   "is_active": 1,
   "created_at": "2026-08-01T10:00:00+00:00",
   "updated_at": "2026-08-02T09:12:00+00:00",
-  "translations": {                                  // full per-locale map, Constraint 9
+  "translations": {
+    // full per-locale map, Constraint 9
     "en": { "question": "How do I request a refund?", "answer": "<p>…</p>" },
-    "ar": { "question": "كيف أطلب استرداد المبلغ؟",   "answer": "<p>…</p>" }
-  }
+    "ar": { "question": "كيف أطلب استرداد المبلغ؟", "answer": "<p>…</p>" },
+  },
   // `created_by` / `updated_by` are declared but NEVER present — Constraint 10
 }
 ```
@@ -203,16 +204,18 @@ Query: `page`, `per_page` (default 10), `sortBy`/`sortDirection`, filters `searc
 ```jsonc
 {
   "id": 8,
-  "name": "Payments",              // active-locale value
-  "slug": "payments-8",            // server-generated, per-locale — never sent by the client
-  "tenant_id": 3,                  // raw id only — NO tenant name, Constraint 7
+  "name": "Payments", // active-locale value
+  "slug": "payments-8", // server-generated, per-locale — never sent by the client
+  "tenant_id": 3, // raw id only — NO tenant name, Constraint 7
   "sort_order": 2,
   "is_active": 1,
-  "faqs_count": 12,                // present on the LIST only — Constraint 4
+  "faqs_count": 12, // present on the LIST only — Constraint 4
   "created_at": "…",
   "updated_at": "…",
-  "translations": { "en": { "name": "Payments", "slug": "payments-8" },
-                    "ar": { "name": "المدفوعات", "slug": "المدفوعات-8" } }
+  "translations": {
+    "en": { "name": "Payments", "slug": "payments-8" },
+    "ar": { "name": "المدفوعات", "slug": "المدفوعات-8" },
+  },
 }
 ```
 
@@ -273,7 +276,7 @@ shows the equivalent flat `"en.question"` form-field spelling — both reach the
 
 ```jsonc
 // PUT /faqs/reorder
-{ "ids": [12, 7, 41] }        // full ordered list; ALL ids must share ONE tenant — Constraint 6
+{ "ids": [12, 7, 41] } // full ordered list; ALL ids must share ONE tenant — Constraint 6
 // → 200 { success: true, statusCode: 200, message: "FAQs reordered successfully" }
 ```
 
@@ -293,24 +296,24 @@ Both export **Tenant ID as a bare integer** — no tenant name in either file.
 
 ### FAQ
 
-| Field             | Create (`StoreFaqRequest.php:15-33`)                                        | Update (`UpdateFaqRequest.php:16-35`)                    | Notes |
-| ----------------- | ---------------------------------------------------------------------------- | --------------------------------------------------------- | ----- |
-| `{locale}.question` | **required**, string, `max:500` — for **every** supported locale (en + ar) | same, still **required** for every locale                  | both language tabs must be filled; a partial save is impossible (Constraint 5) |
-| `{locale}.answer` | **required**, string (no max)                                                | same                                                       | `longText` column (`2026_06_20_120300_…:19`) — safe for rich text |
-| `tenant_id`       | **required**, `exists:tenants,id`                                            | **not accepted**                                           | immutable after creation (Constraint 12) |
-| `faq_category_id` | nullable, `exists:faq_categories,id` **where `tenant_id` = the submitted `tenant_id`** | nullable, same rule but scoped to a **broken** tenant lookup | Constraint 11 — this is the feature's headline bug |
-| `sort_order`      | nullable, integer, **`min:1`**                                                | same                                                       | conflicts with `reorder`, which writes 0 (Constraint 13) |
-| `is_active`       | **required**, `in:0,1`                                                        | **required**, `in:0,1`                                     | send the current value on every edit |
+| Field               | Create (`StoreFaqRequest.php:15-33`)                                                   | Update (`UpdateFaqRequest.php:16-35`)                        | Notes                                                                          |
+| ------------------- | -------------------------------------------------------------------------------------- | ------------------------------------------------------------ | ------------------------------------------------------------------------------ |
+| `{locale}.question` | **required**, string, `max:500` — for **every** supported locale (en + ar)             | same, still **required** for every locale                    | both language tabs must be filled; a partial save is impossible (Constraint 5) |
+| `{locale}.answer`   | **required**, string (no max)                                                          | same                                                         | `longText` column (`2026_06_20_120300_…:19`) — safe for rich text              |
+| `tenant_id`         | **required**, `exists:tenants,id`                                                      | **not accepted**                                             | immutable after creation (Constraint 12)                                       |
+| `faq_category_id`   | nullable, `exists:faq_categories,id` **where `tenant_id` = the submitted `tenant_id`** | nullable, same rule but scoped to a **broken** tenant lookup | Constraint 11 — this is the feature's headline bug                             |
+| `sort_order`        | nullable, integer, **`min:1`**                                                         | same                                                         | conflicts with `reorder`, which writes 0 (Constraint 13)                       |
+| `is_active`         | **required**, `in:0,1`                                                                 | **required**, `in:0,1`                                       | send the current value on every edit                                           |
 
 ### FAQ category
 
-| Field           | Create (`StoreFaqCategoryRequest.php:14-27`)          | Update (`UpdateFaqCategoryRequest.php:14-26`) |
-| --------------- | ------------------------------------------------------ | ---------------------------------------------- |
-| `{locale}.name` | **required**, string, `max:255`, every locale           | same                                           |
-| `tenant_id`     | **required**, `exists:tenants,id`                       | **not accepted** — immutable                   |
-| `sort_order`    | nullable, integer, `min:1`                              | same                                           |
-| `is_active`     | **required**, `in:0,1`                                  | **required**, `in:0,1`                         |
-| `slug`          | **never sent** — generated per locale from `name` + `id` (`FaqCategoryTranslation.php:26-34`) | same |
+| Field           | Create (`StoreFaqCategoryRequest.php:14-27`)                                                  | Update (`UpdateFaqCategoryRequest.php:14-26`) |
+| --------------- | --------------------------------------------------------------------------------------------- | --------------------------------------------- |
+| `{locale}.name` | **required**, string, `max:255`, every locale                                                 | same                                          |
+| `tenant_id`     | **required**, `exists:tenants,id`                                                             | **not accepted** — immutable                  |
+| `sort_order`    | nullable, integer, `min:1`                                                                    | same                                          |
+| `is_active`     | **required**, `in:0,1`                                                                        | **required**, `in:0,1`                        |
+| `slug`          | **never sent** — generated per locale from `name` + `id` (`FaqCategoryTranslation.php:26-34`) | same                                          |
 
 ### Reorder
 
@@ -457,7 +460,7 @@ All five request classes extend `BaseFormRequest`, which supplies the mandatory
     **Do not build an audit/attribution column** — the data is stored but unreachable on this
     contract. `FaqCategoryResource` does not even declare the keys.
 
-11. **`faq_category_id` on FAQ *update* appears to be permanently unsatisfiable — the tenant lookup
+11. **`faq_category_id` on FAQ _update_ appears to be permanently unsatisfiable — the tenant lookup
     reads a route parameter that does not exist.** `UpdateFaqRequest` resolves the owning tenant with
     `Faq::query()->find((int) $this->route('id'))?->tenant_id` (`UpdateFaqRequest.php:26`), but the
     update route is registered by `Route::apiResource('faqs', …)` (`admin-api.php:21`), whose URI
@@ -508,7 +511,7 @@ All five request classes extend `BaseFormRequest`, which supplies the mandatory
 15. **A zero-row export returns `400 JSON`, not an empty spreadsheet — sniff the blob.** Both
     services short-circuit with
     `['success' => false, 'message' => …no_faqs_found | …no_faq_categories_found, 'data' =>
-    ['estimated_count' => 0]]` (`FaqService.php:92-98`, `FaqCategoryService.php:85-91`), converted
+['estimated_count' => 0]]` (`FaqService.php:92-98`, `FaqCategoryService.php:85-91`), converted
     to `errorResponse(..., 400)` by `handleExport()` → `handleExportResult()` →
     `handleImportResult()` (`BaseController.php:262-306`). With `responseType: 'blob'` the client
     must **check the response `Content-Type` (or parse the blob) before saving**. Same handling as
@@ -537,14 +540,14 @@ All five request classes extend `BaseFormRequest`, which supplies the mandatory
 
 ## Error Handling
 
-| Status | Where it occurs                                                    | Rendering                                                                                                                                             |
-| ------ | ------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `422`  | create/update on both resources; `reorder`                          | Map `errors` onto the reactive form via `setErrors` (`frontend-implementation-plan.md:421`). Locale-scoped keys arrive as **`"en.question"` / `"ar.name"`** — the translatable control must map dotted keys onto the right language tab and surface a tab-level error badge. `ids.*` errors from reorder have **no visible control** — surface as a form-level summary |
-| `404`  | unknown id on show / update / delete / toggle                       | `handleNotFoundException()` maps `ModelNotFoundException` or a message containing "not found" to 404 carrying `faqs::app.faqs.not-found` / `…faq-categories.not-found` (`BaseController.php:321-336`, `FaqController.php:92-95`, `FaqCategoryController.php:92-95`). Not-found state or toast — never a logout (`frontend-implementation-plan.md:420`) |
-| `500`  | **`reorder` with a stale/deleted id**                               | `reorder()` catches with `internalServerErrorResponse()`, not `handleNotFoundException()` (`FaqController.php:150-152`), so the repository's `ModelNotFoundException` surfaces as **500, not 404** (Constraint 6). Treat as "the list changed underneath you" — refetch and ask the operator to retry, not a generic crash toast |
-| `400`  | either export with zero matching rows                               | Info toast from the envelope `message`; save nothing (Constraint 15)                                                                                  |
-| `403`  | permission denied at route middleware                               | Redirect to `/forbidden`; never ends the session (`frontend-implementation-plan.md:419`)                                                              |
-| `500`  | list failures; create/update failures                               | `handleIndex()` wraps in `internalServerErrorResponse()` (`BaseController.php:182-184`); `createOne`/`updateOne` throw `create-failed`/`update-failed` on a falsy repository result (`BaseService.php:40-71`) — error state + retry |
+| Status | Where it occurs                               | Rendering                                                                                                                                                                                                                                                                                                                                                              |
+| ------ | --------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `422`  | create/update on both resources; `reorder`    | Map `errors` onto the reactive form via `setErrors` (`frontend-implementation-plan.md:421`). Locale-scoped keys arrive as **`"en.question"` / `"ar.name"`** — the translatable control must map dotted keys onto the right language tab and surface a tab-level error badge. `ids.*` errors from reorder have **no visible control** — surface as a form-level summary |
+| `404`  | unknown id on show / update / delete / toggle | `handleNotFoundException()` maps `ModelNotFoundException` or a message containing "not found" to 404 carrying `faqs::app.faqs.not-found` / `…faq-categories.not-found` (`BaseController.php:321-336`, `FaqController.php:92-95`, `FaqCategoryController.php:92-95`). Not-found state or toast — never a logout (`frontend-implementation-plan.md:420`)                 |
+| `500`  | **`reorder` with a stale/deleted id**         | `reorder()` catches with `internalServerErrorResponse()`, not `handleNotFoundException()` (`FaqController.php:150-152`), so the repository's `ModelNotFoundException` surfaces as **500, not 404** (Constraint 6). Treat as "the list changed underneath you" — refetch and ask the operator to retry, not a generic crash toast                                       |
+| `400`  | either export with zero matching rows         | Info toast from the envelope `message`; save nothing (Constraint 15)                                                                                                                                                                                                                                                                                                   |
+| `403`  | permission denied at route middleware         | Redirect to `/forbidden`; never ends the session (`frontend-implementation-plan.md:419`)                                                                                                                                                                                                                                                                               |
+| `500`  | list failures; create/update failures         | `handleIndex()` wraps in `internalServerErrorResponse()` (`BaseController.php:182-184`); `createOne`/`updateOne` throw `create-failed`/`update-failed` on a falsy repository result (`BaseService.php:40-71`) — error state + retry                                                                                                                                    |
 
 Never happens here: a `429` (neither export is throttled); an async export `job_id` or `202`; a
 returned entity or generated slug after any write (Constraint 1); a `403` for a cross-tenant row
@@ -552,18 +555,18 @@ returned entity or generated slug after any write (Constraint 1); a `403` for a 
 
 ## Screen States
 
-| Screen              | States                                                                                                                                                                                                                                                                     |
-| ------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| FAQ list            | loading · error + retry · ready: table (owning tenant resolved **client-side** from `tenant_id` (Constraint 7), `question` (active locale, truncated), category name from `faq_category.name`, `sort_order`, active chip, `created_at`, actions) · "All tenants" badge · filter bar: `search`, `tenantId` (`<app-tenant-select>`), `faqCategoryId` (dropdown scoped by the selected tenant — Constraint 8), `isActive`, `dateRange` · **sortable on `id`/`created_at`/`updated_at` only — not `sort_order`** (Constraint 3) · filtered-empty vs plain empty (→ create) · out-of-range page recovery · toolbar: sync export + create + "Reorder" mode, each gated independently |
-| FAQ reorder mode    | disabled with an explanatory tooltip until a single `tenantId` is selected (Constraint 6) · idle → dragging → dirty (save/cancel bar) → submitting → success (refetch, toast from `reordered-successfully`) → 422 (form-level summary) → **500** ("the list changed — refresh and retry") |
-| FAQ form            | loading (edit) · error + retry · not-found · ready: per-locale tabbed `question`/`answer` (**both `en` and `ar` required** — Constraint 5; answer as a rich-text control given the `longText` column), tenant picker (create only; read-only on edit — Constraint 12), category picker filtered by the chosen tenant, `sort_order` (blank-or-≥1, coerce a loaded `0` — Constraint 13), required active toggle · unsaved-changes confirm · **known risk:** a non-null `faq_category_id` on edit may 422 (Constraint 11) |
-| FAQ detail          | loading · error + retry · not-found · ready: both locales side by side from `translations`, category, tenant, order, active chip · answer rendered as sanitized rich text, never raw `innerHTML` of server content (`frontend-implementation-plan.md:386`) |
-| Category list       | loading · error + retry · ready: table (owning tenant client-side, `name`, `slug`, `faqs_count`, `sort_order`, active chip, actions) · filter bar: `search`, `tenantId`, `isActive`, `dateRange` · same sort restrictions · toolbar: sync export + create |
-| Category form       | loading (edit) · error + retry · not-found · ready: per-locale tabbed `name` (both required), read-only slug on edit with a "generated" hint (never sent — Constraint on §6.4), tenant picker create-only, `sort_order`, required active toggle · unsaved-changes confirm |
-| Category detail     | loading · error + retry · not-found · ready: both locales, per-locale slugs, tenant, order, active chip · **no `faqs_count`** (Constraint 4) — carry it from the list row or omit |
-| Active toggle (both)| idle → submitting (switch disabled) → success (refetch + toast from `is-active-updated-successfully`) → failure (revert switch, toast). **Never optimistic** — the response carries no state (Constraints 1, 14) |
-| Delete confirm      | FAQ: permanent-deletion wording. Category: permanent **plus** "N FAQs will become uncategorized" using the row's `faqs_count` (Constraint 17) → submitting → success (refetch, toast) → 404 (already gone: refetch silently) |
-| Export button (both)| `mode="sync"`: idle → downloading → saved (blob → object URL, revoked after save) · zero-rows `400` → info toast, no file · failure → toast · **no polling, no job phases, no cooldown** |
+| Screen               | States                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         |
+| -------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| FAQ list             | loading · error + retry · ready: table (owning tenant resolved **client-side** from `tenant_id` (Constraint 7), `question` (active locale, truncated), category name from `faq_category.name`, `sort_order`, active chip, `created_at`, actions) · "All tenants" badge · filter bar: `search`, `tenantId` (`<app-tenant-select>`), `faqCategoryId` (dropdown scoped by the selected tenant — Constraint 8), `isActive`, `dateRange` · **sortable on `id`/`created_at`/`updated_at` only — not `sort_order`** (Constraint 3) · filtered-empty vs plain empty (→ create) · out-of-range page recovery · toolbar: sync export + create + "Reorder" mode, each gated independently |
+| FAQ reorder mode     | disabled with an explanatory tooltip until a single `tenantId` is selected (Constraint 6) · idle → dragging → dirty (save/cancel bar) → submitting → success (refetch, toast from `reordered-successfully`) → 422 (form-level summary) → **500** ("the list changed — refresh and retry")                                                                                                                                                                                                                                                                                                                                                                                      |
+| FAQ form             | loading (edit) · error + retry · not-found · ready: per-locale tabbed `question`/`answer` (**both `en` and `ar` required** — Constraint 5; answer as a rich-text control given the `longText` column), tenant picker (create only; read-only on edit — Constraint 12), category picker filtered by the chosen tenant, `sort_order` (blank-or-≥1, coerce a loaded `0` — Constraint 13), required active toggle · unsaved-changes confirm · **known risk:** a non-null `faq_category_id` on edit may 422 (Constraint 11)                                                                                                                                                         |
+| FAQ detail           | loading · error + retry · not-found · ready: both locales side by side from `translations`, category, tenant, order, active chip · answer rendered as sanitized rich text, never raw `innerHTML` of server content (`frontend-implementation-plan.md:386`)                                                                                                                                                                                                                                                                                                                                                                                                                     |
+| Category list        | loading · error + retry · ready: table (owning tenant client-side, `name`, `slug`, `faqs_count`, `sort_order`, active chip, actions) · filter bar: `search`, `tenantId`, `isActive`, `dateRange` · same sort restrictions · toolbar: sync export + create                                                                                                                                                                                                                                                                                                                                                                                                                      |
+| Category form        | loading (edit) · error + retry · not-found · ready: per-locale tabbed `name` (both required), read-only slug on edit with a "generated" hint (never sent — Constraint on §6.4), tenant picker create-only, `sort_order`, required active toggle · unsaved-changes confirm                                                                                                                                                                                                                                                                                                                                                                                                      |
+| Category detail      | loading · error + retry · not-found · ready: both locales, per-locale slugs, tenant, order, active chip · **no `faqs_count`** (Constraint 4) — carry it from the list row or omit                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              |
+| Active toggle (both) | idle → submitting (switch disabled) → success (refetch + toast from `is-active-updated-successfully`) → failure (revert switch, toast). **Never optimistic** — the response carries no state (Constraints 1, 14)                                                                                                                                                                                                                                                                                                                                                                                                                                                               |
+| Delete confirm       | FAQ: permanent-deletion wording. Category: permanent **plus** "N FAQs will become uncategorized" using the row's `faqs_count` (Constraint 17) → submitting → success (refetch, toast) → 404 (already gone: refetch silently)                                                                                                                                                                                                                                                                                                                                                                                                                                                   |
+| Export button (both) | `mode="sync"`: idle → downloading → saved (blob → object URL, revoked after save) · zero-rows `400` → info toast, no file · failure → toast · **no polling, no job phases, no cooldown**                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       |
 
 ## i18n and RTL
 

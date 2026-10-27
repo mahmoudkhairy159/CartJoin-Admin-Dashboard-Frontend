@@ -125,14 +125,16 @@ export class LoyaltyReconciliationComponent {
 
   readonly tenantSource: EntitySelectSource = (query) => this.tenantsApi.listDropdown(query.search);
 
-  readonly jobColumns = translatedComputed<readonly DataTableColumn<LoyaltyReconciliationJob>[]>(() => [
-    {
-      key: 'tenant_id',
-      header: this.i18n.instant('loyalty.reconciliation.columns.tenant'),
-      reference: (row) => ({ type: 'tenant' as const, id: row.tenant_id }),
-    },
-    { key: 'job_id', header: this.i18n.instant('loyalty.reconciliation.columns.job') },
-  ]);
+  readonly jobColumns = translatedComputed<readonly DataTableColumn<LoyaltyReconciliationJob>[]>(
+    () => [
+      {
+        key: 'tenant_id',
+        header: this.i18n.instant('loyalty.reconciliation.columns.tenant'),
+        reference: (row) => ({ type: 'tenant' as const, id: row.tenant_id }),
+      },
+      { key: 'job_id', header: this.i18n.instant('loyalty.reconciliation.columns.job') },
+    ],
+  );
 
   constructor() {
     // The chosen scope lives in the URL so a narrowed run is shareable and

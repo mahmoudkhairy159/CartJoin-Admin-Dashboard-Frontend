@@ -128,9 +128,9 @@ describe('PaymentListComponent', () => {
       const host = fixture.nativeElement as HTMLElement;
       expect(host.querySelector('a[href="/orders/null"]')).toBeNull();
       expect(host.querySelector('.payment-list__number')).toBeNull();
-      expect(
-        host.querySelector('.payment-list__invoice-level')?.getAttribute('title'),
-      ).toBe('payments.invoiceLevelHint');
+      expect(host.querySelector('.payment-list__invoice-level')?.getAttribute('title')).toBe(
+        'payments.invoiceLevelHint',
+      );
     });
 
     it('still resolves the order column reference to a null id', () => {

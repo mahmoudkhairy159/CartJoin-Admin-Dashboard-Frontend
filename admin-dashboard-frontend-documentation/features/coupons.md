@@ -51,15 +51,15 @@ Cross-checked against the `Coupons` Postman folder in
 Base: `/api/admin/v1` · Guard: `admin-api` (JWT bearer) · Route source of truth:
 `Modules/Coupon/routes/admin-api.php:19-30` · Middleware: `CouponController.php:30-36`
 
-| Operation           | Method   | Path                        | Permission middleware        | Frontend method              |
-| ------------------- | -------- | --------------------------- | ---------------------------- | ---------------------------- |
-| List coupons        | `GET`    | `/coupons`                  | `coupons.show`               | `list(query)`                |
-| Show coupon         | `GET`    | `/coupons/{id}`             | `coupons.show`               | `show(id)`                   |
-| Create coupon       | `POST`   | `/coupons`                  | `coupons.create`             | `create(payload)`            |
-| Update coupon       | `PUT`    | `/coupons/{id}`             | `coupons.update`             | `update(id, payload)`        |
-| Delete coupon       | `DELETE` | `/coupons/{id}`             | `coupons.destroy`            | `destroy(id)`                |
-| Redemption history  | `GET`    | `/coupons/{id}/redemptions` | `coupons.redemptions.show`   | `listRedemptions(id, query)` |
-| Export (**sync**)   | `GET`    | `/coupons/export`           | `coupons.export` + `throttle:10,1` | `exportSync(filters)` (blob) |
+| Operation          | Method   | Path                        | Permission middleware              | Frontend method              |
+| ------------------ | -------- | --------------------------- | ---------------------------------- | ---------------------------- |
+| List coupons       | `GET`    | `/coupons`                  | `coupons.show`                     | `list(query)`                |
+| Show coupon        | `GET`    | `/coupons/{id}`             | `coupons.show`                     | `show(id)`                   |
+| Create coupon      | `POST`   | `/coupons`                  | `coupons.create`                   | `create(payload)`            |
+| Update coupon      | `PUT`    | `/coupons/{id}`             | `coupons.update`                   | `update(id, payload)`        |
+| Delete coupon      | `DELETE` | `/coupons/{id}`             | `coupons.destroy`                  | `destroy(id)`                |
+| Redemption history | `GET`    | `/coupons/{id}/redemptions` | `coupons.redemptions.show`         | `listRedemptions(id, query)` |
+| Export (**sync**)  | `GET`    | `/coupons/export`           | `coupons.export` + `throttle:10,1` | `exportSync(filters)` (blob) |
 
 - **`/coupons/export` is declared before `/coupons/{id}`** so `export` is not captured as an id
   (`admin-api.php:22-26`, with the reason in the route comment). Nothing to do client-side, but it
@@ -87,13 +87,13 @@ Sidebar group **Catalog → Coupons**; group/entry hidden when `coupons.show` is
 Lazy-loaded; guard failure redirects to `/forbidden` and never ends the session
 (`frontend-implementation-plan.md:669-674`).
 
-| Route                        | Screen              | Route permission           | Other guards          |
-| ---------------------------- | ------------------- | -------------------------- | --------------------- |
-| `/coupons`                   | List                | `coupons.show`             | —                     |
-| `/coupons/new`               | Create form         | `coupons.create`           | `unsavedChangesGuard` |
-| `/coupons/:id`               | Detail              | `coupons.show`             | —                     |
-| `/coupons/:id/edit`          | Edit form           | `coupons.update`           | `unsavedChangesGuard` |
-| `/coupons/:id/redemptions`   | Redemption history  | `coupons.redemptions.show` | —                     |
+| Route                      | Screen             | Route permission           | Other guards          |
+| -------------------------- | ------------------ | -------------------------- | --------------------- |
+| `/coupons`                 | List               | `coupons.show`             | —                     |
+| `/coupons/new`             | Create form        | `coupons.create`           | `unsavedChangesGuard` |
+| `/coupons/:id`             | Detail             | `coupons.show`             | —                     |
+| `/coupons/:id/edit`        | Edit form          | `coupons.update`           | `unsavedChangesGuard` |
+| `/coupons/:id/redemptions` | Redemption history | `coupons.redemptions.show` | —                     |
 
 The redemption history is a **separately permissioned child route**, not a tab that inherits
 `coupons.show` — an operator may hold `coupons.show` without `coupons.redemptions.show`, in which
@@ -146,25 +146,25 @@ arrives as `1`/`0`** (`CouponResource.php:18`). Mixed — handle each explicitly
 ```jsonc
 // POST /coupons   (JSON — no file fields anywhere in this feature)
 {
-  "tenant_id": 7,                     // REQUIRED — the admin carve-out
-  "code": "EID50",                    // REQUIRED — uppercased server-side; unique per tenant
-  "type": "percentage",               // REQUIRED — STRING enum value
-  "value": "50.00",                   // REQUIRED — string decimal, >= 0; <= 100 when percentage
-  "min_order_amount": "100.00",       // optional
-  "max_discount_amount": "200.00",    // optional
-  "usage_limit_global": 1000,         // optional, integer >= 1 (omit = unlimited)
-  "usage_limit_per_user": 1,          // optional, integer >= 1 (omit = unlimited)
-  "is_active": 1,                     // REQUIRED — "0" | "1", never true/false
-  "is_stackable": 0,                  // optional
-  "first_order_only": 0,              // optional
+  "tenant_id": 7, // REQUIRED — the admin carve-out
+  "code": "EID50", // REQUIRED — uppercased server-side; unique per tenant
+  "type": "percentage", // REQUIRED — STRING enum value
+  "value": "50.00", // REQUIRED — string decimal, >= 0; <= 100 when percentage
+  "min_order_amount": "100.00", // optional
+  "max_discount_amount": "200.00", // optional
+  "usage_limit_global": 1000, // optional, integer >= 1 (omit = unlimited)
+  "usage_limit_per_user": 1, // optional, integer >= 1 (omit = unlimited)
+  "is_active": 1, // REQUIRED — "0" | "1", never true/false
+  "is_stackable": 0, // optional
+  "first_order_only": 0, // optional
   "starts_at": "2026-09-01 00:00:00", // optional
-  "ends_at":   "2026-09-30 23:59:59", // optional, strictly AFTER starts_at
+  "ends_at": "2026-09-30 23:59:59", // optional, strictly AFTER starts_at
 
   "en": { "name": "Eid 50%", "description": "…" },
   "ar": { "name": "عيد ٥٠٪", "description": "…" },
 
-  "product_ids":  [12, 13],           // optional — must belong to tenant_id (Constraint 3)
-  "category_ids": [4]                 // optional — must belong to tenant_id
+  "product_ids": [12, 13], // optional — must belong to tenant_id (Constraint 3)
+  "category_ids": [4], // optional — must belong to tenant_id
 }
 ```
 
@@ -265,12 +265,12 @@ Constraint 5.
   "id": 3001,
   "coupon_id": 55,
   "tenant_id": 7,
-  "user_id": 402,              // nullable — ID ONLY, no user object (Constraint 10)
-  "order_id": 9100,            // nullable — ID ONLY, no order object
-  "discount_amount": "50.00",  // string decimal
-  "status": "confirmed",       // STRING enum
+  "user_id": 402, // nullable — ID ONLY, no user object (Constraint 10)
+  "order_id": 9100, // nullable — ID ONLY, no order object
+  "discount_amount": "50.00", // string decimal
+  "status": "confirmed", // STRING enum
   "status_label": "Confirmed",
-  "created_at": "2026-09-02T14:20:00+00:00"
+  "created_at": "2026-09-02T14:20:00+00:00",
   // no updated_at — the table has none (Constraint 10)
 }
 ```
@@ -284,26 +284,26 @@ Envelopes: both collections emit the standard `{ data: [...], pagination: {...} 
 
 Mirrors `StoreCouponRequest` (`:22-53`) / `UpdateCouponRequest` (`:18-47`).
 
-| Field                  | Create                                                      | Update                                  | Notes |
-| ---------------------- | ------------------------------------------------------------ | --------------------------------------- | ----- |
-| `tenant_id`            | **required**, integer, `exists:tenants,id` (`Store…:32`)       | `sometimes|required`, same (`Update…:28`) | `<app-tenant-select>`; **mutable on update** — Constraint 4 |
-| `code`                 | **required**, string, max 64, `regex:/^[A-Za-z0-9_-]+$/` (`Store…:33`) | `sometimes|required`, same (`Update…:29`) | uppercased + trimmed in `prepareForValidation()` (`Store…:95-100`) **and** again in the service (`CouponService.php:167-175` region); uniqueness checked per tenant in `withValidator()` → **422 on `code`** (`Store…:68-93`, `Update…:64-89`) |
-| `type`                 | **required**, `Rule::in(CouponType::getValues())` (`Store…:34`) | `sometimes|required`, same (`Update…:30`) | **string** values |
-| `value`                | **required**, numeric, `min:0` (`Store…:35`)                   | `sometimes|required`, same (`Update…:31`) | plus a percentage cap → 422 on `value` (Constraint 2) |
-| `min_order_amount`     | `nullable`, numeric, `min:0`                                   | same                                    | |
-| `max_discount_amount`  | `nullable`, numeric, `min:0`                                   | same                                    | **no cross-check against `value`** |
-| `usage_limit_global`   | `nullable`, integer, **`min:1`**                                | same                                    | `0` is a 422; omit for unlimited |
-| `usage_limit_per_user` | `nullable`, integer, **`min:1`**                                | same                                    | same |
-| `is_active`            | **required**, `in:0,1` (`Store…:40`)                            | `sometimes`, `in:0,1` (`Update…:36`)     | `1`/`0`, never `true`/`false` |
-| `is_stackable`         | `sometimes`, `in:0,1`                                           | same                                    | DB default `1` (`…create_coupons_table.php:32`) |
-| `first_order_only`     | `sometimes`, `in:0,1`                                           | same                                    | DB default `0` (`:37`) |
-| `starts_at`            | `nullable`, `date`                                              | same                                    | |
-| `ends_at`              | `nullable`, `date`, **`after:starts_at`**                        | same                                    | strictly after — a zero-length window is a 422. Only cross-checked when `starts_at` is in the same request |
-| `{locale}.name`        | **required**, string, max 255 (`Store…:27`)                     | `sometimes|required`, same (`Update…:24`) | required for **every** supported locale on create |
-| `{locale}.description` | `nullable`, string                                              | same                                    | |
-| `{locale}.slug`        | **not accepted**                                                 | **not accepted**                        | server-generated (`CouponTranslation.php:27-35`) |
-| `product_ids[]`        | `sometimes` array; each `integer` + **tenant-scoped** `exists` (`Store…:49-50`) | same (`Update…:42-43`) | Constraint 3 |
-| `category_ids[]`       | `sometimes` array; each `integer` + **tenant-scoped** `exists` (`Store…:51-52`) | same (`Update…:44-45`) | Constraint 3 |
+| Field                  | Create                                                                          | Update                               | Notes                                                                                                      |
+| ---------------------- | ------------------------------------------------------------------------------- | ------------------------------------ | ---------------------------------------------------------------------------------------------------------- |
+| `tenant_id`            | **required**, integer, `exists:tenants,id` (`Store…:32`)                        | `sometimes                           | required`, same (`Update…:28`)                                                                             | `<app-tenant-select>`; **mutable on update** — Constraint 4                                                                                                                                                                                    |
+| `code`                 | **required**, string, max 64, `regex:/^[A-Za-z0-9_-]+$/` (`Store…:33`)          | `sometimes                           | required`, same (`Update…:29`)                                                                             | uppercased + trimmed in `prepareForValidation()` (`Store…:95-100`) **and** again in the service (`CouponService.php:167-175` region); uniqueness checked per tenant in `withValidator()` → **422 on `code`** (`Store…:68-93`, `Update…:64-89`) |
+| `type`                 | **required**, `Rule::in(CouponType::getValues())` (`Store…:34`)                 | `sometimes                           | required`, same (`Update…:30`)                                                                             | **string** values                                                                                                                                                                                                                              |
+| `value`                | **required**, numeric, `min:0` (`Store…:35`)                                    | `sometimes                           | required`, same (`Update…:31`)                                                                             | plus a percentage cap → 422 on `value` (Constraint 2)                                                                                                                                                                                          |
+| `min_order_amount`     | `nullable`, numeric, `min:0`                                                    | same                                 |                                                                                                            |
+| `max_discount_amount`  | `nullable`, numeric, `min:0`                                                    | same                                 | **no cross-check against `value`**                                                                         |
+| `usage_limit_global`   | `nullable`, integer, **`min:1`**                                                | same                                 | `0` is a 422; omit for unlimited                                                                           |
+| `usage_limit_per_user` | `nullable`, integer, **`min:1`**                                                | same                                 | same                                                                                                       |
+| `is_active`            | **required**, `in:0,1` (`Store…:40`)                                            | `sometimes`, `in:0,1` (`Update…:36`) | `1`/`0`, never `true`/`false`                                                                              |
+| `is_stackable`         | `sometimes`, `in:0,1`                                                           | same                                 | DB default `1` (`…create_coupons_table.php:32`)                                                            |
+| `first_order_only`     | `sometimes`, `in:0,1`                                                           | same                                 | DB default `0` (`:37`)                                                                                     |
+| `starts_at`            | `nullable`, `date`                                                              | same                                 |                                                                                                            |
+| `ends_at`              | `nullable`, `date`, **`after:starts_at`**                                       | same                                 | strictly after — a zero-length window is a 422. Only cross-checked when `starts_at` is in the same request |
+| `{locale}.name`        | **required**, string, max 255 (`Store…:27`)                                     | `sometimes                           | required`, same (`Update…:24`)                                                                             | required for **every** supported locale on create                                                                                                                                                                                              |
+| `{locale}.description` | `nullable`, string                                                              | same                                 |                                                                                                            |
+| `{locale}.slug`        | **not accepted**                                                                | **not accepted**                     | server-generated (`CouponTranslation.php:27-35`)                                                           |
+| `product_ids[]`        | `sometimes` array; each `integer` + **tenant-scoped** `exists` (`Store…:49-50`) | same (`Update…:42-43`)               | Constraint 3                                                                                               |
+| `category_ids[]`       | `sometimes` array; each `integer` + **tenant-scoped** `exists` (`Store…:51-52`) | same (`Update…:44-45`)               | Constraint 3                                                                                               |
 
 422 bodies are `{ errors, message, statusCode }` with **no `success` key**
 (`BaseFormRequest.php:18-25`); nested keys arrive dotted (`en.name`) and array-element keys arrive
@@ -368,6 +368,7 @@ indexed (`product_ids.0`) — the mapper must handle both.
    So the detail screen must carry `redemptions_count` forward from the list row (or derive the
    total from the redemptions endpoint's `pagination.total`), and the list cannot show restriction
    counts at all. Do not render a "restrictions" column on the list.
+
 8. **Sorting is limited to `id`, `created_at`, `updated_at`.**
    `BaseController::indexSortableColumns()` (`BaseController.php:77-80`) is not overridden by
    `CouponController`. `sortBy`/`sort_by` and `sortDirection`/`sort_direction` are accepted
@@ -393,7 +394,7 @@ indexed (`product_ids.0`) — the mapper must handle both.
     (`CouponRedemption::UPDATED_AT = null`, `CouponRedemption.php:25`;
     `…create_coupon_redemptions_table.php:116` region declares only `created_at`), and
     `confirmed_at` / `released_at` exist in the DB (`:113-114` region) but are **not serialized** —
-    so the history shows *when a redemption was created*, never when it was confirmed or released.
+    so the history shows _when a redemption was created_, never when it was confirmed or released.
 11. **Deleting a redeemed coupon is a 422 with a domain message — the one real business refusal in
     these four features.** `CouponController::destroy()` pre-checks
     `$coupon->redemptions()->exists()` and returns
@@ -421,7 +422,7 @@ indexed (`product_ids.0`) — the mapper must handle both.
     `coupon::app.export.no-coupons-found` as a message with no download. An internal failure
     likewise returns a 400 envelope with `coupon::app.export.failed`
     (`CouponService.php:142-148`).
-14. **Cross-tenant reads are widened *and* the active-status filter is lifted for the admin guard.**
+14. **Cross-tenant reads are widened _and_ the active-status filter is lifted for the admin guard.**
     `Coupon` uses both `BelongsToCurrentTenant` and `HasActiveScope` (`Coupon.php:25-32`). The
     `ActiveScope` global scope no-ops when the `admin-api` guard is authenticated
     (`app/Scopes/ActiveScope.php:15-23`), and `CustomBaseRepository::applyTenantPredicate()` runs
@@ -444,16 +445,16 @@ indexed (`product_ids.0`) — the mapper must handle both.
 
 ## Error Handling
 
-| Status | Where it occurs | Rendering |
-| ------ | --------------- | --------- |
-| `422`  | create/update validation; **duplicate `code`** (Constraint 15); **percentage > 100** (Constraint 2); a `product_ids`/`category_ids` entry outside the coupon's tenant (Constraint 3); `ends_at` not after `starts_at` | Field mapping via dotted (`en.name`) and indexed (`product_ids.0`) keys; no `success` key (`BaseFormRequest.php:20-24`) |
-| `422`  | **delete of a redeemed coupon** (Constraint 11) | `{ message: "This coupon has been redeemed and can no longer be deleted.", success: false, statusCode: 422 }` — **no `errors` map**. Render as a dialog/toast message; the mapper must not assume `errors` exists |
-| `404`  | unknown id on show/update/delete/redemptions | `handleNotFoundException` (`BaseController.php:321-336`); message `coupon::app.coupons.not-found` (`CouponController.php:104-107`). Not-found state; **never** a logout (`frontend-implementation-plan.md:419`) |
-| `403`  | permission middleware — including `coupons.redemptions.show` and `coupons.export` independently of `coupons.show` | Toast / `/forbidden`; never ends the session (`frontend-implementation-plan.md:418`) |
-| **`429`** | **export beyond 10/min** (`admin-api.php:25`) | **Cooldown, not an error** — disable the export button, show the retry window, honour `Retry-After` (`frontend-implementation-plan.md:421`, `:594`, `:1128`) |
-| `400`  | **export matching zero coupons**, or an export that failed internally (Constraint 13) | JSON error envelope on a request that expected a blob — inspect status/content-type first; show `export.no-coupons-found` / `export.failed`, offer no download |
-| `500`  | duplicate-code race (Constraint 15); delete/redemption race (Constraint 11); any repository failure | `{ message: "Something went wrong", success: false, statusCode: 500, errors: ["…"] }` (`BaseController.php:312-319`). `errors` is a **numeric list**, not the `{field:[msg]}` 422 map |
-| `401`  | expired token | One refresh + replay, else `/auth/login?returnUrl=…` (`frontend-implementation-plan.md:417`) |
+| Status    | Where it occurs                                                                                                                                                                                                       | Rendering                                                                                                                                                                                                         |
+| --------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `422`     | create/update validation; **duplicate `code`** (Constraint 15); **percentage > 100** (Constraint 2); a `product_ids`/`category_ids` entry outside the coupon's tenant (Constraint 3); `ends_at` not after `starts_at` | Field mapping via dotted (`en.name`) and indexed (`product_ids.0`) keys; no `success` key (`BaseFormRequest.php:20-24`)                                                                                           |
+| `422`     | **delete of a redeemed coupon** (Constraint 11)                                                                                                                                                                       | `{ message: "This coupon has been redeemed and can no longer be deleted.", success: false, statusCode: 422 }` — **no `errors` map**. Render as a dialog/toast message; the mapper must not assume `errors` exists |
+| `404`     | unknown id on show/update/delete/redemptions                                                                                                                                                                          | `handleNotFoundException` (`BaseController.php:321-336`); message `coupon::app.coupons.not-found` (`CouponController.php:104-107`). Not-found state; **never** a logout (`frontend-implementation-plan.md:419`)   |
+| `403`     | permission middleware — including `coupons.redemptions.show` and `coupons.export` independently of `coupons.show`                                                                                                     | Toast / `/forbidden`; never ends the session (`frontend-implementation-plan.md:418`)                                                                                                                              |
+| **`429`** | **export beyond 10/min** (`admin-api.php:25`)                                                                                                                                                                         | **Cooldown, not an error** — disable the export button, show the retry window, honour `Retry-After` (`frontend-implementation-plan.md:421`, `:594`, `:1128`)                                                      |
+| `400`     | **export matching zero coupons**, or an export that failed internally (Constraint 13)                                                                                                                                 | JSON error envelope on a request that expected a blob — inspect status/content-type first; show `export.no-coupons-found` / `export.failed`, offer no download                                                    |
+| `500`     | duplicate-code race (Constraint 15); delete/redemption race (Constraint 11); any repository failure                                                                                                                   | `{ message: "Something went wrong", success: false, statusCode: 500, errors: ["…"] }` (`BaseController.php:312-319`). `errors` is a **numeric list**, not the `{field:[msg]}` 422 map                             |
+| `401`     | expired token                                                                                                                                                                                                         | One refresh + replay, else `/auth/login?returnUrl=…` (`frontend-implementation-plan.md:417`)                                                                                                                      |
 
 Never happens here: an async export `202`/`job_id` (the export is synchronous), a
 `toggle-is-active` call (no such route), a cross-tenant `403` (it would be a 404), or a returned
@@ -461,14 +462,14 @@ entity after a write.
 
 ## Screen States
 
-| Screen | States |
-| ------ | ------ |
-| Coupon list | loading · error + retry · ready: table (`code` in an LTR `<bdi>`, translated `name`, **owning tenant name joined client-side** (Constraint 5), type chip, formatted `value`, `used_count` / `usage_limit_global`, `redemptions_count`, active chip, schedule window, `created_at`, actions) · "All tenants" badge when no `tenantId` filter · filtered-empty vs plain empty (→ create when permitted) · out-of-range page recovery · only ID/Created/Updated headers sortable (Constraint 8) · toolbar: create + **sync export button** (`mode="sync"`), independently gated |
-| Coupon form | loading (edit) · error + retry · not-found · ready: tenant select — on edit behind an explicit **"move to another tenant"** confirm (Constraint 4) — `code` input that uppercases as you type (Constraint 1), type select (string enum), `value` with a live `<= 100` rule when percentage (Constraint 2), the four limit/threshold money inputs, three `0|1` switches, schedule pickers with client-side ordering validation, per-locale name (required) + description, and **tenant-filtered product/category multi-selects that clear when the tenant changes** (Constraint 3) · unsaved-changes confirm · 422 dotted + indexed key mapping |
-| Coupon detail | loading · error + retry · not-found · ready: code, translated name/description, type + value, thresholds, usage (`used_count` vs limits), active/stackable/first-order flags, schedule, **restriction lists** (`product_ids`/`category_ids`, show-only — Constraint 7), timestamps, and a link to the redemption history gated by `coupons.redemptions.show`. `redemptions_count` carried over from the list row (Constraint 7) |
-| Redemption history | loading · error + retry · not-found (bad coupon id) · ready: table (`created_at`, `user_id` link, `order_id` link, formatted `discount_amount`, status chip) · filters: `search`, `userId`, `orderId`, `status` (string enum), `amountRange`, `dateRange` · **no sorting** (Constraint 8) · empty state ("no redemptions yet") that doubles as the explanation for why delete is allowed |
-| Export button | `mode="sync"`: idle → downloading (spinner, button disabled) → file saved (object URL revoked) · **`429` → cooldown copy with the retry window, button stays disabled** · `400` → "no coupons match these filters" message, no download (Constraint 13) · never any polling |
-| Delete | confirm dialog "permanently delete" → submitting → **`422` "has redemptions" rendered in the dialog without closing it** (Constraint 11) → or success → refetch list → toast |
+| Screen             | States                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       |
+| ------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Coupon list        | loading · error + retry · ready: table (`code` in an LTR `<bdi>`, translated `name`, **owning tenant name joined client-side** (Constraint 5), type chip, formatted `value`, `used_count` / `usage_limit_global`, `redemptions_count`, active chip, schedule window, `created_at`, actions) · "All tenants" badge when no `tenantId` filter · filtered-empty vs plain empty (→ create when permitted) · out-of-range page recovery · only ID/Created/Updated headers sortable (Constraint 8) · toolbar: create + **sync export button** (`mode="sync"`), independently gated |
+| Coupon form        | loading (edit) · error + retry · not-found · ready: tenant select — on edit behind an explicit **"move to another tenant"** confirm (Constraint 4) — `code` input that uppercases as you type (Constraint 1), type select (string enum), `value` with a live `<= 100` rule when percentage (Constraint 2), the four limit/threshold money inputs, three `0                                                                                                                                                                                                                   | 1` switches, schedule pickers with client-side ordering validation, per-locale name (required) + description, and **tenant-filtered product/category multi-selects that clear when the tenant changes** (Constraint 3) · unsaved-changes confirm · 422 dotted + indexed key mapping |
+| Coupon detail      | loading · error + retry · not-found · ready: code, translated name/description, type + value, thresholds, usage (`used_count` vs limits), active/stackable/first-order flags, schedule, **restriction lists** (`product_ids`/`category_ids`, show-only — Constraint 7), timestamps, and a link to the redemption history gated by `coupons.redemptions.show`. `redemptions_count` carried over from the list row (Constraint 7)                                                                                                                                              |
+| Redemption history | loading · error + retry · not-found (bad coupon id) · ready: table (`created_at`, `user_id` link, `order_id` link, formatted `discount_amount`, status chip) · filters: `search`, `userId`, `orderId`, `status` (string enum), `amountRange`, `dateRange` · **no sorting** (Constraint 8) · empty state ("no redemptions yet") that doubles as the explanation for why delete is allowed                                                                                                                                                                                     |
+| Export button      | `mode="sync"`: idle → downloading (spinner, button disabled) → file saved (object URL revoked) · **`429` → cooldown copy with the retry window, button stays disabled** · `400` → "no coupons match these filters" message, no download (Constraint 13) · never any polling                                                                                                                                                                                                                                                                                                  |
+| Delete             | confirm dialog "permanently delete" → submitting → **`422` "has redemptions" rendered in the dialog without closing it** (Constraint 11) → or success → refetch list → toast                                                                                                                                                                                                                                                                                                                                                                                                 |
 
 ## i18n and RTL
 
@@ -551,7 +552,7 @@ the async `ExportJobService`.
   is required before `tenant_id` is included in an update payload (Constraint 4); a duplicate code
   422 maps onto `code`; indexed 422 keys (`product_ids.0`) map onto the right chip; `ends_at` before
   `starts_at` is rejected client-side; **cancelling** the reassignment confirm reverts `tenant_id`
-  *and* restores the restriction picks the pending change had cleared, so the next save sends
+  _and_ restores the restriction picks the pending change had cleared, so the next save sends
   neither `tenant_id` nor `product_ids`/`category_ids`; `first_order_only` hydrates from the JSON
   boolean the model cast produces (`Coupon.php:71`), not from `1`.
 - `coupon-form-payload.spec.ts` — the sparse diff compares `starts_at`/`ends_at` **as instants**.
@@ -586,7 +587,7 @@ the async `ExportJobService`.
 - **Redemption rows expose no user or order detail, and no confirmation timestamps
   (Constraint 10).** `user` and `order` are eager-loaded and discarded; `confirmed_at` /
   `released_at` exist in the schema and are not serialized. A redemption history that cannot show
-  *when a redemption was confirmed* is of limited forensic use — worth requesting before Phase 7.
+  _when a redemption was confirmed_ is of limited forensic use — worth requesting before Phase 7.
 - **There is no currency on a coupon.** `value`, `min_order_amount` and `max_discount_amount` are
   bare decimals with no currency column anywhere in `…create_coupons_table.php`. On a cross-tenant
   list where different tenants may transact in different currencies
@@ -639,6 +640,7 @@ Implemented on the current architecture (Angular 22 standalone, zoneless, signal
   untouched.
 
 Deviations / notes:
+
 - `valueRange`/`dateRange` (coupons) and `amountRange`/`dateRange` (redemptions) are exposed as
   comma-separated range inputs; the URL/query serializers normalize each valid pair to the
   backend's two-element array syntax.

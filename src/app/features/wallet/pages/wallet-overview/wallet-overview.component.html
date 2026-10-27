@@ -176,9 +176,7 @@
         [label]="'wallet.overview.tiles.credited' | translate: { days: period() }"
         [value]="creditedThisPeriod()"
         tone="success"
-        [hint]="
-          'wallet.overview.tiles.creditedHint' | translate: { amount: debitedThisPeriod() }
-        "
+        [hint]="'wallet.overview.tiles.creditedHint' | translate: { amount: debitedThisPeriod() }"
       />
     </app-dashboard-tile>
   </div>
@@ -253,10 +251,15 @@
               <span class="wallet-overview__legend-label">
                 <bdi dir="ltr">{{ row.currency_code ?? '#' + row.currency_id }}</bdi>
                 <span class="gray-color">
-                  {{ 'wallet.overview.byCurrency.accounts' | translate: { count: figure(row.accounts) } }}
+                  {{
+                    'wallet.overview.byCurrency.accounts'
+                      | translate: { count: figure(row.accounts) }
+                  }}
                 </span>
               </span>
-              <bdi dir="ltr" class="wallet-overview__legend-value">{{ amount(row.posted_liability) }}</bdi>
+              <bdi dir="ltr" class="wallet-overview__legend-value">{{
+                amount(row.posted_liability)
+              }}</bdi>
             </li>
           }
         </ul>
@@ -301,7 +304,9 @@
                 } @else {
                   <bdi dir="ltr">{{ emptyValue() }}</bdi>
                 }
-                <bdi dir="ltr" class="wallet-overview__ranking-value">{{ figure(row.accounts) }}</bdi>
+                <bdi dir="ltr" class="wallet-overview__ranking-value">{{
+                  figure(row.accounts)
+                }}</bdi>
               </div>
               <mat-progress-bar mode="determinate" [value]="statusShare(row)" />
             </li>

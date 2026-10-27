@@ -12,20 +12,20 @@ Contract verified against source 2026-09-04, **re-verified during implementation
 `Modules/Notification/routes/admin-api.php` — 12 routes under `/api/admin/v1`; `auth:admin-api`
 on the group, permissions in the controller constructor (`NotificationController.php:44-48`):
 
-| Verb | Path | Permission |
-|---|---|---|
-| GET    | `/notifications`                        | `notifications.show`    |
-| GET    | `/notifications/{id}`                   | `notifications.show`    |
-| PUT    | `/notifications/{id}`                   | `notifications.update`  |
-| DELETE | `/notifications/{id}`                   | `notifications.destroy` |
-| POST   | `/notifications/{id}/mark-as-read`      | `notifications.update`  |
-| POST   | `/notifications/{id}/resend`            | `notifications.resend`  |
-| POST   | `/notifications/mark-all-as-read`       | `notifications.update`  |
-| GET    | `/notifications/statistics/overview`    | `notifications.show`    |
-| POST   | `/notifications/send-notification`      | `notifications.send`    |
-| GET    | `/me/notifications`                     | — (auth only)           |
-| POST   | `/me/notifications/{id}/mark-as-read`   | — (auth only)           |
-| POST   | `/me/notifications/mark-all-as-read`    | — (auth only)           |
+| Verb   | Path                                  | Permission              |
+| ------ | ------------------------------------- | ----------------------- |
+| GET    | `/notifications`                      | `notifications.show`    |
+| GET    | `/notifications/{id}`                 | `notifications.show`    |
+| PUT    | `/notifications/{id}`                 | `notifications.update`  |
+| DELETE | `/notifications/{id}`                 | `notifications.destroy` |
+| POST   | `/notifications/{id}/mark-as-read`    | `notifications.update`  |
+| POST   | `/notifications/{id}/resend`          | `notifications.resend`  |
+| POST   | `/notifications/mark-all-as-read`     | `notifications.update`  |
+| GET    | `/notifications/statistics/overview`  | `notifications.show`    |
+| POST   | `/notifications/send-notification`    | `notifications.send`    |
+| GET    | `/me/notifications`                   | — (auth only)           |
+| POST   | `/me/notifications/{id}/mark-as-read` | — (auth only)           |
+| POST   | `/me/notifications/mark-all-as-read`  | — (auth only)           |
 
 Note the route names: `mark-all-as-read` (not `mark-all`), and the `/me/*` trio carries **no
 permission gate at all** — any authenticated admin sees their own inbox.
@@ -83,14 +83,14 @@ URL and translates it to the class name once, at the wire edge
 - Quirk: `recipients_count` reads `$this->recipients_count ?? 0` while the query counts
   `users_count` — broadcast recipient counts routinely show 0. **LIM-OPEN-1** (see below).
 - `/me/notifications` rows: `id, title, message, type` (plain string)`, channel, status, data,
-  is_read, read_at, sent_at, created_at, topic?`.
+is_read, read_at, sent_at, created_at, topic?`.
 - **`GET /notifications/statistics/overview`** — flat, non-paginated:
   `{ total, sent, pending, failed, read, unread }` (ints).
 
 ## Writes
 
 - **Broadcast composer** — `POST /notifications/send-notification` (`SendNotificationRequest`):
-  `user_type` is `required|integer|in:1,2,3,4` and rides on **every** call; `user_ids[]` *narrows*
+  `user_type` is `required|integer|in:1,2,3,4` and rides on **every** call; `user_ids[]` _narrows_
   that audience rather than replacing it. (The previous revision's "user_type **or** user_ids"
   wording was looser than the rules — omitting `user_type` is a 422, never a valid call.)
   `title`/`message` are nullable at request level because the controller can resolve them from
@@ -99,7 +99,7 @@ URL and translates it to the class name once, at the wire edge
   **No scheduling, no attachments, no recall.** Empty audience → 404 with `errors.user_type`;
   unknown id in `user_ids` → 404 with `errors.user_id`; a `user_type` outside 1–4 that survives
   validation → 400. Response reports `{user_type|user_ids, recipients_count, channels, title,
-  message, translations}`.
+message, translations}`.
 - **`POST /{id}/resend`** — no FormRequest, optional `locale` body. Only `failed`/`pending`
   notifications are resendable; wrong status → **422 with a raw exception message** (render it,
   don't parse it).
@@ -130,29 +130,29 @@ re-dispatches; a stuck `pending` row means the queue, not the API.
 
 ### Feature (`src/app/features/notifications/`)
 
-| File | Role |
-|---|---|
-| `notifications.permissions.ts` | The five generated ACL keys; documents that `/me/*` has none. |
-| `notifications.routes.ts` | 5 routes; `broadcast` and `inbox` declared above `:id`. |
-| `notification-display.util.ts` | Label maps (type/channel/status/target/user type), chip variant, `isResendable`, `notificationUserEntityType`, the two union guards. |
-| `models/notification.model.ts` | `AdminNotification`, `MyNotification`, statistics, payload types, the hand-written `channel`/`status` unions, `NOTIFICATION_USER_TYPE_CLASSES`. |
-| `models/notification-filters.model.ts` | `NotificationFilters` + `NOTIFICATION_FILTER_SPEC`, page sizes, "nothing is sortable". |
-| `services/notifications-api.service.ts` | All 12 routes; extends `CrudApiService<AdminNotification>`. |
-| `services/notification-query.util.ts` | Wire-edge param building, incl. the `userType` → class-name mapping. |
-| `services/notification-transport.ts` | `NotificationTransport` interface + `PollingNotificationTransport`. |
-| `pages/notification-list-view.ts` | Table columns and filter definitions. |
-| `pages/notification-list/**` | Platform inbox + KPI strip. |
-| `pages/notification-detail/**` | Detail with `app-detail-tabs`, four row actions. |
-| `pages/notification-edit/**` | `PUT /{id}` ops-repair form. |
-| `pages/notification-broadcast/**` (+ `notification-broadcast-payload.ts`) | Composer. |
-| `pages/notification-inbox/**` | `/me/notifications`. |
+| File                                                                      | Role                                                                                                                                            |
+| ------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
+| `notifications.permissions.ts`                                            | The five generated ACL keys; documents that `/me/*` has none.                                                                                   |
+| `notifications.routes.ts`                                                 | 5 routes; `broadcast` and `inbox` declared above `:id`.                                                                                         |
+| `notification-display.util.ts`                                            | Label maps (type/channel/status/target/user type), chip variant, `isResendable`, `notificationUserEntityType`, the two union guards.            |
+| `models/notification.model.ts`                                            | `AdminNotification`, `MyNotification`, statistics, payload types, the hand-written `channel`/`status` unions, `NOTIFICATION_USER_TYPE_CLASSES`. |
+| `models/notification-filters.model.ts`                                    | `NotificationFilters` + `NOTIFICATION_FILTER_SPEC`, page sizes, "nothing is sortable".                                                          |
+| `services/notifications-api.service.ts`                                   | All 12 routes; extends `CrudApiService<AdminNotification>`.                                                                                     |
+| `services/notification-query.util.ts`                                     | Wire-edge param building, incl. the `userType` → class-name mapping.                                                                            |
+| `services/notification-transport.ts`                                      | `NotificationTransport` interface + `PollingNotificationTransport`.                                                                             |
+| `pages/notification-list-view.ts`                                         | Table columns and filter definitions.                                                                                                           |
+| `pages/notification-list/**`                                              | Platform inbox + KPI strip.                                                                                                                     |
+| `pages/notification-detail/**`                                            | Detail with `app-detail-tabs`, four row actions.                                                                                                |
+| `pages/notification-edit/**`                                              | `PUT /{id}` ops-repair form.                                                                                                                    |
+| `pages/notification-broadcast/**` (+ `notification-broadcast-payload.ts`) | Composer.                                                                                                                                       |
+| `pages/notification-inbox/**`                                             | `/me/notifications`.                                                                                                                            |
 
 ### Layout
 
-| File | Role |
-|---|---|
-| `src/app/layout/notification-bell/notification-bell.component.ts` | New. The real header bell. |
-| `src/app/layout/header/header.component.ts` | **Modified.** The hardcoded empty Tagus demo dropdown was replaced by `<app-notification-bell />`. |
+| File                                                              | Role                                                                                               |
+| ----------------------------------------------------------------- | -------------------------------------------------------------------------------------------------- |
+| `src/app/layout/notification-bell/notification-bell.component.ts` | New. The real header bell.                                                                         |
+| `src/app/layout/header/header.component.ts`                       | **Modified.** The hardcoded empty Tagus demo dropdown was replaced by `<app-notification-bell />`. |
 
 ### i18n
 
@@ -179,7 +179,7 @@ counterpart (checked with the same rules the catalogue spec applies).
 - **Delete/update 400s are treated as "already gone"** rather than as errors, because 400 is this
   controller's not-found.
 - **The composer blocks empty copy.** `title`/`message` are nullable server-side, so an empty pair
-  is a *successful* request that delivers a blank notification; `hasDeliverableCopy()` requires
+  is a _successful_ request that delivers a blank notification; `hasDeliverableCopy()` requires
   either both fields or one complete translation entry.
 - **The composer navigates away on success** — the send is queued and irreversible, so nothing
   resubmittable is left on screen.
@@ -207,15 +207,15 @@ with polling only:
 
 ## Tagus screens ported from
 
-| Element | Tagus source |
-|---|---|
-| Header bell button, `.menu-dropdown` / `.menu-header` / `.menu-body` / `.menu-footer`, per-row `.title` block | `/tagus/src/app/common/header/` |
-| Card shell, header + count | existing `app-entity-card` port (Tagus `.tagus-card`) |
-| Table, mobile stacked-card collapse | existing `app-data-table` port (`/tagus/src/app/tables/`) |
-| KPI cards | existing `app-stat-card` port (`/tagus/src/app/dashboard/`) |
-| Form fields, selects, checkboxes, radios | `/tagus/src/app/forms/` via `_form.scss` tokens |
-| Horizontal detail tabs | existing `app-detail-tabs` port (`/tagus/src/app/ui-kit/tabs/`) |
-| Chips, dialogs, buttons | `/tagus/src/app/ui-kit/` via the shared components |
+| Element                                                                                                       | Tagus source                                                    |
+| ------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------- |
+| Header bell button, `.menu-dropdown` / `.menu-header` / `.menu-body` / `.menu-footer`, per-row `.title` block | `/tagus/src/app/common/header/`                                 |
+| Card shell, header + count                                                                                    | existing `app-entity-card` port (Tagus `.tagus-card`)           |
+| Table, mobile stacked-card collapse                                                                           | existing `app-data-table` port (`/tagus/src/app/tables/`)       |
+| KPI cards                                                                                                     | existing `app-stat-card` port (`/tagus/src/app/dashboard/`)     |
+| Form fields, selects, checkboxes, radios                                                                      | `/tagus/src/app/forms/` via `_form.scss` tokens                 |
+| Horizontal detail tabs                                                                                        | existing `app-detail-tabs` port (`/tagus/src/app/ui-kit/tabs/`) |
+| Chips, dialogs, buttons                                                                                       | `/tagus/src/app/ui-kit/` via the shared components              |
 
 No new palette, spacing scale or radius system was introduced; every colour is an existing
 `--*Color` token or a value already used by the ported components. Motion is limited to hover and
@@ -234,12 +234,12 @@ No new palette, spacing scale or radius system was introduced; every colour is a
 (Note: `--filter` on this builder is a **test-name** regex, not a path filter; `--include` is the
 path option.)
 
-| Spec | Covers |
-|---|---|
-| `services/notifications-api.service.spec.ts` | Every one of the 12 paths and verbs; full query serialization incl. the `userType` class-name mapping and `createdAtRange[0]/[1]`; that `channel` and sort params are never sent; that `/me` sends only paging; **both** pagination shapes against their own fixtures; no `X-Tenant-ID` on list/inbox/send; the `SKIP_GLOBAL_LOADING` opt-out on a background poll only; the raw 422 resend message; the 400-on-missing-id from update and destroy. |
-| `services/notification-transport.spec.ts` | Immediate fetch + interval ticks; short page size; unread derivation; idempotent `start()`; **pause while hidden** and refresh on return; no first request in a hidden tab; `stop()` clearing timer, listener and in-flight request; injector destruction stopping the transport; a superseded poll not overwriting newer rows; silent failure with a recovering schedule; optimistic mark-as-read; mark-all with refetch-on-failure. |
-| `pages/notification-list/notification-list.component.spec.ts` | URL→request round trip; page sizes and no sorting; the KPI strip and its graceful absence on failure; the in-app-channel note; the exact filter key set (no `channel`); the `notifications.send` gate on the CTA; resendable statuses; verbatim 422 rendering; 400-as-already-deleted; filtered-empty state. |
-| `pages/notification-broadcast/notification-broadcast.component.spec.ts` | Visible channel default; `user_type` always sent and `user_ids` only in specific mode; every client-side refusal (no recipients, no channels, no deliverable copy, half-filled translation, non-object `data`); 422 → control mapping; 404 rendered in-band for both empty audience and unknown id; recipient bookkeeping incl. reset on kind change and de-duplication; the vendor-admin picker fallback; the unsaved-changes contract. |
+| Spec                                                                    | Covers                                                                                                                                                                                                                                                                                                                                                                                                                                              |
+| ----------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `services/notifications-api.service.spec.ts`                            | Every one of the 12 paths and verbs; full query serialization incl. the `userType` class-name mapping and `createdAtRange[0]/[1]`; that `channel` and sort params are never sent; that `/me` sends only paging; **both** pagination shapes against their own fixtures; no `X-Tenant-ID` on list/inbox/send; the `SKIP_GLOBAL_LOADING` opt-out on a background poll only; the raw 422 resend message; the 400-on-missing-id from update and destroy. |
+| `services/notification-transport.spec.ts`                               | Immediate fetch + interval ticks; short page size; unread derivation; idempotent `start()`; **pause while hidden** and refresh on return; no first request in a hidden tab; `stop()` clearing timer, listener and in-flight request; injector destruction stopping the transport; a superseded poll not overwriting newer rows; silent failure with a recovering schedule; optimistic mark-as-read; mark-all with refetch-on-failure.               |
+| `pages/notification-list/notification-list.component.spec.ts`           | URL→request round trip; page sizes and no sorting; the KPI strip and its graceful absence on failure; the in-app-channel note; the exact filter key set (no `channel`); the `notifications.send` gate on the CTA; resendable statuses; verbatim 422 rendering; 400-as-already-deleted; filtered-empty state.                                                                                                                                        |
+| `pages/notification-broadcast/notification-broadcast.component.spec.ts` | Visible channel default; `user_type` always sent and `user_ids` only in specific mode; every client-side refusal (no recipients, no channels, no deliverable copy, half-filled translation, non-object `data`); 422 → control mapping; 404 rendered in-band for both empty audience and unknown id; recipient bookkeeping incl. reset on kind change and de-duplication; the vendor-admin picker fallback; the unsaved-changes contract.            |
 
 Type checking: `npx tsc -p tsconfig.app.json --noEmit` and `npx tsc -p tsconfig.spec.json --noEmit`
 both clean for this feature.

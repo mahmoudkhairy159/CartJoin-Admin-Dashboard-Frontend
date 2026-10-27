@@ -39,7 +39,10 @@ import { TenantsApiService } from '@features/tenants/services/tenants-api.servic
 import { AvatarFieldComponent } from '@shared/components/avatar-field/avatar-field.component';
 import { DateFieldComponent } from '@shared/components/date-field/date-field.component';
 import { dateBeforeTodayMax } from '@shared/utils/picker-value';
-import { EntitySelectComponent, EntitySelectSource } from '@shared/components/entity-select/entity-select.component';
+import {
+  EntitySelectComponent,
+  EntitySelectSource,
+} from '@shared/components/entity-select/entity-select.component';
 import { GeoCascadeComponent } from '@features/geo/components/geo-cascade/geo-cascade.component';
 import { ErrorStateComponent } from '@shared/components/error-state/error-state.component';
 import { LoadingBlockComponent } from '@shared/components/loading-block/loading-block.component';
@@ -120,15 +123,23 @@ export class TenantAdminFormComponent implements CanLeaveWithUnsavedChanges {
   readonly avatarFile = signal<File | null>(null);
   readonly avatarError = signal<string | null>(null);
   readonly birthDateMax = dateBeforeTodayMax();
-  readonly roleAvailability = signal<'needs-tenant' | 'loading' | 'available' | 'empty' | 'error'>('needs-tenant');
+  readonly roleAvailability = signal<'needs-tenant' | 'loading' | 'available' | 'empty' | 'error'>(
+    'needs-tenant',
+  );
   readonly roleOptions = signal<readonly DropdownOption[]>([]);
   readonly tenantLocked = signal(false);
   readonly busy = this.submitState.busy;
   readonly formError = this.submitState.formError;
   readonly isCreate = computed(() => this.adminId() === null);
-  readonly titleKey = computed(() => this.isCreate() ? 'tenantAdmins.form.createTitle' : 'tenantAdmins.form.editTitle');
-  readonly submitLabelKey = computed(() => this.isCreate() ? 'tenantAdmins.actions.save' : 'tenantAdmins.actions.update');
-  readonly passwordLabelKey = computed(() => this.isCreate() ? 'tenantAdmins.form.fields.password' : 'tenantAdmins.form.fields.newPassword');
+  readonly titleKey = computed(() =>
+    this.isCreate() ? 'tenantAdmins.form.createTitle' : 'tenantAdmins.form.editTitle',
+  );
+  readonly submitLabelKey = computed(() =>
+    this.isCreate() ? 'tenantAdmins.actions.save' : 'tenantAdmins.actions.update',
+  );
+  readonly passwordLabelKey = computed(() =>
+    this.isCreate() ? 'tenantAdmins.form.fields.password' : 'tenantAdmins.form.fields.newPassword',
+  );
   readonly tenantSource: EntitySelectSource = (query) => this.tenantsApi.listDropdown(query.search);
   readonly roleSource: EntitySelectSource = (query) => {
     const tenantId = this.form.controls.tenant_id.value;
@@ -168,7 +179,11 @@ export class TenantAdminFormComponent implements CanLeaveWithUnsavedChanges {
       .subscribe(() => this.form.controls.password.updateValueAndValidity({ onlySelf: true }));
 
     this.form.controls.tenant_id.valueChanges
-      .pipe(startWith(this.form.controls.tenant_id.value), distinctUntilChanged(), takeUntilDestroyed(this.destroyRef))
+      .pipe(
+        startWith(this.form.controls.tenant_id.value),
+        distinctUntilChanged(),
+        takeUntilDestroyed(this.destroyRef),
+      )
       .subscribe((tenantId) => {
         if (!this.patching) {
           this.form.controls.role_id.setValue(null);
@@ -180,9 +195,15 @@ export class TenantAdminFormComponent implements CanLeaveWithUnsavedChanges {
     this.form.controls.address.valueChanges
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe((address) => {
-        const hasAddressValue = Object.values(address).some((value) => value !== null && String(value).trim() !== '');
+        const hasAddressValue = Object.values(address).some(
+          (value) => value !== null && String(value).trim() !== '',
+        );
         const control = this.form.controls.address.controls.address;
-        control.setValidators(hasAddressValue ? [Validators.required, Validators.maxLength(5000)] : [Validators.maxLength(5000)]);
+        control.setValidators(
+          hasAddressValue
+            ? [Validators.required, Validators.maxLength(5000)]
+            : [Validators.maxLength(5000)],
+        );
         control.updateValueAndValidity({ emitEvent: false });
       });
 
@@ -191,7 +212,9 @@ export class TenantAdminFormComponent implements CanLeaveWithUnsavedChanges {
       this.adminId.set(id);
       this.configurePasswordValidators();
       if (id === null) {
-        const tenantId = positiveIntegerQueryValue(this.route.snapshot.queryParamMap.get('tenantId'));
+        const tenantId = positiveIntegerQueryValue(
+          this.route.snapshot.queryParamMap.get('tenantId'),
+        );
         this.tenantLocked.set(this.route.snapshot.queryParamMap.get('lockTenant') === '1');
         if (tenantId) this.form.controls.tenant_id.setValue(tenantId);
         if (tenantId && this.tenantLocked()) {
@@ -213,24 +236,27 @@ export class TenantAdminFormComponent implements CanLeaveWithUnsavedChanges {
       return;
     }
     this.status.set('loading');
-    this.adminsApi.show(id).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
-      next: (admin) => {
-        if (!admin) {
-          this.status.set('not-found');
-          return;
-        }
-        this.patchAdmin(admin);
-        this.status.set('ready');
-      },
-      error: (error: ApiError) => {
-        if (error.statusCode === 404) {
-          this.status.set('not-found');
-          return;
-        }
-        this.loadError.set(error.message || 'errors.generic');
-        this.status.set('error');
-      },
-    });
+    this.adminsApi
+      .show(id)
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: (admin) => {
+          if (!admin) {
+            this.status.set('not-found');
+            return;
+          }
+          this.patchAdmin(admin);
+          this.status.set('ready');
+        },
+        error: (error: ApiError) => {
+          if (error.statusCode === 404) {
+            this.status.set('not-found');
+            return;
+          }
+          this.loadError.set(error.message || 'errors.generic');
+          this.status.set('error');
+        },
+      });
   }
 
   submit(): void {
@@ -247,16 +273,26 @@ export class TenantAdminFormComponent implements CanLeaveWithUnsavedChanges {
 
     const value = this.form.getRawValue() as TenantAdminFormValue;
     const id = this.adminId();
-    const request = id === null
-      ? this.adminsApi.create(toTenantAdminCreatePayload(value, this.avatarFile()), formWriteOptions())
-      : this.adminsApi.update(id, toTenantAdminUpdatePayload(value, this.avatarFile()), formWriteOptions());
+    const request =
+      id === null
+        ? this.adminsApi.create(
+            toTenantAdminCreatePayload(value, this.avatarFile()),
+            formWriteOptions(),
+          )
+        : this.adminsApi.update(
+            id,
+            toTenantAdminUpdatePayload(value, this.avatarFile()),
+            formWriteOptions(),
+          );
     request.pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
       next: () => {
         this.submitState.finish();
         this.form.markAsPristine();
         this.avatarFile.set(null);
         this.toast.success(id === null ? 'tenantAdmins.form.created' : 'tenantAdmins.form.updated');
-        void this.router.navigate(['/tenant-admins'], { queryParams: { tenantId: value.tenant_id } });
+        void this.router.navigate(['/tenant-admins'], {
+          queryParams: { tenantId: value.tenant_id },
+        });
       },
       error: (error: ApiError) => {
         if (error.statusCode === 404) {
@@ -328,8 +364,12 @@ export class TenantAdminFormComponent implements CanLeaveWithUnsavedChanges {
       this.form.controls.password.setValidators(adminPasswordValidators('password_confirmation'));
       confirmation.setValidators(adminPasswordConfirmationValidators());
     } else {
-      const changesPassword = Boolean(this.form.controls.password.value.trim() || confirmation.value.trim());
-      this.form.controls.password.setValidators(changesPassword ? adminPasswordValidators('password_confirmation') : []);
+      const changesPassword = Boolean(
+        this.form.controls.password.value.trim() || confirmation.value.trim(),
+      );
+      this.form.controls.password.setValidators(
+        changesPassword ? adminPasswordValidators('password_confirmation') : [],
+      );
       confirmation.setValidators(changesPassword ? adminPasswordConfirmationValidators() : []);
     }
     this.form.controls.password.updateValueAndValidity({ emitEvent: false });
@@ -395,8 +435,10 @@ function optionalTenantAdminTextValidator(min: number, max: number): ValidatorFn
   return (control: AbstractControl): ValidationErrors | null => {
     const value = String(control.value ?? '').trim();
     if (!value) return null;
-    if (value.length < min) return { minlength: { requiredLength: min, actualLength: value.length } };
-    if (value.length > max) return { maxlength: { requiredLength: max, actualLength: value.length } };
+    if (value.length < min)
+      return { minlength: { requiredLength: min, actualLength: value.length } };
+    if (value.length > max)
+      return { maxlength: { requiredLength: max, actualLength: value.length } };
     return null;
   };
 }

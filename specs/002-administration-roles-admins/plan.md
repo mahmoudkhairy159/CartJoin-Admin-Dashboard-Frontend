@@ -46,17 +46,17 @@ shared building blocks, 223 permission keys in the matrix, ~15 endpoints.
 
 ## Constitution Check
 
-*GATE: evaluated before Phase 0 and re-evaluated after Phase 1 design.*
+_GATE: evaluated before Phase 0 and re-evaluated after Phase 1 design._
 
-| Principle | Gate | Initial | Post-design | Evidence |
-|---|---|---|---|---|
-| **I. Code Quality Is Explicit** | Components delegate; feature services own all HTTP; no `any`; generated enums/keys imported | PASS | PASS | Two services extend `CrudApiService`; `RolePermissionType` and `PermissionKey` imported from generated files; catalogue `key` kept as opaque `string`, never parsed (research R6) |
-| **II. Tests Define Expected Behavior** | Service tests assert paths **and verbs** vs route file; component tests for every list and form | PASS | PASS | Assertion lists in both contract files; poll teardown tests with fake timers (research R18). No planned gaps |
-| **III. UX Consistency** | Shared building blocks; loading/empty/error/permission-denied on every data view; confirm on destructive; 422 mapped; 403/404/429 policy | PASS | PASS | Building blocks in Phase 2 below; `errorInterceptor` already implements the 403/404/429 policy; `unsavedChangesGuard` and `ConfirmDialog` reused |
-| **IV. Performance Budgets** | Lazy routes; server-side paging; signals; explicit teardown; declared poll interval | PASS | PASS | `loadChildren` for both areas; no new dependency; poll declared 3 s / terminal-or-40 / `takeUntilDestroyed` (research R12) |
-| **V. Tenant Boundaries** | No `X-Tenant-ID`; filter state in URL | PASS | PASS | Both resources are platform-scoped with no `tenant_id`; no owning-tenant column applies; filters in URL (research R5). A `no-tenant-header` spec already exists |
+| Principle                              | Gate                                                                                                                                     | Initial | Post-design | Evidence                                                                                                                                                                          |
+| -------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------- | ------- | ----------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **I. Code Quality Is Explicit**        | Components delegate; feature services own all HTTP; no `any`; generated enums/keys imported                                              | PASS    | PASS        | Two services extend `CrudApiService`; `RolePermissionType` and `PermissionKey` imported from generated files; catalogue `key` kept as opaque `string`, never parsed (research R6) |
+| **II. Tests Define Expected Behavior** | Service tests assert paths **and verbs** vs route file; component tests for every list and form                                          | PASS    | PASS        | Assertion lists in both contract files; poll teardown tests with fake timers (research R18). No planned gaps                                                                      |
+| **III. UX Consistency**                | Shared building blocks; loading/empty/error/permission-denied on every data view; confirm on destructive; 422 mapped; 403/404/429 policy | PASS    | PASS        | Building blocks in Phase 2 below; `errorInterceptor` already implements the 403/404/429 policy; `unsavedChangesGuard` and `ConfirmDialog` reused                                  |
+| **IV. Performance Budgets**            | Lazy routes; server-side paging; signals; explicit teardown; declared poll interval                                                      | PASS    | PASS        | `loadChildren` for both areas; no new dependency; poll declared 3 s / terminal-or-40 / `takeUntilDestroyed` (research R12)                                                        |
+| **V. Tenant Boundaries**               | No `X-Tenant-ID`; filter state in URL                                                                                                    | PASS    | PASS        | Both resources are platform-scoped with no `tenant_id`; no owning-tenant column applies; filters in URL (research R5). A `no-tenant-header` spec already exists                   |
 
-**Result: PASS — no violations to justify.** One deviation from the *spec* (not the constitution)
+**Result: PASS — no violations to justify.** One deviation from the _spec_ (not the constitution)
 and three open items are tracked below.
 
 ### Deviations from spec
@@ -163,7 +163,7 @@ Ordering is dependency-driven: shared blocks precede the screens that consume th
 **Phase A — Contract corrections and primitives**
 `CrudApiService.update()` → `PUT`; add `updateMultipart()` (`POST` + `_method=PUT`). Add the
 domain models and `list-query.ts`. Add `export-job.service.ts` with its polling contract.
-*Gate: service-level unit tests green before any screen work.*
+_Gate: service-level unit tests green before any screen work._
 
 **Phase B — Shared building blocks**
 `data-table`, `filter-bar`, `not-found-state`, `entity-select`, `translatable-input`,
@@ -191,10 +191,10 @@ implementation.
 
 > No constitution violations. The entries below are accepted trade-offs recorded for review.
 
-| Decision | Why needed | Simpler alternative rejected because |
-|---|---|---|
-| Modify `CrudApiService.update()` in `core/` rather than override per feature | Base currently POSTs to `{path}/{id}`, which matches no Admin route (405). This feature is the blueprint 58 features clone | Per-feature overrides would replicate the same correction dozens of times and leave the base class wrong |
-| Separate `updateMultipart()` instead of implicit `FormData` detection | Makes the method-spoofed transport visible at the call site | Implicit verb switching hides a contract difference that a reader must know about |
-| Idempotency "already in that state" not distinguished in the UI | The signal exists only in the response `message`, which `ApiClient.unwrap` discards; the resulting state is identical either way | Parsing message strings is brittle and breaks under Arabic. Extending `ApiClient` to expose `message` changes a boundary every caller depends on — recorded as a future improvement |
-| Permission catalogue `key` typed `string`, not `PermissionKey` | A backend permission added before `npm run gen:types` re-runs must still render and stay selectable | Narrowing to the generated union would silently drop unknown keys, corrupting a role on save |
-| 8 new shared components in one feature | They are the CRUD blueprint; every later feature consumes them | Building them inside `features/roles` would force extraction on the very next feature |
+| Decision                                                                     | Why needed                                                                                                                       | Simpler alternative rejected because                                                                                                                                                |
+| ---------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Modify `CrudApiService.update()` in `core/` rather than override per feature | Base currently POSTs to `{path}/{id}`, which matches no Admin route (405). This feature is the blueprint 58 features clone       | Per-feature overrides would replicate the same correction dozens of times and leave the base class wrong                                                                            |
+| Separate `updateMultipart()` instead of implicit `FormData` detection        | Makes the method-spoofed transport visible at the call site                                                                      | Implicit verb switching hides a contract difference that a reader must know about                                                                                                   |
+| Idempotency "already in that state" not distinguished in the UI              | The signal exists only in the response `message`, which `ApiClient.unwrap` discards; the resulting state is identical either way | Parsing message strings is brittle and breaks under Arabic. Extending `ApiClient` to expose `message` changes a boundary every caller depends on — recorded as a future improvement |
+| Permission catalogue `key` typed `string`, not `PermissionKey`               | A backend permission added before `npm run gen:types` re-runs must still render and stay selectable                              | Narrowing to the generated union would silently drop unknown keys, corrupting a role on save                                                                                        |
+| 8 new shared components in one feature                                       | They are the CRUD blueprint; every later feature consumes them                                                                   | Building them inside `features/roles` would force extraction on the very next feature                                                                                               |

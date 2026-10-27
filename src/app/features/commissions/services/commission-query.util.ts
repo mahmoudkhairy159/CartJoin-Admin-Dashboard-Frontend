@@ -17,9 +17,7 @@ import {
  * `sortBy`/`sortDirection` are absent — `index()` hardcodes
  * `orderByDesc('created_at')`.
  */
-export function commissionListParams(
-  query: CommissionListQuery,
-): Record<string, QueryParamValue> {
+export function commissionListParams(query: CommissionListQuery): Record<string, QueryParamValue> {
   return {
     page: query.page ?? 1,
     per_page: query.per_page ?? 15,

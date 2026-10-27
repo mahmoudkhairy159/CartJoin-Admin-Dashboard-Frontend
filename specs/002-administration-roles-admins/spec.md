@@ -8,7 +8,7 @@
 
 **Input**: User description: "Administration: Roles & Admins CRUD — the first Phase 4 identity slice of the Platform Admin dashboard. An Administration sidebar group containing Roles and Admins management, wired to the live admin-api endpoints in the Laravel Admin module. Validations mirror the backend Form Requests, filters mirror the backend Filter classes, responses mirror the backend Resources. This is the reference CRUD blueprint every later list/form feature clones." (full description: `prompt.md`)
 
-## User Scenarios & Testing *(mandatory)*
+## User Scenarios & Testing _(mandatory)_
 
 ### User Story 1 — Manage roles and the permissions they grant (Priority: P1)
 
@@ -173,7 +173,7 @@ Every list and detail screen communicates clearly what is happening: a loading i
 - The list is filtered by a role that has since been deleted — the list returns no records and the operator can clear the filter.
 - An export download is requested for a job belonging to a different operator — the platform reports it as not found and the interface shows a not-found message.
 
-## Requirements *(mandatory)*
+## Requirements _(mandatory)_
 
 ### Functional Requirements
 
@@ -254,7 +254,7 @@ Every list and detail screen communicates clearly what is happening: a loading i
 - **Permission**: An opaque identifier for one capability, presented to operators grouped by resource area with a human-readable label supplied by the platform. Permissions are never parsed or constructed by the interface.
 - **Export/Import Job**: A background unit of work initiated by an operator, identified by a job reference, progressing through queued, processing, and then one of completed, failed, or expired. A completed export yields a downloadable file until it expires. A completed import validation yields a preview of the proposed changes. Jobs are visible only to the operator who started them.
 
-## Success Criteria *(mandatory)*
+## Success Criteria _(mandatory)_
 
 ### Measurable Outcomes
 

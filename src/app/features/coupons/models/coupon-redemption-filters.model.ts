@@ -1,9 +1,8 @@
+import { FilterSpec, ListQuery, positiveIntegerQueryValue } from '@shared/utils/list-query';
 import {
-  FilterSpec,
-  ListQuery,
-  positiveIntegerQueryValue,
-} from '@shared/utils/list-query';
-import { CouponRedemptionStatus, CouponRedemptionStatusValues } from '@domain/enums/coupon-redemption-status';
+  CouponRedemptionStatus,
+  CouponRedemptionStatusValues,
+} from '@domain/enums/coupon-redemption-status';
 import { twoElementRangeQueryValue } from './coupon-filters.model';
 
 /**
@@ -20,9 +19,7 @@ export interface CouponRedemptionFilters {
   dateRange: readonly [string, string];
 }
 
-export const redemptionStatusQueryValue = (
-  raw: unknown,
-): CouponRedemptionStatus | undefined => {
+export const redemptionStatusQueryValue = (raw: unknown): CouponRedemptionStatus | undefined => {
   return (CouponRedemptionStatusValues as readonly unknown[]).includes(raw as string)
     ? (raw as CouponRedemptionStatus)
     : undefined;

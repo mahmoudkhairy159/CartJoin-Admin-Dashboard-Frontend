@@ -117,25 +117,35 @@ export interface SettlementDetailsDialogData {
 
           <div>
             <dt class="fw-semibold">{{ 'settlements.columns.period' | translate }}</dt>
-            <dd><bdi dir="ltr">{{ periodText() }}</bdi></dd>
+            <dd>
+              <bdi dir="ltr">{{ periodText() }}</bdi>
+            </dd>
           </div>
 
           <!-- DECIMAL strings, printed exactly as the API sent them. -->
           <div>
             <dt class="fw-semibold">{{ 'settlements.columns.grossAmount' | translate }}</dt>
-            <dd><bdi dir="ltr">{{ settlement.gross_amount }}</bdi></dd>
+            <dd>
+              <bdi dir="ltr">{{ settlement.gross_amount }}</bdi>
+            </dd>
           </div>
           <div>
             <dt class="fw-semibold">{{ 'settlements.columns.commissionAmount' | translate }}</dt>
-            <dd><bdi dir="ltr">{{ settlement.commission_amount }}</bdi></dd>
+            <dd>
+              <bdi dir="ltr">{{ settlement.commission_amount }}</bdi>
+            </dd>
           </div>
           <div>
             <dt class="fw-semibold">{{ 'settlements.columns.netAmount' | translate }}</dt>
-            <dd><bdi dir="ltr">{{ settlement.net_amount }}</bdi></dd>
+            <dd>
+              <bdi dir="ltr">{{ settlement.net_amount }}</bdi>
+            </dd>
           </div>
           <div>
             <dt class="fw-semibold">{{ 'settlements.columns.carryForwardAmount' | translate }}</dt>
-            <dd><bdi dir="ltr">{{ settlement.carry_forward_amount }}</bdi></dd>
+            <dd>
+              <bdi dir="ltr">{{ settlement.carry_forward_amount }}</bdi>
+            </dd>
           </div>
 
           <div>
@@ -148,7 +158,9 @@ export interface SettlementDetailsDialogData {
           @for (entry of timestamps(); track entry.key) {
             <div>
               <dt class="fw-semibold">{{ entry.key | translate }}</dt>
-              <dd><bdi dir="ltr">{{ entry.value }}</bdi></dd>
+              <dd>
+                <bdi dir="ltr">{{ entry.value }}</bdi>
+              </dd>
             </div>
           }
         </dl>
@@ -158,7 +170,9 @@ export interface SettlementDetailsDialogData {
             @for (note of notes(); track note.key) {
               <div>
                 <dt class="fw-semibold">{{ note.key | translate }}</dt>
-                <dd><bdi dir="auto">{{ note.value }}</bdi></dd>
+                <dd>
+                  <bdi dir="auto">{{ note.value }}</bdi>
+                </dd>
               </div>
             }
           </dl>
@@ -255,8 +269,7 @@ export class SettlementDetailsDialogComponent {
   );
   readonly currencyName = computed(
     () =>
-      this.currencyLookup.nameFor(this.settlement.currency_id) ??
-      `#${this.settlement.currency_id}`,
+      this.currencyLookup.nameFor(this.settlement.currency_id) ?? `#${this.settlement.currency_id}`,
   );
 
   readonly timestamps = computed(() =>

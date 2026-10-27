@@ -27,7 +27,10 @@ import { positiveIntegerQueryValue, stringQueryValue } from '@shared/utils/list-
 import { TenantLookup } from '@shared/utils/tenant-lookup';
 import { CommissionsApiService } from '../../services/commissions-api.service';
 import { DataTableCellDirective } from '@shared/components/data-table/data-table-cell.directive';
-import { DataTableColumn, DataTableComponent } from '@shared/components/data-table/data-table.component';
+import {
+  DataTableColumn,
+  DataTableComponent,
+} from '@shared/components/data-table/data-table.component';
 import { translatedComputed } from '@core/i18n/translated-computed';
 
 type ReportsStatus = 'idle' | 'loading' | 'ready' | 'error';
@@ -114,25 +117,49 @@ export class CommissionReportsComponent {
     () => this.reports()?.by_category ?? [],
   );
 
-  readonly vendorColumns = translatedComputed<readonly DataTableColumn<CommissionReportVendorRow>[]>(() => [
+  readonly vendorColumns = translatedComputed<
+    readonly DataTableColumn<CommissionReportVendorRow>[]
+  >(() => [
     {
       key: 'vendor_id',
       header: this.i18n.instant('commissions.columns.vendor'),
       reference: (row) => ({ type: 'vendor' as const, id: row.vendor_id }),
     },
-    { key: 'commission_count', header: this.i18n.instant('commissions.reports.columns.commissionCount'), align: 'end' },
-    { key: 'gross_commission', header: this.i18n.instant('commissions.reports.columns.grossCommission'), align: 'end' },
-    { key: 'gross_base', header: this.i18n.instant('commissions.reports.columns.grossBase'), align: 'end' },
+    {
+      key: 'commission_count',
+      header: this.i18n.instant('commissions.reports.columns.commissionCount'),
+      align: 'end',
+    },
+    {
+      key: 'gross_commission',
+      header: this.i18n.instant('commissions.reports.columns.grossCommission'),
+      align: 'end',
+    },
+    {
+      key: 'gross_base',
+      header: this.i18n.instant('commissions.reports.columns.grossBase'),
+      align: 'end',
+    },
   ]);
 
-  readonly categoryColumns = translatedComputed<readonly DataTableColumn<CommissionReportCategoryRow>[]>(() => [
+  readonly categoryColumns = translatedComputed<
+    readonly DataTableColumn<CommissionReportCategoryRow>[]
+  >(() => [
     {
       key: 'category_id',
       header: this.i18n.instant('commissions.reports.columns.category'),
       reference: (row) => ({ type: 'category' as const, id: row.category_id }),
     },
-    { key: 'commission_count', header: this.i18n.instant('commissions.reports.columns.commissionCount'), align: 'end' },
-    { key: 'gross_commission', header: this.i18n.instant('commissions.reports.columns.grossCommission'), align: 'end' },
+    {
+      key: 'commission_count',
+      header: this.i18n.instant('commissions.reports.columns.commissionCount'),
+      align: 'end',
+    },
+    {
+      key: 'gross_commission',
+      header: this.i18n.instant('commissions.reports.columns.grossCommission'),
+      align: 'end',
+    },
   ]);
 
   constructor() {

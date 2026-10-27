@@ -86,9 +86,7 @@ export function createTenantActions(
         },
         () => {
           togglingId.set(tenant.id);
-          return tenantsApi
-            .toggleActive(tenant.id)
-            .pipe(finalize(() => togglingId.set(null)));
+          return tenantsApi.toggleActive(tenant.id).pipe(finalize(() => togglingId.set(null)));
         },
         {
           success: 'tenants.statusActions.toggle.success',

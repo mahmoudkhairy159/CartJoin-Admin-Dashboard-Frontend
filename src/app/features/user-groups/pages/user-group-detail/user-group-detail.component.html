@@ -46,11 +46,7 @@
   }
 
   @if (record(); as current) {
-    <app-detail-tabs
-      [tabs]="tabs()"
-      [relatedTabs]="relatedTabs()"
-      testId="user-group-detail-tabs"
-    >
+    <app-detail-tabs [tabs]="tabs()" [relatedTabs]="relatedTabs()" testId="user-group-detail-tabs">
       <ng-template appDetailTabContent="overview">
         <div class="app-detail-tabs__panel">
           <div class="user-group-detail__content">

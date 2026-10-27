@@ -8,10 +8,10 @@ Read-only, cross-tenant view of refunds — third Commerce oversight feature
 `Modules/Refund/routes/admin-api.php` — exactly two routes, both GET, behind
 `auth:admin-api` + `permission:refunds.show`:
 
-| Verb | Path | Controller method |
-|---|---|---|
-| GET | `/api/admin/v1/refunds` | `Admin\RefundController::index` |
-| GET | `/api/admin/v1/refunds/{refund}` | `Admin\RefundController::show` |
+| Verb | Path                             | Controller method               |
+| ---- | -------------------------------- | ------------------------------- |
+| GET  | `/api/admin/v1/refunds`          | `Admin\RefundController::index` |
+| GET  | `/api/admin/v1/refunds/{refund}` | `Admin\RefundController::show`  |
 
 There is **no** admin create/preview/settle/withdraw route. All refund
 mutations are **tenant-guard** operations (`StoreRefundRequest`,
@@ -50,7 +50,7 @@ The admin ACL carries a single key: `refunds.show`.
   **string**, rendered verbatim.
 - `status` / `destination` are **int-backed** enums on the wire (tinyint
   columns, 1-4 and 1-2); the backend `*_label` fields return translation
-  *keys* — never rendered; labels come from the generated maps + i18n.
+  _keys_ — never rendered; labels come from the generated maps + i18n.
 - `initiated_by` / `settled_by` / `withdrawn_by` / history `changed_by` are
   polymorphic `{type, id}` refs with no embedded name — the UI renders
   "kind #id" (same policy as OrderDetail actors).

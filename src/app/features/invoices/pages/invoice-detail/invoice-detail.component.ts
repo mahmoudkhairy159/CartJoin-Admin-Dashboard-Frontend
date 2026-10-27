@@ -67,7 +67,10 @@ import {
 import { INVOICE_PERMISSIONS } from '../../invoices.permissions';
 import { InvoicesApiService } from '../../services/invoices-api.service';
 import { DataTableCellDirective } from '@shared/components/data-table/data-table-cell.directive';
-import { DataTableColumn, DataTableComponent } from '@shared/components/data-table/data-table.component';
+import {
+  DataTableColumn,
+  DataTableComponent,
+} from '@shared/components/data-table/data-table.component';
 
 /** One flattened `billing_snapshot` / `issuer_snapshot` key-value row. */
 export interface InvoiceSnapshotEntry {
@@ -168,7 +171,10 @@ export class InvoiceDetailComponent {
     this.canOpen('order') ? entityCommands('order', row.id) : null;
 
   private canOpen(type: EntityType): boolean {
-    return this.permissionService.has(this.session.admin()?.role, ENTITY_DESTINATIONS[type].permission);
+    return this.permissionService.has(
+      this.session.admin()?.role,
+      ENTITY_DESTINATIONS[type].permission,
+    );
   }
 
   /** Embedded line items — a complete set, rendered through the shared table. */
@@ -185,10 +191,22 @@ export class InvoiceDetailComponent {
       reference: (row) => ({ type: 'vendor' as const, id: row.vendor_id }),
     },
     { key: 'quantity', header: this.i18n.instant('invoices.detail.items.quantity'), align: 'end' },
-    { key: 'unit_price', header: this.i18n.instant('invoices.detail.items.unitPrice'), align: 'end' },
-    { key: 'discount_amount', header: this.i18n.instant('invoices.detail.items.discount'), align: 'end' },
+    {
+      key: 'unit_price',
+      header: this.i18n.instant('invoices.detail.items.unitPrice'),
+      align: 'end',
+    },
+    {
+      key: 'discount_amount',
+      header: this.i18n.instant('invoices.detail.items.discount'),
+      align: 'end',
+    },
     { key: 'tax_amount', header: this.i18n.instant('invoices.detail.items.tax'), align: 'end' },
-    { key: 'line_total', header: this.i18n.instant('invoices.detail.items.lineTotal'), align: 'end' },
+    {
+      key: 'line_total',
+      header: this.i18n.instant('invoices.detail.items.lineTotal'),
+      align: 'end',
+    },
   ]);
 
   readonly orderColumns = translatedComputed<readonly DataTableColumn<InvoiceOrderLine>[]>(() => [
@@ -201,8 +219,16 @@ export class InvoiceDetailComponent {
     { key: 'shipping_status', header: this.i18n.instant('invoices.detail.orders.shippingStatus') },
     { key: 'subtotal', header: this.i18n.instant('invoices.detail.orders.subtotal'), align: 'end' },
     { key: 'tax_total', header: this.i18n.instant('invoices.detail.orders.tax'), align: 'end' },
-    { key: 'shipping_total', header: this.i18n.instant('invoices.detail.orders.shipping'), align: 'end' },
-    { key: 'grand_total', header: this.i18n.instant('invoices.detail.orders.grandTotal'), align: 'end' },
+    {
+      key: 'shipping_total',
+      header: this.i18n.instant('invoices.detail.orders.shipping'),
+      align: 'end',
+    },
+    {
+      key: 'grand_total',
+      header: this.i18n.instant('invoices.detail.orders.grandTotal'),
+      align: 'end',
+    },
   ]);
 
   readonly billingSnapshot = computed<readonly InvoiceSnapshotEntry[]>(() =>
@@ -248,7 +274,14 @@ export class InvoiceDetailComponent {
   /** Billing contact lines for the "Bill to" card — the postal address block. */
   readonly billingParty = computed<readonly { key: string; value: string }[]>(() => {
     const lines: { key: string; value: string }[] = [];
-    for (const key of ['address_line_1', 'address_line_2', 'city', 'state', 'country', 'postal_code'] as const) {
+    for (const key of [
+      'address_line_1',
+      'address_line_2',
+      'city',
+      'state',
+      'country',
+      'postal_code',
+    ] as const) {
       const value = this.billingSnapshotValue(key);
       if (value) {
         lines.push({ key, value });
@@ -420,7 +453,9 @@ export class InvoiceDetailComponent {
    * The DECIMAL string is echoed verbatim — never arithmetic (rule 6).
    */
   dueAmount(record: Invoice): string {
-    return record.paid_at || record.status === InvoiceStatus.PAID ? zeroOf(record.grand_total) : record.grand_total;
+    return record.paid_at || record.status === InvoiceStatus.PAID
+      ? zeroOf(record.grand_total)
+      : record.grand_total;
   }
 
   seriesLabel(record: Invoice): string {

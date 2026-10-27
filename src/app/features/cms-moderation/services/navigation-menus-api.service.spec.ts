@@ -48,7 +48,9 @@ describe('NavigationMenusApiService', () => {
       })
       .subscribe();
 
-    const request = http.expectOne((candidate) => candidate.url === apiUrl('/cms/navigation-menus'));
+    const request = http.expectOne(
+      (candidate) => candidate.url === apiUrl('/cms/navigation-menus'),
+    );
     const params = request.request.params;
     expect(params.get('per_page')).toBe('10');
     expect(params.get('tenantId')).toBe('3');
@@ -62,7 +64,9 @@ describe('NavigationMenusApiService', () => {
 
   it('drops an out-of-whitelist sortBy and keeps a supported one', () => {
     service.listRecords({ sort: { field: 'location', direction: 'asc' } }).subscribe();
-    const dropped = http.expectOne((candidate) => candidate.url === apiUrl('/cms/navigation-menus'));
+    const dropped = http.expectOne(
+      (candidate) => candidate.url === apiUrl('/cms/navigation-menus'),
+    );
     expect(dropped.request.params.has('sortBy')).toBe(false);
     dropped.flush(pageEnvelope([]));
 

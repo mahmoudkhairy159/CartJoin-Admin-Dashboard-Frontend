@@ -196,7 +196,11 @@ describe('WalletCaseDetailComponent', () => {
 
   it('reads an unmapped actor class as unknown rather than as its class name', async () => {
     await configure(
-      of({ ...caseRow(), assigned_to_type: 'Modules\\Wallet\\App\\Models\\Robot', assigned_to_id: 5 }),
+      of({
+        ...caseRow(),
+        assigned_to_type: 'Modules\\Wallet\\App\\Models\\Robot',
+        assigned_to_id: 5,
+      }),
     );
 
     expect(fixture.componentInstance.assigneeLabel()).toBe('wallet.actors.unknown #5');

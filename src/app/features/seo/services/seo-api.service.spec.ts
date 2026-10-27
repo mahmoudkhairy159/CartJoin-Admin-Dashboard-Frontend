@@ -18,7 +18,11 @@ import {
   seoEntityTypeValue,
 } from '../models/seo-entity-type.map';
 import { SeoApiService } from './seo-api.service';
-import { SEO_META_UNKNOWN_TOTAL, seoMetaHasMore, seoMetaTotalIsKnown } from './seo-meta-page.adapter';
+import {
+  SEO_META_UNKNOWN_TOTAL,
+  seoMetaHasMore,
+  seoMetaTotalIsKnown,
+} from './seo-meta-page.adapter';
 
 describe('SeoApiService', () => {
   let service: SeoApiService;
@@ -291,7 +295,9 @@ describe('SeoApiService', () => {
       let result: Paginated<SeoMeta> | undefined;
       service.listMeta().subscribe((value) => (result = value));
 
-      http.expectOne((c) => c.url === apiUrl('/seo/meta')).flush(metaPaginatedEnvelope([metaRow()]));
+      http
+        .expectOne((c) => c.url === apiUrl('/seo/meta'))
+        .flush(metaPaginatedEnvelope([metaRow()]));
 
       expect(result!.pagination.total).toBe(42);
       expect(result!.pagination.last_page).toBe(3);

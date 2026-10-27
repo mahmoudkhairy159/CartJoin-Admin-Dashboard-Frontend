@@ -25,12 +25,7 @@
     Polling progress is announced, not just spun. Screen-reader users get the
     same "still working / all done" information sighted users read off the rows.
   -->
-  <p
-    class="job-center__live"
-    role="status"
-    aria-live="polite"
-    data-testid="job-center-live"
-  >
+  <p class="job-center__live" role="status" aria-live="polite" data-testid="job-center-live">
     {{ liveSummary() }}
   </p>
 
@@ -68,7 +63,9 @@
         }
       </ng-template>
       <ng-template appDataTableCell="jobId" let-row>
-        <span class="job-center__id"><bdi dir="ltr">{{ row.jobId }}</bdi></span>
+        <span class="job-center__id"
+          ><bdi dir="ltr">{{ row.jobId }}</bdi></span
+        >
       </ng-template>
       <ng-template appDataTableCell="actions" let-row>
         <div class="job-center__actions">

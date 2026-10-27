@@ -58,13 +58,11 @@ export class StorefrontSettingsApiService {
       // Mirrors the server's own guard rather than probing it: same status and
       // shape, so the component's 422 branch is exercised identically whether
       // the rejection came from here or from the controller.
-      return throwError(
-        (): ApiError => ({
-          statusCode: 422,
-          message: 'storefrontSettings.tenant.required',
-          errors: { tenant_id: ['storefrontSettings.tenant.required'] },
-        }),
-      );
+      return throwError((): ApiError => ({
+        statusCode: 422,
+        message: 'storefrontSettings.tenant.required',
+        errors: { tenant_id: ['storefrontSettings.tenant.required'] },
+      }));
     }
 
     return this.api.get<StorefrontSettings>(this.resourcePath, {

@@ -246,10 +246,7 @@ export class PriceListDetailComponent {
     if (!(record.user_group_id > 0)) {
       return null;
     }
-    return this.permissionService.has(
-      this.session.admin()?.role,
-      USER_GROUP_PERMISSIONS.show,
-    )
+    return this.permissionService.has(this.session.admin()?.role, USER_GROUP_PERMISSIONS.show)
       ? ['/user-groups', record.user_group_id]
       : null;
   }

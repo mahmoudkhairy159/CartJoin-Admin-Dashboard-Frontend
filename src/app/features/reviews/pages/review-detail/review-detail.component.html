@@ -124,7 +124,9 @@
                   <i class="ri-hashtag" aria-hidden="true"></i>
                   {{ 'table.columns.id' | translate }}
                 </dt>
-                <dd><bdi dir="ltr">{{ current.id }}</bdi></dd>
+                <dd>
+                  <bdi dir="ltr">{{ current.id }}</bdi>
+                </dd>
               </div>
 
               <div class="entity-detail__fact">
@@ -199,7 +201,9 @@
                   <i class="ri-thumb-up-line" aria-hidden="true"></i>
                   {{ 'reviews.columns.helpful' | translate }}
                 </dt>
-                <dd><bdi dir="ltr">{{ current.helpful_count }}</bdi></dd>
+                <dd>
+                  <bdi dir="ltr">{{ current.helpful_count }}</bdi>
+                </dd>
               </div>
 
               <div class="entity-detail__fact">
@@ -207,7 +211,9 @@
                   <i class="ri-calendar-line" aria-hidden="true"></i>
                   {{ 'reviews.columns.submittedAt' | translate }}
                 </dt>
-                <dd><bdi dir="ltr">{{ current.created_at | localDateTime }}</bdi></dd>
+                <dd>
+                  <bdi dir="ltr">{{ current.created_at | localDateTime }}</bdi>
+                </dd>
               </div>
 
               <div class="entity-detail__fact">
@@ -215,7 +221,9 @@
                   <i class="ri-refresh-line" aria-hidden="true"></i>
                   {{ 'reviews.columns.updatedAt' | translate }}
                 </dt>
-                <dd><bdi dir="ltr">{{ current.updated_at | localDateTime }}</bdi></dd>
+                <dd>
+                  <bdi dir="ltr">{{ current.updated_at | localDateTime }}</bdi>
+                </dd>
               </div>
             </dl>
           </app-entity-card>
@@ -277,7 +285,9 @@
                   } @else {
                     <bdi dir="auto">{{ responderLabel(response) }}</bdi>
                   }
-                  <small><bdi dir="ltr">{{ response.created_at | localDateTime }}</bdi></small>
+                  <small
+                    ><bdi dir="ltr">{{ response.created_at | localDateTime }}</bdi></small
+                  >
                 </div>
                 <!-- Operator-authored free text: interpolated, never innerHTML. -->
                 <p class="review-detail__response-body mb-0">

@@ -9,10 +9,7 @@ import { Paginated } from '@core/models/paginated.model';
 import { CurrencyDetail, CurrencyListItem, CurrencyPayload } from '@domain/models/currency.model';
 import { DropdownOption } from '@domain/models/dropdown-option.model';
 import { CurrencyDropdownQuery, CurrencyListQuery } from '../models/currency-filters.model';
-import {
-  CURRENCY_DROPDOWN_PAGE_SIZE,
-  currencyListParams,
-} from './currency-query.util';
+import { CURRENCY_DROPDOWN_PAGE_SIZE, currencyListParams } from './currency-query.util';
 
 export interface CurrencyWriteOptions {
   context?: HttpContext;
@@ -24,9 +21,7 @@ export class CurrenciesApiService extends CrudApiService<CurrencyDetail, number,
     super(api, 'currencies');
   }
 
-  listRecords(
-    query: CurrencyListQuery = {},
-  ): Observable<Paginated<CurrencyListItem> | undefined> {
+  listRecords(query: CurrencyListQuery = {}): Observable<Paginated<CurrencyListItem> | undefined> {
     return this.api.get<Paginated<CurrencyListItem>>(this.resourcePath, {
       params: toQueryParams(currencyListParams(query)),
     });
@@ -47,9 +42,7 @@ export class CurrenciesApiService extends CrudApiService<CurrencyDetail, number,
     return this.api.put<CurrencyDetail>(`${this.resourcePath}/${id}`, payload, options);
   }
 
-  dropdown(
-    query: CurrencyDropdownQuery = {},
-  ): Observable<Paginated<DropdownOption> | undefined> {
+  dropdown(query: CurrencyDropdownQuery = {}): Observable<Paginated<DropdownOption> | undefined> {
     return this.api.get<Paginated<DropdownOption>>(`${this.resourcePath}/list-dropdown`, {
       params: toQueryParams({
         search: query.search,
@@ -71,4 +64,3 @@ export class CurrenciesApiService extends CrudApiService<CurrencyDetail, number,
     return this.api.post<void>(`${this.resourcePath}/${id}/deactivate`, undefined);
   }
 }
-

@@ -45,11 +45,7 @@ import { EntityLinkComponent } from '@shared/components/entity-link/entity-link.
 import { StatusChipComponent } from '@shared/components/status-chip/status-chip.component';
 import { LocalDateTimePipe } from '@shared/pipes/local-date-time.pipe';
 
-import {
-  ENTITY_DESTINATIONS,
-  EntityType,
-  entityCommands,
-} from '@shared/utils/entity-destinations';
+import { ENTITY_DESTINATIONS, EntityType, entityCommands } from '@shared/utils/entity-destinations';
 import { PageStatus } from '@shared/utils/page-status';
 import { numericRouteId } from '@shared/utils/route-params';
 import { TenantLookup } from '@shared/utils/tenant-lookup';
@@ -156,7 +152,10 @@ export class OrderDetailComponent {
     this.canOpen('payment') ? entityCommands('payment', payment.id) : null;
 
   private canOpen(type: EntityType): boolean {
-    return this.permissionService.has(this.session.admin()?.role, ENTITY_DESTINATIONS[type].permission);
+    return this.permissionService.has(
+      this.session.admin()?.role,
+      ENTITY_DESTINATIONS[type].permission,
+    );
   }
 
   readonly itemColumns = translatedComputed<readonly DataTableColumn<OrderItem>[]>(() => [
@@ -166,7 +165,11 @@ export class OrderDetailComponent {
       header: this.i18n.instant('orders.items.columns.product'),
     },
     { key: 'sku', header: this.i18n.instant('orders.items.columns.sku') },
-    { key: 'unit_price', header: this.i18n.instant('orders.items.columns.unitPrice'), align: 'end' },
+    {
+      key: 'unit_price',
+      header: this.i18n.instant('orders.items.columns.unitPrice'),
+      align: 'end',
+    },
     {
       key: 'unit_discount',
       header: this.i18n.instant('orders.items.columns.unitDiscount'),
@@ -174,7 +177,11 @@ export class OrderDetailComponent {
     },
     { key: 'tax_amount', header: this.i18n.instant('orders.items.columns.tax'), align: 'end' },
     { key: 'quantity', header: this.i18n.instant('orders.items.columns.quantity'), align: 'end' },
-    { key: 'line_total', header: this.i18n.instant('orders.items.columns.lineTotal'), align: 'end' },
+    {
+      key: 'line_total',
+      header: this.i18n.instant('orders.items.columns.lineTotal'),
+      align: 'end',
+    },
   ]);
 
   readonly paymentColumns = translatedComputed<readonly DataTableColumn<Payment>[]>(() => [

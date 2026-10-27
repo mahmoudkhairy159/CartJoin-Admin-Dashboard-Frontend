@@ -24,10 +24,10 @@ Source: `Modules/Shipping/routes/admin-api.php`,
 Base: `/api/admin/v1` · Guard: `auth:admin-api` (route group, `admin-api.php:14`) · permission in
 the **controller constructor** (`ShipmentController.php:23`).
 
-| Operation    | Method | Path                  | Permission        | Frontend method |
-| ------------ | ------ | --------------------- | ----------------- | --------------- |
-| List shipments | `GET` | `/shipments`         | `shipments.show`  | `list(query)`   |
-| Show shipment  | `GET` | `/shipments/{id}`    | `shipments.show`  | `show(id)`      |
+| Operation      | Method | Path              | Permission       | Frontend method |
+| -------------- | ------ | ----------------- | ---------------- | --------------- |
+| List shipments | `GET`  | `/shipments`      | `shipments.show` | `list(query)`   |
+| Show shipment  | `GET`  | `/shipments/{id}` | `shipments.show` | `show(id)`      |
 
 - ACL carries exactly one key: `shipments.show` (`config/acl.php`). No export, no dropdown.
 - `per_page` is honoured via `BaseController::handleIndex` — **default 10**, not 15
@@ -43,24 +43,33 @@ the **controller constructor** (`ShipmentController.php:23`).
 
 ```jsonc
 {
-  "id": 301, "tenant_id": 4, "order_id": 9001, "vendor_id": 7,
-  "status": 5,                        // ShipmentStatus — INT-backed
-  "status_label": "In Transit",       // localized via Accept-Language
-  "carrier": "Aramex", "tracking_number": "…", "tracking_url": "https://…",
+  "id": 301,
+  "tenant_id": 4,
+  "order_id": 9001,
+  "vendor_id": 7,
+  "status": 5, // ShipmentStatus — INT-backed
+  "status_label": "In Transit", // localized via Accept-Language
+  "carrier": "Aramex",
+  "tracking_number": "…",
+  "tracking_url": "https://…",
   "shipping_method_id": 2,
-  "shipped_at": "…", "delivered_at": null,
+  "shipped_at": "…",
+  "delivered_at": null,
   // whenLoaded relations:
-  "tenant":         { "id": 4, "name": "…" },
+  "tenant": { "id": 4, "name": "…" },
   "shipping_method": { "id": 2, "name": "…", "type": 1, "type_label": "Flat Rate" },
-  "vendor":         { "id": 7, "name": "…" },          // nullable
-  "events": [ /* ShipmentEventResource[]: id, shipment_id, tenant_id, status, status_label,
-                  description, location, occurred_at, created_at */ ],
-  "created_at": "…", "updated_at": "…"
+  "vendor": { "id": 7, "name": "…" }, // nullable
+  "events": [
+    /* ShipmentEventResource[]: id, shipment_id, tenant_id, status, status_label,
+                  description, location, occurred_at, created_at */
+  ],
+  "created_at": "…",
+  "updated_at": "…",
 }
 ```
 
 - **Index eager-loads `['tenant','shippingMethod','vendor','events']`; show does NOT override the
-  base default `['tenant']`** (`BaseController.php:124-127`) — the detail payload is *thinner*
+  base default `['tenant']`** (`BaseController.php:124-127`) — the detail payload is _thinner_
   than the list row: no `shipping_method`, no `vendor`, no `events`. Do not build the detail
   timeline from `show`; hydrate it from the list row or flag `SHIP-OPEN-2`.
 - **No money fields anywhere** on this surface — nothing to format as currency.
@@ -96,15 +105,15 @@ silently ignored. Render exactly three filter controls; an order-detail→shipme
 
 ## Error Handling
 
-| Status | Where | Rendering |
-| ------ | ----- | --------- |
-| 500 | **every request** until SHIP-OPEN-1 is fixed | Blocked-feature notice, not a retry loop |
-| 404 | unknown id on show (after the fix) | Not-found state |
-| 403 | missing `shipments.show` | Toast + `/forbidden`; never log out |
+| Status | Where                                        | Rendering                                |
+| ------ | -------------------------------------------- | ---------------------------------------- |
+| 500    | **every request** until SHIP-OPEN-1 is fixed | Blocked-feature notice, not a retry loop |
+| 404    | unknown id on show (after the fix)           | Not-found state                          |
+| 403    | missing `shipments.show`                     | Toast + `/forbidden`; never log out      |
 
 ## Known Limitations and Open Questions
 
-- **SHIP-OPEN-1** — unregistered `adminPermission` alias (Constraint 1). *Blocks the feature.*
+- **SHIP-OPEN-1** — unregistered `adminPermission` alias (Constraint 1). _Blocks the feature._
 - **SHIP-OPEN-2** — `showWith()` not overridden: detail omits `shipping_method`, `vendor`,
   `events` that `index` already loads.
 - **`orderId`/`vendorId`/`dateRange` filters are dead on admin** (whitelist) — order→shipments

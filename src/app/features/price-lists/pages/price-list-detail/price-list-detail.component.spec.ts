@@ -60,7 +60,10 @@ describe('PriceListDetailComponent', () => {
 
   it('renders a neutral not-found state for 404 — never a logout', async () => {
     const error = { statusCode: 404, message: 'Not found' } as ApiError;
-    configure('9999', throwError(() => error));
+    configure(
+      '9999',
+      throwError(() => error),
+    );
     await fixture.whenStable();
 
     expect(fixture.componentInstance.status()).toBe('not-found');
@@ -76,7 +79,10 @@ describe('PriceListDetailComponent', () => {
 
   it('renders the error state for any other failure', async () => {
     const error = { statusCode: 500, message: 'Server error' } as ApiError;
-    configure('31', throwError(() => error));
+    configure(
+      '31',
+      throwError(() => error),
+    );
     await fixture.whenStable();
 
     expect(fixture.componentInstance.status()).toBe('error');

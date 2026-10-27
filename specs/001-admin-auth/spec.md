@@ -17,7 +17,7 @@
 - Q: Does the full theme customizer panel ship in this feature, or just appearance + language? → A: Full customizer panel now — appearance, sidebar style, header style, right-sidebar, hide-sidebar, card border, card radius, and RTL — all persisted.
 - Q: What licence and visibility assumption should the design port proceed under? → A: Repository stays private under a standard Regular Licence. Port markup and styles as first-party code; never commit the template source tree or its demo media. This closes the master plan's OPEN-7.
 
-## User Scenarios & Testing *(mandatory)*
+## User Scenarios & Testing _(mandatory)_
 
 ### User Story 1 - Sign in to the admin dashboard (Priority: P1)
 
@@ -182,7 +182,7 @@ administrator lacks permission for are absent.
    renders, **Then** only entries they are permitted to reach appear.
 5. **Given** the administrator switches to dark appearance, **When** they reload, **Then** dark
    appearance is still applied.
-5a. **Given** the presentation settings panel, **When** the administrator changes any option,
+   5a. **Given** the presentation settings panel, **When** the administrator changes any option,
    **Then** the change applies immediately without a reload and survives a subsequent reload.
 6. **Given** the administrator switches to Arabic, **When** the page renders, **Then** all interface
    text is Arabic and the layout is mirrored right-to-left.
@@ -259,7 +259,7 @@ confirm the session ends.
 - **Clock skew or a session already expired at load.** Discarded silently, with a clean route to
   sign-in and no error noise.
 
-## Requirements *(mandatory)*
+## Requirements _(mandatory)_
 
 ### Functional Requirements — Signing in and out
 
@@ -422,7 +422,7 @@ confirm the session ends.
 - **Language Preference**: English or Arabic, determining interface text and layout direction,
   persisted per browser.
 
-## Success Criteria *(mandatory)*
+## Success Criteria _(mandatory)_
 
 ### Measurable Outcomes
 
@@ -457,25 +457,25 @@ confirm the session ends.
   failure at 1.5 MB — and the build fails rather than warns when the failure threshold is crossed.
   Each functional area is fetched only when first visited.
 
-## External Contract Constraints *(verified against backend source, 2026-08-15)*
+## External Contract Constraints _(verified against backend source, 2026-08-15)_
 
 These were confirmed by reading backend source and **supersede** the backend's prose documentation
 and the master plan where they disagree. They are external facts this feature must accommodate, not
 design choices.
 
-| # | Constraint | Verified in |
-|---|---|---|
-| **N1** | Message-only success responses carry **no payload key** at all (sign-out, password change, device registration, account closure). | `app/Traits/ApiResponseTrait.php` |
-| **N2** | Validation failures carry field errors, a message, and a status — but **no success indicator**. Failure handling must key off status. | `Modules/BaseModule/App/Http/Requests/BaseFormRequest.php` |
-| **N3** | The failed-attempt threshold is **3**, and crossing it sets a **permanent block**, not a timed lockout. The backend's own "temporarily blocked" branch is unreachable because it requires the account not to be blocked. Blocked accounts require another administrator to clear them. | `Modules/Auth/App/Services/Admin/AuthService.php` |
-| **N4** | Sign-in and each recovery step are rate limited at the route level (5 per minute). That refusal is the framework's own shape — a bare message plus a wait-duration header — **not** the application envelope. | `Modules/Auth/routes/admin-api.php` |
-| **N5** | Code resend and code verification confirm with a **created** status, not the usual success status. Verification returns **no credential** — the code must be presented again when setting the new password. | `ResetPasswordController`, `ForgotPasswordController` |
-| **N6** | Session renewal returns **new access only, no identity**. Restoring who the administrator is requires the separate current-account lookup. | `AuthService::refreshToken()` |
-| **N7** | The recovery request always confirms success, whether or not the email matches an account; there is deliberately no existence check. | `ForgotPasswordController`, `ForgotPasswordRequest` |
-| **N8** | Profile update requires name (min 6), username (min 6, unique), email (unique), and phone (**required**, international format `+` followed by 10–15 digits); date of birth is optional; avatar is a **file** (jpeg/png/jpg/svg, max 5 MB), so the submission is multipart when an avatar is included. | `AuthUpdateAdminRequest` |
-| **N9** | The registered-device lookup returns a **flat list of token strings**, not structured device records. | `AdminRepository::getFcmToken()` |
-| **N10** | Password policy: minimum 8, maximum 256, requires lowercase **and** uppercase **and** a digit **and** a symbol, and requires a matching confirmation. Applies to both recovery and change-password. | `AdminResetPasswordRequest`, `AdminChangePasswordRequest` |
-| **N11** | The expiry horizon returned at sign-in is the global token lifetime, currently 30 days, with a renewal window shorter than the token itself. | `AuthService::login()`, `config/jwt.php` |
+| #       | Constraint                                                                                                                                                                                                                                                                                            | Verified in                                                |
+| ------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------- |
+| **N1**  | Message-only success responses carry **no payload key** at all (sign-out, password change, device registration, account closure).                                                                                                                                                                     | `app/Traits/ApiResponseTrait.php`                          |
+| **N2**  | Validation failures carry field errors, a message, and a status — but **no success indicator**. Failure handling must key off status.                                                                                                                                                                 | `Modules/BaseModule/App/Http/Requests/BaseFormRequest.php` |
+| **N3**  | The failed-attempt threshold is **3**, and crossing it sets a **permanent block**, not a timed lockout. The backend's own "temporarily blocked" branch is unreachable because it requires the account not to be blocked. Blocked accounts require another administrator to clear them.                | `Modules/Auth/App/Services/Admin/AuthService.php`          |
+| **N4**  | Sign-in and each recovery step are rate limited at the route level (5 per minute). That refusal is the framework's own shape — a bare message plus a wait-duration header — **not** the application envelope.                                                                                         | `Modules/Auth/routes/admin-api.php`                        |
+| **N5**  | Code resend and code verification confirm with a **created** status, not the usual success status. Verification returns **no credential** — the code must be presented again when setting the new password.                                                                                           | `ResetPasswordController`, `ForgotPasswordController`      |
+| **N6**  | Session renewal returns **new access only, no identity**. Restoring who the administrator is requires the separate current-account lookup.                                                                                                                                                            | `AuthService::refreshToken()`                              |
+| **N7**  | The recovery request always confirms success, whether or not the email matches an account; there is deliberately no existence check.                                                                                                                                                                  | `ForgotPasswordController`, `ForgotPasswordRequest`        |
+| **N8**  | Profile update requires name (min 6), username (min 6, unique), email (unique), and phone (**required**, international format `+` followed by 10–15 digits); date of birth is optional; avatar is a **file** (jpeg/png/jpg/svg, max 5 MB), so the submission is multipart when an avatar is included. | `AuthUpdateAdminRequest`                                   |
+| **N9**  | The registered-device lookup returns a **flat list of token strings**, not structured device records.                                                                                                                                                                                                 | `AdminRepository::getFcmToken()`                           |
+| **N10** | Password policy: minimum 8, maximum 256, requires lowercase **and** uppercase **and** a digit **and** a symbol, and requires a matching confirmation. Applies to both recovery and change-password.                                                                                                   | `AdminResetPasswordRequest`, `AdminChangePasswordRequest`  |
+| **N11** | The expiry horizon returned at sign-in is the global token lifetime, currently 30 days, with a renewal window shorter than the token itself.                                                                                                                                                          | `AuthService::login()`, `config/jwt.php`                   |
 
 Confirmed as already correct in the master plan: sign-in takes one identity field resolving email,
 username, or phone; the role arrives nested on the administrator with grant mode as an integer

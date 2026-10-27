@@ -76,14 +76,18 @@
               <i class="ri-money-dollar-circle-line" aria-hidden="true"></i>
               {{ 'commissions.columns.grossAmount' | translate }}
             </dt>
-            <dd><bdi dir="ltr">{{ current.gross_amount }}</bdi></dd>
+            <dd>
+              <bdi dir="ltr">{{ current.gross_amount }}</bdi>
+            </dd>
           </div>
           <div class="entity-detail__fact">
             <dt>
               <i class="ri-stack-line" aria-hidden="true"></i>
               {{ 'commissions.columns.commissionBaseAmount' | translate }}
             </dt>
-            <dd><bdi dir="ltr">{{ current.commission_base_amount }}</bdi></dd>
+            <dd>
+              <bdi dir="ltr">{{ current.commission_base_amount }}</bdi>
+            </dd>
           </div>
           <div class="entity-detail__fact">
             <dt>
@@ -137,14 +141,18 @@
               <i class="ri-price-tag-3-line" aria-hidden="true"></i>
               {{ 'commissions.columns.commissionValue' | translate }}
             </dt>
-            <dd><bdi dir="ltr">{{ current.commission_value }}</bdi></dd>
+            <dd>
+              <bdi dir="ltr">{{ current.commission_value }}</bdi>
+            </dd>
           </div>
           <div class="entity-detail__fact">
             <dt>
               <i class="ri-git-branch-line" aria-hidden="true"></i>
               {{ 'commissions.columns.resolutionSource' | translate }}
             </dt>
-            <dd><bdi dir="auto">{{ resolutionSourceLabel(current) }}</bdi></dd>
+            <dd>
+              <bdi dir="auto">{{ resolutionSourceLabel(current) }}</bdi>
+            </dd>
           </div>
           <div class="entity-detail__fact">
             <dt>
@@ -206,7 +214,9 @@
               {{ 'commissions.columns.orderItem' | translate }}
             </dt>
             <!-- Order items have no admin detail route, so this stays text. -->
-            <dd><bdi dir="ltr">#{{ current.order_item_id }}</bdi></dd>
+            <dd>
+              <bdi dir="ltr">#{{ current.order_item_id }}</bdi>
+            </dd>
           </div>
           <div class="entity-detail__fact">
             <dt>
@@ -225,7 +235,9 @@
               {{ 'commissions.columns.createdAt' | translate }}
             </dt>
             <!-- There is no `updated_at`: the model sets `const UPDATED_AT = null`. -->
-            <dd><bdi dir="ltr">{{ current.created_at | localDateTime }}</bdi></dd>
+            <dd>
+              <bdi dir="ltr">{{ current.created_at | localDateTime }}</bdi>
+            </dd>
           </div>
         </dl>
       </app-entity-card>

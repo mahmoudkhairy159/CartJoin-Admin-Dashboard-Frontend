@@ -5,31 +5,31 @@ Run before implementation, over `spec.md`, `plan.md`, `research.md`, `data-model
 
 ## Requirement → task coverage
 
-| Requirements | Covered by |
-| --- | --- |
-| FR-001 – FR-012 (management, all levels) | T022 – T030 |
-| FR-013 – FR-018 (level specifics) | T023 – T030 |
-| FR-019 – FR-024 (cascade picker) | T019, T021 |
-| FR-025 – FR-029 (consuming screens) | T031 – T034 |
-| FR-030 (navigation) | T027 |
-| FR-031 – FR-034 (i18n, RTL, responsive, error policy) | T028, T039 |
-| FR-035 – FR-037 (platform prerequisites) | T001 – T012 |
+| Requirements                                          | Covered by  |
+| ----------------------------------------------------- | ----------- |
+| FR-001 – FR-012 (management, all levels)              | T022 – T030 |
+| FR-013 – FR-018 (level specifics)                     | T023 – T030 |
+| FR-019 – FR-024 (cascade picker)                      | T019, T021  |
+| FR-025 – FR-029 (consuming screens)                   | T031 – T034 |
+| FR-030 (navigation)                                   | T027        |
+| FR-031 – FR-034 (i18n, RTL, responsive, error policy) | T028, T039  |
+| FR-035 – FR-037 (platform prerequisites)              | T001 – T012 |
 
 No requirement is unclaimed; no task is unmotivated.
 
 ## Success criteria → verification
 
-| Criterion | Verified by |
-| --- | --- |
-| SC-001 create country→state→city under 3 min | T039 manual walkthrough |
-| SC-002 all stored attributes visible, all writable ones editable | T024–T030 specs; `data-model.md` field-by-field justification |
-| SC-003 ≤1 geography request per parent level per view | T019 cache spec; T032–T033 assert names come from the payload |
-| SC-004 zero cross-parent cities | T009 (backend 422) + T030 (client-side refusal) |
-| SC-005 delete shows child counts | T022 spec |
-| SC-006 nine screens in light/dark/RTL/375px | T039 |
-| SC-007 view-only operator sees no write affordance | list/form/detail specs assert `*appHasPermission` gating |
-| SC-008 both languages complete | T028 plus a key-parity assertion in the i18n spec |
-| SC-009 cold-loaded filtered URL reproduces chips | list specs; `FilterBarComponent` already resolves entity chip labels cold |
+| Criterion                                                        | Verified by                                                               |
+| ---------------------------------------------------------------- | ------------------------------------------------------------------------- |
+| SC-001 create country→state→city under 3 min                     | T039 manual walkthrough                                                   |
+| SC-002 all stored attributes visible, all writable ones editable | T024–T030 specs; `data-model.md` field-by-field justification             |
+| SC-003 ≤1 geography request per parent level per view            | T019 cache spec; T032–T033 assert names come from the payload             |
+| SC-004 zero cross-parent cities                                  | T009 (backend 422) + T030 (client-side refusal)                           |
+| SC-005 delete shows child counts                                 | T022 spec                                                                 |
+| SC-006 nine screens in light/dark/RTL/375px                      | T039                                                                      |
+| SC-007 view-only operator sees no write affordance               | list/form/detail specs assert `*appHasPermission` gating                  |
+| SC-008 both languages complete                                   | T028 plus a key-parity assertion in the i18n spec                         |
+| SC-009 cold-loaded filtered URL reproduces chips                 | list specs; `FilterBarComponent` already resolves entity chip labels cold |
 
 ## Inconsistencies found and resolved
 

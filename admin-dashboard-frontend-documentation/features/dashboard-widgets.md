@@ -9,9 +9,9 @@ hardcodes the keys. Verified against source 2026-09-04.
 `Modules/Dashboard/routes/admin-api.php` — a single route (`admin-api.php:9`); permission in the
 controller constructor (`['auth:admin-api', 'permission:dashboard.show']`):
 
-| Verb | Path | Permission |
-|---|---|---|
-| GET | `/api/admin/v1/dashboard/widgets/{key}?period=today|7d|30d` | `dashboard.show` |
+| Verb | Path                                                | Permission |
+| ---- | --------------------------------------------------- | ---------- |
+| GET  | `/api/admin/v1/dashboard/widgets/{key}?period=today | 7d         | 30d` | `dashboard.show` |
 
 - **Admin widget keys (exactly four**, hardcoded in `DashboardService::KEYS['admin-api']`,
   `DashboardService.php:17`): `overview`, `payment_health`, `vendor_approvals`, `support`.
@@ -37,12 +37,12 @@ Envelope `{ data, success, statusCode }` where `data` is:
 
 Widget payloads (raw arrays, no Resources):
 
-| Key | `data` contents |
-|---|---|
-| `overview` | Full platform metric set: `revenue` (**money string** via bcmath 2dp), `orders`, `tenants`, `vendors`, `failed_payments`, `pending_vendor_approvals`, `open_support_tickets` — ints otherwise |
-| `payment_health` | `{ failed_payments: <int> }` |
-| `vendor_approvals` | `{ pending_vendor_approvals: <int> }` |
-| `support` | `{ open_support_tickets: <int> }` |
+| Key                | `data` contents                                                                                                                                                                               |
+| ------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `overview`         | Full platform metric set: `revenue` (**money string** via bcmath 2dp), `orders`, `tenants`, `vendors`, `failed_payments`, `pending_vendor_approvals`, `open_support_tickets` — ints otherwise |
+| `payment_health`   | `{ failed_payments: <int> }`                                                                                                                                                                  |
+| `vendor_approvals` | `{ pending_vendor_approvals: <int> }`                                                                                                                                                         |
+| `support`          | `{ open_support_tickets: <int> }`                                                                                                                                                             |
 
 Server-side cache: `Cache::remember` keyed
 `dashboard:admin-api:{actorId}:{tenantId|0}:{vendorId|0}:{key}:{period}:base`, TTL
@@ -101,12 +101,12 @@ gate anywhere on the screen. Everything below is new; nothing existing was rewri
 
 ### What was added
 
-| File | Role |
-|---|---|
-| `src/app/features/dashboard/models/dashboard-widget.model.ts` | The four keys, the three periods, the widget envelope, the metric shape, two type guards. Every constant is annotated with the `Modules/Dashboard/` line it mirrors. |
-| `src/app/features/dashboard/services/dashboard-widgets-api.service.ts` | `DashboardWidgetsApiService.widget(key, period, { background })`. Composes `ApiClient`; components never touch `HttpClient`. |
-| `src/app/features/dashboard/dashboard.permissions.ts` | `dashboard.show` plus the three **destination** keys, all imported from the generated `PermissionKey` union. |
-| `dashboard.component.{ts,html,scss}` | The widget section, added above the untouched signals/quick-links blocks. |
+| File                                                                   | Role                                                                                                                                                                 |
+| ---------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `src/app/features/dashboard/models/dashboard-widget.model.ts`          | The four keys, the three periods, the widget envelope, the metric shape, two type guards. Every constant is annotated with the `Modules/Dashboard/` line it mirrors. |
+| `src/app/features/dashboard/services/dashboard-widgets-api.service.ts` | `DashboardWidgetsApiService.widget(key, period, { background })`. Composes `ApiClient`; components never touch `HttpClient`.                                         |
+| `src/app/features/dashboard/dashboard.permissions.ts`                  | `dashboard.show` plus the three **destination** keys, all imported from the generated `PermissionKey` union.                                                         |
+| `dashboard.component.{ts,html,scss}`                                   | The widget section, added above the untouched signals/quick-links blocks.                                                                                            |
 
 Contract decisions:
 
@@ -143,13 +143,13 @@ Contract decisions:
 
 ### Tagus screens ported
 
-| Element | Tagus source |
-|---|---|
-| Widget cards, headers, spacing | `tagus/src/app/dashboard/ecommerce/` + `analytics/` `mat-card.tagus-card` compositions |
-| KPI tiles | `single-stats-box` (already extracted into the shared `app-stat-card`, itself a port of the dashboard stat box) |
-| Period segmented control | `tagus/src/app/ui-kit/button-toggle/` — `mat-button-toggle-group`, already themed by the app's ported `src/styles/_ui-kit.scss` (`.mat-button-toggle-group-appearance-standard`, `.mat-button-toggle-checked`) |
-| Skeleton / inline error | the app's existing `app-skeleton` and `app-error-state`, both Tagus-token compositions |
-| Refresh control, hover/focus treatment | the existing `.dashboard-hero__secondary` button pattern in this same stylesheet |
+| Element                                | Tagus source                                                                                                                                                                                                   |
+| -------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Widget cards, headers, spacing         | `tagus/src/app/dashboard/ecommerce/` + `analytics/` `mat-card.tagus-card` compositions                                                                                                                         |
+| KPI tiles                              | `single-stats-box` (already extracted into the shared `app-stat-card`, itself a port of the dashboard stat box)                                                                                                |
+| Period segmented control               | `tagus/src/app/ui-kit/button-toggle/` — `mat-button-toggle-group`, already themed by the app's ported `src/styles/_ui-kit.scss` (`.mat-button-toggle-group-appearance-standard`, `.mat-button-toggle-checked`) |
+| Skeleton / inline error                | the app's existing `app-skeleton` and `app-error-state`, both Tagus-token compositions                                                                                                                         |
+| Refresh control, hover/focus treatment | the existing `.dashboard-hero__secondary` button pattern in this same stylesheet                                                                                                                               |
 
 No new palette, type scale, radius or shadow was introduced; every colour is an existing
 `--heraBlueColor` / `--appBorderColor` / `--appMutedSurfaceColor` / `--appElevatedSurfaceColor`
@@ -226,16 +226,16 @@ catalogues were not edited; the fragment is deep-merged centrally.
 `DashboardRepository::platform*()` query instead of a slice of `platformMetrics()`. Same route,
 same envelope, same `period` validation, same 300 s cache, same 404 for an unknown key.
 
-| Key | `data` | Period-aware |
-|---|---|---|
-| `orders_trend` | `{ granularity: 'hour'|'day', points: [{ bucket, orders, revenue }] }` — zero-filled buckets; hourly for `today`, daily for `7d`/`30d`; `revenue` is paid-payment money per bucket (bcmath string) | yes |
-| `orders_by_status` | `{ items: [{ status, count }] }` — `OrderStatus` value strings | yes |
-| `payments_by_status` | `{ items: [{ status, count, amount }] }` — `PaymentStatus` value strings, `amount` bcmath | yes |
-| `top_tenants` | `{ items: [{ tenant_id, name, revenue, orders }] }` — top 5 by paid revenue; `name` resolved through the translatable model | yes |
-| `top_vendors` | `{ items: [{ vendor_id, name, revenue, orders }] }` — top 5 vendor-owned orders by paid `grand_total` | yes |
-| `recent_orders` | `{ items: [{ id, order_number, tenant_id, tenant, vendor_id, customer, status, payment_status, grand_total, created_at }] }` — newest 8 | no |
-| `catalog` | `{ products, active_products, products_under_review, categories, brands, pending_reviews }` | no |
-| `customers` | `{ users, new_users, active_tenants, active_vendors, approved_vendor_links, pending_vendor_approvals }` | `new_users` only |
+| Key                  | `data`                                                                                                                                  | Period-aware                                                                                                                                                              |
+| -------------------- | --------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `orders_trend`       | `{ granularity: 'hour'                                                                                                                  | 'day', points: [{ bucket, orders, revenue }] }`— zero-filled buckets; hourly for`today`, daily for `7d`/`30d`; `revenue` is paid-payment money per bucket (bcmath string) | yes |
+| `orders_by_status`   | `{ items: [{ status, count }] }` — `OrderStatus` value strings                                                                          | yes                                                                                                                                                                       |
+| `payments_by_status` | `{ items: [{ status, count, amount }] }` — `PaymentStatus` value strings, `amount` bcmath                                               | yes                                                                                                                                                                       |
+| `top_tenants`        | `{ items: [{ tenant_id, name, revenue, orders }] }` — top 5 by paid revenue; `name` resolved through the translatable model             | yes                                                                                                                                                                       |
+| `top_vendors`        | `{ items: [{ vendor_id, name, revenue, orders }] }` — top 5 vendor-owned orders by paid `grand_total`                                   | yes                                                                                                                                                                       |
+| `recent_orders`      | `{ items: [{ id, order_number, tenant_id, tenant, vendor_id, customer, status, payment_status, grand_total, created_at }] }` — newest 8 | no                                                                                                                                                                        |
+| `catalog`            | `{ products, active_products, products_under_review, categories, brands, pending_reviews }`                                             | no                                                                                                                                                                        |
+| `customers`          | `{ users, new_users, active_tenants, active_vendors, approved_vendor_links, pending_vendor_approvals }`                                 | `new_users` only                                                                                                                                                          |
 
 Date bucketing is driver-portable (`DATE_FORMAT` on MySQL, `strftime` on the SQLite test
 database). `php -l` passes; the module's PHPUnit suite could not be run here (no `vendor/`).

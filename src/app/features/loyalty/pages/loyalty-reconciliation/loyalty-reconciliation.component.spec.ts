@@ -279,7 +279,6 @@ describe('LoyaltyReconciliationComponent', () => {
           .disabled,
       ).toBe(true);
     });
-
   });
 
   describe('the result', () => {
@@ -448,5 +447,8 @@ describe('LoyaltyReconciliationComponent', () => {
 });
 
 function runResult(): LoyaltyReconciliationQueued {
-  return { tenants_queued: 1, jobs: [{ tenant_id: 4, job_id: '6f1c0a2e-0000-4000-8000-000000000001' }] };
+  return {
+    tenants_queued: 1,
+    jobs: [{ tenant_id: 4, job_id: '6f1c0a2e-0000-4000-8000-000000000001' }],
+  };
 }

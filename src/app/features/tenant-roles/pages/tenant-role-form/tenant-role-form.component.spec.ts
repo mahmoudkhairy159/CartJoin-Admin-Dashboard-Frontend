@@ -129,7 +129,9 @@ describe('TenantRoleFormComponent', () => {
     fixture.componentInstance.form.get('en.name')?.markAsDirty();
     fixture.componentInstance.submit();
 
-    expect(fixture.componentInstance.form.get('en.name')?.getError('api')).toBe('English name exists.');
+    expect(fixture.componentInstance.form.get('en.name')?.getError('api')).toBe(
+      'English name exists.',
+    );
     expect(fixture.componentInstance.hasUnsavedChanges()).toBe(true);
   });
 
@@ -137,18 +139,22 @@ describe('TenantRoleFormComponent', () => {
     params$.next(convertToParamMap({ id: '2' }));
     fixture = TestBed.createComponent(TenantRoleFormComponent);
     fixture.detectChanges();
-    expect(fixture.componentInstance.form.getRawValue()).toEqual(expect.objectContaining({
-      en: { name: 'Support', description: 'English description' },
-      ar: { name: 'الدعم', description: 'وصف عربي طويل' },
-    }));
+    expect(fixture.componentInstance.form.getRawValue()).toEqual(
+      expect.objectContaining({
+        en: { name: 'Support', description: 'English description' },
+        ar: { name: 'الدعم', description: 'وصف عربي طويل' },
+      }),
+    );
   });
 });
 
-const PERMISSIONS = [{
-  slug: 'orders',
-  label: 'Orders',
-  permissions: [{ key: 'orders.show', label: 'Show orders' }],
-}] as const;
+const PERMISSIONS = [
+  {
+    slug: 'orders',
+    label: 'Orders',
+    permissions: [{ key: 'orders.show', label: 'Show orders' }],
+  },
+] as const;
 
 function fillNames(component: TenantRoleFormComponent): void {
   component.form.patchValue({

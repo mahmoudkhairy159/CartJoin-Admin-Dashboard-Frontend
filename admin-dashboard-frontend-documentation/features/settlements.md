@@ -9,12 +9,12 @@ against source 2026-09-04.
 `Modules/SettlementPayout/routes/admin-api.php` — four routes; `auth:admin-api` on the group
 (`admin-api.php:20`), permissions in the controller constructors:
 
-| Verb | Path | Permission | Purpose |
-|---|---|---|---|
-| GET  | `/api/admin/v1/settlements`            | `settlements.show-all`  | Cross-tenant settlement list |
-| GET  | `/api/admin/v1/payouts`                | `payouts.reconcile`     | Cross-tenant payout list |
-| POST | `/api/admin/v1/payouts/{payout}/hold`  | `payouts.hold`          | Hold a pending/processing payout |
-| POST | `/api/admin/v1/payouts/{payout}/release` | `payouts.hold`        | Release a held payout |
+| Verb | Path                                     | Permission             | Purpose                          |
+| ---- | ---------------------------------------- | ---------------------- | -------------------------------- |
+| GET  | `/api/admin/v1/settlements`              | `settlements.show-all` | Cross-tenant settlement list     |
+| GET  | `/api/admin/v1/payouts`                  | `payouts.reconcile`    | Cross-tenant payout list         |
+| POST | `/api/admin/v1/payouts/{payout}/hold`    | `payouts.hold`         | Hold a pending/processing payout |
+| POST | `/api/admin/v1/payouts/{payout}/release` | `payouts.hold`         | Release a held payout            |
 
 - **No show endpoints on either resource** — the list row is all the data there is (no detail
   route; expand-in-place or drawer only, as in `loyalty.md`).
@@ -36,7 +36,7 @@ from a 200 response.
 
 `SettlementResource`: `id`, `tenant_id`, `vendor_id`, `currency_id`, `settlement_number`,
 `period_start`, `period_end`, **money as strings** — `gross_amount`, `commission_amount`,
-`net_amount`, `carry_forward_amount` — `status` (int) + `status_label` (localized), 
+`net_amount`, `carry_forward_amount` — `status` (int) + `status_label` (localized),
 `calculation_hash`, lifecycle timestamps (`closed_at`, `approved_at`, `disputed_at`, `paid_at`),
 `approval_note`, `dispute_reason`, `failure_reason`. The eager-loaded `lines[]` are **not
 serialized** — no line-item view is possible from this payload (flag if finance needs it).

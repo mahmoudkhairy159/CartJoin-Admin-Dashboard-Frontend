@@ -125,9 +125,7 @@ export class ShippingProviderDetailComponent {
   readonly shipmentStatusLabels = translatedComputed(() => shipmentStatusLabels(this.i18n));
   /** A capability a carrier simply lacks is gray, not an error. */
   readonly capabilityVariant = shippingProviderCapabilityVariant;
-  readonly emptyValue = translatedComputed(() =>
-    this.i18n.instant('shippingProviders.emptyValue'),
-  );
+  readonly emptyValue = translatedComputed(() => this.i18n.instant('shippingProviders.emptyValue'));
 
   readonly tenantBindings = computed<readonly ShippingProviderTenantBinding[]>(
     () => this.record()?.tenant_bindings ?? [],

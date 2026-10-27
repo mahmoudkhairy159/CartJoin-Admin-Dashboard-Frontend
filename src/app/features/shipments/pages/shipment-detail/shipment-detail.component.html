@@ -121,7 +121,9 @@
           <ng-template appDataTableCell="provider" let-row>
             @if (row.provider?.id) {
               <app-entity-link type="shipping-provider" [id]="row.provider.id">
-                <bdi dir="auto">{{ row.provider.name ?? row.provider.code ?? '#' + row.provider.id }}</bdi>
+                <bdi dir="auto">{{
+                  row.provider.name ?? row.provider.code ?? '#' + row.provider.id
+                }}</bdi>
               </app-entity-link>
             } @else {
               <bdi dir="ltr">{{ emptyValue() }}</bdi>
@@ -131,7 +133,9 @@
             <bdi dir="ltr">{{ row.tracking_number ?? emptyValue() }}</bdi>
           </ng-template>
           <ng-template appDataTableCell="created_at" let-row>
-            <bdi dir="ltr">{{ row.created_at ? (row.created_at | localDateTime) : emptyValue() }}</bdi>
+            <bdi dir="ltr">{{
+              row.created_at ? (row.created_at | localDateTime) : emptyValue()
+            }}</bdi>
           </ng-template>
           <ng-template appDataTableCell="label_url" let-row>
             @if (row.label_url) {
@@ -171,7 +175,9 @@
           <ng-template appDataTableCell="provider" let-row>
             @if (row.provider?.id) {
               <app-entity-link type="shipping-provider" [id]="row.provider.id">
-                <bdi dir="auto">{{ row.provider.name ?? row.provider.code ?? '#' + row.provider.id }}</bdi>
+                <bdi dir="auto">{{
+                  row.provider.name ?? row.provider.code ?? '#' + row.provider.id
+                }}</bdi>
               </app-entity-link>
             } @else {
               <bdi dir="ltr">{{ emptyValue() }}</bdi>
@@ -181,7 +187,9 @@
             <bdi dir="ltr" class="shipment-detail__amount">{{ quoteAmount(row) }}</bdi>
           </ng-template>
           <ng-template appDataTableCell="expires_at" let-row>
-            <bdi dir="ltr">{{ row.expires_at ? (row.expires_at | localDateTime) : emptyValue() }}</bdi>
+            <bdi dir="ltr">{{
+              row.expires_at ? (row.expires_at | localDateTime) : emptyValue()
+            }}</bdi>
             @if (row.is_expired) {
               <span class="badge text-bg-light shipment-detail__expired">
                 {{ 'shipments.detail.quotes.expired' | translate }}
@@ -194,11 +202,7 @@
       }
     </ng-template>
 
-    <app-detail-tabs
-      [tabs]="tabs()"
-      [relatedTabs]="relatedTabs()"
-      testId="shipment-detail-tabs"
-    >
+    <app-detail-tabs [tabs]="tabs()" [relatedTabs]="relatedTabs()" testId="shipment-detail-tabs">
       <ng-template appDetailTabContent="overview">
         <div class="app-detail-tabs__panel">
           <div class="shipment-detail__content">
@@ -267,7 +271,10 @@
                     <app-entity-link type="order" [id]="current.order_id">
                       <bdi dir="ltr">{{ orderLabel(current) }}</bdi>
                     </app-entity-link>
-                    @if (current.order?.shipping_status !== null && current.order?.shipping_status !== undefined) {
+                    @if (
+                      current.order?.shipping_status !== null &&
+                      current.order?.shipping_status !== undefined
+                    ) {
                       <app-status-chip
                         class="shipment-detail__inline-chip"
                         [value]="current.order!.shipping_status!"
@@ -311,7 +318,7 @@
                     </dt>
                     <dd>
                       <app-entity-link type="vendor" [id]="current.vendor_id">
-                        <bdi dir="auto">{{ current.vendor?.name ?? ('#' + current.vendor_id) }}</bdi>
+                        <bdi dir="auto">{{ current.vendor?.name ?? '#' + current.vendor_id }}</bdi>
                       </app-entity-link>
                     </dd>
                   </div>
@@ -493,7 +500,9 @@
                       <p class="shipment-parties__line" dir="auto">{{ line }}</p>
                     }
                     @if (shipTo.phone) {
-                      <p class="shipment-parties__line"><bdi dir="ltr">{{ shipTo.phone }}</bdi></p>
+                      <p class="shipment-parties__line">
+                        <bdi dir="ltr">{{ shipTo.phone }}</bdi>
+                      </p>
                     }
                   </div>
                 }
@@ -510,7 +519,9 @@
                       <p class="shipment-parties__line" dir="auto">{{ line }}</p>
                     }
                     @if (billTo.phone) {
-                      <p class="shipment-parties__line"><bdi dir="ltr">{{ billTo.phone }}</bdi></p>
+                      <p class="shipment-parties__line">
+                        <bdi dir="ltr">{{ billTo.phone }}</bdi>
+                      </p>
                     }
                   </div>
                 }

@@ -16,14 +16,14 @@ The audit therefore targets the **real** gaps: one security exposure (committed 
 
 ## 1. Phase 0 baseline (recorded 2026-10-27/28)
 
-| Check | Command | Result |
-|---|---|---|
-| Install | `npm install` | ✅ OK (warn: native postinstall scripts of esbuild/lmdb/msgpackr blocked by npm allow-scripts policy; build & tests pass regardless) |
-| Format | `npx prettier --check .` | ❌ **966 files** fail — cause: CRLF line endings vs Prettier default `lf` (see M2) |
-| Codegen drift | `npm run gen:types:check` | ✅ 133 generated files match the backend checkout (0 drift) |
-| Build | `ng build` (prod) | ✅ 42.6 s, but ⚠️ **2 template warnings** (NG8102, `banner-detail.component.html:18,102`) and ⚠️ **initial budget warning: 1.32 MB vs 700 kB warn** (error cap 1.5 MB) |
-| Tests | `ng test --watch=false` | ✅ **332 files / 2,936 tests pass** (88 s) |
-| Git | `git status` | branch `master`; 2 dirty files, both tracked `.claude-flow/` scratch state (see M6) |
+| Check         | Command                   | Result                                                                                                                                                                 |
+| ------------- | ------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Install       | `npm install`             | ✅ OK (warn: native postinstall scripts of esbuild/lmdb/msgpackr blocked by npm allow-scripts policy; build & tests pass regardless)                                   |
+| Format        | `npx prettier --check .`  | ❌ **966 files** fail — cause: CRLF line endings vs Prettier default `lf` (see M2)                                                                                     |
+| Codegen drift | `npm run gen:types:check` | ✅ 133 generated files match the backend checkout (0 drift)                                                                                                            |
+| Build         | `ng build` (prod)         | ✅ 42.6 s, but ⚠️ **2 template warnings** (NG8102, `banner-detail.component.html:18,102`) and ⚠️ **initial budget warning: 1.32 MB vs 700 kB warn** (error cap 1.5 MB) |
+| Tests         | `ng test --watch=false`   | ✅ **332 files / 2,936 tests pass** (88 s)                                                                                                                             |
+| Git           | `git status`              | branch `master`; 2 dirty files, both tracked `.claude-flow/` scratch state (see M6)                                                                                    |
 
 **Initial payload composition** (raw, from `dist/`): `styles-*.css` **527,884 B** + eager JS ≈ 606 kB (`chunk-BRpFav0X` 187 kB, `main` 142 kB, `chunk-DqB9LEP8` 103 kB, `chunk-BbEvjtGp` 80 kB, smaller chunks ~91 kB). Lazy graph: 460+ chunks, healthy sizes **except** `chunk-GHSXIJXR` 953 kB, `chunk-DbTq77tu` 949 kB, `chunk-MZPPWRGU` 462 kB — all three contain the apexcharts runtime (see H2).
 
@@ -38,71 +38,71 @@ Effort: S ≤ ½ day · M ≤ 2 days · L > 2 days. Categories: (a) duplication,
 
 **C1 — Committed Google Maps API key (f. security).**
 `src/environments/environment.ts:15` and `src/environments/environment.development.ts` both commit a real key (`AIzaSy…`), despite the production file's own comment saying "While it is empty the picker falls back…". Anyone with repo access has the key; git history retains it even after removal.
-*Fix:* rotate the key in GCP (**user action — required**), restrict the replacement by HTTP referrer, empty the committed default, and supply the dev value via a git-ignored local override (the lat/lng fallback already works). Effort **S** + rotation.
+_Fix:_ rotate the key in GCP (**user action — required**), restrict the replacement by HTTP referrer, empty the committed default, and supply the dev value via a git-ignored local override (the lat/lng fallback already works). Effort **S** + rotation.
 
 ### High
 
 **H1 — Initial bundle 1.32 MB, 615 kB over the 700 kB warn budget (e.).**
 Driver №1 is the global stylesheet: 16,965 lines of vendored Tagus SCSS (+ 13 eager `@fontsource` CSS entries) compiling to 528 kB raw CSS. Driver №2 is ~606 kB of eager JS (Material + layout + core). Lazy routes are otherwise exemplary.
-*Fix:* prune dead Tagus CSS (M1), then reassess; if still over, trim eager JS (audit `chunk-BRpFav0X` composition) and consider `font-display`/subset audit. Keep budgets as the gate. Effort **M**.
+_Fix:_ prune dead Tagus CSS (M1), then reassess; if still over, trim eager JS (audit `chunk-BRpFav0X` composition) and consider `font-display`/subset audit. Keep budgets as the gate. Effort **M**.
 
 **H2 — apexcharts bundled three times in the lazy graph (e.).**
 `chunk-GHSXIJXR.js` (953 kB), `chunk-DbTq77tu.js` (949 kB), `chunk-MZPPWRGU.js` (462 kB) each embed the apexcharts runtime ("apex" markers ×329/×328/×305). ~1.4 MB of duplicated library code across route islands → repeated download cost for users crossing chart-bearing routes and worse caching.
-*Fix:* load charts through one shared lazy wrapper (single `app-chart`-style component or a dedicated `provideCharts`-style entry imported by all chart pages) so the library lands in one shared chunk; verify by build diff. Effort **S/M**.
+_Fix:_ load charts through one shared lazy wrapper (single `app-chart`-style component or a dedicated `provideCharts`-style entry imported by all chart pages) so the library lands in one shared chunk; verify by build diff. Effort **S/M**.
 
 **H3 — 18 copy-pasted `*-actions.ts` factories, 1,505 lines (a.).**
 `features/{banners,brands,categories,geo,tenants,vendors,currencies,faqs×2,taxes,vendor-admins,tenant-admins,users,coupons,tenant-branches,shipping-providers,core×2}/*-actions.ts`. Verified `banner-actions.ts` vs `brand-actions.ts`: identical structure except i18n key prefix and the label field. Common shape: `confirmDelete` (dialog data + `createConfirmAction`) and `toggleActive` (in-flight `togglingId` guard + toast + refetch). ≈60–70 duplicated lines × 18.
-*Fix:* one parameterized `createResourceActions({ i18nPrefix, labelOf, mutations })` in `@shared`; migrate all 18 call sites; delete the old files. Net ≈ −1,100 lines. Effort **M**.
+_Fix:_ one parameterized `createResourceActions({ i18nPrefix, labelOf, mutations })` in `@shared`; migrate all 18 call sites; delete the old files. Net ≈ −1,100 lines. Effort **M**.
 
 **H4 — Detail-page load scaffolding repeated in 74 files (a.).**
 `numericRouteId` + `paramMap → reload()` + `status`/`errorMessage` signals + 404→not-found + refreshing-vs-loading appears across detail pages and detail tabs (~44 pages + related-tab wrappers). There is a shared `ListPageController` for lists but no `DetailPageController` counterpart. Est. 1,500–2,500 lines of repeated shape.
-*Fix:* shared `DetailPageController`/`injectDetailResource()`; migrate incrementally (mechanical, spec-backed). Effort **M/L**.
+_Fix:_ shared `DetailPageController`/`injectDetailResource()`; migrate incrementally (mechanical, spec-backed). Effort **M/L**.
 
 **H5 — Duplicate route entries (d. — confirmed bug class: dead config).**
 `src/app/app.routes.ts`: `banners` at **L468–477 and L537–547**; `flash-sales` at **L478–490 and L548–560**. Verified byte-equivalent. The router matches the first entry, so the later copies are dead config — misleading and a merge-conflict trap.
-*Fix:* delete the later duplicates. Behavior-preserving. Effort **S**.
+_Fix:_ delete the later duplicates. Behavior-preserving. Effort **S**.
 
 **H6 — No ESLint anywhere (d.).**
 No eslint config, no lint script, no enforcement. Prettier covers formatting only; nothing checks unused imports/variables, component complexity, injection hygiene, or rxjs pitfalls. The repo's quality comes from discipline, not tooling.
-*Fix:* add `angular-eslint` (flat config, typed rules, strict) + `lint`/`lint:fix` scripts; fix violations (expected small given zero-`any` baseline). This is the engagement's only new dev dependency. Effort **S/M**.
+_Fix:_ add `angular-eslint` (flat config, typed rules, strict) + `lint`/`lint:fix` scripts; fix violations (expected small given zero-`any` baseline). This is the engagement's only new dev dependency. Effort **S/M**.
 
 **H7 — No CI (d.).**
 `.github/` does not exist. Build/test/format/codegen-drift run only on dev machines.
-*Fix:* GitHub Actions: `npm ci` → lint → `gen:types:check` → `ng build` → `ng test --watch=false`. Effort **S**.
+_Fix:_ GitHub Actions: `npm ci` → lint → `gen:types:check` → `ng build` → `ng test --watch=false`. Effort **S**.
 
 ### Medium
 
 **M1 — ~41% of global CSS classes are unreferenced (b.).**
 Measurement (script over `styles.scss` + `src/styles/*.scss` vs all `.html`/`.ts` under `src/app`): **979 classes defined, 406 with zero references** (excluding `mat-/cdk-/mdc-/ngx-`). Includes whole Tagus demo blocks (alert variants, `accordion-item*`, `NgxEditor*` — the template used ngx-editor; this app uses ngx-quill). Caveat: a subset (~30–50, e.g. `apexcharts-*`) are runtime-generated library classes that must be kept. Global sheets also carry 741 `!important` (overwhelmingly vendored pages) and ~470 raw hex values outside `_tokens.scss`.
-*Fix:* prune with an explicit keep-list for runtime-generated selectors; move surviving hardcoded hex onto `_tokens.scss` values where a token exists. Verify light/dark/RTL via the dev style guide + screenshots. Effort **M**.
+_Fix:_ prune with an explicit keep-list for runtime-generated selectors; move surviving hardcoded hex onto `_tokens.scss` values where a token exists. Verify light/dark/RTL via the dev style guide + screenshots. Effort **M**.
 
 **M2 — 966 files fail format check; line endings unmanaged (d.).**
 Windows CRLF vs Prettier `lf` default. `.editorconfig` has **no `end_of_line`** and there is no `.gitattributes` — the repo will keep flip-flopping per contributor OS.
-*Fix:* add `end_of_line = lf` to `.editorconfig`, add `.gitattributes` (`* text=auto` + binary exceptions), one-time `git add --renormalize .` + `prettier --write` as an isolated commit. Effort **S** (but a large one-time diff).
+_Fix:_ add `end_of_line = lf` to `.editorconfig`, add `.gitattributes` (`* text=auto` + binary exceptions), one-time `git add --renormalize .` + `prettier --write` as an isolated commit. Effort **S** (but a large one-time diff).
 
 **M3 — Four oversized components (d.).**
 `wallet-overview.component.ts` 815 · `commission-adjustment-form` 711 · `coupon-form` 689 · `dashboard` 653 lines (dashboard also concentrates widget business logic; 64 injected/readonly fields). Next tier (529/516/480/470) is acceptable.
-*Fix:* extract presentational children + view-model/payload mappers; keep pages thin per house style. Effort **M/L**.
+_Fix:_ extract presentational children + view-model/payload mappers; keep pages thin per house style. Effort **M/L**.
 
 **M4 — Test gaps (c./d.).**
 No spec for `status-chip` (109 consumers) or `confirm-dialog`/`confirm-action`; **no e2e at all** (no Playwright/Cypress).
-*Fix:* add the two unit specs (S). E2E: recommend deferring to a follow-up (new dependency + runner setup); note as next step, not in this engagement. Effort **S** (+optional M).
+_Fix:_ add the two unit specs (S). E2E: recommend deferring to a follow-up (new dependency + runner setup); note as next step, not in this engagement. Effort **S** (+optional M).
 
 **M5 — `CrudApiService.listDropdown` hardcodes `per_page: 100` (g.).**
 Dropdown feeds cap at 100 rows with no caller override; `entity-select` consumers can silently miss records in large tables (e.g. geo cities).
-*Fix:* parameterize page size (default 100) and thread through `entity-select`. Effort **S**.
+_Fix:_ parameterize page size (default 100) and thread through `entity-select`. Effort **S**.
 
 **M6 — Tracked junk & scratch state (d.).**
 Tracked at root: `({` (0-byte), `type` (stray notes file), `findings.md` (65 kB), `progress.md` (36 kB), `task_plan.md` (42 kB), `prompt.md` (14 kB), `MEMORY.md`, `bun.lock` (stale — npm is the declared manager and `package-lock.json` is newer), plus 5 tracked `.claude-flow/` files (including `.tmp` state that dirties the working tree). Untracked-but-local: `relationship-*.log` ×7.
-*Fix:* `git rm` the junk, drop `bun.lock`, untrack `.claude-flow` (already gitignored — stays tracked), delete local logs. Effort **S**.
+_Fix:_ `git rm` the junk, drop `bun.lock`, untrack `.claude-flow` (already gitignored — stays tracked), delete local logs. Effort **S**.
 
 **M7 — JWT in localStorage (f. — accepted tradeoff; document).**
 Single key `admin.auth.credential` (`{token, expiresAt, refreshableUntil}`), centralized in `core/auth/token.storage.ts` per the repo constitution; token never touches code elsewhere; bearer attached only to same-API requests; refresh/replay handled. Residual risk: XSS can exfiltrate the credential; no CSP is configured app-side.
-*Fix now:* document the threat model in REFACTOR.md; consider a CSP meta policy as hardening. *Out of scope (needs backend):* httpOnly-cookie session variant. Effort **S** (docs).
+_Fix now:_ document the threat model in REFACTOR.md; consider a CSP meta policy as hardening. _Out of scope (needs backend):_ httpOnly-cookie session variant. Effort **S** (docs).
 
 **M8 — Build warnings NG8102 ×2 (d.).**
 `features/banners/pages/banner-detail/banner-detail.component.html:18,102` — redundant `??` on a non-nullable index access.
-*Fix:* adjust typing/expression to express nullability correctly. Effort **S**.
+_Fix:_ adjust typing/expression to express nullability correctly. Effort **S**.
 
 ### Low
 
@@ -127,25 +127,26 @@ Single key `admin.auth.credential` (`{token, expiresAt, refreshableUntil}`), cen
 
 Branch `refactor/shared-components` from `master`. One concern per Conventional Commit; gate = prettier + eslint (once present) + `ng build` + `ng test` green after every step.
 
-| # | Commit | Findings | Risk |
-|---|---|---|---|
-| 1 | `chore: remove tracked scratch files, stale bun.lock, .claude-flow state` | M6 | none (deletions of non-build files) |
-| 2 | `build: enforce LF line endings (.editorconfig, .gitattributes) + one-time renormalize/format` | M2 | large diff, isolated commit |
-| 3 | `security: stop committing the Google Maps key; git-ignored dev override` | C1 | needs your key rotation to be effective |
-| 4 | `build: add angular-eslint + lint scripts; fix violations` | H6 | new devDeps |
-| 5 | `refactor(shared): createResourceActions factory; migrate 18 features` | H3 | medium — behavior identical, specs exist per feature |
-| 6 | `refactor(shared): DetailPageController; migrate detail pages` | H4 | medium — incremental, spec-backed |
-| 7 | `refactor(features): split the 4 oversized components` | M3 | medium |
-| 8 | `style: prune dead Tagus SCSS (~370+ classes) with runtime-class keep-list` | M1, H1 | visual — verified via style guide + specs |
-| 9 | `perf: single shared lazy chunk for apexcharts` | H2 | low |
-| 10 | `fix(routes): remove duplicate banners/flash-sales entries` | H5 | none |
-| 11 | `refactor(api): parameterize listDropdown page size; teardown guards` | M5, L1 | low |
-| 12 | `fix(banners): resolve NG8102 template warnings` | M8 | none |
-| 13 | `test: specs for status-chip + confirm-dialog (+ new shared factories)` | M4 | none |
-| 14 | `ci: GitHub Actions (lint → gen:types:check → build → test)` | H7 | none |
-| 15 | `docs: REFACTOR.md + final before/after metrics` | deliverable | none |
+| #   | Commit                                                                                         | Findings    | Risk                                                 |
+| --- | ---------------------------------------------------------------------------------------------- | ----------- | ---------------------------------------------------- |
+| 1   | `chore: remove tracked scratch files, stale bun.lock, .claude-flow state`                      | M6          | none (deletions of non-build files)                  |
+| 2   | `build: enforce LF line endings (.editorconfig, .gitattributes) + one-time renormalize/format` | M2          | large diff, isolated commit                          |
+| 3   | `security: stop committing the Google Maps key; git-ignored dev override`                      | C1          | needs your key rotation to be effective              |
+| 4   | `build: add angular-eslint + lint scripts; fix violations`                                     | H6          | new devDeps                                          |
+| 5   | `refactor(shared): createResourceActions factory; migrate 18 features`                         | H3          | medium — behavior identical, specs exist per feature |
+| 6   | `refactor(shared): DetailPageController; migrate detail pages`                                 | H4          | medium — incremental, spec-backed                    |
+| 7   | `refactor(features): split the 4 oversized components`                                         | M3          | medium                                               |
+| 8   | `style: prune dead Tagus SCSS (~370+ classes) with runtime-class keep-list`                    | M1, H1      | visual — verified via style guide + specs            |
+| 9   | `perf: single shared lazy chunk for apexcharts`                                                | H2          | low                                                  |
+| 10  | `fix(routes): remove duplicate banners/flash-sales entries`                                    | H5          | none                                                 |
+| 11  | `refactor(api): parameterize listDropdown page size; teardown guards`                          | M5, L1      | low                                                  |
+| 12  | `fix(banners): resolve NG8102 template warnings`                                               | M8          | none                                                 |
+| 13  | `test: specs for status-chip + confirm-dialog (+ new shared factories)`                        | M4          | none                                                 |
+| 14  | `ci: GitHub Actions (lint → gen:types:check → build → test)`                                   | H7          | none                                                 |
+| 15  | `docs: REFACTOR.md + final before/after metrics`                                               | deliverable | none                                                 |
 
 **Decisions I need from you at this gate:**
+
 1. Approve/adjust the order above.
 2. C1: confirm you will rotate the GCP key (code change is worthwhile regardless).
 3. M2: OK with a one-time whole-repo reformat commit?
@@ -166,4 +167,4 @@ Branch `refactor/shared-components` from `master`. One concern per Conventional 
 - **A11y**: mat-label discipline, focus-first-invalid, dialog focus traps, aria-live where it matters.
 - **Type safety**: `strict` + `strictTemplates` + `noUncheckedIndexedAccess`; zero `any`.
 
-*Audit artifacts:* measurement scripts were throwaway (not committed). No source files were modified during Phase 0/1; the only file added is this report.
+_Audit artifacts:_ measurement scripts were throwaway (not committed). No source files were modified during Phase 0/1; the only file added is this report.

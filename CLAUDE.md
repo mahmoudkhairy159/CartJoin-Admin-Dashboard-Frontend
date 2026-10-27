@@ -15,27 +15,27 @@ Inspect current source and `package.json` before assuming a component or capabil
 ## Read before writing any code
 
 **`admin-dashboard-frontend-documentation/frontend-implementation-plan.md` is the master plan.** It was written from an
-inspection of backend *source* (route files, resources, enums, casts, middleware, config) — not
+inspection of backend _source_ (route files, resources, enums, casts, middleware, config) — not
 from the backend's prose docs, which are wrong on several points.
 
-| Need | Section |
-|---|---|
-| Verified contract corrections (C1–C4) | §0 |
-| Architecture decisions D1–D12 | §1 |
-| Folder structure | §2 |
-| Nav sections / dashboard structure | §3 |
-| Auth, permissions, token lifecycle, error policy | §4 |
-| Cross-tenant data handling | §5 |
-| Envelope, CRUD service, exports, uploads | §6 |
-| Routes and guards | §7 |
-| Tagus design system + licensing | §8 |
-| Building blocks, notification transport, **codegen** | §9 |
-| Feature breakdown — 58 folders, 377 endpoints | §10 |
-| Phases 0–13 | §11 |
-| Testing requirements | §12 |
-| Docs to create | §13 |
-| Answers, assumptions, risks | §14 |
-| Per-feature definition of done | §15 |
+| Need                                                 | Section |
+| ---------------------------------------------------- | ------- |
+| Verified contract corrections (C1–C4)                | §0      |
+| Architecture decisions D1–D12                        | §1      |
+| Folder structure                                     | §2      |
+| Nav sections / dashboard structure                   | §3      |
+| Auth, permissions, token lifecycle, error policy     | §4      |
+| Cross-tenant data handling                           | §5      |
+| Envelope, CRUD service, exports, uploads             | §6      |
+| Routes and guards                                    | §7      |
+| Tagus design system + licensing                      | §8      |
+| Building blocks, notification transport, **codegen** | §9      |
+| Feature breakdown — 58 folders, 377 endpoints        | §10     |
+| Phases 0–13                                          | §11     |
+| Testing requirements                                 | §12     |
+| Docs to create                                       | §13     |
+| Answers, assumptions, risks                          | §14     |
+| Per-feature definition of done                       | §15     |
 
 Consult the documentation index for existing guides; create remaining §13 docs as their phases land. Do **not** create
 documentation files that were not requested or planned.
@@ -46,23 +46,23 @@ Both references live **inside this repository** (git-ignored, never committed). 
 directly with the file tools. There is **no** sibling backend (`../Laravel-…`), no other clone,
 and no guessing.
 
-| Source | Location | Use for |
-|---|---|---|
-| **Backend (only)** | `Laravel-Multitenancy-Ecommerce-Single-DB/` | **The only API contract — every endpoint, payload, and behavior** |
-| **Route files** | `Laravel-Multitenancy-Ecommerce-Single-DB/Modules/<Name>/routes/admin-api.php` | **Ground truth — beats every doc** |
-| Controllers / Resources | `Laravel-Multitenancy-Ecommerce-Single-DB/Modules/<Name>/App/Http/{Controllers,Resources}/**` | Exact response shape and field names |
-| Requests (validation) | `Laravel-Multitenancy-Ecommerce-Single-DB/Modules/<Name>/App/Http/Requests/**` | Payload keys, required fields, 422 field names |
-| Admin Postman collection | `Laravel-Multitenancy-Ecommerce-Single-DB/documentation/postman/Admin APIs.postman_collection.json` | Feature grouping only (58 folders, 377 requests) |
-| Enums | `Laravel-Multitenancy-Ecommerce-Single-DB/Modules/*/App/Enums/*.php` | Codegen input — never transcribe by hand |
-| ACL keys | `Laravel-Multitenancy-Ecommerce-Single-DB/Modules/*/config/acl.php` | Codegen input (223 keys) |
-| **Tagus template** | `/tagus` | **The only design system** — layout, SCSS tokens, component markup |
-| Tagus rendered demo | `/tagus/documentation/` | Built CSS/JS to inspect final visual output |
+| Source                   | Location                                                                                            | Use for                                                            |
+| ------------------------ | --------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------ |
+| **Backend (only)**       | `Laravel-Multitenancy-Ecommerce-Single-DB/`                                                         | **The only API contract — every endpoint, payload, and behavior**  |
+| **Route files**          | `Laravel-Multitenancy-Ecommerce-Single-DB/Modules/<Name>/routes/admin-api.php`                      | **Ground truth — beats every doc**                                 |
+| Controllers / Resources  | `Laravel-Multitenancy-Ecommerce-Single-DB/Modules/<Name>/App/Http/{Controllers,Resources}/**`       | Exact response shape and field names                               |
+| Requests (validation)    | `Laravel-Multitenancy-Ecommerce-Single-DB/Modules/<Name>/App/Http/Requests/**`                      | Payload keys, required fields, 422 field names                     |
+| Admin Postman collection | `Laravel-Multitenancy-Ecommerce-Single-DB/documentation/postman/Admin APIs.postman_collection.json` | Feature grouping only (58 folders, 377 requests)                   |
+| Enums                    | `Laravel-Multitenancy-Ecommerce-Single-DB/Modules/*/App/Enums/*.php`                                | Codegen input — never transcribe by hand                           |
+| ACL keys                 | `Laravel-Multitenancy-Ecommerce-Single-DB/Modules/*/config/acl.php`                                 | Codegen input (223 keys)                                           |
+| **Tagus template**       | `/tagus`                                                                                            | **The only design system** — layout, SCSS tokens, component markup |
+| Tagus rendered demo      | `/tagus/documentation/`                                                                             | Built CSS/JS to inspect final visual output                        |
 
 **These two directories are mandatory reading, not optional context.**
 
 - **Before implementing any backend-facing behavior** — a service, a payload, a filter, an error
   case — open the relevant module under `Laravel-Multitenancy-Ecommerce-Single-DB/Modules/` and
-  read the route file, controller, resource, and form request. Do this *first*, every time.
+  read the route file, controller, resource, and form request. Do this _first_, every time.
 - **Before implementing any UI** — a page, layout, card, table, form, dialog, or theme token —
   open the matching screen under `/tagus/src/` and port its structure and SCSS. Tagus is the
   **only** design source. Do not invent a look and do not copy another template.
@@ -84,19 +84,19 @@ is its own git repository).
 
 Verified by reading source. **Follow this table, not `api-reference.md`.**
 
-| # | Docs claim | Reality |
-|---|---|---|
-| **C1** | Lists paginate as `data.items[]` | **`data.data[]`** + `data.pagination{total, per_page, current_page, last_page, from, to}`. 197 of 204 collections use `data`; only 2 use `items` (`NotificationCollection`, Loyalty user transactions). `ApiClient` normalizes both. |
-| **C2** | `permission_type` is `'all' \| 'custom'` | **Int on read**: `1 = ALL`, `2 = CUSTOM`. The cast accepts a string on *write* only. |
-| **C3** | All enums int-backed from `1` | **131 backed enums: 110 int, 21 string** (as of backend `ce6e521b`; `bun run gen:types` prints the live count). String-backed includes `OrderStatus`, both `PaymentStatus`es, all `Commission\*`, `Coupon\*`, `Payment\*`, `Settings\*`. |
-| **C4** | Exports are always queued jobs | **Two patterns** — async job (`202` + poll + download) for 6 resources; synchronous `GET /export` file stream for ~10 others. Reports use a third variant. |
+| #      | Docs claim                               | Reality                                                                                                                                                                                                                                  |
+| ------ | ---------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **C1** | Lists paginate as `data.items[]`         | **`data.data[]`** + `data.pagination{total, per_page, current_page, last_page, from, to}`. 197 of 204 collections use `data`; only 2 use `items` (`NotificationCollection`, Loyalty user transactions). `ApiClient` normalizes both.     |
+| **C2** | `permission_type` is `'all' \| 'custom'` | **Int on read**: `1 = ALL`, `2 = CUSTOM`. The cast accepts a string on _write_ only.                                                                                                                                                     |
+| **C3** | All enums int-backed from `1`            | **131 backed enums: 110 int, 21 string** (as of backend `ce6e521b`; `bun run gen:types` prints the live count). String-backed includes `OrderStatus`, both `PaymentStatus`es, all `Commission\*`, `Coupon\*`, `Payment\*`, `Settings\*`. |
+| **C4** | Exports are always queued jobs           | **Two patterns** — async job (`202` + poll + download) for 6 resources; synchronous `GET /export` file stream for ~10 others. Reports use a third variant.                                                                               |
 
 ## Hard rules
 
 1. **`tenant_id` IS legitimate on this surface.** The platform admin is central. It is a valid
    create-payload field (`POST /users`, `/faqs`, `/tenant-admins`, `/tenant-branches`,
    `/category/categories`, `/brands`, `/tenant-vendors`) and a valid `?tenantId=` list filter.
-   *(The "never send `tenant_id`" rule belongs to the tenant and vendor surfaces — not this one.)*
+   _(The "never send `tenant_id`" rule belongs to the tenant and vendor surfaces — not this one.)_
 2. **Never send `X-Tenant-ID`.** That header belongs to the vendor portal and guest storefront.
    There is no tenant-header interceptor in this app.
 3. **404 means "not found."** The backend returns 404, never 403, for unknown or out-of-scope
@@ -107,7 +107,7 @@ Verified by reading source. **Follow this table, not `api-reference.md`.**
 6. **Money (`DECIMAL(10,2)`) is a string end-to-end.** Never `parseFloat` for arithmetic.
 7. **Never hand-write an enum value or permission key.** Import from `@domain/enums` and
    `@core/authorization/permission-keys`. Both are generated — see below.
-8. **Never parse a permission key.** They are opaque strings. The shape is *not* uniformly
+8. **Never parse a permission key.** They are opaque strings. The shape is _not_ uniformly
    `resource.action`: `catalog.products.publish`, `payments.transactions.show`,
    `loyalty.programs.show-all`, `settings.platform.manage`, `user_groups.show` are all real.
 9. **Components never call `HttpClient` directly.** Everything goes through a feature API service
@@ -150,7 +150,7 @@ translation keys, so real `en`/`ar` copy is owned by the frontend i18n service.
 
 **Guard:** `admin-api`, JWT bearer, base `/api/admin/v1/`.
 
-**Login** — `POST /auth/login { identity, password }` (identity is email *or* username/phone) →
+**Login** — `POST /auth/login { identity, password }` (identity is email _or_ username/phone) →
 `{ admin, token, expires_in_minutes }`. Errors: `401` invalid credentials (also unknown identity —
 deliberate anti-enumeration), `400` blocked, `403` inactive, `429` rate-limited, `422` validation.
 Password reset uses **`code`**, not `otp`; change-password uses **`old_password`**.
@@ -192,12 +192,12 @@ Pusher swap is one file.
 
 ## Scope boundary
 
-| Surface | Guard | Status |
-|---|---|---|
-| Platform Admin | `admin-api` | **This app** |
+| Surface             | Guard        | Status       |
+| ------------------- | ------------ | ------------ |
+| Platform Admin      | `admin-api`  | **This app** |
 | Tenant Admin portal | `tenant-api` | Separate app |
-| Vendor portal | `vendor-api` | Separate app |
-| Customer storefront | `user-api` | Separate app |
+| Vendor portal       | `vendor-api` | Separate app |
+| Customer storefront | `user-api`   | Separate app |
 
 Do not add multi-guard machinery (per-surface tokens, `X-Tenant-ID`, workspace switching) to this
 application. If another surface is needed later it gets its own app or its own lazy area with its
@@ -273,29 +273,30 @@ this project's stack; port the look, not the runtime.
 (and its SCSS), read it, then port it. If nothing matches 1:1, assemble the screen from Tagus
 pieces listed below. Useful anchors:
 
-| Need | Where in the template (`/tagus/src/`) |
-|---|---|
-| Global theme, dark mode, RTL | `styles.scss` + partials `_sidebar.scss`, `_form.scss`, `_ui-kit.scss`, `_utilities.scss` |
-| Shell: sidebar, header, footer, breadcrumbs | `app/common/` |
-| Theme customizer / dark-mode service | `app/customizer-settings/` |
-| Dashboards and card compositions | `app/dashboard/` |
-| Data tables | `app/tables/` |
-| Forms and inputs | `app/forms/` |
-| Buttons, dialogs, tabs, chips, and the rest | `app/ui-kit/` |
-| Charts | `app/charts/` |
-| Login / forgot-password / reset screens | `app/authentication/` |
-| Profile, settings, error and utility pages | `app/pages/` |
+| Need                                        | Where in the template (`/tagus/src/`)                                                     |
+| ------------------------------------------- | ----------------------------------------------------------------------------------------- |
+| Global theme, dark mode, RTL                | `styles.scss` + partials `_sidebar.scss`, `_form.scss`, `_ui-kit.scss`, `_utilities.scss` |
+| Shell: sidebar, header, footer, breadcrumbs | `app/common/`                                                                             |
+| Theme customizer / dark-mode service        | `app/customizer-settings/`                                                                |
+| Dashboards and card compositions            | `app/dashboard/`                                                                          |
+| Data tables                                 | `app/tables/`                                                                             |
+| Forms and inputs                            | `app/forms/`                                                                              |
+| Buttons, dialogs, tabs, chips, and the rest | `app/ui-kit/`                                                                             |
+| Charts                                      | `app/charts/`                                                                             |
+| Login / forgot-password / reset screens     | `app/authentication/`                                                                     |
+| Profile, settings, error and utility pages  | `app/pages/`                                                                              |
 
 **Port the design, rewrite the behavior.** Copy SCSS tokens, markup structure, and component
 patterns in as first-party code; re-implement stateful logic with signals. Rebuild the sidebar
 data-driven from `NavItem[]` with permission filtering rather than hand-writing the template's
-~900 lines of nav markup. Keep Tagus table/form *appearance*; keep our server-side paging and
+~900 lines of nav markup. Keep Tagus table/form _appearance_; keep our server-side paging and
 API behavior.
 
 **Forbidden for UI:** designing from scratch; a second palette/type scale/radius/shadow system;
 stock Material look that is not how Tagus uses Material; copying another ThemeForest/admin kit.
 
 **Licensing (ThemeForest Regular License):**
+
 - ✅ Port markup/SCSS/patterns into this application as first-party code.
 - ❌ Do **not** commit the `/tagus/` folder — it is
   git-ignored and must stay that way; do not publish the template source.
@@ -306,12 +307,12 @@ stock Material look that is not how Tagus uses Material; copying another ThemeFo
 ## Build order
 
 Phase **0** setup → **1** core infra + codegen → **2** layout/design system → **3** auth →
-**4** identity & tenancy *(establishes the CRUD blueprint every later feature clones)* →
+**4** identity & tenancy _(establishes the CRUD blueprint every later feature clones)_ →
 **5** marketplace → **6** reference data → **7** catalog → **8** commerce oversight →
 **9** finance → **10** content & support → **11** ops → **12** analytics → **13** hardening.
 
 **PREREQ-1 (backend, non-blocking):** `config/jwt.php` sets `ttl` to 30 days and `refresh_ttl` to
-14 days — the refresh window expires *before* the token. Recommend `JWT_TTL=60` and a
+14 days — the refresh window expires _before_ the token. Recommend `JWT_TTL=60` and a
 `refresh_ttl` larger than `ttl`. The frontend builds proactive refresh either way, but a 30-day
 token in `localStorage` is a real exposure.
 

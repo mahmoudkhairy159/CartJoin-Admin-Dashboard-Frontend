@@ -1,4 +1,14 @@
-import { ChangeDetectionStrategy, Component, computed, DestroyRef, inject, Injector, LOCALE_ID, OnInit, Signal } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  DestroyRef,
+  inject,
+  Injector,
+  LOCALE_ID,
+  OnInit,
+  Signal,
+} from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
 import { MatDividerModule } from '@angular/material/divider';
 import { MatMenuModule } from '@angular/material/menu';
@@ -147,7 +157,12 @@ export class ReviewListComponent implements OnInit {
         fetch: (query: ReviewListQuery) => this.api.listRecords(query),
         filters: REVIEW_FILTER_SPEC,
       },
-      { route: this.route, router: this.router, destroyRef: this.destroyRef, injector: this.injector },
+      {
+        route: this.route,
+        router: this.router,
+        destroyRef: this.destroyRef,
+        injector: this.injector,
+      },
     );
   }
 
@@ -196,9 +211,7 @@ export class ReviewListComponent implements OnInit {
    */
   readonly scopedTenantName = computed(() => {
     const tenantId = this.query().tenantId;
-    return tenantId === undefined
-      ? null
-      : (this.tenantLookup.nameFor(tenantId) ?? `#${tenantId}`);
+    return tenantId === undefined ? null : (this.tenantLookup.nameFor(tenantId) ?? `#${tenantId}`);
   });
 
   headline(review: Review): string {

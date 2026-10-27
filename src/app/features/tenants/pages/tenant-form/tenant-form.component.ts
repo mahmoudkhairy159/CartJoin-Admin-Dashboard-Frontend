@@ -45,15 +45,11 @@ import {
   validateTenantLogo,
 } from '@shared/validators/tenant.validators';
 import { TenantCreatePayload, TenantUpdatePayload } from '../../models/tenant-payload.model';
-import {
-  toTenantCreatePayload,
-  toTenantUpdatePayload,
-} from './tenant-form-payload';
+import { toTenantCreatePayload, toTenantUpdatePayload } from './tenant-form-payload';
 import { TenantsApiService } from '../../services/tenants-api.service';
 import { numericRouteId } from '@shared/utils/route-params';
 import { PageStatus } from '@shared/utils/page-status';
 import { AlertComponent } from '@shared/components/alert/alert.component';
-
 
 @Component({
   selector: 'app-tenant-form',
@@ -292,4 +288,3 @@ export class TenantFormComponent implements CanLeaveWithUnsavedChanges {
 function translationName(tenant: Tenant, locale: 'en' | 'ar'): string {
   return tenant.translations.find((translation) => translation.locale === locale)?.name ?? '';
 }
-

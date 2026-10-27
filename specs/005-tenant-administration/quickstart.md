@@ -44,7 +44,7 @@ ng test --filter tenant-admins-api.service
 ng serve
 ```
 
-### 1. Tenant roles — *User Story 1*
+### 1. Tenant roles — _User Story 1_
 
 Open **Tenant Administration → Tenant Roles**.
 
@@ -62,7 +62,7 @@ Open **Tenant Administration → Tenant Roles**.
 - Open a role for edit. **Confirm no tenant selector is present.**
 - Delete a role held by administrators — the confirmation states how many hold it.
 
-### 2. Tenant admins list — *User Story 2*
+### 2. Tenant admins list — _User Story 2_
 
 Open **Tenant Administration → Tenant Admins**.
 
@@ -76,7 +76,7 @@ Open **Tenant Administration → Tenant Admins**.
 - Open an administrator's detail — phone, username, address, verification state and sign-in history **are** all
   present here.
 
-### 3. Tenant admin create and edit — *User Story 3*
+### 3. Tenant admin create and edit — _User Story 3_
 
 - Open the create form. **With no tenant chosen, the role selector is unavailable** and says a tenant must be
   chosen first.
@@ -93,7 +93,7 @@ Open **Tenant Administration → Tenant Admins**.
 - Edit an administrator — the password is optional; saving without one keeps the existing password.
 - Change a field and navigate away → asked to confirm.
 
-### 4. Lifecycle actions — *User Story 4*
+### 4. Lifecycle actions — _User Story 4_
 
 - Deactivate an administrator behind its confirmation; the state updates.
 - Open the self-deleted administrator's **detail screen** — the restore action is offered. Confirm it is **not**
@@ -102,7 +102,7 @@ Open **Tenant Administration → Tenant Admins**.
 - **Sign in as the third account** (edit but not delete): **restore is available, deactivate and delete are
   not** (**C-008**). Counter-intuitive, and correct.
 
-### 5. Admins tab — *User Story 5*
+### 5. Admins tab — _User Story 5_
 
 - Open a tenant's detail screen. It now has an **Admins** tab beside Overview and Branches.
 - **Open the network tab, then select the Admins tab** — the request fires only now, not on page load.
@@ -110,7 +110,7 @@ Open **Tenant Administration → Tenant Admins**.
 - Use the tab's add action — the form opens with the tenant pre-selected **and the role selector already
   scoped to it**.
 
-### 6. Permission gating — *User Story 6*
+### 6. Permission gating — _User Story 6_
 
 Sign in as the second (view-only) account.
 
@@ -151,12 +151,12 @@ Deferred under **D-004**; their absence is a requirement (FR-018a):
 
 ## Definition of done
 
-- [X] `npm test`, `npm run build`, `npm run gen:types:check` pass
+- [x] `npm test`, `npm run build`, `npm run gen:types:check` pass
 - [ ] All eight sections above verified
-- [X] The four out-of-scope checks confirmed absent
-- [X] Visual verification note recorded covering light, dark and RTL
-- [X] `admin-dashboard-frontend-documentation/features/tenant-roles.md` and `tenant-admins.md` updated with **C-001**, **C-004**,
+- [x] The four out-of-scope checks confirmed absent
+- [x] Visual verification note recorded covering light, dark and RTL
+- [x] `admin-dashboard-frontend-documentation/features/tenant-roles.md` and `tenant-admins.md` updated with **C-001**, **C-004**,
       **C-007**, **C-008** and the **D-004** deferral
-- [X] Exactly one `TenantAdminsApiService` in the codebase (**OPEN-13**)
-- [X] Tenant permission keys are typed as opaque strings, never `PermissionKey` (**R-202**)
-- [X] No `X-Tenant-ID` header on any request
+- [x] Exactly one `TenantAdminsApiService` in the codebase (**OPEN-13**)
+- [x] Tenant permission keys are typed as opaque strings, never `PermissionKey` (**R-202**)
+- [x] No `X-Tenant-ID` header on any request

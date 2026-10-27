@@ -44,8 +44,9 @@ describe('CouponDeleteDialogComponent', () => {
 
     expect(destroy).toHaveBeenCalledWith(5);
     expect(close).not.toHaveBeenCalled();
-    expect(fixture.nativeElement.querySelector('[data-testid="coupon-delete-error"]')?.textContent)
-      .toContain('Coupon has redemptions and cannot be deleted.');
+    expect(
+      fixture.nativeElement.querySelector('[data-testid="coupon-delete-error"]')?.textContent,
+    ).toContain('Coupon has redemptions and cannot be deleted.');
   });
 
   it('closes with a not-found result for a 404 so the parent can refresh', () => {

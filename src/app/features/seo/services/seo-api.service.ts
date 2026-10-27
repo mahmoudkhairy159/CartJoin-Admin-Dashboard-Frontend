@@ -38,9 +38,7 @@ export class SeoApiService extends CrudApiService<SeoRedirect> {
   }
 
   /** `GET /seo/redirects` — standard C1 envelope via `SeoRedirectCollection`. */
-  listRedirects(
-    query: SeoRedirectListQuery = {},
-  ): Observable<Paginated<SeoRedirect> | undefined> {
+  listRedirects(query: SeoRedirectListQuery = {}): Observable<Paginated<SeoRedirect> | undefined> {
     return this.list(seoRedirectListParams(query));
   }
 

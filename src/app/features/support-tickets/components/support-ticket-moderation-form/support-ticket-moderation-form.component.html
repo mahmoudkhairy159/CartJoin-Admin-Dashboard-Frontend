@@ -13,7 +13,11 @@
   data-testid="support-ticket-moderation-form"
 >
   @if (formError(); as summary) {
-    <div class="support-ticket-form__error mb-20" role="alert" data-testid="support-ticket-form-error">
+    <div
+      class="support-ticket-form__error mb-20"
+      role="alert"
+      data-testid="support-ticket-form-error"
+    >
       {{ summary | translate }}
     </div>
   }

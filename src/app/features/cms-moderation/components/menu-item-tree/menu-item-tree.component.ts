@@ -44,7 +44,9 @@ export function buildMenuItemTree(items: readonly NavigationMenuItem[]): readonl
     }
 
     const parent =
-      item.parent_id !== null && item.parent_id !== undefined ? nodes.get(item.parent_id) : undefined;
+      item.parent_id !== null && item.parent_id !== undefined
+        ? nodes.get(item.parent_id)
+        : undefined;
 
     if (!parent || parent === node || createsCycle(nodes, item)) {
       roots.push(node);
@@ -58,10 +60,7 @@ export function buildMenuItemTree(items: readonly NavigationMenuItem[]): readonl
 }
 
 /** Walks up `parent_id` from `item`; true when the chain returns to `item`. */
-function createsCycle(
-  nodes: ReadonlyMap<number, MenuItemNode>,
-  item: NavigationMenuItem,
-): boolean {
+function createsCycle(nodes: ReadonlyMap<number, MenuItemNode>, item: NavigationMenuItem): boolean {
   const seen = new Set<number>([item.id]);
   let cursor = item.parent_id;
 
@@ -113,7 +112,10 @@ export function isBrokenMenuLink(item: NavigationMenuItem): boolean {
       </p>
     } @else {
       <ul class="menu-tree" data-testid="menu-item-tree">
-        <ng-container [ngTemplateOutlet]="branch" [ngTemplateOutletContext]="{ $implicit: nodes() }" />
+        <ng-container
+          [ngTemplateOutlet]="branch"
+          [ngTemplateOutletContext]="{ $implicit: nodes() }"
+        />
       </ul>
     }
 

@@ -4,12 +4,7 @@
     {
       "name": "admin-dashboard",
       "runtimeExecutable": "npx",
-      "runtimeArgs": [
-        "ng",
-        "serve",
-        "--port",
-        "4200"
-      ],
+      "runtimeArgs": ["ng", "serve", "--port", "4200"],
       "port": 4200
     },
     {

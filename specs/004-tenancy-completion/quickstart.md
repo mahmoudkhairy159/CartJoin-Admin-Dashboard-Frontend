@@ -44,7 +44,7 @@ ng test --filter tenant-branches-api.service
 ng serve
 ```
 
-### 1. Cross-tenant list — *User Story 1*
+### 1. Cross-tenant list — _User Story 1_
 
 Open **Tenancy → Branches**.
 
@@ -62,7 +62,7 @@ Open **Tenancy → Branches**.
 - Hand-edit the address to `?page=99` — the view recovers.
 - Stop the backend and reload — error state with retry, still signed in.
 
-### 2. Branch create and edit — *User Story 2*
+### 2. Branch create and edit — _User Story 2_
 
 - Create a branch: pick a tenant, enter both locale names, a street address and coordinates. It saves.
 - **Confirm the phone and email fields carry a visible note** that the platform does not return these values
@@ -74,28 +74,28 @@ Open **Tenancy → Branches**.
 - Change a field, navigate away — asked to confirm.
 - Delete a branch behind its confirmation.
 
-### 3. Branches tab — *User Story 3*
+### 3. Branches tab — _User Story 3_
 
 - Open a tenant's detail screen. Confirm it now has tabs.
-- **Open the network tab, then select the Branches tab.** The branch request should fire only *now*, not when
+- **Open the network tab, then select the Branches tab.** The branch request should fire only _now_, not when
   the tenant screen first loaded (Principle IV).
 - Only that tenant's branches are listed. **No owning-tenant column** — it would be the same value on every row.
 - Use the tab's add action — the create form opens with the tenant pre-selected and fixed.
 - Open a tenant with no branches — the "add the first branch" state appears, not "no matches".
 
-### 4. Trading hours — *User Story 4*
+### 4. Trading hours — _User Story 4_
 
 - Open a configured tenant. Confirm the replace-all notice appears and current values are pre-filled in
   `WeekDay` order. If the API omits a weekday, it appears closed.
 - Open a never-configured tenant. Confirm an explanatory state and all seven days closed (SC-008).
-- Mark a day open but add no time range — saving is blocked. *(The platform will not catch this — **B-002**.)*
+- Mark a day open but add no time range — saving is blocked. _(The platform will not catch this — **B-002**.)_
 - Enter a range whose start is not before its end — blocked before submit.
 - Mark a day closed — its ranges clear and hide.
 - Save a valid week. **Check the request carries all seven days**, not only the ones you touched.
 - Confirm an explicit confirmation is required on save (FR-040).
 - Re-open the editor — the saved schedule is pre-filled from tenant show (corrected **D-003**).
 
-### 5. Owners — *User Story 5*
+### 5. Owners — _User Story 5_
 
 - Open the editor for a tenant with owners. Confirm each current owner is pre-selected and identifiable by
   name and email, and the replace-all notice is shown.
@@ -109,7 +109,7 @@ Open **Tenancy → Branches**.
 - **Sign in as the account without `tenant-admins.show`** — current embedded owners stay visible/removable,
   while the add-candidate control is unavailable with an explanation (**R-103**).
 
-### 6. Export and import — *User Story 6*
+### 6. Export and import — _User Story 6_
 
 - Apply a filter, export — the request carries the same filters.
 - Watch queued → processing → completed, then download.
@@ -118,7 +118,7 @@ Open **Tenancy → Branches**.
 - Import a `.txt` file — rejected locally, no request sent.
 - Run a dry-run validation, then a real import.
 
-### 7. Permission gating — *User Story 7*
+### 7. Permission gating — _User Story 7_
 
 Sign in as the `tenant-branches.show`-only account.
 
@@ -126,7 +126,7 @@ Sign in as the `tenant-branches.show`-only account.
 - The trading-hours and owners editors are unreachable.
 - Visit `/tenant-branches/new` directly — refused, still signed in.
 
-### 8. Appearance and direction — *FR-056*
+### 8. Appearance and direction — _FR-056_
 
 Branch list, detail, form, the Branches tab, the working-hours editor and the owners editor:
 

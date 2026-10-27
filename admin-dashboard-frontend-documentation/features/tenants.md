@@ -29,13 +29,13 @@ editors plus a Branches tab on the detail screen. Users are platform operators h
 permissions (branch tab also requires `tenant-branches.show`).
 
 **Tenants is architecturally different from every cross-tenant-filtered resource** (Users, FAQs,
-Categories, …) described in plan.md §5. Those resources *carry* a `tenant_id` column and are
+Categories, …) described in plan.md §5. Those resources _carry_ a `tenant_id` column and are
 optionally filtered by `?tenantId=`. `Tenant` itself has no `tenant_id` — it **is** the scope other
 rows point at. Consequently:
 
 - There is no `?tenantId=` filter here and no `tenant_id` field on the payload — `id` is the tenant
   identifier everywhere else in the app.
-- `<app-tenant-select>` (plan.md §5.2) is *fed by* this feature's `/tenants/list-dropdown`, not the
+- `<app-tenant-select>` (plan.md §5.2) is _fed by_ this feature's `/tenants/list-dropdown`, not the
   other way around.
 - No `X-Tenant-ID` header is ever sent — this is the `admin-api` guard, platform-scoped, same as
   Admins/Roles (plan.md §3.5).
@@ -54,23 +54,23 @@ Frontend target: `src/app/features/tenants/` (plan.md §2, feature-folder shape)
 Base: `/api/admin/v1` · Guard: `admin-api` (JWT bearer) · Route source of truth:
 `Modules/Tenant/routes/admin-api.php:9-27` · Middleware: `TenantController.php:47-53`
 
-| Operation                | Method | Path                                    | Permission middleware | Frontend method                  |
-| ------------------------ | ------ | ---------------------------------------- | ---------------------- | --------------------------------- |
-| List tenants              | `GET`  | `/tenants`                              | `tenants.show`         | `list(query)`                     |
-| Tenant dropdown           | `GET`  | `/tenants/list-dropdown`                | auth only               | `listDropdown(search?)`           |
-| Create tenant              | `POST` | `/tenants`                              | `tenants.create`       | `create(payload)`                 |
-| Show tenant                | `GET`  | `/tenants/{id}`                         | `tenants.show`         | `show(id)`                        |
-| Update tenant               | `PUT`  | `/tenants/{id}`                         | `tenants.update`       | `update(id, payload)`             |
-| Delete tenant               | `DELETE` | `/tenants/{id}`                       | `tenants.destroy`      | `destroy(id)`                     |
-| Toggle active status        | `PUT`  | `/tenants/{id}/toggle-is-active`        | `tenants.update`       | `toggleActive(id)`                |
-| Update working hours          | `PUT`  | `/tenants/update-working-hours/{id}`    | `tenants.update`       | `updateWorkingHours(id, payload)` — replace-all |
-| Update owners                 | `PUT`  | `/tenants/update-owners/{id}`           | `tenants.update`       | `updateOwners(id, payload)` — replace-all; empty array valid |
-| Start export                | `POST` | `/tenants/export`                       | `tenants.export`       | `startExport(filters)`            |
-| Export status                | `GET`  | `/tenants/export/{job}/status`          | `tenants.export`       | `exportStatus(jobId)`             |
-| Export download              | `GET`  | `/tenants/export/{job}/download`        | `tenants.export`       | `downloadExport(jobId)` (blob)    |
-| Import                       | `POST` | `/tenants/import`                       | `tenants.import`       | `startImport(payload)`            |
-| Import validation             | `POST` | `/tenants/import/validate`              | `tenants.import`       | `startImportValidation(payload)`  |
-| Import validation status      | `GET`  | `/tenants/import/validate/{job}/status` | `tenants.import`       | `importValidationStatus(jobId)`   |
+| Operation                | Method   | Path                                    | Permission middleware | Frontend method                                              |
+| ------------------------ | -------- | --------------------------------------- | --------------------- | ------------------------------------------------------------ |
+| List tenants             | `GET`    | `/tenants`                              | `tenants.show`        | `list(query)`                                                |
+| Tenant dropdown          | `GET`    | `/tenants/list-dropdown`                | auth only             | `listDropdown(search?)`                                      |
+| Create tenant            | `POST`   | `/tenants`                              | `tenants.create`      | `create(payload)`                                            |
+| Show tenant              | `GET`    | `/tenants/{id}`                         | `tenants.show`        | `show(id)`                                                   |
+| Update tenant            | `PUT`    | `/tenants/{id}`                         | `tenants.update`      | `update(id, payload)`                                        |
+| Delete tenant            | `DELETE` | `/tenants/{id}`                         | `tenants.destroy`     | `destroy(id)`                                                |
+| Toggle active status     | `PUT`    | `/tenants/{id}/toggle-is-active`        | `tenants.update`      | `toggleActive(id)`                                           |
+| Update working hours     | `PUT`    | `/tenants/update-working-hours/{id}`    | `tenants.update`      | `updateWorkingHours(id, payload)` — replace-all              |
+| Update owners            | `PUT`    | `/tenants/update-owners/{id}`           | `tenants.update`      | `updateOwners(id, payload)` — replace-all; empty array valid |
+| Start export             | `POST`   | `/tenants/export`                       | `tenants.export`      | `startExport(filters)`                                       |
+| Export status            | `GET`    | `/tenants/export/{job}/status`          | `tenants.export`      | `exportStatus(jobId)`                                        |
+| Export download          | `GET`    | `/tenants/export/{job}/download`        | `tenants.export`      | `downloadExport(jobId)` (blob)                               |
+| Import                   | `POST`   | `/tenants/import`                       | `tenants.import`      | `startImport(payload)`                                       |
+| Import validation        | `POST`   | `/tenants/import/validate`              | `tenants.import`      | `startImportValidation(payload)`                             |
+| Import validation status | `GET`    | `/tenants/import/validate/{job}/status` | `tenants.import`      | `importValidationStatus(jobId)`                              |
 
 - **All four sub-actions — `update`, `updateWorkingHours`, `updateOwners`, `toggleIsActive` — share
   one permission key, `tenants.update`** (`TenantController.php:50`). There is no dedicated
@@ -81,7 +81,7 @@ Base: `/api/admin/v1` · Guard: `admin-api` (JWT bearer) · Route source of trut
   where Categories/Brands/Taxes use `PATCH`. It is a flip (`1 ⇄ 0`), not idempotent — same
   double-click risk as Admins' `toggle-status`; there is no separate deactivate/reactivate pair to
   fall back on here, so the confirm dialog is the only guard against an accidental re-toggle.
-- **Working hours and owners are both `PUT`, both under the *singular* segment `/tenants/{action}/{id}`
+- **Working hours and owners are both `PUT`, both under the _singular_ segment `/tenants/{action}/{id}`
   — not `/tenants/{id}/{action}`.** Verified path shape: `PUT /tenants/update-working-hours/{id}` and
   `PUT /tenants/update-owners/{id}` (`admin-api.php:23-24`). Every other tenant sub-route
   (`toggle-is-active`) puts `{id}` first; these two put it last. Get the URL builder for these two
@@ -105,14 +105,14 @@ Sidebar group **Tenancy → Tenants** (alongside Tenant Branches and Tenant Admi
 available only from tenant detail and direct deep links). All routes lazy-loaded; guard
 failure redirects to `/forbidden` and never ends the session.
 
-| Route                       | Screen             | Route permission | Other guards           |
-| ---------------------------- | ------------------ | ----------------- | ------------------------ |
-| `/tenants`                   | Tenant list         | `tenants.show`    | —                         |
-| `/tenants/new`                | Create form         | `tenants.create`  | `unsavedChangesGuard`    |
-| `/tenants/:id`                 | Detail              | `tenants.show`    | —                         |
-| `/tenants/:id/edit`             | Edit form           | `tenants.update`  | `unsavedChangesGuard`    |
-| `/tenants/:id/working-hours`    | Pre-filled working-hours editor | `tenants.update` | `unsavedChangesGuard` |
-| `/tenants/:id/owners`           | Pre-filled owners editor | `tenants.update` | `unsavedChangesGuard` |
+| Route                        | Screen                          | Route permission | Other guards          |
+| ---------------------------- | ------------------------------- | ---------------- | --------------------- |
+| `/tenants`                   | Tenant list                     | `tenants.show`   | —                     |
+| `/tenants/new`               | Create form                     | `tenants.create` | `unsavedChangesGuard` |
+| `/tenants/:id`               | Detail                          | `tenants.show`   | —                     |
+| `/tenants/:id/edit`          | Edit form                       | `tenants.update` | `unsavedChangesGuard` |
+| `/tenants/:id/working-hours` | Pre-filled working-hours editor | `tenants.update` | `unsavedChangesGuard` |
+| `/tenants/:id/owners`        | Pre-filled owners editor        | `tenants.update` | `unsavedChangesGuard` |
 
 The editors share `tenants.update`, initialize from the optional `working_hours` and `owners` fields
 on tenant show, retain an honest replace-all notice and confirmation, and save through the inverted
@@ -145,12 +145,12 @@ Roles' `permission_type`).
 {
   "en": { "name": "Acme Storefront" },
   "ar": { "name": "أكمي" },
-  "code": "acme-01",              // create only — nullable, unique; NOT accepted on update
-  "type": 1,                      // required int, TenantTypeEnum 1-6
-  "is_active": 1,                 // required, 0|1
-  "email": "ops@acme.com",        // nullable, unique
-  "phone": "+201234567890",       // required, ^\+\d{10,15}$, unique (ignoring self on update)
-  "image": "<file>"               // sometimes; multipart only when present
+  "code": "acme-01", // create only — nullable, unique; NOT accepted on update
+  "type": 1, // required int, TenantTypeEnum 1-6
+  "is_active": 1, // required, 0|1
+  "email": "ops@acme.com", // nullable, unique
+  "phone": "+201234567890", // required, ^\+\d{10,15}$, unique (ignoring self on update)
+  "image": "<file>", // sometimes; multipart only when present
 }
 ```
 
@@ -171,15 +171,16 @@ render a slug input.
 {
   "working_days": [
     {
-      "day": 1,                          // WeekDay enum: 1=Sunday … 7=Saturday
-      "is_open": 1,                      // 0|1, required
-      "slots": [                         // required only when is_open is truthy
-        { "from": "09:00", "to": "13:00" },  // H:i (24h, no seconds) — validated with date_format:H:i
-        { "from": "16:00", "to": "20:00" }
-      ]
+      "day": 1, // WeekDay enum: 1=Sunday … 7=Saturday
+      "is_open": 1, // 0|1, required
+      "slots": [
+        // required only when is_open is truthy
+        { "from": "09:00", "to": "13:00" }, // H:i (24h, no seconds) — validated with date_format:H:i
+        { "from": "16:00", "to": "20:00" },
+      ],
     },
-    { "day": 7, "is_open": 0, "slots": [] }
-  ]
+    { "day": 7, "is_open": 0, "slots": [] },
+  ],
 }
 ```
 
@@ -245,22 +246,22 @@ message `tenant::app.export.no_tenants_found` and no job (`TenantService.php:70-
 Mirrors `StoreTenantRequest` / `UpdateTenantRequest` / `UpdateWorkingHoursRequest` /
 `UpdateTenantOwnerRequest`; client validators run before any request.
 
-| Field                | Create                                    | Update                                    | Notes |
-| --------------------- | ------------------------------------------ | -------------------------------------------- | ----- |
-| `{locale}.name`         | required, string, max 255 (per active locale) | same                                          | one control per supported locale (`en`/`ar`) |
-| `code`                   | nullable, string, max 255, unique          | **not validated / not sent**                | create-only field |
-| `type`                   | required, int, `in:` `TenantTypeEnum` values (1–6) | same                                    | select bound to the generated enum |
-| `is_active`              | required, `0`\|`1`                          | required                                      | select |
-| `email`                  | nullable, valid, unique                     | nullable, valid, unique ignoring self        | |
-| `phone`                  | required, `^\+\d{10,15}$`, unique          | required, unique ignoring self                | same E.164-ish pattern as Admins' phone |
-| `image`                  | optional file; jpeg/png/jpg/svg; max `15000` KB = 15,360,000 bytes | same | **3× Admins' 5,000 KB avatar limit** — do not reuse the Admins avatar validator's max unmodified |
-| `working_days`           | required, array                            | (working-hours endpoint, not create/update)  | |
-| `working_days[].day`     | required, int, `in:1..7` (`WeekDay`)       | | |
-| `working_days[].is_open` | required, `0`\|`1`                          | | |
-| `working_days[].slots`   | array; **required when `is_open` is truthy** (`required_if`) | | omit or send `[]` when closed |
-| `working_days[].slots[].from`/`.to` | required with slots, `H:i` format | | 24h, no seconds — do not send `H:i:s` |
-| `owner_ids`              | required, array                             | (owners endpoint)                            | |
-| `owner_ids[].*`          | integer, `exists:tenant_admins,id` (unscoped — see Payload section) | | |
+| Field                               | Create                                                              | Update                                      | Notes                                                                                            |
+| ----------------------------------- | ------------------------------------------------------------------- | ------------------------------------------- | ------------------------------------------------------------------------------------------------ |
+| `{locale}.name`                     | required, string, max 255 (per active locale)                       | same                                        | one control per supported locale (`en`/`ar`)                                                     |
+| `code`                              | nullable, string, max 255, unique                                   | **not validated / not sent**                | create-only field                                                                                |
+| `type`                              | required, int, `in:` `TenantTypeEnum` values (1–6)                  | same                                        | select bound to the generated enum                                                               |
+| `is_active`                         | required, `0`\|`1`                                                  | required                                    | select                                                                                           |
+| `email`                             | nullable, valid, unique                                             | nullable, valid, unique ignoring self       |                                                                                                  |
+| `phone`                             | required, `^\+\d{10,15}$`, unique                                   | required, unique ignoring self              | same E.164-ish pattern as Admins' phone                                                          |
+| `image`                             | optional file; jpeg/png/jpg/svg; max `15000` KB = 15,360,000 bytes  | same                                        | **3× Admins' 5,000 KB avatar limit** — do not reuse the Admins avatar validator's max unmodified |
+| `working_days`                      | required, array                                                     | (working-hours endpoint, not create/update) |                                                                                                  |
+| `working_days[].day`                | required, int, `in:1..7` (`WeekDay`)                                |                                             |                                                                                                  |
+| `working_days[].is_open`            | required, `0`\|`1`                                                  |                                             |                                                                                                  |
+| `working_days[].slots`              | array; **required when `is_open` is truthy** (`required_if`)        |                                             | omit or send `[]` when closed                                                                    |
+| `working_days[].slots[].from`/`.to` | required with slots, `H:i` format                                   |                                             | 24h, no seconds — do not send `H:i:s`                                                            |
+| `owner_ids`                         | required, array                                                     | (owners endpoint)                           |                                                                                                  |
+| `owner_ids[].*`                     | integer, `exists:tenant_admins,id` (unscoped — see Payload section) |                                             |                                                                                                  |
 
 Import file: extension `xlsx`/`xls`/`csv`, max `10240` KB = 10,485,760 bytes; `chunk_size` optional
 integer 10–1000 (default 500); `override` accepted as `true`/`false`/`1`/`0`/`1`(int)/`0`(int)
@@ -276,7 +277,7 @@ integer 10–1000 (default 500); `override` accepted as `true`/`false`/`1`/`0`/`
 2. **Both `updateWorkingHours` and `updateOwners` are message-only writes** — no `data` in the
    response envelope, same as every other Tenants mutation. `undefined` **is** success.
 3. **`updateWorkingHours` replaces the full set, not a per-day patch.** `WorkingHoursService::
-   createOrUpdate()` is invoked with the whole `working_days` array every call
+createOrUpdate()` is invoked with the whole `working_days` array every call
    (`TenantService.php:40-46`); the form must submit all 7 days each time, not just the one edited.
 4. **`updateOwners` fully replaces the owner set inside one transaction** — demote-all then
    promote-selected (`TenantAdminService.php:201-207`). There is no incremental endpoint.
@@ -311,19 +312,19 @@ integer 10–1000 (default 500); `override` accepted as `true`/`false`/`1`/`0`/`
     route; only `import/validate/{job}/status` is pollable. Same dialog treatment as Admins.
 14. **Job status is the enum NAME string** (`TenantExportJobStatus`'s `->name`, not its int value) —
     same C4 pattern as every other async-job feature in this app.
-15. **No `X-Tenant-ID`, no `tenant_id` field anywhere on this surface** — Tenant *is* the scope;
+15. **No `X-Tenant-ID`, no `tenant_id` field anywhere on this surface** — Tenant _is_ the scope;
     see Scope section.
 16. **Gating is UX only.** Every mutating control is behind `*appHasPermission`; the server
     re-checks via `permission:tenants.*` middleware.
 
 ## Error Handling
 
-| Status | Where it occurs                                            | Rendering |
-| ------ | ------------------------------------------------------------ | ---------- |
-| `422`  | create/update validation; working-hours validation (wrapped in a try/catch that re-throws as a structured 422, `TenantController.php:268-274`) | Field-level mapping onto `code`/`email`/`phone`/`type`/`is_active`/`{locale}.name`; nested `working_days.*.slots.*.from` style keys map onto the matching repeater row |
-| `404`  | unknown id (`show`, `update` via `handleNotFoundException`, `destroy`), unowned/unknown export job | Not-found state or toast; never a logout |
-| `400`  | empty export (`no_tenants_found`); failed `toggle-is-active` (service returns `false`, e.g. tenant not found at repository layer) | Message shown; for export, no polling starts |
-| `429`  | throttled requests (export/import share the platform-wide throttle behavior, no resource-specific `throttle:` decorator was found on this controller unlike Coupons) | Cooldown affordance if the server does throttle upstream |
+| Status | Where it occurs                                                                                                                                                      | Rendering                                                                                                                                                              |
+| ------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `422`  | create/update validation; working-hours validation (wrapped in a try/catch that re-throws as a structured 422, `TenantController.php:268-274`)                       | Field-level mapping onto `code`/`email`/`phone`/`type`/`is_active`/`{locale}.name`; nested `working_days.*.slots.*.from` style keys map onto the matching repeater row |
+| `404`  | unknown id (`show`, `update` via `handleNotFoundException`, `destroy`), unowned/unknown export job                                                                   | Not-found state or toast; never a logout                                                                                                                               |
+| `400`  | empty export (`no_tenants_found`); failed `toggle-is-active` (service returns `false`, e.g. tenant not found at repository layer)                                    | Message shown; for export, no polling starts                                                                                                                           |
+| `429`  | throttled requests (export/import share the platform-wide throttle behavior, no resource-specific `throttle:` decorator was found on this controller unlike Coupons) | Cooldown affordance if the server does throttle upstream                                                                                                               |
 
 Never happens here: a 403/404 ending the session, an optimistic list-row update after a refused
 toggle, a download link offered for an expired job. Unlike Admins, `updateOwners`'s catch-all
@@ -334,15 +335,15 @@ endpoint as a generic failure, not a mapped business rule.
 
 ## Screen States
 
-| Screen                | States |
-| ---------------------- | ------- |
-| Tenant list             | loading · error + retry · ready: table (identity cell = logo/initials + name, code column, type chip, active chip, `users_count`, `created_at`, actions — **no email or phone column**, R-001) · filtered-empty (search/type/isActive active → clear) · plain empty (→ create when permitted) · out-of-range page recovery · search-field hint noting search also matches email and phone · toolbar: export + import + create, each independently gated |
-| Tenant form              | loading (edit) · error + retry · not-found (bad id) · ready: per-locale name tabs, type select, active select, email/phone, logo picker (15,360,000-byte preflight — **not** the admin avatar's 5,120,000), `code` shown only on create · unsaved-changes confirm |
-| Tenant detail            | loading · error + retry · not-found · ready: identity header, stats, contact/classification/names cards, current seven-day hours and current owners cards, permission-gated Branches/Admins/Roles tabs, and update actions; audit actors remain absent because they are not eager-loaded |
-| Working-hours editor | loading/error/not-found · replace-all notice · current values pre-filled in `WeekDay` order · missing API days filled closed · never-configured empty state with a seven-day closed editor · client slot/range validation · confirmation · unsaved guard |
-| Owners editor         | loading/error/not-found · replace-all notice · current owners pre-selected as name/email chips · zero-owner empty state · candidates from `/tenant-admins/tenant/{tenantId}` · existing-owner removal including the last owner · no-admins/cannot-view-candidates states · confirmation |
-| Export button             | phases: `starting` → `polling` → `ready` (download) · `failed` (retry) · `expired` (re-run, no download) · `timeout` (manual re-check) |
-| Import dialog              | file rejected locally before any request · validation job phases as above · defensive preview rendering · dispatch confirmation ("processing in the background") |
+| Screen               | States                                                                                                                                                                                                                                                                                                                                                                                                                                                  |
+| -------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Tenant list          | loading · error + retry · ready: table (identity cell = logo/initials + name, code column, type chip, active chip, `users_count`, `created_at`, actions — **no email or phone column**, R-001) · filtered-empty (search/type/isActive active → clear) · plain empty (→ create when permitted) · out-of-range page recovery · search-field hint noting search also matches email and phone · toolbar: export + import + create, each independently gated |
+| Tenant form          | loading (edit) · error + retry · not-found (bad id) · ready: per-locale name tabs, type select, active select, email/phone, logo picker (15,360,000-byte preflight — **not** the admin avatar's 5,120,000), `code` shown only on create · unsaved-changes confirm                                                                                                                                                                                       |
+| Tenant detail        | loading · error + retry · not-found · ready: identity header, stats, contact/classification/names cards, current seven-day hours and current owners cards, permission-gated Branches/Admins/Roles tabs, and update actions; audit actors remain absent because they are not eager-loaded                                                                                                                                                                |
+| Working-hours editor | loading/error/not-found · replace-all notice · current values pre-filled in `WeekDay` order · missing API days filled closed · never-configured empty state with a seven-day closed editor · client slot/range validation · confirmation · unsaved guard                                                                                                                                                                                                |
+| Owners editor        | loading/error/not-found · replace-all notice · current owners pre-selected as name/email chips · zero-owner empty state · candidates from `/tenant-admins/tenant/{tenantId}` · existing-owner removal including the last owner · no-admins/cannot-view-candidates states · confirmation                                                                                                                                                                 |
+| Export button        | phases: `starting` → `polling` → `ready` (download) · `failed` (retry) · `expired` (re-run, no download) · `timeout` (manual re-check)                                                                                                                                                                                                                                                                                                                  |
+| Import dialog        | file rejected locally before any request · validation job phases as above · defensive preview rendering · dispatch confirmation ("processing in the background")                                                                                                                                                                                                                                                                                        |
 
 ## i18n and RTL
 
@@ -369,7 +370,7 @@ Consumes `data-table`, `filter-bar`, `translatable-input`, `avatar-field`, `not-
 every cross-tenant feature elsewhere in the app).
 
 Feature 003 added no new shared component (R-004) because it cloned the Admins blueprint. It does
-add four *optional, defaulted* inputs to existing shared blocks, each because the block hard-coded
+add four _optional, defaulted_ inputs to existing shared blocks, each because the block hard-coded
 an admins-only assumption: `avatar-field` takes a `validator` and a `hintKey` (the tenant logo
 ceiling is 15,000 KB, not the avatar's 5,000), `import-dialog` takes `titleKey`/`overrideLabelKey`
 (it said "administrators"), `confirm-dialog` takes `bodyParams` (the flip copy names the record),
@@ -450,5 +451,5 @@ shared with Admins.
 `BaseTenantResource` emits real values on list rows. `TenantListItem` carries the three fields
 and the list renders a **Contact** column (`tenants.list.columns.contact`: email, falling back
 to phone). The R-001 note at the top of this guide and the "list does not carry email/phone"
-paragraphs under *Models* are superseded. Spec: `tenant-list.component.spec.ts` asserts the
+paragraphs under _Models_ are superseded. Spec: `tenant-list.component.spec.ts` asserts the
 column and its fallback; `tenants-api.service.spec.ts` fixtures carry the fields.

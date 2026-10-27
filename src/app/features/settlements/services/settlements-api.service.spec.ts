@@ -108,14 +108,16 @@ describe('SettlementsApiService', () => {
       result = value;
     });
 
-    http.expectOne((candidate) => candidate.url === apiUrl('/settlements')).flush({
-      success: true,
-      statusCode: 200,
-      data: {
-        data: [settlementRow()],
-        meta: { current_page: 2, last_page: 9, per_page: 15, total: 130 },
-      },
-    });
+    http
+      .expectOne((candidate) => candidate.url === apiUrl('/settlements'))
+      .flush({
+        success: true,
+        statusCode: 200,
+        data: {
+          data: [settlementRow()],
+          meta: { current_page: 2, last_page: 9, per_page: 15, total: 130 },
+        },
+      });
 
     expect(result?.items).toHaveLength(1);
     expect(result?.pagination).toEqual({

@@ -26,7 +26,10 @@ export class FaqsApiService extends CrudApiService<FaqDetail, number, FaqListIte
     });
   }
 
-  createRecord(payload: FaqPayload, options: FaqWriteOptions = {}): Observable<FaqDetail | undefined> {
+  createRecord(
+    payload: FaqPayload,
+    options: FaqWriteOptions = {},
+  ): Observable<FaqDetail | undefined> {
     return this.api.post<FaqDetail>(this.resourcePath, payload, options);
   }
 

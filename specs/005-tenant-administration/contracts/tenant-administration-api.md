@@ -6,14 +6,14 @@
 
 ## Tenant Roles
 
-| # | Operation | Verb | Path | Permission | Service method |
-|---|---|---|---|---|---|
-| 1 | List | `GET` | `/tenant-roles` | `tenant-roles.show` | `list(query)` |
-| 2 | All (unpaginated) | `GET` | `/tenant-roles/all` | `tenant-roles.show` | **not used** — see below |
-| 3 | Show | `GET` | `/tenant-roles/{id}` | `tenant-roles.show` | `show(id)` |
-| 4 | Create | `POST` | `/tenant-roles` | `tenant-roles.create` | `create(payload)` |
-| 5 | Update | `PUT` | `/tenant-roles/{id}` | `tenant-roles.update` | `update(id, payload)` |
-| 6 | Delete | `DELETE` | `/tenant-roles/{id}` | `tenant-roles.destroy` | `destroy(id)` |
+| #   | Operation         | Verb     | Path                 | Permission             | Service method           |
+| --- | ----------------- | -------- | -------------------- | ---------------------- | ------------------------ |
+| 1   | List              | `GET`    | `/tenant-roles`      | `tenant-roles.show`    | `list(query)`            |
+| 2   | All (unpaginated) | `GET`    | `/tenant-roles/all`  | `tenant-roles.show`    | **not used** — see below |
+| 3   | Show              | `GET`    | `/tenant-roles/{id}` | `tenant-roles.show`    | `show(id)`               |
+| 4   | Create            | `POST`   | `/tenant-roles`      | `tenant-roles.create`  | `create(payload)`        |
+| 5   | Update            | `PUT`    | `/tenant-roles/{id}` | `tenant-roles.update`  | `update(id, payload)`    |
+| 6   | Delete            | `DELETE` | `/tenant-roles/{id}` | `tenant-roles.destroy` | `destroy(id)`            |
 
 **#2 is deliberately unused.** It accepts only `search` — no tenant filter — so it cannot scope the
 administrator form's role picker to the selected tenant (**C-002**). #1 with `?tenantId=` is used instead
@@ -23,9 +23,9 @@ administrator form's role picker to the selected tenant (**C-002**). #1 with `?t
 
 ## Tenant Permissions
 
-| # | Operation | Verb | Path | Permission | Service method |
-|---|---|---|---|---|---|
-| 7 | Catalogue | `GET` | `/tenant-permissions` | **auth only** | `TenantPermissionsApiService.list()` |
+| #   | Operation | Verb  | Path                  | Permission    | Service method                       |
+| --- | --------- | ----- | --------------------- | ------------- | ------------------------------------ |
+| 7   | Catalogue | `GET` | `/tenant-permissions` | **auth only** | `TenantPermissionsApiService.list()` |
 
 **#7 carries no permission middleware** (**C-009**) — only `auth:admin-api`. Any signed-in operator can read it,
 which is why the role form's permission picker works even for an operator who cannot view the roles list.
@@ -35,25 +35,25 @@ and its keys are **not** in the generated `PermissionKey` union (**R-202**).
 
 ## Tenant Admins
 
-| # | Operation | Verb | Path | Permission | Service method |
-|---|---|---|---|---|---|
-| 8 | List | `GET` | `/tenant-admins` | `tenant-admins.show` | `list(query)` |
-| 9 | Dropdown | `GET` | `/tenant-admins/list-dropdown` | `tenant-admins.show` | `listDropdown(search?)` |
-| 10 | **By tenant** | `GET` | **`/tenant-admins/tenant/{tenantId}`** | `tenant-admins.show` | `listByTenant(tenantId, query)` — **already exists from feature 004** |
-| 11 | Show | `GET` | `/tenant-admins/{id}` | `tenant-admins.show` | `show(id)` |
-| 12 | Create | `POST` | `/tenant-admins` | `tenant-admins.create` | `create(payload)` |
-| 13 | Update | `PUT` | `/tenant-admins/{id}` | `tenant-admins.update` | `update(id, payload)` |
-| 14 | Delete | `DELETE` | `/tenant-admins/{id}` | `tenant-admins.destroy` | `destroy(id)` |
-| 15 | Deactivate | `POST` | `/tenant-admins/{id}/deactivate` | **`tenant-admins.destroy`** | `deactivate(id)` |
-| 16 | Restore account | `POST` | `/tenant-admins/{id}/restore-account` | **`tenant-admins.update`** | `restoreAccount(id)` |
+| #   | Operation       | Verb     | Path                                   | Permission                  | Service method                                                        |
+| --- | --------------- | -------- | -------------------------------------- | --------------------------- | --------------------------------------------------------------------- |
+| 8   | List            | `GET`    | `/tenant-admins`                       | `tenant-admins.show`        | `list(query)`                                                         |
+| 9   | Dropdown        | `GET`    | `/tenant-admins/list-dropdown`         | `tenant-admins.show`        | `listDropdown(search?)`                                               |
+| 10  | **By tenant**   | `GET`    | **`/tenant-admins/tenant/{tenantId}`** | `tenant-admins.show`        | `listByTenant(tenantId, query)` — **already exists from feature 004** |
+| 11  | Show            | `GET`    | `/tenant-admins/{id}`                  | `tenant-admins.show`        | `show(id)`                                                            |
+| 12  | Create          | `POST`   | `/tenant-admins`                       | `tenant-admins.create`      | `create(payload)`                                                     |
+| 13  | Update          | `PUT`    | `/tenant-admins/{id}`                  | `tenant-admins.update`      | `update(id, payload)`                                                 |
+| 14  | Delete          | `DELETE` | `/tenant-admins/{id}`                  | `tenant-admins.destroy`     | `destroy(id)`                                                         |
+| 15  | Deactivate      | `POST`   | `/tenant-admins/{id}/deactivate`       | **`tenant-admins.destroy`** | `deactivate(id)`                                                      |
+| 16  | Restore account | `POST`   | `/tenant-admins/{id}/restore-account`  | **`tenant-admins.update`**  | `restoreAccount(id)`                                                  |
 
 ### ⚠️ Excluded — do not implement (D-004)
 
-| Operation | Verb | Path | Why excluded |
-|---|---|---|---|
-| Export | `POST` | `/tenant-admins/export` | Returns a job reference, but **no status route and no download route exist** |
-| Import | `POST` | `/tenant-admins/import` | Accepted, but no way to observe the outcome |
-| Import validate | `POST` | `/tenant-admins/import/validate` | Starts a preview job with **no status route** to poll |
+| Operation       | Verb   | Path                             | Why excluded                                                                 |
+| --------------- | ------ | -------------------------------- | ---------------------------------------------------------------------------- |
+| Export          | `POST` | `/tenant-admins/export`          | Returns a job reference, but **no status route and no download route exist** |
+| Import          | `POST` | `/tenant-admins/import`          | Accepted, but no way to observe the outcome                                  |
+| Import validate | `POST` | `/tenant-admins/import/validate` | Starts a preview job with **no status route** to poll                        |
 
 Tenants and Tenant Branches both expose the full six-route job set. Tenant administrators expose three of six —
 all dispatch, no retrieval. FR-018a states the exclusion in the negative so the controls cannot reappear.
@@ -98,11 +98,11 @@ defaults to `desc` (**R-201**).
 
 ```jsonc
 {
-  "tenant_id": 7,                       // create only
+  "tenant_id": 7, // create only
   "en": { "name": "Store Manager", "description": "…" },
   "ar": { "name": "مدير المتجر" },
-  "permission_type": "custom",          // WORD on write; int 1|2 on read (C-005)
-  "permissions": ["banners.show", "orders.update"]   // tenant catalogue keys — opaque (R-202)
+  "permission_type": "custom", // WORD on write; int 1|2 on read (C-005)
+  "permissions": ["banners.show", "orders.update"], // tenant catalogue keys — opaque (R-202)
 }
 ```
 
@@ -113,15 +113,17 @@ defaults to `desc` (**R-201**).
 ```jsonc
 {
   "tenant_id": 7,
-  "role_id": 3,                          // MUST belong to tenant_id (C-002)
+  "role_id": 3, // MUST belong to tenant_id (C-002)
   "name": "Ali Hassan",
-  "email": "ali@acme.com",               // unique WITHIN tenant 7 (C-003)
-  "phone": "+201234567890",              // unique within tenant 7
-  "password": "…", "password_confirmation": "…",
-  "username": "ali",                     // optional, unique within tenant 7
-  "birth_date": "1990-04-02",            // optional, before today
-  "is_active": 1, "blocked": 0,          // optional
-  "address": { "address": "12 Main St", "type": 1, "latitude": 30.04, "longitude": 31.23 }
+  "email": "ali@acme.com", // unique WITHIN tenant 7 (C-003)
+  "phone": "+201234567890", // unique within tenant 7
+  "password": "…",
+  "password_confirmation": "…",
+  "username": "ali", // optional, unique within tenant 7
+  "birth_date": "1990-04-02", // optional, before today
+  "is_active": 1,
+  "blocked": 0, // optional
+  "address": { "address": "12 Main St", "type": 1, "latitude": 30.04, "longitude": 31.23 },
 }
 ```
 
@@ -142,21 +144,21 @@ Mutations (#4–#6, #12–#16) are **message-only** — no `data` body. `undefin
 
 ## Status codes
 
-| Code | Where | Handling |
-|---|---|---|
-| `422` | Role create/update | Map onto `tenant_id`, `permission_type`, `permissions`, `{locale}.name`, `{locale}.description` |
+| Code  | Where               | Handling                                                                                                              |
+| ----- | ------------------- | --------------------------------------------------------------------------------------------------------------------- |
+| `422` | Role create/update  | Map onto `tenant_id`, `permission_type`, `permissions`, `{locale}.name`, `{locale}.description`                       |
 | `422` | Admin create/update | Map onto `tenant_id`, `role_id`, `name`, `email`, `phone`, `username`, `birth_date`, `password`, `image`, `address.*` |
-| `422` | Duplicate role name | Global per locale, **not** per tenant (**C-004**) — surface the message as-is |
-| `404` | Unknown id | Not-found state — **never** a logout |
-| `403` | Missing permission | Toast — **never** a logout |
-| `429` | Throttled | Cooldown with retry |
+| `422` | Duplicate role name | Global per locale, **not** per tenant (**C-004**) — surface the message as-is                                         |
+| `404` | Unknown id          | Not-found state — **never** a logout                                                                                  |
+| `403` | Missing permission  | Toast — **never** a logout                                                                                            |
+| `429` | Throttled           | Cooldown with retry                                                                                                   |
 
 ## Fields advertised but never populated
 
-| Endpoint | Field | Reason |
-|---|---|---|
-| #8 Admin list | `username`, `phone`, `email_verified_at`, `phone_verified_at`, `deleted_by_user_at`, `last_login_at`, `last_failed_login_at`, `login_attempts`, `created_at`, `updated_at` | `indexSelected()` omits the columns (**C-001**). All present and correct on #11 |
-| #1 **and** #3 Roles | `tenant`, `tenant_id` | Emitted by neither representation, even though the controller eager-loads the relation (**C-007**) |
+| Endpoint            | Field                                                                                                                                                                      | Reason                                                                                             |
+| ------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------- |
+| #8 Admin list       | `username`, `phone`, `email_verified_at`, `phone_verified_at`, `deleted_by_user_at`, `last_login_at`, `last_failed_login_at`, `login_attempts`, `created_at`, `updated_at` | `indexSelected()` omits the columns (**C-001**). All present and correct on #11                    |
+| #1 **and** #3 Roles | `tenant`, `tenant_id`                                                                                                                                                      | Emitted by neither representation, even though the controller eager-loads the relation (**C-007**) |
 
 Because `deleted_by_user_at` is detail-only, the **restore action cannot be offered from a list row** — only
 from the detail screen.
@@ -167,5 +169,5 @@ from the detail screen.
 depends on.
 
 `tenant-roles.*` and `tenant-admins.*` are **platform** permission keys from the generated union. The keys
-*inside* a role's `permissions` array are **tenant** catalogue keys and are not in that union (**R-202**). Never
+_inside_ a role's `permissions` array are **tenant** catalogue keys and are not in that union (**R-202**). Never
 conflate the two.

@@ -166,9 +166,9 @@ export class UserGroupDetailComponent {
         filters: PRICE_LIST_FILTER_SPEC,
         scope: { userGroupId: id },
         load: () =>
-          import(
-            '@features/price-lists/pages/price-list-list/price-list-list.component'
-          ).then((module) => module.PriceListListComponent),
+          import('@features/price-lists/pages/price-list-list/price-list-list.component').then(
+            (module) => module.PriceListListComponent,
+          ),
       },
     ];
   });

@@ -39,7 +39,10 @@ export class TaxesApiService extends CrudApiService<TaxDetail, number, TaxListIt
     });
   }
 
-  createRecord(payload: TaxPayload, options: TaxWriteOptions = {}): Observable<TaxDetail | undefined> {
+  createRecord(
+    payload: TaxPayload,
+    options: TaxWriteOptions = {},
+  ): Observable<TaxDetail | undefined> {
     return this.api.post<TaxDetail>(this.resourcePath, payload, options);
   }
 

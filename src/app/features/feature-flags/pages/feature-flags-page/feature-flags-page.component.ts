@@ -62,8 +62,7 @@ export class FeatureFlagsPageComponent {
   readonly savingKeys = signal<readonly string[]>([]);
 
   readonly readOnly = computed(
-    () =>
-      !this.permissions.has(this.session.admin()?.role, FEATURE_FLAG_PERMISSIONS.manage),
+    () => !this.permissions.has(this.session.admin()?.role, FEATURE_FLAG_PERMISSIONS.manage),
   );
 
   readonly scopeLabels = translatedComputed(() => ({
@@ -141,9 +140,7 @@ export class FeatureFlagsPageComponent {
         next: (updated) => {
           this.clearSaving(flag.key);
           if (updated) {
-            this.flags.set(
-              this.flags().map((row) => (row.key === flag.key ? updated : row)),
-            );
+            this.flags.set(this.flags().map((row) => (row.key === flag.key ? updated : row)));
           }
           this.toast.success('featureFlags.updated');
         },

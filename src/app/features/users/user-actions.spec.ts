@@ -48,7 +48,10 @@ describe('createUserActions', () => {
   it('confirms the toggle as a single explicit state-flip, never a labelled deactivate', () => {
     const onSuccess = vi.fn();
 
-    fixture.componentInstance.actions.confirmToggleActive({ id: 9, name: 'Jane Shopper' }, { onSuccess });
+    fixture.componentInstance.actions.confirmToggleActive(
+      { id: 9, name: 'Jane Shopper' },
+      { onSuccess },
+    );
 
     expect(dialog.open).toHaveBeenCalledWith(
       ConfirmDialogComponent,
@@ -69,7 +72,10 @@ describe('createUserActions', () => {
   it('routes restore-account through POST and reports the success toast', () => {
     const onSuccess = vi.fn();
 
-    fixture.componentInstance.actions.confirmRestore({ id: 9, name: 'Jane Shopper' }, { onSuccess });
+    fixture.componentInstance.actions.confirmRestore(
+      { id: 9, name: 'Jane Shopper' },
+      { onSuccess },
+    );
 
     expect(usersApi.restoreAccount).toHaveBeenCalledWith(9);
     expect(toast.success).toHaveBeenCalledWith('users.lifecycle.restoreSuccess');
@@ -78,7 +84,9 @@ describe('createUserActions', () => {
 
   it('confirms deletion as destructive and swallows the 404 already handled upstream', () => {
     const onError = vi.fn(() => false);
-    usersApi.destroy.mockReturnValueOnce(throwError(() => ({ statusCode: 404, message: 'not found' })));
+    usersApi.destroy.mockReturnValueOnce(
+      throwError(() => ({ statusCode: 404, message: 'not found' })),
+    );
 
     fixture.componentInstance.actions.confirmDelete(
       { id: 9, name: 'Jane Shopper' },

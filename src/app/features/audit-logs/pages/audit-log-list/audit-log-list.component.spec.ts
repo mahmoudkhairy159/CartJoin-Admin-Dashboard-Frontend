@@ -125,7 +125,10 @@ describe('AuditLogListComponent', () => {
       // kinds `auditEntityType()` maps, so it stays plain text.
       expect(component.subjectDestination(auditRow())).toBeNull();
       expect(
-        component.subjectDestination({ ...auditRow(), subject_type: 'Modules\\User\\App\\Models\\User' }),
+        component.subjectDestination({
+          ...auditRow(),
+          subject_type: 'Modules\\User\\App\\Models\\User',
+        }),
       ).toBe('user');
     });
   });

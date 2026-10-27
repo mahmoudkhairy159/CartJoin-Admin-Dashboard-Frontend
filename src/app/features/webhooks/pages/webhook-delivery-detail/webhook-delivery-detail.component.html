@@ -71,13 +71,19 @@
             <bdi dir="ltr">{{ row.http_status_code ?? emptyValue() }}</bdi>
           </ng-template>
           <ng-template appDataTableCell="error" let-row>
-            <span class="webhook-delivery-detail__error" dir="auto">{{ row.error ?? emptyValue() }}</span>
+            <span class="webhook-delivery-detail__error" dir="auto">{{
+              row.error ?? emptyValue()
+            }}</span>
           </ng-template>
           <ng-template appDataTableCell="started_at" let-row>
-            <bdi dir="ltr">{{ row.started_at ? (row.started_at | localDateTime) : emptyValue() }}</bdi>
+            <bdi dir="ltr">{{
+              row.started_at ? (row.started_at | localDateTime) : emptyValue()
+            }}</bdi>
           </ng-template>
           <ng-template appDataTableCell="completed_at" let-row>
-            <bdi dir="ltr">{{ row.completed_at ? (row.completed_at | localDateTime) : emptyValue() }}</bdi>
+            <bdi dir="ltr">{{
+              row.completed_at ? (row.completed_at | localDateTime) : emptyValue()
+            }}</bdi>
           </ng-template>
         </app-data-table>
       } @else {

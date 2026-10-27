@@ -42,16 +42,16 @@ There is **no `Base…Resource` / `…Resource` list-vs-detail split** the way `
 Base: `/api/admin/v1` · Guard: `admin-api` (JWT bearer) · Route source of truth:
 `Modules/Brand/routes/admin-api.php:12-27` · Middleware: `BrandController.php:34-39`
 
-| Operation           | Method          | Path                              | Permission middleware | Frontend method             |
-| ------------------- | --------------- | --------------------------------- | --------------------- | --------------------------- |
-| List brands         | `GET`           | `/brands`                         | `brands.show`         | `list(query)`               |
-| Brand dropdown      | `GET`           | `/brands/list-dropdown`           | **`brands.show`**     | `listDropdown(query)`       |
-| Export brands       | `GET`           | `/brands/export`                  | `brands.export`       | `exportSync(filters)` (blob) |
-| Show brand          | `GET`           | `/brands/{brand}`                 | `brands.show`         | `show(id)`                  |
-| Create brand        | `POST`          | `/brands`                         | `brands.create`       | `create(payload)`           |
-| Update brand        | `PUT` \| `PATCH` | `/brands/{brand}`                | `brands.update`       | `update(id, payload)`       |
-| Toggle active state | **`PATCH`**     | `/brands/{id}/toggle-is-active`   | **`brands.update`**   | `toggleIsActive(id)`        |
-| Delete brand        | `DELETE`        | `/brands/{brand}`                 | `brands.destroy`      | `destroy(id)`               |
+| Operation           | Method           | Path                            | Permission middleware | Frontend method              |
+| ------------------- | ---------------- | ------------------------------- | --------------------- | ---------------------------- |
+| List brands         | `GET`            | `/brands`                       | `brands.show`         | `list(query)`                |
+| Brand dropdown      | `GET`            | `/brands/list-dropdown`         | **`brands.show`**     | `listDropdown(query)`        |
+| Export brands       | `GET`            | `/brands/export`                | `brands.export`       | `exportSync(filters)` (blob) |
+| Show brand          | `GET`            | `/brands/{brand}`               | `brands.show`         | `show(id)`                   |
+| Create brand        | `POST`           | `/brands`                       | `brands.create`       | `create(payload)`            |
+| Update brand        | `PUT` \| `PATCH` | `/brands/{brand}`               | `brands.update`       | `update(id, payload)`        |
+| Toggle active state | **`PATCH`**      | `/brands/{id}/toggle-is-active` | **`brands.update`**   | `toggleIsActive(id)`         |
+| Delete brand        | `DELETE`         | `/brands/{brand}`               | `brands.destroy`      | `destroy(id)`                |
 
 - **`toggle-is-active` is `PATCH`, not `PUT`** (`admin-api.php:18`). Tenants and Vendors use `PUT`
   for the same concept (`frontend-implementation-plan.md:546`); Brands, Categories and Taxes use
@@ -113,12 +113,12 @@ pipeline (plan §6.4, `frontend-implementation-plan.md:553-554`).
 `image` is the only file field (`BrandRepository.php:21-24`), and it is optional on both create and
 update. Follow the `admins.md` conditional-transport rule (admins.md:73-83):
 
-| Scenario           | Request                                       | Body                  | Why                                                             |
-| ------------------ | --------------------------------------------- | --------------------- | --------------------------------------------------------------- |
-| Create, no image   | `POST /brands`                                | JSON                  | Default transport                                                |
-| Create, with image | `POST /brands`                                | `multipart/form-data` | Only multipart carries files                                     |
-| Update, no image   | `PUT /brands/{id}`                            | JSON                  | The route's declared verb                                        |
-| Update, with image | `POST /brands/{id}` + `_method=PUT` form field | `multipart/form-data` | PHP does not populate `$_FILES` for a `PUT` body, and the repository gates the upload on `request()->hasFile('image')` (`CustomBaseRepository.php:109-119`) — without the spoof the logo is **silently dropped** while every other field saves. Laravel resolves `_method` before routing (`public/index.php:20` → `Request::capture()`), so the spoofed `POST` matches the registered `PUT|PATCH` route. |
+| Scenario           | Request                                        | Body                  | Why                                                                                                                                                                                                                                                                                                                                                                                         |
+| ------------------ | ---------------------------------------------- | --------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Create, no image   | `POST /brands`                                 | JSON                  | Default transport                                                                                                                                                                                                                                                                                                                                                                           |
+| Create, with image | `POST /brands`                                 | `multipart/form-data` | Only multipart carries files                                                                                                                                                                                                                                                                                                                                                                |
+| Update, no image   | `PUT /brands/{id}`                             | JSON                  | The route's declared verb                                                                                                                                                                                                                                                                                                                                                                   |
+| Update, with image | `POST /brands/{id}` + `_method=PUT` form field | `multipart/form-data` | PHP does not populate `$_FILES` for a `PUT` body, and the repository gates the upload on `request()->hasFile('image')` (`CustomBaseRepository.php:109-119`) — without the spoof the logo is **silently dropped** while every other field saves. Laravel resolves `_method` before routing (`public/index.php:20` → `Request::capture()`), so the spoofed `POST` matches the registered `PUT | PATCH` route. |
 
 ### Create payload (JSON form)
 
@@ -129,12 +129,12 @@ Translatable fields are sent as `{locale}.field` **top-level objects**, one per 
 ```jsonc
 // POST /brands
 {
-  "en": { "name": "Nike", "description": "Sportswear" },   // description optional/nullable
+  "en": { "name": "Nike", "description": "Sportswear" }, // description optional/nullable
   "ar": { "name": "نايكي", "description": null },
-  "tenant_id": 1,          // REQUIRED on create — admin surface only (plan §5.1)
-  "website_url": "https://nike.com",  // optional, must be a valid URL, ≤ 255
-  "sort_order": 1,         // optional, integer ≥ 1
-  "is_active": 1           // REQUIRED, numeric 0|1
+  "tenant_id": 1, // REQUIRED on create — admin surface only (plan §5.1)
+  "website_url": "https://nike.com", // optional, must be a valid URL, ≤ 255
+  "sort_order": 1, // optional, integer ≥ 1
+  "is_active": 1, // REQUIRED, numeric 0|1
   // "image": <File>       // optional; appended as a FormData part named exactly `image`
   // NEVER send "slug" — generated server-side (Constraint 3)
 }
@@ -149,7 +149,7 @@ Translatable fields are sent as `{locale}.field` **top-level objects**, one per 
   "ar": { "name": "نايكي", "description": null },
   "website_url": "https://nike.com",
   "sort_order": 2,
-  "is_active": 0
+  "is_active": 0,
   // NO tenant_id — not in UpdateBrandRequest::rules() and not in the update path (Constraint 4)
   // NO slug
 }
@@ -163,13 +163,13 @@ controller whitelists (`BrandController.php:57-61`): `search`, `isActive`, `tena
 `websiteUrl`, `dateRange`. All are implemented in `BrandFilter` (`BrandFilter.php:11-56`) — unlike
 `vendor-documents.md`'s dead `search`, every whitelisted key here does something.
 
-| Filter        | Behaviour                                                                                               | Source                  |
-| ------------- | -------------------------------------------------------------------------------------------------------- | ----------------------- |
-| `search`      | `LIKE` across `website_url`, translated `name`, translated `slug`, and the owning tenant's translated `name` / `code` | `BrandFilter.php:11-22` |
-| `isActive`    | exact `is_active` match — send numeric `1`/`0`, never `true`/`false`                                      | `BrandFilter.php:34-37` |
-| `tenantId`    | exact `tenant_id` match — the cross-tenant list filter (plan §5.1)                                        | `BrandFilter.php:24-27` |
-| `websiteUrl`  | `LIKE %value%` on `website_url`                                                                           | `BrandFilter.php:29-32` |
-| `dateRange`   | `whereBetween('created_at', [from, to])` — **two-element array only**, anything else is a silent no-op    | `BrandFilter.php:49-56` |
+| Filter       | Behaviour                                                                                                             | Source                  |
+| ------------ | --------------------------------------------------------------------------------------------------------------------- | ----------------------- |
+| `search`     | `LIKE` across `website_url`, translated `name`, translated `slug`, and the owning tenant's translated `name` / `code` | `BrandFilter.php:11-22` |
+| `isActive`   | exact `is_active` match — send numeric `1`/`0`, never `true`/`false`                                                  | `BrandFilter.php:34-37` |
+| `tenantId`   | exact `tenant_id` match — the cross-tenant list filter (plan §5.1)                                                    | `BrandFilter.php:24-27` |
+| `websiteUrl` | `LIKE %value%` on `website_url`                                                                                       | `BrandFilter.php:29-32` |
+| `dateRange`  | `whereBetween('created_at', [from, to])` — **two-element array only**, anything else is a silent no-op                | `BrandFilter.php:49-56` |
 
 `BrandFilter` also defines `active()` and `status()` aliases (`BrandFilter.php:39-47`), but the
 controller does not whitelist them, so sending them does nothing. Do not use them.
@@ -183,19 +183,20 @@ is **`data`**, not `items`, `BrandCollection.php:19-28`; matches plan §6.1's re
   "id": 7,
   "image_url": "https://…s3…?X-Amz-Signature=…", // temporary signed URL — Constraint 8
   "website_url": "https://nike.com",
-  "name": "Nike",              // current-locale value from the translation
-  "slug": "nike",              // current-locale value, server-generated
+  "name": "Nike", // current-locale value from the translation
+  "slug": "nike", // current-locale value, server-generated
   "description": "Sportswear", // current-locale value
   "sort_order": 1,
   "tenant_id": 1,
   "image": "brands/ab12cd.png", // raw storage key — do not render directly
   "is_active": 1,
-  "updated_at": "2026-08-01T10:00:00+00:00",   // ISO-8601 (toISO8601String, not the ...000000Z form)
+  "updated_at": "2026-08-01T10:00:00+00:00", // ISO-8601 (toISO8601String, not the ...000000Z form)
   "created_at": "2026-08-01T10:00:00+00:00",
-  "translations": {                             // ALWAYS present on list and detail
+  "translations": {
+    // ALWAYS present on list and detail
     "en": { "name": "Nike", "slug": "nike", "description": "Sportswear" },
-    "ar": { "name": "نايكي", "slug": "nike-1", "description": null }
-  }
+    "ar": { "name": "نايكي", "slug": "nike-1", "description": null },
+  },
   // "tenant"      — present ONLY on… neither list nor detail. See Constraint 5.
   // "created_by"  — never present on this surface (Constraint 5)
   // "updated_by"  — never present on this surface (Constraint 5)
@@ -236,16 +237,16 @@ Mirrors `StoreBrandRequest.php:16-33` / `UpdateBrandRequest.php:16-32`. Both ext
 `{ errors, message, statusCode: 422 }` — **note there is no `success` key on a 422 body**
 (`BaseFormRequest.php:18-25`; plan §4.1 note N-series, `frontend-implementation-plan.md:330-333`).
 
-| Field                  | Create                                              | Update                                | Notes |
-| ---------------------- | ----------------------------------------------------- | ------------------------------------- | ----- |
-| `{locale}.name`        | **required**, string, `max:255` — for **every** supported locale (`en` and `ar`) | same | Both locales are mandatory; an Arabic-blank save is a 422 on `ar.name`, not a silent copy of `en` |
-| `{locale}.description` | nullable, string (no max — `TEXT` column, `create_brand_translations_table.php:17`) | same | free text / rich text |
-| `{locale}.slug`        | **not accepted** — no rule, not fillable from the client | same                                | server-generated (Constraint 3) |
-| `tenant_id`            | **required**, `exists:tenants,id`                     | **absent from the rule set** (Constraint 4) | picker from `GET /tenants/list-dropdown`, which is **auth-only** (`Modules/Tenant/routes/admin-api.php:12`; not in any `permission:` `only()` list, `TenantController.php:48-53`) |
-| `website_url`          | nullable, `url`, `max:255`                            | same                                  | Laravel's `url` rule requires a scheme — `nike.com` fails, `https://nike.com` passes |
-| `image`                | nullable, `image`                                     | same                                  | **`image` in Laravel 12 = `jpg,jpeg,png,gif,bmp,webp` — SVG is NOT allowed** without `allow_svg` (`ValidatesAttributes.php:1490-1499`), unlike the admins avatar which explicitly lists `svg` (admins.md:151). **There is no `max:` size rule** — see Constraint 11 |
-| `sort_order`           | nullable, integer, `min:1`                            | same                                  | omit → DB default `1`; `0` and negatives are 422 |
-| `is_active`            | **required**, `in:0,1`                                | **required**                          | numeric `0`/`1`; multipart stringifies to `"1"`, which `in:0,1` still accepts |
+| Field                  | Create                                                                              | Update                                      | Notes                                                                                                                                                                                                                                                               |
+| ---------------------- | ----------------------------------------------------------------------------------- | ------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `{locale}.name`        | **required**, string, `max:255` — for **every** supported locale (`en` and `ar`)    | same                                        | Both locales are mandatory; an Arabic-blank save is a 422 on `ar.name`, not a silent copy of `en`                                                                                                                                                                   |
+| `{locale}.description` | nullable, string (no max — `TEXT` column, `create_brand_translations_table.php:17`) | same                                        | free text / rich text                                                                                                                                                                                                                                               |
+| `{locale}.slug`        | **not accepted** — no rule, not fillable from the client                            | same                                        | server-generated (Constraint 3)                                                                                                                                                                                                                                     |
+| `tenant_id`            | **required**, `exists:tenants,id`                                                   | **absent from the rule set** (Constraint 4) | picker from `GET /tenants/list-dropdown`, which is **auth-only** (`Modules/Tenant/routes/admin-api.php:12`; not in any `permission:` `only()` list, `TenantController.php:48-53`)                                                                                   |
+| `website_url`          | nullable, `url`, `max:255`                                                          | same                                        | Laravel's `url` rule requires a scheme — `nike.com` fails, `https://nike.com` passes                                                                                                                                                                                |
+| `image`                | nullable, `image`                                                                   | same                                        | **`image` in Laravel 12 = `jpg,jpeg,png,gif,bmp,webp` — SVG is NOT allowed** without `allow_svg` (`ValidatesAttributes.php:1490-1499`), unlike the admins avatar which explicitly lists `svg` (admins.md:151). **There is no `max:` size rule** — see Constraint 11 |
+| `sort_order`           | nullable, integer, `min:1`                                                          | same                                        | omit → DB default `1`; `0` and negatives are 422                                                                                                                                                                                                                    |
+| `is_active`            | **required**, `in:0,1`                                                              | **required**                                | numeric `0`/`1`; multipart stringifies to `"1"`, which `in:0,1` still accepts                                                                                                                                                                                       |
 
 **Cross-field rule (create only in practice):** `withValidator()` slugifies each locale's `name`
 via `MySlugHelper::slug()` and rejects a within-tenant collision with a 422 on `{locale}.name`
@@ -294,12 +295,12 @@ inert — Constraint 12.
    `frontend-implementation-plan.md:625-626`). Filed as a backend follow-up below.
 6. **List and detail share one Resource shape.** `resourceClass()` and `collectionClass()` both
    resolve to `BrandResource` (`BrandController.php:47-55`, `BrandCollection.php:20`). There is no
-   detail-only field. `BaseBrandResource` is a *cross-surface* base (Admin/Tenant/Vendor/User),
+   detail-only field. `BaseBrandResource` is a _cross-surface_ base (Admin/Tenant/Vendor/User),
    **not** a list-vs-detail split (`BaseBrandResource.php:9-26`) — do not model an
    `BrandListItem` `Pick<>` type the way `admins.md:59-67` does; one interface serves both.
    The only list/detail difference is a `select()` narrowing at the SQL level
    (`BrandController.php:68-71` selects `id, tenant_id, image, website_url, is_active, sort_order,
-   created_at` — note **`updated_at` is not selected on index**, so `updated_at` serializes as
+created_at` — note **`updated_at` is not selected on index**, so `updated_at` serializes as
    `null` in list rows while being a real timestamp on show).
 7. **Server-side sorting EXISTS here** — unlike `admins.md`'s OPEN-1 (admins.md:290-291).
    `BaseController` reads `sortBy`/`sort_by` and `sortDirection`/`sort_direction`
@@ -328,7 +329,7 @@ inert — Constraint 12.
     with `responseType: 'blob'`, the client must **sniff the response `Content-Type`** and parse a
     JSON error out of the blob before saving it — otherwise the operator downloads a file
     containing an error message. Same class of failure as `admins.md:178` (`no_admins_found`), but
-    that one is a `400` on the *dispatch* call and this one is on the *download* call.
+    that one is a `400` on the _dispatch_ call and this one is on the _download_ call.
 11. **The image field has no server-side size limit.** `['nullable','image']`
     (`StoreBrandRequest.php:28`, `UpdateBrandRequest.php:27`) declares **no `max:` rule** — the only
     ceiling is PHP's `upload_max_filesize`/`post_max_size`, which surfaces as a `413` or a truncated
@@ -348,7 +349,7 @@ inert — Constraint 12.
     never changes (the class's own docblock says so, `UpdateBrandRequest.php:34-46`).
     **Practical consequence:** renaming brand A to brand B's exact name inside the same tenant
     returns `200`, not `422`. Do not build the UI around an expected duplicate-name error on edit;
-    only *create* enforces it. Escalated below.
+    only _create_ enforces it. Escalated below.
 13. **Replacing the image deletes the old S3 object before the transaction commits.**
     `CustomBaseRepository::updateOne()` deletes the previous file, then uploads the new one, then
     updates inside one transaction (`CustomBaseRepository.php:104-130`) — the DB rolls back on
@@ -370,13 +371,13 @@ inert — Constraint 12.
 
 ## Error Handling
 
-| Status | Where it occurs | Rendering |
-| ------ | --------------- | --------- |
-| `422`  | create/update validation; create-side slug collision | Field-level mapping. **The error keys are dotted paths** — `en.name`, `ar.name`, `en.description` — so `setErrors` must target the nested form group, not a flat `name` control. Non-translatable keys (`tenant_id`, `website_url`, `image`, `sort_order`, `is_active`) map normally. Body is `{ errors, message, statusCode }` with **no `success` key** (`BaseFormRequest.php:20-24`) |
-| `404`  | unknown id on show/update/delete/toggle | `handleNotFoundException()` maps `ModelNotFoundException` (or a message containing "not found") to a `404` carrying `brand::app.brands.not-found` (`BaseController.php:321-336`, `BrandController.php:93-96`). Not-found state or toast — never a logout (plan §4.5, `frontend-implementation-plan.md:419`) |
-| `403`  | permission denied at route middleware | Toast + redirect to `/forbidden`; never ends the session (`frontend-implementation-plan.md:418`) |
-| `400`  | export with zero matching rows (`no_brands_found`) | Surface the server message as an info toast, not a download. See Constraint 10 |
-| `500`  | repository/service failure, e.g. a create that returns `false` | `internalServerErrorResponse()` → `{ message: "…something went wrong", success: false, statusCode: 500, errors: ["<raw exception message>"] }` (`BaseController.php:312-319`, `ApiResponseTrait.php:37-47`). Note `errors` here is a **flat string array**, not the field-keyed map of a 422 — the error interceptor must not try to `setErrors` from it |
+| Status | Where it occurs                                                | Rendering                                                                                                                                                                                                                                                                                                                                                                               |
+| ------ | -------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `422`  | create/update validation; create-side slug collision           | Field-level mapping. **The error keys are dotted paths** — `en.name`, `ar.name`, `en.description` — so `setErrors` must target the nested form group, not a flat `name` control. Non-translatable keys (`tenant_id`, `website_url`, `image`, `sort_order`, `is_active`) map normally. Body is `{ errors, message, statusCode }` with **no `success` key** (`BaseFormRequest.php:20-24`) |
+| `404`  | unknown id on show/update/delete/toggle                        | `handleNotFoundException()` maps `ModelNotFoundException` (or a message containing "not found") to a `404` carrying `brand::app.brands.not-found` (`BaseController.php:321-336`, `BrandController.php:93-96`). Not-found state or toast — never a logout (plan §4.5, `frontend-implementation-plan.md:419`)                                                                             |
+| `403`  | permission denied at route middleware                          | Toast + redirect to `/forbidden`; never ends the session (`frontend-implementation-plan.md:418`)                                                                                                                                                                                                                                                                                        |
+| `400`  | export with zero matching rows (`no_brands_found`)             | Surface the server message as an info toast, not a download. See Constraint 10                                                                                                                                                                                                                                                                                                          |
+| `500`  | repository/service failure, e.g. a create that returns `false` | `internalServerErrorResponse()` → `{ message: "…something went wrong", success: false, statusCode: 500, errors: ["<raw exception message>"] }` (`BaseController.php:312-319`, `ApiResponseTrait.php:37-47`). Note `errors` here is a **flat string array**, not the field-keyed map of a 422 — the error interceptor must not try to `setErrors` from it                                |
 
 Never happens here: an async export job id (Constraint on §6.5 pattern B), a returned entity after
 any write (Constraint 1), an `X-Tenant-ID`-related refusal, a 403 or 404 ending the session, or a
@@ -384,13 +385,13 @@ duplicate-name 422 on **update** (Constraint 12).
 
 ## Screen States
 
-| Screen      | States |
-| ----------- | ------ |
-| Brand list  | loading · error + retry · ready: table (logo thumb from `image_url` with placeholder fallback, name, slug, tenant name resolved client-side (Constraint 5), `website_url` as an external link, `sort_order`, active chip, `created_at`, actions) · sortable on `id`/`created_at`/`updated_at` only (Constraint 7) · filter bar: `search`, `tenantId` (`<app-tenant-select>`), `isActive`, `websiteUrl`, `dateRange` · filtered-empty (→ clear filters) vs plain empty (→ create when permitted) · out-of-range page recovery · toolbar: sync export + create, each independently gated |
-| Brand form  | loading (edit) · error + retry · not-found (bad id) · ready: per-locale tabbed name/description inputs (`en` + `ar`, both required for `name`), tenant picker (create only; read-only on edit — Constraint 4), read-only slug on edit with "fixed at creation" hint (Constraint 3), website URL with scheme hint, `sort_order`, active toggle, logo picker with client-side mime/size preflight (Constraint 11) · unsaved-changes confirm (dirty form **or** a chosen file) |
-| Brand detail | loading · error + retry · not-found · ready: logo, per-locale name/slug/description from `translations`, tenant id (name resolved client-side), website link, sort order, active chip, `created_at`/`updated_at`. **No audit-actor section** — `created_by`/`updated_by` never arrive (Constraint 5), same situation as `admins.md:225` |
-| Active toggle | idle → submitting (switch disabled) → success (refetch + toast from `is-active-updated-successfully`) → failure (revert switch, toast). Never optimistic — the response carries no state (Constraint 1) |
-| Export button | `mode="sync"`: idle → downloading → saved (blob → object URL, revoked after save) · zero-rows `400` → info toast, no file (Constraint 10) · failure → toast. **No polling, no job phases** |
+| Screen        | States                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 |
+| ------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Brand list    | loading · error + retry · ready: table (logo thumb from `image_url` with placeholder fallback, name, slug, tenant name resolved client-side (Constraint 5), `website_url` as an external link, `sort_order`, active chip, `created_at`, actions) · sortable on `id`/`created_at`/`updated_at` only (Constraint 7) · filter bar: `search`, `tenantId` (`<app-tenant-select>`), `isActive`, `websiteUrl`, `dateRange` · filtered-empty (→ clear filters) vs plain empty (→ create when permitted) · out-of-range page recovery · toolbar: sync export + create, each independently gated |
+| Brand form    | loading (edit) · error + retry · not-found (bad id) · ready: per-locale tabbed name/description inputs (`en` + `ar`, both required for `name`), tenant picker (create only; read-only on edit — Constraint 4), read-only slug on edit with "fixed at creation" hint (Constraint 3), website URL with scheme hint, `sort_order`, active toggle, logo picker with client-side mime/size preflight (Constraint 11) · unsaved-changes confirm (dirty form **or** a chosen file)                                                                                                            |
+| Brand detail  | loading · error + retry · not-found · ready: logo, per-locale name/slug/description from `translations`, tenant id (name resolved client-side), website link, sort order, active chip, `created_at`/`updated_at`. **No audit-actor section** — `created_by`/`updated_by` never arrive (Constraint 5), same situation as `admins.md:225`                                                                                                                                                                                                                                                |
+| Active toggle | idle → submitting (switch disabled) → success (refetch + toast from `is-active-updated-successfully`) → failure (revert switch, toast). Never optimistic — the response carries no state (Constraint 1)                                                                                                                                                                                                                                                                                                                                                                                |
+| Export button | `mode="sync"`: idle → downloading → saved (blob → object URL, revoked after save) · zero-rows `400` → info toast, no file (Constraint 10) · failure → toast. **No polling, no job phases**                                                                                                                                                                                                                                                                                                                                                                                             |
 
 ## i18n and RTL
 
@@ -476,7 +477,7 @@ tabbed control that emits `{ en: {...}, ar: {...} }` and maps dotted 422 keys
 - **`updated_at` is absent from the index `select()`** (Constraint 6) and therefore serialises as
   `null` in list rows even though the column is populated. Either accept a `created_at`-only list
   column or ask for `updated_at` to be added to `BrandController::indexSelected()`.
-- **No sort on `name` or `sort_order`.** The repository *can* sort translated attributes via a
+- **No sort on `name` or `sort_order`.** The repository _can_ sort translated attributes via a
   correlated subquery (`CustomBaseRepository.php:266-284`) and `sort_order` is a plain column, but
   neither is in the default allowlist and `BrandController` does not override
   `indexSortableColumns()`. An unsupported `sortBy` degrades silently to `created_at` with no

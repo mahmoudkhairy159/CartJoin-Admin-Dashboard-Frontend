@@ -2,24 +2,24 @@
 
 ## Where things are
 
-| What | Where |
-| --- | --- |
+| What                          | Where                                                                        |
+| ----------------------------- | ---------------------------------------------------------------------------- |
 | Route contract (ground truth) | `Laravel-Multitenancy-Ecommerce-Single-DB/Modules/Area/routes/admin-api.php` |
-| Feature code | `src/app/features/geo/` |
-| Shared cascade picker | `src/app/shared/components/geo-cascade/` |
-| Types | `src/app/domain/models/geo.model.ts` |
-| Feature doc | `admin-dashboard-frontend-documentation/features/area.md` |
+| Feature code                  | `src/app/features/geo/`                                                      |
+| Shared cascade picker         | `src/app/shared/components/geo-cascade/`                                     |
+| Types                         | `src/app/domain/models/geo.model.ts`                                         |
+| Feature doc                   | `admin-dashboard-frontend-documentation/features/area.md`                    |
 
 ## Screens
 
-| Route | Screen | Permission |
-| --- | --- | --- |
-| `/geo/countries` | list | `countries.show` |
-| `/geo/countries/new` | create | `countries.create` |
-| `/geo/countries/:id` | detail | `countries.show` |
-| `/geo/countries/:id/edit` | edit | `countries.update` |
-| `/geo/states…` | as above | `states.*` |
-| `/geo/cities…` | as above | `cities.*` |
+| Route                     | Screen   | Permission         |
+| ------------------------- | -------- | ------------------ |
+| `/geo/countries`          | list     | `countries.show`   |
+| `/geo/countries/new`      | create   | `countries.create` |
+| `/geo/countries/:id`      | detail   | `countries.show`   |
+| `/geo/countries/:id/edit` | edit     | `countries.update` |
+| `/geo/states…`            | as above | `states.*`         |
+| `/geo/cities…`            | as above | `cities.*`         |
 
 ## Six things that will bite you
 

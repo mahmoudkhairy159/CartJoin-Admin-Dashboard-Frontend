@@ -12,7 +12,7 @@ detail screen.
 
 This feature **adds no new shared components** — the property feature 004 paid for. Its two filter needs are
 served by the `filter-bar` entity variant 004 introduces, its tab slots into the shell 004 builds, and its
-administrator service *extends* the read-only slice 004 creates. That makes feature 004 a hard prerequisite.
+administrator service _extends_ the read-only slice 004 creates. That makes feature 004 a hard prerequisite.
 
 Two Phase 0 findings changed the design, and one changes other features:
 
@@ -29,11 +29,11 @@ Two Phase 0 findings changed the design, and one changes other features:
 
 Phase 0 verification invalidated one assumption and sharpened one constraint.
 
-| ID | Was | Now | Source |
-|---|---|---|---|
-| **A-001** | "Neither list accepts a sort instruction; ordering is fixed by the platform." | Both lists accept `sortBy` + `sortDirection`, restricted to `id`, `created_at`, `updated_at`, direction defaulting to `desc`. Name, email and role are **not** sortable | **R-201** |
-| **C-007** | The role list representation omits its owning tenant | The role **list and detail** representations both omit it, and roles carry no `tenant_id` either — the owning tenant is unknowable from any tenant-role response, despite the controller eager-loading the relation and discarding it | **R-203** |
-| **FR-008** | Every role row displays its owning tenant, resolved without a per-row request | The roles list requires a tenant selection and names that tenant in the screen header; every row provably belongs to it | **R-203** |
+| ID         | Was                                                                           | Now                                                                                                                                                                                                                                   | Source    |
+| ---------- | ----------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------- |
+| **A-001**  | "Neither list accepts a sort instruction; ordering is fixed by the platform." | Both lists accept `sortBy` + `sortDirection`, restricted to `id`, `created_at`, `updated_at`, direction defaulting to `desc`. Name, email and role are **not** sortable                                                               | **R-201** |
+| **C-007**  | The role list representation omits its owning tenant                          | The role **list and detail** representations both omit it, and roles carry no `tenant_id` either — the owning tenant is unknowable from any tenant-role response, despite the controller eager-loading the relation and discarding it | **R-203** |
+| **FR-008** | Every role row displays its owning tenant, resolved without a per-row request | The roles list requires a tenant selection and names that tenant in the screen header; every row provably belongs to it                                                                                                               | **R-203** |
 
 ## Technical Context
 
@@ -61,15 +61,15 @@ service, 6 admin filters, 2 role filters, 10 permission keys.
 
 ## Constitution Check
 
-*GATE: evaluated before Phase 0 and re-evaluated after Phase 1.*
+_GATE: evaluated before Phase 0 and re-evaluated after Phase 1._
 
-| Principle | Gate | Pre-Phase-0 | Post-Phase-1 |
-|---|---|---|---|
-| **I. Code Quality Is Explicit** | Components delegate; services extend `CrudApiService<T>`; no `any`; generated keys and enums; no money arithmetic | PASS | PASS — both services extend the base; tenant permission keys are a deliberate opaque alias, justified in **R-202**, not an `any` escape; no `DECIMAL` field exists (**R-209**) |
-| **II. Tests Define Expected Behavior** | Service specs assert paths and verbs; list and form component specs; failing test first | PASS | PASS — see § Testing Strategy. The tenant→role correlation and the two owning-tenant mechanisms each get dedicated coverage |
-| **III. UX Consistency Is A Product Requirement** | Shared design system; five states; destructive actions confirmed; 422 mapped; i18n; light/dark/RTL | PASS | PASS — **zero new shared components** (**R-208**); the permission matrix, avatar field and password field are reused as built |
-| **IV. Performance Budgets Are Enforced** | Lazy routes; server-side paging; no new dependency; teardown | PASS | PASS — all routes lazy; the Admins tab defers its fetch; the tenant lookup is one cached request, satisfying **SC-011**'s no-per-row-request rule directly |
-| **V. Tenant Boundaries Are Non-Negotiable** | No `X-Tenant-ID`; **every cross-tenant list shows its owning tenant**; scope from a typed source; filter state in the URL | ⚠️ **At risk** — roles carry no tenant reference at all | PASS **with a recorded deviation in mechanism** — see below |
+| Principle                                        | Gate                                                                                                                      | Pre-Phase-0                                             | Post-Phase-1                                                                                                                                                                   |
+| ------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| **I. Code Quality Is Explicit**                  | Components delegate; services extend `CrudApiService<T>`; no `any`; generated keys and enums; no money arithmetic         | PASS                                                    | PASS — both services extend the base; tenant permission keys are a deliberate opaque alias, justified in **R-202**, not an `any` escape; no `DECIMAL` field exists (**R-209**) |
+| **II. Tests Define Expected Behavior**           | Service specs assert paths and verbs; list and form component specs; failing test first                                   | PASS                                                    | PASS — see § Testing Strategy. The tenant→role correlation and the two owning-tenant mechanisms each get dedicated coverage                                                    |
+| **III. UX Consistency Is A Product Requirement** | Shared design system; five states; destructive actions confirmed; 422 mapped; i18n; light/dark/RTL                        | PASS                                                    | PASS — **zero new shared components** (**R-208**); the permission matrix, avatar field and password field are reused as built                                                  |
+| **IV. Performance Budgets Are Enforced**         | Lazy routes; server-side paging; no new dependency; teardown                                                              | PASS                                                    | PASS — all routes lazy; the Admins tab defers its fetch; the tenant lookup is one cached request, satisfying **SC-011**'s no-per-row-request rule directly                     |
+| **V. Tenant Boundaries Are Non-Negotiable**      | No `X-Tenant-ID`; **every cross-tenant list shows its owning tenant**; scope from a typed source; filter state in the URL | ⚠️ **At risk** — roles carry no tenant reference at all | PASS **with a recorded deviation in mechanism** — see below                                                                                                                    |
 
 ### Principle V deviation — roles list scope
 
@@ -84,7 +84,7 @@ tenant prominently in the screen header. Every row provably belongs to the tenan
 
 **Why this satisfies the principle**: the rule's stated purpose is that "a record's scope is never ambiguous",
 and its rationale calls scope ambiguity "the highest-impact defect class" on this surface. A list scoped to one
-explicitly chosen tenant is *less* ambiguous than a column, not more — there is no per-row value to misread.
+explicitly chosen tenant is _less_ ambiguous than a column, not more — there is no per-row value to misread.
 This is a deviation in mechanism with a stronger outcome, not a weakening.
 
 **Why not the alternatives**: showing `tenant_id` is impossible (roles do not carry it); resolving per row is
@@ -178,7 +178,7 @@ cross-tenant features will too.
 8. **The roles list requires a tenant**: until one is selected the screen renders a "choose a tenant" prompt
    rather than an empty table, and the selection lives in the URL so the view is shareable (**R-203**).
 
-9. **The administrator form's role picker is scoped to the selected tenant**, sourced from the *paginated*
+9. **The administrator form's role picker is scoped to the selected tenant**, sourced from the _paginated_
    roles list filtered by tenant — the unpaginated one accepts no tenant filter (**C-002**, **R-207**).
    Changing the tenant clears the role.
 
@@ -246,12 +246,12 @@ means building all three here — which would duplicate them when 004 lands.
 
 ## Open Items Carried Forward
 
-| ID | Status | Owner |
-|---|---|---|
-| **OPEN-9** — admin list omits phone, username, sign-in history, timestamps | Open, non-blocking; FR-023 ships around it | Backend |
-| **OPEN-10** — role names unique globally rather than per tenant | Open; refusal surfaced as-is | Backend |
-| **OPEN-11** — roles carry no owning tenant at all | Open; mechanism decided (**R-203**), one-line backend fix would relax it | Backend |
-| **OPEN-12** — admin export/import have no retrieval routes | Open; US7 deferred (**D-004**) | Backend |
-| **OPEN-13** — extend, do not replace, `TenantAdminsApiService` | Open; verified by a task here | This repo |
-| **OPEN-15** *(new)* — sorting is supported but suppressed in 003 and forbidden by 004's FR-014 | Open; **not** changed under this spec | This repo |
-| **OPEN-16** *(new)* — tenant permission keys typed as opaque strings | Open; revisit if a feature needs to reason about them | This repo |
+| ID                                                                                             | Status                                                                   | Owner     |
+| ---------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------ | --------- |
+| **OPEN-9** — admin list omits phone, username, sign-in history, timestamps                     | Open, non-blocking; FR-023 ships around it                               | Backend   |
+| **OPEN-10** — role names unique globally rather than per tenant                                | Open; refusal surfaced as-is                                             | Backend   |
+| **OPEN-11** — roles carry no owning tenant at all                                              | Open; mechanism decided (**R-203**), one-line backend fix would relax it | Backend   |
+| **OPEN-12** — admin export/import have no retrieval routes                                     | Open; US7 deferred (**D-004**)                                           | Backend   |
+| **OPEN-13** — extend, do not replace, `TenantAdminsApiService`                                 | Open; verified by a task here                                            | This repo |
+| **OPEN-15** _(new)_ — sorting is supported but suppressed in 003 and forbidden by 004's FR-014 | Open; **not** changed under this spec                                    | This repo |
+| **OPEN-16** _(new)_ — tenant permission keys typed as opaque strings                           | Open; revisit if a feature needs to reason about them                    | This repo |

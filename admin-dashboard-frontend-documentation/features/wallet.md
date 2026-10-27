@@ -2,7 +2,7 @@
 
 The platform-admin wallet surface is **not a ledger browser** — it is a compliance dashboard:
 one flat liability aggregate, a paginated reconciliation-case queue (with case detail), and the
-freeze/unfreeze compliance actions. Accounts, transactions, and holds are *not* listable here.
+freeze/unfreeze compliance actions. Accounts, transactions, and holds are _not_ listable here.
 Verified against source 2026-09-04.
 
 ## Backend contract (verified against source)
@@ -10,13 +10,13 @@ Verified against source 2026-09-04.
 `Modules/Wallet/routes/admin-api.php` — five routes under `/api/admin/v1/wallet`; permissions at
 **route level** (the controller applies only `auth:admin-api`):
 
-| Verb | Path | Permission | Purpose |
-|---|---|---|---|
-| GET  | `/wallet/overview`                      | `wallet.overview.show`            | Flat platform liability aggregate |
-| GET  | `/wallet/reconciliation-cases`          | `wallet.reconciliation.show`      | Case queue (paginated) |
-| GET  | `/wallet/reconciliation-cases/{case}`   | `wallet.reconciliation.show`      | Single case — `{case}` is a **UUID `whereUuid`**, not an int |
-| POST | `/wallet/accounts/{account}/freeze`     | `wallet.accounts.compliance-freeze`   | Freeze an account (ACTIVE only) |
-| POST | `/wallet/accounts/{account}/unfreeze`   | `wallet.accounts.compliance-unfreeze` | Unfreeze (FROZEN only) |
+| Verb | Path                                  | Permission                            | Purpose                                                      |
+| ---- | ------------------------------------- | ------------------------------------- | ------------------------------------------------------------ |
+| GET  | `/wallet/overview`                    | `wallet.overview.show`                | Flat platform liability aggregate                            |
+| GET  | `/wallet/reconciliation-cases`        | `wallet.reconciliation.show`          | Case queue (paginated)                                       |
+| GET  | `/wallet/reconciliation-cases/{case}` | `wallet.reconciliation.show`          | Single case — `{case}` is a **UUID `whereUuid`**, not an int |
+| POST | `/wallet/accounts/{account}/freeze`   | `wallet.accounts.compliance-freeze`   | Freeze an account (ACTIVE only)                              |
+| POST | `/wallet/accounts/{account}/unfreeze` | `wallet.accounts.compliance-unfreeze` | Unfreeze (FROZEN only)                                       |
 
 ACL (`config/acl.php`, group `wallet-platform`): exactly those four keys. No export, no
 transaction/account lists on this guard — those are tenant-surface.
@@ -28,10 +28,10 @@ defensively (unknown keys tolerated), as in `loyalty.md` Constraint 8.
 
 - **`GET /wallet/overview`** — flat, non-paginated:
   `{ total_posted_liability, total_held, total_available, total_accounts, frozen_accounts,
-  closed_accounts, open_cases, as_of }`. The three liability figures are **bcmath money
+closed_accounts, open_cases, as_of }`. The three liability figures are **bcmath money
   strings** (2dp) — string end-to-end, never `parseFloat`; the counters are ints; `as_of` is
   ISO8601. Query params (snake_case, hand-rolled): `tenant_id`, `currency_id`.
-- **`GET /wallet/reconciliation-cases`** — paginated but **incomplete**: 
+- **`GET /wallet/reconciliation-cases`** — paginated but **incomplete**:
   `{ items: [raw rows], pagination: { current_page, last_page, total } }` — no `per_page`, no
   `from`/`to` (same shape as `loyalty.md`'s risk alerts; the shared normalizer handles `items`,
   but `Pagination` must tolerate the missing fields). Hand-rolled params: `status` (int),
@@ -54,11 +54,11 @@ defensively (unknown keys tolerated), as in `loyalty.md` Constraint 8.
 - **`GET .../cases/{case}`** — `{ case: { …raw row } }`; unknown id → `WalletNotFoundException`
   → **404** with the standard envelope.
 - **freeze/unfreeze response** — `{ account: { public_id, status: {value, name, label},
-  frozen_at, closing_at, closed_at } }`.
+frozen_at, closing_at, closed_at } }`.
 
 ## Freeze / unfreeze — the write path
 
-Body (`WalletAccountStatusRequest`, shared by both): **`tenant_id` (required int), 
+Body (`WalletAccountStatusRequest`, shared by both): **`tenant_id` (required int),
 `reason_code` (required, max 64), `note` (nullable, max 2000)**.
 
 - The account is resolved by `public_id` **within the body-supplied `tenant_id`**

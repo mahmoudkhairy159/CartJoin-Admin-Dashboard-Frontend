@@ -7,10 +7,10 @@ a board of switches, not a list with a form. Verified against source 2026-09-05.
 
 `Modules/Settings/routes/admin-api.php`, `FeatureFlagController`:
 
-| Verb | Path | Permission |
-|---|---|---|
-| GET | `/api/admin/v1/settings/feature-flags` | `settings.feature-flags.show` |
-| PUT | `/api/admin/v1/settings/feature-flags/{key}` | `settings.feature-flags.manage` |
+| Verb | Path                                         | Permission                      |
+| ---- | -------------------------------------------- | ------------------------------- |
+| GET  | `/api/admin/v1/settings/feature-flags`       | `settings.feature-flags.show`   |
+| PUT  | `/api/admin/v1/settings/feature-flags/{key}` | `settings.feature-flags.manage` |
 
 Two ACL keys (`Modules/Settings/config/acl.php:53-64`), and the split matters: `show` renders the
 board read-only, `manage` unlocks the switches.
@@ -35,11 +35,11 @@ Each row (`FeatureFlagResource`):
 {
   "id": 1,
   "key": "checkout.split_tender",
-  "display_name": "Split tender checkout",  // from SettingsRegistry, falls back to `key`
-  "tenant_id": null,                        // null = the platform-wide default row
-  "scope": "platform",                      // derived: tenant_id === null ? platform : tenant
-  "is_enabled": false,                      // real bool
-  "updated_at": "…"
+  "display_name": "Split tender checkout", // from SettingsRegistry, falls back to `key`
+  "tenant_id": null, // null = the platform-wide default row
+  "scope": "platform", // derived: tenant_id === null ? platform : tenant
+  "is_enabled": false, // real bool
+  "updated_at": "…",
 }
 ```
 
@@ -54,8 +54,7 @@ Each row (`FeatureFlagResource`):
   the platform admin is cross-tenant and must be able to target any tenant's override. Omitting it
   flips the flag platform-wide.
 - The **key is not a body field** — it comes from the route segment and is checked against
-  `SettingsRegistry` in `withValidator`. An unknown key returns **422 with `errors.key`**, not a
-  404.
+  `SettingsRegistry` in `withValidator`. An unknown key returns **422 with `errors.key`**, not a 404.
 
 ## Behaviour — what shapes the screen
 
@@ -76,7 +75,7 @@ never changed" does **not** put it back after a rejected request: Angular only w
 the bound value changes, so an unchanged `is_enabled` means no write-back and the row is left
 rendering the opposite of the truth.
 
-The component therefore writes the new value into the signal *before* the request and restores the
+The component therefore writes the new value into the signal _before_ the request and restores the
 previous value on error, which makes the revert a real binding change the switch honours. A spec
 asserts the rendered `aria-checked` after a rejected flip, not just the model.
 
@@ -88,13 +87,13 @@ key), a 5xx shows generic `errors.server` rather than leaking a driver-level str
 
 ## Implementation
 
-| File | Role |
-|---|---|
-| `features/feature-flags/feature-flags.permissions.ts` | The two generated keys. |
-| `features/feature-flags/feature-flags.routes.ts` | One lazy route, `canMatch: [permissionGuard]` on `show`. |
-| `features/feature-flags/services/feature-flags-api.service.ts` | `all()` / `update()`. Not a `CrudApiService` — there is no CRUD to inherit. |
+| File                                                                | Role                                                                                                     |
+| ------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------- |
+| `features/feature-flags/feature-flags.permissions.ts`               | The two generated keys.                                                                                  |
+| `features/feature-flags/feature-flags.routes.ts`                    | One lazy route, `canMatch: [permissionGuard]` on `show`.                                                 |
+| `features/feature-flags/services/feature-flags-api.service.ts`      | `all()` / `update()`. Not a `CrudApiService` — there is no CRUD to inherit.                              |
 | `features/feature-flags/services/feature-flags-api.service.spec.ts` | Envelope unwrap (both shapes), path and body for platform-wide vs. tenant-scoped flips, 422/403 mapping. |
-| `features/feature-flags/pages/feature-flags-page/*` | The board, its per-scope counts, and the states. |
+| `features/feature-flags/pages/feature-flags-page/*`                 | The board, its per-scope counts, and the states.                                                         |
 
 ### Tagus references
 

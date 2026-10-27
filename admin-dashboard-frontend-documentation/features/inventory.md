@@ -10,9 +10,9 @@ route in the module. **The route group carries no middleware at all**; `auth:adm
 `permission:inventory.balances.show` are applied in the controller constructor
 (`InventoryBalanceController.php:20-21`):
 
-| Verb | Path | Controller method |
-|---|---|---|
-| GET | `/api/admin/v1/inventory/balances` | `Admin\InventoryBalanceController::index` |
+| Verb | Path                               | Controller method                         |
+| ---- | ---------------------------------- | ----------------------------------------- |
+| GET  | `/api/admin/v1/inventory/balances` | `Admin\InventoryBalanceController::index` |
 
 There is **no show, no create/update, no movements endpoint, no export** on the admin surface —
 stock adjustments and locations are tenant/vendor-surface concerns. ACL: exactly one key,
@@ -21,7 +21,7 @@ stock adjustments and locations are tenant/vendor-surface concerns. ACL: exactly
 ### Index behaviour
 
 - **Hand-rolled, not BaseController**: whitelist `$request->only(['tenantId','variantId',
-  'locationId','lowStock'])` → `InventoryBalance::filter($filters)` → `->paginate(...)`
+'locationId','lowStock'])` → `InventoryBalance::filter($filters)` → `->paginate(...)`
   (`InventoryBalanceController.php:24-32`).
 - **Pagination param is `perPage` (camelCase), default 15** — this surface does **not** read
   `per_page`. `query-params.util.ts` must emit `perPage` here or the page size silently stays 15.

@@ -14,11 +14,7 @@ import { GeoListComponent } from '../../../geo-list/geo-list.component';
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [GeoListComponent],
   template: `
-    <app-geo-list
-      level="city"
-      [scopedCountryId]="countryId()"
-      [scopedStateId]="stateId()"
-    />
+    <app-geo-list level="city" [scopedCountryId]="countryId()" [scopedStateId]="stateId()" />
   `,
 })
 export class GeoCitiesTabComponent {

@@ -48,22 +48,22 @@ ApiError
 
 Source: `AdminResource`. Returned by sign-in, current-account lookup, and profile update.
 
-| Field | Type | Notes |
-|---|---|---|
-| `id` | number | |
-| `email` | string | unique across administrators |
-| `username` | string | unique; also the value typed to confirm account closure |
-| `phone` | string | E.164 |
-| `birth_date` | string \| null | date only |
-| `name` | string | |
-| `is_active` | 0 \| 1 | tinyint boolean; `0` refuses sign-in with "inactive" |
-| `blocked` | 0 \| 1 | `1` refuses sign-in with "blocked"; **not self-clearing** (N3) |
-| `login_attempts` | number | drives the pre-threshold warning (FR-007); threshold is 3 |
-| `last_failed_login_at` | string \| null | |
-| `last_login_at` | string \| null | |
-| `image_url` | string \| null | avatar |
-| `created_at`, `updated_at` | string | |
-| `role` | Role | nested, always present |
+| Field                      | Type           | Notes                                                          |
+| -------------------------- | -------------- | -------------------------------------------------------------- |
+| `id`                       | number         |                                                                |
+| `email`                    | string         | unique across administrators                                   |
+| `username`                 | string         | unique; also the value typed to confirm account closure        |
+| `phone`                    | string         | E.164                                                          |
+| `birth_date`               | string \| null | date only                                                      |
+| `name`                     | string         |                                                                |
+| `is_active`                | 0 \| 1         | tinyint boolean; `0` refuses sign-in with "inactive"           |
+| `blocked`                  | 0 \| 1         | `1` refuses sign-in with "blocked"; **not self-clearing** (N3) |
+| `login_attempts`           | number         | drives the pre-threshold warning (FR-007); threshold is 3      |
+| `last_failed_login_at`     | string \| null |                                                                |
+| `last_login_at`            | string \| null |                                                                |
+| `image_url`                | string \| null | avatar                                                         |
+| `created_at`, `updated_at` | string         |                                                                |
+| `role`                     | Role           | nested, always present                                         |
 
 `created_by` / `updated_by` appear only when the backend eager-loads them; both are optional here and
 unused by this feature.
@@ -74,14 +74,14 @@ unused by this feature.
 
 Source: `BaseRoleResource`. Nested on Administrator; the sole client-side authorization source.
 
-| Field | Type | Notes |
-|---|---|---|
-| `id` | number | |
-| `name` | string | |
-| `description` | string \| null | |
-| `permission_type` | 1 \| 2 | **integer on read** — `1` = all, `2` = specific list (C2) |
-| `permissions` | PermissionKey[] \| null | meaningful only when `permission_type` is `2` |
-| `admins_count` | number \| undefined | not used by this feature |
+| Field             | Type                    | Notes                                                     |
+| ----------------- | ----------------------- | --------------------------------------------------------- |
+| `id`              | number                  |                                                           |
+| `name`            | string                  |                                                           |
+| `description`     | string \| null          |                                                           |
+| `permission_type` | 1 \| 2                  | **integer on read** — `1` = all, `2` = specific list (C2) |
+| `permissions`     | PermissionKey[] \| null | meaningful only when `permission_type` is `2`             |
+| `admins_count`    | number \| undefined     | not used by this feature                                  |
 
 **Authorization rule** (mirrors the backend check):
 
@@ -102,11 +102,11 @@ has(key):
 
 Client-only. Not a backend resource.
 
-| Field | Type | Notes |
-|---|---|---|
-| `token` | string | the sole persisted item; `token.storage.ts` is the only reader/writer |
-| `expiresAt` | number | epoch ms, derived at receipt from `expires_in_minutes` |
-| `admin` | Administrator \| null | held in memory only; re-fetched on start, never persisted |
+| Field       | Type                  | Notes                                                                 |
+| ----------- | --------------------- | --------------------------------------------------------------------- |
+| `token`     | string                | the sole persisted item; `token.storage.ts` is the only reader/writer |
+| `expiresAt` | number                | epoch ms, derived at receipt from `expires_in_minutes`                |
+| `admin`     | Administrator \| null | held in memory only; re-fetched on start, never persisted             |
 
 **Lifecycle**
 
@@ -130,11 +130,11 @@ identity (N6), so a persisted copy could silently go stale after a profile chang
 
 In-memory only, for the duration of the journey (R8). Never stored, never placed in the URL.
 
-| Field | Type | Notes |
-|---|---|---|
-| `email` | string | captured at step 1 |
-| `code` | string \| null | set once verified at step 2; re-submitted at step 3 (N5) |
-| `step` | `'request' \| 'verify' \| 'reset'` | drives the step guard |
+| Field   | Type                               | Notes                                                    |
+| ------- | ---------------------------------- | -------------------------------------------------------- |
+| `email` | string                             | captured at step 1                                       |
+| `code`  | string \| null                     | set once verified at step 2; re-submitted at step 3 (N5) |
+| `step`  | `'request' \| 'verify' \| 'reset'` | drives the step guard                                    |
 
 **State machine**
 
@@ -156,9 +156,9 @@ otherwise it redirects to `request`. This is what makes "reload discards the cod
 
 Source: `AdminRepository::getFcmToken()` — a **flat array of token strings**, no metadata (N9).
 
-| Derived value | Type | How |
-|---|---|---|
-| `registeredCount` | number | array length |
+| Derived value                | Type    | How                                          |
+| ---------------------------- | ------- | -------------------------------------------- |
+| `registeredCount`            | number  | array length                                 |
 | `isCurrentBrowserRegistered` | boolean | current browser's token present in the array |
 
 Token values are secrets and are **never rendered**, whole or partial (FR-034). Registration submits
@@ -170,12 +170,12 @@ Token values are secrets and are **never rendered**, whole or partial (FR-034). 
 
 Client-only, persisted by `preference.storage.ts` under a `ui.*` namespace, surviving sign-out (R6).
 
-| Field | Type | Default |
-|---|---|---|
-| `appearance` | `'light' \| 'dark'` | system preference on first visit |
-| `language` | `'en' \| 'ar'` | `'en'` |
-| `direction` | `'ltr' \| 'rtl'` | derived from `language`, not set independently |
-| `sidebarDark`, `headerDark`, `sidebarRight`, `sidebarHidden`, `cardBorder`, `cardRounded` | boolean | per design-reference defaults |
+| Field                                                                                     | Type                | Default                                        |
+| ----------------------------------------------------------------------------------------- | ------------------- | ---------------------------------------------- |
+| `appearance`                                                                              | `'light' \| 'dark'` | system preference on first visit               |
+| `language`                                                                                | `'en' \| 'ar'`      | `'en'`                                         |
+| `direction`                                                                               | `'ltr' \| 'rtl'`    | derived from `language`, not set independently |
+| `sidebarDark`, `headerDark`, `sidebarRight`, `sidebarHidden`, `cardBorder`, `cardRounded` | boolean             | per design-reference defaults                  |
 
 Direction is derived rather than stored so language and direction cannot disagree.
 
@@ -183,21 +183,21 @@ Direction is derived rather than stored so language and direction cannot disagre
 
 ## Validation rules (mirrored client-side)
 
-| Field | Rule | Source |
-|---|---|---|
-| `identity` (sign-in) | required; email, username or phone accepted in one field | `AdminLoginRequest` |
-| `password` (sign-in) | required; no format check — never hint at the policy here | `AdminLoginRequest` |
-| `email` (recovery) | required, valid email; **no existence check** | `ForgotPasswordRequest` (N7) |
-| `code` | required, alphanumeric | `AdminVerifyResetPasswordRequest` |
-| **New password** | required; min 8; max 256; must contain lowercase, uppercase, digit and symbol; must match confirmation | `AdminResetPasswordRequest`, `AdminChangePasswordRequest` (N10) |
-| `old_password` | required | `AdminChangePasswordRequest` |
-| `name` (profile) | required; min 6; max 256 | `AuthUpdateAdminRequest` (N8) |
-| `username` (profile) | required; min 6; max 256; unique | `AuthUpdateAdminRequest` |
-| `email` (profile) | required; valid; unique | `AuthUpdateAdminRequest` |
-| `phone` (profile) | **required**; `+` followed by 10–15 digits | `AuthUpdateAdminRequest` |
-| `birth_date` | optional; valid date | `AuthUpdateAdminRequest` |
-| `image` | optional; jpeg/png/jpg/svg; ≤ 5 MB; rejected locally before upload | `AuthUpdateAdminRequest` |
-| `token` (device) | required | `UpdateFcmTokenRequest` |
+| Field                | Rule                                                                                                   | Source                                                          |
+| -------------------- | ------------------------------------------------------------------------------------------------------ | --------------------------------------------------------------- |
+| `identity` (sign-in) | required; email, username or phone accepted in one field                                               | `AdminLoginRequest`                                             |
+| `password` (sign-in) | required; no format check — never hint at the policy here                                              | `AdminLoginRequest`                                             |
+| `email` (recovery)   | required, valid email; **no existence check**                                                          | `ForgotPasswordRequest` (N7)                                    |
+| `code`               | required, alphanumeric                                                                                 | `AdminVerifyResetPasswordRequest`                               |
+| **New password**     | required; min 8; max 256; must contain lowercase, uppercase, digit and symbol; must match confirmation | `AdminResetPasswordRequest`, `AdminChangePasswordRequest` (N10) |
+| `old_password`       | required                                                                                               | `AdminChangePasswordRequest`                                    |
+| `name` (profile)     | required; min 6; max 256                                                                               | `AuthUpdateAdminRequest` (N8)                                   |
+| `username` (profile) | required; min 6; max 256; unique                                                                       | `AuthUpdateAdminRequest`                                        |
+| `email` (profile)    | required; valid; unique                                                                                | `AuthUpdateAdminRequest`                                        |
+| `phone` (profile)    | **required**; `+` followed by 10–15 digits                                                             | `AuthUpdateAdminRequest`                                        |
+| `birth_date`         | optional; valid date                                                                                   | `AuthUpdateAdminRequest`                                        |
+| `image`              | optional; jpeg/png/jpg/svg; ≤ 5 MB; rejected locally before upload                                     | `AuthUpdateAdminRequest`                                        |
+| `token` (device)     | required                                                                                               | `UpdateFcmTokenRequest`                                         |
 
 The password policy appears at two entry points and is implemented once as a shared validator
 returning per-rule results, so each unmet rule can be listed individually (FR-025).
@@ -208,13 +208,13 @@ returning per-rule results, so each unmet rule can be listed individually (FR-02
 
 Client-only. Drives the permission-filtered sidebar (FR-043).
 
-| Field | Type | Notes |
-|---|---|---|
-| `label` | string | translation key, not literal copy (FR-046) |
-| `icon` | string | |
-| `route` | string \| undefined | absent for a group header |
-| `permission` | PermissionKey \| PermissionKey[] \| undefined | undefined means always visible |
-| `children` | NavItem[] \| undefined | one nesting level |
+| Field        | Type                                          | Notes                                      |
+| ------------ | --------------------------------------------- | ------------------------------------------ |
+| `label`      | string                                        | translation key, not literal copy (FR-046) |
+| `icon`       | string                                        |                                            |
+| `route`      | string \| undefined                           | absent for a group header                  |
+| `permission` | PermissionKey \| PermissionKey[] \| undefined | undefined means always visible             |
+| `children`   | NavItem[] \| undefined                        | one nesting level                          |
 
 A group with no visible children is itself hidden, so filtering never leaves an empty expandable
 section. In this feature the definition holds only the placeholder dashboard entry; Phase 4 onward

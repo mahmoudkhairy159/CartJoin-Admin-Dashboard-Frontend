@@ -1,4 +1,7 @@
-import { ShippingProviderFormValue, toShippingProviderPayload } from './shipping-provider-form-payload';
+import {
+  ShippingProviderFormValue,
+  toShippingProviderPayload,
+} from './shipping-provider-form-payload';
 
 describe('toShippingProviderPayload', () => {
   it('trims code and name and sends every flag as 0|1', () => {

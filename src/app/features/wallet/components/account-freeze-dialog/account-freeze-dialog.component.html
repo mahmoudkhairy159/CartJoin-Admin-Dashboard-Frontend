@@ -69,7 +69,10 @@
           [source]="tenantSource"
         />
         @if (controlError('tenantId'); as error) {
-          <p class="wallet-lifecycle-dialog__field-error mb-0" data-testid="wallet-lifecycle-tenant-error">
+          <p
+            class="wallet-lifecycle-dialog__field-error mb-0"
+            data-testid="wallet-lifecycle-tenant-error"
+          >
             {{ error | translate }}
           </p>
         }

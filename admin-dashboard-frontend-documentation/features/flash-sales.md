@@ -46,11 +46,11 @@ Cross-checked against the `Flash Sales (cross-tenant moderation)` Postman folder
 Base: `/api/admin/v1` · Guard: `admin-api` (JWT bearer) · Route source of truth:
 `Modules/FlashSale/routes/admin-api.php:8-12` · Middleware: `FlashSaleController.php:23-25`
 
-| Operation         | Method | Path                 | Permission middleware | Frontend method       |
-| ----------------- | ------ | -------------------- | --------------------- | --------------------- |
-| List flash sales  | `GET`  | `/flash-sales`       | `flash-sales.show`    | `list(query)`         |
-| Show flash sale   | `GET`  | `/flash-sales/{id}`  | `flash-sales.show`    | `show(id)`            |
-| Update flash sale | `PUT`  | `/flash-sales/{id}`  | `flash-sales.update`  | `update(id, payload)` |
+| Operation         | Method | Path                | Permission middleware | Frontend method       |
+| ----------------- | ------ | ------------------- | --------------------- | --------------------- |
+| List flash sales  | `GET`  | `/flash-sales`      | `flash-sales.show`    | `list(query)`         |
+| Show flash sale   | `GET`  | `/flash-sales/{id}` | `flash-sales.show`    | `show(id)`            |
+| Update flash sale | `PUT`  | `/flash-sales/{id}` | `flash-sales.update`  | `update(id, payload)` |
 
 - **No module prefix** — the path is `/flash-sales`, not `/flash-sale/flash-sales` (contrast
   Products, `products.md`). The `flash-sale/flash-sale-products` prefix exists only on the tenant
@@ -71,11 +71,11 @@ Sidebar group **Catalog → Flash Sales**; group/entry hidden when `flash-sales.
 permitted. Lazy-loaded; guard failure redirects to `/forbidden` and never ends the session
 (`frontend-implementation-plan.md:669-674`).
 
-| Route                    | Screen    | Route permission     | Other guards          |
-| ------------------------ | --------- | -------------------- | --------------------- |
-| `/flash-sales`           | List      | `flash-sales.show`   | —                     |
-| `/flash-sales/:id`       | Detail    | `flash-sales.show`   | —                     |
-| `/flash-sales/:id/edit`  | Edit form | `flash-sales.update` | `unsavedChangesGuard` |
+| Route                   | Screen    | Route permission     | Other guards          |
+| ----------------------- | --------- | -------------------- | --------------------- |
+| `/flash-sales`          | List      | `flash-sales.show`   | —                     |
+| `/flash-sales/:id`      | Detail    | `flash-sales.show`   | —                     |
+| `/flash-sales/:id/edit` | Edit form | `flash-sales.update` | `unsavedChangesGuard` |
 
 **The standard four-route feature shape (`frontend-implementation-plan.md:660-667`) is deliberately
 reduced to three** — there is no `create` route because there is no create endpoint. The list
@@ -93,7 +93,7 @@ Generated enum (int-backed, C3): `FlashSaleStatus` — `1 DRAFT`, `2 ACTIVE`, `3
 
 The scheduler owns the lifecycle: `ActivateScheduledFlashSalesJob` promotes `DRAFT → ACTIVE` once
 `starts_at` passes, and `EndExpiredFlashSalesJob` promotes `ACTIVE → ENDED` once `ends_at` passes
-(`FlashSaleService.php:167-228`). This is why editing the schedule *is* the moderation lever
+(`FlashSaleService.php:167-228`). This is why editing the schedule _is_ the moderation lever
 (Constraint 2).
 
 ## Payload and Response Shapes
@@ -103,8 +103,8 @@ The scheduler owns the lifecycle: `ActivateScheduledFlashSalesJob` promotes `DRA
 ```jsonc
 // PUT /flash-sales/{id}   — the only write on this surface
 {
-  "starts_at": "2026-09-01 09:00:00",   // nullable; drives the DRAFT -> ACTIVE scheduler
-  "ends_at":   "2026-09-03 09:00:00"    // nullable; must be after starts_at; drives ACTIVE -> ENDED
+  "starts_at": "2026-09-01 09:00:00", // nullable; drives the DRAFT -> ACTIVE scheduler
+  "ends_at": "2026-09-03 09:00:00", // nullable; must be after starts_at; drives ACTIVE -> ENDED
 }
 ```
 
@@ -164,14 +164,14 @@ Envelope: `FlashSaleCollection` emits the standard `{ data: [...], pagination: {
 `UpdateFlashSaleRequest` is the only request class on this surface
 (`Modules/FlashSale/App/Http/Requests/Admin/FlashSale/UpdateFlashSaleRequest.php:13-23`).
 
-| Field           | Rule                                                            | Usable? | Notes |
-| --------------- | --------------------------------------------------------------- | ------- | ----- |
-| `starts_at`     | `sometimes`, `nullable`, `date` (`:14`)                          | **yes** | drives the activation job |
-| `ends_at`       | `sometimes`, `nullable`, `date`, `after:starts_at` (`:15`)       | **yes** | `after`, not `after_or_equal` — a zero-length window is a 422 |
-| `image`         | `sometimes`, `image`, `mimes:jpeg,png,jpg,webp`, `max:5000` (`:16`) | **unreliable** | `max:5000` is **kilobytes** ≈ 5 MB; see Constraint 5 for the `PUT` problem |
-| `name`          | `sometimes`, `array` + `name.*` `required_with:name`, string, max 255 (`:17-18`) | **no** | Constraint 1 |
-| `description`   | `sometimes`, `array` + `description.*` nullable string (`:19-20`) | **no**  | Constraint 1 |
-| `slug`          | `sometimes`, `array` + `slug.*` nullable string, max 255 (`:21-22`) | **no**  | Constraint 1 |
+| Field         | Rule                                                                             | Usable?        | Notes                                                                      |
+| ------------- | -------------------------------------------------------------------------------- | -------------- | -------------------------------------------------------------------------- |
+| `starts_at`   | `sometimes`, `nullable`, `date` (`:14`)                                          | **yes**        | drives the activation job                                                  |
+| `ends_at`     | `sometimes`, `nullable`, `date`, `after:starts_at` (`:15`)                       | **yes**        | `after`, not `after_or_equal` — a zero-length window is a 422              |
+| `image`       | `sometimes`, `image`, `mimes:jpeg,png,jpg,webp`, `max:5000` (`:16`)              | **unreliable** | `max:5000` is **kilobytes** ≈ 5 MB; see Constraint 5 for the `PUT` problem |
+| `name`        | `sometimes`, `array` + `name.*` `required_with:name`, string, max 255 (`:17-18`) | **no**         | Constraint 1                                                               |
+| `description` | `sometimes`, `array` + `description.*` nullable string (`:19-20`)                | **no**         | Constraint 1                                                               |
+| `slug`        | `sometimes`, `array` + `slug.*` nullable string, max 255 (`:21-22`)              | **no**         | Constraint 1                                                               |
 
 `ends_at`'s `after:starts_at` only fires when `starts_at` is present in the same request. Sending
 `ends_at` alone against a stored `starts_at` **is not cross-checked** — the frontend must always
@@ -194,7 +194,7 @@ persisted silently.
      gets it right). That shape has **no rule in this request**, so `$request->validated()`
      discards the `en`/`ar` keys before `handleUpdate()` ever passes them to the service
      (`BaseController.php:225-234`) — a **silent no-op that still returns 200**.
-   - The declared `{"name": {"en": …}}` shape *does* survive `validated()`, but Astrotomic's
+   - The declared `{"name": {"en": …}}` shape _does_ survive `validated()`, but Astrotomic's
      `setAttribute()` (`Translatable.php:313-322`) treats `name` as a translated attribute for the
      **current** locale and assigns the array to a `string` column — an "Array to string conversion"
      / SQL failure, swallowed by `CustomBaseRepository::updateOne()`'s `catch (\Throwable)`
@@ -207,6 +207,7 @@ persisted silently.
    the no-op is not caught by the suite. **Do not render editable name/description/slug inputs on
    the admin flash-sale form.** Show them read-only, with a hint that campaign copy is edited by the
    tenant. Flagged as a backend bug in Known Limitations.
+
 2. **`status` is not writable and there is no status action.** `UpdateFlashSaleRequest` has no
    `status` rule, and `activate()` / `end()` / `cancel()` (`FlashSaleService.php:88-165`, each with
    a real state-machine guard that throws `invalid-status-transition`) have **no admin route**. The
@@ -271,13 +272,13 @@ persisted silently.
 
 ## Error Handling
 
-| Status | Where it occurs | Rendering |
-| ------ | --------------- | --------- |
-| `422`  | `ends_at` not after `starts_at`; bad `date`; oversized/wrong-mime `image`; a `name`/`description`/`slug` value that is not an array | Field mapping onto `starts_at` / `ends_at` / `image`; body has no `success` key (`BaseFormRequest.php:20-24`) |
-| `404`  | unknown id on show/update | `handleNotFoundException` (`BaseController.php:321-336`); message is the **generic** "Not found" (Constraint 10). Not-found state; never a logout (`frontend-implementation-plan.md:419`) |
-| `403`  | permission middleware | Toast / `/forbidden`; never ends the session (`frontend-implementation-plan.md:418`) |
-| `500`  | a `{"name": {...}}` write reaching the model (Constraint 1); any repository failure | `{ message: "Something went wrong", success: false, statusCode: 500, errors: ["…"] }` (`BaseController.php:312-319`). `errors` is a **numeric list**, not the `{field:[msg]}` map — do not feed it to the 422 mapper. Since the frontend never sends that shape, treat any 500 here as a genuine server fault |
-| `401`  | expired token | One refresh + replay, else `/auth/login?returnUrl=…` (`frontend-implementation-plan.md:417`) |
+| Status | Where it occurs                                                                                                                     | Rendering                                                                                                                                                                                                                                                                                                     |
+| ------ | ----------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `422`  | `ends_at` not after `starts_at`; bad `date`; oversized/wrong-mime `image`; a `name`/`description`/`slug` value that is not an array | Field mapping onto `starts_at` / `ends_at` / `image`; body has no `success` key (`BaseFormRequest.php:20-24`)                                                                                                                                                                                                 |
+| `404`  | unknown id on show/update                                                                                                           | `handleNotFoundException` (`BaseController.php:321-336`); message is the **generic** "Not found" (Constraint 10). Not-found state; never a logout (`frontend-implementation-plan.md:419`)                                                                                                                     |
+| `403`  | permission middleware                                                                                                               | Toast / `/forbidden`; never ends the session (`frontend-implementation-plan.md:418`)                                                                                                                                                                                                                          |
+| `500`  | a `{"name": {...}}` write reaching the model (Constraint 1); any repository failure                                                 | `{ message: "Something went wrong", success: false, statusCode: 500, errors: ["…"] }` (`BaseController.php:312-319`). `errors` is a **numeric list**, not the `{field:[msg]}` map — do not feed it to the 422 mapper. Since the frontend never sends that shape, treat any 500 here as a genuine server fault |
+| `401`  | expired token                                                                                                                       | One refresh + replay, else `/auth/login?returnUrl=…` (`frontend-implementation-plan.md:417`)                                                                                                                                                                                                                  |
 
 Never happens here: an `invalid-status-transition` refusal (no admin status route — the message
 `flashsale::app.flash-sales.invalid-status-transition` exists but is unreachable from this guard,
@@ -286,10 +287,10 @@ error (no such endpoints), or a returned entity after a write.
 
 ## Screen States
 
-| Screen | States |
-| ------ | ------ |
-| Flash-sale list | loading · error + retry · ready: table (image thumb, translated name, **owning tenant**, status chip, `starts_at`, `ends_at`, `products_count`, `created_at`, actions) · "All tenants" badge when no `tenantId` filter · filtered-empty (clear filters) vs plain empty (**no create CTA** — Screens) · out-of-range page recovery · only ID/Created/Updated headers sortable (Constraint 7) |
-| Flash-sale detail | loading · error + retry · not-found · ready: image (placeholder when `image_url` is `null`), read-only name/slug/description, status chip, schedule window with a "scheduler-driven" hint (Constraint 2), enrolment count carried over from the list row (Constraint 3), timestamps. Edit action gated by `flash-sales.update` |
+| Screen               | States                                                                                                                                                                                                                                                                                                                                                                                                                                                                          |
+| -------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Flash-sale list      | loading · error + retry · ready: table (image thumb, translated name, **owning tenant**, status chip, `starts_at`, `ends_at`, `products_count`, `created_at`, actions) · "All tenants" badge when no `tenantId` filter · filtered-empty (clear filters) vs plain empty (**no create CTA** — Screens) · out-of-range page recovery · only ID/Created/Updated headers sortable (Constraint 7)                                                                                     |
+| Flash-sale detail    | loading · error + retry · not-found · ready: image (placeholder when `image_url` is `null`), read-only name/slug/description, status chip, schedule window with a "scheduler-driven" hint (Constraint 2), enrolment count carried over from the list row (Constraint 3), timestamps. Edit action gated by `flash-sales.update`                                                                                                                                                  |
 | Flash-sale edit form | loading · error + retry · not-found · ready: **only** `starts_at` and `ends_at` date-time pickers, always submitted as a pair, with client-side ordering validation; name/description/slug rendered read-only with an explanatory hint; **no image control** (Constraint 5); no status control (Constraint 2) · unsaved-changes confirm · 422 field mapping · success → refetch + toast, with copy that warns the status change is applied by a background job, not immediately |
 
 ## i18n and RTL

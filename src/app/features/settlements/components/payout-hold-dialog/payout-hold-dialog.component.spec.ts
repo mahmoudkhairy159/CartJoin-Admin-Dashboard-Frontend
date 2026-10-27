@@ -114,9 +114,7 @@ describe('PayoutHoldDialogComponent', () => {
     fixture.componentInstance.submit();
 
     expect(hold).not.toHaveBeenCalled();
-    expect(fixture.componentInstance.reasonError()).toBe(
-      'payouts.hold.validation.reasonTooShort',
-    );
+    expect(fixture.componentInstance.reasonError()).toBe('payouts.hold.validation.reasonTooShort');
   });
 
   it('refuses a reason longer than 2000 characters', () => {

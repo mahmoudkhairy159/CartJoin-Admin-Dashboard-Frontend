@@ -48,9 +48,7 @@ describe('StorefrontSettingsApiService', () => {
       result = value;
     });
 
-    const request = http.expectOne(
-      (candidate) => candidate.url === apiUrl('/storefront/settings'),
-    );
+    const request = http.expectOne((candidate) => candidate.url === apiUrl('/storefront/settings'));
 
     expect(request.request.method).toBe('GET');
     expect(request.request.params.get('tenant_id')).toBe('42');
@@ -129,15 +127,17 @@ describe('StorefrontSettingsApiService', () => {
       },
     });
 
-    http.expectOne((candidate) => candidate.url === apiUrl('/storefront/settings')).flush(
-      {
-        success: false,
-        statusCode: 422,
-        message: 'The tenant id is required.',
-        errors: { tenant_id: ['The tenant id is required.'] },
-      },
-      { status: 422, statusText: 'Unprocessable Content' },
-    );
+    http
+      .expectOne((candidate) => candidate.url === apiUrl('/storefront/settings'))
+      .flush(
+        {
+          success: false,
+          statusCode: 422,
+          message: 'The tenant id is required.',
+          errors: { tenant_id: ['The tenant id is required.'] },
+        },
+        { status: 422, statusText: 'Unprocessable Content' },
+      );
 
     expect(error?.statusCode).toBe(422);
     expect(error?.message).toBe('The tenant id is required.');
@@ -153,10 +153,12 @@ describe('StorefrontSettingsApiService', () => {
       },
     });
 
-    http.expectOne((candidate) => candidate.url === apiUrl('/storefront/settings')).flush(
-      { success: false, statusCode: 403, message: 'Forbidden' },
-      { status: 403, statusText: 'Forbidden' },
-    );
+    http
+      .expectOne((candidate) => candidate.url === apiUrl('/storefront/settings'))
+      .flush(
+        { success: false, statusCode: 403, message: 'Forbidden' },
+        { status: 403, statusText: 'Forbidden' },
+      );
 
     expect(error?.statusCode).toBe(403);
     // Toasted, not signed out — hard rule 4.
@@ -172,10 +174,12 @@ describe('StorefrontSettingsApiService', () => {
       },
     });
 
-    http.expectOne((candidate) => candidate.url === apiUrl('/storefront/settings')).flush(
-      { success: false, statusCode: 500, message: 'Something went wrong.' },
-      { status: 500, statusText: 'Server Error' },
-    );
+    http
+      .expectOne((candidate) => candidate.url === apiUrl('/storefront/settings'))
+      .flush(
+        { success: false, statusCode: 500, message: 'Something went wrong.' },
+        { status: 500, statusText: 'Server Error' },
+      );
 
     expect(error?.statusCode).toBe(500);
     expect(error?.message).toBe('Something went wrong.');
@@ -183,9 +187,9 @@ describe('StorefrontSettingsApiService', () => {
 
   /** One endpoint, one verb — nothing writable exists on this guard. */
   it('exposes no write, list, export or delete member', () => {
-    const surface = Object.getOwnPropertyNames(
-      Object.getPrototypeOf(service) as object,
-    ).filter((name) => name !== 'constructor');
+    const surface = Object.getOwnPropertyNames(Object.getPrototypeOf(service) as object).filter(
+      (name) => name !== 'constructor',
+    );
 
     expect(surface).toEqual(['show']);
   });

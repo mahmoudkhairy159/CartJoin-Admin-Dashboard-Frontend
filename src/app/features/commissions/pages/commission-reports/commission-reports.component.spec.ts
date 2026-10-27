@@ -72,7 +72,9 @@ describe('CommissionReportsComponent', () => {
 
     /** Constraint 8: persistent, not a dismissible hint. */
     it('shows the currency-segregation caveat even before any data loads', () => {
-      expect(host().querySelector('[data-testid="commission-reports-currency-caveat"]')).not.toBeNull();
+      expect(
+        host().querySelector('[data-testid="commission-reports-currency-caveat"]'),
+      ).not.toBeNull();
     });
   });
 
@@ -99,14 +101,20 @@ describe('CommissionReportsComponent', () => {
     });
 
     it('keeps the currency caveat visible alongside the numbers', () => {
-      expect(host().querySelector('[data-testid="commission-reports-currency-caveat"]')).not.toBeNull();
+      expect(
+        host().querySelector('[data-testid="commission-reports-currency-caveat"]'),
+      ).not.toBeNull();
     });
 
     /** `category_id` is genuinely nullable — the LEFT JOIN null bucket is real. */
     it('labels the null category bucket rather than rendering #null', () => {
-      expect(fixture.componentInstance.categoryLabel({ category_id: null, commission_count: 40, gross_commission: '900.00' })).toBe(
-        'commissions.reports.uncategorised',
-      );
+      expect(
+        fixture.componentInstance.categoryLabel({
+          category_id: null,
+          commission_count: 40,
+          gross_commission: '900.00',
+        }),
+      ).toBe('commissions.reports.uncategorised');
       expect(host().textContent).not.toContain('#null');
     });
 
@@ -165,7 +173,9 @@ describe('CommissionReportsComponent', () => {
       fixture.detectChanges();
 
       expect(fixture.componentInstance.rangeIncomplete()).toBe(true);
-      expect(host().querySelector('[data-testid="commission-reports-range-warning"]')).not.toBeNull();
+      expect(
+        host().querySelector('[data-testid="commission-reports-range-warning"]'),
+      ).not.toBeNull();
       expect(api.reports).not.toHaveBeenCalled();
     });
 

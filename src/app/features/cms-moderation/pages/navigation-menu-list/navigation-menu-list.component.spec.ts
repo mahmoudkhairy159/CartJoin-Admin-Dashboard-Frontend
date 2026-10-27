@@ -17,7 +17,9 @@ describe('NavigationMenuListComponent', () => {
   let api: { listRecords: ReturnType<typeof vi.fn>; moderate: ReturnType<typeof vi.fn> };
   let dialog: { open: ReturnType<typeof vi.fn> };
 
-  async function configure(tenants: readonly { id: number; name: string }[] = [{ id: 3, name: 'Acme' }]) {
+  async function configure(
+    tenants: readonly { id: number; name: string }[] = [{ id: 3, name: 'Acme' }],
+  ) {
     const queryParamMap = convertToParamMap({ page: '1' });
     api = {
       listRecords: vi.fn(() => of(paginated([menuRow()]))),

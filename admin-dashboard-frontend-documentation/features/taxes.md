@@ -40,7 +40,7 @@ Source: `Modules/Tax/routes/admin-api.php`,
 CRUD, export-mode and permission-gating conventions are inherited from `admins.md`.
 
 > **Docs-vs-code conflict, resolved in favour of the code.** `documentation/modules/tax.md:43` and
-> `:150` state that `code` is "unique **per tenant**". That is true of the *database*
+> `:150` state that `code` is "unique **per tenant**". That is true of the _database_
 > (`UNIQUE(tenant_id, code)`, `create_taxes_table.php:55`) but **false of the request layer**,
 > which still enforces a **global** `unique:taxes,code` (`StoreTaxRequest.php:24`,
 > `UpdateTaxRequest.php:24`). The API rejects a code that the schema would happily accept. Build
@@ -51,16 +51,16 @@ CRUD, export-mode and permission-gating conventions are inherited from `admins.m
 Base: `/api/admin/v1` · Guard: `admin-api` (JWT bearer) · Route source of truth:
 `Modules/Tax/routes/admin-api.php:12-28` · Middleware: `TaxController.php:34-39`
 
-| Operation           | Method           | Path                            | Permission middleware | Frontend method              |
-| ------------------- | ---------------- | ------------------------------- | --------------------- | ---------------------------- |
-| List taxes          | `GET`            | `/taxes`                        | `taxes.show`          | `list(query)`                |
-| Tax dropdown        | `GET`            | `/taxes/list-dropdown`          | **`taxes.show`**      | `listDropdown(query)`        |
-| Export taxes        | `GET`            | `/taxes/export`                 | `taxes.export`        | `exportSync(filters)` (blob) |
-| Show tax            | `GET`            | `/taxes/{tax}`                  | `taxes.show`          | `show(id)`                   |
-| Create tax          | `POST`           | `/taxes`                        | `taxes.create`        | `create(payload)`            |
-| Update tax          | `PUT` \| `PATCH` | `/taxes/{tax}`                  | `taxes.update`        | `update(id, payload)`        |
-| Toggle active state | **`PATCH`**      | `/taxes/{id}/toggle-is-active`  | **`taxes.update`**    | `toggleIsActive(id)`         |
-| Delete tax          | `DELETE`         | `/taxes/{tax}`                  | `taxes.destroy`       | `destroy(id)`                |
+| Operation           | Method           | Path                           | Permission middleware | Frontend method              |
+| ------------------- | ---------------- | ------------------------------ | --------------------- | ---------------------------- |
+| List taxes          | `GET`            | `/taxes`                       | `taxes.show`          | `list(query)`                |
+| Tax dropdown        | `GET`            | `/taxes/list-dropdown`         | **`taxes.show`**      | `listDropdown(query)`        |
+| Export taxes        | `GET`            | `/taxes/export`                | `taxes.export`        | `exportSync(filters)` (blob) |
+| Show tax            | `GET`            | `/taxes/{tax}`                 | `taxes.show`          | `show(id)`                   |
+| Create tax          | `POST`           | `/taxes`                       | `taxes.create`        | `create(payload)`            |
+| Update tax          | `PUT` \| `PATCH` | `/taxes/{tax}`                 | `taxes.update`        | `update(id, payload)`        |
+| Toggle active state | **`PATCH`**      | `/taxes/{id}/toggle-is-active` | **`taxes.update`**    | `toggleIsActive(id)`         |
+| Delete tax          | `DELETE`         | `/taxes/{tax}`                 | `taxes.destroy`       | `destroy(id)`                |
 
 - **No module route prefix here** — paths are `/taxes`, unlike Categories' `/category/categories`
   (`categories.md`) and Products' `/product/products`
@@ -141,11 +141,11 @@ attribute (`Tax.php:37`) — there is no translated description, slug or meta.
 {
   "en": { "name": "Value Added Tax" },
   "ar": { "name": "ضريبة القيمة المضافة" },
-  "tenant_id": 1,        // REQUIRED on create — admin surface only (plan §5.1)
-  "code": "VAT",         // REQUIRED, ≤ 50, GLOBALLY unique across all tenants (Constraint 1)
-  "rate": "15.0000",     // REQUIRED, numeric 0–100, at most 4 decimal places — send as a STRING
-  "country_id": null,    // optional, exists:countries,id
-  "is_active": 1         // REQUIRED, numeric 0|1
+  "tenant_id": 1, // REQUIRED on create — admin surface only (plan §5.1)
+  "code": "VAT", // REQUIRED, ≤ 50, GLOBALLY unique across all tenants (Constraint 1)
+  "rate": "15.0000", // REQUIRED, numeric 0–100, at most 4 decimal places — send as a STRING
+  "country_id": null, // optional, exists:countries,id
+  "is_active": 1, // REQUIRED, numeric 0|1
 }
 ```
 
@@ -156,11 +156,11 @@ attribute (`Tax.php:37`) — there is no translated description, slug or meta.
 {
   "en": { "name": "Value Added Tax" },
   "ar": { "name": "ضريبة القيمة المضافة" },
-  "tenant_id": 2,        // OPTIONAL ('sometimes') — taxes CAN be reassigned to another tenant (Constraint 3)
-  "code": "VAT",         // REQUIRED, unique ignoring this row's id
-  "rate": "14.0000",     // REQUIRED
-  "country_id": 12,      // optional
-  "is_active": 0         // REQUIRED
+  "tenant_id": 2, // OPTIONAL ('sometimes') — taxes CAN be reassigned to another tenant (Constraint 3)
+  "code": "VAT", // REQUIRED, unique ignoring this row's id
+  "rate": "14.0000", // REQUIRED
+  "country_id": 12, // optional
+  "is_active": 0, // REQUIRED
 }
 ```
 
@@ -175,13 +175,13 @@ Query: `page`, `per_page` (snake_case, default **10** — `BaseController.php:17
 controller whitelists (`TaxController.php:60-63`): `search`, `isActive`, `tenantId`, `countryId`,
 `dateRange`. All five are implemented in `TaxFilter` (`TaxFilter.php:14-60`).
 
-| Filter      | Behaviour                                                                                     | Source                |
-| ----------- | ----------------------------------------------------------------------------------------------- | --------------------- |
+| Filter      | Behaviour                                                                                                                                                                      | Source                |
+| ----------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | --------------------- |
 | `search`    | `LIKE` across the translated `name` and `code`. **Note it does NOT search the tenant** — unlike `BrandFilter`, which also searches the owning tenant's name/code (`brands.md`) | `TaxFilter.php:14-20` |
-| `isActive`  | exact match, cast `(int)` server-side — numeric `1`/`0`, never `true`/`false`                    | `TaxFilter.php:48-51` |
-| `tenantId`  | exact `tenant_id` match — the cross-tenant list filter (plan §5.1)                               | `TaxFilter.php:36-39` |
-| `countryId` | exact `country_id` match                                                                         | `TaxFilter.php:41-46` |
-| `dateRange` | `whereBetween('created_at', [from, to])` — two-element array only, anything else a silent no-op   | `TaxFilter.php:53-60` |
+| `isActive`  | exact match, cast `(int)` server-side — numeric `1`/`0`, never `true`/`false`                                                                                                  | `TaxFilter.php:48-51` |
+| `tenantId`  | exact `tenant_id` match — the cross-tenant list filter (plan §5.1)                                                                                                             | `TaxFilter.php:36-39` |
+| `countryId` | exact `country_id` match                                                                                                                                                       | `TaxFilter.php:41-46` |
+| `dateRange` | `whereBetween('created_at', [from, to])` — two-element array only, anything else a silent no-op                                                                                | `TaxFilter.php:53-60` |
 
 `TaxFilter` also defines `code()` (exact match) and `name()` (translated `LIKE`)
 (`TaxFilter.php:22-34`), but the controller does **not** whitelist them, so sending them does
@@ -198,17 +198,17 @@ List/detail row (`GET /taxes` → `Paginated<Tax>` via `TaxCollection` — colle
   "id": 3,
   "tenant_id": 1,
   "code": "VAT",
-  "name": "Value Added Tax",       // current-locale projection of the translated name
-  "rate": "15.0000",               // STRING — cast explicitly by the Resource
+  "name": "Value Added Tax", // current-locale projection of the translated name
+  "rate": "15.0000", // STRING — cast explicitly by the Resource
   "country_id": 12,
-  "country_name": "Egypt",         // present on list AND detail; null when country_id is null
+  "country_name": "Egypt", // present on list AND detail; null when country_id is null
   "is_active": 1,
-  "updated_at": "2026-08-01T10:00:00+00:00",   // ISO-8601 with offset; null on LIST rows (Constraint 5)
+  "updated_at": "2026-08-01T10:00:00+00:00", // ISO-8601 with offset; null on LIST rows (Constraint 5)
   "created_at": "2026-08-01T10:00:00+00:00",
   "translations": {
     "en": { "name": "Value Added Tax" },
-    "ar": { "name": "ضريبة القيمة المضافة" }
-  }
+    "ar": { "name": "ضريبة القيمة المضافة" },
+  },
   // NO "tenant" object — see Constraint 4. Only the bare tenant_id is returned.
   // NO "created_by" / "updated_by" — the Resource does not declare them at all.
 }
@@ -249,14 +249,14 @@ Mirrors `StoreTaxRequest.php:16-30` / `UpdateTaxRequest.php:16-30`. Both extend 
 whose `failedValidation()` override returns `{ errors, message, statusCode: 422 }` — **no `success`
 key on a 422 body** (`BaseFormRequest.php:18-25`).
 
-| Field           | Create                                              | Update                                                        | Notes |
-| --------------- | ----------------------------------------------------- | -------------------------------------------------------------- | ----- |
-| `{locale}.name` | **required**, string, `max:255` — for **every** locale (`en`, `ar`) | same                                                            | both locales mandatory; blank Arabic is a 422 on `ar.name` |
-| `tenant_id`     | **required**, `exists:tenants,id`                     | **`sometimes`**, `exists:tenants,id` (Constraint 3)             | picker from `GET /tenants/list-dropdown`, **auth-only** (`Modules/Tenant/routes/admin-api.php:12`; not in any `permission:` `only()` list, `TenantController.php:48-53`) |
-| `code`          | **required**, string, `max:50`, **`unique:taxes,code`** — globally | **required**, `max:50`, `unique:taxes,code,{id}` (ignores self) | **Constraint 1** — global, not per-tenant, despite the DB's `UNIQUE(tenant_id, code)` and the module doc's claim |
-| `rate`          | **required**, `numeric`, `min:0`, `max:100`, **`decimal:0,4`** | same                                                            | `decimal:0,4` = between 0 and 4 decimal places. `"15"`, `"15.5"`, `"15.0000"` pass; `"15.00001"` is a 422. It is a **percentage**, capped at 100 — not a multiplier |
-| `country_id`    | nullable, `exists:countries,id`                       | same                                                            | picker from `GET /area/countries/list-dropdown`, which **requires `countries.show`** (`Modules/Area/routes/admin-api.php:18`, `CountryController.php:36`) — Constraint 8 |
-| `is_active`     | **required**, `in:0,1`                                | **required**                                                    | numeric `0`/`1` |
+| Field           | Create                                                              | Update                                                          | Notes                                                                                                                                                                    |
+| --------------- | ------------------------------------------------------------------- | --------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `{locale}.name` | **required**, string, `max:255` — for **every** locale (`en`, `ar`) | same                                                            | both locales mandatory; blank Arabic is a 422 on `ar.name`                                                                                                               |
+| `tenant_id`     | **required**, `exists:tenants,id`                                   | **`sometimes`**, `exists:tenants,id` (Constraint 3)             | picker from `GET /tenants/list-dropdown`, **auth-only** (`Modules/Tenant/routes/admin-api.php:12`; not in any `permission:` `only()` list, `TenantController.php:48-53`) |
+| `code`          | **required**, string, `max:50`, **`unique:taxes,code`** — globally  | **required**, `max:50`, `unique:taxes,code,{id}` (ignores self) | **Constraint 1** — global, not per-tenant, despite the DB's `UNIQUE(tenant_id, code)` and the module doc's claim                                                         |
+| `rate`          | **required**, `numeric`, `min:0`, `max:100`, **`decimal:0,4`**      | same                                                            | `decimal:0,4` = between 0 and 4 decimal places. `"15"`, `"15.5"`, `"15.0000"` pass; `"15.00001"` is a 422. It is a **percentage**, capped at 100 — not a multiplier      |
+| `country_id`    | nullable, `exists:countries,id`                                     | same                                                            | picker from `GET /area/countries/list-dropdown`, which **requires `countries.show`** (`Modules/Area/routes/admin-api.php:18`, `CountryController.php:36`) — Constraint 8 |
+| `is_active`     | **required**, `in:0,1`                                              | **required**                                                    | numeric `0`/`1`                                                                                                                                                          |
 
 There is **no `withValidator()` hook** on either request — unlike Brands and Categories, which both
 add per-tenant slug-collision checks. The only cross-record rule here is the `unique` on `code`.
@@ -278,9 +278,9 @@ add per-tenant slug-collision checks. The only cross-record rule here is the `un
    - **not** advertise "codes are per-tenant" in help text;
    - **not** attempt a client-side pre-flight scoped to the selected tenant, which would
      mis-predict.
-   The module's own tests (`Modules/Tax/tests/Feature/TaxCodeUniquenessTest.php:40-77`) insert rows
-   with raw `DB::table()` inserts and therefore **never exercise the FormRequest**, which is why
-   the gap survives. Escalated below.
+     The module's own tests (`Modules/Tax/tests/Feature/TaxCodeUniquenessTest.php:40-77`) insert rows
+     with raw `DB::table()` inserts and therefore **never exercise the FormRequest**, which is why
+     the gap survives. Escalated below.
 2. **Writes are message-only.** `store`/`update`/`destroy` delegate to
    `handleStore`/`handleUpdate`/`handleDestroy` (`TaxController.php:122-140`), which return
    `messageResponse()` with **no `data`** (`BaseController.php:211-248`); create is `201`, update
@@ -357,7 +357,7 @@ add per-tenant slug-collision checks. The only cross-record rule here is the `un
     into a `400` error envelope (`BaseController.php:292-300`). Because the request is issued with
     `responseType: 'blob'`, the client must sniff the response `Content-Type` and parse a JSON error
     out of the blob before saving it. Same class of failure as `admins.md:178`, but on the
-    *download* call rather than a dispatch call.
+    _download_ call rather than a dispatch call.
 11. **`rate` is a string, and the backend echoes exactly 4 decimal places.** The `decimal:4` cast
     (`Tax.php:61-63`) normalises `15` to `"15.0000"` on read, while the request accepts `"15"`.
     Do not compare submitted and returned values for equality to detect "unchanged"; and never
@@ -378,13 +378,13 @@ add per-tenant slug-collision checks. The only cross-record rule here is the `un
 
 ## Error Handling
 
-| Status | Where it occurs | Rendering |
-| ------ | --------------- | --------- |
-| `422`  | create/update validation; **duplicate `code` across ANY tenant** (Constraint 1); `rate` out of 0–100 or with >4 decimals; unknown `country_id`/`tenant_id` | Field-level mapping. **Translatable error keys are dotted paths** — `en.name`, `ar.name` — so `setErrors` must target the nested form group, not a flat `name` control. `code`, `rate`, `country_id`, `tenant_id`, `is_active` map normally. Body is `{ errors, message, statusCode }` with **no `success` key** (`BaseFormRequest.php:20-24`) |
-| `404`  | unknown id on show/update/delete/toggle | `handleNotFoundException()` maps `ModelNotFoundException` or a "not found" message to `404` carrying `tax::app.taxes.not-found` (`BaseController.php:321-336`, `TaxController.php:95-98`). Not-found state or toast — never a logout (`frontend-implementation-plan.md:419`) |
-| `403`  | permission denied at route middleware; **also the country dropdown when `countries.show` is missing** (Constraint 8) | Toast + redirect to `/forbidden` for the tax routes themselves; for the country picker, degrade the field in place instead of navigating away |
-| `400`  | export with zero matching rows (`no_taxes_found`) | Info toast, no download. Constraint 10 |
-| `500`  | repository/service failure, e.g. a create that returns `false` | `{ message, success: false, statusCode: 500, errors: ["<raw exception message>"] }` (`BaseController.php:312-319`, `ApiResponseTrait.php:37-47`). `errors` is a **flat string array**, not the field-keyed map of a 422 — the error interceptor must not try to `setErrors` from it. A `DELETE` blocked by a downstream FK would surface here rather than as a clean 409 |
+| Status | Where it occurs                                                                                                                                            | Rendering                                                                                                                                                                                                                                                                                                                                                                |
+| ------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `422`  | create/update validation; **duplicate `code` across ANY tenant** (Constraint 1); `rate` out of 0–100 or with >4 decimals; unknown `country_id`/`tenant_id` | Field-level mapping. **Translatable error keys are dotted paths** — `en.name`, `ar.name` — so `setErrors` must target the nested form group, not a flat `name` control. `code`, `rate`, `country_id`, `tenant_id`, `is_active` map normally. Body is `{ errors, message, statusCode }` with **no `success` key** (`BaseFormRequest.php:20-24`)                           |
+| `404`  | unknown id on show/update/delete/toggle                                                                                                                    | `handleNotFoundException()` maps `ModelNotFoundException` or a "not found" message to `404` carrying `tax::app.taxes.not-found` (`BaseController.php:321-336`, `TaxController.php:95-98`). Not-found state or toast — never a logout (`frontend-implementation-plan.md:419`)                                                                                             |
+| `403`  | permission denied at route middleware; **also the country dropdown when `countries.show` is missing** (Constraint 8)                                       | Toast + redirect to `/forbidden` for the tax routes themselves; for the country picker, degrade the field in place instead of navigating away                                                                                                                                                                                                                            |
+| `400`  | export with zero matching rows (`no_taxes_found`)                                                                                                          | Info toast, no download. Constraint 10                                                                                                                                                                                                                                                                                                                                   |
+| `500`  | repository/service failure, e.g. a create that returns `false`                                                                                             | `{ message, success: false, statusCode: 500, errors: ["<raw exception message>"] }` (`BaseController.php:312-319`, `ApiResponseTrait.php:37-47`). `errors` is a **flat string array**, not the field-keyed map of a 422 — the error interceptor must not try to `setErrors` from it. A `DELETE` blocked by a downstream FK would surface here rather than as a clean 409 |
 
 Never happens here: an async export job id, a returned entity after any write (Constraint 2), a
 multipart-related failure (Constraint 12), an `X-Tenant-ID`-related refusal, a 403 or 404 ending the
@@ -392,13 +392,13 @@ session, or a `tenant` object anywhere in the payload (Constraint 4).
 
 ## Screen States
 
-| Screen     | States |
-| ---------- | ------ |
-| Tax list   | loading · error + retry · ready: table (code, name, rate formatted from the string, `country_name` (or an em dash when `country_id` is null), tenant name resolved client-side (Constraint 4), active chip, `created_at`, actions) · sortable on `id`/`created_at`/`updated_at` only — **not** on `code` or `rate` (Constraint 6) · filter bar: `search`, `tenantId` (`<app-tenant-select>`), `countryId`, `isActive`, `dateRange` · filtered-empty vs plain empty · out-of-range page recovery · toolbar: sync export + create, each gated |
-| Tax form   | loading (edit) · error + retry · not-found (bad id) · ready: per-locale tabbed `name` inputs (`en` + `ar`, both required), `code` with a "must be unique across the whole platform" hint (Constraint 1), `rate` as a decimal text input (string-bound, 0–100, ≤ 4 dp, with a `%` suffix), country picker with a **permission-degraded** state (Constraint 8), tenant picker (create: required; edit: read-only behind an explicit reassign affordance — Constraint 3), active toggle. Edit submits the **full** record because `code`/`rate`/`is_active` are all `required` on update · unsaved-changes confirm |
-| Tax detail | loading · error + retry · not-found · ready: code, per-locale names from `translations`, rate, country (`country_id` + `country_name`), tenant id (name resolved client-side), active chip, `created_at`/`updated_at`. **No audit-actor section** — the Resource declares none at all (Constraint 4), consistent with `admins.md:225`'s outcome for a different reason |
-| Active toggle | idle → submitting (switch disabled) → success (refetch + toast from `is-active-updated-successfully`) → failure (revert switch, toast). Never optimistic (Constraint 2) |
-| Export button | `mode="sync"`: idle → downloading → saved (blob → object URL, revoked after save) · zero-rows `400` → info toast, no file (Constraint 10) · failure → toast. No polling, no job phases. Warn in the UI that the file has no tenant column (Known Limitations) when a cross-tenant export is requested |
+| Screen        | States                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          |
+| ------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Tax list      | loading · error + retry · ready: table (code, name, rate formatted from the string, `country_name` (or an em dash when `country_id` is null), tenant name resolved client-side (Constraint 4), active chip, `created_at`, actions) · sortable on `id`/`created_at`/`updated_at` only — **not** on `code` or `rate` (Constraint 6) · filter bar: `search`, `tenantId` (`<app-tenant-select>`), `countryId`, `isActive`, `dateRange` · filtered-empty vs plain empty · out-of-range page recovery · toolbar: sync export + create, each gated                                                                     |
+| Tax form      | loading (edit) · error + retry · not-found (bad id) · ready: per-locale tabbed `name` inputs (`en` + `ar`, both required), `code` with a "must be unique across the whole platform" hint (Constraint 1), `rate` as a decimal text input (string-bound, 0–100, ≤ 4 dp, with a `%` suffix), country picker with a **permission-degraded** state (Constraint 8), tenant picker (create: required; edit: read-only behind an explicit reassign affordance — Constraint 3), active toggle. Edit submits the **full** record because `code`/`rate`/`is_active` are all `required` on update · unsaved-changes confirm |
+| Tax detail    | loading · error + retry · not-found · ready: code, per-locale names from `translations`, rate, country (`country_id` + `country_name`), tenant id (name resolved client-side), active chip, `created_at`/`updated_at`. **No audit-actor section** — the Resource declares none at all (Constraint 4), consistent with `admins.md:225`'s outcome for a different reason                                                                                                                                                                                                                                          |
+| Active toggle | idle → submitting (switch disabled) → success (refetch + toast from `is-active-updated-successfully`) → failure (revert switch, toast). Never optimistic (Constraint 2)                                                                                                                                                                                                                                                                                                                                                                                                                                         |
+| Export button | `mode="sync"`: idle → downloading → saved (blob → object URL, revoked after save) · zero-rows `400` → info toast, no file (Constraint 10) · failure → toast. No polling, no job phases. Warn in the UI that the file has no tenant column (Known Limitations) when a cross-tenant export is requested                                                                                                                                                                                                                                                                                                           |
 
 ## i18n and RTL
 

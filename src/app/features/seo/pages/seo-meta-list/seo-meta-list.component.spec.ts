@@ -90,9 +90,9 @@ describe('SeoMetaListComponent', () => {
   it('renders no clickable column header and exposes no sort api', async () => {
     const host = await render(adapted([metaRow()]));
 
-    expect(
-      host.querySelectorAll('th.mat-sort-header:not(.mat-sort-header-disabled)').length,
-    ).toBe(0);
+    expect(host.querySelectorAll('th.mat-sort-header:not(.mat-sort-header-disabled)').length).toBe(
+      0,
+    );
     expect('applySort' in fixture.componentInstance).toBe(false);
   });
 

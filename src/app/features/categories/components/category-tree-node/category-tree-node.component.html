@@ -9,8 +9,10 @@
       <button
         type="button"
         class="category-tree-node__toggle"
-        [attr.aria-label]="(expanded() ? 'categories.tree.collapse' : 'categories.tree.expand')
-          | translate: { name: node().name }"
+        [attr.aria-label]="
+          (expanded() ? 'categories.tree.collapse' : 'categories.tree.expand')
+            | translate: { name: node().name }
+        "
         [attr.aria-controls]="uid"
         [attr.aria-expanded]="expanded()"
         (click)="toggle()"

@@ -45,18 +45,18 @@
   @if (status() === 'loading' && !page()) {
     <app-loading-block [label]="'admins.list.loading' | translate" />
   } @else if (status() === 'error' && !page()) {
-      <app-error-state
-        [title]="'admins.list.error.title' | translate"
-        [message]="errorMessage() | translate"
-        [retryLabel]="'actions.retry' | translate"
-        (retry)="retry()"
-      />
-    } @else if (page(); as adminsPage) {
-      <div
-        class="admins-list__body"
-        [class.is-refreshing]="status() === 'loading'"
-        [attr.aria-busy]="status() === 'loading' ? 'true' : null"
-      >
+    <app-error-state
+      [title]="'admins.list.error.title' | translate"
+      [message]="errorMessage() | translate"
+      [retryLabel]="'actions.retry' | translate"
+      (retry)="retry()"
+    />
+  } @else if (page(); as adminsPage) {
+    <div
+      class="admins-list__body"
+      [class.is-refreshing]="status() === 'loading'"
+      [attr.aria-busy]="status() === 'loading' ? 'true' : null"
+    >
       @if (adminsPage.items.length > 0) {
         <app-data-table
           [columns]="columns()"
@@ -179,7 +179,6 @@
           (action)="goToCreate()"
         />
       }
-      </div>
-    }
+    </div>
+  }
 </app-entity-card>
-  

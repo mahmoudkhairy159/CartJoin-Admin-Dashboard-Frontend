@@ -242,7 +242,12 @@ export class GeoListComponent implements OnInit {
           this.geoApi.list(this.config.level, this.mergeScope(query as GeoListQuery)),
         filters: this.config.filterSpec as FilterSpec<GeoFilters>,
       },
-      { route: this.route, router: this.router, destroyRef: this.destroyRef, injector: this.injector },
+      {
+        route: this.route,
+        router: this.router,
+        destroyRef: this.destroyRef,
+        injector: this.injector,
+      },
     );
   }
 

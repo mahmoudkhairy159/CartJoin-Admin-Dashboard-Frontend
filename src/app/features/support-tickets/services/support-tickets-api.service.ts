@@ -62,7 +62,9 @@ export class SupportTicketsApiService extends CrudApiService<SupportTicket> {
     super(api, 'support-tickets');
   }
 
-  listRecords(query: SupportTicketListQuery = {}): Observable<Paginated<SupportTicket> | undefined> {
+  listRecords(
+    query: SupportTicketListQuery = {},
+  ): Observable<Paginated<SupportTicket> | undefined> {
     return this.list(supportTicketListParams(query));
   }
 

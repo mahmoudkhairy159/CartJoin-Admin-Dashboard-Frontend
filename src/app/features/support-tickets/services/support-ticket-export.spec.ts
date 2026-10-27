@@ -38,9 +38,9 @@ describe('Support ticket export (sync)', () => {
       value: createObjectURL,
     });
     Object.defineProperty(URL, 'revokeObjectURL', { configurable: true, value: vi.fn() });
-    anchorClick = vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(
-      () => undefined,
-    );
+    anchorClick = vi
+      .spyOn(HTMLAnchorElement.prototype, 'click')
+      .mockImplementation(() => undefined);
 
     await TestBed.configureTestingModule({
       imports: [ExportButtonComponent],

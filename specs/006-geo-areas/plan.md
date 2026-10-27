@@ -6,22 +6,22 @@
 
 ## Technical context
 
-| | |
-| --- | --- |
-| Frontend | Angular 22, standalone, zoneless, signals, SCSS, Angular Material (M3), Vitest |
-| Backend | Laravel 12 modular monolith, `Modules/Area`, guard `admin-api` |
-| Design source | Tagus (`/tagus`) only — ported, never re-invented |
-| Package manager | npm (project config wins over the global Bun preference) |
+|                 |                                                                                |
+| --------------- | ------------------------------------------------------------------------------ |
+| Frontend        | Angular 22, standalone, zoneless, signals, SCSS, Angular Material (M3), Vitest |
+| Backend         | Laravel 12 modular monolith, `Modules/Area`, guard `admin-api`                 |
+| Design source   | Tagus (`/tagus`) only — ported, never re-invented                              |
+| Package manager | npm (project config wins over the global Bun preference)                       |
 
 ## Constitution check
 
-| Principle | How this feature satisfies it |
-| --- | --- |
+| Principle                    | How this feature satisfies it                                                                                                                                                                                                                                                                                                                                              |
+| ---------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | I — Code quality is explicit | Three feature API services extend `CrudApiService` through one shared base; no component touches `HttpClient`; permission keys come from the generated file (this feature adds no enum); `longitude`/`latitude` stay strings; the three levels share one list, form and detail component rather than nine near-identical ones, and the cascade is written once and reused. |
-| II — Tests define behaviour | One service spec per level asserting path + verb for all 23 wired operations; component specs for each list and each form; specs for the cascade control, the sync export mode, and the two corrected consuming screens; backend feature tests for B1–B3. |
-| III — UX consistency | Every screen is composed from the existing shared blocks; loading / empty / filtered-empty / error / not-found / permission-denied all present; destructive actions behind `createConfirmAction`; 422 mapped per field; unsaved-changes guard on both form routes; 404 and 403 never sign out; all copy through i18n; light + dark + RTL + mobile verified. |
-| IV — Performance budgets | Every screen lazy-loaded; dropdown feeds cached with `shareReplay(1)` per parent + locale; consuming screens resolve names from the payload (B1) instead of one request per row; every subscription bound to `DestroyRef`. |
-| V — Tenant boundaries | Geography has no tenant dimension: no `tenant_id`, no `tenantId` filter, no `X-Tenant-ID` anywhere. |
+| II — Tests define behaviour  | One service spec per level asserting path + verb for all 23 wired operations; component specs for each list and each form; specs for the cascade control, the sync export mode, and the two corrected consuming screens; backend feature tests for B1–B3.                                                                                                                  |
+| III — UX consistency         | Every screen is composed from the existing shared blocks; loading / empty / filtered-empty / error / not-found / permission-denied all present; destructive actions behind `createConfirmAction`; 422 mapped per field; unsaved-changes guard on both form routes; 404 and 403 never sign out; all copy through i18n; light + dark + RTL + mobile verified.                |
+| IV — Performance budgets     | Every screen lazy-loaded; dropdown feeds cached with `shareReplay(1)` per parent + locale; consuming screens resolve names from the payload (B1) instead of one request per row; every subscription bound to `DestroyRef`.                                                                                                                                                 |
+| V — Tenant boundaries        | Geography has no tenant dimension: no `tenant_id`, no `tenantId` filter, no `X-Tenant-ID` anywhere.                                                                                                                                                                                                                                                                        |
 
 No violations. No complexity-deviation entries required.
 
@@ -140,7 +140,7 @@ and desktop, `admin-dashboard-frontend-documentation/features/area.md` (renamed 
   `EntitySelectComponent`s so the Tagus look and the a11y wiring come for free, but it depends on
   this feature's services and cache, so `shared/` would have inverted the dependency. Tenant admins
   consume it today; vendor and user addresses will.
-- **The cascade clears children only on a *dirty* parent.** A programmatic `reset()` — the edit
+- **The cascade clears children only on a _dirty_ parent.** A programmatic `reset()` — the edit
   screen seeding a stored record — leaves controls pristine, and clearing there would wipe the
   values being loaded before the operator ever saw them. A pick through the picker marks the
   control dirty, which is exactly the case that must cascade.
@@ -156,9 +156,9 @@ and desktop, `admin-dashboard-frontend-documentation/features/area.md` (renamed 
 
 ## Risks
 
-| Risk | Mitigation |
-| --- | --- |
-| Adding eager loads to the branch index could slow a large page | Three `belongsTo` loads on an already-loaded 1:1 address; measured against the existing `address.translations` load, which is strictly heavier |
-| B2/B3 tighten validation and could reject payloads that used to pass | Both only bite on genuinely inconsistent data; backend tests assert the previously-valid cases still pass |
-| The dropdown feed's `created_at desc` ordering looks arbitrary to operators | Server-side `search` is the primary affordance; options are sorted by localized name client-side within the fetched page |
-| Renaming the feature doc breaks inbound links | The two referencing files are updated in the same change and grepped afterwards |
+| Risk                                                                        | Mitigation                                                                                                                                     |
+| --------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- |
+| Adding eager loads to the branch index could slow a large page              | Three `belongsTo` loads on an already-loaded 1:1 address; measured against the existing `address.translations` load, which is strictly heavier |
+| B2/B3 tighten validation and could reject payloads that used to pass        | Both only bite on genuinely inconsistent data; backend tests assert the previously-valid cases still pass                                      |
+| The dropdown feed's `created_at desc` ordering looks arbitrary to operators | Server-side `search` is the primary affordance; options are sorted by localized name client-side within the fetched page                       |
+| Renaming the feature doc breaks inbound links                               | The two referencing files are updated in the same change and grepped afterwards                                                                |

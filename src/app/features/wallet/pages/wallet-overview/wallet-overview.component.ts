@@ -267,9 +267,7 @@ export class WalletOverviewComponent {
     () => this.insights()?.ledger_volume?.buckets ?? [],
   );
 
-  readonly holdPressure = computed<WalletHoldPressure>(
-    () => this.insights()?.hold_pressure ?? {},
-  );
+  readonly holdPressure = computed<WalletHoldPressure>(() => this.insights()?.hold_pressure ?? {});
 
   readonly topBalances = computed<readonly WalletTopBalanceRow[]>(
     () => this.insights()?.top_balances ?? [],
@@ -383,8 +381,8 @@ export class WalletOverviewComponent {
   ]);
 
   readonly severityCategories = computed(() =>
-    this.severityBuckets().map(
-      (bucket) => this.accountSafeLabel(this.caseSeverityLabels(), bucket.severity),
+    this.severityBuckets().map((bucket) =>
+      this.accountSafeLabel(this.caseSeverityLabels(), bucket.severity),
     ),
   );
 

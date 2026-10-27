@@ -146,8 +146,7 @@ export class StorefrontSettingsViewerComponent implements AfterViewInit {
   /** A `?tenant=` id read from the URL that the dropdown has not confirmed yet. */
   private readonly pendingLinkTenantId = signal<number | null>(null);
 
-  readonly tenantSource: EntitySelectSource = (query) =>
-    this.tenantsApi.listDropdown(query.search);
+  readonly tenantSource: EntitySelectSource = (query) => this.tenantsApi.listDropdown(query.search);
 
   readonly tenantLabel = translatedComputed(() =>
     this.i18n.instant('storefrontSettings.tenant.label'),
@@ -285,7 +284,9 @@ export class StorefrontSettingsViewerComponent implements AfterViewInit {
           // the prompt with an inline message, never a crash or a page error.
           if (error.statusCode === 422) {
             this.validationMessage.set(
-              error.errors?.['tenant_id']?.[0] ?? error.message ?? 'storefrontSettings.tenant.required',
+              error.errors?.['tenant_id']?.[0] ??
+                error.message ??
+                'storefrontSettings.tenant.required',
             );
             this.status.set('no-tenant');
             return;

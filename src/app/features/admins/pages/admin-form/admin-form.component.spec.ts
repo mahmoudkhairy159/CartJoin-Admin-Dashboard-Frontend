@@ -82,10 +82,12 @@ describe('AdminFormComponent', () => {
   });
 
   it('omits a blank username on create and sets SKIP_FORBIDDEN_TOAST', () => {
-    adminsApi.create.mockImplementationOnce((_payload: unknown, options: { context: HttpContext }) => {
-      expect(options.context.get(SKIP_FORBIDDEN_TOAST)).toBe(true);
-      return of(undefined);
-    });
+    adminsApi.create.mockImplementationOnce(
+      (_payload: unknown, options: { context: HttpContext }) => {
+        expect(options.context.get(SKIP_FORBIDDEN_TOAST)).toBe(true);
+        return of(undefined);
+      },
+    );
     fixture = TestBed.createComponent(AdminFormComponent);
     fixture.detectChanges();
     fillValidCreate(fixture.componentInstance);
@@ -104,7 +106,9 @@ describe('AdminFormComponent', () => {
     fixture = TestBed.createComponent(AdminFormComponent);
     fixture.detectChanges();
 
-    expect((fixture.nativeElement as HTMLElement).querySelector('[data-testid="admin-username"]')).toBeNull();
+    expect(
+      (fixture.nativeElement as HTMLElement).querySelector('[data-testid="admin-username"]'),
+    ).toBeNull();
     fillValidEdit(fixture.componentInstance);
 
     fixture.componentInstance.submit();
@@ -145,10 +149,12 @@ describe('AdminFormComponent', () => {
   });
 
   it('renders cannot-assign-privileged-role inline without clearing create input', () => {
-    adminsApi.create.mockImplementationOnce((_payload: unknown, options: { context: HttpContext }) => {
-      expect(options.context.get(SKIP_FORBIDDEN_TOAST)).toBe(true);
-      return throwError(() => forbidden('You cannot assign that privileged role.'));
-    });
+    adminsApi.create.mockImplementationOnce(
+      (_payload: unknown, options: { context: HttpContext }) => {
+        expect(options.context.get(SKIP_FORBIDDEN_TOAST)).toBe(true);
+        return throwError(() => forbidden('You cannot assign that privileged role.'));
+      },
+    );
     const session = authenticatedSession();
     fixture = TestBed.createComponent(AdminFormComponent);
     fixture.detectChanges();
@@ -179,7 +185,9 @@ describe('AdminFormComponent', () => {
     adminsApi.update.mockImplementationOnce(
       (_id: number, _payload: unknown, options: { context: HttpContext }) => {
         expect(options.context.get(SKIP_FORBIDDEN_TOAST)).toBe(true);
-        return throwError(() => forbidden('You cannot modify an administrator with broader access.'));
+        return throwError(() =>
+          forbidden('You cannot modify an administrator with broader access.'),
+        );
       },
     );
     const session = authenticatedSession();
@@ -199,9 +207,7 @@ describe('AdminFormComponent', () => {
     expect((fixture.nativeElement as HTMLElement).textContent).toContain(
       'You cannot modify an administrator with broader access.',
     );
-    expect(fixture.componentInstance.form.controls.email.value).toBe(
-      'more-privileged@example.com',
-    );
+    expect(fixture.componentInstance.form.controls.email.value).toBe('more-privileged@example.com');
     expect(fixture.componentInstance.form.controls.role_id.value).toBe(3);
     expect(fixture.componentInstance.form.dirty).toBe(true);
     expect(navigate).not.toHaveBeenCalled();

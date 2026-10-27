@@ -286,10 +286,11 @@ export class WalletCaseDetailComponent {
     const data: AccountFreezeDialogData = { action, tenantId: this.tenantId() };
 
     this.dialog
-      .open<AccountFreezeDialogComponent, AccountFreezeDialogData, WalletAccountLifecycleResult | null>(
+      .open<
         AccountFreezeDialogComponent,
-        { data, width: '520px', autoFocus: 'first-tabbable' },
-      )
+        AccountFreezeDialogData,
+        WalletAccountLifecycleResult | null
+      >(AccountFreezeDialogComponent, { data, width: '520px', autoFocus: 'first-tabbable' })
       .afterClosed()
       .pipe(take(1), takeUntilDestroyed(this.destroyRef))
       .subscribe((result) => {

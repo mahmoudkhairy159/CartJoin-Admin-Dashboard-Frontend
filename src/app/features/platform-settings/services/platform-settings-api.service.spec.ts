@@ -203,10 +203,12 @@ describe('PlatformSettingsApiService', () => {
       },
     });
 
-    http.expectOne(apiUrl('/settings/platform')).flush(
-      { success: false, statusCode: 403, message: 'Forbidden' },
-      { status: 403, statusText: 'Forbidden' },
-    );
+    http
+      .expectOne(apiUrl('/settings/platform'))
+      .flush(
+        { success: false, statusCode: 403, message: 'Forbidden' },
+        { status: 403, statusText: 'Forbidden' },
+      );
 
     expect(error?.statusCode).toBe(403);
     expect(toast.error).toHaveBeenCalledWith('errors.forbidden.toast');

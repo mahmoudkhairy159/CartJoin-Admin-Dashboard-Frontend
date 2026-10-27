@@ -23,7 +23,9 @@
     } @else {
       <form class="category-form__form" [formGroup]="form" (ngSubmit)="submit()">
         @if (formError(); as summary) {
-          <app-alert tone="danger" data-testid="category-form__summary">{{ summary | translate }}</app-alert>
+          <app-alert tone="danger" data-testid="category-form__summary">{{
+            summary | translate
+          }}</app-alert>
         }
 
         <app-translatable-input
@@ -50,10 +52,14 @@
                   {{ 'categories.form.fields.tenant' | translate }}
                 </label>
                 <div class="category-form__static-field">
-                  <bdi dir="auto">{{ existingTenantLabel() ?? ('categories.emptyValue' | translate) }}</bdi>
+                  <bdi dir="auto">{{
+                    existingTenantLabel() ?? ('categories.emptyValue' | translate)
+                  }}</bdi>
                 </div>
               </div>
-              <p class="category-form__hint">{{ 'categories.form.hints.tenantLocked' | translate }}</p>
+              <p class="category-form__hint">
+                {{ 'categories.form.hints.tenantLocked' | translate }}
+              </p>
             }
           </div>
 

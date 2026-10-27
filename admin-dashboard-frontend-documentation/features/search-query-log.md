@@ -7,9 +7,9 @@ and zero-result fixes. Verified against source 2026-09-04.
 
 `Modules/Search/routes/admin-api.php` — a single route (`admin-api.php:15`):
 
-| Verb | Path | Permission |
-|---|---|---|
-| GET | `/api/admin/v1/search/query-log` | `search-query-log.show` |
+| Verb | Path                             | Permission              |
+| ---- | -------------------------------- | ----------------------- |
+| GET  | `/api/admin/v1/search/query-log` | `search-query-log.show` |
 
 `auth:admin-api` sits on the route group (`:14`), the permission in the controller constructor.
 That is the **entire** admin surface of the Search module — no aggregates, no top-terms endpoint,
@@ -52,16 +52,16 @@ route and filters (it omits `per_page` — minor).
 
 ### Files
 
-| File | Role |
-|---|---|
-| `src/app/domain/models/search-query-log.model.ts` | The resource's five fields; `filters` is `unknown`, and the absence of user attribution is documented on the type |
-| `src/app/features/search-query-log/search-query-log.permissions.ts` | The single `search-query-log.show` key |
-| `src/app/features/search-query-log/models/search-query-log-filters.model.ts` | `SearchQueryLogFilters`, `zeroResultsFlagQueryValue`, empty sortable list, page sizes, top-query limit |
-| `src/app/features/search-query-log/services/search-query-log-query.util.ts` | `searchQueryLogListParams` |
-| `src/app/features/search-query-log/services/search-query-log-api.service.ts` | `listRecords` over the nested `search/query-log` path |
-| `src/app/features/search-query-log/pages/search-query-log-list-view.ts` | Columns, filter definitions, `searchFilterChips`, `topQueriesOnPage` |
-| `src/app/features/search-query-log/pages/search-query-log-list/*` | The single screen (component, template, SCSS, spec) |
-| `src/app/features/search-query-log/search-query-log.routes.ts` | One route — there is no detail endpoint to route to |
+| File                                                                         | Role                                                                                                              |
+| ---------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------- |
+| `src/app/domain/models/search-query-log.model.ts`                            | The resource's five fields; `filters` is `unknown`, and the absence of user attribution is documented on the type |
+| `src/app/features/search-query-log/search-query-log.permissions.ts`          | The single `search-query-log.show` key                                                                            |
+| `src/app/features/search-query-log/models/search-query-log-filters.model.ts` | `SearchQueryLogFilters`, `zeroResultsFlagQueryValue`, empty sortable list, page sizes, top-query limit            |
+| `src/app/features/search-query-log/services/search-query-log-query.util.ts`  | `searchQueryLogListParams`                                                                                        |
+| `src/app/features/search-query-log/services/search-query-log-api.service.ts` | `listRecords` over the nested `search/query-log` path                                                             |
+| `src/app/features/search-query-log/pages/search-query-log-list-view.ts`      | Columns, filter definitions, `searchFilterChips`, `topQueriesOnPage`                                              |
+| `src/app/features/search-query-log/pages/search-query-log-list/*`            | The single screen (component, template, SCSS, spec)                                                               |
+| `src/app/features/search-query-log/search-query-log.routes.ts`               | One route — there is no detail endpoint to route to                                                               |
 
 Route registration in `src/app/app.routes.ts` and the nav entry in
 `src/app/layout/navigation/nav.config.ts` are integrated centrally, as are the i18n keys — the
@@ -80,9 +80,9 @@ copy ships as `admin-dashboard-frontend-documentation/.i18n-fragments/search-que
   requires exactly two elements, so a comma-joined scalar would be dropped twice over.
 - **No sort control**, `sortableColumns` never bound: `getQueryLog()` paginates a fixed
   `latest()` builder.
-- **One client-side summary, labelled as such.** "Top *N* queries on this page" counts only the
+- **One client-side summary, labelled as such.** "Top _N_ queries on this page" counts only the
   rows the current page returned, grouped case-insensitively on the trimmed query while
-  displaying the first spelling seen. Its subtitle names the row count *and* the matching total,
+  displaying the first spelling seen. Its subtitle names the row count _and_ the matching total,
   so the panel can never be read as a platform ranking — there is no aggregate endpoint to build
   one from.
 - **Untrusted input handling.** `query` and every `filters` chip render through Angular
@@ -94,12 +94,12 @@ copy ships as `admin-dashboard-frontend-documentation/.i18n-fragments/search-que
 
 ### Tagus screens ported
 
-| Element | Source |
-|---|---|
-| List card + header count + action row | `tagus/src/app/dashboard/.../recent-orders` via `app-entity-card` |
-| Table chrome, mobile card collapse, paginator | `tagus/src/app/tables/*` via `app-data-table` |
-| Toolbar toggle pill and filter popover | the `app-filter-bar` pill recipe already ported from `tagus/src/app/ui-kit/*` (41 px, 1 px `#b1b5c3`, 8 px radius); the active state uses `--heraBlueColor` as the template's selected pills do |
-| Summary strip and chips | Tagus muted `#f7f8f7` panel + the hera-blue 10 %-tint badge already used by `app-status-chip` |
+| Element                                       | Source                                                                                                                                                                                          |
+| --------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| List card + header count + action row         | `tagus/src/app/dashboard/.../recent-orders` via `app-entity-card`                                                                                                                               |
+| Table chrome, mobile card collapse, paginator | `tagus/src/app/tables/*` via `app-data-table`                                                                                                                                                   |
+| Toolbar toggle pill and filter popover        | the `app-filter-bar` pill recipe already ported from `tagus/src/app/ui-kit/*` (41 px, 1 px `#b1b5c3`, 8 px radius); the active state uses `--heraBlueColor` as the template's selected pills do |
+| Summary strip and chips                       | Tagus muted `#f7f8f7` panel + the hera-blue 10 %-tint badge already used by `app-status-chip`                                                                                                   |
 
 No second palette, type scale, radius or shadow system was introduced.
 

@@ -1,13 +1,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { MatDialog } from '@angular/material/dialog';
 import { provideNoopAnimations } from '@angular/platform-browser/animations';
-import {
-  ActivatedRoute,
-  UrlTree,
-  convertToParamMap,
-  provideRouter,
-  Router,
-} from '@angular/router';
+import { ActivatedRoute, UrlTree, convertToParamMap, provideRouter, Router } from '@angular/router';
 import { BehaviorSubject, Subject, of, throwError } from 'rxjs';
 
 import { PermissionKey } from '@core/authorization/permission-keys';
@@ -121,7 +115,10 @@ describe('TenantBranchListComponent', () => {
     expect(branchesApi.listByTenant).toHaveBeenCalledWith(7, expect.any(Object));
     expect(branchesApi.list).not.toHaveBeenCalled();
     expect(fixture.componentInstance.columns().map((column) => column.key)).toEqual([
-      'id', 'identity', 'address', 'actions',
+      'id',
+      'identity',
+      'address',
+      'actions',
     ]);
     expect(fixture.componentInstance.filterDefinitions()).toEqual([]);
     expect(query('app-export-button')).toBeNull();

@@ -66,7 +66,10 @@ describe('ReturnDetailComponent', () => {
 
   it('renders a neutral not-found state for a bare-message 404 — never a logout', async () => {
     const error = { statusCode: 404, message: 'Return not found.' } as ApiError;
-    configure('404', throwError(() => error));
+    configure(
+      '404',
+      throwError(() => error),
+    );
     await fixture.whenStable();
 
     expect(fixture.componentInstance.status()).toBe('not-found');
@@ -75,7 +78,10 @@ describe('ReturnDetailComponent', () => {
 
   it('renders not-found for 500 as well', async () => {
     const error = { statusCode: 500, message: 'Server error' } as ApiError;
-    configure('404', throwError(() => error));
+    configure(
+      '404',
+      throwError(() => error),
+    );
     await fixture.whenStable();
 
     expect(fixture.componentInstance.status()).toBe('not-found');

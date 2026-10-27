@@ -76,7 +76,8 @@ export class CategoryTreeComponent {
   readonly expandedIds = signal<ReadonlySet<number>>(new Set());
 
   readonly statusLabels = translatedComputed(() => categoryStatusLabels(this.i18n));
-  readonly tenantSource = (query: { search?: string }) => this.tenantsApi.listDropdown(query.search);
+  readonly tenantSource = (query: { search?: string }) =>
+    this.tenantsApi.listDropdown(query.search);
 
   readonly nodeCount = computed(() => {
     const count = (nodes: readonly CategoryTreeNode[]): number =>
@@ -90,7 +91,8 @@ export class CategoryTreeComponent {
         switchMap((params) => {
           const raw = params.get('tenant');
           const parsed = raw === null ? null : Number(raw);
-          const nextTenantId = Number.isInteger(parsed) && parsed !== null && parsed > 0 ? parsed : null;
+          const nextTenantId =
+            Number.isInteger(parsed) && parsed !== null && parsed > 0 ? parsed : null;
           this.tenantId.set(nextTenantId);
 
           if (nextTenantId === null) {

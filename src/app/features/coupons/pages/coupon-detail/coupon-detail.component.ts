@@ -163,7 +163,9 @@ export class CouponDetailComponent {
   }
 
   tenantName(record: Coupon): string {
-    return record.tenant?.name ?? this.tenantLookup.nameFor(record.tenant_id) ?? `#${record.tenant_id}`;
+    return (
+      record.tenant?.name ?? this.tenantLookup.nameFor(record.tenant_id) ?? `#${record.tenant_id}`
+    );
   }
 
   /** Show carries redemptions_count; the carried router-state value is the fallback. */

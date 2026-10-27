@@ -14,7 +14,7 @@ This feature completes the Tenant module. Feature 003 deferred the trading-hours
 
 Branches introduce something genuinely new to this application: the first **cross-tenant** list, where each row belongs to a different tenant and the owning tenant must never be ambiguous.
 
-## User Scenarios & Testing *(mandatory)*
+## User Scenarios & Testing _(mandatory)_
 
 ### User Story 1 — Browse branches across every tenant (Priority: P1)
 
@@ -33,7 +33,7 @@ From any row the operator can open the branch's detail screen, which shows its n
 1. **Given** an operator permitted to view branches, **When** they open the Branches list, **Then** they see one server-supplied page of branches, and **every row displays its owning tenant**.
 2. **Given** the Branches list, **When** the operator filters by owning tenant, **Then** only that tenant's branches are shown and the tenant appears in the page address.
 3. **Given** the Branches list, **When** the operator combines a search term and a tenant, **Then** both are applied together by the platform and both appear in the page address.
-3a. **Given** the Branches list, **Then** no created-by, updated-by or creation-date-range control is offered, because the platform applies none of them (**B-004**).
+   3a. **Given** the Branches list, **Then** no created-by, updated-by or creation-date-range control is offered, because the platform applies none of them (**B-004**).
 4. **Given** a filtered list, **When** the operator reloads, **Then** the same filters apply and the same results are shown.
 5. **Given** the operator is on a later page and applies a filter, **When** results are fetched, **Then** the view returns to the first page.
 6. **Given** a filter combination matching nothing, **Then** a "no matches" state offering to clear filters is shown, distinct from the "no branches exist yet" state.
@@ -55,7 +55,7 @@ An operator may delete a branch, always behind an explicit confirmation naming i
 
 **Why this priority**: Without create and edit, branches can only be managed outside the product. With Story 1 this is the minimum viable branch-management slice.
 
-**Independent Test**: Create a branch under a chosen tenant with both locale names and coordinates, create a second with a duplicate name under a *different* tenant (must succeed), create a third with a duplicate name under the *same* tenant (must fail onto the name field), edit one, and delete one.
+**Independent Test**: Create a branch under a chosen tenant with both locale names and coordinates, create a second with a duplicate name under a _different_ tenant (must succeed), create a third with a duplicate name under the _same_ tenant (must fail onto the name field), edit one, and delete one.
 
 **Acceptance Scenarios**:
 
@@ -76,7 +76,7 @@ An operator may delete a branch, always behind an explicit confirmation naming i
 
 A platform operator viewing a tenant opens its **Branches** tab and sees only that tenant's branches, paged and filtered by the platform. From there they can add a branch already scoped to this tenant, without re-selecting it.
 
-**Why this priority**: The cross-tenant list already makes branches reachable; this makes the common "what does *this* tenant have?" question answerable without leaving the tenant.
+**Why this priority**: The cross-tenant list already makes branches reachable; this makes the common "what does _this_ tenant have?" question answerable without leaving the tenant.
 
 **Independent Test**: Open a tenant with several branches, confirm its tab lists only that tenant's branches, page through them, and use the tab's add action to create a branch pre-scoped to that tenant.
 
@@ -190,7 +190,7 @@ An operator sees only what their grant covers. The Branches entry appears only w
 - An export job started by a different operator is requested — reported as not found and presented as a not-found message, not a privilege refusal.
 - Progress reporting exceeds its retry budget without a final state — a manual re-check is offered rather than polling forever.
 
-## Requirements *(mandatory)*
+## Requirements _(mandatory)_
 
 ### Functional Requirements
 
@@ -296,7 +296,7 @@ An operator sees only what their grant covers. The Branches entry appears only w
 - **Tenant Owner**: An administrator additionally designated as an owner. Tenant show returns the set; writes replace it completely and may be empty.
 - **Export/Import Job**: A background unit of work identified by a job reference, progressing through queued, processing, then completed, failed or expired. Visible only to the operator who started it.
 
-## Success Criteria *(mandatory)*
+## Success Criteria _(mandatory)_
 
 ### Measurable Outcomes
 
@@ -335,14 +335,14 @@ An operator sees only what their grant covers. The Branches entry appears only w
 
 These were established by reading the platform's source. They constrain the requirements above and MUST NOT be re-litigated during planning.
 
-- **B-001 — Branch phone, email and timestamps are never returned.** The platform's branch queries select only the identifier and the owning-tenant reference, for **both** the list **and** the detail view, while its representations still emit `phone`, `email`, `created_at` and `updated_at`. All four are therefore empty on every branch, everywhere. The forms still accept a phone and an email, so an operator can *set* values they can never *see*. FR-015, FR-018 and FR-028 are the consequence. Recorded as **OPEN-6**.
+- **B-001 — Branch phone, email and timestamps are never returned.** The platform's branch queries select only the identifier and the owning-tenant reference, for **both** the list **and** the detail view, while its representations still emit `phone`, `email`, `created_at` and `updated_at`. All four are therefore empty on every branch, everywhere. The forms still accept a phone and an email, so an operator can _set_ values they can never _see_. FR-015, FR-018 and FR-028 are the consequence. Recorded as **OPEN-6**.
 - **B-002 — The platform's "slots required when open" check does not fire.** Its conditional compares the open flag against a boolean while validating it as a 0/1 integer, so the two never match and slots are never actually required server-side. FR-035 makes this a client-side obligation.
-- **B-004 — Three of the branch list's five accepted filters do nothing.** *(added 2026-08-21 by plan research finding R-111)* The branch list controller accepts `search`, `tenantId`, `createdBetween`, `createdBy` and `updatedBy`, but the branch filter class implements only the first two. The platform's filter mechanism ignores any key with no matching method, so the other three are accepted and silently discarded — a filtered request returns the unfiltered collection. FR-008 is the consequence. Recorded as **OPEN-14**.
+- **B-004 — Three of the branch list's five accepted filters do nothing.** _(added 2026-08-21 by plan research finding R-111)_ The branch list controller accepts `search`, `tenantId`, `createdBetween`, `createdBy` and `updatedBy`, but the branch filter class implements only the first two. The platform's filter mechanism ignores any key with no matching method, so the other three are accepted and silently discarded — a filtered request returns the unfiltered collection. FR-008 is the consequence. Recorded as **OPEN-14**.
 - **B-003 — Corrected: the owner set can be emptied.** The earlier reading treated `required|array` as non-empty. `UpdateTenantOwnerRequest` has no `min:1`; Laravel accepts `owner_ids: []`. FR-044 now permits removing the final owner.
 
 ## Resolved Decisions
 
-- **D-003 — Corrected after a false read-path premise.** *(original decision 2026-08-21; corrected 2026-08-22)* What was believed: tenant show could not return working hours or owners because `showWith()` eager-loaded nothing, so the editors had to be blind. What was actually true: `TenantResource` had always declared `working_hours` and `owners` behind `whenLoaded()`; only eager loading was missing. What changed: the backend now returns `['workingHours.slots', 'owners']` from `showWith()`, so show includes the full stored week (with slots) and current owners. The frontend now pre-fills both editors, fills missing weekdays closed, and shows explicit never-configured/zero-owner states. Replace-all notices and confirmations remain because write semantics did not change.
+- **D-003 — Corrected after a false read-path premise.** _(original decision 2026-08-21; corrected 2026-08-22)_ What was believed: tenant show could not return working hours or owners because `showWith()` eager-loaded nothing, so the editors had to be blind. What was actually true: `TenantResource` had always declared `working_hours` and `owners` behind `whenLoaded()`; only eager loading was missing. What changed: the backend now returns `['workingHours.slots', 'owners']` from `showWith()`, so show includes the full stored week (with slots) and current owners. The frontend now pre-fills both editors, fills missing weekdays closed, and shows explicit never-configured/zero-owner states. Replace-all notices and confirmations remain because write semantics did not change.
 
 ## Open Items
 

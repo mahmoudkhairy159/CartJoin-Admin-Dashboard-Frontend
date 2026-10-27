@@ -22,7 +22,10 @@
         [description]="'featureFlags.empty.message' | translate"
       />
     } @else {
-      <div class="feature-flags-page__stats" [attr.aria-label]="'featureFlags.stats.summary' | translate">
+      <div
+        class="feature-flags-page__stats"
+        [attr.aria-label]="'featureFlags.stats.summary' | translate"
+      >
         <div class="feature-flags-page__stat">
           <span>{{ 'featureFlags.stats.total' | translate }}</span>
           <strong>{{ flagStats().total }}</strong>
@@ -41,7 +44,11 @@
         </div>
       </div>
 
-      <div class="feature-flags-page__list" role="table" [attr.aria-label]="'featureFlags.title' | translate">
+      <div
+        class="feature-flags-page__list"
+        role="table"
+        [attr.aria-label]="'featureFlags.title' | translate"
+      >
         @for (flag of flags(); track flag.id) {
           <div class="feature-flags-page__row" role="row" [class.is-enabled]="flag.is_enabled">
             <div class="feature-flags-page__status-dot" aria-hidden="true"></div>
@@ -54,7 +61,7 @@
 
             @if (flag.tenant_id !== null) {
               <span class="feature-flags-page__tenant">
-                {{ 'featureFlags.tenant' | translate : { id: flag.tenant_id } }}
+                {{ 'featureFlags.tenant' | translate: { id: flag.tenant_id } }}
               </span>
             }
 

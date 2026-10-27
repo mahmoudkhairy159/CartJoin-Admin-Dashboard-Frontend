@@ -7,11 +7,11 @@ Cross-tenant product-review moderation: list, detail, and one write — **hide**
 
 `Modules/Review/routes/admin-api.php` — three routes; permissions in the controller constructor:
 
-| Verb | Path | Permission | Purpose |
-|---|---|---|---|
-| GET    | `/api/admin/v1/reviews`          | `reviews.show`   | Cross-tenant list |
+| Verb   | Path                             | Permission       | Purpose                        |
+| ------ | -------------------------------- | ---------------- | ------------------------------ |
+| GET    | `/api/admin/v1/reviews`          | `reviews.show`   | Cross-tenant list              |
 | GET    | `/api/admin/v1/reviews/{review}` | `reviews.show`   | Detail with images + responses |
-| DELETE | `/api/admin/v1/reviews/{review}` | `reviews.reject` | **Hide** (soft takedown) |
+| DELETE | `/api/admin/v1/reviews/{review}` | `reviews.reject` | **Hide** (soft takedown)       |
 
 ACL (`config/acl.php`): exactly `reviews.show` and `reviews.reject`. `per_page` read (default
 15); fixed `latest()` order; unknown id → **404** (`findGlobal` + `abort`) on both show and
@@ -20,7 +20,7 @@ destroy.
 ## Response shape
 
 The admin surface reuses the **User-namespace** `ReviewResource`: `id`, `product_id`, `user_id`,
-`rating` (int 1–5), `title`, `body`, `status` (int) + `status_label` (localized), 
+`rating` (int 1–5), `title`, `body`, `status` (int) + `status_label` (localized),
 `is_verified_purchase` (bool), `helpful_count` (int), `created_at`, `updated_at`; show adds
 `images[]` and `responses[]` (whenLoaded). Standard `data` + `pagination` envelope. No money.
 
@@ -75,21 +75,21 @@ correction** and one addition:
 
 ### Files
 
-| File | Purpose |
-|---|---|
-| `src/app/domain/models/review.model.ts` | `Review`, `ReviewImage`, `ReviewResponse` typed field-for-field from the resource. `is_verified_purchase` is a real `boolean` — the resource applies `(bool)` over the tinyint. |
-| `src/app/features/reviews/reviews.permissions.ts` | `{ show: 'reviews.show', hide: 'reviews.reject' }`, `as const satisfies Record<string, PermissionKey>` over generated keys. |
-| `src/app/features/reviews/reviews.routes.ts` | Two lazy routes (`''`, `':id'`), both `canMatch: [permissionGuard]` on `reviews.show`. No form route — there is no POST or PUT. |
-| `src/app/features/reviews/models/review-filters.model.ts` | `ReviewFilters` + `REVIEW_FILTER_SPEC` for the seven legal keys; `REVIEW_SORTABLE_COLUMNS = []`; page sizes. |
-| `src/app/features/reviews/services/review-query.util.ts` | The only place list params are built. `dateRange` via `rangeQueryParams`; no `sortBy`/`sortDirection`; no `X-Tenant-ID`. |
-| `src/app/features/reviews/services/reviews-api.service.ts` | `CrudApiService<Review>` on `reviews`; `listRecords()`, inherited `show()`, and `hide()` — which shadows the base `destroy()` because DELETE returns a `Review`, not `void`. |
-| `src/app/features/reviews/review-display.util.ts` | Status label map (from the generated enum), variant, icon, actor caption, headline fallback, star clamp. |
-| `src/app/features/reviews/review-response.util.ts` | Morph-safe responder label + destination, composed from `shared/utils/actor-label`. |
-| `src/app/features/reviews/pages/review-list-view.ts` | Columns and filter definitions. |
-| `src/app/features/reviews/pages/review-list/*` | List component, template, SCSS, spec. |
-| `src/app/features/reviews/pages/review-detail/*` | Detail component, template, SCSS, spec. |
-| `src/app/features/reviews/services/reviews-api.service.spec.ts` | Contract spec for all three routes. |
-| `admin-dashboard-frontend-documentation/.i18n-fragments/reviews.json` | 135 en/ar leaf keys including `nav.reviews`. Not merged — run `node scripts/merge-i18n-fragments.mjs`. |
+| File                                                                  | Purpose                                                                                                                                                                         |
+| --------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `src/app/domain/models/review.model.ts`                               | `Review`, `ReviewImage`, `ReviewResponse` typed field-for-field from the resource. `is_verified_purchase` is a real `boolean` — the resource applies `(bool)` over the tinyint. |
+| `src/app/features/reviews/reviews.permissions.ts`                     | `{ show: 'reviews.show', hide: 'reviews.reject' }`, `as const satisfies Record<string, PermissionKey>` over generated keys.                                                     |
+| `src/app/features/reviews/reviews.routes.ts`                          | Two lazy routes (`''`, `':id'`), both `canMatch: [permissionGuard]` on `reviews.show`. No form route — there is no POST or PUT.                                                 |
+| `src/app/features/reviews/models/review-filters.model.ts`             | `ReviewFilters` + `REVIEW_FILTER_SPEC` for the seven legal keys; `REVIEW_SORTABLE_COLUMNS = []`; page sizes.                                                                    |
+| `src/app/features/reviews/services/review-query.util.ts`              | The only place list params are built. `dateRange` via `rangeQueryParams`; no `sortBy`/`sortDirection`; no `X-Tenant-ID`.                                                        |
+| `src/app/features/reviews/services/reviews-api.service.ts`            | `CrudApiService<Review>` on `reviews`; `listRecords()`, inherited `show()`, and `hide()` — which shadows the base `destroy()` because DELETE returns a `Review`, not `void`.    |
+| `src/app/features/reviews/review-display.util.ts`                     | Status label map (from the generated enum), variant, icon, actor caption, headline fallback, star clamp.                                                                        |
+| `src/app/features/reviews/review-response.util.ts`                    | Morph-safe responder label + destination, composed from `shared/utils/actor-label`.                                                                                             |
+| `src/app/features/reviews/pages/review-list-view.ts`                  | Columns and filter definitions.                                                                                                                                                 |
+| `src/app/features/reviews/pages/review-list/*`                        | List component, template, SCSS, spec.                                                                                                                                           |
+| `src/app/features/reviews/pages/review-detail/*`                      | Detail component, template, SCSS, spec.                                                                                                                                         |
+| `src/app/features/reviews/services/reviews-api.service.spec.ts`       | Contract spec for all three routes.                                                                                                                                             |
+| `admin-dashboard-frontend-documentation/.i18n-fragments/reviews.json` | 135 en/ar leaf keys including `nav.reviews`. Not merged — run `node scripts/merge-i18n-fragments.mjs`.                                                                          |
 
 Modified (shared registries, not feature files):
 
@@ -98,27 +98,27 @@ Modified (shared registries, not feature files):
 
 ### Tagus references ported
 
-| Element | Source |
-|---|---|
-| List card, header count, action row | `app/dashboard/.../recent-orders` via `app-entity-card` |
-| Table chrome, compact rows, row dot-menu | `app/tables/**` via `app-data-table`, `.dot-btn` + `.dotMenu two monthMenu` |
-| Status badges | `styles.scss` `.tagus-mat-table … .badge` / `.delivered` / `.outOfStock` via `app-status-chip` |
-| Toolbar pills and scope badge | `styles/_list-toolbar.scss` (the ported Tagus filter-bar recipe) |
-| Detail hero, fact grid, tab card | `app/pages/profile` + `styles/_entity-detail.scss` via `app-detail-header` / `app-detail-page` / `app-detail-tabs` |
-| Destructive confirm | `app/ui-kit/dialog` `.create-dialog-box` via `app-confirm-dialog` (`destructive: true` → `--dangerColor`) |
-| Motion, tokens | `src/styles/_motion.scss`, `src/styles/_tokens.scss` — no new duration, radius, shadow or palette |
+| Element                                  | Source                                                                                                             |
+| ---------------------------------------- | ------------------------------------------------------------------------------------------------------------------ |
+| List card, header count, action row      | `app/dashboard/.../recent-orders` via `app-entity-card`                                                            |
+| Table chrome, compact rows, row dot-menu | `app/tables/**` via `app-data-table`, `.dot-btn` + `.dotMenu two monthMenu`                                        |
+| Status badges                            | `styles.scss` `.tagus-mat-table … .badge` / `.delivered` / `.outOfStock` via `app-status-chip`                     |
+| Toolbar pills and scope badge            | `styles/_list-toolbar.scss` (the ported Tagus filter-bar recipe)                                                   |
+| Detail hero, fact grid, tab card         | `app/pages/profile` + `styles/_entity-detail.scss` via `app-detail-header` / `app-detail-page` / `app-detail-tabs` |
+| Destructive confirm                      | `app/ui-kit/dialog` `.create-dialog-box` via `app-confirm-dialog` (`destructive: true` → `--dangerColor`)          |
+| Motion, tokens                           | `src/styles/_motion.scss`, `src/styles/_tokens.scss` — no new duration, radius, shadow or palette                  |
 
 ### Tests and results
 
 Run with `npx ng test --filter "<name>"` (the flag is a **test-name regex**, not a path glob).
 
-| Suite | Result |
-|---|---|
-| `ReviewsApiService` | **11 passed** |
-| `ReviewListComponent` | **14 passed** |
-| `ReviewDetailComponent` | **13 passed** |
-| `--filter "Review"` (all three) | **38 passed**, 0 failed |
-| `relatedDetailTabs` + `EntityLink` (regression on the two shared registries) | **13 passed** |
+| Suite                                                                        | Result                  |
+| ---------------------------------------------------------------------------- | ----------------------- |
+| `ReviewsApiService`                                                          | **11 passed**           |
+| `ReviewListComponent`                                                        | **14 passed**           |
+| `ReviewDetailComponent`                                                      | **13 passed**           |
+| `--filter "Review"` (all three)                                              | **38 passed**, 0 failed |
+| `relatedDetailTabs` + `EntityLink` (regression on the two shared registries) | **13 passed**           |
 
 What the specs pin down:
 
@@ -142,7 +142,7 @@ What the specs pin down:
 
 One real bug was caught by the compiler while writing these: the detail template originally put
 `app-detail-header` in the same `@if` block as the page body, which Angular flags as **NG8011** —
-the header silently falls into the default slot, *inside* `app-detail-page`'s state switch, so the
+the header silently falls into the default slot, _inside_ `app-detail-page`'s state switch, so the
 record would stop being identifiable exactly when its body failed. Fixed by giving the header its
 own `@if` block. (`SeoRedirectDetailComponent` still has this bug; flagged separately.)
 
@@ -160,7 +160,7 @@ ported screens. Specifically checked by reading, not by looking:
   in Arabic; all free text sits in `<bdi dir="auto">`.
 - The only transition is the list's refresh opacity fade, using `--app-motion-duration`, and it is
   disabled under `prefers-reduced-motion`. No `transition: all`, no perpetual motion.
-- Breakpoints: the list drops ellipsis truncation below 768px (the review text *is* the content),
+- Breakpoints: the list drops ellipsis truncation below 768px (the review text _is_ the content),
   the detail fact grid collapses to one column below 992px, and the photo grid retightens below
   576px.
 - Keyboard: actions are real `<button>`s inside a Material menu; the status/verified indicators are
@@ -171,17 +171,17 @@ device, and how a real `ReviewImage.path` resolves (see below).
 
 ### Backend limitations
 
-| # | Limitation | Consequence |
-|---|---|---|
-| 1 | **No un-hide endpoint.** The ACL has exactly `reviews.show` and `reviews.reject`. | The confirm dialog and a standing notice on the hidden record both say the reversal is tenant-side only. The action is not offered on an already-hidden row. |
-| 2 | **No sorting.** `listGlobal()` pins `->latest()`. | `REVIEW_SORTABLE_COLUMNS = []`; every header is a disabled `mat-sort-header`; `sortBy`/`sortDirection` are never sent. |
-| 3 | **No export** of either C4 pattern. | No export button, no Job Center entry. |
-| 4 | **No reason field.** `ReviewModerationService::transition()` notes the schema has no `rejection_reason` column. | The hide takes no input at all; the audit trail is the permission gate. |
-| 5 | **No `tenant_id` in the resource** (REVIEW-OPEN-1). | No owning-tenant column. The scope is stated once in the toolbar: an "All tenants" badge, or the picked tenant's name once `?tenantId=` is set. |
-| 6 | **No product `list-dropdown`** on the admin guard. | `productId` is a text box parsed by `positiveIntegerQueryValue`, not a picker. `userId` *does* get a picker (`Modules/User/routes/admin-api.php:31`). |
-| 7 | **`ReviewImageResource` emits a raw `path`** with no URL accessor (REVIEW-OPEN-2). | Images render in a plain `<img>` with a load-error fallback caption rather than a broken-image glyph. Whether the path resolves in a real environment is untested. |
-| 8 | **`product_id` has no FK** (`Review.php:63-71`). | A review can outlive its product; the link renders readable text and `app-entity-link` drops the anchor for a missing id or a missing show grant. |
-| 9 | **`status_label` is a translation key**, not copy. | Chip text comes from the i18n catalogue keyed by the generated enum; `status_label` is a last-resort fallback only. |
+| #   | Limitation                                                                                                      | Consequence                                                                                                                                                        |
+| --- | --------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| 1   | **No un-hide endpoint.** The ACL has exactly `reviews.show` and `reviews.reject`.                               | The confirm dialog and a standing notice on the hidden record both say the reversal is tenant-side only. The action is not offered on an already-hidden row.       |
+| 2   | **No sorting.** `listGlobal()` pins `->latest()`.                                                               | `REVIEW_SORTABLE_COLUMNS = []`; every header is a disabled `mat-sort-header`; `sortBy`/`sortDirection` are never sent.                                             |
+| 3   | **No export** of either C4 pattern.                                                                             | No export button, no Job Center entry.                                                                                                                             |
+| 4   | **No reason field.** `ReviewModerationService::transition()` notes the schema has no `rejection_reason` column. | The hide takes no input at all; the audit trail is the permission gate.                                                                                            |
+| 5   | **No `tenant_id` in the resource** (REVIEW-OPEN-1).                                                             | No owning-tenant column. The scope is stated once in the toolbar: an "All tenants" badge, or the picked tenant's name once `?tenantId=` is set.                    |
+| 6   | **No product `list-dropdown`** on the admin guard.                                                              | `productId` is a text box parsed by `positiveIntegerQueryValue`, not a picker. `userId` _does_ get a picker (`Modules/User/routes/admin-api.php:31`).              |
+| 7   | **`ReviewImageResource` emits a raw `path`** with no URL accessor (REVIEW-OPEN-2).                              | Images render in a plain `<img>` with a load-error fallback caption rather than a broken-image glyph. Whether the path resolves in a real environment is untested. |
+| 8   | **`product_id` has no FK** (`Review.php:63-71`).                                                                | A review can outlive its product; the link renders readable text and `app-entity-link` drops the anchor for a missing id or a missing show grant.                  |
+| 9   | **`status_label` is a translation key**, not copy.                                                              | Chip text comes from the i18n catalogue keyed by the generated enum; `status_label` is a last-resort fallback only.                                                |
 
 ### Intentionally unsupported UI actions
 

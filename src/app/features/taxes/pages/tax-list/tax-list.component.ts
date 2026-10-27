@@ -1,4 +1,14 @@
-import { ChangeDetectionStrategy, Component, computed, DestroyRef, inject, Injector, input, OnInit, Signal } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  DestroyRef,
+  inject,
+  Injector,
+  input,
+  OnInit,
+  Signal,
+} from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
 import { MatDividerModule } from '@angular/material/divider';
 import { MatMenuModule } from '@angular/material/menu';
@@ -22,7 +32,10 @@ import {
 import { EmptyStateComponent } from '@shared/components/empty-state/empty-state.component';
 import { EntityCardComponent } from '@shared/components/entity-card/entity-card.component';
 import { ErrorStateComponent } from '@shared/components/error-state/error-state.component';
-import { ExportButtonComponent, SyncExportButtonApi } from '@shared/components/export-button/export-button.component';
+import {
+  ExportButtonComponent,
+  SyncExportButtonApi,
+} from '@shared/components/export-button/export-button.component';
 import {
   FilterBarComponent,
   FilterBarQuery,
@@ -108,7 +121,12 @@ export class TaxListComponent implements OnInit {
         fetch: (query) => this.api.listRecords(this.scopedListQuery(query)),
         filters: TAX_FILTER_SPEC,
       },
-      { route: this.route, router: this.router, destroyRef: this.destroyRef, injector: this.injector },
+      {
+        route: this.route,
+        router: this.router,
+        destroyRef: this.destroyRef,
+        injector: this.injector,
+      },
     );
   }
 
@@ -232,7 +250,9 @@ export class TaxListComponent implements OnInit {
     return {
       ...query,
       ...(this.scopedTenantId() !== null ? { tenantId: this.scopedTenantId() ?? undefined } : {}),
-      ...(this.scopedCountryId() !== null ? { countryId: this.scopedCountryId() ?? undefined } : {}),
+      ...(this.scopedCountryId() !== null
+        ? { countryId: this.scopedCountryId() ?? undefined }
+        : {}),
     };
   }
 

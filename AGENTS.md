@@ -16,10 +16,10 @@ applications and out of scope.
 Both live **inside this repository**, are **git-ignored**, and are **read-only**. Never edit them,
 never commit them.
 
-| Reference | Path | Role |
-|---|---|---|
+| Reference             | Path                                        | Role                                                                                                                                            |
+| --------------------- | ------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
 | **Backend (Laravel)** | `Laravel-Multitenancy-Ecommerce-Single-DB/` | **The only API contract.** Every endpoint, payload, field name, status code, enum, and permission key. No other clone, sibling path, or memory. |
-| **Tagus template** | `/tagus` | **The only design system.** Layout, SCSS tokens, cards, tables, forms, dialogs, dark mode, RTL. Nothing else. |
+| **Tagus template**    | `/tagus`                                    | **The only design system.** Layout, SCSS tokens, cards, tables, forms, dialogs, dark mode, RTL. Nothing else.                                   |
 
 ### Rule 1 — The only backend is `Laravel-Multitenancy-Ecommerce-Single-DB/`
 
@@ -64,18 +64,18 @@ Before you write markup or SCSS:
 3. Rewrite only the behavior (signals, API, permissions). Demo tables in Tagus are client-side —
    keep **server-side** paging from our API; keep the Tagus look.
 
-| Need | Where (`/tagus/src/`) |
-|---|---|
-| Theme, dark mode, RTL | `styles.scss`, `_sidebar.scss`, `_form.scss`, `_ui-kit.scss`, `_utilities.scss` |
-| Sidebar / header / footer / breadcrumbs | `app/common/` |
-| Theme customizer, dark-mode service | `app/customizer-settings/` |
-| Dashboard cards and compositions | `app/dashboard/` |
-| Data tables | `app/tables/` |
-| Forms and inputs | `app/forms/` |
-| Buttons, dialogs, tabs, chips, etc. | `app/ui-kit/` |
-| Charts | `app/charts/` |
-| Login, forgot/reset password | `app/authentication/` |
-| Profile, settings, error pages | `app/pages/` |
+| Need                                    | Where (`/tagus/src/`)                                                           |
+| --------------------------------------- | ------------------------------------------------------------------------------- |
+| Theme, dark mode, RTL                   | `styles.scss`, `_sidebar.scss`, `_form.scss`, `_ui-kit.scss`, `_utilities.scss` |
+| Sidebar / header / footer / breadcrumbs | `app/common/`                                                                   |
+| Theme customizer, dark-mode service     | `app/customizer-settings/`                                                      |
+| Dashboard cards and compositions        | `app/dashboard/`                                                                |
+| Data tables                             | `app/tables/`                                                                   |
+| Forms and inputs                        | `app/forms/`                                                                    |
+| Buttons, dialogs, tabs, chips, etc.     | `app/ui-kit/`                                                                   |
+| Charts                                  | `app/charts/`                                                                   |
+| Login, forgot/reset password            | `app/authentication/`                                                           |
+| Profile, settings, error pages          | `app/pages/`                                                                    |
 
 **Port the design, rewrite the behavior.** Tagus is Angular 20 + zone.js + Karma — incompatible
 with this stack. Copy tokens, markup structure, and patterns as first-party code; re-implement
