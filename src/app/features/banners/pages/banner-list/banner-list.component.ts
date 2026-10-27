@@ -41,8 +41,8 @@ import {
 import { LoadingBlockComponent } from '@shared/components/loading-block/loading-block.component';
 import { StatusChipComponent } from '@shared/components/status-chip/status-chip.component';
 import { ListPageController } from '@shared/utils/list-page';
+import { createResourceActions } from '@shared/utils/resource-actions';
 import { TenantLookup } from '@shared/utils/tenant-lookup';
-import { createBannerActions } from '../../banner-actions';
 import { BANNER_PERMISSIONS } from '../../banners.permissions';
 import {
   BANNER_FILTER_SPEC,
@@ -98,9 +98,12 @@ export class BannerListComponent implements OnInit {
   private readonly toast = inject(ToastService);
 
   readonly permissionsMap = BANNER_PERMISSIONS;
-  private readonly actions = createBannerActions({
-    destroy: (id) => this.api.destroy(id),
-    toggleActive: (id) => this.api.toggleActive(id),
+  private readonly actions = createResourceActions({
+    i18nPrefix: 'banners',
+    mutations: {
+      destroy: (id) => this.api.destroy(id),
+      toggleActive: (id) => this.api.toggleActive(id),
+    },
   });
 
   private list!: ListPageController<Banner, BannerFilters>;
@@ -203,15 +206,20 @@ export class BannerListComponent implements OnInit {
     return this.placementLabels()[row.placement];
   }
 
+  /** Banner rows carry no top-level `title` (translations only) — the prompt renders `#id`. */
+  private actionTarget(row: Banner) {
+    return { id: row.id, label: null, is_active: row.is_active };
+  }
+
   confirmDelete(row: Banner): void {
-    this.actions.confirmDelete(row, {
+    this.actions.confirmDelete(this.actionTarget(row), {
       onSuccess: () => this.list.reload(),
       onError: (error) => this.handleMutationNotFound(error),
     });
   }
 
   toggleActive(row: Banner): void {
-    this.actions.toggleActive(row, {
+    this.actions.toggleActive(this.actionTarget(row), {
       onSuccess: () => this.list.reload(),
       onError: (error) => this.handleMutationNotFound(error),
     });

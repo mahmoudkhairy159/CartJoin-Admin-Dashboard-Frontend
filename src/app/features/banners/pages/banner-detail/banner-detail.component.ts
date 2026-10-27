@@ -21,6 +21,7 @@ import { I18nService } from '@core/i18n/i18n.service';
 import { translatedComputed } from '@core/i18n/translated-computed';
 import { ApiError } from '@core/models/api-error.model';
 import { Banner } from '@domain/models/banner.model';
+import { BannerPlacement } from '@domain/enums/banner-placement';
 import { ActionButtonComponent } from '@shared/components/action-button/action-button.component';
 import { DetailHeaderComponent } from '@shared/components/detail-header/detail-header.component';
 import { DetailPageComponent } from '@shared/components/detail-page/detail-page.component';
@@ -28,10 +29,10 @@ import { EntityCardComponent } from '@shared/components/entity-card/entity-card.
 import { LocalDateTimePipe } from '@shared/pipes/local-date-time.pipe';
 import { StatusChipComponent } from '@shared/components/status-chip/status-chip.component';
 import { PageStatus } from '@shared/utils/page-status';
+import { createResourceActions } from '@shared/utils/resource-actions';
 import { numericRouteId } from '@shared/utils/route-params';
 import { translationField } from '@shared/utils/translations';
 import { TenantLookup } from '@shared/utils/tenant-lookup';
-import { createBannerActions } from '../../banner-actions';
 import { BANNER_PERMISSIONS } from '../../banners.permissions';
 import { BannersApiService } from '../../services/banners-api.service';
 import { bannerPlacementLabels, bannerStatusLabels } from '../banner-list-view';
@@ -69,9 +70,12 @@ export class BannerDetailComponent {
   private readonly reloadRequest = new Subject<void>();
 
   readonly permissions = BANNER_PERMISSIONS;
-  private readonly actions = createBannerActions({
-    destroy: (id) => this.api.destroy(id),
-    toggleActive: (id) => this.api.toggleActive(id),
+  private readonly actions = createResourceActions({
+    i18nPrefix: 'banners',
+    mutations: {
+      destroy: (id) => this.api.destroy(id),
+      toggleActive: (id) => this.api.toggleActive(id),
+    },
   });
 
   readonly status = signal<PageStatus>('loading');
@@ -140,7 +144,7 @@ export class BannerDetailComponent {
   private actionTarget(record: Banner) {
     return {
       id: record.id,
-      title: record.translations?.['en']?.title ?? record.translations?.['ar']?.title ?? null,
+      label: record.translations?.['en']?.title ?? record.translations?.['ar']?.title ?? null,
       is_active: record.is_active,
     };
   }
@@ -151,6 +155,15 @@ export class BannerDetailComponent {
     field: 'title' | 'subtitle' | 'description' | 'slug',
   ): string {
     return translationField(record.translations, locale, field) || '—';
+  }
+
+  /**
+   * Explicit `| null` return: a stale frontend can meet a backend placement
+   * outside its generated enum, where the finite-key record lookup is
+   * `undefined` at runtime despite typing as `string`.
+   */
+  placementLabel(placement: BannerPlacement): string | null {
+    return this.placementLabels()[placement] ?? null;
   }
 
   private handleMutationNotFound(error: ApiError): boolean {

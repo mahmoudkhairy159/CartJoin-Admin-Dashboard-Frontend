@@ -28,12 +28,17 @@ import { InfoCardComponent } from '@shared/components/info-card/info-card.compon
 import { StatusChipComponent } from '@shared/components/status-chip/status-chip.component';
 import { LocalDateTimePipe } from '@shared/pipes/local-date-time.pipe';
 import { PageStatus } from '@shared/utils/page-status';
+import { createResourceActions, ResourceActionTarget } from '@shared/utils/resource-actions';
 import { numericRouteId } from '@shared/utils/route-params';
 import { translationField } from '@shared/utils/translations';
-import { createTaxActions } from '../../tax-actions';
 import { TAX_PERMISSIONS } from '../../taxes.permissions';
 import { TaxesApiService } from '../../services/taxes-api.service';
 import { taxStatusLabels } from '../tax-list-view';
+
+/** Delete prompts interpolate the tax code, not the display name. */
+interface TaxActionTarget extends ResourceActionTarget {
+  code: string;
+}
 
 @Component({
   selector: 'app-tax-detail',
@@ -67,9 +72,13 @@ export class TaxDetailComponent {
   private readonly reloadRequest = new Subject<void>();
 
   readonly permissions = TAX_PERMISSIONS;
-  private readonly actions = createTaxActions({
-    destroy: (id) => this.api.destroy(id),
-    toggleActive: (id) => this.api.toggleActive(id),
+  private readonly actions = createResourceActions<TaxActionTarget>({
+    i18nPrefix: 'taxes',
+    mutations: {
+      destroy: (id) => this.api.destroy(id),
+      toggleActive: (id) => this.api.toggleActive(id),
+    },
+    deleteBodyParams: (target) => ({ code: target.code, name: target.label ?? '' }),
   });
 
   readonly status = signal<PageStatus>('loading');
@@ -123,15 +132,19 @@ export class TaxDetailComponent {
     return ['/taxes', record.id, 'edit'];
   }
 
+  private actionTarget(record: TaxDetail): TaxActionTarget {
+    return { id: record.id, label: record.name, is_active: record.is_active, code: record.code };
+  }
+
   toggleActive(record: TaxDetail): void {
-    this.actions.toggleActive(record, {
+    this.actions.toggleActive(this.actionTarget(record), {
       onSuccess: () => this.reload(),
       onError: (error) => this.handleMutationNotFound(error),
     });
   }
 
   confirmDelete(record: TaxDetail): void {
-    this.actions.confirmDelete(record, {
+    this.actions.confirmDelete(this.actionTarget(record), {
       onSuccess: () => this.backToList(),
       onError: (error) => this.handleMutationNotFound(error),
     });

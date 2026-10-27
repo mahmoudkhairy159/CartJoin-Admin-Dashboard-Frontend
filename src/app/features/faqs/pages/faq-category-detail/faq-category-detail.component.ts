@@ -29,15 +29,20 @@ import { InfoCardComponent } from '@shared/components/info-card/info-card.compon
 import { StatusChipComponent } from '@shared/components/status-chip/status-chip.component';
 import { LocalDateTimePipe } from '@shared/pipes/local-date-time.pipe';
 import { PageStatus } from '@shared/utils/page-status';
+import { createResourceActions, ResourceActionTarget } from '@shared/utils/resource-actions';
 import { numericRouteId } from '@shared/utils/route-params';
 import { translationField } from '@shared/utils/translations';
-import { createFaqCategoryActions } from '../../faq-category-actions';
 import { FAQ_CATEGORY_PERMISSIONS } from '../../faq-categories.permissions';
 import { FAQ_PERMISSIONS } from '../../faqs.permissions';
 import { FAQ_FILTER_SPEC } from '../../models/faq-filters.model';
 import { FaqCategoriesApiService } from '../../services/faq-categories-api.service';
 import { faqCategoryStatusLabels } from '../faq-category-list-view';
 import { FaqCategoryFaqsTabComponent } from './tabs/faq-category-faqs-tab/faq-category-faqs-tab.component';
+
+/** Delete prompts interpolate the FAQ count alongside the name. */
+interface FaqCategoryActionTarget extends ResourceActionTarget {
+  count: number;
+}
 
 @Component({
   selector: 'app-faq-category-detail',
@@ -69,9 +74,13 @@ export class FaqCategoryDetailComponent {
   private readonly reloadRequest = new Subject<void>();
 
   readonly permissions = FAQ_CATEGORY_PERMISSIONS;
-  private readonly actions = createFaqCategoryActions({
-    destroy: (id) => this.api.destroy(id),
-    toggleActive: (id) => this.api.toggleActive(id),
+  private readonly actions = createResourceActions<FaqCategoryActionTarget>({
+    i18nPrefix: 'faqCategories',
+    mutations: {
+      destroy: (id) => this.api.destroy(id),
+      toggleActive: (id) => this.api.toggleActive(id),
+    },
+    deleteBodyParams: (target) => ({ name: target.label ?? '', count: target.count }),
   });
 
   readonly status = signal<PageStatus>('loading');
@@ -147,15 +156,24 @@ export class FaqCategoryDetailComponent {
     return ['/faq-categories', record.id, 'edit'];
   }
 
+  private actionTarget(record: FaqCategoryDetail): FaqCategoryActionTarget {
+    return {
+      id: record.id,
+      label: record.name,
+      is_active: record.is_active,
+      count: record.faqs_count ?? 0,
+    };
+  }
+
   toggleActive(record: FaqCategoryDetail): void {
-    this.actions.toggleActive(record, {
+    this.actions.toggleActive(this.actionTarget(record), {
       onSuccess: () => this.reload(),
       onError: (error) => this.handleMutationNotFound(error),
     });
   }
 
   confirmDelete(record: FaqCategoryDetail): void {
-    this.actions.confirmDelete(record, {
+    this.actions.confirmDelete(this.actionTarget(record), {
       onSuccess: () => this.backToList(),
       onError: (error) => this.handleMutationNotFound(error),
     });

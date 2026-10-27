@@ -46,7 +46,7 @@ import {
   CATEGORY_MAX_DEPTH,
   categoryDepthUnderParent,
   categorySubtreeIds,
-} from '../../category-actions';
+} from '../../category-tree.utils';
 import {
   CATEGORY_IMAGE_ACCEPT,
   validateCategoryImage,

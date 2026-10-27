@@ -28,13 +28,13 @@ import { InfoCardComponent } from '@shared/components/info-card/info-card.compon
 import { StatusChipComponent } from '@shared/components/status-chip/status-chip.component';
 import { LocalDateTimePipe } from '@shared/pipes/local-date-time.pipe';
 import { PageStatus } from '@shared/utils/page-status';
+import { createResourceActions } from '@shared/utils/resource-actions';
 import { numericRouteId } from '@shared/utils/route-params';
 import { translationField } from '@shared/utils/translations';
 import {
   FaqAccordionComponent,
   FaqAccordionItem,
 } from '../../components/faq-accordion/faq-accordion.component';
-import { createFaqActions } from '../../faq-actions';
 import { FAQ_PERMISSIONS } from '../../faqs.permissions';
 import { FaqsApiService } from '../../services/faqs-api.service';
 import { faqStatusLabels } from '../faq-list-view';
@@ -72,9 +72,13 @@ export class FaqDetailComponent {
   private readonly reloadRequest = new Subject<void>();
 
   readonly permissions = FAQ_PERMISSIONS;
-  private readonly actions = createFaqActions({
-    destroy: (id) => this.api.destroy(id),
-    toggleActive: (id) => this.api.toggleActive(id),
+  private readonly actions = createResourceActions({
+    i18nPrefix: 'faqs',
+    mutations: {
+      destroy: (id) => this.api.destroy(id),
+      toggleActive: (id) => this.api.toggleActive(id),
+    },
+    deleteBodyParams: (target) => ({ question: target.label ?? '' }),
   });
 
   readonly status = signal<PageStatus>('loading');
@@ -145,17 +149,23 @@ export class FaqDetailComponent {
   }
 
   toggleActive(record: FaqDetail): void {
-    this.actions.toggleActive(record, {
-      onSuccess: () => this.reload(),
-      onError: (error) => this.handleMutationNotFound(error),
-    });
+    this.actions.toggleActive(
+      { id: record.id, label: record.question, is_active: record.is_active },
+      {
+        onSuccess: () => this.reload(),
+        onError: (error) => this.handleMutationNotFound(error),
+      },
+    );
   }
 
   confirmDelete(record: FaqDetail): void {
-    this.actions.confirmDelete(record, {
-      onSuccess: () => this.backToList(),
-      onError: (error) => this.handleMutationNotFound(error),
-    });
+    this.actions.confirmDelete(
+      { id: record.id, label: record.question, is_active: record.is_active },
+      {
+        onSuccess: () => this.backToList(),
+        onError: (error) => this.handleMutationNotFound(error),
+      },
+    );
   }
 
   private load(id: number) {

@@ -29,10 +29,10 @@ import { EntityCardComponent } from '@shared/components/entity-card/entity-card.
 import { LocalDateTimePipe } from '@shared/pipes/local-date-time.pipe';
 import { StatusChipComponent } from '@shared/components/status-chip/status-chip.component';
 import { PageStatus } from '@shared/utils/page-status';
+import { createResourceActions } from '@shared/utils/resource-actions';
 import { numericRouteId } from '@shared/utils/route-params';
 import { translationField } from '@shared/utils/translations';
 import { TenantLookup } from '@shared/utils/tenant-lookup';
-import { createBrandActions } from '../../brand-actions';
 import { BRAND_PERMISSIONS } from '../../brands.permissions';
 import { BrandsApiService } from '../../services/brands-api.service';
 import { brandStatusLabels } from '../brand-list-view';
@@ -71,9 +71,12 @@ export class BrandDetailComponent {
   private readonly reloadRequest = new Subject<void>();
 
   readonly permissions = BRAND_PERMISSIONS;
-  private readonly actions = createBrandActions({
-    destroy: (id) => this.api.destroy(id),
-    toggleActive: (id) => this.api.toggleActive(id),
+  private readonly actions = createResourceActions({
+    i18nPrefix: 'brands',
+    mutations: {
+      destroy: (id) => this.api.destroy(id),
+      toggleActive: (id) => this.api.toggleActive(id),
+    },
   });
 
   readonly status = signal<PageStatus>('loading');
@@ -126,17 +129,23 @@ export class BrandDetailComponent {
   }
 
   toggleActive(record: Brand): void {
-    this.actions.toggleActive(record, {
-      onSuccess: () => this.reload(),
-      onError: (error) => this.handleMutationNotFound(error),
-    });
+    this.actions.toggleActive(
+      { id: record.id, label: record.name, is_active: record.is_active },
+      {
+        onSuccess: () => this.reload(),
+        onError: (error) => this.handleMutationNotFound(error),
+      },
+    );
   }
 
   confirmDelete(record: Brand): void {
-    this.actions.confirmDelete(record, {
-      onSuccess: () => this.backToList(),
-      onError: (error) => this.handleMutationNotFound(error),
-    });
+    this.actions.confirmDelete(
+      { id: record.id, label: record.name, is_active: record.is_active },
+      {
+        onSuccess: () => this.backToList(),
+        onError: (error) => this.handleMutationNotFound(error),
+      },
+    );
   }
 
   translation(record: Brand, locale: 'en' | 'ar', field: 'name' | 'slug' | 'description'): string {

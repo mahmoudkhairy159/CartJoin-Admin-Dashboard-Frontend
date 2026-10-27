@@ -29,10 +29,10 @@ import { EntityCardComponent } from '@shared/components/entity-card/entity-card.
 import { LocalDateTimePipe } from '@shared/pipes/local-date-time.pipe';
 import { StatusChipComponent } from '@shared/components/status-chip/status-chip.component';
 import { PageStatus } from '@shared/utils/page-status';
+import { createResourceActions } from '@shared/utils/resource-actions';
 import { numericRouteId } from '@shared/utils/route-params';
 import { translationField } from '@shared/utils/translations';
 import { TenantLookup } from '@shared/utils/tenant-lookup';
-import { createCategoryActions } from '../../category-actions';
 import { CATEGORY_PERMISSIONS } from '../../categories.permissions';
 import { CategoriesApiService } from '../../services/categories-api.service';
 import { categoryStatusLabels } from '../category-list-view';
@@ -71,9 +71,12 @@ export class CategoryDetailComponent {
   private readonly reloadRequest = new Subject<void>();
 
   readonly permissions = CATEGORY_PERMISSIONS;
-  private readonly actions = createCategoryActions({
-    destroy: (id) => this.api.destroy(id),
-    toggleActive: (id) => this.api.toggleActive(id),
+  private readonly actions = createResourceActions({
+    i18nPrefix: 'categories',
+    mutations: {
+      destroy: (id) => this.api.destroy(id),
+      toggleActive: (id) => this.api.toggleActive(id),
+    },
   });
 
   readonly status = signal<PageStatus>('loading');
@@ -132,17 +135,23 @@ export class CategoryDetailComponent {
   }
 
   toggleActive(record: Category): void {
-    this.actions.toggleActive(record, {
-      onSuccess: () => this.reload(),
-      onError: (error) => this.handleMutationNotFound(error),
-    });
+    this.actions.toggleActive(
+      { id: record.id, label: record.name, is_active: record.is_active },
+      {
+        onSuccess: () => this.reload(),
+        onError: (error) => this.handleMutationNotFound(error),
+      },
+    );
   }
 
   confirmDelete(record: Category): void {
-    this.actions.confirmDelete(record, {
-      onSuccess: () => this.backToList(),
-      onError: (error) => this.handleMutationNotFound(error),
-    });
+    this.actions.confirmDelete(
+      { id: record.id, label: record.name, is_active: record.is_active },
+      {
+        onSuccess: () => this.backToList(),
+        onError: (error) => this.handleMutationNotFound(error),
+      },
+    );
   }
 
   translation(

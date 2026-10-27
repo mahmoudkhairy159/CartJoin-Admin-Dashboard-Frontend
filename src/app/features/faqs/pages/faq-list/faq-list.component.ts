@@ -49,11 +49,11 @@ import { LoadingBlockComponent } from '@shared/components/loading-block/loading-
 import { StatusChipComponent } from '@shared/components/status-chip/status-chip.component';
 import { syncExportButtonApi } from '@shared/utils/crud-adapters';
 import { ListPageController } from '@shared/utils/list-page';
+import { createResourceActions } from '@shared/utils/resource-actions';
 import {
   FaqReorderDialogComponent,
   FaqReorderDialogData,
 } from '../../components/faq-reorder-dialog/faq-reorder-dialog.component';
-import { createFaqActions } from '../../faq-actions';
 import { FAQ_PERMISSIONS } from '../../faqs.permissions';
 import {
   FAQ_FILTER_SPEC,
@@ -124,9 +124,13 @@ export class FaqListComponent implements OnInit {
 
   readonly permissionsMap = FAQ_PERMISSIONS;
 
-  private readonly actions = createFaqActions({
-    destroy: (id) => this.api.destroy(id),
-    toggleActive: (id) => this.api.toggleActive(id),
+  private readonly actions = createResourceActions({
+    i18nPrefix: 'faqs',
+    mutations: {
+      destroy: (id) => this.api.destroy(id),
+      toggleActive: (id) => this.api.toggleActive(id),
+    },
+    deleteBodyParams: (target) => ({ question: target.label ?? '' }),
   });
 
   private list!: ListPageController<FaqListItem, FaqFilters>;
@@ -271,11 +275,21 @@ export class FaqListComponent implements OnInit {
   }
 
   confirmDelete(row: FaqListItem): void {
-    this.actions.confirmDelete(row, { onSuccess: () => this.list.reload() });
+    this.actions.confirmDelete(
+      { id: row.id, label: row.question, is_active: row.is_active },
+      {
+        onSuccess: () => this.list.reload(),
+      },
+    );
   }
 
   toggleActive(row: FaqListItem): void {
-    this.actions.toggleActive(row, { onSuccess: () => this.list.reload() });
+    this.actions.toggleActive(
+      { id: row.id, label: row.question, is_active: row.is_active },
+      {
+        onSuccess: () => this.list.reload(),
+      },
+    );
   }
 
   tenantName(row: FaqListItem): string {

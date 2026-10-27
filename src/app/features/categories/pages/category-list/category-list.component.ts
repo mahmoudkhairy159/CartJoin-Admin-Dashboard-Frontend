@@ -46,8 +46,8 @@ import { LoadingBlockComponent } from '@shared/components/loading-block/loading-
 import { StatusChipComponent } from '@shared/components/status-chip/status-chip.component';
 import { syncExportButtonApi } from '@shared/utils/crud-adapters';
 import { ListPageController } from '@shared/utils/list-page';
+import { createResourceActions } from '@shared/utils/resource-actions';
 import { TenantLookup } from '@shared/utils/tenant-lookup';
-import { createCategoryActions } from '../../category-actions';
 import { CATEGORY_PERMISSIONS } from '../../categories.permissions';
 import {
   CATEGORY_FILTER_SPEC,
@@ -105,9 +105,12 @@ export class CategoryListComponent implements OnInit {
 
   readonly permissionsMap = CATEGORY_PERMISSIONS;
 
-  private readonly actions = createCategoryActions({
-    destroy: (id) => this.api.destroy(id),
-    toggleActive: (id) => this.api.toggleActive(id),
+  private readonly actions = createResourceActions({
+    i18nPrefix: 'categories',
+    mutations: {
+      destroy: (id) => this.api.destroy(id),
+      toggleActive: (id) => this.api.toggleActive(id),
+    },
   });
 
   private list!: ListPageController<Category, CategoryFilters>;
@@ -214,17 +217,23 @@ export class CategoryListComponent implements OnInit {
   }
 
   confirmDelete(row: Category): void {
-    this.actions.confirmDelete(row, {
-      onSuccess: () => this.list.reload(),
-      onError: (error) => this.handleMutationNotFound(error),
-    });
+    this.actions.confirmDelete(
+      { id: row.id, label: row.name, is_active: row.is_active },
+      {
+        onSuccess: () => this.list.reload(),
+        onError: (error) => this.handleMutationNotFound(error),
+      },
+    );
   }
 
   toggleActive(row: Category): void {
-    this.actions.toggleActive(row, {
-      onSuccess: () => this.list.reload(),
-      onError: (error) => this.handleMutationNotFound(error),
-    });
+    this.actions.toggleActive(
+      { id: row.id, label: row.name, is_active: row.is_active },
+      {
+        onSuccess: () => this.list.reload(),
+        onError: (error) => this.handleMutationNotFound(error),
+      },
+    );
   }
 
   readonly sortableColumns = CATEGORY_SORTABLE_COLUMNS;
