@@ -1,4 +1,12 @@
-import { ChangeDetectionStrategy, Component, OnInit, inject, signal } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  DestroyRef,
+  OnInit,
+  inject,
+  signal,
+} from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { MatButtonModule } from '@angular/material/button';
 import { MatCardModule } from '@angular/material/card';
 import { TranslatePipe } from '@ngx-translate/core';
@@ -190,6 +198,7 @@ export class DevicesComponent implements OnInit {
   private readonly profileApi = inject(ProfileApiService);
   private readonly identity = inject(DeviceIdentityService);
   private readonly submitState = createAsyncFormSubmit();
+  private readonly destroyRef = inject(DestroyRef);
 
   readonly devices = signal<readonly string[]>([]);
   readonly busy = this.submitState.busy;
@@ -221,6 +230,7 @@ export class DevicesComponent implements OnInit {
 
     this.profileApi
       .registerDevice({ token: this.identity.deviceId, device_id: this.identity.deviceId })
+      .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
         next: () => {
           this.submitState.finish();
@@ -236,7 +246,10 @@ export class DevicesComponent implements OnInit {
   load(): void {
     this.status.set(this.devices().length > 0 ? 'ready' : 'loading');
     this.loadError.set(null);
-    this.profileApi.devices().subscribe({
+    this.profileApi
+      .devices()
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
       next: (devices) => {
         this.devices.set(devices ?? []);
         this.status.set('ready');

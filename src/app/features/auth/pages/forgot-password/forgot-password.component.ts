@@ -1,4 +1,5 @@
-import { ChangeDetectionStrategy, Component, ElementRef, inject } from '@angular/core';
+import { ChangeDetectionStrategy, Component, DestroyRef, ElementRef, inject } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { NonNullableFormBuilder, ReactiveFormsModule } from '@angular/forms';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
@@ -45,6 +46,8 @@ export class ForgotPasswordComponent {
   readonly error = this.submitState.formError;
   readonly busy = this.submitState.busy;
   readonly cooldownRemaining = this.submitState.cooldownRemaining;
+  private readonly destroyRef = inject(DestroyRef);
+
   readonly form = this.fb.group({
     email: ['', recoveryEmailValidators()],
   });
@@ -58,7 +61,7 @@ export class ForgotPasswordComponent {
     }
 
     const { email } = this.form.getRawValue();
-    this.api.forgotPassword({ email }).subscribe({
+    this.api.forgotPassword({ email }).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
       // The backend answers 200 whether or not the address exists. Advancing
       // unconditionally is what keeps the flow non-enumerable (FR-020).
       next: () => {

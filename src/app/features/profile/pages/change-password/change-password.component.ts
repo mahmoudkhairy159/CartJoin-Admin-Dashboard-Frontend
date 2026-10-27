@@ -1,4 +1,11 @@
-import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  DestroyRef,
+  computed,
+  inject,
+} from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { NonNullableFormBuilder, ReactiveFormsModule } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
 import { MatCardModule } from '@angular/material/card';
@@ -119,6 +126,7 @@ export class ChangePasswordComponent implements CanLeaveWithUnsavedChanges {
   private readonly fb = inject(NonNullableFormBuilder);
   private readonly profileApi = inject(ProfileApiService);
   private readonly submitState = createAsyncFormSubmit();
+  private readonly destroyRef = inject(DestroyRef);
 
   readonly message = this.submitState.formError;
   readonly busy = this.submitState.busy;
@@ -140,7 +148,10 @@ export class ChangePasswordComponent implements CanLeaveWithUnsavedChanges {
       return;
     }
 
-    this.profileApi.changePassword(this.form.getRawValue()).subscribe({
+    this.profileApi
+      .changePassword(this.form.getRawValue())
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
       next: () => {
         this.submitState.finish();
         this.form.reset();

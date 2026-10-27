@@ -1,4 +1,12 @@
-import { ChangeDetectionStrategy, Component, OnInit, inject, signal } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  DestroyRef,
+  OnInit,
+  inject,
+  signal,
+} from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { MatButtonModule } from '@angular/material/button';
 import { Router, RouterLink } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
@@ -20,12 +28,13 @@ import { AuthCardComponent } from '@shared/components/auth-card/auth-card.compon
 export class LogoutComponent implements OnInit {
   private readonly auth = inject(AuthService);
   private readonly router = inject(Router);
+  private readonly destroyRef = inject(DestroyRef);
   readonly done = signal(false);
 
   ngOnInit(): void {
     // `logout()` swallows transport failures and always clears the session, so
     // the redirect must not be conditional on a successful server round-trip.
-    this.auth.logout().subscribe({
+    this.auth.logout().pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
       next: () => this.finish(),
       error: () => this.finish(),
     });

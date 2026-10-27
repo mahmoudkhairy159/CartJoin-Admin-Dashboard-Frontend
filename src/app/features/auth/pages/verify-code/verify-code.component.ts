@@ -1,4 +1,12 @@
-import { ChangeDetectionStrategy, Component, ElementRef, computed, inject } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  DestroyRef,
+  ElementRef,
+  computed,
+  inject,
+} from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { NonNullableFormBuilder, ReactiveFormsModule } from '@angular/forms';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
@@ -44,6 +52,7 @@ export class VerifyCodeComponent {
   private readonly host = inject(ElementRef<HTMLElement>);
 
   private readonly submitState = createAsyncFormSubmit();
+  private readonly destroyRef = inject(DestroyRef);
 
   readonly message = this.submitState.formError;
   readonly busy = this.submitState.busy;
@@ -73,7 +82,7 @@ export class VerifyCodeComponent {
     }
 
     const code = this.form.getRawValue().code;
-    this.api.verifyOtpCode({ email, code }).subscribe({
+    this.api.verifyOtpCode({ email, code }).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
       next: () => {
         this.submitState.finish();
         this.recovery.verify(code);
@@ -91,7 +100,7 @@ export class VerifyCodeComponent {
       return;
     }
 
-    this.api.resendOtpCode({ email }).subscribe({
+    this.api.resendOtpCode({ email }).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
       next: () => {
         this.submitState.finish();
         this.submitState.setFormError('auth.recovery.verify.resent');
