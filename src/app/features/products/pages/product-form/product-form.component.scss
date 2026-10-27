@@ -60,21 +60,38 @@
      component, so the emulated-encapsulation [_ngcontent] attribute never
      lands on them and plain descendant selectors cannot match. */
   ::ng-deep .mat-mdc-text-field-wrapper {
-    height: 48px !important;
+    height: 52px !important;
     box-sizing: border-box;
+    padding-top: 6px;
   }
 
   /* MDC sizes the infix from --mat-form-field-container-height (56px) with a
-     24px padding-top for the floating label; pin both so every field is the
-     same 48px as the static Tenant field beside it. */
+     24px padding-top for the floating label. Two stacked lanes inside the
+     compact field: the small floated label on top, the value below — at a
+     flat 48px MDC's -106% label transform lands the label ON the value. */
   ::ng-deep .mat-mdc-form-field-infix {
     min-height: 0 !important;
-    height: 48px;
-    padding-block: 8px;
-    padding-top: 8px;
-    display: flex;
-    align-items: center;
+    height: 44px;
+    padding-top: 18px;
+    padding-bottom: 2px;
     box-sizing: border-box;
+  }
+
+  ::ng-deep .mdc-floating-label {
+    max-width: calc(100% - 20px);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  /* Keep the floated label INSIDE the field: MDC's
+     `.mdc-text-field--filled .mdc-floating-label--float-above` uses
+     translateY(-106%), which escapes a compact field and collides with the
+     value. A fixed -18px puts it in its own top lane. */
+  ::ng-deep .mdc-text-field--filled .mdc-floating-label--float-above,
+  ::ng-deep .mdc-floating-label--float-above {
+    transform: translateY(-18px) scale(0.72);
+    transform-origin: left top;
   }
 }
 
@@ -83,12 +100,20 @@
   height: 48px;
   display: flex;
   align-items: center;
-  padding: 10px 15px;
+  padding: 10px 16px;
   /* Quiet filled surface — same language as the inputs beside it, no box. */
   border-radius: 10px;
   background-color: color-mix(in srgb, var(--appBorderColor) 28%, transparent);
   color: var(--appHeadingColor);
-  overflow-wrap: anywhere;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+
+  bdi {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
 }
 
 .product-form__hint {
