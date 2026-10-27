@@ -4,6 +4,7 @@ import {
   Component,
   DestroyRef,
   ElementRef,
+  Injector,
   computed,
   inject,
   signal,
@@ -83,6 +84,7 @@ export class ProductFormComponent implements CanLeaveWithUnsavedChanges {
   private readonly tenantsApi = inject(TenantsApiService);
   private readonly categoriesApi = inject(CategoriesApiService);
   private readonly categoryPicker = viewChild(EntityMultiPickerComponent);
+  private readonly injector = inject(Injector);
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
   private readonly toast = inject(ToastService);
@@ -397,14 +399,19 @@ export class ProductFormComponent implements CanLeaveWithUnsavedChanges {
     });
     // labelEntries must run AFTER Angular flushes the CVA writeValue that
     // form.reset() schedules — otherwise writeValue's `#id` placeholders win
-    // and the chips render "#17" instead of the category name.
-    afterNextRender(() => {
-      this.categoryPicker()?.labelEntries(
-        Object.fromEntries(
-          (record.categories ?? []).map((category) => [category.id, category.name ?? `#${category.id}`]),
-        ),
-      );
-    });
+    // and the chips render "#17" instead of the category name. patch() runs
+    // inside a subscription (no injection context), so pass the component's
+    // own injector explicitly.
+    afterNextRender(
+      () => {
+        this.categoryPicker()?.labelEntries(
+          Object.fromEntries(
+            (record.categories ?? []).map((category) => [category.id, category.name ?? `#${category.id}`]),
+          ),
+        );
+      },
+      {injector: this.injector},
+    );
     this.existingTenantLabel.set(
       record.tenant ? `${record.tenant.name} (${record.tenant.code})` : `#${record.tenant_id}`,
     );
