@@ -4128,7 +4128,8 @@
       },
       "gallery": "المعرض",
       "primaryImage": "أساسية",
-      "variants": "المتغيرات"
+      "variants": "المتغيرات",
+      "noVariants": "لا توجد متغيرات لهذا المنتج."
     },
     "delete": {
       "title": "حذف المنتج",

@@ -171,7 +171,29 @@
                   </div>
                 </dl>
               </div>
-            </app-entity-card>
+
+              @if (current.categories?.length) {
+                <div class="product-detail__categories" data-testid="product-categories">
+                  <span class="product-detail__categories-label">{{
+                    'products.columns.categories' | translate
+                  }}</span>
+                  <div class="product-detail__category-chips">
+                    @for (category of current.categories; track category.id) {
+                      <app-entity-link type="category" [id]="category.id">
+                        <span
+                          class="product-detail__category-chip"
+                          [class.product-detail__category-chip--primary]="category.primary"
+                          ><bdi dir="auto">{{ category.name }}</bdi
+                          >@if (category.primary) {
+                            <i class="ri-star-fill" aria-hidden="true"></i>
+                          }</span
+                        >
+                      </app-entity-link>
+                    }
+                  </div>
+                </div>
+              }
+          </app-entity-card>
 
             @if (current.images?.length) {
               <app-entity-card [title]="'products.detail.gallery' | translate">
@@ -189,40 +211,6 @@
                       }
                     </figure>
                   }
-                </div>
-              </app-entity-card>
-            }
-
-            @if (current.variants?.length) {
-              <app-entity-card [title]="'products.detail.variants' | translate">
-                <div class="table-responsive">
-                  <table class="table table-striped align-middle" data-testid="product-variants">
-                    <thead>
-                      <tr>
-                        <th>{{ 'products.variantColumns.sku' | translate }}</th>
-                        <th>{{ 'products.variantColumns.name' | translate }}</th>
-                        <th class="text-end">{{ 'products.variantColumns.price' | translate }}</th>
-                        <th class="text-end">{{ 'products.variantColumns.compareAtPrice' | translate }}</th>
-                        <th class="text-center">{{ 'products.variantColumns.status' | translate }}</th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      @for (variant of current.variants; track variant.id) {
-                        <tr>
-                          <td><bdi dir="ltr">{{ variant.sku ?? '—' }}</bdi></td>
-                          <td><bdi dir="auto">{{ variant.name ?? '—' }}</bdi></td>
-                          <td class="text-end">{{ variant.price ?? '—' }}</td>
-                          <td class="text-end">{{ variant.compare_at_price ?? '—' }}</td>
-                          <td class="text-center">
-                            <app-status-chip
-                              [value]="variant.is_active ? 1 : 0"
-                              [labelMap]="activeLabels()"
-                            />
-                          </td>
-                        </tr>
-                      }
-                    </tbody>
-                  </table>
                 </div>
               </app-entity-card>
             }
@@ -271,6 +259,40 @@
               </div>
             </app-entity-card>
           </div>
+        </div>
+      </ng-template>
+
+      <ng-template appDetailTabContent="variants">
+        <div class="app-detail-tabs__panel">
+          @if (current.variants?.length) {
+            <app-data-table
+              [rows]="current.variants"
+              [columns]="variantColumns()"
+              [compact]="true"
+              [tableLabel]="'products.detail.variants' | translate"
+            >
+              <ng-template appDataTableCell="sku" let-variant>
+                <bdi dir="ltr">{{ variant.sku ?? '—' }}</bdi>
+              </ng-template>
+              <ng-template appDataTableCell="name" let-variant>
+                <bdi dir="auto">{{ variant.name ?? '—' }}</bdi>
+              </ng-template>
+              <ng-template appDataTableCell="price" let-variant>
+                <bdi dir="ltr">{{ variant.price ?? '—' }}</bdi>
+              </ng-template>
+              <ng-template appDataTableCell="compare_at_price" let-variant>
+                <bdi dir="ltr">{{ variant.compare_at_price ?? '—' }}</bdi>
+              </ng-template>
+              <ng-template appDataTableCell="is_active" let-variant>
+                <app-status-chip
+                  [value]="variant.is_active ? 1 : 0"
+                  [labelMap]="activeLabels()"
+                />
+              </ng-template>
+            </app-data-table>
+          } @else {
+            <p class="product-detail__empty">{{ 'products.detail.noVariants' | translate }}</p>
+          }
         </div>
       </ng-template>
     </app-detail-tabs>

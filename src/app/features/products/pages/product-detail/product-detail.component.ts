@@ -3,6 +3,11 @@ import {
   DetailTabsComponent,
   DetailTabContentDirective,
 } from '@shared/components/detail-tabs/detail-tabs.component';
+import {
+  DataTableComponent,
+  DataTableColumn,
+} from '@shared/components/data-table/data-table.component';
+import { DataTableCellDirective } from '@shared/components/data-table/data-table-cell.directive';
 import { EntityLinkComponent } from '@shared/components/entity-link/entity-link.component';
 import {
   ChangeDetectionStrategy,
@@ -21,7 +26,7 @@ import { HasPermissionDirective } from '@core/authorization/has-permission.direc
 import { I18nService } from '@core/i18n/i18n.service';
 import { translatedComputed } from '@core/i18n/translated-computed';
 import { ApiError } from '@core/models/api-error.model';
-import { Product } from '@domain/models/product.model';
+import { Product, ProductVariantSummary } from '@domain/models/product.model';
 import { ActionButtonComponent } from '@shared/components/action-button/action-button.component';
 import { DetailHeaderComponent } from '@shared/components/detail-header/detail-header.component';
 import { DetailPageComponent } from '@shared/components/detail-page/detail-page.component';
@@ -54,6 +59,8 @@ import { productStatusLabels, productStatusVariant, productTypeLabels } from '..
     HasPermissionDirective,
     LocalDateTimePipe,
     StatusChipComponent,
+    DataTableComponent,
+    DataTableCellDirective,
   ],
   templateUrl: './product-detail.component.html',
   styleUrl: './product-detail.component.scss',
@@ -61,6 +68,7 @@ import { productStatusLabels, productStatusVariant, productTypeLabels } from '..
 export class ProductDetailComponent {
   readonly overviewTabs = [
     { id: 'overview', labelKey: 'relationships.overview', icon: 'ri-information-line' },
+    { id: 'variants', labelKey: 'products.detail.variants', icon: 'ri-stack-line' },
   ];
   private readonly api = inject(ProductsApiService);
   private readonly route = inject(ActivatedRoute);
@@ -82,6 +90,26 @@ export class ProductDetailComponent {
     0: this.i18n.instant('products.variantStatus.inactive'),
     1: this.i18n.instant('products.variantStatus.active'),
   }));
+  /** Variant matrix rendered through the shared data-table (Tagus styling). */
+  readonly variantColumns = computed<readonly DataTableColumn<ProductVariantSummary>[]>(() => [
+    { key: 'sku', header: this.i18n.instant('products.variantColumns.sku') },
+    { key: 'name', header: this.i18n.instant('products.variantColumns.name') },
+    { key: 'price', header: this.i18n.instant('products.variantColumns.price'), align: 'end' },
+    {
+      key: 'compare_at_price',
+      header: this.i18n.instant('products.variantColumns.compareAtPrice'),
+      align: 'end',
+    },
+    { key: 'is_active', header: this.i18n.instant('products.variantColumns.status') },
+  ]);
+  readonly variantRows = computed(() =>
+    (this.record()?.variants ?? []).map((v) => ({
+      ...v,
+      price: v.price ?? '—',
+      compare_at_price: v.compare_at_price ?? '—',
+      status: this.i18n.instant(v.is_active ? 'products.variantStatus.active' : 'products.variantStatus.inactive'),
+    })),
+  );
   readonly statusVariant = productStatusVariant;
   readonly typeLabels = translatedComputed(() => productTypeLabels(this.i18n));
 

@@ -4128,7 +4128,8 @@
       },
       "gallery": "Gallery",
       "primaryImage": "Primary",
-      "variants": "Variants"
+      "variants": "Variants",
+      "noVariants": "No variants for this product."
     },
     "delete": {
       "title": "Delete product",
