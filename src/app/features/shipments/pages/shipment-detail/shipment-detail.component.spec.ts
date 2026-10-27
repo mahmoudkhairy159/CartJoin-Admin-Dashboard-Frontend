@@ -146,8 +146,8 @@ describe('ShipmentDetailComponent', () => {
 
   /**
    * Money is a DECIMAL string concatenated with the ISO code — never
-   * arithmetic, never `parseFloat` (CLAUDE.md rule 6). ` ` is the thin
-   * space the invoice detail uses for the same join.
+   * arithmetic, never `parseFloat` (CLAUDE.md rule 6). The joiner is a
+   * thin space (U+2009), the same one the invoice detail uses.
    */
   it('concatenates money with the order currency code, never parsing it', () => {
     configure('301', of(shipmentDetail()));

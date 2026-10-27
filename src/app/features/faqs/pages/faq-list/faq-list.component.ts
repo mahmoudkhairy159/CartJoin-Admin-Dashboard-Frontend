@@ -10,7 +10,6 @@ import {
   LOCALE_ID,
   OnInit,
   Signal,
-  signal,
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { MatButtonModule } from '@angular/material/button';

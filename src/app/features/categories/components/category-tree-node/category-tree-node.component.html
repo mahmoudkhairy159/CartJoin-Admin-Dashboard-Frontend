@@ -2,6 +2,7 @@
   class="category-tree-node"
   [class.category-tree-node--inactive]="node().is_active === 0"
   role="treeitem"
+  [attr.aria-selected]="false"
   [attr.aria-expanded]="hasChildren() ? expanded() : undefined"
 >
   <div class="category-tree-node__row">

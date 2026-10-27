@@ -45,6 +45,11 @@ export class TenantRolesApiService extends CrudApiService<TenantRole, number, Te
   override readonly downloadExport = undefined as never;
   override readonly downloadSyncExport = undefined as never;
 
+  // Constructor injection is deliberate: tenant-role-form.component.spec.ts
+  // builds this service directly (`new TenantRolesApiService({} as never)`) to
+  // borrow the pure payload mappers, which no longer works once `inject()` runs
+  // at construction.
+  // eslint-disable-next-line @angular-eslint/prefer-inject
   constructor(api: ApiClient) {
     super(api, 'tenant-roles');
   }

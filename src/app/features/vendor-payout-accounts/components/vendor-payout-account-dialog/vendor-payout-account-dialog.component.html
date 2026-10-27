@@ -24,9 +24,9 @@
       }
 
       <div class="tagus-form-group without-icon">
-        <label class="d-block mb-12 fw-semibold gray-color">
+        <span class="d-block mb-12 fw-semibold gray-color">
           {{ 'vendorPayoutAccounts.fields.tenant' | translate }}
-        </label>
+        </span>
         <app-entity-select
           formControlName="tenant_id"
           data-testid="vendor-payout-tenant"
@@ -39,9 +39,9 @@
       </div>
 
       <div class="tagus-form-group without-icon">
-        <label class="d-block mb-12 fw-semibold gray-color">
+        <span class="d-block mb-12 fw-semibold gray-color">
           {{ 'vendorPayoutAccounts.fields.provider' | translate }}
-        </label>
+        </span>
         <mat-form-field appearance="fill">
           <mat-label>{{ 'vendorPayoutAccounts.fields.provider' | translate }}</mat-label>
           <input matInput formControlName="provider" data-testid="vendor-payout-provider" />
@@ -52,9 +52,9 @@
       </div>
 
       <div class="tagus-form-group without-icon">
-        <label class="d-block mb-12 fw-semibold gray-color">
+        <span class="d-block mb-12 fw-semibold gray-color">
           {{ 'vendorPayoutAccounts.fields.reference' | translate }}
-        </label>
+        </span>
         <mat-form-field appearance="fill">
           <mat-label>{{ 'vendorPayoutAccounts.fields.reference' | translate }}</mat-label>
           <input

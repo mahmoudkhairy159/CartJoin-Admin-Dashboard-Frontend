@@ -1,4 +1,4 @@
-import { Injectable } from '@angular/core';
+import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
 
 import { ApiClient } from '@core/api/api-client.service';
@@ -26,7 +26,9 @@ import { reviewListParams } from './review-query.util';
  */
 @Injectable({ providedIn: 'root' })
 export class ReviewsApiService extends CrudApiService<Review> {
-  constructor(api: ApiClient) {
+  constructor() {
+    const api = inject(ApiClient);
+
     super(api, 'reviews');
   }
 

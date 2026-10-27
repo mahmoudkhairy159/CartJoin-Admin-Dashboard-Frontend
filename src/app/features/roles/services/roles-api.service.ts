@@ -7,7 +7,6 @@ import { CrudApiService } from '@core/api/crud-api.service';
 import { QueryParamValue, toQueryParams } from '@core/api/query-params.util';
 import { Paginated } from '@core/models/paginated.model';
 import { RolePermissionType } from '@domain/enums/role-permission-type';
-import { DropdownOption } from '@domain/models/dropdown-option.model';
 import { Role, RoleDetail } from '@domain/models/role.model';
 import { RoleListQuery } from '../models/role-filters.model';
 import { RolePayload, RoleTranslationPayload } from '../models/role-payload.model';
@@ -26,6 +25,10 @@ export interface RoleWriteOptions {
 
 @Injectable({ providedIn: 'root' })
 export class RolesApiService extends CrudApiService<Role> {
+  // Constructor injection is deliberate: role-form.component.spec.ts builds this
+  // service directly (`new RolesApiService({} as never)`) to borrow the pure
+  // payload mapper, which no longer works once `inject()` runs at construction.
+  // eslint-disable-next-line @angular-eslint/prefer-inject
   constructor(api: ApiClient) {
     super(api, 'roles');
   }

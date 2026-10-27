@@ -2,9 +2,9 @@ import {
   ChangeDetectionStrategy,
   Component,
   DestroyRef,
-  computed,
   inject,
   input,
+  OnInit,
   output,
   signal,
 } from '@angular/core';
@@ -61,7 +61,7 @@ type AdminsStatus = 'idle' | 'loading' | 'ready' | 'error';
   templateUrl: './role-admins-tab.component.html',
   styleUrl: './role-admins-tab.component.scss',
 })
-export class RoleAdminsTabComponent {
+export class RoleAdminsTabComponent implements OnInit {
   /** The role whose admins are listed; changing it resets and refetches. */
   readonly roleId = input.required<number>();
 

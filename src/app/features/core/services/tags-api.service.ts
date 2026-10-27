@@ -1,4 +1,4 @@
-import { Injectable } from '@angular/core';
+import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
 
 import { ApiClient } from '@core/api/api-client.service';
@@ -11,7 +11,9 @@ import { tagDropdownParams, tagListParams } from './core-query.util';
 
 @Injectable({ providedIn: 'root' })
 export class TagsApiService extends CrudApiService<Tag, number, Tag> {
-  constructor(api: ApiClient) {
+  constructor() {
+    const api = inject(ApiClient);
+
     super(api, 'tags');
   }
 

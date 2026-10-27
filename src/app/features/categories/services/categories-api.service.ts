@@ -1,4 +1,4 @@
-import { Injectable } from '@angular/core';
+import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
 
 import { ApiClient } from '@core/api/api-client.service';
@@ -29,7 +29,9 @@ import { categoryListParams } from './category-query.util';
  */
 @Injectable({ providedIn: 'root' })
 export class CategoriesApiService extends CrudApiService<Category, number, Category> {
-  constructor(api: ApiClient) {
+  constructor() {
+    const api = inject(ApiClient);
+
     // PATCH for `toggle-is-active` (route file line 19 — same irregularity as
     // Brands and Taxes; Tenants and Vendors use PUT).
     super(api, 'category/categories', { toggleActiveVerb: 'PATCH' });

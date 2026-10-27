@@ -97,6 +97,10 @@ const SEARCH_DEBOUNCE_MS = 250;
 
       <!-- Clicks inside the search must not bubble to a menu item; letter and
            Home/End keys must not reach MatMenu's typeahead / focus manager. -->
+      <!-- eslint-disable-next-line @angular-eslint/template/interactive-supports-focus --
+           the wrapper is not interactive itself; the search input inside it owns
+           focus and keyboard handling. The click guard only stops the event from
+           reaching MatMenu. -->
       <div
         class="tenant-scope-menu__search"
         (click)="$event.stopPropagation()"

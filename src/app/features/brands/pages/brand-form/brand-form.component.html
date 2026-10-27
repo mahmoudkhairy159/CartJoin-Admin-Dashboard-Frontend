@@ -48,17 +48,17 @@
         @if (!isCreateMode()) {
           <div class="brand-form__slugs">
             <div class="tagus-form-group without-icon">
-              <label class="d-block mb-12 fw-semibold gray-color">
+              <span class="d-block mb-12 fw-semibold gray-color">
                 {{ 'brands.form.fields.slugEn' | translate }}
-              </label>
+              </span>
               <div class="brand-form__static-field">
                 <bdi dir="ltr">{{ currentSlugs().en ?? '—' }}</bdi>
               </div>
             </div>
             <div class="tagus-form-group without-icon">
-              <label class="d-block mb-12 fw-semibold gray-color">
+              <span class="d-block mb-12 fw-semibold gray-color">
                 {{ 'brands.form.fields.slugAr' | translate }}
-              </label>
+              </span>
               <div class="brand-form__static-field">
                 <bdi dir="auto">{{ currentSlugs().ar ?? '—' }}</bdi>
               </div>
@@ -79,9 +79,9 @@
               />
             } @else {
               <div class="tagus-form-group without-icon">
-                <label class="d-block mb-12 fw-semibold gray-color">
+                <span class="d-block mb-12 fw-semibold gray-color">
                   {{ 'brands.form.fields.tenant' | translate }}
-                </label>
+                </span>
                 <div class="brand-form__static-field">
                   <bdi dir="auto">{{
                     existingTenantLabel() ?? ('brands.emptyValue' | translate)

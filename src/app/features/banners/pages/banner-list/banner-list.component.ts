@@ -10,7 +10,6 @@ import {
   OnInit,
   Signal,
 } from '@angular/core';
-import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { MatButtonModule } from '@angular/material/button';
 import { MatDividerModule } from '@angular/material/divider';
 import { MatMenuModule } from '@angular/material/menu';
@@ -49,7 +48,6 @@ import {
   BANNER_FILTER_SPEC,
   BANNER_SORTABLE_COLUMNS,
   BannerFilters,
-  BannerListQuery,
 } from '../../models/banner-filters.model';
 import { BannersApiService } from '../../services/banners-api.service';
 import {

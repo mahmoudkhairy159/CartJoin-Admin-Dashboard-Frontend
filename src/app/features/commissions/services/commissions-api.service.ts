@@ -1,5 +1,5 @@
 import { HttpContext } from '@angular/common/http';
-import { Injectable } from '@angular/core';
+import { Injectable, inject } from '@angular/core';
 import { Observable, map, throwError } from 'rxjs';
 
 import { ApiClient } from '@core/api/api-client.service';
@@ -85,7 +85,9 @@ const DROPDOWN_PAGE_SIZE = 100;
  */
 @Injectable({ providedIn: 'root' })
 export class CommissionsApiService extends CrudApiService<Commission, number, Commission> {
-  constructor(api: ApiClient) {
+  constructor() {
+    const api = inject(ApiClient);
+
     super(api, 'commissions');
   }
 

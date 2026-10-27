@@ -3,7 +3,6 @@ import {
   Component,
   DestroyRef,
   ElementRef,
-  computed,
   inject,
   signal,
 } from '@angular/core';
@@ -39,7 +38,6 @@ import { formWriteOptions } from '@shared/forms/form-write-options';
 import { PageStatus } from '@shared/utils/page-status';
 import { numericRouteId } from '@shared/utils/route-params';
 import { translationField } from '@shared/utils/translations';
-import { FLASH_SALE_PERMISSIONS } from '../../flash-sales.permissions';
 import { validateFlashSaleImage } from '../../models/flash-sale-image.validator';
 import { FlashSalesApiService } from '../../services/flash-sales-api.service';
 import { AlertComponent } from '@shared/components/alert/alert.component';

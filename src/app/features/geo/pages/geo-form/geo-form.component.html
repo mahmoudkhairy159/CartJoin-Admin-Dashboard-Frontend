@@ -140,9 +140,9 @@
 
           <div class="col-lg-6 col-md-6">
             <div class="tagus-form-group without-icon" data-testid="geo-is-active">
-              <label class="d-block mb-12 fw-semibold gray-color">
+              <span class="d-block mb-12 fw-semibold gray-color">
                 {{ 'geo.form.fields.status' | translate }}
-              </label>
+              </span>
               <mat-slide-toggle formControlName="is_active">
                 {{
                   (form.controls.is_active.value ? 'geo.status.active' : 'geo.status.inactive')

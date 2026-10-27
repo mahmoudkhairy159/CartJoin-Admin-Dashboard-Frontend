@@ -1,4 +1,4 @@
-import { Injectable } from '@angular/core';
+import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
 
 import { ApiClient } from '@core/api/api-client.service';
@@ -29,7 +29,9 @@ import {
  */
 @Injectable({ providedIn: 'root' })
 export class CouponsApiService extends CrudApiService<Coupon, number, Coupon> {
-  constructor(api: ApiClient) {
+  constructor() {
+    const api = inject(ApiClient);
+
     super(api, 'coupons');
   }
 

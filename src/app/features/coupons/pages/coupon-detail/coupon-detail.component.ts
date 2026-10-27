@@ -120,7 +120,7 @@ export class CouponDetailComponent {
 
     this.route.paramMap
       .pipe(
-        tap((params) => {
+        tap(() => {
           const state = this.router.getCurrentNavigation()?.extras?.state as
             { redemptionsCount?: number } | undefined;
           this.carriedRedemptionsCount.set(

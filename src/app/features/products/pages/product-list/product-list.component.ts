@@ -10,7 +10,6 @@ import {
   OnInit,
   Signal,
 } from '@angular/core';
-import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { MatButtonModule } from '@angular/material/button';
 import { MatDividerModule } from '@angular/material/divider';
 import { MatMenuModule } from '@angular/material/menu';
@@ -52,7 +51,6 @@ import {
   PRODUCT_FILTER_SPEC,
   PRODUCT_SORTABLE_COLUMNS,
   ProductFilters,
-  ProductListQuery,
 } from '../../models/product-filters.model';
 import { ProductsApiService } from '../../services/products-api.service';
 import {

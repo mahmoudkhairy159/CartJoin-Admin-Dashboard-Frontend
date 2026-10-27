@@ -1,4 +1,4 @@
-import { Injectable } from '@angular/core';
+import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
 
 import { ApiClient } from '@core/api/api-client.service';
@@ -24,7 +24,9 @@ import { returnListParams } from './return-query.util';
  */
 @Injectable({ providedIn: 'root' })
 export class ReturnsApiService extends CrudApiService<ReturnRequest, number, ReturnRequest> {
-  constructor(api: ApiClient) {
+  constructor() {
+    const api = inject(ApiClient);
+
     super(api, 'returns');
   }
 

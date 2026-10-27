@@ -123,7 +123,7 @@ export class CategoryDetailComponent {
     void this.router.navigate(['/categories']);
   }
 
-  treeLink(record: Category): (string | number)[] {
+  treeLink(_record: Category): (string | number)[] {
     return ['/categories/tree'];
   }
 

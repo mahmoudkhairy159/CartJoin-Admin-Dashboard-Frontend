@@ -141,11 +141,12 @@ describe('SettlementsApiService', () => {
       .expectOne((candidate) => candidate.url === apiUrl('/settlements'))
       .flush(metaEnvelope([settlementRow()]));
 
-    const row = result?.items[0]!;
-    expect(row.gross_amount).toBe('1240.50');
-    expect(row.commission_amount).toBe('124.05');
-    expect(row.net_amount).toBe('1116.45');
-    expect(row.carry_forward_amount).toBe('0.00');
+    const row = result?.items[0];
+    expect(row).toBeDefined();
+    expect(row?.gross_amount).toBe('1240.50');
+    expect(row?.commission_amount).toBe('124.05');
+    expect(row?.net_amount).toBe('1116.45');
+    expect(row?.carry_forward_amount).toBe('0.00');
   });
 
   it('never attaches X-Tenant-ID — cross-tenant scoping is ?tenantId= only', () => {

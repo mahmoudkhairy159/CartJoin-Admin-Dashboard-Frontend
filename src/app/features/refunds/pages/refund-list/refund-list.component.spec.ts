@@ -1,6 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideNoopAnimations } from '@angular/platform-browser/animations';
-import { ActivatedRoute, Router, convertToParamMap, provideRouter } from '@angular/router';
+import { ActivatedRoute, convertToParamMap, provideRouter } from '@angular/router';
 import { of } from 'rxjs';
 
 import { RefundStatus } from '@domain/enums/refund-status';
@@ -8,7 +8,6 @@ import { RefundDestination } from '@domain/enums/refund-destination';
 import { Refund } from '@domain/models/refund.model';
 import { CurrenciesApiService } from '@features/currencies/services/currencies-api.service';
 import { TenantsApiService } from '@features/tenants/services/tenants-api.service';
-import { RELATED_LIST_SCOPE } from '@shared/utils/related-list';
 import { signInWith } from '../../../../../testing/session.stub';
 import { provideTranslateStub } from '../../../../../testing/translate.stub';
 import { RefundsApiService } from '../../services/refunds-api.service';
@@ -17,7 +16,6 @@ import { RefundListComponent } from './refund-list.component';
 describe('RefundListComponent', () => {
   let fixture: ComponentFixture<RefundListComponent>;
   let api: { listRecords: ReturnType<typeof vi.fn> };
-  let router: Router;
 
   function configure(providers: unknown[] = []) {
     const queryParamMap = convertToParamMap({ page: '1' });
@@ -56,7 +54,6 @@ describe('RefundListComponent', () => {
   beforeEach(async () => {
     await configure();
     fixture = TestBed.createComponent(RefundListComponent);
-    router = TestBed.inject(Router);
     fixture.detectChanges();
   });
 

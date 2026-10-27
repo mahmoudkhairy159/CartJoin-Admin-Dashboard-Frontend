@@ -154,9 +154,9 @@ const IMPORT_CHUNK_SIZE_DEFAULT = 500;
           }
 
           <div class="tagus-form-group without-icon">
-            <label class="d-block mb-12 fw-semibold gray-color">
+            <span class="d-block mb-12 fw-semibold gray-color">
               {{ 'export.import.file.label' | translate }}
-            </label>
+            </span>
 
             <div
               class="app-dialog__drop"

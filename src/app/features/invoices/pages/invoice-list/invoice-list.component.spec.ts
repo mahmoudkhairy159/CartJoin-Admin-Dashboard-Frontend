@@ -1,6 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideNoopAnimations } from '@angular/platform-browser/animations';
-import { ActivatedRoute, Router, convertToParamMap, provideRouter } from '@angular/router';
+import { ActivatedRoute, convertToParamMap, provideRouter } from '@angular/router';
 import { NEVER, Observable, of, throwError } from 'rxjs';
 
 import { InvoiceSeries } from '@domain/enums/invoice-series';
@@ -16,7 +16,6 @@ import { InvoiceListComponent } from './invoice-list.component';
 describe('InvoiceListComponent', () => {
   let fixture: ComponentFixture<InvoiceListComponent>;
   let api: { listRecords: ReturnType<typeof vi.fn> };
-  let router: Router;
 
   function configure(providers: unknown[] = [], rows: readonly Invoice[] = [invoiceRow()]) {
     const queryParamMap = convertToParamMap({ page: '1' });
@@ -53,7 +52,6 @@ describe('InvoiceListComponent', () => {
   beforeEach(async () => {
     await configure();
     fixture = TestBed.createComponent(InvoiceListComponent);
-    router = TestBed.inject(Router);
     fixture.detectChanges();
   });
 

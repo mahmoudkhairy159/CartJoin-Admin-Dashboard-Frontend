@@ -40,9 +40,9 @@
               />
             } @else {
               <div class="tagus-form-group without-icon">
-                <label class="d-block mb-12 fw-semibold gray-color">
+                <span class="d-block mb-12 fw-semibold gray-color">
                   {{ 'faqCategories.form.fields.tenant' | translate }}
-                </label>
+                </span>
                 <div class="faq-category-form__static-field">
                   <bdi dir="auto">{{
                     existingTenantLabel() ?? ('faqCategories.emptyValue' | translate)
@@ -54,9 +54,9 @@
 
           <div class="col-lg-6">
             <div class="tagus-form-group without-icon">
-              <label class="d-block mb-12 fw-semibold gray-color">
+              <span class="d-block mb-12 fw-semibold gray-color">
                 {{ 'faqCategories.form.fields.slug' | translate }}
-              </label>
+              </span>
               <div class="faq-category-form__static-field">
                 <bdi dir="auto">
                   {{

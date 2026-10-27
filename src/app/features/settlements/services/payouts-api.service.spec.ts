@@ -140,10 +140,11 @@ describe('PayoutsApiService', () => {
       .expectOne((candidate) => candidate.url === apiUrl('/payouts'))
       .flush(metaEnvelope([payoutRow()]));
 
-    const row = result?.items[0]!;
-    expect(row.amount).toBe('880.00');
+    const row = result?.items[0];
+    expect(row).toBeDefined();
+    expect(row?.amount).toBe('880.00');
     // Pre-masked server-side; there is no unmask endpoint to call.
-    expect(row.destination_snapshot).toEqual({
+    expect(row?.destination_snapshot).toEqual({
       provider: 'bank_transfer',
       holder: '****',
       reference: '****4471',

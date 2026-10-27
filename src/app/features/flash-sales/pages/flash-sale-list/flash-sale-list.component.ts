@@ -2,7 +2,6 @@ import { RELATED_LIST_SCOPE } from '@shared/utils/related-list';
 import {
   ChangeDetectionStrategy,
   Component,
-  computed,
   DestroyRef,
   inject,
   Injector,
@@ -10,7 +9,6 @@ import {
   OnInit,
   Signal,
 } from '@angular/core';
-import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { MatButtonModule } from '@angular/material/button';
 import { MatMenuModule } from '@angular/material/menu';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
@@ -44,7 +42,6 @@ import {
   FLASH_SALE_FILTER_SPEC,
   FLASH_SALE_SORTABLE_COLUMNS,
   FlashSaleFilters,
-  FlashSaleListQuery,
 } from '../../models/flash-sale-filters.model';
 import { FlashSalesApiService } from '../../services/flash-sales-api.service';
 import {

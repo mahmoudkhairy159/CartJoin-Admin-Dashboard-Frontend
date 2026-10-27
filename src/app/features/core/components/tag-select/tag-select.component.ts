@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, input } from '@angular/core';
+import { ChangeDetectionStrategy, Component, input, inject } from '@angular/core';
 import {
   ControlValueAccessor,
   FormsModule,
@@ -36,6 +36,8 @@ import { TagLookupService } from '../../services/tag-lookup.service';
   `,
 })
 export class TagSelectComponent implements ControlValueAccessor {
+  private readonly lookup = inject(TagLookupService);
+
   readonly label = input.required<string>();
   readonly placeholder = input('');
   readonly required = input(false);
@@ -48,8 +50,6 @@ export class TagSelectComponent implements ControlValueAccessor {
 
   private onChange: (value: number | null) => void = () => undefined;
   private onTouched: () => void = () => undefined;
-
-  constructor(private readonly lookup: TagLookupService) {}
 
   writeValue(value: number | null): void {
     this.value = value;

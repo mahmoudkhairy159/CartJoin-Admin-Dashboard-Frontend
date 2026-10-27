@@ -6,7 +6,6 @@ import {
   computed,
   inject,
   signal,
-  viewChild,
 } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { map } from 'rxjs';
@@ -524,7 +523,7 @@ export class CouponFormComponent implements CanLeaveWithUnsavedChanges {
         .pipe(takeUntilDestroyed(this.destroyRef))
         .subscribe({
           next: () => this.onSaved(id),
-          error: (error: ApiError) => this.onSaveError(error, id),
+          error: (error: ApiError) => this.onSaveError(error),
         });
       return;
     }
@@ -534,7 +533,7 @@ export class CouponFormComponent implements CanLeaveWithUnsavedChanges {
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
         next: () => this.onSaved(id),
-        error: (error: ApiError) => this.onSaveError(error, id),
+        error: (error: ApiError) => this.onSaveError(error),
       });
   }
 
@@ -612,7 +611,7 @@ export class CouponFormComponent implements CanLeaveWithUnsavedChanges {
     void this.router.navigate(['/coupons']);
   }
 
-  private onSaveError(error: ApiError, id: number | null): void {
+  private onSaveError(error: ApiError): void {
     if (error.statusCode === 404) {
       this.status.set('not-found');
       this.submitState.finish();

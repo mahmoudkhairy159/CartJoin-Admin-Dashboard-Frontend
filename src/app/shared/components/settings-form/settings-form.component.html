@@ -103,9 +103,9 @@
                       class="tagus-form-group without-icon settings-form__file"
                       [attr.data-testid]="'config-' + entry.key"
                     >
-                      <label class="d-block mb-12 fw-semibold gray-color">{{
+                      <span class="d-block mb-12 fw-semibold gray-color">{{
                         labelFor(entry)
-                      }}</label>
+                      }}</span>
                       @if (entry.value) {
                         <a [href]="entry.value" target="_blank" rel="noreferrer" dir="ltr">
                           {{ entry.value }}

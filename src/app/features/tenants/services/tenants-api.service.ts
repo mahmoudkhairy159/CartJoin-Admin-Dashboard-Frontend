@@ -1,5 +1,5 @@
 import { HttpContext } from '@angular/common/http';
-import { Injectable } from '@angular/core';
+import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
 
 import { ApiClient } from '@core/api/api-client.service';
@@ -27,7 +27,9 @@ export type TenantUpdateInput = TenantUpdatePayload & {
 
 @Injectable({ providedIn: 'root' })
 export class TenantsApiService extends CrudApiService<Tenant, number, TenantListItem> {
-  constructor(api: ApiClient) {
+  constructor() {
+    const api = inject(ApiClient);
+
     super(api, 'tenants', {
       // PUT, not the CrudApiService default of PATCH — verified in
       // Modules/Tenant/routes/admin-api.php (R-005).

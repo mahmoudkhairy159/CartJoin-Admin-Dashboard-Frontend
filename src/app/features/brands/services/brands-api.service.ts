@@ -1,4 +1,4 @@
-import { Injectable } from '@angular/core';
+import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
 
 import { ApiClient } from '@core/api/api-client.service';
@@ -26,7 +26,9 @@ import { brandListParams } from './brand-query.util';
  */
 @Injectable({ providedIn: 'root' })
 export class BrandsApiService extends CrudApiService<Brand, number, Brand> {
-  constructor(api: ApiClient) {
+  constructor() {
+    const api = inject(ApiClient);
+
     // PATCH for `toggle-is-active` (route file line 18 — Tenants/Vendors use PUT).
     super(api, 'brands', { toggleActiveVerb: 'PATCH' });
   }

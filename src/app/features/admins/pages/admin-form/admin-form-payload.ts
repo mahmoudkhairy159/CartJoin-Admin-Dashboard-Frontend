@@ -1,10 +1,7 @@
 import { ValidatorFn, Validators } from '@angular/forms';
 
 import { AdminCreatePayload, AdminUpdatePayload } from '../../models/admin-payload.model';
-import {
-  adminPasswordConfirmationValidators,
-  adminPasswordValidators,
-} from '@shared/validators/admin-auth.validators';
+import { adminPasswordValidators } from '@shared/validators/admin-auth.validators';
 import { normalizeOptionalText } from '@shared/utils/text';
 
 /** Shape of `adminForm.getRawValue()` — the source every payload is built from. */

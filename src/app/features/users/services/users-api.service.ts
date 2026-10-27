@@ -7,7 +7,7 @@
  * the screens never re-derive them.
  */
 import { HttpContext } from '@angular/common/http';
-import { Injectable } from '@angular/core';
+import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
 
 import { ApiClient } from '@core/api/api-client.service';
@@ -27,7 +27,9 @@ export interface UserWriteOptions {
 
 @Injectable({ providedIn: 'root' })
 export class UsersApiService extends CrudApiService<User, number> {
-  constructor(api: ApiClient) {
+  constructor() {
+    const api = inject(ApiClient);
+
     super(api, 'users', {
       // POST /users/{id}/toggle-is-active — Users is the one POST toggle
       // resource; see the verb table in CrudApiService (rule 13).

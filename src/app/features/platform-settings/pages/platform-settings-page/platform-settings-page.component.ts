@@ -73,7 +73,7 @@ export class PlatformSettingsPageComponent implements CanLeaveWithUnsavedChanges
 
   readonly entries = computed<readonly SettingsFormEntry[]>(() =>
     [...this.settings()]
-      .map(({ is_encrypted, ...entry }) => entry as SettingsFormEntry)
+      .map(({ is_encrypted: _is_encrypted, ...entry }) => entry as SettingsFormEntry)
       .sort(
         (left, right) =>
           left.section.localeCompare(right.section) || left.key.localeCompare(right.key),

@@ -1,4 +1,4 @@
-import { Injectable } from '@angular/core';
+import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
 
 import { ApiClient } from '@core/api/api-client.service';
@@ -47,7 +47,9 @@ const DROPDOWN_PAGE_SIZE = 100;
  */
 @Injectable({ providedIn: 'root' })
 export class OrdersApiService extends CrudApiService<Order, number, Order> {
-  constructor(api: ApiClient) {
+  constructor() {
+    const api = inject(ApiClient);
+
     super(api, 'orders');
   }
 

@@ -9,9 +9,7 @@ import {
   LOCALE_ID,
   OnInit,
   Signal,
-  signal,
 } from '@angular/core';
-import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { MatButtonModule } from '@angular/material/button';
 import { MatDividerModule } from '@angular/material/divider';
 import { MatMenuModule } from '@angular/material/menu';
@@ -55,7 +53,6 @@ import {
   CATEGORY_FILTER_SPEC,
   CATEGORY_SORTABLE_COLUMNS,
   CategoryFilters,
-  CategoryListQuery,
 } from '../../models/category-filters.model';
 import { CategoriesApiService } from '../../services/categories-api.service';
 import {

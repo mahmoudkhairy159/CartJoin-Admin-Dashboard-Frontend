@@ -1,4 +1,4 @@
-import { Injectable } from '@angular/core';
+import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
 
 import { ApiClient } from '@core/api/api-client.service';
@@ -25,7 +25,9 @@ import { paymentListParams } from './payment-query.util';
  */
 @Injectable({ providedIn: 'root' })
 export class PaymentsApiService extends CrudApiService<Payment, number, Payment> {
-  constructor(api: ApiClient) {
+  constructor() {
+    const api = inject(ApiClient);
+
     super(api, 'payments');
   }
 

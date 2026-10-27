@@ -290,6 +290,7 @@ const TENANT_FILTER_KEY = 'tenantId';
         role="group"
         [attr.aria-label]="'filters.title' | translate"
         (click)="$event.stopPropagation()"
+        (keydown)="$event.stopPropagation()"
       >
         <div class="filter-bar__header">
           <div class="filter-bar__header-title">
@@ -311,7 +312,11 @@ const TENANT_FILTER_KEY = 'tenantId';
                      move menu focus instead of reaching the input.
                      Compact entity-select: external label + no floating mat-label,
                      matching the static selects in this same 41px panel. -->
-                <label class="filter-bar__label">{{ filter.label }}</label>
+                <span class="filter-bar__label">{{ filter.label }}</span>
+                <!-- eslint-disable-next-line @angular-eslint/template/interactive-supports-focus --
+                 the wrapper is not interactive itself; the entity-select input
+                 inside it owns focus and keyboard handling. The guards only stop
+                 events from reaching MatMenu. -->
                 <div
                   class="filter-bar__control"
                   (click)="$event.stopPropagation()"
@@ -348,7 +353,7 @@ const TENANT_FILTER_KEY = 'tenantId';
                   </mat-form-field>
                 </div>
               } @else {
-                <label class="filter-bar__label">{{ filter.label }}</label>
+                <span class="filter-bar__label">{{ filter.label }}</span>
                 <div class="tagus-form-group without-icon filter-bar__control">
                   <mat-form-field appearance="fill" subscriptSizing="dynamic">
                     <mat-select
@@ -376,7 +381,7 @@ const TENANT_FILTER_KEY = 'tenantId';
               <div class="filter-bar__section-divider" aria-hidden="true"></div>
             }
             <div class="filter-bar__field" [class.is-active]="sort() !== null">
-              <label class="filter-bar__label">{{ sortDefinition.fieldLabel }}</label>
+              <span class="filter-bar__label">{{ sortDefinition.fieldLabel }}</span>
               <div class="tagus-form-group without-icon filter-bar__control">
                 <mat-form-field appearance="fill" subscriptSizing="dynamic">
                   <mat-select
@@ -396,7 +401,7 @@ const TENANT_FILTER_KEY = 'tenantId';
               </div>
             </div>
             <div class="filter-bar__field" [class.is-active]="sort() !== null">
-              <label class="filter-bar__label">{{ sortDefinition.directionLabel }}</label>
+              <span class="filter-bar__label">{{ sortDefinition.directionLabel }}</span>
               <div class="tagus-form-group without-icon filter-bar__control">
                 <mat-form-field appearance="fill" subscriptSizing="dynamic">
                   <mat-select

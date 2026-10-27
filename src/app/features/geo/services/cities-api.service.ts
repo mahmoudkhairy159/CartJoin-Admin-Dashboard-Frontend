@@ -1,4 +1,4 @@
-import { Injectable } from '@angular/core';
+import { Injectable, inject } from '@angular/core';
 
 import { ApiClient } from '@core/api/api-client.service';
 import { QueryParamValue } from '@core/api/query-params.util';
@@ -21,7 +21,9 @@ export class CitiesApiService extends GeoApiService<
   CityListQuery,
   CityPayload
 > {
-  constructor(api: ApiClient) {
+  constructor() {
+    const api = inject(ApiClient);
+
     super(api, 'area/cities');
   }
 

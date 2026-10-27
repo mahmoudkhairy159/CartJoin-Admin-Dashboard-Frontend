@@ -1,4 +1,4 @@
-import { Injectable } from '@angular/core';
+import { Injectable, inject } from '@angular/core';
 import { Observable, catchError, map, shareReplay, throwError } from 'rxjs';
 
 import { ApiClient } from '@core/api/api-client.service';
@@ -12,13 +12,11 @@ import {
 
 @Injectable({ providedIn: 'root' })
 export class VendorPermissionsApiService {
+  private readonly api = inject(ApiClient);
+  private readonly session = inject(SessionStore);
+
   private catalogueRequest$?: Observable<readonly PermissionGroupView[]>;
   private sessionToken?: string;
-
-  constructor(
-    private readonly api: ApiClient,
-    private readonly session: SessionStore,
-  ) {}
 
   catalogue(): Observable<readonly PermissionGroupView[]> {
     const token = this.session.credential()?.token;
