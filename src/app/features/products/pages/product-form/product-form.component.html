@@ -26,8 +26,8 @@
           <app-alert tone="danger" data-testid="product-form__summary">{{ summary | translate }}</app-alert>
         }
 
-        <div class="row">
-          <div class="col-lg-6">
+        <div class="product-form__grid">
+          <div class="product-form__cell">
             @if (isCreateMode()) {
               <app-entity-select
                 formControlName="tenant_id"
@@ -45,37 +45,28 @@
                   <bdi dir="auto">{{ existingTenantLabel() ?? ('products.emptyValue' | translate) }}</bdi>
                 </div>
               </div>
-              <p class="product-form__hint">{{ 'products.form.hints.tenantLocked' | translate }}</p>
             }
           </div>
 
-          <div class="col-lg-6">
+          <div class="product-form__cell">
             <div class="tagus-form-group without-icon">
               <mat-form-field appearance="fill" subscriptSizing="dynamic">
                 <mat-label>{{ 'products.form.fields.sku' | translate }}</mat-label>
                 <input matInput id="product-sku" formControlName="sku" dir="ltr" autocomplete="off" />
               </mat-form-field>
             </div>
-            <p class="product-form__hint">{{ 'products.form.hints.sku' | translate }}</p>
-            @if (controlError('sku'); as error) {
-              <p class="product-form__summary">{{ error | translate }}</p>
-            }
           </div>
 
-          <div class="col-lg-6">
+          <div class="product-form__cell">
             <div class="tagus-form-group without-icon">
               <mat-form-field appearance="fill" subscriptSizing="dynamic">
                 <mat-label>{{ 'products.form.fields.slug' | translate }}</mat-label>
                 <input matInput id="product-slug" formControlName="slug" dir="ltr" autocomplete="off" />
               </mat-form-field>
             </div>
-            <p class="product-form__hint">{{ 'products.form.hints.slug' | translate }}</p>
-            @if (controlError('slug'); as error) {
-              <p class="product-form__summary">{{ error | translate }}</p>
-            }
           </div>
 
-          <div class="col-lg-4 col-md-4">
+          <div class="product-form__cell">
             <div class="tagus-form-group without-icon">
               <mat-form-field appearance="fill" subscriptSizing="dynamic">
                 <mat-label>{{ 'products.form.fields.type' | translate }}</mat-label>
@@ -88,7 +79,7 @@
             </div>
           </div>
 
-          <div class="col-lg-4 col-md-4">
+          <div class="product-form__cell">
             <div class="tagus-form-group without-icon">
               <mat-form-field appearance="fill" subscriptSizing="dynamic">
                 <mat-label>{{ 'products.form.fields.status' | translate }}</mat-label>
@@ -99,10 +90,9 @@
                 </mat-select>
               </mat-form-field>
             </div>
-            <p class="product-form__hint">{{ 'products.form.hints.status' | translate }}</p>
           </div>
 
-          <div class="col-lg-4 col-md-4">
+          <div class="product-form__cell">
             <div class="tagus-form-group without-icon">
               <mat-form-field appearance="fill" subscriptSizing="dynamic">
                 <mat-label>{{ 'products.form.fields.weightUnit' | translate }}</mat-label>
@@ -116,16 +106,27 @@
           </div>
         </div>
 
-        <div class="row">
-          <div class="col-lg-12">
-            <app-entity-multi-picker
-              formControlName="categories"
-              [label]="'products.form.fields.categories' | translate"
-              [placeholder]="'products.form.placeholders.categories' | translate"
-              [source]="categorySource"
-            />
-            <p class="product-form__hint">{{ 'products.form.hints.categories' | translate }}</p>
-          </div>
+        <div class="product-form__hints">
+          <p>
+            <i class="ri-lock-line" aria-hidden="true"></i>
+            {{ 'products.form.hints.tenantLocked' | translate }}
+            {{ 'products.form.hints.sku' | translate }}
+          </p>
+          <p>
+            <i class="ri-link" aria-hidden="true"></i>
+            {{ 'products.form.hints.slug' | translate }}
+            {{ 'products.form.hints.status' | translate }}
+          </p>
+        </div>
+
+        <div class="product-form__section">
+          <app-entity-multi-picker
+            formControlName="categories"
+            [label]="'products.form.fields.categories' | translate"
+            [placeholder]="'products.form.placeholders.categories' | translate"
+            [source]="categorySource"
+          />
+          <p class="product-form__hint">{{ 'products.form.hints.categories' | translate }}</p>
         </div>
 
         <app-translatable-input

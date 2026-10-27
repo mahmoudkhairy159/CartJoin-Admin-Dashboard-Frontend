@@ -3,8 +3,84 @@
   gap: 20px;
 }
 
+/* Identity section: an even 3-column grid — every field the same width per
+   breakpoint and the same 48px height, one row of three on desktop. */
+.product-form__grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 18px 20px;
+
+  @media (max-width: 1100px) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  @media (max-width: 640px) {
+    grid-template-columns: 1fr;
+  }
+}
+
+.product-form__cell {
+  min-width: 0;
+
+  .tagus-form-group {
+    margin: 0;
+  }
+}
+
+/* Consolidated micro-hints: one quiet line per group instead of a paragraph
+   scattered under every field (the scattered-hints look). */
+.product-form__hints {
+  display: grid;
+  gap: 4px;
+  padding: 2px 4px;
+
+  p {
+    margin: 0;
+    color: var(--paragraphColor);
+    font-size: 0.8125rem;
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+
+    i {
+      font-size: 14px;
+      color: var(--appSecondaryTextColor, inherit);
+    }
+  }
+}
+
+.product-form__section {
+  display: grid;
+  gap: 6px;
+}
+
+.product-form__cell,
+.product-form__section {
+  /* ::ng-deep is required: Material renders the wrapper/infix inside its own
+     component, so the emulated-encapsulation [_ngcontent] attribute never
+     lands on them and plain descendant selectors cannot match. */
+  ::ng-deep .mat-mdc-text-field-wrapper {
+    height: 48px !important;
+    box-sizing: border-box;
+  }
+
+  /* MDC sizes the infix from --mat-form-field-container-height (56px) with a
+     24px padding-top for the floating label; pin both so every field is the
+     same 48px as the static Tenant field beside it. */
+  ::ng-deep .mat-mdc-form-field-infix {
+    min-height: 0 !important;
+    height: 48px;
+    padding-block: 8px;
+    padding-top: 8px;
+    display: flex;
+    align-items: center;
+    box-sizing: border-box;
+  }
+}
+
 .product-form__static-field {
   min-height: 48px;
+  height: 48px;
   display: flex;
   align-items: center;
   padding: 10px 15px;
