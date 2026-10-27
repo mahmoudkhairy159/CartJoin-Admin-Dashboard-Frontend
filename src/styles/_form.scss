@@ -64,25 +64,31 @@ input[type="file"] {
         }
     }
     .mat-mdc-text-field-wrapper {
-        border: 1px solid #B1B5C3;
+        /* Quiet filled field: no drawn border — a soft surface tint answers
+           hover, focus gets the house-blue underline + halo. Borderless reads
+           calmer on form-heavy screens and the surface still marks the hit
+           area. (Border kept only via the focus underline.) */
+        border: none;
         border-radius: 10px;
+        background-color: color-mix(in srgb, var(--appBorderColor) 28%, transparent);
         padding: 0 15px 0 60px;
         transition:
-            border-color var(--app-motion-duration) var(--app-motion-ease),
+            background-color var(--app-motion-duration) var(--app-motion-ease),
             box-shadow var(--app-motion-duration) var(--app-motion-ease);
+    }
+    .tagus-form-group:hover .mat-mdc-text-field-wrapper:not(:focus-within):not(.mdc-text-field--disabled) {
+        background-color: color-mix(in srgb, var(--appBorderColor) 45%, transparent);
     }
     /* Field focus ring. The global `:focus-visible` outline is suppressed on
        the control itself (see `_motion.scss`), so the container carries the
-       indication instead: any focus tints the border (mouse or keyboard,
-       matching the label colour Tagus already flips), and keyboard focus adds
-       a soft halo so the field still reads as focused at a glance. Box-shadow
-       has no direction, so LTR and RTL share one rule. */
+       indication instead: focus tints the surface and draws a 2px blue
+       underline (box-shadow, direction-free for LTR/RTL) plus a soft halo. */
     .mat-mdc-form-field.mat-focused .mat-mdc-text-field-wrapper,
     .mat-mdc-form-field:has(:focus-visible) .mat-mdc-text-field-wrapper {
-        border-color: var(--heraBlueColor);
-    }
-    .mat-mdc-form-field:has(:focus-visible) .mat-mdc-text-field-wrapper {
-        box-shadow: 0 0 0 3px var(--appNeutralSoftColor);
+        background-color: color-mix(in srgb, var(--heraBlueColor) 6%, transparent);
+        box-shadow:
+            inset 0 -2px 0 var(--heraBlueColor),
+            0 0 0 3px var(--appNeutralSoftColor);
     }
     .date-input {
         .mat-mdc-text-field-wrapper {
