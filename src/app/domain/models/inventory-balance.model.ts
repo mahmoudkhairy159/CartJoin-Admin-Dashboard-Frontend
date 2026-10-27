@@ -14,10 +14,14 @@ export interface InventoryBalance {
   id: number;
   /** The only owning-tenant signal — no embedded `tenant` object. */
   tenant_id: number;
-  /** Soft reference — no embedded `variant` object; no variant picker exists on this surface. */
+  /** Soft reference — no variant detail page exists; the label carries product + SKU. */
   variant_id: number;
-  /** Soft reference — no embedded `location` object; no location picker exists on this surface. */
+  /** Soft reference — no location detail page exists; the label carries name + code. */
   location_id: number;
+  /** `variant.product.name` — primary readable title for the variant. */
+  variant_label?: { id: number; sku: string | null; product_name: string | null } | null;
+  /** `location` summary — name (code) when loaded. */
+  location_label?: { id: number; code: string | null; name: string | null } | null;
   on_hand: number;
   reserved: number;
   /** Derived server-side: `on_hand - reserved`. Never recompute client-side. */

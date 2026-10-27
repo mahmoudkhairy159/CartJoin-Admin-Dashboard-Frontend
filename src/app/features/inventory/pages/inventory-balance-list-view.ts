@@ -8,12 +8,12 @@ import { formatBackendUtcDateTime } from '@shared/pipes/local-date-time.pipe';
 import { TenantLookup } from '@shared/utils/tenant-lookup';
 
 /**
- * `InventoryBalanceResource` eager-loads nothing (index has no relations at
- * all) — no `tenant`/`variant`/`location` object, just the three bare ids.
- * The owning-tenant column resolves from the cached session-wide
- * `<app-tenant-select>` dropdown, falling back to the raw id; `variant_id`/
- * `location_id` render as bare ids — no variant or inventory-location list
- * feature exists on this admin surface to link them to.
+ * `InventoryBalanceResource` eager-loads `variant.product` + `location` (since
+ * the single-tenant read pass) — rows carry `variant_label` (product name +
+ * SKU) and `location_label` (name), so the Variant/Location columns render
+ * human-readable text. Variant links to its owning product (the only detail
+ * page that exists); location has no detail page anywhere on this surface, so
+ * it stays plain text.
  */
 export function inventoryBalanceColumns(
   i18n: I18nService,
@@ -31,16 +31,18 @@ export function inventoryBalanceColumns(
       cell: (row) => tenantLookup.nameFor(row.tenant_id) ?? `#${row.tenant_id}`,
     },
     {
+      reference: (row) => ({ type: 'product' as const, id: row.variant_label?.id ?? null }),
       key: 'variant_id',
       header: i18n.instant('inventoryBalances.columns.variant'),
-      cell: (row) => `#${row.variant_id}`,
-      align: 'end',
+      cell: (row) =>
+        row.variant_label?.product_name
+          ? `${row.variant_label.product_name}${row.variant_label.sku ? ` — ${row.variant_label.sku}` : ''}`
+          : `#${row.variant_id}`,
     },
     {
       key: 'location_id',
       header: i18n.instant('inventoryBalances.columns.location'),
-      cell: (row) => `#${row.location_id}`,
-      align: 'end',
+      cell: (row) => row.location_label?.name ?? `#${row.location_id}`,
     },
     {
       key: 'on_hand',
