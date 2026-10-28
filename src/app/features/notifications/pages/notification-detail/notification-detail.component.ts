@@ -154,6 +154,7 @@ export class NotificationDetailComponent {
   readonly recipientColumns = translatedComputed<
     readonly DataTableColumn<NotificationRecipientRow>[]
   >(() => [
+    { key: 'id', header: this.i18n.instant('table.columns.id'), align: 'end' },
     { key: 'name', header: this.i18n.instant('notifications.detail.recipient') },
     { key: 'user_type', header: this.i18n.instant('notifications.columns.audience') },
     { key: 'status', header: this.i18n.instant('notifications.columns.status') },

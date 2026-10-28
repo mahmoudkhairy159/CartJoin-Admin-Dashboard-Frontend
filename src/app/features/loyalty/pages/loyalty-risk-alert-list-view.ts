@@ -39,6 +39,7 @@ export function loyaltyRiskAlertColumns(
   const severityLabels = loyaltyRiskAlertSeverityLabels(i18n);
 
   return [
+    { key: 'id', header: i18n.instant('table.columns.id'), align: 'end' },
     {
       reference: (row) => ({ type: 'tenant' as const, id: row.tenant_id }),
       key: 'tenant_name',

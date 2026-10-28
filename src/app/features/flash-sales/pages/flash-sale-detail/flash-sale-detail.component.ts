@@ -98,6 +98,7 @@ export class FlashSaleDetailComponent {
       : null;
 
   readonly productColumns = translatedComputed<readonly DataTableColumn<FlashSaleProduct>[]>(() => [
+    { key: 'id', header: this.i18n.instant('table.columns.id'), align: 'end' },
     {
       key: 'product_name',
       header: this.i18n.instant('nav.products'),

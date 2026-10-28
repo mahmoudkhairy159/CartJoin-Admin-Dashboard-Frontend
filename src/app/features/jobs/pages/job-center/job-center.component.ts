@@ -77,6 +77,7 @@ export class JobCenterComponent {
   readonly entries = this.registry.entries;
 
   readonly columns = translatedComputed<readonly DataTableColumn<JobRegistryEntry>[]>(() => [
+    { key: 'id', header: this.i18n.instant('table.columns.id'), align: 'end' },
     { key: 'resource', header: this.i18n.instant('jobs.columns.resource') },
     { key: 'kind', header: this.i18n.instant('jobs.columns.kind') },
     { key: 'status', header: this.i18n.instant('jobs.columns.status') },

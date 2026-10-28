@@ -161,6 +161,7 @@ export class OrderDetailComponent {
   }
 
   readonly itemColumns = translatedComputed<readonly DataTableColumn<OrderItem>[]>(() => [
+    { key: 'id', header: this.i18n.instant('table.columns.id'), align: 'end' },
     {
       reference: (item) => ({ type: 'product' as const, id: item.product_id }),
       key: 'product',
@@ -187,6 +188,7 @@ export class OrderDetailComponent {
   ]);
 
   readonly paymentColumns = translatedComputed<readonly DataTableColumn<Payment>[]>(() => [
+    { key: 'id', header: this.i18n.instant('table.columns.id'), align: 'end' },
     {
       reference: (payment) => ({ type: 'payment' as const, id: payment.id }),
       key: 'provider',

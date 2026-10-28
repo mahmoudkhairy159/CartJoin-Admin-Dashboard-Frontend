@@ -63,11 +63,12 @@ describe('ShippingProviderListComponent', () => {
     }).compileComponents();
   });
 
-  it('renders the code, name, status, capability and audit columns with no tenant column', () => {
+  it('renders the id, code, name, status, capability and audit columns with no tenant column', () => {
     fixture = TestBed.createComponent(ShippingProviderListComponent);
     fixture.detectChanges();
 
     expect(fixture.componentInstance.columns().map((column) => column.key)).toEqual([
+      'id',
       'code',
       'name',
       'status',

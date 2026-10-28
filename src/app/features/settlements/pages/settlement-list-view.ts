@@ -47,6 +47,7 @@ export function settlementColumns(
     formatBackendUtcDateTime(value, locale, 'mediumDate', dash);
 
   return [
+    { key: 'id', header: i18n.instant('table.columns.id'), align: 'end' },
     {
       key: 'settlement_number',
       header: i18n.instant('settlements.columns.settlementNumber'),

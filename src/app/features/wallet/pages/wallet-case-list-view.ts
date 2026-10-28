@@ -37,6 +37,7 @@ export function walletCaseColumns(
   const typeLabels = walletCaseTypeLabels(i18n);
 
   return [
+    { key: 'id', header: i18n.instant('table.columns.id'), align: 'end' },
     {
       key: 'public_id',
       header: i18n.instant('wallet.cases.columns.reference'),

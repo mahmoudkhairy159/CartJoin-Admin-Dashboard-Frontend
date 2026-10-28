@@ -34,6 +34,7 @@ export function shippingProviderColumns(
   locale: string,
 ): readonly DataTableColumn<ShippingProvider>[] {
   return [
+    { key: 'id', header: i18n.instant('table.columns.id'), align: 'end' },
     {
       reference: (row) => ({ type: 'shipping-provider' as const, id: row.id }),
       key: 'code',

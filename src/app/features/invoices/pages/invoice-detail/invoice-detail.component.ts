@@ -186,6 +186,7 @@ export class InvoiceDetailComponent {
 
   /** Embedded line items — a complete set, rendered through the shared table. */
   readonly itemColumns = translatedComputed<readonly DataTableColumn<InvoiceItemLine>[]>(() => [
+    { key: 'id', header: this.i18n.instant('table.columns.id'), align: 'end' },
     {
       key: 'sku',
       header: this.i18n.instant('invoices.detail.items.sku'),
@@ -217,6 +218,7 @@ export class InvoiceDetailComponent {
   ]);
 
   readonly orderColumns = translatedComputed<readonly DataTableColumn<InvoiceOrderLine>[]>(() => [
+    { key: 'id', header: this.i18n.instant('table.columns.id'), align: 'end' },
     {
       key: 'order_number',
       header: this.i18n.instant('invoices.detail.orders.orderNumber'),

@@ -163,6 +163,7 @@ export class ReturnDetailComponent {
   readonly items = computed<readonly ReturnItem[]>(() => this.record()?.items ?? []);
 
   readonly itemColumns = translatedComputed<readonly DataTableColumn<ReturnItem>[]>(() => [
+    { key: 'id', header: this.i18n.instant('table.columns.id'), align: 'end' },
     { key: 'product_name', header: this.i18n.instant('returns.detail.items.product') },
     {
       key: 'line_total',

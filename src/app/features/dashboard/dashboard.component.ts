@@ -281,6 +281,7 @@ export class DashboardComponent {
   protected readonly recentOrderColumns = translatedComputed<
     readonly DataTableColumn<DashboardRecentOrder>[]
   >(() => [
+    { key: 'id', header: this.i18n.instant('table.columns.id'), align: 'end' },
     {
       key: 'order_number',
       header: this.i18n.instant('page.dashboard.recentOrders.columns.order'),

@@ -118,6 +118,7 @@ export class WebhookDeliveryDetailComponent {
 
   readonly attemptColumns = translatedComputed<readonly DataTableColumn<WebhookDeliveryAttempt>[]>(
     () => [
+      { key: 'id', header: this.i18n.instant('table.columns.id'), align: 'end' },
       {
         key: 'attempt_number',
         header: this.i18n.instant('webhooks.deliveries.detail.attempts.number'),

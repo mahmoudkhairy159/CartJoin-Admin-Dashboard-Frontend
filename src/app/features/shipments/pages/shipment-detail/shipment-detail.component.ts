@@ -237,6 +237,7 @@ export class ShipmentDetailComponent {
   /* ---- embedded tables ------------------------------------------------ */
 
   readonly itemColumns = translatedComputed<readonly DataTableColumn<ShipmentOrderItem>[]>(() => [
+    { key: 'id', header: this.i18n.instant('table.columns.id'), align: 'end' },
     {
       key: 'sku',
       header: this.i18n.instant('shipments.detail.items.sku'),
@@ -257,6 +258,7 @@ export class ShipmentDetailComponent {
   ]);
 
   readonly labelColumns = translatedComputed<readonly DataTableColumn<ShipmentLabel>[]>(() => [
+    { key: 'id', header: this.i18n.instant('table.columns.id'), align: 'end' },
     { key: 'provider', header: this.i18n.instant('shipments.detail.labels.provider') },
     { key: 'tracking_number', header: this.i18n.instant('shipments.columns.trackingNumber') },
     { key: 'created_at', header: this.i18n.instant('shipments.columns.createdAt') },
@@ -264,6 +266,7 @@ export class ShipmentDetailComponent {
   ]);
 
   readonly quoteColumns = translatedComputed<readonly DataTableColumn<ShipmentRateQuote>[]>(() => [
+    { key: 'id', header: this.i18n.instant('table.columns.id'), align: 'end' },
     { key: 'provider', header: this.i18n.instant('shipments.detail.quotes.provider') },
     { key: 'amount', header: this.i18n.instant('shipments.detail.quotes.amount'), align: 'end' },
     { key: 'expires_at', header: this.i18n.instant('shipments.detail.quotes.expiresAt') },
