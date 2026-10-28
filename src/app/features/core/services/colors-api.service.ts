@@ -37,7 +37,10 @@ export class ColorsApiService extends CrudApiService<Color, number, Color> {
     });
   }
 
-  override listDropdown(search?: string): Observable<Paginated<DropdownOption> | undefined> {
-    return this.dropdown({ title: search });
+  override listDropdown(
+    search?: string,
+    perPage = 100,
+  ): Observable<Paginated<DropdownOption> | undefined> {
+    return this.dropdown({ title: search, per_page: perPage });
   }
 }

@@ -38,7 +38,10 @@ export class TagsApiService extends CrudApiService<Tag, number, Tag> {
     });
   }
 
-  override listDropdown(search?: string): Observable<Paginated<DropdownOption> | undefined> {
-    return this.dropdown({ search });
+  override listDropdown(
+    search?: string,
+    perPage = 100,
+  ): Observable<Paginated<DropdownOption> | undefined> {
+    return this.dropdown({ search, per_page: perPage });
   }
 }

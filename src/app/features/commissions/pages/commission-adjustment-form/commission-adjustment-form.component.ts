@@ -145,11 +145,11 @@ export class CommissionAdjustmentFormComponent implements CanLeaveWithUnsavedCha
   );
 
   readonly tenantSource = (query: { search?: string; per_page: number }) =>
-    this.tenantsApi.listDropdown(query.search);
+    this.tenantsApi.listDropdown(query.search, query.per_page);
   readonly vendorSource = (query: { search?: string; per_page: number }) =>
-    this.vendorsApi.listDropdown(query.search);
+    this.vendorsApi.listDropdown(query.search, query.per_page);
   readonly currencySource = (query: { search?: string; per_page: number }) =>
-    this.currenciesApi.listDropdown(query.search);
+    this.currenciesApi.listDropdown(query.search, query.per_page);
 
   /**
    * The link scope, mirrored into signals so the sources and reload tokens can

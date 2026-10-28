@@ -20,7 +20,7 @@ import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { TranslatePipe } from '@ngx-translate/core';
-import { Observable, Subscription, finalize, of, switchMap } from 'rxjs';
+import { Observable, Subscription, finalize, forkJoin, map, of, switchMap } from 'rxjs';
 
 import { Paginated } from '@core/models/paginated.model';
 import { DropdownOption } from '@domain/models/dropdown-option.model';
@@ -29,6 +29,7 @@ import { fieldError } from '@shared/forms/form-errors';
 export interface EntitySelectQuery {
   search?: string;
   per_page: number;
+  page?: number;
 }
 
 export type EntitySelectSource = (
@@ -46,6 +47,12 @@ const RESOLVE_PAGE_SIZE = 100;
  * to an unresolved `#id` rather than downloading the table.
  */
 const RESOLVE_MAX_PAGE_SIZE = 1000;
+
+/**
+ * Hard cap on the page-follow pass: at most this many extra requests are made
+ * when the stored id sits beyond the widened attempt's window.
+ */
+const RESOLVE_MAX_FOLLOW_PAGES = 5;
 
 /** Sentinel: `null` and `undefined` are both legitimate reload-token values. */
 const UNSET_RELOAD_TOKEN = Symbol('entity-select.reloadToken.unset');
@@ -513,7 +520,48 @@ export class EntitySelectComponent implements ControlValueAccessor, OnInit {
             return of(page);
           }
 
-          return this.source()({ per_page: Math.min(total, RESOLVE_MAX_PAGE_SIZE) });
+          return this.source()({ per_page: Math.min(total, RESOLVE_MAX_PAGE_SIZE) }).pipe(
+            switchMap((widened) => {
+              const wideItems = widened?.items ?? [];
+              if (wideItems.some((item) => item.id === id)) {
+                return of(widened);
+              }
+
+              // Still missing and rows remain unfetched (the backend can cap
+              // per_page below the requested size): follow the remaining pages,
+              // bounded by RESOLVE_MAX_FOLLOW_PAGES.
+              const perPage = widened?.pagination.per_page ?? RESOLVE_PAGE_SIZE;
+              const totalPages = Math.ceil(total / perPage);
+              const followPages = Math.min(totalPages - 1, RESOLVE_MAX_FOLLOW_PAGES);
+              if (followPages < 1 || !widened) {
+                return of(widened);
+              }
+
+              const requests: Observable<Paginated<DropdownOption> | undefined>[] = [];
+              for (let pageNumber = 2; pageNumber <= followPages + 1; pageNumber++) {
+                requests.push(this.source()({ page: pageNumber, per_page: perPage }));
+              }
+              return forkJoin(requests).pipe(
+                map((extraPages) => {
+                  const seen = new Set(wideItems.map((item) => item.id));
+                  const merged = [...wideItems];
+                  for (const extra of extraPages) {
+                    for (const item of extra?.items ?? []) {
+                      if (!seen.has(item.id)) {
+                        seen.add(item.id);
+                        merged.push(item);
+                      }
+                    }
+                  }
+                  return {
+                    ...widened,
+                    items: merged,
+                    pagination: { ...widened.pagination, total: merged.length },
+                  };
+                }),
+              );
+            }),
+          );
         }),
         finalize(() => this.loading.set(false)),
       )

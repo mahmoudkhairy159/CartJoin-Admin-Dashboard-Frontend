@@ -259,6 +259,38 @@ describe('EntitySelectComponent', () => {
       expect(inputValue()).toBe('Egypt');
     });
 
+    it('follows remaining pages when the backend caps the page size and finds the stored id', () => {
+      const seen: EntitySelectQuery[] = [];
+      host.sourceImpl = (query) => {
+        seen.push(query);
+        // A backend that honours per_page but caps pages at 100 rows.
+        const cap = Math.min(query.per_page, 100);
+        const start = ((query.page ?? 1) - 1) * cap;
+        const items: DropdownOption[] = [];
+        for (let id = start + 1; id <= Math.min(start + cap, 250); id++) {
+          items.push({ id, name: 'Row ' + id });
+        }
+        return of({
+          items,
+          pagination: {
+            total: 250,
+            per_page: cap,
+            current_page: query.page ?? 1,
+            last_page: 3,
+            from: start + 1,
+            to: start + items.length,
+          },
+        });
+      };
+
+      entitySelect().writeValue(141); // sits on page 2 of the capped feed
+      fixture.detectChanges();
+
+      expect(inputValue()).toBe('Row 141');
+      // resolve p1, widened p1 (capped), then follow pages 2 and 3.
+      expect(seen.map((query) => query.page ?? 1)).toEqual([1, 1, 2, 3]);
+    });
+
     it('stops at one widened attempt and shows the raw id when it still misses', () => {
       const seen: EntitySelectQuery[] = [];
       host.sourceImpl = (query) => {
