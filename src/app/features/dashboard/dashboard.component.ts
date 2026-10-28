@@ -24,10 +24,7 @@ import { translatedComputed } from '@core/i18n/translated-computed';
 import { ApiError } from '@core/models/api-error.model';
 import { ThemeService } from '@core/preferences/theme.service';
 import { TenantScopeService } from '@core/tenant-scope/tenant-scope.service';
-import { OrderStatus } from '@domain/enums/order-status';
 import { PaymentPaymentStatus } from '@domain/enums/payment-payment-status';
-import { ProductStatus } from '@domain/enums/product-status';
-import { ReviewStatus } from '@domain/enums/review-status';
 import { TenantVendorStatus } from '@domain/enums/tenant-vendor-status';
 import {
   orderPaymentStatusLabels,
@@ -57,6 +54,20 @@ import {
   DashboardTileComponent,
   DashboardTileStatus,
 } from './components/dashboard-tile/dashboard-tile.component';
+import {
+  AttentionItem,
+  COUNTER_ICONS,
+  DashboardWidgetState,
+  JUMP_LINK_LIMIT,
+  dashboardAttentionItems,
+  dashboardBucketLabel,
+  initialStates,
+  paymentRole,
+  paymentSeriesFor,
+  shareOfBest,
+  statusRole,
+  trendSeriesFor,
+} from './dashboard-view';
 import { DASHBOARD_PERMISSIONS } from './dashboard.permissions';
 import {
   DASHBOARD_WIDGET_KEYS,
@@ -66,60 +77,12 @@ import {
   DashboardStatusBucket,
   DashboardTopRow,
   DashboardTrendPoint,
-  DashboardWidget,
   DashboardWidgetCounter,
   DashboardWidgetDataByKey,
   DashboardWidgetKey,
   DashboardWidgetPeriod,
 } from './models/dashboard-widget.model';
 import { DashboardWidgetsApiService } from './services/dashboard-widgets-api.service';
-
-/**
- * Per-tile lifecycle. Every widget owns its own instance, so one slow or
- * failing call never blocks or breaks the others.
- *
- * - `loading` — the tile's own skeleton.
- * - `ready` — `available: true`, data rendered.
- * - `unavailable` — `available: false`, an **in-band** state, not an error.
- * - `hidden` — a **404**: the server-side key registry no longer lists this
- *   key. Degrade to nothing at all, never a crashed dashboard.
- * - `error` — anything else: the tile's own inline error and retry.
- */
-interface DashboardWidgetState {
-  readonly status: DashboardTileStatus;
-  readonly widget: DashboardWidget | null;
-  readonly errorMessage: string;
-}
-
-/** One row of the "needs attention" queue: a counter that leads somewhere. */
-interface AttentionItem {
-  readonly id: string;
-  readonly icon: string;
-  readonly labelKey: string;
-  readonly count: number | null;
-  readonly tone: 'danger' | 'warning' | 'neutral';
-  readonly link: readonly string[];
-  readonly query: Record<string, string | number>;
-  readonly permission: (typeof DASHBOARD_PERMISSIONS)[keyof typeof DASHBOARD_PERMISSIONS];
-}
-
-const JUMP_LINK_LIMIT = 8;
-
-const INITIAL_STATE: DashboardWidgetState = {
-  status: 'loading',
-  widget: null,
-  errorMessage: 'errors.generic',
-};
-
-/** Icon per counter, so the KPI tiles and the attention queue agree visually. */
-const COUNTER_ICONS: Record<DashboardWidgetCounter, string> = {
-  orders: 'ri-shopping-bag-3-line',
-  tenants: 'ri-community-line',
-  vendors: 'ri-store-2-line',
-  failed_payments: 'ri-bank-card-line',
-  pending_vendor_approvals: 'ri-user-follow-line',
-  open_support_tickets: 'ri-customer-service-2-line',
-};
 
 /**
  * The landing screen — a Tagus `dashboard/ecommerce` composition over the
@@ -241,21 +204,15 @@ export class DashboardComponent {
     () => this.data('orders_trend')?.points ?? [],
   );
 
-  /** Orders (count) and revenue (money, coerced only to place the point). */
-  protected readonly trendSeries = computed<ChartAxisSeries>(() => [
-    {
-      name: this.i18n.instant('page.dashboard.charts.orders'),
-      type: 'column',
-      data: this.trendPoints().map((point) => point.orders),
-    },
-    {
-      name: this.i18n.instant('page.dashboard.charts.revenue'),
-      type: 'area',
-      data: this.trendPoints().map((point) => Number(point.revenue)),
-    },
-  ]);
+  protected readonly trendSeries = computed<ChartAxisSeries>(() =>
+    trendSeriesFor(
+      this.trendPoints(),
+      this.i18n.instant('page.dashboard.charts.orders'),
+      this.i18n.instant('page.dashboard.charts.revenue'),
+    ),
+  );
   protected readonly trendCategories = computed(() =>
-    this.trendPoints().map((point) => this.bucketLabel(point.bucket)),
+    this.trendPoints().map((point) => dashboardBucketLabel(point.bucket, this.locale)),
   );
   protected readonly trendColors: readonly ChartColorRole[] = ['primary', 'positive'];
   protected readonly wholeNumber = (value: number): string => String(Math.round(value));
@@ -274,7 +231,7 @@ export class DashboardComponent {
     ),
   );
   protected readonly orderStatusRoles = computed<readonly ChartColorRole[]>(() =>
-    this.orderStatusBuckets().map((bucket) => this.statusRole(bucket.status)),
+    this.orderStatusBuckets().map((bucket) => statusRole(bucket.status)),
   );
   protected readonly orderStatusColors = computed(() =>
     this.orderStatusRoles().map((role) => this.colors()[role]),
@@ -286,19 +243,19 @@ export class DashboardComponent {
   protected readonly paymentStatusBuckets = computed<readonly DashboardStatusBucket[]>(
     () => this.data('payments_by_status')?.items ?? [],
   );
-  protected readonly paymentStatusSeries = computed<ChartAxisSeries>(() => [
-    {
-      name: this.i18n.instant('page.dashboard.charts.payments'),
-      data: this.paymentStatusBuckets().map((bucket) => bucket.count),
-    },
-  ]);
+  protected readonly paymentStatusSeries = computed<ChartAxisSeries>(() =>
+    paymentSeriesFor(
+      this.paymentStatusBuckets(),
+      this.i18n.instant('page.dashboard.charts.payments'),
+    ),
+  );
   protected readonly paymentStatusCategories = computed(() =>
     this.paymentStatusBuckets().map(
       (bucket) => this.paymentStatusLabels()[bucket.status] ?? bucket.status,
     ),
   );
   protected readonly paymentStatusRoles = computed<readonly ChartColorRole[]>(() =>
-    this.paymentStatusBuckets().map((bucket) => this.paymentRole(bucket.status)),
+    this.paymentStatusBuckets().map((bucket) => paymentRole(bucket.status)),
   );
 
   // ------------------------------------------------------------------
@@ -365,64 +322,9 @@ export class DashboardComponent {
    * A zero counter still renders — an empty queue is good news worth seeing —
    * but drops its tone.
    */
-  protected readonly attention = computed<readonly AttentionItem[]>(() => {
-    const overview = this.data('overview');
-    const catalog = this.data('catalog');
-    const customers = this.data('customers');
-    const items: readonly AttentionItem[] = [
-      {
-        id: 'failed_payments',
-        icon: COUNTER_ICONS.failed_payments,
-        labelKey: 'page.dashboard.widgets.metrics.failed_payments',
-        count: overview?.failed_payments ?? null,
-        tone: 'danger',
-        link: ['/payments'],
-        query: { status: PaymentPaymentStatus.FAILED },
-        permission: DASHBOARD_PERMISSIONS.payments,
-      },
-      {
-        id: 'pending_vendor_approvals',
-        icon: COUNTER_ICONS.pending_vendor_approvals,
-        labelKey: 'page.dashboard.widgets.metrics.pending_vendor_approvals',
-        count: customers?.pending_vendor_approvals ?? overview?.pending_vendor_approvals ?? null,
-        tone: 'warning',
-        link: ['/tenant-vendors'],
-        query: { status: TenantVendorStatus.PENDING },
-        permission: DASHBOARD_PERMISSIONS.tenantVendors,
-      },
-      {
-        id: 'open_support_tickets',
-        icon: COUNTER_ICONS.open_support_tickets,
-        labelKey: 'page.dashboard.widgets.metrics.open_support_tickets',
-        count: overview?.open_support_tickets ?? null,
-        tone: 'warning',
-        link: ['/support-tickets'],
-        query: {},
-        permission: DASHBOARD_PERMISSIONS.supportTickets,
-      },
-      {
-        id: 'products_under_review',
-        icon: 'ri-shopping-bag-line',
-        labelKey: 'page.dashboard.attention.productsUnderReview',
-        count: catalog?.products_under_review ?? null,
-        tone: 'neutral',
-        link: ['/products'],
-        query: { status: ProductStatus.UNDER_REVIEW },
-        permission: DASHBOARD_PERMISSIONS.products,
-      },
-      {
-        id: 'pending_reviews',
-        icon: 'ri-star-half-line',
-        labelKey: 'page.dashboard.attention.pendingReviews',
-        count: catalog?.pending_reviews ?? null,
-        tone: 'neutral',
-        link: ['/reviews'],
-        query: { status: ReviewStatus.PENDING },
-        permission: DASHBOARD_PERMISSIONS.reviews,
-      },
-    ];
-    return items;
-  });
+  protected readonly attention = computed<readonly AttentionItem[]>(() =>
+    dashboardAttentionItems(this.data('overview'), this.data('catalog'), this.data('customers')),
+  );
 
   constructor() {
     this.loadAll();
@@ -506,12 +408,7 @@ export class DashboardComponent {
    * Comparison only — the displayed figure is still the string.
    */
   protected share(row: DashboardTopRow, rows: readonly DashboardTopRow[]): number {
-    const best = Number(rows[0]?.revenue ?? 0);
-    const value = Number(row.revenue);
-    if (!Number.isFinite(best) || best <= 0 || !Number.isFinite(value)) {
-      return 0;
-    }
-    return Math.max(4, Math.round((value / best) * 100));
+    return shareOfBest(row, rows);
   }
 
   /** `generated_at` is an ISO-8601 UTC timestamp; render it in the local zone. */
@@ -556,63 +453,6 @@ export class DashboardComponent {
     return typeof value === 'number' && Number.isFinite(value) ? value : null;
   }
 
-  /** `YYYY-MM-DD HH:00` → `HH:00`; `YYYY-MM-DD` → short localized day. */
-  private bucketLabel(bucket: string): string {
-    if (bucket.length > 10) {
-      return bucket.slice(11);
-    }
-    const date = new Date(`${bucket}T00:00:00`);
-    return Number.isNaN(date.getTime())
-      ? bucket
-      : new Intl.DateTimeFormat(this.locale, { day: 'numeric', month: 'short' }).format(date);
-  }
-
-  /** Same hue per status as `orderStatusVariant`, so the donut legend and the recent-orders chips agree. */
-  private statusRole(status: string): ChartColorRole {
-    switch (status) {
-      case OrderStatus.PENDING:
-        return 'warning';
-      case OrderStatus.CONFIRMED:
-        return 'primary';
-      case OrderStatus.PROCESSING:
-        return 'progress';
-      case OrderStatus.SHIPPED:
-        return 'info';
-      case OrderStatus.DELIVERED:
-        return 'positive';
-      case OrderStatus.CANCELLED:
-        return 'negative';
-      case OrderStatus.REFUND_REQUESTED:
-        return 'caution';
-      case OrderStatus.REFUNDED:
-        return 'muted';
-      default:
-        return 'primary';
-    }
-  }
-
-  /** Same hue per status as `paymentStatusVariant`. */
-  private paymentRole(status: string): ChartColorRole {
-    switch (status) {
-      case PaymentPaymentStatus.PENDING:
-        return 'warning';
-      case PaymentPaymentStatus.AWAITING_CONFIRMATION:
-        return 'info';
-      case PaymentPaymentStatus.PENDING_APPROVAL:
-        return 'progress';
-      case PaymentPaymentStatus.PAID:
-        return 'positive';
-      case PaymentPaymentStatus.FAILED:
-        return 'negative';
-      case PaymentPaymentStatus.PARTIAL_REFUND:
-        return 'caution';
-      case PaymentPaymentStatus.REFUNDED:
-        return 'muted';
-      default:
-        return 'primary';
-    }
-  }
-
   private loadAll(options: { background?: boolean } = {}): void {
     // Independent subscriptions, fired in the same tick. Deliberately not
     // forkJoin/combineLatest: a combinator couples unrelated tiles to the
@@ -652,14 +492,4 @@ export class DashboardComponent {
   private patch(key: DashboardWidgetKey, state: DashboardWidgetState): void {
     this.states.update((current) => ({ ...current, [key]: state }));
   }
-}
-
-function initialStates(): Record<DashboardWidgetKey, DashboardWidgetState> {
-  return DASHBOARD_WIDGET_KEYS.reduce(
-    (accumulator, key) => {
-      accumulator[key] = INITIAL_STATE;
-      return accumulator;
-    },
-    {} as Record<DashboardWidgetKey, DashboardWidgetState>,
-  );
 }

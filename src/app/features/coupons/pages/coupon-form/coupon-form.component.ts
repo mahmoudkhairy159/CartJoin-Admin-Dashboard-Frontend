@@ -54,45 +54,27 @@ import { formWriteOptions } from '@shared/forms/form-write-options';
 import { PageStatus } from '@shared/utils/page-status';
 import { numericRouteId } from '@shared/utils/route-params';
 import { TenantLookup } from '@shared/utils/tenant-lookup';
-import { translationField } from '@shared/utils/translations';
 import { EntityMultiPickerComponent } from '../../components/entity-multi-picker/entity-multi-picker.component';
 import { CouponsApiService } from '../../services/coupons-api.service';
 import { AlertComponent } from '@shared/components/alert/alert.component';
 import {
+  CODE_MAX_LENGTH,
+  CODE_PATTERN,
   CouponFormValue,
+  DECIMAL_PATTERN,
+  NAME_MAX_LENGTH,
+  OriginalSnapshot,
+  couponFormValueFromRecord,
+  couponTypeOptions,
+  emptyCouponFormValue,
   isValidCouponCode,
   normalizeCouponCode,
-  percentageValueExceeds100,
-  toBackendDateTime,
+  originalSnapshotFromRecord,
+  percentageCapValidator,
+  strictScheduleOrderValidator,
   toCouponCreatePayload,
   toCouponUpdatePayload,
-  toDateTimeInputValues,
 } from './coupon-form-payload';
-
-const NAME_MAX_LENGTH = 255;
-const CODE_MAX_LENGTH = 64;
-const CODE_PATTERN = /^[A-Za-z0-9_-]+$/;
-const DECIMAL_PATTERN = /^\d+(\.\d+)?$/;
-
-/** Snapshot of the loaded record the sparse update diffs against. */
-interface OriginalSnapshot {
-  tenantId: number;
-  currencyId: number | null;
-  code: string;
-  type: CouponType;
-  value: string;
-  minOrderAmount: string | null;
-  maxDiscountAmount: string | null;
-  usageLimitGlobal: number | null;
-  usageLimitPerUser: number | null;
-  isActive: boolean;
-  isStackable: boolean;
-  firstOrderOnly: boolean;
-  startsAt: string | null;
-  endsAt: string | null;
-  productIds: readonly number[];
-  categoryIds: readonly number[];
-}
 
 /**
  * Coupon create/edit form. Update is a genuine sparse PUT: only changed
@@ -252,31 +234,8 @@ export class CouponFormComponent implements CanLeaveWithUnsavedChanges {
     {
       validators: [
         dateRangeValidator('starts_at_date', 'ends_at_date'),
-        // Strict "ends after starts" — the backend uses after:, not after_or_equal.
-        (group) => {
-          const startDate = group.get('starts_at_date')?.value;
-          const startTime = group.get('starts_at_time')?.value;
-          const endDate = group.get('ends_at_date')?.value;
-          const endTime = group.get('ends_at_time')?.value;
-          if (!startDate || !startTime || !endDate || !endTime) {
-            return null;
-          }
-          const starts = toBackendDateTime(startDate, startTime);
-          const ends = toBackendDateTime(endDate, endTime);
-          if (starts === null || ends === null) {
-            return null;
-          }
-          return ends > starts ? null : { dateRange: true };
-        },
-        // Percentage cap mirrored from the backend's withValidator.
-        (group) => {
-          if (group.get('type')?.value !== CouponType.PERCENTAGE) {
-            return null;
-          }
-          return percentageValueExceeds100(group.get('value')?.value ?? '')
-            ? { percentageOverflow: true }
-            : null;
-        },
+        strictScheduleOrderValidator,
+        percentageCapValidator,
       ],
     },
   );
@@ -314,11 +273,7 @@ export class CouponFormComponent implements CanLeaveWithUnsavedChanges {
     },
   ]);
 
-  readonly typeOptions = translatedComputed(() => [
-    { value: CouponType.PERCENTAGE, label: this.i18n.instant('coupons.type.percentage') },
-    { value: CouponType.FIXED, label: this.i18n.instant('coupons.type.fixed') },
-    { value: CouponType.FREE_SHIPPING, label: this.i18n.instant('coupons.type.freeShipping') },
-  ]);
+  readonly typeOptions = translatedComputed(() => couponTypeOptions(this.i18n));
 
   readonly isPercentage = () => this.form.controls.type.value === CouponType.PERCENTAGE;
   readonly isFreeShipping = () => this.form.controls.type.value === CouponType.FREE_SHIPPING;
@@ -379,28 +334,9 @@ export class CouponFormComponent implements CanLeaveWithUnsavedChanges {
     const id = this.recordId();
     if (id === null) {
       const tenantId = Number(this.route.snapshot.queryParamMap.get('tenantId'));
-      this.form.reset({
-        tenant_id: Number.isInteger(tenantId) && tenantId > 0 ? tenantId : null,
-        currency_id: null,
-        code: '',
-        type: CouponType.PERCENTAGE,
-        value: '',
-        min_order_amount: '',
-        max_discount_amount: '',
-        usage_limit_global: null,
-        usage_limit_per_user: null,
-        is_active: true,
-        is_stackable: false,
-        first_order_only: false,
-        starts_at_date: '',
-        starts_at_time: '',
-        ends_at_date: '',
-        ends_at_time: '',
-        en: { name: '', description: '' },
-        ar: { name: '', description: '' },
-        product_ids: [],
-        category_ids: [],
-      });
+      this.form.reset(
+        emptyCouponFormValue(Number.isInteger(tenantId) && tenantId > 0 ? tenantId : null),
+      );
       this.original = null;
       this.restrictionsBeforeTenantChange = null;
       this.existingTenantLabel.set(null);
@@ -656,56 +592,9 @@ export class CouponFormComponent implements CanLeaveWithUnsavedChanges {
   }
 
   private patch(record: Coupon): void {
-    const startsAt = toDateTimeInputValues(record.starts_at);
-    const endsAt = toDateTimeInputValues(record.ends_at);
+    this.form.reset(couponFormValueFromRecord(record));
 
-    this.form.reset({
-      tenant_id: record.tenant_id,
-      currency_id: record.currency_id ?? null,
-      code: record.code,
-      type: record.type,
-      value: record.value,
-      min_order_amount: record.min_order_amount ?? '',
-      max_discount_amount: record.max_discount_amount ?? '',
-      usage_limit_global: record.usage_limit_global,
-      usage_limit_per_user: record.usage_limit_per_user,
-      is_active: record.is_active === 1,
-      is_stackable: record.is_stackable === true,
-      first_order_only: record.first_order_only === true,
-      starts_at_date: startsAt.date,
-      starts_at_time: startsAt.time,
-      ends_at_date: endsAt.date,
-      ends_at_time: endsAt.time,
-      en: {
-        name: translationField(record.translations, 'en', 'name'),
-        description: translationField(record.translations, 'en', 'description'),
-      },
-      ar: {
-        name: translationField(record.translations, 'ar', 'name'),
-        description: translationField(record.translations, 'ar', 'description'),
-      },
-      product_ids: record.product_ids ?? [],
-      category_ids: record.category_ids ?? [],
-    });
-
-    this.original = {
-      tenantId: record.tenant_id,
-      currencyId: record.currency_id ?? null,
-      code: record.code,
-      type: record.type,
-      value: record.value,
-      minOrderAmount: record.min_order_amount,
-      maxDiscountAmount: record.max_discount_amount,
-      usageLimitGlobal: record.usage_limit_global,
-      usageLimitPerUser: record.usage_limit_per_user,
-      isActive: record.is_active === 1,
-      isStackable: record.is_stackable === true,
-      firstOrderOnly: record.first_order_only === true,
-      startsAt: record.starts_at,
-      endsAt: record.ends_at,
-      productIds: record.product_ids ?? [],
-      categoryIds: record.category_ids ?? [],
-    };
+    this.original = originalSnapshotFromRecord(record);
 
     this.restrictionsBeforeTenantChange = null;
     this.restrictionsBeforeTenantChange = null;

@@ -54,7 +54,6 @@ import { focusFirstInvalidControl } from '@shared/forms/focus-first-invalid';
 import { formWriteOptions } from '@shared/forms/form-write-options';
 import { positiveIntegerQueryValue } from '@shared/utils/list-query';
 import {
-  ADMIN_ADJUSTMENT_TYPES,
   adjustmentAmountSign,
   commissionAdjustmentTypeLabels,
 } from '../../commission-display.util';
@@ -62,33 +61,15 @@ import { CommissionsApiService } from '../../services/commissions-api.service';
 import { AlertComponent } from '@shared/components/alert/alert.component';
 import {
   CommissionAdjustmentFormValue,
+  adjustmentConfirmBodyParams,
+  adjustmentControlErrorOverrides,
+  adjustmentTypeOptions,
+  isOutcomeUnknown,
   metadataJsonValidator,
   newIdempotencyKey,
+  REASON_MAX_LENGTH,
   toCommissionAdjustmentPayload,
 } from './commission-adjustment-payload';
-
-const REASON_MAX_LENGTH = 2000;
-
-/**
- * True when a failure cannot distinguish "the request never arrived" from "it
- * committed and the reply was lost":
- *
- * - `statusCode === 0` — what `ApiClient` reports for a network drop, an
- *   aborted request or a client-side timeout. The request may well have reached
- *   the server and committed.
- * - `502`/`503`/`504` — a proxy answering for an upstream it could not hear
- *   from. A gateway timeout in particular is the classic "it may have
- *   committed" case.
- *
- * **`500` is deliberately excluded.** The only documented 500 on this endpoint
- * is the `currency_id` foreign-key violation (Constraint 12), which aborts the
- * insert — nothing is written, so it stays an ordinary form error with its own
- * message rather than costing the operator a lookup. 4xx is likewise
- * unambiguous.
- */
-function isOutcomeUnknown(error: ApiError): boolean {
-  return error.statusCode === 0 || (error.statusCode >= 502 && error.statusCode <= 504);
-}
 
 /**
  * `POST /commission-adjustments` — the **only** write on this surface, and it is
@@ -285,12 +266,7 @@ export class CommissionAdjustmentFormComponent implements CanLeaveWithUnsavedCha
   });
 
   readonly typeLabels = translatedComputed(() => commissionAdjustmentTypeLabels(this.i18n));
-  readonly typeOptions = translatedComputed(() =>
-    ADMIN_ADJUSTMENT_TYPES.map((value) => ({
-      value,
-      label: this.typeLabels()[value] ?? String(value),
-    })),
-  );
+  readonly typeOptions = translatedComputed(() => adjustmentTypeOptions(this.typeLabels()));
 
   readonly amountSign = signal<'debit' | 'credit' | 'zero'>('zero');
 
@@ -494,17 +470,7 @@ export class CommissionAdjustmentFormComponent implements CanLeaveWithUnsavedCha
       return null;
     }
 
-    return fieldError(control, {
-      maxlength:
-        path === 'reason' ? 'commissions.adjustments.form.validation.reasonLength' : undefined,
-      // Constraint 7: the request's after-validator attaches
-      // `commission::app.adjustments.not-found` → "Commission adjustment not
-      // found." to the `reason` key. That message is simply wrong and would
-      // confuse an operator, so every server-authored `reason` error is replaced
-      // with our own copy. Client-side `maxLength` already catches the only
-      // other rule on the field, so nothing informative is lost.
-      api: path === 'reason' ? 'commissions.adjustments.form.validation.reasonRequired' : undefined,
-    });
+    return fieldError(control, adjustmentControlErrorOverrides(path));
   }
 
   metadataError(): string | null {
@@ -542,7 +508,6 @@ export class CommissionAdjustmentFormComponent implements CanLeaveWithUnsavedCha
    */
   private confirm(): void {
     const value = this.form.getRawValue() as CommissionAdjustmentFormValue;
-    const type = value.type;
 
     this.confirming.set(true);
 
@@ -551,13 +516,15 @@ export class CommissionAdjustmentFormComponent implements CanLeaveWithUnsavedCha
         data: {
           title: 'commissions.adjustments.confirm.title',
           body: 'commissions.adjustments.confirm.body',
-          bodyParams: {
-            tenant: this.selectedTenant()?.name ?? `#${value.tenant_id}`,
-            vendor: this.selectedVendor()?.name ?? `#${value.vendor_id}`,
-            currency: this.selectedCurrency()?.name ?? `#${value.currency_id}`,
-            amount: value.amount.trim(),
-            type: type === null ? '' : (this.typeLabels()[type] ?? String(type)),
-          },
+          bodyParams: adjustmentConfirmBodyParams(
+            value,
+            {
+              tenant: this.selectedTenant(),
+              vendor: this.selectedVendor(),
+              currency: this.selectedCurrency(),
+            },
+            this.typeLabels(),
+          ),
           confirmLabel: 'commissions.adjustments.confirm.action',
           cancelLabel: 'dialog.cancel',
           destructive: true,
