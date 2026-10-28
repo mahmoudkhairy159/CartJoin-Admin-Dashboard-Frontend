@@ -4563,6 +4563,14 @@
         "reassignTitle": "Move this coupon to another tenant?",
         "reassignBody": "Its product and category restrictions were cleared and can be picked again after the move.",
         "reassignConfirm": "Move coupon"
+      },
+      "sections": {
+        "basics": "Coupon basics",
+        "basicsHint": "Where the coupon lives, its code, and its discount value.",
+        "limits": "Usage limits",
+        "limitsHint": "How often and how widely the coupon can be used.",
+        "schedule": "Schedule",
+        "scheduleHint": "When the coupon becomes active and expires."
       }
     },
     "detail": {
@@ -7772,7 +7780,7 @@
   "contentViewer": {
     "empty": "This version has no content.",
     "notes": {
-      "html": "Tenant-authored markup. It renders in a sandboxed frame with scripts disabled; switch to Source to read the raw markup.",
+      "html": "Tenant-authored markup. Shown as raw source; the preview runs in a sandboxed frame with scripts disabled.",
       "text": "Plain text, shown exactly as stored.",
       "markdown": "Markdown source, shown unrendered. The dashboard does not run a markdown renderer over tenant content."
     },

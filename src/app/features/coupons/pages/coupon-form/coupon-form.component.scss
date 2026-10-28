@@ -1,29 +1,15 @@
-/* Shared section-card composition mirrors banner/flash-sale forms; the
-   entity-detail hooks come from src/styles/_entity-detail.scss. */
+/* Sectioned form: five bordered cards (basics, limits, schedule,
+   translations, restrictions) on the shared section-card composition —
+   mirrors banner/flash-sale forms; the entity-detail hooks come from
+   src/styles/_entity-detail.scss. Fields sit in CSS grids, never bootstrap
+   columns, so conditionally rendered fields reflow inside their section. */
 
 .coupon-form__form {
   display: grid;
   gap: 20px;
 }
 
-.coupon-form__hint {
-  margin: 6px 0 0;
-  color: var(--paragraphColor);
-  font-size: 0.8125rem;
-}
-
-.coupon-form__field-error {
-  margin-top: 4px;
-}
-
-.coupon-form__code-input {
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
-  font-weight: 600;
-}
-
-.coupon-form__translation-section,
-.coupon-form__restrictions-section {
+.coupon-form__section {
   overflow: hidden;
   border: 1px solid var(--appBorderColor);
   border-radius: 12px;
@@ -61,8 +47,72 @@
   font-size: 20px;
 }
 
-.coupon-form__restrictions-section .row {
+.coupon-form__section-body {
   padding: 20px;
+}
+
+/* Even field grid — every cell the same width per breakpoint, mirroring the
+   product-form identity grid. Conditional cells (Value, Currency) reflow
+   inside their section instead of punching a hole. */
+.coupon-form__grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 18px 20px;
+
+  @media (max-width: 1100px) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  @media (max-width: 640px) {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* The restrictions pair is always exactly two pickers. */
+.coupon-form__grid--two {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+
+  @media (max-width: 767px) {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* Basics: tenant (2 cols) + code on row one, then type/value(/currency) —
+   three cells fill row two exactly for the fixed-type case. */
+.coupon-form__grid--basics {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.coupon-form__cell {
+  min-width: 0;
+
+  .tagus-form-group {
+    margin: 0;
+  }
+}
+
+.coupon-form__cell--wide {
+  grid-column: span 2;
+
+  @media (max-width: 640px) {
+    grid-column: auto;
+  }
+}
+
+.coupon-form__hint {
+  margin: 6px 0 0;
+  color: var(--paragraphColor);
+  font-size: 0.8125rem;
+}
+
+.coupon-form__field-error {
+  margin-top: 4px;
+}
+
+.coupon-form__code-input {
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  font-weight: 600;
 }
 
 .coupon-form__translation-section ::ng-deep .translatable-input__tabs .mat-mdc-tab-header {
@@ -94,7 +144,7 @@
     padding: 16px;
   }
 
-  .coupon-form__restrictions-section .row {
+  .coupon-form__section-body {
     padding: 16px;
   }
 }
