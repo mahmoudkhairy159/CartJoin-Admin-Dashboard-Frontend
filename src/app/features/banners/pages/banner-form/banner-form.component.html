@@ -74,77 +74,78 @@
               </div>
 
               <div class="banner-form__cell">
-                <div class="tagus-form-group without-icon">
-                  <mat-form-field appearance="fill" subscriptSizing="dynamic">
-                    <mat-label>{{ 'banners.form.fields.placement' | translate }}</mat-label>
-                    <mat-select id="banner-placement" formControlName="placement">
-                      @for (option of placementOptions(); track option.value) {
-                        <mat-option [value]="option.value">{{ option.label }}</mat-option>
-                      }
-                    </mat-select>
-                    @if (controlError('placement'); as error) {
-                      <mat-error>{{ error | translate }}</mat-error>
+                <!-- External caption (same anatomy as app-entity-select): the
+                     row mixes custom and native controls, and a floating
+                     mat-label here would sit at a different height than the
+                     entity-select's caption beside it. -->
+                <label class="d-block mb-12 fw-semibold gray-color" for="banner-placement">
+                  {{ 'banners.form.fields.placement' | translate }}
+                  <span>*</span>
+                </label>
+                <mat-form-field appearance="fill" subscriptSizing="dynamic">
+                  <mat-select id="banner-placement" formControlName="placement">
+                    @for (option of placementOptions(); track option.value) {
+                      <mat-option [value]="option.value">{{ option.label }}</mat-option>
                     }
-                  </mat-form-field>
-                </div>
+                  </mat-select>
+                  @if (controlError('placement'); as error) {
+                    <mat-error>{{ error | translate }}</mat-error>
+                  }
+                </mat-form-field>
               </div>
 
               <div class="banner-form__cell banner-form__cell--wide">
-                <div class="tagus-form-group without-icon">
-                  <mat-form-field appearance="fill" subscriptSizing="dynamic">
-                    <mat-label>{{ 'banners.form.fields.link' | translate }}</mat-label>
-                    <input
-                      matInput
-                      id="banner-link"
-                      type="url"
-                      dir="ltr"
-                      formControlName="link_url"
-                      placeholder="https://"
-                    />
-                    @if (controlError('link_url'); as error) {
-                      <mat-error>{{ error | translate }}</mat-error>
-                    }
-                  </mat-form-field>
-                </div>
+                <label class="d-block mb-12 fw-semibold gray-color" for="banner-link">
+                  {{ 'banners.form.fields.link' | translate }}
+                </label>
+                <mat-form-field appearance="fill" subscriptSizing="dynamic">
+                  <input
+                    matInput
+                    id="banner-link"
+                    type="url"
+                    dir="ltr"
+                    formControlName="link_url"
+                    placeholder="https://"
+                  />
+                  @if (controlError('link_url'); as error) {
+                    <mat-error>{{ error | translate }}</mat-error>
+                  }
+                </mat-form-field>
                 <p class="banner-form__hint">{{ 'banners.form.hints.link' | translate }}</p>
               </div>
 
               <div class="banner-form__cell">
-                <div class="tagus-form-group without-icon">
-                  <mat-form-field appearance="fill" subscriptSizing="dynamic">
-                    <mat-label>{{ 'banners.form.fields.linkTarget' | translate }}</mat-label>
-                    <mat-select id="banner-link-target" formControlName="link_target">
-                      <mat-option value="_blank">{{
-                        'banners.form.newTab' | translate
-                      }}</mat-option>
-                      <mat-option value="_self">{{
-                        'banners.form.sameTab' | translate
-                      }}</mat-option>
-                    </mat-select>
-                    @if (controlError('link_target'); as error) {
-                      <mat-error>{{ error | translate }}</mat-error>
-                    }
-                  </mat-form-field>
-                </div>
+                <label class="d-block mb-12 fw-semibold gray-color" for="banner-link-target">
+                  {{ 'banners.form.fields.linkTarget' | translate }}
+                </label>
+                <mat-form-field appearance="fill" subscriptSizing="dynamic">
+                  <mat-select id="banner-link-target" formControlName="link_target">
+                    <mat-option value="_blank">{{ 'banners.form.newTab' | translate }}</mat-option>
+                    <mat-option value="_self">{{ 'banners.form.sameTab' | translate }}</mat-option>
+                  </mat-select>
+                  @if (controlError('link_target'); as error) {
+                    <mat-error>{{ error | translate }}</mat-error>
+                  }
+                </mat-form-field>
               </div>
 
               <div class="banner-form__cell">
-                <div class="tagus-form-group without-icon">
-                  <mat-form-field appearance="fill" subscriptSizing="dynamic">
-                    <mat-label>{{ 'banners.form.fields.sortOrder' | translate }}</mat-label>
-                    <input
-                      matInput
-                      id="banner-sort"
-                      type="number"
-                      min="1"
-                      formControlName="sort_order"
-                      inputmode="numeric"
-                    />
-                    @if (controlError('sort_order'); as error) {
-                      <mat-error>{{ error | translate }}</mat-error>
-                    }
-                  </mat-form-field>
-                </div>
+                <label class="d-block mb-12 fw-semibold gray-color" for="banner-sort">
+                  {{ 'banners.form.fields.sortOrder' | translate }}
+                </label>
+                <mat-form-field appearance="fill" subscriptSizing="dynamic">
+                  <input
+                    matInput
+                    id="banner-sort"
+                    type="number"
+                    min="1"
+                    formControlName="sort_order"
+                    inputmode="numeric"
+                  />
+                  @if (controlError('sort_order'); as error) {
+                    <mat-error>{{ error | translate }}</mat-error>
+                  }
+                </mat-form-field>
               </div>
             </div>
           </div>

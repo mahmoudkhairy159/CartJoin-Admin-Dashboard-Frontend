@@ -73,25 +73,29 @@
               </div>
 
               <div class="coupon-form__cell">
-                <div class="tagus-form-group without-icon">
-                  <mat-form-field appearance="fill" subscriptSizing="dynamic">
-                    <mat-label>{{ 'coupons.form.fields.code' | translate }}</mat-label>
-                    <input
-                      matInput
-                      id="coupon-code"
-                      type="text"
-                      dir="ltr"
-                      class="coupon-form__code-input"
-                      formControlName="code"
-                      autocomplete="off"
-                      spellcheck="false"
-                      (blur)="onCodeBlur()"
-                    />
-                    @if (controlError('code'); as error) {
-                      <mat-error>{{ error | translate }}</mat-error>
-                    }
-                  </mat-form-field>
-                </div>
+                <!-- External caption (same anatomy as app-entity-select on
+                     this row): a floating mat-label here would sit lower than
+                     the picker's caption beside it. -->
+                <label class="d-block mb-12 fw-semibold gray-color" for="coupon-code">
+                  {{ 'coupons.form.fields.code' | translate }}
+                  <span>*</span>
+                </label>
+                <mat-form-field appearance="fill" subscriptSizing="dynamic">
+                  <input
+                    matInput
+                    id="coupon-code"
+                    type="text"
+                    dir="ltr"
+                    class="coupon-form__code-input"
+                    formControlName="code"
+                    autocomplete="off"
+                    spellcheck="false"
+                    (blur)="onCodeBlur()"
+                  />
+                  @if (controlError('code'); as error) {
+                    <mat-error>{{ error | translate }}</mat-error>
+                  }
+                </mat-form-field>
                 <p class="coupon-form__hint">{{ 'coupons.form.hints.code' | translate }}</p>
               </div>
 
