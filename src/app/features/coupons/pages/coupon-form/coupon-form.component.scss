@@ -78,9 +78,19 @@
 }
 
 /* Basics: tenant (2 cols) + code on row one, then type/value(/currency) —
-   three cells fill row two exactly for the fixed-type case. */
+   three cells fill row two exactly for the fixed-type case. Carries its own
+   responsive steps; a bare modifier would otherwise override the base
+   grid's media queries (source order) and never collapse. */
 .coupon-form__grid--basics {
   grid-template-columns: repeat(3, minmax(0, 1fr));
+
+  @media (max-width: 1100px) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  @media (max-width: 640px) {
+    grid-template-columns: 1fr;
+  }
 }
 
 .coupon-form__cell {

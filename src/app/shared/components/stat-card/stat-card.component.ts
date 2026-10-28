@@ -28,15 +28,14 @@ export type StatCardTone = 'neutral' | 'success' | 'warning' | 'danger';
       class="single-stats-box tagus-card mb-25 app-stat-card"
       [class]="'app-stat-card--' + tone()"
     >
-      <div class="d-flex justify-content-space-between align-items-center">
+      <div class="app-stat-card__row">
         <div class="title">
-          <span class="d-block gray-color">{{ label() }}</span>
+          @if (label()) {
+            <span class="d-block gray-color">{{ label() }}</span>
+          }
           <h3 class="mb-0 app-stat-card__value" [class]="'app-stat-card__value--' + tone()">
             <bdi [attr.dir]="valueDir()">{{ value() }}</bdi>
           </h3>
-          @if (hint()) {
-            <span class="d-block gray-color app-stat-card__hint">{{ hint() }}</span>
-          }
         </div>
         @if (icon()) {
           <div class="icon">
@@ -44,12 +43,35 @@ export type StatCardTone = 'neutral' | 'success' | 'warning' | 'danger';
           </div>
         }
       </div>
+      @if (hint()) {
+        <span class="d-block gray-color app-stat-card__hint">{{ hint() }}</span>
+      }
       <ng-content />
     </mat-card>
   `,
   styles: `
     :host {
       display: block;
+      min-width: 0;
+      height: 100%;
+    }
+
+    mat-card {
+      height: 100%;
+    }
+
+    /* Label + value + icon share the row; the hint runs FULL WIDTH below so a
+       long hint never crushes the text column into one-word-per-line next to
+       the icon (the squeezed-KPI defect on the wallet overview). */
+    .app-stat-card__row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+    }
+
+    .title {
       min-width: 0;
     }
 
@@ -72,13 +94,19 @@ export type StatCardTone = 'neutral' | 'success' | 'warning' | 'danger';
     }
 
     .app-stat-card__hint {
-      margin-block-start: 4px;
+      display: block;
+      margin-block-start: 8px;
       font-size: 12px;
+      line-height: 1.5;
     }
   `,
 })
 export class StatCardComponent {
-  readonly label = input.required<string>();
+  /**
+   * Optional: screens whose tile card already carries a heading (wallet
+   * overview tiles) pass an empty label instead of repeating it.
+   */
+  readonly label = input<string>('');
   readonly value = input.required<string>();
   readonly hint = input<string | null>(null);
   readonly icon = input<string | null>(null);

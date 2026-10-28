@@ -59,3 +59,7 @@ Thumbs.db
 /playwright-report
 /blob-report
 /playwright/.cache
+
+# Design-audit screenshot artifacts (regenerable via e2e/design-capture.spec.ts)
+design-audit/before
+design-audit/after
