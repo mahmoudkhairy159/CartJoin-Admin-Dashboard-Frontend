@@ -3,18 +3,9 @@ import {
   DetailTabContentDirective,
 } from '@shared/components/detail-tabs/detail-tabs.component';
 import { EntityLinkComponent } from '@shared/components/entity-link/entity-link.component';
-import {
-  ChangeDetectionStrategy,
-  Component,
-  DestroyRef,
-  computed,
-  inject,
-  signal,
-} from '@angular/core';
-import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
-import { EMPTY, Subject, catchError, finalize, of, startWith, switchMap, tap } from 'rxjs';
 
 import { HasPermissionDirective } from '@core/authorization/has-permission.directive';
 import { I18nService } from '@core/i18n/i18n.service';
@@ -27,9 +18,8 @@ import { DetailPageComponent } from '@shared/components/detail-page/detail-page.
 import { InfoCardComponent } from '@shared/components/info-card/info-card.component';
 import { StatusChipComponent } from '@shared/components/status-chip/status-chip.component';
 import { LocalDateTimePipe } from '@shared/pipes/local-date-time.pipe';
-import { PageStatus } from '@shared/utils/page-status';
+import { createDetailPage } from '@shared/utils/detail-page';
 import { createResourceActions, ResourceActionTarget } from '@shared/utils/resource-actions';
-import { numericRouteId } from '@shared/utils/route-params';
 import { translationField } from '@shared/utils/translations';
 import { TAX_PERMISSIONS } from '../../taxes.permissions';
 import { TaxesApiService } from '../../services/taxes-api.service';
@@ -69,9 +59,25 @@ export class TaxDetailComponent {
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
   private readonly i18n = inject(I18nService);
-  private readonly reloadRequest = new Subject<void>();
 
   readonly permissions = TAX_PERMISSIONS;
+
+  private readonly detail = createDetailPage<TaxDetail>({
+    route: this.route,
+    fetch: (id) => this.api.show(id),
+    // Pre-controller behavior: a failed refresh replaces the visible record
+    // with the error state instead of keeping stale content.
+    errorReplacesContent: true,
+  });
+  readonly status = this.detail.status;
+  readonly refreshing = this.detail.refreshing;
+  readonly errorMessage = this.detail.errorMessage;
+  readonly record = this.detail.record;
+
+  reload(): void {
+    this.detail.reload();
+  }
+
   private readonly actions = createResourceActions<TaxActionTarget>({
     i18nPrefix: 'taxes',
     mutations: {
@@ -81,10 +87,6 @@ export class TaxDetailComponent {
     deleteBodyParams: (target) => ({ code: target.code, name: target.label ?? '' }),
   });
 
-  readonly status = signal<PageStatus>('loading');
-  readonly refreshing = signal(false);
-  readonly errorMessage = signal('errors.generic');
-  readonly record = signal<TaxDetail | null>(null);
   readonly togglingId = this.actions.togglingId;
   readonly statusLabels = translatedComputed(() => taxStatusLabels(this.i18n));
   readonly englishName = computed(() => {
@@ -95,34 +97,6 @@ export class TaxDetailComponent {
     const current = this.record();
     return current ? translationField(current.translations, 'ar', 'name') : '';
   });
-
-  constructor() {
-    const destroyRef = inject(DestroyRef);
-
-    this.route.paramMap
-      .pipe(
-        switchMap((params) => {
-          const id = numericRouteId(params.get('id'));
-          if (id === null) {
-            this.status.set('not-found');
-            this.refreshing.set(false);
-            this.record.set(null);
-            return EMPTY;
-          }
-
-          return this.reloadRequest.pipe(
-            startWith(undefined),
-            switchMap(() => this.load(id)),
-          );
-        }),
-        takeUntilDestroyed(destroyRef),
-      )
-      .subscribe();
-  }
-
-  reload(): void {
-    this.reloadRequest.next();
-  }
 
   backToList(): void {
     void this.router.navigate(['/taxes']);
@@ -150,43 +124,9 @@ export class TaxDetailComponent {
     });
   }
 
-  private load(id: number) {
-    const isRefresh = this.record()?.id === id;
-    if (isRefresh) {
-      this.refreshing.set(true);
-    } else {
-      this.record.set(null);
-      this.status.set('loading');
-    }
-
-    return this.api.show(id).pipe(
-      tap((record) => {
-        if (!record) {
-          this.status.set('not-found');
-          this.record.set(null);
-          return;
-        }
-        this.record.set(record);
-        this.status.set('ready');
-      }),
-      catchError((error: ApiError) => {
-        if (error.statusCode === 404) {
-          this.status.set('not-found');
-          this.record.set(null);
-          return of(undefined);
-        }
-        this.errorMessage.set(error.message || 'errors.generic');
-        this.status.set('error');
-        return of(undefined);
-      }),
-      finalize(() => this.refreshing.set(false)),
-    );
-  }
-
   private handleMutationNotFound(error: ApiError): boolean {
     if (error.statusCode === 404) {
-      this.status.set('not-found');
-      this.record.set(null);
+      this.detail.markNotFound();
       return true;
     }
     return false;

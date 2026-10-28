@@ -34,6 +34,18 @@ export function createDetailPage<T extends { id: number }>(options: {
   fetch: (id: number) => Observable<T | undefined>;
   /** Route parameter holding the numeric id; defaults to `'id'`. */
   paramName?: string;
+  /**
+   * Status codes that render the not-found state instead of the error state
+   * (default `[404]`). Some backend modules answer "vanished record" with 500
+   * or 400 rather than 404; pass e.g. `[404, 500]`.
+   */
+  notFoundOn?: readonly number[];
+  /**
+   * A failed refresh replaces the visible record with the error state instead
+   * of keeping stale content (default `false`). Pass `true` only to preserve a
+   * screen's pre-controller behavior.
+   */
+  errorReplacesContent?: boolean;
 }): {
   readonly status: () => PageStatus;
   readonly refreshing: () => boolean;
@@ -45,6 +57,8 @@ export function createDetailPage<T extends { id: number }>(options: {
 } {
   const { route, fetch } = options;
   const paramName = options.paramName ?? 'id';
+  const notFoundOn = options.notFoundOn ?? [404];
+  const errorReplacesContent = options.errorReplacesContent ?? false;
   const status = signal<PageStatus>('loading');
   const refreshing = signal(false);
   const errorMessage = signal('errors.generic');
@@ -74,13 +88,13 @@ export function createDetailPage<T extends { id: number }>(options: {
       }),
       catchError((error: ApiError) => {
         refreshing.set(false);
-        if (error.statusCode === 404) {
+        if (notFoundOn.includes(error.statusCode)) {
           status.set('not-found');
           record.set(null);
           return of(undefined);
         }
         errorMessage.set(error.message || 'errors.generic');
-        if (!isRefresh) {
+        if (!isRefresh || errorReplacesContent) {
           status.set('error');
         }
         return of(undefined);

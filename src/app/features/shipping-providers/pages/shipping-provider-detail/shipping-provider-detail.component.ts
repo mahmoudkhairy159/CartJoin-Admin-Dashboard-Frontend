@@ -3,20 +3,10 @@ import {
   DetailTabContentDirective,
   DetailTabDescriptor,
 } from '@shared/components/detail-tabs/detail-tabs.component';
-import {
-  ChangeDetectionStrategy,
-  Component,
-  DestroyRef,
-  LOCALE_ID,
-  computed,
-  inject,
-  signal,
-} from '@angular/core';
 import { NgTemplateOutlet } from '@angular/common';
-import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { ChangeDetectionStrategy, Component, LOCALE_ID, computed, inject } from '@angular/core';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
-import { EMPTY, Subject, catchError, finalize, of, startWith, switchMap, tap } from 'rxjs';
 
 import { HasPermissionDirective } from '@core/authorization/has-permission.directive';
 import { I18nService } from '@core/i18n/i18n.service';
@@ -44,8 +34,7 @@ import { InfoCardComponent } from '@shared/components/info-card/info-card.compon
 import { StatCardComponent } from '@shared/components/stat-card/stat-card.component';
 import { StatusChipComponent } from '@shared/components/status-chip/status-chip.component';
 import { LocalDateTimePipe, formatBackendUtcDateTime } from '@shared/pipes/local-date-time.pipe';
-import { PageStatus } from '@shared/utils/page-status';
-import { numericRouteId } from '@shared/utils/route-params';
+import { createDetailPage } from '@shared/utils/detail-page';
 import { ShippingProviderTenantsSummaryComponent } from '../../components/shipping-provider-tenants-summary/shipping-provider-tenants-summary.component';
 import { createShippingProviderActions } from '../../shipping-provider-actions';
 import { SHIPPING_PROVIDER_PERMISSIONS } from '../../shipping-providers.permissions';
@@ -108,17 +97,28 @@ export class ShippingProviderDetailComponent {
   private readonly router = inject(Router);
   private readonly i18n = inject(I18nService);
   private readonly locale = inject(LOCALE_ID);
-  private readonly reloadRequest = new Subject<void>();
 
   readonly permissions = SHIPPING_PROVIDER_PERMISSIONS;
+
+  private readonly detail = createDetailPage<ShippingProvider>({
+    route: this.route,
+    fetch: (id) => this.api.show(id),
+    // Pre-controller behavior: a failed refresh replaces the visible record
+    // with the error state instead of keeping stale content.
+    errorReplacesContent: true,
+  });
+  readonly status = this.detail.status;
+  readonly refreshing = this.detail.refreshing;
+  readonly errorMessage = this.detail.errorMessage;
+  readonly record = this.detail.record;
+
+  reload(): void {
+    this.detail.reload();
+  }
+
   private readonly actions = createShippingProviderActions({
     destroy: (id) => this.api.destroy(id),
   });
-
-  readonly status = signal<PageStatus>('loading');
-  readonly refreshing = signal(false);
-  readonly errorMessage = signal('errors.generic');
-  readonly record = signal<ShippingProvider | null>(null);
 
   readonly statusLabels = translatedComputed(() => shippingProviderStatusLabels(this.i18n));
   readonly booleanLabels = translatedComputed(() => shippingProviderBooleanLabels(this.i18n));
@@ -216,34 +216,6 @@ export class ShippingProviderDetailComponent {
     },
   ]);
 
-  constructor() {
-    const destroyRef = inject(DestroyRef);
-
-    this.route.paramMap
-      .pipe(
-        switchMap((params) => {
-          const id = numericRouteId(params.get('id'));
-          if (id === null) {
-            this.status.set('not-found');
-            this.refreshing.set(false);
-            this.record.set(null);
-            return EMPTY;
-          }
-
-          return this.reloadRequest.pipe(
-            startWith(undefined),
-            switchMap(() => this.load(id)),
-          );
-        }),
-        takeUntilDestroyed(destroyRef),
-      )
-      .subscribe();
-  }
-
-  reload(): void {
-    this.reloadRequest.next();
-  }
-
   backToList(): void {
     void this.router.navigate(['/shipping-providers']);
   }
@@ -313,39 +285,6 @@ export class ShippingProviderDetailComponent {
     );
   }
 
-  private load(id: number) {
-    const isRefresh = this.record()?.id === id;
-    if (isRefresh) {
-      this.refreshing.set(true);
-    } else {
-      this.record.set(null);
-      this.status.set('loading');
-    }
-
-    return this.api.show(id).pipe(
-      tap((record) => {
-        if (!record) {
-          this.status.set('not-found');
-          this.record.set(null);
-          return;
-        }
-        this.record.set(record);
-        this.status.set('ready');
-      }),
-      catchError((error: ApiError) => {
-        if (error.statusCode === 404) {
-          this.status.set('not-found');
-          this.record.set(null);
-          return of(undefined);
-        }
-        this.errorMessage.set(error.message || 'errors.generic');
-        this.status.set('error');
-        return of(undefined);
-      }),
-      finalize(() => this.refreshing.set(false)),
-    );
-  }
-
   /**
    * SHIPPROV-OPEN-2: `destroy` on an unknown id returns 500, not 404 — the
    * repository's `findOrFail` is swallowed into `false`, so the service
@@ -355,8 +294,7 @@ export class ShippingProviderDetailComponent {
    */
   private handleMutationNotFound(error: ApiError): boolean {
     if (error.statusCode === 404 || error.statusCode >= 500) {
-      this.status.set('not-found');
-      this.record.set(null);
+      this.detail.markNotFound();
       return true;
     }
     return false;

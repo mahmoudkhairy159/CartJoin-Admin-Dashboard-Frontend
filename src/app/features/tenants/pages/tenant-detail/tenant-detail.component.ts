@@ -1,18 +1,9 @@
 import { relatedDetailTabs } from '@features/relationships/related-detail-tabs';
-import {
-  ChangeDetectionStrategy,
-  Component,
-  DestroyRef,
-  computed,
-  inject,
-  signal,
-} from '@angular/core';
-import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
 import { MatCardModule } from '@angular/material/card';
 import { MatSlideToggleModule } from '@angular/material/slide-toggle';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
-import { EMPTY, Subject, catchError, finalize, of, startWith, switchMap, tap } from 'rxjs';
 
 import { HasPermissionDirective } from '@core/authorization/has-permission.directive';
 import { PermissionService } from '@core/authorization/permission.service';
@@ -55,8 +46,7 @@ import { TenantRolesTabComponent } from './tabs/tenant-roles-tab/tenant-roles-ta
 import { TENANT_ROLE_PERMISSIONS } from '@features/tenant-roles/tenant-roles.permissions';
 import { TenantTaxesTabComponent } from './tabs/tenant-taxes-tab/tenant-taxes-tab.component';
 import { TenantVendorsTabComponent } from './tabs/tenant-vendors-tab/tenant-vendors-tab.component';
-import { numericRouteId } from '@shared/utils/route-params';
-import { PageStatus } from '@shared/utils/page-status';
+import { createDetailPage } from '@shared/utils/detail-page';
 
 @Component({
   selector: 'app-tenant-detail',
@@ -94,18 +84,30 @@ export class TenantDetailComponent {
   private readonly i18n = inject(I18nService);
   private readonly permissions = inject(PermissionService);
   private readonly session = inject(SessionStore);
-  private readonly destroyRef = inject(DestroyRef);
   private readonly actions = createTenantActions(this.tenantsApi, this.i18n);
-  private readonly reloadRequest = new Subject<void>();
 
   readonly tenantsShowPermission = TENANT_PERMISSIONS.show;
   readonly tenantsUpdatePermission = TENANT_PERMISSIONS.update;
   readonly tenantsDestroyPermission = TENANT_PERMISSIONS.destroy;
   readonly tenantSettingsShowPermission = TENANT_SETTINGS_PERMISSIONS.show;
-  readonly status = signal<PageStatus>('loading');
-  readonly refreshing = signal(false);
-  readonly errorMessage = signal('errors.generic');
-  readonly tenant = signal<Tenant | null>(null);
+
+  private readonly detail = createDetailPage<Tenant>({
+    route: this.route,
+    fetch: (id) => this.tenantsApi.show(id),
+    // Pre-controller behavior: a failed refresh replaces the visible record
+    // with the error state instead of keeping stale content.
+    errorReplacesContent: true,
+  });
+  readonly status = this.detail.status;
+  readonly refreshing = this.detail.refreshing;
+  readonly errorMessage = this.detail.errorMessage;
+  /** The controller's `record`, aliased to this page's public `tenant()` name. */
+  readonly tenant = this.detail.record;
+
+  reload(): void {
+    this.detail.reload();
+  }
+
   readonly togglingId = this.actions.togglingId;
   readonly activeLabels = this.actions.activeLabels;
   readonly typeLabels = translatedComputed(() => tenantTypeLabels(this.i18n));
@@ -159,32 +161,6 @@ export class TenantDetailComponent {
     TENANT_VENDOR_FILTER_SPEC,
   ];
 
-  constructor() {
-    this.route.paramMap
-      .pipe(
-        switchMap((params) => {
-          const id = numericRouteId(params.get('id'));
-          if (id === null) {
-            this.status.set('not-found');
-            this.refreshing.set(false);
-            this.tenant.set(null);
-            return EMPTY;
-          }
-
-          return this.reloadRequest.pipe(
-            startWith(undefined),
-            switchMap(() => this.loadTenant(id)),
-          );
-        }),
-        takeUntilDestroyed(this.destroyRef),
-      )
-      .subscribe();
-  }
-
-  reload(): void {
-    this.reloadRequest.next();
-  }
-
   confirmDelete(tenant: Tenant): void {
     this.actions.confirmDelete(tenant, {
       onSuccess: () => void this.router.navigate(['/tenants']),
@@ -211,43 +187,9 @@ export class TenantDetailComponent {
     return this.typeLabels()[tenant.type];
   }
 
-  private loadTenant(id: number) {
-    const isRefresh = this.tenant()?.id === id;
-    if (isRefresh) {
-      this.refreshing.set(true);
-    } else {
-      this.tenant.set(null);
-      this.status.set('loading');
-    }
-
-    return this.tenantsApi.show(id).pipe(
-      tap((tenant) => {
-        if (!tenant) {
-          this.status.set('not-found');
-          this.tenant.set(null);
-          return;
-        }
-        this.tenant.set(tenant);
-        this.status.set('ready');
-      }),
-      catchError((error: ApiError) => {
-        if (error.statusCode === 404) {
-          this.status.set('not-found');
-          this.tenant.set(null);
-          return of(undefined);
-        }
-        this.errorMessage.set(error.message || 'errors.generic');
-        this.status.set('error');
-        return of(undefined);
-      }),
-      finalize(() => this.refreshing.set(false)),
-    );
-  }
-
   private handleMutationNotFound(error: ApiError): boolean {
     if (error.statusCode === 404) {
-      this.status.set('not-found');
-      this.tenant.set(null);
+      this.detail.markNotFound();
       return true;
     }
     return false;

@@ -11,13 +11,11 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router } from '@angular/router';
 import { MatExpansionModule } from '@angular/material/expansion';
 import { TranslatePipe } from '@ngx-translate/core';
-import { EMPTY, Subject, catchError, of, startWith, switchMap, tap } from 'rxjs';
 
 import { SessionStore } from '@core/auth/session.store';
 import { PermissionService } from '@core/authorization/permission.service';
 import { I18nService } from '@core/i18n/i18n.service';
 import { translatedComputed } from '@core/i18n/translated-computed';
-import { ApiError } from '@core/models/api-error.model';
 import { ToastService } from '@core/notifications/toast.service';
 import { InvoiceStatus } from '@domain/enums/invoice-status';
 import {
@@ -56,8 +54,7 @@ import {
   EntityType,
   entityCommands,
 } from '@shared/utils/entity-destinations';
-import { PageStatus } from '@shared/utils/page-status';
-import { numericRouteId } from '@shared/utils/route-params';
+import { createDetailPage } from '@shared/utils/detail-page';
 import { TenantLookup } from '@shared/utils/tenant-lookup';
 import {
   invoiceSeriesLabels,
@@ -129,14 +126,24 @@ export class InvoiceDetailComponent {
   /** ISO-code map for the summary figures (`EGP 1,000`) — one shared request. */
   readonly currencyCodes = signal<ReadonlyMap<number, string>>(new Map());
 
-  private readonly reloadRequest = new Subject<void>();
-
   readonly permissions = INVOICE_PERMISSIONS;
 
-  readonly status = signal<PageStatus>('loading');
-  readonly refreshing = signal(false);
-  readonly errorMessage = signal('errors.generic');
-  readonly record = signal<Invoice | null>(null);
+  private readonly detail = createDetailPage<Invoice>({
+    route: this.route,
+    fetch: (id) => this.api.show(id),
+    // 404 is the contract (`abort(404)` in the controller). 500 also means
+    // "no such invoice" on this guard today; both render the not-found state
+    // instead of a crash screen. Never a logout (CLAUDE.md rule 3).
+    notFoundOn: [404, 500],
+  });
+  readonly status = this.detail.status;
+  readonly refreshing = this.detail.refreshing;
+  readonly errorMessage = this.detail.errorMessage;
+  readonly record = this.detail.record;
+
+  reload(): void {
+    this.detail.reload();
+  }
 
   readonly statusLabels = translatedComputed(() => invoiceStatusLabels(this.i18n));
   readonly seriesLabels = translatedComputed(() => invoiceSeriesLabels(this.i18n));
@@ -386,30 +393,6 @@ export class InvoiceDetailComponent {
       .codes()
       .pipe(takeUntilDestroyed(destroyRef))
       .subscribe({ next: (codes) => this.currencyCodes.set(codes), error: () => undefined });
-
-    this.route.paramMap
-      .pipe(
-        switchMap((params) => {
-          const id = numericRouteId(params.get('id'));
-          if (id === null) {
-            this.status.set('not-found');
-            this.refreshing.set(false);
-            this.record.set(null);
-            return EMPTY;
-          }
-
-          return this.reloadRequest.pipe(
-            startWith(undefined),
-            switchMap(() => this.load(id)),
-          );
-        }),
-        takeUntilDestroyed(destroyRef),
-      )
-      .subscribe();
-  }
-
-  reload(): void {
-    this.reloadRequest.next();
   }
 
   backToList(): void {
@@ -514,46 +497,6 @@ export class InvoiceDetailComponent {
     } catch {
       return this.emptyValue();
     }
-  }
-
-  private load(id: number) {
-    const isRefresh = this.record()?.id === id;
-    if (isRefresh) {
-      this.refreshing.set(true);
-    } else {
-      this.record.set(null);
-      this.status.set('loading');
-    }
-
-    return this.api.show(id).pipe(
-      tap((record) => {
-        if (!record) {
-          this.status.set('not-found');
-          this.record.set(null);
-          this.refreshing.set(false);
-          return;
-        }
-        this.record.set(record);
-        this.status.set('ready');
-        this.refreshing.set(false);
-      }),
-      catchError((error: ApiError) => {
-        this.refreshing.set(false);
-        // 404 is the contract (`abort(404)` in the controller). 500 also means
-        // "no such invoice" on this guard today; both render the not-found
-        // state instead of a crash screen. Never a logout (CLAUDE.md rule 3).
-        if (error.statusCode === 404 || error.statusCode === 500) {
-          this.status.set('not-found');
-          this.record.set(null);
-          return of(undefined);
-        }
-        this.errorMessage.set(error.message || 'errors.generic');
-        if (!isRefresh) {
-          this.status.set('error');
-        }
-        return of(undefined);
-      }),
-    );
   }
 }
 

@@ -1,23 +1,13 @@
 import { NgTemplateOutlet } from '@angular/common';
-import {
-  ChangeDetectionStrategy,
-  Component,
-  DestroyRef,
-  computed,
-  inject,
-  signal,
-} from '@angular/core';
-import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
 import { MatExpansionModule } from '@angular/material/expansion';
 import { ActivatedRoute, Router } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
-import { EMPTY, Subject, catchError, of, startWith, switchMap, tap } from 'rxjs';
 
 import { SessionStore } from '@core/auth/session.store';
 import { PermissionService } from '@core/authorization/permission.service';
 import { I18nService } from '@core/i18n/i18n.service';
 import { translatedComputed } from '@core/i18n/translated-computed';
-import { ApiError } from '@core/models/api-error.model';
 import {
   Payment,
   PaymentActorRef,
@@ -57,9 +47,8 @@ import { EntityCardComponent } from '@shared/components/entity-card/entity-card.
 import { EntityLinkComponent } from '@shared/components/entity-link/entity-link.component';
 import { StatusChipComponent } from '@shared/components/status-chip/status-chip.component';
 import { LocalDateTimePipe } from '@shared/pipes/local-date-time.pipe';
+import { createDetailPage } from '@shared/utils/detail-page';
 import { ENTITY_DESTINATIONS, EntityType, entityCommands } from '@shared/utils/entity-destinations';
-import { PageStatus } from '@shared/utils/page-status';
-import { numericRouteId } from '@shared/utils/route-params';
 import { TenantLookup } from '@shared/utils/tenant-lookup';
 import { PAYMENT_PERMISSIONS } from '../../payments.permissions';
 import { PaymentsApiService } from '../../services/payments-api.service';
@@ -118,14 +107,26 @@ export class PaymentDetailComponent {
   private readonly session = inject(SessionStore);
   readonly tenantLookup = inject(TenantLookup);
 
-  private readonly reloadRequest = new Subject<void>();
-
   readonly permissions = PAYMENT_PERMISSIONS;
 
-  readonly status = signal<PageStatus>('loading');
-  readonly refreshing = signal(false);
-  readonly errorMessage = signal('errors.generic');
-  readonly record = signal<Payment | null>(null);
+  private readonly detail = createDetailPage<Payment>({
+    route: this.route,
+    fetch: (id) => this.api.show(id),
+    // 404 is the contract; 500 is what the backend actually returns today for
+    // an unknown id (`findOrFail`'s ModelNotFoundException has no renderer in
+    // `bootstrap/app.php` for this guard). Both mean "no such payment" here,
+    // so both render the not-found state instead of a crash screen. See
+    // admin-dashboard-frontend-documentation/features/payments.md.
+    notFoundOn: [404, 500],
+  });
+  readonly status = this.detail.status;
+  readonly refreshing = this.detail.refreshing;
+  readonly errorMessage = this.detail.errorMessage;
+  readonly record = this.detail.record;
+
+  reload(): void {
+    this.detail.reload();
+  }
 
   readonly statusLabels = translatedComputed(() => paymentStatusLabels(this.i18n));
   readonly providerLabels = translatedComputed(() => paymentProviderLabels(this.i18n));
@@ -248,34 +249,6 @@ export class PaymentDetailComponent {
     },
     { key: 'created_at', header: this.i18n.instant('payments.detail.refunds.createdAt') },
   ]);
-
-  constructor() {
-    const destroyRef = inject(DestroyRef);
-
-    this.route.paramMap
-      .pipe(
-        switchMap((params) => {
-          const id = numericRouteId(params.get('id'));
-          if (id === null) {
-            this.status.set('not-found');
-            this.refreshing.set(false);
-            this.record.set(null);
-            return EMPTY;
-          }
-
-          return this.reloadRequest.pipe(
-            startWith(undefined),
-            switchMap(() => this.load(id)),
-          );
-        }),
-        takeUntilDestroyed(destroyRef),
-      )
-      .subscribe();
-  }
-
-  reload(): void {
-    this.reloadRequest.next();
-  }
 
   backToList(): void {
     void this.router.navigate(['/payments']);
@@ -420,47 +393,5 @@ export class PaymentDetailComponent {
 
   emptyValue(): string {
     return this.i18n.instant('payments.emptyValue');
-  }
-
-  private load(id: number) {
-    const isRefresh = this.record()?.id === id;
-    if (isRefresh) {
-      this.refreshing.set(true);
-    } else {
-      this.record.set(null);
-      this.status.set('loading');
-    }
-
-    return this.api.show(id).pipe(
-      tap((record) => {
-        if (!record) {
-          this.status.set('not-found');
-          this.record.set(null);
-          this.refreshing.set(false);
-          return;
-        }
-        this.record.set(record);
-        this.status.set('ready');
-        this.refreshing.set(false);
-      }),
-      catchError((error: ApiError) => {
-        this.refreshing.set(false);
-        // 404 is the contract; 500 is what the backend actually returns today
-        // for an unknown id (`findOrFail`'s ModelNotFoundException has no
-        // renderer in `bootstrap/app.php` for this guard). Both mean "no such
-        // payment" here, so both render the not-found state instead of a
-        // crash screen. See admin-dashboard-frontend-documentation/features/payments.md.
-        if (error.statusCode === 404 || error.statusCode === 500) {
-          this.status.set('not-found');
-          this.record.set(null);
-          return of(undefined);
-        }
-        this.errorMessage.set(error.message || 'errors.generic');
-        if (!isRefresh) {
-          this.status.set('error');
-        }
-        return of(undefined);
-      }),
-    );
   }
 }

@@ -1,21 +1,17 @@
 import {
   ChangeDetectionStrategy,
   Component,
-  DestroyRef,
   computed,
   inject,
   signal,
   viewChild,
 } from '@angular/core';
-import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
-import { EMPTY, Subject, catchError, of, startWith, switchMap, tap } from 'rxjs';
 
 import { CanLeaveWithUnsavedChanges } from '@core/guards/unsaved-changes.guard';
 import { I18nService } from '@core/i18n/i18n.service';
 import { translatedComputed } from '@core/i18n/translated-computed';
-import { ApiError } from '@core/models/api-error.model';
 import { SupportTicket, isSupportTicketUserCreator } from '@domain/models/support-ticket.model';
 import { ActionButtonComponent } from '@shared/components/action-button/action-button.component';
 import { DetailHeaderComponent } from '@shared/components/detail-header/detail-header.component';
@@ -24,10 +20,9 @@ import { EntityCardComponent } from '@shared/components/entity-card/entity-card.
 import { EntityLinkComponent } from '@shared/components/entity-link/entity-link.component';
 import { StatusChipComponent } from '@shared/components/status-chip/status-chip.component';
 import { LocalDateTimePipe } from '@shared/pipes/local-date-time.pipe';
+import { createDetailPage } from '@shared/utils/detail-page';
 import { EntityType } from '@shared/utils/entity-destinations';
 import { morphActorKind } from '@shared/utils/morph-actor';
-import { PageStatus } from '@shared/utils/page-status';
-import { numericRouteId } from '@shared/utils/route-params';
 import { TenantLookup } from '@shared/utils/tenant-lookup';
 import { SupportTicketModerationFormComponent } from '../../components/support-ticket-moderation-form/support-ticket-moderation-form.component';
 import { SupportTicketsApiService } from '../../services/support-tickets-api.service';
@@ -85,17 +80,30 @@ export class SupportTicketDetailComponent implements CanLeaveWithUnsavedChanges 
   private readonly i18n = inject(I18nService);
   readonly tenantLookup = inject(TenantLookup);
 
-  private readonly reloadRequest = new Subject<void>();
   private readonly moderationForm = viewChild(SupportTicketModerationFormComponent);
 
   readonly permissions = SUPPORT_TICKET_PERMISSIONS;
 
-  readonly status = signal<PageStatus>('loading');
-  readonly refreshing = signal(false);
-  readonly errorMessage = signal('errors.generic');
-  readonly record = signal<SupportTicket | null>(null);
   /** Set when the signed S3 link fails to load in the browser (Constraint 8). */
   readonly previewFailed = signal(false);
+
+  private readonly detail = createDetailPage<SupportTicket>({
+    route: this.route,
+    fetch: (id) => {
+      // The signed `image_url` expires, so it is never cached beyond the current
+      // screen session — a refetch is what refreshes it.
+      this.previewFailed.set(false);
+      return this.api.show(id);
+    },
+  });
+  readonly status = this.detail.status;
+  readonly refreshing = this.detail.refreshing;
+  readonly errorMessage = this.detail.errorMessage;
+  readonly record = this.detail.record;
+
+  reload(): void {
+    this.detail.reload();
+  }
 
   readonly statusLabels = translatedComputed(() => supportTicketStatusLabels(this.i18n));
   readonly priorityLabels = translatedComputed(() => supportTicketPriorityLabels(this.i18n));
@@ -155,37 +163,9 @@ export class SupportTicketDetailComponent implements CanLeaveWithUnsavedChanges 
   /** `tenant_id` is nullable, so the tenant link exists only for a real owner. */
   readonly tenantId = computed(() => this.record()?.tenant_id ?? null);
 
-  constructor() {
-    const destroyRef = inject(DestroyRef);
-
-    this.route.paramMap
-      .pipe(
-        switchMap((params) => {
-          const id = numericRouteId(params.get('id'));
-          if (id === null) {
-            this.status.set('not-found');
-            this.refreshing.set(false);
-            this.record.set(null);
-            return EMPTY;
-          }
-
-          return this.reloadRequest.pipe(
-            startWith(undefined),
-            switchMap(() => this.load(id)),
-          );
-        }),
-        takeUntilDestroyed(destroyRef),
-      )
-      .subscribe();
-  }
-
   /** Delegated to the inline form — the guard is on this route, not an edit route. */
   hasUnsavedChanges(): boolean {
     return this.moderationForm()?.hasUnsavedChanges() ?? false;
-  }
-
-  reload(): void {
-    this.reloadRequest.next();
   }
 
   /**
@@ -206,50 +186,5 @@ export class SupportTicketDetailComponent implements CanLeaveWithUnsavedChanges 
 
   emptyValue(): string {
     return this.i18n.instant('supportTickets.emptyValue');
-  }
-
-  private load(id: number) {
-    const isRefresh = this.record()?.id === id;
-    if (isRefresh) {
-      this.refreshing.set(true);
-    } else {
-      this.record.set(null);
-      this.status.set('loading');
-    }
-
-    // The signed `image_url` expires, so it is never cached beyond the current
-    // screen session — a refetch is what refreshes it.
-    this.previewFailed.set(false);
-
-    return this.api.show(id).pipe(
-      tap((record) => {
-        if (!record) {
-          this.status.set('not-found');
-          this.record.set(null);
-          this.refreshing.set(false);
-          return;
-        }
-        this.record.set(record);
-        this.status.set('ready');
-        this.refreshing.set(false);
-      }),
-      catchError((error: ApiError) => {
-        this.refreshing.set(false);
-        // 404 is the contract for an unknown id (`handleNotFoundException()`).
-        // A 500 here is the documented corrupt-`assigned_type` failure — the
-        // relation cannot be resolved — which is a real error, not a
-        // missing record, so it keeps the retryable error state.
-        if (error.statusCode === 404) {
-          this.status.set('not-found');
-          this.record.set(null);
-          return of(undefined);
-        }
-        this.errorMessage.set(error.message || 'errors.generic');
-        if (!isRefresh) {
-          this.status.set('error');
-        }
-        return of(undefined);
-      }),
-    );
   }
 }

@@ -1,19 +1,9 @@
-import {
-  ChangeDetectionStrategy,
-  Component,
-  DestroyRef,
-  computed,
-  inject,
-  signal,
-} from '@angular/core';
-import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
-import { EMPTY, Subject, catchError, of, startWith, switchMap, tap } from 'rxjs';
 
 import { I18nService } from '@core/i18n/i18n.service';
 import { translatedComputed } from '@core/i18n/translated-computed';
-import { ApiError } from '@core/models/api-error.model';
 import { UserGroup } from '@domain/models/user-group.model';
 import { PRICE_LIST_FILTER_SPEC } from '@features/price-lists/models/price-list-filters.model';
 import { PRICE_LIST_PERMISSIONS } from '@features/price-lists/price-lists.permissions';
@@ -31,10 +21,9 @@ import { EntityCardComponent } from '@shared/components/entity-card/entity-card.
 import { EntityLinkComponent } from '@shared/components/entity-link/entity-link.component';
 import { StatusChipComponent } from '@shared/components/status-chip/status-chip.component';
 import { LocalDateTimePipe } from '@shared/pipes/local-date-time.pipe';
+import { createDetailPage } from '@shared/utils/detail-page';
 import { EntityReference } from '@shared/utils/entity-destinations';
-import { PageStatus } from '@shared/utils/page-status';
 import { RelatedListTab } from '@shared/utils/related-list';
-import { numericRouteId } from '@shared/utils/route-params';
 import { TenantLookup } from '@shared/utils/tenant-lookup';
 import { USER_GROUP_PERMISSIONS } from '../../user-groups.permissions';
 import { UserGroupsApiService } from '../../services/user-groups-api.service';
@@ -87,14 +76,20 @@ export class UserGroupDetailComponent {
   private readonly i18n = inject(I18nService);
   readonly tenantLookup = inject(TenantLookup);
 
-  private readonly reloadRequest = new Subject<void>();
-
   readonly permissions = USER_GROUP_PERMISSIONS;
 
-  readonly status = signal<PageStatus>('loading');
-  readonly refreshing = signal(false);
-  readonly errorMessage = signal('errors.generic');
-  readonly record = signal<UserGroup | null>(null);
+  private readonly detail = createDetailPage<UserGroup>({
+    route: this.route,
+    fetch: (id) => this.api.show(id),
+  });
+  readonly status = this.detail.status;
+  readonly refreshing = this.detail.refreshing;
+  readonly errorMessage = this.detail.errorMessage;
+  readonly record = this.detail.record;
+
+  reload(): void {
+    this.detail.reload();
+  }
 
   readonly defaultLabels = translatedComputed(() => userGroupDefaultLabels(this.i18n));
   readonly chipValue = booleanChipValue;
@@ -173,34 +168,6 @@ export class UserGroupDetailComponent {
     ];
   });
 
-  constructor() {
-    const destroyRef = inject(DestroyRef);
-
-    this.route.paramMap
-      .pipe(
-        switchMap((params) => {
-          const id = numericRouteId(params.get('id'));
-          if (id === null) {
-            this.status.set('not-found');
-            this.refreshing.set(false);
-            this.record.set(null);
-            return EMPTY;
-          }
-
-          return this.reloadRequest.pipe(
-            startWith(undefined),
-            switchMap(() => this.load(id)),
-          );
-        }),
-        takeUntilDestroyed(destroyRef),
-      )
-      .subscribe();
-  }
-
-  reload(): void {
-    this.reloadRequest.next();
-  }
-
   backToList(): void {
     void this.router.navigate(['/user-groups']);
   }
@@ -220,46 +187,5 @@ export class UserGroupDetailComponent {
 
   emptyValue(): string {
     return this.i18n.instant('userGroups.emptyValue');
-  }
-
-  private load(id: number) {
-    const isRefresh = this.record()?.id === id;
-    if (isRefresh) {
-      this.refreshing.set(true);
-    } else {
-      this.record.set(null);
-      this.status.set('loading');
-    }
-
-    return this.api.show(id).pipe(
-      tap((record) => {
-        if (!record) {
-          this.status.set('not-found');
-          this.record.set(null);
-          this.refreshing.set(false);
-          return;
-        }
-        this.record.set(record);
-        this.status.set('ready');
-        this.refreshing.set(false);
-      }),
-      catchError((error: ApiError) => {
-        this.refreshing.set(false);
-        // `BaseController::handleShow` maps `ModelNotFoundException` to a clean
-        // 404 here, so an unknown id renders not-found — never a crash screen
-        // and never a logout (CLAUDE.md hard rule 3). A 403 is toasted by the
-        // interceptor as a permission error, also without logging out.
-        if (error.statusCode === 404) {
-          this.status.set('not-found');
-          this.record.set(null);
-          return of(undefined);
-        }
-        this.errorMessage.set(error.message || 'errors.generic');
-        if (!isRefresh) {
-          this.status.set('error');
-        }
-        return of(undefined);
-      }),
-    );
   }
 }
