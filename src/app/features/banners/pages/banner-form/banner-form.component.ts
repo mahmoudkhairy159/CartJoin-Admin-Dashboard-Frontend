@@ -27,6 +27,7 @@ import { BannerPlacement } from '@domain/enums/banner-placement';
 import { Banner } from '@domain/models/banner.model';
 import { TenantsApiService } from '@features/tenants/services/tenants-api.service';
 import { AvatarFieldComponent } from '@shared/components/avatar-field/avatar-field.component';
+import { DateFieldComponent } from '@shared/components/date-field/date-field.component';
 import { EntitySelectComponent } from '@shared/components/entity-select/entity-select.component';
 import { ErrorStateComponent } from '@shared/components/error-state/error-state.component';
 import { LoadingBlockComponent } from '@shared/components/loading-block/loading-block.component';
@@ -36,11 +37,13 @@ import {
   TranslatableInputField,
   TranslatableLocale,
 } from '@shared/components/translatable-input/translatable-input.component';
+import { TimeFieldComponent } from '@shared/components/time-field/time-field.component';
 import { createAsyncFormSubmit } from '@shared/forms/async-form-submit';
-import { dateRangeValidator } from '@shared/forms/date-range.validator';
 import { fieldError } from '@shared/forms/form-errors';
 import { focusFirstInvalidControl } from '@shared/forms/focus-first-invalid';
 import { formWriteOptions } from '@shared/forms/form-write-options';
+import { scheduleOrderValidator } from '@shared/forms/schedule-order.validator';
+import { toInputDateTimeParts } from '@shared/utils/date-time-parts';
 import { PageStatus } from '@shared/utils/page-status';
 import { numericRouteId } from '@shared/utils/route-params';
 import { translationField } from '@shared/utils/translations';
@@ -50,13 +53,18 @@ import {
   BannerFormValue,
   toBannerCreatePayload,
   toBannerUpdatePayload,
-  toDateTimeInputValue,
 } from './banner-form-payload';
 import { bannerPlacementOptions } from '../banner-list-view';
 import { AlertComponent } from '@shared/components/alert/alert.component';
 
 const TITLE_MAX_LENGTH = 255;
 const URL_MAX_LENGTH = 255;
+// Backend schedule errors name the combined fields; surface them on the
+// matching picker halves.
+const VALIDATION_ALIASES = {
+  starts_at: 'starts_at_time',
+  ends_at: 'ends_at_time',
+} as const;
 
 @Component({
   selector: 'app-banner-form',
@@ -73,6 +81,8 @@ const URL_MAX_LENGTH = 255;
     MatSelectModule,
     MatSlideToggleModule,
     AvatarFieldComponent,
+    DateFieldComponent,
+    TimeFieldComponent,
     EntitySelectComponent,
     ErrorStateComponent,
     LoadingBlockComponent,
@@ -143,10 +153,12 @@ export class BannerFormComponent implements CanLeaveWithUnsavedChanges {
         Validators.pattern(/^\d+$/),
       ]),
       is_active: this.fb.control(true),
-      starts_at: this.fb.control(''),
-      ends_at: this.fb.control(''),
+      starts_at_date: this.fb.control(''),
+      starts_at_time: this.fb.control(''),
+      ends_at_date: this.fb.control(''),
+      ends_at_time: this.fb.control(''),
     },
-    { validators: dateRangeValidator('starts_at', 'ends_at', { allowEqual: true }) },
+    { validators: scheduleOrderValidator({ allowEqual: true }) },
   );
 
   readonly locales = translatedComputed<readonly TranslatableLocale[]>(() => [
@@ -191,8 +203,10 @@ export class BannerFormComponent implements CanLeaveWithUnsavedChanges {
         placement: BannerPlacement.HOMEPAGE_HERO,
         sort_order: null,
         is_active: true,
-        starts_at: '',
-        ends_at: '',
+        starts_at_date: '',
+        starts_at_time: '',
+        ends_at_date: '',
+        ends_at_time: '',
       });
       this.existingTenantLabel.set(null);
       this.clearFiles();
@@ -263,7 +277,11 @@ export class BannerFormComponent implements CanLeaveWithUnsavedChanges {
         }
         this.imageError.set(error.errors?.['image']?.[0] ?? null);
         this.mobileImageError.set(error.errors?.['mobile_image']?.[0] ?? null);
-        this.submitState.fail(error, { form: this.form, defaultMessage: 'errors.generic' });
+        this.submitState.fail(error, {
+          form: this.form,
+          validationAliases: VALIDATION_ALIASES,
+          defaultMessage: 'errors.generic',
+        });
       },
     });
   }
@@ -301,13 +319,17 @@ export class BannerFormComponent implements CanLeaveWithUnsavedChanges {
   }
 
   periodError(): string | null {
-    const endsAtError = this.controlError('ends_at');
+    const endsAtError = this.controlError('ends_at_time');
     if (endsAtError) {
       return endsAtError;
     }
 
+    const schedule = this.form.controls;
     const scheduleTouched =
-      this.form.controls.starts_at.touched || this.form.controls.ends_at.touched;
+      schedule.starts_at_date.touched ||
+      schedule.starts_at_time.touched ||
+      schedule.ends_at_date.touched ||
+      schedule.ends_at_time.touched;
     return this.form.hasError('dateRange') && scheduleTouched ? 'banners.form.errors.period' : null;
   }
 
@@ -331,6 +353,8 @@ export class BannerFormComponent implements CanLeaveWithUnsavedChanges {
   }
 
   private patch(record: Banner): void {
+    const startsAt = toInputDateTimeParts(record.starts_at);
+    const endsAt = toInputDateTimeParts(record.ends_at);
     this.form.reset({
       tenant_id: record.tenant_id,
       en: {
@@ -348,8 +372,10 @@ export class BannerFormComponent implements CanLeaveWithUnsavedChanges {
       placement: record.placement,
       sort_order: record.sort_order && record.sort_order > 0 ? record.sort_order : null,
       is_active: record.is_active === 1,
-      starts_at: toDateTimeInputValue(record.starts_at),
-      ends_at: toDateTimeInputValue(record.ends_at),
+      starts_at_date: startsAt.date,
+      starts_at_time: startsAt.time,
+      ends_at_date: endsAt.date,
+      ends_at_time: endsAt.time,
     });
     this.existingTenantLabel.set(`#${record.tenant_id}`);
     this.currentImageUrl.set(record.image_url);

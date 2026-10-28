@@ -120,7 +120,7 @@ export class FlashSaleFormComponent implements CanLeaveWithUnsavedChanges {
       }),
     },
     {
-      validators: scheduleOrderValidator,
+      validators: scheduleOrderValidator(),
     },
   );
 

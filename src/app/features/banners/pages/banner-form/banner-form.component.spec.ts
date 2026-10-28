@@ -59,8 +59,10 @@ describe('BannerFormComponent', () => {
       placement: BannerPlacement.HOMEPAGE_HERO,
       link_url: 'not a valid URL',
       sort_order: 0,
-      starts_at: '2026-09-10T10:00',
-      ends_at: '2026-09-10T09:00',
+      starts_at_date: '2026-09-10',
+      starts_at_time: '10:00',
+      ends_at_date: '2026-09-10',
+      ends_at_time: '09:00',
     });
 
     component.submit();
@@ -142,8 +144,10 @@ describe('BannerFormComponent', () => {
       placement: BannerPlacement.HOMEPAGE_HERO,
       link_url: 'https://example.com/promo',
       sort_order: 1,
-      starts_at: '2026-09-10T10:00',
-      ends_at: '2026-09-10T11:00',
+      starts_at_date: '2026-09-10',
+      starts_at_time: '10:00',
+      ends_at_date: '2026-09-10',
+      ends_at_time: '11:00',
     });
   }
 

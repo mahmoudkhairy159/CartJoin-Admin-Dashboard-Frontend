@@ -47,10 +47,10 @@ import {
   TranslatableLocale,
 } from '@shared/components/translatable-input/translatable-input.component';
 import { createAsyncFormSubmit } from '@shared/forms/async-form-submit';
-import { dateRangeValidator } from '@shared/forms/date-range.validator';
 import { fieldError } from '@shared/forms/form-errors';
 import { focusFirstInvalidControl } from '@shared/forms/focus-first-invalid';
 import { formWriteOptions } from '@shared/forms/form-write-options';
+import { scheduleOrderValidator } from '@shared/forms/schedule-order.validator';
 import { PageStatus } from '@shared/utils/page-status';
 import { numericRouteId } from '@shared/utils/route-params';
 import { EntityMultiPickerComponent } from '../../components/entity-multi-picker/entity-multi-picker.component';
@@ -70,7 +70,6 @@ import {
   normalizeCouponCode,
   originalSnapshotFromRecord,
   percentageCapValidator,
-  strictScheduleOrderValidator,
   toCouponCreatePayload,
   toCouponUpdatePayload,
 } from './coupon-form-payload';
@@ -226,11 +225,7 @@ export class CouponFormComponent implements CanLeaveWithUnsavedChanges {
       category_ids: this.fb.control<readonly number[]>([]),
     },
     {
-      validators: [
-        dateRangeValidator('starts_at_date', 'ends_at_date'),
-        strictScheduleOrderValidator,
-        percentageCapValidator,
-      ],
+      validators: [scheduleOrderValidator(), percentageCapValidator],
     },
   );
 

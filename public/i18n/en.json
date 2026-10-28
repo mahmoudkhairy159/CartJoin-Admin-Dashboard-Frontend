@@ -4237,7 +4237,9 @@
         "sortOrder": "Sort order",
         "isActive": "Active",
         "startsAt": "Starts at",
-        "endsAt": "Ends at"
+        "endsAt": "Ends at",
+        "startsAtTime": "Starts at",
+        "endsAtTime": "Ends at"
       },
       "placeholders": {
         "tenant": "Select a tenant"
@@ -4260,6 +4262,14 @@
       "imageTooLarge": "The file must be 5 MB or smaller.",
       "error": {
         "title": "Could not load banner"
+      },
+      "sections": {
+        "placement": "Placement & link",
+        "placementHint": "Where the banner shows, where it points, and in what order.",
+        "images": "Banner images",
+        "imagesHint": "Artwork for the desktop and mobile placements.",
+        "schedule": "Schedule",
+        "scheduleHint": "Optional — leave empty for an always-on banner."
       }
     },
     "detail": {

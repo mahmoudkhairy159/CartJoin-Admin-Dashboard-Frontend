@@ -28,170 +28,231 @@
           }}</app-alert>
         }
 
-        <div class="row">
-          <div class="col-lg-6">
-            @if (isCreateMode()) {
-              <app-entity-select
-                formControlName="tenant_id"
-                [label]="'banners.form.fields.tenant' | translate"
-                [placeholder]="'banners.form.placeholders.tenant' | translate"
-                [source]="tenantSource"
-                [required]="true"
-              />
-            } @else {
-              <div class="tagus-form-group without-icon">
-                <span class="d-block mb-12 fw-semibold gray-color">
-                  {{ 'banners.form.fields.tenant' | translate }}
-                </span>
-                <div class="banner-form__static-field">
-                  <bdi dir="auto">{{
-                    existingTenantLabel() ?? ('banners.emptyValue' | translate)
-                  }}</bdi>
+        <!--
+          Sectioned form on the shared field-grid rhythm: placement + link,
+          the desktop/mobile artwork pair, then the optional schedule. Fields
+          live in CSS grids so conditional cells reflow inside their section.
+        -->
+        <section class="banner-form__section" aria-labelledby="banner-placement-title">
+          <header class="banner-form__section-header">
+            <span class="banner-form__section-icon" aria-hidden="true">
+              <i class="ri-advertisement-line"></i>
+            </span>
+            <div>
+              <h6 id="banner-placement-title" class="mb-0">
+                {{ 'banners.form.sections.placement' | translate }}
+              </h6>
+              <p>{{ 'banners.form.sections.placementHint' | translate }}</p>
+            </div>
+          </header>
+          <div class="banner-form__section-body">
+            <div class="banner-form__grid banner-form__grid--thirds">
+              <div class="banner-form__cell banner-form__cell--wide">
+                @if (isCreateMode()) {
+                  <app-entity-select
+                    formControlName="tenant_id"
+                    [label]="'banners.form.fields.tenant' | translate"
+                    [placeholder]="'banners.form.placeholders.tenant' | translate"
+                    [source]="tenantSource"
+                    [required]="true"
+                  />
+                } @else {
+                  <div class="tagus-form-group without-icon">
+                    <span class="d-block mb-12 fw-semibold gray-color">
+                      {{ 'banners.form.fields.tenant' | translate }}
+                    </span>
+                    <div class="banner-form__static-field">
+                      <bdi dir="auto">{{
+                        existingTenantLabel() ?? ('banners.emptyValue' | translate)
+                      }}</bdi>
+                    </div>
+                  </div>
+                  <p class="banner-form__hint">
+                    {{ 'banners.form.hints.tenantLocked' | translate }}
+                  </p>
+                }
+              </div>
+
+              <div class="banner-form__cell">
+                <div class="tagus-form-group without-icon">
+                  <mat-form-field appearance="fill" subscriptSizing="dynamic">
+                    <mat-label>{{ 'banners.form.fields.placement' | translate }}</mat-label>
+                    <mat-select id="banner-placement" formControlName="placement">
+                      @for (option of placementOptions(); track option.value) {
+                        <mat-option [value]="option.value">{{ option.label }}</mat-option>
+                      }
+                    </mat-select>
+                    @if (controlError('placement'); as error) {
+                      <mat-error>{{ error | translate }}</mat-error>
+                    }
+                  </mat-form-field>
                 </div>
               </div>
-              <p class="banner-form__hint">{{ 'banners.form.hints.tenantLocked' | translate }}</p>
-            }
-          </div>
 
-          <div class="col-lg-6">
-            <div class="tagus-form-group without-icon">
-              <mat-form-field appearance="fill" subscriptSizing="dynamic">
-                <mat-label>{{ 'banners.form.fields.placement' | translate }}</mat-label>
-                <mat-select id="banner-placement" formControlName="placement">
-                  @for (option of placementOptions(); track option.value) {
-                    <mat-option [value]="option.value">{{ option.label }}</mat-option>
-                  }
-                </mat-select>
-                @if (controlError('placement'); as error) {
-                  <mat-error>{{ error | translate }}</mat-error>
-                }
-              </mat-form-field>
+              <div class="banner-form__cell banner-form__cell--wide">
+                <div class="tagus-form-group without-icon">
+                  <mat-form-field appearance="fill" subscriptSizing="dynamic">
+                    <mat-label>{{ 'banners.form.fields.link' | translate }}</mat-label>
+                    <input
+                      matInput
+                      id="banner-link"
+                      type="url"
+                      dir="ltr"
+                      formControlName="link_url"
+                      placeholder="https://"
+                    />
+                    @if (controlError('link_url'); as error) {
+                      <mat-error>{{ error | translate }}</mat-error>
+                    }
+                  </mat-form-field>
+                </div>
+                <p class="banner-form__hint">{{ 'banners.form.hints.link' | translate }}</p>
+              </div>
+
+              <div class="banner-form__cell">
+                <div class="tagus-form-group without-icon">
+                  <mat-form-field appearance="fill" subscriptSizing="dynamic">
+                    <mat-label>{{ 'banners.form.fields.linkTarget' | translate }}</mat-label>
+                    <mat-select id="banner-link-target" formControlName="link_target">
+                      <mat-option value="_blank">{{
+                        'banners.form.newTab' | translate
+                      }}</mat-option>
+                      <mat-option value="_self">{{
+                        'banners.form.sameTab' | translate
+                      }}</mat-option>
+                    </mat-select>
+                    @if (controlError('link_target'); as error) {
+                      <mat-error>{{ error | translate }}</mat-error>
+                    }
+                  </mat-form-field>
+                </div>
+              </div>
+
+              <div class="banner-form__cell">
+                <div class="tagus-form-group without-icon">
+                  <mat-form-field appearance="fill" subscriptSizing="dynamic">
+                    <mat-label>{{ 'banners.form.fields.sortOrder' | translate }}</mat-label>
+                    <input
+                      matInput
+                      id="banner-sort"
+                      type="number"
+                      min="1"
+                      formControlName="sort_order"
+                      inputmode="numeric"
+                    />
+                    @if (controlError('sort_order'); as error) {
+                      <mat-error>{{ error | translate }}</mat-error>
+                    }
+                  </mat-form-field>
+                </div>
+              </div>
             </div>
           </div>
+        </section>
 
-          <div class="col-lg-6 col-md-6">
-            <app-avatar-field
-              [currentImageUrl]="currentImageUrl()"
-              [displayName]="form.controls.en.controls.title.value"
-              [disabled]="busy()"
-              [validator]="validateImage"
-              labelKey="banners.detail.desktopImage"
-              hintKey="banners.form.hints.image"
-              (fileChange)="onImageFile($event)"
-              (validationChange)="onImageValidation($event)"
-            />
-            @if (imageError(); as error) {
-              <p class="banner-form__field-error" role="alert">{{ error | translate }}</p>
-            }
-          </div>
-
-          <div class="col-lg-6 col-md-6">
-            <app-avatar-field
-              [currentImageUrl]="currentMobileImageUrl()"
-              [displayName]="form.controls.en.controls.title.value"
-              [disabled]="busy()"
-              [validator]="validateImage"
-              labelKey="banners.detail.mobileImage"
-              hintKey="banners.form.hints.mobileImage"
-              (fileChange)="onMobileImageFile($event)"
-              (validationChange)="onMobileImageValidation($event)"
-            />
-            @if (mobileImageError(); as error) {
-              <p class="banner-form__field-error" role="alert">{{ error | translate }}</p>
-            }
-          </div>
-
-          <div class="col-lg-6">
-            <div class="tagus-form-group without-icon">
-              <mat-form-field appearance="fill" subscriptSizing="dynamic">
-                <mat-label>{{ 'banners.form.fields.link' | translate }}</mat-label>
-                <input
-                  matInput
-                  id="banner-link"
-                  type="url"
-                  dir="ltr"
-                  formControlName="link_url"
-                  placeholder="https://"
+        <section class="banner-form__section" aria-labelledby="banner-images-title">
+          <header class="banner-form__section-header">
+            <span class="banner-form__section-icon" aria-hidden="true">
+              <i class="ri-image-line"></i>
+            </span>
+            <div>
+              <h6 id="banner-images-title" class="mb-0">
+                {{ 'banners.form.sections.images' | translate }}
+              </h6>
+              <p>{{ 'banners.form.sections.imagesHint' | translate }}</p>
+            </div>
+          </header>
+          <div class="banner-form__section-body">
+            <div class="banner-form__grid banner-form__grid--halves">
+              <div class="banner-form__cell">
+                <app-avatar-field
+                  [currentImageUrl]="currentImageUrl()"
+                  [displayName]="form.controls.en.controls.title.value"
+                  [disabled]="busy()"
+                  [validator]="validateImage"
+                  labelKey="banners.detail.desktopImage"
+                  hintKey="banners.form.hints.image"
+                  (fileChange)="onImageFile($event)"
+                  (validationChange)="onImageValidation($event)"
                 />
-                @if (controlError('link_url'); as error) {
-                  <mat-error>{{ error | translate }}</mat-error>
+                @if (imageError(); as error) {
+                  <p class="banner-form__field-error" role="alert">{{ error | translate }}</p>
                 }
-              </mat-form-field>
-            </div>
-            <p class="banner-form__hint">{{ 'banners.form.hints.link' | translate }}</p>
-          </div>
+              </div>
 
-          <div class="col-lg-3 col-md-6">
-            <div class="tagus-form-group without-icon">
-              <mat-form-field appearance="fill" subscriptSizing="dynamic">
-                <mat-label>{{ 'banners.form.fields.linkTarget' | translate }}</mat-label>
-                <mat-select id="banner-link-target" formControlName="link_target">
-                  <mat-option value="_blank">{{ 'banners.form.newTab' | translate }}</mat-option>
-                  <mat-option value="_self">{{ 'banners.form.sameTab' | translate }}</mat-option>
-                </mat-select>
-                @if (controlError('link_target'); as error) {
-                  <mat-error>{{ error | translate }}</mat-error>
-                }
-              </mat-form-field>
-            </div>
-          </div>
-
-          <div class="col-lg-3 col-md-6">
-            <div class="tagus-form-group without-icon">
-              <mat-form-field appearance="fill" subscriptSizing="dynamic">
-                <mat-label>{{ 'banners.form.fields.sortOrder' | translate }}</mat-label>
-                <input
-                  matInput
-                  id="banner-sort"
-                  type="number"
-                  min="1"
-                  formControlName="sort_order"
-                  inputmode="numeric"
+              <div class="banner-form__cell">
+                <app-avatar-field
+                  [currentImageUrl]="currentMobileImageUrl()"
+                  [displayName]="form.controls.en.controls.title.value"
+                  [disabled]="busy()"
+                  [validator]="validateImage"
+                  labelKey="banners.detail.mobileImage"
+                  hintKey="banners.form.hints.mobileImage"
+                  (fileChange)="onMobileImageFile($event)"
+                  (validationChange)="onMobileImageValidation($event)"
                 />
-                @if (controlError('sort_order'); as error) {
-                  <mat-error>{{ error | translate }}</mat-error>
+                @if (mobileImageError(); as error) {
+                  <p class="banner-form__field-error" role="alert">{{ error | translate }}</p>
                 }
-              </mat-form-field>
+              </div>
             </div>
           </div>
+        </section>
 
-          <div class="col-lg-3 col-md-6">
-            <div class="tagus-form-group without-icon">
-              <label class="d-block mb-12 fw-semibold gray-color" for="banner-starts">
-                {{ 'banners.form.fields.startsAt' | translate }}
-              </label>
-              <mat-form-field appearance="fill" subscriptSizing="dynamic">
-                <input
-                  matInput
-                  id="banner-starts"
-                  type="datetime-local"
-                  formControlName="starts_at"
+        <section class="banner-form__section" aria-labelledby="banner-schedule-title">
+          <header class="banner-form__section-header">
+            <span class="banner-form__section-icon" aria-hidden="true">
+              <i class="ri-time-line"></i>
+            </span>
+            <div>
+              <h6 id="banner-schedule-title" class="mb-0">
+                {{ 'banners.form.sections.schedule' | translate }}
+              </h6>
+              <p>{{ 'banners.form.sections.scheduleHint' | translate }}</p>
+            </div>
+          </header>
+          <div class="banner-form__section-body">
+            <!-- Optional schedule: start and end pairs adjacent in one even
+                 row; both empty means an always-on banner. -->
+            <div class="banner-form__grid">
+              <div class="banner-form__cell">
+                <app-date-field
+                  formControlName="starts_at_date"
+                  inputId="banner-starts-date"
+                  [label]="'banners.form.fields.startsAt' | translate"
                 />
-                @if (controlError('starts_at'); as error) {
-                  <mat-error>{{ error | translate }}</mat-error>
-                }
-              </mat-form-field>
-            </div>
-          </div>
+              </div>
 
-          <div class="col-lg-3 col-md-6">
-            <div class="tagus-form-group without-icon">
-              <label class="d-block mb-12 fw-semibold gray-color" for="banner-ends">
-                {{ 'banners.form.fields.endsAt' | translate }}
-              </label>
-              <mat-form-field appearance="fill" subscriptSizing="dynamic">
-                <input matInput id="banner-ends" type="datetime-local" formControlName="ends_at" />
-                @if (controlError('ends_at'); as error) {
-                  <mat-error>{{ error | translate }}</mat-error>
+              <div class="banner-form__cell">
+                <app-time-field
+                  formControlName="starts_at_time"
+                  inputId="banner-starts-time"
+                  [label]="'banners.form.fields.startsAtTime' | translate"
+                />
+              </div>
+
+              <div class="banner-form__cell">
+                <app-date-field
+                  formControlName="ends_at_date"
+                  inputId="banner-ends-date"
+                  [label]="'banners.form.fields.endsAt' | translate"
+                />
+              </div>
+
+              <div class="banner-form__cell">
+                <app-time-field
+                  formControlName="ends_at_time"
+                  inputId="banner-ends-time"
+                  [label]="'banners.form.fields.endsAtTime' | translate"
+                />
+                @if (periodError(); as error) {
+                  <p class="banner-form__field-error" role="alert">{{ error | translate }}</p>
                 }
-              </mat-form-field>
+                <p class="banner-form__hint">{{ 'banners.form.hints.period' | translate }}</p>
+              </div>
             </div>
-            @if (periodError(); as error) {
-              <p class="banner-form__field-error" role="alert">{{ error | translate }}</p>
-            }
-            <p class="banner-form__hint">{{ 'banners.form.hints.period' | translate }}</p>
           </div>
-        </div>
+        </section>
 
         <section
           class="banner-form__translation-section"

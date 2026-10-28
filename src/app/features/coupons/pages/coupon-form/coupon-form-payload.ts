@@ -3,7 +3,6 @@ import { AbstractControl, ValidationErrors } from '@angular/forms';
 import { I18nService } from '@core/i18n/i18n.service';
 import { CouponType } from '@domain/enums/coupon-type';
 import { Coupon, CouponCreatePayload, CouponUpdatePayload } from '@domain/models/coupon.model';
-import { scheduleOrderValidator } from '@shared/forms/schedule-order.validator';
 import {
   toBackendDateTime,
   toInputDateTimeParts as toDateTimeInputValues,
@@ -11,9 +10,8 @@ import {
 import { normalizeOptionalText } from '@shared/utils/text';
 import { translationField } from '@shared/utils/translations';
 
-// The schedule helpers live in @shared (flash-sale uses them too); these
-// aliases keep this module's public API and its spec stable.
-export { scheduleOrderValidator as strictScheduleOrderValidator };
+// The schedule helpers live in @shared (flash-sale and banner use them too);
+// these aliases keep this module's public API and its spec stable.
 export { toBackendDateTime, toDateTimeInputValues };
 
 /** Shape of `couponForm.getRawValue()`. Schedule fields are `YYYY-MM-DD` + `HH:mm` pairs. */
