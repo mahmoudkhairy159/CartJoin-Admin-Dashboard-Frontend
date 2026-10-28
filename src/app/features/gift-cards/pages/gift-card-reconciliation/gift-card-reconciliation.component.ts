@@ -11,9 +11,14 @@ import { I18nService } from '@core/i18n/i18n.service';
 import { translatedComputed } from '@core/i18n/translated-computed';
 import { ApiError } from '@core/models/api-error.model';
 import { GiftCardReconciliationRow } from '@domain/models/gift-card.model';
+import { TenantsApiService } from '@features/tenants/services/tenants-api.service';
 import { ActionButtonComponent } from '@shared/components/action-button/action-button.component';
 import { EmptyStateComponent } from '@shared/components/empty-state/empty-state.component';
 import { EntityCardComponent } from '@shared/components/entity-card/entity-card.component';
+import {
+  EntitySelectComponent,
+  EntitySelectSource,
+} from '@shared/components/entity-select/entity-select.component';
 import { ErrorStateComponent } from '@shared/components/error-state/error-state.component';
 import { LoadingBlockComponent } from '@shared/components/loading-block/loading-block.component';
 import { StatusChipComponent } from '@shared/components/status-chip/status-chip.component';
@@ -40,18 +45,21 @@ interface GiftCardHealthGroup {
 }
 
 /**
- * `GET /gift-card-reconciliation` — one row per gift card whose ledger
- * disagrees with its cached balance, its live reservations, or the amounts
- * allocated against orders.
+ * `GET /gift-card-reconciliation?tenantId=` — one row per gift card whose
+ * ledger disagrees with its cached balance, its live reservations, or the
+ * amounts allocated against orders.
  *
  * Contract facts that shape this screen:
  *
- * - The controller method takes **no request object**. There is no `tenantId`,
- *   no filter, no sort, no pagination and no export on this endpoint, so the
- *   tenant and health pickers below are **client-side filters over the array
- *   that was already returned** — the copy says so rather than implying a
- *   server round-trip.
- * - The response `data` is a bare array; every row is rendered at once.
+ * - The endpoint takes a single optional `tenantId` query parameter and nothing
+ *   else — no filter, no sort, no pagination, no export. The tenant picker is
+ *   therefore **server-side**: picking a tenant refetches the report with
+ *   `?tenantId=`, and the unscoped default stays parameter-free.
+ * - The health picker has no server counterpart, so it stays a **client-side
+ *   filter over the rows that were fetched** — the copy says so rather than
+ *   implying a second round-trip.
+ * - The response `data` is still a bare array; every returned row is rendered
+ *   at once.
  * - Every balance field is a 2dp money string (`bcadd($amount, '0', 2)`), shown
  *   verbatim. Nothing here is parsed into a JS number.
  * - `masked_code` is the only card identity exposed. There is **no reveal
@@ -76,6 +84,7 @@ interface GiftCardHealthGroup {
     ActionButtonComponent,
     EmptyStateComponent,
     EntityCardComponent,
+    EntitySelectComponent,
     ErrorStateComponent,
     HasPermissionDirective,
     LoadingBlockComponent,
@@ -88,6 +97,7 @@ interface GiftCardHealthGroup {
 })
 export class GiftCardReconciliationComponent {
   private readonly api = inject(GiftCardsApiService);
+  private readonly tenantsApi = inject(TenantsApiService);
   private readonly i18n = inject(I18nService);
   readonly tenantLookup = inject(TenantLookup);
   readonly currencyLookup = inject(CurrencyLookup);
@@ -156,10 +166,10 @@ export class GiftCardReconciliationComponent {
   );
 
   /**
-   * Client-side only. Deliberately **not** mirrored into the URL query: unlike a
-   * server-side list filter, this narrows a payload that was fetched whole, so a
-   * shared link would restore a view that is identical to the unfiltered one
-   * plus a hidden subset — no server state to reproduce.
+   * Server-side scope control. Deliberately **not** mirrored into the URL: this
+   * is a report view, not a list, and the picker-held scope intentionally
+   * resets to the cross-tenant default on reload instead of re-firing a scoped
+   * request from a restored link.
    */
   readonly tenantControl = new FormControl<number | null>(null);
   readonly healthControl = new FormControl<GiftCardHealthFilter>('all', { nonNullable: true });
@@ -181,38 +191,28 @@ export class GiftCardReconciliationComponent {
     healthy: this.i18n.instant('giftCards.reconciliation.health.healthy'),
   }));
 
-  /** Tenants present in the payload — the picker cannot offer more than that. */
-  readonly tenantOptions = computed(() =>
-    [...new Set(this.rows().map((row) => row.tenant_id))].sort((a, b) => a - b),
-  );
-
   readonly divergentCount = computed(
     () => this.rows().filter((row) => this.healthOf(row) === 'divergent').length,
   );
 
   readonly healthyCount = computed(() => this.rows().length - this.divergentCount());
 
-  /** Rows surviving the client-side tenant filter, before the health split. */
-  private readonly scopedRows = computed(() => {
-    const tenantId = this.tenantFilter();
-    return tenantId === null || tenantId === undefined
-      ? this.rows()
-      : this.rows().filter((row) => row.tenant_id === tenantId);
-  });
+  /** Tenants dropdown source for the server-side scope picker. */
+  readonly tenantSource: EntitySelectSource = (query) => this.tenantsApi.listDropdown(query.search);
 
   /**
    * The screen's primary structure: divergent first, healthy second. Empty
    * groups are dropped so the template never renders a heading over nothing.
+   * Tenant scoping already happened server-side; only health narrows here.
    */
   readonly groups = computed<readonly GiftCardHealthGroup[]>(() => {
     const wanted = this.healthFilter();
-    const scoped = this.scopedRows();
 
     return (['divergent', 'healthy'] as const)
       .filter((health) => wanted === 'all' || wanted === health)
       .map((health) => ({
         health,
-        rows: scoped.filter((row) => this.healthOf(row) === health),
+        rows: this.rows().filter((row) => this.healthOf(row) === health),
       }))
       .filter((group) => group.rows.length > 0);
   });
@@ -228,6 +228,13 @@ export class GiftCardReconciliationComponent {
   readonly isAllTenants = computed(() => this.tenantFilter() === null);
 
   constructor() {
+    // A tenant pick is a new report, not a narrower view of the current one:
+    // every change re-enters the same switchMap pipeline that owns loading,
+    // error and empty handling.
+    this.tenantControl.valueChanges.pipe(takeUntilDestroyed()).subscribe(() => {
+      this.loadRequest.next();
+    });
+
     this.loadRequest
       .pipe(
         startWith(undefined),
@@ -275,8 +282,11 @@ export class GiftCardReconciliationComponent {
 
   private fetch() {
     this.status.set('loading');
+    // `undefined`, not `null`: `toQueryParams` drops the key entirely so the
+    // unscoped report is requested without a `tenantId=` parameter at all.
+    const tenantId = this.tenantControl.value ?? undefined;
 
-    return this.api.reconciliation().pipe(
+    return this.api.reconciliation(tenantId).pipe(
       tap((rows) => {
         this.rows.set(rows ?? []);
         this.status.set('ready');

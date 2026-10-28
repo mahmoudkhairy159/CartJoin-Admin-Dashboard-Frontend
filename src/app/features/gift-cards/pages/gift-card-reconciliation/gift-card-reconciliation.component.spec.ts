@@ -38,12 +38,12 @@ describe('GiftCardReconciliationComponent', () => {
     fixture.detectChanges();
   }
 
-  it('loads the cross-tenant report on open with no arguments at all', () => {
+  it('loads the cross-tenant report on open without a tenant parameter', () => {
     configure(of(rows()));
 
     expect(fixture.componentInstance.status()).toBe('ready');
-    // Three zero-argument controller methods: nothing may be passed.
-    expect(api.reconciliation).toHaveBeenCalledWith();
+    // No tenant picked: the request must carry no tenantId at all.
+    expect(api.reconciliation).toHaveBeenCalledWith(undefined);
     expect(fixture.componentInstance.rows().length).toBe(4);
   });
 
@@ -94,7 +94,7 @@ describe('GiftCardReconciliationComponent', () => {
 
       expect(instance.groups().map((group) => group.health)).toEqual(['divergent']);
       expect(host.querySelector('[data-testid="gift-card-group-healthy"]')).toBeNull();
-      // Client-side: the endpoint takes no parameters, so nothing is refetched.
+      // Health stays client-side: picking a state never refetches.
       expect(api.reconciliation).toHaveBeenCalledTimes(1);
     });
 
@@ -108,21 +108,39 @@ describe('GiftCardReconciliationComponent', () => {
   });
 
   /**
-   * The tenant picker narrows the array already in memory: the endpoint accepts
-   * no query parameters at all, so selecting a tenant must never refetch.
+   * The tenant picker is server-side scope: picking a tenant refetches the
+   * report through `?tenantId=`, and the response replaces the rows wholesale.
    */
-  it('filters by tenant client-side, without a second request', () => {
+  it('refetches the report server-side when a tenant is picked', () => {
     configure(of(rows()));
     const instance = fixture.componentInstance;
+    const scopedRows = rows().filter((row) => row.tenant_id === 7);
 
-    expect(instance.tenantOptions()).toEqual([4, 7]);
+    api.reconciliation.mockClear();
+    api.reconciliation.mockImplementation(() => of(scopedRows));
 
     instance.tenantControl.setValue(7);
     fixture.detectChanges();
 
+    expect(api.reconciliation).toHaveBeenCalledWith(7);
+    expect(instance.rows()).toEqual(scopedRows);
     expect(instance.visibleCount()).toBe(1);
     expect(instance.isAllTenants()).toBe(false);
-    expect(api.reconciliation).toHaveBeenCalledTimes(1);
+  });
+
+  it('returns to the unscoped report when the picker is cleared', () => {
+    configure(of(rows()));
+    const instance = fixture.componentInstance;
+
+    instance.tenantControl.setValue(7);
+    api.reconciliation.mockClear();
+
+    instance.tenantControl.setValue(null);
+    fixture.detectChanges();
+
+    expect(api.reconciliation).toHaveBeenCalledWith(undefined);
+    expect(instance.visibleCount()).toBe(4);
+    expect(instance.isAllTenants()).toBe(true);
   });
 
   it('shows the all-tenants badge only while unscoped', () => {
@@ -198,15 +216,21 @@ describe('GiftCardReconciliationComponent', () => {
     expect(new Set(linkTypes)).toEqual(new Set(['tenant', 'currency']));
   });
 
-  it('renders the filtered empty state and restores everything when cleared', () => {
+  /**
+   * A tenant the server reports empty for is a filtered empty state, and
+   * clearing the filters re-requests the unscoped report.
+   */
+  it('renders the filtered empty state for an empty scoped report and restores everything when cleared', () => {
     configure(of(rows()));
     const instance = fixture.componentInstance;
     const host = fixture.nativeElement as HTMLElement;
 
+    api.reconciliation.mockImplementation(() => of([]));
     instance.tenantControl.setValue(999);
     fixture.detectChanges();
     expect(host.textContent).toContain('giftCards.reconciliation.filteredEmpty.title');
 
+    api.reconciliation.mockImplementation(() => of(rows()));
     instance.clearFilters();
     fixture.detectChanges();
     expect(instance.visibleCount()).toBe(4);

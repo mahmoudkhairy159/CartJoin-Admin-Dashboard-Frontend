@@ -4539,6 +4539,11 @@
       },
       "error": {
         "title": "Could not load coupon"
+      },
+      "tenant": {
+        "reassignTitle": "Move this coupon to another tenant?",
+        "reassignBody": "Its product and category restrictions were cleared and can be picked again after the move.",
+        "reassignConfirm": "Move coupon"
       }
     },
     "detail": {
@@ -6016,11 +6021,11 @@
       "title": "Gift card reconciliation",
       "heading": "Card-level reconciliation",
       "description": "Compares each card's cached balance against its transaction ledger, its live reservations, and the amounts allocated against orders. Cards are listed across every tenant in one response.",
-      "clientFilterNote": "The endpoint accepts no parameters, so the pickers below narrow the rows already loaded rather than asking the server for a smaller report.",
+      "clientFilterNote": "The tenant picker asks the server for that tenant's report; the state picker narrows the fetched rows in memory.",
       "loading": "Loading gift card reconciliation…",
       "noDifferences": "None",
       "filters": {
-        "tenant": "Tenant (in this report)",
+        "tenant": "Tenant",
         "allTenants": "All tenants",
         "health": "State",
         "allHealth": "All cards"
