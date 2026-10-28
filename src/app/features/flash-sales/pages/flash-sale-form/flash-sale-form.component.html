@@ -31,8 +31,7 @@
         <!--
           Schedule pickers share the app's date/time-field anatomy (the same
           pair the coupon form uses) instead of native datetime-local inputs,
-          with start and end pairs adjacent in one even row; the sale image
-          sits below, full width.
+          with start and end pairs adjacent in one even row.
         -->
         <div class="flash-sale-form__grid">
           <div class="flash-sale-form__cell">
@@ -70,21 +69,6 @@
             }
             <p class="flash-sale-form__hint">{{ 'flashSales.form.hints.period' | translate }}</p>
           </div>
-
-          <div class="flash-sale-form__cell flash-sale-form__cell--wide">
-            <app-avatar-field
-              [currentImageUrl]="currentImageUrl()"
-              [disabled]="busy()"
-              [validator]="validateImage"
-              labelKey="flashSales.detail.image"
-              hintKey="flashSales.form.hints.image"
-              (fileChange)="onImageFile($event)"
-              (validationChange)="onImageValidation($event)"
-            />
-            @if (imageError(); as error) {
-              <p class="flash-sale-form__field-error" role="alert">{{ error | translate }}</p>
-            }
-          </div>
         </div>
 
         <section
@@ -109,9 +93,23 @@
           />
         </section>
 
-        <p class="flash-sale-form__hint">
-          {{ 'flashSales.form.hints.moderationOnly' | translate }}
-        </p>
+        <!-- The sale image sits at the bottom of the form, full width. -->
+        <div class="flash-sale-form__grid">
+          <div class="flash-sale-form__cell flash-sale-form__cell--wide">
+            <app-avatar-field
+              [currentImageUrl]="currentImageUrl()"
+              [disabled]="busy()"
+              [validator]="validateImage"
+              labelKey="flashSales.detail.image"
+              hintKey="flashSales.form.hints.image"
+              (fileChange)="onImageFile($event)"
+              (validationChange)="onImageValidation($event)"
+            />
+            @if (imageError(); as error) {
+              <p class="flash-sale-form__field-error" role="alert">{{ error | translate }}</p>
+            }
+          </div>
+        </div>
 
         <div class="flash-sale-form__actions d-flex flex-wrap">
           <button mat-flat-button color="primary" type="submit" [disabled]="busy()">
