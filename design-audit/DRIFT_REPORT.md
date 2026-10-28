@@ -57,3 +57,26 @@ Each fix has `before/` and `after/` captures of the same route/viewport/state.
   dark) and uses logical properties (RTL-safe).
 - Stat-card consumers on dashboard/reports/detail metrics pass real labels; the optional-label
   change only affects screens that opt out.
+
+## 4. Follow-up fixes (same pass)
+
+- **"Computed at —" on wallet**: not a backend gap — `WalletReportingService::platformOverview`
+  already returns `as_of`. It was the capture harness returning `[]` for `/wallet/overview`;
+  the mock is now enriched (totals + `as_of`), and wallet captures show the populated state.
+- **Global-sheet token sweep**: 21 exact-match color literals in `src/styles.scss` +
+  `src/styles/*.scss` replaced by their light-scope custom properties
+  (`scripts/token-sweep.cjs`, comment-aware dark-scope detection — the dark-theme overrides
+  in `_tokens.scss` are not indexed, so permanently-dark elements like `.dark-header` keep
+  their literals). Proof: both pre- and post-sweep compiled stylesheets fully resolve to
+  **identical CSS** (`scripts/verify-sweep.cjs` — every `var()` substituted from the
+  definitions emitted in the same build). Remaining literals are rgba tints and dark-scoped
+  values with no single-var equivalent; the `!important` population is intentional MDC
+  override mechanics and stays.
+
+## 5. Tooling notes
+
+- `e2e/design-capture.spec.ts` runs one (state, theme, dir, width) combination per invocation
+  and needs `test.setTimeout(240_000)` — 25+ routes × (goto + settle) exceed the default
+  30s. The mock registration order matters: the catch-all must be registered BEFORE
+  `auth/get-info` (Playwright matches handlers last-registered-first); getting this backwards
+  silently empties the admin session and every shot renders the bare shell.

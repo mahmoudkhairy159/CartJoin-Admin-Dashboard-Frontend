@@ -143,6 +143,24 @@ async function installStateMocks(page: Page, admin: MockAdmin): Promise<void> {
       }),
     }),
   );
+  // Wallet liability overview — the real payload carries `as_of`; without it
+  // the header reads "Computed at —" (a harness gap, not a backend one).
+  await page.route('**/api/admin/v1/wallet/overview', (route) =>
+    route.fulfill({
+      status: 200,
+      headers: CORS,
+      body: jsonBody({
+        total_posted_liability: '18420.50',
+        total_held: '310.00',
+        total_available: '18110.50',
+        total_accounts: 128,
+        frozen_accounts: 2,
+        closed_accounts: 9,
+        open_cases: 3,
+        as_of: '2026-10-28T12:00:00+00:00',
+      }),
+    }),
+  );
 }
 
 test.describe.configure({ mode: 'serial' });

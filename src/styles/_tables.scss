@@ -4,13 +4,12 @@
  * stacked cards instead of horizontal scrolling). Composed from Tagus card
  * tokens (tagus-card radius/shadow, dark-mode card color) only — no new
  * design language.
- */
-
-/*
+ */ /*
  * Leading id column. Every list puts `id` first, so pin it to its content
  * width and give it tabular figures — ids are scanned as a column of numbers,
  * not read as prose.
  */
+
 .tagus-mat-table {
   .mat-column-id {
     width: 1%;
@@ -21,9 +20,8 @@
   td.mat-column-id {
     color: var(--paragraphColor);
     font-weight: 500;
-  }
+  } /* Numeric columns share a trailing edge (logical value, so RTL flips it). */
 
-  /* Numeric columns share a trailing edge (logical value, so RTL flips it). */
   .app-datatable__cell--end {
     text-align: end;
     font-variant-numeric: tabular-nums;
@@ -49,6 +47,7 @@
         color: var(--paragraphColor);
         margin-bottom: 2px;
       }
+
       .tagus-table-card-value {
         color: var(--blackColor);
         margin-bottom: 10px;
@@ -60,18 +59,18 @@
     }
   }
 }
+
 body.dark-theme {
   .tagus-table-cards {
     .tagus-table-card .tagus-table-card-value {
       color: var(--whiteColor);
     }
   }
-}
-
-/*
+} /*
  * products-customers identity cell, lifted out of Tagus's nested table
  * selectors so list/detail screens can share the same chrome.
  */
+
 .user-info {
   gap: 12px;
   padding-inline-end: 15px;
@@ -108,13 +107,12 @@ body.dark-theme {
     font-size: 14px;
     font-family: var(--fontFamily);
   }
-}
-
-/*
+} /*
  * products-customers in-cell overflow trigger. Tagus also styles this nested
  * under `.tagus-mat-table`; these rules cover the same look when the button
  * sits in a projected cell or stacked mobile card.
  */
+
 .dot-btn {
   width: 30px;
   height: 30px !important;
@@ -141,14 +139,13 @@ body.dark-theme {
 .tagus-card-header-actions {
   flex-wrap: wrap;
   gap: 10px;
-}
-
-/*
+} /*
  * Shared toolbar action buttons (`app-action-button`). Primary = Create
  * (Tagus `.default-btn.tagus.small`); secondary = Export / Import gray pills.
  * Angular Material M3 paints from `--mat-button-filled-*` (not only the
  * legacy `--mdc-filled-button-*` tokens Tagus mapped), so both are set.
  */
+
 .action-button.mat-mdc-unelevated-button {
   &.action-button--secondary,
   &.gray.small {
@@ -246,11 +243,10 @@ body.dark-theme {
   display: grid;
   justify-items: center;
   gap: 12px;
-  padding: 25px;
-
-  /* Tagus blank-page / not-found composition: the glyph sits in a soft
+  padding: 25px; /* Tagus blank-page / not-found composition: the glyph sits in a soft
      tinted well so the placeholder has a focal point without an
      illustration. */
+
   i {
     display: grid;
     place-items: center;
@@ -276,13 +272,12 @@ body.dark-theme {
   p {
     max-width: 46ch;
   }
-}
-
-/*
+} /*
  * Shared detail-screen vocabulary, composed from Tagus profile identity,
  * personal-info, stats and ui-kit tabs. Logical properties keep the same
  * rules valid in LTR and `.rtl-enabled` mode.
  */
+
 .app-detail-page.is-refreshing {
   .app-detail-header,
   .app-detail-page__body {
@@ -435,9 +430,8 @@ body.dark-theme {
 
 .app-detail-tabs__panel {
   padding-block-start: 25px;
-}
+} /* pages/profile/stats — shared by detail pages with record metrics. */
 
-/* pages/profile/stats — shared by detail pages with record metrics. */
 .single-stats-box {
   .title {
     margin-inline-start: 18px;
@@ -466,10 +460,9 @@ body.dark-theme {
     i {
       line-height: 1;
     }
-  }
-
-  /* Stat tiles are not actionable: no hover inversion (motion rule). Tone
+  } /* Stat tiles are not actionable: no hover inversion (motion rule). Tone
      is carried by the icon well and the figure, never by pointer state. */
+
   .is-warning .icon,
   .app-stat-card--warning .icon {
     background: var(--appWarningSoftColor);
@@ -490,9 +483,7 @@ body.dark-theme {
 .app-detail-stat-note {
   margin-block-start: 2px;
   font-size: 12.5px;
-}
-
-/*
+} /*
  * Tagus personal-info `.list`: hairline-separated definition rows.
  *
  * Tagus pins the label to a fixed leading column (115px, 150px at >=1600px)
@@ -500,6 +491,7 @@ body.dark-theme {
  * reproduces that without the `span:nth-child(1) { width }` hack, and collapses
  * to stacked rows below the template's mobile breakpoint.
  */
+
 .tagus-dl {
   margin: 0;
 
@@ -543,9 +535,8 @@ body.dark-theme {
       text-decoration: underline;
     }
   }
-}
+} /* Info-card owns the personal-info emphasis for projected custom rows too. */
 
-/* Info-card owns the personal-info emphasis for projected custom rows too. */
 .app-info-card__rows {
   dt {
     font-weight: 600;
@@ -571,10 +562,9 @@ body.dark-theme {
     padding-block: 15px;
     font-size: var(--fontSize);
   }
-}
-
-/* Dark theme: surfaces, borders and text roles come from the tokens; only
+} /* Dark theme: surfaces, borders and text roles come from the tokens; only
    the white-on-dark glyph colour of the overflow trigger needs restating. */
+
 body.dark-theme {
   .dot-btn {
     color: var(--whiteColor);

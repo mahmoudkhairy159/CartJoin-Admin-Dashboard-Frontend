@@ -17,9 +17,8 @@ html {
       density: 0,
     )
   );
-}
+} /* You can add global styles to this file, and also import other style files */
 
-/* You can add global styles to this file, and also import other style files */
 :root {
   /* Font pairing (self-hosted via `@fontsource/*`, see angular.json
        `build.options.styles` for the weight files loaded — `font-display: swap`
@@ -47,6 +46,7 @@ html {
        every Tagus rule, Material token (`_ui-kit.scss`) and chart
        (`fontFamily: 'inherit'`) reads. RTL switching re-points only the
        active pair — see `body.rtl-enabled` below. */
+
   --appFontSans: 'Public Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
   --appFontDisplay: 'Fraunces', Georgia, 'Times New Roman', serif;
   --appFontArabic:
@@ -65,11 +65,13 @@ html {
   --borderWhiteBoxShadow:
     rgba(255, 255, 255, 0.05) 0px 6px 24px 0px, rgba(255, 255, 255, 0.08) 0px 0px 0px 1px;
 }
+
 *,
 ::after,
 ::before {
   box-sizing: border-box;
 }
+
 body {
   margin: 0;
   padding: 0;
@@ -80,6 +82,7 @@ body {
     family: var(--fontFamily) !important;
   }
 }
+
 .h1,
 .h2,
 .h3,
@@ -97,38 +100,47 @@ h6 {
     weight: 700;
     family: var(--headingFontFamily) !important;
   }
+
   margin: {
     top: 0;
     bottom: 15px;
   }
+
   &:last-child {
     margin-bottom: 0;
   }
 }
+
 .h1,
 h1 {
   font-size: 38px;
 }
+
 .h2,
 h2 {
   font-size: 30px;
 }
+
 .h3,
 h3 {
   font-size: 26px;
 }
+
 .h4,
 h4 {
   font-size: 22px;
 }
+
 .h5,
 h5 {
   font-size: 18px;
 }
+
 .h6,
 h6 {
   font-size: 14px;
 }
+
 a {
   transition: var(--transition);
   color: var(--blackColor);
@@ -140,6 +152,7 @@ a {
     color: var(--heraBlueColor);
   }
 }
+
 .d-table {
   width: 100%;
   height: 100%;
@@ -148,10 +161,12 @@ a {
     vertical-align: middle;
   }
 }
+
 img {
   max-width: 100%;
   height: auto;
 }
+
 p {
   color: var(--paragraphColor);
   font-size: var(--fontSize);
@@ -160,11 +175,11 @@ p {
     top: 0;
     bottom: 15px;
   }
+
   &:last-child {
     margin-bottom: 0;
   }
-}
-/* Arabic typography. `I18nService` sets both `<html lang>` and the Tagus
+} /* Arabic typography. `I18nService` sets both `<html lang>` and the Tagus
    `body.rtl-enabled` hook, so either alone selects the Arabic stack.
 
    The active stacks are re-pointed on <html>, not <body>: `_ui-kit.scss`
@@ -173,12 +188,12 @@ p {
    body-level override would restyle Tagus markup but leave form fields,
    selects, chips, dialogs and tooltips on Public Sans. `html:has()` is
    supported by every browser in Angular's default target set. */
+
 html[lang='ar'],
 html:has(body.rtl-enabled) {
   --fontFamily: var(--appFontArabic);
   --headingFontFamily: var(--appFontArabic);
-}
-/* Metrics that belong on the text itself rather than the stack:
+} /* Metrics that belong on the text itself rather than the stack:
    - Headings drop the Fraunces serif: Arabic headings are the same face as
      body at 600/700, which is how Plex Sans Arabic is meant to be paired.
    - Line-height rises to 1.7: Arabic ascenders/descenders and diacritics
@@ -189,6 +204,7 @@ html:has(body.rtl-enabled) {
      component styles carry the `_ngcontent` attribute and would otherwise win.
    - Tabular figures for tables/KPIs are unaffected: `font-variant-numeric`
      is set on the cells themselves and Plex Sans Arabic honours `tnum`. */
+
 body.rtl-enabled,
 html[lang='ar'] body {
   line-height: 1.7;
@@ -213,18 +229,21 @@ html[lang='ar'] body {
     line-height: 1.45;
   }
 }
+
 input {
   font: {
     family: var(--fontFamily);
     size: var(--fontSize);
   }
 }
+
 button {
   font: {
     family: var(--fontFamily) !important;
     size: var(--fontSize) !important;
   }
 }
+
 .cdk-visually-hidden {
   margin: 0;
 }
@@ -247,6 +266,7 @@ button {
     right: 15px;
     top: 50%;
   }
+
   &:hover {
     background-color: var(--aareRiverColor);
     color: var(--whiteColor);
@@ -284,6 +304,7 @@ button {
         y: auto;
         x: hidden;
       }
+
       .menu-header {
         background-color: var(--heraBlueColor);
         border-radius: 5px 5px 0 0;
@@ -293,12 +314,14 @@ button {
           color: var(--whiteColor);
           font-size: 18px;
         }
+
         button {
           color: var(--whiteColor);
           cursor: pointer;
           font-size: 14px;
         }
       }
+
       .menu-body {
         list-style-type: none;
         padding-left: 0;
@@ -306,6 +329,7 @@ button {
           top: 0;
           bottom: 0;
         }
+
         li {
           border-bottom: 1px solid #eeeeee;
           transition: var(--transition);
@@ -315,6 +339,7 @@ button {
             width: 50px;
             border-radius: 50%;
           }
+
           .title {
             margin-left: 14px;
 
@@ -325,6 +350,7 @@ button {
                 weight: 600;
               }
             }
+
             span {
               font-size: 13px;
               position: relative;
@@ -341,6 +367,7 @@ button {
               }
             }
           }
+
           .close-btn {
             transition: var(--transition);
             color: var(--paragraphColor);
@@ -355,18 +382,22 @@ button {
               color: red;
             }
           }
+
           .icon {
             position: relative;
             font-size: 30px;
             top: 2px;
           }
+
           &:hover {
             background-color: #f8f8f8;
           }
+
           &:last-child {
             border-bottom: none;
           }
         }
+
         .dropdown-item {
           width: 25%;
           flex: 0 0 auto;
@@ -377,26 +408,31 @@ button {
             top: 8px;
             bottom: 8px;
           }
+
           span {
             margin-top: 4px;
             font-size: 14px;
           }
+
           i {
             display: block;
             font-size: 28px;
             line-height: 1;
             color: var(--heraBlueColor);
           }
+
           &:hover {
             color: var(--heraBlueColor);
           }
         }
+
         .d-flex {
           &.flex-wrap {
             padding: 7px;
           }
         }
       }
+
       .menu-footer {
         border-top: 1px solid #eeeeee;
         text-align: center;
@@ -404,6 +440,7 @@ button {
           top: 15px;
           bottom: 16px;
         }
+
         a {
           font-size: 14px;
           padding-right: 18px;
@@ -417,17 +454,20 @@ button {
             position: absolute;
             transform: translateY(-50%);
           }
+
           &:hover {
             color: var(--blackColor);
           }
         }
       }
+
       .mat-mdc-menu-content {
         padding: 0;
       }
     }
   }
 }
+
 // Tenant-dashboard polish: the profile panel is wide enough that no label
 // ("Change password") ever wraps to a second line.
 .profile-menu-dropdown {
@@ -443,6 +483,7 @@ button {
         y: auto;
         x: hidden;
       }
+
       ul {
         padding-left: 0;
         list-style-type: none;
@@ -461,18 +502,21 @@ button {
               position: absolute;
               transform: translateY(-50%);
             }
+
             &:hover {
               background-color: #f8fafc;
             }
           }
         }
       }
+
       .mat-mdc-menu-content {
         padding: 10px 0;
       }
     }
   }
 }
+
 .language-menu-dropdown {
   &.mat-mdc-menu-panel {
     &.mat-mdc-menu-panel {
@@ -486,6 +530,7 @@ button {
         y: auto;
         x: hidden;
       }
+
       ul {
         padding-left: 0;
         list-style-type: none;
@@ -507,6 +552,7 @@ button {
               weight: 500;
               family: var(--headingFontFamily);
             }
+
             img {
               transform: translateY(-50%);
               position: absolute;
@@ -514,18 +560,21 @@ button {
               left: 13px;
               top: 50%;
             }
+
             &:hover {
               background-color: #f8fafc;
             }
           }
         }
       }
+
       .mat-mdc-menu-content {
         padding: 10px 0;
       }
     }
   }
 }
+
 .monthMenu {
   &.mat-mdc-menu-panel {
     &.mat-mdc-menu-panel {
@@ -534,17 +583,17 @@ button {
       max-width: unset;
       min-height: auto;
       border-radius: 10px;
-      border: 1px solid #eef0f7;
+      border: 1px solid var(--appBorderColor);
       background-color: var(--whiteColor);
       box-shadow: rgba(149, 157, 165, 0.2) 0px 8px 24px;
       overflow: {
         y: auto;
         x: hidden;
       }
-      .mat-mdc-menu-content {
-        padding: 8px 0;
 
-        /* Tagus month/dot menus use both buttons and router links. */
+      .mat-mdc-menu-content {
+        padding: 8px 0; /* Tagus month/dot menus use both buttons and router links. */
+
         a,
         button {
           display: block;
@@ -583,6 +632,7 @@ button {
           }
         }
       }
+
       &.dotMenu {
         .mat-mdc-menu-content {
           a,
@@ -600,7 +650,7 @@ button {
 
           .mat-divider {
             margin: 6px 12px;
-            border-top-color: #eef0f7;
+            border-top-color: var(--appBorderColor);
             border-top-width: 1px;
           }
 
@@ -619,17 +669,17 @@ button {
             }
           }
         }
+
         &.two {
           width: 200px;
         }
       }
     }
   }
-}
-
-/* Filter-bar popover: Tagus monthMenu chrome (10px radius + soft shadow) with
+} /* Filter-bar popover: Tagus monthMenu chrome (10px radius + soft shadow) with
    create-dialog header/footer rhythm. Lives global so CDK overlay + dark theme
    apply reliably outside component encapsulation. */
+
 .filter-bar-menu {
   &.mat-mdc-menu-panel {
     &.mat-mdc-menu-panel {
@@ -638,7 +688,7 @@ button {
       max-width: calc(100vw - 32px);
       min-height: auto;
       border-radius: 10px;
-      border: 1px solid #eef0f7;
+      border: 1px solid var(--appBorderColor);
       box-shadow: rgba(149, 157, 165, 0.2) 0px 8px 24px;
       overflow: hidden;
       background-color: var(--whiteColor);
@@ -654,7 +704,7 @@ button {
   &.mat-mdc-select-panel {
     border-radius: 10px;
     box-shadow: rgba(149, 157, 165, 0.2) 0px 8px 24px;
-    border: 1px solid #eef0f7;
+    border: 1px solid var(--appBorderColor);
 
     .mat-mdc-option {
       min-height: 40px;
@@ -714,12 +764,14 @@ button {
             size: 14px;
           }
         }
+
         .mdc-button__ripple,
         .mat-mdc-button-persistent-ripple,
         .mat-ripple {
           display: none;
         }
       }
+
       .dot-btn {
         top: 2px;
         width: auto;
@@ -738,25 +790,30 @@ button {
         &:hover {
           color: var(--heraBlueColor);
         }
+
         .mdc-button__ripple,
         .mat-mdc-button-persistent-ripple,
         .mat-ripple {
           display: none;
         }
       }
+
       .sub-title {
         color: var(--paragraphColor);
       }
+
       .default-btn {
         padding: 14px 25px 14px 46px !important;
         font: {
           weight: 600 !important;
           size: 14px !important;
         }
+
         .mdc-button__label {
           display: block;
           position: unset;
         }
+
         i {
           top: 50%;
           left: 22px;
@@ -767,6 +824,7 @@ button {
           position: absolute;
           transform: translateY(-50%);
         }
+
         &.small {
           padding: 11px 20px 11px 39px !important;
 
@@ -776,6 +834,7 @@ button {
           }
         }
       }
+
       .search-box {
         width: 280px;
 
@@ -792,12 +851,14 @@ button {
             color: #a9a9c8;
             transition: var(--transition);
           }
+
           &:focus {
             &::placeholder {
               color: transparent;
             }
           }
         }
+
         button {
           top: 50%;
           padding: 0;
@@ -817,13 +878,16 @@ button {
           }
         }
       }
+
       &.border-bottom {
         padding-bottom: 20px;
-        border-bottom: 1px solid #eef0f7;
+        border-bottom: 1px solid var(--appBorderColor);
       }
+
       .mat-mdc-card-header-text {
         display: none;
       }
+
       .filter-bar {
         gap: 10px;
 
@@ -832,6 +896,7 @@ button {
         }
       }
     }
+
     .mat-mdc-card-content {
       padding: 0;
 
@@ -847,6 +912,7 @@ button {
                 top: 16px;
                 bottom: 16px;
               }
+
               .mat-mdc-checkbox {
                 .mdc-checkbox {
                   margin-left: -10px;
@@ -861,6 +927,7 @@ button {
               }
             }
           }
+
           .mdc-data-table__content {
             .mdc-data-table__row {
               .mdc-data-table__cell {
@@ -869,7 +936,7 @@ button {
                 text-align: center;
                 white-space: nowrap;
                 color: var(--paragraphColor);
-                border-bottom-color: #f7faff;
+                border-bottom-color: var(--appTintSurfaceColor);
 
                 .badge {
                   font-size: 14px;
@@ -882,11 +949,13 @@ button {
                     background: rgba(0, 182, 155, 0.1);
                     color: #00b69b;
                   }
+
                   &.outOfStock {
                     color: #ee368c;
                     background: rgba(238, 54, 140, 0.1);
                   }
                 }
+
                 .mat-mdc-checkbox {
                   .mdc-checkbox {
                     margin-left: -10px;
@@ -899,6 +968,7 @@ button {
                     }
                   }
                 }
+
                 .dot-btn {
                   width: 35px;
                   line-height: 30px;
@@ -909,8 +979,9 @@ button {
                   min-width: unset !important;
                   border-radius: 4px !important;
                   display: inline-block !important;
-                  background-color: #f3f6f9 !important;
+                  background-color: var(--appMutedFillColor) !important;
                 }
+
                 .rating {
                   i {
                     line-height: 1;
@@ -921,6 +992,7 @@ button {
                     }
                   }
                 }
+
                 .colors {
                   span {
                     width: 10px;
@@ -934,46 +1006,56 @@ button {
                       left: 2px;
                       right: 2px;
                     }
+
                     &.red {
                       background-color: red;
                       border-color: red;
                     }
+
                     &.blue {
                       background-color: blue;
                       border-color: blue;
                     }
+
                     &.green {
                       background-color: green;
                       border-color: green;
                     }
+
                     &.orange {
                       background-color: orange;
                       border-color: orange;
                     }
+
                     &.pink {
                       background-color: pink;
                       border-color: pink;
                     }
+
                     &.violet {
                       background-color: violet;
                       border-color: violet;
                     }
+
                     &:first-child {
                       margin-left: 0;
                     }
+
                     &:last-child {
                       margin-right: 0;
                     }
                   }
                 }
               }
+
               &:last-child {
                 .mdc-data-table__cell {
-                  border-bottom: 1px solid #f7faff;
+                  border-bottom: 1px solid var(--appTintSurfaceColor);
                 }
               }
             }
           }
+
           .mat-sort-header-container {
             justify-content: center;
 
@@ -982,46 +1064,56 @@ button {
             }
           }
         }
+
         &::-webkit-scrollbar {
           -webkit-appearance: none;
 
           &:vertical {
             width: 10px;
           }
+
           &:horizontal {
             height: 10px;
           }
         }
+
         &::-webkit-scrollbar-thumb {
           border-radius: 10px;
           border: 2px solid var(--whiteColor);
           background-color: rgba(0, 0, 0, 0.2);
         }
+
         &::-webkit-scrollbar-track {
           border-radius: 10px;
           background-color: var(--whiteColor);
         }
       }
+
       &:last-child {
         padding-bottom: 0;
       }
+
       &:first-child {
         padding-top: 0;
       }
     }
+
     .mat-mdc-checkbox {
       &.mat-accent {
         .mat-mdc-checkbox-ripple {
           display: none;
         }
+
         .mdc-form-field {
           color: var(--paragraphColor);
         }
       }
     }
+
     &::after {
       display: none;
     }
+
     .mat-mdc-row,
     .mdc-data-table__content {
       font-family: var(--fontFamily);
@@ -1039,6 +1131,7 @@ button {
       size: 14px;
     }
   }
+
   .apexcharts-text {
     color: var(--paragraphColor);
     font: {
@@ -1046,18 +1139,23 @@ button {
       size: 14px;
     }
   }
+
   .apexcharts-title-text {
     font-family: var(--fontFamily) !important;
   }
+
   .apexcharts-legend-text {
     font-family: var(--fontFamily) !important;
   }
+
   .apexcharts-legend-marker {
     margin-right: 5px;
   }
+
   .apexcharts-legend-series {
     margin: 0 10px !important;
   }
+
   .apexcharts-tooltip {
     &.apexcharts-theme-light {
       border: none;
@@ -1068,7 +1166,7 @@ button {
         padding: 8px 10px;
         border-bottom: none;
         margin-bottom: 3px;
-        background: #f7faff;
+        background: var(--appTintSurfaceColor);
         color: var(--blackColor);
         font: {
           weight: 600;
@@ -1076,16 +1174,19 @@ button {
           family: var(--fontFamily) !important;
         }
       }
+
       .apexcharts-tooltip-text {
         color: var(--paragraphColor);
         font: {
           size: 14px !important;
           family: var(--fontFamily) !important;
         }
+
         .apexcharts-tooltip-text-y-value {
           color: var(--blackColor);
         }
       }
+
       .apexcharts-tooltip-marker {
         top: 0.5px;
         width: 10px;
@@ -1094,6 +1195,7 @@ button {
       }
     }
   }
+
   .apexcharts-xaxistooltip,
   .apexcharts-yaxistooltip {
     border: 0;
@@ -1108,11 +1210,13 @@ button {
         family: var(--fontFamily) !important;
       }
     }
+
     &::before,
     &::after {
       display: none;
     }
   }
+
   .apexcharts-tooltip-text {
     font-family: var(--fontFamily) !important;
   }
@@ -1123,21 +1227,24 @@ quill-editor {
 
   .ql-toolbar {
     &.ql-snow {
-      border-color: #b1b5c3;
+      border-color: var(--appControlBorderColor);
       border-radius: 10px 10px 0 0;
       font-family: var(--fontFamily);
     }
   }
+
   .ql-container {
     font: {
       family: var(--fontFamily);
       size: var(--fontSize);
     }
+
     &.ql-snow {
-      border-color: #b1b5c3;
+      border-color: var(--appControlBorderColor);
       border-radius: 0 0 10px 10px;
     }
   }
+
   .ql-snow.ql-toolbar button:hover,
   .ql-snow .ql-toolbar button:hover,
   .ql-snow.ql-toolbar button:focus,
@@ -1154,6 +1261,7 @@ quill-editor {
   .ql-snow .ql-toolbar .ql-picker-item.ql-selected {
     color: var(--heraBlueColor);
   }
+
   .ql-snow.ql-toolbar button:hover .ql-stroke,
   .ql-snow .ql-toolbar button:hover .ql-stroke,
   .ql-snow.ql-toolbar button:focus .ql-stroke,
@@ -1199,10 +1307,12 @@ quill-editor {
         size: 14px;
         family: var(--headingFontFamily);
       }
+
       margin: {
         left: 10px;
         right: 10px;
       }
+
       &::before {
         top: 50%;
         width: 5px;
@@ -1214,6 +1324,7 @@ quill-editor {
         background: #a0a0a0;
         transform: translateY(-50%);
       }
+
       a {
         color: var(--paragraphColor);
 
@@ -1221,12 +1332,14 @@ quill-editor {
           color: var(--heraBlueColor);
         }
       }
+
       &:first-child {
         margin-left: 0;
 
         &::before {
           display: none;
         }
+
         a {
           position: relative;
           padding-left: 22px;
@@ -1240,6 +1353,7 @@ quill-editor {
           }
         }
       }
+
       &:last-child {
         margin-right: 0;
       }
@@ -1250,7 +1364,7 @@ quill-editor {
 // Create Dialog Box
 .create-dialog-box {
   .title {
-    background: #f7f8f7;
+    background: var(--appMutedSurfaceColor);
     padding: 25px;
 
     .close-btn {
@@ -1264,6 +1378,7 @@ quill-editor {
       }
     }
   }
+
   form {
     padding: 25px;
 
@@ -1274,6 +1389,7 @@ quill-editor {
         color: var(--blackColor);
         margin-bottom: 10px;
       }
+
       .input-control {
         width: 100%;
         height: 55px;
@@ -1282,16 +1398,18 @@ quill-editor {
         border-radius: 10px;
         color: var(--blackColor);
         font-size: var(--fontSize);
-        border: 1px solid #b1b5c3;
+        border: 1px solid var(--appControlBorderColor);
         transition: var(--transition);
         padding: {
           left: 20px;
           right: 20px;
         }
+
         &::placeholder {
           color: #a9a9c8;
           transition: var(--transition);
         }
+
         &:focus {
           border-color: var(--heraBlueColor);
 
@@ -1299,11 +1417,13 @@ quill-editor {
             color: transparent;
           }
         }
+
         &[type='file'] {
           line-height: 55px;
         }
       }
     }
+
     button {
       background-color: var(--heraBlueColor);
       transition: var(--transition);
@@ -1318,6 +1438,7 @@ quill-editor {
         weight: 600;
         size: 14px !important;
       }
+
       i {
         top: 50%;
         left: 25px;
@@ -1326,10 +1447,12 @@ quill-editor {
         position: absolute;
         transform: translateY(-50%);
       }
+
       &:hover {
         color: var(--whiteColor);
         background-color: var(--aareRiverColor);
       }
+
       &.gray {
         background-color: #edeff5;
         color: var(--blackColor);
@@ -1342,6 +1465,7 @@ quill-editor {
       }
     }
   }
+
   iframe {
     height: 338px;
     width: 100%;
@@ -1368,9 +1492,11 @@ quill-editor {
   h6 {
     color: var(--whiteColor);
   }
+
   p {
     color: #828690;
   }
+
   input {
     color: var(--whiteColor);
     background-color: #181b20;
@@ -1379,6 +1505,7 @@ quill-editor {
       color: rgba(255, 255, 255, 0.5);
     }
   }
+
   a {
     color: var(--whiteColor);
 
@@ -1401,6 +1528,7 @@ quill-editor {
     .mat-mdc-card-subtitle {
       color: rgba(255, 255, 255, 0.54);
     }
+
     &.tagus-card {
       box-shadow: unset;
       background-color: #14171c !important;
@@ -1413,6 +1541,7 @@ quill-editor {
             color: #828690;
           }
         }
+
         .dot-btn {
           color: #828690;
 
@@ -1420,9 +1549,11 @@ quill-editor {
             color: var(--heraBlueColor);
           }
         }
+
         .sub-title {
           color: #828690;
         }
+
         .search-box {
           .input-search {
             background-color: #1e2227;
@@ -1431,22 +1562,26 @@ quill-editor {
             &::placeholder {
               color: #828690;
             }
+
             &:focus {
               &::placeholder {
                 color: transparent;
               }
             }
           }
+
           button {
             &:hover {
               color: var(--whiteColor);
             }
           }
         }
+
         &.border-bottom {
           border-bottom-color: #1f2226;
         }
       }
+
       .mat-mdc-card-content {
         .tagus-mat-table {
           .mat-mdc-table {
@@ -1464,6 +1599,7 @@ quill-editor {
                 }
               }
             }
+
             .mdc-data-table__content {
               .mdc-data-table__row {
                 .mdc-data-table__cell {
@@ -1480,11 +1616,13 @@ quill-editor {
                       }
                     }
                   }
+
                   .dot-btn {
                     color: var(--whiteColor);
                     background-color: #1d2024 !important;
                   }
                 }
+
                 &:last-child {
                   .mdc-data-table__cell {
                     border-bottom-color: #1f2226;
@@ -1493,15 +1631,18 @@ quill-editor {
               }
             }
           }
+
           &::-webkit-scrollbar-thumb {
             border-color: #1f2226;
             background-color: rgba(255, 255, 255, 0.2);
           }
+
           &::-webkit-scrollbar-track {
             background-color: #1f2226;
           }
         }
       }
+
       .mat-mdc-checkbox {
         &.mat-accent {
           .mdc-form-field {
@@ -1519,6 +1660,7 @@ quill-editor {
         &::before {
           background: #a0a0a0;
         }
+
         a {
           color: #bdbdbd;
 
@@ -1536,14 +1678,17 @@ quill-editor {
       &-datalabel {
         color: var(--whiteColor);
       }
+
       &-text {
         color: #828690;
         fill: #828690;
       }
+
       &-pie-label {
         color: var(--whiteColor);
         fill: var(--whiteColor);
       }
+
       &-tooltip {
         &.apexcharts-theme-light {
           background: #1e2227;
@@ -1552,6 +1697,7 @@ quill-editor {
             background: #0d1015;
             color: var(--whiteColor);
           }
+
           .apexcharts-tooltip-text {
             color: #828690;
 
@@ -1561,6 +1707,7 @@ quill-editor {
           }
         }
       }
+
       &-xaxistooltip,
       &-yaxistooltip {
         background-color: #1e2227;
@@ -1569,33 +1716,40 @@ quill-editor {
           color: var(--whiteColor);
         }
       }
+
       &-legend-text {
         color: var(--whiteColor) !important;
       }
+
       &-grid-borders {
         line {
           stroke: rgb(69, 69, 69);
         }
       }
+
       &-gridlines-horizontal {
         line {
           stroke: rgb(69, 69, 69);
         }
       }
+
       &-gridlines-vertical {
         line {
           stroke: rgb(69, 69, 69);
         }
       }
+
       &-yaxis {
         line {
           stroke: rgb(69, 69, 69);
         }
       }
+
       &-menu {
         background: #1e2227;
         border-color: #1f2226;
       }
+
       &-menu-icon,
       &-reset-icon,
       &-zoom-icon,
@@ -1605,18 +1759,21 @@ quill-editor {
           fill: var(--whiteColor) !important;
         }
       }
+
       &-pie {
         line,
         circle {
           stroke: rgb(69, 69, 69);
         }
       }
+
       &-radar-series {
         line,
         polygon {
           stroke: rgb(69, 69, 69);
         }
       }
+
       &-title-text {
         fill: var(--whiteColor);
       }
@@ -1631,23 +1788,28 @@ quill-editor {
         border-color: #1f2226;
       }
     }
+
     .ql-snow {
       .ql-stroke {
         stroke: var(--whiteColor);
       }
     }
+
     .ql-snow .ql-fill,
     .ql-snow .ql-stroke.ql-fill {
       fill: var(--whiteColor);
     }
+
     .ql-snow .ql-picker {
       color: var(--whiteColor);
     }
+
     .ql-container {
       &.ql-snow {
         border-color: #1f2226;
       }
     }
+
     .ql-editor {
       &.ql-blank {
         &::before {
@@ -1679,6 +1841,7 @@ quill-editor {
                 color: var(--whiteColor);
               }
             }
+
             .close-btn {
               color: var(--whiteColor);
 
@@ -1686,10 +1849,12 @@ quill-editor {
                 color: red;
               }
             }
+
             &:hover {
               background-color: var(--blackColor);
             }
           }
+
           .dropdown-item {
             color: var(--whiteColor);
 
@@ -1698,12 +1863,14 @@ quill-editor {
             }
           }
         }
+
         .menu-footer {
           border-top-color: rgba(255, 255, 255, 0.2);
         }
       }
     }
   }
+
   .language-menu-dropdown {
     &.mat-mdc-menu-panel {
       &.mat-mdc-menu-panel {
@@ -1721,6 +1888,7 @@ quill-editor {
       }
     }
   }
+
   .profile-menu-dropdown {
     &.mat-mdc-menu-panel {
       &.mat-mdc-menu-panel {
@@ -1738,6 +1906,7 @@ quill-editor {
       }
     }
   }
+
   .monthMenu {
     &.mat-mdc-menu-panel {
       &.mat-mdc-menu-panel {
@@ -1879,11 +2048,13 @@ quill-editor {
         }
       }
     }
+
     form {
       .form-group {
         label {
           color: var(--whiteColor);
         }
+
         .input-control {
           color: var(--whiteColor);
           border-color: rgba(255, 255, 255, 0.15);
@@ -1891,6 +2062,7 @@ quill-editor {
           &::placeholder {
             color: var(--whiteColor);
           }
+
           &:focus {
             border-color: var(--heraBlueColor);
 
@@ -1935,6 +2107,7 @@ quill-editor {
       left: 31px;
       right: 15px;
     }
+
     i {
       right: auto;
       left: 15px;
@@ -1950,31 +2123,37 @@ quill-editor {
             left: 0 !important;
             right: 23px !important;
           }
+
           &::before {
             left: auto;
             right: 0;
           }
         }
+
         .default-btn {
           padding: {
             left: 25px !important;
             right: 46px !important;
           }
+
           i {
             left: auto;
             right: 22px;
           }
+
           &.small {
             padding: {
               left: 20px !important;
               right: 39px !important;
             }
+
             i {
               left: auto;
               right: 18px;
             }
           }
         }
+
         .search-box {
           button {
             right: auto;
@@ -1982,6 +2161,7 @@ quill-editor {
           }
         }
       }
+
       .mat-mdc-card-content {
         .tagus-mat-table {
           .mat-mdc-table {
@@ -1997,6 +2177,7 @@ quill-editor {
                 }
               }
             }
+
             .mdc-data-table__content {
               .mdc-data-table__row {
                 .mdc-data-table__cell {
@@ -2008,12 +2189,14 @@ quill-editor {
                       }
                     }
                   }
+
                   .colors {
                     span {
                       &:first-child {
                         margin-right: 0;
                         margin-left: 2px;
                       }
+
                       &:last-child {
                         margin-left: 0;
                         margin-right: 2px;
@@ -2037,6 +2220,7 @@ quill-editor {
         left: 5px;
       }
     }
+
     .apexcharts-tooltip {
       &.apexcharts-theme-light {
         .apexcharts-tooltip-marker {
@@ -2047,10 +2231,12 @@ quill-editor {
         }
       }
     }
+
     .apexcharts-toolbar {
       right: auto !important;
       left: 0;
     }
+
     .apexcharts-radar-series {
       direction: ltr;
     }
@@ -2062,6 +2248,7 @@ quill-editor {
       right: 0 !important;
       left: 25px !important;
     }
+
     &:last-child {
       margin-left: 0 !important;
 
@@ -2070,6 +2257,7 @@ quill-editor {
           right: 0 !important;
           left: 25px !important;
         }
+
         &:last-child {
           margin-left: 0 !important;
 
@@ -2078,6 +2266,7 @@ quill-editor {
               right: 0 !important;
               left: 25px !important;
             }
+
             &:last-child {
               margin-left: 0 !important;
             }
@@ -2095,22 +2284,26 @@ quill-editor {
           right: -13px;
           left: auto;
         }
+
         &:first-child {
           margin: {
             left: 10px;
             right: 0;
           }
+
           a {
             padding: {
               left: 0;
               right: 22px;
             }
+
             i {
               left: auto;
               right: 0;
             }
           }
         }
+
         &:last-child {
           margin: {
             right: 10px;
@@ -2125,6 +2318,7 @@ quill-editor {
   .ql-editor {
     text-align: right;
   }
+
   .ql-snow {
     .ql-picker {
       &:not(.ql-color-picker) {
@@ -2152,34 +2346,40 @@ quill-editor {
               right: 15px;
               left: 35px;
             }
+
             .title {
               margin: {
                 left: 0;
                 right: 14px;
               }
+
               span {
                 padding: {
                   left: 0;
                   right: 18px;
                 }
+
                 i {
                   left: auto;
                   right: 0;
                 }
               }
             }
+
             .close-btn {
               right: auto;
               left: 15px;
             }
           }
         }
+
         .menu-footer {
           a {
             padding: {
               right: 0;
               left: 18px;
             }
+
             i {
               right: auto;
               left: 0;
@@ -2189,6 +2389,7 @@ quill-editor {
       }
     }
   }
+
   .profile-menu-dropdown {
     &.mat-mdc-menu-panel {
       &.mat-mdc-menu-panel {
@@ -2202,6 +2403,7 @@ quill-editor {
                 left: 13px;
                 right: 37px;
               }
+
               i {
                 left: auto;
                 right: 15px;
@@ -2212,6 +2414,7 @@ quill-editor {
       }
     }
   }
+
   .language-menu-dropdown {
     &.mat-mdc-menu-panel {
       &.mat-mdc-menu-panel {
@@ -2225,6 +2428,7 @@ quill-editor {
                 left: 13px;
                 right: 42px;
               }
+
               img {
                 left: auto;
                 right: 13px;
@@ -2235,6 +2439,7 @@ quill-editor {
       }
     }
   }
+
   .monthMenu {
     &.mat-mdc-menu-panel {
       &.mat-mdc-menu-panel {
@@ -2246,6 +2451,7 @@ quill-editor {
             text-align: start;
           }
         }
+
         &.dotMenu {
           .mat-mdc-menu-content {
             a,
@@ -2254,6 +2460,7 @@ quill-editor {
                 left: 18px;
                 right: 40px;
               }
+
               i {
                 left: auto;
                 right: 15px;
@@ -2275,10 +2482,12 @@ quill-editor {
           left: 28px;
           right: 50px;
         }
+
         i {
           left: auto;
           right: 25px;
         }
+
         &.gray {
           margin: {
             left: 15px;
@@ -2297,51 +2506,61 @@ quill-editor {
     transform: scale(0);
     opacity: 1;
   }
+
   50% {
     transform: scale(1.5);
     opacity: 0.8;
   }
+
   100% {
     opacity: 0;
     transform: scale(4);
   }
-}
+} /* Max width 767px */
 
-/* Max width 767px */
 @media only screen and (max-width: 767px) {
   body {
     font-size: 14px;
   }
+
   p {
     font-size: 14px;
   }
+
   input {
     font-size: 14px;
   }
+
   .h1,
   h1 {
     font-size: 36px;
   }
+
   .h2,
   h2 {
     font-size: 28px;
   }
+
   .h3,
   h3 {
     font-size: 24px;
   }
+
   .h4,
   h4 {
     font-size: 20px;
   }
+
   .h5,
   h5 {
     font-size: 16px;
   }
+
   .h6,
   h6 {
     font-size: 12px;
   }
+
   button {
     font-size: 14px !important;
   }
@@ -2371,10 +2590,12 @@ quill-editor {
           h5 {
             font-size: 15px;
           }
+
           button {
             font-size: 13px;
           }
         }
+
         .menu-body {
           li {
             padding: 10px 28px 10px 12px;
@@ -2382,12 +2603,14 @@ quill-editor {
             img {
               width: 45px;
             }
+
             .title {
               margin-left: 12px;
 
               h6 {
                 font-size: 13.5px;
               }
+
               span {
                 font-size: 12px;
                 padding-left: 16px;
@@ -2397,34 +2620,41 @@ quill-editor {
                 }
               }
             }
+
             .close-btn {
               right: 10px;
             }
+
             .icon {
               font-size: 25px;
             }
           }
+
           .dropdown-item {
             padding: {
               top: 5px;
               bottom: 5px;
             }
+
             span {
               margin-top: 3px;
               font-size: 13px;
             }
           }
+
           .d-flex {
             &.flex-wrap {
               padding: 5px;
             }
           }
         }
+
         .menu-footer {
           padding: {
             top: 11px;
             bottom: 12px;
           }
+
           a {
             font-size: 13px;
             padding-right: 15px;
@@ -2433,6 +2663,7 @@ quill-editor {
       }
     }
   }
+
   .profile-menu-dropdown {
     &.mat-mdc-menu-panel {
       &.mat-mdc-menu-panel {
@@ -2450,12 +2681,14 @@ quill-editor {
             }
           }
         }
+
         .mat-mdc-menu-content {
           padding: 5px 0;
         }
       }
     }
   }
+
   .language-menu-dropdown {
     &.mat-mdc-menu-panel {
       &.mat-mdc-menu-panel {
@@ -2477,6 +2710,7 @@ quill-editor {
       }
     }
   }
+
   .monthMenu {
     &.mat-mdc-menu-panel {
       &.mat-mdc-menu-panel {
@@ -2488,6 +2722,7 @@ quill-editor {
             font-size: 14px;
           }
         }
+
         &.dotMenu {
           .mat-mdc-menu-content {
             a,
@@ -2517,25 +2752,30 @@ quill-editor {
             margin-top: -1px;
           }
         }
+
         .dot-btn {
           top: 1px;
           font-size: 22px !important;
         }
+
         &.border-bottom {
           padding-bottom: 15px;
-          border-bottom: 1px solid #eef0f7;
+          border-bottom: 1px solid var(--appBorderColor);
         }
+
         .default-btn {
           padding: 12px 18px 12px 35px !important;
           font: {
             size: 13px !important;
           }
+
           i {
             left: 15px;
             font-size: 15px;
           }
         }
       }
+
       .mat-mdc-card-content {
         .tagus-mat-table {
           -webkit-overflow-scrolling: touch;
@@ -2543,6 +2783,7 @@ quill-editor {
             x: auto;
             y: hidden;
           }
+
           .mat-mdc-table {
             .mdc-data-table__header-row {
               .mdc-data-table__header-cell {
@@ -2554,6 +2795,7 @@ quill-editor {
                 }
               }
             }
+
             .mdc-data-table__content {
               .mdc-data-table__row {
                 .mdc-data-table__cell {
@@ -2568,6 +2810,7 @@ quill-editor {
               }
             }
           }
+
           .mat-mdc-paginator-outer-container {
             margin-top: 5px;
 
@@ -2594,11 +2837,13 @@ quill-editor {
         size: 13px;
       }
     }
+
     .apexcharts-text {
       font: {
         size: 13px;
       }
     }
+
     .apexcharts-tooltip {
       &.apexcharts-theme-light {
         .apexcharts-tooltip-title {
@@ -2606,6 +2851,7 @@ quill-editor {
             size: 13px !important;
           }
         }
+
         .apexcharts-tooltip-text {
           font: {
             size: 13px !important;
@@ -2613,6 +2859,7 @@ quill-editor {
         }
       }
     }
+
     .apexcharts-xaxistooltip,
     .apexcharts-yaxistooltip {
       .apexcharts-xaxistooltip-text {
@@ -2639,6 +2886,7 @@ quill-editor {
         font-size: 14px !important;
       }
     }
+
     form {
       padding: 15px;
 
@@ -2652,11 +2900,13 @@ quill-editor {
             left: 15px;
             right: 15px;
           }
+
           &[type='file'] {
             line-height: 50px;
           }
         }
       }
+
       button {
         padding: 14px 22px 14px 41px;
         font-size: 13px !important;
@@ -2667,9 +2917,11 @@ quill-editor {
         }
       }
     }
+
     &.scrollable-dialog {
       max-height: 65vh;
     }
+
     iframe {
       height: 140px;
     }
@@ -2683,6 +2935,7 @@ quill-editor {
         left: 11px;
         right: 15px;
       }
+
       i {
         right: auto;
         left: 15px;
@@ -2699,17 +2952,20 @@ quill-editor {
               right: 18px !important;
             }
           }
+
           .default-btn {
             padding: {
               left: 18px !important;
               right: 35px !important;
             }
+
             i {
               left: auto;
               right: 15px;
             }
           }
         }
+
         .mat-mdc-card-content {
           .tagus-mat-table {
             .mat-mdc-table {
@@ -2731,6 +2987,7 @@ quill-editor {
         right: 0 !important;
         left: 0 !important;
       }
+
       &:last-child {
         margin-left: 0 !important;
 
@@ -2739,6 +2996,7 @@ quill-editor {
             right: 0 !important;
             left: 0 !important;
           }
+
           &:last-child {
             margin-left: 0 !important;
 
@@ -2747,6 +3005,7 @@ quill-editor {
                 right: 0 !important;
                 left: 0 !important;
               }
+
               &:last-child {
                 margin-left: 0 !important;
               }
@@ -2766,11 +3025,13 @@ quill-editor {
                 left: 28px;
                 right: 12px;
               }
+
               .title {
                 margin: {
                   left: 0;
                   right: 12px;
                 }
+
                 span {
                   padding: {
                     left: 0;
@@ -2778,12 +3039,14 @@ quill-editor {
                   }
                 }
               }
+
               .close-btn {
                 right: auto;
                 left: 10px;
               }
             }
           }
+
           .menu-footer {
             a {
               padding: {
@@ -2795,6 +3058,7 @@ quill-editor {
         }
       }
     }
+
     .profile-menu-dropdown {
       &.mat-mdc-menu-panel {
         &.mat-mdc-menu-panel {
@@ -2805,6 +3069,7 @@ quill-editor {
                   left: 10px;
                   right: 31px;
                 }
+
                 i {
                   left: auto;
                   right: 10px;
@@ -2815,6 +3080,7 @@ quill-editor {
         }
       }
     }
+
     .language-menu-dropdown {
       &.mat-mdc-menu-panel {
         &.mat-mdc-menu-panel {
@@ -2825,6 +3091,7 @@ quill-editor {
                   left: 15px;
                   right: 40px;
                 }
+
                 img {
                   left: auto;
                   right: 15px;
@@ -2835,6 +3102,7 @@ quill-editor {
         }
       }
     }
+
     .monthMenu {
       &.mat-mdc-menu-panel {
         &.mat-mdc-menu-panel {
@@ -2861,6 +3129,7 @@ quill-editor {
             left: 22px;
             right: 41px;
           }
+
           i {
             left: auto;
             right: 20px;
@@ -2869,23 +3138,24 @@ quill-editor {
       }
     }
   }
-}
+} /* Min width 576px to Max width 767px */
 
-/* Min width 576px to Max width 767px */
 @media only screen and (min-width: 576px) and (max-width: 767px) {
-}
+} /* Min width 768px to Max width 991px */
 
-/* Min width 768px to Max width 991px */
 @media only screen and (min-width: 768px) and (max-width: 991px) {
   body {
     font-size: 14px;
   }
+
   p {
     font-size: 14px;
   }
+
   input {
     font-size: 14px;
   }
+
   button {
     font-size: 14px !important;
   }
@@ -2898,10 +3168,12 @@ quill-editor {
           h5 {
             font-size: 16px;
           }
+
           button {
             font-size: 13px;
           }
         }
+
         .menu-body {
           li {
             .title {
@@ -2910,6 +3182,7 @@ quill-editor {
               h6 {
                 font-size: 14px;
               }
+
               span {
                 i {
                   margin-top: 1px;
@@ -2921,6 +3194,7 @@ quill-editor {
       }
     }
   }
+
   .profile-menu-dropdown {
     &.mat-mdc-menu-panel {
       &.mat-mdc-menu-panel {
@@ -2934,6 +3208,7 @@ quill-editor {
       }
     }
   }
+
   .language-menu-dropdown {
     &.mat-mdc-menu-panel {
       &.mat-mdc-menu-panel {
@@ -2966,10 +3241,12 @@ quill-editor {
             }
           }
         }
+
         &.border-bottom {
           padding-bottom: 15px;
         }
       }
+
       .mat-mdc-card-content {
         .tagus-mat-table {
           -webkit-overflow-scrolling: touch;
@@ -2977,6 +3254,7 @@ quill-editor {
             x: auto;
             y: hidden;
           }
+
           .mat-mdc-table {
             .mdc-data-table__header-row {
               .mdc-data-table__header-cell {
@@ -2988,6 +3266,7 @@ quill-editor {
                 }
               }
             }
+
             .mdc-data-table__content {
               .mdc-data-table__row {
                 .mdc-data-table__cell {
@@ -3015,6 +3294,7 @@ quill-editor {
             }
           }
         }
+
         .mat-mdc-card-content {
           .tagus-mat-table {
             .mat-mdc-table {
@@ -3036,6 +3316,7 @@ quill-editor {
         right: 0 !important;
         left: 0 !important;
       }
+
       &:last-child {
         margin-left: 0 !important;
 
@@ -3044,6 +3325,7 @@ quill-editor {
             right: 0 !important;
             left: 0 !important;
           }
+
           &:last-child {
             margin-left: 0 !important;
 
@@ -3052,6 +3334,7 @@ quill-editor {
                 right: 0 !important;
                 left: 0 !important;
               }
+
               &:last-child {
                 margin-left: 0 !important;
               }
@@ -3079,9 +3362,8 @@ quill-editor {
       }
     }
   }
-}
+} /* Min width 992px to Max width 1199px */
 
-/* Min width 992px to Max width 1199px */
 @media only screen and (min-width: 992px) and (max-width: 1199px) {
   // Mat Card CSS
   .mat-mdc-card {
@@ -3093,12 +3375,14 @@ quill-editor {
             x: auto;
             y: hidden;
           }
+
           .mat-mdc-table {
             .mdc-data-table__header-row {
               .mdc-data-table__header-cell {
                 white-space: nowrap;
               }
             }
+
             .mdc-data-table__content {
               .mdc-data-table__row {
                 .mdc-data-table__cell {
@@ -3125,6 +3409,7 @@ quill-editor {
             }
           }
         }
+
         .mat-mdc-card-content {
           .tagus-mat-table {
             .mat-mdc-table {
@@ -3146,6 +3431,7 @@ quill-editor {
         right: 0 !important;
         left: 0 !important;
       }
+
       &:last-child {
         margin-left: 0 !important;
 
@@ -3154,6 +3440,7 @@ quill-editor {
             right: 0 !important;
             left: 0 !important;
           }
+
           &:last-child {
             margin-left: 0 !important;
 
@@ -3162,6 +3449,7 @@ quill-editor {
                 right: 0 !important;
                 left: 0 !important;
               }
+
               &:last-child {
                 margin-left: 0 !important;
               }
@@ -3171,9 +3459,8 @@ quill-editor {
       }
     }
   }
-}
+} /* Min width 1200px to Max width 1399px */
 
-/* Min width 1200px to Max width 1399px */
 @media only screen and (min-width: 1200px) and (max-width: 1399px) {
   // Mat Card CSS
   .mat-mdc-card {
@@ -3185,12 +3472,14 @@ quill-editor {
             x: auto;
             y: hidden;
           }
+
           .mat-mdc-table {
             .mdc-data-table__header-row {
               .mdc-data-table__header-cell {
                 white-space: nowrap;
               }
             }
+
             .mdc-data-table__content {
               .mdc-data-table__row {
                 .mdc-data-table__cell {
@@ -3224,9 +3513,8 @@ quill-editor {
       }
     }
   }
-}
+} /* Min width 1600px */
 
-/* Min width 1600px */
 @media only screen and (min-width: 1600px) {
   // Default BTN
   .default-btn {
@@ -3265,6 +3553,7 @@ quill-editor {
         left: 42px;
         right: 22px;
       }
+
       i {
         right: auto;
         left: 22px;
@@ -3290,6 +3579,7 @@ quill-editor {
     }
   }
 }
+
 // ---------------------------------------------------------------------------
 // App additions on top of the ported Tagus theme (first-party, Tagus tokens only)
 // ---------------------------------------------------------------------------
@@ -3297,6 +3587,7 @@ quill-editor {
 html {
   color-scheme: light;
 }
+
 body.dark-theme {
   color-scheme: dark;
 }
@@ -3339,9 +3630,9 @@ select:focus-visible,
 // equal specificity here wins the tie against the Tagus blocks it refines.
 @include meta.load-css('./styles/overlays');
 
-@include meta.load-css('./styles/entity-detail');
-
-/*
+@include meta.load-css(
+  './styles/entity-detail'
+); /*
  * PRINT — the invoice detail page as a single A4 paper document.
  *
  * Lives in the GLOBAL stylesheet (not the component's view-encapsulated
@@ -3354,6 +3645,7 @@ select:focus-visible,
  * orders panel, snapshot accordion, PDF badge, machine metadata like the
  * internal id and raw currency id) do not print.
  */
+
 @media print {
   @page {
     size: A4 portrait;
@@ -3371,9 +3663,8 @@ select:focus-visible,
     print-color-adjust: exact !important;
     box-shadow: none !important;
     text-shadow: none !important;
-  }
+  } /* ---- Dashboard chrome, hidden whenever the invoice page is up. ---- */
 
-  /* ---- Dashboard chrome, hidden whenever the invoice page is up. ---- */
   body:has(app-invoice-detail) {
     app-sidebar,
     app-header,
@@ -3393,9 +3684,8 @@ select:focus-visible,
       width: 100% !important;
       max-width: 100% !important;
       margin-inline-start: 0 !important;
-    }
+    } /* ---- Inside the page, keep only the document parts. ---- */
 
-    /* ---- Inside the page, keep only the document parts. ---- */
     app-detail-header,
     .mat-mdc-tab-header,
     .invoice-detail__overview-sections
@@ -3404,19 +3694,17 @@ select:focus-visible,
     .invoice-detail__hint,
     .invoice-detail__empty {
       display: none !important;
-    }
-
-    /* The summary fact grid carries machine metadata (internal id,
+    } /* The summary fact grid carries machine metadata (internal id,
            raw currency id, PDF badge, created/updated stamps) — not part of
            a paper invoice. The document header (number, dates) is rebuilt
            below from the parties block. */
+
     app-entity-card:has(.invoice-detail__facts) {
       display: none !important;
-    }
-
-    /* The Lines block is a Material expansion panel: in a dark dashboard
+    } /* The Lines block is a Material expansion panel: in a dark dashboard
            its surface paints near-black and every figure inside prints
            dark-on-dark. Force the whole panel to paper. */
+
     .invoice-detail__overview-sections .mat-expansion-panel,
     .invoice-detail__overview-sections .mat-expansion-panel-content,
     .invoice-detail__overview-sections .mat-expansion-panel-body {
@@ -3427,15 +3715,13 @@ select:focus-visible,
       padding: 0 !important;
       margin: 0 !important;
       overflow: visible !important;
-    }
-
-    /* The panel title ("Lines 2") is app chrome — the sheet's own totals
+    } /* The panel title ("Lines 2") is app chrome — the sheet's own totals
            block already says what the section is. */
+
     .invoice-detail__overview-sections .mat-expansion-panel-header {
       display: none !important;
-    }
+    } /* ---- Flat paper treatment for what remains. ---- */
 
-    /* ---- Flat paper treatment for what remains. ---- */
     .card,
     .mat-mdc-card,
     .tagus-card,
@@ -3446,11 +3732,10 @@ select:focus-visible,
       color: #111 !important;
       padding: 0 !important;
       margin: 0 !important;
-    }
-
-    /* Document masthead, rebuilt in CSS: tenant legal name + invoice
+    } /* Document masthead, rebuilt in CSS: tenant legal name + invoice
            number + issued date are the paper header. The parties cards
            already carry legal name; this line adds the invoice identity. */
+
     app-invoice-detail .invoice-parties::before {
       content: '';
       display: block;
@@ -3546,10 +3831,9 @@ select:focus-visible,
     tbody tr {
       break-inside: avoid;
       background: #fff !important;
-    }
-
-    /* The items table collapses to stacked cards under a 767px media
+    } /* The items table collapses to stacked cards under a 767px media
            query; print is always sheet-like, so flip the pair back. */
+
     app-data-content table[mat-table],
     table[mat-table] {
       display: table !important;

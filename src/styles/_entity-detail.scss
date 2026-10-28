@@ -204,9 +204,8 @@
     white-space: pre-wrap;
     overflow-wrap: anywhere;
   }
-}
+} /* Responsive */
 
-/* Responsive */
 @media (max-width: 1199px) {
   .entity-detail__overview {
     grid-template-columns: minmax(220px, 280px) minmax(0, 1fr);

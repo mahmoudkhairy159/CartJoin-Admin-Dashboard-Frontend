@@ -111,7 +111,7 @@ body.dark-theme {
       border-color: rgba(255, 255, 255, 0.15);
     }
 
-    // Tagus sets `.mat-mdc-select-min-line { color: var(--blackColor) }` for
+    // Tagus sets `.mat-mdc-select-min-line {} color: var(--blackColor) ` for
     // paginator selects; that bleeds into this overlay and makes "Default
     // order" / chosen values invisible on the dark field surface.
     .tagus-form-group {
@@ -169,6 +169,7 @@ body.dark-theme {
       block: 9px;
       inline: 42px 14px;
     }
+
     border-radius: 6px;
     // The row is a flex line so the endonym's own bdi cannot drag the
     // check out of its gutter.
@@ -259,10 +260,12 @@ body.dark-theme {
       &::placeholder {
         color: var(--paragraphColor);
       }
+
       &:focus {
         outline: none;
         border-color: var(--heraBlueColor);
       }
+
       // The native search clear affordance duplicates the row-level actions.
       &::-webkit-search-cancel-button {
         display: none;
@@ -418,13 +421,12 @@ body.dark-theme {
       color: var(--whiteColor);
     }
   }
-}
-
-/*
+} /*
  * Shared chrome for the record-editing dialogs (vendor addresses, documents,
  * payout accounts). These live in the CDK overlay, outside any feature's
  * component tree, so the rules are global rather than repeated per dialog.
  */
+
 .app-dialog {
   .tagus-form-group {
     margin-bottom: 20px;
@@ -436,12 +438,11 @@ body.dark-theme {
 
   mat-form-field {
     width: 100%;
-  }
-
-  /*
+  } /*
    * `mat-dialog-content` caps its own height; without this a two-section form
    * scrolls inside a box barely taller than one field on a short viewport.
    */
+
   [mat-dialog-content] {
     max-height: min(70vh, 640px);
   }
@@ -449,12 +450,11 @@ body.dark-theme {
 
 .app-dialog__lede {
   margin-bottom: 20px;
-}
-
-/*
+} /*
  * Grouping related fields under a rule keeps a longer record form scannable —
  * the address dialog splits into "details" and "location".
  */
+
 .app-dialog__section + .app-dialog__section {
   margin-top: 8px;
   padding-top: 20px;
@@ -466,14 +466,13 @@ body.dark-theme {
   color: var(--blackColor);
   font-size: 14px;
   font-weight: 700;
-}
-
-/*
+} /*
  * `geo-cascade` lays itself out on the full-page grid (`col-lg-4`), which
  * collapses each picker to ~140px inside a dialog and clips its placeholder.
  * Inside a dialog the three levels flex instead, wrapping to two-up rather
  * than shrinking below a usable width.
  */
+
 .app-dialog .geo-cascade {
   display: flex;
   flex-wrap: wrap;
@@ -507,9 +506,8 @@ body.dark-theme {
 .app-dialog__error-text {
   color: var(--appNegativeColor);
   font-size: 12.5px;
-}
+} /* Tagus drop zone — same tokens as avatar-field / import-dialog. */
 
-/* Tagus drop zone — same tokens as avatar-field / import-dialog. */
 .app-dialog__drop {
   position: relative;
   display: flex;
@@ -519,7 +517,7 @@ body.dark-theme {
   padding: 24px 28px;
   text-align: center;
   background: rgba(52, 84, 209, 0.04);
-  border: 1px dashed #b1b5c3;
+  border: 1px dashed var(--appControlBorderColor);
   border-radius: 10px;
   transition:
     border-color 0.15s ease,
@@ -549,14 +547,13 @@ body.dark-theme {
   color: var(--heraBlueColor);
   font-size: 1.75rem;
   line-height: 1;
-}
-
-/*
+} /*
  * Tagus parks every `.tagus-form-group i` as a leading glyph
  * (`position:absolute; left:-38px`, RTL `right:-38px`). That throws the
  * upload cloud outside the dashed drop zone — same trap as date/location
  * pickers. Beat both LTR and RTL rules (0,2,1) so the icon stays centered.
  */
+
 .tagus-form-group .app-dialog__drop i,
 .rtl-enabled .tagus-form-group .app-dialog__drop i {
   position: static;
@@ -618,9 +615,9 @@ body.dark-theme {
   gap: 10px;
   margin: 12px 0 0;
   padding: 10px 14px;
-  border: 1px solid #eef0f7;
+  border: 1px solid var(--appBorderColor);
   border-radius: 8px;
-  background: #f7faff;
+  background: var(--appTintSurfaceColor);
   font-size: 0.8125rem;
 }
 
@@ -709,6 +706,7 @@ body.dark-theme {
     transform: translateY(8px) scale(0.98);
     opacity: 0;
   }
+
   to {
     transform: translateY(0) scale(1);
     opacity: 1;

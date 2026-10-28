@@ -155,6 +155,18 @@ starts a link-drag and swallows the click.
 | Apexcharts                   | audit hypothesis of runtime duplication was **wrong** — `ng-apexcharts` 3.x splits `client`/`core`/`ssr` variants into separate lazy chunks, but only the client variant is ever fetched | no change needed; optional follow-up below                                                                                                                                                                         |
 | Feature conversions          | coupon tenant box + gift-card in-memory filter blocked on "missing backend support"                                                                                                      | both done — audit was wrong about the coupon endpoint (update already accepted `tenant_id`); gift-card got a real backend filter (`CartJoin-Backend` branch `feat/giftcard-recon-tenant-filter`, spec `specs/080`) |
 
+## 6. Design-audit tooling (design-audit/)
+
+Visual QA loop added this pass: `scripts/design-drift.cjs` (drift + route inventory),
+`e2e/design-capture.spec.ts` (screenshot harness — one (state, theme, dir, width)
+combination per invocation; needs `test.setTimeout(240_000)` because 25+ routes exceed
+the default 30s; register the API catch-all mock BEFORE `auth/get-info` — Playwright matches
+handlers last-registered-first), plus `scripts/token-sweep.cjs` and
+`scripts/verify-sweep.cjs` (light-scope color-literal sweep with a compiled-CSS
+value-preservation proof). Reports: `design-audit/DRIFT_REPORT.md`,
+`design-audit/DESIGN_SPEC.md`; screenshots in `design-audit/before|after`
+(gitignored — regenerate via the spec).
+
 ## 6. Remaining risks & recommended next steps
 
 1. **Rotate the leaked Google Maps key in GCP** (the code no longer contains it,
