@@ -10,8 +10,6 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
 import { MatCardModule } from '@angular/material/card';
-import { MatFormFieldModule } from '@angular/material/form-field';
-import { MatInputModule } from '@angular/material/input';
 import { ActivatedRoute, Router } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
 
@@ -22,6 +20,7 @@ import { ApiError } from '@core/models/api-error.model';
 import { ToastService } from '@core/notifications/toast.service';
 import { FlashSale } from '@domain/models/flash-sale.model';
 import { AvatarFieldComponent } from '@shared/components/avatar-field/avatar-field.component';
+import { DateFieldComponent } from '@shared/components/date-field/date-field.component';
 import { ErrorStateComponent } from '@shared/components/error-state/error-state.component';
 import { LoadingBlockComponent } from '@shared/components/loading-block/loading-block.component';
 import { NotFoundStateComponent } from '@shared/components/not-found-state/not-found-state.component';
@@ -30,22 +29,20 @@ import {
   TranslatableInputField,
   TranslatableLocale,
 } from '@shared/components/translatable-input/translatable-input.component';
+import { TimeFieldComponent } from '@shared/components/time-field/time-field.component';
 import { createAsyncFormSubmit } from '@shared/forms/async-form-submit';
-import { dateRangeValidator } from '@shared/forms/date-range.validator';
 import { fieldError } from '@shared/forms/form-errors';
 import { focusFirstInvalidControl } from '@shared/forms/focus-first-invalid';
 import { formWriteOptions } from '@shared/forms/form-write-options';
+import { scheduleOrderValidator } from '@shared/forms/schedule-order.validator';
+import { toInputDateTimeParts } from '@shared/utils/date-time-parts';
 import { PageStatus } from '@shared/utils/page-status';
 import { numericRouteId } from '@shared/utils/route-params';
 import { translationField } from '@shared/utils/translations';
 import { validateFlashSaleImage } from '../../models/flash-sale-image.validator';
 import { FlashSalesApiService } from '../../services/flash-sales-api.service';
 import { AlertComponent } from '@shared/components/alert/alert.component';
-import {
-  FlashSaleFormValue,
-  toFlashSaleUpdatePayload,
-  toDateTimeInputValue,
-} from './flash-sale-form-payload';
+import { FlashSaleFormValue, toFlashSaleUpdatePayload } from './flash-sale-form-payload';
 
 const NAME_MAX_LENGTH = 255;
 const VALIDATION_ALIASES = {
@@ -53,6 +50,10 @@ const VALIDATION_ALIASES = {
   'name.ar': 'ar.name',
   'description.en': 'en.description',
   'description.ar': 'ar.description',
+  // Backend schedule errors name the combined fields; surface them on the
+  // matching picker halves.
+  starts_at: 'starts_at_time',
+  ends_at: 'ends_at_time',
 } as const;
 
 /**
@@ -70,9 +71,9 @@ const VALIDATION_ALIASES = {
     TranslatePipe,
     MatButtonModule,
     MatCardModule,
-    MatFormFieldModule,
-    MatInputModule,
     AvatarFieldComponent,
+    DateFieldComponent,
+    TimeFieldComponent,
     ErrorStateComponent,
     LoadingBlockComponent,
     NotFoundStateComponent,
@@ -105,8 +106,10 @@ export class FlashSaleFormComponent implements CanLeaveWithUnsavedChanges {
 
   readonly form = this.fb.group(
     {
-      starts_at: this.fb.control(''),
-      ends_at: this.fb.control(''),
+      starts_at_date: this.fb.control(''),
+      starts_at_time: this.fb.control(''),
+      ends_at_date: this.fb.control(''),
+      ends_at_time: this.fb.control(''),
       en: this.fb.group({
         name: this.fb.control('', [Validators.required, Validators.maxLength(NAME_MAX_LENGTH)]),
         description: this.fb.control(''),
@@ -116,7 +119,9 @@ export class FlashSaleFormComponent implements CanLeaveWithUnsavedChanges {
         description: this.fb.control(''),
       }),
     },
-    { validators: dateRangeValidator('starts_at', 'ends_at') },
+    {
+      validators: scheduleOrderValidator,
+    },
   );
 
   readonly locales = translatedComputed<readonly TranslatableLocale[]>(() => [
@@ -249,13 +254,17 @@ export class FlashSaleFormComponent implements CanLeaveWithUnsavedChanges {
   }
 
   periodError(): string | null {
-    const endsAtError = this.controlError('ends_at');
+    const endsAtError = this.controlError('ends_at_time');
     if (endsAtError) {
       return endsAtError;
     }
 
+    const schedule = this.form.controls;
     const scheduleTouched =
-      this.form.controls.starts_at.touched || this.form.controls.ends_at.touched;
+      schedule.starts_at_date.touched ||
+      schedule.starts_at_time.touched ||
+      schedule.ends_at_date.touched ||
+      schedule.ends_at_time.touched;
     return this.form.hasError('dateRange') && scheduleTouched
       ? 'flashSales.form.errors.period'
       : null;
@@ -266,9 +275,13 @@ export class FlashSaleFormComponent implements CanLeaveWithUnsavedChanges {
   }
 
   private patch(record: FlashSale): void {
+    const startsAt = toInputDateTimeParts(record.starts_at);
+    const endsAt = toInputDateTimeParts(record.ends_at);
     this.form.reset({
-      starts_at: toDateTimeInputValue(record.starts_at),
-      ends_at: toDateTimeInputValue(record.ends_at),
+      starts_at_date: startsAt.date,
+      starts_at_time: startsAt.time,
+      ends_at_date: endsAt.date,
+      ends_at_time: endsAt.time,
       en: {
         name: translationField(record.translations, 'en', 'name'),
         description: translationField(record.translations, 'en', 'description'),

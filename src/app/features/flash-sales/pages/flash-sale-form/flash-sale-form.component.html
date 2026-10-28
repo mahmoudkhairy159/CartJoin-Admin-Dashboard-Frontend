@@ -28,50 +28,50 @@
           }}</app-alert>
         }
 
-        <div class="row">
-          <div class="col-lg-4 col-md-6">
-            <div class="tagus-form-group without-icon">
-              <label class="d-block mb-12 fw-semibold gray-color" for="flash-sale-starts">
-                {{ 'flashSales.detail.startsAt' | translate }}
-              </label>
-              <mat-form-field appearance="fill" subscriptSizing="dynamic">
-                <input
-                  matInput
-                  id="flash-sale-starts"
-                  type="datetime-local"
-                  formControlName="starts_at"
-                />
-                @if (controlError('starts_at'); as error) {
-                  <mat-error>{{ error | translate }}</mat-error>
-                }
-              </mat-form-field>
-            </div>
+        <!--
+          Schedule pickers share the app's date/time-field anatomy (the same
+          pair the coupon form uses) instead of native datetime-local inputs,
+          with start and end pairs adjacent in one even row; the sale image
+          sits below, full width.
+        -->
+        <div class="flash-sale-form__grid">
+          <div class="flash-sale-form__cell">
+            <app-date-field
+              formControlName="starts_at_date"
+              inputId="flash-sale-starts-date"
+              [label]="'flashSales.detail.startsAt' | translate"
+            />
           </div>
 
-          <div class="col-lg-4 col-md-6">
-            <div class="tagus-form-group without-icon">
-              <label class="d-block mb-12 fw-semibold gray-color" for="flash-sale-ends">
-                {{ 'flashSales.detail.endsAt' | translate }}
-              </label>
-              <mat-form-field appearance="fill" subscriptSizing="dynamic">
-                <input
-                  matInput
-                  id="flash-sale-ends"
-                  type="datetime-local"
-                  formControlName="ends_at"
-                />
-                @if (controlError('ends_at'); as error) {
-                  <mat-error>{{ error | translate }}</mat-error>
-                }
-              </mat-form-field>
-            </div>
+          <div class="flash-sale-form__cell">
+            <app-time-field
+              formControlName="starts_at_time"
+              inputId="flash-sale-starts-time"
+              [label]="'flashSales.form.fields.startsAtTime' | translate"
+            />
+          </div>
+
+          <div class="flash-sale-form__cell">
+            <app-date-field
+              formControlName="ends_at_date"
+              inputId="flash-sale-ends-date"
+              [label]="'flashSales.detail.endsAt' | translate"
+            />
+          </div>
+
+          <div class="flash-sale-form__cell">
+            <app-time-field
+              formControlName="ends_at_time"
+              inputId="flash-sale-ends-time"
+              [label]="'flashSales.form.fields.endsAtTime' | translate"
+            />
             @if (periodError(); as error) {
               <p class="flash-sale-form__field-error" role="alert">{{ error | translate }}</p>
             }
             <p class="flash-sale-form__hint">{{ 'flashSales.form.hints.period' | translate }}</p>
           </div>
 
-          <div class="col-lg-4 col-md-12">
+          <div class="flash-sale-form__cell flash-sale-form__cell--wide">
             <app-avatar-field
               [currentImageUrl]="currentImageUrl()"
               [disabled]="busy()"

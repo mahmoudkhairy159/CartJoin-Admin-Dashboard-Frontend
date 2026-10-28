@@ -55,15 +55,33 @@ describe('FlashSaleFormComponent', () => {
 
   it('blocks an invalid schedule locally and renders the date-range error', () => {
     fixture.componentInstance.form.patchValue({
-      starts_at: '2026-09-10T12:00',
-      ends_at: '2026-09-10T11:00',
+      starts_at_date: '2026-09-10',
+      starts_at_time: '12:00',
+      ends_at_date: '2026-09-10',
+      ends_at_time: '11:00',
     });
 
     fixture.componentInstance.submit();
     fixture.detectChanges();
 
+    // Same-day comparison runs on the combined instants, so a one-hour
+    // backstep on the SAME day is caught — the date-only validator missed it.
     expect(api.updateRecord).not.toHaveBeenCalled();
     expect(text()).toContain('flashSales.form.errors.period');
+  });
+
+  it('accepts a same-day schedule whose end time is later', () => {
+    fixture.componentInstance.form.patchValue({
+      starts_at_date: '2026-09-10',
+      starts_at_time: '09:00',
+      ends_at_date: '2026-09-10',
+      ends_at_time: '20:00',
+    });
+
+    fixture.componentInstance.submit();
+    fixture.detectChanges();
+
+    expect(api.updateRecord).toHaveBeenCalled();
   });
 
   it('maps nested backend errors onto the visible locale and schedule controls', () => {

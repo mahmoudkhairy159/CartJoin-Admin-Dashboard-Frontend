@@ -3,8 +3,18 @@ import { AbstractControl, ValidationErrors } from '@angular/forms';
 import { I18nService } from '@core/i18n/i18n.service';
 import { CouponType } from '@domain/enums/coupon-type';
 import { Coupon, CouponCreatePayload, CouponUpdatePayload } from '@domain/models/coupon.model';
+import { scheduleOrderValidator } from '@shared/forms/schedule-order.validator';
+import {
+  toBackendDateTime,
+  toInputDateTimeParts as toDateTimeInputValues,
+} from '@shared/utils/date-time-parts';
 import { normalizeOptionalText } from '@shared/utils/text';
 import { translationField } from '@shared/utils/translations';
+
+// The schedule helpers live in @shared (flash-sale uses them too); these
+// aliases keep this module's public API and its spec stable.
+export { scheduleOrderValidator as strictScheduleOrderValidator };
+export { toBackendDateTime, toDateTimeInputValues };
 
 /** Shape of `couponForm.getRawValue()`. Schedule fields are `YYYY-MM-DD` + `HH:mm` pairs. */
 export interface CouponFormValue {
@@ -66,23 +76,6 @@ export interface OriginalSnapshot {
   endsAt: string | null;
   productIds: readonly number[];
   categoryIds: readonly number[];
-}
-
-/** Strict "ends after starts" — the backend uses after:, not after_or_equal. */
-export function strictScheduleOrderValidator(group: AbstractControl): ValidationErrors | null {
-  const startDate = group.get('starts_at_date')?.value;
-  const startTime = group.get('starts_at_time')?.value;
-  const endDate = group.get('ends_at_date')?.value;
-  const endTime = group.get('ends_at_time')?.value;
-  if (!startDate || !startTime || !endDate || !endTime) {
-    return null;
-  }
-  const starts = toBackendDateTime(startDate, startTime);
-  const ends = toBackendDateTime(endDate, endTime);
-  if (starts === null || ends === null) {
-    return null;
-  }
-  return ends > starts ? null : { dateRange: true };
 }
 
 /** Percentage cap mirrored from the backend's withValidator. */
@@ -219,18 +212,6 @@ export function percentageValueExceeds100(value: string): boolean {
 }
 
 /**
- * Combines a date-only (`YYYY-MM-DD`) and clock (`HH:mm`) control pair into an
- * ISO-8601 UTC timestamp, or `null` when either half is missing.
- */
-export function toBackendDateTime(date: string, time: string): string | null {
-  if (!date || !time) {
-    return null;
-  }
-  const stamp = new Date(`${date}T${time}`);
-  return Number.isNaN(stamp.getTime()) ? null : stamp.toISOString();
-}
-
-/**
  * Whether two nullable ISO-8601 strings denote the same instant.
  *
  * The API serializes with `toISO8601String()` (`2026-06-20T17:00:00+00:00`)
@@ -249,22 +230,6 @@ export function isSameInstant(left: string | null, right: string | null): boolea
   const leftTime = new Date(left).getTime();
   const rightTime = new Date(right).getTime();
   return !Number.isNaN(leftTime) && !Number.isNaN(rightTime) && leftTime === rightTime;
-}
-
-/** ISO-8601 from the API → the `{date, time}` pair the pickers consume. */
-export function toDateTimeInputValues(iso: string | null): { date: string; time: string } {
-  if (!iso) {
-    return { date: '', time: '' };
-  }
-  const stamp = new Date(iso);
-  if (Number.isNaN(stamp.getTime())) {
-    return { date: '', time: '' };
-  }
-  const pad = (n: number) => String(n).padStart(2, '0');
-  return {
-    date: `${stamp.getFullYear()}-${pad(stamp.getMonth() + 1)}-${pad(stamp.getDate())}`,
-    time: `${pad(stamp.getHours())}:${pad(stamp.getMinutes())}`,
-  };
 }
 
 function decimalOrNull(raw: string): string | null {

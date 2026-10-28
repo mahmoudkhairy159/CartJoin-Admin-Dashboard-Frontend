@@ -1,10 +1,13 @@
 import { FlashSaleUpdatePayload } from '@domain/models/flash-sale.model';
+import { toBackendDateTime } from '@shared/utils/date-time-parts';
 import { normalizeOptionalText } from '@shared/utils/text';
 
-/** Shape of `flashSaleForm.getRawValue()`. */
+/** Shape of `flashSaleForm.getRawValue()`. Schedule fields are `YYYY-MM-DD` + `HH:mm` pairs. */
 export interface FlashSaleFormValue {
-  starts_at: string;
-  ends_at: string;
+  starts_at_date: string;
+  starts_at_time: string;
+  ends_at_date: string;
+  ends_at_time: string;
   en: { name: string; description: string };
   ar: { name: string; description: string };
 }
@@ -21,8 +24,8 @@ export function toFlashSaleUpdatePayload(
   image: File | null,
 ): FlashSaleUpdatePayload {
   const payload: FlashSaleUpdatePayload = {
-    starts_at: toBackendDateTime(value.starts_at),
-    ends_at: toBackendDateTime(value.ends_at),
+    starts_at: toBackendDateTime(value.starts_at_date, value.starts_at_time),
+    ends_at: toBackendDateTime(value.ends_at_date, value.ends_at_time),
   };
 
   payload.en = toLocalePayload(value.en);
@@ -33,28 +36,6 @@ export function toFlashSaleUpdatePayload(
   }
 
   return payload;
-}
-
-/** `datetime-local` value → ISO-8601 UTC, or null. */
-export function toBackendDateTime(local: string): string | null {
-  if (!local) {
-    return null;
-  }
-  const date = new Date(local);
-  return Number.isNaN(date.getTime()) ? null : date.toISOString();
-}
-
-/** ISO-8601 from the API → `datetime-local` input value. */
-export function toDateTimeInputValue(iso: string | null): string {
-  if (!iso) {
-    return '';
-  }
-  const date = new Date(iso);
-  if (Number.isNaN(date.getTime())) {
-    return '';
-  }
-  const pad = (n: number) => String(n).padStart(2, '0');
-  return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}T${pad(date.getHours())}:${pad(date.getMinutes())}`;
 }
 
 function toLocalePayload(value: { name: string; description: string }) {

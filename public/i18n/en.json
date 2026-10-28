@@ -4355,10 +4355,12 @@
       },
       "fields": {
         "name": "Name",
-        "description": "Description"
+        "description": "Description",
+        "startsAtTime": "Starts at",
+        "endsAtTime": "Ends at"
       },
       "hints": {
-        "period": "End must be after start.",
+        "period": "The sale must end after it starts.",
         "image": "JPG, PNG or WebP up to 5 MB.",
         "moderationOnly": "Products, prices and lifecycle are managed by the tenant — this form only adjusts the schedule, copy and image."
       },
