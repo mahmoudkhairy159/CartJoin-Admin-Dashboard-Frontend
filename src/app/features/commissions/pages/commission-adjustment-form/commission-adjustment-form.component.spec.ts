@@ -707,16 +707,70 @@ describe('CommissionAdjustmentFormComponent', () => {
     });
   });
 
-  it('validates metadata as a plain JSON object before submit', () => {
-    fillValidForm({ metadata: '[1, 2]' });
-    expect(fixture.componentInstance.form.controls.metadata.hasError('metadataJson')).toBe(true);
-    fixture.componentInstance.form.controls.metadata.markAsTouched();
-    expect(fixture.componentInstance.metadataError()).toBe(
-      'commissions.adjustments.form.validation.metadata',
-    );
+  it('flags a metadata row with a value but no key', () => {
+    fixture.componentInstance.addMetadataPair();
+    fixture.componentInstance.metadataPairs.controls[0]!.patchValue({ key: '', value: 'x' });
+    fixture.componentInstance.metadataPairs.markAsTouched();
+    fixture.detectChanges();
 
-    fillValidForm({ metadata: '{"ticket":"SUP-991"}' });
-    expect(fixture.componentInstance.form.controls.metadata.valid).toBe(true);
+    // The error lives on the FormArray, not the parent group.
+    expect(fixture.componentInstance.metadataPairs.hasError('metadataKeyRequired')).toBe(true);
+    expect(fixture.componentInstance.metadataError()).toBe(
+      'commissions.adjustments.form.validation.metadataKeyRequired',
+    );
+  });
+
+  it('flags duplicate metadata keys before submit', () => {
+    fixture.componentInstance.addMetadataPair();
+    fixture.componentInstance.addMetadataPair();
+    fixture.componentInstance.metadataPairs.controls[0]!.patchValue({ key: 'ticket', value: 'A' });
+    fixture.componentInstance.metadataPairs.controls[1]!.patchValue({ key: 'ticket', value: 'B' });
+    fixture.componentInstance.metadataPairs.markAsTouched();
+    fixture.detectChanges();
+
+    expect(fixture.componentInstance.metadataPairs.hasError('metadataDuplicate')).toBe(true);
+    expect(fixture.componentInstance.metadataError()).toBe(
+      'commissions.adjustments.form.validation.metadataDuplicate',
+    );
+  });
+
+  it('blocks submit while a metadata row has a value but no key', () => {
+    fillValidForm();
+    fixture.componentInstance.addMetadataPair();
+    fixture.componentInstance.metadataPairs.controls[0]!.patchValue({ key: '', value: 'dropped' });
+    fixture.detectChanges();
+
+    fixture.componentInstance.submit();
+
+    // Blocking is the safe design: silently dropping the row would lose the
+    // operator's typed value without a trace.
+    expect(api.createAdjustment).not.toHaveBeenCalled();
+    expect(fixture.componentInstance.metadataError()).toBe(
+      'commissions.adjustments.form.validation.metadataKeyRequired',
+    );
+  });
+
+  it('serializes filled metadata pairs into the payload metadata object', () => {
+    vi.spyOn(router, 'navigate').mockResolvedValue(true);
+    fillValidForm();
+    fixture.componentInstance.addMetadataPair();
+    fixture.componentInstance.metadataPairs.controls[0]!.patchValue({
+      key: 'ticket',
+      value: 'SUP-991',
+    });
+    fixture.detectChanges();
+
+    // The write is gated behind the mandatory confirm dialog (Constraint 11).
+    fixture.componentInstance.submit();
+    confirmResult.next(true);
+    confirmResult.complete();
+    fixture.detectChanges();
+
+    expect(api.createAdjustment).toHaveBeenCalledTimes(1);
+    const payload = api.createAdjustment.mock.calls[0]![0] as {
+      metadata: Record<string, unknown>;
+    };
+    expect(payload.metadata).toMatchObject({ ticket: 'SUP-991' });
   });
 
   it('leaves the form without confirming when cancel is pressed', () => {

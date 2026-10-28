@@ -3,6 +3,116 @@
   gap: 20px;
 }
 
+/* Sectioned cards on the shared rhythm (coupon/banner pattern). */
+.adjustment-form__section {
+  overflow: hidden;
+  border: 1px solid var(--appBorderColor);
+  border-radius: 12px;
+  background: var(--appElevatedSurfaceColor);
+}
+
+.adjustment-form__section-header {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 18px 20px;
+  border-bottom: 1px solid var(--appBorderColor);
+
+  h6 {
+    color: var(--appHeadingColor);
+    font-size: 15px;
+  }
+
+  p {
+    margin: 4px 0 0;
+    color: var(--paragraphColor);
+    font-size: 13px;
+  }
+}
+
+.adjustment-form__section-icon {
+  display: grid;
+  width: 38px;
+  height: 38px;
+  flex: 0 0 auto;
+  place-items: center;
+  color: var(--heraBlueColor);
+  background: var(--appNeutralSoftColor);
+  border-radius: 10px;
+  font-size: 20px;
+}
+
+.adjustment-form__section-body {
+  padding: 20px;
+}
+
+/* Even field grid: three scope columns, then paired rows for type/amount and
+   the full-width reason. Conditional cells reflow inside their section. */
+.adjustment-form__grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 18px 20px;
+
+  @media (max-width: 1100px) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  @media (max-width: 640px) {
+    grid-template-columns: 1fr;
+  }
+}
+
+.adjustment-form__cell {
+  min-width: 0;
+
+  .tagus-form-group {
+    margin: 0;
+  }
+}
+
+.adjustment-form__cell--full {
+  grid-column: 1 / -1;
+}
+
+/* Metadata key-value editor: two aligned inputs per row and a remove action,
+   plus a stroked add button under the rows. */
+.adjustment-form__pairs {
+  display: grid;
+  gap: 12px;
+}
+
+.adjustment-form__pair {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto;
+  gap: 12px;
+  align-items: start;
+
+  mat-form-field {
+    width: 100%;
+  }
+
+  .tagus-form-group {
+    margin: 0;
+  }
+
+  @media (max-width: 640px) {
+    grid-template-columns: 1fr;
+  }
+}
+
+.adjustment-form__pair-remove {
+  color: var(--paragraphColor);
+
+  &:hover:not([disabled]) {
+    color: var(--appNegativeColor);
+  }
+}
+
+.adjustment-form__pair-add {
+  margin-block-start: 14px;
+  border-radius: 20px;
+}
+
 /* Permanent, not dismissible: the write has no correction path (Constraint 11). */
 .adjustment-form__notice {
   display: flex;

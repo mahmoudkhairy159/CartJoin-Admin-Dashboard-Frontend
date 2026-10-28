@@ -1,4 +1,4 @@
-import { AbstractControl, ValidationErrors } from '@angular/forms';
+import { AbstractControl, FormArray, ValidationErrors } from '@angular/forms';
 
 import { ApiError } from '@core/models/api-error.model';
 import { CommissionAdjustmentType } from '@domain/enums/commission-adjustment-type';
@@ -7,6 +7,11 @@ import { DropdownOption } from '@domain/models/dropdown-option.model';
 import { FieldErrorOptions } from '@shared/forms/form-errors';
 
 import { ADMIN_ADJUSTMENT_TYPES } from '../../commission-display.util';
+
+export interface MetadataPairValue {
+  key: string;
+  value: string;
+}
 
 export interface CommissionAdjustmentFormValue {
   tenant_id: number | null;
@@ -18,47 +23,58 @@ export interface CommissionAdjustmentFormValue {
   order_id: number | null;
   order_item_id: number | null;
   order_item_commission_id: number | null;
-  metadata: string;
+  metadata_pairs: MetadataPairValue[];
 }
 
 /**
- * `metadata` is `nullable|array` server-side, so the control holds raw JSON text
- * and is validated to a **plain object** before submit. An array or a scalar
- * would pass `array` in Laravel but is meaningless as an adjustment annotation,
- * and an unparseable string must fail here rather than as a 422.
+ * The key-value editor holds trimmed pairs; a row whose key is blank (and
+ * whose value may be anything) is an in-progress row and is dropped, while a
+ * filled key with any value is kept. Later rows win on duplicate keys — the
+ * array-level `metadataPairsValidator` flags duplicates before submit.
  */
-export function metadataJsonValidator(control: AbstractControl): ValidationErrors | null {
-  const raw = String(control.value ?? '').trim();
-  if (!raw) {
-    return null;
+export function metadataPairsToRecord(
+  pairs: readonly MetadataPairValue[] | undefined,
+): Record<string, string> | undefined {
+  const record: Record<string, string> = {};
+  let kept = 0;
+  for (const pair of pairs ?? []) {
+    const key = pair.key.trim();
+    if (!key) {
+      continue;
+    }
+    record[key] = pair.value;
+    kept++;
   }
-
-  let parsed: unknown;
-  try {
-    parsed = JSON.parse(raw);
-  } catch {
-    return { metadataJson: true };
-  }
-
-  return typeof parsed === 'object' && parsed !== null && !Array.isArray(parsed)
-    ? null
-    : { metadataJson: true };
+  return kept > 0 ? record : undefined;
 }
 
-function parseMetadata(raw: string): Record<string, unknown> | undefined {
-  const value = raw.trim();
-  if (!value) {
-    return undefined;
+/**
+ * Array-level guard for the key-value editor: a row with a value but no key is
+ * an unfinished pair, and the same key twice is ambiguous. Both block submit
+ * with a translated message rather than silently dropping operator input.
+ */
+export function metadataPairsValidator(control: AbstractControl): ValidationErrors | null {
+  const array = control as FormArray;
+  const seen = new Set<string>();
+  let blankKeyWithValue = false;
+  let duplicate = false;
+  for (const group of array.controls) {
+    const key = String(group.get('key')?.value ?? '').trim();
+    const value = String(group.get('value')?.value ?? '');
+    if (!key && value) {
+      blankKeyWithValue = true;
+    }
+    if (key) {
+      if (seen.has(key)) {
+        duplicate = true;
+      }
+      seen.add(key);
+    }
   }
-
-  try {
-    const parsed: unknown = JSON.parse(value);
-    return typeof parsed === 'object' && parsed !== null && !Array.isArray(parsed)
-      ? (parsed as Record<string, unknown>)
-      : undefined;
-  } catch {
-    return undefined;
+  if (blankKeyWithValue || duplicate) {
+    return { metadataKeyRequired: blankKeyWithValue, metadataDuplicate: duplicate };
   }
+  return null;
 }
 
 /**
@@ -127,7 +143,7 @@ export function toCommissionAdjustmentPayload(
     payload.order_item_commission_id = value.order_item_commission_id;
   }
 
-  const metadata = parseMetadata(value.metadata);
+  const metadata = metadataPairsToRecord(value.metadata_pairs);
   if (metadata || idempotencyKey) {
     // The operator's own annotation first, then the key — a hand-typed
     // `idempotency_key` must not be able to shadow the one the retry lookup

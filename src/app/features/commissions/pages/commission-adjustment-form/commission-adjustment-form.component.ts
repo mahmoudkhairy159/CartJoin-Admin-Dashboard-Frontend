@@ -10,6 +10,7 @@ import {
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import {
   FormControl,
+  FormGroup,
   NonNullableFormBuilder,
   ReactiveFormsModule,
   Validators,
@@ -65,7 +66,7 @@ import {
   adjustmentControlErrorOverrides,
   adjustmentTypeOptions,
   isOutcomeUnknown,
-  metadataJsonValidator,
+  metadataPairsValidator,
   newIdempotencyKey,
   REASON_MAX_LENGTH,
   toCommissionAdjustmentPayload,
@@ -262,8 +263,16 @@ export class CommissionAdjustmentFormComponent implements CanLeaveWithUnsavedCha
     order_id: this.fb.control<number | null>(null),
     order_item_id: this.fb.control<number | null>(null),
     order_item_commission_id: this.fb.control<number | null>(null),
-    metadata: this.fb.control('', [metadataJsonValidator]),
+    // Metadata edited as key/value pairs; the array-level validator keeps
+    // blank-key and duplicate-key rows from ever reaching the payload.
+    metadata_pairs: this.fb.array([this.metadataPairGroup()], {
+      validators: metadataPairsValidator,
+    }),
   });
+
+  private metadataPairGroup(): FormGroup<{ key: FormControl<string>; value: FormControl<string> }> {
+    return this.fb.group({ key: this.fb.control(''), value: this.fb.control('') });
+  }
 
   readonly typeLabels = translatedComputed(() => commissionAdjustmentTypeLabels(this.i18n));
   readonly typeOptions = translatedComputed(() => adjustmentTypeOptions(this.typeLabels()));
@@ -442,7 +451,20 @@ export class CommissionAdjustmentFormComponent implements CanLeaveWithUnsavedCha
   }
 
   hasUnsavedChanges(): boolean {
-    return this.form.dirty && !this.busy();
+    return (this.form.dirty || this.metadataPairs.dirty) && !this.busy();
+  }
+
+  /** Key-value rows for the metadata object, edited as pairs instead of raw JSON. */
+  readonly metadataPairs = this.form.controls.metadata_pairs;
+
+  addMetadataPair(): void {
+    this.metadataPairs.push(this.fb.group({ key: '', value: '' }));
+    this.metadataPairs.markAsDirty();
+  }
+
+  removeMetadataPair(index: number): void {
+    this.metadataPairs.removeAt(index);
+    this.metadataPairs.markAsDirty();
   }
 
   onTenantSelected(option: DropdownOption | null): void {
@@ -457,14 +479,7 @@ export class CommissionAdjustmentFormComponent implements CanLeaveWithUnsavedCha
     this.selectedCurrency.set(option);
   }
 
-  /**
-   * Only the three hand-rolled controls remain here. The link fields are
-   * `app-entity-select`s now, and that component renders its own error line off
-   * the same `fieldError()` helper — including the `api` key
-   * `mapLaravelErrorsToForm` sets — so a second one in this template would be a
-   * duplicate, not a fallback.
-   */
-  controlError(path: 'amount' | 'reason' | 'metadata'): string | null {
+  controlError(path: 'amount' | 'reason'): string | null {
     const control = this.form.get(path);
     if (!control) {
       return null;
@@ -474,11 +489,18 @@ export class CommissionAdjustmentFormComponent implements CanLeaveWithUnsavedCha
   }
 
   metadataError(): string | null {
-    const control = this.form.controls.metadata;
-    if ((control.touched || control.dirty) && control.hasError('metadataJson')) {
-      return 'commissions.adjustments.form.validation.metadata';
+    const array = this.form.controls.metadata_pairs;
+    if (!array.touched && !array.dirty) {
+      return null;
     }
-    return this.controlError('metadata');
+
+    if (array.hasError('metadataKeyRequired')) {
+      return 'commissions.adjustments.form.validation.metadataKeyRequired';
+    }
+    if (array.hasError('metadataDuplicate')) {
+      return 'commissions.adjustments.form.validation.metadataDuplicate';
+    }
+    return null;
   }
 
   submit(): void {

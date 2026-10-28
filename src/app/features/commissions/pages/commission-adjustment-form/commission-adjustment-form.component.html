@@ -16,257 +16,356 @@
     </p>
 
     <form class="adjustment-form__form" [formGroup]="form" (ngSubmit)="submit()">
-      <div class="row">
-        <div class="col-lg-4">
-          <!--
-            `tenant_id` is a legitimate body field on the platform-admin surface
-            (CLAUDE.md hard rule 1); `X-Tenant-ID` never is. There is no
-            `exists:` rule behind it (Constraint 12), so it comes from the
-            dropdown only.
-          -->
-          <app-entity-select
-            formControlName="tenant_id"
-            [label]="'commissions.adjustments.form.fields.tenant' | translate"
-            [placeholder]="'commissions.adjustments.form.placeholders.tenant' | translate"
-            [source]="tenantSource"
-            [required]="true"
-            (selectedOptionChange)="onTenantSelected($event)"
-          />
-        </div>
+      @if (formError(); as summary) {
+        <app-alert tone="danger" data-testid="commission-adjustment-form-error">
+          {{ summary | translate }}
+        </app-alert>
+      }
 
-        <div class="col-lg-4">
-          <!--
-            The real check is server-side: the vendor must be `approved` on the
-            chosen tenant, and a mismatch is a domain 422 under `errors.commission`
-            (Constraint 13) — which lands in the form-level summary below.
-          -->
-          <app-entity-select
-            formControlName="vendor_id"
-            [label]="'commissions.adjustments.form.fields.vendor' | translate"
-            [placeholder]="'commissions.adjustments.form.placeholders.vendor' | translate"
-            [source]="vendorSource"
-            [required]="true"
-            (selectedOptionChange)="onVendorSelected($event)"
-          />
-        </div>
-
-        <div class="col-lg-4">
-          <!--
-            Constraint 12: a non-existent `currency_id` passes every validator
-            and then violates the FK at insert → an unmapped 500. Never free
-            entry; the dropdown is the only source.
-          -->
-          <app-entity-select
-            formControlName="currency_id"
-            [label]="'commissions.adjustments.form.fields.currency' | translate"
-            [placeholder]="'commissions.adjustments.form.placeholders.currency' | translate"
-            [source]="currencySource"
-            [required]="true"
-            (selectedOptionChange)="onCurrencySelected($event)"
-          />
-        </div>
-
-        <div class="col-lg-6">
-          <div class="tagus-form-group without-icon">
-            <mat-form-field appearance="fill" subscriptSizing="dynamic" hideRequiredMarker>
-              <mat-label>{{ 'commissions.adjustments.form.fields.type' | translate }}</mat-label>
+      <!--
+        Sectioned cards on the shared field-grid rhythm (coupon/banner
+        pattern): scope and type lead, the audit reason runs full width
+        beneath, then the optional links and the metadata key-value editor.
+      -->
+      <section class="adjustment-form__section" aria-labelledby="adjustment-details-title">
+        <header class="adjustment-form__section-header">
+          <span class="adjustment-form__section-icon" aria-hidden="true">
+            <i class="ri-scales-3-line"></i>
+          </span>
+          <div>
+            <h6 id="adjustment-details-title" class="mb-0">
+              {{ 'commissions.adjustments.form.sections.details' | translate }}
+            </h6>
+            <p>{{ 'commissions.adjustments.form.sections.detailsHint' | translate }}</p>
+          </div>
+        </header>
+        <div class="adjustment-form__section-body">
+          <div class="adjustment-form__grid">
+            <div class="adjustment-form__cell">
               <!--
-                Constraint 7: `Rule::in(array_diff(getValues(), systemOnly()))`
-                leaves 3 correction / 4 goodwill / 5 manual. Refund (1) and
-                return (2) belong to the clawback pipeline and are rejected, so
-                they are not offered.
+                `tenant_id` is a legitimate body field on the platform-admin
+                surface (CLAUDE.md hard rule 1); `X-Tenant-ID` never is. There
+                is no `exists:` rule behind it (Constraint 12), so it comes
+                from the dropdown only.
               -->
-              <mat-select id="adjustment-type" formControlName="type">
-                @for (option of typeOptions(); track option.value) {
-                  <mat-option [value]="option.value">{{ option.label }}</mat-option>
+              <app-entity-select
+                formControlName="tenant_id"
+                [label]="'commissions.adjustments.form.fields.tenant' | translate"
+                [placeholder]="'commissions.adjustments.form.placeholders.tenant' | translate"
+                [source]="tenantSource"
+                [required]="true"
+                (selectedOptionChange)="onTenantSelected($event)"
+              />
+            </div>
+
+            <div class="adjustment-form__cell">
+              <!--
+                The real check is server-side: the vendor must be `approved` on
+                the chosen tenant, and a mismatch is a domain 422 under
+                `errors.commission` (Constraint 13) — which lands in the
+                form-level summary below.
+              -->
+              <app-entity-select
+                formControlName="vendor_id"
+                [label]="'commissions.adjustments.form.fields.vendor' | translate"
+                [placeholder]="'commissions.adjustments.form.placeholders.vendor' | translate"
+                [source]="vendorSource"
+                [required]="true"
+                (selectedOptionChange)="onVendorSelected($event)"
+              />
+            </div>
+
+            <div class="adjustment-form__cell">
+              <!--
+                Constraint 12: a non-existent `currency_id` passes every
+                validator and then violates the FK at insert → an unmapped 500.
+                Never free entry; the dropdown is the only source.
+              -->
+              <app-entity-select
+                formControlName="currency_id"
+                [label]="'commissions.adjustments.form.fields.currency' | translate"
+                [placeholder]="'commissions.adjustments.form.placeholders.currency' | translate"
+                [source]="currencySource"
+                [required]="true"
+                (selectedOptionChange)="onCurrencySelected($event)"
+              />
+            </div>
+
+            <div class="adjustment-form__cell">
+              <div class="tagus-form-group without-icon">
+                <mat-form-field appearance="fill" subscriptSizing="dynamic" hideRequiredMarker>
+                  <mat-label>
+                    {{ 'commissions.adjustments.form.fields.type' | translate }}
+                  </mat-label>
+                  <!--
+                    Constraint 7: `Rule::in(array_diff(getValues(),
+                    systemOnly()))` leaves 3 correction / 4 goodwill / 5
+                    manual. Refund (1) and return (2) belong to the clawback
+                    pipeline and are rejected, so they are not offered.
+                  -->
+                  <mat-select id="adjustment-type" formControlName="type">
+                    @for (option of typeOptions(); track option.value) {
+                      <mat-option [value]="option.value">{{ option.label }}</mat-option>
+                    }
+                  </mat-select>
+                </mat-form-field>
+              </div>
+              <p class="adjustment-form__hint">
+                {{ 'commissions.adjustments.form.hints.type' | translate }}
+              </p>
+              @if (form.controls.type.touched || form.controls.type.dirty) {
+                @if (form.controls.type.hasError('required')) {
+                  <p class="app-field-error">{{ 'validation.required' | translate }}</p>
+                } @else if (form.controls.type.getError('api'); as typeError) {
+                  <p class="app-field-error">{{ typeError | translate }}</p>
                 }
-              </mat-select>
-            </mat-form-field>
-          </div>
-          <p class="adjustment-form__hint">
-            {{ 'commissions.adjustments.form.hints.type' | translate }}
-          </p>
-          @if (form.controls.type.touched || form.controls.type.dirty) {
-            @if (form.controls.type.hasError('required')) {
-              <p class="app-field-error">{{ 'validation.required' | translate }}</p>
-            } @else if (form.controls.type.getError('api'); as typeError) {
-              <p class="app-field-error">{{ typeError | translate }}</p>
-            }
-          }
-        </div>
+              }
+            </div>
 
-        <div class="col-lg-6">
-          <!--
-            Constraint 14: `amount` is a signed decimal STRING. `app-money-input`
-            is a text input with the backend's own mask (`^-?\d+(\.\d{1,2})?$`,
-            zero rejected) and never routes the value through a JS number.
-          -->
-          <app-money-input
-            formControlName="amount"
-            [label]="'commissions.adjustments.form.fields.amount' | translate"
-            [hint]="'commissions.adjustments.form.placeholders.amount' | translate"
-            [error]="controlError('amount')"
-            [required]="true"
-            [signed]="true"
-          />
-          <!-- The sign carries the semantics; say which one out loud. -->
-          <p
-            class="adjustment-form__sign"
-            data-testid="commission-adjustment-sign"
-            [class.is-debit]="amountSign() === 'debit'"
-            [class.is-credit]="amountSign() === 'credit'"
-          >
-            @switch (amountSign()) {
-              @case ('debit') {
-                <i class="ri-arrow-left-down-line" aria-hidden="true"></i>
-                {{ 'commissions.adjustments.form.sign.debit' | translate }}
-              }
-              @case ('credit') {
-                <i class="ri-arrow-right-up-line" aria-hidden="true"></i>
-                {{ 'commissions.adjustments.form.sign.credit' | translate }}
-              }
-              @default {
-                {{ 'commissions.adjustments.form.sign.hint' | translate }}
-              }
-            }
-          </p>
-        </div>
+            <div class="adjustment-form__cell">
+              <!--
+                Constraint 14: `amount` is a signed decimal STRING.
+                `app-money-input` is a text input with the backend's own mask
+                (`^-?\d+(\.\d{1,2})?$`, zero rejected) and never routes the
+                value through a JS number.
+              -->
+              <app-money-input
+                formControlName="amount"
+                [label]="'commissions.adjustments.form.fields.amount' | translate"
+                [hint]="'commissions.adjustments.form.placeholders.amount' | translate"
+                [error]="controlError('amount')"
+                [required]="true"
+                [signed]="true"
+              />
+              <!-- The sign carries the semantics; say which one out loud. -->
+              <p
+                class="adjustment-form__sign"
+                data-testid="commission-adjustment-sign"
+                [class.is-debit]="amountSign() === 'debit'"
+                [class.is-credit]="amountSign() === 'credit'"
+              >
+                @switch (amountSign()) {
+                  @case ('debit') {
+                    <i class="ri-arrow-left-down-line" aria-hidden="true"></i>
+                    {{ 'commissions.adjustments.form.sign.debit' | translate }}
+                  }
+                  @case ('credit') {
+                    <i class="ri-arrow-right-up-line" aria-hidden="true"></i>
+                    {{ 'commissions.adjustments.form.sign.credit' | translate }}
+                  }
+                  @default {
+                    {{ 'commissions.adjustments.form.sign.hint' | translate }}
+                  }
+                }
+              </p>
+            </div>
 
-        <div class="col-12">
-          <div class="tagus-form-group without-icon">
-            <mat-form-field appearance="fill" subscriptSizing="dynamic" hideRequiredMarker>
-              <mat-label>{{ 'commissions.adjustments.form.fields.reason' | translate }}</mat-label>
-              <textarea
-                matInput
-                id="adjustment-reason"
-                rows="3"
-                maxlength="2000"
-                formControlName="reason"
-              ></textarea>
-            </mat-form-field>
+            <div class="adjustment-form__cell adjustment-form__cell--full">
+              <div class="tagus-form-group without-icon">
+                <mat-form-field appearance="fill" subscriptSizing="dynamic" hideRequiredMarker>
+                  <mat-label>
+                    {{ 'commissions.adjustments.form.fields.reason' | translate }}
+                  </mat-label>
+                  <textarea
+                    matInput
+                    id="adjustment-reason"
+                    rows="3"
+                    maxlength="2000"
+                    formControlName="reason"
+                  ></textarea>
+                </mat-form-field>
+              </div>
+              <p class="adjustment-form__hint">
+                {{ 'commissions.adjustments.form.hints.reason' | translate }}
+              </p>
+              <!--
+                Constraint 7: the request's after-validator attaches
+                `adjustments.not-found` ("Commission adjustment not found.") to
+                the `reason` key. `controlError` replaces every server-authored
+                message on this control with our own copy.
+              -->
+              @if (controlError('reason'); as reasonError) {
+                <p class="app-field-error" data-testid="commission-adjustment-reason-error">
+                  {{ reasonError | translate }}
+                </p>
+              }
+            </div>
           </div>
-          <p class="adjustment-form__hint">
-            {{ 'commissions.adjustments.form.hints.reason' | translate }}
-          </p>
+        </div>
+      </section>
+
+      <section class="adjustment-form__section" aria-labelledby="adjustment-links-title">
+        <header class="adjustment-form__section-header">
+          <span class="adjustment-form__section-icon" aria-hidden="true">
+            <i class="ri-link"></i>
+          </span>
+          <div>
+            <h6 id="adjustment-links-title" class="mb-0">
+              {{ 'commissions.adjustments.form.sections.links' | translate }}
+            </h6>
+            <p>{{ 'commissions.adjustments.form.hints.links' | translate }}</p>
+          </div>
+        </header>
+        <div class="adjustment-form__section-body">
+          <div class="adjustment-form__grid">
+            <div
+              class="adjustment-form__cell"
+              data-testid="commission-adjustment-commission-picker"
+            >
+              <!--
+                Scoped to the chosen tenant + vendor + currency (+ order). The
+                server cross-checks all three and answers a 422 under the
+                literal key `commission`, which matches no control and can only
+                surface in the form-level summary — so the picker's job is to
+                make that combination unofferable, not to explain it afterwards.
+              -->
+              <app-entity-select
+                formControlName="order_item_commission_id"
+                [label]="'commissions.adjustments.form.fields.commission' | translate"
+                [placeholder]="'commissions.adjustments.form.placeholders.commission' | translate"
+                [source]="commissionSource"
+                [reloadToken]="commissionReloadToken()"
+              />
+              @if (!commissionScopeReady()) {
+                <p class="adjustment-form__hint" data-testid="commission-adjustment-scope-hint">
+                  {{ 'commissions.adjustments.form.hints.commissionScope' | translate }}
+                </p>
+              }
+            </div>
+
+            <div class="adjustment-form__cell" data-testid="commission-adjustment-order-picker">
+              <!-- Narrowed to the chosen tenant (and vendor), so an order from
+                   another tenant is never on the list to begin with. -->
+              <app-entity-select
+                formControlName="order_id"
+                [label]="'commissions.adjustments.form.fields.order' | translate"
+                [placeholder]="'commissions.adjustments.form.placeholders.order' | translate"
+                [source]="orderSource"
+                [reloadToken]="orderReloadToken()"
+              />
+              @if (orderLinksLockedByCommission()) {
+                <p class="adjustment-form__hint" data-testid="commission-adjustment-order-locked">
+                  {{ 'commissions.adjustments.form.hints.orderFromCommission' | translate }}
+                </p>
+              }
+            </div>
+
+            <div
+              class="adjustment-form__cell"
+              data-testid="commission-adjustment-order-item-picker"
+            >
+              <!-- `order-items/list-dropdown` requires `orderId`; the control
+                   is disabled until there is one, so no call is made without
+                   it. -->
+              <app-entity-select
+                formControlName="order_item_id"
+                [label]="'commissions.adjustments.form.fields.orderItem' | translate"
+                [placeholder]="'commissions.adjustments.form.placeholders.orderItem' | translate"
+                [source]="orderItemSource"
+                [reloadToken]="orderItemReloadToken()"
+              />
+              @if (orderLinksLockedByCommission()) {
+                <p class="adjustment-form__hint">
+                  {{ 'commissions.adjustments.form.hints.orderFromCommission' | translate }}
+                </p>
+              } @else if (!orderItemReady()) {
+                <p
+                  class="adjustment-form__hint"
+                  data-testid="commission-adjustment-order-item-hint"
+                >
+                  {{ 'commissions.adjustments.form.hints.chooseOrderFirst' | translate }}
+                </p>
+              }
+            </div>
+          </div>
+
           <!--
-            Constraint 7: the request's after-validator attaches
-            `adjustments.not-found` ("Commission adjustment not found.") to the
-            `reason` key. `controlError` replaces every server-authored message
-            on this control with our own copy.
+            Constraint 13: when a commission is linked the server overwrites the
+            submitted order / order-item with the commission's own, so the
+            created row is read back from the 201 rather than echoed from this
+            form.
           -->
-          @if (controlError('reason'); as reasonError) {
-            <p class="app-field-error" data-testid="commission-adjustment-reason-error">
-              {{ reasonError | translate }}
+          @if (orderLinksLockedByCommission()) {
+            <p class="adjustment-form__hint" data-testid="commission-adjustment-link-override">
+              {{ 'commissions.adjustments.form.hints.commissionOverride' | translate }}
             </p>
           }
         </div>
-      </div>
+      </section>
 
-      <fieldset class="adjustment-form__links">
-        <legend class="adjustment-form__legend">
-          {{ 'commissions.adjustments.form.sections.links' | translate }}
-        </legend>
-        <p class="adjustment-form__hint">
-          {{ 'commissions.adjustments.form.hints.links' | translate }}
-        </p>
-
-        <div class="row">
-          <div class="col-lg-4" data-testid="commission-adjustment-commission-picker">
-            <!--
-              Scoped to the chosen tenant + vendor + currency (+ order). The
-              server cross-checks all three and answers a 422 under the literal
-              key `commission`, which matches no control and can only surface in
-              the form-level summary — so the picker's job is to make that
-              combination unofferable, not to explain it afterwards.
-            -->
-            <app-entity-select
-              formControlName="order_item_commission_id"
-              [label]="'commissions.adjustments.form.fields.commission' | translate"
-              [placeholder]="'commissions.adjustments.form.placeholders.commission' | translate"
-              [source]="commissionSource"
-              [reloadToken]="commissionReloadToken()"
-            />
-            @if (!commissionScopeReady()) {
-              <p class="adjustment-form__hint" data-testid="commission-adjustment-scope-hint">
-                {{ 'commissions.adjustments.form.hints.commissionScope' | translate }}
-              </p>
+      <section class="adjustment-form__section" aria-labelledby="adjustment-metadata-title">
+        <header class="adjustment-form__section-header">
+          <span class="adjustment-form__section-icon" aria-hidden="true">
+            <i class="ri-braces-line"></i>
+          </span>
+          <div>
+            <h6 id="adjustment-metadata-title" class="mb-0">
+              {{ 'commissions.adjustments.form.sections.metadata' | translate }}
+            </h6>
+            <p>{{ 'commissions.adjustments.form.sections.metadataHint' | translate }}</p>
+          </div>
+        </header>
+        <div class="adjustment-form__section-body">
+          <!--
+            Metadata edited as key/value rows and serialized into the JSON
+            object the server stores. Blank-key rows are dropped at submit; a
+            filled value without a key, or a duplicate key, blocks submit with
+            a translated message.
+          -->
+          <div formArrayName="metadata_pairs" class="adjustment-form__pairs">
+            @for (pair of metadataPairs.controls; track $index) {
+              <div
+                class="adjustment-form__pair"
+                [formGroupName]="$index"
+                data-testid="commission-adjustment-metadata-row"
+              >
+                <div class="tagus-form-group without-icon">
+                  <mat-form-field appearance="fill" subscriptSizing="dynamic" hideRequiredMarker>
+                    <mat-label>
+                      {{ 'commissions.adjustments.form.metadata.key' | translate }}
+                    </mat-label>
+                    <input matInput formControlName="key" autocomplete="off" spellcheck="false" />
+                  </mat-form-field>
+                </div>
+                <div class="tagus-form-group without-icon">
+                  <mat-form-field appearance="fill" subscriptSizing="dynamic" hideRequiredMarker>
+                    <mat-label>
+                      {{ 'commissions.adjustments.form.metadata.value' | translate }}
+                    </mat-label>
+                    <input matInput formControlName="value" autocomplete="off" />
+                  </mat-form-field>
+                </div>
+                <button
+                  mat-icon-button
+                  type="button"
+                  class="adjustment-form__pair-remove"
+                  [attr.aria-label]="'commissions.adjustments.form.metadata.remove' | translate"
+                  [disabled]="busy()"
+                  (click)="removeMetadataPair($index)"
+                >
+                  <i class="ri-delete-bin-line" aria-hidden="true"></i>
+                </button>
+              </div>
             }
           </div>
-
-          <div class="col-lg-4" data-testid="commission-adjustment-order-picker">
-            <!-- Narrowed to the chosen tenant (and vendor), so an order from
-                 another tenant is never on the list to begin with. -->
-            <app-entity-select
-              formControlName="order_id"
-              [label]="'commissions.adjustments.form.fields.order' | translate"
-              [placeholder]="'commissions.adjustments.form.placeholders.order' | translate"
-              [source]="orderSource"
-              [reloadToken]="orderReloadToken()"
-            />
-            @if (orderLinksLockedByCommission()) {
-              <p class="adjustment-form__hint" data-testid="commission-adjustment-order-locked">
-                {{ 'commissions.adjustments.form.hints.orderFromCommission' | translate }}
-              </p>
-            }
-          </div>
-
-          <div class="col-lg-4" data-testid="commission-adjustment-order-item-picker">
-            <!-- `order-items/list-dropdown` requires `orderId`; the control is
-                 disabled until there is one, so no call is made without it. -->
-            <app-entity-select
-              formControlName="order_item_id"
-              [label]="'commissions.adjustments.form.fields.orderItem' | translate"
-              [placeholder]="'commissions.adjustments.form.placeholders.orderItem' | translate"
-              [source]="orderItemSource"
-              [reloadToken]="orderItemReloadToken()"
-            />
-            @if (orderLinksLockedByCommission()) {
-              <p class="adjustment-form__hint">
-                {{ 'commissions.adjustments.form.hints.orderFromCommission' | translate }}
-              </p>
-            } @else if (!orderItemReady()) {
-              <p class="adjustment-form__hint" data-testid="commission-adjustment-order-item-hint">
-                {{ 'commissions.adjustments.form.hints.chooseOrderFirst' | translate }}
-              </p>
-            }
-          </div>
+          <button
+            mat-stroked-button
+            type="button"
+            class="adjustment-form__pair-add"
+            data-testid="commission-adjustment-metadata-add"
+            [disabled]="busy()"
+            (click)="addMetadataPair()"
+          >
+            <i class="ri-add-line" aria-hidden="true"></i>
+            {{ 'commissions.adjustments.form.metadata.add' | translate }}
+          </button>
+          @if (metadataError(); as metaError) {
+            <p class="app-field-error" data-testid="commission-adjustment-metadata-error">
+              {{ metaError | translate }}
+            </p>
+          }
         </div>
-
-        <!--
-          Constraint 13: when a commission is linked the server overwrites the
-          submitted order / order-item with the commission's own, so the created
-          row is read back from the 201 rather than echoed from this form.
-        -->
-        @if (orderLinksLockedByCommission()) {
-          <p class="adjustment-form__hint" data-testid="commission-adjustment-link-override">
-            {{ 'commissions.adjustments.form.hints.commissionOverride' | translate }}
-          </p>
-        }
-      </fieldset>
-
-      <div class="adjustment-form__metadata">
-        <div class="tagus-form-group without-icon">
-          <mat-form-field appearance="fill" subscriptSizing="dynamic">
-            <mat-label>
-              {{ 'commissions.adjustments.form.fields.metadata' | translate }}
-            </mat-label>
-            <textarea
-              matInput
-              id="adjustment-metadata"
-              rows="3"
-              dir="ltr"
-              spellcheck="false"
-              formControlName="metadata"
-            ></textarea>
-          </mat-form-field>
-        </div>
-        <p class="adjustment-form__hint">
-          {{ 'commissions.adjustments.form.hints.metadata' | translate }}
-        </p>
-        @if (metadataError(); as metaError) {
-          <p class="app-field-error">{{ metaError | translate }}</p>
-        }
-      </div>
+      </section>
 
       <!--
         The domain 422 arrives as `errors: { commission: [msg] }` — a literal
