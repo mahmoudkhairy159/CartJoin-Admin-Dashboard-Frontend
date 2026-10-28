@@ -99,13 +99,6 @@ html {
   --mdc-filled-text-field-label-text-size: var(--fontSize);
   --mat-option-label-text-size: var(--fontSize);
   --mat-full-pseudo-checkbox-unselected-icon-color: rgba(0, 0, 0, 0.45);
-  --mat-datepicker-calendar-text-size: var(--fontSize);
-  --mat-datepicker-calendar-container-background-color: var(--whiteColor);
-  --mat-datepicker-calendar-container-elevation-shadow: 0px 4px 45px 0px rgba(0, 0, 0, 0.1);
-  --mat-datepicker-calendar-container-shape: 10px;
-  --mat-datepicker-calendar-date-today-outline-color: var(--heraBlueColor);
-  --mat-datepicker-calendar-date-selected-state-background-color: var(--heraBlueColor);
-  --mat-datepicker-calendar-date-today-selected-state-outline-color: var(--heraBlueColor);
   --mat-stepper-container-color: transparent;
   --mat-autocomplete-background-color: var(--whiteColor);
   --mdc-filled-text-field-container-color: #f5f5f5;
@@ -415,32 +408,77 @@ a {
   margin-right: 10px !important;
 }
 
-// Mat Calendar
+// Mat Calendar — Tagus treatment for the shared datepicker popup. M3's
+// default chrome paints a large filled period block and leaves dark mode
+// half-themed; every value here is a token or semantic role, so light and
+// dark follow the app palette and RTL inherits from the popup's direction.
+// This is global on purpose: every app-date-field opens this popup.
 .mat-datepicker-content {
-  .mat-datepicker-content-container {
-    .mat-calendar-period-button {
-      background-color: rgba(26, 27, 31, 0.05);
-    }
-    .mat-calendar-arrow {
-      margin: -4px 0 0 5px;
-    }
-    .mat-calendar {
-      width: 300px;
-      height: auto;
-    }
-  }
-}
-.mat-calendar {
-  .mat-calendar-header {
-    padding-top: 0;
+  --mat-datepicker-calendar-text-font: var(--fontFamily);
+  --mat-datepicker-calendar-text-size: 13px;
+  --mat-datepicker-calendar-container-background-color: var(--appElevatedSurfaceColor);
+  --mat-datepicker-calendar-container-elevation-shadow: 0 4px 45px 0 rgba(0, 0, 0, 0.14);
+  --mat-datepicker-calendar-container-shape: 12px;
+  --mat-datepicker-calendar-container-text-color: var(--headingColor);
+  --mat-datepicker-calendar-header-text-color: var(--paragraphColor);
+  --mat-datepicker-calendar-header-text-size: 11px;
+  --mat-datepicker-calendar-header-text-weight: 600;
+  --mat-datepicker-calendar-header-divider-color: var(--appBorderColor);
+  --mat-datepicker-calendar-body-label-text-color: var(--paragraphColor);
+  --mat-datepicker-calendar-body-label-text-size: 11px;
+  --mat-datepicker-calendar-body-label-text-weight: 600;
+  --mat-datepicker-calendar-date-text-color: var(--headingColor);
+  --mat-datepicker-calendar-date-hover-state-background-color: color-mix(
+    in srgb,
+    var(--heraBlueColor) 10%,
+    transparent
+  );
+  --mat-datepicker-calendar-date-focus-state-background-color: color-mix(
+    in srgb,
+    var(--heraBlueColor) 16%,
+    transparent
+  );
+  --mat-datepicker-calendar-date-today-outline-color: var(--heraBlueColor);
+  --mat-datepicker-calendar-date-today-selected-state-outline-color: var(--heraBlueColor);
+  --mat-datepicker-calendar-date-selected-state-background-color: var(--heraBlueColor);
+  --mat-datepicker-calendar-date-selected-state-text-color: #fff;
+  --mat-datepicker-calendar-period-button-text-color: var(--headingColor);
+  --mat-datepicker-calendar-period-button-text-size: 13px;
+  --mat-datepicker-calendar-period-button-text-weight: 600;
+  --mat-datepicker-calendar-period-button-icon-color: var(--heraBlueColor);
+  --mat-datepicker-calendar-navigation-button-icon-color: var(--paragraphColor);
 
-    .mat-mdc-button {
-      .mat-mdc-button-persistent-ripple {
-        &::before {
-          opacity: var(--mat-text-button-hover-state-layer-opacity);
-        }
-      }
-    }
+  .mat-calendar {
+    width: 296px;
+  }
+
+  .mat-calendar-header {
+    padding: 14px 14px 0;
+  }
+
+  .mat-calendar-controls {
+    margin: 0 0 6px;
+  }
+
+  // The period control reads as one of the app's chips, not M3's filled block.
+  .mat-calendar-period-button {
+    padding: 6px 12px;
+    border-radius: 30px;
+    background-color: color-mix(in srgb, var(--heraBlueColor) 8%, transparent);
+    letter-spacing: 0.02em;
+  }
+
+  .mat-calendar-arrow {
+    margin: -4px 0 0 5px;
+  }
+
+  .mat-calendar-content {
+    padding: 0 14px 14px;
+  }
+
+  .mat-calendar-table-header th {
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
   }
 }
 

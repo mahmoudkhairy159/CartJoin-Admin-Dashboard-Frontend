@@ -1,15 +1,16 @@
 /*
  * Filter bar: one aligned row beneath the card title — period segments, then
- * the From/To fields, then Export at the far edge. The labelled date fields
- * define the row's height (the tallest control), so the segments and the
- * export button align to their vertical center instead of floating on a
- * mismatched baseline.
+ * the From/To fields, then Export at the far edge. Bottom alignment (not
+ * center) is what keeps the row honest: every control's caption sits at the
+ * same top line and every control's body shares one baseline, so Export —
+ * the only uncaptioned control — lands flush with the field bottoms without
+ * a magic offset.
  */
 .report-view__toolbar {
   display: flex;
   flex-wrap: wrap;
-  align-items: center;
-  gap: 14px;
+  align-items: flex-end;
+  gap: 12px 14px;
   min-width: 0;
   margin-block-end: 22px;
 }
@@ -64,7 +65,7 @@
 }
 
 .report-view__date {
-  flex: 0 1 170px;
+  flex: 0 1 180px;
   min-width: 0;
 }
 
@@ -73,14 +74,6 @@
   align-items: center;
   gap: 8px;
   flex-wrap: wrap;
-  /* Optically center the button against the labelled field row. */
-  margin-block-start: 21px;
-}
-
-@media (max-width: 767px) {
-  .report-view__export {
-    margin-block-start: 0;
-  }
 }
 
 .report-view__job {
