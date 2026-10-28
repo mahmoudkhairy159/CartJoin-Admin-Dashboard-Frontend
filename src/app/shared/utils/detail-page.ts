@@ -65,8 +65,14 @@ export function createDetailPage<T extends { id: number }>(options: {
   const record = signal<T | null>(null);
   const reloadRequest = new Subject<void>();
   const destroyRef = inject(DestroyRef);
+  /**
+   * Bumped by `markNotFound()` so a load already in flight (started before the
+   * forced state) cannot overwrite it when its response finally lands.
+   */
+  let generation = 0;
 
   function load(id: number) {
+    const gen = generation;
     const isRefresh = record()?.id === id;
     if (isRefresh) {
       refreshing.set(true);
@@ -77,6 +83,9 @@ export function createDetailPage<T extends { id: number }>(options: {
 
     return fetch(id).pipe(
       tap((result) => {
+        if (gen !== generation) {
+          return;
+        }
         refreshing.set(false);
         if (!result) {
           status.set('not-found');
@@ -85,8 +94,13 @@ export function createDetailPage<T extends { id: number }>(options: {
         }
         record.set(result);
         status.set('ready');
+        // Never surface a previous failure's message on a healthy screen.
+        errorMessage.set('errors.generic');
       }),
       catchError((error: ApiError) => {
+        if (gen !== generation) {
+          return of(undefined);
+        }
         refreshing.set(false);
         if (notFoundOn.includes(error.statusCode)) {
           status.set('not-found');
@@ -129,6 +143,7 @@ export function createDetailPage<T extends { id: number }>(options: {
     record: record.asReadonly(),
     reload: () => reloadRequest.next(),
     markNotFound: () => {
+      generation++;
       status.set('not-found');
       record.set(null);
       refreshing.set(false);

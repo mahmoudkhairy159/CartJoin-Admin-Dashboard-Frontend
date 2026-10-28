@@ -160,6 +160,42 @@ describe('createDetailPage', () => {
     expect(page.refreshing()).toBe(false);
   });
 
+  it('a load already in flight cannot overwrite markNotFound', () => {
+    const page = makePage();
+    navigate({ id: '5' });
+    expect(page.status()).toBe('ready');
+
+    const slow = new Subject<Profile>();
+    fetch.mockReturnValueOnce(slow);
+    page.reload();
+    expect(page.refreshing()).toBe(true);
+
+    // Delete 404s while the refresh is pending, then the refresh lands.
+    page.markNotFound();
+    slow.next({ id: 5, name: 'Should be ignored' });
+
+    expect(page.status()).toBe('not-found');
+    expect(page.record()).toBeNull();
+    expect(page.refreshing()).toBe(false);
+
+    // Loads started after the forced state apply normally again.
+    page.reload();
+    expect(page.status()).toBe('ready');
+    expect(page.record()).toEqual({ id: 5, name: 'Acme' });
+  });
+
+  it('a successful load clears the message of the failure it recovers from', () => {
+    const page = makePage();
+    fetch.mockReturnValueOnce(throwError(() => boom()));
+    navigate({ id: '5' });
+    expect(page.errorMessage()).toBe('boom');
+
+    navigate({ id: '7' });
+
+    expect(page.status()).toBe('ready');
+    expect(page.errorMessage()).toBe('errors.generic');
+  });
+
   function makePage(
     options: { notFoundOn?: readonly number[]; errorReplacesContent?: boolean } = {},
   ) {
