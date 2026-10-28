@@ -42,11 +42,11 @@ export interface ResourceMutations {
   toggleActive?: (id: number) => Observable<unknown>;
 }
 
-export interface ResourceActions {
+export interface ResourceActions<T extends ResourceActionTarget = ResourceActionTarget> {
   /** ID whose status flip is in flight (controls disable themselves); null when idle. */
   readonly togglingId: () => number | null;
-  confirmDelete(target: ResourceActionTarget, outcome: ResourceActionOutcome): void;
-  toggleActive(target: ResourceActionTarget, outcome: ResourceActionOutcome): void;
+  confirmDelete(target: T, outcome: ResourceActionOutcome): void;
+  toggleActive(target: T, outcome: ResourceActionOutcome): void;
 }
 
 export interface ResourceActionConfig<T extends ResourceActionTarget> {
@@ -74,7 +74,7 @@ export interface ResourceActionConfig<T extends ResourceActionTarget> {
  */
 export function createResourceActions<T extends ResourceActionTarget = ResourceActionTarget>(
   config: ResourceActionConfig<T>,
-): ResourceActions {
+): ResourceActions<T> {
   const { i18nPrefix, mutations } = config;
   const confirm = createConfirmAction();
   const toast = inject(ToastService);
