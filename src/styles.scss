@@ -341,15 +341,6 @@ button {
               }
             }
           }
-          .link-btn {
-            top: 0;
-            left: 0;
-            right: 0;
-            bottom: 0;
-            z-index: 1;
-            display: block;
-            position: absolute;
-          }
           .close-btn {
             transition: var(--transition);
             color: var(--paragraphColor);
@@ -840,13 +831,6 @@ button {
           margin-bottom: 0;
         }
       }
-      .info-list {
-        .mat-mdc-icon-button {
-          .mat-mdc-button-persistent-ripple {
-            border-radius: 4px;
-          }
-        }
-      }
     }
     .mat-mdc-card-content {
       padding: 0;
@@ -887,21 +871,6 @@ button {
                 color: var(--paragraphColor);
                 border-bottom-color: #f7faff;
 
-                .product-info {
-                  color: var(--paragraphColor);
-                  font: {
-                    weight: 600;
-                    family: var(--headingFontFamily);
-                  }
-                  img {
-                    width: 48px;
-                    margin-right: 12px;
-                    border-radius: 10px;
-                  }
-                  &:hover {
-                    color: var(--heraBlueColor);
-                  }
-                }
                 .badge {
                   font-size: 14px;
                   border-radius: 4px;
@@ -981,29 +950,9 @@ button {
                       background-color: orange;
                       border-color: orange;
                     }
-                    &.black {
-                      background-color: black;
-                      border-color: black;
-                    }
-                    &.yellow {
-                      background-color: yellow;
-                      border-color: yellow;
-                    }
-                    &.purple {
-                      background-color: purple;
-                      border-color: purple;
-                    }
-                    &.brown {
-                      background-color: brown;
-                      border-color: brown;
-                    }
                     &.pink {
                       background-color: pink;
                       border-color: pink;
-                    }
-                    &.maroon {
-                      background-color: maroon;
-                      border-color: maroon;
                     }
                     &.violet {
                       background-color: violet;
@@ -1033,187 +982,6 @@ button {
             }
           }
         }
-        &.recentOrdersTable {
-          .mat-mdc-table {
-            .mdc-data-table__header-row {
-              .mdc-data-table__header-cell {
-                &:first-child {
-                  color: var(--heraBlueColor);
-                }
-              }
-            }
-          }
-        }
-        &.teamMembersListTable {
-          -webkit-overflow-scrolling: touch;
-          overflow: {
-            x: auto;
-            y: hidden;
-          }
-          .mat-mdc-table {
-            .mdc-data-table__header-row {
-              .mdc-data-table__header-cell {
-                padding: {
-                  left: 25px;
-                  right: 25px;
-                }
-                &:first-child {
-                  color: var(--heraBlueColor);
-                }
-              }
-            }
-            .mdc-data-table__content {
-              .mdc-data-table__row {
-                .mdc-data-table__cell {
-                  padding: {
-                    left: 25px;
-                    right: 25px;
-                  }
-                  a {
-                    color: var(--paragraphColor);
-
-                    &:hover {
-                      color: var(--heraBlueColor);
-                    }
-                  }
-                  .mdc-checkbox {
-                    margin-right: 5px;
-                  }
-                  .role-info {
-                    display: inline-block;
-                    padding-left: 28px;
-
-                    i,
-                    img {
-                      left: 0;
-                      top: 50%;
-                      line-height: 1;
-                      font-size: 17px;
-                      position: absolute;
-                      transform: translateY(-50%);
-                      color: var(--heraBlueColor);
-                    }
-                  }
-                  .user-info {
-                    margin-right: 25px;
-                    color: var(--blackColor);
-                    font: {
-                      size: 16px;
-                      weight: 600;
-                      family: var(--headingFontFamily);
-                    }
-                    img {
-                      margin-right: 12px;
-                    }
-                    span {
-                      margin-top: 4px;
-                      font: {
-                        size: 15px;
-                        family: var(--fontFamily);
-                      }
-                    }
-                  }
-                  .badge {
-                    background: rgba(0, 182, 155, 0.1);
-                    color: #00b69b;
-
-                    &.inactive {
-                      color: #ee368c;
-                      background: rgba(238, 54, 140, 0.1);
-                    }
-                  }
-                }
-              }
-            }
-          }
-        }
-        &.myTasksTable {
-          -webkit-overflow-scrolling: touch;
-          overflow: {
-            x: auto;
-            y: hidden;
-          }
-          .mdc-data-table__header-row {
-            .mdc-data-table__header-cell {
-              &:first-child {
-                color: var(--heraBlueColor);
-              }
-            }
-          }
-          .mdc-data-table__content {
-            .mdc-data-table__row {
-              .mdc-data-table__cell {
-                padding: 12px 20px;
-
-                img {
-                  width: 30px;
-                  height: 30px;
-                }
-                .badge {
-                  color: #00b69b;
-                  background: rgba(0, 182, 155, 0.1);
-
-                  &.pending {
-                    color: #ee368c;
-                    background: rgba(238, 54, 140, 0.1);
-                  }
-                  &.completed {
-                    color: #757fef;
-                    background: rgba(52, 84, 209, 0.1);
-                  }
-                }
-                .name-info {
-                  font: {
-                    size: 16px;
-                    weight: 600;
-                    family: var(--headingFontFamily);
-                  }
-                }
-                &:first-child {
-                  color: var(--blackColor);
-                }
-              }
-            }
-          }
-        }
-        &.invoiceListsTable {
-          .mat-mdc-table {
-            .mdc-data-table__header-row {
-              .mdc-data-table__header-cell {
-                &:first-child {
-                  color: var(--heraBlueColor);
-                }
-              }
-            }
-            .mdc-data-table__content {
-              .mdc-data-table__row {
-                .mdc-data-table__cell {
-                  .user-info {
-                    .title {
-                      margin-left: 12px;
-
-                      h5 {
-                        font-size: 16px;
-                      }
-                      span {
-                        margin-top: 5px;
-                      }
-                    }
-                  }
-                  .badge {
-                    background: rgba(0, 182, 155, 0.1);
-                    color: #00b69b;
-
-                    &.pending {
-                      color: #ee368c;
-                      background: rgba(238, 54, 140, 0.1);
-                    }
-                  }
-                }
-              }
-            }
-          }
-        }
         &::-webkit-scrollbar {
           -webkit-appearance: none;
 
@@ -1234,210 +1002,11 @@ button {
           background-color: var(--whiteColor);
         }
       }
-      .kanban-item {
-        .dot-btn {
-          .mdc-button__ripple,
-          .mat-mdc-button-persistent-ripple,
-          .mat-ripple {
-            display: none;
-          }
-        }
-      }
       &:last-child {
         padding-bottom: 0;
       }
       &:first-child {
         padding-top: 0;
-      }
-      .product-tabs {
-        &.mat-mdc-tab-group {
-          display: block;
-          margin-top: 25px;
-
-          .mat-mdc-tab-header {
-            margin-bottom: 20px;
-            border-bottom: 1px solid #f7faff;
-
-            .mat-mdc-tab-label-container {
-              .mat-mdc-tab-list {
-                .mat-mdc-tab-labels {
-                  .mat-mdc-tab {
-                    height: auto;
-                    display: block;
-                    min-width: auto;
-                    margin-right: 15px;
-                    padding: 15px 30px;
-                    border-radius: 5px;
-                    background-color: #f5f7fa;
-                    transition: var(--transition);
-                    font: {
-                      size: 18px;
-                      weight: 600;
-                      family: var(--headingFontFamily);
-                    }
-                    .mdc-tab__text-label {
-                      transition: var(--transition);
-                      color: var(--blackColor);
-                    }
-                    .mdc-tab-indicator {
-                      display: none;
-                    }
-                    &:last-child {
-                      margin-right: 0;
-                    }
-                    &.mdc-tab--active {
-                      background-color: var(--heraBlueColor);
-                      color: var(--whiteColor);
-
-                      .mdc-tab__text-label {
-                        color: var(--whiteColor);
-                      }
-                    }
-                  }
-                }
-              }
-            }
-          }
-          .mat-mdc-tab-body-wrapper {
-            .mat-mdc-tab-body {
-              overflow: hidden;
-
-              .mat-mdc-tab-body-content {
-                overflow: hidden;
-              }
-            }
-          }
-        }
-      }
-      .note-box {
-        .mat-mdc-form-field {
-          display: block;
-
-          .mat-mdc-form-field-focus-overlay {
-            display: none;
-          }
-        }
-        .mdc-text-field--filled {
-          &:not(.mdc-text-field--disabled) {
-            background-color: transparent;
-          }
-        }
-        .mdc-text-field--focused {
-          &:not(.mdc-text-field--disabled) {
-            .mdc-floating-label {
-              color: var(--heraBlueColor) !important;
-            }
-          }
-        }
-        .mat-mdc-text-field-wrapper {
-          border-radius: 10px;
-          padding: 0 15px 0 60px;
-          border: 1px solid #e7ebf5;
-        }
-        .date-input {
-          .mat-mdc-text-field-wrapper {
-            padding: 0 15px 0 20px;
-          }
-        }
-        .mat-mdc-icon-button {
-          &.mat-mdc-button-base {
-            padding: 12px 0 12px 0;
-            margin-right: -15px;
-          }
-        }
-        .mdc-line-ripple {
-          display: none;
-        }
-        .mdc-text-field {
-          &:not(.mdc-text-field--disabled) {
-            .mdc-floating-label {
-              color: #a9a9c8;
-            }
-          }
-        }
-        i {
-          top: 15.5px;
-          left: -38px;
-          line-height: 1;
-          color: #a9a9c8;
-          position: absolute;
-          font: {
-            size: 25px;
-            weight: normal;
-          }
-        }
-        input[type='file'] {
-          border: 1px solid #b1b5c3;
-          border-radius: 10px;
-          padding: 15px 25px;
-          cursor: pointer;
-          display: block;
-          width: 100%;
-        }
-        .default-btn {
-          width: auto;
-          max-width: unset;
-          min-height: unset;
-          max-height: unset;
-          height: auto !important;
-          color: var(--whiteColor);
-          min-width: unset !important;
-          padding: 17px 50px !important;
-          background-color: var(--heraBlueColor);
-          font: {
-            family: var(--headingFontFamily) !important;
-            weight: 600 !important;
-            size: 17px !important;
-          }
-          .mdc-button__label {
-            display: block;
-            position: unset;
-          }
-          &:hover {
-            color: var(--whiteColor);
-            background-color: var(--aareRiverColor);
-          }
-        }
-      }
-    }
-    .status-item {
-      #chart {
-        .apexcharts-tooltip {
-          &.apexcharts-theme-light {
-            border: none;
-            background: var(--whiteColor);
-            box-shadow: 0px 4px 20px rgba(47, 143, 232, 0.07);
-
-            .apexcharts-tooltip-title {
-              padding: 8px 10px;
-              border-bottom: none;
-              margin-bottom: 3px;
-              background: #f7faff;
-              color: var(--blackColor);
-              font: {
-                weight: 600;
-                size: 14px !important;
-                family: var(--fontFamily) !important;
-              }
-            }
-            .apexcharts-tooltip-text {
-              color: var(--paragraphColor);
-              font: {
-                size: 14px !important;
-                family: var(--fontFamily) !important;
-              }
-              .apexcharts-tooltip-text-y-value {
-                color: var(--blackColor);
-              }
-            }
-            .apexcharts-tooltip-marker {
-              top: 0.5px;
-              width: 10px;
-              height: 10px;
-              margin-right: 6px;
-            }
-          }
-        }
       }
     }
     .mat-mdc-checkbox {
@@ -1452,313 +1021,6 @@ button {
     }
     &::after {
       display: none;
-    }
-    &.bg-main-color {
-      background-color: var(--heraBlueColor) !important;
-    }
-    &.enrolled-created-box {
-      .mat-mdc-tab-group {
-        .mat-mdc-tab-header {
-          margin-bottom: 15px;
-
-          .mat-mdc-tab-label-container {
-            border-bottom-width: 0;
-
-            .mat-mdc-tab-list {
-              .mat-mdc-tab-labels {
-                .mat-mdc-tab {
-                  height: auto;
-                  display: block;
-                  min-width: auto;
-                  margin-right: 15px;
-                  padding: 16px 35px;
-                  border-radius: 5px;
-                  background-color: #f5f7fa;
-                  transition: var(--transition);
-                  font: {
-                    size: 18px;
-                    weight: 600;
-                    family: var(--headingFontFamily);
-                  }
-                  .mdc-tab__text-label {
-                    transition: var(--transition);
-                    color: var(--blackColor);
-                  }
-                  .mdc-tab-indicator {
-                    display: none;
-                  }
-                  &:last-child {
-                    margin-right: 0;
-                  }
-                  &.mdc-tab--active {
-                    background-color: var(--heraBlueColor);
-                    color: var(--whiteColor);
-
-                    .mdc-tab__text-label {
-                      color: var(--whiteColor);
-                    }
-                  }
-                }
-              }
-            }
-          }
-        }
-        .mat-mdc-tab-body-wrapper {
-          .mat-mdc-tab-body {
-            overflow: hidden;
-
-            .mat-mdc-tab-body-content {
-              overflow: hidden;
-
-              .mat-elevation-z8 {
-                .mat-mdc-table {
-                  .mdc-data-table__header-row {
-                    .mdc-data-table__header-cell {
-                      &:first-child {
-                        text-align: start;
-                      }
-                      &:nth-child(2) {
-                        text-align: center;
-                      }
-                    }
-                  }
-                  .mdc-data-table__content {
-                    .mdc-data-table__row {
-                      .mdc-data-table__cell {
-                        .course-info {
-                          margin-right: -45px;
-                          text-align: start;
-                          font: {
-                            size: 16px;
-                            weight: 600;
-                            family: var(--headingFontFamily);
-                          }
-                          img {
-                            width: 75px;
-                            margin-right: 18px;
-                          }
-                          a {
-                            max-width: 275px;
-                            line-height: 1.6;
-                            white-space: normal;
-                          }
-                        }
-                        span {
-                          margin-bottom: 5px;
-                          font: {
-                            weight: normal;
-                            size: 14px;
-                          }
-                          &:last-child {
-                            margin-bottom: 0;
-                          }
-                        }
-                        .badge {
-                          border-radius: 4px;
-                          padding: 4px 20px 5px;
-                          color: var(--heraBlueColor);
-                          background: rgba(52, 84, 209, 0.1);
-
-                          &.failed {
-                            color: #ee368c;
-                            background: rgba(238, 54, 140, 0.1);
-                          }
-                          &.passed {
-                            color: #00b69b;
-                            background: rgba(0, 182, 155, 0.1);
-                          }
-                        }
-                        &:nth-child(2) {
-                          text-align: center;
-                        }
-                      }
-                    }
-                  }
-                }
-              }
-            }
-          }
-        }
-      }
-    }
-    &.create-project-card {
-      form {
-        .mat-mdc-form-field {
-          display: block;
-
-          .mat-mdc-form-field-focus-overlay {
-            display: none;
-          }
-        }
-        .mdc-text-field--filled {
-          &:not(.mdc-text-field--disabled) {
-            background-color: transparent;
-          }
-        }
-        .mdc-text-field--focused {
-          &:not(.mdc-text-field--disabled) {
-            .mdc-floating-label {
-              color: var(--heraBlueColor) !important;
-            }
-          }
-        }
-        .mat-mdc-text-field-wrapper {
-          border: 1px solid #b1b5c3;
-          border-radius: 10px;
-          padding: 0 15px 0 60px;
-        }
-        .date-input {
-          .mat-mdc-text-field-wrapper {
-            padding: 0 15px 0 20px;
-          }
-        }
-        .mat-mdc-icon-button {
-          &.mat-mdc-button-base {
-            padding: 8px 0 12px 0;
-            margin-right: -10px;
-          }
-        }
-        .mdc-line-ripple {
-          display: none;
-        }
-        .mdc-text-field {
-          &:not(.mdc-text-field--disabled) {
-            .mdc-floating-label {
-              color: #a9a9c8;
-            }
-          }
-        }
-        i {
-          top: 15.5px;
-          left: -38px;
-          line-height: 1;
-          color: #a9a9c8;
-          position: absolute;
-          font: {
-            size: 25px;
-            weight: normal;
-          }
-        }
-        input[type='file'] {
-          border: 1px solid #b1b5c3;
-          border-radius: 10px;
-          padding: 15px 25px;
-          cursor: pointer;
-          display: block;
-          width: 100%;
-        }
-      }
-      .default-btn {
-        width: auto;
-        max-width: unset;
-        min-height: unset;
-        max-height: unset;
-        height: auto !important;
-        color: var(--whiteColor);
-        min-width: unset !important;
-        padding: 17px 50px !important;
-        background-color: var(--heraBlueColor);
-        font: {
-          family: var(--headingFontFamily) !important;
-          weight: 600 !important;
-          size: 17px !important;
-        }
-        .mdc-button__label {
-          display: block;
-          position: unset;
-        }
-        &:hover {
-          color: var(--whiteColor);
-          background-color: var(--aareRiverColor);
-        }
-      }
-    }
-    .course-details-desc {
-      .mat-accordion {
-        .mat-expansion-panel {
-          background: #f7faff;
-          margin-bottom: 15px;
-          border-radius: 8px;
-          box-shadow: unset;
-
-          &:last-child {
-            margin-bottom: 0;
-          }
-          &:first-of-type {
-            border: {
-              top: {
-                right-radius: 8px;
-                left-radius: 8px;
-              }
-            }
-          }
-        }
-        .mat-expansion-panel-header {
-          height: auto;
-          display: block;
-          padding: 20px 25px;
-          position: relative;
-          font: {
-            size: 16px;
-            weight: 600;
-          }
-          .mat-content {
-            display: block;
-          }
-        }
-        .mat-expansion-indicator {
-          position: absolute;
-          right: 25px;
-          top: 16px;
-
-          &::after {
-            padding: 4px;
-          }
-        }
-        .mat-expansion-panel-header-title,
-        .mat-expansion-panel-header-description {
-          margin-right: 0;
-          display: block;
-        }
-        .mat-expansion-panel-header-title {
-          color: var(--blackColor);
-        }
-        .mat-expansion-panel-body {
-          padding: 5px 25px 25px;
-
-          .content-list {
-            list-style: none;
-
-            li {
-              border-bottom: 1px solid #e7ebf5;
-              padding: {
-                top: 15px;
-                bottom: 15px;
-              }
-              i {
-                transform: translateY(-50%);
-                color: var(--heraBlueColor);
-                position: absolute;
-                font-size: 20px;
-                top: 50%;
-                left: 0;
-              }
-              span {
-                &:nth-child(1) {
-                  padding-left: 25px;
-                }
-              }
-              &:last-child {
-                border-bottom: none;
-                padding-bottom: 0;
-              }
-              &:first-child {
-                padding-top: 0;
-              }
-            }
-          }
-        }
-      }
     }
     .mat-mdc-row,
     .mdc-data-table__content {
@@ -1853,105 +1115,6 @@ button {
   }
   .apexcharts-tooltip-text {
     font-family: var(--fontFamily) !important;
-  }
-  &.visitsByDayChart {
-    margin-bottom: -25px !important;
-  }
-  &.liveVisitsChart {
-    padding-bottom: 5px;
-
-    .apexcharts-text {
-      font-size: 13px;
-    }
-    .apexcharts-tooltip {
-      .apexcharts-tooltip-text {
-        font: {
-          size: 14px !important;
-          family: var(--fontFamily) !important;
-        }
-      }
-    }
-    .apexcharts-datalabel,
-    .apexcharts-datalabel-label,
-    .apexcharts-datalabel-value,
-    .apexcharts-datalabels,
-    .apexcharts-pie-label,
-    .apexcharts-xaxis-label {
-      font-family: var(--fontFamily) !important;
-    }
-  }
-  &.yourProgressChart {
-    margin-bottom: -10px !important;
-  }
-  &.hoursSpentChart {
-    margin-bottom: -20px !important;
-  }
-  &.salesAnalyticsChart {
-    margin-bottom: -25px !important;
-  }
-  &.tasksPerformanceChart {
-    .apexcharts-legend-marker {
-      top: 3.5px !important;
-    }
-    .apexcharts-legend-series {
-      margin: 0 10px 8px !important;
-    }
-  }
-  &.marketGraphChart {
-    margin-bottom: -10px !important;
-
-    .apexcharts-tooltip {
-      &.apexcharts-theme-light {
-        box-shadow: 0px 10px 35px rgba(50, 110, 189, 0.2);
-        border-radius: 10px;
-
-        .apexcharts-custom-tooltip,
-        .apexcharts-tooltip-box {
-          padding: 15px 18px;
-
-          > div {
-            margin: 0 0 11px;
-            font-weight: 600;
-            color: var(--paragraphColor);
-
-            .value {
-              font-weight: normal;
-            }
-            &:last-child {
-              margin-bottom: 0;
-            }
-          }
-        }
-      }
-    }
-    .apexcharts-ycrosshairs-hidden,
-    .apexcharts-ycrosshairs {
-      stroke: transparent;
-      display: none;
-    }
-  }
-  &.ticketsStatusChart {
-    margin: {
-      bottom: -30px !important;
-      top: -10px !important;
-    }
-  }
-  &.revenueSummaryChart {
-    margin: {
-      bottom: -30px !important;
-      top: -5px !important;
-    }
-    .apexcharts-datalabel,
-    .apexcharts-xaxis-label {
-      font: {
-        size: 12px;
-      }
-    }
-  }
-  &.revenue-report-chart {
-    .apexcharts-marker {
-      transform: unset !important;
-    }
   }
 }
 
@@ -2140,32 +1303,6 @@ quill-editor {
           line-height: 55px;
         }
       }
-      .input-folder-name {
-        width: 100%;
-        height: 55px;
-        display: block;
-        box-shadow: unset;
-        border-radius: 10px;
-        color: var(--blackColor);
-        font-size: var(--fontSize);
-        border: 1px solid #b1b5c3;
-        transition: var(--transition);
-        padding: {
-          left: 20px;
-          right: 20px;
-        }
-        &::placeholder {
-          color: #a9a9c8;
-          transition: var(--transition);
-        }
-        &:focus {
-          border-color: var(--heraBlueColor);
-
-          &::placeholder {
-            color: transparent;
-          }
-        }
-      }
     }
     button {
       background-color: var(--heraBlueColor);
@@ -2333,13 +1470,6 @@ quill-editor {
                   color: #828690;
                   border-bottom-color: #1f2226;
 
-                  .product-info {
-                    color: #828690;
-
-                    &:hover {
-                      color: var(--heraBlueColor);
-                    }
-                  }
                   .mat-mdc-checkbox {
                     .mdc-checkbox {
                       .mdc-checkbox__native-control:enabled:not(:checked):not(:indeterminate):not(
@@ -2363,174 +1493,12 @@ quill-editor {
               }
             }
           }
-          &.recentOrdersTable {
-            .mat-mdc-table {
-              .mdc-data-table__header-row {
-                .mdc-data-table__header-cell {
-                  &:first-child {
-                    color: var(--heraBlueColor);
-                  }
-                }
-              }
-            }
-          }
-          &.teamMembersListTable {
-            .mat-mdc-table {
-              .mdc-data-table__header-row {
-                .mdc-data-table__header-cell {
-                  &:first-child {
-                    color: var(--heraBlueColor);
-                  }
-                }
-              }
-              .mdc-data-table__content {
-                .mdc-data-table__row {
-                  .mdc-data-table__cell {
-                    a {
-                      color: #828690;
-
-                      &:hover {
-                        color: var(--heraBlueColor);
-                      }
-                    }
-                    .user-info {
-                      color: var(--whiteColor);
-                    }
-                  }
-                }
-              }
-            }
-          }
-          &.myTasksTable {
-            .mdc-data-table__header-row {
-              .mdc-data-table__header-cell {
-                &:first-child {
-                  color: var(--heraBlueColor);
-                }
-              }
-            }
-            .mdc-data-table__content {
-              .mdc-data-table__row {
-                .mdc-data-table__cell {
-                  &:first-child {
-                    color: var(--whiteColor);
-                  }
-                }
-              }
-            }
-          }
-          &.invoiceListsTable {
-            .mat-mdc-table {
-              .mdc-data-table__header-row {
-                .mdc-data-table__header-cell {
-                  &:first-child {
-                    color: var(--heraBlueColor);
-                  }
-                }
-              }
-            }
-          }
           &::-webkit-scrollbar-thumb {
             border-color: #1f2226;
             background-color: rgba(255, 255, 255, 0.2);
           }
           &::-webkit-scrollbar-track {
             background-color: #1f2226;
-          }
-        }
-        .product-tabs {
-          &.mat-mdc-tab-group {
-            .mat-mdc-tab-header {
-              border-bottom-color: #1f2226;
-
-              .mat-mdc-tab-label-container {
-                .mat-mdc-tab-list {
-                  .mat-mdc-tab-labels {
-                    .mat-mdc-tab {
-                      background-color: #1d2024;
-
-                      .mdc-tab__text-label {
-                        color: var(--whiteColor);
-                      }
-                      &.mdc-tab--active {
-                        background-color: var(--heraBlueColor);
-                        color: var(--whiteColor);
-
-                        .mdc-tab__text-label {
-                          color: var(--whiteColor);
-                        }
-                      }
-                    }
-                  }
-                }
-              }
-            }
-          }
-        }
-        .note-box {
-          .mdc-text-field--focused {
-            &:not(.mdc-text-field--disabled) {
-              .mdc-floating-label {
-                color: var(--heraBlueColor) !important;
-              }
-            }
-          }
-          .mat-mdc-text-field-wrapper {
-            border-color: #1f2226;
-          }
-          .mdc-text-field {
-            &:not(.mdc-text-field--disabled) {
-              .mdc-floating-label {
-                color: #828690;
-              }
-            }
-          }
-          i {
-            color: #828690;
-          }
-          input[type='file'] {
-            border-color: #1f2226;
-            background-color: #14171c;
-          }
-        }
-      }
-      .status-item {
-        #chart {
-          .apexcharts-tooltip {
-            &.apexcharts-theme-light {
-              border: none;
-              background: var(--whiteColor);
-              box-shadow: 0px 4px 20px rgba(47, 143, 232, 0.07);
-
-              .apexcharts-tooltip-title {
-                padding: 8px 10px;
-                border-bottom: none;
-                margin-bottom: 3px;
-                background: #f7faff;
-                color: var(--blackColor);
-                font: {
-                  weight: 600;
-                  size: 14px !important;
-                  family: var(--fontFamily) !important;
-                }
-              }
-              .apexcharts-tooltip-text {
-                color: #828690;
-                font: {
-                  size: 14px !important;
-                  family: var(--fontFamily) !important;
-                }
-                .apexcharts-tooltip-text-y-value {
-                  color: var(--blackColor);
-                }
-              }
-              .apexcharts-tooltip-marker {
-                top: 0.5px;
-                width: 10px;
-                height: 10px;
-                margin-right: 6px;
-              }
-            }
           }
         }
       }
@@ -2541,74 +1509,6 @@ quill-editor {
           }
         }
       }
-      &.enrolled-created-box {
-        .mat-mdc-tab-group {
-          .mat-mdc-tab-header {
-            .mat-mdc-tab-label-container {
-              .mat-mdc-tab-list {
-                .mat-mdc-tab-labels {
-                  .mat-mdc-tab {
-                    background-color: #1d2024;
-
-                    .mdc-tab__text-label {
-                      color: var(--whiteColor);
-                    }
-                    &.mdc-tab--active {
-                      background-color: var(--heraBlueColor);
-                      color: var(--whiteColor);
-
-                      .mdc-tab__text-label {
-                        color: var(--whiteColor);
-                      }
-                    }
-                  }
-                }
-              }
-            }
-          }
-        }
-      }
-      &.create-project-card {
-        form {
-          .mat-mdc-text-field-wrapper {
-            border-color: #1f2226;
-          }
-          .mdc-text-field {
-            &:not(.mdc-text-field--disabled) {
-              .mdc-floating-label {
-                color: #828690;
-              }
-            }
-          }
-          i {
-            color: #828690;
-          }
-          input[type='file'] {
-            border-color: #1f2226;
-            background-color: #14171c;
-          }
-        }
-      }
-      .course-details-desc {
-        .mat-accordion {
-          .mat-expansion-panel {
-            background: #1e2227;
-          }
-          .mat-expansion-panel-header-title {
-            color: var(--whiteColor);
-          }
-          .mat-expansion-panel-body {
-            .content-list {
-              li {
-                border-bottom-color: #1f2226;
-              }
-            }
-          }
-        }
-      }
-    }
-    &.bg-main-color {
-      background-color: var(--heraBlueColor) !important;
     }
   }
 
@@ -2624,23 +1524,6 @@ quill-editor {
 
           &:hover {
             color: var(--heraBlueColor);
-          }
-        }
-      }
-    }
-  }
-
-  // Owl Carousel
-  .owl-theme {
-    .owl-dots {
-      .owl-dot {
-        span {
-          background: #1e2227;
-        }
-        &:hover,
-        &.active {
-          span {
-            background-color: var(--heraBlueColor);
           }
         }
       }
@@ -2740,48 +1623,6 @@ quill-editor {
     }
   }
 
-  // Calendar CSS
-  .fc {
-    .fc-scrollgrid {
-      border-color: #1f2226 !important;
-    }
-    .fc-daygrid-day-number {
-      color: var(--whiteColor);
-    }
-    .fc-daygrid-day {
-      &.fc-day-today {
-        background: #1e2227 !important;
-      }
-    }
-    .fc-h-event {
-      .fc-event-main {
-        color: var(--whiteColor);
-      }
-    }
-    &.fc-theme-standard {
-      td,
-      th {
-        border-color: #1f2226;
-      }
-    }
-  }
-
-  // Editor
-  .NgxEditor__Wrapper {
-    border-color: #1f2226 !important;
-
-    .NgxEditor__MenuBar {
-      background: #14171c;
-      border-color: #1f2226 !important;
-    }
-    .NgxEditor {
-      background: #14171c;
-      color: var(--whiteColor);
-    }
-    .NgxEditor__Seperator {
-      border-left-color: #1f2226;
-    }
-  }
   quill-editor {
     width: 100%;
 
@@ -3058,21 +1899,6 @@ quill-editor {
             }
           }
         }
-        .input-folder-name {
-          color: var(--whiteColor);
-          border-color: rgba(255, 255, 255, 0.15);
-
-          &::placeholder {
-            color: var(--whiteColor);
-          }
-          &:focus {
-            border-color: var(--heraBlueColor);
-
-            &::placeholder {
-              color: transparent;
-            }
-          }
-        }
       }
     }
   }
@@ -3174,14 +2000,6 @@ quill-editor {
             .mdc-data-table__content {
               .mdc-data-table__row {
                 .mdc-data-table__cell {
-                  .product-info {
-                    img {
-                      margin: {
-                        right: 0;
-                        left: 12px;
-                      }
-                    }
-                  }
                   .mat-mdc-checkbox {
                     .mdc-checkbox {
                       margin: {
@@ -3200,241 +2018,6 @@ quill-editor {
                         margin-left: 0;
                         margin-right: 2px;
                       }
-                    }
-                  }
-                }
-              }
-            }
-          }
-          &.teamMembersListTable {
-            .mat-mdc-table {
-              .mdc-data-table__content {
-                .mdc-data-table__row {
-                  .mdc-data-table__cell {
-                    .mdc-checkbox {
-                      margin: {
-                        left: 5px;
-                        right: -10px;
-                      }
-                    }
-                    .role-info {
-                      padding: {
-                        left: 0;
-                        right: 28px;
-                      }
-                      i,
-                      img {
-                        left: auto;
-                        right: 0;
-                      }
-                    }
-                    .user-info {
-                      margin: {
-                        right: 0;
-                        left: 25px;
-                      }
-                      img {
-                        margin: {
-                          right: 0;
-                          left: 12px;
-                        }
-                      }
-                    }
-                  }
-                }
-              }
-            }
-          }
-          &.invoiceListsTable {
-            .mat-mdc-table {
-              .mdc-data-table__content {
-                .mdc-data-table__row {
-                  .mdc-data-table__cell {
-                    .user-info {
-                      .title {
-                        margin: {
-                          left: 0;
-                          right: 12px;
-                        }
-                      }
-                    }
-                  }
-                }
-              }
-            }
-          }
-        }
-        .product-tabs {
-          &.mat-mdc-tab-group {
-            .mat-mdc-tab-header {
-              .mat-mdc-tab-label-container {
-                .mat-mdc-tab-list {
-                  .mat-mdc-tab-labels {
-                    .mat-mdc-tab {
-                      margin: {
-                        right: 0;
-                        left: 5px;
-                      }
-                      &:last-child {
-                        margin: {
-                          right: 5px;
-                          left: 0;
-                        }
-                      }
-                    }
-                  }
-                }
-              }
-            }
-          }
-        }
-        .note-box {
-          .mat-mdc-text-field-wrapper {
-            padding: {
-              left: 15px;
-              right: 60px;
-            }
-          }
-          .date-input {
-            .mat-mdc-text-field-wrapper {
-              padding: {
-                left: 15px;
-                right: 20px;
-              }
-            }
-          }
-          .mat-mdc-icon-button {
-            &.mat-mdc-button-base {
-              margin: {
-                right: 0;
-                left: -15px;
-              }
-            }
-          }
-          i {
-            left: auto;
-            right: -38px;
-          }
-        }
-      }
-      .status-item {
-        #chart {
-          .apexcharts-tooltip {
-            &.apexcharts-theme-light {
-              .apexcharts-tooltip-marker {
-                margin: {
-                  right: 0;
-                  left: 6px;
-                }
-              }
-            }
-          }
-        }
-      }
-      &.enrolled-created-box {
-        .mat-mdc-tab-group {
-          .mat-mdc-tab-header {
-            .mat-mdc-tab-label-container {
-              .mat-mdc-tab-list {
-                .mat-mdc-tab-labels {
-                  .mat-mdc-tab {
-                    margin: {
-                      right: 0;
-                      left: 15px;
-                    }
-                    &:last-child {
-                      margin: {
-                        right: 15px;
-                        left: 0;
-                      }
-                    }
-                  }
-                }
-              }
-            }
-          }
-          .mat-mdc-tab-body-wrapper {
-            .mat-mdc-tab-body {
-              .mat-mdc-tab-body-content {
-                .mat-elevation-z8 {
-                  .mat-mdc-table {
-                    .mdc-data-table__content {
-                      .mdc-data-table__row {
-                        .mdc-data-table__cell {
-                          .course-info {
-                            margin: {
-                              right: 0;
-                              left: -45px;
-                            }
-                            img {
-                              margin: {
-                                right: 0;
-                                left: 18px;
-                              }
-                            }
-                          }
-                        }
-                      }
-                    }
-                  }
-                }
-              }
-            }
-          }
-        }
-      }
-      &.create-project-card {
-        form {
-          .mat-mdc-text-field-wrapper {
-            padding: {
-              left: 15px;
-              right: 60px;
-            }
-          }
-          .date-input {
-            .mat-mdc-text-field-wrapper {
-              padding: {
-                left: 15px;
-                right: 20px;
-              }
-            }
-          }
-          .mat-mdc-icon-button {
-            &.mat-mdc-button-base {
-              margin: {
-                right: 0;
-                left: -15px;
-              }
-            }
-          }
-          i {
-            right: -38px;
-            left: auto;
-          }
-        }
-      }
-      .course-details-desc {
-        .mat-accordion {
-          .mat-expansion-indicator {
-            right: auto;
-            left: 25px;
-          }
-          .mat-expansion-panel-header-title,
-          .mat-expansion-panel-header-description {
-            margin-left: 0;
-          }
-          .mat-expansion-panel-body {
-            .content-list {
-              li {
-                i {
-                  left: auto;
-                  right: 0;
-                }
-                span {
-                  &:nth-child(1) {
-                    padding: {
-                      right: 25px;
-                      left: 0;
                     }
                   }
                 }
@@ -3468,24 +2051,8 @@ quill-editor {
       right: auto !important;
       left: 0;
     }
-    &.visitsByDayChart {
-      .apexcharts-radar-series,
-      .apexcharts-plot-series {
-        direction: ltr;
-      }
-    }
     .apexcharts-radar-series {
       direction: ltr;
-    }
-    &.sessionsByCountriesChart {
-      .apexcharts-yaxis-texts-g {
-        direction: ltr;
-      }
-    }
-    &.experienceChart {
-      .apexcharts-yaxis-texts-g {
-        direction: ltr;
-      }
     }
   }
 
@@ -3515,33 +2082,6 @@ quill-editor {
               margin-left: 0 !important;
             }
           }
-        }
-      }
-    }
-  }
-
-  // Calendar CSS
-  .fc {
-    &.fc-direction-ltr {
-      direction: rtl;
-      text-align: right;
-
-      .fc-button-group > .fc-button:not(:last-child) {
-        border-bottom-right-radius: 0.25em;
-        border-top-right-radius: 0.25em;
-        border-bottom-left-radius: 0;
-        border-top-left-radius: 0;
-      }
-      .fc-button-group > .fc-button:not(:first-child) {
-        border-bottom-left-radius: 0.25em;
-        border-top-left-radius: 0.25em;
-        border-bottom-right-radius: 0;
-        border-top-right-radius: 0;
-      }
-      .fc-toolbar > * > :not(:first-child) {
-        margin: {
-          right: 0.75em;
-          left: 0;
         }
       }
     }
@@ -3593,16 +2133,6 @@ quill-editor {
             right: auto;
             left: 0;
           }
-        }
-      }
-    }
-  }
-  .NgxEditor__Dropdown {
-    .NgxEditor__Dropdown--Text {
-      &:after {
-        margin: {
-          left: 0;
-          right: 24px;
         }
       }
     }
@@ -4031,16 +2561,6 @@ quill-editor {
                   padding: 12px 15px;
                   white-space: nowrap;
 
-                  .product-info {
-                    margin-right: 0;
-                    padding-right: 35px;
-
-                    img {
-                      width: 40px;
-                      margin-right: 10px;
-                      border-radius: 5px;
-                    }
-                  }
                   .badge {
                     font-size: 13px;
                   }
@@ -4061,220 +2581,6 @@ quill-editor {
               }
             }
           }
-          &.teamMembersListTable {
-            .mat-mdc-table {
-              .mdc-data-table__header-row {
-                .mdc-data-table__header-cell {
-                  padding: {
-                    left: 15px;
-                    right: 15px;
-                  }
-                }
-              }
-              .mdc-data-table__content {
-                .mdc-data-table__row {
-                  .mdc-data-table__cell {
-                    padding: {
-                      left: 15px;
-                      right: 15px;
-                    }
-                    .role-info {
-                      padding-left: 27px;
-
-                      i,
-                      img {
-                        font-size: 15px;
-                      }
-                    }
-                    .user-info {
-                      padding-right: 35px;
-                      margin-right: 0;
-                      font-size: 14px;
-
-                      img {
-                        width: 42px;
-                        margin-right: 12px;
-                      }
-                      span {
-                        font-size: 14px;
-                      }
-                    }
-                  }
-                }
-              }
-            }
-          }
-          &.myTasksTable {
-            .mdc-data-table__content {
-              .mdc-data-table__row {
-                .mdc-data-table__cell {
-                  padding: 12px 15px;
-
-                  .badge {
-                    padding: 4px 18px 5px;
-                  }
-                  .name-info {
-                    font-size: 14px;
-                  }
-                }
-              }
-            }
-          }
-          &.invoiceListsTable {
-            .mat-mdc-table {
-              .mdc-data-table__content {
-                .mdc-data-table__row {
-                  .mdc-data-table__cell {
-                    .user-info {
-                      padding-right: 40px;
-                    }
-                  }
-                }
-              }
-            }
-          }
-        }
-        .product-tabs {
-          &.mat-mdc-tab-group {
-            margin-top: 20px;
-
-            .mat-mdc-tab-header {
-              margin-bottom: 15px;
-
-              .mat-mdc-tab-label-container {
-                .mat-mdc-tab-list {
-                  .mat-mdc-tab-labels {
-                    .mat-mdc-tab {
-                      font-size: 15px;
-                      padding: 12px 20px;
-                      margin-right: 10px;
-                    }
-                  }
-                }
-              }
-            }
-          }
-        }
-        .note-box {
-          .mat-mdc-text-field-wrapper {
-            padding: 0 15px 0 45px;
-          }
-          i {
-            top: 16px;
-            left: -30px;
-            font-size: 23px;
-          }
-          .default-btn {
-            font-size: 15px !important;
-            padding: 15px 35px !important;
-          }
-        }
-      }
-      &.enrolled-created-box {
-        .mat-mdc-tab-group {
-          .mat-mdc-tab-header {
-            .mat-mdc-tab-label-container {
-              .mat-mdc-tab-list {
-                .mat-mdc-tab-labels {
-                  .mat-mdc-tab {
-                    font-size: 15px;
-                    padding: 12px 20px;
-                    margin-right: 10px;
-                  }
-                }
-              }
-            }
-          }
-          .mat-mdc-tab-body-wrapper {
-            .mat-mdc-tab-body {
-              .mat-mdc-tab-body-content {
-                .mat-elevation-z8 {
-                  .mat-mdc-table {
-                    .mdc-data-table__content {
-                      .mdc-data-table__row {
-                        .mdc-data-table__cell {
-                          .course-info {
-                            margin-right: 0;
-                            display: block !important;
-                            font: {
-                              size: 14px;
-                            }
-                            img {
-                              display: block;
-                              margin: {
-                                right: 0;
-                                bottom: 12px;
-                              }
-                            }
-                            a {
-                              max-width: 100%;
-                              white-space: nowrap;
-                            }
-                          }
-                          .badge {
-                            padding: 4px 15px 5px;
-                          }
-                        }
-                      }
-                    }
-                  }
-                }
-              }
-            }
-          }
-        }
-      }
-      .course-details-desc {
-        .mat-accordion {
-          .mat-expansion-panel-header {
-            padding: 15px;
-            font-size: 14px;
-          }
-          .mat-expansion-indicator {
-            right: 15px;
-            top: 12px;
-
-            &::after {
-              padding: 3px;
-            }
-          }
-          .mat-expansion-panel-body {
-            padding: 5px 15px 15px;
-
-            .content-list {
-              li {
-                i {
-                  font-size: 15px;
-                }
-                span {
-                  &:nth-child(1) {
-                    padding-left: 19px;
-                  }
-                }
-              }
-            }
-          }
-          .mat-expansion-panel {
-            &:last-child {
-              margin-bottom: 15px;
-            }
-          }
-        }
-      }
-      &.create-project-card {
-        form {
-          .mat-mdc-text-field-wrapper {
-            padding: 0 15px 0 45px;
-          }
-          i {
-            top: 16px;
-            left: -30px;
-            font-size: 23px;
-          }
-        }
-        .default-btn {
-          font-size: 15px !important;
-          padding: 15px 35px !important;
         }
       }
     }
@@ -4315,21 +2621,6 @@ quill-editor {
         }
       }
     }
-    &.liveVisitsChart {
-      .apexcharts-text {
-        font-size: 13px;
-      }
-      .apexcharts-tooltip {
-        .apexcharts-tooltip-text {
-          font: {
-            size: 14px !important;
-          }
-        }
-      }
-    }
-    &.visitsByDayChart {
-      margin-bottom: -30px;
-    }
   }
 
   // Breadcrumb CSS
@@ -4354,14 +2645,6 @@ quill-editor {
       .form-group {
         margin-bottom: 15px;
 
-        .input-folder-name {
-          height: 48px;
-          font-size: 14px;
-          padding: {
-            left: 15px;
-            right: 15px;
-          }
-        }
         .input-control {
           height: 48px;
           font-size: 14px;
@@ -4389,21 +2672,6 @@ quill-editor {
     }
     iframe {
       height: 140px;
-    }
-  }
-
-  // Calendar CSS
-  .fc {
-    .fc-toolbar-title {
-      font-size: 1.3em !important;
-    }
-    .fc-daygrid-block-event {
-      .fc-event-time,
-      .fc-event-title {
-        padding: 0 5px;
-        font-size: 13px;
-        white-space: nowrap;
-      }
     }
   }
 
@@ -4448,174 +2716,9 @@ quill-editor {
               .mdc-data-table__content {
                 .mdc-data-table__row {
                   .mdc-data-table__cell {
-                    .product-info {
-                      margin-left: 0;
-                      padding: {
-                        left: 35px;
-                        right: 0;
-                      }
-                      img {
-                        margin: {
-                          right: 0;
-                          left: 10px;
-                        }
-                      }
-                    }
                   }
                 }
               }
-            }
-            &.teamMembersListTable {
-              .mat-mdc-table {
-                .mdc-data-table__content {
-                  .mdc-data-table__row {
-                    .mdc-data-table__cell {
-                      .role-info {
-                        padding: {
-                          left: 0;
-                          right: 27px;
-                        }
-                      }
-                      .user-info {
-                        margin-left: 0;
-                        padding: {
-                          left: 35px;
-                          right: 0;
-                        }
-                        img {
-                          margin: {
-                            right: 0;
-                            left: 12px;
-                          }
-                        }
-                      }
-                    }
-                  }
-                }
-              }
-            }
-            &.invoiceListsTable {
-              .mat-mdc-table {
-                .mdc-data-table__content {
-                  .mdc-data-table__row {
-                    .mdc-data-table__cell {
-                      .user-info {
-                        padding: {
-                          left: 40px;
-                          right: 0;
-                        }
-                      }
-                    }
-                  }
-                }
-              }
-            }
-          }
-          .product-tabs {
-            &.mat-mdc-tab-group {
-              .mat-mdc-tab-header {
-                .mat-mdc-tab-label-container {
-                  .mat-mdc-tab-list {
-                    .mat-mdc-tab-labels {
-                      .mat-mdc-tab {
-                        margin: {
-                          right: 0;
-                          left: 0;
-                        }
-                      }
-                    }
-                  }
-                }
-              }
-            }
-          }
-          .note-box {
-            .mat-mdc-text-field-wrapper {
-              padding: {
-                left: 15px;
-                right: 45px;
-              }
-            }
-            i {
-              left: auto;
-              right: -30px;
-            }
-          }
-        }
-        &.enrolled-created-box {
-          .mat-mdc-tab-group {
-            .mat-mdc-tab-header {
-              .mat-mdc-tab-label-container {
-                .mat-mdc-tab-list {
-                  .mat-mdc-tab-labels {
-                    .mat-mdc-tab {
-                      margin: {
-                        right: 0;
-                        left: 10px;
-                      }
-                    }
-                  }
-                }
-              }
-            }
-            .mat-mdc-tab-body-wrapper {
-              .mat-mdc-tab-body {
-                .mat-mdc-tab-body-content {
-                  .mat-elevation-z8 {
-                    .mat-mdc-table {
-                      .mdc-data-table__content {
-                        .mdc-data-table__row {
-                          .mdc-data-table__cell {
-                            .course-info {
-                              margin-left: 0;
-
-                              img {
-                                margin-left: 0;
-                              }
-                            }
-                          }
-                        }
-                      }
-                    }
-                  }
-                }
-              }
-            }
-          }
-        }
-        .course-details-desc {
-          .mat-accordion {
-            .mat-expansion-indicator {
-              right: auto;
-              left: 15px;
-            }
-            .mat-expansion-panel-body {
-              .content-list {
-                li {
-                  span {
-                    &:nth-child(1) {
-                      padding: {
-                        left: 0;
-                        right: 19px;
-                      }
-                    }
-                  }
-                }
-              }
-            }
-          }
-        }
-        &.create-project-card {
-          form {
-            .mat-mdc-text-field-wrapper {
-              padding: {
-                left: 15px;
-                right: 45px;
-              }
-            }
-            i {
-              right: -30px;
-              left: auto;
             }
           }
         }
@@ -4890,106 +2993,11 @@ quill-editor {
                 .mdc-data-table__cell {
                   padding: 15px 20px;
                   white-space: nowrap;
-
-                  .product-info {
-                    margin-right: 0;
-                    padding-right: 35px;
-
-                    img {
-                      width: 45px;
-                    }
-                  }
-                }
-              }
-            }
-          }
-          &.teamMembersListTable {
-            .mat-mdc-table {
-              .mdc-data-table__header-row {
-                .mdc-data-table__header-cell {
-                  padding: {
-                    left: 20px;
-                    right: 20px;
-                  }
-                }
-              }
-              .mdc-data-table__content {
-                .mdc-data-table__row {
-                  .mdc-data-table__cell {
-                    padding: {
-                      left: 20px;
-                      right: 20px;
-                    }
-                    .user-info {
-                      padding-right: 35px;
-                      margin-right: 0;
-                      font-size: 15px;
-                    }
-                  }
-                }
-              }
-            }
-          }
-          &.invoiceListsTable {
-            .mat-mdc-table {
-              .mdc-data-table__content {
-                .mdc-data-table__row {
-                  .mdc-data-table__cell {
-                    .user-info {
-                      padding-right: 40px;
-                    }
-                  }
                 }
               }
             }
           }
         }
-      }
-      &.enrolled-created-box {
-        .mat-mdc-tab-group {
-          .mat-mdc-tab-header {
-            .mat-mdc-tab-label-container {
-              .mat-mdc-tab-list {
-                .mat-mdc-tab-labels {
-                  .mat-mdc-tab {
-                    padding: 14px 25px;
-                    font-size: 16px;
-                  }
-                }
-              }
-            }
-          }
-          .mat-mdc-tab-body-wrapper {
-            .mat-mdc-tab-body {
-              .mat-mdc-tab-body-content {
-                .mat-elevation-z8 {
-                  .mat-mdc-table {
-                    .mdc-data-table__content {
-                      .mdc-data-table__row {
-                        .mdc-data-table__cell {
-                          .course-info {
-                            margin-right: 0;
-                          }
-                        }
-                      }
-                    }
-                  }
-                }
-              }
-            }
-          }
-        }
-      }
-    }
-  }
-
-  // Calendar CSS
-  .fc {
-    .fc-daygrid-block-event {
-      .fc-event-time,
-      .fc-event-title {
-        padding: 0 3px;
-        font-size: 13px;
       }
     }
   }
@@ -5013,69 +3021,6 @@ quill-editor {
               .mdc-data-table__content {
                 .mdc-data-table__row {
                   .mdc-data-table__cell {
-                    .product-info {
-                      margin-left: 0;
-                      padding: {
-                        left: 35px;
-                        right: 0;
-                      }
-                    }
-                  }
-                }
-              }
-            }
-            &.teamMembersListTable {
-              .mat-mdc-table {
-                .mdc-data-table__content {
-                  .mdc-data-table__row {
-                    .mdc-data-table__cell {
-                      .user-info {
-                        margin-left: 0;
-                        padding: {
-                          right: 0;
-                          left: 35px;
-                        }
-                      }
-                    }
-                  }
-                }
-              }
-            }
-            &.invoiceListsTable {
-              .mat-mdc-table {
-                .mdc-data-table__content {
-                  .mdc-data-table__row {
-                    .mdc-data-table__cell {
-                      .user-info {
-                        padding: {
-                          right: 0;
-                          left: 40px;
-                        }
-                      }
-                    }
-                  }
-                }
-              }
-            }
-          }
-        }
-        &.enrolled-created-box {
-          .mat-mdc-tab-group {
-            .mat-mdc-tab-body-wrapper {
-              .mat-mdc-tab-body {
-                .mat-mdc-tab-body-content {
-                  .mat-elevation-z8 {
-                    .mat-mdc-table {
-                      .mdc-data-table__content {
-                        .mdc-data-table__row {
-                          .mdc-data-table__cell {
-                            .course-info {
-                              margin-left: 0;
-                            }
-                          }
-                        }
-                      }
-                    }
                   }
                 }
               }
@@ -5158,26 +3103,11 @@ quill-editor {
               .mdc-data-table__row {
                 .mdc-data-table__cell {
                   white-space: nowrap;
-
-                  .product-info {
-                    padding-right: 25px;
-                  }
                 }
               }
             }
           }
         }
-      }
-    }
-  }
-
-  // Calendar CSS
-  .fc {
-    .fc-daygrid-block-event {
-      .fc-event-time,
-      .fc-event-title {
-        padding: 0 10px;
-        font-size: 14px;
       }
     }
   }
@@ -5201,68 +3131,6 @@ quill-editor {
               .mdc-data-table__content {
                 .mdc-data-table__row {
                   .mdc-data-table__cell {
-                    .product-info {
-                      margin-left: 0;
-                      padding: {
-                        right: 0;
-                        left: 35px;
-                      }
-                    }
-                  }
-                }
-              }
-            }
-            &.teamMembersListTable {
-              .mat-mdc-table {
-                .mdc-data-table__content {
-                  .mdc-data-table__row {
-                    .mdc-data-table__cell {
-                      .user-info {
-                        margin: {
-                          right: 0;
-                          left: 35px;
-                        }
-                      }
-                    }
-                  }
-                }
-              }
-            }
-            &.invoiceListsTable {
-              .mat-mdc-table {
-                .mdc-data-table__content {
-                  .mdc-data-table__row {
-                    .mdc-data-table__cell {
-                      .user-info {
-                        padding: {
-                          right: 0;
-                          left: 40px;
-                        }
-                      }
-                    }
-                  }
-                }
-              }
-            }
-          }
-        }
-        &.enrolled-created-box {
-          .mat-mdc-tab-group {
-            .mat-mdc-tab-body-wrapper {
-              .mat-mdc-tab-body {
-                .mat-mdc-tab-body-content {
-                  .mat-elevation-z8 {
-                    .mat-mdc-table {
-                      .mdc-data-table__content {
-                        .mdc-data-table__row {
-                          .mdc-data-table__cell {
-                            .course-info {
-                              margin-left: 0;
-                            }
-                          }
-                        }
-                      }
-                    }
                   }
                 }
               }
@@ -5327,10 +3195,6 @@ quill-editor {
               .mdc-data-table__row {
                 .mdc-data-table__cell {
                   white-space: nowrap;
-
-                  .product-info {
-                    padding-right: 25px;
-                  }
                 }
               }
             }
@@ -5351,12 +3215,6 @@ quill-editor {
               .mdc-data-table__content {
                 .mdc-data-table__row {
                   .mdc-data-table__cell {
-                    .product-info {
-                      padding: {
-                        right: 0;
-                        left: 25px;
-                      }
-                    }
                   }
                 }
               }
@@ -5390,41 +3248,6 @@ quill-editor {
             .mdc-data-table__content {
               .mdc-data-table__row {
                 .mdc-data-table__cell {
-                  .product-info {
-                    margin-right: -80px;
-                    padding-right: 0;
-                  }
-                }
-              }
-            }
-          }
-          &.teamMembersListTable {
-            overflow: {
-              x: hidden;
-              y: hidden;
-            }
-            .mat-mdc-table {
-              .mdc-data-table__content {
-                .mdc-data-table__row {
-                  .mdc-data-table__cell {
-                    .user-info {
-                      margin-right: -80px;
-                      padding-right: 0;
-                    }
-                  }
-                }
-              }
-            }
-          }
-          &.myTasksTable {
-            overflow: {
-              x: hidden;
-              y: hidden;
-            }
-            .mdc-data-table__content {
-              .mdc-data-table__row {
-                .mdc-data-table__cell {
-                  padding: 15px 20px;
                 }
               }
             }
@@ -5457,29 +3280,6 @@ quill-editor {
               .mdc-data-table__content {
                 .mdc-data-table__row {
                   .mdc-data-table__cell {
-                    .product-info {
-                      padding-left: 0;
-                      margin: {
-                        right: 0;
-                        left: -80px;
-                      }
-                    }
-                  }
-                }
-              }
-            }
-            &.teamMembersListTable {
-              .mat-mdc-table {
-                .mdc-data-table__content {
-                  .mdc-data-table__row {
-                    .mdc-data-table__cell {
-                      .user-info {
-                        margin: {
-                          right: 0;
-                          left: -80px;
-                        }
-                      }
-                    }
                   }
                 }
               }
