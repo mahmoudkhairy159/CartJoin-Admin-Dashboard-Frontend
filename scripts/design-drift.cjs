@@ -48,7 +48,9 @@ console.log('| Feature | Path | Type | Permission constant |');
 console.log('|---|---|---|---|');
 for (const r of routes.filter((r) => r.type !== 'sub:' || 1).slice(0, 400)) {
   const shown = r.type === 'list' ? '/ (list)' : `/${r.path}`;
-  console.log(`| ${r.feature} | ${shown} | ${r.type.replace('sub:', 'child: ')} | ${r.permission || '—'} |`);
+  console.log(
+    `| ${r.feature} | ${shown} | ${r.type.replace('sub:', 'child: ')} | ${r.permission || '—'} |`,
+  );
 }
 
 // ---------- Drift ----------
@@ -75,20 +77,39 @@ const count = (list, re) => {
 const hexRe = /#[0-9a-fA-F]{3,8}\b/g;
 const tokenScss = 'src/styles/_tokens.scss';
 const hexComponent = count(
-  scss.filter((f) => rel(f) !== tokenScss && !f.includes('styles.scss') && !f.startsWith(path.join(root, 'src/styles'))),
+  scss.filter(
+    (f) =>
+      rel(f) !== tokenScss &&
+      !f.includes('styles.scss') &&
+      !f.startsWith(path.join(root, 'src/styles')),
+  ),
   hexRe,
 );
 const hexGlobal = count(
   scss.filter((f) => f.startsWith(path.join(root, 'src/styles')) && rel(f) !== tokenScss),
   hexRe,
 );
-console.log(`- Hardcoded hex in **component SCSS**: ${hexComponent.total} across ${hexComponent.perFile.length} files`);
+console.log(
+  `- Hardcoded hex in **component SCSS**: ${hexComponent.total} across ${hexComponent.perFile.length} files`,
+);
 hexComponent.perFile.slice(0, 8).forEach(([f, n]) => console.log(`  - ${f}: ${n}`));
-console.log(`- Hardcoded hex in **global partials** (excl. _tokens.scss definitions): ${hexGlobal.total}`);
-hexGlobal.perFile.slice(0, 8).forEach(([f, n]) => console.log(`  - ${rel(path.join(root, f))}: ${n}`));
+console.log(
+  `- Hardcoded hex in **global partials** (excl. _tokens.scss definitions): ${hexGlobal.total}`,
+);
+hexGlobal.perFile
+  .slice(0, 8)
+  .forEach(([f, n]) => console.log(`  - ${rel(path.join(root, f))}: ${n}`));
 
-const rgba = count(scss.filter((f) => rel(f) !== tokenScss), /rgba?\(|hsla?\(/g);
-console.log(`- rgb()/rgba()/hsl() literals outside tokens: ${rgba.total} (top: ${rgba.perFile.slice(0, 5).map(([f, n]) => `${rel(path.join(root, f))}=${n}`).join(', ')})`);
+const rgba = count(
+  scss.filter((f) => rel(f) !== tokenScss),
+  /rgba?\(|hsla?\(/g,
+);
+console.log(
+  `- rgb()/rgba()/hsl() literals outside tokens: ${rgba.total} (top: ${rgba.perFile
+    .slice(0, 5)
+    .map(([f, n]) => `${rel(path.join(root, f))}=${n}`)
+    .join(', ')})`,
+);
 
 const inlineHtml = count(html, /style="|\[style\.|\[style\]/g);
 console.log(`- Inline styles in templates: ${inlineHtml.total}`);
@@ -98,12 +119,21 @@ const rawControls = count(
   html.filter((f) => !f.includes('shared')),
   /<(input|select|textarea)\b(?![^>]*matInput)/g,
 );
-console.log(`- Raw <input>/<select>/<textarea> (non-matInput) in feature templates: ${rawControls.total}`);
+console.log(
+  `- Raw <input>/<select>/<textarea> (non-matInput) in feature templates: ${rawControls.total}`,
+);
 rawControls.perFile.slice(0, 8).forEach(([f, n]) => console.log(`  - ${rel(f)}: ${n}`));
 
-const importantComp = count(scss.filter((f) => !f.startsWith(path.join(root, 'src/styles'))), /!important/g);
-console.log(`- !important in component SCSS: ${importantComp.total} across ${importantComp.perFile.length} files`);
-importantComp.perFile.slice(0, 10).forEach(([f, n]) => console.log(`  - ${rel(path.join(root, f))}: ${n}`));
+const importantComp = count(
+  scss.filter((f) => !f.startsWith(path.join(root, 'src/styles'))),
+  /!important/g,
+);
+console.log(
+  `- !important in component SCSS: ${importantComp.total} across ${importantComp.perFile.length} files`,
+);
+importantComp.perFile
+  .slice(0, 10)
+  .forEach(([f, n]) => console.log(`  - ${rel(path.join(root, f))}: ${n}`));
 
 // radius + font-size inventories (component + global non-token)
 const radii = {};
@@ -120,19 +150,28 @@ for (const f of scss.filter((f) => rel(f) !== tokenScss)) {
   }
 }
 console.log(`- Distinct border-radius values: ${Object.keys(radii).length}`);
-Object.entries(radii).sort((a, b) => b[1] - a[1]).slice(0, 12).forEach(([v, n]) => console.log(`  - ${v}: ${n}×`));
+Object.entries(radii)
+  .sort((a, b) => b[1] - a[1])
+  .slice(0, 12)
+  .forEach(([v, n]) => console.log(`  - ${v}: ${n}×`));
 console.log(`- Distinct font-size values: ${Object.keys(fonts).length}`);
-Object.entries(fonts).sort((a, b) => b[1] - a[1]).slice(0, 14).forEach(([v, n]) => console.log(`  - ${v}: ${n}×`));
+Object.entries(fonts)
+  .sort((a, b) => b[1] - a[1])
+  .slice(0, 14)
+  .forEach(([v, n]) => console.log(`  - ${v}: ${n}×`));
 
 // caption-label stragglers (label element wrapping a mat-label field)
 const captionPairs = [];
 for (const f of html) {
   const text = read(f);
-  const re = /<label[^>]*>\s*\{\{[^}]+\}\}\s*(<span>\*<\/span>)?\s*<\/label>\s*\n\s*<mat-form-field/g;
+  const re =
+    /<label[^>]*>\s*\{\{[^}]+\}\}\s*(<span>\*<\/span>)?\s*<\/label>\s*\n\s*<mat-form-field/g;
   let m;
   while ((m = re.exec(text))) captionPairs.push(rel(f));
 }
-console.log(`- Caption+mat-form-field adjacent pairs (label anatomy stragglers): ${captionPairs.length}`);
+console.log(
+  `- Caption+mat-form-field adjacent pairs (label anatomy stragglers): ${captionPairs.length}`,
+);
 captionPairs.slice(0, 10).forEach((f) => console.log(`  - ${f}`));
 
 // external caption + mat-label duplication

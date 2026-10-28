@@ -2,112 +2,112 @@
 
 Total component routes: 104 — 38 lists, 7 create forms, 7 edit forms, 24 detail pages, 28 nested/sub views.
 
-| Feature | Path | Type | Permission constant |
-|---|---|---|---|
-| audit-logs | / (list) | list | — |
-| audit-logs | /:id | detail | — |
-| auth | / (list) | list | — |
-| auth | /forgot-password | child: forgot-password | — |
-| auth | /verify-code | child: verify-code | — |
-| auth | /reset-password | child: reset-password | — |
-| auth | /logout | child: logout | — |
-| categories | /tree | child: tree | — |
-| cms-moderation | /pages | child: pages | — |
-| cms-moderation | /pages/:id | child: pages/:id | — |
-| cms-moderation | /navigation-menus | child: navigation-menus | — |
-| cms-moderation | /navigation-menus/:id | child: navigation-menus/:id | — |
-| cms-moderation | /content-blocks | child: content-blocks | — |
-| cms-moderation | /content-blocks/:id | child: content-blocks/:id | — |
-| commissions | / (list) | list | — |
-| commissions | /reports | child: reports | — |
-| commissions | /:id | detail | — |
-| commissions | / (list) | list | — |
-| commissions | /new | create | — |
-| core | / (list) | list | — |
-| core | / (list) | list | — |
-| core | /new | create | — |
-| core | /:id | detail | — |
-| core | /:id/edit | edit | — |
-| core | / (list) | list | — |
-| core | /new | create | — |
-| core | /:id | detail | — |
-| core | /:id/edit | edit | — |
-| coupons | /:id/redemptions | detail | — |
-| currencies | / (list) | list | — |
-| currencies | /new | create | — |
-| currencies | /:id | detail | — |
-| currencies | /:id/edit | edit | — |
-| feature-flags | / (list) | list | — |
-| flash-sales | / (list) | list | — |
-| flash-sales | /:id | detail | — |
-| flash-sales | /:id/edit | edit | — |
-| geo | / (list) | list | — |
-| geo | /new | create | — |
-| geo | /:id | detail | — |
-| geo | /:id/edit | edit | — |
-| gift-cards | / (list) | list | — |
-| gift-cards | /reconciliation | child: reconciliation | — |
-| gift-cards | /security-alerts | child: security-alerts | — |
-| inventory | / (list) | list | — |
-| invoices | / (list) | list | — |
-| invoices | /:id | detail | — |
-| invoices | / (list) | list | — |
-| jobs | / (list) | list | — |
-| loyalty | /overview | child: overview | — |
-| loyalty | /reconciliation | child: reconciliation | — |
-| loyalty | /risk-alerts | child: risk-alerts | — |
-| notifications | / (list) | list | — |
-| notifications | /broadcast | child: broadcast | — |
-| notifications | /inbox | child: inbox | — |
-| notifications | /:id | detail | — |
-| notifications | /:id/edit | edit | — |
-| orders | / (list) | list | — |
-| orders | /:id | detail | — |
-| payments | / (list) | list | — |
-| payments | /:id | detail | — |
-| platform-settings | / (list) | list | — |
-| price-lists | / (list) | list | — |
-| price-lists | /:id | detail | — |
-| profile | / (list) | list | — |
-| profile | /change-password | child: change-password | — |
-| profile | /devices | child: devices | — |
-| refunds | / (list) | list | — |
-| refunds | /:id | detail | — |
-| reports | / (list) | list | — |
-| reports | /:type | child: :type | — |
-| returns | / (list) | list | — |
-| returns | /:id | detail | — |
-| reviews | / (list) | list | — |
-| reviews | /:id | detail | — |
-| search-query-log | / (list) | list | — |
-| seo | / (list) | list | — |
-| seo | /redirects/:id | child: redirects/:id | — |
-| seo | /meta | child: meta | — |
-| settlements | / (list) | list | — |
-| settlements | / (list) | list | — |
-| shipments | / (list) | list | — |
-| shipments | /:id | detail | — |
-| storefront-settings | / (list) | list | — |
-| support-tickets | / (list) | list | — |
-| support-tickets | /:id | detail | — |
-| taxes | / (list) | list | — |
-| taxes | /new | create | — |
-| taxes | /:id | detail | — |
-| taxes | /:id/edit | edit | — |
-| tenant-vendors | / (list) | list | — |
-| tenant-vendors | /new | create | — |
-| tenant-vendors | /:id | detail | — |
-| tenants | /:id/working-hours | detail | — |
-| tenants | /:id/owners | detail | — |
-| tenants | /:id/settings | detail | — |
-| user-groups | / (list) | list | — |
-| user-groups | /:id | detail | — |
-| wallet | / (list) | list | — |
-| wallet | /reconciliation-cases | child: reconciliation-cases | — |
-| wallet | /reconciliation-cases/:caseId | child: reconciliation-cases/:caseId | — |
-| webhooks | / (list) | list | — |
-| webhooks | /deliveries | child: deliveries | — |
-| webhooks | /:webhookId/deliveries/:deliveryId | child: :webhookId/deliveries/:deliveryId | — |
+| Feature             | Path                               | Type                                     | Permission constant |
+| ------------------- | ---------------------------------- | ---------------------------------------- | ------------------- |
+| audit-logs          | / (list)                           | list                                     | —                   |
+| audit-logs          | /:id                               | detail                                   | —                   |
+| auth                | / (list)                           | list                                     | —                   |
+| auth                | /forgot-password                   | child: forgot-password                   | —                   |
+| auth                | /verify-code                       | child: verify-code                       | —                   |
+| auth                | /reset-password                    | child: reset-password                    | —                   |
+| auth                | /logout                            | child: logout                            | —                   |
+| categories          | /tree                              | child: tree                              | —                   |
+| cms-moderation      | /pages                             | child: pages                             | —                   |
+| cms-moderation      | /pages/:id                         | child: pages/:id                         | —                   |
+| cms-moderation      | /navigation-menus                  | child: navigation-menus                  | —                   |
+| cms-moderation      | /navigation-menus/:id              | child: navigation-menus/:id              | —                   |
+| cms-moderation      | /content-blocks                    | child: content-blocks                    | —                   |
+| cms-moderation      | /content-blocks/:id                | child: content-blocks/:id                | —                   |
+| commissions         | / (list)                           | list                                     | —                   |
+| commissions         | /reports                           | child: reports                           | —                   |
+| commissions         | /:id                               | detail                                   | —                   |
+| commissions         | / (list)                           | list                                     | —                   |
+| commissions         | /new                               | create                                   | —                   |
+| core                | / (list)                           | list                                     | —                   |
+| core                | / (list)                           | list                                     | —                   |
+| core                | /new                               | create                                   | —                   |
+| core                | /:id                               | detail                                   | —                   |
+| core                | /:id/edit                          | edit                                     | —                   |
+| core                | / (list)                           | list                                     | —                   |
+| core                | /new                               | create                                   | —                   |
+| core                | /:id                               | detail                                   | —                   |
+| core                | /:id/edit                          | edit                                     | —                   |
+| coupons             | /:id/redemptions                   | detail                                   | —                   |
+| currencies          | / (list)                           | list                                     | —                   |
+| currencies          | /new                               | create                                   | —                   |
+| currencies          | /:id                               | detail                                   | —                   |
+| currencies          | /:id/edit                          | edit                                     | —                   |
+| feature-flags       | / (list)                           | list                                     | —                   |
+| flash-sales         | / (list)                           | list                                     | —                   |
+| flash-sales         | /:id                               | detail                                   | —                   |
+| flash-sales         | /:id/edit                          | edit                                     | —                   |
+| geo                 | / (list)                           | list                                     | —                   |
+| geo                 | /new                               | create                                   | —                   |
+| geo                 | /:id                               | detail                                   | —                   |
+| geo                 | /:id/edit                          | edit                                     | —                   |
+| gift-cards          | / (list)                           | list                                     | —                   |
+| gift-cards          | /reconciliation                    | child: reconciliation                    | —                   |
+| gift-cards          | /security-alerts                   | child: security-alerts                   | —                   |
+| inventory           | / (list)                           | list                                     | —                   |
+| invoices            | / (list)                           | list                                     | —                   |
+| invoices            | /:id                               | detail                                   | —                   |
+| invoices            | / (list)                           | list                                     | —                   |
+| jobs                | / (list)                           | list                                     | —                   |
+| loyalty             | /overview                          | child: overview                          | —                   |
+| loyalty             | /reconciliation                    | child: reconciliation                    | —                   |
+| loyalty             | /risk-alerts                       | child: risk-alerts                       | —                   |
+| notifications       | / (list)                           | list                                     | —                   |
+| notifications       | /broadcast                         | child: broadcast                         | —                   |
+| notifications       | /inbox                             | child: inbox                             | —                   |
+| notifications       | /:id                               | detail                                   | —                   |
+| notifications       | /:id/edit                          | edit                                     | —                   |
+| orders              | / (list)                           | list                                     | —                   |
+| orders              | /:id                               | detail                                   | —                   |
+| payments            | / (list)                           | list                                     | —                   |
+| payments            | /:id                               | detail                                   | —                   |
+| platform-settings   | / (list)                           | list                                     | —                   |
+| price-lists         | / (list)                           | list                                     | —                   |
+| price-lists         | /:id                               | detail                                   | —                   |
+| profile             | / (list)                           | list                                     | —                   |
+| profile             | /change-password                   | child: change-password                   | —                   |
+| profile             | /devices                           | child: devices                           | —                   |
+| refunds             | / (list)                           | list                                     | —                   |
+| refunds             | /:id                               | detail                                   | —                   |
+| reports             | / (list)                           | list                                     | —                   |
+| reports             | /:type                             | child: :type                             | —                   |
+| returns             | / (list)                           | list                                     | —                   |
+| returns             | /:id                               | detail                                   | —                   |
+| reviews             | / (list)                           | list                                     | —                   |
+| reviews             | /:id                               | detail                                   | —                   |
+| search-query-log    | / (list)                           | list                                     | —                   |
+| seo                 | / (list)                           | list                                     | —                   |
+| seo                 | /redirects/:id                     | child: redirects/:id                     | —                   |
+| seo                 | /meta                              | child: meta                              | —                   |
+| settlements         | / (list)                           | list                                     | —                   |
+| settlements         | / (list)                           | list                                     | —                   |
+| shipments           | / (list)                           | list                                     | —                   |
+| shipments           | /:id                               | detail                                   | —                   |
+| storefront-settings | / (list)                           | list                                     | —                   |
+| support-tickets     | / (list)                           | list                                     | —                   |
+| support-tickets     | /:id                               | detail                                   | —                   |
+| taxes               | / (list)                           | list                                     | —                   |
+| taxes               | /new                               | create                                   | —                   |
+| taxes               | /:id                               | detail                                   | —                   |
+| taxes               | /:id/edit                          | edit                                     | —                   |
+| tenant-vendors      | / (list)                           | list                                     | —                   |
+| tenant-vendors      | /new                               | create                                   | —                   |
+| tenant-vendors      | /:id                               | detail                                   | —                   |
+| tenants             | /:id/working-hours                 | detail                                   | —                   |
+| tenants             | /:id/owners                        | detail                                   | —                   |
+| tenants             | /:id/settings                      | detail                                   | —                   |
+| user-groups         | / (list)                           | list                                     | —                   |
+| user-groups         | /:id                               | detail                                   | —                   |
+| wallet              | / (list)                           | list                                     | —                   |
+| wallet              | /reconciliation-cases              | child: reconciliation-cases              | —                   |
+| wallet              | /reconciliation-cases/:caseId      | child: reconciliation-cases/:caseId      | —                   |
+| webhooks            | / (list)                           | list                                     | —                   |
+| webhooks            | /deliveries                        | child: deliveries                        | —                   |
+| webhooks            | /:webhookId/deliveries/:deliveryId | child: :webhookId/deliveries/:deliveryId | —                   |
 
 ## Drift inventory
 
