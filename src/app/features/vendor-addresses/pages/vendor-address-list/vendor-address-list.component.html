@@ -54,7 +54,7 @@
           </ng-template>
           <ng-template appDataTableCell="tenant_id" let-address>
             @if (address.tenant_id) {
-              #{{ address.tenant_id }}
+              {{ tenantLookup.nameFor(address.tenant_id) ?? '#' + address.tenant_id }}
             } @else {
               {{ 'vendorAddresses.list.globalAddress' | translate }}
             }

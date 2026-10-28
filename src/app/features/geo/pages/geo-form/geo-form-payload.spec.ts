@@ -40,7 +40,10 @@ describe('toGeoPayload', () => {
   });
 
   it('emits the owning country and a nullable code for a state', () => {
-    const payload = toGeoPayload('state', formValue({ code: '  ' })) as unknown as Record<string, unknown>;
+    const payload = toGeoPayload('state', formValue({ code: '  ' })) as unknown as Record<
+      string,
+      unknown
+    >;
 
     expect(payload['country_id']).toBe(12);
     // An empty box means "no code", not an empty string: the rule is

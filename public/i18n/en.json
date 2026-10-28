@@ -4558,6 +4558,11 @@
       },
       "error": {
         "title": "Could not load coupon"
+      },
+      "tenant": {
+        "reassignTitle": "Move this coupon to another tenant?",
+        "reassignBody": "Its product and category restrictions were cleared and can be picked again after the move.",
+        "reassignConfirm": "Move coupon"
       }
     },
     "detail": {
@@ -4580,6 +4585,8 @@
       "error": {
         "title": "Could not load coupon"
       },
+      "emptyProducts": "No product restrictions",
+      "emptyCategories": "No category restrictions",
       "noProducts": {
         "title": "No product restrictions",
         "body": "This coupon applies to all products. Add products on the edit page to restrict it."
@@ -5454,7 +5461,11 @@
       "usage": "Usage",
       "vendorLabelPurchase": "Tenants allowing vendor label purchase",
       "webhookUrl": "Webhook endpoint",
-      "webhookUrlNote": "Public POST-only endpoint the carrier calls. Not a link."
+      "webhookUrlNote": "Public POST-only endpoint the carrier calls. Not a link.",
+      "tabs": {
+        "labels": "Recent labels",
+        "rateQuotes": "Recent rate quotes"
+      }
     },
     "form": {
       "createTitle": "Create shipping provider",
@@ -6689,7 +6700,11 @@
       },
       "attention": {
         "subtitle": "Open work on the platform wallet",
-        "title": "Needs attention"
+        "title": "Needs attention",
+        "openCases": "Open reconciliation cases",
+        "overdueHolds": "Overdue holds",
+        "expiringHolds": "Holds expiring in 24h",
+        "pendingAdjustments": "Pending adjustments"
       },
       "byCurrency": {
         "accounts": "{{count}} accounts",

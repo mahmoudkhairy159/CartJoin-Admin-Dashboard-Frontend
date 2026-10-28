@@ -131,9 +131,7 @@ describe('ShipmentListComponent', () => {
     });
 
     it('links the order cell once, to the order', () => {
-      const cell = (fixture.nativeElement as HTMLElement).querySelector(
-        'td.mat-column-order_id',
-      )!;
+      const cell = (fixture.nativeElement as HTMLElement).querySelector('td.mat-column-order_id')!;
       const anchors = cell.querySelectorAll('a');
 
       expect(anchors.length).toBe(1);
@@ -152,9 +150,7 @@ describe('ShipmentListComponent', () => {
     });
 
     it('links the vendor cell once, to the vendor, when a vendor id is present', () => {
-      const cell = (fixture.nativeElement as HTMLElement).querySelector(
-        'td.mat-column-vendor_id',
-      )!;
+      const cell = (fixture.nativeElement as HTMLElement).querySelector('td.mat-column-vendor_id')!;
       const anchors = cell.querySelectorAll('a');
 
       expect(anchors.length).toBe(1);
@@ -175,9 +171,7 @@ describe('ShipmentListComponent', () => {
       fixture = TestBed.createComponent(ShipmentListComponent);
       fixture.detectChanges();
 
-      const cell = (fixture.nativeElement as HTMLElement).querySelector(
-        'td.mat-column-vendor_id',
-      )!;
+      const cell = (fixture.nativeElement as HTMLElement).querySelector('td.mat-column-vendor_id')!;
       expect(cell.querySelectorAll('a').length).toBe(0);
       expect(cell.textContent).toContain('shipments.emptyValue');
     });

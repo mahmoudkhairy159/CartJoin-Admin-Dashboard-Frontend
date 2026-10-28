@@ -1,5 +1,5 @@
 import { HttpContext } from '@angular/common/http';
-import { Injectable } from '@angular/core';
+import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
 
 import { ApiClient } from '@core/api/api-client.service';
@@ -38,7 +38,9 @@ export interface PayoutWriteOptions {
  */
 @Injectable({ providedIn: 'root' })
 export class PayoutsApiService extends CrudApiService<Payout> {
-  constructor(api: ApiClient) {
+  constructor() {
+    const api = inject(ApiClient);
+
     super(api, 'payouts');
   }
 

@@ -45,6 +45,11 @@ export class VendorRolesApiService extends CrudApiService<VendorRole, number, Ve
   override readonly downloadExport = undefined as never;
   override readonly downloadSyncExport = undefined as never;
 
+  // Constructor injection is deliberate: vendor-role-form.component.spec.ts
+  // builds this service directly (`new VendorRolesApiService({} as never)`) to
+  // borrow the pure payload mappers, which no longer works once `inject()` runs
+  // at construction.
+  // eslint-disable-next-line @angular-eslint/prefer-inject
   constructor(api: ApiClient) {
     super(api, 'vendor-roles');
   }

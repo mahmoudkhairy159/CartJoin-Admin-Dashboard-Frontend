@@ -2,6 +2,7 @@ import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
 
 import { ApiClient } from '@core/api/api-client.service';
+import { toQueryParams } from '@core/api/query-params.util';
 import {
   GiftCardLiabilityRow,
   GiftCardReconciliationRow,
@@ -26,11 +27,13 @@ import {
  * backend exposes. Components still never touch `HttpClient`; they go through
  * this service (CLAUDE.md hard rule 9).
  *
- * **No request options are passed on any call.** The controller methods take no
- * request object at all, so there is no filter, no pagination, no sort and no
- * tenant scope to send — omitting the options argument makes it structurally
- * impossible for a query param (or an `X-Tenant-ID` header, which never belongs
- * on this guard) to leak onto the wire.
+ * **The only query parameter on this surface is reconciliation's optional
+ * `tenantId`.** `overview()` and `securityAlerts()` still take no request
+ * options at all, so no filter, pagination, sort or `X-Tenant-ID` header (which
+ * never belongs on this guard) can leak onto the wire from those calls.
+ * `reconciliation(tenantId)` funnels its single optional argument through
+ * `toQueryParams`, which drops `undefined` — the unscoped call stays
+ * parameter-free.
  *
  * All three responses are **bare** arrays/objects: `successResponse()` wraps
  * them in the standard envelope, and `ApiClient.normalizeData` passes a
@@ -49,9 +52,15 @@ export class GiftCardsApiService {
    * `gift-cards.reconcile` — one row per card whose ledger disagrees with its
    * cached balance or its order allocations. `forTenant()` filters
    * `differences !== []` server-side, so a clean card is not returned.
+   *
+   * `tenantId` narrows the report to a single tenant server-side; omitting it
+   * (or passing `undefined`) requests the cross-tenant report unchanged —
+   * `toQueryParams` drops the key so no empty `?tenantId=` travels.
    */
-  reconciliation(): Observable<GiftCardReconciliationRow[] | undefined> {
-    return this.api.get<GiftCardReconciliationRow[]>('gift-card-reconciliation');
+  reconciliation(tenantId?: number): Observable<GiftCardReconciliationRow[] | undefined> {
+    return this.api.get<GiftCardReconciliationRow[]>('gift-card-reconciliation', {
+      params: toQueryParams({ tenantId }),
+    });
   }
 
   /** `gift-cards.security-monitor` — two numbers, not a list of alert records. */

@@ -59,7 +59,6 @@ import { ListPageController } from '@shared/utils/list-page';
 import { ADMIN_FILTER_SPEC, AdminFilters } from '../../models/admin-filters.model';
 import {
   adminActiveLabels,
-  adminBlockedLabels,
   buildAdminColumns,
   buildAdminFilterDefinitions,
 } from './admin-list-view';

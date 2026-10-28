@@ -13,15 +13,16 @@
   data-testid="support-ticket-moderation-form"
 >
   @if (formError(); as summary) {
-    <div class="support-ticket-form__error mb-20" role="alert" data-testid="support-ticket-form-error">
+    <div
+      class="support-ticket-form__error mb-20"
+      role="alert"
+      data-testid="support-ticket-form-error"
+    >
       {{ summary | translate }}
     </div>
   }
 
   <div class="tagus-form-group without-icon">
-    <label class="d-block mb-12 fw-semibold gray-color" for="support-ticket-response">
-      {{ 'supportTickets.fields.response' | translate }}
-    </label>
     <mat-form-field appearance="fill">
       <mat-label>{{ 'supportTickets.fields.response' | translate }}</mat-label>
       <!--
@@ -49,9 +50,6 @@
 
   <div class="support-ticket-form__row">
     <div class="tagus-form-group without-icon">
-      <label class="d-block mb-12 fw-semibold gray-color">
-        {{ 'supportTickets.fields.status' | translate }}
-      </label>
       <mat-form-field appearance="fill">
         <mat-label>{{ 'supportTickets.fields.status' | translate }}</mat-label>
         <mat-select formControlName="status" data-testid="support-ticket-status">
@@ -66,9 +64,6 @@
     </div>
 
     <div class="tagus-form-group without-icon">
-      <label class="d-block mb-12 fw-semibold gray-color">
-        {{ 'supportTickets.fields.priority' | translate }}
-      </label>
       <mat-form-field appearance="fill">
         <mat-label>{{ 'supportTickets.fields.priority' | translate }}</mat-label>
         <mat-select formControlName="priority" data-testid="support-ticket-priority">

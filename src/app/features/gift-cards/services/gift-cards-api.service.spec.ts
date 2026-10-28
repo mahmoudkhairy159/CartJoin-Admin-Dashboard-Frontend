@@ -73,10 +73,11 @@ describe('GiftCardsApiService', () => {
   });
 
   /**
-   * The admin controller has three zero-argument methods and takes **no request
-   * object at all**: there is no `tenantId`, no filter, no pagination, no sort
-   * and no export on this surface. Sending any parameter would be inventing
-   * backend behaviour, so the absence is asserted rather than assumed.
+   * The admin controller takes no request object on `overview()` and
+   * `securityAlerts()`, and `reconciliation()` sends a parameter only when one
+   * was handed in. There is no filter, no pagination, no sort and no export on
+   * this surface. Sending anything else would be inventing backend behaviour,
+   * so the absence is asserted rather than assumed.
    *
    * `X-Tenant-ID` belongs to the vendor portal and the guest storefront and must
    * never appear on the platform-admin guard (CLAUDE.md hard rule 2).
@@ -88,11 +89,6 @@ describe('GiftCardsApiService', () => {
       call: (api: GiftCardsApiService) => Observable<unknown>;
     }> = [
       { name: 'overview', path: '/gift-card-overview', call: (api) => api.overview() },
-      {
-        name: 'reconciliation',
-        path: '/gift-card-reconciliation',
-        call: (api) => api.reconciliation(),
-      },
       {
         name: 'securityAlerts',
         path: '/gift-card-security-alerts',
@@ -117,6 +113,29 @@ describe('GiftCardsApiService', () => {
         request.flush({ success: true, statusCode: 200, data: [] });
       });
     }
+
+    it('keeps the unscoped reconciliation call parameter-free and header-free', () => {
+      service.reconciliation().subscribe(() => undefined);
+
+      const request = http.expectOne(apiUrl('/gift-card-reconciliation'));
+
+      expect(request.request.params.keys()).toEqual([]);
+      expect(request.request.urlWithParams).toBe(apiUrl('/gift-card-reconciliation'));
+      expect(request.request.headers.has('X-Tenant-ID')).toBe(false);
+
+      request.flush({ success: true, statusCode: 200, data: [] });
+    });
+
+    it('scopes the report with ?tenantId= as the only query parameter', () => {
+      service.reconciliation(7).subscribe(() => undefined);
+
+      const request = http.expectOne(apiUrl('/gift-card-reconciliation?tenantId=7'));
+
+      expect(request.request.params.keys()).toEqual(['tenantId']);
+      expect(request.request.headers.has('X-Tenant-ID')).toBe(false);
+
+      request.flush({ success: true, statusCode: 200, data: [] });
+    });
   });
 
   it('treats a missing body as undefined rather than throwing', () => {

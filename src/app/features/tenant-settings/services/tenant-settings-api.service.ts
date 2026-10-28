@@ -1,4 +1,4 @@
-import { Injectable } from '@angular/core';
+import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
 
 import { ApiClient } from '@core/api/api-client.service';
@@ -18,9 +18,9 @@ import {
  */
 @Injectable({ providedIn: 'root' })
 export class TenantSettingsApiService {
-  private readonly resourcePath = 'settings/tenants';
+  private readonly api = inject(ApiClient);
 
-  constructor(private readonly api: ApiClient) {}
+  private readonly resourcePath = 'settings/tenants';
 
   show(tenantId: number): Observable<TenantSettingDetail | undefined> {
     return this.api.get<TenantSettingDetail>(`${this.resourcePath}/${tenantId}`);

@@ -6,20 +6,20 @@ below names the file that decides.
 
 ## As built
 
-| What | Where |
-| --- | --- |
-| Feature code | `src/app/features/geo/` |
-| Types | `src/app/domain/models/geo.model.ts` |
-| API services | `services/{countries,states,cities}-api.service.ts` over `services/geo-api.service.ts` |
-| Level dispatch | `services/geo-resource.service.ts` |
-| Option cache | `services/geo-lookup.service.ts` |
-| Cascading picker | `components/geo-cascade/` |
-| Screens | `pages/geo-{list,form,detail}/` — **one component each, parameterised by the route's `geoLevel`** |
-| Per-level differences | `geo-level.config.ts` |
-| Routes | `geo.routes.ts` → `/geo/countries`, `/geo/states`, `/geo/cities` |
-| Permissions | `geo.permissions.ts` — 15 generated keys |
-| i18n | `geo.*` in `public/i18n/{en,ar}.json` |
-| Spec artefacts | `specs/006-geo-areas/` |
+| What                  | Where                                                                                             |
+| --------------------- | ------------------------------------------------------------------------------------------------- |
+| Feature code          | `src/app/features/geo/`                                                                           |
+| Types                 | `src/app/domain/models/geo.model.ts`                                                              |
+| API services          | `services/{countries,states,cities}-api.service.ts` over `services/geo-api.service.ts`            |
+| Level dispatch        | `services/geo-resource.service.ts`                                                                |
+| Option cache          | `services/geo-lookup.service.ts`                                                                  |
+| Cascading picker      | `components/geo-cascade/`                                                                         |
+| Screens               | `pages/geo-{list,form,detail}/` — **one component each, parameterised by the route's `geoLevel`** |
+| Per-level differences | `geo-level.config.ts`                                                                             |
+| Routes                | `geo.routes.ts` → `/geo/countries`, `/geo/states`, `/geo/cities`                                  |
+| Permissions           | `geo.permissions.ts` — 15 generated keys                                                          |
+| i18n                  | `geo.*` in `public/i18n/{en,ar}.json`                                                             |
+| Spec artefacts        | `specs/006-geo-areas/`                                                                            |
 
 Two decisions are worth stating up front because they differ from what a reader would expect:
 
@@ -69,49 +69,49 @@ Base: `/api/admin/v1` · Guard: `admin-api` (JWT bearer) · Route source of trut
 
 ### Countries — 8
 
-| Operation        | Method   | Path                                        | Permission middleware | Frontend method       |
-| ---------------- | -------- | -------------------------------------------- | --------------------- | --------------------- |
-| List             | `GET`    | `/area/countries`                            | `countries.show`      | `list(query)`         |
-| Dropdown feed    | `GET`    | `/area/countries/list-dropdown`              | `countries.show`      | `listDropdown(query)` |
-| Export (**sync**)| `GET`    | `/area/countries/export`                     | `countries.export`    | `export(query)`       |
-| Show             | `GET`    | `/area/countries/{country}`                  | `countries.show`      | `show(id)`            |
-| Create           | `POST`   | `/area/countries`                            | `countries.create`    | `create(payload)`     |
-| Update           | `PUT`    | `/area/countries/{country}`                  | `countries.update`    | `update(id, payload)` |
-| Delete           | `DELETE` | `/area/countries/{country}`                  | `countries.destroy`   | `destroy(id)`         |
-| Toggle active    | `PATCH`  | `/area/countries/{id}/toggle-is-active`      | `countries.update`    | `toggleIsActive(id)`  |
+| Operation         | Method   | Path                                    | Permission middleware | Frontend method       |
+| ----------------- | -------- | --------------------------------------- | --------------------- | --------------------- |
+| List              | `GET`    | `/area/countries`                       | `countries.show`      | `list(query)`         |
+| Dropdown feed     | `GET`    | `/area/countries/list-dropdown`         | `countries.show`      | `listDropdown(query)` |
+| Export (**sync**) | `GET`    | `/area/countries/export`                | `countries.export`    | `export(query)`       |
+| Show              | `GET`    | `/area/countries/{country}`             | `countries.show`      | `show(id)`            |
+| Create            | `POST`   | `/area/countries`                       | `countries.create`    | `create(payload)`     |
+| Update            | `PUT`    | `/area/countries/{country}`             | `countries.update`    | `update(id, payload)` |
+| Delete            | `DELETE` | `/area/countries/{country}`             | `countries.destroy`   | `destroy(id)`         |
+| Toggle active     | `PATCH`  | `/area/countries/{id}/toggle-is-active` | `countries.update`    | `toggleIsActive(id)`  |
 
 Routes: `admin-api.php:17-29`; middleware map `CountryController.php:35-40`.
 
 ### States — 9
 
-| Operation         | Method   | Path                                    | Permission middleware | Frontend method          |
-| ----------------- | -------- | ---------------------------------------- | --------------------- | ------------------------ |
-| List              | `GET`    | `/area/states`                           | `states.show`         | `list(query)`            |
-| Dropdown feed     | `GET`    | `/area/states/list-dropdown`             | `states.show`         | `listDropdown(query)`    |
-| Export (**sync**) | `GET`    | `/area/states/export`                    | `states.export`       | `export(query)`          |
-| **By country**    | `GET`    | `/area/states/country/{country_id}`      | `states.show`         | `byCountry(countryId)`   |
-| Show              | `GET`    | `/area/states/{state}`                   | `states.show`         | `show(id)`               |
-| Create            | `POST`   | `/area/states`                           | `states.create`       | `create(payload)`        |
-| Update            | `PUT`    | `/area/states/{state}`                   | `states.update`       | `update(id, payload)`    |
-| Delete            | `DELETE` | `/area/states/{state}`                   | `states.destroy`      | `destroy(id)`            |
-| Toggle active     | `PATCH`  | `/area/states/{id}/toggle-is-active`     | `states.update`       | `toggleIsActive(id)`     |
+| Operation         | Method   | Path                                 | Permission middleware | Frontend method        |
+| ----------------- | -------- | ------------------------------------ | --------------------- | ---------------------- |
+| List              | `GET`    | `/area/states`                       | `states.show`         | `list(query)`          |
+| Dropdown feed     | `GET`    | `/area/states/list-dropdown`         | `states.show`         | `listDropdown(query)`  |
+| Export (**sync**) | `GET`    | `/area/states/export`                | `states.export`       | `export(query)`        |
+| **By country**    | `GET`    | `/area/states/country/{country_id}`  | `states.show`         | `byCountry(countryId)` |
+| Show              | `GET`    | `/area/states/{state}`               | `states.show`         | `show(id)`             |
+| Create            | `POST`   | `/area/states`                       | `states.create`       | `create(payload)`      |
+| Update            | `PUT`    | `/area/states/{state}`               | `states.update`       | `update(id, payload)`  |
+| Delete            | `DELETE` | `/area/states/{state}`               | `states.destroy`      | `destroy(id)`          |
+| Toggle active     | `PATCH`  | `/area/states/{id}/toggle-is-active` | `states.update`       | `toggleIsActive(id)`   |
 
 Routes: `admin-api.php:31-44`; middleware map `StateController.php:35-40`.
 
 ### Cities — 10
 
-| Operation         | Method   | Path                                    | Permission middleware | Frontend method          |
-| ----------------- | -------- | ---------------------------------------- | --------------------- | ------------------------ |
-| List              | `GET`    | `/area/cities`                           | `cities.show`         | `list(query)`            |
-| Dropdown feed     | `GET`    | `/area/cities/list-dropdown`             | `cities.show`         | `listDropdown(query)`    |
-| Export (**sync**) | `GET`    | `/area/cities/export`                    | `cities.export`       | `export(query)`          |
-| **By country**    | `GET`    | `/area/cities/country/{country_id}`      | `cities.show`         | `byCountry(countryId)`   |
-| **By state**      | `GET`    | `/area/cities/state/{state_id}`          | `cities.show`         | `byState(stateId)`       |
-| Show              | `GET`    | `/area/cities/{city}`                    | `cities.show`         | `show(id)`               |
-| Create            | `POST`   | `/area/cities`                           | `cities.create`       | `create(payload)`        |
-| Update            | `PUT`    | `/area/cities/{city}`                    | `cities.update`       | `update(id, payload)`    |
-| Delete            | `DELETE` | `/area/cities/{city}`                    | `cities.destroy`      | `destroy(id)`            |
-| Toggle active     | `PATCH`  | `/area/cities/{id}/toggle-is-active`     | `cities.update`       | `toggleIsActive(id)`     |
+| Operation         | Method   | Path                                 | Permission middleware | Frontend method        |
+| ----------------- | -------- | ------------------------------------ | --------------------- | ---------------------- |
+| List              | `GET`    | `/area/cities`                       | `cities.show`         | `list(query)`          |
+| Dropdown feed     | `GET`    | `/area/cities/list-dropdown`         | `cities.show`         | `listDropdown(query)`  |
+| Export (**sync**) | `GET`    | `/area/cities/export`                | `cities.export`       | `export(query)`        |
+| **By country**    | `GET`    | `/area/cities/country/{country_id}`  | `cities.show`         | `byCountry(countryId)` |
+| **By state**      | `GET`    | `/area/cities/state/{state_id}`      | `cities.show`         | `byState(stateId)`     |
+| Show              | `GET`    | `/area/cities/{city}`                | `cities.show`         | `show(id)`             |
+| Create            | `POST`   | `/area/cities`                       | `cities.create`       | `create(payload)`      |
+| Update            | `PUT`    | `/area/cities/{city}`                | `cities.update`       | `update(id, payload)`  |
+| Delete            | `DELETE` | `/area/cities/{city}`                | `cities.destroy`      | `destroy(id)`          |
+| Toggle active     | `PATCH`  | `/area/cities/{id}/toggle-is-active` | `cities.update`       | `toggleIsActive(id)`   |
 
 Routes: `admin-api.php:46-60`; middleware map `CityController.php:35-40`.
 
@@ -148,20 +148,20 @@ All twelve routes are served by three components (`GeoListComponent`, `GeoFormCo
 route is gated on **any** of the three `*.show` keys, because the three are independent ACL groups
 and an operator may hold `cities.show` alone; each child route still enforces its own key.
 
-| Route                          | Screen      | Route permission    | Other guards          |
-| ------------------------------ | ----------- | ------------------- | --------------------- |
-| `/geo/countries`               | List        | `countries.show`    | —                     |
-| `/geo/countries/new`           | Create form | `countries.create`  | `unsavedChangesGuard` |
-| `/geo/countries/:id`           | Detail      | `countries.show`    | —                     |
-| `/geo/countries/:id/edit`      | Edit form   | `countries.update`  | `unsavedChangesGuard` |
-| `/geo/states`                  | List        | `states.show`       | —                     |
-| `/geo/states/new`              | Create form | `states.create`     | `unsavedChangesGuard` |
-| `/geo/states/:id`              | Detail      | `states.show`       | —                     |
-| `/geo/states/:id/edit`         | Edit form   | `states.update`     | `unsavedChangesGuard` |
-| `/geo/cities`                  | List        | `cities.show`       | —                     |
-| `/geo/cities/new`              | Create form | `cities.create`     | `unsavedChangesGuard` |
-| `/geo/cities/:id`              | Detail      | `cities.show`       | —                     |
-| `/geo/cities/:id/edit`         | Edit form   | `cities.update`     | `unsavedChangesGuard` |
+| Route                     | Screen      | Route permission   | Other guards          |
+| ------------------------- | ----------- | ------------------ | --------------------- |
+| `/geo/countries`          | List        | `countries.show`   | —                     |
+| `/geo/countries/new`      | Create form | `countries.create` | `unsavedChangesGuard` |
+| `/geo/countries/:id`      | Detail      | `countries.show`   | —                     |
+| `/geo/countries/:id/edit` | Edit form   | `countries.update` | `unsavedChangesGuard` |
+| `/geo/states`             | List        | `states.show`      | —                     |
+| `/geo/states/new`         | Create form | `states.create`    | `unsavedChangesGuard` |
+| `/geo/states/:id`         | Detail      | `states.show`      | —                     |
+| `/geo/states/:id/edit`    | Edit form   | `states.update`    | `unsavedChangesGuard` |
+| `/geo/cities`             | List        | `cities.show`      | —                     |
+| `/geo/cities/new`         | Create form | `cities.create`    | `unsavedChangesGuard` |
+| `/geo/cities/:id`         | Detail      | `cities.show`      | —                     |
+| `/geo/cities/:id/edit`    | Edit form   | `cities.update`    | `unsavedChangesGuard` |
 
 Shape per `frontend-implementation-plan.md:663-668`. The countries list supports `currencyId`,
 the states list supports a `countryId` filter and the cities list supports `countryId` + `stateId`
@@ -197,12 +197,12 @@ per `frontend-implementation-plan.md:555` — render via `status-chip` with a lo
 {
   "en": { "name": "Saudi Arabia" },
   "ar": { "name": "المملكة العربية السعودية" },
-  "code": "SA",             // required, unique across countries
-  "phone_code": "+966",     // required (no format rule)
-  "currency_id": 3,          // nullable, exists:currencies,id; send null or omit when unset
-  "longitude": "45.0792",   // required STRING
-  "latitude": "23.8859",    // required STRING
-  "is_active": 1            // REQUIRED (0 | 1) — not optional, see Validation Rules
+  "code": "SA", // required, unique across countries
+  "phone_code": "+966", // required (no format rule)
+  "currency_id": 3, // nullable, exists:currencies,id; send null or omit when unset
+  "longitude": "45.0792", // required STRING
+  "latitude": "23.8859", // required STRING
+  "is_active": 1, // REQUIRED (0 | 1) — not optional, see Validation Rules
 }
 ```
 
@@ -213,11 +213,11 @@ per `frontend-implementation-plan.md:555` — render via `status-chip` with a lo
 {
   "en": { "name": "Riyadh Province" },
   "ar": { "name": "منطقة الرياض" },
-  "country_id": 12,         // required, exists:countries,id
-  "code": "01",             // nullable
+  "country_id": 12, // required, exists:countries,id
+  "code": "01", // nullable
   "longitude": "46.6753",
   "latitude": "24.7136",
-  "is_active": 1
+  "is_active": 1,
 }
 ```
 
@@ -228,11 +228,11 @@ per `frontend-implementation-plan.md:555` — render via `status-chip` with a lo
 {
   "en": { "name": "Riyadh" },
   "ar": { "name": "الرياض" },
-  "country_id": 12,         // required, exists:countries,id
-  "state_id": 34,           // required, exists:states,id  — NOT cross-validated, see Constraint 10
+  "country_id": 12, // required, exists:countries,id
+  "state_id": 34, // required, exists:states,id  — NOT cross-validated, see Constraint 10
   "longitude": "46.6753",
   "latitude": "24.7136",
-  "is_active": 1
+  "is_active": 1,
 }
 ```
 
@@ -250,15 +250,15 @@ difference is only in which relations are eager-loaded (Constraint 3).
   "id": 77,
   "country_id": 12,
   "state_id": 34,
-  "country_name": "Saudi Arabia",   // present only when the `country` relation is loaded
-  "state_name": "Riyadh Province",  // present only when the `state` relation is loaded
+  "country_name": "Saudi Arabia", // present only when the `country` relation is loaded
+  "state_name": "Riyadh Province", // present only when the `state` relation is loaded
   "longitude": "46.6753000",
   "latitude": "24.7136000",
-  "name": "Riyadh",                  // translated to Accept-Language
+  "name": "Riyadh", // translated to Accept-Language
   "is_active": 1,
-  "updated_at": "2026-08-01T10:00:00+00:00",   // ISO-8601 with offset, NOT the usual microsecond form
+  "updated_at": "2026-08-01T10:00:00+00:00", // ISO-8601 with offset, NOT the usual microsecond form
   "created_at": "2026-08-01T10:00:00+00:00",
-  "translations": { "en": { "name": "Riyadh" }, "ar": { "name": "الرياض" } }
+  "translations": { "en": { "name": "Riyadh" }, "ar": { "name": "الرياض" } },
 }
 ```
 
@@ -310,36 +310,36 @@ anywhere, so **PUT is a full replacement** and every required field must be rese
 
 ### Countries (`StoreCountryRequest.php:15-29`, `UpdateCountryRequest.php:15-28`)
 
-| Field           | Rule                                                              | Notes |
-| --------------- | ------------------------------------------------------------------ | ----- |
-| `{locale}.name` | required, string, `max:255` — for every supported locale (`en`, `ar`) | `config/laravellocalization.php:45,239` |
+| Field           | Rule                                                                                | Notes                                                                                                                                  |
+| --------------- | ----------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------- |
+| `{locale}.name` | required, string, `max:255` — for every supported locale (`en`, `ar`)               | `config/laravellocalization.php:45,239`                                                                                                |
 | `code`          | required, `unique:countries,code` (update: `unique:countries,code,{route country}`) | **No length or format rule** — ISO-3166 alpha-2 is a UI convention only; the column is `string(10)` (`…create_countries_table.php:16`) |
-| `phone_code`    | required                                                           | No format rule at all — no `+`, no numeric check |
-| `longitude`     | required, string                                                   | See Constraint 9 |
-| `latitude`      | required, string                                                   | See Constraint 9 |
-| `is_active`     | **required**, `in:0,1`                                             | Required, not nullable — the create form must always submit a value |
+| `phone_code`    | required                                                                            | No format rule at all — no `+`, no numeric check                                                                                       |
+| `longitude`     | required, string                                                                    | See Constraint 9                                                                                                                       |
+| `latitude`      | required, string                                                                    | See Constraint 9                                                                                                                       |
+| `is_active`     | **required**, `in:0,1`                                                              | Required, not nullable — the create form must always submit a value                                                                    |
 
 ### States (`StoreStateRequest.php:14-30`, `UpdateStateRequest.php:14-30`)
 
-| Field           | Rule                                          | Notes |
-| --------------- | ---------------------------------------------- | ----- |
-| `{locale}.name` | required, string, `max:255`                    | |
-| `country_id`    | required, `exists:countries,id`                 | Picker from `/area/countries/list-dropdown` |
-| `code`          | **nullable** (no type/length rule)              | The only optional field in the whole feature |
-| `longitude`     | required, string                                | Column is nullable in the DB but required by the request |
-| `latitude`      | required, string                                | Same |
-| `is_active`     | required, `in:0,1`                              | |
+| Field           | Rule                               | Notes                                                    |
+| --------------- | ---------------------------------- | -------------------------------------------------------- |
+| `{locale}.name` | required, string, `max:255`        |                                                          |
+| `country_id`    | required, `exists:countries,id`    | Picker from `/area/countries/list-dropdown`              |
+| `code`          | **nullable** (no type/length rule) | The only optional field in the whole feature             |
+| `longitude`     | required, string                   | Column is nullable in the DB but required by the request |
+| `latitude`      | required, string                   | Same                                                     |
+| `is_active`     | required, `in:0,1`                 |                                                          |
 
 ### Cities (`StoreCityRequest.php:14-30`, `UpdateCityRequest.php:14-30`)
 
-| Field           | Rule                                | Notes |
-| --------------- | ------------------------------------ | ----- |
-| `{locale}.name` | required, string, `max:255`          | |
-| `country_id`    | required, `exists:countries,id`      | |
-| `state_id`      | required, `exists:states,id`         | **Not** validated against `country_id` — Constraint 10 |
-| `longitude`     | required, string                     | |
-| `latitude`      | required, string                     | |
-| `is_active`     | required, `in:0,1`                   | |
+| Field           | Rule                            | Notes                                                  |
+| --------------- | ------------------------------- | ------------------------------------------------------ |
+| `{locale}.name` | required, string, `max:255`     |                                                        |
+| `country_id`    | required, `exists:countries,id` |                                                        |
+| `state_id`      | required, `exists:states,id`    | **Not** validated against `country_id` — Constraint 10 |
+| `longitude`     | required, string                |                                                        |
+| `latitude`      | required, string                |                                                        |
+| `is_active`     | required, `in:0,1`              |                                                        |
 
 422 bodies follow `BaseFormRequest::failedValidation()`
 (`Modules/BaseModule/App/Http/Requests/BaseFormRequest.php:18-25`) with dotted locale keys
@@ -352,20 +352,20 @@ The toggle endpoints take **no body and no request class** (`CountryController.p
 1. **The cascading select contract, precisely.** Two viable feeds exist per level and they behave
    differently:
 
-   | Feed | Path | Shape | Filters honoured | Includes inactive? | `per_page` default |
-   | --- | --- | --- | --- | --- | --- |
-   | Parent-scoped read | `GET /area/states/country/{id}` | full `StateResource` rows, paginated (`StateController.php:120-133`) | **none** — the controller passes no filters (`:123-127`) | **yes** (Constraint 2) | 10 |
-   | Parent-scoped read | `GET /area/cities/country/{id}` | full `CityResource` rows, paginated (`CityController.php:120-133`) | **none** | **yes** | 10 |
-   | Parent-scoped read | `GET /area/cities/state/{id}` | full `CityResource` rows, paginated (`CityController.php:135-148`) | **none** | **yes** | 10 |
-   | Dropdown | `GET /area/states/list-dropdown?countryId={id}` | `{id,name}`, paginated (`StateController.php:103-118`) | `search`, `isActive`, `countryId` | only if `isActive` omitted | 10 |
-   | Dropdown | `GET /area/cities/list-dropdown?countryId=&stateId=` | `{id,name}`, paginated (`CityController.php:103-118`) | `search`, `isActive`, `countryId`, `stateId` | only if `isActive` omitted | 10 |
+   | Feed               | Path                                                 | Shape                                                                | Filters honoured                                         | Includes inactive?         | `per_page` default |
+   | ------------------ | ---------------------------------------------------- | -------------------------------------------------------------------- | -------------------------------------------------------- | -------------------------- | ------------------ |
+   | Parent-scoped read | `GET /area/states/country/{id}`                      | full `StateResource` rows, paginated (`StateController.php:120-133`) | **none** — the controller passes no filters (`:123-127`) | **yes** (Constraint 2)     | 10                 |
+   | Parent-scoped read | `GET /area/cities/country/{id}`                      | full `CityResource` rows, paginated (`CityController.php:120-133`)   | **none**                                                 | **yes**                    | 10                 |
+   | Parent-scoped read | `GET /area/cities/state/{id}`                        | full `CityResource` rows, paginated (`CityController.php:135-148`)   | **none**                                                 | **yes**                    | 10                 |
+   | Dropdown           | `GET /area/states/list-dropdown?countryId={id}`      | `{id,name}`, paginated (`StateController.php:103-118`)               | `search`, `isActive`, `countryId`                        | only if `isActive` omitted | 10                 |
+   | Dropdown           | `GET /area/cities/list-dropdown?countryId=&stateId=` | `{id,name}`, paginated (`CityController.php:103-118`)                | `search`, `isActive`, `countryId`, `stateId`             | only if `isActive` omitted | 10                 |
 
    `frontend-implementation-plan.md:629` prescribes the **parent-scoped reads** for cascading
    selects; the code shows those reads accept **no `search` and no `isActive`** and cap at 10 rows
    without an explicit `per_page`. **Recommendation, stated as a deviation from the plan:** use
    `…/list-dropdown?countryId=…` / `?stateId=…` with an explicit `per_page` and `isActive=1` for
-   *form* pickers (server-side search, small payload, active-only), and reserve
-   `/area/states/country/{id}` and `/area/cities/state/{id}` for *listing* a parent's children on a
+   _form_ pickers (server-side search, small payload, active-only), and reserve
+   `/area/states/country/{id}` and `/area/cities/state/{id}` for _listing_ a parent's children on a
    detail screen, where the full row shape is what you want. Whichever is chosen, it must be a
    single documented choice per select — do not mix.
 
@@ -374,6 +374,7 @@ The toggle endpoints take **no body and no request class** (`CountryController.p
    cities for that state. On the **city** form both `country_id` and `state_id` are submitted, so
    the country select must remain visible and must be re-derived from `state.country_id` when
    editing an existing city.
+
 2. **Admin reads are NOT filtered to active rows.** `Country`/`State`/`City` use `HasActiveScope`,
    whose global scope short-circuits for the `admin-api` guard
    (`app/Scopes/ActiveScope.php:15-23`). Combined with Constraint 1, **every admin geo read —
@@ -405,7 +406,7 @@ The toggle endpoints take **no body and no request class** (`CountryController.p
    (`CustomBaseRepository.php:243-247`). So a country picker without `per_page` shows **10
    arbitrary-looking countries in reverse creation order**. Always pass `per_page` (e.g. 300 for
    countries) and sort client-side by the localized `name` for display, or drive the picker by
-   server-side `search`. The repositories *do* ship `listForDropdown()` helpers with `->active()`
+   server-side `search`. The repositories _do_ ship `listForDropdown()` helpers with `->active()`
    and `orderBy('created_at','asc')` (`CountryRepository.php:84-94`) — **the controllers do not use
    them**; the behaviour above is what actually ships.
 6. **Filter whitelists differ per resource and are narrow.**
@@ -417,10 +418,10 @@ The toggle endpoints take **no body and no request class** (`CountryController.p
    - States: `search`, `isActive`, `countryId` (`StateController.php:58-61`; `StateFilter.php:9-26`).
    - Cities: `search`, `isActive`, `countryId`, `stateId` (`CityController.php:58-61`;
      `CityFilter.php:9-33`).
-   `search` matches the **translated** name (`whereTranslationLike`) plus `code` for countries and
-   states; for cities it matches the translated name only. Unknown filter keys are silently
-   dropped by `tucker-eric/eloquentfilter` — a filter control with no backing method looks like it
-   works and filters nothing.
+     `search` matches the **translated** name (`whereTranslationLike`) plus `code` for countries and
+     states; for cities it matches the translated name only. Unknown filter keys are silently
+     dropped by `tucker-eric/eloquentfilter` — a filter control with no backing method looks like it
+     works and filters nothing.
 7. **Every write is message-only, including toggles.** Create/update/delete/toggle return
    `{ message, statusCode, success }` with no `data`. Never read back an id, a slug, or a status.
 8. **Route parameter names differ between the CRUD and toggle routes, and one request depends on
@@ -443,7 +444,7 @@ The toggle endpoints take **no body and no request class** (`CountryController.p
     `Rule::exists('states','id')->where('country_id', $this->input('country_id'))`, so a mismatched
     pair is a 422 on `state_id`. Covered by
     `Modules/Area/Tests/Feature/CityGeoIntegrityTest.php`. The cascading select still prevents the
-    mismatch client-side; it is no longer the *only* thing that does.
+    mismatch client-side; it is no longer the _only_ thing that does.
 11. **Deleting a country or state cascades in the database.** `states.country_id` and
     `cities.{state_id,country_id}` are all `constrained(...)->onDelete('cascade')`
     (`…create_states_table.php:52`, `…create_cities_table.php:94-95`). **Deleting one country
@@ -455,7 +456,7 @@ The toggle endpoints take **no body and no request class** (`CountryController.p
     can still own active states — surface the parent's status on child rows.
 12. **Sync export returns JSON 400 when the filtered set is empty.** Each service counts first and,
     on zero rows, returns `['success' => false, 'message' => 'No countries found…', 'data' =>
-    ['estimated_count' => 0]]` (`CountryService.php:50-58`, `StateService.php:58-66`,
+['estimated_count' => 0]]` (`CountryService.php:50-58`, `StateService.php:58-66`,
     `CityService.php:65-73`), which `BaseController::handleImportResult()` turns into a **400 error
     envelope** (`BaseController.php:292-300`). Because the request is issued with
     `responseType: 'blob'`, that JSON arrives as a `Blob` — the export button must inspect
@@ -501,14 +502,14 @@ The toggle endpoints take **no body and no request class** (`CountryController.p
 
 ## Error Handling
 
-| Status | Where it occurs                                                        | Rendering                                                                                                     |
-| ------ | ------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------- |
-| `422`  | create/update validation on any of the three resources                   | Field mapping incl. dotted `en.name` / `ar.name`; `country_id` / `state_id` `exists` failures map onto the cascading selects |
-| `404`  | `show` / `update` / `destroy` / `toggle-is-active` with an unknown id     | `"Country not found"` / `"State not found"` / `"City not found"` (`lang/en/app.php:20,36,52`); not-found state, never a logout (`frontend-implementation-plan.md:420`) |
-| `400`  | **export with an empty result set** (Constraint 12)                      | Parse the blob, show "No countries/states/cities match these filters" as an info state — **not** an error toast |
-| `403`  | permission denied (incl. `*.export` missing while `*.show` is granted)   | `/forbidden` on route entry; hide the export button when `*.export` is absent so a 403 is unreachable in practice |
-| `500`  | index failure, or a delete blocked by a constraint                       | Delete: "could not be deleted — it may still be in use". Otherwise error state + retry                        |
-| `401`  | expired/invalid token                                                    | One refresh + replay, else session clear (`frontend-implementation-plan.md:418`)                                |
+| Status | Where it occurs                                                        | Rendering                                                                                                                                                              |
+| ------ | ---------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `422`  | create/update validation on any of the three resources                 | Field mapping incl. dotted `en.name` / `ar.name`; `country_id` / `state_id` `exists` failures map onto the cascading selects                                           |
+| `404`  | `show` / `update` / `destroy` / `toggle-is-active` with an unknown id  | `"Country not found"` / `"State not found"` / `"City not found"` (`lang/en/app.php:20,36,52`); not-found state, never a logout (`frontend-implementation-plan.md:420`) |
+| `400`  | **export with an empty result set** (Constraint 12)                    | Parse the blob, show "No countries/states/cities match these filters" as an info state — **not** an error toast                                                        |
+| `403`  | permission denied (incl. `*.export` missing while `*.show` is granted) | `/forbidden` on route entry; hide the export button when `*.export` is absent so a 403 is unreachable in practice                                                      |
+| `500`  | index failure, or a delete blocked by a constraint                     | Delete: "could not be deleted — it may still be in use". Otherwise error state + retry                                                                                 |
+| `401`  | expired/invalid token                                                  | One refresh + replay, else session clear (`frontend-implementation-plan.md:418`)                                                                                       |
 
 Never happens here: 429 on export (no throttle on these routes, unlike the throttled sync exports
 at `frontend-implementation-plan.md:594-595`); an async job id or polling payload (export is sync);
@@ -516,18 +517,18 @@ a cross-tenant 404 (no tenant dimension).
 
 ## Screen States
 
-| Screen                  | States                                                                                                                                                                                                                          |
-| ----------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Countries list          | loading · error + retry · ready: table (`code`, `name`, `phone_code`, active chip, actions) · filter bar (`search`, `isActive` — **no code filter**, Constraint 6) · export button (sync, gated on `countries.export`) · empty · out-of-range page recovery |
-| States list             | as above plus a `countryId` filter (country picker) and a `country_name` column                                                                                                                                                   |
-| Cities list             | as above plus `countryId` + `stateId` filters and `country_name` / `state_name` columns                                                                                                                                          |
-| Country form            | loading (edit) · not-found · ready: translatable name tabs, `code`, `phone_code`, lat/lng string inputs, required active switch · submitting · 422 mapping · unsaved-changes confirm                                              |
-| State form              | as above plus a **country select** (dropdown feed, Constraint 1) that must be populated before the form is usable in edit mode                                                                                                    |
-| City form               | as above plus the **two-level cascade**: country select → state select (disabled and empty until a country is chosen; cleared when the country changes) → lat/lng. In edit mode both selects are pre-seeded from the row's `country_id`/`state_id` and the state feed is fetched for the row's country before the form is enabled |
-| Cascading select        | idle (disabled, "select a country first") · loading (spinner in the select) · ready · empty ("no states for this country" — a legitimate state, not an error) · error + retry without losing the parent selection                  |
-| Toggle action           | idle → submitting (control disabled, no optimistic flip — Constraint 4) → success (refetch row + invalidate that resource's caches and its children's, Constraint 15) → failure (toast)                                            |
-| Delete (country/state)  | `ConfirmDialog` (`frontend-implementation-plan.md:1380`) that **names the cascade** and, where fetched, the child counts (Constraint 11) → submitting → success (refetch + cache invalidation incl. children) → 500 fallback copy |
-| Export                  | idle → downloading (button spinner) → file saved · **empty-result info state parsed from the 400 blob** (Constraint 12) · error toast                                                                                              |
+| Screen                 | States                                                                                                                                                                                                                                                                                                                            |
+| ---------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Countries list         | loading · error + retry · ready: table (`code`, `name`, `phone_code`, active chip, actions) · filter bar (`search`, `isActive` — **no code filter**, Constraint 6) · export button (sync, gated on `countries.export`) · empty · out-of-range page recovery                                                                       |
+| States list            | as above plus a `countryId` filter (country picker) and a `country_name` column                                                                                                                                                                                                                                                   |
+| Cities list            | as above plus `countryId` + `stateId` filters and `country_name` / `state_name` columns                                                                                                                                                                                                                                           |
+| Country form           | loading (edit) · not-found · ready: translatable name tabs, `code`, `phone_code`, lat/lng string inputs, required active switch · submitting · 422 mapping · unsaved-changes confirm                                                                                                                                              |
+| State form             | as above plus a **country select** (dropdown feed, Constraint 1) that must be populated before the form is usable in edit mode                                                                                                                                                                                                    |
+| City form              | as above plus the **two-level cascade**: country select → state select (disabled and empty until a country is chosen; cleared when the country changes) → lat/lng. In edit mode both selects are pre-seeded from the row's `country_id`/`state_id` and the state feed is fetched for the row's country before the form is enabled |
+| Cascading select       | idle (disabled, "select a country first") · loading (spinner in the select) · ready · empty ("no states for this country" — a legitimate state, not an error) · error + retry without losing the parent selection                                                                                                                 |
+| Toggle action          | idle → submitting (control disabled, no optimistic flip — Constraint 4) → success (refetch row + invalidate that resource's caches and its children's, Constraint 15) → failure (toast)                                                                                                                                           |
+| Delete (country/state) | `ConfirmDialog` (`frontend-implementation-plan.md:1380`) that **names the cascade** and, where fetched, the child counts (Constraint 11) → submitting → success (refetch + cache invalidation incl. children) → 500 fallback copy                                                                                                 |
+| Export                 | idle → downloading (button spinner) → file saved · **empty-result info state parsed from the 400 blob** (Constraint 12) · error toast                                                                                                                                                                                             |
 
 ## i18n and RTL
 
@@ -572,22 +573,22 @@ Two, both deliberate and both recorded in `frontend-implementation-plan.md` §14
 
 All three are additive; nothing an already-shipped screen reads was changed or removed.
 
-| # | Change | Files | Test |
-| --- | --- | --- | --- |
-| B1 | Resolved `country_name` / `state_name` / `city_name` on both address resources, plus the `country()` / `state()` / `city()` relations and the eager loads that populate them | `Modules/Tenant/App/Models/BranchAddress.php`, `Modules/TenantAdmin/App/Models/TenantAdminAddress.php`, the three address resources, `TenantBranchController::index/showWith()`, `TenantAdminController::showWith()` | `TenantBranchAddressGeographyTest`, `TenantAdminAddressGeographyTest` |
-| B2 | A city's `state_id` must belong to its `country_id` | `Store`/`UpdateCityRequest` | `CityGeoIntegrityTest` |
-| B3 | Tenant-admin `address.{country_id,state_id,city_id}` must exist, and must agree with their parent **when that parent was supplied** | `Store`/`UpdateTenantAdminRequest`, `Requests/Concerns/ValidatesAddressGeography.php` | `TenantAdminAddressGeographyTest` |
+| #   | Change                                                                                                                                                                       | Files                                                                                                                                                                                                                | Test                                                                  |
+| --- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------- |
+| B1  | Resolved `country_name` / `state_name` / `city_name` on both address resources, plus the `country()` / `state()` / `city()` relations and the eager loads that populate them | `Modules/Tenant/App/Models/BranchAddress.php`, `Modules/TenantAdmin/App/Models/TenantAdminAddress.php`, the three address resources, `TenantBranchController::index/showWith()`, `TenantAdminController::showWith()` | `TenantBranchAddressGeographyTest`, `TenantAdminAddressGeographyTest` |
+| B2  | A city's `state_id` must belong to its `country_id`                                                                                                                          | `Store`/`UpdateCityRequest`                                                                                                                                                                                          | `CityGeoIntegrityTest`                                                |
+| B3  | Tenant-admin `address.{country_id,state_id,city_id}` must exist, and must agree with their parent **when that parent was supplied**                                          | `Store`/`UpdateTenantAdminRequest`, `Requests/Concerns/ValidatesAddressGeography.php`                                                                                                                                | `TenantAdminAddressGeographyTest`                                     |
 
 B3's correlation is conditional on purpose: a caller that sends `city_id` alone is still validated
 for existence rather than rejected for omitting a field it never sent.
 
 ## Consuming screens
 
-| Screen | What changed |
-| --- | --- |
-| Tenant branch detail | Renders "Country / State / City" from the resolved names. Read-only — `ValidatesBranchAddress` accepts none of the three ids from any surface, so no control is offered for a field the platform would ignore. |
-| Tenant admin detail | Same, read-only display of the stored chain. |
-| Tenant admin form | Gains the shared cascade. The three ids **are** writable here, are seeded from the stored address, and are re-sent unchanged when the operator edits something else — so an unrelated edit cannot erase them. A 422 on `address.city_id` lands on the city picker. |
+| Screen               | What changed                                                                                                                                                                                                                                                       |
+| -------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Tenant branch detail | Renders "Country / State / City" from the resolved names. Read-only — `ValidatesBranchAddress` accepts none of the three ids from any surface, so no control is offered for a field the platform would ignore.                                                     |
+| Tenant admin detail  | Same, read-only display of the stored chain.                                                                                                                                                                                                                       |
+| Tenant admin form    | Gains the shared cascade. The three ids **are** writable here, are seeded from the stored address, and are re-sent unchanged when the operator edits something else — so an unrelated edit cannot erase them. A 422 on `address.city_id` lands on the city picker. |
 
 Unresolvable levels — an id whose record has since been deleted, where the relation loads empty
 and the name comes back `null` — are dropped from the chain rather than padded with placeholders,
@@ -607,7 +608,7 @@ Contributed back, three things:
 1. **`<app-export-button mode="sync">`** — this feature is the first synchronous-export consumer,
    so the mode was added generically for the ~10 other resources that need it (Audit Logs, Brands,
    Categories, FAQs, Taxes …). Its blob-plus-JSON-error handling is Constraint 12, and the
-   empty-result case renders as *information*, not as an error. The async path is untouched.
+   empty-result case renders as _information_, not as an error. The async path is untouched.
 2. **`ApiError.blob` + `readBlobErrorMessage()`** — a failed `responseType: 'blob'` request carries
    its JSON envelope as an undecoded `Blob` that `mapHttpError` cannot read (`Blob.text()` is
    async). Rather than discarding it, the blob rides on the error and the caller parses it.
@@ -626,17 +627,17 @@ scoped to a parent. Left at its default the component behaves exactly as before.
 
 Frontend specs (all green in `ng test`):
 
-| Spec | Covers |
-| --- | --- |
-| `services/geo-api.service.spec.ts` | Path and verb per level; the toggle is **PATCH**; the export is **GET + blob** with paging stripped; `per_page` always explicit on dropdown calls; `isActive` never pinned on a dropdown; only each level's whitelisted filters reach the wire, asserted against a hostile query object; `sortBy` emitted only for `id`/`created_at`/`updated_at`; coordinates stay strings; no async-export route is ever addressed. |
-| `pages/geo-list/geo-list.component.spec.ts` | Level-driven columns and filters; loading and level-specific empty states; every write affordance hidden from a view-only operator; export gated on the level's own `*.export`; a status flip refetches instead of guessing; the country delete dialog names the cascade and its counts, degrades to the count-free warning when the lookup fails, and skips the lookup for a city. |
-| `pages/geo-form/geo-form.component.spec.ts` | Per-level required fields; the state disabled until a country is chosen; seeding an existing record without the cascade clearing it; a `PUT` carrying every required field; dotted `ar.name` 422s mapped onto the translatable group; caches dropped after a write. |
-| `pages/geo-form/geo-form-payload.spec.ts` | Coordinates serialized as strings; `is_active` as a `0 \| 1`; an empty state code as `null`, not `''`; only each level's own keys emitted. |
-| `components/geo-cascade/geo-cascade.component.spec.ts` | Dependent levels disabled without a parent; children cleared on an operator change and **not** on a programmatic seed; child options refetched scoped to the new parent; `isActive` never pinned. |
-| `shared/components/export-button/export-button-sync.component.spec.ts` | One request, no job; a second click refused while in flight; a 400 JSON-in-blob rendered as information with the platform's own message and no `role="alert"`; any other status rendered as an error with a retry; a non-JSON body falling back to the generic message. |
-| `features/tenant-branches/.../tenant-branch-detail.component.spec.ts` | Geography rendered by name; an unresolvable level dropped; the row omitted entirely when nothing resolved. |
-| `features/tenant-admins/.../tenant-admin-detail.component.spec.ts` | The same, plus the empty case. |
-| `features/tenant-admins/.../tenant-admin-form.component.spec.ts` | Stored geography seeded without being cleared; re-sent untouched so an unrelated edit cannot erase it; an `address.city_id` 422 mapped onto the picker. |
+| Spec                                                                   | Covers                                                                                                                                                                                                                                                                                                                                                                                                                |
+| ---------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `services/geo-api.service.spec.ts`                                     | Path and verb per level; the toggle is **PATCH**; the export is **GET + blob** with paging stripped; `per_page` always explicit on dropdown calls; `isActive` never pinned on a dropdown; only each level's whitelisted filters reach the wire, asserted against a hostile query object; `sortBy` emitted only for `id`/`created_at`/`updated_at`; coordinates stay strings; no async-export route is ever addressed. |
+| `pages/geo-list/geo-list.component.spec.ts`                            | Level-driven columns and filters; loading and level-specific empty states; every write affordance hidden from a view-only operator; export gated on the level's own `*.export`; a status flip refetches instead of guessing; the country delete dialog names the cascade and its counts, degrades to the count-free warning when the lookup fails, and skips the lookup for a city.                                   |
+| `pages/geo-form/geo-form.component.spec.ts`                            | Per-level required fields; the state disabled until a country is chosen; seeding an existing record without the cascade clearing it; a `PUT` carrying every required field; dotted `ar.name` 422s mapped onto the translatable group; caches dropped after a write.                                                                                                                                                   |
+| `pages/geo-form/geo-form-payload.spec.ts`                              | Coordinates serialized as strings; `is_active` as a `0 \| 1`; an empty state code as `null`, not `''`; only each level's own keys emitted.                                                                                                                                                                                                                                                                            |
+| `components/geo-cascade/geo-cascade.component.spec.ts`                 | Dependent levels disabled without a parent; children cleared on an operator change and **not** on a programmatic seed; child options refetched scoped to the new parent; `isActive` never pinned.                                                                                                                                                                                                                     |
+| `shared/components/export-button/export-button-sync.component.spec.ts` | One request, no job; a second click refused while in flight; a 400 JSON-in-blob rendered as information with the platform's own message and no `role="alert"`; any other status rendered as an error with a retry; a non-JSON body falling back to the generic message.                                                                                                                                               |
+| `features/tenant-branches/.../tenant-branch-detail.component.spec.ts`  | Geography rendered by name; an unresolvable level dropped; the row omitted entirely when nothing resolved.                                                                                                                                                                                                                                                                                                            |
+| `features/tenant-admins/.../tenant-admin-detail.component.spec.ts`     | The same, plus the empty case.                                                                                                                                                                                                                                                                                                                                                                                        |
+| `features/tenant-admins/.../tenant-admin-form.component.spec.ts`       | Stored geography seeded without being cleared; re-sent untouched so an unrelated edit cannot erase it; an `address.city_id` 422 mapped onto the picker.                                                                                                                                                                                                                                                               |
 
 Backend feature tests: `Modules/Area/Tests/Feature/CityGeoIntegrityTest.php`,
 `Modules/TenantAdmin/Tests/Feature/TenantAdminAddressGeographyTest.php`,

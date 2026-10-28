@@ -1,4 +1,7 @@
-<app-entity-card [title]="'coupons.list.title' | translate" [count]="page()?.pagination.total ?? null">
+<app-entity-card
+  [title]="'coupons.list.title' | translate"
+  [count]="page()?.pagination.total ?? null"
+>
   <div entityCardActions class="d-flex align-items-center coupon-list__toolbar">
     <app-filter-bar
       class="coupon-list__filters"
@@ -15,7 +18,10 @@
 
     <div class="coupon-list__actions-group d-flex align-items-center">
       @if (isAllTenants()) {
-        <span class="coupon-list__all-tenants badge text-bg-light" data-testid="coupons-all-tenants">
+        <span
+          class="coupon-list__all-tenants badge text-bg-light"
+          data-testid="coupons-all-tenants"
+        >
           <i class="ri-global-line" aria-hidden="true"></i>
           {{ 'coupons.list.allTenants' | translate }}
         </span>

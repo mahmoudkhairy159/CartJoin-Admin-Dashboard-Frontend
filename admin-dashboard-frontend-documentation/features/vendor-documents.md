@@ -9,7 +9,7 @@ Implemented as a **vendor-scoped tab on the Vendor detail page**
 **The write path is always multipart on create.** `path` is a `required|file` rule
 (`mimes:pdf,jpg,jpeg,png,webp`, `max:15000` → 15,360,000 bytes), so unlike a vendor logo there is
 no JSON branch. On update every rule is `sometimes`: attaching no replacement leaves the stored
-file in place, and the request stays a plain JSON `PUT`. When a replacement *is* attached the
+file in place, and the request stays a plain JSON `PUT`. When a replacement _is_ attached the
 service sends `POST` + `_method=PUT`, because PHP does not populate `$_FILES` for a real `PUT`
 body and the file would otherwise be dropped silently.
 
@@ -46,15 +46,15 @@ Source: `Modules/Vendor/App/Http/Controllers/Admin/VendorDocumentController.php`
 Base: `/api/admin/v1` · Guard: `admin-api` (JWT bearer) · Route source of truth:
 `Modules/Vendor/routes/admin-api.php:51-59` · Middleware: `VendorDocumentController.php:36-42`
 
-| Operation      | Method | Path                          | Permission middleware      | Frontend method       |
-| -------------- | ------ | ------------------------------ | --------------------------- | ---------------------- |
-| List documents | `GET`  | `/vendor-documents`            | `vendor-documents.show`     | `list(query)`           |
-| Show document  | `GET`  | `/vendor-documents/{id}`       | `vendor-documents.show`     | `show(id)`              |
-| Create document| `POST` | `/vendor-documents`            | `vendor-documents.create`   | `create(payload)`       |
-| Update document| `PUT`  | `/vendor-documents/{id}`       | `vendor-documents.update`   | `update(id, payload)`   |
-| Delete document| `DELETE` | `/vendor-documents/{id}`     | `vendor-documents.destroy`  | `destroy(id)`           |
-| Approve        | `POST` | `/vendor-documents/{id}/approve` | `vendor-documents.approve` | `approve(id)`         |
-| Reject         | `POST` | `/vendor-documents/{id}/reject`  | `vendor-documents.reject`  | `reject(id)`           |
+| Operation       | Method   | Path                             | Permission middleware      | Frontend method       |
+| --------------- | -------- | -------------------------------- | -------------------------- | --------------------- |
+| List documents  | `GET`    | `/vendor-documents`              | `vendor-documents.show`    | `list(query)`         |
+| Show document   | `GET`    | `/vendor-documents/{id}`         | `vendor-documents.show`    | `show(id)`            |
+| Create document | `POST`   | `/vendor-documents`              | `vendor-documents.create`  | `create(payload)`     |
+| Update document | `PUT`    | `/vendor-documents/{id}`         | `vendor-documents.update`  | `update(id, payload)` |
+| Delete document | `DELETE` | `/vendor-documents/{id}`         | `vendor-documents.destroy` | `destroy(id)`         |
+| Approve         | `POST`   | `/vendor-documents/{id}/approve` | `vendor-documents.approve` | `approve(id)`         |
+| Reject          | `POST`   | `/vendor-documents/{id}/reject`  | `vendor-documents.reject`  | `reject(id)`          |
 
 - **`update` is declared `PUT`, with no `POST` alternative in the route file** (unlike `admins`,
   which adds a `POST` + `_method=PUT` fallback for multipart). See Constraint 1 below for how the
@@ -69,12 +69,12 @@ Sidebar group **Marketplace → Vendor Documents**; group/entry hidden when `ven
 is not permitted. Routes lazy-loaded; guard failure redirects to `/forbidden`, never ends the
 session (same convention as `admins.md`/`roles.md`).
 
-| Route                       | Screen      | Route permission          | Other guards           |
-| ---------------------------- | ----------- | -------------------------- | ----------------------- |
-| `/vendor-documents`          | List        | `vendor-documents.show`    | —                        |
-| `/vendor-documents/new`      | Create form | `vendor-documents.create`  | `unsavedChangesGuard`    |
-| `/vendor-documents/:id`      | Detail      | `vendor-documents.show`    | —                        |
-| `/vendor-documents/:id/edit` | Edit form   | `vendor-documents.update`  | `unsavedChangesGuard`    |
+| Route                        | Screen      | Route permission          | Other guards          |
+| ---------------------------- | ----------- | ------------------------- | --------------------- |
+| `/vendor-documents`          | List        | `vendor-documents.show`   | —                     |
+| `/vendor-documents/new`      | Create form | `vendor-documents.create` | `unsavedChangesGuard` |
+| `/vendor-documents/:id`      | Detail      | `vendor-documents.show`   | —                     |
+| `/vendor-documents/:id/edit` | Edit form   | `vendor-documents.update` | `unsavedChangesGuard` |
 
 The detail screen is the natural home for the approve/reject actions and the document preview
 (image/PDF), gated independently by `vendor-documents.approve` / `vendor-documents.reject`.
@@ -134,11 +134,11 @@ List/detail row (`GET /vendor-documents` → `Paginated<VendorDocument>`, `Vendo
   "vendor_id": 42,
   "type": 1,
   "status": 1,
-  "path": "vendor-documents/abc123.pdf",   // raw storage key — do not render directly
+  "path": "vendor-documents/abc123.pdf", // raw storage key — do not render directly
   "url": "https://…s3…?X-Amz-Signature=…", // temporary signed URL, see Constraint 6
   "created_at": "2026-08-01T10:00:00.000000Z",
   "updated_at": "2026-08-01T10:00:00.000000Z",
-  "vendor": { "id": 42, "name": "Acme Trading", "slug": "acme-trading" } // only when eager-loaded
+  "vendor": { "id": 42, "name": "Acme Trading", "slug": "acme-trading" }, // only when eager-loaded
 }
 ```
 
@@ -151,12 +151,12 @@ column never needs a second request.
 Mirrors `StoreVendorDocumentRequest` / `UpdateVendorDocumentRequest`
 (`Modules/Vendor/App/Http/Requests/Admin/VendorDocument/`).
 
-| Field       | Create                                          | Update                                          | Notes |
-| ----------- | ------------------------------------------------ | ------------------------------------------------ | ----- |
-| `vendor_id` | required, `exists:vendors,id`                     | optional (`sometimes`), `exists:vendors,id`       | picker sourced from an existing vendor list/dropdown endpoint |
-| `type`      | required, integer, `Rule::in(VendorDocumentType::getValues())` (1–5) | optional, same rule | select bound to the int enum |
-| `path`      | required, `file`, `mimes:pdf,jpg,jpeg,png,webp`, `max:15000` KB (≈ 15,360,000 bytes ≈ **15 MB**) | optional, same rule | see Constraint 7 — this is **not** the presigned-upload 5 MB limit |
-| `status`    | optional (`nullable`), integer, `Rule::in(VendorDocumentStatus::getValues())` (1–3) | optional, same rule | create form may pre-set a status other than pending; not exposed by default in the plan's scope, keep hidden unless a concrete use case needs it |
+| Field       | Create                                                                                           | Update                                      | Notes                                                                                                                                            |
+| ----------- | ------------------------------------------------------------------------------------------------ | ------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `vendor_id` | required, `exists:vendors,id`                                                                    | optional (`sometimes`), `exists:vendors,id` | picker sourced from an existing vendor list/dropdown endpoint                                                                                    |
+| `type`      | required, integer, `Rule::in(VendorDocumentType::getValues())` (1–5)                             | optional, same rule                         | select bound to the int enum                                                                                                                     |
+| `path`      | required, `file`, `mimes:pdf,jpg,jpeg,png,webp`, `max:15000` KB (≈ 15,360,000 bytes ≈ **15 MB**) | optional, same rule                         | see Constraint 7 — this is **not** the presigned-upload 5 MB limit                                                                               |
+| `status`    | optional (`nullable`), integer, `Rule::in(VendorDocumentStatus::getValues())` (1–3)              | optional, same rule                         | create form may pre-set a status other than pending; not exposed by default in the plan's scope, keep hidden unless a concrete use case needs it |
 
 Approve/reject body (`UpdateVendorDocumentStatusRequest`): `status` required, integer,
 `Rule::in([VendorDocumentStatus::APPROVED->value, VendorDocumentStatus::REJECTED->value])` — i.e.
@@ -244,12 +244,12 @@ only `2` or `3` pass, **regardless of which endpoint is called** (see Constraint
 
 ## Error Handling
 
-| Status | Where it occurs                                    | Rendering                                                                                     |
-| ------ | ---------------------------------------------------- | ----------------------------------------------------------------------------------------------- |
-| `422`  | create/update validation; approve/reject `status` out of range or missing | Field-level mapping (`vendor_id`, `type`, `path`, `status`); on approve/reject, since the body has one field, map the error onto a hidden control or surface as an inline summary — see Constraint 2 |
-| `404`  | unknown id on show/update/delete/approve/reject      | `handleNotFoundException` maps `ModelNotFoundException` or a "not found" message to 404 (`BaseController.php:321-336`) — not-found state or toast, never a logout |
-| `403`  | permission denied at the route middleware            | Standard forbidden handling — redirect to `/forbidden`, never ends the session                  |
-| `413`/upload rejection | file exceeds 15 MB or wrong mime               | Preflight-reject client-side before the request; if it reaches the server, surface the 422 `path` message |
+| Status                 | Where it occurs                                                           | Rendering                                                                                                                                                                                            |
+| ---------------------- | ------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `422`                  | create/update validation; approve/reject `status` out of range or missing | Field-level mapping (`vendor_id`, `type`, `path`, `status`); on approve/reject, since the body has one field, map the error onto a hidden control or surface as an inline summary — see Constraint 2 |
+| `404`                  | unknown id on show/update/delete/approve/reject                           | `handleNotFoundException` maps `ModelNotFoundException` or a "not found" message to 404 (`BaseController.php:321-336`) — not-found state or toast, never a logout                                    |
+| `403`                  | permission denied at the route middleware                                 | Standard forbidden handling — redirect to `/forbidden`, never ends the session                                                                                                                       |
+| `413`/upload rejection | file exceeds 15 MB or wrong mime                                          | Preflight-reject client-side before the request; if it reaches the server, surface the 422 `path` message                                                                                            |
 
 Never happens here: a domain-specific approve/reject 400 (no "already approved"/"already rejected"
 state machine — see Known Limitations); tenant-side refusals (no tenant coupling); a returned id
@@ -257,12 +257,12 @@ or status after any mutating call (message-only, Constraint 3).
 
 ## Screen States
 
-| Screen                | States                                                                                                                                                                                                                     |
-| ---------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Document list          | loading · error + retry · ready: table (vendor name, type chip, status chip, `created_at`, actions) · filtered by `vendorId`/`type`/`status` only — no free-text search control (Constraint 4) · plain empty (→ create when permitted) · out-of-range page recovery |
-| Document form          | loading (edit) · error + retry · not-found (bad id) · ready: vendor picker, type select, status select (create-only, optional), file input with local mime/size preflight · unsaved-changes confirm                        |
-| Document detail        | loading · error + retry · not-found · ready: identity/type/status summary, embedded preview (PDF viewer for `mimes` pdf, image `<img>` for jpg/jpeg/png/webp) built from the current `url`, approve/reject buttons gated independently and hidden once status is no longer `pending` (client-side courtesy only — see Known Limitations) |
-| Approve/reject action  | idle → submitting (disabled button, no body editing exposed to the operator — the fixed `status` value is sent programmatically) → success (refetch, toast) → failure (inline/toast per Error Handling)                  |
+| Screen                | States                                                                                                                                                                                                                                                                                                                                   |
+| --------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Document list         | loading · error + retry · ready: table (vendor name, type chip, status chip, `created_at`, actions) · filtered by `vendorId`/`type`/`status` only — no free-text search control (Constraint 4) · plain empty (→ create when permitted) · out-of-range page recovery                                                                      |
+| Document form         | loading (edit) · error + retry · not-found (bad id) · ready: vendor picker, type select, status select (create-only, optional), file input with local mime/size preflight · unsaved-changes confirm                                                                                                                                      |
+| Document detail       | loading · error + retry · not-found · ready: identity/type/status summary, embedded preview (PDF viewer for `mimes` pdf, image `<img>` for jpg/jpeg/png/webp) built from the current `url`, approve/reject buttons gated independently and hidden once status is no longer `pending` (client-side courtesy only — see Known Limitations) |
+| Approve/reject action | idle → submitting (disabled button, no body editing exposed to the operator — the fixed `status` value is sent programmatically) → success (refetch, toast) → failure (inline/toast per Error Handling)                                                                                                                                  |
 
 ## i18n and RTL
 

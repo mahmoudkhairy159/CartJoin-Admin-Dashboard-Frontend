@@ -108,11 +108,17 @@ export class FaqFormComponent implements CanLeaveWithUnsavedChanges {
     tenant_id: this.fb.control<number | null>(null, Validators.required),
     faq_category_id: this.fb.control<number | null>(null),
     en: this.fb.group({
-      question: this.fb.control('', [Validators.required, Validators.maxLength(QUESTION_MAX_LENGTH)]),
+      question: this.fb.control('', [
+        Validators.required,
+        Validators.maxLength(QUESTION_MAX_LENGTH),
+      ]),
       answer: this.fb.control('', Validators.required),
     }),
     ar: this.fb.group({
-      question: this.fb.control('', [Validators.required, Validators.maxLength(QUESTION_MAX_LENGTH)]),
+      question: this.fb.control('', [
+        Validators.required,
+        Validators.maxLength(QUESTION_MAX_LENGTH),
+      ]),
       answer: this.fb.control('', Validators.required),
     }),
     sort_order: this.fb.control<number | null>(null),

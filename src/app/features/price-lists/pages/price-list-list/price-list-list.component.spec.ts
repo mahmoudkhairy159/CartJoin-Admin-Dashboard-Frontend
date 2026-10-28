@@ -18,13 +18,15 @@ describe('PriceListListComponent', () => {
   let fixture: ComponentFixture<PriceListListComponent>;
   let api: { listRecords: ReturnType<typeof vi.fn> };
 
-  async function configure(options: {
-    rows?: readonly PriceList[];
-    query?: Record<string, string>;
-    providers?: unknown[];
-    /** The signed-in admin's keys; both are needed for the user-group picker. */
-    permissions?: readonly PermissionKey[];
-  } = {}) {
+  async function configure(
+    options: {
+      rows?: readonly PriceList[];
+      query?: Record<string, string>;
+      providers?: unknown[];
+      /** The signed-in admin's keys; both are needed for the user-group picker. */
+      permissions?: readonly PermissionKey[];
+    } = {},
+  ) {
     const queryParamMap = convertToParamMap({ page: '1', ...(options.query ?? {}) });
     api = { listRecords: vi.fn(() => of(page(options.rows ?? [priceListRow()]))) };
 
@@ -162,7 +164,9 @@ describe('PriceListListComponent', () => {
 
   describe('embedded as a related list', () => {
     beforeEach(async () => {
-      await configure({ providers: [{ provide: RELATED_LIST_SCOPE, useValue: { userGroupId: 7 } }] });
+      await configure({
+        providers: [{ provide: RELATED_LIST_SCOPE, useValue: { userGroupId: 7 } }],
+      });
       await fixture.whenStable();
     });
 

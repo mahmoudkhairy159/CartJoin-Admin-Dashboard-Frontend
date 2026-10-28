@@ -13,7 +13,13 @@ import { ENTITY_DESTINATIONS, EntityType, entityCommands } from '@shared/utils/e
   template: `
     <ng-template #content><ng-content /></ng-template>
     @if (commands(); as target) {
-      <a class="main-color" [routerLink]="target" (click)="$event.stopPropagation()"
+      <!-- draggable=false: a 1px drag on the anchor starts a link-drag and
+           swallows the click (the "Redemption history did nothing" bug). -->
+      <a
+        class="main-color"
+        [routerLink]="target"
+        draggable="false"
+        (click)="$event.stopPropagation()"
         ><ng-container [ngTemplateOutlet]="content"
       /></a>
     } @else {

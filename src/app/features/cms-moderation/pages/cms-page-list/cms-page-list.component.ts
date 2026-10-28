@@ -1,4 +1,14 @@
-import { ChangeDetectionStrategy, Component, computed, DestroyRef, inject, Injector, LOCALE_ID, OnInit, Signal } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  DestroyRef,
+  inject,
+  Injector,
+  LOCALE_ID,
+  OnInit,
+  Signal,
+} from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
 import { MatMenuModule } from '@angular/material/menu';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
@@ -122,7 +132,12 @@ export class CmsPageListComponent implements OnInit {
         fetch: (query) => this.api.listRecords(query),
         filters: CMS_PAGE_FILTER_SPEC,
       },
-      { route: this.route, router: this.router, destroyRef: this.destroyRef, injector: this.injector },
+      {
+        route: this.route,
+        router: this.router,
+        destroyRef: this.destroyRef,
+        injector: this.injector,
+      },
     );
   }
 

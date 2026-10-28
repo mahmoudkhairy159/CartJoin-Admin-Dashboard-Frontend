@@ -1,23 +1,13 @@
 import { NgTemplateOutlet } from '@angular/common';
-import {
-  ChangeDetectionStrategy,
-  Component,
-  DestroyRef,
-  computed,
-  inject,
-  signal,
-} from '@angular/core';
-import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
 import { MatExpansionModule } from '@angular/material/expansion';
 import { ActivatedRoute, Router } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
-import { EMPTY, Subject, catchError, of, startWith, switchMap, tap } from 'rxjs';
 
 import { SessionStore } from '@core/auth/session.store';
 import { PermissionService } from '@core/authorization/permission.service';
 import { I18nService } from '@core/i18n/i18n.service';
 import { translatedComputed } from '@core/i18n/translated-computed';
-import { ApiError } from '@core/models/api-error.model';
 import {
   Shipment,
   ShipmentAddress,
@@ -54,13 +44,8 @@ import { EntityLinkComponent } from '@shared/components/entity-link/entity-link.
 import { StatCardComponent } from '@shared/components/stat-card/stat-card.component';
 import { StatusChipComponent } from '@shared/components/status-chip/status-chip.component';
 import { LocalDateTimePipe } from '@shared/pipes/local-date-time.pipe';
-import {
-  ENTITY_DESTINATIONS,
-  EntityType,
-  entityCommands,
-} from '@shared/utils/entity-destinations';
-import { PageStatus } from '@shared/utils/page-status';
-import { numericRouteId } from '@shared/utils/route-params';
+import { createDetailPage } from '@shared/utils/detail-page';
+import { ENTITY_DESTINATIONS, EntityType, entityCommands } from '@shared/utils/entity-destinations';
 import { SHIPMENT_PERMISSIONS } from '../../shipments.permissions';
 import { ShipmentsApiService } from '../../services/shipments-api.service';
 import {
@@ -129,14 +114,20 @@ export class ShipmentDetailComponent {
   private readonly permissionService = inject(PermissionService);
   private readonly session = inject(SessionStore);
 
-  private readonly reloadRequest = new Subject<void>();
-
   readonly permissions = SHIPMENT_PERMISSIONS;
 
-  readonly status = signal<PageStatus>('loading');
-  readonly refreshing = signal(false);
-  readonly errorMessage = signal('errors.generic');
-  readonly record = signal<Shipment | null>(null);
+  private readonly detail = createDetailPage<Shipment>({
+    route: this.route,
+    fetch: (id) => this.api.show(id),
+  });
+  readonly status = this.detail.status;
+  readonly refreshing = this.detail.refreshing;
+  readonly errorMessage = this.detail.errorMessage;
+  readonly record = this.detail.record;
+
+  reload(): void {
+    this.detail.reload();
+  }
 
   readonly statusLabels = translatedComputed(() => shipmentStatusLabels(this.i18n));
   readonly methodTypeLabels = translatedComputed(() => shippingMethodTypeLabels(this.i18n));
@@ -289,34 +280,6 @@ export class ShipmentDetailComponent {
     );
   }
 
-  constructor() {
-    const destroyRef = inject(DestroyRef);
-
-    this.route.paramMap
-      .pipe(
-        switchMap((params) => {
-          const id = numericRouteId(params.get('id'));
-          if (id === null) {
-            this.status.set('not-found');
-            this.refreshing.set(false);
-            this.record.set(null);
-            return EMPTY;
-          }
-
-          return this.reloadRequest.pipe(
-            startWith(undefined),
-            switchMap(() => this.load(id)),
-          );
-        }),
-        takeUntilDestroyed(destroyRef),
-      )
-      .subscribe();
-  }
-
-  reload(): void {
-    this.reloadRequest.next();
-  }
-
   backToList(): void {
     void this.router.navigate(['/shipments']);
   }
@@ -416,45 +379,5 @@ export class ShipmentDetailComponent {
 
   emptyValue(): string {
     return this.i18n.instant('shipments.emptyValue');
-  }
-
-  private load(id: number) {
-    const isRefresh = this.record()?.id === id;
-    if (isRefresh) {
-      this.refreshing.set(true);
-    } else {
-      this.record.set(null);
-      this.status.set('loading');
-    }
-
-    return this.api.show(id).pipe(
-      tap((record) => {
-        if (!record) {
-          this.status.set('not-found');
-          this.record.set(null);
-          this.refreshing.set(false);
-          return;
-        }
-        this.record.set(record);
-        this.status.set('ready');
-        this.refreshing.set(false);
-      }),
-      catchError((error: ApiError) => {
-        this.refreshing.set(false);
-        // Unlike Orders/Payments, this surface has no 500-for-missing-id
-        // quirk (shipments.md) — `BaseController::handleNotFoundException`
-        // maps an unknown id to a clean 404, so only 404 renders not-found.
-        if (error.statusCode === 404) {
-          this.status.set('not-found');
-          this.record.set(null);
-          return of(undefined);
-        }
-        this.errorMessage.set(error.message || 'errors.generic');
-        if (!isRefresh) {
-          this.status.set('error');
-        }
-        return of(undefined);
-      }),
-    );
   }
 }

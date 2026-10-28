@@ -21,7 +21,10 @@ describe('CmsPageListComponent', () => {
   let dialog: { open: ReturnType<typeof vi.fn> };
   let confirmed: boolean;
 
-  async function configure(rows: readonly CmsPage[] = [pageRow()], tenants = [{ id: 3, name: 'Acme' }]) {
+  async function configure(
+    rows: readonly CmsPage[] = [pageRow()],
+    tenants = [{ id: 3, name: 'Acme' }],
+  ) {
     const queryParamMap = convertToParamMap({ page: '1' });
     api = {
       listRecords: vi.fn(() => of(paginated(rows))),

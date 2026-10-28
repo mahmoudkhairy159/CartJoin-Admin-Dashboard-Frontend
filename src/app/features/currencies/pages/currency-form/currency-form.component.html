@@ -23,7 +23,9 @@
     } @else {
       <form class="currency-form__form" [formGroup]="form" (ngSubmit)="submit()">
         @if (formError(); as summary) {
-          <app-alert tone="danger" data-testid="currency-form__summary">{{ summary | translate }}</app-alert>
+          <app-alert tone="danger" data-testid="currency-form__summary">{{
+            summary | translate
+          }}</app-alert>
         }
 
         <app-translatable-input
@@ -35,10 +37,6 @@
         <div class="row">
           <div class="col-lg-6 col-md-6">
             <div class="tagus-form-group without-icon" data-testid="currency-code">
-              <label class="d-block mb-12 fw-semibold gray-color" for="currency-code">
-                {{ 'currencies.form.fields.code' | translate }}
-                <span>*</span>
-              </label>
               <mat-form-field appearance="fill">
                 <mat-label>{{ 'currencies.form.fields.code' | translate }}</mat-label>
                 <input
@@ -63,9 +61,6 @@
 
           <div class="col-lg-6 col-md-6">
             <div class="tagus-form-group without-icon" data-testid="currency-symbol">
-              <label class="d-block mb-12 fw-semibold gray-color" for="currency-symbol">
-                {{ 'currencies.form.fields.symbol' | translate }}
-              </label>
               <mat-form-field appearance="fill">
                 <mat-label>{{ 'currencies.form.fields.symbol' | translate }}</mat-label>
                 <input
@@ -87,9 +82,6 @@
 
           <div class="col-lg-6 col-md-6">
             <div class="tagus-form-group without-icon" data-testid="currency-exchange-rate">
-              <label class="d-block mb-12 fw-semibold gray-color" for="currency-exchange-rate">
-                {{ 'currencies.form.fields.exchangeRate' | translate }}
-              </label>
               <mat-form-field appearance="fill">
                 <mat-label>{{ 'currencies.form.fields.exchangeRate' | translate }}</mat-label>
                 <input
@@ -112,9 +104,9 @@
 
           <div class="col-lg-6 col-md-6">
             <div class="tagus-form-group without-icon" data-testid="currency-is-active">
-              <label class="d-block mb-12 fw-semibold gray-color">
+              <span class="d-block mb-12 fw-semibold gray-color">
                 {{ 'currencies.form.fields.status' | translate }}
-              </label>
+              </span>
               <mat-slide-toggle formControlName="is_active">
                 {{
                   (form.controls.is_active.value
@@ -145,7 +137,13 @@
               ) | translate
             }}
           </button>
-          <button mat-flat-button class="gray" type="button" [disabled]="busy()" (click)="backToList()">
+          <button
+            mat-flat-button
+            class="gray"
+            type="button"
+            [disabled]="busy()"
+            (click)="backToList()"
+          >
             {{ 'actions.cancel' | translate }}
           </button>
         </div>
@@ -153,4 +151,3 @@
     }
   </mat-card-content>
 </mat-card>
-

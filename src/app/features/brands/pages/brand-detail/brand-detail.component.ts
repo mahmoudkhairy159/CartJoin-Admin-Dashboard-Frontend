@@ -4,18 +4,9 @@ import {
   DetailTabContentDirective,
 } from '@shared/components/detail-tabs/detail-tabs.component';
 import { relatedDetailTabs } from '@features/relationships/related-detail-tabs';
-import {
-  ChangeDetectionStrategy,
-  Component,
-  DestroyRef,
-  computed,
-  inject,
-  signal,
-} from '@angular/core';
-import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
-import { EMPTY, Subject, catchError, of, startWith, switchMap, tap } from 'rxjs';
 
 import { HasPermissionDirective } from '@core/authorization/has-permission.directive';
 import { I18nService } from '@core/i18n/i18n.service';
@@ -28,11 +19,10 @@ import { DetailPageComponent } from '@shared/components/detail-page/detail-page.
 import { EntityCardComponent } from '@shared/components/entity-card/entity-card.component';
 import { LocalDateTimePipe } from '@shared/pipes/local-date-time.pipe';
 import { StatusChipComponent } from '@shared/components/status-chip/status-chip.component';
-import { PageStatus } from '@shared/utils/page-status';
-import { numericRouteId } from '@shared/utils/route-params';
+import { createDetailPage } from '@shared/utils/detail-page';
+import { createResourceActions } from '@shared/utils/resource-actions';
 import { translationField } from '@shared/utils/translations';
 import { TenantLookup } from '@shared/utils/tenant-lookup';
-import { createBrandActions } from '../../brand-actions';
 import { BRAND_PERMISSIONS } from '../../brands.permissions';
 import { BrandsApiService } from '../../services/brands-api.service';
 import { brandStatusLabels } from '../brand-list-view';
@@ -68,18 +58,29 @@ export class BrandDetailComponent {
   private readonly router = inject(Router);
   private readonly i18n = inject(I18nService);
   private readonly tenantLookup = inject(TenantLookup);
-  private readonly reloadRequest = new Subject<void>();
 
   readonly permissions = BRAND_PERMISSIONS;
-  private readonly actions = createBrandActions({
-    destroy: (id) => this.api.destroy(id),
-    toggleActive: (id) => this.api.toggleActive(id),
+  private readonly actions = createResourceActions({
+    i18nPrefix: 'brands',
+    mutations: {
+      destroy: (id) => this.api.destroy(id),
+      toggleActive: (id) => this.api.toggleActive(id),
+    },
   });
 
-  readonly status = signal<PageStatus>('loading');
-  readonly refreshing = signal(false);
-  readonly errorMessage = signal('errors.generic');
-  readonly record = signal<Brand | null>(null);
+  private readonly detail = createDetailPage<Brand>({
+    route: this.route,
+    fetch: (id) => this.api.show(id),
+  });
+  readonly status = this.detail.status;
+  readonly refreshing = this.detail.refreshing;
+  readonly errorMessage = this.detail.errorMessage;
+  readonly record = this.detail.record;
+
+  reload(): void {
+    this.detail.reload();
+  }
+
   readonly togglingId = this.actions.togglingId;
   readonly statusLabels = translatedComputed(() => brandStatusLabels(this.i18n));
 
@@ -88,34 +89,6 @@ export class BrandDetailComponent {
     const current = this.record();
     return current ? (this.tenantLookup.nameFor(current.tenant_id) ?? null) : null;
   });
-
-  constructor() {
-    const destroyRef = inject(DestroyRef);
-
-    this.route.paramMap
-      .pipe(
-        switchMap((params) => {
-          const id = numericRouteId(params.get('id'));
-          if (id === null) {
-            this.status.set('not-found');
-            this.refreshing.set(false);
-            this.record.set(null);
-            return EMPTY;
-          }
-
-          return this.reloadRequest.pipe(
-            startWith(undefined),
-            switchMap(() => this.load(id)),
-          );
-        }),
-        takeUntilDestroyed(destroyRef),
-      )
-      .subscribe();
-  }
-
-  reload(): void {
-    this.reloadRequest.next();
-  }
 
   backToList(): void {
     void this.router.navigate(['/brands']);
@@ -126,17 +99,23 @@ export class BrandDetailComponent {
   }
 
   toggleActive(record: Brand): void {
-    this.actions.toggleActive(record, {
-      onSuccess: () => this.reload(),
-      onError: (error) => this.handleMutationNotFound(error),
-    });
+    this.actions.toggleActive(
+      { id: record.id, label: record.name, is_active: record.is_active },
+      {
+        onSuccess: () => this.reload(),
+        onError: (error) => this.handleMutationNotFound(error),
+      },
+    );
   }
 
   confirmDelete(record: Brand): void {
-    this.actions.confirmDelete(record, {
-      onSuccess: () => this.backToList(),
-      onError: (error) => this.handleMutationNotFound(error),
-    });
+    this.actions.confirmDelete(
+      { id: record.id, label: record.name, is_active: record.is_active },
+      {
+        onSuccess: () => this.backToList(),
+        onError: (error) => this.handleMutationNotFound(error),
+      },
+    );
   }
 
   translation(record: Brand, locale: 'en' | 'ar', field: 'name' | 'slug' | 'description'): string {
@@ -145,46 +124,9 @@ export class BrandDetailComponent {
 
   private handleMutationNotFound(error: ApiError): boolean {
     if (error.statusCode === 404) {
-      this.status.set('not-found');
+      this.detail.markNotFound();
       return true;
     }
     return false;
-  }
-
-  private load(id: number) {
-    const isRefresh = this.record()?.id === id;
-    if (isRefresh) {
-      this.refreshing.set(true);
-    } else {
-      this.record.set(null);
-      this.status.set('loading');
-    }
-
-    return this.api.show(id).pipe(
-      tap((record) => {
-        if (!record) {
-          this.status.set('not-found');
-          this.record.set(null);
-          this.refreshing.set(false);
-          return;
-        }
-        this.record.set(record);
-        this.status.set('ready');
-        this.refreshing.set(false);
-      }),
-      catchError((error: ApiError) => {
-        this.refreshing.set(false);
-        if (error.statusCode === 404) {
-          this.status.set('not-found');
-          this.record.set(null);
-          return of(undefined);
-        }
-        this.errorMessage.set(error.message || 'errors.generic');
-        if (!isRefresh) {
-          this.status.set('error');
-        }
-        return of(undefined);
-      }),
-    );
   }
 }

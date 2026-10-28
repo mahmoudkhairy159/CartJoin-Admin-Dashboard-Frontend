@@ -33,11 +33,11 @@
 
 **Iteration 1 — issues found and corrected:**
 
-1. *Implementation leakage*: initial drafts of FR-011, FR-015, FR-025, FR-032 and FR-039 named HTTP verbs, JSON field names, and content types. Rewritten to state the observable obligation ("submit using the platform's string representation", "sent in a form the platform can parse as a file upload") without naming transport mechanics. The remaining references to "the verb the platform's route declares" (FR-020) are intentional: they state a constraint to be resolved against the platform contract during planning, not a chosen technology.
-2. *Untestable requirement*: an earlier "lists are sortable" requirement was removed. Verification against the platform's list controllers showed no sort parameter is accepted, so the requirement could not have been satisfied. Recorded as assumption **A-001** and open item **OPEN-1** rather than silently dropped.
-3. *Ambiguous limits*: file-size requirements originally said "5 MB" and "10 MB". Both restated as "the platform's maximum, interpreted in the platform's own units" with the unit ambiguity captured in **A-004** / **A-005**, since the platform expresses these in kilobytes.
-4. *Missing edge cases*: added the unlabelled-permission case, the all-vs-custom switch case, the out-of-range page case, and the other-operator's-job case.
-5. *Unbounded scope*: added FR-044 (roles have no export) and FR-055 (no tenant header, no tenant identifier) to make the exclusions testable rather than implicit.
+1. _Implementation leakage_: initial drafts of FR-011, FR-015, FR-025, FR-032 and FR-039 named HTTP verbs, JSON field names, and content types. Rewritten to state the observable obligation ("submit using the platform's string representation", "sent in a form the platform can parse as a file upload") without naming transport mechanics. The remaining references to "the verb the platform's route declares" (FR-020) are intentional: they state a constraint to be resolved against the platform contract during planning, not a chosen technology.
+2. _Untestable requirement_: an earlier "lists are sortable" requirement was removed. Verification against the platform's list controllers showed no sort parameter is accepted, so the requirement could not have been satisfied. Recorded as assumption **A-001** and open item **OPEN-1** rather than silently dropped.
+3. _Ambiguous limits_: file-size requirements originally said "5 MB" and "10 MB". Both restated as "the platform's maximum, interpreted in the platform's own units" with the unit ambiguity captured in **A-004** / **A-005**, since the platform expresses these in kilobytes.
+4. _Missing edge cases_: added the unlabelled-permission case, the all-vs-custom switch case, the out-of-range page case, and the other-operator's-job case.
+5. _Unbounded scope_: added FR-044 (roles have no export) and FR-055 (no tenant header, no tenant identifier) to make the exclusions testable rather than implicit.
 
 **Iteration 2**: re-validated all items above; all pass.
 

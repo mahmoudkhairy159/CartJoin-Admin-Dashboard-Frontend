@@ -399,13 +399,13 @@ saveConfigs(patch: Record<string, unknown>): Observable<void> }` — **do not** 
    (`CoreConfigController.php:70-74`) is unreachable and a real failure surfaces as **500**
    (`:76-84`). Do not build UI for a 400 on this endpoint; do handle 500 with a retry that does not
    lose form state.
-8. **Config writes are transactional over the DB but file cleanup is not.** Values are written in a
+7. **Config writes are transactional over the DB but file cleanup is not.** Values are written in a
    single `DB::transaction` with `updateOrCreate` per key
    (`CoreConfigRepository.php:86-90`); newly uploaded files are deleted if anything throws, and old
    files are deleted only after a successful commit (`:92-97`). Nothing here is client-visible
    except that a failed save writes **none** of the keys — surface it as an all-or-nothing failure,
    not a partial save.
-9. **Tag update's unique-ignore reads `request('id')`, which resolves the route parameter — unless
+8. **Tag update's unique-ignore reads `request('id')`, which resolves the route parameter — unless
    the body shadows it.** `UpdateTagRequest.php:18` uses `Rule::unique('tags','name')->ignore(request('id'))`;
    Laravel's `request()` helper falls back to the route parameter when no input of that name
    exists, so `PUT /tags/7` correctly ignores row 7. **But if the request body contains an `id`
@@ -413,24 +413,24 @@ saveConfigs(patch: Record<string, unknown>): Observable<void> }` — **do not** 
    ("name taken", against itself) or, worse, a successful rename that collides. **Never include
    `id` in the tag update payload.** (`is_active` and `name` are the only fields the request
    validates, but Laravel's `request()` reads the raw input, not `validated()`.)
-10. **Color `code` has no format rule and no uniqueness.** `['required','string','max:255']`
-    (`StoreColorRequest.php:21`, `UpdateColorRequest.php:21`) over a nullable
-    `string` column with no unique index (`2025_06_03_121920_create_colors_table.php:16`). The
-    server will happily store `"not a color"` or two colors with the same `#FF0000`. Enforce a hex
-    pattern (and warn on duplicates, checked against the loaded list) **client-side**; the server
-    will not.
-11. **Colors have no `is_active` and no timestamps.** The table is `id` + `code`
+9. **Color `code` has no format rule and no uniqueness.** `['required','string','max:255']`
+   (`StoreColorRequest.php:21`, `UpdateColorRequest.php:21`) over a nullable
+   `string` column with no unique index (`2025_06_03_121920_create_colors_table.php:16`). The
+   server will happily store `"not a color"` or two colors with the same `#FF0000`. Enforce a hex
+   pattern (and warn on duplicates, checked against the loaded list) **client-side**; the server
+   will not.
+10. **Colors have no `is_active` and no timestamps.** The table is `id` + `code`
     (`…create_colors_table.php:14-17`), `Color::$timestamps = false` (`Color.php:37`), and
     `ColorResource` returns only `{ id, code, title, translations }`
     (`ColorResource.php:14-22`). There is no way to retire a color except deleting it, and no
     "created" column to sort or display. Do not design a color list around status chips or dates.
-12. **Color default sorting is backend-overridden to avoid the missing timestamp columns.** Color
+11. **Color default sorting is backend-overridden to avoid the missing timestamp columns.** Color
     still has no `created_at`/`updated_at`, but the current source tree overrides
     `ColorRepository::applyDefaultSorting()` to sort by the primary key instead of the inherited
     `created_at` fallback. The frontend therefore renders a swatch grid without timestamp columns
     and does not send color `sortBy` params; live smoke should still confirm `GET /colors` and
     `GET /colors/list-dropdown` once a reachable backend is available.
-13. **Filter whitelists.**
+12. **Filter whitelists.**
     - Tags: `search`, `isActive` (`TagController.php:54-57`), both implemented
       (`TagFilter.php:9-19`); `search` is a `LIKE` on `name`. `isActive` is passed through
       unmodified (`TagFilter.php:16-18`), so send the numeric `1`/`0`
@@ -441,22 +441,22 @@ saveConfigs(patch: Record<string, unknown>): Observable<void> }` — **do not** 
       be wired to `title` (and optionally fan out to `code`), not to `search` — a `search` param is
       silently dropped.
     - Configs: no filters at all.
-14. **Everything paginates, including both dropdowns, at a default of 10.**
+13. **Everything paginates, including both dropdowns, at a default of 10.**
     `handleIndex()` uses `per_page` default 10 (`BaseController.php:176`); the tag and color
     dropdowns use `(int) request()->get('per_page', 10)` (`TagController.php:88`,
     `ColorController.php:93`). Both dropdown actions also contain an unreachable non-paginated
     branch (`TagController.php:90-94`, `ColorController.php:95-99`) — `getAll()` always returns a
     `LengthAwarePaginator` (`BaseService.php:26-38`), so the response is **always** the paginated
     collection shape. Always pass an explicit `per_page` for pickers.
-15. **Tag sorting is whitelisted to `id`, `created_at`, `updated_at`; colors should not expose
+14. **Tag sorting is whitelisted to `id`, `created_at`, `updated_at`; colors should not expose
     client-side sorting.** Neither controller overrides `indexSortableColumns()`
     (`BaseController.php:77-80`). For colors, two of those inherited sort columns do not exist
     (Constraint 11), so the frontend lets the backend default to primary-key ordering and never
     sends color `sortBy`.
-16. **Every write is message-only.** Tags, colors and the config `PUT` return
+15. **Every write is message-only.** Tags, colors and the config `PUT` return
     `{ message, statusCode, success }` with no `data` (`BaseController.php:211-248`,
     `CoreConfigController.php:62-68`). Treat `undefined` as success; refetch afterwards.
-17. **Caching, precisely.** `frontend-implementation-plan.md:626-628` marks configs, tags and
+16. **Caching, precisely.** `frontend-implementation-plan.md:626-628` marks configs, tags and
     colors as `shareReplay(1)` reference data. Concretely:
     - **Cache**: the `GET /configs` map (session-scoped, one entry — it is the app's settings
       source for things like `default_theme` and `maintenance_mode`), `GET /tags/list-dropdown`,
@@ -469,17 +469,17 @@ saveConfigs(patch: Record<string, unknown>): Observable<void> }` — **do not** 
     - The backend does **no** cache invalidation of its own for any of these three resources (no
       `deleteCache` calls anywhere in `CoreConfigRepository`, `TagService`, `ColorService`) — unlike
       Geo (see `area.md`). The client cache is the only cache in play.
-18. **Terms documents are locale-resolved server-side and must be cached per locale.**
+17. **Terms documents are locale-resolved server-side and must be cached per locale.**
     `getTenantTermsConfigs()` / `getClientTermsConfigs()` pick
     `privacy_policy_{app()->getLocale()}` etc. (`CoreConfigRepository.php:214-254`), driven by the
     `Accept-Language` header the locale interceptor sets
     (`frontend-implementation-plan.md:408`). A locale switch must refetch them.
-19. **No `X-Tenant-ID` and no tenant dimension** on any of the three resources
+18. **No `X-Tenant-ID` and no tenant dimension** on any of the three resources
     (`frontend-implementation-plan.md:412,443`); `core_configs`, `tags` and `colors` have no
     `tenant_id` column (`2024_04_24_120538_create_core_configs_table.php:14-24`,
     `2024_08_13_095642_create_tags_table.php:13-25`,
     `2025_06_03_121920_create_colors_table.php:14-17`).
-20. **Gating is UX only.** Keys: `configs.show`, `configs.update`, `tags.show|create|update|destroy`,
+19. **Gating is UX only.** Keys: `configs.show`, `configs.update`, `tags.show|create|update|destroy`,
     `colors.show|create|update|destroy` (`Modules/Core/config/acl.php:5-64`). The server re-checks
     per action and returns 403 with a matching body `statusCode`
     (`Modules/Admin/App/Http/Middleware/CheckPermission.php:17-35`). Note there is **no
@@ -505,15 +505,15 @@ routes); a cross-tenant 404.
 
 ## Screen States
 
-| Screen             | States                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  |
-| ------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Screen             | States                                                                                                                                                                                                                                                                                                                                                                                                          |
+| ------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Configs (settings) | loading · error + retry · **read-only** (has `configs.show`, lacks `configs.update` — all controls disabled, save hidden) · ready: sections rendered from `section`, controls from `type`, validators from `validation` (Constraint 3) · dirty-tracking per key so the patch contains only changed keys (Constraint 2) · submitting · 422 per-key mapping · 500 preserving form state · unsaved-changes confirm |
-| Terms preview      | loading · ready: three HTML documents rendered sanitized (server content — never `innerHTML` raw, per the CSP posture at `frontend-implementation-plan.md:386-387`) · empty (`""`) documents render an explicit "not set" state, not a blank panel                                                                                                                                                                                                                                      |
-| Tags list          | loading · error + retry · ready: table (`name`, active chip, `created_at`, actions) · filter bar (`search`, `isActive`) · empty (→ create when permitted) · out-of-range page recovery                                                                                                                                                                                                                                                                                                  |
-| Tag form           | loading (edit) · not-found · ready: `name`, required active switch · submitting · 422 (`name` uniqueness is the common case) · unsaved-changes confirm                                                                                                                                                                                                                                                                                                                                  |
-| Colors list        | loading · error + retry · ready: swatch grid (color chip from `code`, translated `title`, `code` text) · filter bar (`title`, `code` — **no generic search**, Constraint 13) · empty                                                                                                                                                                                                                                                                                                  |
-| Color form         | loading (edit) · not-found · ready: color picker bound to `code` (client-side hex enforcement, Constraint 10) + translatable `title` tabs · submitting · 422 dotted-locale mapping · unsaved-changes confirm                                                                                                                                                                                                                                                                            |
-| Delete (tag/color) | `ConfirmDialog` (`frontend-implementation-plan.md:1380`) → submitting → success (refetch + dropdown-cache invalidation, Constraint 17) → 500 "may still be in use"                                                                                                                                                                                                                                                                                                                      |
+| Terms preview      | loading · ready: three HTML documents rendered sanitized (server content — never `innerHTML` raw, per the CSP posture at `frontend-implementation-plan.md:386-387`) · empty (`""`) documents render an explicit "not set" state, not a blank panel                                                                                                                                                              |
+| Tags list          | loading · error + retry · ready: table (`name`, active chip, `created_at`, actions) · filter bar (`search`, `isActive`) · empty (→ create when permitted) · out-of-range page recovery                                                                                                                                                                                                                          |
+| Tag form           | loading (edit) · not-found · ready: `name`, required active switch · submitting · 422 (`name` uniqueness is the common case) · unsaved-changes confirm                                                                                                                                                                                                                                                          |
+| Colors list        | loading · error + retry · ready: swatch grid (color chip from `code`, translated `title`, `code` text) · filter bar (`title`, `code` — **no generic search**, Constraint 13) · empty                                                                                                                                                                                                                            |
+| Color form         | loading (edit) · not-found · ready: color picker bound to `code` (client-side hex enforcement, Constraint 10) + translatable `title` tabs · submitting · 422 dotted-locale mapping · unsaved-changes confirm                                                                                                                                                                                                    |
+| Delete (tag/color) | `ConfirmDialog` (`frontend-implementation-plan.md:1380`) → submitting → success (refetch + dropdown-cache invalidation, Constraint 17) → 500 "may still be in use"                                                                                                                                                                                                                                              |
 
 ---
 

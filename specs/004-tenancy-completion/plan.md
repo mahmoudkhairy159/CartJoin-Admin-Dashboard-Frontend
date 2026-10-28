@@ -34,8 +34,8 @@ to two, and no Material date adapter is needed.
 Phase 0 verification invalidated one requirement. It is amended here rather than silently dropped; the spec
 file has been updated to match.
 
-| ID | Was | Now | Source |
-|---|---|---|---|
+| ID         | Was                                                                                              | Now                                                       | Source                                                                                                                              |
+| ---------- | ------------------------------------------------------------------------------------------------ | --------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------- |
 | **FR-008** | The list offers five filters: search, owning tenant, created-by, updated-by, creation-date range | The list offers exactly **two**: search and owning tenant | **R-111** — `TenantBranchFilter` implements only `search()` and `tenantId()`; the other three keys reach the filter and are ignored |
 
 ## Technical Context
@@ -65,15 +65,15 @@ platform (**B-001**) and must not be rendered as empty columns.
 
 ## Constitution Check
 
-*GATE: evaluated before Phase 0 and re-evaluated after Phase 1. Both passes below.*
+_GATE: evaluated before Phase 0 and re-evaluated after Phase 1. Both passes below._
 
-| Principle | Gate | Pre-Phase-0 | Post-Phase-1 |
-|---|---|---|---|
-| **I. Code Quality Is Explicit** | Components delegate; API services extend `CrudApiService<T>`; no `any`; generated enums and keys only; no money arithmetic | PASS | PASS — `TenantBranchesApiService` extends the base; working-hours/owners methods are explicit overrides on `TenantsApiService` because their paths do not fit the base shape (**R-107**); `WeekDay` and `BranchAddressType` come from generated enums; no `DECIMAL` field exists (**R-110**) |
-| **II. Tests Define Expected Behavior** | Service specs assert paths and verbs against route files; list and form component specs; failing test first | PASS | PASS — see § Testing Strategy. All three route-shape traps are asserted verbatim |
-| **III. UX Consistency Is A Product Requirement** | Shared design system; loading/empty/error/permission-denied everywhere; destructive actions confirmed; 422 mapped; i18n; light/dark/RTL | ⚠️ **Needs rationale** — new shared components | PASS — rationale recorded in **R-101**. Neither is a one-off: each is a reusable control composed from Tagus primitives (`autocomplete`, `expansion`, `slide-toggle`), which is exactly what FR-055 requires |
-| **IV. Performance Budgets Are Enforced** | Lazy routes; server-side paging; no new dependency; declared poll interval and stop condition; explicit teardown | PASS | PASS — all routes lazy; the Branches tab defers its fetch until opened; no new package (**Technical Context**); export polling reuses the existing bounded service |
-| **V. Tenant Boundaries Are Non-Negotiable** | No `X-Tenant-ID`; no multi-guard machinery; **every cross-tenant list shows its owning tenant**; scope from a typed source; filter state in the URL | PASS | PASS — **first feature where this binds non-vacuously.** FR-012 and SC-001 require the owning tenant on every branch row; the platform eager-loads the `tenant` relation and emits it in full, so it is satisfiable with no extra request (**R-110**). Tenant scope comes from a typed route param or an explicit selection, never a label |
+| Principle                                        | Gate                                                                                                                                                | Pre-Phase-0                                    | Post-Phase-1                                                                                                                                                                                                                                                                                                                               |
+| ------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| **I. Code Quality Is Explicit**                  | Components delegate; API services extend `CrudApiService<T>`; no `any`; generated enums and keys only; no money arithmetic                          | PASS                                           | PASS — `TenantBranchesApiService` extends the base; working-hours/owners methods are explicit overrides on `TenantsApiService` because their paths do not fit the base shape (**R-107**); `WeekDay` and `BranchAddressType` come from generated enums; no `DECIMAL` field exists (**R-110**)                                               |
+| **II. Tests Define Expected Behavior**           | Service specs assert paths and verbs against route files; list and form component specs; failing test first                                         | PASS                                           | PASS — see § Testing Strategy. All three route-shape traps are asserted verbatim                                                                                                                                                                                                                                                           |
+| **III. UX Consistency Is A Product Requirement** | Shared design system; loading/empty/error/permission-denied everywhere; destructive actions confirmed; 422 mapped; i18n; light/dark/RTL             | ⚠️ **Needs rationale** — new shared components | PASS — rationale recorded in **R-101**. Neither is a one-off: each is a reusable control composed from Tagus primitives (`autocomplete`, `expansion`, `slide-toggle`), which is exactly what FR-055 requires                                                                                                                               |
+| **IV. Performance Budgets Are Enforced**         | Lazy routes; server-side paging; no new dependency; declared poll interval and stop condition; explicit teardown                                    | PASS                                           | PASS — all routes lazy; the Branches tab defers its fetch until opened; no new package (**Technical Context**); export polling reuses the existing bounded service                                                                                                                                                                         |
+| **V. Tenant Boundaries Are Non-Negotiable**      | No `X-Tenant-ID`; no multi-guard machinery; **every cross-tenant list shows its owning tenant**; scope from a typed source; filter state in the URL | PASS                                           | PASS — **first feature where this binds non-vacuously.** FR-012 and SC-001 require the owning tenant on every branch row; the platform eager-loads the `tenant` relation and emits it in full, so it is satisfiable with no extra request (**R-110**). Tenant scope comes from a typed route param or an explicit selection, never a label |
 
 **Violations requiring justification**: one, resolved. The new shared components initially read as a
 Principle III concern. They are not a one-off pattern — they are shared, reusable, Tagus-composed controls, and
@@ -146,16 +146,16 @@ pointing at **R-103** so feature 005 extends rather than duplicates it.
 
 ## Design Fidelity Approach (FR-054–FR-056)
 
-| Screen | Composition | Tagus lineage |
-|---|---|---|
-| Branches tab | the same list composition minus the owning-tenant column and filter | `ui-kit/tabs` |
-| Branch list | `filter-bar` (extended) + `data-table` + `user-info` for the owning-tenant cell + `export-button` + `import-dialog` | `ui-kit/autocomplete`, `tables/data-table` |
-| Branch detail | `entity-card` + `not-found-state` | `pages/profile`, `ui-kit/cards` |
-| Branch form | `translatable-input` + `entity-select` (tenant) + coordinate inputs in `.tagus-form-group` | `forms/advanced-form`, `ui-kit/form-field` |
-| Tenant detail tabs | Material tabs | `ui-kit/tabs` |
-| Working-hours editor | Per-day expansion panels + slide toggle + time inputs | `ui-kit/expansion`, `ui-kit/slide-toggle`, `ui-kit/form-field` |
-| Owners editor | Autocomplete + chips for the selected set | `ui-kit/autocomplete`, `ui-kit/chips` |
-| Confirmations | `confirm-dialog`; `type-to-confirm-dialog` not needed here | already ported |
+| Screen               | Composition                                                                                                         | Tagus lineage                                                  |
+| -------------------- | ------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------- |
+| Branches tab         | the same list composition minus the owning-tenant column and filter                                                 | `ui-kit/tabs`                                                  |
+| Branch list          | `filter-bar` (extended) + `data-table` + `user-info` for the owning-tenant cell + `export-button` + `import-dialog` | `ui-kit/autocomplete`, `tables/data-table`                     |
+| Branch detail        | `entity-card` + `not-found-state`                                                                                   | `pages/profile`, `ui-kit/cards`                                |
+| Branch form          | `translatable-input` + `entity-select` (tenant) + coordinate inputs in `.tagus-form-group`                          | `forms/advanced-form`, `ui-kit/form-field`                     |
+| Tenant detail tabs   | Material tabs                                                                                                       | `ui-kit/tabs`                                                  |
+| Working-hours editor | Per-day expansion panels + slide toggle + time inputs                                                               | `ui-kit/expansion`, `ui-kit/slide-toggle`, `ui-kit/form-field` |
+| Owners editor        | Autocomplete + chips for the selected set                                                                           | `ui-kit/autocomplete`, `ui-kit/chips`                          |
+| Confirmations        | `confirm-dialog`; `type-to-confirm-dialog` not needed here                                                          | already ported                                                 |
 
 The owning-tenant cell reuses `user-info`, which already renders image-or-initials plus two lines — the same
 shape a tenant identity needs.
@@ -242,10 +242,10 @@ add action pre-selects and fixes the tenant.
 
 ## Open Items Carried Forward
 
-| ID | Status | Owner |
-|---|---|---|
-| **OPEN-6** — branch list *and detail* return no phone, email or timestamps | Open, non-blocking; FR-015/018/028 ship around it | Backend |
-| ~~**OPEN-7** — no read path for trading hours or owners~~ | Resolved 2026-08-22 by tenant-show eager loads; see corrected **D-003** | Backend |
-| **OPEN-8** — the platform's slots-required check is inert | Open; FR-035 enforces client-side | Backend |
-| **OPEN-13** *(new)* — feature 005 must extend, not replace, the minimal `TenantAdminsApiService` | Open; a note in the file plus a task in 005 | This repo |
-| **OPEN-14** *(new)* — `createdBetween`, `createdBy`, `updatedBy` accepted by the branch controller but implemented in no filter | Open, non-blocking; FR-008 amended to the two filters that work | Backend |
+| ID                                                                                                                              | Status                                                                  | Owner     |
+| ------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------- | --------- |
+| **OPEN-6** — branch list _and detail_ return no phone, email or timestamps                                                      | Open, non-blocking; FR-015/018/028 ship around it                       | Backend   |
+| ~~**OPEN-7** — no read path for trading hours or owners~~                                                                       | Resolved 2026-08-22 by tenant-show eager loads; see corrected **D-003** | Backend   |
+| **OPEN-8** — the platform's slots-required check is inert                                                                       | Open; FR-035 enforces client-side                                       | Backend   |
+| **OPEN-13** _(new)_ — feature 005 must extend, not replace, the minimal `TenantAdminsApiService`                                | Open; a note in the file plus a task in 005                             | This repo |
+| **OPEN-14** _(new)_ — `createdBetween`, `createdBy`, `updatedBy` accepted by the branch controller but implemented in no filter | Open, non-blocking; FR-008 amended to the two filters that work         | Backend   |

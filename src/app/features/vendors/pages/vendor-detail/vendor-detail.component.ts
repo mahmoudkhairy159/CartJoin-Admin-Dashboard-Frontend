@@ -1,18 +1,9 @@
 import { relatedDetailTabs } from '@features/relationships/related-detail-tabs';
-import {
-  ChangeDetectionStrategy,
-  Component,
-  DestroyRef,
-  computed,
-  inject,
-  signal,
-} from '@angular/core';
-import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
 import { MatCardModule } from '@angular/material/card';
 import { MatSlideToggleModule } from '@angular/material/slide-toggle';
 import { ActivatedRoute, Router } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
-import { EMPTY, Subject, catchError, finalize, of, startWith, switchMap, tap } from 'rxjs';
 
 import { HasPermissionDirective } from '@core/authorization/has-permission.directive';
 import { PermissionService } from '@core/authorization/permission.service';
@@ -41,9 +32,8 @@ import {
 import { InfoCardComponent } from '@shared/components/info-card/info-card.component';
 import { StatusChipComponent } from '@shared/components/status-chip/status-chip.component';
 import { LocalDateTimePipe } from '@shared/pipes/local-date-time.pipe';
-import { PageStatus } from '@shared/utils/page-status';
+import { createDetailPage } from '@shared/utils/detail-page';
 import { personInitials } from '@shared/utils/person-initials';
-import { numericRouteId } from '@shared/utils/route-params';
 import { VendorTenantsSummaryComponent } from '../../components/vendor-tenants-summary/vendor-tenants-summary.component';
 import { VendorAdminsTabComponent } from './tabs/vendor-admins-tab/vendor-admins-tab.component';
 import { VendorAddressesTabComponent } from './tabs/vendor-addresses-tab/vendor-addresses-tab.component';
@@ -88,16 +78,28 @@ export class VendorDetailComponent {
   private readonly i18n = inject(I18nService);
   private readonly permissions = inject(PermissionService);
   private readonly session = inject(SessionStore);
-  private readonly destroyRef = inject(DestroyRef);
   private readonly actions = createVendorActions(this.vendorsApi, this.i18n);
-  private readonly reloadRequest = new Subject<void>();
 
   readonly vendorsUpdatePermission = VENDOR_PERMISSIONS.update;
   readonly vendorsDestroyPermission = VENDOR_PERMISSIONS.destroy;
-  readonly status = signal<PageStatus>('loading');
-  readonly refreshing = signal(false);
-  readonly errorMessage = signal('errors.generic');
-  readonly vendor = signal<Vendor | null>(null);
+
+  private readonly detail = createDetailPage<Vendor>({
+    route: this.route,
+    fetch: (id) => this.vendorsApi.show(id),
+    // Pre-controller behavior: a failed refresh replaces the visible record
+    // with the error state instead of keeping stale content.
+    errorReplacesContent: true,
+  });
+  readonly status = this.detail.status;
+  readonly refreshing = this.detail.refreshing;
+  readonly errorMessage = this.detail.errorMessage;
+  /** The controller's `record`, aliased to this page's public `vendor()` name. */
+  readonly vendor = this.detail.record;
+
+  reload(): void {
+    this.detail.reload();
+  }
+
   readonly togglingId = this.actions.togglingId;
   readonly activeLabels = this.actions.activeLabels;
   readonly initials = computed(() => personInitials(this.vendor()?.name ?? ''));
@@ -146,31 +148,6 @@ export class VendorDetailComponent {
     VENDOR_ADDRESS_FILTER_SPEC,
   ];
 
-  constructor() {
-    this.route.paramMap
-      .pipe(
-        switchMap((params) => {
-          const id = numericRouteId(params.get('id'));
-          if (id === null) {
-            this.status.set('not-found');
-            this.refreshing.set(false);
-            this.vendor.set(null);
-            return EMPTY;
-          }
-          return this.reloadRequest.pipe(
-            startWith(undefined),
-            switchMap(() => this.loadVendor(id)),
-          );
-        }),
-        takeUntilDestroyed(this.destroyRef),
-      )
-      .subscribe();
-  }
-
-  reload(): void {
-    this.reloadRequest.next();
-  }
-
   confirmDelete(vendor: Vendor): void {
     this.actions.confirmDelete(vendor, {
       onSuccess: () => void this.router.navigate(['/vendors']),
@@ -197,42 +174,9 @@ export class VendorDetailComponent {
     return value || this.i18n.instant('vendors.detail.emptyValue');
   }
 
-  private loadVendor(id: number) {
-    const isRefresh = this.vendor()?.id === id;
-    this.refreshing.set(isRefresh);
-    if (!isRefresh) {
-      this.vendor.set(null);
-      this.status.set('loading');
-    }
-
-    return this.vendorsApi.show(id).pipe(
-      tap((vendor) => {
-        if (!vendor) {
-          this.status.set('not-found');
-          this.vendor.set(null);
-          return;
-        }
-        this.vendor.set(vendor);
-        this.status.set('ready');
-      }),
-      catchError((error: ApiError) => {
-        if (error.statusCode === 404) {
-          this.status.set('not-found');
-          this.vendor.set(null);
-          return of(undefined);
-        }
-        this.errorMessage.set(error.message || 'errors.generic');
-        this.status.set('error');
-        return of(undefined);
-      }),
-      finalize(() => this.refreshing.set(false)),
-    );
-  }
-
   private handleMutationNotFound(error: ApiError): boolean {
     if (error.statusCode === 404) {
-      this.status.set('not-found');
-      this.vendor.set(null);
+      this.detail.markNotFound();
       return true;
     }
     return false;

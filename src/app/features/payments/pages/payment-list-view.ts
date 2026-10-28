@@ -45,8 +45,7 @@ export function paymentColumns(
       reference: (row) => ({ type: 'invoice' as const, id: row.invoice_id ?? null }),
       key: 'invoice',
       header: i18n.instant('payments.columns.invoice'),
-      cell: (row) =>
-        row.invoice?.invoice_number ?? (row.invoice_id ? `#${row.invoice_id}` : dash),
+      cell: (row) => row.invoice?.invoice_number ?? (row.invoice_id ? `#${row.invoice_id}` : dash),
     },
     {
       reference: (row) => ({ type: 'tenant' as const, id: row.tenant_id }),

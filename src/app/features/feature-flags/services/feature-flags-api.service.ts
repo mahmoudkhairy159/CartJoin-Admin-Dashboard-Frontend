@@ -31,9 +31,7 @@ export class FeatureFlagsApiService {
     return this.api
       .get<FeatureFlag[] | { feature_flags: readonly FeatureFlag[] }>(this.resourcePath)
       .pipe(
-        map((response) =>
-          Array.isArray(response) ? response : (response?.feature_flags ?? []),
-        ),
+        map((response) => (Array.isArray(response) ? response : (response?.feature_flags ?? []))),
       );
   }
 

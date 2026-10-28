@@ -20,10 +20,7 @@
     >
       <ng-container detailHeaderChips>
         @if (current.event) {
-          <app-status-chip
-            [value]="eventLabel(current)"
-            [variant]="eventVariant(current.event)"
-          />
+          <app-status-chip [value]="eventLabel(current)" [variant]="eventVariant(current.event)" />
         }
       </ng-container>
 
@@ -53,7 +50,9 @@
               <i class="ri-hashtag" aria-hidden="true"></i>
               {{ 'table.columns.id' | translate }}
             </dt>
-            <dd><bdi dir="ltr">{{ current.id }}</bdi></dd>
+            <dd>
+              <bdi dir="ltr">{{ current.id }}</bdi>
+            </dd>
           </div>
 
           <div class="entity-detail__fact">
@@ -61,7 +60,9 @@
               <i class="ri-calendar-line" aria-hidden="true"></i>
               {{ 'auditLogs.columns.recordedAt' | translate }}
             </dt>
-            <dd><bdi dir="ltr">{{ current.created_at | localDateTime }}</bdi></dd>
+            <dd>
+              <bdi dir="ltr">{{ current.created_at | localDateTime }}</bdi>
+            </dd>
           </div>
 
           <!-- Free Spatie text; may be Arabic on an Arabic install. -->
@@ -70,7 +71,9 @@
               <i class="ri-file-text-line" aria-hidden="true"></i>
               {{ 'auditLogs.columns.description' | translate }}
             </dt>
-            <dd><bdi dir="auto">{{ title() }}</bdi></dd>
+            <dd>
+              <bdi dir="auto">{{ title() }}</bdi>
+            </dd>
           </div>
 
           <div class="entity-detail__fact">
@@ -78,7 +81,9 @@
               <i class="ri-flashlight-line" aria-hidden="true"></i>
               {{ 'auditLogs.columns.event' | translate }}
             </dt>
-            <dd><bdi dir="auto">{{ eventLabel(current) }}</bdi></dd>
+            <dd>
+              <bdi dir="auto">{{ eventLabel(current) }}</bdi>
+            </dd>
           </div>
 
           <div class="entity-detail__fact">
@@ -86,7 +91,9 @@
               <i class="ri-price-tag-3-line" aria-hidden="true"></i>
               {{ 'auditLogs.columns.logName' | translate }}
             </dt>
-            <dd><bdi dir="auto">{{ logNameLabel(current) }}</bdi></dd>
+            <dd>
+              <bdi dir="auto">{{ logNameLabel(current) }}</bdi>
+            </dd>
           </div>
 
           <!--
@@ -149,7 +156,9 @@
                 <i class="ri-stack-line" aria-hidden="true"></i>
                 {{ 'auditLogs.columns.batch' | translate }}
               </dt>
-              <dd><bdi dir="ltr">{{ current.batch_uuid }}</bdi></dd>
+              <dd>
+                <bdi dir="ltr">{{ current.batch_uuid }}</bdi>
+              </dd>
             </div>
           }
 
@@ -158,7 +167,9 @@
               <i class="ri-refresh-line" aria-hidden="true"></i>
               {{ 'auditLogs.columns.updatedAt' | translate }}
             </dt>
-            <dd><bdi dir="ltr">{{ current.updated_at | localDateTime }}</bdi></dd>
+            <dd>
+              <bdi dir="ltr">{{ current.updated_at | localDateTime }}</bdi>
+            </dd>
           </div>
         </dl>
       </app-entity-card>

@@ -91,7 +91,8 @@
   color: var(--heraBlueColor);
   background-color: color-mix(in srgb, var(--heraBlueColor) 9%, transparent);
   border: 1px solid color-mix(in srgb, var(--heraBlueColor) 22%, transparent);
-  transition: background-color var(--app-motion-duration, 200ms) ease,
+  transition:
+    background-color var(--app-motion-duration, 200ms) ease,
     border-color var(--app-motion-duration, 200ms) ease,
     transform var(--app-motion-duration, 200ms) ease;
 

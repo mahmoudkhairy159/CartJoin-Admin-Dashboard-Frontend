@@ -92,11 +92,15 @@ describe('coupon-form-payload', () => {
   });
 
   it('update payload is sparse — unchanged fields do not travel', () => {
-    const payload = toCouponUpdatePayload(baseForm, {
-      tenantReassigned: false,
-      productRestrictions: 'preserve',
-      categoryRestrictions: 'preserve',
-    }, original);
+    const payload = toCouponUpdatePayload(
+      baseForm,
+      {
+        tenantReassigned: false,
+        productRestrictions: 'preserve',
+        categoryRestrictions: 'preserve',
+      },
+      original,
+    );
 
     expect(Object.keys(payload)).toEqual([]);
   });
@@ -104,45 +108,65 @@ describe('coupon-form-payload', () => {
   it('tenant_id rides only a confirmed reassignment', () => {
     const moved = { ...baseForm, tenant_id: 9 };
 
-    const unconfirmed = toCouponUpdatePayload(moved, {
-      tenantReassigned: false,
-      productRestrictions: 'replace',
-      categoryRestrictions: 'replace',
-    }, original);
+    const unconfirmed = toCouponUpdatePayload(
+      moved,
+      {
+        tenantReassigned: false,
+        productRestrictions: 'replace',
+        categoryRestrictions: 'replace',
+      },
+      original,
+    );
     expect('tenant_id' in unconfirmed).toBe(false);
 
-    const confirmed = toCouponUpdatePayload(moved, {
-      tenantReassigned: true,
-      productRestrictions: 'replace',
-      categoryRestrictions: 'replace',
-    }, original);
+    const confirmed = toCouponUpdatePayload(
+      moved,
+      {
+        tenantReassigned: true,
+        productRestrictions: 'replace',
+        categoryRestrictions: 'replace',
+      },
+      original,
+    );
     expect(confirmed.tenant_id).toBe(9);
   });
 
   it('restriction keys keep the omitted vs cleared vs replaced contract', () => {
     const cleared = { ...baseForm, product_ids: [] as readonly number[] };
 
-    const preserved = toCouponUpdatePayload(baseForm, {
-      tenantReassigned: false,
-      productRestrictions: 'preserve',
-      categoryRestrictions: 'preserve',
-    }, original);
+    const preserved = toCouponUpdatePayload(
+      baseForm,
+      {
+        tenantReassigned: false,
+        productRestrictions: 'preserve',
+        categoryRestrictions: 'preserve',
+      },
+      original,
+    );
     expect('product_ids' in preserved).toBe(false);
     expect('category_ids' in preserved).toBe(false);
 
-    const emptied = toCouponUpdatePayload(cleared, {
-      tenantReassigned: false,
-      productRestrictions: 'clear',
-      categoryRestrictions: 'clear',
-    }, original);
+    const emptied = toCouponUpdatePayload(
+      cleared,
+      {
+        tenantReassigned: false,
+        productRestrictions: 'clear',
+        categoryRestrictions: 'clear',
+      },
+      original,
+    );
     expect(emptied.product_ids).toEqual([]);
     expect(emptied.category_ids).toEqual([]);
 
-    const replaced = toCouponUpdatePayload(baseForm, {
-      tenantReassigned: false,
-      productRestrictions: 'replace',
-      categoryRestrictions: 'replace',
-    }, original);
+    const replaced = toCouponUpdatePayload(
+      baseForm,
+      {
+        tenantReassigned: false,
+        productRestrictions: 'replace',
+        categoryRestrictions: 'replace',
+      },
+      original,
+    );
     expect(replaced.product_ids).toEqual([1, 2]);
     expect(replaced.category_ids).toEqual([]);
   });
@@ -154,11 +178,15 @@ describe('coupon-form-payload', () => {
       usage_limit_global: null,
       is_stackable: true,
     };
-    const payload = toCouponUpdatePayload(edited, {
-      tenantReassigned: false,
-      productRestrictions: 'preserve',
-      categoryRestrictions: 'preserve',
-    }, original);
+    const payload = toCouponUpdatePayload(
+      edited,
+      {
+        tenantReassigned: false,
+        productRestrictions: 'preserve',
+        categoryRestrictions: 'preserve',
+      },
+      original,
+    );
 
     expect(payload.value).toBe('15.00');
     expect(payload.usage_limit_global).toBeNull();

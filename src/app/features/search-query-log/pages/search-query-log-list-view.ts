@@ -100,7 +100,10 @@ export function searchQueryLogFilters(
  * chip. Nested values are JSON-serialized rather than dropped. Nothing here
  * assumes a schema, and nothing throws on an unexpected shape.
  */
-export function searchFilterChips(i18n: I18nService, filters: unknown): readonly SearchFilterChip[] {
+export function searchFilterChips(
+  i18n: I18nService,
+  filters: unknown,
+): readonly SearchFilterChip[] {
   if (filters === null || filters === undefined || filters === '') {
     return [];
   }
@@ -122,7 +125,11 @@ export function searchFilterChips(i18n: I18nService, filters: unknown): readonly
   }
 
   return [
-    { key: 'value', label: i18n.instant('searchQueryLog.filterChips.value'), value: String(filters) },
+    {
+      key: 'value',
+      label: i18n.instant('searchQueryLog.filterChips.value'),
+      value: String(filters),
+    },
   ];
 }
 

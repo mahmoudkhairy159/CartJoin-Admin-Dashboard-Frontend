@@ -9,12 +9,12 @@ Both are full-set reads — no pagination, no filters. Verified against source 2
 `Modules/Settings/routes/admin-api.php` — permissions in the controller constructors
 (plain `Controller`, not `BaseController`):
 
-| Verb | Path | Permission | Notes |
-|---|---|---|---|
-| GET | `/api/admin/v1/settings/platform`           | `settings.platform.show`   | Full registry with persisted values |
-| PUT | `/api/admin/v1/settings/platform`           | `settings.platform.manage` | Flat `{key: value}` partial payload |
-| GET | `/api/admin/v1/settings/feature-flags`      | `settings.feature-flags.show`   | All flags, platform + tenant rows |
-| PUT | `/api/admin/v1/settings/feature-flags/{key}`| `settings.feature-flags.manage` | `{ is_enabled, tenant_id? }` |
+| Verb | Path                                         | Permission                      | Notes                               |
+| ---- | -------------------------------------------- | ------------------------------- | ----------------------------------- |
+| GET  | `/api/admin/v1/settings/platform`            | `settings.platform.show`        | Full registry with persisted values |
+| PUT  | `/api/admin/v1/settings/platform`            | `settings.platform.manage`      | Flat `{key: value}` partial payload |
+| GET  | `/api/admin/v1/settings/feature-flags`       | `settings.feature-flags.show`   | All flags, platform + tenant rows   |
+| PUT  | `/api/admin/v1/settings/feature-flags/{key}` | `settings.feature-flags.manage` | `{ is_enabled, tenant_id? }`        |
 
 ACL also carries `settings.tenant.show/manage/export/import` — those gate the
 **tenant-settings** surface already documented in `tenant-settings.md` (the tenant screens of

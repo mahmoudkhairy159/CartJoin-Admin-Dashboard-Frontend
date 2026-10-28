@@ -48,17 +48,17 @@ Cross-checked against the `Products (cross-tenant moderation)` Postman folder in
 Base: `/api/admin/v1` · Guard: `admin-api` (JWT bearer) · Route source of truth:
 `Modules/Product/routes/admin-api.php:15-22` · Middleware: `ProductController.php:27-31`
 
-| Operation      | Method   | Path                       | Permission middleware      | Frontend method       |
-| -------------- | -------- | -------------------------- | -------------------------- | --------------------- |
-| List products  | `GET`    | `/product/products`        | `catalog.products.show`    | `list(query)`         |
-| Show product   | `GET`    | `/product/products/{id}`   | `catalog.products.show`    | `show(id)`            |
-| Create product | `POST`   | `/product/products`        | `catalog.products.create`  | `create(payload)`     |
-| Update product | `PUT`    | `/product/products/{id}`   | `catalog.products.update`  | `update(id, payload)` |
-| Delete product | `DELETE` | `/product/products/{id}`   | `catalog.products.destroy` | `destroy(id)`         |
+| Operation      | Method   | Path                     | Permission middleware      | Frontend method       |
+| -------------- | -------- | ------------------------ | -------------------------- | --------------------- |
+| List products  | `GET`    | `/product/products`      | `catalog.products.show`    | `list(query)`         |
+| Show product   | `GET`    | `/product/products/{id}` | `catalog.products.show`    | `show(id)`            |
+| Create product | `POST`   | `/product/products`      | `catalog.products.create`  | `create(payload)`     |
+| Update product | `PUT`    | `/product/products/{id}` | `catalog.products.update`  | `update(id, payload)` |
+| Delete product | `DELETE` | `/product/products/{id}` | `catalog.products.destroy` | `destroy(id)`         |
 
 - **The path segment is `product/products`.** `Route::apiResource('product/products', …)`
   (`admin-api.php:15`). A service whose `path` is `'products'` 404s on every call. The route
-  *names* are `admin-api.products.*` (`:16-21`) — do not derive the URL from the route name.
+  _names_ are `admin-api.products.*` (`:16-21`) — do not derive the URL from the route name.
 - **Update is `PUT`-only.** `apiResource(...)->only([...'update'...])` registers `PUT`/`PATCH` on
   `/{id}` but the collection declares no `POST` + `_method=PUT` spoof route the way `admins` does
   (`admins.md:26`). See Constraint 3 for the consequence when an `image` file is involved.
@@ -78,12 +78,12 @@ Sidebar group **Catalog → Products**; group/entry hidden when `catalog.product
 permitted. Routes lazy-loaded; guard failure redirects to `/forbidden` and never ends the session
 (`frontend-implementation-plan.md:669-674`, same convention as `admins.md`/`vendor-documents.md`).
 
-| Route                 | Screen      | Route permission           | Other guards          |
-| --------------------- | ----------- | -------------------------- | --------------------- |
-| `/products`           | List        | `catalog.products.show`    | —                     |
-| `/products/new`       | Create form | `catalog.products.create`  | `unsavedChangesGuard` |
-| `/products/:id`       | Detail      | `catalog.products.show`    | —                     |
-| `/products/:id/edit`  | Edit form   | `catalog.products.update`  | `unsavedChangesGuard` |
+| Route                | Screen      | Route permission          | Other guards          |
+| -------------------- | ----------- | ------------------------- | --------------------- |
+| `/products`          | List        | `catalog.products.show`   | —                     |
+| `/products/new`      | Create form | `catalog.products.create` | `unsavedChangesGuard` |
+| `/products/:id`      | Detail      | `catalog.products.show`   | —                     |
+| `/products/:id/edit` | Edit form   | `catalog.products.update` | `unsavedChangesGuard` |
 
 The Angular route path stays `/products` (readable) while the API path stays `/product/products`;
 the plan's "route paths match the backend resource segment" guidance
@@ -117,15 +117,15 @@ plan's `0|1` boolean rule (`frontend-implementation-plan.md:554`).
 ```jsonc
 // POST /product/products   (JSON; multipart only if an image is attached — Constraint 3)
 {
-  "tenant_id": 7,            // REQUIRED — the admin carve-out; exists:tenants,id
-  "type": 1,                 // ProductType, optional (DB default 1 SIMPLE)
-  "status": 1,               // ProductStatus, optional (DB default 1 DRAFT)
-  "sku": "ACME-001",         // optional, unique per tenant — Constraint 4
-  "slug": "acme-widget",     // optional, auto-suffixed on collision — Constraint 5
-  "weight_unit": 2,          // WeightUnit, optional
+  "tenant_id": 7, // REQUIRED — the admin carve-out; exists:tenants,id
+  "type": 1, // ProductType, optional (DB default 1 SIMPLE)
+  "status": 1, // ProductStatus, optional (DB default 1 DRAFT)
+  "sku": "ACME-001", // optional, unique per tenant — Constraint 4
+  "slug": "acme-widget", // optional, auto-suffixed on collision — Constraint 5
+  "weight_unit": 2, // WeightUnit, optional
 
   "en": { "name": "Acme Widget", "slug": "acme-widget", "description": "<p>…</p>" },
-  "ar": { "name": "ويدجت أكمي", "slug": "acme-widget-ar", "description": "…" }
+  "ar": { "name": "ويدجت أكمي", "slug": "acme-widget-ar", "description": "…" },
 }
 ```
 
@@ -146,7 +146,7 @@ distinct fields; only the top-level one is de-duplicated by the service (Constra
   "slug": "acme-widget",
   "weight_unit": 2,
   "en": { "name": "Acme Widget v2", "slug": "acme-widget-v2", "description": "…" },
-  "ar": { "name": "…" }
+  "ar": { "name": "…" },
 }
 ```
 
@@ -176,25 +176,25 @@ List/detail row (`ProductResource.php:11-42`):
 {
   "id": 91,
   "tenant_id": 7,
-  "vendor_id": 12,             // nullable
-  "brand_id": 3,               // nullable
+  "vendor_id": 12, // nullable
+  "brand_id": 3, // nullable
   "type": 1,
-  "type_label": "Simple",      // server-rendered, locale-dependent — Constraint 9
+  "type_label": "Simple", // server-rendered, locale-dependent — Constraint 9
   "status": 1,
   "status_label": "Draft",
   "sku": "ACME-001",
   "slug": "acme-widget",
-  "image_url": "https://…s3…?X-Amz-Signature=…",  // temporary signed URL — Constraint 10
-  "is_featured": false,        // boolean, not 0|1
-  "published_at": "2026-08-01T10:00:00+00:00",     // nullable
+  "image_url": "https://…s3…?X-Amz-Signature=…", // temporary signed URL — Constraint 10
+  "is_featured": false, // boolean, not 0|1
+  "published_at": "2026-08-01T10:00:00+00:00", // nullable
   "created_at": "2026-08-01T10:00:00+00:00",
   "updated_at": "2026-08-01T10:00:00+00:00",
 
-  "tenant": { "id": 7, "name": "Acme Store", "code": "ACME" },  // whenLoaded
-  "vendor": { "id": 12 },                                       // whenLoaded — ID ONLY
-  "brand":  { "id": 3, "name": "Acme" },                        // whenLoaded
+  "tenant": { "id": 7, "name": "Acme Store", "code": "ACME" }, // whenLoaded
+  "vendor": { "id": 12 }, // whenLoaded — ID ONLY
+  "brand": { "id": 3, "name": "Acme" }, // whenLoaded
 
-  "name": "Acme Widget"        // active-locale translated name (Astrotomic accessor)
+  "name": "Acme Widget", // active-locale translated name (Astrotomic accessor)
 }
 ```
 
@@ -212,17 +212,17 @@ Envelope and pagination are the standard C1 shape: `ProductCollection` emits
 
 Mirrors `StoreProductRequest` / `UpdateProductRequest`.
 
-| Field                  | Create                                              | Update                                     | Notes |
-| ---------------------- | --------------------------------------------------- | ------------------------------------------ | ----- |
-| `tenant_id`            | **required**, integer, `exists:tenants,id` (`:29`)   | **not accepted** (absent from rules)       | `<app-tenant-select>` fed by `GET /tenants/list-dropdown` (`frontend-implementation-plan.md:447-448`) |
-| `{locale}.name`        | `nullable`, string, max 255 (`:24`)                  | `sometimes`, string, max 255 (`:19`)       | **Client-side required on create — Constraint 1** |
-| `{locale}.slug`        | `nullable`, string, max 255 (`:25`)                  | `nullable`, string, max 255 (`:20`)        | per-locale slug, not de-duplicated server-side |
-| `{locale}.description` | `nullable`, string (`:26`)                           | `nullable`, string (`:21`)                 | rich text (`ngx-quill`, `frontend-implementation-plan.md:769`) |
-| `type`                 | `nullable`, integer, `in:1,2` (`:30`)                | `sometimes`, integer, `in:1,2` (`:24`)     | select bound to `ProductType` |
-| `status`               | `nullable`, integer, `in:1..5` (`:31`)               | `sometimes`, integer, `in:1..5` (`:25`)    | select bound to `ProductStatus` |
-| `sku`                  | `nullable`, string, max 255 (`:32`)                  | `nullable`, string, max 255 (`:26`)        | uniqueness enforced **only in the service**, and it returns **500** — Constraint 4 |
-| `slug`                 | `nullable`, string, max 255 (`:33`)                  | `nullable`, string, max 255 (`:27`)        | auto-suffixed on collision — Constraint 5 |
-| `weight_unit`          | `nullable`, integer, `in:1,2,3` (`:34`)              | `nullable`, integer, `in:1,2,3` (`:28`)    | select bound to `WeightUnit` |
+| Field                  | Create                                             | Update                                  | Notes                                                                                                 |
+| ---------------------- | -------------------------------------------------- | --------------------------------------- | ----------------------------------------------------------------------------------------------------- |
+| `tenant_id`            | **required**, integer, `exists:tenants,id` (`:29`) | **not accepted** (absent from rules)    | `<app-tenant-select>` fed by `GET /tenants/list-dropdown` (`frontend-implementation-plan.md:447-448`) |
+| `{locale}.name`        | `nullable`, string, max 255 (`:24`)                | `sometimes`, string, max 255 (`:19`)    | **Client-side required on create — Constraint 1**                                                     |
+| `{locale}.slug`        | `nullable`, string, max 255 (`:25`)                | `nullable`, string, max 255 (`:20`)     | per-locale slug, not de-duplicated server-side                                                        |
+| `{locale}.description` | `nullable`, string (`:26`)                         | `nullable`, string (`:21`)              | rich text (`ngx-quill`, `frontend-implementation-plan.md:769`)                                        |
+| `type`                 | `nullable`, integer, `in:1,2` (`:30`)              | `sometimes`, integer, `in:1,2` (`:24`)  | select bound to `ProductType`                                                                         |
+| `status`               | `nullable`, integer, `in:1..5` (`:31`)             | `sometimes`, integer, `in:1..5` (`:25`) | select bound to `ProductStatus`                                                                       |
+| `sku`                  | `nullable`, string, max 255 (`:32`)                | `nullable`, string, max 255 (`:26`)     | uniqueness enforced **only in the service**, and it returns **500** — Constraint 4                    |
+| `slug`                 | `nullable`, string, max 255 (`:33`)                | `nullable`, string, max 255 (`:27`)     | auto-suffixed on collision — Constraint 5                                                             |
+| `weight_unit`          | `nullable`, integer, `in:1,2,3` (`:34`)            | `nullable`, integer, `in:1,2,3` (`:28`) | select bound to `WeightUnit`                                                                          |
 
 `core()->getSupportedLanguagesKeys()` drives the locale loop (`:23`, `:18`), i.e. `en` + `ar`
 (`frontend-implementation-plan.md:1205`).
@@ -357,25 +357,25 @@ recorded auth correction (`frontend-implementation-plan.md:330-332`). Nested key
 
 ## Error Handling
 
-| Status | Where it occurs | Rendering |
-| ------ | --------------- | --------- |
-| `422`  | create/update validation | Field mapping via dotted keys (`tenant_id`, `en.name`, `ar.name`, `type`, `status`, `sku`, `slug`, `weight_unit`); body has **no `success` key** (`BaseFormRequest.php:20-24`) |
-| `404`  | unknown id, or an id outside any resolvable scope, on show/update/delete | `handleNotFoundException` maps `ModelNotFoundException` **or** a message containing "not found" to 404 (`BaseController.php:321-336`); message is `product::app.products.not-found` (`ProductController.php:65-68`). Not-found state or toast — **never** a logout (`frontend-implementation-plan.md:419`) |
-| `403`  | permission middleware | Toast, redirect to `/forbidden`; never ends the session (`frontend-implementation-plan.md:418`) |
+| Status | Where it occurs                                                                                        | Rendering                                                                                                                                                                                                                                                                                                                                                                        |
+| ------ | ------------------------------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `422`  | create/update validation                                                                               | Field mapping via dotted keys (`tenant_id`, `en.name`, `ar.name`, `type`, `status`, `sku`, `slug`, `weight_unit`); body has **no `success` key** (`BaseFormRequest.php:20-24`)                                                                                                                                                                                                   |
+| `404`  | unknown id, or an id outside any resolvable scope, on show/update/delete                               | `handleNotFoundException` maps `ModelNotFoundException` **or** a message containing "not found" to 404 (`BaseController.php:321-336`); message is `product::app.products.not-found` (`ProductController.php:65-68`). Not-found state or toast — **never** a logout (`frontend-implementation-plan.md:419`)                                                                       |
+| `403`  | permission middleware                                                                                  | Toast, redirect to `/forbidden`; never ends the session (`frontend-implementation-plan.md:418`)                                                                                                                                                                                                                                                                                  |
 | `500`  | **duplicate SKU** (Constraint 4), **missing translated `name`** (Constraint 1), any repository failure | `{ message: "Something went wrong", success: false, statusCode: 500, errors: ["<real message>"] }` (`BaseController.php:312-319`, `ApiResponseTrait.php:37-47`). Note `errors` here is a **numeric-indexed list**, not the `{field: [msg]}` map a 422 uses — the 422 mapper must not be pointed at it. Render the generic error state plus, on a save, a "check SKU / name" hint |
-| `401`  | expired token | One refresh + replay, else `/auth/login?returnUrl=…` (`frontend-implementation-plan.md:417`) |
+| `401`  | expired token                                                                                          | One refresh + replay, else `/auth/login?returnUrl=…` (`frontend-implementation-plan.md:417`)                                                                                                                                                                                                                                                                                     |
 
 Never happens here: a publish/unpublish refusal (no such endpoint), a `409`, a tenant-side refusal
 (no `X-Tenant-ID`), a `429` (no throttle on these five routes), or a returned entity after a write.
 
 ## Screen States
 
-| Screen | States |
-| ------ | ------ |
-| Product list | loading · error + retry · ready: table (image thumb, translated name, SKU, **owning tenant** (`tenant.name`/`tenant.code`), vendor id, brand name, type chip, status chip, featured flag, `created_at`, actions) · "All tenants" badge when no `tenantId` filter · filtered-empty (clear filters) vs plain empty (→ create when permitted) · out-of-range page recovery · only ID/Created/Updated headers sortable (Constraint 8) |
-| Product form | loading (edit) · error + retry · not-found (bad id) · ready: tenant select (create-only, disabled on edit — Constraint 2), translatable name/slug/description tabs per locale with **name required client-side** (Constraint 1), type/status/weight-unit selects, SKU and slug inputs with a duplicate-SKU pre-check hint · unsaved-changes confirm · save failure: 422 field map, or the 5xx state with the duplicate-SKU hint |
-| Product detail | loading · error + retry · not-found · ready: image (from `image_url`, placeholder when `null`), identity block, tenant/vendor/brand, type + status chips, `is_featured`, `published_at`, timestamps. **No categories, no variants, no images gallery** (Constraint 7 / not in the contract) |
-| Delete | confirm dialog wording "permanently delete" (Constraint 16) → submitting → refetch list → toast |
+| Screen         | States                                                                                                                                                                                                                                                                                                                                                                                                                            |
+| -------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Product list   | loading · error + retry · ready: table (image thumb, translated name, SKU, **owning tenant** (`tenant.name`/`tenant.code`), vendor id, brand name, type chip, status chip, featured flag, `created_at`, actions) · "All tenants" badge when no `tenantId` filter · filtered-empty (clear filters) vs plain empty (→ create when permitted) · out-of-range page recovery · only ID/Created/Updated headers sortable (Constraint 8) |
+| Product form   | loading (edit) · error + retry · not-found (bad id) · ready: tenant select (create-only, disabled on edit — Constraint 2), translatable name/slug/description tabs per locale with **name required client-side** (Constraint 1), type/status/weight-unit selects, SKU and slug inputs with a duplicate-SKU pre-check hint · unsaved-changes confirm · save failure: 422 field map, or the 5xx state with the duplicate-SKU hint   |
+| Product detail | loading · error + retry · not-found · ready: image (from `image_url`, placeholder when `null`), identity block, tenant/vendor/brand, type + status chips, `is_featured`, `published_at`, timestamps. **No categories, no variants, no images gallery** (Constraint 7 / not in the contract)                                                                                                                                       |
+| Delete         | confirm dialog wording "permanently delete" (Constraint 16) → submitting → refetch list → toast                                                                                                                                                                                                                                                                                                                                   |
 
 ## i18n and RTL
 

@@ -50,4 +50,3 @@ export interface CurrencyPayload extends CurrencyLocaleNames {
   exchange_rate: string | null;
   is_active: 0 | 1;
 }
-

@@ -21,6 +21,7 @@ import { EmptyStateComponent } from '@shared/components/empty-state/empty-state.
 import { ErrorStateComponent } from '@shared/components/error-state/error-state.component';
 import { LoadingBlockComponent } from '@shared/components/loading-block/loading-block.component';
 import { PageStatus } from '@shared/utils/page-status';
+import { TenantLookup } from '@shared/utils/tenant-lookup';
 import { FEATURE_FLAG_PERMISSIONS } from '../../feature-flags.permissions';
 import { FeatureFlag } from '../../services/feature-flags-api.service';
 import { FeatureFlagsApiService } from '../../services/feature-flags-api.service';
@@ -53,6 +54,7 @@ export class FeatureFlagsPageComponent {
   private readonly toast = inject(ToastService);
   private readonly i18n = inject(I18nService);
   private readonly destroyRef = inject(DestroyRef);
+  readonly tenantLookup = inject(TenantLookup);
 
   readonly permissionsMap = FEATURE_FLAG_PERMISSIONS;
   readonly status = signal<PageStatus>('loading');
@@ -62,8 +64,7 @@ export class FeatureFlagsPageComponent {
   readonly savingKeys = signal<readonly string[]>([]);
 
   readonly readOnly = computed(
-    () =>
-      !this.permissions.has(this.session.admin()?.role, FEATURE_FLAG_PERMISSIONS.manage),
+    () => !this.permissions.has(this.session.admin()?.role, FEATURE_FLAG_PERMISSIONS.manage),
   );
 
   readonly scopeLabels = translatedComputed(() => ({
@@ -119,6 +120,21 @@ export class FeatureFlagsPageComponent {
     return this.flagLabels()[flag.key] ?? flag.display_name;
   }
 
+  /**
+   * `featureFlags.tenant` reads "Tenant #{{id}}"; the resolved name travels as
+   * the `id` param so the badge shows the tenant NAME, keeping the raw `#id`
+   * when the session-cached lookup misses.
+   */
+  tenantBadgeLabel(flag: FeatureFlag): string {
+    const tenantId = flag.tenant_id;
+    if (tenantId === null) {
+      return this.i18n.instant('featureFlags.tenant', { id: '#' });
+    }
+    return this.i18n.instant('featureFlags.tenant', {
+      id: this.tenantLookup.nameFor(tenantId) ?? `#${tenantId}`,
+    });
+  }
+
   toggle(flag: FeatureFlag, isEnabled: boolean): void {
     if (this.readOnly() || this.isSaving(flag.key)) {
       return;
@@ -141,9 +157,7 @@ export class FeatureFlagsPageComponent {
         next: (updated) => {
           this.clearSaving(flag.key);
           if (updated) {
-            this.flags.set(
-              this.flags().map((row) => (row.key === flag.key ? updated : row)),
-            );
+            this.flags.set(this.flags().map((row) => (row.key === flag.key ? updated : row)));
           }
           this.toast.success('featureFlags.updated');
         },

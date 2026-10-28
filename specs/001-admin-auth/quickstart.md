@@ -9,12 +9,12 @@ How to run and prove this feature end to end. Shapes and rules live in
 
 ## Prerequisites
 
-| Requirement | Notes |
-|---|---|
-| Node with npm 11.16.0 | The project pins `packageManager`. **Use npm, not Bun**, despite the global preference |
-| The backend running locally | `Laravel-Multitenancy-Ecommerce-Single-DB`, reachable at `http://localhost:8000` |
-| A seeded administrator | Known identity and password, `is_active = 1`, `blocked = 0` |
-| Mail configured on the backend | Only needed for the password-recovery walkthrough |
+| Requirement                    | Notes                                                                                  |
+| ------------------------------ | -------------------------------------------------------------------------------------- |
+| Node with npm 11.16.0          | The project pins `packageManager`. **Use npm, not Bun**, despite the global preference |
+| The backend running locally    | `Laravel-Multitenancy-Ecommerce-Single-DB`, reachable at `http://localhost:8000`       |
+| A seeded administrator         | Known identity and password, `is_active = 1`, `blocked = 0`                            |
+| Mail configured on the backend | Only needed for the password-recovery walkthrough                                      |
 
 > **Do not exhaust sign-in attempts on an account you need.** Three consecutive failures block it
 > permanently (N3) and only another administrator can clear it. Use a disposable account for the
@@ -84,15 +84,15 @@ Repeat step 2 with a username and with a phone number — one field accepts all 
 
 ### B. Sign-in refusals (US1) — use a disposable account
 
-| Do this | Expect |
-|---|---|
-| Wrong password | Generic invalid-credentials message |
-| Unknown identity | **The same message, character for character** (FR-002) |
-| Submit empty | Field-level validation, no request sent |
-| Fail twice | A warning that one more failure will block the account (FR-007) |
-| Fail a third time | Blocked message directing you to another administrator — **not** "try later" (FR-003, N3) |
-| Submit 6 times in a minute | Cooldown with a countdown; submit disabled (FR-005) |
-| Deactivated account | Distinct inactive message (FR-004) |
+| Do this                    | Expect                                                                                    |
+| -------------------------- | ----------------------------------------------------------------------------------------- |
+| Wrong password             | Generic invalid-credentials message                                                       |
+| Unknown identity           | **The same message, character for character** (FR-002)                                    |
+| Submit empty               | Field-level validation, no request sent                                                   |
+| Fail twice                 | A warning that one more failure will block the account (FR-007)                           |
+| Fail a third time          | Blocked message directing you to another administrator — **not** "try later" (FR-003, N3) |
+| Submit 6 times in a minute | Cooldown with a countdown; submit disabled (FR-005)                                       |
+| Deactivated account        | Distinct inactive message (FR-004)                                                        |
 
 ### C. Session continuity (US2)
 

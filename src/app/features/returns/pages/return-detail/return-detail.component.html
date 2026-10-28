@@ -66,7 +66,9 @@
               <span class="return-detail__line-meta" dir="auto">{{ meta }}</span>
             }
             <span class="return-detail__line-meta">
-              <bdi dir="ltr">{{ 'returns.detail.items.orderItem' | translate }} #{{ row.order_item_id }}</bdi>
+              <bdi dir="ltr"
+                >{{ 'returns.detail.items.orderItem' | translate }} #{{ row.order_item_id }}</bdi
+              >
             </span>
             @if (row.inspection_notes) {
               <span class="return-detail__notes" dir="auto">
@@ -94,7 +96,10 @@
               the other.
             -->
             <span class="badge text-bg-light">
-              {{ (row.restock ? 'returns.detail.items.restockYes' : 'returns.detail.items.restockNo') | translate }}
+              {{
+                (row.restock ? 'returns.detail.items.restockYes' : 'returns.detail.items.restockNo')
+                  | translate
+              }}
             </span>
           </ng-template>
           <ng-template appDataTableCell="vendor_recommendation" let-row>
@@ -151,7 +156,9 @@
                   <dt>{{ 'returns.detail.shipments.shippedAt' | translate }}</dt>
                   <dd>
                     <bdi dir="ltr">
-                      {{ shipment.shipped_at ? (shipment.shipped_at | localDateTime) : emptyValue() }}
+                      {{
+                        shipment.shipped_at ? (shipment.shipped_at | localDateTime) : emptyValue()
+                      }}
                     </bdi>
                   </dd>
                 </div>
@@ -159,7 +166,9 @@
                   <dt>{{ 'returns.detail.shipments.receivedAt' | translate }}</dt>
                   <dd>
                     <bdi dir="ltr">
-                      {{ shipment.received_at ? (shipment.received_at | localDateTime) : emptyValue() }}
+                      {{
+                        shipment.received_at ? (shipment.received_at | localDateTime) : emptyValue()
+                      }}
                     </bdi>
                   </dd>
                 </div>
@@ -296,7 +305,8 @@
                       computes. No money total exists or may be derived.
                     -->
                     <bdi dir="ltr">
-                      {{ current.quantity_received_total ?? 0 }} / {{ current.quantity_requested_total ?? 0 }}
+                      {{ current.quantity_received_total ?? 0 }} /
+                      {{ current.quantity_requested_total ?? 0 }}
                     </bdi>
                     <span class="return-detail__fact-meta" dir="auto">
                       {{ 'returns.detail.summaryFields.quantitiesHint' | translate }}
@@ -458,7 +468,9 @@
                             <app-entity-link type="refund" [id]="refund.id">
                               <bdi dir="ltr">#{{ refund.id }}</bdi>
                             </app-entity-link>
-                            <bdi dir="ltr" class="return-detail__refund-amount">{{ refund.amount }}</bdi>
+                            <bdi dir="ltr" class="return-detail__refund-amount">{{
+                              refund.amount
+                            }}</bdi>
                             <app-status-chip
                               [value]="refund.status"
                               [labelMap]="refundStatusLabels()"
@@ -504,7 +516,10 @@
                       } @else {
                         <bdi dir="auto">{{ approverLabel(current) }}</bdi>
                       }
-                      @if (actorKindLabel(current.approved_by?.type ?? current.approved_by_type); as kind) {
+                      @if (
+                        actorKindLabel(current.approved_by?.type ?? current.approved_by_type);
+                        as kind
+                      ) {
                         <span class="return-detail__fact-meta" dir="auto">{{ kind }}</span>
                       }
                     } @else {
@@ -637,7 +652,9 @@
                   </dt>
                   <dd>
                     <bdi dir="ltr">
-                      {{ current.approved_at ? (current.approved_at | localDateTime) : emptyValue() }}
+                      {{
+                        current.approved_at ? (current.approved_at | localDateTime) : emptyValue()
+                      }}
                     </bdi>
                   </dd>
                 </div>
@@ -648,7 +665,9 @@
                   </dt>
                   <dd>
                     <bdi dir="ltr">
-                      {{ current.rejected_at ? (current.rejected_at | localDateTime) : emptyValue() }}
+                      {{
+                        current.rejected_at ? (current.rejected_at | localDateTime) : emptyValue()
+                      }}
                     </bdi>
                   </dd>
                 </div>
@@ -659,7 +678,9 @@
                   </dt>
                   <dd>
                     <bdi dir="ltr">
-                      {{ current.received_at ? (current.received_at | localDateTime) : emptyValue() }}
+                      {{
+                        current.received_at ? (current.received_at | localDateTime) : emptyValue()
+                      }}
                     </bdi>
                   </dd>
                 </div>
@@ -670,7 +691,9 @@
                   </dt>
                   <dd>
                     <bdi dir="ltr">
-                      {{ current.restocked_at ? (current.restocked_at | localDateTime) : emptyValue() }}
+                      {{
+                        current.restocked_at ? (current.restocked_at | localDateTime) : emptyValue()
+                      }}
                     </bdi>
                   </dd>
                 </div>
@@ -681,7 +704,9 @@
                   </dt>
                   <dd>
                     <bdi dir="ltr">
-                      {{ current.refunded_at ? (current.refunded_at | localDateTime) : emptyValue() }}
+                      {{
+                        current.refunded_at ? (current.refunded_at | localDateTime) : emptyValue()
+                      }}
                     </bdi>
                   </dd>
                 </div>

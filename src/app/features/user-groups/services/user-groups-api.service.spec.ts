@@ -115,14 +115,16 @@ describe('UserGroupsApiService', () => {
       result = value;
     });
 
-    http.expectOne((candidate) => candidate.url === apiUrl('/user-groups')).flush({
-      success: true,
-      statusCode: 200,
-      data: {
-        data: [userGroupRow()],
-        pagination: { total: 18, per_page: 10, current_page: 1, last_page: 2, from: 1, to: 10 },
-      },
-    });
+    http
+      .expectOne((candidate) => candidate.url === apiUrl('/user-groups'))
+      .flush({
+        success: true,
+        statusCode: 200,
+        data: {
+          data: [userGroupRow()],
+          pagination: { total: 18, per_page: 10, current_page: 1, last_page: 2, from: 1, to: 10 },
+        },
+      });
 
     expect(result?.items).toHaveLength(1);
     expect(result?.pagination.per_page).toBe(10);

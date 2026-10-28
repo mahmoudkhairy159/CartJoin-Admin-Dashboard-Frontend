@@ -14,10 +14,7 @@ import { Observable, Subscription, catchError, map } from 'rxjs';
 import { readBlobErrorMessage } from '@core/api/blob-envelope';
 import { ExportJobService, ExportJobState } from '@core/api/export-job.service';
 import { ApiError } from '@core/models/api-error.model';
-import {
-  ExportJobDispatch,
-  ExportJobStatusResponse,
-} from '@domain/models/export-job.model';
+import { ExportJobDispatch, ExportJobStatusResponse } from '@domain/models/export-job.model';
 import { ActionButtonComponent } from '@shared/components/action-button/action-button.component';
 
 /**
@@ -156,11 +153,7 @@ function isAsyncApi(api: ExportButtonSource): api is ExportButtonApi {
             </app-action-button>
           }
           @case ('failed') {
-            <span
-              class="export-button__message"
-              role="alert"
-              data-testid="export-status"
-            >
+            <span class="export-button__message" role="alert" data-testid="export-status">
               {{ failureMessage(jobState) | translate }}
             </span>
             <app-action-button
@@ -175,11 +168,7 @@ function isAsyncApi(api: ExportButtonSource): api is ExportButtonApi {
           @case ('expired') {
             <!-- EXPIRED must never render a download link: the file is gone and the
                  link would 404. The server's own message is rendered instead. -->
-            <span
-              class="export-button__message"
-              role="alert"
-              data-testid="export-status"
-            >
+            <span class="export-button__message" role="alert" data-testid="export-status">
               {{ expiredMessage(jobState) | translate }}
             </span>
             <app-action-button
@@ -438,9 +427,7 @@ export class ExportButtonComponent {
                 kind: emptyResult ? 'empty' : 'failed',
                 message:
                   parsed ??
-                  (emptyResult
-                    ? 'export.empty.message'
-                    : error.message || 'errors.generic'),
+                  (emptyResult ? 'export.empty.message' : error.message || 'errors.generic'),
               };
             }),
           ),

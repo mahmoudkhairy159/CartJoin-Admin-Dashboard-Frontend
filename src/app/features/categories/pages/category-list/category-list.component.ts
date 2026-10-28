@@ -1,6 +1,15 @@
 import { RELATED_LIST_SCOPE } from '@shared/utils/related-list';
-import { ChangeDetectionStrategy, Component, computed, DestroyRef, inject, Injector, LOCALE_ID, OnInit, Signal, signal } from '@angular/core';
-import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  DestroyRef,
+  inject,
+  Injector,
+  LOCALE_ID,
+  OnInit,
+  Signal,
+} from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
 import { MatDividerModule } from '@angular/material/divider';
 import { MatMenuModule } from '@angular/material/menu';
@@ -37,14 +46,13 @@ import { LoadingBlockComponent } from '@shared/components/loading-block/loading-
 import { StatusChipComponent } from '@shared/components/status-chip/status-chip.component';
 import { syncExportButtonApi } from '@shared/utils/crud-adapters';
 import { ListPageController } from '@shared/utils/list-page';
+import { createResourceActions } from '@shared/utils/resource-actions';
 import { TenantLookup } from '@shared/utils/tenant-lookup';
-import { createCategoryActions } from '../../category-actions';
 import { CATEGORY_PERMISSIONS } from '../../categories.permissions';
 import {
   CATEGORY_FILTER_SPEC,
   CATEGORY_SORTABLE_COLUMNS,
   CategoryFilters,
-  CategoryListQuery,
 } from '../../models/category-filters.model';
 import { CategoriesApiService } from '../../services/categories-api.service';
 import {
@@ -97,9 +105,12 @@ export class CategoryListComponent implements OnInit {
 
   readonly permissionsMap = CATEGORY_PERMISSIONS;
 
-  private readonly actions = createCategoryActions({
-    destroy: (id) => this.api.destroy(id),
-    toggleActive: (id) => this.api.toggleActive(id),
+  private readonly actions = createResourceActions({
+    i18nPrefix: 'categories',
+    mutations: {
+      destroy: (id) => this.api.destroy(id),
+      toggleActive: (id) => this.api.toggleActive(id),
+    },
   });
 
   private list!: ListPageController<Category, CategoryFilters>;
@@ -156,7 +167,12 @@ export class CategoryListComponent implements OnInit {
         fetch: (query) => this.api.listRecords(query),
         filters: CATEGORY_FILTER_SPEC,
       },
-      { route: this.route, router: this.router, destroyRef: this.destroyRef, injector: this.injector },
+      {
+        route: this.route,
+        router: this.router,
+        destroyRef: this.destroyRef,
+        injector: this.injector,
+      },
     );
   }
 
@@ -201,17 +217,23 @@ export class CategoryListComponent implements OnInit {
   }
 
   confirmDelete(row: Category): void {
-    this.actions.confirmDelete(row, {
-      onSuccess: () => this.list.reload(),
-      onError: (error) => this.handleMutationNotFound(error),
-    });
+    this.actions.confirmDelete(
+      { id: row.id, label: row.name, is_active: row.is_active },
+      {
+        onSuccess: () => this.list.reload(),
+        onError: (error) => this.handleMutationNotFound(error),
+      },
+    );
   }
 
   toggleActive(row: Category): void {
-    this.actions.toggleActive(row, {
-      onSuccess: () => this.list.reload(),
-      onError: (error) => this.handleMutationNotFound(error),
-    });
+    this.actions.toggleActive(
+      { id: row.id, label: row.name, is_active: row.is_active },
+      {
+        onSuccess: () => this.list.reload(),
+        onError: (error) => this.handleMutationNotFound(error),
+      },
+    );
   }
 
   readonly sortableColumns = CATEGORY_SORTABLE_COLUMNS;

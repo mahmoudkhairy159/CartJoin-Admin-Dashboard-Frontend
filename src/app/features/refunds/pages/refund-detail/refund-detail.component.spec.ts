@@ -60,7 +60,10 @@ describe('RefundDetailComponent', () => {
 
   it('renders a neutral not-found state for 404 — never a logout', async () => {
     const error = { statusCode: 404, message: 'Not found' } as ApiError;
-    configure('404', throwError(() => error));
+    configure(
+      '404',
+      throwError(() => error),
+    );
     await fixture.whenStable();
 
     expect(fixture.componentInstance.status()).toBe('not-found');
@@ -69,7 +72,10 @@ describe('RefundDetailComponent', () => {
 
   it('renders not-found for 500 as well', async () => {
     const error = { statusCode: 500, message: 'Server error' } as ApiError;
-    configure('404', throwError(() => error));
+    configure(
+      '404',
+      throwError(() => error),
+    );
     await fixture.whenStable();
 
     expect(fixture.componentInstance.status()).toBe('not-found');
@@ -170,9 +176,9 @@ describe('RefundDetailComponent', () => {
 
     expect(component.tenantName(refundRow())).toBe('Northwind Retail');
     expect(component.subtitle()).toBe('Northwind Retail');
-    expect(
-      component.tenantName(refundRow({ tenant: { id: 4, name: null, code: 'NWR' } })),
-    ).toBe('NWR');
+    expect(component.tenantName(refundRow({ tenant: { id: 4, name: null, code: 'NWR' } }))).toBe(
+      'NWR',
+    );
     expect(component.tenantName(refundRow({ tenant: undefined }))).toBe('#4');
   });
 

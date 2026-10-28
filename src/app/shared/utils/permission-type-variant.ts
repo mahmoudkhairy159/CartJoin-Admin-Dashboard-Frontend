@@ -22,6 +22,8 @@ import { StatusChipVariant } from '@shared/components/status-chip/status-chip.co
  * sky vs cobalt keeps the pair readable in both themes without implying
  * polarity.
  */
-export function permissionTypeVariant(permissionType: number | null | undefined): StatusChipVariant {
+export function permissionTypeVariant(
+  permissionType: number | null | undefined,
+): StatusChipVariant {
   return permissionType === RolePermissionType.ALL ? 'info' : 'neutral';
 }

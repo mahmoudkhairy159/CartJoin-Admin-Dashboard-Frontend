@@ -3,7 +3,9 @@ import { ListQuerySort } from '@shared/utils/list-query';
 import { SHIPMENT_SORTABLE_COLUMNS, ShipmentListQuery } from '../models/shipment-filters.model';
 
 /** Only forwards a sort whose field is in `BaseController`'s default allowlist. */
-export function shipmentSortParams(sort: ListQuerySort | undefined): Record<string, QueryParamValue> {
+export function shipmentSortParams(
+  sort: ListQuerySort | undefined,
+): Record<string, QueryParamValue> {
   if (!sort || !(SHIPMENT_SORTABLE_COLUMNS as readonly string[]).includes(sort.field)) {
     return {};
   }

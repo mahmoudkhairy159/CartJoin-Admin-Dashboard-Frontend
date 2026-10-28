@@ -8,11 +8,11 @@ inferred from prose documentation.
 
 Source: `Modules/Area/routes/admin-api.php:14-61`. Base `/api/admin/v1`, guard `admin-api`.
 
-| Resource | Operations |
-| --- | --- |
+| Resource      | Operations                                                                                                                                                                                                                                                            |
+| ------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Countries (8) | `GET /area/countries`, `GET /area/countries/list-dropdown`, `GET /area/countries/export`, `GET /area/countries/{country}`, `POST /area/countries`, `PUT /area/countries/{country}`, `DELETE /area/countries/{country}`, `PATCH /area/countries/{id}/toggle-is-active` |
-| States (9) | the same eight under `/area/states` plus `GET /area/states/country/{country_id}` |
-| Cities (10) | the same eight under `/area/cities` plus `GET /area/cities/country/{country_id}` and `GET /area/cities/state/{state_id}` |
+| States (9)    | the same eight under `/area/states` plus `GET /area/states/country/{country_id}`                                                                                                                                                                                      |
+| Cities (10)   | the same eight under `/area/cities` plus `GET /area/cities/country/{country_id}` and `GET /area/cities/state/{state_id}`                                                                                                                                              |
 
 The static segments are registered **before** `Route::apiResource`, so none is swallowed by `show`.
 The toggle route binds `{id}` while the resource routes bind `{country}`/`{state}`/`{city}`; this is
@@ -29,7 +29,7 @@ Sources: `Modules/Area/App/resources/Admin/**`.
 - Collections emit `{ data: [...], pagination: { total, per_page, current_page, last_page, from, to } }`
   — the C1 shape `ApiClient.normalizeData()` already normalises into `Paginated<T>`.
 - `CountryResource`: `id, code, phone_code, name, longitude, latitude, is_active, updated_at,
-  created_at, translations`.
+created_at, translations`.
 - `StateResource`: adds `country_id` and `country_name` (only when the `country` relation is
   loaded), keeps `code`.
 - `CityResource`: adds `country_id`, `state_id`, `country_name`, `state_name` (both `whenLoaded`).
@@ -39,7 +39,7 @@ Sources: `Modules/Area/App/resources/Admin/**`.
   onto `TranslationMap<…>` and `translationField()` already in `@shared/utils/translations`.
 - Dropdown resources emit `{ id, name }` only (`app/Traits/AdminDropdownResourceTrait.php:12-24`).
 - Every write (create, update, delete, toggle) is **message-only**: `{ message, statusCode,
-  success }` with no `data` (`BaseController.php` `messageResponse` path). Create is `201`, the
+success }` with no `data` (`BaseController.php` `messageResponse` path). Create is `201`, the
   rest `200`.
 
 ### Column selects narrow the index rows
@@ -47,11 +47,11 @@ Sources: `Modules/Area/App/resources/Admin/**`.
 `indexSelected()` restricts the underlying query, so fields the resource declares are `null` on
 index responses:
 
-| Resource | Selected on index | Therefore null on index |
-| --- | --- | --- |
-| Country | `id, code, phone_code, is_active, created_at` | `longitude`, `latitude`, `updated_at` |
-| State | `id, country_id, code, is_active, created_at` | `longitude`, `latitude`, `updated_at` |
-| City | `id, state_id, country_id, longitude, latitude, is_active, created_at` | `updated_at` |
+| Resource | Selected on index                                                      | Therefore null on index               |
+| -------- | ---------------------------------------------------------------------- | ------------------------------------- |
+| Country  | `id, code, phone_code, is_active, created_at`                          | `longitude`, `latitude`, `updated_at` |
+| State    | `id, country_id, code, is_active, created_at`                          | `longitude`, `latitude`, `updated_at` |
+| City     | `id, state_id, country_id, longitude, latitude, is_active, created_at` | `updated_at`                          |
 
 `showWith()` uses no `showSelected()`, so the detail response is complete. **The list models must
 not declare the fields the list cannot deliver**; the detail models add them. This mirrors how
@@ -59,13 +59,13 @@ not declare the fields the list cannot deliver**; the detail models add them. Th
 
 ## R3 — Cascading feed: dropdown, not parent-scoped read
 
-| Feed | Filters honoured | Page size default | Row shape |
-| --- | --- | --- | --- |
-| `GET /area/states/country/{id}` | **none** (`StateController.php:120-133`) | 10 | full `StateResource` |
-| `GET /area/cities/country/{id}` | **none** | 10 | full `CityResource` |
-| `GET /area/cities/state/{id}` | **none** | 10 | full `CityResource` |
-| `GET /area/states/list-dropdown` | `search`, `isActive`, `countryId` | 10 | `{id,name}` |
-| `GET /area/cities/list-dropdown` | `search`, `isActive`, `countryId`, `stateId` | 10 | `{id,name}` |
+| Feed                             | Filters honoured                             | Page size default | Row shape            |
+| -------------------------------- | -------------------------------------------- | ----------------- | -------------------- |
+| `GET /area/states/country/{id}`  | **none** (`StateController.php:120-133`)     | 10                | full `StateResource` |
+| `GET /area/cities/country/{id}`  | **none**                                     | 10                | full `CityResource`  |
+| `GET /area/cities/state/{id}`    | **none**                                     | 10                | full `CityResource`  |
+| `GET /area/states/list-dropdown` | `search`, `isActive`, `countryId`            | 10                | `{id,name}`          |
+| `GET /area/cities/list-dropdown` | `search`, `isActive`, `countryId`, `stateId` | 10                | `{id,name}`          |
 
 `frontend-implementation-plan.md:629` prescribes the parent-scoped reads. Those reads cannot
 search, cannot filter, and cap at ten rows without an explicit `per_page`. The dropdown feeds do
@@ -139,15 +139,15 @@ regress Admins/Tenants/Branches exports.
 Create and update rules are **identical** at every level — no `sometimes` anywhere, so `PUT` is a
 full replacement and every required field must be resent.
 
-| Field | Country | State | City |
-| --- | --- | --- | --- |
-| `{locale}.name` | required, string, max 255 | same | same |
-| `code` | required, unique (self-excluded on update) | nullable | — |
-| `phone_code` | required, no format rule | — | — |
-| `country_id` | — | required, `exists:countries,id` | required, `exists:countries,id` |
-| `state_id` | — | — | required, `exists:states,id` |
-| `longitude` / `latitude` | required, **string** | required, **string** | required, **string** |
-| `is_active` | required, `in:0,1` | same | same |
+| Field                    | Country                                    | State                           | City                            |
+| ------------------------ | ------------------------------------------ | ------------------------------- | ------------------------------- |
+| `{locale}.name`          | required, string, max 255                  | same                            | same                            |
+| `code`                   | required, unique (self-excluded on update) | nullable                        | —                               |
+| `phone_code`             | required, no format rule                   | —                               | —                               |
+| `country_id`             | —                                          | required, `exists:countries,id` | required, `exists:countries,id` |
+| `state_id`               | —                                          | —                               | required, `exists:states,id`    |
+| `longitude` / `latitude` | required, **string**                       | required, **string**            | required, **string**            |
+| `is_active`              | required, `in:0,1`                         | same                            | same                            |
 
 `longitude`/`latitude` are `['required','string']` over `DECIMAL(10,7)` columns. A JSON **number**
 fails validation. Responses echo DB precision (`"46.6753000"`), so a submitted value must never be
@@ -193,6 +193,7 @@ standard 422 shape on `state_id`.
   omission is not destructive, merely invisible.
 
 **Decisions (backend changes B1, B3):**
+
 - **B1** — add `country()`, `state()`, `city()` `BelongsTo` relations to both address models; emit
   `country_name` / `state_name` / `city_name` behind `whenLoaded()` on all three address resources;
   add `address.country`, `address.state`, `address.city` (with their `translations`) to the branch

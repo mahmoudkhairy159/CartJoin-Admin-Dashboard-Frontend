@@ -22,14 +22,13 @@
     } @else {
       <form class="tag-form__form" [formGroup]="form" (ngSubmit)="submit()">
         @if (formError(); as summary) {
-          <app-alert tone="danger" data-testid="tag-form__summary">{{ summary | translate }}</app-alert>
+          <app-alert tone="danger" data-testid="tag-form__summary">{{
+            summary | translate
+          }}</app-alert>
         }
         <div class="row">
           <div class="col-lg-6 col-md-6">
             <div class="tagus-form-group without-icon" data-testid="tag-name">
-              <label class="d-block mb-12 fw-semibold gray-color" for="tag-name">
-                {{ 'tags.form.fields.name' | translate }} <span>*</span>
-              </label>
               <mat-form-field appearance="fill">
                 <mat-label>{{ 'tags.form.fields.name' | translate }}</mat-label>
                 <input
@@ -52,9 +51,9 @@
           </div>
           <div class="col-lg-6 col-md-6">
             <div class="tagus-form-group without-icon" data-testid="tag-is-active">
-              <label class="d-block mb-12 fw-semibold gray-color">
+              <span class="d-block mb-12 fw-semibold gray-color">
                 {{ 'tags.form.fields.status' | translate }}
-              </label>
+              </span>
               <mat-slide-toggle formControlName="is_active">
                 {{ (isActive() ? 'tags.status.active' : 'tags.status.inactive') | translate }}
               </mat-slide-toggle>

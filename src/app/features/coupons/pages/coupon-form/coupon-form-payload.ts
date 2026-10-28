@@ -1,9 +1,10 @@
+import { AbstractControl, ValidationErrors } from '@angular/forms';
+
+import { I18nService } from '@core/i18n/i18n.service';
 import { CouponType } from '@domain/enums/coupon-type';
-import {
-  CouponCreatePayload,
-  CouponUpdatePayload,
-} from '@domain/models/coupon.model';
+import { Coupon, CouponCreatePayload, CouponUpdatePayload } from '@domain/models/coupon.model';
 import { normalizeOptionalText } from '@shared/utils/text';
+import { translationField } from '@shared/utils/translations';
 
 /** Shape of `couponForm.getRawValue()`. Schedule fields are `YYYY-MM-DD` + `HH:mm` pairs. */
 export interface CouponFormValue {
@@ -41,7 +42,151 @@ export interface CouponUpdateIntent {
   categoryRestrictions: 'preserve' | 'clear' | 'replace';
 }
 
-const CODE_PATTERN = /^[A-Za-z0-9_-]+$/;
+export const CODE_PATTERN = /^[A-Za-z0-9_-]+$/;
+
+export const NAME_MAX_LENGTH = 255;
+export const CODE_MAX_LENGTH = 64;
+export const DECIMAL_PATTERN = /^\d+(\.\d+)?$/;
+
+/** Snapshot of the loaded record the sparse update diffs against. */
+export interface OriginalSnapshot {
+  tenantId: number;
+  currencyId: number | null;
+  code: string;
+  type: CouponType;
+  value: string;
+  minOrderAmount: string | null;
+  maxDiscountAmount: string | null;
+  usageLimitGlobal: number | null;
+  usageLimitPerUser: number | null;
+  isActive: boolean;
+  isStackable: boolean;
+  firstOrderOnly: boolean;
+  startsAt: string | null;
+  endsAt: string | null;
+  productIds: readonly number[];
+  categoryIds: readonly number[];
+}
+
+/** Strict "ends after starts" — the backend uses after:, not after_or_equal. */
+export function strictScheduleOrderValidator(group: AbstractControl): ValidationErrors | null {
+  const startDate = group.get('starts_at_date')?.value;
+  const startTime = group.get('starts_at_time')?.value;
+  const endDate = group.get('ends_at_date')?.value;
+  const endTime = group.get('ends_at_time')?.value;
+  if (!startDate || !startTime || !endDate || !endTime) {
+    return null;
+  }
+  const starts = toBackendDateTime(startDate, startTime);
+  const ends = toBackendDateTime(endDate, endTime);
+  if (starts === null || ends === null) {
+    return null;
+  }
+  return ends > starts ? null : { dateRange: true };
+}
+
+/** Percentage cap mirrored from the backend's withValidator. */
+export function percentageCapValidator(group: AbstractControl): ValidationErrors | null {
+  if (group.get('type')?.value !== CouponType.PERCENTAGE) {
+    return null;
+  }
+  return percentageValueExceeds100(group.get('value')?.value ?? '')
+    ? { percentageOverflow: true }
+    : null;
+}
+
+/** The blank value the create form resets to; `tenant_id` may arrive pre-scoped. */
+export function emptyCouponFormValue(tenantId: number | null): CouponFormValue {
+  return {
+    tenant_id: tenantId,
+    currency_id: null,
+    code: '',
+    type: CouponType.PERCENTAGE,
+    value: '',
+    min_order_amount: '',
+    max_discount_amount: '',
+    usage_limit_global: null,
+    usage_limit_per_user: null,
+    is_active: true,
+    is_stackable: false,
+    first_order_only: false,
+    starts_at_date: '',
+    starts_at_time: '',
+    ends_at_date: '',
+    ends_at_time: '',
+    en: { name: '', description: '' },
+    ar: { name: '', description: '' },
+    product_ids: [],
+    category_ids: [],
+  };
+}
+
+/** Maps a loaded record onto the form's reset value. */
+export function couponFormValueFromRecord(record: Coupon): CouponFormValue {
+  const startsAt = toDateTimeInputValues(record.starts_at);
+  const endsAt = toDateTimeInputValues(record.ends_at);
+
+  return {
+    tenant_id: record.tenant_id,
+    currency_id: record.currency_id ?? null,
+    code: record.code,
+    type: record.type,
+    value: record.value,
+    min_order_amount: record.min_order_amount ?? '',
+    max_discount_amount: record.max_discount_amount ?? '',
+    usage_limit_global: record.usage_limit_global,
+    usage_limit_per_user: record.usage_limit_per_user,
+    is_active: record.is_active === 1,
+    is_stackable: record.is_stackable === true,
+    first_order_only: record.first_order_only === true,
+    starts_at_date: startsAt.date,
+    starts_at_time: startsAt.time,
+    ends_at_date: endsAt.date,
+    ends_at_time: endsAt.time,
+    en: {
+      name: translationField(record.translations, 'en', 'name'),
+      description: translationField(record.translations, 'en', 'description'),
+    },
+    ar: {
+      name: translationField(record.translations, 'ar', 'name'),
+      description: translationField(record.translations, 'ar', 'description'),
+    },
+    product_ids: record.product_ids ?? [],
+    category_ids: record.category_ids ?? [],
+  };
+}
+
+/** The sparse-update diff baseline captured alongside the loaded record. */
+export function originalSnapshotFromRecord(record: Coupon): OriginalSnapshot {
+  return {
+    tenantId: record.tenant_id,
+    currencyId: record.currency_id ?? null,
+    code: record.code,
+    type: record.type,
+    value: record.value,
+    minOrderAmount: record.min_order_amount,
+    maxDiscountAmount: record.max_discount_amount,
+    usageLimitGlobal: record.usage_limit_global,
+    usageLimitPerUser: record.usage_limit_per_user,
+    isActive: record.is_active === 1,
+    isStackable: record.is_stackable === true,
+    firstOrderOnly: record.first_order_only === true,
+    startsAt: record.starts_at,
+    endsAt: record.ends_at,
+    productIds: record.product_ids ?? [],
+    categoryIds: record.category_ids ?? [],
+  };
+}
+
+export function couponTypeOptions(
+  i18n: I18nService,
+): readonly { value: CouponType; label: string }[] {
+  return [
+    { value: CouponType.PERCENTAGE, label: i18n.instant('coupons.type.percentage') },
+    { value: CouponType.FIXED, label: i18n.instant('coupons.type.fixed') },
+    { value: CouponType.FREE_SHIPPING, label: i18n.instant('coupons.type.freeShipping') },
+  ];
+}
 
 export function normalizeCouponCode(raw: string): string {
   return raw.trim().toUpperCase();
@@ -103,15 +248,11 @@ export function isSameInstant(left: string | null, right: string | null): boolea
   }
   const leftTime = new Date(left).getTime();
   const rightTime = new Date(right).getTime();
-  return (
-    !Number.isNaN(leftTime) && !Number.isNaN(rightTime) && leftTime === rightTime
-  );
+  return !Number.isNaN(leftTime) && !Number.isNaN(rightTime) && leftTime === rightTime;
 }
 
 /** ISO-8601 from the API → the `{date, time}` pair the pickers consume. */
-export function toDateTimeInputValues(
-  iso: string | null,
-): { date: string; time: string } {
+export function toDateTimeInputValues(iso: string | null): { date: string; time: string } {
   if (!iso) {
     return { date: '', time: '' };
   }
@@ -141,9 +282,7 @@ function restrictionValue(
   return intent === 'clear' ? [] : [...ids];
 }
 
-export function toCouponCreatePayload(
-  value: CouponFormValue,
-): CouponCreatePayload {
+export function toCouponCreatePayload(value: CouponFormValue): CouponCreatePayload {
   return {
     tenant_id: requiredTenant(value.tenant_id),
     currency_id: value.currency_id,
@@ -196,7 +335,11 @@ export function toCouponUpdatePayload(
 ): CouponUpdatePayload {
   const payload: CouponUpdatePayload = {};
 
-  if (intent.tenantReassigned && value.tenant_id !== null && value.tenant_id !== original.tenantId) {
+  if (
+    intent.tenantReassigned &&
+    value.tenant_id !== null &&
+    value.tenant_id !== original.tenantId
+  ) {
     payload.tenant_id = value.tenant_id;
   }
 

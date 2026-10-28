@@ -5,7 +5,10 @@ import { Subject, of, throwError } from 'rxjs';
 import { Paginated } from '@core/models/paginated.model';
 import { NotificationType } from '@domain/enums/notification-type';
 import { MyNotification } from '../models/notification.model';
-import { NOTIFICATION_POLL_INTERVAL_MS, PollingNotificationTransport } from './notification-transport';
+import {
+  NOTIFICATION_POLL_INTERVAL_MS,
+  PollingNotificationTransport,
+} from './notification-transport';
 import { NotificationsApiService } from './notifications-api.service';
 
 /**

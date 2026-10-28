@@ -41,4 +41,3 @@ function formValue(overrides: Partial<CurrencyFormValue> = {}): CurrencyFormValu
     ...overrides,
   };
 }
-

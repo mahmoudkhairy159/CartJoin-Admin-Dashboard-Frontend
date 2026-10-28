@@ -23,7 +23,9 @@
     } @else {
       <form class="product-form__form" [formGroup]="form" (ngSubmit)="submit()">
         @if (formError(); as summary) {
-          <app-alert tone="danger" data-testid="product-form__summary">{{ summary | translate }}</app-alert>
+          <app-alert tone="danger" data-testid="product-form__summary">{{
+            summary | translate
+          }}</app-alert>
         }
 
         <div class="product-form__grid">
@@ -42,7 +44,9 @@
                   'products.form.fields.tenant' | translate
                 }}</span>
                 <div class="product-form__static-field" aria-labelledby="tenant-static-label">
-                  <bdi dir="auto">{{ existingTenantLabel() ?? ('products.emptyValue' | translate) }}</bdi>
+                  <bdi dir="auto">{{
+                    existingTenantLabel() ?? ('products.emptyValue' | translate)
+                  }}</bdi>
                 </div>
               </div>
             }
@@ -52,7 +56,13 @@
             <div class="tagus-form-group without-icon">
               <mat-form-field appearance="fill" subscriptSizing="dynamic">
                 <mat-label>{{ 'products.form.fields.sku' | translate }}</mat-label>
-                <input matInput id="product-sku" formControlName="sku" dir="ltr" autocomplete="off" />
+                <input
+                  matInput
+                  id="product-sku"
+                  formControlName="sku"
+                  dir="ltr"
+                  autocomplete="off"
+                />
               </mat-form-field>
             </div>
           </div>
@@ -61,7 +71,13 @@
             <div class="tagus-form-group without-icon">
               <mat-form-field appearance="fill" subscriptSizing="dynamic">
                 <mat-label>{{ 'products.form.fields.slug' | translate }}</mat-label>
-                <input matInput id="product-slug" formControlName="slug" dir="ltr" autocomplete="off" />
+                <input
+                  matInput
+                  id="product-slug"
+                  formControlName="slug"
+                  dir="ltr"
+                  autocomplete="off"
+                />
               </mat-form-field>
             </div>
           </div>

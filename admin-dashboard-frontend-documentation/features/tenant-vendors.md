@@ -28,16 +28,16 @@ Base: `/api/admin/v1` · Guard: `admin-api` (JWT bearer) · Route source of trut
 `Modules/Vendor/routes/admin-api.php:30-39` · Middleware:
 `TenantVendorController.php:39-46`
 
-| Operation           | Method | Path                              | Permission middleware            | Frontend method (suggested)   |
-| -------------------- | ------ | ---------------------------------- | --------------------------------- | ------------------------------ |
-| List associations    | `GET`  | `/tenant-vendors`                  | `tenant-vendors.show`             | `list(query)`                  |
-| Show association     | `GET`  | `/tenant-vendors/{id}`             | `tenant-vendors.show`             | `show(id)`                     |
-| Onboard vendor       | `POST` | `/tenant-vendors`                  | `tenant-vendors.create`           | `create(payload)`              |
-| Approve              | `POST` | `/tenant-vendors/{id}/approve`     | `tenant-vendors.approve`          | `approve(id, notes?)`          |
-| Suspend              | `POST` | `/tenant-vendors/{id}/suspend`     | `tenant-vendors.suspend`          | `suspend(id, notes?)`          |
-| Reject               | `POST` | `/tenant-vendors/{id}/reject`      | `tenant-vendors.reject`           | `reject(id, notes?)`           |
-| Reset to pending      | `POST` | `/tenant-vendors/{id}/pending`     | `tenant-vendors.pending`          | `markPending(id, notes?)`      |
-| Update commission     | `POST` | `/tenant-vendors/{id}/commission`  | `tenant-vendors.commission-update` | `updateCommission(id, pct)`    |
+| Operation         | Method | Path                              | Permission middleware              | Frontend method (suggested) |
+| ----------------- | ------ | --------------------------------- | ---------------------------------- | --------------------------- |
+| List associations | `GET`  | `/tenant-vendors`                 | `tenant-vendors.show`              | `list(query)`               |
+| Show association  | `GET`  | `/tenant-vendors/{id}`            | `tenant-vendors.show`              | `show(id)`                  |
+| Onboard vendor    | `POST` | `/tenant-vendors`                 | `tenant-vendors.create`            | `create(payload)`           |
+| Approve           | `POST` | `/tenant-vendors/{id}/approve`    | `tenant-vendors.approve`           | `approve(id, notes?)`       |
+| Suspend           | `POST` | `/tenant-vendors/{id}/suspend`    | `tenant-vendors.suspend`           | `suspend(id, notes?)`       |
+| Reject            | `POST` | `/tenant-vendors/{id}/reject`     | `tenant-vendors.reject`            | `reject(id, notes?)`        |
+| Reset to pending  | `POST` | `/tenant-vendors/{id}/pending`    | `tenant-vendors.pending`           | `markPending(id, notes?)`   |
+| Update commission | `POST` | `/tenant-vendors/{id}/commission` | `tenant-vendors.commission-update` | `updateCommission(id, pct)` |
 
 - **There is no `PUT`/update or `DELETE` endpoint for this resource.** Every field mutation after
   creation happens through one of the five action endpoints above (`Modules/Vendor/routes/admin-api.php:30-39`
@@ -85,18 +85,18 @@ PENDING                   └─────────────────
                                                     PENDING
 ```
 
-| From        | Action / Endpoint | To          | Guard / Permission            | 422 condition (illegal edge)                                                          |
-| ----------- | ------------------ | ----------- | ------------------------------ | --------------------------------------------------------------------------------------- |
-| `pending`   | `POST /{id}/approve` | `approved`  | `tenant-vendors.approve`      | n/a — legal edge                                                                        |
-| `pending`   | `POST /{id}/reject`  | `rejected`  | `tenant-vendors.reject`       | n/a — legal edge                                                                        |
-| `approved`  | `POST /{id}/suspend` | `suspended` | `tenant-vendors.suspend`      | n/a — legal edge                                                                        |
-| `suspended` | `POST /{id}/approve` | `approved`  | `tenant-vendors.approve`      | n/a — legal edge (re-approval after suspension)                                        |
-| `suspended` | `POST /{id}/pending` | `pending`   | `tenant-vendors.pending`      | n/a — legal edge (reset)                                                               |
-| `approved`  | `POST /{id}/pending` | —           | `tenant-vendors.pending`      | **422** — `approved → pending` is not in `APPROVED`'s `allowedTargets()` (only `[SUSPENDED]`) |
-| `rejected`  | any action          | —           | (respective key)              | **422** — `REJECTED->allowedTargets()` returns `[]`; `rejected` is a terminal state    |
-| `pending`   | `POST /{id}/suspend` | —           | `tenant-vendors.suspend`      | **422** — `PENDING->allowedTargets()` is `[APPROVED, REJECTED]` only                    |
-| `approved`  | `POST /{id}/reject`  | —           | `tenant-vendors.reject`       | **422** — not in `APPROVED`'s allowed targets                                          |
-| any status  | `POST /{id}/<same-status action>` | — | (respective key)      | **422** — self-transitions are always illegal; `canTransitionTo()` never includes the current state itself |
+| From        | Action / Endpoint                 | To          | Guard / Permission       | 422 condition (illegal edge)                                                                               |
+| ----------- | --------------------------------- | ----------- | ------------------------ | ---------------------------------------------------------------------------------------------------------- |
+| `pending`   | `POST /{id}/approve`              | `approved`  | `tenant-vendors.approve` | n/a — legal edge                                                                                           |
+| `pending`   | `POST /{id}/reject`               | `rejected`  | `tenant-vendors.reject`  | n/a — legal edge                                                                                           |
+| `approved`  | `POST /{id}/suspend`              | `suspended` | `tenant-vendors.suspend` | n/a — legal edge                                                                                           |
+| `suspended` | `POST /{id}/approve`              | `approved`  | `tenant-vendors.approve` | n/a — legal edge (re-approval after suspension)                                                            |
+| `suspended` | `POST /{id}/pending`              | `pending`   | `tenant-vendors.pending` | n/a — legal edge (reset)                                                                                   |
+| `approved`  | `POST /{id}/pending`              | —           | `tenant-vendors.pending` | **422** — `approved → pending` is not in `APPROVED`'s `allowedTargets()` (only `[SUSPENDED]`)              |
+| `rejected`  | any action                        | —           | (respective key)         | **422** — `REJECTED->allowedTargets()` returns `[]`; `rejected` is a terminal state                        |
+| `pending`   | `POST /{id}/suspend`              | —           | `tenant-vendors.suspend` | **422** — `PENDING->allowedTargets()` is `[APPROVED, REJECTED]` only                                       |
+| `approved`  | `POST /{id}/reject`               | —           | `tenant-vendors.reject`  | **422** — not in `APPROVED`'s allowed targets                                                              |
+| any status  | `POST /{id}/<same-status action>` | —           | (respective key)         | **422** — self-transitions are always illegal; `canTransitionTo()` never includes the current state itself |
 
 Exhaustive legal edge set, straight from `allowedTargets()` (`TenantVendorStatus.php:78-86`):
 
@@ -132,9 +132,9 @@ locked (`SELECT ... FOR UPDATE`) but never mutated on the illegal path. `ApiResp
 
 ```jsonc
 {
-  "message": "vendor::app.admin.tenant_vendors.invalid-transition",  // localized string
+  "message": "vendor::app.admin.tenant_vendors.invalid-transition", // localized string
   "success": false,
-  "statusCode": 422
+  "statusCode": 422,
   // "errors" key is OMITTED — errorResponse() only adds it when non-empty, and the
   // controller passes [] here. Do not expect a field-level `errors` object for this 422.
 }
@@ -189,11 +189,11 @@ does not clear a previous note.
 Suggested sidebar group **Marketplace → Tenant-Vendors**, gated by `tenant-vendors.show`. No
 sidebar entry for a standalone create-only or edit-only route since there is no update endpoint.
 
-| Route                    | Screen                         | Route permission          | Notes                                                                 |
-| ------------------------- | ------------------------------- | --------------------------- | ---------------------------------------------------------------------- |
-| `/tenant-vendors`         | Association list                | `tenant-vendors.show`      | Filterable by `status`, `tenantId`, `vendorId`, `search`               |
-| `/tenant-vendors/new`     | Onboard vendor onto tenant form | `tenant-vendors.create`    | Picks tenant + vendor; sets initial commission optionally              |
-| `/tenant-vendors/:id`     | Detail                          | `tenant-vendors.show`      | Status badge, transition action buttons (each individually gated), commission editor |
+| Route                 | Screen                          | Route permission        | Notes                                                                                |
+| --------------------- | ------------------------------- | ----------------------- | ------------------------------------------------------------------------------------ |
+| `/tenant-vendors`     | Association list                | `tenant-vendors.show`   | Filterable by `status`, `tenantId`, `vendorId`, `search`                             |
+| `/tenant-vendors/new` | Onboard vendor onto tenant form | `tenant-vendors.create` | Picks tenant + vendor; sets initial commission optionally                            |
+| `/tenant-vendors/:id` | Detail                          | `tenant-vendors.show`   | Status badge, transition action buttons (each individually gated), commission editor |
 
 There is no `/tenant-vendors/:id/edit` route — commission is edited inline/in a dialog on the
 detail screen via the dedicated `/commission` endpoint, and status changes are buttons, not a form.
@@ -218,8 +218,8 @@ conditionally-loaded `vendor` and `tenant` summaries), `TenantVendorStatus` (fro
 {
   "tenant_id": 12,
   "vendor_id": 47,
-  "commission_percentage": 10.5,   // optional; nullable
-  "notes": "Approved via marketplace application form"  // optional
+  "commission_percentage": 10.5, // optional; nullable
+  "notes": "Approved via marketplace application form", // optional
 }
 ```
 
@@ -236,7 +236,11 @@ Body is optional and only ever `{ "notes": "..." }` — no other field is accept
 response is message-only (no `data`):
 
 ```jsonc
-{ "message": "vendor::app.admin.tenant_vendors.approved-successfully", "success": true, "statusCode": 200 }
+{
+  "message": "vendor::app.admin.tenant_vendors.approved-successfully",
+  "success": true,
+  "statusCode": 200,
+}
 ```
 
 ### Commission update (`POST /tenant-vendors/{id}/commission`)
@@ -273,10 +277,10 @@ List/detail row shape (`TenantVendorResource`,
   "id": 1,
   "tenant_id": 12,
   "vendor_id": 47,
-  "status": 2,                         // raw int (1-4), NOT a string name — cast client-side
-  "commission_percentage": "10.50",    // decimal cast — arrives as a STRING, not a number
+  "status": 2, // raw int (1-4), NOT a string name — cast client-side
+  "commission_percentage": "10.50", // decimal cast — arrives as a STRING, not a number
   "approved_by_id": 3,
-  "approved_by_type": 1,               // 1=platform_admin, 2=tenant_admin, 3=system
+  "approved_by_type": 1, // 1=platform_admin, 2=tenant_admin, 3=system
   "approved_at": "2026-08-10T12:00:00.000000Z",
   "first_approved_by_id": 3,
   "first_approved_by_type": 1,
@@ -284,16 +288,18 @@ List/detail row shape (`TenantVendorResource`,
   "notes": "Approved via marketplace application form",
   "created_at": "2026-08-01T08:55:00.000000Z",
   "updated_at": "2026-08-10T12:00:00.000000Z",
-  "vendor": {                          // only present when `vendor` relation was loaded
+  "vendor": {
+    // only present when `vendor` relation was loaded
     "id": 47,
-    "name": "Acme Supplies",           // translatable — resolved to current locale
+    "name": "Acme Supplies", // translatable — resolved to current locale
     "slug": "acme-supplies",
-    "logo_url": "https://.../logo.png"
+    "logo_url": "https://.../logo.png",
   },
-  "tenant": {                          // only present when `tenant` relation was loaded
+  "tenant": {
+    // only present when `tenant` relation was loaded
     "id": 12,
-    "name": "Downtown Marketplace"
-  }
+    "name": "Downtown Marketplace",
+  },
 }
 ```
 
@@ -310,14 +316,14 @@ per_page, current_page, last_page, from, to } }` — same shape as other admin l
 
 ## Validation Rules
 
-| Endpoint       | Field                    | Rule                                                                                   |
-| -------------- | ------------------------- | ---------------------------------------------------------------------------------------- |
-| Create         | `tenant_id`               | required, `exists:tenants,id`, composite-unique with `vendor_id` on `(tenant_id, vendor_id)` (`StoreTenantVendorRequest.php:22-27`) |
-| Create         | `vendor_id`                | required, `exists:vendors,id`                                                            |
-| Create         | `commission_percentage`   | nullable, numeric, `min:0`, `max:100`, `decimal:0,2`                                     |
-| Create         | `notes`                    | nullable, string, `max:5000`                                                             |
-| Transitions    | `notes`                    | nullable, string, `max:5000` — no `status` field accepted (`UpdateTenantVendorStatusRequest.php`) |
-| Commission     | `commission_percentage`   | **required**, numeric, `min:0`, `max:100`, `decimal:0,2` (`UpdateTenantVendorCommissionRequest.php:14`) |
+| Endpoint    | Field                   | Rule                                                                                                                                |
+| ----------- | ----------------------- | ----------------------------------------------------------------------------------------------------------------------------------- |
+| Create      | `tenant_id`             | required, `exists:tenants,id`, composite-unique with `vendor_id` on `(tenant_id, vendor_id)` (`StoreTenantVendorRequest.php:22-27`) |
+| Create      | `vendor_id`             | required, `exists:vendors,id`                                                                                                       |
+| Create      | `commission_percentage` | nullable, numeric, `min:0`, `max:100`, `decimal:0,2`                                                                                |
+| Create      | `notes`                 | nullable, string, `max:5000`                                                                                                        |
+| Transitions | `notes`                 | nullable, string, `max:5000` — no `status` field accepted (`UpdateTenantVendorStatusRequest.php`)                                   |
+| Commission  | `commission_percentage` | **required**, numeric, `min:0`, `max:100`, `decimal:0,2` (`UpdateTenantVendorCommissionRequest.php:14`)                             |
 
 A duplicate `(tenant_id, vendor_id)` onboard attempt is caught two ways: the `Rule::unique` in
 `StoreTenantVendorRequest` (a clean field-level `422` with `errors.tenant_id`), and — as a
@@ -375,21 +381,21 @@ of a duplicate-onboard 422.
     (`config/acl.php:41-72`, verify exact key spelling — `commission-update`, not `commission` or
     `update-commission`). There is no generic `tenant-vendors.update`.
 14. **`tenant_id` IS a legitimate request-body field** on the create endpoint (plan.md §5.1, point
-    1) — this inverts the tenant/vendor-surface rule elsewhere in the app ("never send
-    `tenant_id`"); the admin create form must include a tenant picker.
+    1. — this inverts the tenant/vendor-surface rule elsewhere in the app ("never send
+       `tenant_id`"); the admin create form must include a tenant picker.
 15. **No `X-Tenant-ID` header** — this admin surface is platform-global; a platform admin acts
     across all tenants from one screen.
 
 ## Error Handling
 
-| Status | Where it occurs                                         | Rendering                                                                                                 |
-| ------ | --------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------ |
-| `422`  | illegal state transition                                   | No `errors` key — show `message` inline near the attempted action button; **do not** clear/disable other action buttons, since the underlying resource may still support a *different* transition |
-| `422`  | create validation (`tenant_id`, `vendor_id`, `commission_percentage`, `notes`) | Field-level mapping via `errors`                                                                          |
-| `422`  | duplicate `(tenant_id, vendor_id)` — either the `Rule::unique` path or the caught `QueryException` fallback | Field-level (`errors.tenant_id`) when the validator catches it; message-only when the DB constraint is the only thing that caught it — handle both |
-| `422`  | commission validation                                       | Field-level mapping onto `commission_percentage`                                                            |
-| `404`  | unknown `id` on show/any transition/commission update       | Not-found state or toast; never a logout                                                                     |
-| `403`  | missing permission for the attempted action                 | Individual action buttons hidden via `*appHasPermission`; server re-checks per action, so a stale UI still gets a clean 403 |
+| Status | Where it occurs                                                                                             | Rendering                                                                                                                                                                                         |
+| ------ | ----------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `422`  | illegal state transition                                                                                    | No `errors` key — show `message` inline near the attempted action button; **do not** clear/disable other action buttons, since the underlying resource may still support a _different_ transition |
+| `422`  | create validation (`tenant_id`, `vendor_id`, `commission_percentage`, `notes`)                              | Field-level mapping via `errors`                                                                                                                                                                  |
+| `422`  | duplicate `(tenant_id, vendor_id)` — either the `Rule::unique` path or the caught `QueryException` fallback | Field-level (`errors.tenant_id`) when the validator catches it; message-only when the DB constraint is the only thing that caught it — handle both                                                |
+| `422`  | commission validation                                                                                       | Field-level mapping onto `commission_percentage`                                                                                                                                                  |
+| `404`  | unknown `id` on show/any transition/commission update                                                       | Not-found state or toast; never a logout                                                                                                                                                          |
+| `403`  | missing permission for the attempted action                                                                 | Individual action buttons hidden via `*appHasPermission`; server re-checks per action, so a stale UI still gets a clean 403                                                                       |
 
 Never happens here: a `403`/`404` ending the session (only `401` triggers renewal), a status change
 applied optimistically before the server confirms (the detail screen must refetch/patch from the
@@ -398,11 +404,11 @@ field that the backend would honor.
 
 ## Screen States
 
-| Screen                | States                                                                                                                                                                                                 |
-| ---------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Association list       | loading · error + retry · ready: table (tenant, vendor + logo, status badge, commission, `approved_at`, `created_at`) · filtered-empty (status/tenantId/vendorId/search active) · plain empty (→ onboard when permitted) |
-| Onboard form            | ready: tenant picker, vendor picker, optional initial commission, optional notes · inline duplicate-pair 422 (both shapes) · unsaved-changes guard                                                    |
-| Association detail      | loading · error + retry · not-found · ready: status badge + only the **legal next-state action buttons for the current status** rendered (e.g. `approved` shows only "Suspend"; `rejected` shows none) each independently permission-gated · commission editor (separate control, always visible when `tenant-vendors.commission-update` is granted, regardless of status) · 422 on an attempted transition renders inline without changing the badge |
+| Screen             | States                                                                                                                                                                                                                                                                                                                                                                                                                                                |
+| ------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Association list   | loading · error + retry · ready: table (tenant, vendor + logo, status badge, commission, `approved_at`, `created_at`) · filtered-empty (status/tenantId/vendorId/search active) · plain empty (→ onboard when permitted)                                                                                                                                                                                                                              |
+| Onboard form       | ready: tenant picker, vendor picker, optional initial commission, optional notes · inline duplicate-pair 422 (both shapes) · unsaved-changes guard                                                                                                                                                                                                                                                                                                    |
+| Association detail | loading · error + retry · not-found · ready: status badge + only the **legal next-state action buttons for the current status** rendered (e.g. `approved` shows only "Suspend"; `rejected` shows none) each independently permission-gated · commission editor (separate control, always visible when `tenant-vendors.commission-update` is granted, regardless of status) · 422 on an attempted transition renders inline without changing the badge |
 
 Because the legal-edge set is small and fully known client-side (`PENDING→[APPROVED,REJECTED]`,
 `APPROVED→[SUSPENDED]`, `SUSPENDED→[APPROVED,PENDING]`, `REJECTED→[]`), the detail screen can and

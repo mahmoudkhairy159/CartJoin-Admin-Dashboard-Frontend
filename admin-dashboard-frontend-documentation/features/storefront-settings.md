@@ -9,9 +9,9 @@ required. Editing is tenant-app work; there is no PUT on this guard. Verified ag
 `Modules/Storefront/routes/admin-api.php` — a single route; permission in the controller
 constructor applied to all methods:
 
-| Verb | Path | Permission |
-|---|---|---|
-| GET | `/api/admin/v1/storefront/settings?tenant_id={id}` | `storefront.settings.show` |
+| Verb | Path                                               | Permission                 |
+| ---- | -------------------------------------------------- | -------------------------- |
+| GET  | `/api/admin/v1/storefront/settings?tenant_id={id}` | `storefront.settings.show` |
 
 ACL: single key `storefront.settings.show`. The tenant-side surface (GET+PUT settings, home-config
 GET+PUT) is out of scope for this dashboard.
@@ -69,16 +69,16 @@ Implemented as a **tenant-selected, read-only viewer**. One route, one endpoint,
 
 ### Files
 
-| File | Role |
-|---|---|
-| `src/app/domain/models/storefront-settings.model.ts` | Typed key-for-key off `StorefrontSettingsResource:21-36`. Three real `boolean`s (not `0\|1`), `social_links`/`home_config` as `unknown`, no `tenant_id`. |
-| `src/app/features/storefront-settings/storefront-settings.permissions.ts` | `{ show: 'storefront.settings.show' } as const satisfies Record<string, PermissionKey>` — the generated key, never a hand-written literal. |
-| `src/app/features/storefront-settings/storefront-settings.routes.ts` | One lazy route, `canMatch: [permissionGuard]`, `data: { permission, title, breadcrumb }`. No `:id` route — the tenant is a query param, not a path segment. |
-| `src/app/features/storefront-settings/services/storefront-settings-api.service.ts` | `show(tenantId)` → `GET storefront/settings?tenant_id=`. Not a `CrudApiService`: there is nothing to inherit. |
-| `src/app/features/storefront-settings/services/storefront-settings-api.service.spec.ts` | 11 specs. |
-| `src/app/features/storefront-settings/pages/storefront-settings-view.ts` | Pure helpers: `safeAssetUrl()`, `looksJustUpserted()`, `parseTenantQueryParam()`. |
-| `src/app/features/storefront-settings/pages/storefront-settings-viewer/*.{ts,html,scss,spec.ts}` | The screen. 27 specs. |
-| `admin-dashboard-frontend-documentation/.i18n-fragments/storefront-settings.json` | `en`/`ar` fragment incl. `nav.storefrontSettings`. **Not yet merged** into `public/i18n/*.json`. |
+| File                                                                                             | Role                                                                                                                                                        |
+| ------------------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `src/app/domain/models/storefront-settings.model.ts`                                             | Typed key-for-key off `StorefrontSettingsResource:21-36`. Three real `boolean`s (not `0\|1`), `social_links`/`home_config` as `unknown`, no `tenant_id`.    |
+| `src/app/features/storefront-settings/storefront-settings.permissions.ts`                        | `{ show: 'storefront.settings.show' } as const satisfies Record<string, PermissionKey>` — the generated key, never a hand-written literal.                  |
+| `src/app/features/storefront-settings/storefront-settings.routes.ts`                             | One lazy route, `canMatch: [permissionGuard]`, `data: { permission, title, breadcrumb }`. No `:id` route — the tenant is a query param, not a path segment. |
+| `src/app/features/storefront-settings/services/storefront-settings-api.service.ts`               | `show(tenantId)` → `GET storefront/settings?tenant_id=`. Not a `CrudApiService`: there is nothing to inherit.                                               |
+| `src/app/features/storefront-settings/services/storefront-settings-api.service.spec.ts`          | 11 specs.                                                                                                                                                   |
+| `src/app/features/storefront-settings/pages/storefront-settings-view.ts`                         | Pure helpers: `safeAssetUrl()`, `looksJustUpserted()`, `parseTenantQueryParam()`.                                                                           |
+| `src/app/features/storefront-settings/pages/storefront-settings-viewer/*.{ts,html,scss,spec.ts}` | The screen. 27 specs.                                                                                                                                       |
+| `admin-dashboard-frontend-documentation/.i18n-fragments/storefront-settings.json`                | `en`/`ar` fragment incl. `nav.storefrontSettings`. **Not yet merged** into `public/i18n/*.json`.                                                            |
 
 ### Wiring left to the orchestrator
 
@@ -94,7 +94,7 @@ tenant-selected settings viewer.
 
 - Shell — `app-entity-card` (`mat-card.tagus-card` plus the header/actions row), the existing port
   of Tagus's recent-orders / products-customers card header.
-- Definition rows — the shared `.tagus-dl` recipe from the Tagus profile *personal information*
+- Definition rows — the shared `.tagus-dl` recipe from the Tagus profile _personal information_
   card (`/tagus/src/app/pages/profile`).
 - Picker — `app-entity-select` inside the Tagus `.tagus-form-group without-icon` wrapper.
 - States — `app-empty-state` / `app-error-state` / `app-loading-block`, all built on the Tagus
@@ -108,9 +108,9 @@ tenant-selected settings viewer.
 - **The picker is the entry point.** `status` starts at `no-tenant` and **no request is issued**
   until `app-entity-select` emits a `selectedOptionChange` carrying a real `DropdownOption`.
 - **The param is `tenant_id`, snake_case** — asserted directly in the service spec, including
-  negative assertions that `tenantId` is absent and that `tenant_id` is the *only* param.
+  negative assertions that `tenantId` is absent and that `tenant_id` is the _only_ param.
 - **URL round-trip.** The selection is mirrored to `?tenant=` with `replaceUrl: true`. On load the
-  id is written into the picker as a *proposal*; the fetch fires only once the picker has resolved
+  id is written into the picker as a _proposal_; the fetch fires only once the picker has resolved
   it against `/tenants/list-dropdown`.
 - **Errors.** 422 renders an inline message beside the picker and returns the screen to
   `no-tenant`, never a crash. 403 renders the error state; the global error interceptor toasts it
@@ -134,7 +134,7 @@ Consequences an operator must understand:
 1. A 200 does **not** mean "this tenant has configured a storefront". It may mean "there was
    nothing, so the platform just made something".
 2. `tenant_id` carries a foreign key to `tenants.id`, so a genuinely nonexistent id fails at the
-   database rather than succeeding quietly — but any id that *is* a real row, including one the
+   database rather than succeeding quietly — but any id that _is_ a real row, including one the
    operator never meant to touch, gets a settings row created for it.
 
 Frontend mitigations, all structural rather than advisory:
@@ -145,7 +145,7 @@ Frontend mitigations, all structural rather than advisory:
   your list" and issues **nothing**. Covered by a spec.
 - Repeat emissions of the already-loaded tenant do not refetch, so the endpoint cannot be re-hit
   (and cannot re-upsert) on a re-render.
-- When `updated_at` lands within 60 s of the request, a subtle hint says the row *may* be a
+- When `updated_at` lands within 60 s of the request, a subtle hint says the row _may_ be a
   default the platform just created. It is labelled as a possibility, never a fact — a tenant that
   saved its settings a moment ago trips the same window, and the response carries no `created_at`
   to distinguish the two.

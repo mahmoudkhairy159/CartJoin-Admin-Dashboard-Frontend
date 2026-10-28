@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, input } from '@angular/core';
+import { ChangeDetectionStrategy, Component, input, inject } from '@angular/core';
 import {
   ControlValueAccessor,
   FormsModule,
@@ -36,6 +36,8 @@ import { ColorLookupService } from '../../services/color-lookup.service';
   `,
 })
 export class ColorSelectComponent implements ControlValueAccessor {
+  private readonly lookup = inject(ColorLookupService);
+
   readonly label = input.required<string>();
   readonly placeholder = input('');
   readonly required = input(false);
@@ -48,8 +50,6 @@ export class ColorSelectComponent implements ControlValueAccessor {
 
   private onChange: (value: number | null) => void = () => undefined;
   private onTouched: () => void = () => undefined;
-
-  constructor(private readonly lookup: ColorLookupService) {}
 
   writeValue(value: number | null): void {
     this.value = value;

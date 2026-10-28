@@ -29,9 +29,7 @@ describe('CouponsApiService', () => {
     http.expectOne(apiUrl('/coupons?page=1&per_page=10')).flush(pageEnvelope([]));
 
     service.listRedemptions(9).subscribe();
-    http
-      .expectOne(apiUrl('/coupons/9/redemptions?page=1&per_page=10'))
-      .flush(pageEnvelope([]));
+    http.expectOne(apiUrl('/coupons/9/redemptions?page=1&per_page=10')).flush(pageEnvelope([]));
   });
 
   it('lists on /coupons with only the whitelisted filters', () => {
@@ -77,9 +75,9 @@ describe('CouponsApiService', () => {
     http.expectOne(apiUrl('/coupons?page=1&per_page=10')).flush(pageEnvelope([]));
 
     service.listRecords({ sort: { field: 'updated_at', direction: 'desc' } }).subscribe();
-    http.expectOne(
-      apiUrl('/coupons?page=1&per_page=10&sortBy=updated_at&sortDirection=desc'),
-    ).flush(pageEnvelope([]));
+    http
+      .expectOne(apiUrl('/coupons?page=1&per_page=10&sortBy=updated_at&sortDirection=desc'))
+      .flush(pageEnvelope([]));
   });
 
   it('serializes two-element coupon and redemption ranges as indexed Laravel arrays', () => {
@@ -169,7 +167,9 @@ describe('CouponsApiService', () => {
       });
 
     const request = http.expectOne(
-      apiUrl('/coupons/9/redemptions?page=1&per_page=10&search=x&userId=4&orderId=8&status=confirmed'),
+      apiUrl(
+        '/coupons/9/redemptions?page=1&per_page=10&search=x&userId=4&orderId=8&status=confirmed',
+      ),
     );
     expect(request.request.method).toBe('GET');
     expect(request.request.params.has('sortBy')).toBe(false);
@@ -180,16 +180,16 @@ describe('CouponsApiService', () => {
   });
 
   it('exports synchronously with one GET, filters minus paging, and no job polling', () => {
-    service
-      .exportFile({ page: 3, per_page: 10, search: 'save', tenantId: 2 })
-      .subscribe();
+    service.exportFile({ page: 3, per_page: 10, search: 'save', tenantId: 2 }).subscribe();
 
-    const request = http.expectOne(
-      apiUrl('/coupons/export?search=save&tenantId=2'),
-    );
+    const request = http.expectOne(apiUrl('/coupons/export?search=save&tenantId=2'));
     expect(request.request.method).toBe('GET');
     expect(request.request.responseType).toBe('blob');
-    request.flush(new Blob(['xlsx'], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' }));
+    request.flush(
+      new Blob(['xlsx'], {
+        type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+      }),
+    );
     http.verify(); // exactly one request — nothing polled.
   });
 

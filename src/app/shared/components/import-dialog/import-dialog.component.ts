@@ -113,7 +113,7 @@ const IMPORT_CHUNK_SIZE_DEFAULT = 500;
   template: `
     <div class="create-dialog-box app-dialog">
       <div mat-dialog-title class="title d-flex align-items-center justify-content-space-between">
-        <h4 class="mb-0">{{ (data.titleKey ?? 'export.import.title') | translate }}</h4>
+        <h4 class="mb-0">{{ data.titleKey ?? 'export.import.title' | translate }}</h4>
         <button
           type="button"
           class="close-btn bg-transparent p-0 border-none"
@@ -154,9 +154,9 @@ const IMPORT_CHUNK_SIZE_DEFAULT = 500;
           }
 
           <div class="tagus-form-group without-icon">
-            <label class="d-block mb-12 fw-semibold gray-color">
+            <span class="d-block mb-12 fw-semibold gray-color">
               {{ 'export.import.file.label' | translate }}
-            </label>
+            </span>
 
             <div
               class="app-dialog__drop"
@@ -219,7 +219,7 @@ const IMPORT_CHUNK_SIZE_DEFAULT = 500;
               [checked]="override()"
               (change)="onOverrideChange($event)"
             >
-              {{ (data.overrideLabelKey ?? 'export.import.fields.override') | translate }}
+              {{ data.overrideLabelKey ?? 'export.import.fields.override' | translate }}
             </mat-checkbox>
           </div>
 

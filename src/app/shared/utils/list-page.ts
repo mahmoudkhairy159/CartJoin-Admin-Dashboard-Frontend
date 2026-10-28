@@ -136,7 +136,8 @@ export class ListPageController<T, TFilters extends object = NoListFilters> {
     // `Injector`; tests may pass a stub `tenantScope` reader instead.
     this.tenantScope =
       dependencies?.tenantScope ??
-      (dependencies?.injector?.get(TenantScopeService) ?? inject(TenantScopeService));
+      dependencies?.injector?.get(TenantScopeService) ??
+      inject(TenantScopeService);
 
     this.route.queryParamMap.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((params) => {
       const query = { ...readListQuery(params, this.config.filters), ...this.config.fixedFilters };

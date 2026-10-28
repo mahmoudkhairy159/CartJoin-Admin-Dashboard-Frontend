@@ -1,5 +1,5 @@
 import { HttpContext } from '@angular/common/http';
-import { Injectable } from '@angular/core';
+import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
 
 import { ApiClient } from '@core/api/api-client.service';
@@ -23,7 +23,9 @@ export type AdminUpdateInput = AdminUpdatePayload & {
 
 @Injectable({ providedIn: 'root' })
 export class AdminsApiService extends CrudApiService<Administrator, number, AdministratorListItem> {
-  constructor(api: ApiClient) {
+  constructor() {
+    const api = inject(ApiClient);
+
     super(api, 'admins', {
       // Admins expose POST /toggle-status rather than the usual
       // PATCH /toggle-is-active — verified in Modules/Admin/routes/admin-api.php.

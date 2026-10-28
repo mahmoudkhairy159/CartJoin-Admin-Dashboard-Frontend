@@ -29,7 +29,9 @@
   border: 1px solid var(--appBorderColor);
   border-radius: 8px;
   overflow: hidden;
-  transition: border-color var(--app-motion-duration) var(--app-motion-ease), box-shadow var(--app-motion-duration) var(--app-motion-ease);
+  transition:
+    border-color var(--app-motion-duration) var(--app-motion-ease),
+    box-shadow var(--app-motion-duration) var(--app-motion-ease);
 }
 
 .faq-preview__card--open {

@@ -33,16 +33,16 @@ Base: `/api/admin/v1` · Guard: `admin-api` (JWT bearer) · Route source of trut
 `Modules/Currency/routes/admin-api.php:18-27` · Middleware map:
 `CurrencyController.php:40-44`
 
-| Operation         | Method   | Path                          | Permission middleware | Frontend method         |
-| ----------------- | -------- | ----------------------------- | --------------------- | ----------------------- |
-| List currencies   | `GET`    | `/currencies`                 | `currencies.show`     | `list(query)`           |
-| Dropdown feed     | `GET`    | `/currencies/list-dropdown`   | `currencies.show`     | `listDropdown(query)`   |
-| Create currency   | `POST`   | `/currencies`                 | `currencies.create`   | `create(payload)`       |
-| Show currency     | `GET`    | `/currencies/{id}`            | `currencies.show`     | `show(id)`              |
-| Update currency   | `PUT`    | `/currencies/{id}`            | `currencies.update`   | `update(id, payload)`   |
-| Delete currency   | `DELETE` | `/currencies/{id}`            | `currencies.destroy`  | `destroy(id)`           |
-| Activate          | `POST`   | `/currencies/{id}/activate`   | `currencies.update`   | `activate(id)`          |
-| Deactivate        | `POST`   | `/currencies/{id}/deactivate` | `currencies.update`   | `deactivate(id)`        |
+| Operation       | Method   | Path                          | Permission middleware | Frontend method       |
+| --------------- | -------- | ----------------------------- | --------------------- | --------------------- |
+| List currencies | `GET`    | `/currencies`                 | `currencies.show`     | `list(query)`         |
+| Dropdown feed   | `GET`    | `/currencies/list-dropdown`   | `currencies.show`     | `listDropdown(query)` |
+| Create currency | `POST`   | `/currencies`                 | `currencies.create`   | `create(payload)`     |
+| Show currency   | `GET`    | `/currencies/{id}`            | `currencies.show`     | `show(id)`            |
+| Update currency | `PUT`    | `/currencies/{id}`            | `currencies.update`   | `update(id, payload)` |
+| Delete currency | `DELETE` | `/currencies/{id}`            | `currencies.destroy`  | `destroy(id)`         |
+| Activate        | `POST`   | `/currencies/{id}/activate`   | `currencies.update`   | `activate(id)`        |
+| Deactivate      | `POST`   | `/currencies/{id}/deactivate` | `currencies.update`   | `deactivate(id)`      |
 
 - **Activate/deactivate are `POST`, not `PATCH`/`PUT`** (`admin-api.php:24-25`) — unlike Geo's
   `PATCH …/toggle-is-active` (see `area.md`) and unlike Tenants/Vendors' `PUT` toggles
@@ -61,12 +61,12 @@ Sidebar group **Platform → Currencies**; the entry is hidden when `currencies.
 permitted. Routes lazy-loaded; `permissionGuard` failure redirects to `/forbidden` and never ends
 the session (`frontend-implementation-plan.md:670-675`).
 
-| Route              | Screen      | Route permission     | Other guards          |
-| ------------------ | ----------- | -------------------- | --------------------- |
-| `/currencies`      | List        | `currencies.show`    | —                     |
-| `/currencies/new`  | Create form | `currencies.create`  | `unsavedChangesGuard` |
-| `/currencies/:id`  | Detail      | `currencies.show`    | —                     |
-| `/currencies/:id/edit` | Edit form | `currencies.update` | `unsavedChangesGuard` |
+| Route                  | Screen      | Route permission    | Other guards          |
+| ---------------------- | ----------- | ------------------- | --------------------- |
+| `/currencies`          | List        | `currencies.show`   | —                     |
+| `/currencies/new`      | Create form | `currencies.create` | `unsavedChangesGuard` |
+| `/currencies/:id`      | Detail      | `currencies.show`   | —                     |
+| `/currencies/:id/edit` | Edit form   | `currencies.update` | `unsavedChangesGuard` |
 
 Shape follows the standard feature child-route contract
 (`frontend-implementation-plan.md:663-668`). Activate/deactivate live on both the list row-action
@@ -101,12 +101,12 @@ this resource is multipart. Always send `application/json`.
 ```jsonc
 // POST /currencies   ·   PUT /currencies/{id}   (identical body)
 {
-  "en": { "name": "US Dollar" },      // required for every supported locale
-  "ar": { "name": "دولار أمريكي" },   // supported locales are en + ar (config/laravellocalization.php:45,239)
-  "code": "USD",                      // required, exactly 3 uppercase A–Z
-  "symbol": "$",                      // optional, ≤ 10 chars
-  "exchange_rate": "1.250000",        // optional, numeric string, ≤ 6 decimal places
-  "is_active": 1                      // optional, 0 | 1
+  "en": { "name": "US Dollar" }, // required for every supported locale
+  "ar": { "name": "دولار أمريكي" }, // supported locales are en + ar (config/laravellocalization.php:45,239)
+  "code": "USD", // required, exactly 3 uppercase A–Z
+  "symbol": "$", // optional, ≤ 10 chars
+  "exchange_rate": "1.250000", // optional, numeric string, ≤ 6 decimal places
+  "is_active": 1, // optional, 0 | 1
 }
 ```
 
@@ -119,13 +119,13 @@ normalized by `ApiClient.toPaginated()` to `Paginated<Currency>.items`
 ```jsonc
 {
   "id": 3,
-  "name": "US Dollar",          // translated to the Accept-Language locale
+  "name": "US Dollar", // translated to the Accept-Language locale
   "code": "USD",
   "symbol": "$",
-  "exchange_rate": "1.000000",  // STRING — cast at the resource boundary, see Constraint 3
+  "exchange_rate": "1.000000", // STRING — cast at the resource boundary, see Constraint 3
   "is_active": 1,
   "created_at": "2026-08-01T10:00:00.000000Z",
-  "updated_at": "2026-08-01T10:00:00.000000Z"
+  "updated_at": "2026-08-01T10:00:00.000000Z",
 }
 ```
 
@@ -141,16 +141,17 @@ normalized by `ApiClient.toPaginated()` to `Paginated<Currency>.items`
   "symbol": "$",
   "exchange_rate": "1.000000",
   "is_active": 1,
-  "translations": [                       // raw translation rows, always present on show
+  "translations": [
+    // raw translation rows, always present on show
     { "id": 5, "currency_id": 3, "locale": "en", "name": "US Dollar" },
-    { "id": 6, "currency_id": 3, "locale": "ar", "name": "دولار أمريكي" }
+    { "id": 6, "currency_id": 3, "locale": "ar", "name": "دولار أمريكي" },
   ],
   "created_by": 1,
   "updated_by": 1,
   "created_at": "2026-08-01T10:00:00.000000Z",
   "updated_at": "2026-08-01T10:00:00.000000Z",
-  "created_by_admin": { /* raw Admin model — see Constraint 5 */ },
-  "updated_by_admin": { /* raw Admin model — see Constraint 5 */ }
+  "created_by_admin": {/* raw Admin model — see Constraint 5 */},
+  "updated_by_admin": {/* raw Admin model — see Constraint 5 */},
 }
 ```
 
@@ -181,13 +182,13 @@ From `StoreCurrencyRequest.php:17-33` and `UpdateCurrencyRequest.php:15-32`. The
 **identical except for the unique rule**, and update is a **full replacement** — there is no
 `sometimes`, so every required field must be resent on edit.
 
-| Field             | Create                                                              | Update                                                    | Notes |
-| ----------------- | ------------------------------------------------------------------- | --------------------------------------------------------- | ----- |
-| `{locale}.name`   | required, string, `max:255` — for **every** supported locale        | same                                                       | `en` and `ar` today (`config/laravellocalization.php:45,239`); build with `<app-translatable-input>` (`frontend-implementation-plan.md:556`). Locale set is server-driven via `core()->getSupportedLanguagesKeys()` — do not hardcode two tabs if the locale list may grow |
-| `code`            | required, string, `regex:/^[A-Z]{3}$/`, `max:10`, `unique:currencies,code` | same, with `Rule::unique(...)->ignore($this->route('id'))` | Uppercase-only: `"usd"` fails. Force-uppercase the input client-side before submit |
-| `symbol`          | nullable, string, `max:10`                                          | same                                                       | `$`, `€`, `ر.س` — 10 **characters**, and multi-byte symbols count as 1 char under Laravel's `max` on strings |
-| `exchange_rate`   | nullable, numeric, `min:0`, `decimal:0,6`                           | same                                                       | 0–6 decimal places; DB column is `DECIMAL(15,6)` with default `1.000000` (`…create_currencies_table.php:27-29`) — **not** the `DECIMAL(10,2)` money default at `frontend-implementation-plan.md:557` |
-| `is_active`       | nullable, `in:0,1`                                                  | same                                                       | Omitting it on **update** clears nothing (the key is simply absent from `validated()`), but sending `null` is also accepted and will write `NULL`-ish `0` — always send an explicit `0` or `1` |
+| Field           | Create                                                                     | Update                                                     | Notes                                                                                                                                                                                                                                                                      |
+| --------------- | -------------------------------------------------------------------------- | ---------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `{locale}.name` | required, string, `max:255` — for **every** supported locale               | same                                                       | `en` and `ar` today (`config/laravellocalization.php:45,239`); build with `<app-translatable-input>` (`frontend-implementation-plan.md:556`). Locale set is server-driven via `core()->getSupportedLanguagesKeys()` — do not hardcode two tabs if the locale list may grow |
+| `code`          | required, string, `regex:/^[A-Z]{3}$/`, `max:10`, `unique:currencies,code` | same, with `Rule::unique(...)->ignore($this->route('id'))` | Uppercase-only: `"usd"` fails. Force-uppercase the input client-side before submit                                                                                                                                                                                         |
+| `symbol`        | nullable, string, `max:10`                                                 | same                                                       | `$`, `€`, `ر.س` — 10 **characters**, and multi-byte symbols count as 1 char under Laravel's `max` on strings                                                                                                                                                               |
+| `exchange_rate` | nullable, numeric, `min:0`, `decimal:0,6`                                  | same                                                       | 0–6 decimal places; DB column is `DECIMAL(15,6)` with default `1.000000` (`…create_currencies_table.php:27-29`) — **not** the `DECIMAL(10,2)` money default at `frontend-implementation-plan.md:557`                                                                       |
+| `is_active`     | nullable, `in:0,1`                                                         | same                                                       | Omitting it on **update** clears nothing (the key is simply absent from `validated()`), but sending `null` is also accepted and will write `NULL`-ish `0` — always send an explicit `0` or `1`                                                                             |
 
 Validation failures return the project-standard 422 body via
 `BaseFormRequest::failedValidation()` (`Modules/BaseModule/App/Http/Requests/BaseFormRequest.php:18-25`):
@@ -219,7 +220,7 @@ is no request class and no validated field (`CurrencyController.php:144-172`). S
    `decimal:0,6` rule accepts a numeric string — send the raw input string, not a rounded float.
 4. **List and detail are different shapes; the list is column-restricted.**
    `indexSelected()` selects only `id, code, symbol, exchange_rate, is_active, created_at,
-   updated_at` (`CurrencyController.php:72-75`) and `indexWith()` eager-loads only `translations`
+updated_at` (`CurrencyController.php:72-75`) and `indexWith()` eager-loads only `translations`
    (`:67-70`), so `created_by`/`updated_by` and the admin relations are **absent from list rows**.
    Do not render a "created by" column on the list — it requires a per-row `show` call.
 5. **`created_by_admin` / `updated_by_admin` are raw Eloquent models, not a Resource.**
@@ -285,13 +286,13 @@ is no request class and no validated field (`CurrencyController.php:144-172`). S
 
 ## Error Handling
 
-| Status | Where it occurs                                                     | Rendering                                                                                                             |
-| ------ | -------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------- |
-| `422`  | create/update validation                                             | Field mapping onto `en.name`, `ar.name`, `code`, `symbol`, `exchange_rate`, `is_active`; dotted locale keys map into the translatable group |
+| Status | Where it occurs                                                            | Rendering                                                                                                                                                          |
+| ------ | -------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `422`  | create/update validation                                                   | Field mapping onto `en.name`, `ar.name`, `code`, `symbol`, `exchange_rate`, `is_active`; dotted locale keys map into the translatable group                        |
 | `404`  | `show` / `update` / `destroy` / `activate` / `deactivate` on an unknown id | `"Currency not found."` (`CurrencyController.php:97-100` → `lang/en/app.php:22`); not-found state or toast, never a logout (`frontend-implementation-plan.md:420`) |
-| `403`  | permission denied at route middleware                                | Redirect to `/forbidden` on route entry; toast for in-page actions — **never log out** (`frontend-implementation-plan.md:419`) |
-| `500`  | `index` failure, **or a delete blocked by a foreign key** (Constraint 10) | On `destroy`: "This currency could not be deleted — it may still be referenced." Elsewhere: error state + retry |
-| `401`  | expired/invalid token                                                | One refresh + replay, else session clear (`frontend-implementation-plan.md:418`)                                        |
+| `403`  | permission denied at route middleware                                      | Redirect to `/forbidden` on route entry; toast for in-page actions — **never log out** (`frontend-implementation-plan.md:419`)                                     |
+| `500`  | `index` failure, **or a delete blocked by a foreign key** (Constraint 10)  | On `destroy`: "This currency could not be deleted — it may still be referenced." Elsewhere: error state + retry                                                    |
+| `401`  | expired/invalid token                                                      | One refresh + replay, else session clear (`frontend-implementation-plan.md:418`)                                                                                   |
 
 Never happens here: a 409/400 conflict on activate/deactivate (no state machine, Constraint 1); a
 tenant-scope refusal; a paginated `data` payload on any mutation (Constraint 2); a `413` (no file
@@ -299,13 +300,13 @@ uploads on this resource).
 
 ## Screen States
 
-| Screen           | States                                                                                                                                                                                                                                        |
-| ---------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Currency list    | loading · error + retry · ready: table (`code`, `name`, `symbol`, `exchange_rate` right-aligned, active chip, `created_at`, actions) · filter bar (`search`, `code`, `isActive`) · sortable headers on `created_at`/`updated_at`/`id` **only** (Constraint 7) · empty (→ create when permitted) · out-of-range page recovery |
-| Currency form    | loading (edit) · error + retry · not-found (bad id) · ready: translatable name tabs (en/ar), uppercase-forced `code`, `symbol`, `exchange_rate` (string-safe numeric input, ≤ 6 dp), active switch · submitting · 422 field mapping · unsaved-changes confirm |
-| Currency detail  | loading · error + retry · not-found · ready: identity block, exchange-rate block, audit block (`created_by_admin`/`updated_by_admin`, defensively rendered — Constraint 5), activate/deactivate buttons gated by `currencies.update` and rendered as the *opposite* of the current state |
-| Status action    | idle → submitting (button disabled) → success (refetch row + invalidate dropdown cache, toast) → failure (toast per Error Handling)                                                                                                             |
-| Delete           | `ConfirmDialog` (`frontend-implementation-plan.md:1380`) naming the currency `code` → submitting → success (refetch + cache invalidation) → 500 "may still be in use" (Constraint 10)                                                            |
+| Screen          | States                                                                                                                                                                                                                                                                                                                       |
+| --------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Currency list   | loading · error + retry · ready: table (`code`, `name`, `symbol`, `exchange_rate` right-aligned, active chip, `created_at`, actions) · filter bar (`search`, `code`, `isActive`) · sortable headers on `created_at`/`updated_at`/`id` **only** (Constraint 7) · empty (→ create when permitted) · out-of-range page recovery |
+| Currency form   | loading (edit) · error + retry · not-found (bad id) · ready: translatable name tabs (en/ar), uppercase-forced `code`, `symbol`, `exchange_rate` (string-safe numeric input, ≤ 6 dp), active switch · submitting · 422 field mapping · unsaved-changes confirm                                                                |
+| Currency detail | loading · error + retry · not-found · ready: identity block, exchange-rate block, audit block (`created_by_admin`/`updated_by_admin`, defensively rendered — Constraint 5), activate/deactivate buttons gated by `currencies.update` and rendered as the _opposite_ of the current state                                     |
+| Status action   | idle → submitting (button disabled) → success (refetch row + invalidate dropdown cache, toast) → failure (toast per Error Handling)                                                                                                                                                                                          |
+| Delete          | `ConfirmDialog` (`frontend-implementation-plan.md:1380`) naming the currency `code` → submitting → success (refetch + cache invalidation) → 500 "may still be in use" (Constraint 10)                                                                                                                                        |
 
 ## i18n and RTL
 
@@ -366,7 +367,7 @@ consume later. No file uploader, no export button, no import dialog on this feat
   a server-paginated list is wrong and must not be added).
 - **Delete-blocked-by-FK surfaces as 500, not 409** (Constraint 10). The frontend can only guess at
   the cause from the status code. A backend mapping of FK violations to 409 with a referencing-count
-  payload would let the UI say *which* records still use the currency; raise with backend.
+  payload would let the UI say _which_ records still use the currency; raise with backend.
 - **`documentation/modules/currency.md:249-253` contradicts the code** on hard delete (Constraint 10)
   and lists `code` as an index filter in prose while the controller whitelist is the authority.
   Code followed; docs flagged.

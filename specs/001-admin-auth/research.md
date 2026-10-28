@@ -119,7 +119,7 @@ this feature.
 **Decision**: A distinct `core/preferences/preference.storage.ts` owns appearance, presentation
 options and language, under a `ui.*` key namespace. It is separate from `token.storage.ts`.
 
-**Rationale**: FR-017 confines *session material* to one module. Appearance and language are not
+**Rationale**: FR-017 confines _session material_ to one module. Appearance and language are not
 session material and must survive sign-out, so routing them through the token store would either
 leak them into session clearing or dilute that module's single responsibility. Two small,
 single-purpose stores keep both rules honest.
@@ -234,7 +234,7 @@ assumptions and Karma-era patterns.
 Every unknown in Technical Context is closed above. Two items are deliberately **deferred** rather
 than unresolved, both consistent with the master plan's Phase 13:
 
-| Deferred item | Why it is safe to defer |
-|---|---|
-| Content-Security-Policy and XSS hardening | Master plan schedules security hardening for Phase 13. The credential-storage decision it mitigates is already made (R5) and does not change. |
-| Observability (client logging, metrics) | No requirement in the spec; adding a logging pipeline now would be speculative. The global error handler built in Phase 1 is the natural attachment point later. |
+| Deferred item                             | Why it is safe to defer                                                                                                                                          |
+| ----------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Content-Security-Policy and XSS hardening | Master plan schedules security hardening for Phase 13. The credential-storage decision it mitigates is already made (R5) and does not change.                    |
+| Observability (client logging, metrics)   | No requirement in the spec; adding a logging pipeline now would be speculative. The global error handler built in Phase 1 is the natural attachment point later. |

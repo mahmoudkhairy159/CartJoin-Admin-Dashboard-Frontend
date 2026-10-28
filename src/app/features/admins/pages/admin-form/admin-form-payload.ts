@@ -1,13 +1,7 @@
 import { ValidatorFn, Validators } from '@angular/forms';
 
-import {
-  AdminCreatePayload,
-  AdminUpdatePayload,
-} from '../../models/admin-payload.model';
-import {
-  adminPasswordConfirmationValidators,
-  adminPasswordValidators,
-} from '@shared/validators/admin-auth.validators';
+import { AdminCreatePayload, AdminUpdatePayload } from '../../models/admin-payload.model';
+import { adminPasswordValidators } from '@shared/validators/admin-auth.validators';
 import { normalizeOptionalText } from '@shared/utils/text';
 
 /** Shape of `adminForm.getRawValue()` — the source every payload is built from. */
@@ -24,7 +18,10 @@ export interface AdminFormValue {
   password_confirmation: string;
 }
 
-export function toAdminCreatePayload(value: AdminFormValue, image: File | null): AdminCreatePayload {
+export function toAdminCreatePayload(
+  value: AdminFormValue,
+  image: File | null,
+): AdminCreatePayload {
   const payload: AdminCreatePayload = {
     name: value.name,
     email: value.email,
@@ -46,7 +43,10 @@ export function toAdminCreatePayload(value: AdminFormValue, image: File | null):
   return payload;
 }
 
-export function toAdminUpdatePayload(value: AdminFormValue, image: File | null): AdminUpdatePayload {
+export function toAdminUpdatePayload(
+  value: AdminFormValue,
+  image: File | null,
+): AdminUpdatePayload {
   // Do not replicate the self-security-field privilege rule client-side: whether the actor may
   // change their own role, active state, or blocked state depends on server-only grant state.
   // Per FR-005, the form submits and renders the server's localized refusal message inline.
@@ -90,4 +90,3 @@ export function optionalAdminPasswordValidators(): ValidatorFn[] {
     },
   ];
 }
-

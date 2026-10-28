@@ -48,7 +48,11 @@ describe('InvoiceSequenceIntegrityComponent', () => {
         { provide: TenantsApiService, useValue: tenantsApiStub() },
         {
           provide: ActivatedRoute,
-          useValue: { queryParamMap: of(queryParamMap), queryParams: of({}), snapshot: { queryParamMap } },
+          useValue: {
+            queryParamMap: of(queryParamMap),
+            queryParams: of({}),
+            snapshot: { queryParamMap },
+          },
         },
       ],
     }).compileComponents();

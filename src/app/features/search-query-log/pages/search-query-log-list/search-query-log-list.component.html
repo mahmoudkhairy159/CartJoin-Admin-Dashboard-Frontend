@@ -39,7 +39,10 @@
     />
 
     @if (isAllTenants()) {
-      <span class="search-log__all-tenants badge text-bg-light" data-testid="search-log-all-tenants">
+      <span
+        class="search-log__all-tenants badge text-bg-light"
+        data-testid="search-log-all-tenants"
+      >
         <i class="ri-global-line" aria-hidden="true"></i>
         {{ 'searchQueryLog.list.allTenants' | translate }}
       </span>
@@ -128,12 +131,9 @@
           </ng-template>
 
           <ng-template appDataTableCell="result_count" let-row>
-            <bdi
-              dir="ltr"
-              class="search-log__count"
-              [class.is-zero]="row.result_count === 0"
-              >{{ row.result_count }}</bdi
-            >
+            <bdi dir="ltr" class="search-log__count" [class.is-zero]="row.result_count === 0">{{
+              row.result_count
+            }}</bdi>
           </ng-template>
 
           <!-- Free-form `filters_json`: tolerant key/value chips, any shape. -->

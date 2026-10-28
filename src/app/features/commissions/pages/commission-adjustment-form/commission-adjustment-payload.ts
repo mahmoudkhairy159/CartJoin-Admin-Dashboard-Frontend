@@ -1,7 +1,12 @@
 import { AbstractControl, ValidationErrors } from '@angular/forms';
 
+import { ApiError } from '@core/models/api-error.model';
 import { CommissionAdjustmentType } from '@domain/enums/commission-adjustment-type';
 import { CommissionAdjustmentCreatePayload } from '@domain/models/commission.model';
+import { DropdownOption } from '@domain/models/dropdown-option.model';
+import { FieldErrorOptions } from '@shared/forms/form-errors';
+
+import { ADMIN_ADJUSTMENT_TYPES } from '../../commission-display.util';
 
 export interface CommissionAdjustmentFormValue {
   tenant_id: number | null;
@@ -142,4 +147,74 @@ export function adjustmentIdempotencyKey(
 ): string | undefined {
   const value = metadata?.[IDEMPOTENCY_METADATA_KEY];
   return typeof value === 'string' && value.length > 0 ? value : undefined;
+}
+
+export const REASON_MAX_LENGTH = 2000;
+
+/**
+ * True when a failure cannot distinguish "the request never arrived" from "it
+ * committed and the reply was lost":
+ *
+ * - `statusCode === 0` — what `ApiClient` reports for a network drop, an
+ *   aborted request or a client-side timeout. The request may well have reached
+ *   the server and committed.
+ * - `502`/`503`/`504` — a proxy answering for an upstream it could not hear
+ *   from. A gateway timeout in particular is the classic "it may have
+ *   committed" case.
+ *
+ * **`500` is deliberately excluded.** The only documented 500 on this endpoint
+ * is the `currency_id` foreign-key violation (Constraint 12), which aborts the
+ * insert — nothing is written, so it stays an ordinary form error with its own
+ * message rather than costing the operator a lookup. 4xx is likewise
+ * unambiguous.
+ */
+export function isOutcomeUnknown(error: ApiError): boolean {
+  return error.statusCode === 0 || (error.statusCode >= 502 && error.statusCode <= 504);
+}
+
+export function adjustmentTypeOptions(
+  labels: Record<number, string>,
+): readonly { value: CommissionAdjustmentType; label: string }[] {
+  return ADMIN_ADJUSTMENT_TYPES.map((value) => ({
+    value,
+    label: labels[value] ?? String(value),
+  }));
+}
+
+/** The dropdown selections captured purely to name the records in the confirm dialog. */
+export interface AdjustmentConfirmSelection {
+  readonly tenant: DropdownOption | null;
+  readonly vendor: DropdownOption | null;
+  readonly currency: DropdownOption | null;
+}
+
+export function adjustmentConfirmBodyParams(
+  value: CommissionAdjustmentFormValue,
+  selected: AdjustmentConfirmSelection,
+  typeLabels: Record<number, string>,
+): Record<string, string> {
+  const type = value.type;
+  return {
+    tenant: selected.tenant?.name ?? `#${value.tenant_id}`,
+    vendor: selected.vendor?.name ?? `#${value.vendor_id}`,
+    currency: selected.currency?.name ?? `#${value.currency_id}`,
+    amount: value.amount.trim(),
+    type: type === null ? '' : (typeLabels[type] ?? String(type)),
+  };
+}
+
+export function adjustmentControlErrorOverrides(
+  path: 'amount' | 'reason' | 'metadata',
+): FieldErrorOptions {
+  return {
+    maxlength:
+      path === 'reason' ? 'commissions.adjustments.form.validation.reasonLength' : undefined,
+    // Constraint 7: the request's after-validator attaches
+    // `commission::app.adjustments.not-found` → "Commission adjustment not
+    // found." to the `reason` key. That message is simply wrong and would
+    // confuse an operator, so every server-authored `reason` error is replaced
+    // with our own copy. Client-side `maxLength` already catches the only
+    // other rule on the field, so nothing informative is lost.
+    api: path === 'reason' ? 'commissions.adjustments.form.validation.reasonRequired' : undefined,
+  };
 }

@@ -1,6 +1,18 @@
 import { DestroyRef, Injectable, inject } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { Observable, catchError, concat, defer, map, of, switchMap, take, takeWhile, tap, timer } from 'rxjs';
+import {
+  Observable,
+  catchError,
+  concat,
+  defer,
+  map,
+  of,
+  switchMap,
+  take,
+  takeWhile,
+  tap,
+  timer,
+} from 'rxjs';
 
 import {
   JobRegistryService,

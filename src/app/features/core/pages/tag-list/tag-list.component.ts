@@ -1,4 +1,13 @@
-import { ChangeDetectionStrategy, Component, computed, DestroyRef, inject, Injector, LOCALE_ID, Signal } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  DestroyRef,
+  inject,
+  Injector,
+  LOCALE_ID,
+  Signal,
+} from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
 import { MatDividerModule } from '@angular/material/divider';
 import { MatMenuModule } from '@angular/material/menu';
@@ -73,7 +82,12 @@ export class TagListComponent {
       fetch: (query) => this.api.listRecords(query),
       filters: TAG_FILTER_SPEC,
     },
-    { route: this.route, router: this.router, destroyRef: this.destroyRef, injector: this.injector },
+    {
+      route: this.route,
+      router: this.router,
+      destroyRef: this.destroyRef,
+      injector: this.injector,
+    },
   );
   private readonly actions = createTagActions({ destroy: (id) => this.api.destroy(id) });
 

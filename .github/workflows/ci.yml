@@ -1,0 +1,82 @@
+name: CI
+
+on:
+  push:
+    branches: [master]
+  pull_request:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          # gen:types:check diffs generated output; a shallow clone is enough
+          # because the backend checkout it reads is git-ignored and must be
+          # restored separately — skip the check when it is absent.
+          fetch-depth: 1
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Format check
+        run: npm run format:check
+
+      - name: Lint
+        run: npm run lint
+
+      # The generated enums/permission keys are committed and verified against
+      # the backend checkout — which is git-ignored and not present in CI, so
+      # the check only runs when the checkout is restored (e.g. a self-hosted
+      # runner or a later workflow step that materializes it).
+      - name: Generated types drift check
+        run: |
+          if [ -d Laravel-Multitenancy-Ecommerce-Single-DB ]; then
+            npm run gen:types:check
+          else
+            echo "Backend reference checkout not present in CI — skipping gen:types:check."
+          fi
+
+      - name: Build (production)
+        run: npm run build
+
+      - name: Tests
+        run: npm test -- --watch=false
+
+  e2e:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Install Playwright browser
+        run: npx playwright install --with-deps chromium
+
+      # Smoke flows (guard redirects, login round-trip, permission gating)
+      # against `ng serve` with the API mocked at the network layer — no real
+      # backend or credentials involved (see e2e/support/mock-backend.ts).
+      - name: Browser smoke tests
+        run: npm run e2e
+
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: playwright-report
+          path: playwright-report
+          retention-days: 7

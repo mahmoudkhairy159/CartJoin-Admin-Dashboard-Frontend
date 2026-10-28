@@ -2,6 +2,7 @@ import { I18nService } from '@core/i18n/i18n.service';
 import { VendorAddressType } from '@domain/enums/vendor-address-type';
 import { VendorAddress } from '@domain/models/vendor-address.model';
 import { DataTableColumn } from '@shared/components/data-table/data-table.component';
+import { TenantLookup } from '@shared/utils/tenant-lookup';
 
 export function vendorAddressTypeLabels(i18n: I18nService): Readonly<Record<number, string>> {
   return {
@@ -12,7 +13,10 @@ export function vendorAddressTypeLabels(i18n: I18nService): Readonly<Record<numb
   };
 }
 
-export function vendorAddressColumns(i18n: I18nService): readonly DataTableColumn<VendorAddress>[] {
+export function vendorAddressColumns(
+  i18n: I18nService,
+  tenantLookup: TenantLookup,
+): readonly DataTableColumn<VendorAddress>[] {
   return [
     {
       key: 'vendor',
@@ -27,6 +31,13 @@ export function vendorAddressColumns(i18n: I18nService): readonly DataTableColum
       reference: (row) => ({ type: 'tenant' as const, id: row.tenant_id }),
       key: 'tenant_id',
       header: i18n.instant('vendorAddresses.list.columns.tenant'),
+      // A null `tenant_id` is a platform-wide address; otherwise the
+      // session-cached dropdown lookup is the only name source — rows carry no
+      // `tenant` object.
+      cell: (row) =>
+        row.tenant_id !== null
+          ? (tenantLookup.nameFor(row.tenant_id) ?? `#${row.tenant_id}`)
+          : i18n.instant('vendorAddresses.list.globalAddress'),
       align: 'end',
     },
     { key: 'phone', header: i18n.instant('vendorAddresses.list.columns.phone') },

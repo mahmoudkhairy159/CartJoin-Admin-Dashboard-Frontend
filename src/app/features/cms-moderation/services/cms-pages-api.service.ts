@@ -1,4 +1,4 @@
-import { Injectable } from '@angular/core';
+import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
 
 import { ApiClient } from '@core/api/api-client.service';
@@ -29,7 +29,9 @@ import { cmsPageListParams } from './cms-query.util';
  */
 @Injectable({ providedIn: 'root' })
 export class CmsPagesApiService extends CrudApiService<CmsPage> {
-  constructor(api: ApiClient) {
+  constructor() {
+    const api = inject(ApiClient);
+
     super(api, 'cms/pages');
   }
 

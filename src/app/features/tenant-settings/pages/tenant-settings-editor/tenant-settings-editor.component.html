@@ -33,7 +33,7 @@
         <div>
           <h5 class="mb-0">{{ 'tenantSettings.title' | translate }}</h5>
           <p class="tenant-settings__subtitle mb-0">
-            {{ 'tenantSettings.subtitle' | translate: { tenantId: current.tenant_id } }}
+            {{ 'tenantSettings.subtitle' | translate: { tenantId: tenantLabel() } }}
           </p>
         </div>
       </mat-card-header>
@@ -58,7 +58,9 @@
 
         <form class="tenant-settings__form" [formGroup]="form" (ngSubmit)="save()">
           @if (formError(); as summary) {
-            <app-alert tone="danger" data-testid="tenant-settings__summary">{{ summary | translate }}</app-alert>
+            <app-alert tone="danger" data-testid="tenant-settings__summary">{{
+              summary | translate
+            }}</app-alert>
           }
 
           <div class="row">
@@ -149,7 +151,9 @@
           </mat-card-header>
           <mat-card-content>
             @if (exportError(); as error) {
-              <app-alert tone="danger" data-testid="tenant-settings__summary">{{ error | translate }}</app-alert>
+              <app-alert tone="danger" data-testid="tenant-settings__summary">{{
+                error | translate
+              }}</app-alert>
             }
 
             <button
@@ -199,7 +203,9 @@
           <mat-card-content>
             <form class="tenant-settings__form" [formGroup]="importForm">
               @if (importError(); as summary) {
-                <app-alert tone="danger" data-testid="tenant-settings__summary">{{ summary | translate }}</app-alert>
+                <app-alert tone="danger" data-testid="tenant-settings__summary">{{
+                  summary | translate
+                }}</app-alert>
               }
 
               <mat-radio-group formControlName="mode" class="tenant-settings__mode">

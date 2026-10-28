@@ -49,7 +49,11 @@ import { PageStatus } from '@shared/utils/page-status';
 import { numericRouteId } from '@shared/utils/route-params';
 import { translationField } from '@shared/utils/translations';
 import { ProductsApiService } from '../../services/products-api.service';
-import { ProductFormValue, toProductCreatePayload, toProductUpdatePayload } from './product-form-payload';
+import {
+  ProductFormValue,
+  toProductCreatePayload,
+  toProductUpdatePayload,
+} from './product-form-payload';
 import { AlertComponent } from '@shared/components/alert/alert.component';
 
 const NAME_MAX_LENGTH = 255;
@@ -154,7 +158,10 @@ export class ProductFormComponent implements CanLeaveWithUnsavedChanges {
         this.toast.error('products.form.errors.imageInvalid');
         continue;
       }
-      this.galleryPreviews.update((entries) => [...entries, { file, url: URL.createObjectURL(file) }]);
+      this.galleryPreviews.update((entries) => [
+        ...entries,
+        { file, url: URL.createObjectURL(file) },
+      ]);
     }
   }
 
@@ -179,7 +186,8 @@ export class ProductFormComponent implements CanLeaveWithUnsavedChanges {
     }
   }
 
-  readonly tenantSource = (query: { search?: string }) => this.tenantsApi.listDropdown(query.search);
+  readonly tenantSource = (query: { search?: string }) =>
+    this.tenantsApi.listDropdown(query.search);
   /** Categories belong to a tenant; the feed follows the chosen owner. */
   readonly categorySource = (query: { search?: string }) =>
     this.categoriesApi.dropdownSource({
@@ -406,11 +414,14 @@ export class ProductFormComponent implements CanLeaveWithUnsavedChanges {
       () => {
         this.categoryPicker()?.labelEntries(
           Object.fromEntries(
-            (record.categories ?? []).map((category) => [category.id, category.name ?? `#${category.id}`]),
+            (record.categories ?? []).map((category) => [
+              category.id,
+              category.name ?? `#${category.id}`,
+            ]),
           ),
         );
       },
-      {injector: this.injector},
+      { injector: this.injector },
     );
     this.existingTenantLabel.set(
       record.tenant ? `${record.tenant.name} (${record.tenant.code})` : `#${record.tenant_id}`,

@@ -71,7 +71,9 @@ describe('isBrokenMenuLink', () => {
       ),
     ).toBe(false);
     expect(
-      isBrokenMenuLink(item({ id: 4, link_type: NavigationMenuItemLinkType.NONE, link_target: null })),
+      isBrokenMenuLink(
+        item({ id: 4, link_type: NavigationMenuItemLinkType.NONE, link_target: null }),
+      ),
     ).toBe(false);
   });
 

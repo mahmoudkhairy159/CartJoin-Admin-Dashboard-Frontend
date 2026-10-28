@@ -25,13 +25,13 @@ Source: `Modules/ShippingProvider/routes/admin-api.php`,
 Base: `/api/admin/v1` · group middleware `auth:admin-api` (`admin-api.php:6`) · permissions in the
 controller constructor, per action (`ShippingProviderController.php:21-25`).
 
-| Operation | Method | Path | Permission |
-| --------- | ------ | ---- | ---------- |
-| List      | `GET`    | `/shipping-providers`          | `shipping-providers.show`    |
-| Create    | `POST`   | `/shipping-providers`          | `shipping-providers.create`  |
-| Show      | `GET`    | `/shipping-providers/{id}`     | `shipping-providers.show`    |
-| Update    | `PUT`    | `/shipping-providers/{id}`     | `shipping-providers.update`  |
-| Delete    | `DELETE` | `/shipping-providers/{id}`     | `shipping-providers.destroy` |
+| Operation | Method   | Path                       | Permission                   |
+| --------- | -------- | -------------------------- | ---------------------------- |
+| List      | `GET`    | `/shipping-providers`      | `shipping-providers.show`    |
+| Create    | `POST`   | `/shipping-providers`      | `shipping-providers.create`  |
+| Show      | `GET`    | `/shipping-providers/{id}` | `shipping-providers.show`    |
+| Update    | `PUT`    | `/shipping-providers/{id}` | `shipping-providers.update`  |
+| Delete    | `DELETE` | `/shipping-providers/{id}` | `shipping-providers.destroy` |
 
 ACL (`config/acl.php`): exactly those four keys. No toggle/activation endpoint exists on admin —
 enable/credentials/activate/deactivate are tenant-surface actions.
@@ -73,7 +73,7 @@ enable/credentials/activate/deactivate are tenant-surface actions.
    not-found. The edit screen should treat a 500 from PUT/DELETE after a successful GET as
    "someone deleted it — refresh", never as a crash.
 3. **Create duplicates surface as 500, not 422 (SHIPPROV-OPEN-3).** The `code` uniqueness rule
-   lives on the FormRequest (`unique:`), so a *validated* duplicate is a 422 — but a race between
+   lives on the FormRequest (`unique:`), so a _validated_ duplicate is a 422 — but a race between
    validate and insert surfaces as the generic 500. Surface the 422 `errors.code` normally; do
    not pre-flight (it would race).
 4. No enums are generated for this module (no `App/Enums` directory): `status` and the two

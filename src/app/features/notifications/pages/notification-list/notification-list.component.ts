@@ -1,4 +1,15 @@
-import { ChangeDetectionStrategy, Component, computed, DestroyRef, inject, Injector, LOCALE_ID, OnInit, Signal, signal } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  DestroyRef,
+  inject,
+  Injector,
+  LOCALE_ID,
+  OnInit,
+  Signal,
+  signal,
+} from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { MatButtonModule } from '@angular/material/button';
 import { MatDialog } from '@angular/material/dialog';
@@ -126,7 +137,12 @@ export class NotificationListComponent implements OnInit {
         fetch: (query: NotificationListQuery) => this.api.listRecords(query),
         filters: NOTIFICATION_FILTER_SPEC,
       },
-      { route: this.route, router: this.router, destroyRef: this.destroyRef, injector: this.injector },
+      {
+        route: this.route,
+        router: this.router,
+        destroyRef: this.destroyRef,
+        injector: this.injector,
+      },
     );
 
     this.loadStatistics();
@@ -175,7 +191,12 @@ export class NotificationListComponent implements OnInit {
     return [
       { key: 'total', label: 'notifications.stats.total', value: stats.total, tone: 'neutral' },
       { key: 'sent', label: 'notifications.stats.sent', value: stats.sent, tone: 'success' },
-      { key: 'pending', label: 'notifications.stats.pending', value: stats.pending, tone: 'warning' },
+      {
+        key: 'pending',
+        label: 'notifications.stats.pending',
+        value: stats.pending,
+        tone: 'warning',
+      },
       { key: 'failed', label: 'notifications.stats.failed', value: stats.failed, tone: 'danger' },
       { key: 'read', label: 'notifications.stats.read', value: stats.read, tone: 'neutral' },
       { key: 'unread', label: 'notifications.stats.unread', value: stats.unread, tone: 'warning' },

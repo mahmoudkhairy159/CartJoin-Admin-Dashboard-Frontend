@@ -42,17 +42,17 @@ Base: `/api/admin/v1` · Guard: `admin-api` (JWT bearer) · Route source of trut
 `Modules/Cms/routes/admin-api.php:19-46` (all three groups nested under a `cms` prefix,
 `:21`).
 
-| Operation             | Method | Path                                  | Permission middleware       | Frontend method            |
-| --------------------- | ------ | ------------------------------------- | --------------------------- | -------------------------- |
-| List pages            | `GET`  | `/cms/pages`                          | `cms-pages.show`            | `pages.list(query)`        |
-| Show page             | `GET`  | `/cms/pages/{id}`                     | `cms-pages.show`            | `pages.show(id)`           |
-| **Moderate page**     | `POST` | `/cms/pages/{id}/moderate`            | `cms-pages.moderate`        | `pages.moderate(id)`       |
-| List navigation menus | `GET`  | `/cms/navigation-menus`               | `navigation-menus.show`     | `menus.list(query)`        |
-| Show navigation menu  | `GET`  | `/cms/navigation-menus/{id}`          | `navigation-menus.show`     | `menus.show(id)`           |
-| **Moderate menu**     | `POST` | `/cms/navigation-menus/{id}/moderate` | `navigation-menus.moderate` | `menus.moderate(id)`       |
-| List content blocks   | `GET`  | `/cms/content-blocks`                 | `content-blocks.show`       | `blocks.list(query)`       |
-| Show content block    | `GET`  | `/cms/content-blocks/{id}`            | `content-blocks.show`       | `blocks.show(id)`          |
-| **Moderate block**    | `POST` | `/cms/content-blocks/{id}/moderate`   | `content-blocks.moderate`   | `blocks.moderate(id)`      |
+| Operation             | Method | Path                                  | Permission middleware       | Frontend method       |
+| --------------------- | ------ | ------------------------------------- | --------------------------- | --------------------- |
+| List pages            | `GET`  | `/cms/pages`                          | `cms-pages.show`            | `pages.list(query)`   |
+| Show page             | `GET`  | `/cms/pages/{id}`                     | `cms-pages.show`            | `pages.show(id)`      |
+| **Moderate page**     | `POST` | `/cms/pages/{id}/moderate`            | `cms-pages.moderate`        | `pages.moderate(id)`  |
+| List navigation menus | `GET`  | `/cms/navigation-menus`               | `navigation-menus.show`     | `menus.list(query)`   |
+| Show navigation menu  | `GET`  | `/cms/navigation-menus/{id}`          | `navigation-menus.show`     | `menus.show(id)`      |
+| **Moderate menu**     | `POST` | `/cms/navigation-menus/{id}/moderate` | `navigation-menus.moderate` | `menus.moderate(id)`  |
+| List content blocks   | `GET`  | `/cms/content-blocks`                 | `content-blocks.show`       | `blocks.list(query)`  |
+| Show content block    | `GET`  | `/cms/content-blocks/{id}`            | `content-blocks.show`       | `blocks.show(id)`     |
+| **Moderate block**    | `POST` | `/cms/content-blocks/{id}/moderate`   | `content-blocks.moderate`   | `blocks.moderate(id)` |
 
 Middleware is declared per action in each controller constructor:
 `CmsPageController.php:38-41`, `ContentBlockController.php:35-37`,
@@ -78,14 +78,14 @@ of the three is permitted. Routes lazy-loaded; a `permissionGuard` failure redir
 `/forbidden` and never ends the session (§7, `frontend-implementation-plan.md:667-676`;
 `frontend-implementation-plan.md:418`).
 
-| Route                          | Screen      | Route permission            | Other guards |
-| ------------------------------ | ----------- | --------------------------- | ------------ |
-| `/cms/pages`                   | List        | `cms-pages.show`            | —            |
-| `/cms/pages/:id`               | Detail      | `cms-pages.show`            | —            |
-| `/cms/navigation-menus`        | List        | `navigation-menus.show`     | —            |
-| `/cms/navigation-menus/:id`    | Detail      | `navigation-menus.show`     | —            |
-| `/cms/content-blocks`          | List        | `content-blocks.show`       | —            |
-| `/cms/content-blocks/:id`      | Detail      | `content-blocks.show`       | —            |
+| Route                       | Screen | Route permission        | Other guards |
+| --------------------------- | ------ | ----------------------- | ------------ |
+| `/cms/pages`                | List   | `cms-pages.show`        | —            |
+| `/cms/pages/:id`            | Detail | `cms-pages.show`        | —            |
+| `/cms/navigation-menus`     | List   | `navigation-menus.show` | —            |
+| `/cms/navigation-menus/:id` | Detail | `navigation-menus.show` | —            |
+| `/cms/content-blocks`       | List   | `content-blocks.show`   | —            |
+| `/cms/content-blocks/:id`   | Detail | `content-blocks.show`   | —            |
 
 **No `create` or `:id/edit` route** on any of the three — this feature deviates from the standard
 four-route feature shape in §7 (`frontend-implementation-plan.md:657-664`), and there is no
@@ -110,7 +110,7 @@ Three read models plus one nested item model. No write payload types exist for t
   tinyint (`:18`).
 - **`NavigationMenuItem`** — `link_type` is `NavigationMenuItemLinkType` (1 cms_page / 2 category /
   3 external / 4 none — `Modules/Cms/App/Enums/NavigationMenuItemLinkType.php:22-27`). Only `1`
-  and `2` are ever *persisted* in `entity_type`; `3`/`4` are **derived at read time** from whether
+  and `2` are ever _persisted_ in `entity_type`; `3`/`4` are **derived at read time** from whether
   a `url` is present (`NavigationMenuItemLinkType.php:60-75`,
   `2026_06_20_130300_create_navigation_menu_items_table.php:20-23`).
 
@@ -157,11 +157,11 @@ column header; it will do nothing.
 
 Filters, per controller whitelist:
 
-| Resource         | Whitelisted filters (`indexFilters`)                   | All implemented in the Filter class? |
-| ---------------- | ------------------------------------------------------ | ------------------------------------ |
-| Pages            | `search`, `status`, `tenantId`, `dateRange` (`CmsPageController.php:62-65`) | ✅ yes (`CmsPageFilter.php:11,24,29,34`) |
+| Resource         | Whitelisted filters (`indexFilters`)                                                             | All implemented in the Filter class?               |
+| ---------------- | ------------------------------------------------------------------------------------------------ | -------------------------------------------------- |
+| Pages            | `search`, `status`, `tenantId`, `dateRange` (`CmsPageController.php:62-65`)                      | ✅ yes (`CmsPageFilter.php:11,24,29,34`)           |
 | Navigation menus | `search`, `location`, `isActive`, `tenantId`, `dateRange` (`NavigationMenuController.php:54-57`) | ✅ yes (`NavigationMenuFilter.php:11,24,29,34,39`) |
-| Content blocks   | `search`, `type`, `isActive`, `tenantId`, `dateRange` (`ContentBlockController.php:55-58`) | ✅ yes (`ContentBlockFilter.php:11,24,29,34,39`) |
+| Content blocks   | `search`, `type`, `isActive`, `tenantId`, `dateRange` (`ContentBlockController.php:55-58`)       | ✅ yes (`ContentBlockFilter.php:11,24,29,34,39`)   |
 
 **This module is clean** — unlike `vendor-documents` (whose `search` key is whitelisted with no
 matching filter method), every whitelisted key here has a real method. Verified by reading all
@@ -181,25 +181,35 @@ for **both** index and show (`CmsPageController.php:48-56`) — no list/detail s
 ```jsonc
 {
   "id": 12,
-  "tenant_id": 3,                                  // int; see Constraint 6 — no nested tenant object
-  "slug": "returns-policy",                        // canonical, tenant-unique
-  "status": 2,                                     // CmsPageStatus int
-  "status_label": "Published",                     // server-rendered label — see i18n note
-  "published_at": "2026-07-01T09:00:00+00:00",     // ISO-8601, nullable
+  "tenant_id": 3, // int; see Constraint 6 — no nested tenant object
+  "slug": "returns-policy", // canonical, tenant-unique
+  "status": 2, // CmsPageStatus int
+  "status_label": "Published", // server-rendered label — see i18n note
+  "published_at": "2026-07-01T09:00:00+00:00", // ISO-8601, nullable
   "sort_order": 1,
-  "title": "Returns Policy",                       // current request locale (Accept-Language)
-  "content": "<p>…</p>",                           // RICH TEXT / HTML — see Constraint 7
+  "title": "Returns Policy", // current request locale (Accept-Language)
+  "content": "<p>…</p>", // RICH TEXT / HTML — see Constraint 7
   "meta_title": "Returns",
   "meta_description": "…",
-  "media": [                                       // only when the `media` relation is loaded (it is)
-    { "id": 5, "url": "https://…", "file_name": "a.png", "mime_type": "image/png",
-      "size": 20481, "alt_text": "…", "sort_order": 1 }
+  "media": [
+    // only when the `media` relation is loaded (it is)
+    {
+      "id": 5,
+      "url": "https://…",
+      "file_name": "a.png",
+      "mime_type": "image/png",
+      "size": 20481,
+      "alt_text": "…",
+      "sort_order": 1,
+    },
   ],
-  "translations": {                                // full per-locale bundle
+  "translations": {
+    // full per-locale bundle
     "en": { "title": "…", "content": "…", "meta_title": "…", "meta_description": "…" },
-    "ar": { "title": "…", "content": "…", "meta_title": "…", "meta_description": "…" }
+    "ar": { "title": "…", "content": "…", "meta_title": "…", "meta_description": "…" },
   },
-  "created_at": "2026-06-20T…", "updated_at": "2026-07-01T…"
+  "created_at": "2026-06-20T…",
+  "updated_at": "2026-07-01T…",
 }
 ```
 
@@ -232,14 +242,18 @@ Item shape (`NavigationMenuItemResource.php:25-39`):
 
 ```jsonc
 {
-  "id": 9, "parent_id": null, "label": "Shop", "sort_order": 1,
-  "target": "_self",                 // string column, default "_self"
+  "id": 9,
+  "parent_id": null,
+  "label": "Shop",
+  "sort_order": 1,
+  "target": "_self", // string column, default "_self"
   "is_active": 1,
-  "link_type": 1,                    // derived NavigationMenuItemLinkType
+  "link_type": 1, // derived NavigationMenuItemLinkType
   "link_type_label": "CMS page",
-  "entity_type": 1, "entity_id": 12, // raw columns; entity_type null ⇒ external or plain label
+  "entity_type": 1,
+  "entity_id": 12, // raw columns; entity_type null ⇒ external or plain label
   "url": null,
-  "link_target": "returns-policy"    // resolved slug / raw URL / null — see Constraint 5
+  "link_target": "returns-policy", // resolved slug / raw URL / null — see Constraint 5
 }
 ```
 
@@ -254,13 +268,14 @@ list is a **tree**: build the hierarchy client-side from `parent_id`; there is n
 {
   "id": 7,
   "tenant_id": 3,
-  "key": "homepage-hero",          // unique per tenant
-  "type": 1,                       // ContentBlockType int (1 html)
+  "key": "homepage-hero", // unique per tenant
+  "type": 1, // ContentBlockType int (1 html)
   "type_label": "HTML",
   "is_active": 1,
-  "content": "<section>…</section>",   // RICH TEXT when type === 1 — see Constraint 7
+  "content": "<section>…</section>", // RICH TEXT when type === 1 — see Constraint 7
   "translations": { "en": { "content": "…" }, "ar": { "content": "…" } },
-  "created_at": "…", "updated_at": "…"
+  "created_at": "…",
+  "updated_at": "…",
 }
 ```
 
@@ -280,11 +295,11 @@ the action is a state change with no undo on this guard (Constraint 3).
 1. **`/moderate` takes no request body, and each of the three does something different.** This is
    the core of the feature, so state it precisely:
 
-   | Resource         | What `/moderate` does                                     | Backend call                                                                                  |
-   | ---------------- | --------------------------------------------------------- | --------------------------------------------------------------------------------------------- |
-   | Pages            | Forces `status` → `3` (archived)                          | `CmsPageService::moderateArchive()` → `transitionStatus($id, ARCHIVED, force: true)` (`CmsPageService.php:138-141`) |
-   | Navigation menus | Forces `is_active` → `0` (only if currently `1`)          | `if ($menu->is_active) { toggleIsActive($id); }` (`NavigationMenuController.php:104-108`)      |
-   | Content blocks   | Forces `is_active` → `0` (only if currently `1`)          | `if ($block->is_active) { toggleIsActive($id); }` (`ContentBlockController.php:93-97`)         |
+   | Resource         | What `/moderate` does                            | Backend call                                                                                                        |
+   | ---------------- | ------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------- |
+   | Pages            | Forces `status` → `3` (archived)                 | `CmsPageService::moderateArchive()` → `transitionStatus($id, ARCHIVED, force: true)` (`CmsPageService.php:138-141`) |
+   | Navigation menus | Forces `is_active` → `0` (only if currently `1`) | `if ($menu->is_active) { toggleIsActive($id); }` (`NavigationMenuController.php:104-108`)                           |
+   | Content blocks   | Forces `is_active` → `0` (only if currently `1`) | `if ($block->is_active) { toggleIsActive($id); }` (`ContentBlockController.php:93-97`)                              |
 
    There is **no `status` field, no `reason` field, no `note` field** in the request — nothing to
    collect from the operator. The moderate action is **one-directional: it can only take content
@@ -300,19 +315,19 @@ the action is a state change with no undo on this guard (Constraint 3).
    call** — including one already archived, which short-circuits as an idempotent no-op success
    (`CmsPageService.php:110-114`). Consequence for the UI: **a moderate button is never invalid**
    and can never produce a transition error. The archived → draft restore path exists precisely so
-   force-archived content is recoverable — but only *by the tenant*, on the `tenant-api` guard
+   force-archived content is recoverable — but only _by the tenant_, on the `tenant-api` guard
    (`CmsPageStatus.php:34-39`).
 
 3. **Menus and blocks: `toggleIsActive` is a blind flip, guarded only by an `if` in the
    controller.** The services literally do `is_active ? 0 : 1`
-   (`ContentBlockService.php:95`, `NavigationMenuService.php:132`) — a *toggle*, not a *set*. The
+   (`ContentBlockService.php:95`, `NavigationMenuService.php:132`) — a _toggle_, not a _set_. The
    only thing that keeps `/moderate` from re-activating an already-deactivated block is the
    controller's `if ($block->is_active)` pre-check
    (`ContentBlockController.php:95-97`, `NavigationMenuController.php:106-108`). That check reads
    and writes in **two separate statements with no lock and no transaction**, so the operation is
    idempotent under normal use but is **not atomic under concurrency**: two admins moderating the
    same block in the same instant could in principle both observe `is_active === 1` and both
-   toggle, leaving it *active*. The UI cannot compensate for this — always re-fetch after
+   toggle, leaving it _active_. The UI cannot compensate for this — always re-fetch after
    moderating and render the value the server returns, never an optimistic local flip
    (Constraint 4). Flagged in Known Limitations for the backend.
 
@@ -354,7 +369,7 @@ the action is a state change with no undo on this guard (Constraint 3).
    `content` is the page body; for content blocks with `type === 1 (HTML)` it is raw markup
    (`ContentBlockType.php:13,17`). §4.3 states the mitigation for the token-in-`localStorage`
    exposure explicitly: "a strict CSP, **no `innerHTML` of server content**, and short-lived
-   tokens" (`frontend-implementation-plan.md:386-388`). Because this is a *moderation* surface,
+   tokens" (`frontend-implementation-plan.md:386-388`). Because this is a _moderation_ surface,
    the content being rendered is by definition suspected of being policy-violating, possibly
    hostile, and authored by a **different tenant** than the operator. Treatment, by type:
    - `type === 1 (html)` and page `content`: render through Angular's `DomSanitizer` +
@@ -375,7 +390,7 @@ the action is a state change with no undo on this guard (Constraint 3).
    `NavigationMenu`), which wraps `Stancl\Tenancy\…\BelongsToTenant`
    (`app/Models/Concerns/BelongsToCurrentTenant.php:9-13`); its scope only binds when a tenant is
    initialised, which the `admin-api` guard never does. The trait's own boot hook only guards
-   *creates* (`:15-22`) — irrelevant here, since this surface never creates. Hence a genuine
+   _creates_ (`:15-22`) — irrelevant here, since this surface never creates. Hence a genuine
    all-tenants list, and hence `tenantId` being an explicit, deliberate filter: the controller
    comments say so — "Admin is global — `tenantId` is an allowed filter here, not an injection
    risk, because this guard is the platform operator" (`CmsPageController.php:58-61`).
@@ -394,12 +409,12 @@ the action is a state change with no undo on this guard (Constraint 3).
 
 ## Error Handling
 
-| Status | Where it occurs                                        | Rendering                                                                                                          |
-| ------ | -------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------- |
-| `404`  | unknown id on any `show` or any `/moderate`               | `handleNotFoundException` maps `ModelNotFoundException` (or a message containing "not found") to a 404 with the module's own message (`BaseController.php:321-336`; messages at `CmsPageController.php:77-80`, `ContentBlockController.php:70-73`, `NavigationMenuController.php:69-72`). Not-found state on detail, toast on a list row action. **Never log out** (`frontend-implementation-plan.md:422`). |
-| `403`  | permission denied at the route middleware                 | Toast "You don't have permission"; route-level failure → `/forbidden`. Never ends the session.                     |
-| `401`  | expired/invalid token                                     | One refresh + replay, then `/auth/login?returnUrl=…` (§4.5)                                                        |
-| `500`  | any non-not-found exception on `show`/`moderate`; **any** exception on `index` | `handleIndex` wraps everything in `internalServerErrorResponse` (`BaseController.php:182-184`) — a malformed filter that throws surfaces as a 500, not a 422. Error state + retry. |
+| Status | Where it occurs                                                                | Rendering                                                                                                                                                                                                                                                                                                                                                                                                   |
+| ------ | ------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `404`  | unknown id on any `show` or any `/moderate`                                    | `handleNotFoundException` maps `ModelNotFoundException` (or a message containing "not found") to a 404 with the module's own message (`BaseController.php:321-336`; messages at `CmsPageController.php:77-80`, `ContentBlockController.php:70-73`, `NavigationMenuController.php:69-72`). Not-found state on detail, toast on a list row action. **Never log out** (`frontend-implementation-plan.md:422`). |
+| `403`  | permission denied at the route middleware                                      | Toast "You don't have permission"; route-level failure → `/forbidden`. Never ends the session.                                                                                                                                                                                                                                                                                                              |
+| `401`  | expired/invalid token                                                          | One refresh + replay, then `/auth/login?returnUrl=…` (§4.5)                                                                                                                                                                                                                                                                                                                                                 |
+| `500`  | any non-not-found exception on `show`/`moderate`; **any** exception on `index` | `handleIndex` wraps everything in `internalServerErrorResponse` (`BaseController.php:182-184`) — a malformed filter that throws surfaces as a 500, not a 422. Error state + retry.                                                                                                                                                                                                                          |
 
 **Never happens on this surface:** `422` (no FormRequest, no request body anywhere — see Validation
 Rules); a transition/"already archived" domain error (Constraint 2 — `force: true` and the
@@ -409,15 +424,15 @@ idempotent short-circuit remove every failure edge); a returned entity or status
 
 ## Screen States
 
-| Screen                  | States                                                                                                                                                                                                                                                       |
-| ----------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Screen                  | States                                                                                                                                                                                                                                                                                                                                                                        |
+| ----------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Pages list              | loading · error + retry · ready: table (owning tenant [Constraint 6], `title`, `slug`, `status` chip, `published_at`, `updated_at`, moderate action) · filtered by `search`/`status`/`tenantId`/`dateRange` · sort limited to id/created_at/updated_at (Constraint 9 note) · plain empty state — **no "create" CTA, the platform cannot author** · out-of-range page recovery |
-| Page detail             | loading · error + retry · not-found · ready: metadata summary, per-locale tabs from `translations`, **sanitised/raw-source content viewer** (Constraint 7), media strip, moderate button hidden when `status === 3` (courtesy only — the call is idempotent either way, Constraint 2) |
-| Menus list              | loading · error + retry · ready: table (owning tenant, `name`, `location`, `is_active` chip, item count, moderate action) · filters `search`/`location`/`isActive`/`tenantId`/`dateRange` · empty · **no create CTA** |
-| Menu detail             | loading · error + retry · not-found · ready: tree of items built from `parent_id`, per item `label` + `link_type` chip + `link_target` (with **broken-link warning when `link_target` is null and `link_type ∈ {1,2}`**, Constraint 5), per-locale name/slug, moderate button hidden when `is_active === 0` |
-| Content blocks list     | loading · error + retry · ready: table (owning tenant, `key`, `type` chip, `is_active` chip, `updated_at`, moderate action) · filters `search`/`type`/`isActive`/`tenantId`/`dateRange` · empty · **no create CTA** |
-| Content block detail    | loading · error + retry · not-found · ready: `key`/`type`/`is_active` summary, per-locale content viewer rendered per `type` (html → sandboxed/sanitised, text → `pre-wrap`, markdown → HTML-disabled renderer), moderate button hidden when `is_active === 0` |
-| Moderate action (all 3) | idle → **confirm dialog** (destructive, one-way — no un-moderate endpoint) → submitting (button disabled) → success (**re-fetch**, toast with the server message) → failure (404 → not-found/toast; 403 → permission toast)                                   |
+| Page detail             | loading · error + retry · not-found · ready: metadata summary, per-locale tabs from `translations`, **sanitised/raw-source content viewer** (Constraint 7), media strip, moderate button hidden when `status === 3` (courtesy only — the call is idempotent either way, Constraint 2)                                                                                         |
+| Menus list              | loading · error + retry · ready: table (owning tenant, `name`, `location`, `is_active` chip, item count, moderate action) · filters `search`/`location`/`isActive`/`tenantId`/`dateRange` · empty · **no create CTA**                                                                                                                                                         |
+| Menu detail             | loading · error + retry · not-found · ready: tree of items built from `parent_id`, per item `label` + `link_type` chip + `link_target` (with **broken-link warning when `link_target` is null and `link_type ∈ {1,2}`**, Constraint 5), per-locale name/slug, moderate button hidden when `is_active === 0`                                                                   |
+| Content blocks list     | loading · error + retry · ready: table (owning tenant, `key`, `type` chip, `is_active` chip, `updated_at`, moderate action) · filters `search`/`type`/`isActive`/`tenantId`/`dateRange` · empty · **no create CTA**                                                                                                                                                           |
+| Content block detail    | loading · error + retry · not-found · ready: `key`/`type`/`is_active` summary, per-locale content viewer rendered per `type` (html → sandboxed/sanitised, text → `pre-wrap`, markdown → HTML-disabled renderer), moderate button hidden when `is_active === 0`                                                                                                                |
+| Moderate action (all 3) | idle → **confirm dialog** (destructive, one-way — no un-moderate endpoint) → submitting (button disabled) → success (**re-fetch**, toast with the server message) → failure (404 → not-found/toast; 403 → permission toast)                                                                                                                                                   |
 
 ## i18n and RTL
 
@@ -483,16 +498,16 @@ idempotent short-circuit remove every failure edge); a returned entity or status
 ## Known Limitations and Open Questions
 
 - **No un-moderate on the admin guard.** Moderation is strictly one-way here: force-archive a
-  page, force-deactivate a menu/block, and that's it. Recovery requires the *tenant* to act on the
+  page, force-deactivate a menu/block, and that's it. Recovery requires the _tenant_ to act on the
   `tenant-api` surface (archived → draft is the intended restore path,
   `CmsPageStatus.php:34-39`). If platform operators need to reverse an incorrect takedown, that
   endpoint does not exist and must be raised with the backend. Make the confirm dialog say so.
 - **The menu/block moderate pre-check is a read-then-toggle race** (Constraint 3). `toggleIsActive`
   is a flip, and only a non-transactional `if` in the controller prevents `/moderate` from
-  *re-activating* content. A `setIsActive(int $id, bool $value)` service method (or a
+  _re-activating_ content. A `setIsActive(int $id, bool $value)` service method (or a
   `where('is_active', 1)->update(…)` conditional write) would make it genuinely atomic and
   idempotent. Backend follow-up; no client-side compensation is possible.
-- **No moderation reason, no audit trail exposed.** Nothing in the request captures *why* content
+- **No moderation reason, no audit trail exposed.** Nothing in the request captures _why_ content
   was taken down, and nothing in the response or the read model reports who moderated it or when
   (`cms_pages` has `created_by`/`updated_by` morphs —
   `2026_06_20_130000_create_cms_pages_table.php:23-24` — but neither is serialised by
@@ -512,13 +527,13 @@ idempotent short-circuit remove every failure edge); a returned entity or status
   all read-or-moderate, and `config/acl.php` declares 6 keys, none of them template-related. The
   route file's own comment contradicts the prose directly (`:13-16`). Build to the code; treat the
   template idea as unbuilt future scope.
-- **Content blocks: `type` is a rendering *hint*, not an enforced contract.** Nothing on this
+- **Content blocks: `type` is a rendering _hint_, not an enforced contract.** Nothing on this
   surface guarantees a `type === 2 (text)` block's `content` is free of markup — the type is a
   tenant-set column. Sanitise unconditionally regardless of `type` (Constraint 7); use `type` to
-  choose the *renderer*, never to skip escaping.
+  choose the _renderer_, never to skip escaping.
 - **No bulk moderation, no queue/inbox view.** Each takedown is one request against one id. If a
   "pending moderation" queue is expected by product, there is no backing state for it — nothing
-  flags content as *reported* or *awaiting review*; the lists are simply all content, all tenants.
+  flags content as _reported_ or _awaiting review_; the lists are simply all content, all tenants.
 
 ## Implementation
 
@@ -538,20 +553,20 @@ written against the in-repo backend checkout; no behaviour was inferred from pro
 
 **Feature — `src/app/features/cms-moderation/`**
 
-| File | Role |
-|---|---|
-| `cms-moderation.permissions.ts` | `CMS_PAGE_PERMISSIONS`, `NAVIGATION_MENU_PERMISSIONS`, `CONTENT_BLOCK_PERMISSIONS` (each `{ show, moderate }`) plus `CMS_MODERATION_PERMISSIONS`, the three-key union for the nav group. All `as const satisfies` the generated `PermissionKey` union. |
-| `cms-moderation.routes.ts` | Six lazy routes, each `canMatch: [permissionGuard]` with its own resource's `show` key. No `new`, no `:id/edit`, no `unsavedChangesGuard`. |
-| `cms-moderation.actions.ts` | `createCmsModerationAction()` — the confirm → moderate → toast → **re-fetch** pipeline, with three distinct dialog bodies and an in-flight guard raised inside the action factory (so a cancelled dialog cannot strand it). |
-| `models/cms-filters.model.ts` | Three filter interfaces + specs, `CMS_SORTABLE_COLUMNS`, `CMS_PAGE_SIZE = 10`, `CMS_PAGE_SIZE_OPTIONS`. |
-| `services/cms-query.util.ts` | `cmsPageListParams`, `navigationMenuListParams`, `contentBlockListParams`, `cmsSortParams`. |
-| `services/{cms-pages,navigation-menus,content-blocks}-api.service.ts` | Three `CrudApiService` subclasses on `cms/pages`, `cms/navigation-menus`, `cms/content-blocks`. Each adds only `listRecords()` and `moderate()`. |
-| `components/menu-item-tree/menu-item-tree.component.ts` | `buildMenuItemTree()`, `isBrokenMenuLink()` and the recursive renderer. |
-| `pages/cms-list-view.ts` | Columns, filter definitions, enum label maps and the shared sort definition for all three lists. |
-| `pages/cms-detail-view.ts` | `CMS_OVERVIEW_TAB`, `cmsLocaleTabs()`, `localeDirection()`, `CMS_SUPPORTED_LOCALES`. |
-| `pages/cms-list.scss`, `pages/cms-detail.scss` | Shared list and detail chrome; each is referenced as `styleUrl` by three components. |
-| `pages/{cms-page,navigation-menu,content-block}-list/` | Three list screens (`.ts` + `.html` + `.spec.ts`). |
-| `pages/{cms-page,navigation-menu,content-block}-detail/` | Three detail screens (`.ts` + `.html` + `.spec.ts`). |
+| File                                                                  | Role                                                                                                                                                                                                                                                   |
+| --------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `cms-moderation.permissions.ts`                                       | `CMS_PAGE_PERMISSIONS`, `NAVIGATION_MENU_PERMISSIONS`, `CONTENT_BLOCK_PERMISSIONS` (each `{ show, moderate }`) plus `CMS_MODERATION_PERMISSIONS`, the three-key union for the nav group. All `as const satisfies` the generated `PermissionKey` union. |
+| `cms-moderation.routes.ts`                                            | Six lazy routes, each `canMatch: [permissionGuard]` with its own resource's `show` key. No `new`, no `:id/edit`, no `unsavedChangesGuard`.                                                                                                             |
+| `cms-moderation.actions.ts`                                           | `createCmsModerationAction()` — the confirm → moderate → toast → **re-fetch** pipeline, with three distinct dialog bodies and an in-flight guard raised inside the action factory (so a cancelled dialog cannot strand it).                            |
+| `models/cms-filters.model.ts`                                         | Three filter interfaces + specs, `CMS_SORTABLE_COLUMNS`, `CMS_PAGE_SIZE = 10`, `CMS_PAGE_SIZE_OPTIONS`.                                                                                                                                                |
+| `services/cms-query.util.ts`                                          | `cmsPageListParams`, `navigationMenuListParams`, `contentBlockListParams`, `cmsSortParams`.                                                                                                                                                            |
+| `services/{cms-pages,navigation-menus,content-blocks}-api.service.ts` | Three `CrudApiService` subclasses on `cms/pages`, `cms/navigation-menus`, `cms/content-blocks`. Each adds only `listRecords()` and `moderate()`.                                                                                                       |
+| `components/menu-item-tree/menu-item-tree.component.ts`               | `buildMenuItemTree()`, `isBrokenMenuLink()` and the recursive renderer.                                                                                                                                                                                |
+| `pages/cms-list-view.ts`                                              | Columns, filter definitions, enum label maps and the shared sort definition for all three lists.                                                                                                                                                       |
+| `pages/cms-detail-view.ts`                                            | `CMS_OVERVIEW_TAB`, `cmsLocaleTabs()`, `localeDirection()`, `CMS_SUPPORTED_LOCALES`.                                                                                                                                                                   |
+| `pages/cms-list.scss`, `pages/cms-detail.scss`                        | Shared list and detail chrome; each is referenced as `styleUrl` by three components.                                                                                                                                                                   |
+| `pages/{cms-page,navigation-menu,content-block}-list/`                | Three list screens (`.ts` + `.html` + `.spec.ts`).                                                                                                                                                                                                     |
+| `pages/{cms-page,navigation-menu,content-block}-detail/`              | Three detail screens (`.ts` + `.html` + `.spec.ts`).                                                                                                                                                                                                   |
 
 **Shared**
 
@@ -600,15 +615,15 @@ Deliberately **not** modified: `src/app/app.routes.ts` and
 
 ### Tagus references used
 
-| Screen element | Tagus source |
-|---|---|
-| List card, header title + count, action row | `tagus/src/app/dashboard/**` recent-orders card, via the existing `app-entity-card` port |
-| Table chrome, sort headers, mobile stacked cards | `tagus/src/app/tables/**`, via `app-data-table` |
-| Row action dot menu (`.dot-btn` + `.dotMenu two monthMenu`) | `tagus/src/app/tables/**` row menus, matching the existing brands/faqs ports |
-| Detail hero, tabbed card, info cards | `tagus/src/app/pages/**` profile composition, via `app-detail-header` / `app-detail-tabs` / `app-info-card` |
-| Confirm dialog (`.create-dialog-box`, destructive confirm) | `tagus/src/app/ui-kit/**` dialogs, via `app-confirm-dialog` |
-| Chips and badges (`.badge`, `.delivered`, `.outOfStock`) | `tagus/src/styles.scss` table badges, via `app-status-chip` |
-| Content-viewer mode pills, menu-tree rows | Composed from the same bordered-pill / bordered-surface recipe the filter toolbar uses (`tagus/src/_form.scss`, `_ui-kit.scss`), reusing `src/styles/_tokens.scss` variables |
+| Screen element                                              | Tagus source                                                                                                                                                                 |
+| ----------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| List card, header title + count, action row                 | `tagus/src/app/dashboard/**` recent-orders card, via the existing `app-entity-card` port                                                                                     |
+| Table chrome, sort headers, mobile stacked cards            | `tagus/src/app/tables/**`, via `app-data-table`                                                                                                                              |
+| Row action dot menu (`.dot-btn` + `.dotMenu two monthMenu`) | `tagus/src/app/tables/**` row menus, matching the existing brands/faqs ports                                                                                                 |
+| Detail hero, tabbed card, info cards                        | `tagus/src/app/pages/**` profile composition, via `app-detail-header` / `app-detail-tabs` / `app-info-card`                                                                  |
+| Confirm dialog (`.create-dialog-box`, destructive confirm)  | `tagus/src/app/ui-kit/**` dialogs, via `app-confirm-dialog`                                                                                                                  |
+| Chips and badges (`.badge`, `.delivered`, `.outOfStock`)    | `tagus/src/styles.scss` table badges, via `app-status-chip`                                                                                                                  |
+| Content-viewer mode pills, menu-tree rows                   | Composed from the same bordered-pill / bordered-surface recipe the filter toolbar uses (`tagus/src/_form.scss`, `_ui-kit.scss`), reusing `src/styles/_tokens.scss` variables |
 
 No new palette, type scale, radius or shadow system was introduced. All feature SCSS uses logical
 properties (`padding-inline`, `border-inline-start`, `max-inline-size`, `margin-block-*`) and
@@ -623,7 +638,7 @@ transition the feature adds.
 - offers a **rendered** toggle **only** for `type === HTML` (and for the page body, which has no
   type column), rendering into `<iframe sandbox srcdoc>`;
 - uses an **empty `sandbox`** rather than the `allow-same-origin` the constraint suggested. Nothing
-  reads into the frame, so same-origin buys no capability, while it *would* put tenant markup in the
+  reads into the frame, so same-origin buys no capability, while it _would_ put tenant markup in the
   admin origin — one future `allow-scripts` away from the session. The tighter value is justified in
   a comment on the component. Angular additionally sanitizes the bound `srcdoc` as
   `SecurityContext.HTML`, so scripts and `onerror=` never reach the frame at all: two independent
@@ -643,24 +658,24 @@ npx ng test --include "src/app/features/cms-moderation/**/*.spec.ts" \
             --include "src/app/shared/components/content-viewer/**/*.spec.ts"
 ```
 
-`--filter` matches *test names*, not paths, so `--include` is the correct flag for scoping a run to
+`--filter` matches _test names_, not paths, so `--include` is the correct flag for scoping a run to
 one feature.
 
 Result: **11 files, 89 tests, all passing.**
 
-| Spec | Covers |
-|---|---|
-| `services/cms-pages-api.service.spec.ts` (9) | `cms/` prefix; `per_page=10`; every whitelisted filter; `dateRange[0]`/`[1]`; whitelisted sort sent and `title` dropped; `moderate` is POST with `{}` and no params; message-only response is success; no `X-Tenant-ID` on list or moderate; 404 stays a 404 |
-| `services/navigation-menus-api.service.spec.ts` (7) | Same, plus `location` sent verbatim and rejected as a sort field |
-| `services/content-blocks-api.service.spec.ts` (7) | Same, plus `type`/`isActive` and `key` rejected as a sort field |
-| `pages/cms-page-list/*.spec.ts` (9) | No create/edit/delete/export/import affordance; only three sortable columns; exactly the whitelisted filters; all-tenants badge; tenant degrades to `#3`; moderate goes through a destructive dialog then re-fetches; a dismissed dialog calls nothing; moderate hidden when archived |
-| `pages/navigation-menu-list/*.spec.ts` (7) | Same absence guard (plus reorder); **`link_target` absent from the column set**; `location` is a text filter with no `options`; moderate dialog + re-fetch |
-| `pages/content-block-list/*.spec.ts` (8) | Same absence guard (plus upload); `content` absent from the column set; type chip from the generated map, not `type_label`; moderate dialog + re-fetch |
-| `pages/cms-page-detail/*.spec.ts` (10) | No edit/delete/publish/restore/upload; Overview first then one tab per stored locale; a locale absent from the payload gets no tab; **a panel template exists for every declared tab**; the Arabic panel renders `bdi[dir="rtl"]` with the Arabic title; hostile content escaped; moderate confirms → calls once → re-fetches with `status` unchanged locally; 404 → not-found |
-| `pages/navigation-menu-detail/*.spec.ts` (8) | Absence guard; locale tabs; broken-link count, badge and notice; tree renders in server order; moderate confirms → re-fetches with `is_active` unchanged locally; 404 → not-found |
-| `pages/content-block-detail/*.spec.ts` (8) | Absence guard; locale tabs; non-active-locale body read from the bundle; hostile body escaped; type label from the generated map; moderate confirms → re-fetches; 404 → not-found |
-| `components/menu-item-tree/*.spec.ts` (12) | Order preserved even when `sort_order` disagrees; dangling `parent_id` surfaces as a root; parent cycle terminates; self-parent handled; `isBrokenMenuLink` true only for unresolved page/category links; nested render + broken badge; hostile label escaped; no button/input/drag control; empty state |
-| `shared/components/content-viewer/*.spec.ts` (9) | Source is the default view; `<script>`/`onerror` fixture escaped and never DOM; the component contains no `innerHTML`; the preview iframe has an **empty** `sandbox` and a `srcdoc` with no `script`/`onerror`; no preview offered for text/markdown and the mode falls back; markdown shown unrendered with a note; `dir` from the content locale including region tags; empty body reported |
+| Spec                                                | Covers                                                                                                                                                                                                                                                                                                                                                                                        |
+| --------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `services/cms-pages-api.service.spec.ts` (9)        | `cms/` prefix; `per_page=10`; every whitelisted filter; `dateRange[0]`/`[1]`; whitelisted sort sent and `title` dropped; `moderate` is POST with `{}` and no params; message-only response is success; no `X-Tenant-ID` on list or moderate; 404 stays a 404                                                                                                                                  |
+| `services/navigation-menus-api.service.spec.ts` (7) | Same, plus `location` sent verbatim and rejected as a sort field                                                                                                                                                                                                                                                                                                                              |
+| `services/content-blocks-api.service.spec.ts` (7)   | Same, plus `type`/`isActive` and `key` rejected as a sort field                                                                                                                                                                                                                                                                                                                               |
+| `pages/cms-page-list/*.spec.ts` (9)                 | No create/edit/delete/export/import affordance; only three sortable columns; exactly the whitelisted filters; all-tenants badge; tenant degrades to `#3`; moderate goes through a destructive dialog then re-fetches; a dismissed dialog calls nothing; moderate hidden when archived                                                                                                         |
+| `pages/navigation-menu-list/*.spec.ts` (7)          | Same absence guard (plus reorder); **`link_target` absent from the column set**; `location` is a text filter with no `options`; moderate dialog + re-fetch                                                                                                                                                                                                                                    |
+| `pages/content-block-list/*.spec.ts` (8)            | Same absence guard (plus upload); `content` absent from the column set; type chip from the generated map, not `type_label`; moderate dialog + re-fetch                                                                                                                                                                                                                                        |
+| `pages/cms-page-detail/*.spec.ts` (10)              | No edit/delete/publish/restore/upload; Overview first then one tab per stored locale; a locale absent from the payload gets no tab; **a panel template exists for every declared tab**; the Arabic panel renders `bdi[dir="rtl"]` with the Arabic title; hostile content escaped; moderate confirms → calls once → re-fetches with `status` unchanged locally; 404 → not-found                |
+| `pages/navigation-menu-detail/*.spec.ts` (8)        | Absence guard; locale tabs; broken-link count, badge and notice; tree renders in server order; moderate confirms → re-fetches with `is_active` unchanged locally; 404 → not-found                                                                                                                                                                                                             |
+| `pages/content-block-detail/*.spec.ts` (8)          | Absence guard; locale tabs; non-active-locale body read from the bundle; hostile body escaped; type label from the generated map; moderate confirms → re-fetches; 404 → not-found                                                                                                                                                                                                             |
+| `components/menu-item-tree/*.spec.ts` (12)          | Order preserved even when `sort_order` disagrees; dangling `parent_id` surfaces as a root; parent cycle terminates; self-parent handled; `isBrokenMenuLink` true only for unresolved page/category links; nested render + broken badge; hostile label escaped; no button/input/drag control; empty state                                                                                      |
+| `shared/components/content-viewer/*.spec.ts` (9)    | Source is the default view; `<script>`/`onerror` fixture escaped and never DOM; the component contains no `innerHTML`; the preview iframe has an **empty** `sandbox` and a `srcdoc` with no `script`/`onerror`; no preview offered for text/markdown and the mode falls back; markdown shown unrendered with a note; `dir` from the content locale including region tags; empty body reported |
 
 **One known failing spec, not caused by this feature:** `src/app/core/i18n/catalogue.spec.ts` fails
 while the i18n fragments are unmerged, because every `cms.*` / `contentViewer.*` / `nav.cms*` key
@@ -704,7 +719,7 @@ All re-confirmed against source while implementing:
    screen only.
 5. **No moderation reason, no actor, no audit trail** on any of the three resources. There is
    nothing to render, so nothing is rendered; the screens do not imply a history that does not exist.
-6. **No dependency on `status_label` / `type_label`.** Those fields *are* correctly localised here
+6. **No dependency on `status_label` / `type_label`.** Those fields _are_ correctly localised here
    (unlike several other modules), but the UI maps the int through the generated dictionary and keeps
    the server string only as a fallback.
 
@@ -719,7 +734,7 @@ All re-confirmed against source while implementing:
   page?" — is expressible in the data (`navigation_menu_items.entity_type` / `entity_id`) but not in
   any admin query parameter. Building it needs a new backend filter. Recorded here rather than
   shipped as an unfiltered table or a guessed endpoint.
-- **CMS-OPEN-2 — locale panels are declared statically for `en`/`ar`.** The *tabs* are built from
+- **CMS-OPEN-2 — locale panels are declared statically for `en`/`ar`.** The _tabs_ are built from
   the payload's `translations` keys, so a tenant with only an Arabic row gets only an Arabic tab.
   The panel templates themselves are static, because `app-detail-tabs` resolves panels through a
   content query and a template declared inside an `@for` is not reliably visible to one. Adding a

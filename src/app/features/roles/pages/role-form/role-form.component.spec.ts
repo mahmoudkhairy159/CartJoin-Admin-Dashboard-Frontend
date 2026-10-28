@@ -132,10 +132,12 @@ describe('RoleFormComponent', () => {
   });
 
   it('sets SKIP_FORBIDDEN_TOAST on form submissions and renders 403 inline without clearing state', () => {
-    rolesApi.create.mockImplementationOnce((_payload: unknown, options: { context: HttpContext }) => {
-      expect(options.context.get(SKIP_FORBIDDEN_TOAST)).toBe(true);
-      return throwError(() => ({ statusCode: 403, message: 'Cannot grant all permissions.' }));
-    });
+    rolesApi.create.mockImplementationOnce(
+      (_payload: unknown, options: { context: HttpContext }) => {
+        expect(options.context.get(SKIP_FORBIDDEN_TOAST)).toBe(true);
+        return throwError(() => ({ statusCode: 403, message: 'Cannot grant all permissions.' }));
+      },
+    );
     const session = TestBed.inject(SessionStore);
     session.setCredential({
       token: 'token',

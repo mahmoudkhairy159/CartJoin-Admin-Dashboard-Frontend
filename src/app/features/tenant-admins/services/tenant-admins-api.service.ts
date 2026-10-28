@@ -4,7 +4,7 @@
  * extends that same service with CRUD and lifecycle operations (OPEN-13).
  */
 import { HttpContext } from '@angular/common/http';
-import { Injectable } from '@angular/core';
+import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
 
 import { ApiClient } from '@core/api/api-client.service';
@@ -38,7 +38,9 @@ export class TenantAdminsApiService extends CrudApiService<
   override readonly startImportValidation = undefined as never;
   override readonly importValidationStatus = undefined as never;
 
-  constructor(api: ApiClient) {
+  constructor() {
+    const api = inject(ApiClient);
+
     super(api, 'tenant-admins');
   }
 
@@ -55,12 +57,9 @@ export class TenantAdminsApiService extends CrudApiService<
     tenantId: number,
     query: TenantAdminListQuery = {},
   ): Observable<Paginated<TenantAdminListItem> | undefined> {
-    return this.api.get<Paginated<TenantAdminListItem>>(
-      `${this.resourcePath}/tenant/${tenantId}`,
-      {
-        params: toQueryParams(toTenantAdminQueryRecord(query, true)),
-      },
-    );
+    return this.api.get<Paginated<TenantAdminListItem>>(`${this.resourcePath}/tenant/${tenantId}`, {
+      params: toQueryParams(toTenantAdminQueryRecord(query, true)),
+    });
   }
 
   override create(
@@ -136,7 +135,9 @@ function withoutBlankPassword<TPayload extends object>(payload: TPayload): TPayl
     password_confirmation?: string | null;
   };
   const changesPassword = !!password?.trim() || !!password_confirmation?.trim();
-  return (changesPassword
-    ? { ...rest, password: password ?? '', password_confirmation: password_confirmation ?? '' }
-    : rest) as TPayload;
+  return (
+    changesPassword
+      ? { ...rest, password: password ?? '', password_confirmation: password_confirmation ?? '' }
+      : rest
+  ) as TPayload;
 }

@@ -63,9 +63,9 @@ describe('SearchQueryLogListComponent', () => {
     expect('applySort' in fixture.componentInstance).toBe(false);
 
     const host = fixture.nativeElement as HTMLElement;
-    expect(
-      host.querySelectorAll('th.mat-sort-header:not(.mat-sort-header-disabled)').length,
-    ).toBe(0);
+    expect(host.querySelectorAll('th.mat-sort-header:not(.mat-sort-header-disabled)').length).toBe(
+      0,
+    );
     expect(host.querySelector('[data-testid="filter-sort-field"]')).toBeNull();
   });
 
@@ -177,7 +177,9 @@ describe('SearchQueryLogListComponent', () => {
   it('badges the cross-tenant scope while no tenant filter is set', () => {
     expect(fixture.componentInstance.isAllTenants()).toBe(true);
     expect(
-      (fixture.nativeElement as HTMLElement).querySelector('[data-testid="search-log-all-tenants"]'),
+      (fixture.nativeElement as HTMLElement).querySelector(
+        '[data-testid="search-log-all-tenants"]',
+      ),
     ).not.toBeNull();
   });
 });

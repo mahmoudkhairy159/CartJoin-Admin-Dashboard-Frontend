@@ -104,11 +104,9 @@ describe('FeatureFlagsApiService', () => {
   it('PUTs the flag key in the path and sends no tenant_id for a platform-wide flip', () => {
     let result: FeatureFlag | undefined;
 
-    service
-      .update('checkout.split_tender', { is_enabled: true })
-      .subscribe((value) => {
-        result = value;
-      });
+    service.update('checkout.split_tender', { is_enabled: true }).subscribe((value) => {
+      result = value;
+    });
 
     const request = http.expectOne(apiUrl('/settings/feature-flags/checkout.split_tender'));
     expect(request.request.method).toBe('PUT');
@@ -170,10 +168,12 @@ describe('FeatureFlagsApiService', () => {
       },
     });
 
-    http.expectOne(apiUrl('/settings/feature-flags/checkout.split_tender')).flush(
-      { success: false, statusCode: 403, message: 'Forbidden' },
-      { status: 403, statusText: 'Forbidden' },
-    );
+    http
+      .expectOne(apiUrl('/settings/feature-flags/checkout.split_tender'))
+      .flush(
+        { success: false, statusCode: 403, message: 'Forbidden' },
+        { status: 403, statusText: 'Forbidden' },
+      );
 
     expect(error?.statusCode).toBe(403);
     expect(toast.error).toHaveBeenCalledWith('errors.forbidden.toast');

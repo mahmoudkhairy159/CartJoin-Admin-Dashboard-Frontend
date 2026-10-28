@@ -148,9 +148,7 @@ describe('OrderDetailComponent', () => {
     const component = fixture.componentInstance;
 
     expect(component.invoiceLabel(orderDetail())).toBe('INV-2026-000031');
-    expect(
-      component.invoiceLabel({ ...orderDetail(), invoice_number: null }),
-    ).toBe('#5501');
+    expect(component.invoiceLabel({ ...orderDetail(), invoice_number: null })).toBe('#5501');
     // Pre-invoice-module order: readable text, and `app-entity-link` emits no
     // anchor for a null id, so nothing points at /invoices/null.
     expect(
@@ -210,9 +208,7 @@ describe('OrderDetailComponent', () => {
    */
   it('gates the embedded payments tab on payments.transactions.show', async () => {
     await configure(vi.fn(() => of(orderDetail())));
-    const paymentsTab = fixture.componentInstance
-      .tabs()
-      .find((tab) => tab.id === 'payments');
+    const paymentsTab = fixture.componentInstance.tabs().find((tab) => tab.id === 'payments');
     expect(paymentsTab?.permission).toBe('payments.transactions.show');
   });
 

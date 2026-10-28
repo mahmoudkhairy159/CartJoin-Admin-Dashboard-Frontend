@@ -1,13 +1,10 @@
-import { ChangeDetectionStrategy, Component, DestroyRef, computed, inject, signal } from '@angular/core';
-import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
-import { EMPTY, Subject, catchError, of, startWith, switchMap, tap } from 'rxjs';
 
 import { HasPermissionDirective } from '@core/authorization/has-permission.directive';
 import { I18nService } from '@core/i18n/i18n.service';
 import { translatedComputed } from '@core/i18n/translated-computed';
-import { ApiError } from '@core/models/api-error.model';
 import { CommissionStatus } from '@domain/enums/commission-status';
 import { Commission } from '@domain/models/commission.model';
 import { ActionButtonComponent } from '@shared/components/action-button/action-button.component';
@@ -19,8 +16,7 @@ import { JsonViewerComponent } from '@shared/components/json-viewer/json-viewer.
 import { StatusChipComponent } from '@shared/components/status-chip/status-chip.component';
 import { LocalDateTimePipe } from '@shared/pipes/local-date-time.pipe';
 import { CurrencyLookup } from '@shared/utils/currency-lookup';
-import { PageStatus } from '@shared/utils/page-status';
-import { numericRouteId } from '@shared/utils/route-params';
+import { createDetailPage } from '@shared/utils/detail-page';
 import { TenantLookup } from '@shared/utils/tenant-lookup';
 import {
   commissionIsPercentageBased,
@@ -81,14 +77,20 @@ export class CommissionDetailComponent {
   readonly tenantLookup = inject(TenantLookup);
   readonly currencyLookup = inject(CurrencyLookup);
 
-  private readonly reloadRequest = new Subject<void>();
-
   readonly permissions = COMMISSION_PERMISSIONS;
 
-  readonly status = signal<PageStatus>('loading');
-  readonly refreshing = signal(false);
-  readonly errorMessage = signal('errors.generic');
-  readonly record = signal<Commission | null>(null);
+  private readonly detail = createDetailPage<Commission>({
+    route: this.route,
+    fetch: (id) => this.api.show(id),
+  });
+  readonly status = this.detail.status;
+  readonly refreshing = this.detail.refreshing;
+  readonly errorMessage = this.detail.errorMessage;
+  readonly record = this.detail.record;
+
+  reload(): void {
+    this.detail.reload();
+  }
 
   readonly statusLabels = translatedComputed(() => commissionStatusLabels(this.i18n));
   readonly statusVariant = commissionStatusVariant;
@@ -116,34 +118,6 @@ export class CommissionDetailComponent {
     source: this.i18n.instant('commissions.trace.source'),
     rate: this.i18n.instant('commissions.trace.rate'),
   }));
-
-  constructor() {
-    const destroyRef = inject(DestroyRef);
-
-    this.route.paramMap
-      .pipe(
-        switchMap((params) => {
-          const id = numericRouteId(params.get('id'));
-          if (id === null) {
-            this.status.set('not-found');
-            this.refreshing.set(false);
-            this.record.set(null);
-            return EMPTY;
-          }
-
-          return this.reloadRequest.pipe(
-            startWith(undefined),
-            switchMap(() => this.load(id)),
-          );
-        }),
-        takeUntilDestroyed(destroyRef),
-      )
-      .subscribe();
-  }
-
-  reload(): void {
-    this.reloadRequest.next();
-  }
 
   backToList(): void {
     void this.router.navigate(['/commissions']);
@@ -189,44 +163,5 @@ export class CommissionDetailComponent {
 
   emptyValue(): string {
     return this.i18n.instant('commissions.emptyValue');
-  }
-
-  private load(id: number) {
-    const isRefresh = this.record()?.id === id;
-    if (isRefresh) {
-      this.refreshing.set(true);
-    } else {
-      this.record.set(null);
-      this.status.set('loading');
-    }
-
-    return this.api.show(id).pipe(
-      tap((record) => {
-        if (!record) {
-          this.status.set('not-found');
-          this.record.set(null);
-          this.refreshing.set(false);
-          return;
-        }
-        this.record.set(record);
-        this.status.set('ready');
-        this.refreshing.set(false);
-      }),
-      catchError((error: ApiError) => {
-        this.refreshing.set(false);
-        // `abort(404, …)` returns a bare `{message}` body. It still arrives as a
-        // 404, and a 404 is "not found" — never a logout (hard rule 3).
-        if (error.statusCode === 404) {
-          this.status.set('not-found');
-          this.record.set(null);
-          return of(undefined);
-        }
-        this.errorMessage.set(error.message || 'errors.generic');
-        if (!isRefresh) {
-          this.status.set('error');
-        }
-        return of(undefined);
-      }),
-    );
   }
 }

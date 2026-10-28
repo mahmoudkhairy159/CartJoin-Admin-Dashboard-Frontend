@@ -46,13 +46,13 @@ Base: `/api/admin/v1` · Guard: `admin-api` (JWT bearer) · Route source of trut
 `Modules/Vendor/routes/admin-api.php:42-48` · Middleware:
 `VendorAddressController.php:36-39`
 
-| Operation           | Method   | Path                       | Permission middleware | Frontend method       |
-| --------------------- | -------- | ---------------------------- | ----------------------- | ----------------------- |
-| List vendor addresses | `GET`    | `/vendor-addresses`           | `vendors.show`          | `list(query)`            |
-| Show vendor address   | `GET`    | `/vendor-addresses/{id}`      | `vendors.show`          | `show(id)`               |
-| Create vendor address | `POST`   | `/vendor-addresses`           | `vendors.create`        | `create(payload)`        |
-| Update vendor address | `PUT`    | `/vendor-addresses/{id}`      | `vendors.update`        | `update(id, payload)`    |
-| Delete vendor address | `DELETE` | `/vendor-addresses/{id}`      | `vendors.destroy`       | `destroy(id)`             |
+| Operation             | Method   | Path                     | Permission middleware | Frontend method       |
+| --------------------- | -------- | ------------------------ | --------------------- | --------------------- |
+| List vendor addresses | `GET`    | `/vendor-addresses`      | `vendors.show`        | `list(query)`         |
+| Show vendor address   | `GET`    | `/vendor-addresses/{id}` | `vendors.show`        | `show(id)`            |
+| Create vendor address | `POST`   | `/vendor-addresses`      | `vendors.create`      | `create(payload)`     |
+| Update vendor address | `PUT`    | `/vendor-addresses/{id}` | `vendors.update`      | `update(id, payload)` |
+| Delete vendor address | `DELETE` | `/vendor-addresses/{id}` | `vendors.destroy`     | `destroy(id)`         |
 
 - **There is no `vendor-addresses.*` permission key set at all — a real, undocumented
   deviation from every other sub-resource in this codebase (TenantBranches, VendorPayoutAccounts,
@@ -68,8 +68,8 @@ Base: `/api/admin/v1` · Guard: `admin-api` (JWT bearer) · Route source of trut
   a scoped one — there is no way to grant "manage vendor addresses" without also granting the
   broader `vendors.*` capability.
 - The route group is named `vendor-addresses.` (`admin-api.php:42`,
-  `->name('vendor-addresses.')`) — route *names* use the `vendor-addresses` prefix even though
-  the *permission keys* enforced do not. Do not assume the route name implies a matching ACL
+  `->name('vendor-addresses.')`) — route _names_ use the `vendor-addresses` prefix even though
+  the _permission keys_ enforced do not. Do not assume the route name implies a matching ACL
   namespace.
 - Update is a plain `PUT`, no multipart variant — nothing in the payload is a file.
 
@@ -79,12 +79,12 @@ Sidebar group **Marketplace → Vendor Addresses**; hidden unless `vendors.show`
 permission-key deviation above — the sidebar gate is on the vendor key, not a dedicated one).
 All routes lazy-loaded; guard failure redirects to `/forbidden` and never ends the session.
 
-| Route                       | Screen      | Route permission | Other guards          |
-| ----------------------------- | ----------- | ------------------- | ----------------------- |
-| `/vendor-addresses`            | List        | `vendors.show`       | —                        |
-| `/vendor-addresses/new`        | Create form | `vendors.create`     | `unsavedChangesGuard`    |
-| `/vendor-addresses/:id`        | Detail      | `vendors.show`       | —                        |
-| `/vendor-addresses/:id/edit`   | Edit form   | `vendors.update`     | `unsavedChangesGuard`    |
+| Route                        | Screen      | Route permission | Other guards          |
+| ---------------------------- | ----------- | ---------------- | --------------------- |
+| `/vendor-addresses`          | List        | `vendors.show`   | —                     |
+| `/vendor-addresses/new`      | Create form | `vendors.create` | `unsavedChangesGuard` |
+| `/vendor-addresses/:id`      | Detail      | `vendors.show`   | —                     |
+| `/vendor-addresses/:id/edit` | Edit form   | `vendors.update` | `unsavedChangesGuard` |
 
 ## Models
 
@@ -102,16 +102,16 @@ frontend still receives a plain integer in `type`, not an object.
 
 ```jsonc
 {
-  "vendor_id": 12,               // required
-  "tenant_id": 3,                // optional — nullable, ties the address to one tenant
-  "type": 3,                     // optional — 1=LEGAL, 2=WAREHOUSE, 3=OFFICE, 4=RETURNS
-  "country_id": 65,               // optional — NOT foreign-key validated, see Constraint 3
-  "state_id": 210,                 // optional — NOT foreign-key validated
-  "city_id": 1840,                  // optional — NOT foreign-key validated
-  "line1": "12 Warehouse Rd",         // optional — free text, max 500
-  "line2": "Unit 4",                   // optional — free text, max 500
-  "postal_code": "11511",               // optional — free text, max 50
-  "phone": "+201234567890"               // optional — free text, max 50, NO pattern check
+  "vendor_id": 12, // required
+  "tenant_id": 3, // optional — nullable, ties the address to one tenant
+  "type": 3, // optional — 1=LEGAL, 2=WAREHOUSE, 3=OFFICE, 4=RETURNS
+  "country_id": 65, // optional — NOT foreign-key validated, see Constraint 3
+  "state_id": 210, // optional — NOT foreign-key validated
+  "city_id": 1840, // optional — NOT foreign-key validated
+  "line1": "12 Warehouse Rd", // optional — free text, max 500
+  "line2": "Unit 4", // optional — free text, max 500
+  "postal_code": "11511", // optional — free text, max 50
+  "phone": "+201234567890", // optional — free text, max 50, NO pattern check
 }
 ```
 
@@ -144,7 +144,7 @@ on both list and detail:
   "phone": "+201234567890",
   "created_at": "2026-08-01T10:00:00.000000Z",
   "updated_at": "2026-08-01T10:00:00.000000Z",
-  "vendor": { "id": 12, "name": "Acme Traders", "slug": "acme-traders" }
+  "vendor": { "id": 12, "name": "Acme Traders", "slug": "acme-traders" },
 }
 ```
 
@@ -165,18 +165,18 @@ silently inert.
 Mirrors `StoreVendorAddressRequest` / `UpdateVendorAddressRequest` — identical for create and
 update.
 
-| Field           | Create / Update                                     | Notes |
-| ----------------- | ------------------------------------------------------ | ----- |
-| `vendor_id`        | required, `exists:vendors,id`                            | the only required field |
-| `tenant_id`         | nullable, `exists:tenants,id`                              | validated when present, never required |
-| `type`               | nullable, integer, `Rule::in(VendorAddressType::getValues())` | rejects an out-of-range int with a 422 — a real difference from TenantBranches' unvalidated `address.type` |
-| `country_id`          | nullable, integer                                            | **no `exists:` rule** — see Constraint 3 |
-| `state_id`             | nullable, integer                                             | **no `exists:` rule** |
-| `city_id`               | nullable, integer                                              | **no `exists:` rule** |
-| `line1`                  | nullable, string, max 500                                        | free text |
-| `line2`                   | nullable, string, max 500                                         | free text |
-| `postal_code`               | nullable, string, max 50                                            | free text, no format/country-aware check |
-| `phone`                       | nullable, string, max 50                                              | **no E.164 pattern**, unlike Admins'/TenantBranches' phone rule |
+| Field         | Create / Update                                               | Notes                                                                                                      |
+| ------------- | ------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------- |
+| `vendor_id`   | required, `exists:vendors,id`                                 | the only required field                                                                                    |
+| `tenant_id`   | nullable, `exists:tenants,id`                                 | validated when present, never required                                                                     |
+| `type`        | nullable, integer, `Rule::in(VendorAddressType::getValues())` | rejects an out-of-range int with a 422 — a real difference from TenantBranches' unvalidated `address.type` |
+| `country_id`  | nullable, integer                                             | **no `exists:` rule** — see Constraint 3                                                                   |
+| `state_id`    | nullable, integer                                             | **no `exists:` rule**                                                                                      |
+| `city_id`     | nullable, integer                                             | **no `exists:` rule**                                                                                      |
+| `line1`       | nullable, string, max 500                                     | free text                                                                                                  |
+| `line2`       | nullable, string, max 500                                     | free text                                                                                                  |
+| `postal_code` | nullable, string, max 50                                      | free text, no format/country-aware check                                                                   |
+| `phone`       | nullable, string, max 50                                      | **no E.164 pattern**, unlike Admins'/TenantBranches' phone rule                                            |
 
 ## Verified Contract Constraints
 
@@ -248,12 +248,12 @@ update.
 
 ## Error Handling
 
-| Status | Where it occurs                                    | Rendering |
-| ------ | ----------------------------------------------------- | --------- |
-| `422`  | create/update validation                                | Field-level mapping onto `vendor_id`, `tenant_id`, `type`, `country_id`/`state_id`/`city_id` (only when a non-integer is sent — no `exists` check backs these three, Constraint 3), `line1`, `line2`, `postal_code`, `phone` |
-| `404`  | unknown id on show/update/delete (`handleNotFoundException`) | Not-found state or toast; never a logout |
-| `500`  | any other exception on create/update/delete (`internalServerErrorResponse`) | Generic error toast |
-| `403`  | permission denial on any of the four `vendors.*` middleware entries | Standard forbidden handling — redirect on direct navigation, toast on in-page action; never signs out |
+| Status | Where it occurs                                                             | Rendering                                                                                                                                                                                                                    |
+| ------ | --------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `422`  | create/update validation                                                    | Field-level mapping onto `vendor_id`, `tenant_id`, `type`, `country_id`/`state_id`/`city_id` (only when a non-integer is sent — no `exists` check backs these three, Constraint 3), `line1`, `line2`, `postal_code`, `phone` |
+| `404`  | unknown id on show/update/delete (`handleNotFoundException`)                | Not-found state or toast; never a logout                                                                                                                                                                                     |
+| `500`  | any other exception on create/update/delete (`internalServerErrorResponse`) | Generic error toast                                                                                                                                                                                                          |
+| `403`  | permission denial on any of the four `vendors.*` middleware entries         | Standard forbidden handling — redirect on direct navigation, toast on in-page action; never signs out                                                                                                                        |
 
 Never happens here: a domain-specific 400 refusal (no such branch exists in this controller —
 delete failures fall through to the generic 500/404 handling), a masked field anywhere in the
@@ -262,11 +262,11 @@ feature), or an export/import affordance.
 
 ## Screen States
 
-| Screen               | States |
-| ----------------------- | ------ |
-| Vendor address list      | loading · error + retry · ready: table (vendor, tenant if set, type label, line1/line2 summary, city/state/country ids — display raw ids or resolve via the Area module's lookups, phone, `created_at`, actions) · filtered-empty (any of the five live filters active → clear filters — all five genuinely work, Constraint 4) · plain empty (→ create when permitted) · out-of-range page recovery · toolbar: create only, no export/import |
-| Vendor address form      | loading (edit) · error + retry · not-found (bad id) · ready: vendor picker (required), tenant picker (optional, nullable), type select (validated server-side against the enum, defaults to OFFICE when left unset on create — Constraints 5-6), country/state/city selects (client-validate against the Area module's live lists — nothing catches a bad id server-side, Constraint 3), line1/line2/postal/phone free text (phone has no format check to mirror, Constraint 7) · inline summary + field errors · unsaved-changes confirm |
-| Vendor address detail     | loading · error + retry · not-found · ready: identity header, vendor summary, type badge, full address block, phone, `created_at`/`updated_at` — no audit actors (`created_by`/`updated_by`) rendered, since neither `indexWith()` nor `showWith()` loads them (`VendorAddressController.php:62-71` loads only `vendor.translations`) |
+| Screen                | States                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    |
+| --------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Vendor address list   | loading · error + retry · ready: table (vendor, tenant if set, type label, line1/line2 summary, city/state/country ids — display raw ids or resolve via the Area module's lookups, phone, `created_at`, actions) · filtered-empty (any of the five live filters active → clear filters — all five genuinely work, Constraint 4) · plain empty (→ create when permitted) · out-of-range page recovery · toolbar: create only, no export/import                                                                                             |
+| Vendor address form   | loading (edit) · error + retry · not-found (bad id) · ready: vendor picker (required), tenant picker (optional, nullable), type select (validated server-side against the enum, defaults to OFFICE when left unset on create — Constraints 5-6), country/state/city selects (client-validate against the Area module's live lists — nothing catches a bad id server-side, Constraint 3), line1/line2/postal/phone free text (phone has no format check to mirror, Constraint 7) · inline summary + field errors · unsaved-changes confirm |
+| Vendor address detail | loading · error + retry · not-found · ready: identity header, vendor summary, type badge, full address block, phone, `created_at`/`updated_at` — no audit actors (`created_by`/`updated_by`) rendered, since neither `indexWith()` nor `showWith()` loads them (`VendorAddressController.php:62-71` loads only `vendor.translations`)                                                                                                                                                                                                     |
 
 ## i18n and RTL
 

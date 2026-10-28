@@ -14,7 +14,7 @@ This feature is the tenant-side mirror of feature 002 (platform Roles & Admins),
 
 It depends on feature 003 for the tenant option source and on feature 004's cross-tenant list pattern.
 
-## User Scenarios & Testing *(mandatory)*
+## User Scenarios & Testing _(mandatory)_
 
 ### User Story 1 — Manage tenant roles (Priority: P1)
 
@@ -176,7 +176,7 @@ A platform operator would export the tenant-administrator list and import admini
 - The list is filtered by role without a tenant filter — role options span all tenants and each is labelled with its tenant to stay unambiguous.
 - A tenant administrator has no avatar — an initials placeholder is shown.
 
-## Requirements *(mandatory)*
+## Requirements _(mandatory)_
 
 ### Functional Requirements
 
@@ -266,7 +266,7 @@ A platform operator would export the tenant-administrator list and import admini
 - **Tenant Permission**: An opaque identifier for one tenant-side capability, presented grouped by area with a platform-supplied label. Never parsed or constructed by the interface.
 - **Tenant Administrator**: A person who operates a single tenant's storefront. Belongs to exactly one tenant and holds exactly one role belonging to that same tenant. Carries name, email, phone, optional username, optional birth date, optional avatar, optional address, an active state, a blocked state, verification state, self-deletion state, and sign-in history. Email, phone and username are unique within their tenant, not globally.
 
-## Success Criteria *(mandatory)*
+## Success Criteria _(mandatory)_
 
 ### Measurable Outcomes
 
@@ -287,10 +287,10 @@ A platform operator would export the tenant-administrator list and import admini
 
 ## Assumptions
 
-- **A-001 — Sorting is offered, but only on three columns.** *(amended 2026-08-21 by research finding R-201)* Both lists accept a sort instruction restricted to the record's identifier, its creation date and its last-update date, with the direction defaulting to newest-first. Name, email and role are **not** sortable, so those column headers MUST NOT appear sortable. This corrects the assumption carried by features 003 and 004, which were written when the platform did not yet support sorting; both are raised as **OPEN-15**.
+- **A-001 — Sorting is offered, but only on three columns.** _(amended 2026-08-21 by research finding R-201)_ Both lists accept a sort instruction restricted to the record's identifier, its creation date and its last-update date, with the direction defaulting to newest-first. Name, email and role are **not** sortable, so those column headers MUST NOT appear sortable. This corrects the assumption carried by features 003 and 004, which were written when the platform did not yet support sorting; both are raised as **OPEN-15**.
 - **A-002 — Page size.** The platform accepts a caller-supplied page size, held in the page address alongside the filters.
 - **A-003 — Supported locales.** Exactly English and Arabic.
-- **A-004 — Owning tenant is fixed at creation for both resources.** Neither the role update rules nor any route offers a way to move a role between tenants. A tenant administrator's tenant *is* accepted on update, so it remains editable — but always correlated with the role.
+- **A-004 — Owning tenant is fixed at creation for both resources.** Neither the role update rules nor any route offers a way to move a role between tenants. A tenant administrator's tenant _is_ accepted on update, so it remains editable — but always correlated with the role.
 - **A-005 — Existing foundation is reused.** The permission picker, avatar input, password validators, status indicators, confirmation dialogs, paginated-list machinery, tenant option source, cross-tenant list pattern, application shell and translation layer already exist from features 002, 003 and 004.
 - **A-006 — Design source.** The reference admin template already adopted by this application is the only visual source.
 - **A-007 — Self-modification limits do not apply.** A platform operator is never one of these tenant administrators, so the self-edit refusals that constrain the platform Admins feature have no equivalent here.
@@ -305,17 +305,17 @@ Established by reading the platform's source. These MUST NOT be re-litigated dur
 - **C-003 — Administrator uniqueness is per tenant, not global.** Email, phone and username are unique within a tenant, matching the platform's composite database constraints. Two tenants may share any of them.
 - **C-004 — Role name uniqueness is global per locale, not per tenant.** Unlike administrators, the role name check is not scoped to the owning tenant, so two tenants cannot both hold a role of the same name in the same locale. This is inconsistent with roles being tenant-owned and is almost certainly unintended. The interface surfaces the refusal rather than reproducing the rule. Recorded as **OPEN-10**.
 - **C-005 — Grant type is written as a word and read as a number.** The platform accepts `all` or `custom` on write but reports an integer on read. Both forms must be handled; neither may be hard-coded. This matches the application-wide correction already recorded for the platform Roles feature.
-- **C-006 — A role's owning tenant is required at creation and absent on update.** The role create rules require a tenant; the update rules contain no tenant rule at all, so a role cannot be moved between tenants. An administrator's tenant, by contrast, *is* accepted on update and so remains editable — always correlated with the role under **C-002**. FR-010 and FR-011 are the consequence.
-- **C-007 — A role's owning tenant is unknowable from any role response.** *(sharpened 2026-08-21 by research finding R-203)* Neither the list nor the detail representation exposes a tenant object **or** a tenant identifier. The controller does eager-load the tenant relation — it simply discards it before serializing. There is therefore no second request that could recover it and no client-side derivation. FR-008 is satisfied instead by requiring a tenant selection before the list renders, so scope is unambiguous by construction. Recorded as **OPEN-11**.
+- **C-006 — A role's owning tenant is required at creation and absent on update.** The role create rules require a tenant; the update rules contain no tenant rule at all, so a role cannot be moved between tenants. An administrator's tenant, by contrast, _is_ accepted on update and so remains editable — always correlated with the role under **C-002**. FR-010 and FR-011 are the consequence.
+- **C-007 — A role's owning tenant is unknowable from any role response.** _(sharpened 2026-08-21 by research finding R-203)_ Neither the list nor the detail representation exposes a tenant object **or** a tenant identifier. The controller does eager-load the tenant relation — it simply discards it before serializing. There is therefore no second request that could recover it and no client-side derivation. FR-008 is satisfied instead by requiring a tenant selection before the list renders, so scope is unambiguous by construction. Recorded as **OPEN-11**.
 - **C-008 — Deactivate and restore are gated inconsistently.** Deactivating an administrator is governed by the **delete** permission while restoring one is governed by the **edit** permission. FR-003 requires matching the platform exactly rather than applying a more intuitive mapping.
 - **C-009 — The tenant permission catalogue is authentication-gated only.** It carries no permission middleware, so any signed-in operator can read it.
 - **C-010 — Administrator export and import have no retrieval path.** The platform accepts an export request and returns a job reference, and accepts an import dry-run, but exposes **no** status route and **no** download route for either. Tenants and Tenant Branches both expose the full set; tenant administrators do not. Resolved by **D-004**.
 
 ## Resolved Decisions
 
-- **D-004 — Tenant-administrator export and import are deferred.** *(resolved 2026-08-21)* Verified against the platform's route file: `POST /export`, `POST /import` and `POST /import/validate` exist, but the corresponding `export/{job}/status`, `export/{job}/download` and `import/validate/{job}/status` routes — all three of which Tenants and Tenant Branches expose — do not. An operator could start an export and never collect it. **Decision: withhold User Story 7** from this feature. FR-002 and FR-018a make the exclusion testable.
+- **D-004 — Tenant-administrator export and import are deferred.** _(resolved 2026-08-21)_ Verified against the platform's route file: `POST /export`, `POST /import` and `POST /import/validate` exist, but the corresponding `export/{job}/status`, `export/{job}/download` and `import/validate/{job}/status` routes — all three of which Tenants and Tenant Branches expose — do not. An operator could start an export and never collect it. **Decision: withhold User Story 7** from this feature. FR-002 and FR-018a make the exclusion testable.
 
-  *Follow-up to raise with the platform team*: add the three missing routes so tenant-administrator bulk tooling matches the pattern already established for Tenants and Tenant Branches. The story returns to scope once they land. Tracked as **OPEN-12**.
+  _Follow-up to raise with the platform team_: add the three missing routes so tenant-administrator bulk tooling matches the pattern already established for Tenants and Tenant Branches. The story returns to scope once they land. Tracked as **OPEN-12**.
 
 ## Open Items
 

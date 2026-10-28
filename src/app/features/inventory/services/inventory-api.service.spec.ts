@@ -34,11 +34,9 @@ describe('InventoryApiService', () => {
   it('remaps per_page to the wire param perPage (camelCase) — never per_page', () => {
     let result: Paginated<InventoryBalance> | undefined;
 
-    service
-      .listRecords({ page: 2, per_page: 25 })
-      .subscribe((value) => {
-        result = value;
-      });
+    service.listRecords({ page: 2, per_page: 25 }).subscribe((value) => {
+      result = value;
+    });
 
     const request = http.expectOne((candidate) => candidate.url === apiUrl('/inventory/balances'));
     expect(request.request.params.get('page')).toBe('2');
@@ -78,7 +76,9 @@ describe('InventoryApiService', () => {
 
   /** `vendorId`/`productId` are whitelisted since 2026-09-11; `dateRange` still is not. */
   it('sends vendorId and productId scopes, never dateRange', () => {
-    service.listRecords({ vendorId: 3, productId: 7, dateRange: ['2026-08-01', '2026-08-31'] } as never).subscribe();
+    service
+      .listRecords({ vendorId: 3, productId: 7, dateRange: ['2026-08-01', '2026-08-31'] } as never)
+      .subscribe();
     const request = http.expectOne((candidate) => candidate.url === apiUrl('/inventory/balances'));
     expect(request.request.params.get('vendorId')).toBe('3');
     expect(request.request.params.get('productId')).toBe('7');

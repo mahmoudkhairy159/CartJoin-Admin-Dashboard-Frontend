@@ -23,12 +23,7 @@
  * the int-backed generated enum cannot parse them. Hand-written for the same
  * reason as `ExportJobStatus` in `export-job.model.ts`.
  */
-export type WebhookDeliveryStatus =
-  | 'PENDING'
-  | 'DELIVERED'
-  | 'FAILED'
-  | 'EXHAUSTED'
-  | 'CANCELLED';
+export type WebhookDeliveryStatus = 'PENDING' | 'DELIVERED' | 'FAILED' | 'EXHAUSTED' | 'CANCELLED';
 
 export const WEBHOOK_DELIVERY_STATUSES: readonly WebhookDeliveryStatus[] = [
   'PENDING',

@@ -1,21 +1,11 @@
-import {
-  ChangeDetectionStrategy,
-  Component,
-  DestroyRef,
-  computed,
-  inject,
-  signal,
-} from '@angular/core';
-import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
-import { EMPTY, Subject, catchError, of, startWith, switchMap, tap } from 'rxjs';
 
 import { SessionStore } from '@core/auth/session.store';
 import { PermissionService } from '@core/authorization/permission.service';
 import { I18nService } from '@core/i18n/i18n.service';
 import { translatedComputed } from '@core/i18n/translated-computed';
-import { ApiError } from '@core/models/api-error.model';
 import { Paginated } from '@core/models/paginated.model';
 import { PriceList, PriceListItem } from '@domain/models/price-list.model';
 import { ActionButtonComponent } from '@shared/components/action-button/action-button.component';
@@ -36,8 +26,7 @@ import { EntityCardComponent } from '@shared/components/entity-card/entity-card.
 import { EntityLinkComponent } from '@shared/components/entity-link/entity-link.component';
 import { StatusChipComponent } from '@shared/components/status-chip/status-chip.component';
 import { LocalDateTimePipe } from '@shared/pipes/local-date-time.pipe';
-import { PageStatus } from '@shared/utils/page-status';
-import { numericRouteId } from '@shared/utils/route-params';
+import { createDetailPage } from '@shared/utils/detail-page';
 import { TenantLookup } from '@shared/utils/tenant-lookup';
 import { USER_GROUP_PERMISSIONS } from '@features/user-groups/user-groups.permissions';
 import { PRICE_LIST_PERMISSIONS } from '../../price-lists.permissions';
@@ -101,8 +90,6 @@ export class PriceListDetailComponent {
   private readonly session = inject(SessionStore);
   readonly tenantLookup = inject(TenantLookup);
 
-  private readonly reloadRequest = new Subject<void>();
-
   readonly permissions = PRICE_LIST_PERMISSIONS;
   /**
    * The owning group's own key. The link to `/user-groups/{id}` is gated on it
@@ -111,10 +98,18 @@ export class PriceListDetailComponent {
    */
   readonly userGroupPermissions = USER_GROUP_PERMISSIONS;
 
-  readonly status = signal<PageStatus>('loading');
-  readonly refreshing = signal(false);
-  readonly errorMessage = signal('errors.generic');
-  readonly record = signal<PriceList | null>(null);
+  private readonly detail = createDetailPage<PriceList>({
+    route: this.route,
+    fetch: (id) => this.api.show(id),
+  });
+  readonly status = this.detail.status;
+  readonly refreshing = this.detail.refreshing;
+  readonly errorMessage = this.detail.errorMessage;
+  readonly record = this.detail.record;
+
+  reload(): void {
+    this.detail.reload();
+  }
 
   readonly activeLabels = translatedComputed(() => priceListActiveLabels(this.i18n));
   readonly chipValue = booleanChipValue;
@@ -188,34 +183,6 @@ export class PriceListDetailComponent {
     },
   ]);
 
-  constructor() {
-    const destroyRef = inject(DestroyRef);
-
-    this.route.paramMap
-      .pipe(
-        switchMap((params) => {
-          const id = numericRouteId(params.get('id'));
-          if (id === null) {
-            this.status.set('not-found');
-            this.refreshing.set(false);
-            this.record.set(null);
-            return EMPTY;
-          }
-
-          return this.reloadRequest.pipe(
-            startWith(undefined),
-            switchMap(() => this.load(id)),
-          );
-        }),
-        takeUntilDestroyed(destroyRef),
-      )
-      .subscribe();
-  }
-
-  reload(): void {
-    this.reloadRequest.next();
-  }
-
   backToList(): void {
     void this.router.navigate(['/price-lists']);
   }
@@ -246,56 +213,12 @@ export class PriceListDetailComponent {
     if (!(record.user_group_id > 0)) {
       return null;
     }
-    return this.permissionService.has(
-      this.session.admin()?.role,
-      USER_GROUP_PERMISSIONS.show,
-    )
+    return this.permissionService.has(this.session.admin()?.role, USER_GROUP_PERMISSIONS.show)
       ? ['/user-groups', record.user_group_id]
       : null;
   }
 
   emptyValue(): string {
     return this.i18n.instant('priceLists.emptyValue');
-  }
-
-  private load(id: number) {
-    const isRefresh = this.record()?.id === id;
-    if (isRefresh) {
-      this.refreshing.set(true);
-    } else {
-      this.record.set(null);
-      this.status.set('loading');
-    }
-
-    return this.api.show(id).pipe(
-      tap((record) => {
-        if (!record) {
-          this.status.set('not-found');
-          this.record.set(null);
-          this.refreshing.set(false);
-          return;
-        }
-        this.record.set(record);
-        this.status.set('ready');
-        this.refreshing.set(false);
-      }),
-      catchError((error: ApiError) => {
-        this.refreshing.set(false);
-        // 404 is the real contract here: `BaseController::handleShow` maps
-        // `ModelNotFoundException` to a clean 404, so this surface does not
-        // share the Orders/Payments 500 quirk. A 404 renders not-found; a 403
-        // is a permission error the interceptor toasts; neither logs out.
-        if (error.statusCode === 404) {
-          this.status.set('not-found');
-          this.record.set(null);
-          return of(undefined);
-        }
-        this.errorMessage.set(error.message || 'errors.generic');
-        if (!isRefresh) {
-          this.status.set('error');
-        }
-        return of(undefined);
-      }),
-    );
   }
 }

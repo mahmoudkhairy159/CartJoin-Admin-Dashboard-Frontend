@@ -6,11 +6,7 @@ import { FilterDefinition } from '@shared/components/filter-bar/filter-bar.compo
 import { formatBackendUtcDateTime } from '@shared/pipes/local-date-time.pipe';
 import { TenantLookup } from '@shared/utils/tenant-lookup';
 
-export {
-  webhookStateLabels,
-  webhookStateVariant,
-  webhookStates,
-} from '../webhook-display.util';
+export { webhookStateLabels, webhookStateVariant, webhookStates } from '../webhook-display.util';
 
 /**
  * Columns for the cross-tenant registrations table.

@@ -55,13 +55,23 @@
         @if (exportState(); as job) {
           @switch (job.phase) {
             @case ('starting') {
-              <span class="report-view__job" role="status" aria-live="polite" data-testid="report-export-status">
+              <span
+                class="report-view__job"
+                role="status"
+                aria-live="polite"
+                data-testid="report-export-status"
+              >
                 {{ 'reports.export.phase.starting' | translate }}
               </span>
             }
             @case ('polling') {
               <!-- Accessible progress: a live region, not a spinner alone. -->
-              <span class="report-view__job" role="status" aria-live="polite" data-testid="report-export-status">
+              <span
+                class="report-view__job"
+                role="status"
+                aria-live="polite"
+                data-testid="report-export-status"
+              >
                 {{ 'reports.export.phase.polling' | translate }}
                 — {{ 'reports.export.status.' + (job.status ?? 'queued') | translate }}
               </span>
@@ -82,8 +92,12 @@
                 Expiry is a 404 on the status route, so there is no live file to
                 link to. Re-run is the only honest recovery.
               -->
-              <span class="report-view__job report-view__job--alert" role="alert" data-testid="report-export-status">
-                {{ (job.message ?? 'reports.export.gone') | translate }}
+              <span
+                class="report-view__job report-view__job--alert"
+                role="alert"
+                data-testid="report-export-status"
+              >
+                {{ job.message ?? 'reports.export.gone' | translate }}
               </span>
               <app-action-button
                 variant="secondary"
@@ -95,8 +109,12 @@
               </app-action-button>
             }
             @case ('failed') {
-              <span class="report-view__job report-view__job--alert" role="alert" data-testid="report-export-status">
-                {{ (job.message ?? 'reports.export.failed') | translate }}
+              <span
+                class="report-view__job report-view__job--alert"
+                role="alert"
+                data-testid="report-export-status"
+              >
+                {{ job.message ?? 'reports.export.failed' | translate }}
               </span>
               <app-action-button
                 variant="secondary"
@@ -108,7 +126,12 @@
               </app-action-button>
             }
             @case ('timeout') {
-              <span class="report-view__job" role="status" aria-live="polite" data-testid="report-export-status">
+              <span
+                class="report-view__job"
+                role="status"
+                aria-live="polite"
+                data-testid="report-export-status"
+              >
                 {{ 'reports.export.phase.timeout' | translate }}
               </span>
               <app-action-button
@@ -222,10 +245,7 @@
 
       @for (breakdown of breakdowns(); track breakdown.key) {
         <app-entity-card [title]="breakdownLabel(breakdown.key)" [count]="breakdown.total">
-          <ul
-            class="report-view__buckets"
-            [attr.data-testid]="'report-breakdown-' + breakdown.key"
-          >
+          <ul class="report-view__buckets" [attr.data-testid]="'report-breakdown-' + breakdown.key">
             <!--
               Buckets are lowercased enum NAMES generated at query time, so a new
               or retired case simply appears as an unmapped key. Rendered
@@ -260,7 +280,9 @@
             [tableLabel]="'reports.topProducts.title' | translate"
           >
             <ng-template appDataTableCell="name" let-row>
-              <bdi dir="auto">{{ row.name ?? (row.product_id !== null ? '#' + row.product_id : '—') }}</bdi>
+              <bdi dir="auto">{{
+                row.name ?? (row.product_id !== null ? '#' + row.product_id : '—')
+              }}</bdi>
             </ng-template>
           </app-data-table>
         </app-entity-card>

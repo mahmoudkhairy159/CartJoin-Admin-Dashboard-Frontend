@@ -70,11 +70,7 @@ describe('SupportTicketListComponent', () => {
    */
   describe('sorting', () => {
     it('offers sort on id, created_at and updated_at only', () => {
-      expect(fixture.componentInstance.sortableColumns).toEqual([
-        'id',
-        'created_at',
-        'updated_at',
-      ]);
+      expect(fixture.componentInstance.sortableColumns).toEqual(['id', 'created_at', 'updated_at']);
     });
 
     /**
@@ -91,9 +87,9 @@ describe('SupportTicketListComponent', () => {
     });
 
     function headerIsSortable(headerText: string): boolean {
-      const header = Array.from(
-        (fixture.nativeElement as HTMLElement).querySelectorAll('th'),
-      ).find((cell) => cell.textContent?.trim() === headerText);
+      const header = Array.from((fixture.nativeElement as HTMLElement).querySelectorAll('th')).find(
+        (cell) => cell.textContent?.trim() === headerText,
+      );
 
       expect(header).toBeDefined();
       return !header!.classList.contains('mat-sort-header-disabled');

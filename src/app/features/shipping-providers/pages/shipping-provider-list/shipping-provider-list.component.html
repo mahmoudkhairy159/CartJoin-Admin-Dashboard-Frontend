@@ -92,7 +92,9 @@
                 #rowMenuTrigger="matMenuTrigger"
                 [class.is-open]="rowMenuTrigger.menuOpen"
                 [attr.data-testid]="'shipping-provider-row-menu-' + row.id"
-                [attr.aria-label]="'shippingProviders.list.actionsFor' | translate: { code: row.code }"
+                [attr.aria-label]="
+                  'shippingProviders.list.actionsFor' | translate: { code: row.code }
+                "
                 [matMenuTriggerFor]="rowActionsMenu"
               >
                 <i class="ri-more-2-fill" aria-hidden="true"></i>

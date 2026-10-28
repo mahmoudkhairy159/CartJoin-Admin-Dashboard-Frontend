@@ -1,4 +1,12 @@
-import { ChangeDetectionStrategy, Component, ElementRef, computed, inject } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  DestroyRef,
+  ElementRef,
+  computed,
+  inject,
+} from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { NonNullableFormBuilder, ReactiveFormsModule } from '@angular/forms';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
@@ -8,7 +16,10 @@ import { TranslatePipe } from '@ngx-translate/core';
 import { PasswordRecoveryStore } from '@core/auth/password-recovery.store';
 import { ApiError } from '@core/models/api-error.model';
 import { AuthApiService } from '@features/auth/services/auth-api.service';
-import { AuthAlertComponent, AuthAlertTone } from '@features/auth/components/auth-alert/auth-alert.component';
+import {
+  AuthAlertComponent,
+  AuthAlertTone,
+} from '@features/auth/components/auth-alert/auth-alert.component';
 import { AuthSubmitButtonComponent } from '@features/auth/components/auth-submit-button/auth-submit-button.component';
 import { AuthCardComponent } from '@shared/components/auth-card/auth-card.component';
 import { createAsyncFormSubmit } from '@shared/forms/async-form-submit';
@@ -41,6 +52,7 @@ export class VerifyCodeComponent {
   private readonly host = inject(ElementRef<HTMLElement>);
 
   private readonly submitState = createAsyncFormSubmit();
+  private readonly destroyRef = inject(DestroyRef);
 
   readonly message = this.submitState.formError;
   readonly busy = this.submitState.busy;
@@ -70,16 +82,19 @@ export class VerifyCodeComponent {
     }
 
     const code = this.form.getRawValue().code;
-    this.api.verifyOtpCode({ email, code }).subscribe({
-      next: () => {
-        this.submitState.finish();
-        this.recovery.verify(code);
-        void this.router.navigate(['/auth/reset-password']);
-      },
-      error: (failure: ApiError) => {
-        this.present(failure, 'auth.recovery.verify.invalid');
-      },
-    });
+    this.api
+      .verifyOtpCode({ email, code })
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: () => {
+          this.submitState.finish();
+          this.recovery.verify(code);
+          void this.router.navigate(['/auth/reset-password']);
+        },
+        error: (failure: ApiError) => {
+          this.present(failure, 'auth.recovery.verify.invalid');
+        },
+      });
   }
 
   resend(): void {
@@ -88,13 +103,16 @@ export class VerifyCodeComponent {
       return;
     }
 
-    this.api.resendOtpCode({ email }).subscribe({
-      next: () => {
-        this.submitState.finish();
-        this.submitState.setFormError('auth.recovery.verify.resent');
-      },
-      error: (failure: ApiError) => this.present(failure, 'errors.generic'),
-    });
+    this.api
+      .resendOtpCode({ email })
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: () => {
+          this.submitState.finish();
+          this.submitState.setFormError('auth.recovery.verify.resent');
+        },
+        error: (failure: ApiError) => this.present(failure, 'errors.generic'),
+      });
   }
 
   private present(failure: ApiError, fallback: string): void {

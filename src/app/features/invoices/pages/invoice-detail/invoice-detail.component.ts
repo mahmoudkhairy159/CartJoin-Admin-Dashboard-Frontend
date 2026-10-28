@@ -11,13 +11,11 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router } from '@angular/router';
 import { MatExpansionModule } from '@angular/material/expansion';
 import { TranslatePipe } from '@ngx-translate/core';
-import { EMPTY, Subject, catchError, of, startWith, switchMap, tap } from 'rxjs';
 
 import { SessionStore } from '@core/auth/session.store';
 import { PermissionService } from '@core/authorization/permission.service';
 import { I18nService } from '@core/i18n/i18n.service';
 import { translatedComputed } from '@core/i18n/translated-computed';
-import { ApiError } from '@core/models/api-error.model';
 import { ToastService } from '@core/notifications/toast.service';
 import { InvoiceStatus } from '@domain/enums/invoice-status';
 import {
@@ -56,8 +54,7 @@ import {
   EntityType,
   entityCommands,
 } from '@shared/utils/entity-destinations';
-import { PageStatus } from '@shared/utils/page-status';
-import { numericRouteId } from '@shared/utils/route-params';
+import { createDetailPage } from '@shared/utils/detail-page';
 import { TenantLookup } from '@shared/utils/tenant-lookup';
 import {
   invoiceSeriesLabels,
@@ -67,7 +64,10 @@ import {
 import { INVOICE_PERMISSIONS } from '../../invoices.permissions';
 import { InvoicesApiService } from '../../services/invoices-api.service';
 import { DataTableCellDirective } from '@shared/components/data-table/data-table-cell.directive';
-import { DataTableColumn, DataTableComponent } from '@shared/components/data-table/data-table.component';
+import {
+  DataTableColumn,
+  DataTableComponent,
+} from '@shared/components/data-table/data-table.component';
 
 /** One flattened `billing_snapshot` / `issuer_snapshot` key-value row. */
 export interface InvoiceSnapshotEntry {
@@ -126,14 +126,24 @@ export class InvoiceDetailComponent {
   /** ISO-code map for the summary figures (`EGP 1,000`) — one shared request. */
   readonly currencyCodes = signal<ReadonlyMap<number, string>>(new Map());
 
-  private readonly reloadRequest = new Subject<void>();
-
   readonly permissions = INVOICE_PERMISSIONS;
 
-  readonly status = signal<PageStatus>('loading');
-  readonly refreshing = signal(false);
-  readonly errorMessage = signal('errors.generic');
-  readonly record = signal<Invoice | null>(null);
+  private readonly detail = createDetailPage<Invoice>({
+    route: this.route,
+    fetch: (id) => this.api.show(id),
+    // 404 is the contract (`abort(404)` in the controller). 500 also means
+    // "no such invoice" on this guard today; both render the not-found state
+    // instead of a crash screen. Never a logout (CLAUDE.md rule 3).
+    notFoundOn: [404, 500],
+  });
+  readonly status = this.detail.status;
+  readonly refreshing = this.detail.refreshing;
+  readonly errorMessage = this.detail.errorMessage;
+  readonly record = this.detail.record;
+
+  reload(): void {
+    this.detail.reload();
+  }
 
   readonly statusLabels = translatedComputed(() => invoiceStatusLabels(this.i18n));
   readonly seriesLabels = translatedComputed(() => invoiceSeriesLabels(this.i18n));
@@ -168,7 +178,10 @@ export class InvoiceDetailComponent {
     this.canOpen('order') ? entityCommands('order', row.id) : null;
 
   private canOpen(type: EntityType): boolean {
-    return this.permissionService.has(this.session.admin()?.role, ENTITY_DESTINATIONS[type].permission);
+    return this.permissionService.has(
+      this.session.admin()?.role,
+      ENTITY_DESTINATIONS[type].permission,
+    );
   }
 
   /** Embedded line items — a complete set, rendered through the shared table. */
@@ -185,10 +198,22 @@ export class InvoiceDetailComponent {
       reference: (row) => ({ type: 'vendor' as const, id: row.vendor_id }),
     },
     { key: 'quantity', header: this.i18n.instant('invoices.detail.items.quantity'), align: 'end' },
-    { key: 'unit_price', header: this.i18n.instant('invoices.detail.items.unitPrice'), align: 'end' },
-    { key: 'discount_amount', header: this.i18n.instant('invoices.detail.items.discount'), align: 'end' },
+    {
+      key: 'unit_price',
+      header: this.i18n.instant('invoices.detail.items.unitPrice'),
+      align: 'end',
+    },
+    {
+      key: 'discount_amount',
+      header: this.i18n.instant('invoices.detail.items.discount'),
+      align: 'end',
+    },
     { key: 'tax_amount', header: this.i18n.instant('invoices.detail.items.tax'), align: 'end' },
-    { key: 'line_total', header: this.i18n.instant('invoices.detail.items.lineTotal'), align: 'end' },
+    {
+      key: 'line_total',
+      header: this.i18n.instant('invoices.detail.items.lineTotal'),
+      align: 'end',
+    },
   ]);
 
   readonly orderColumns = translatedComputed<readonly DataTableColumn<InvoiceOrderLine>[]>(() => [
@@ -201,8 +226,16 @@ export class InvoiceDetailComponent {
     { key: 'shipping_status', header: this.i18n.instant('invoices.detail.orders.shippingStatus') },
     { key: 'subtotal', header: this.i18n.instant('invoices.detail.orders.subtotal'), align: 'end' },
     { key: 'tax_total', header: this.i18n.instant('invoices.detail.orders.tax'), align: 'end' },
-    { key: 'shipping_total', header: this.i18n.instant('invoices.detail.orders.shipping'), align: 'end' },
-    { key: 'grand_total', header: this.i18n.instant('invoices.detail.orders.grandTotal'), align: 'end' },
+    {
+      key: 'shipping_total',
+      header: this.i18n.instant('invoices.detail.orders.shipping'),
+      align: 'end',
+    },
+    {
+      key: 'grand_total',
+      header: this.i18n.instant('invoices.detail.orders.grandTotal'),
+      align: 'end',
+    },
   ]);
 
   readonly billingSnapshot = computed<readonly InvoiceSnapshotEntry[]>(() =>
@@ -248,7 +281,14 @@ export class InvoiceDetailComponent {
   /** Billing contact lines for the "Bill to" card — the postal address block. */
   readonly billingParty = computed<readonly { key: string; value: string }[]>(() => {
     const lines: { key: string; value: string }[] = [];
-    for (const key of ['address_line_1', 'address_line_2', 'city', 'state', 'country', 'postal_code'] as const) {
+    for (const key of [
+      'address_line_1',
+      'address_line_2',
+      'city',
+      'state',
+      'country',
+      'postal_code',
+    ] as const) {
       const value = this.billingSnapshotValue(key);
       if (value) {
         lines.push({ key, value });
@@ -353,30 +393,6 @@ export class InvoiceDetailComponent {
       .codes()
       .pipe(takeUntilDestroyed(destroyRef))
       .subscribe({ next: (codes) => this.currencyCodes.set(codes), error: () => undefined });
-
-    this.route.paramMap
-      .pipe(
-        switchMap((params) => {
-          const id = numericRouteId(params.get('id'));
-          if (id === null) {
-            this.status.set('not-found');
-            this.refreshing.set(false);
-            this.record.set(null);
-            return EMPTY;
-          }
-
-          return this.reloadRequest.pipe(
-            startWith(undefined),
-            switchMap(() => this.load(id)),
-          );
-        }),
-        takeUntilDestroyed(destroyRef),
-      )
-      .subscribe();
-  }
-
-  reload(): void {
-    this.reloadRequest.next();
   }
 
   backToList(): void {
@@ -420,7 +436,9 @@ export class InvoiceDetailComponent {
    * The DECIMAL string is echoed verbatim — never arithmetic (rule 6).
    */
   dueAmount(record: Invoice): string {
-    return record.paid_at || record.status === InvoiceStatus.PAID ? zeroOf(record.grand_total) : record.grand_total;
+    return record.paid_at || record.status === InvoiceStatus.PAID
+      ? zeroOf(record.grand_total)
+      : record.grand_total;
   }
 
   seriesLabel(record: Invoice): string {
@@ -479,46 +497,6 @@ export class InvoiceDetailComponent {
     } catch {
       return this.emptyValue();
     }
-  }
-
-  private load(id: number) {
-    const isRefresh = this.record()?.id === id;
-    if (isRefresh) {
-      this.refreshing.set(true);
-    } else {
-      this.record.set(null);
-      this.status.set('loading');
-    }
-
-    return this.api.show(id).pipe(
-      tap((record) => {
-        if (!record) {
-          this.status.set('not-found');
-          this.record.set(null);
-          this.refreshing.set(false);
-          return;
-        }
-        this.record.set(record);
-        this.status.set('ready');
-        this.refreshing.set(false);
-      }),
-      catchError((error: ApiError) => {
-        this.refreshing.set(false);
-        // 404 is the contract (`abort(404)` in the controller). 500 also means
-        // "no such invoice" on this guard today; both render the not-found
-        // state instead of a crash screen. Never a logout (CLAUDE.md rule 3).
-        if (error.statusCode === 404 || error.statusCode === 500) {
-          this.status.set('not-found');
-          this.record.set(null);
-          return of(undefined);
-        }
-        this.errorMessage.set(error.message || 'errors.generic');
-        if (!isRefresh) {
-          this.status.set('error');
-        }
-        return of(undefined);
-      }),
-    );
   }
 }
 

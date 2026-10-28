@@ -10,7 +10,7 @@ re-derived here. Two of them (**C-001**, **C-007**) turned out to be worse than 
 
 ---
 
-## R-201 — Sorting *is* supported, and three specs say it is not
+## R-201 — Sorting _is_ supported, and three specs say it is not
 
 **Decision**: Wire server-side sorting on both list screens, limited to the columns the platform whitelists.
 Amend **A-001** in this spec. Raise the same correction against features 003 and 004 as follow-up work.
@@ -44,21 +44,21 @@ repository, not a frozen contract, and the assumption was correct when written a
 
 **Impact**:
 
-| Feature | Status | Action |
-|---|---|---|
-| **005** (this) | A-001 amended; sorting wired on both lists | In scope |
-| **004** | FR-014 says "no column may be presented as sortable" — now wrong | Follow-up **OPEN-15**; not silently changed here |
-| **003** | Shipped; `TenantsApiService.toTenantQueryRecord()` deliberately strips `sortBy`/`sortDirection` | Follow-up **OPEN-15** |
+| Feature        | Status                                                                                          | Action                                           |
+| -------------- | ----------------------------------------------------------------------------------------------- | ------------------------------------------------ |
+| **005** (this) | A-001 amended; sorting wired on both lists                                                      | In scope                                         |
+| **004**        | FR-014 says "no column may be presented as sortable" — now wrong                                | Follow-up **OPEN-15**; not silently changed here |
+| **003**        | Shipped; `TenantsApiService.toTenantQueryRecord()` deliberately strips `sortBy`/`sortDirection` | Follow-up **OPEN-15**                            |
 
 **Rationale**: Sorting by creation date is genuinely useful on a staff list ("who was added most recently"), and
 the capability costs almost nothing — `readListQuery` already parses `sortBy`/`sortDirection`, and
-`toListQueryParams` already serializes them. Feature 003's service had to add code to *suppress* them.
+`toListQueryParams` already serializes them. Feature 003's service had to add code to _suppress_ them.
 
 **Alternatives considered**:
 
-- *Ignore it and keep A-001 for consistency across the tenancy features.* Rejected — consistency with a
+- _Ignore it and keep A-001 for consistency across the tenancy features._ Rejected — consistency with a
   documented falsehood is not a virtue, and the next feature would inherit it too.
-- *Retrofit 003 and 004 as part of this feature.* Rejected — both are out of this feature's scope; changing a
+- _Retrofit 003 and 004 as part of this feature._ Rejected — both are out of this feature's scope; changing a
   shipped feature's behaviour under an unrelated spec is exactly the scope creep the constitution's workflow
   section guards against. Raised as **OPEN-15** instead.
 
@@ -83,7 +83,7 @@ Only the admin-surface ACL (`acl.php`) is read. `tenant_acl.php` and
 three symbols: `PermissionKey`, `PERMISSION_KEYS`, `isPermissionKey`.
 
 Meanwhile `TenantPermissionRepository::getAllPermissions()` returns `core()->getTenantACL()`, which aggregates
-**42 `tenant_acl.php` files** — a completely separate catalogue describing what a *tenant's staff* may do inside
+**42 `tenant_acl.php` files** — a completely separate catalogue describing what a _tenant's staff_ may do inside
 their storefront.
 
 **This is a live type-safety trap.** The two catalogues overlap in shape and sometimes in spelling: `banners.show`
@@ -102,9 +102,9 @@ current operator. Rule 8 ("never parse a permission key") still applies: they st
 
 **Alternatives considered**:
 
-- *Extend the generator to emit a `TenantPermissionKey` union too.* Rejected for this feature — it would add a
+- _Extend the generator to emit a `TenantPermissionKey` union too._ Rejected for this feature — it would add a
   second generated artifact, a second drift gate, and a compile-time coupling to a guard we do not serve, to
-  buy type safety over values we only ever pass through. Worth revisiting if a later feature needs to *reason*
+  buy type safety over values we only ever pass through. Worth revisiting if a later feature needs to _reason_
   about tenant keys rather than display them. Recorded as **OPEN-16**.
 
 ---
@@ -122,27 +122,27 @@ current operator. Rule 8 ("never parse a permission key") still applies: they st
 
 `BaseController` defaults `indexWith()` and `showWith()` to `['tenant']`. But:
 
-| Resource | Eager-loads tenant? | Emits tenant name? | Emits `tenant_id`? |
-|---|---|---|---|
-| Tenant Admins | **No** — `indexWith()` overridden to `['role']`, `showWith()` to `['role','address']` | No | **Yes** — in `indexSelected()`, and `TenantAdminResource` emits it |
-| Tenant Roles | **Yes** — no override, so the default `['tenant']` applies | **No** — `BaseTenantRoleResource` and `TenantRoleResource` emit neither `tenant` nor `tenant_id` | **No** |
+| Resource      | Eager-loads tenant?                                                                   | Emits tenant name?                                                                               | Emits `tenant_id`?                                                 |
+| ------------- | ------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------ |
+| Tenant Admins | **No** — `indexWith()` overridden to `['role']`, `showWith()` to `['role','address']` | No                                                                                               | **Yes** — in `indexSelected()`, and `TenantAdminResource` emits it |
+| Tenant Roles  | **Yes** — no override, so the default `['tenant']` applies                            | **No** — `BaseTenantRoleResource` and `TenantRoleResource` emit neither `tenant` nor `tenant_id` | **No**                                                             |
 
 The roles case is the sharper one: the controller loads the tenant relation on every query and the resource
 then discards it. The data crosses the database boundary and is thrown away before serialization. A one-line
 backend fix, and completely unavailable to the client until it lands.
 
-This makes **C-007** worse than the spec recorded: it is not merely that the *list* representation omits the
+This makes **C-007** worse than the spec recorded: it is not merely that the _list_ representation omits the
 tenant — **the detail representation omits it too**, so there is no second request that could recover it. There
 is no client-side derivation. A role's owning tenant is genuinely unknowable from any tenant-role response.
 
 **Why the two resolutions differ**:
 
-*Tenant Admins* have `tenant_id`, so the only missing piece is a name for a number. The tenant dropdown is
+_Tenant Admins_ have `tenant_id`, so the only missing piece is a name for a number. The tenant dropdown is
 already session-cacheable reference data under the project's caching rule, and feature 003 already ships the
 dropdown source. A `TenantLookup` keyed by id gives every row its tenant name and logo from one cached response.
 This satisfies **SC-011**'s prohibition on per-row requests directly.
 
-*Tenant Roles* have nothing to look up. The only way to make scope unambiguous is to make the operator state it:
+_Tenant Roles_ have nothing to look up. The only way to make scope unambiguous is to make the operator state it:
 the roles list requires a tenant selection, shows that tenant prominently in the screen header, and lists only
 its roles. `TenantRoleFilter` implements `tenantId()`, so the filter genuinely works — verified, not assumed
 (this is exactly what feature 004's **B-004** caught elsewhere).
@@ -155,11 +155,11 @@ Constitution Check rather than waved through.
 
 **Alternatives considered**:
 
-- *Show the raw `tenant_id` number on role rows.* Impossible — roles do not even carry it.
-- *Fetch each role's tenant separately.* Impossible for the same reason, and forbidden by **SC-011** anyway.
-- *Drop FR-008.* Rejected — it would leave a cross-tenant list with genuinely ambiguous scope, which is the
+- _Show the raw `tenant_id` number on role rows._ Impossible — roles do not even carry it.
+- _Fetch each role's tenant separately._ Impossible for the same reason, and forbidden by **SC-011** anyway.
+- _Drop FR-008._ Rejected — it would leave a cross-tenant list with genuinely ambiguous scope, which is the
   highest-impact defect class this surface has.
-- *Block the feature until the backend adds the field.* Rejected — the required-tenant-selection design is
+- _Block the feature until the backend adds the field._ Rejected — the required-tenant-selection design is
   good on its own terms, and arguably better for an operator who is nearly always working within one tenant.
 
 Recorded as **OPEN-11** (already open) with the mechanism now decided.
@@ -210,7 +210,7 @@ the list. The controller declares **no** `showSelected()` override, so `BaseCont
 and the detail loads the full row.
 
 This is the same class of defect as feature 003's **R-001** and feature 004's **B-001**, but milder: unlike
-branches, the tenant-admin detail *is* richer than its list row, so nothing is permanently unviewable.
+branches, the tenant-admin detail _is_ richer than its list row, so nothing is permanently unviewable.
 
 ---
 
@@ -237,13 +237,13 @@ is being added by feature 004.
 
 **Evidence**:
 
-| Need | Source |
-|---|---|
-| Remote entity filter (tenant, role) | `filter-bar` `{ kind: 'entity' }` — added by feature 004 (**R-101**) |
-| Tab shell on tenant detail | Added by feature 004 (**R-102**); this feature appends an Admins tab |
-| `TenantAdminsApiService` | Created read-only by feature 004 (**R-103**); this feature **extends** it (**OPEN-13**) |
-| Permission picker | `permission-matrix`, feature 002 |
-| Avatar, password, status chips, confirm dialogs, list machinery | Features 002–003 |
+| Need                                                            | Source                                                                                  |
+| --------------------------------------------------------------- | --------------------------------------------------------------------------------------- |
+| Remote entity filter (tenant, role)                             | `filter-bar` `{ kind: 'entity' }` — added by feature 004 (**R-101**)                    |
+| Tab shell on tenant detail                                      | Added by feature 004 (**R-102**); this feature appends an Admins tab                    |
+| `TenantAdminsApiService`                                        | Created read-only by feature 004 (**R-103**); this feature **extends** it (**OPEN-13**) |
+| Permission picker                                               | `permission-matrix`, feature 002                                                        |
+| Avatar, password, status chips, confirm dialogs, list machinery | Features 002–003                                                                        |
 
 **Consequence — a hard ordering dependency**: feature 004 must land before this one, or three of its
 prerequisites do not exist. This is stated in the plan's dependency section rather than left implicit.
@@ -270,9 +270,9 @@ refusals that constrain the platform Admins feature have no equivalent (**A-007*
 - **OPEN-9**, **OPEN-10**, **OPEN-11**, **OPEN-12** — carried from the spec. **OPEN-11**'s mechanism is now
   decided (**R-203**); the backend fix remains desirable.
 - **OPEN-13** — carried from feature 004: extend, do not replace, `TenantAdminsApiService`.
-- **OPEN-15** *(new)* — Sorting is supported by the platform but suppressed in feature 003's shipped service and
+- **OPEN-15** _(new)_ — Sorting is supported by the platform but suppressed in feature 003's shipped service and
   forbidden by feature 004's FR-014 (**R-201**). Both should be revisited so the tenancy features behave
   consistently. Not changed under this spec.
-- **OPEN-16** *(new)* — Tenant permission keys are typed as opaque strings (**R-202**). If a later feature needs
+- **OPEN-16** _(new)_ — Tenant permission keys are typed as opaque strings (**R-202**). If a later feature needs
   to reason about them rather than display them, consider extending the generator to emit a
   `TenantPermissionKey` union from the 42 `tenant_acl.php` files.

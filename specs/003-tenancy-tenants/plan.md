@@ -48,15 +48,15 @@ keys of which 6 are used. Realistic tenant population is low hundreds.
 
 ## Constitution Check
 
-*GATE: evaluated before Phase 0, re-evaluated after Phase 1. Both passes below.*
+_GATE: evaluated before Phase 0, re-evaluated after Phase 1. Both passes below._
 
-| Principle | Gate | Pre-Phase-0 | Post-Phase-1 |
-|---|---|---|---|
-| **I. Code Quality Is Explicit** | Components delegate; API service extends `CrudApiService<T>`; no `any` in exported signatures; no hand-written enums or permission keys; no money arithmetic | PASS — clone of an existing conforming service | PASS — `TenantsApiService` extends the base; `TENANT_PERMISSIONS` imports `PermissionKey`; type and status render from generated enums (**R-009**); no `DECIMAL` field exists on this resource (**R-010**) |
-| **II. Tests Define Expected Behavior** | Service spec asserts every path and verb against the route file; list and form component specs; failing test first where behaviour is knowable | PASS — mirrors 002's test layout | PASS — see § Testing Strategy. `PUT` on toggle and the `_method` spoof on image-carrying update are both explicitly asserted |
-| **III. UX Consistency Is A Product Requirement** | Shared design system only; loading/empty/error/permission-denied on every data view; destructive actions confirmed; 422 mapped; 404/403/429 policy; i18n; light/dark/RTL | PASS | PASS — zero new components (**R-004**), so no one-off pattern and no written-rationale exception is needed. Delete uses the existing typed-name dialog |
-| **IV. Performance Budgets Are Enforced** | Lazy route; server-side paging; no new dependency; declared poll interval and stop condition; explicit teardown | PASS | PASS — `createCrudRoutes` emits `loadComponent` for all four routes; list is server-paged via `Paginated<T>`; polling reuses `export-job.service` with its existing bounded budget and destroy teardown |
-| **V. Tenant Boundaries Are Non-Negotiable** | No `X-Tenant-ID`; no multi-guard machinery; cross-tenant filter state in URL | PASS | PASS — `Tenant` has no `tenant_id`; it *is* the scope (**R-010**). Filters live in the URL query. This feature is the *source* of the application-wide tenant picker (FR-066), not a consumer of it |
+| Principle                                        | Gate                                                                                                                                                                     | Pre-Phase-0                                    | Post-Phase-1                                                                                                                                                                                               |
+| ------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ---------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **I. Code Quality Is Explicit**                  | Components delegate; API service extends `CrudApiService<T>`; no `any` in exported signatures; no hand-written enums or permission keys; no money arithmetic             | PASS — clone of an existing conforming service | PASS — `TenantsApiService` extends the base; `TENANT_PERMISSIONS` imports `PermissionKey`; type and status render from generated enums (**R-009**); no `DECIMAL` field exists on this resource (**R-010**) |
+| **II. Tests Define Expected Behavior**           | Service spec asserts every path and verb against the route file; list and form component specs; failing test first where behaviour is knowable                           | PASS — mirrors 002's test layout               | PASS — see § Testing Strategy. `PUT` on toggle and the `_method` spoof on image-carrying update are both explicitly asserted                                                                               |
+| **III. UX Consistency Is A Product Requirement** | Shared design system only; loading/empty/error/permission-denied on every data view; destructive actions confirmed; 422 mapped; 404/403/429 policy; i18n; light/dark/RTL | PASS                                           | PASS — zero new components (**R-004**), so no one-off pattern and no written-rationale exception is needed. Delete uses the existing typed-name dialog                                                     |
+| **IV. Performance Budgets Are Enforced**         | Lazy route; server-side paging; no new dependency; declared poll interval and stop condition; explicit teardown                                                          | PASS                                           | PASS — `createCrudRoutes` emits `loadComponent` for all four routes; list is server-paged via `Paginated<T>`; polling reuses `export-job.service` with its existing bounded budget and destroy teardown    |
+| **V. Tenant Boundaries Are Non-Negotiable**      | No `X-Tenant-ID`; no multi-guard machinery; cross-tenant filter state in URL                                                                                             | PASS                                           | PASS — `Tenant` has no `tenant_id`; it _is_ the scope (**R-010**). Filters live in the URL query. This feature is the _source_ of the application-wide tenant picker (FR-066), not a consumer of it        |
 
 **Violations requiring justification**: none. Complexity Tracking is therefore omitted.
 
@@ -68,12 +68,12 @@ must pass before merge. UI changes need a visual verification note covering ligh
 Phase 0 verification invalidated two requirements. Both are amended here rather than silently dropped; the spec
 file has been updated to match.
 
-| ID | Was | Now | Source |
-|---|---|---|---|
+| ID         | Was                                                                                                     | Now                                                                                                                        | Source                                                                                              |
+| ---------- | ------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------- |
 | **FR-012** | List presents logo/initials, name, code, type, **phone, email**, active state, user count, created date | List presents logo/initials, name, code, type, active state, user count, created date. Phone and email are **detail-only** | **R-001** — `indexSelected()` never selects those columns, so they serialize as `null` on every row |
-| **FR-014** | Phone numbers render left-to-right on **list and detail** | Phone numbers render left-to-right **on detail**, where they are the only place a phone is shown | **R-001** |
+| **FR-014** | Phone numbers render left-to-right on **list and detail**                                               | Phone numbers render left-to-right **on detail**, where they are the only place a phone is shown                           | **R-001**                                                                                           |
 
-**FR-025** is unchanged but is now *resolved* rather than open: **OPEN-3** is closed by **R-003**.
+**FR-025** is unchanged but is now _resolved_ rather than open: **OPEN-3** is closed by **R-003**.
 
 **Story 2, scenario 6** ("every field is pre-filled on edit") is confirmed achievable by **R-002**.
 
@@ -133,13 +133,13 @@ identical to `src/app/features/admins/`. `domain/models/tenant.model.ts` sits be
 The template at `/tagus` is the only visual source, but this feature does not read from it directly. Every block
 it uses was ported during Phases 2–4 and already carries its Tagus SCSS:
 
-| Screen | Composition | Tagus lineage |
-|---|---|---|
-| Tenant list | `filter-bar` + `data-table` + `status-chip` + `user-info` + `export-button` + `import-dialog` | `tagus/src/app/tables/data-table`, `ui-kit/chips`, `ui-kit/pagination` |
-| Tenant detail | `entity-card` + `status-chip` + `action-button` + `not-found-state` | `tagus/src/app/pages/profile`, `ui-kit/cards` |
-| Tenant form | `translatable-input` + `avatar-field` + Material selects in `.tagus-form-group` chrome | `tagus/src/app/forms/advanced-form`, `ui-kit/form-field` |
-| Delete confirm | `type-to-confirm-dialog` | `tagus` `.create-dialog-box` chrome (already ported) |
-| State-flip confirm | `confirm-dialog` | same |
+| Screen             | Composition                                                                                   | Tagus lineage                                                          |
+| ------------------ | --------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------- |
+| Tenant list        | `filter-bar` + `data-table` + `status-chip` + `user-info` + `export-button` + `import-dialog` | `tagus/src/app/tables/data-table`, `ui-kit/chips`, `ui-kit/pagination` |
+| Tenant detail      | `entity-card` + `status-chip` + `action-button` + `not-found-state`                           | `tagus/src/app/pages/profile`, `ui-kit/cards`                          |
+| Tenant form        | `translatable-input` + `avatar-field` + Material selects in `.tagus-form-group` chrome        | `tagus/src/app/forms/advanced-form`, `ui-kit/form-field`               |
+| Delete confirm     | `type-to-confirm-dialog`                                                                      | `tagus` `.create-dialog-box` chrome (already ported)                   |
+| State-flip confirm | `confirm-dialog`                                                                              | same                                                                   |
 
 Verification is therefore a **regression** check — that the cloned screens still render correctly in light, dark
 and RTL at both widths — rather than a new-design review. Recorded as a task, not waived.
@@ -178,7 +178,7 @@ Per Principle II, at the lowest layer that proves each behaviour.
 `toggle-is-active` is `PUT` (not `PATCH`, not `POST`); an image-carrying update POSTs with `_method=PUT` rather
 than PUT-ing; `code` is absent from the update body even when present on the input; `isActive` serializes as
 `1`/`0`; export carries the current filters; a zero-match export `400` starts no polling; job status parses from
-the enum *name* string.
+the enum _name_ string.
 
 **`tenant-list.component.spec.ts`** — loading, empty, filtered-empty, error-with-retry, out-of-range-page
 recovery; the three filters round-trip through the URL with a page reset; every mutating control is gated;
@@ -205,10 +205,10 @@ owner and follow-up date.
 
 ## Open Items Carried Forward
 
-| ID | Status | Owner |
-|---|---|---|
-| **OPEN-3** — update submission carrying a logo | **Closed** by **R-003** | — |
-| **OPEN-4** — trading-hours range validation | Dormant; reopens with **D-001** | Backend |
-| **OPEN-5** *(new)* — list omits `email`/`phone`/`updated_at` while the resource advertises them | Open, non-blocking; **R-001** ships around it | Backend |
-| **D-001** — trading-hours and owners read path | Deferred feature work; follow-up filed | Backend |
-| **D-002** — no dependent-record check on tenant delete | Mitigated client-side; follow-up filed | Backend |
+| ID                                                                                              | Status                                        | Owner   |
+| ----------------------------------------------------------------------------------------------- | --------------------------------------------- | ------- |
+| **OPEN-3** — update submission carrying a logo                                                  | **Closed** by **R-003**                       | —       |
+| **OPEN-4** — trading-hours range validation                                                     | Dormant; reopens with **D-001**               | Backend |
+| **OPEN-5** _(new)_ — list omits `email`/`phone`/`updated_at` while the resource advertises them | Open, non-blocking; **R-001** ships around it | Backend |
+| **D-001** — trading-hours and owners read path                                                  | Deferred feature work; follow-up filed        | Backend |
+| **D-002** — no dependent-record check on tenant delete                                          | Mitigated client-side; follow-up filed        | Backend |

@@ -1,5 +1,5 @@
 import { HttpContext } from '@angular/common/http';
-import { Injectable } from '@angular/core';
+import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
 
 import { ApiClient } from '@core/api/api-client.service';
@@ -32,7 +32,9 @@ export class TenantVendorsApiService extends CrudApiService<
   override readonly update = undefined as never;
   override readonly destroy = undefined as never;
 
-  constructor(api: ApiClient) {
+  constructor() {
+    const api = inject(ApiClient);
+
     super(api, 'tenant-vendors');
   }
 
@@ -63,7 +65,10 @@ export class TenantVendorsApiService extends CrudApiService<
     return this.transition(id, 'reject', payload);
   }
 
-  markPending(id: number, payload: TenantVendorTransitionPayload = {}): Observable<void | undefined> {
+  markPending(
+    id: number,
+    payload: TenantVendorTransitionPayload = {},
+  ): Observable<void | undefined> {
     return this.transition(id, 'pending', payload);
   }
 
@@ -86,9 +91,7 @@ export class TenantVendorsApiService extends CrudApiService<
   }
 }
 
-function toTenantVendorQueryRecord(
-  query: TenantVendorListQuery,
-): Record<string, QueryParamValue> {
+function toTenantVendorQueryRecord(query: TenantVendorListQuery): Record<string, QueryParamValue> {
   const sort = allowedSort(query.sort);
   return {
     page: query.page,
@@ -102,7 +105,9 @@ function toTenantVendorQueryRecord(
   };
 }
 
-function allowedSort(sort: TenantVendorListQuery['sort']): TenantVendorListQuery['sort'] | undefined {
+function allowedSort(
+  sort: TenantVendorListQuery['sort'],
+): TenantVendorListQuery['sort'] | undefined {
   return sort && ['id', 'created_at', 'updated_at'].includes(sort.field) ? sort : undefined;
 }
 

@@ -1,13 +1,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { MatDialog } from '@angular/material/dialog';
 import { provideNoopAnimations } from '@angular/platform-browser/animations';
-import {
-  ActivatedRoute,
-  UrlTree,
-  convertToParamMap,
-  provideRouter,
-  Router,
-} from '@angular/router';
+import { ActivatedRoute, UrlTree, convertToParamMap, provideRouter, Router } from '@angular/router';
 import { BehaviorSubject, Subject, of, throwError } from 'rxjs';
 
 import { PermissionKey } from '@core/authorization/permission-keys';
@@ -178,8 +172,8 @@ describe('TenantListComponent', () => {
     fixture = TestBed.createComponent(TenantListComponent);
     fixture.detectChanges();
 
-    const usersColumn = fixture
-      .componentInstance.columns()
+    const usersColumn = fixture.componentInstance
+      .columns()
       .find((column) => column.key === 'users_count');
     expect(usersColumn).toBeDefined();
     expect(text()).toContain('tenants.list.columns.usersCount');
@@ -653,10 +647,7 @@ function role(permissions: readonly PermissionKey[]): Role {
   };
 }
 
-function tenantListItem(
-  id: number,
-  overrides: Partial<TenantListItem> = {},
-): TenantListItem {
+function tenantListItem(id: number, overrides: Partial<TenantListItem> = {}): TenantListItem {
   return {
     id,
     code: `acme-${id}`,

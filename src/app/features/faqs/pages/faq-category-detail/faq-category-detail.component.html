@@ -79,7 +79,11 @@
                     <dt class="fw-semibold">{{ 'faqCategories.columns.tenant' | translate }}</dt>
                     <dd class="gray-color">
                       <app-entity-link type="tenant" [id]="current.tenant_id">
-                        <bdi dir="auto">{{ current.tenant_name || '#' + current.tenant_id }}</bdi>
+                        <bdi dir="auto">{{
+                          current.tenant_name ||
+                            tenantLookup.nameFor(current.tenant_id) ||
+                            '#' + current.tenant_id
+                        }}</bdi>
                       </app-entity-link>
                     </dd>
                   </div>

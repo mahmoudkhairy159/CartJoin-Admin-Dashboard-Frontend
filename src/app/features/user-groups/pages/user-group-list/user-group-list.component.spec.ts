@@ -15,11 +15,13 @@ describe('UserGroupListComponent', () => {
   let fixture: ComponentFixture<UserGroupListComponent>;
   let api: { listRecords: ReturnType<typeof vi.fn> };
 
-  async function configure(options: {
-    rows?: readonly UserGroup[];
-    query?: Record<string, string>;
-    providers?: unknown[];
-  } = {}) {
+  async function configure(
+    options: {
+      rows?: readonly UserGroup[];
+      query?: Record<string, string>;
+      providers?: unknown[];
+    } = {},
+  ) {
     const queryParamMap = convertToParamMap({ page: '1', ...(options.query ?? {}) });
     api = { listRecords: vi.fn(() => of(page(options.rows ?? [userGroupRow()]))) };
 

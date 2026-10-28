@@ -3,10 +3,7 @@ import { provideHttpClient } from '@angular/common/http';
 import { TestBed } from '@angular/core/testing';
 
 import { Paginated } from '@core/models/paginated.model';
-import {
-  ExportJobDispatch,
-  ExportJobStatusResponse,
-} from '@domain/models/export-job.model';
+import { ExportJobDispatch, ExportJobStatusResponse } from '@domain/models/export-job.model';
 import { TenantBranch, TenantBranchListItem } from '@domain/models/tenant-branch.model';
 import { apiUrl } from '../../../../testing/api-url';
 import {
@@ -43,11 +40,9 @@ describe('TenantBranchesApiService', () => {
   it('lists branches with the route-file path, verb, and the two applied filters only', () => {
     let result: Paginated<TenantBranchListItem> | undefined;
 
-    service
-      .list({ page: 2, per_page: 10, search: 'downtown', tenantId: 7 })
-      .subscribe((value) => {
-        result = value;
-      });
+    service.list({ page: 2, per_page: 10, search: 'downtown', tenantId: 7 }).subscribe((value) => {
+      result = value;
+    });
 
     // `search` and `tenantId` camelCase, `per_page` snake_case (B-004: the
     // other three keys the controller accepts are implemented in no filter).

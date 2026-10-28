@@ -1,6 +1,15 @@
 import { RELATED_LIST_SCOPE } from '@shared/utils/related-list';
-import { ChangeDetectionStrategy, Component, computed, DestroyRef, inject, Injector, LOCALE_ID, OnInit, Signal } from '@angular/core';
-import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  DestroyRef,
+  inject,
+  Injector,
+  LOCALE_ID,
+  OnInit,
+  Signal,
+} from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
 import { MatDividerModule } from '@angular/material/divider';
 import { MatMenuModule } from '@angular/material/menu';
@@ -37,14 +46,13 @@ import { LoadingBlockComponent } from '@shared/components/loading-block/loading-
 import { StatusChipComponent } from '@shared/components/status-chip/status-chip.component';
 import { syncExportButtonApi } from '@shared/utils/crud-adapters';
 import { ListPageController } from '@shared/utils/list-page';
+import { createResourceActions } from '@shared/utils/resource-actions';
 import { TenantLookup } from '@shared/utils/tenant-lookup';
-import { createBrandActions } from '../../brand-actions';
 import { BRAND_PERMISSIONS } from '../../brands.permissions';
 import {
   BRAND_FILTER_SPEC,
   BRAND_SORTABLE_COLUMNS,
   BrandFilters,
-  BrandListQuery,
 } from '../../models/brand-filters.model';
 import { BrandsApiService } from '../../services/brands-api.service';
 import {
@@ -96,9 +104,12 @@ export class BrandListComponent implements OnInit {
 
   readonly permissionsMap = BRAND_PERMISSIONS;
 
-  private readonly actions = createBrandActions({
-    destroy: (id) => this.api.destroy(id),
-    toggleActive: (id) => this.api.toggleActive(id),
+  private readonly actions = createResourceActions({
+    i18nPrefix: 'brands',
+    mutations: {
+      destroy: (id) => this.api.destroy(id),
+      toggleActive: (id) => this.api.toggleActive(id),
+    },
   });
 
   private list!: ListPageController<Brand, BrandFilters>;
@@ -148,7 +159,12 @@ export class BrandListComponent implements OnInit {
         fetch: (query) => this.api.listRecords(query),
         filters: BRAND_FILTER_SPEC,
       },
-      { route: this.route, router: this.router, destroyRef: this.destroyRef, injector: this.injector },
+      {
+        route: this.route,
+        router: this.router,
+        destroyRef: this.destroyRef,
+        injector: this.injector,
+      },
     );
   }
 
@@ -193,17 +209,23 @@ export class BrandListComponent implements OnInit {
   }
 
   confirmDelete(row: Brand): void {
-    this.actions.confirmDelete(row, {
-      onSuccess: () => this.list.reload(),
-      onError: (error) => this.handleMutationNotFound(error),
-    });
+    this.actions.confirmDelete(
+      { id: row.id, label: row.name, is_active: row.is_active },
+      {
+        onSuccess: () => this.list.reload(),
+        onError: (error) => this.handleMutationNotFound(error),
+      },
+    );
   }
 
   toggleActive(row: Brand): void {
-    this.actions.toggleActive(row, {
-      onSuccess: () => this.list.reload(),
-      onError: (error) => this.handleMutationNotFound(error),
-    });
+    this.actions.toggleActive(
+      { id: row.id, label: row.name, is_active: row.is_active },
+      {
+        onSuccess: () => this.list.reload(),
+        onError: (error) => this.handleMutationNotFound(error),
+      },
+    );
   }
 
   tenantName(row: Brand): string {

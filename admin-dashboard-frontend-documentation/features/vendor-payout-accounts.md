@@ -52,15 +52,15 @@ Base: `/api/admin/v1` · Guard: `admin-api` (JWT bearer) · Route source of trut
 `Modules/Vendor/routes/admin-api.php:62-70` · Middleware:
 `VendorPayoutAccountController.php:36-41`
 
-| Operation           | Method | Path                              | Permission middleware              | Frontend method    |
-| -------------------- | ------ | ---------------------------------- | ----------------------------------- | ------------------- |
-| List payout accounts | `GET`  | `/vendor-payout-accounts`          | `vendor-payout-accounts.show`       | `list(query)`        |
-| Show payout account  | `GET`  | `/vendor-payout-accounts/{id}`     | `vendor-payout-accounts.show`       | `show(id)`           |
-| Create payout account| `POST` | `/vendor-payout-accounts`          | `vendor-payout-accounts.create`     | `create(payload)`    |
-| Update payout account| `PUT`  | `/vendor-payout-accounts/{id}`     | `vendor-payout-accounts.update`     | `update(id, payload)`|
-| Delete payout account| `DELETE`| `/vendor-payout-accounts/{id}`    | `vendor-payout-accounts.destroy`    | `destroy(id)`        |
-| Verify               | `POST` | `/vendor-payout-accounts/{id}/verify`   | **`vendor-payout-accounts.verify`** | `verify(id)`   |
-| Unverify             | `POST` | `/vendor-payout-accounts/{id}/unverify` | **`vendor-payout-accounts.verify`** | `unverify(id)` |
+| Operation             | Method   | Path                                    | Permission middleware               | Frontend method       |
+| --------------------- | -------- | --------------------------------------- | ----------------------------------- | --------------------- |
+| List payout accounts  | `GET`    | `/vendor-payout-accounts`               | `vendor-payout-accounts.show`       | `list(query)`         |
+| Show payout account   | `GET`    | `/vendor-payout-accounts/{id}`          | `vendor-payout-accounts.show`       | `show(id)`            |
+| Create payout account | `POST`   | `/vendor-payout-accounts`               | `vendor-payout-accounts.create`     | `create(payload)`     |
+| Update payout account | `PUT`    | `/vendor-payout-accounts/{id}`          | `vendor-payout-accounts.update`     | `update(id, payload)` |
+| Delete payout account | `DELETE` | `/vendor-payout-accounts/{id}`          | `vendor-payout-accounts.destroy`    | `destroy(id)`         |
+| Verify                | `POST`   | `/vendor-payout-accounts/{id}/verify`   | **`vendor-payout-accounts.verify`** | `verify(id)`          |
+| Unverify              | `POST`   | `/vendor-payout-accounts/{id}/unverify` | **`vendor-payout-accounts.verify`** | `unverify(id)`        |
 
 - **There is no `vendor-payout-accounts.unverify` permission key.** Both `verify` and
   `unverify` are gated by the single `vendor-payout-accounts.verify` middleware entry
@@ -81,11 +81,11 @@ Sidebar group **Marketplace → Vendor Payout Accounts**; hidden unless
 `/forbidden` and never ends the session (project-wide convention).
 
 | Route                              | Screen      | Route permission                | Other guards          |
-| ------------------------------------ | ----------- | -------------------------------- | ----------------------- |
-| `/vendor-payout-accounts`            | List        | `vendor-payout-accounts.show`    | —                        |
-| `/vendor-payout-accounts/new`        | Create form | `vendor-payout-accounts.create`  | `unsavedChangesGuard`    |
-| `/vendor-payout-accounts/:id`        | Detail      | `vendor-payout-accounts.show`    | —                        |
-| `/vendor-payout-accounts/:id/edit`   | Edit form   | `vendor-payout-accounts.update`  | `unsavedChangesGuard`    |
+| ---------------------------------- | ----------- | ------------------------------- | --------------------- |
+| `/vendor-payout-accounts`          | List        | `vendor-payout-accounts.show`   | —                     |
+| `/vendor-payout-accounts/new`      | Create form | `vendor-payout-accounts.create` | `unsavedChangesGuard` |
+| `/vendor-payout-accounts/:id`      | Detail      | `vendor-payout-accounts.show`   | —                     |
+| `/vendor-payout-accounts/:id/edit` | Edit form   | `vendor-payout-accounts.update` | `unsavedChangesGuard` |
 
 ## Models
 
@@ -105,7 +105,7 @@ instead, a genuinely different field name, not the same key truncated),
   "tenant_id": 3,
   "provider": "stripe",
   "external_account_reference": "acct_1N... (bank token / IBAN / wallet id)",
-  "is_verified": 0            // optional; nullable in:0,1
+  "is_verified": 0, // optional; nullable in:0,1
 }
 ```
 
@@ -114,7 +114,7 @@ instead, a genuinely different field name, not the same key truncated),
 All fields are `sometimes` — only supplied keys are validated/persisted
 (`UpdateVendorPayoutAccountRequest.php:29-41`). `vendor_id`/`tenant_id` **can** be sent on
 update (unlike TenantBranches, where `tenant_id` is create-only) but changing them still runs
-the composite-unique check against the *other* value (existing or newly supplied) — see
+the composite-unique check against the _other_ value (existing or newly supplied) — see
 Constraint 3.
 
 ### List shape (masked) vs. detail shape (full) — side by side
@@ -124,18 +124,18 @@ list rows manually field-by-field (does **not** delegate to the resource class),
 `VendorPayoutAccountResource::toArray()` (`VendorPayoutAccountResource.php:15-42`) is used only
 for `show`:
 
-| Field                                | List row (`GET /vendor-payout-accounts`) | Detail (`GET /vendor-payout-accounts/{id}`) |
-| -------------------------------------- | ------------------------------------------- | ---------------------------------------------- |
-| `id`                                    | yes                                          | yes                                              |
-| `vendor_id`                             | yes                                          | yes                                              |
-| `tenant_id`                             | yes                                          | yes                                              |
-| `provider`                              | yes                                          | yes                                              |
-| `external_account_reference`            | **absent**                                   | **present, in full**                             |
-| `external_account_reference_masked`     | **present** (`"****1234"` shape)             | **absent**                                       |
-| `is_verified`                           | yes                                          | yes                                              |
-| `created_at` / `updated_at`             | yes                                          | yes                                              |
-| `vendor` (`{id, name, slug}`)           | **absent** — collection never eager-loads/embeds it | present, `whenLoaded('vendor')` (always loaded by `showWith()`) |
-| `tenant` (`{id, name}`)                 | **absent**                                   | present, `whenLoaded('tenant')` (always loaded) |
+| Field                               | List row (`GET /vendor-payout-accounts`)            | Detail (`GET /vendor-payout-accounts/{id}`)                     |
+| ----------------------------------- | --------------------------------------------------- | --------------------------------------------------------------- |
+| `id`                                | yes                                                 | yes                                                             |
+| `vendor_id`                         | yes                                                 | yes                                                             |
+| `tenant_id`                         | yes                                                 | yes                                                             |
+| `provider`                          | yes                                                 | yes                                                             |
+| `external_account_reference`        | **absent**                                          | **present, in full**                                            |
+| `external_account_reference_masked` | **present** (`"****1234"` shape)                    | **absent**                                                      |
+| `is_verified`                       | yes                                                 | yes                                                             |
+| `created_at` / `updated_at`         | yes                                                 | yes                                                             |
+| `vendor` (`{id, name, slug}`)       | **absent** — collection never eager-loads/embeds it | present, `whenLoaded('vendor')` (always loaded by `showWith()`) |
+| `tenant` (`{id, name}`)             | **absent**                                          | present, `whenLoaded('tenant')` (always loaded)                 |
 
 ```jsonc
 // List row
@@ -147,7 +147,7 @@ for `show`:
   "external_account_reference_masked": "****6789",
   "is_verified": false,
   "created_at": "2026-08-01T10:00:00.000000Z",
-  "updated_at": "2026-08-01T10:00:00.000000Z"
+  "updated_at": "2026-08-01T10:00:00.000000Z",
 }
 ```
 
@@ -163,7 +163,7 @@ for `show`:
   "created_at": "2026-08-01T10:00:00.000000Z",
   "updated_at": "2026-08-01T10:00:00.000000Z",
   "vendor": { "id": 12, "name": "Acme Traders", "slug": "acme-traders" },
-  "tenant": { "id": 3, "name": "Downtown Mall" }
+  "tenant": { "id": 3, "name": "Downtown Mall" },
 }
 ```
 
@@ -187,13 +187,13 @@ characters).
 Mirrors `StoreVendorPayoutAccountRequest` / `UpdateVendorPayoutAccountRequest`
 (`Modules/Vendor/App/Http/Requests/Admin/VendorPayoutAccount/`).
 
-| Field                          | Create                                             | Update                                             |
-| -------------------------------- | ----------------------------------------------------- | ----------------------------------------------------- |
-| `vendor_id`                      | required, `exists:vendors,id`, composite-unique with `tenant_id` | sometimes, `exists:vendors,id`, composite-unique with `tenant_id` (ignores current row) |
-| `tenant_id`                      | required, `exists:tenants,id`                          | sometimes, `exists:tenants,id`                          |
-| `provider`                       | required, string, max 100                              | sometimes, string, max 100                              |
-| `external_account_reference`     | required, string, max 1000                              | sometimes, string, max 1000                              |
-| `is_verified`                    | nullable, `in:0,1`                                      | sometimes, `in:0,1`                                     |
+| Field                        | Create                                                           | Update                                                                                  |
+| ---------------------------- | ---------------------------------------------------------------- | --------------------------------------------------------------------------------------- |
+| `vendor_id`                  | required, `exists:vendors,id`, composite-unique with `tenant_id` | sometimes, `exists:vendors,id`, composite-unique with `tenant_id` (ignores current row) |
+| `tenant_id`                  | required, `exists:tenants,id`                                    | sometimes, `exists:tenants,id`                                                          |
+| `provider`                   | required, string, max 100                                        | sometimes, string, max 100                                                              |
+| `external_account_reference` | required, string, max 1000                                       | sometimes, string, max 1000                                                             |
+| `is_verified`                | nullable, `in:0,1`                                               | sometimes, `in:0,1`                                                                     |
 
 There is **no format validation** on `provider` (any string ≤100 chars) or on
 `external_account_reference` (any string ≤1000 chars — no IBAN/SWIFT/routing-number pattern,
@@ -216,7 +216,7 @@ mirrored from any server rule (there isn't one to mirror).
    sees ciphertext, but this is a second, separate layer of protection beyond list-masking.
 3. **Duplicate `(vendor_id, tenant_id)` is a 422 on the happy path, and also under a race.**
    `StoreVendorPayoutAccountRequest` enforces a composite `Rule::unique('vendor_payout_accounts',
-   'vendor_id')->where('tenant_id', ...)` (`StoreVendorPayoutAccountRequest.php:24-27`); the
+'vendor_id')->where('tenant_id', ...)` (`StoreVendorPayoutAccountRequest.php:24-27`); the
    DB also has a hard `unique(['vendor_id', 'tenant_id'])` constraint
    (`create_vendor_payout_accounts_table.php:20`). `VendorPayoutAccountService::createOne()`/
    `updateOne()` additionally catch a `QueryException` with SQLSTATE `23000` and rethrow as
@@ -239,7 +239,7 @@ mirrored from any server rule (there isn't one to mirror).
    (comparing `provider`/`external_account_reference` against the stored values) and, if either
    changed **and the caller did not explicitly send `is_verified` in the same request**, forces
    `is_verified = false` before persisting (`VendorPayoutAccountService.php:93-100,
-   363-372`). A verified account that has its provider or reference edited reverts to
+363-372`). A verified account that has its provider or reference edited reverts to
    unverified with **no distinct signal in the response** (writes are message-only — see
    Constraint 7); the edit form must warn the operator before submitting a destination change on
    a verified account, and the detail/list screen must refetch after any update to show the
@@ -288,13 +288,13 @@ mirrored from any server rule (there isn't one to mirror).
 
 ## Error Handling
 
-| Status | Where it occurs                                             | Rendering |
-| ------ | ------------------------------------------------------------- | --------- |
-| `422`  | create/update field validation (`errors` object present)      | Field-level mapping onto `vendor_id`, `tenant_id`, `provider`, `external_account_reference`, `is_verified` |
-| `422`  | duplicate `(vendor_id, tenant_id)` — happy-path or race-condition (`DuplicatePayoutAccountException`, message-only, **no `errors` object**) | Inline summary / toast using the server message; do not attempt to map it onto a specific field |
-| `404`  | unknown id on show/update/delete/verify/unverify (`handleNotFoundException`) | Not-found state or toast; never a logout |
-| `500`  | any other exception on create/update/delete (`internalServerErrorResponse`) | Generic error toast |
-| `403`  | permission denial on any of the five `vendor-payout-accounts.*` middleware entries | Standard forbidden handling — redirect on direct navigation, toast on in-page action; never signs out |
+| Status | Where it occurs                                                                                                                             | Rendering                                                                                                  |
+| ------ | ------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------- |
+| `422`  | create/update field validation (`errors` object present)                                                                                    | Field-level mapping onto `vendor_id`, `tenant_id`, `provider`, `external_account_reference`, `is_verified` |
+| `422`  | duplicate `(vendor_id, tenant_id)` — happy-path or race-condition (`DuplicatePayoutAccountException`, message-only, **no `errors` object**) | Inline summary / toast using the server message; do not attempt to map it onto a specific field            |
+| `404`  | unknown id on show/update/delete/verify/unverify (`handleNotFoundException`)                                                                | Not-found state or toast; never a logout                                                                   |
+| `500`  | any other exception on create/update/delete (`internalServerErrorResponse`)                                                                 | Generic error toast                                                                                        |
+| `403`  | permission denial on any of the five `vendor-payout-accounts.*` middleware entries                                                          | Standard forbidden handling — redirect on direct navigation, toast on in-page action; never signs out      |
 
 Never happens here: an optimistic verification-state flip before the write confirms and the
 screen refetches (Constraint 5 makes this actively wrong to do), a delete/verify refusal body
@@ -303,11 +303,11 @@ unlike Admins' privilege refusals), or an export/import affordance (none exists)
 
 ## Screen States
 
-| Screen             | States |
-| --------------------- | ------ |
-| Payout account list   | loading · error + retry · ready: table (vendor, tenant, provider, masked reference, verified chip, `created_at`, actions) · filtered-empty (`vendorId`/`tenantId`/`provider`/`isVerified` active → clear filters; `search` is inert, do not surface it as a working filter — Constraint 8) · plain empty (→ create when permitted) · out-of-range page recovery · toolbar: create only (no export/import — Constraint 12) |
+| Screen                | States                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    |
+| --------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Payout account list   | loading · error + retry · ready: table (vendor, tenant, provider, masked reference, verified chip, `created_at`, actions) · filtered-empty (`vendorId`/`tenantId`/`provider`/`isVerified` active → clear filters; `search` is inert, do not surface it as a working filter — Constraint 8) · plain empty (→ create when permitted) · out-of-range page recovery · toolbar: create only (no export/import — Constraint 12)                                                                                                                                                                                 |
 | Payout account form   | loading (edit) · error + retry · not-found (bad id) · ready: vendor/tenant pickers (create required; update optional per Constraint 4), provider text field, reference field (masked display on load if pre-filled from a list navigation, full value only after an explicit `show` fetch), `is_verified` toggle, **destination-change warning** before submit on edit when the account is currently verified and provider/reference changed (Constraint 5) · inline summary + field errors · duplicate-pair 422 rendered as a summary banner, not a field error (Constraint 3) · unsaved-changes confirm |
-| Payout account detail  | loading · error + retry · not-found · ready: identity header, **full unmasked reference** (only place it appears), verified/unverified badge, verify/unverify action (single shared permission, idempotent — Constraint 6), `created_at`/`updated_at` |
+| Payout account detail | loading · error + retry · not-found · ready: identity header, **full unmasked reference** (only place it appears), verified/unverified badge, verify/unverify action (single shared permission, idempotent — Constraint 6), `created_at`/`updated_at`                                                                                                                                                                                                                                                                                                                                                     |
 
 ## i18n and RTL
 

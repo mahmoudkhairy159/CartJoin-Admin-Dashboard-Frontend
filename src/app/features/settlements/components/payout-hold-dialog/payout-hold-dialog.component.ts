@@ -99,15 +99,21 @@ export type PayoutHoldDialogResult =
           <dl class="tagus-dl payout-hold__target" data-testid="payout-hold-target">
             <div>
               <dt class="fw-semibold">{{ 'payouts.columns.tenant' | translate }}</dt>
-              <dd><bdi dir="auto">{{ tenantLabel() }}</bdi></dd>
+              <dd>
+                <bdi dir="auto">{{ tenantLabel() }}</bdi>
+              </dd>
             </div>
             <div>
               <dt class="fw-semibold">{{ 'payouts.columns.vendor' | translate }}</dt>
-              <dd><bdi dir="ltr">#{{ payout.vendor_id }}</bdi></dd>
+              <dd>
+                <bdi dir="ltr">#{{ payout.vendor_id }}</bdi>
+              </dd>
             </div>
             <div>
               <dt class="fw-semibold">{{ 'payouts.columns.payoutNumber' | translate }}</dt>
-              <dd><bdi dir="ltr">{{ payoutNumber() }}</bdi></dd>
+              <dd>
+                <bdi dir="ltr">{{ payoutNumber() }}</bdi>
+              </dd>
             </div>
             <div>
               <dt class="fw-semibold">{{ 'payouts.columns.amount' | translate }}</dt>
@@ -149,13 +155,7 @@ export type PayoutHoldDialogResult =
         </div>
 
         <mat-dialog-actions align="end">
-          <button
-            mat-flat-button
-            class="gray"
-            type="button"
-            [disabled]="busy()"
-            (click)="close()"
-          >
+          <button mat-flat-button class="gray" type="button" [disabled]="busy()" (click)="close()">
             {{ 'actions.cancel' | translate }}
           </button>
           <button
@@ -239,9 +239,7 @@ export class PayoutHoldDialogComponent {
   readonly tenantLabel = computed(
     () => this.data.tenantName?.trim() || `#${this.payout.tenant_id}`,
   );
-  readonly payoutNumber = computed(
-    () => this.payout.payout_number?.trim() || `#${this.payout.id}`,
-  );
+  readonly payoutNumber = computed(() => this.payout.payout_number?.trim() || `#${this.payout.id}`);
   readonly amountLabel = computed(() => {
     const currency = this.data.currencyName?.trim();
     return currency ? `${this.payout.amount} ${currency}` : this.payout.amount;

@@ -1,6 +1,5 @@
 ---
-
-description: "Task list for Tenancy — Tenants"
+description: 'Task list for Tenancy — Tenants'
 ---
 
 # Tasks: Tenancy — Tenants
@@ -29,11 +28,11 @@ description: "Task list for Tenancy — Tenants"
 
 **Purpose**: The typed foundations every later phase imports. No behaviour yet.
 
-- [X] T001 [P] Create `src/app/domain/models/tenant.model.ts` with `Tenant`, `TenantListItem` and `TenantTranslation` per [data-model.md](./data-model.md). `TenantListItem` MUST omit `email`, `phone` and `updated_at` entirely — the platform never populates them (**R-001**). `Tenant` MUST include `translations: TenantTranslation[]` as non-optional (**R-002**) and MUST NOT declare `working_hours`, `working_days`, `day_off`, `owners`, `tenant_admins`, `created_by` or `updated_by`.
-- [X] T002 [P] Create `src/app/features/tenants/tenants.permissions.ts` exporting `TENANT_PERMISSIONS` with exactly `show`, `create`, `update`, `destroy`, `export`, `import`, typed `as const satisfies Record<string, PermissionKey>`. Deliberately omit `tenants.act-as` and `tenants.cross-tenant` — this omission is how FR-067 is enforced. Mirror `src/app/features/admins/admins.permissions.ts`.
-- [X] T003 [P] Create `src/app/features/tenants/models/tenant-filters.model.ts` with `TenantListQuery` (extending `ListQuery`) and the `FilterSpec` for exactly `search`, `type`, `isActive`. No `sort`, no `tenantId`. Mirror `src/app/features/admins/models/admin-filters.model.ts`.
-- [X] T004 [P] Create `src/app/features/tenants/models/tenant-payload.model.ts` with `TenantCreatePayload` and `TenantUpdatePayload`. `TenantUpdatePayload` MUST NOT declare `code` (FR-021).
-- [X] T005 [P] Add `validateTenantImportFile` to `src/app/shared/validators/` (new file `tenant.validators.ts`) accepting `xlsx`/`xls`/`csv` up to 10,485,760 bytes, plus `TENANT_LOGO_MAX_BYTES = 15_360_000` and its accepted mime list. Export the logo limit as a named constant so the form cannot silently inherit the admin avatar's 5,120,000.
+- [x] T001 [P] Create `src/app/domain/models/tenant.model.ts` with `Tenant`, `TenantListItem` and `TenantTranslation` per [data-model.md](./data-model.md). `TenantListItem` MUST omit `email`, `phone` and `updated_at` entirely — the platform never populates them (**R-001**). `Tenant` MUST include `translations: TenantTranslation[]` as non-optional (**R-002**) and MUST NOT declare `working_hours`, `working_days`, `day_off`, `owners`, `tenant_admins`, `created_by` or `updated_by`.
+- [x] T002 [P] Create `src/app/features/tenants/tenants.permissions.ts` exporting `TENANT_PERMISSIONS` with exactly `show`, `create`, `update`, `destroy`, `export`, `import`, typed `as const satisfies Record<string, PermissionKey>`. Deliberately omit `tenants.act-as` and `tenants.cross-tenant` — this omission is how FR-067 is enforced. Mirror `src/app/features/admins/admins.permissions.ts`.
+- [x] T003 [P] Create `src/app/features/tenants/models/tenant-filters.model.ts` with `TenantListQuery` (extending `ListQuery`) and the `FilterSpec` for exactly `search`, `type`, `isActive`. No `sort`, no `tenantId`. Mirror `src/app/features/admins/models/admin-filters.model.ts`.
+- [x] T004 [P] Create `src/app/features/tenants/models/tenant-payload.model.ts` with `TenantCreatePayload` and `TenantUpdatePayload`. `TenantUpdatePayload` MUST NOT declare `code` (FR-021).
+- [x] T005 [P] Add `validateTenantImportFile` to `src/app/shared/validators/` (new file `tenant.validators.ts`) accepting `xlsx`/`xls`/`csv` up to 10,485,760 bytes, plus `TENANT_LOGO_MAX_BYTES = 15_360_000` and its accepted mime list. Export the logo limit as a named constant so the form cannot silently inherit the admin avatar's 5,120,000.
 
 **Checkpoint**: Types and constants compile. Nothing is wired yet.
 
@@ -45,12 +44,12 @@ description: "Task list for Tenancy — Tenants"
 
 **⚠️ CRITICAL**: No user story work can begin until this phase is complete.
 
-- [X] T006 Write `src/app/features/tenants/services/tenants-api.service.spec.ts` asserting path **and verb** for every method against [contracts/tenants-api.md](./contracts/tenants-api.md). Must cover: `toggleActive` issues **`PUT`** to `/tenants/{id}/toggle-is-active` (not `PATCH`, not `POST`); an image-bearing `update` issues `POST` to `/tenants/{id}` with `_method=PUT` in the body; a plain `update` issues `PUT`; `code` is absent from the update body even when present on the input; `isActive` serializes as `1`/`0`; `list` sends `per_page` snake_case and `search`/`type`/`isActive` camelCase and omits empty values; `list` sends no `sortBy`/`sortDirection`; `startExport` carries the current filters; `listDropdown` hits `/tenants/list-dropdown`. Tests MUST fail at this point.
-- [X] T007 Implement `src/app/features/tenants/services/tenants-api.service.ts` extending `CrudApiService<Tenant, number, TenantListItem>`, constructed with `super(api, 'tenants', { toggleActiveVerb: 'PUT', importFileValidator: validateTenantImportFile })`. Override `list()` to map `TenantListQuery` through a `toTenantQueryRecord()` helper, override `startExport()` to carry filters, and override `update()` to branch to `updateMultipart()` when the payload holds a `File` and to strip `code`. Mirror `src/app/features/admins/services/admins-api.service.ts`. T006 must now pass.
-- [X] T008 [P] Create `src/app/features/tenants/tenants.routes.ts` using `createCrudRoutes({ namespace: 'tenants', permissions: TENANT_PERMISSIONS, loaders: { list, form, detail } })` from `src/app/shared/utils/crud-routes.ts`. Four lazy routes only — no working-hours or owners route (**D-001**).
-- [X] T009 Register the `tenants` route in `src/app/app.routes.ts` under the dashboard layout, guarded by `permissionGuard` with `data: { permission: TENANT_PERMISSIONS.show, title: 'tenants.title', breadcrumb: 'tenants.title' }`. Mirror the existing `admins` entry.
-- [X] T010 Add a **Tenancy** group to `src/app/layout/navigation/nav.config.ts` containing a single `Tenants` child (`route: '/tenants'`, `permission: TENANT_PERMISSIONS.show`, icon `ri-store-2-line`), in `MAIN_SECTION` after Administration.
-- [X] T011 [P] Add the `tenants` subtree plus `nav.tenancy` and `nav.tenants` to `public/i18n/en.json` and `public/i18n/ar.json`, covering `title`, `list.*`, `detail.*`, `form.*`, `filters.*`, `actions.*`, `delete.*` (including the typed-name prompt), `states.*`, and `type.*` labels for all six `TenantTypeEnum` values. Both files must have identical key sets.
+- [x] T006 Write `src/app/features/tenants/services/tenants-api.service.spec.ts` asserting path **and verb** for every method against [contracts/tenants-api.md](./contracts/tenants-api.md). Must cover: `toggleActive` issues **`PUT`** to `/tenants/{id}/toggle-is-active` (not `PATCH`, not `POST`); an image-bearing `update` issues `POST` to `/tenants/{id}` with `_method=PUT` in the body; a plain `update` issues `PUT`; `code` is absent from the update body even when present on the input; `isActive` serializes as `1`/`0`; `list` sends `per_page` snake_case and `search`/`type`/`isActive` camelCase and omits empty values; `list` sends no `sortBy`/`sortDirection`; `startExport` carries the current filters; `listDropdown` hits `/tenants/list-dropdown`. Tests MUST fail at this point.
+- [x] T007 Implement `src/app/features/tenants/services/tenants-api.service.ts` extending `CrudApiService<Tenant, number, TenantListItem>`, constructed with `super(api, 'tenants', { toggleActiveVerb: 'PUT', importFileValidator: validateTenantImportFile })`. Override `list()` to map `TenantListQuery` through a `toTenantQueryRecord()` helper, override `startExport()` to carry filters, and override `update()` to branch to `updateMultipart()` when the payload holds a `File` and to strip `code`. Mirror `src/app/features/admins/services/admins-api.service.ts`. T006 must now pass.
+- [x] T008 [P] Create `src/app/features/tenants/tenants.routes.ts` using `createCrudRoutes({ namespace: 'tenants', permissions: TENANT_PERMISSIONS, loaders: { list, form, detail } })` from `src/app/shared/utils/crud-routes.ts`. Four lazy routes only — no working-hours or owners route (**D-001**).
+- [x] T009 Register the `tenants` route in `src/app/app.routes.ts` under the dashboard layout, guarded by `permissionGuard` with `data: { permission: TENANT_PERMISSIONS.show, title: 'tenants.title', breadcrumb: 'tenants.title' }`. Mirror the existing `admins` entry.
+- [x] T010 Add a **Tenancy** group to `src/app/layout/navigation/nav.config.ts` containing a single `Tenants` child (`route: '/tenants'`, `permission: TENANT_PERMISSIONS.show`, icon `ri-store-2-line`), in `MAIN_SECTION` after Administration.
+- [x] T011 [P] Add the `tenants` subtree plus `nav.tenancy` and `nav.tenants` to `public/i18n/en.json` and `public/i18n/ar.json`, covering `title`, `list.*`, `detail.*`, `form.*`, `filters.*`, `actions.*`, `delete.*` (including the typed-name prompt), `states.*`, and `type.*` labels for all six `TenantTypeEnum` values. Both files must have identical key sets.
 
 **Checkpoint**: Navigating to `/tenants` resolves and is permission-guarded. Screens are still empty shells.
 
@@ -64,15 +63,15 @@ description: "Task list for Tenancy — Tenants"
 
 ### Tests for User Story 1 ⚠️
 
-- [X] T012 [P] [US1] Write `src/app/features/tenants/pages/tenant-list/tenant-list.component.spec.ts` covering: loading, empty, filtered-empty (distinct from empty), error-with-retry, out-of-range-page recovery; the three filters round-tripping through the URL with a page reset on change; `users_count` rendered but **not** sortable; and — as the **R-001** regression guard — that **no email or phone column is rendered**. Tests MUST fail.
-- [X] T013 [P] [US1] Write `src/app/features/tenants/pages/tenant-detail/tenant-detail.component.spec.ts` covering: identity, contact details, type, active state, user count and both timestamps rendered from the detail payload; a 404 rendering the not-found state without signing out; and — as the FR-036 regression guard — that **no trading-hours or owners section or link is rendered**. Tests MUST fail.
+- [x] T012 [P] [US1] Write `src/app/features/tenants/pages/tenant-list/tenant-list.component.spec.ts` covering: loading, empty, filtered-empty (distinct from empty), error-with-retry, out-of-range-page recovery; the three filters round-tripping through the URL with a page reset on change; `users_count` rendered but **not** sortable; and — as the **R-001** regression guard — that **no email or phone column is rendered**. Tests MUST fail.
+- [x] T013 [P] [US1] Write `src/app/features/tenants/pages/tenant-detail/tenant-detail.component.spec.ts` covering: identity, contact details, type, active state, user count and both timestamps rendered from the detail payload; a 404 rendering the not-found state without signing out; and — as the FR-036 regression guard — that **no trading-hours or owners section or link is rendered**. Tests MUST fail.
 
 ### Implementation for User Story 1
 
-- [X] T014 [P] [US1] Create `src/app/features/tenants/pages/tenant-list/tenant-list-view.ts` projecting columns and row actions: identity (logo-or-initials via `user-info` + `person-initials`), code, type chip, active chip, `users_count`, `created_at`. No phone or email column (**R-001**, FR-012). Mirror `admin-list-view.ts`.
-- [X] T015 [US1] Implement `src/app/features/tenants/pages/tenant-list/tenant-list.component.ts` using `ListPageController` (`src/app/shared/utils/list-page.ts`), `filter-bar` and `data-table`. Wire the three filters, server-side paging from `Paginated<T>`, and all five states. `changeDetection: OnPush`. Mirror `admin-list.component.ts`. T012 must now pass.
-- [X] T016 [US1] Implement `src/app/features/tenants/pages/tenant-detail/tenant-detail.component.ts` using `entity-card`, `status-chip` and `not-found-state`. Render phone inside `<bdi dir="ltr">` (FR-014). Render **no** trading-hours or owners panel (FR-018, FR-036). `changeDetection: OnPush`. T013 must now pass.
-- [X] T017 [US1] Add a translated hint on the list's search field noting that search also matches email and phone, since neither is a visible column (**R-001**). Update `public/i18n/{en,ar}.json`.
+- [x] T014 [P] [US1] Create `src/app/features/tenants/pages/tenant-list/tenant-list-view.ts` projecting columns and row actions: identity (logo-or-initials via `user-info` + `person-initials`), code, type chip, active chip, `users_count`, `created_at`. No phone or email column (**R-001**, FR-012). Mirror `admin-list-view.ts`.
+- [x] T015 [US1] Implement `src/app/features/tenants/pages/tenant-list/tenant-list.component.ts` using `ListPageController` (`src/app/shared/utils/list-page.ts`), `filter-bar` and `data-table`. Wire the three filters, server-side paging from `Paginated<T>`, and all five states. `changeDetection: OnPush`. Mirror `admin-list.component.ts`. T012 must now pass.
+- [x] T016 [US1] Implement `src/app/features/tenants/pages/tenant-detail/tenant-detail.component.ts` using `entity-card`, `status-chip` and `not-found-state`. Render phone inside `<bdi dir="ltr">` (FR-014). Render **no** trading-hours or owners panel (FR-018, FR-036). `changeDetection: OnPush`. T013 must now pass.
+- [x] T017 [US1] Add a translated hint on the list's search field noting that search also matches email and phone, since neither is a visible column (**R-001**). Update `public/i18n/{en,ar}.json`.
 
 **Checkpoint**: The list and detail screens are fully functional and independently demoable. This is the MVP.
 
@@ -86,14 +85,14 @@ description: "Task list for Tenancy — Tenants"
 
 ### Tests for User Story 2 ⚠️
 
-- [X] T018 [P] [US2] Write `src/app/features/tenants/pages/tenant-form/tenant-form.component.spec.ts` covering: per-locale name validation for `en` and `ar`; `code` present in create mode and **absent** in edit mode; the edit form pre-filled from `translations` (**R-002**); phone rejected client-side unless it matches `^\+\d{10,15}$`; **logo preflight rejecting at 15,360,001 bytes and accepting at 15,360,000** — explicitly asserting the limit is not the admin avatar's 5,120,000; 422 mapping onto `phone`, `email`, `type` and `{locale}.name`; unsaved-changes reporting. Tests MUST fail.
-- [X] T019 [P] [US2] Extend `tenant-list.component.spec.ts` and `tenant-detail.component.spec.ts` with delete coverage: the confirm action is **not** dispatched while the typed value differs from the tenant name (including a trailing-space near-match), and **is** dispatched on an exact match. Tests MUST fail.
+- [x] T018 [P] [US2] Write `src/app/features/tenants/pages/tenant-form/tenant-form.component.spec.ts` covering: per-locale name validation for `en` and `ar`; `code` present in create mode and **absent** in edit mode; the edit form pre-filled from `translations` (**R-002**); phone rejected client-side unless it matches `^\+\d{10,15}$`; **logo preflight rejecting at 15,360,001 bytes and accepting at 15,360,000** — explicitly asserting the limit is not the admin avatar's 5,120,000; 422 mapping onto `phone`, `email`, `type` and `{locale}.name`; unsaved-changes reporting. Tests MUST fail.
+- [x] T019 [P] [US2] Extend `tenant-list.component.spec.ts` and `tenant-detail.component.spec.ts` with delete coverage: the confirm action is **not** dispatched while the typed value differs from the tenant name (including a trailing-space near-match), and **is** dispatched on an exact match. Tests MUST fail.
 
 ### Implementation for User Story 2
 
-- [X] T020 [P] [US2] Create `src/app/features/tenants/pages/tenant-form/tenant-form-payload.ts` mapping the form model to `TenantCreatePayload` / `TenantUpdatePayload`, stripping `code` on update (FR-021) and emitting `is_active` as `0|1`. Mirror `admin-form-payload.ts`.
-- [X] T021 [US2] Implement `src/app/features/tenants/pages/tenant-form/tenant-form.component.ts` serving both create and edit, using `translatable-input` for the per-locale names, `avatar-field` for the logo (bound to `TENANT_LOGO_MAX_BYTES`), Material selects for type and active state, and `form-errors` + `focus-first-invalid` for 422 mapping. Pre-fill edit from `translations`. Report unsaved changes for `unsavedChangesGuard`. `changeDetection: OnPush`. T018 must now pass.
-- [X] T022 [US2] Wire the delete action on both the list row and the detail screen through `TypeToConfirmDialogComponent` with `expectedValue` set to the tenant's displayed name, and copy stating the deletion is irreversible and that no safeguard applies to the tenant's users, branches or administrators (FR-030, **D-002**). Refresh the list after success. T019 must now pass.
+- [x] T020 [P] [US2] Create `src/app/features/tenants/pages/tenant-form/tenant-form-payload.ts` mapping the form model to `TenantCreatePayload` / `TenantUpdatePayload`, stripping `code` on update (FR-021) and emitting `is_active` as `0|1`. Mirror `admin-form-payload.ts`.
+- [x] T021 [US2] Implement `src/app/features/tenants/pages/tenant-form/tenant-form.component.ts` serving both create and edit, using `translatable-input` for the per-locale names, `avatar-field` for the logo (bound to `TENANT_LOGO_MAX_BYTES`), Material selects for type and active state, and `form-errors` + `focus-first-invalid` for 422 mapping. Pre-fill edit from `translations`. Report unsaved changes for `unsavedChangesGuard`. `changeDetection: OnPush`. T018 must now pass.
+- [x] T022 [US2] Wire the delete action on both the list row and the detail screen through `TypeToConfirmDialogComponent` with `expectedValue` set to the tenant's displayed name, and copy stating the deletion is irreversible and that no safeguard applies to the tenant's users, branches or administrators (FR-030, **D-002**). Refresh the list after success. T019 must now pass.
 
 **Checkpoint**: Full CRUD works. Stories 1 and 2 together are a shippable tenancy slice.
 
@@ -109,14 +108,14 @@ description: "Task list for Tenancy — Tenants"
 
 ### Tests for User Story 7 ⚠️
 
-- [X] T023 [P] [US7] Extend `tenant-list.component.spec.ts` with gating coverage: with only `tenants.show`, the create, edit, delete, state-switch, export and import controls are all absent; with each permission granted individually, only its control appears.
-- [X] T024 [P] [US7] Extend `tenant-detail.component.spec.ts` with the same per-permission gating coverage for the detail screen's action set.
-- [X] T025 [P] [US7] Add `src/app/features/tenants/tenants.routes.spec.ts` asserting all four routes carry `permissionGuard` with the correct key and that both form routes carry `unsavedChangesGuard`.
+- [x] T023 [P] [US7] Extend `tenant-list.component.spec.ts` with gating coverage: with only `tenants.show`, the create, edit, delete, state-switch, export and import controls are all absent; with each permission granted individually, only its control appears.
+- [x] T024 [P] [US7] Extend `tenant-detail.component.spec.ts` with the same per-permission gating coverage for the detail screen's action set.
+- [x] T025 [P] [US7] Add `src/app/features/tenants/tenants.routes.spec.ts` asserting all four routes carry `permissionGuard` with the correct key and that both form routes carry `unsavedChangesGuard`.
 
 ### Implementation for User Story 7
 
-- [X] T026 [US7] Audit every control across the list, detail and form for an `*appHasPermission` gate using a key from `TENANT_PERMISSIONS`. Confirm no control references `tenants.act-as` or `tenants.cross-tenant` (FR-067). Confirm the state switch, working-hours and owners actions would all share `tenants.update` (FR-003) — only the state switch exists.
-- [X] T027 [US7] Verify the Tenancy nav group is hidden when the operator holds no `tenants.*` view permission, and that a direct visit to `/tenants/new` without `tenants.create` is refused **without** ending the session (FR-004). T023–T025 must now pass.
+- [x] T026 [US7] Audit every control across the list, detail and form for an `*appHasPermission` gate using a key from `TENANT_PERMISSIONS`. Confirm no control references `tenants.act-as` or `tenants.cross-tenant` (FR-067). Confirm the state switch, working-hours and owners actions would all share `tenants.update` (FR-003) — only the state switch exists.
+- [x] T027 [US7] Verify the Tenancy nav group is hidden when the operator holds no `tenants.*` view permission, and that a direct visit to `/tenants/new` without `tenants.create` is refused **without** ending the session (FR-004). T023–T025 must now pass.
 
 **Checkpoint**: The feature is safe to expose to operators with partial grants.
 
@@ -130,11 +129,11 @@ description: "Task list for Tenancy — Tenants"
 
 ### Tests for User Story 3 ⚠️
 
-- [X] T028 [P] [US3] Extend `tenant-list.component.spec.ts` and `tenant-detail.component.spec.ts` with state-flip coverage: a confirmation naming the tenant and its resulting state is shown; dismissing sends no request; the displayed state does **not** change until the response resolves; a refusal retains the prior state and surfaces the message; the control is disabled while in flight; the control is absent without `tenants.update`. Tests MUST fail.
+- [x] T028 [P] [US3] Extend `tenant-list.component.spec.ts` and `tenant-detail.component.spec.ts` with state-flip coverage: a confirmation naming the tenant and its resulting state is shown; dismissing sends no request; the displayed state does **not** change until the response resolves; a refusal retains the prior state and surfaces the message; the control is disabled while in flight; the control is absent without `tenants.update`. Tests MUST fail.
 
 ### Implementation for User Story 3
 
-- [X] T029 [US3] Wire the active-state control on the list row and detail screen through `confirm-dialog` / `confirm-action` to `TenantsApiService.toggleActive()`. Disable while in flight, apply the new state only on success, and retain the prior state on failure (FR-031–FR-034). T028 must now pass.
+- [x] T029 [US3] Wire the active-state control on the list row and detail screen through `confirm-dialog` / `confirm-action` to `TenantsApiService.toggleActive()`. Disable while in flight, apply the new state only on success, and retain the prior state on failure (FR-031–FR-034). T028 must now pass.
 
 **Checkpoint**: Routine suspension no longer requires a form round-trip.
 
@@ -148,13 +147,13 @@ description: "Task list for Tenancy — Tenants"
 
 ### Tests for User Story 6 ⚠️
 
-- [X] T030 [P] [US6] Extend `tenants-api.service.spec.ts` with job coverage: `startExport` carries the current filters; a zero-match `400` (`no_tenants_found`) surfaces the message and starts **no** polling; job status parses from the `TenantExportJobStatus` **name** string; `startImport` and `startImportValidation` reject an oversized or wrong-type file before any request. Tests MUST fail.
-- [X] T031 [P] [US6] Extend `tenant-list.component.spec.ts` with toolbar coverage: export phases (`starting` → `polling` → `ready`, plus `failed`, `expired` → re-run with no download link, and poll-budget exhaustion → manual re-check); polling stops on any terminal state and on component destroy; the real import reports background acceptance and shows no progress. Tests MUST fail.
+- [x] T030 [P] [US6] Extend `tenants-api.service.spec.ts` with job coverage: `startExport` carries the current filters; a zero-match `400` (`no_tenants_found`) surfaces the message and starts **no** polling; job status parses from the `TenantExportJobStatus` **name** string; `startImport` and `startImportValidation` reject an oversized or wrong-type file before any request. Tests MUST fail.
+- [x] T031 [P] [US6] Extend `tenant-list.component.spec.ts` with toolbar coverage: export phases (`starting` → `polling` → `ready`, plus `failed`, `expired` → re-run with no download link, and poll-budget exhaustion → manual re-check); polling stops on any terminal state and on component destroy; the real import reports background acceptance and shows no progress. Tests MUST fail.
 
 ### Implementation for User Story 6
 
-- [X] T032 [US6] Wire `export-button` on the list toolbar to `TenantsApiService.startExport/exportStatus/downloadExport` via `core/api/export-job.service`, passing the current filter state. Ensure teardown on destroy (FR-052, Principle IV).
-- [X] T033 [US6] Wire `import-dialog` on the list toolbar to `startImport` and `startImportValidation`, enforcing `validateTenantImportFile` before upload and exposing `chunk_size` (10–1000) and `override`. Present the real import as background-accepted with no progress (FR-055). Render the validation preview defensively (FR-054). T030–T031 must now pass.
+- [x] T032 [US6] Wire `export-button` on the list toolbar to `TenantsApiService.startExport/exportStatus/downloadExport` via `core/api/export-job.service`, passing the current filter state. Ensure teardown on destroy (FR-052, Principle IV).
+- [x] T033 [US6] Wire `import-dialog` on the list toolbar to `startImport` and `startImportValidation`, enforcing `validateTenantImportFile` before upload and exposing `chunk_size` (10–1000) and `override`. Present the real import as background-accepted with no progress (FR-055). Render the validation preview defensively (FR-054). T030–T031 must now pass.
 
 **Checkpoint**: All in-scope user stories complete.
 
@@ -162,16 +161,16 @@ description: "Task list for Tenancy — Tenants"
 
 ## Phase 8: Polish & Cross-Cutting Concerns
 
-- [X] T034 [P] Verify every user-visible string in the feature resolves from `public/i18n/{en,ar}.json` with no untranslated key rendered, and that both files have identical key sets (FR-064, SC-010).
+- [x] T034 [P] Verify every user-visible string in the feature resolves from `public/i18n/{en,ar}.json` with no untranslated key rendered, and that both files have identical key sets (FR-064, SC-010).
 - [ ] T035 [P] Visual verification of the list, detail and form in light, dark, LTR and RTL, at desktop and narrow widths. Confirm the list becomes stacked cards under 768px and that the detail screen's phone reads left-to-right in RTL. Record the verification note required by the constitution's Development Workflow (FR-058, SC-011).
   - **Status: pending manual pass.** Requires `ng serve` against a live backend; not runnable in this session. Static RTL groundwork verified: logical CSS properties throughout, phone wrapped in `<bdi dir="ltr">`, translatable-input renders per-locale `dir`. The constitution's visual-verification note is owed before merge.
-- [X] T036 [P] Confirm no new file was added under `src/app/shared/components/` — the plan's central claim (**R-004**). If one was needed, it is a signal the Admins blueprint diverged and must be recorded as a constitution exception with rationale and screenshots.
-- [X] T037 [P] Confirm every subscription, poll and timer introduced by the feature has explicit teardown (FR-068, Principle IV).
-- [X] T038 [P] Confirm no request from this feature carries an `X-Tenant-ID` header and no payload or filter carries a `tenant_id` field (FR-065, SC-014, Principle V).
-- [X] T039 [P] Update `admin-dashboard-frontend-documentation/features/tenants.md` to record **R-001** (list returns no `email`/`phone`/`updated_at`), **R-002** (`translations` always arrives, so the edit form pre-fills), and the **D-001** deferral of the working-hours and owners editors. The existing doc currently claims the list carries email and phone — correct it.
-- [X] T040 File the backend follow-ups recorded in the spec: **D-001** (eager-load working hours and owners on tenant detail; add an owner flag to the administrator record), **D-002** (dependent-record check on tenant delete), **OPEN-5** (add `email`/`phone`/`updated_at` to `indexSelected()` or stop emitting them), and **OPEN-4** (trading-hours range validation, dormant).
-- [X] T041 Confirm the deferred scope is genuinely absent: no trading-hours or owners editor exists, no such panel or link appears on the detail screen, and no code path can issue a request to `/tenants/update-working-hours/{id}` or `/tenants/update-owners/{id}` (FR-035, FR-036, SC-008).
-- [X] T042 Run `npm test`, `npm run build` and `npm run gen:types:check`. All three must pass. `gen:types:check` should be a no-op (**R-009**) — drift means the backend changed and enums need regenerating before merge.
+- [x] T036 [P] Confirm no new file was added under `src/app/shared/components/` — the plan's central claim (**R-004**). If one was needed, it is a signal the Admins blueprint diverged and must be recorded as a constitution exception with rationale and screenshots.
+- [x] T037 [P] Confirm every subscription, poll and timer introduced by the feature has explicit teardown (FR-068, Principle IV).
+- [x] T038 [P] Confirm no request from this feature carries an `X-Tenant-ID` header and no payload or filter carries a `tenant_id` field (FR-065, SC-014, Principle V).
+- [x] T039 [P] Update `admin-dashboard-frontend-documentation/features/tenants.md` to record **R-001** (list returns no `email`/`phone`/`updated_at`), **R-002** (`translations` always arrives, so the edit form pre-fills), and the **D-001** deferral of the working-hours and owners editors. The existing doc currently claims the list carries email and phone — correct it.
+- [x] T040 File the backend follow-ups recorded in the spec: **D-001** (eager-load working hours and owners on tenant detail; add an owner flag to the administrator record), **D-002** (dependent-record check on tenant delete), **OPEN-5** (add `email`/`phone`/`updated_at` to `indexSelected()` or stop emitting them), and **OPEN-4** (trading-hours range validation, dormant).
+- [x] T041 Confirm the deferred scope is genuinely absent: no trading-hours or owners editor exists, no such panel or link appears on the detail screen, and no code path can issue a request to `/tenants/update-working-hours/{id}` or `/tenants/update-owners/{id}` (FR-035, FR-036, SC-008).
+- [x] T042 Run `npm test`, `npm run build` and `npm run gen:types:check`. All three must pass. `gen:types:check` should be a no-op (**R-009**) — drift means the backend changed and enums need regenerating before merge.
 - [ ] T043 Walk [quickstart.md](./quickstart.md) end to end, including its four "must be absent" checks, and tick its definition-of-done list.
   - **Status: partially verified.** Automated checks done (`npm test` 452/452, `npm run build`, `npm run gen:types:check` all pass; the four must-be-absent checks confirmed by code audit in T041). The seven manual sections require a live backend with seeded tenants and two operator accounts — remaining for the developer.
 

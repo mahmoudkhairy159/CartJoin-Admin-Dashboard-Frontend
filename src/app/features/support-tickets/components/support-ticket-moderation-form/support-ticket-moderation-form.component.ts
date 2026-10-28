@@ -194,9 +194,9 @@ export class SupportTicketModerationFormComponent {
     return this.form.dirty && !this.busy();
   }
 
-  controlError(path: 'response' | 'status' | 'priority' | 'assigned_id' | 'assigned_type'):
-    | string
-    | null {
+  controlError(
+    path: 'response' | 'status' | 'priority' | 'assigned_id' | 'assigned_type',
+  ): string | null {
     const control = this.form.get(path);
     return control
       ? fieldError(control, {
@@ -255,18 +255,16 @@ export class SupportTicketModerationFormComponent {
   private vendorAdminOptions(
     query: EntitySelectQuery,
   ): Observable<Paginated<DropdownOption> | undefined> {
-    return this.vendorAdminsApi
-      .list({ search: query.search, per_page: query.per_page })
-      .pipe(
-        map((page) =>
-          page
-            ? {
-                ...page,
-                items: page.items.map((admin) => ({ id: admin.id, name: admin.name })),
-              }
-            : page,
-        ),
-      );
+    return this.vendorAdminsApi.list({ search: query.search, per_page: query.per_page }).pipe(
+      map((page) =>
+        page
+          ? {
+              ...page,
+              items: page.items.map((admin) => ({ id: admin.id, name: admin.name })),
+            }
+          : page,
+      ),
+    );
   }
 
   private hydrate(ticket: SupportTicket): void {

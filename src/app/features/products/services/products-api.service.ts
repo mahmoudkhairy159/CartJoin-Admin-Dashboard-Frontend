@@ -1,10 +1,9 @@
-import { Injectable } from '@angular/core';
+import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
 
 import { ApiClient } from '@core/api/api-client.service';
 import { isFormData, toRequestBody } from '@core/api/request-body.util';
 import { CrudApiService } from '@core/api/crud-api.service';
-import { toQueryParams } from '@core/api/query-params.util';
 import { Paginated } from '@core/models/paginated.model';
 import { Product, ProductCreatePayload, ProductUpdatePayload } from '@domain/models/product.model';
 import { ProductListQuery } from '../models/product-filters.model';
@@ -22,7 +21,9 @@ import { productListParams } from './product-query.util';
  */
 @Injectable({ providedIn: 'root' })
 export class ProductsApiService extends CrudApiService<Product, number, Product> {
-  constructor(api: ApiClient) {
+  constructor() {
+    const api = inject(ApiClient);
+
     super(api, 'product/products');
   }
 

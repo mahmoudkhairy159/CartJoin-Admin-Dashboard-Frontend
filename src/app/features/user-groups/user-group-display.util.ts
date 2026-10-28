@@ -39,9 +39,6 @@ export function userGroupDefaultVariant(value: boolean | null | undefined): Stat
  * serializes the object), so the embedded name is the primary source here.
  * The lookup/`#id` fallbacks only cover a `whenLoaded` elision.
  */
-export function userGroupTenantName(
-  record: UserGroup,
-  lookupName: string | undefined,
-): string {
+export function userGroupTenantName(record: UserGroup, lookupName: string | undefined): string {
   return record.tenant?.name?.trim() || lookupName?.trim() || `#${record.tenant_id}`;
 }

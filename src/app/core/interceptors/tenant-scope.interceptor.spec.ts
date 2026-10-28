@@ -63,18 +63,22 @@ describe('tenantScopeInterceptor', () => {
     request.flush({});
   });
 
-  it.each(['/tenants', '/tenants/list-dropdown', '/tenants/7', '/auth/me', '/me/notifications', '/profile'])(
-    'skips %s',
-    (path) => {
-      scope.set({ id: 7, name: 'Acme' });
+  it.each([
+    '/tenants',
+    '/tenants/list-dropdown',
+    '/tenants/7',
+    '/auth/me',
+    '/me/notifications',
+    '/profile',
+  ])('skips %s', (path) => {
+    scope.set({ id: 7, name: 'Acme' });
 
-      http.get(apiUrl(path)).subscribe();
-      const request = controller.expectOne(apiUrl(path));
+    http.get(apiUrl(path)).subscribe();
+    const request = controller.expectOne(apiUrl(path));
 
-      expect(request.request.params.has('tenantId')).toBe(false);
-      request.flush({});
-    },
-  );
+    expect(request.request.params.has('tenantId')).toBe(false);
+    request.flush({});
+  });
 
   it('never scopes writes', () => {
     scope.set({ id: 7, name: 'Acme' });

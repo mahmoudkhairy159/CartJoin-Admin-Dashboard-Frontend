@@ -23,7 +23,12 @@ describe('TenantRoleListComponent', () => {
   beforeEach(async () => {
     query$ = new BehaviorSubject(convertToParamMap({}));
     rolesApi = { list: vi.fn(() => of(page([]))), destroy: vi.fn(() => of(undefined)) };
-    grants = new Set(['tenant-roles.show', 'tenant-roles.create', 'tenant-roles.update', 'tenant-roles.destroy']);
+    grants = new Set([
+      'tenant-roles.show',
+      'tenant-roles.create',
+      'tenant-roles.update',
+      'tenant-roles.destroy',
+    ]);
     await TestBed.configureTestingModule({
       imports: [TenantRoleListComponent],
       providers: [
@@ -32,13 +37,18 @@ describe('TenantRoleListComponent', () => {
         provideTranslateStub(),
         { provide: TenantRolesApiService, useValue: rolesApi },
         { provide: TenantsApiService, useValue: { listDropdown: vi.fn(() => of(page([]))) } },
-        { provide: TenantLookup, useValue: { nameFor: (id: number) => id === 7 ? 'Acme' : undefined } },
+        {
+          provide: TenantLookup,
+          useValue: { nameFor: (id: number) => (id === 7 ? 'Acme' : undefined) },
+        },
         {
           provide: PermissionService,
           useValue: {
             has: (_role: unknown, permission: string) => grants.has(permission),
             hasAny: (_role: unknown, permissions: string | readonly string[]) =>
-              (Array.isArray(permissions) ? permissions : [permissions]).some((permission) => grants.has(permission)),
+              (Array.isArray(permissions) ? permissions : [permissions]).some((permission) =>
+                grants.has(permission),
+              ),
           },
         },
         {
@@ -56,7 +66,9 @@ describe('TenantRoleListComponent', () => {
     fixture = TestBed.createComponent(TenantRoleListComponent);
     fixture.detectChanges();
 
-    expect(fixture.nativeElement.querySelector('[data-testid="choose-tenant-prompt"]')).not.toBeNull();
+    expect(
+      fixture.nativeElement.querySelector('[data-testid="choose-tenant-prompt"]'),
+    ).not.toBeNull();
     expect(text()).toContain('tenantRoles.list.chooseTenant.title');
     expect(rolesApi.list).not.toHaveBeenCalled();
   });
@@ -67,10 +79,12 @@ describe('TenantRoleListComponent', () => {
     fixture = TestBed.createComponent(TenantRoleListComponent);
     fixture.detectChanges();
 
-    expect(rolesApi.list).toHaveBeenCalledWith(expect.objectContaining({
-      tenantId: 7,
-      sort: { field: 'updated_at', direction: 'desc' },
-    }));
+    expect(rolesApi.list).toHaveBeenCalledWith(
+      expect.objectContaining({
+        tenantId: 7,
+        sort: { field: 'updated_at', direction: 'desc' },
+      }),
+    );
     expect(fixture.componentInstance.selectedTenantName()).toBe('Acme');
     expect(fixture.componentInstance.sortableColumns).toEqual(['id', 'created_at', 'updated_at']);
     expect(TENANT_ROLE_SORTABLE_COLUMNS).not.toContain('name');
@@ -87,7 +101,9 @@ describe('TenantRoleListComponent', () => {
     expect(fixture.componentInstance.selectedTenantName()).toBe('Acme');
     expect(fixture.componentInstance.filters()).toEqual([]);
     expect(fixture.nativeElement.querySelector('[data-testid="choose-tenant-prompt"]')).toBeNull();
-    expect(fixture.nativeElement.querySelector('[data-testid="create-tenant-role"]')).not.toBeNull();
+    expect(
+      fixture.nativeElement.querySelector('[data-testid="create-tenant-role"]'),
+    ).not.toBeNull();
     expect(fixture.componentInstance.columns().map((column) => column.key)).toContain('id');
     expect(fixture.nativeElement.querySelector('.tenant-role-list__sort')).toBeNull();
     expect(fixture.nativeElement.querySelector('.filter-bar__pill--filters')).not.toBeNull();
@@ -101,9 +117,12 @@ describe('TenantRoleListComponent', () => {
 
     fixture.componentInstance.applyFilters({ tenantId: 9, search: 'support' });
 
-    expect(navigate).toHaveBeenCalledWith([], expect.objectContaining({
-      queryParams: { search: 'support', page: 1, tenantId: 9 },
-    }));
+    expect(navigate).toHaveBeenCalledWith(
+      [],
+      expect.objectContaining({
+        queryParams: { search: 'support', page: 1, tenantId: 9 },
+      }),
+    );
   });
 
   it('renders loading, error, empty, filtered-empty and populated states', () => {
@@ -114,7 +133,9 @@ describe('TenantRoleListComponent', () => {
     expect(text()).toContain('tenantRoles.list.loading');
 
     fixture.destroy();
-    rolesApi.list.mockReturnValueOnce(throwError(() => ({ statusCode: 500, message: 'errors.server' })));
+    rolesApi.list.mockReturnValueOnce(
+      throwError(() => ({ statusCode: 500, message: 'errors.server' })),
+    );
     fixture = TestBed.createComponent(TenantRoleListComponent);
     fixture.detectChanges();
     expect(text()).toContain('tenantRoles.list.error.title');
@@ -144,8 +165,13 @@ describe('TenantRoleListComponent', () => {
     grants = new Set(['tenant-roles.show']);
     query$.next(convertToParamMap({ tenantId: '7' }));
     rolesApi.list.mockReturnValueOnce(of(page([role(2)])));
-    fixture = TestBed.createComponent(TenantRoleListComponent); fixture.detectChanges();
-    (fixture.nativeElement.querySelector('[data-testid="tenant-role-row-menu-2"]') as HTMLButtonElement).click();
+    fixture = TestBed.createComponent(TenantRoleListComponent);
+    fixture.detectChanges();
+    (
+      fixture.nativeElement.querySelector(
+        '[data-testid="tenant-role-row-menu-2"]',
+      ) as HTMLButtonElement
+    ).click();
     fixture.detectChanges();
     expect(fixture.nativeElement.querySelector('[data-testid="create-tenant-role"]')).toBeNull();
     expect(document.querySelector('[data-testid="edit-tenant-role-2"]')).toBeNull();

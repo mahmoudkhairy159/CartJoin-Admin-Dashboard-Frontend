@@ -23,7 +23,9 @@
     } @else {
       <form class="vendor-form__form" [formGroup]="form" (ngSubmit)="submit()">
         @if (formError(); as summary) {
-          <app-alert tone="danger" data-testid="vendor-form__summary">{{ summary | translate }}</app-alert>
+          <app-alert tone="danger" data-testid="vendor-form__summary">{{
+            summary | translate
+          }}</app-alert>
         }
 
         <app-avatar-field
@@ -41,9 +43,6 @@
         <div class="row">
           <div class="col-lg-6 col-md-6">
             <div class="tagus-form-group">
-              <label class="d-block mb-12 fw-semibold gray-color" for="vendor-slug">
-                {{ 'vendors.form.fields.slug' | translate }}
-              </label>
               <mat-form-field appearance="fill">
                 <i class="ri-link" aria-hidden="true"></i>
                 <mat-label>{{ 'vendors.form.fields.slug' | translate }}</mat-label>
@@ -57,9 +56,6 @@
 
           <div class="col-lg-6 col-md-6">
             <div class="tagus-form-group without-icon">
-              <label class="d-block mb-12 fw-semibold gray-color" for="vendor-active">
-                {{ 'vendors.form.fields.active' | translate }} <span>*</span>
-              </label>
               <mat-form-field appearance="fill">
                 <mat-label>{{ 'vendors.form.fields.active' | translate }}</mat-label>
                 <mat-select id="vendor-active" formControlName="is_active">
@@ -75,9 +71,6 @@
 
           <div class="col-lg-6 col-md-6">
             <div class="tagus-form-group">
-              <label class="d-block mb-12 fw-semibold gray-color" for="vendor-phone">
-                {{ 'vendors.form.fields.phone' | translate }}
-              </label>
               <mat-form-field appearance="fill">
                 <i class="ri-phone-line" aria-hidden="true"></i>
                 <mat-label>{{ 'vendors.form.fields.phone' | translate }}</mat-label>
@@ -98,9 +91,6 @@
 
           <div class="col-lg-6 col-md-6">
             <div class="tagus-form-group">
-              <label class="d-block mb-12 fw-semibold gray-color" for="vendor-email">
-                {{ 'vendors.form.fields.email' | translate }}
-              </label>
               <mat-form-field appearance="fill">
                 <i class="ri-mail-line" aria-hidden="true"></i>
                 <mat-label>{{ 'vendors.form.fields.email' | translate }}</mat-label>
@@ -121,9 +111,6 @@
 
           <div class="col-lg-6 col-md-6">
             <div class="tagus-form-group">
-              <label class="d-block mb-12 fw-semibold gray-color" for="vendor-website">
-                {{ 'vendors.form.fields.website' | translate }}
-              </label>
               <mat-form-field appearance="fill">
                 <i class="ri-global-line" aria-hidden="true"></i>
                 <mat-label>{{ 'vendors.form.fields.website' | translate }}</mat-label>

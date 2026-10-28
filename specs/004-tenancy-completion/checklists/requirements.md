@@ -33,12 +33,12 @@
 
 **Iteration 1 — issues found and corrected:**
 
-1. *Implementation leakage*: early drafts of FR-015, FR-023 and FR-052 named JSON field names, HTTP verbs and content types. Rewritten to state the observable obligation. References to "the platform's dedicated by-tenant source" and "the platform's dedicated tenant-option source" are intentional — they constrain planning to an existing platform capability without naming the transport.
-2. *Untestable requirement*: an early "branches are sortable" requirement was removed after verifying the branch list controller passes filters and page size only. Recorded as **A-001**.
-3. *Corrected 2026-08-22*: the earlier B-003 reading mistook `required|array` for `min:1`. The request accepts an empty array, so FR-044 and SC-009 now cover removal of the final owner.
-4. *Silent data loss*: the branch phone and email are accepted on write but never returned (**B-001**). Rather than dropping the fields or rendering permanently empty ones, FR-028 requires a visible note on both fields so the operator knows the value cannot be reviewed. FR-015 and FR-018 keep them off the list and detail.
-5. *Unbounded scope*: added FR-014 (no sortable columns), FR-022 (no tenant control on edit), FR-030 (no owning-tenant column on the by-tenant tab) and FR-063 (no tenant header) to make exclusions testable rather than implicit.
-6. *Missing edge cases*: added the same-name-different-tenant case, the inclusive-coordinate-bounds case, the already-an-owner case, the deselect-everyone case, and the other-operator's-job case.
+1. _Implementation leakage_: early drafts of FR-015, FR-023 and FR-052 named JSON field names, HTTP verbs and content types. Rewritten to state the observable obligation. References to "the platform's dedicated by-tenant source" and "the platform's dedicated tenant-option source" are intentional — they constrain planning to an existing platform capability without naming the transport.
+2. _Untestable requirement_: an early "branches are sortable" requirement was removed after verifying the branch list controller passes filters and page size only. Recorded as **A-001**.
+3. _Corrected 2026-08-22_: the earlier B-003 reading mistook `required|array` for `min:1`. The request accepts an empty array, so FR-044 and SC-009 now cover removal of the final owner.
+4. _Silent data loss_: the branch phone and email are accepted on write but never returned (**B-001**). Rather than dropping the fields or rendering permanently empty ones, FR-028 requires a visible note on both fields so the operator knows the value cannot be reviewed. FR-015 and FR-018 keep them off the list and detail.
+5. _Unbounded scope_: added FR-014 (no sortable columns), FR-022 (no tenant control on edit), FR-030 (no owning-tenant column on the by-tenant tab) and FR-063 (no tenant header) to make exclusions testable rather than implicit.
+6. _Missing edge cases_: added the same-name-different-tenant case, the inclusive-coordinate-bounds case, the already-an-owner case, the deselect-everyone case, and the other-operator's-job case.
 
 **Iteration 2**: re-validated all items; all pass.
 

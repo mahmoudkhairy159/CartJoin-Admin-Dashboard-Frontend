@@ -1,8 +1,17 @@
-import { ChangeDetectionStrategy, Component, DestroyRef, inject, Injector, LOCALE_ID, OnInit, Signal, signal } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  DestroyRef,
+  inject,
+  Injector,
+  LOCALE_ID,
+  OnInit,
+  Signal,
+  signal,
+} from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
-
 
 import { I18nService } from '@core/i18n/i18n.service';
 import { translatedComputed } from '@core/i18n/translated-computed';
@@ -11,9 +20,7 @@ import { CouponRedemption } from '@domain/models/coupon.model';
 import { CouponRedemptionStatus } from '@domain/enums/coupon-redemption-status';
 import { ActionButtonComponent } from '@shared/components/action-button/action-button.component';
 import { DataTableCellDirective } from '@shared/components/data-table/data-table-cell.directive';
-import {
-  DataTableComponent,
-} from '@shared/components/data-table/data-table.component';
+import { DataTableComponent } from '@shared/components/data-table/data-table.component';
 import { EmptyStateComponent } from '@shared/components/empty-state/empty-state.component';
 import { EntityCardComponent } from '@shared/components/entity-card/entity-card.component';
 import { EntityLinkComponent } from '@shared/components/entity-link/entity-link.component';
@@ -136,7 +143,12 @@ export class CouponRedemptionsComponent implements OnInit {
         fetch: (query: CouponRedemptionListQuery) => this.api.listRedemptions(id, query),
         filters: COUPON_REDEMPTION_FILTER_SPEC,
       },
-      { route: this.route, router: this.router, destroyRef: this.destroyRef, injector: this.injector },
+      {
+        route: this.route,
+        router: this.router,
+        destroyRef: this.destroyRef,
+        injector: this.injector,
+      },
     );
   }
 
@@ -179,7 +191,6 @@ export class CouponRedemptionsComponent implements OnInit {
     }
   }
 
-
   readonly columns = translatedComputed(() => [
     { key: 'id', header: this.i18n.instant('table.columns.id'), align: 'end' as const },
     { key: 'created_at', header: this.i18n.instant('coupons.redemptions.columns.createdAt') },
@@ -221,9 +232,18 @@ export class CouponRedemptionsComponent implements OnInit {
       key: 'status',
       label: this.i18n.instant('coupons.redemptions.filters.status'),
       options: [
-        { label: this.i18n.instant('coupons.redemptions.status.pending'), value: CouponRedemptionStatus.PENDING },
-        { label: this.i18n.instant('coupons.redemptions.status.confirmed'), value: CouponRedemptionStatus.CONFIRMED },
-        { label: this.i18n.instant('coupons.redemptions.status.released'), value: CouponRedemptionStatus.RELEASED },
+        {
+          label: this.i18n.instant('coupons.redemptions.status.pending'),
+          value: CouponRedemptionStatus.PENDING,
+        },
+        {
+          label: this.i18n.instant('coupons.redemptions.status.confirmed'),
+          value: CouponRedemptionStatus.CONFIRMED,
+        },
+        {
+          label: this.i18n.instant('coupons.redemptions.status.released'),
+          value: CouponRedemptionStatus.RELEASED,
+        },
       ],
     },
     {

@@ -21,7 +21,9 @@ describe('commissionRoutes', () => {
 
   /** `commission.report` is granted independently of `commission.show`. */
   it('gates the ledger and detail on show, and reports on report', () => {
-    const byPath = new Map(commissionRoutes.map((route) => [route.path, route.data?.['permission']]));
+    const byPath = new Map(
+      commissionRoutes.map((route) => [route.path, route.data?.['permission']]),
+    );
 
     expect(byPath.get('')).toBe(COMMISSION_PERMISSIONS.show);
     expect(byPath.get(':id')).toBe(COMMISSION_PERMISSIONS.show);

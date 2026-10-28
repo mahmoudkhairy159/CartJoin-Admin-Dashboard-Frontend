@@ -45,8 +45,7 @@
           data-testid="storefront-unresolved-link"
           [title]="'storefrontSettings.tenant.unresolved.title' | translate"
           [description]="
-            'storefrontSettings.tenant.unresolved.description'
-              | translate: { id: unresolvedId }
+            'storefrontSettings.tenant.unresolved.description' | translate: { id: unresolvedId }
           "
         />
       } @else {
@@ -241,7 +240,10 @@
             </h6>
             <div class="storefront-settings__assets">
               @for (key of assetKeys; track key) {
-                <figure class="storefront-settings__asset" [attr.data-testid]="'storefront-asset-' + key">
+                <figure
+                  class="storefront-settings__asset"
+                  [attr.data-testid]="'storefront-asset-' + key"
+                >
                   <div class="storefront-settings__asset-frame">
                     @if (assetUrl(key); as source) {
                       <img

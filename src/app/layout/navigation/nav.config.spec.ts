@@ -202,11 +202,6 @@ describe('NAV_ITEMS information architecture', () => {
       .filter((item) => item.exact === true)
       .map((item) => item.route);
 
-    expect(exactRoutes).toEqual([
-      '/categories',
-      '/commissions',
-      '/notifications',
-      '/webhooks',
-    ]);
+    expect(exactRoutes).toEqual(['/categories', '/commissions', '/notifications', '/webhooks']);
   });
 });

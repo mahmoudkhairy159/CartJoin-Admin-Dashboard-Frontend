@@ -44,14 +44,14 @@ ng test --filter roles-api
 
 **Required specs** (Constitution II — none may be skipped):
 
-| Spec | Proves |
-|---|---|
-| `roles-api.service.spec.ts` | Every path **and verb** vs `admin-api.php:29-37`; `permission_type` is `'custom'` (string) on write while parsed reads carry `2` (int); `permissions` omitted when `all` |
-| `admins-api.service.spec.ts` | Every path and verb vs `admin-api.php:41-58`; update is `PUT`; multipart update is `POST` with `_method=PUT`; no `username` in update payload; `isActive` serializes `1`/`0` |
-| `permissions-api.service.spec.ts` | Catalogue parsed as a **keyed object**, groups ordered by `sort`, unlabelled entries fall back to the raw key |
-| `export-job.service.spec.ts` | Polls at 3 s; stops on `COMPLETED`/`FAILED`/`EXPIRED`; stops on destroy; caps at 40 polls; treats the `success:false` expired envelope as expired |
-| `role-list.component.spec.ts` / `admin-list.component.spec.ts` | Loading, empty, filtered-empty, error+retry states; URL-driven filters; permission-gated actions |
-| `role-form.component.spec.ts` / `admin-form.component.spec.ts` | Field validation; 422 mapping incl. `en.name`; 403 inline message; unsaved-changes guard |
+| Spec                                                           | Proves                                                                                                                                                                       |
+| -------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `roles-api.service.spec.ts`                                    | Every path **and verb** vs `admin-api.php:29-37`; `permission_type` is `'custom'` (string) on write while parsed reads carry `2` (int); `permissions` omitted when `all`     |
+| `admins-api.service.spec.ts`                                   | Every path and verb vs `admin-api.php:41-58`; update is `PUT`; multipart update is `POST` with `_method=PUT`; no `username` in update payload; `isActive` serializes `1`/`0` |
+| `permissions-api.service.spec.ts`                              | Catalogue parsed as a **keyed object**, groups ordered by `sort`, unlabelled entries fall back to the raw key                                                                |
+| `export-job.service.spec.ts`                                   | Polls at 3 s; stops on `COMPLETED`/`FAILED`/`EXPIRED`; stops on destroy; caps at 40 polls; treats the `success:false` expired envelope as expired                            |
+| `role-list.component.spec.ts` / `admin-list.component.spec.ts` | Loading, empty, filtered-empty, error+retry states; URL-driven filters; permission-gated actions                                                                             |
+| `role-form.component.spec.ts` / `admin-form.component.spec.ts` | Field validation; 422 mapping incl. `en.name`; 403 inline message; unsaved-changes guard                                                                                     |
 
 ---
 
@@ -211,13 +211,13 @@ appearing here is a defect.
 
 As a **limited** operator (not `permission_type = ALL`):
 
-| Attempt | Expected |
-|---|---|
-| Create/edit a role with **All** | `403`, server message shown, still signed in |
-| Assign a role with permissions you lack | `403`, message shown |
-| Edit an admin more privileged than you | `403`, message shown |
-| Delete your own account | `403` `cannot-delete-self` |
-| Change your **own** role / active / blocked | `403` `cannot-change-own-security-fields` |
+| Attempt                                           | Expected                                     |
+| ------------------------------------------------- | -------------------------------------------- |
+| Create/edit a role with **All**                   | `403`, server message shown, still signed in |
+| Assign a role with permissions you lack           | `403`, message shown                         |
+| Edit an admin more privileged than you            | `403`, message shown                         |
+| Delete your own account                           | `403` `cannot-delete-self`                   |
+| Change your **own** role / active / blocked       | `403` `cannot-change-own-security-fields`    |
 | Deactivate the last active fully-privileged admin | `403` `cannot-disable-last-privileged-admin` |
 
 **In every case**: no sign-out, no generic error page, no redirect to `/forbidden` — the message
@@ -261,14 +261,14 @@ appears inline on forms and as a toast from list actions.
 
 Force each and confirm it is visually distinct:
 
-| State | How to force | Expected |
-|---|---|---|
-| Loading | throttle the network | Loading indication; stale rows not shown as current |
-| Empty | empty resource | Empty state, with a create action when permitted |
-| Filtered-empty | filter matching nothing | Distinct empty state offering **clear filters** |
-| Error | stop the backend, retry | Error state with a working retry |
-| Not-found | `/roles/999999` | Not-found state, **still signed in** |
-| Out-of-range page | `?page=99` | Recovers to a valid page; does not loop |
+| State             | How to force            | Expected                                            |
+| ----------------- | ----------------------- | --------------------------------------------------- |
+| Loading           | throttle the network    | Loading indication; stale rows not shown as current |
+| Empty             | empty resource          | Empty state, with a create action when permitted    |
+| Filtered-empty    | filter matching nothing | Distinct empty state offering **clear filters**     |
+| Error             | stop the backend, retry | Error state with a working retry                    |
+| Not-found         | `/roles/999999`         | Not-found state, **still signed in**                |
+| Out-of-range page | `?page=99`              | Recovers to a valid page; does not loop             |
 
 ---
 

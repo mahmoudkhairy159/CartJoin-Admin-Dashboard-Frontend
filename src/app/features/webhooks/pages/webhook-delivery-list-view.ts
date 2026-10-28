@@ -7,10 +7,7 @@ import { formatBackendUtcDateTime } from '@shared/pipes/local-date-time.pipe';
 import { TenantLookup } from '@shared/utils/tenant-lookup';
 import { webhookDeliveryStatusLabels } from '../webhook-display.util';
 
-export {
-  webhookDeliveryStatusLabels,
-  webhookDeliveryStatusVariant,
-} from '../webhook-display.util';
+export { webhookDeliveryStatusLabels, webhookDeliveryStatusVariant } from '../webhook-display.util';
 
 /**
  * A delivery id is a UUID, so the table shows a shortened head with the full

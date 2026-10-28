@@ -5,12 +5,7 @@ import { tenantBranchesRoutes } from './tenant-branches.routes';
 
 describe('tenantBranchesRoutes', () => {
   it('declares exactly the four CRUD routes — no toggle route (R-105)', () => {
-    expect(tenantBranchesRoutes.map((route) => route.path)).toEqual([
-      '',
-      'new',
-      ':id',
-      ':id/edit',
-    ]);
+    expect(tenantBranchesRoutes.map((route) => route.path)).toEqual(['', 'new', ':id', ':id/edit']);
   });
 
   it('guards every route with permissionGuard and the correct tenant-branches permission', () => {

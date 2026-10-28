@@ -23,7 +23,9 @@
     } @else {
       <form class="tenant-form__form" [formGroup]="form" (ngSubmit)="submit()">
         @if (formError(); as summary) {
-          <app-alert tone="danger" data-testid="tenant-form__summary">{{ summary | translate }}</app-alert>
+          <app-alert tone="danger" data-testid="tenant-form__summary">{{
+            summary | translate
+          }}</app-alert>
         }
 
         <app-avatar-field
@@ -36,19 +38,12 @@
           (validationChange)="onLogoValidation($event)"
         />
 
-        <app-translatable-input
-          [form]="form"
-          [locales]="locales()"
-          [fields]="nameFields()"
-        />
+        <app-translatable-input [form]="form" [locales]="locales()" [fields]="nameFields()" />
 
         <div class="row">
           @if (isCreateMode()) {
             <div class="col-lg-6 col-md-6">
               <div class="tagus-form-group" data-testid="tenant-code">
-                <label class="d-block mb-12 fw-semibold gray-color" for="tenant-code-input">
-                  {{ 'tenants.form.fields.code' | translate }}
-                </label>
                 <mat-form-field appearance="fill">
                   <i class="ri-barcode-line" aria-hidden="true"></i>
                   <mat-label>{{ 'tenants.form.fields.code' | translate }}</mat-label>
@@ -68,9 +63,6 @@
 
           <div class="col-lg-6 col-md-6">
             <div class="tagus-form-group without-icon">
-              <label class="d-block mb-12 fw-semibold gray-color" for="tenant-type">
-                {{ 'tenants.form.fields.type' | translate }} <span>*</span>
-              </label>
               <mat-form-field appearance="fill">
                 <mat-label>{{ 'tenants.form.fields.type' | translate }}</mat-label>
                 <mat-select id="tenant-type" formControlName="type">
@@ -87,16 +79,11 @@
 
           <div class="col-lg-6 col-md-6">
             <div class="tagus-form-group without-icon">
-              <label class="d-block mb-12 fw-semibold gray-color" for="tenant-active">
-                {{ 'tenants.form.fields.active' | translate }} <span>*</span>
-              </label>
               <mat-form-field appearance="fill">
                 <mat-label>{{ 'tenants.form.fields.active' | translate }}</mat-label>
                 <mat-select id="tenant-active" formControlName="is_active">
                   <mat-option [value]="1">{{ 'tenants.status.active' | translate }}</mat-option>
-                  <mat-option [value]="0">{{
-                    'tenants.status.inactive' | translate
-                  }}</mat-option>
+                  <mat-option [value]="0">{{ 'tenants.status.inactive' | translate }}</mat-option>
                 </mat-select>
                 @if (controlError('is_active'); as error) {
                   <mat-error>{{ error | translate }}</mat-error>
@@ -107,9 +94,6 @@
 
           <div class="col-lg-6 col-md-6">
             <div class="tagus-form-group">
-              <label class="d-block mb-12 fw-semibold gray-color" for="tenant-phone">
-                {{ 'tenants.form.fields.phone' | translate }} <span>*</span>
-              </label>
               <mat-form-field appearance="fill">
                 <i class="ri-phone-line" aria-hidden="true"></i>
                 <mat-label>{{ 'tenants.form.fields.phone' | translate }}</mat-label>
@@ -130,9 +114,6 @@
 
           <div class="col-lg-6 col-md-6">
             <div class="tagus-form-group">
-              <label class="d-block mb-12 fw-semibold gray-color" for="tenant-email">
-                {{ 'tenants.form.fields.email' | translate }}
-              </label>
               <mat-form-field appearance="fill">
                 <i class="ri-mail-line" aria-hidden="true"></i>
                 <mat-label>{{ 'tenants.form.fields.email' | translate }}</mat-label>

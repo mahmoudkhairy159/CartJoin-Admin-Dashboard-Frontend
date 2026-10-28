@@ -23,7 +23,9 @@
     } @else {
       <form class="brand-form__form" [formGroup]="form" (ngSubmit)="submit()">
         @if (formError(); as summary) {
-          <app-alert tone="danger" data-testid="brand-form__summary">{{ summary | translate }}</app-alert>
+          <app-alert tone="danger" data-testid="brand-form__summary">{{
+            summary | translate
+          }}</app-alert>
         }
 
         <app-avatar-field
@@ -46,16 +48,20 @@
         @if (!isCreateMode()) {
           <div class="brand-form__slugs">
             <div class="tagus-form-group without-icon">
-              <label class="d-block mb-12 fw-semibold gray-color">
+              <span class="d-block mb-12 fw-semibold gray-color">
                 {{ 'brands.form.fields.slugEn' | translate }}
-              </label>
-              <div class="brand-form__static-field"><bdi dir="ltr">{{ currentSlugs().en ?? '—' }}</bdi></div>
+              </span>
+              <div class="brand-form__static-field">
+                <bdi dir="ltr">{{ currentSlugs().en ?? '—' }}</bdi>
+              </div>
             </div>
             <div class="tagus-form-group without-icon">
-              <label class="d-block mb-12 fw-semibold gray-color">
+              <span class="d-block mb-12 fw-semibold gray-color">
                 {{ 'brands.form.fields.slugAr' | translate }}
-              </label>
-              <div class="brand-form__static-field"><bdi dir="auto">{{ currentSlugs().ar ?? '—' }}</bdi></div>
+              </span>
+              <div class="brand-form__static-field">
+                <bdi dir="auto">{{ currentSlugs().ar ?? '—' }}</bdi>
+              </div>
             </div>
             <p class="brand-form__hint">{{ 'brands.form.hints.slugFixed' | translate }}</p>
           </div>
@@ -73,11 +79,13 @@
               />
             } @else {
               <div class="tagus-form-group without-icon">
-                <label class="d-block mb-12 fw-semibold gray-color">
+                <span class="d-block mb-12 fw-semibold gray-color">
                   {{ 'brands.form.fields.tenant' | translate }}
-                </label>
+                </span>
                 <div class="brand-form__static-field">
-                  <bdi dir="auto">{{ existingTenantLabel() ?? ('brands.emptyValue' | translate) }}</bdi>
+                  <bdi dir="auto">{{
+                    existingTenantLabel() ?? ('brands.emptyValue' | translate)
+                  }}</bdi>
                 </div>
               </div>
               <p class="brand-form__hint">{{ 'brands.form.hints.tenantLocked' | translate }}</p>
@@ -86,9 +94,6 @@
 
           <div class="col-lg-6">
             <div class="tagus-form-group without-icon">
-              <label class="d-block mb-12 fw-semibold gray-color" for="brand-website">
-                {{ 'brands.form.fields.website' | translate }}
-              </label>
               <mat-form-field appearance="fill" subscriptSizing="dynamic">
                 <mat-label>{{ 'brands.form.fields.website' | translate }}</mat-label>
                 <input
@@ -110,9 +115,6 @@
 
           <div class="col-lg-6">
             <div class="tagus-form-group without-icon">
-              <label class="d-block mb-12 fw-semibold gray-color" for="brand-sort-order">
-                {{ 'brands.form.fields.sortOrder' | translate }}
-              </label>
               <mat-form-field appearance="fill" subscriptSizing="dynamic">
                 <mat-label>{{ 'brands.form.fields.sortOrder' | translate }}</mat-label>
                 <input

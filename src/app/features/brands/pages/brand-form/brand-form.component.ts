@@ -41,10 +41,7 @@ import { formWriteOptions } from '@shared/forms/form-write-options';
 import { PageStatus } from '@shared/utils/page-status';
 import { numericRouteId } from '@shared/utils/route-params';
 import { translationField } from '@shared/utils/translations';
-import {
-  BRAND_IMAGE_ACCEPT,
-  validateBrandImage,
-} from '../../models/brand-image.validator';
+import { BRAND_IMAGE_ACCEPT, validateBrandImage } from '../../models/brand-image.validator';
 import { BrandsApiService } from '../../services/brands-api.service';
 import { BrandFormValue, toBrandCreatePayload, toBrandUpdatePayload } from './brand-form-payload';
 import { AlertComponent } from '@shared/components/alert/alert.component';
@@ -138,7 +135,8 @@ export class BrandFormComponent implements CanLeaveWithUnsavedChanges {
     is_active: this.fb.control(true),
   });
 
-  readonly tenantSource = (query: { search?: string }) => this.tenantsApi.listDropdown(query.search);
+  readonly tenantSource = (query: { search?: string }) =>
+    this.tenantsApi.listDropdown(query.search);
 
   readonly locales = translatedComputed<readonly TranslatableLocale[]>(() => [
     { code: 'en', label: this.i18n.instant('brands.form.locales.en'), dir: 'ltr' },

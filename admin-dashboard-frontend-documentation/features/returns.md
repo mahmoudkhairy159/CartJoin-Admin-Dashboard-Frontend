@@ -6,16 +6,16 @@ Platform-admin **read-only cross-tenant oversight** of customer return requests 
 every return in the platform and a single return detail view. Two endpoints, both `GET`. There is
 **no create, no update, no delete, no approve, no reject, no receive, no restock, no refund
 trigger, and no export** on the admin surface. The route file says so in a comment —
-*"Platform Admin has read-only, cross-tenant visibility into returns. Every write path lives on the
-tenant surface."* (`Modules/OrderReturn/routes/admin-api.php:6-14`) — and the controller docblock
-repeats it: *"a return is a tenant's commercial decision; the platform observes it"*
+_"Platform Admin has read-only, cross-tenant visibility into returns. Every write path lives on the
+tenant surface."_ (`Modules/OrderReturn/routes/admin-api.php:6-14`) — and the controller docblock
+repeats it: _"a return is a tenant's commercial decision; the platform observes it"_
 (`Modules/OrderReturn/App/Http/Controllers/Admin/OrderReturnController.php:16-20`). Verified
 against the route file itself: two `Route::get` calls and nothing else (`admin-api.php:16-19`).
 
 **Do not build Approve / Reject / Mark received / Restock / Issue refund buttons on this screen.**
 Those transitions exist on the tenant surface (`routes/tenant-api.php`), which is a separate
 application and out of scope (`frontend-implementation-plan.md:283-301`). The platform admin can
-*read* an approver's identity (`approved_by_type`/`approved_by_id`) but can never *be* one from
+_read_ an approver's identity (`approved_by_type`/`approved_by_id`) but can never _be_ one from
 this app.
 
 Cross-tenant oversight rules apply (`frontend-implementation-plan.md:427-457`): `?tenantId=` is a
@@ -51,10 +51,10 @@ Base: `/api/admin/v1` · Guard: `admin-api` (JWT bearer) · Route source of trut
 `Modules/OrderReturn/routes/admin-api.php:16-19` · Controller middleware:
 `OrderReturnController.php:28-30`
 
-| Operation   | Method | Path                | Permission middleware | Frontend method |
-| ----------- | ------ | ------------------- | --------------------- | --------------- |
-| List returns| `GET`  | `/returns`          | `returns.show`        | `list(query)`   |
-| Show return | `GET`  | `/returns/{return}` | `returns.show`        | `show(id)`      |
+| Operation    | Method | Path                | Permission middleware | Frontend method |
+| ------------ | ------ | ------------------- | --------------------- | --------------- |
+| List returns | `GET`  | `/returns`          | `returns.show`        | `list(query)`   |
+| Show return  | `GET`  | `/returns/{return}` | `returns.show`        | `show(id)`      |
 
 - The permission is enforced **twice**: once group-wide in the route file
   (`->middleware(['auth:admin-api', 'permission:returns.show'])`, `admin-api.php:16`) and again in
@@ -67,7 +67,7 @@ Base: `/api/admin/v1` · Guard: `admin-api` (JWT bearer) · Route source of trut
   better-behaved than `orders.md`, which has no such constraint.
 - `returns.show` is the only permission key in the module's admin ACL
   (`Modules/OrderReturn/config/acl.php:11`). There is no `returns.create/update/destroy/approve/
-  reject/export` key anywhere — independent confirmation that no admin write surface exists or is
+reject/export` key anywhere — independent confirmation that no admin write surface exists or is
   planned. (Separate `tenant_acl.php` / `vendor_acl.php` keys exist for the other surfaces; they
   are not usable from this app.)
 - No `/list-dropdown`, no `/export`, no `/import`, no `/{id}/…` sub-resources on this surface.
@@ -106,19 +106,19 @@ Deliberate contrast with `orders.md`, where all three enums are string-backed. *
 enums are integers**, and the `status` column is a `unsignedTinyInteger` per the project
 convention (`…_create_return_requests_table.php:23-25` — the migration comment says so explicitly).
 
-| Field | Generated symbol | Backing | Values |
-| ----- | ---------------- | ------- | ------ |
-| `status` | `ReturnStatus` | **`int`** | 1 `PENDING`, 2 `APPROVED`, 3 `REJECTED`, 4 `RECEIVED`, 5 `RESTOCKED`, 6 `REFUNDED`, 7 `EXCHANGED` (`App/Enums/ReturnStatus.php:7-15`) |
-| `refund_method` | `ReturnRefundMethod` | **`int`** | 1 `ORIGINAL_PAYMENT`, 2 `STORE_CREDIT`, 3 `EXCHANGE` (`App/Enums/ReturnRefundMethod.php:7-11`) |
-| `items[].condition` | `ReturnItemCondition` | **`int`** | 1 `NEW`, 2 `GOOD`, 3 `DAMAGED`, 4 `UNUSABLE` (`App/Enums/ReturnItemCondition.php:7-12`) |
-| `items[].vendor_recommendation` | `VendorReturnRecommendation` | **`int`** | 1 `APPROVE`, 2 `REJECT` (`App/Enums/VendorReturnRecommendation.php:13-16`) |
+| Field                           | Generated symbol             | Backing   | Values                                                                                                                                |
+| ------------------------------- | ---------------------------- | --------- | ------------------------------------------------------------------------------------------------------------------------------------- |
+| `status`                        | `ReturnStatus`               | **`int`** | 1 `PENDING`, 2 `APPROVED`, 3 `REJECTED`, 4 `RECEIVED`, 5 `RESTOCKED`, 6 `REFUNDED`, 7 `EXCHANGED` (`App/Enums/ReturnStatus.php:7-15`) |
+| `refund_method`                 | `ReturnRefundMethod`         | **`int`** | 1 `ORIGINAL_PAYMENT`, 2 `STORE_CREDIT`, 3 `EXCHANGE` (`App/Enums/ReturnRefundMethod.php:7-11`)                                        |
+| `items[].condition`             | `ReturnItemCondition`        | **`int`** | 1 `NEW`, 2 `GOOD`, 3 `DAMAGED`, 4 `UNUSABLE` (`App/Enums/ReturnItemCondition.php:7-12`)                                               |
+| `items[].vendor_recommendation` | `VendorReturnRecommendation` | **`int`** | 1 `APPROVE`, 2 `REJECT` (`App/Enums/VendorReturnRecommendation.php:13-16`)                                                            |
 
 None of these four names collides with another module's enum, so all are emitted **bare** by the
 generator (no module prefix) — unlike `OrderPaymentStatus` (`frontend-implementation-plan.md:858-862`).
 
 `vendor_recommendation` is **advisory only** and never moves the parent request's status — the
-enum's own docblock states *"Deliberately NOT a status: the Tenant Admin holds the only authority
-that moves a ReturnRequest"* (`VendorReturnRecommendation.php:7-12`), and the migration repeats it
+enum's own docblock states _"Deliberately NOT a status: the Tenant Admin holds the only authority
+that moves a ReturnRequest"_ (`VendorReturnRecommendation.php:7-12`), and the migration repeats it
 (`…_create_return_items_table.php:29-31`). Render it as an advisory badge on the line item, clearly
 distinct from the request's `status` chip; an operator must not read "vendor recommends approve"
 as "approved".
@@ -143,24 +143,25 @@ $paginator = $this->returnService->listGlobal(
     (int) $request->get('per_page', 15),
 );
 ```
+
 (`OrderReturnController.php:35-38`)
 
 There is no `indexFilters()` whitelist, so the working filter set is exactly the public method set
 on `ReturnRequestFilter`. Verified one-by-one against
 `Modules/OrderReturn/App/Filters/ReturnRequestFilter.php`:
 
-| Query param | Implemented? | Behavior |
-| ----------- | ------------ | -------- |
-| `search`      | ✅ `:11-18` | `LIKE` across `return_number`, `reason`, `notes` — **local columns only**; it does **not** reach the customer, the order, or the tenant (unlike `OrderFilter::search()`). Searching a customer email or an order number here returns nothing. |
-| `status`      | ✅ `:20-23` | exact match on the **int** enum value |
-| `tenantId`    | ✅ `:25-28` | exact `tenant_id` — the cross-tenant filter (`frontend-implementation-plan.md:440`) |
-| `orderId`     | ✅ `:30-33` | exact `order_id` |
-| `userId`      | ✅ `:35-38` | exact `user_id` |
-| `refundMethod`| ✅ `:40-43` | exact match on the **int** enum value |
-| `dateRange`   | ✅ `:45-52` | `whereBetween('created_at', [a,b])`; **silently no-ops unless the value is an array of exactly 2** |
-| `per_page`    | ✅ **honoured** | `$request->get('per_page', 15)`, cast to `int` (`OrderReturnController.php:37`) — see Constraint 4 for the missing bounds check |
-| `page`        | ✅ (Laravel) | standard paginator page |
-| `sortBy` / `sortDirection` | ❌ **ignored** | fixed `->latest()` — see Constraint 4 |
+| Query param                | Implemented?    | Behavior                                                                                                                                                                                                                                      |
+| -------------------------- | --------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `search`                   | ✅ `:11-18`     | `LIKE` across `return_number`, `reason`, `notes` — **local columns only**; it does **not** reach the customer, the order, or the tenant (unlike `OrderFilter::search()`). Searching a customer email or an order number here returns nothing. |
+| `status`                   | ✅ `:20-23`     | exact match on the **int** enum value                                                                                                                                                                                                         |
+| `tenantId`                 | ✅ `:25-28`     | exact `tenant_id` — the cross-tenant filter (`frontend-implementation-plan.md:440`)                                                                                                                                                           |
+| `orderId`                  | ✅ `:30-33`     | exact `order_id`                                                                                                                                                                                                                              |
+| `userId`                   | ✅ `:35-38`     | exact `user_id`                                                                                                                                                                                                                               |
+| `refundMethod`             | ✅ `:40-43`     | exact match on the **int** enum value                                                                                                                                                                                                         |
+| `dateRange`                | ✅ `:45-52`     | `whereBetween('created_at', [a,b])`; **silently no-ops unless the value is an array of exactly 2**                                                                                                                                            |
+| `per_page`                 | ✅ **honoured** | `$request->get('per_page', 15)`, cast to `int` (`OrderReturnController.php:37`) — see Constraint 4 for the missing bounds check                                                                                                               |
+| `page`                     | ✅ (Laravel)    | standard paginator page                                                                                                                                                                                                                       |
+| `sortBy` / `sortDirection` | ❌ **ignored**  | fixed `->latest()` — see Constraint 4                                                                                                                                                                                                         |
 
 **No `vendorId` filter exists** on the admin returns list, even though returns carry vendor
 recommendations. Do not offer a vendor filter here.
@@ -179,39 +180,45 @@ Standard `data` + `pagination` envelope (`ReturnRequestCollection.php:61-71`), m
 {
   "success": true,
   "statusCode": 200,
-  "message": "Returns retrieved.",          // orderreturn::app.returns.list-retrieved, localized
+  "message": "Returns retrieved.", // orderreturn::app.returns.list-retrieved, localized
   "data": {
-    "data": [ /* ReturnRequestResource[] — index variant, see below */ ],
-    "pagination": { "total": 87, "per_page": 15, "current_page": 1,
-                    "last_page": 6, "from": 1, "to": 15 }
-  }
+    "data": [/* ReturnRequestResource[] — index variant, see below */],
+    "pagination": {
+      "total": 87,
+      "per_page": 15,
+      "current_page": 1,
+      "last_page": 6,
+      "from": 1,
+      "to": 15,
+    },
+  },
 }
 ```
 
 ### Return row / detail — `ReturnRequestResource`
 
 One class serves both index and show (`ReturnRequestResource.php:17`), with a docblock confirming
-the admin shape intentionally matches the tenant shape: *"the difference between the two surfaces
-is scope … and write access (none here), not fields"* (`:12-16`).
+the admin shape intentionally matches the tenant shape: _"the difference between the two surfaces
+is scope … and write access (none here), not fields"_ (`:12-16`).
 
 ```jsonc
 {
   "id": 3312,
-  "tenant_id": 4,                 // ← the ONLY owning-tenant signal; no `tenant` object (Constraint 5)
-  "order_id": 9001,               // soft reference, no FK — no `order` object either (Constraint 5)
-  "user_id": 118,                 // soft reference — no `user` object either (Constraint 5)
+  "tenant_id": 4, // ← the ONLY owning-tenant signal; no `tenant` object (Constraint 5)
+  "order_id": 9001, // soft reference, no FK — no `order` object either (Constraint 5)
+  "user_id": 118, // soft reference — no `user` object either (Constraint 5)
   "return_number": "T4-RTN-202608-0007",
-  "status": 2,                    // ReturnStatus — INT
-  "status_label": "Approved",     // localized via Accept-Language (Constraint 7)
-  "reason": "Item did not fit",   // customer's own words, nullable
-  "notes": "…",                   // free text, nullable
-  "refund_method": 1,             // ReturnRefundMethod — INT, nullable
+  "status": 2, // ReturnStatus — INT
+  "status_label": "Approved", // localized via Accept-Language (Constraint 7)
+  "reason": "Item did not fit", // customer's own words, nullable
+  "notes": "…", // free text, nullable
+  "refund_method": 1, // ReturnRefundMethod — INT, nullable
   "refund_method_label": "Original payment",
-  "approved_by_type": "Modules\\TenantAdmin\\App\\Models\\TenantAdmin",  // ⚠ FQCN, nullable
-  "approved_by_id": 3,            // nullable — id only, NO actor name
-  "approved_at": "2026-08-05T09:12:00.000000Z",   // nullable
+  "approved_by_type": "Modules\\TenantAdmin\\App\\Models\\TenantAdmin", // ⚠ FQCN, nullable
+  "approved_by_id": 3, // nullable — id only, NO actor name
+  "approved_at": "2026-08-05T09:12:00.000000Z", // nullable
   "rejected_at": null,
-  "rejection_reason": null,       // the tenant's words — distinct from `reason`
+  "rejection_reason": null, // the tenant's words — distinct from `reason`
   "received_at": null,
   "restocked_at": null,
   "refunded_at": null,
@@ -219,9 +226,9 @@ is scope … and write access (none here), not fields"* (`:12-16`).
   "updated_at": "2026-08-05T09:12:00.000000Z",
 
   // ---- relations: SHOW ONLY (Constraint 1) ----
-  "items":          [ /* ReturnItemResource[] */ ],
-  "shipments":      [ /* ReturnShipmentResource[] */ ],
-  "status_history": [ /* ReturnStatusHistoryResource[] */ ]
+  "items": [/* ReturnItemResource[] */],
+  "shipments": [/* ReturnShipmentResource[] */],
+  "status_history": [/* ReturnStatusHistoryResource[] */],
 }
 ```
 
@@ -248,12 +255,12 @@ return cannot be linked to the replacement order from this screen (Known Limitat
 
 This is the load-bearing difference, and it is much sharper here than in `orders.md`:
 
-| Relation | `index` | `show` | Serialized by |
-| -------- | ------- | ------ | ------------- |
-| `items` | ❌ **never loaded** → key omitted | ✅ `->load(['items', …])` (`OrderReturnController.php:55`) | `ReturnItemResource` |
-| `shipments` | ❌ **never loaded** → key omitted | ✅ same | `ReturnShipmentResource` |
-| `status_history` | ❌ **never loaded** → key omitted | ✅ same | `ReturnStatusHistoryResource` |
-| `tenant` / `order` / `user` | ❌ never | ❌ never | — (Constraint 5) |
+| Relation                    | `index`                           | `show`                                                     | Serialized by                 |
+| --------------------------- | --------------------------------- | ---------------------------------------------------------- | ----------------------------- |
+| `items`                     | ❌ **never loaded** → key omitted | ✅ `->load(['items', …])` (`OrderReturnController.php:55`) | `ReturnItemResource`          |
+| `shipments`                 | ❌ **never loaded** → key omitted | ✅ same                                                    | `ReturnShipmentResource`      |
+| `status_history`            | ❌ **never loaded** → key omitted | ✅ same                                                    | `ReturnStatusHistoryResource` |
+| `tenant` / `order` / `user` | ❌ never                          | ❌ never                                                   | — (Constraint 5)              |
 
 `ReturnRequestRepository::listGlobal()` is a bare `ReturnRequest::filter($filters)->latest()->paginate($perPage)`
 with **no `with()` at all** (`ReturnRequestRepository.php:134-140`). So every list row is a flat
@@ -261,6 +268,7 @@ scalar record: **no nested arrays whatsoever**. `show` then calls `->load([...])
 model (`OrderReturnController.php:55`) to attach all three collections.
 
 Consequences:
+
 1. The list endpoint is **light** (the opposite of `orders.md`, whose list rows carry full item and
    history arrays). A returns table renders fast; do not expect item counts or line details there.
 2. The list **cannot** show "how many items are in this return" — there is no `items_count`
@@ -275,20 +283,21 @@ Consequences:
 ```jsonc
 {
   "id": 771,
-  "order_item_id": 5501,          // soft reference to the order line — no FK, no nested object
-  "variant_id": 77,               // nullable
-  "quantity_requested": 2,        // integer
-  "quantity_received": 0,         // integer
-  "condition": 2,                 // ReturnItemCondition — INT
+  "order_item_id": 5501, // soft reference to the order line — no FK, no nested object
+  "variant_id": 77, // nullable
+  "quantity_requested": 2, // integer
+  "quantity_received": 0, // integer
+  "condition": 2, // ReturnItemCondition — INT
   "condition_label": "Good",
-  "restock": true,                // ⚠ a real JSON BOOLEAN, not 0|1 — see Constraint 8
-  "vendor_recommendation": 1,     // VendorReturnRecommendation — INT, nullable, ADVISORY ONLY
+  "restock": true, // ⚠ a real JSON BOOLEAN, not 0|1 — see Constraint 8
+  "vendor_recommendation": 1, // VendorReturnRecommendation — INT, nullable, ADVISORY ONLY
   "vendor_recommendation_label": "Approve",
-  "inspection_notes": "…",        // nullable
-  "inspected_at": null,           // nullable
-  "restocked_at": null            // nullable — per-line restock stamp
+  "inspection_notes": "…", // nullable
+  "inspected_at": null, // nullable
+  "restocked_at": null, // nullable — per-line restock stamp
 }
 ```
+
 (`ReturnItemResource.php:17-31`; casts at `ReturnItem.php:38-46`.)
 
 There is **no product name, no SKU, no variant name and no image** on a return line — only
@@ -305,13 +314,20 @@ than implying `restock: true` alone means the goods go back on the shelf.
 ### `shipments[]` — `ReturnShipmentResource` (show only)
 
 ```jsonc
-{ "id": 22, "carrier": "Aramex", "tracking_number": "123456789",
-  "tracking_url": "https://…", "shipped_at": "…", "received_at": null }
+{
+  "id": 22,
+  "carrier": "Aramex",
+  "tracking_number": "123456789",
+  "tracking_url": "https://…",
+  "shipped_at": "…",
+  "received_at": null,
+}
 ```
+
 (`ReturnShipmentResource.php:46-53`.) All six fields nullable except `id`
 (`…_create_return_shipments_table.php:16-22`). `tracking_url` is a backend-provided absolute URL —
 render it as an external link with `rel="noopener noreferrer"`, and fall back to plain
-`tracking_number` text when it is `null`. **This is a *return* shipment (customer → warehouse) and
+`tracking_number` text when it is `null`. **This is a _return_ shipment (customer → warehouse) and
 is a completely different table and module from the outbound `Shipment` documented in
 `shipments.md`** — do not share a component or a model type between the two; they have different
 fields and different lifecycles.
@@ -319,14 +335,19 @@ fields and different lifecycles.
 ### `status_history[]` — `ReturnStatusHistoryResource` (show only)
 
 ```jsonc
-{ "id": 90,
-  "from_status": 1, "from_status_label": "Pending",   // ReturnStatus INT, from_status nullable
-  "to_status": 2,   "to_status_label": "Approved",
-  "comment": "Photos accepted",                        // nullable
-  "changed_by_type": "Modules\\TenantAdmin\\App\\Models\\TenantAdmin",  // ⚠ FQCN
-  "changed_by_id": 3,                                  // id only — NO actor name
-  "created_at": "2026-08-05T09:12:00.000000Z" }
+{
+  "id": 90,
+  "from_status": 1,
+  "from_status_label": "Pending", // ReturnStatus INT, from_status nullable
+  "to_status": 2,
+  "to_status_label": "Approved",
+  "comment": "Photos accepted", // nullable
+  "changed_by_type": "Modules\\TenantAdmin\\App\\Models\\TenantAdmin", // ⚠ FQCN
+  "changed_by_id": 3, // id only — NO actor name
+  "created_at": "2026-08-05T09:12:00.000000Z",
+}
 ```
+
 (`ReturnStatusHistoryResource.php:73-83`.)
 
 Better than `orders.md`'s equivalent in two ways: it **has a Resource class**, and `from_status` /
@@ -334,6 +355,7 @@ Better than `orders.md`'s equivalent in two ways: it **has a Resource class**, a
 `ReturnStatusHistoryResource.php:75-78`). `tenant_id` is not leaked here.
 
 Still carries the same two caveats:
+
 - `changed_by_type` is a **PHP fully-qualified class name** — never render it; map to a friendly
   actor kind client-side. The actor's **name is not included**, only the id.
 - The relation is loaded with **no explicit ordering** (`OrderReturnController.php:55`), so
@@ -395,7 +417,7 @@ by these two endpoints. Query params are not validated either — see Constraint
    `abort(404, __('orderreturn::app.errors.not-found'))` (`OrderReturnController.php:48-52`).
    `abort()` raises a `NotFoundHttpException`, which has **no custom renderer** in
    `bootstrap/app.php:88-157`, so Laravel's default JSON handler emits `{"message": "Return not
-   found."}` — **no `success`, no `statusCode`, no `data`**. The status code is correct (404) and
+found."}` — **no `success`, no `statusCode`, no `data`**. The status code is correct (404) and
    the anti-enumeration contract holds (`frontend-implementation-plan.md:444`), but the error
    interceptor must tolerate a bare-`message` body. This is still materially better than
    `orders.md` Constraint 8, where the equivalent path produces a 500.
@@ -416,7 +438,7 @@ by these two endpoints. Query params are not validated either — see Constraint
 9. **`whereNumber` on the route parameter means malformed ids never reach the controller.**
    `->whereNumber('return')` (`admin-api.php:18`) rejects `/returns/abc` at route-match time,
    producing the project-enveloped route-not-found 404 from `bootstrap/app.php:126-140` — a
-   *different* body shape from Constraint 6's `abort(404)`. The frontend sees 404 in both cases;
+   _different_ body shape from Constraint 6's `abort(404)`. The frontend sees 404 in both cases;
    just do not assume a consistent body.
 10. **`return_items` and `return_shipments` carry no `tenant_id` and no tenant scope.** Both
     migrations omit the column (`…_create_return_items_table.php`,
@@ -427,7 +449,7 @@ by these two endpoints. Query params are not validated either — see Constraint
     `ReturnStatusHistory` do (`ReturnStatusHistory` has `tenant_id` in `$fillable` but the Resource
     correctly does not expose it — `ReturnStatusHistoryResource.php:73-83`).
 11. **No `X-Tenant-ID`, and the query is deliberately unscoped.** `listGlobal()` carries the
-    comment *"Platform-admin surface only — deliberately unscoped by tenant"*
+    comment _"Platform-admin surface only — deliberately unscoped by tenant"_
     (`ReturnRequestRepository.php:136`) and bypasses `CustomBaseRepository` entirely. Sending
     `X-Tenant-ID` is unnecessary and contrary to `frontend-implementation-plan.md:443`; use
     `?tenantId=`.
@@ -438,12 +460,12 @@ by these two endpoints. Query params are not validated either — see Constraint
 
 ## Error Handling
 
-| Status | Where it occurs | Rendering |
-| ------ | --------------- | --------- |
-| `401`  | missing/expired JWT; rendered as the project envelope by `bootstrap/app.php:103-123` | One refresh + replay, else clear session → `/auth/login?returnUrl=…` (`frontend-implementation-plan.md:418`) |
-| `403`  | admin lacks `returns.show` (raised at either middleware layer) | Toast "You don't have permission"; **do not log out** (`frontend-implementation-plan.md:419`) |
-| `404`  | unknown id on `show` — body is `{"message": "Return not found."}`, **not** the envelope (Constraint 6); OR a non-numeric segment rejected by `whereNumber`, body **is** the envelope (Constraint 9) | `not-found-state`; never imply the record exists in another tenant; never log out |
-| `5xx` / network | genuine server errors | Error state with retry (`frontend-implementation-plan.md:423`) |
+| Status          | Where it occurs                                                                                                                                                                                     | Rendering                                                                                                    |
+| --------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------ |
+| `401`           | missing/expired JWT; rendered as the project envelope by `bootstrap/app.php:103-123`                                                                                                                | One refresh + replay, else clear session → `/auth/login?returnUrl=…` (`frontend-implementation-plan.md:418`) |
+| `403`           | admin lacks `returns.show` (raised at either middleware layer)                                                                                                                                      | Toast "You don't have permission"; **do not log out** (`frontend-implementation-plan.md:419`)                |
+| `404`           | unknown id on `show` — body is `{"message": "Return not found."}`, **not** the envelope (Constraint 6); OR a non-numeric segment rejected by `whereNumber`, body **is** the envelope (Constraint 9) | `not-found-state`; never imply the record exists in another tenant; never log out                            |
+| `5xx` / network | genuine server errors                                                                                                                                                                               | Error state with retry (`frontend-implementation-plan.md:423`)                                               |
 
 **Never happens on this feature:** `422` (no FormRequest, no body, no query validation —
 Constraint 3); `429` (no throttle middleware on `Modules/OrderReturn/routes/admin-api.php`);
@@ -453,11 +475,11 @@ as a regression.
 
 ## Screen States
 
-| Screen | States |
-| ------ | ------ |
-| Return list | loading · error + retry · ready: table (`return_number`, owning tenant — Constraint 5, `order_id` as a link, `status` chip, `refund_method_label`, `created_at`) · filtered (`search` — **local fields only**, `tenantId`, `status`, `orderId`, `userId`, `refundMethod`, `dateRange`) · page-size selector **from a clamped allow-list** (Constraint 4) · **no** sortable headers · plain empty ("No returns match these filters" — **never** a create CTA) · out-of-range page recovery |
-| Return detail | loading · error + retry · not-found (Constraint 6) · ready: header (`return_number` + `status` chip), decision panel (`reason` vs `rejection_reason` clearly distinguished, `refund_method_label`, approver id/kind from `approved_by_*`), lifecycle stamps (`approved_at`/`rejected_at`/`received_at`/`restocked_at`/`refunded_at`), returned-lines table from `items[]`, return-shipment panel from `shipments[]`, timeline from `status_history[]` **sorted client-side** · **no action buttons of any kind** |
-| Empty nested collections | `items`/`shipments`/`status_history` **absent** on a list row is normal, not an error (Constraint 1); `shipments: []` on show is common (a customer may not have shipped yet) — render "No return shipment recorded", not an error; `items: []` should not occur but must not crash |
+| Screen                   | States                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           |
+| ------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Return list              | loading · error + retry · ready: table (`return_number`, owning tenant — Constraint 5, `order_id` as a link, `status` chip, `refund_method_label`, `created_at`) · filtered (`search` — **local fields only**, `tenantId`, `status`, `orderId`, `userId`, `refundMethod`, `dateRange`) · page-size selector **from a clamped allow-list** (Constraint 4) · **no** sortable headers · plain empty ("No returns match these filters" — **never** a create CTA) · out-of-range page recovery                        |
+| Return detail            | loading · error + retry · not-found (Constraint 6) · ready: header (`return_number` + `status` chip), decision panel (`reason` vs `rejection_reason` clearly distinguished, `refund_method_label`, approver id/kind from `approved_by_*`), lifecycle stamps (`approved_at`/`rejected_at`/`received_at`/`restocked_at`/`refunded_at`), returned-lines table from `items[]`, return-shipment panel from `shipments[]`, timeline from `status_history[]` **sorted client-side** · **no action buttons of any kind** |
+| Empty nested collections | `items`/`shipments`/`status_history` **absent** on a list row is normal, not an error (Constraint 1); `shipments: []` on show is common (a customer may not have shipped yet) — render "No return shipment recorded", not an error; `items: []` should not occur but must not crash                                                                                                                                                                                                                              |
 
 ## i18n and RTL
 

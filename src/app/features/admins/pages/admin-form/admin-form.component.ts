@@ -61,7 +61,6 @@ import { AlertComponent } from '@shared/components/alert/alert.component';
 const ADMINS_CREATE_PERMISSION = 'admins.create' satisfies PermissionKey;
 const ADMINS_UPDATE_PERMISSION = 'admins.update' satisfies PermissionKey;
 
-
 @Component({
   selector: 'app-admin-form',
   standalone: true,
@@ -320,4 +319,3 @@ export class AdminFormComponent implements CanLeaveWithUnsavedChanges {
     return toAdminUpdatePayload(this.form.getRawValue(), this.avatarFile());
   }
 }
-

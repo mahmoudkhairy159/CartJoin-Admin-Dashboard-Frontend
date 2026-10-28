@@ -12,13 +12,11 @@ export const environment = {
   /**
    * Google Maps JavaScript API key for the branch location picker.
    *
-   * Left blank on purpose - paste your own key here (or inject it at build
-   * time); it is not committed. Enable Maps JavaScript API, Places API and
+   * Left blank on purpose - paste your own key here for local dev, but NEVER
+   * commit it: this file is tracked by git, so a key left here is published
+   * with the next commit. Enable Maps JavaScript API, Places API and
    * Geocoding API on the key. While it is empty the picker falls back to
    * plain latitude/longitude number inputs, so the form still works.
    */
-  // ⚠️ Local test key — do NOT commit. This file is tracked by git, so a key
-  // left here is published with the next commit. Restrict it to
-  // http://localhost:4200/* in the Cloud Console and rotate it when done.
-  googleMapsApiKey: 'AIzaSyDIxwyX6K43EDDo3yYFmFFVG88tqDB_rkc' as string,
+  googleMapsApiKey: '' as string,
 } as const;

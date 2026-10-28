@@ -191,8 +191,7 @@ export class TenantBranchFormComponent implements CanLeaveWithUnsavedChanges {
    */
   readonly locationLabel = signal<string | null>(null);
 
-  readonly tenantSource: EntitySelectSource = (query) =>
-    this.tenantsApi.listDropdown(query.search);
+  readonly tenantSource: EntitySelectSource = (query) => this.tenantsApi.listDropdown(query.search);
 
   readonly locales = translatedComputed<readonly TranslatableLocale[]>(() => [
     { code: 'en', label: this.i18n.instant('tenantBranches.form.locales.en'), dir: 'ltr' },
@@ -356,10 +355,7 @@ export class TenantBranchFormComponent implements CanLeaveWithUnsavedChanges {
 
   private addressLocaleGroup() {
     return this.fb.group({
-      address: [
-        '',
-        [Validators.required, Validators.maxLength(BRANCH_ADDRESS_MAX_LENGTH)],
-      ],
+      address: ['', [Validators.required, Validators.maxLength(BRANCH_ADDRESS_MAX_LENGTH)]],
     });
   }
 

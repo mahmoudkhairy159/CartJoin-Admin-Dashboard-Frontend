@@ -40,7 +40,14 @@ import { AlertComponent } from '@shared/components/alert/alert.component';
   selector: 'app-platform-settings-page',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [AlertComponent, TranslatePipe, MatCardModule, ErrorStateComponent, LoadingBlockComponent, SettingsFormComponent],
+  imports: [
+    AlertComponent,
+    TranslatePipe,
+    MatCardModule,
+    ErrorStateComponent,
+    LoadingBlockComponent,
+    SettingsFormComponent,
+  ],
   templateUrl: './platform-settings-page.component.html',
   styleUrl: './platform-settings-page.component.scss',
 })
@@ -61,16 +68,12 @@ export class PlatformSettingsPageComponent implements CanLeaveWithUnsavedChanges
   readonly settings = signal<readonly PlatformSettingFormEntry[]>([]);
 
   readonly readOnly = computed(
-    () =>
-      !this.permissions.has(
-        this.session.admin()?.role,
-        PLATFORM_SETTINGS_PERMISSIONS.manage,
-      ),
+    () => !this.permissions.has(this.session.admin()?.role, PLATFORM_SETTINGS_PERMISSIONS.manage),
   );
 
   readonly entries = computed<readonly SettingsFormEntry[]>(() =>
     [...this.settings()]
-      .map(({ is_encrypted, ...entry }) => entry as SettingsFormEntry)
+      .map(({ is_encrypted: _is_encrypted, ...entry }) => entry as SettingsFormEntry)
       .sort(
         (left, right) =>
           left.section.localeCompare(right.section) || left.key.localeCompare(right.key),

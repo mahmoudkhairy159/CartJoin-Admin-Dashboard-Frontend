@@ -18,7 +18,9 @@ import { StatusChipVariant } from '@shared/components/status-chip/status-chip.co
 export function paymentStatusLabels(i18n: I18nService): Readonly<Record<string | number, string>> {
   return {
     [PaymentPaymentStatus.PENDING]: i18n.instant('payments.status.pending'),
-    [PaymentPaymentStatus.AWAITING_CONFIRMATION]: i18n.instant('payments.status.awaitingConfirmation'),
+    [PaymentPaymentStatus.AWAITING_CONFIRMATION]: i18n.instant(
+      'payments.status.awaitingConfirmation',
+    ),
     [PaymentPaymentStatus.PENDING_APPROVAL]: i18n.instant('payments.status.pendingApproval'),
     [PaymentPaymentStatus.PAID]: i18n.instant('payments.status.paid'),
     [PaymentPaymentStatus.FAILED]: i18n.instant('payments.status.failed'),
@@ -50,9 +52,7 @@ export function paymentIntentStatusLabels(
  * green, failed rose, cancelled gray (closed), and the three in-flight states
  * take amber / sky / violet.
  */
-export function paymentIntentStatusVariant(
-  status: string | null | undefined,
-): StatusChipVariant {
+export function paymentIntentStatusVariant(status: string | null | undefined): StatusChipVariant {
   switch (status) {
     case PaymentIntentStatus.PENDING:
       return 'warning';
@@ -71,7 +71,9 @@ export function paymentIntentStatusVariant(
   }
 }
 
-export function paymentProviderLabels(i18n: I18nService): Readonly<Record<string | number, string>> {
+export function paymentProviderLabels(
+  i18n: I18nService,
+): Readonly<Record<string | number, string>> {
   return {
     [PaymentGatewayProvider.COD]: i18n.instant('payments.provider.cod'),
     [PaymentGatewayProvider.BANK_TRANSFER]: i18n.instant('payments.provider.bankTransfer'),
@@ -111,7 +113,7 @@ export function paymentIsInvoiceLevel(payment: Payment): boolean {
 export function paymentOrderLabel(payment: Payment, i18n: I18nService): string {
   return paymentIsInvoiceLevel(payment)
     ? i18n.instant('payments.invoiceLevel')
-    : (payment.order?.order_number?.trim() || `#${payment.order_id}`);
+    : payment.order?.order_number?.trim() || `#${payment.order_id}`;
 }
 
 /**

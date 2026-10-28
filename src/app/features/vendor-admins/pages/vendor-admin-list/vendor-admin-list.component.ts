@@ -1,5 +1,15 @@
 import { RELATED_LIST_SCOPE } from '@shared/utils/related-list';
-import { ChangeDetectionStrategy, Component, computed, DestroyRef, inject, Injector, input, OnInit, Signal } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  DestroyRef,
+  inject,
+  Injector,
+  input,
+  OnInit,
+  Signal,
+} from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
 import { MatDividerModule } from '@angular/material/divider';
 import { MatMenuModule } from '@angular/material/menu';
@@ -211,7 +221,12 @@ export class VendorAdminListComponent implements OnInit {
               } as VendorAdminListQuery);
         },
       },
-      { route: this.route, router: this.router, destroyRef: this.destroyRef, injector: this.injector },
+      {
+        route: this.route,
+        router: this.router,
+        destroyRef: this.destroyRef,
+        injector: this.injector,
+      },
     );
   }
 

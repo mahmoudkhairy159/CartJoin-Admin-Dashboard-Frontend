@@ -14,20 +14,19 @@
     }
 
     <!--
-      Both pickers narrow the array already in memory. The endpoint accepts no
-      query parameters at all, so selecting a tenant never refetches.
+      The tenant picker is server-side scope: choosing a tenant refetches the
+      report with ?tenantId=. The health picker has no server counterpart and
+      narrows the fetched rows in memory.
     -->
-    <mat-form-field class="gift-cards__filter" appearance="fill" subscriptSizing="dynamic">
-      <mat-label>{{ 'giftCards.reconciliation.filters.tenant' | translate }}</mat-label>
-      <mat-select [formControl]="tenantControl" data-testid="gift-card-reconciliation-tenant">
-        <mat-option [value]="null">{{
-          'giftCards.reconciliation.filters.allTenants' | translate
-        }}</mat-option>
-        @for (tenantId of tenantOptions(); track tenantId) {
-          <mat-option [value]="tenantId">{{ tenantName(tenantId) }}</mat-option>
-        }
-      </mat-select>
-    </mat-form-field>
+    <app-entity-select
+      class="gift-cards__filter"
+      data-testid="gift-card-reconciliation-tenant"
+      [compact]="true"
+      [formControl]="tenantControl"
+      [label]="'giftCards.reconciliation.filters.tenant' | translate"
+      [placeholder]="'giftCards.reconciliation.filters.allTenants' | translate"
+      [source]="tenantSource"
+    />
 
     <mat-form-field class="gift-cards__filter" appearance="fill" subscriptSizing="dynamic">
       <mat-label>{{ 'giftCards.reconciliation.filters.health' | translate }}</mat-label>
@@ -111,19 +110,49 @@
           -->
           <ng-template appDataTableCell="masked_code" let-row>
             <bdi dir="ltr" class="gift-cards__masked">{{ row.masked_code || emptyValue() }}</bdi>
-            <span class="gift-cards__public-id gray-color"><bdi dir="ltr">{{ row.public_id }}</bdi></span>
+            <span class="gift-cards__public-id gray-color"
+              ><bdi dir="ltr">{{ row.public_id }}</bdi></span
+            >
           </ng-template>
           <ng-template appDataTableCell="currency_id" let-row>
             <bdi dir="auto">{{ currencyName(row) }}</bdi>
           </ng-template>
           <!-- Every balance is a 2dp money string, printed verbatim. -->
-          <ng-template appDataTableCell="cached_balance" let-row><bdi dir="ltr" class="gift-cards__cell--money">{{ row.cached_balance }}</bdi></ng-template>
-          <ng-template appDataTableCell="ledger_balance" let-row><bdi dir="ltr" class="gift-cards__cell--money">{{ row.ledger_balance }}</bdi></ng-template>
-          <ng-template appDataTableCell="active_reserved" let-row><bdi dir="ltr" class="gift-cards__cell--money">{{ row.active_reserved }}</bdi></ng-template>
-          <ng-template appDataTableCell="redeemed_ledger" let-row><bdi dir="ltr" class="gift-cards__cell--money">{{ row.redeemed_ledger }}</bdi></ng-template>
-          <ng-template appDataTableCell="redeemed_allocated" let-row><bdi dir="ltr" class="gift-cards__cell--money">{{ row.redeemed_allocated }}</bdi></ng-template>
-          <ng-template appDataTableCell="restored_ledger" let-row><bdi dir="ltr" class="gift-cards__cell--money">{{ row.restored_ledger }}</bdi></ng-template>
-          <ng-template appDataTableCell="restored_allocated" let-row><bdi dir="ltr" class="gift-cards__cell--money">{{ row.restored_allocated }}</bdi></ng-template>
+          <ng-template appDataTableCell="cached_balance" let-row
+            ><bdi dir="ltr" class="gift-cards__cell--money">{{
+              row.cached_balance
+            }}</bdi></ng-template
+          >
+          <ng-template appDataTableCell="ledger_balance" let-row
+            ><bdi dir="ltr" class="gift-cards__cell--money">{{
+              row.ledger_balance
+            }}</bdi></ng-template
+          >
+          <ng-template appDataTableCell="active_reserved" let-row
+            ><bdi dir="ltr" class="gift-cards__cell--money">{{
+              row.active_reserved
+            }}</bdi></ng-template
+          >
+          <ng-template appDataTableCell="redeemed_ledger" let-row
+            ><bdi dir="ltr" class="gift-cards__cell--money">{{
+              row.redeemed_ledger
+            }}</bdi></ng-template
+          >
+          <ng-template appDataTableCell="redeemed_allocated" let-row
+            ><bdi dir="ltr" class="gift-cards__cell--money">{{
+              row.redeemed_allocated
+            }}</bdi></ng-template
+          >
+          <ng-template appDataTableCell="restored_ledger" let-row
+            ><bdi dir="ltr" class="gift-cards__cell--money">{{
+              row.restored_ledger
+            }}</bdi></ng-template
+          >
+          <ng-template appDataTableCell="restored_allocated" let-row
+            ><bdi dir="ltr" class="gift-cards__cell--money">{{
+              row.restored_allocated
+            }}</bdi></ng-template
+          >
           <ng-template appDataTableCell="differences" let-row>
             @if (row.differences.length > 0) {
               <ul class="gift-cards__differences">
@@ -134,7 +163,9 @@
                 }
               </ul>
             } @else {
-              <span class="gray-color">{{ 'giftCards.reconciliation.noDifferences' | translate }}</span>
+              <span class="gray-color">{{
+                'giftCards.reconciliation.noDifferences' | translate
+              }}</span>
             }
           </ng-template>
         </app-data-table>

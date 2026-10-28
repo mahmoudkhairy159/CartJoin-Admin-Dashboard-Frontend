@@ -1,9 +1,8 @@
-import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
+import { ChangeDetectionStrategy, Component, DestroyRef, computed, inject } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { NonNullableFormBuilder, ReactiveFormsModule } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
 import { MatCardModule } from '@angular/material/card';
-import { MatFormFieldModule } from '@angular/material/form-field';
-import { MatInputModule } from '@angular/material/input';
 import { TranslatePipe } from '@ngx-translate/core';
 
 import { ApiError } from '@core/models/api-error.model';
@@ -121,6 +120,7 @@ export class ChangePasswordComponent implements CanLeaveWithUnsavedChanges {
   private readonly fb = inject(NonNullableFormBuilder);
   private readonly profileApi = inject(ProfileApiService);
   private readonly submitState = createAsyncFormSubmit();
+  private readonly destroyRef = inject(DestroyRef);
 
   readonly message = this.submitState.formError;
   readonly busy = this.submitState.busy;
@@ -142,16 +142,19 @@ export class ChangePasswordComponent implements CanLeaveWithUnsavedChanges {
       return;
     }
 
-    this.profileApi.changePassword(this.form.getRawValue()).subscribe({
-      next: () => {
-        this.submitState.finish();
-        this.form.reset();
-        this.submitState.setFormError('profile.changePassword.changed');
-      },
-      error: (error: ApiError) => {
-        this.present(error);
-      },
-    });
+    this.profileApi
+      .changePassword(this.form.getRawValue())
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: () => {
+          this.submitState.finish();
+          this.form.reset();
+          this.submitState.setFormError('profile.changePassword.changed');
+        },
+        error: (error: ApiError) => {
+          this.present(error);
+        },
+      });
   }
 
   private present(error: ApiError): void {

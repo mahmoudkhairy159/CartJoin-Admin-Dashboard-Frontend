@@ -23,7 +23,9 @@
     } @else {
       <form class="banner-form__form" [formGroup]="form" (ngSubmit)="submit()">
         @if (formError(); as summary) {
-          <app-alert tone="danger" data-testid="banner-form__summary">{{ summary | translate }}</app-alert>
+          <app-alert tone="danger" data-testid="banner-form__summary">{{
+            summary | translate
+          }}</app-alert>
         }
 
         <div class="row">
@@ -38,11 +40,13 @@
               />
             } @else {
               <div class="tagus-form-group without-icon">
-                <label class="d-block mb-12 fw-semibold gray-color">
+                <span class="d-block mb-12 fw-semibold gray-color">
                   {{ 'banners.form.fields.tenant' | translate }}
-                </label>
+                </span>
                 <div class="banner-form__static-field">
-                  <bdi dir="auto">{{ existingTenantLabel() ?? ('banners.emptyValue' | translate) }}</bdi>
+                  <bdi dir="auto">{{
+                    existingTenantLabel() ?? ('banners.emptyValue' | translate)
+                  }}</bdi>
                 </div>
               </div>
               <p class="banner-form__hint">{{ 'banners.form.hints.tenantLocked' | translate }}</p>
@@ -51,9 +55,6 @@
 
           <div class="col-lg-6">
             <div class="tagus-form-group without-icon">
-              <label class="d-block mb-12 fw-semibold gray-color" for="banner-placement">
-                {{ 'banners.form.fields.placement' | translate }}
-              </label>
               <mat-form-field appearance="fill" subscriptSizing="dynamic">
                 <mat-label>{{ 'banners.form.fields.placement' | translate }}</mat-label>
                 <mat-select id="banner-placement" formControlName="placement">
@@ -102,12 +103,16 @@
 
           <div class="col-lg-6">
             <div class="tagus-form-group without-icon">
-              <label class="d-block mb-12 fw-semibold gray-color" for="banner-link">
-                {{ 'banners.form.fields.link' | translate }}
-              </label>
               <mat-form-field appearance="fill" subscriptSizing="dynamic">
                 <mat-label>{{ 'banners.form.fields.link' | translate }}</mat-label>
-                <input matInput id="banner-link" type="url" dir="ltr" formControlName="link_url" placeholder="https://" />
+                <input
+                  matInput
+                  id="banner-link"
+                  type="url"
+                  dir="ltr"
+                  formControlName="link_url"
+                  placeholder="https://"
+                />
                 @if (controlError('link_url'); as error) {
                   <mat-error>{{ error | translate }}</mat-error>
                 }
@@ -118,9 +123,6 @@
 
           <div class="col-lg-3 col-md-6">
             <div class="tagus-form-group without-icon">
-              <label class="d-block mb-12 fw-semibold gray-color" for="banner-link-target">
-                {{ 'banners.form.fields.linkTarget' | translate }}
-              </label>
               <mat-form-field appearance="fill" subscriptSizing="dynamic">
                 <mat-label>{{ 'banners.form.fields.linkTarget' | translate }}</mat-label>
                 <mat-select id="banner-link-target" formControlName="link_target">
@@ -136,12 +138,16 @@
 
           <div class="col-lg-3 col-md-6">
             <div class="tagus-form-group without-icon">
-              <label class="d-block mb-12 fw-semibold gray-color" for="banner-sort">
-                {{ 'banners.form.fields.sortOrder' | translate }}
-              </label>
               <mat-form-field appearance="fill" subscriptSizing="dynamic">
                 <mat-label>{{ 'banners.form.fields.sortOrder' | translate }}</mat-label>
-                <input matInput id="banner-sort" type="number" min="1" formControlName="sort_order" inputmode="numeric" />
+                <input
+                  matInput
+                  id="banner-sort"
+                  type="number"
+                  min="1"
+                  formControlName="sort_order"
+                  inputmode="numeric"
+                />
                 @if (controlError('sort_order'); as error) {
                   <mat-error>{{ error | translate }}</mat-error>
                 }
@@ -155,7 +161,12 @@
                 {{ 'banners.form.fields.startsAt' | translate }}
               </label>
               <mat-form-field appearance="fill" subscriptSizing="dynamic">
-                <input matInput id="banner-starts" type="datetime-local" formControlName="starts_at" />
+                <input
+                  matInput
+                  id="banner-starts"
+                  type="datetime-local"
+                  formControlName="starts_at"
+                />
                 @if (controlError('starts_at'); as error) {
                   <mat-error>{{ error | translate }}</mat-error>
                 }
@@ -182,7 +193,10 @@
           </div>
         </div>
 
-        <section class="banner-form__translation-section" aria-labelledby="banner-translations-title">
+        <section
+          class="banner-form__translation-section"
+          aria-labelledby="banner-translations-title"
+        >
           <header class="banner-form__section-header">
             <span class="banner-form__section-icon" aria-hidden="true">
               <i class="ri-translate-2"></i>

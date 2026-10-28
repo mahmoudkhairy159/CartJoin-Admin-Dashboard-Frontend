@@ -21,16 +21,11 @@ describe('ReviewDetailComponent', () => {
   let dialog: { open: ReturnType<typeof vi.fn> };
   let confirmed: boolean;
 
-  function configure(
-    record: Review | Observable<Review | undefined> = reviewRecord(),
-    id = '501',
-  ) {
+  function configure(record: Review | Observable<Review | undefined> = reviewRecord(), id = '501') {
     const paramMap = convertToParamMap({ id });
     confirmed = true;
     api = {
-      show: vi.fn(() =>
-        record instanceof Observable ? record : of({ ...(record as Review) }),
-      ),
+      show: vi.fn(() => (record instanceof Observable ? record : of({ ...(record as Review) }))),
       hide: vi.fn((reviewId: number) =>
         of({ ...reviewRecord(), id: reviewId, status: ReviewStatus.HIDDEN }),
       ),
@@ -136,9 +131,7 @@ describe('ReviewDetailComponent', () => {
       const scoped = await create({ ...reviewRecord(), status: ReviewStatus.HIDDEN });
       const host = scoped.nativeElement as HTMLElement;
 
-      expect(host.querySelector('.review-detail__status-icon')?.classList).toContain(
-        'is-platform',
-      );
+      expect(host.querySelector('.review-detail__status-icon')?.classList).toContain('is-platform');
       expect(host.querySelector('[data-testid="review-status-actor"]')?.textContent).toContain(
         'reviews.statusActor.platform',
       );

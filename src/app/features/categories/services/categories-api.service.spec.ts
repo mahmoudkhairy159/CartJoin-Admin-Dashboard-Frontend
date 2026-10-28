@@ -51,9 +51,9 @@ describe('CategoriesApiService', () => {
 
   it('sends only the sortable allowlist fields and drops the rest', () => {
     service.listRecords({ sort: { field: 'created_at', direction: 'asc' } }).subscribe();
-    http.expectOne(apiUrl('/category/categories?sortBy=created_at&sortDirection=asc')).flush(
-      pageEnvelope([]),
-    );
+    http
+      .expectOne(apiUrl('/category/categories?sortBy=created_at&sortDirection=asc'))
+      .flush(pageEnvelope([]));
 
     // `sort_order` and `name` are NOT in the default allowlist — sending them
     // would silently degrade server-side.
@@ -69,7 +69,10 @@ describe('CategoriesApiService', () => {
     expect(request.request.method).toBe('POST');
     expect((request.request.body as Record<string, unknown>)['tenant_id']).toBe(3);
     expect(request.request.body instanceof FormData).toBe(false);
-    request.flush({ success: true, statusCode: 201, message: 'created' }, { status: 201, statusText: 'Created' });
+    request.flush(
+      { success: true, statusCode: 201, message: 'created' },
+      { status: 201, statusText: 'Created' },
+    );
   });
 
   it('creates with multipart FormData when an image is present', () => {
@@ -81,7 +84,10 @@ describe('CategoriesApiService', () => {
     expect((request.request.body as FormData).get('image')).toBeInstanceOf(File);
     expect((request.request.body as FormData).get('en[name]')).toBe('Electronics');
     expect((request.request.body as FormData).get('tenant_id')).toBe('3');
-    request.flush({ success: true, statusCode: 201, message: 'created' }, { status: 201, statusText: 'Created' });
+    request.flush(
+      { success: true, statusCode: 201, message: 'created' },
+      { status: 201, statusText: 'Created' },
+    );
   });
 
   it('updates with PUT JSON and never sends tenant_id', () => {
@@ -127,7 +133,11 @@ describe('CategoriesApiService', () => {
     );
     expect(request.request.method).toBe('GET');
     expect(request.request.responseType).toBe('blob');
-    request.flush(new Blob(['xlsx'], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' }));
+    request.flush(
+      new Blob(['xlsx'], {
+        type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+      }),
+    );
   });
 
   it('feeds the dropdown with its paginated active-only source', () => {
@@ -142,8 +152,20 @@ describe('CategoriesApiService', () => {
 
 function createPayload() {
   return {
-    en: { name: 'Electronics', slug: 'electronics', meta_title: null, meta_description: null, description: null },
-    ar: { name: 'إلكترونيات', slug: 'electronics-ar', meta_title: null, meta_description: null, description: null },
+    en: {
+      name: 'Electronics',
+      slug: 'electronics',
+      meta_title: null,
+      meta_description: null,
+      description: null,
+    },
+    ar: {
+      name: 'إلكترونيات',
+      slug: 'electronics-ar',
+      meta_title: null,
+      meta_description: null,
+      description: null,
+    },
     tenant_id: 3,
     parent_id: null,
     sort_order: 1,

@@ -55,7 +55,10 @@ describe('PaymentDetailComponent', () => {
 
   it('renders a neutral not-found state for 404 — never a logout', async () => {
     const error = { statusCode: 404, message: 'Not found' } as ApiError;
-    configure('404', throwError(() => error));
+    configure(
+      '404',
+      throwError(() => error),
+    );
     await fixture.whenStable();
 
     expect(fixture.componentInstance.status()).toBe('not-found');
@@ -68,7 +71,10 @@ describe('PaymentDetailComponent', () => {
    */
   it('renders not-found for 500 as well', async () => {
     const error = { statusCode: 500, message: 'Server error' } as ApiError;
-    configure('404', throwError(() => error));
+    configure(
+      '404',
+      throwError(() => error),
+    );
     await fixture.whenStable();
 
     expect(fixture.componentInstance.status()).toBe('not-found');
@@ -110,9 +116,9 @@ describe('PaymentDetailComponent', () => {
       expect(host.textContent).toContain('payments.invoiceLevel');
       expect(host.textContent).not.toContain('#null');
       expect(host.querySelector('a[href="/orders/null"]')).toBeNull();
-      expect(
-        host.querySelector('.payment-detail__invoice-level')?.getAttribute('title'),
-      ).toBe('payments.invoiceLevelHint');
+      expect(host.querySelector('.payment-detail__invoice-level')?.getAttribute('title')).toBe(
+        'payments.invoiceLevelHint',
+      );
     });
 
     /**

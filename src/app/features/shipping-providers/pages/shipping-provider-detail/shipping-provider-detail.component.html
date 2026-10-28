@@ -68,7 +68,9 @@
             <bdi dir="ltr">#{{ row.id }}</bdi>
           </ng-template>
           <ng-template appDataTableCell="tenant_name" let-row>
-            <bdi dir="auto">{{ row.tenant_name ?? '#' + row.tenant_id }}</bdi>
+            <bdi dir="auto">{{
+              row.tenant_name ?? tenantLookup.nameFor(row.tenant_id) ?? '#' + row.tenant_id
+            }}</bdi>
           </ng-template>
           <ng-template appDataTableCell="shipment_id" let-row>
             <bdi dir="ltr">#{{ row.shipment_id }}</bdi>
@@ -104,7 +106,9 @@
             <bdi dir="ltr">#{{ row.id }}</bdi>
           </ng-template>
           <ng-template appDataTableCell="tenant_name" let-row>
-            <bdi dir="auto">{{ row.tenant_name ?? '#' + row.tenant_id }}</bdi>
+            <bdi dir="auto">{{
+              row.tenant_name ?? tenantLookup.nameFor(row.tenant_id) ?? '#' + row.tenant_id
+            }}</bdi>
           </ng-template>
           <ng-template appDataTableCell="shipment_id" let-row>
             <bdi dir="ltr">{{ row.shipment_id ? '#' + row.shipment_id : emptyValue() }}</bdi>
@@ -197,7 +201,9 @@
                     </dd>
                   </div>
                   <div>
-                    <dt class="fw-semibold">{{ 'shippingProviders.columns.status' | translate }}</dt>
+                    <dt class="fw-semibold">
+                      {{ 'shippingProviders.columns.status' | translate }}
+                    </dt>
                     <dd class="gray-color">
                       <app-status-chip [value]="current.status" [labelMap]="statusLabels()" />
                     </dd>
@@ -351,7 +357,9 @@
                     </dt>
                     <dd class="gray-color">
                       <bdi dir="ltr">{{
-                        current.last_label_at ? (current.last_label_at | localDateTime) : emptyValue()
+                        current.last_label_at
+                          ? (current.last_label_at | localDateTime)
+                          : emptyValue()
                       }}</bdi>
                     </dd>
                   </div>
@@ -391,13 +399,17 @@
               <app-info-card [title]="'shippingProviders.detail.audit' | translate">
                 <ng-container infoCardRow>
                   <div>
-                    <dt class="fw-semibold">{{ 'shippingProviders.detail.createdAt' | translate }}</dt>
+                    <dt class="fw-semibold">
+                      {{ 'shippingProviders.detail.createdAt' | translate }}
+                    </dt>
                     <dd class="gray-color">
                       <bdi dir="ltr">{{ current.created_at | localDateTime }}</bdi>
                     </dd>
                   </div>
                   <div>
-                    <dt class="fw-semibold">{{ 'shippingProviders.detail.updatedAt' | translate }}</dt>
+                    <dt class="fw-semibold">
+                      {{ 'shippingProviders.detail.updatedAt' | translate }}
+                    </dt>
                     <dd class="gray-color">
                       <bdi dir="ltr">{{ current.updated_at | localDateTime }}</bdi>
                     </dd>

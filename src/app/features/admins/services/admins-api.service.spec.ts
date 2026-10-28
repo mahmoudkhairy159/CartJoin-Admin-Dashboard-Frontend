@@ -5,7 +5,6 @@ import { TestBed } from '@angular/core/testing';
 import { PermissionKey } from '@core/authorization/permission-keys';
 import { Paginated } from '@core/models/paginated.model';
 import { Administrator, AdministratorListItem } from '@domain/models/admin.model';
-import { DropdownOption } from '@domain/models/dropdown-option.model';
 import {
   ExportJobDispatch,
   ExportJobStatusResponse,

@@ -1,5 +1,5 @@
 import { HttpContext } from '@angular/common/http';
-import { Injectable } from '@angular/core';
+import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
 
 import { ApiClient } from '@core/api/api-client.service';
@@ -25,7 +25,9 @@ export interface ShippingProviderWriteOptions {
  */
 @Injectable({ providedIn: 'root' })
 export class ShippingProvidersApiService extends CrudApiService<ShippingProvider> {
-  constructor(api: ApiClient) {
+  constructor() {
+    const api = inject(ApiClient);
+
     super(api, 'shipping-providers');
   }
 

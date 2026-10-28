@@ -184,8 +184,7 @@ describe('PayoutListComponent', () => {
 
   describe('transition legality', () => {
     it('offers hold only from pending or processing', () => {
-      const can = (status: number) =>
-        fixture.componentInstance.canHold({ ...payoutRow(), status });
+      const can = (status: number) => fixture.componentInstance.canHold({ ...payoutRow(), status });
 
       expect(can(PayoutStatus.PENDING)).toBe(true);
       expect(can(PayoutStatus.PROCESSING)).toBe(true);

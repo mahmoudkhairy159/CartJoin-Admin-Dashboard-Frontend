@@ -56,7 +56,9 @@ describe('TenantLookup', () => {
 
     startSession('session-b');
     expect(lookup.nameFor(7)).toBeUndefined();
-    http.expectOne(apiUrl('/tenants/list-dropdown?per_page=100')).flush(dropdownEnvelope('New Acme'));
+    http
+      .expectOne(apiUrl('/tenants/list-dropdown?per_page=100'))
+      .flush(dropdownEnvelope('New Acme'));
     expect(lookup.nameFor(7)).toBe('New Acme');
   });
 
@@ -88,7 +90,11 @@ describe('TenantLookup', () => {
   });
 
   function startSession(token: string): void {
-    session.setCredential({ token, expiresAt: Date.now() + 60_000, refreshableUntil: Date.now() + 120_000 });
+    session.setCredential({
+      token,
+      expiresAt: Date.now() + 60_000,
+      refreshableUntil: Date.now() + 120_000,
+    });
   }
 });
 

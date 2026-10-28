@@ -23,7 +23,9 @@
     } @else {
       <form class="branch-form__form" [formGroup]="form" (ngSubmit)="submit()">
         @if (formError(); as summary) {
-          <app-alert tone="danger" data-testid="branch-form__summary">{{ summary | translate }}</app-alert>
+          <app-alert tone="danger" data-testid="branch-form__summary">{{
+            summary | translate
+          }}</app-alert>
         }
 
         <app-translatable-input [form]="form" [locales]="locales()" [fields]="nameFields()" />
@@ -42,9 +44,9 @@
           } @else if (owningTenant(); as tenant) {
             <div class="col-lg-6 col-md-6" data-testid="branch-owning-tenant-readonly">
               <div class="tagus-form-group without-icon">
-                <label class="d-block mb-12 fw-semibold gray-color">
+                <span class="d-block mb-12 fw-semibold gray-color">
                   {{ 'tenantBranches.form.fields.owningTenant' | translate }}
-                </label>
+                </span>
                 <app-user-info
                   [name]="tenant.name"
                   [imageUrl]="tenant.image_url"
@@ -56,9 +58,6 @@
 
           <div class="col-lg-6 col-md-6">
             <div class="tagus-form-group" data-testid="branch-phone">
-              <label class="d-block mb-12 fw-semibold gray-color" for="branch-phone">
-                {{ 'tenantBranches.form.fields.phone' | translate }}
-              </label>
               <mat-form-field appearance="fill">
                 <i class="ri-phone-line" aria-hidden="true"></i>
                 <mat-label>{{ 'tenantBranches.form.fields.phone' | translate }}</mat-label>
@@ -80,9 +79,6 @@
 
           <div class="col-lg-6 col-md-6">
             <div class="tagus-form-group" data-testid="branch-email">
-              <label class="d-block mb-12 fw-semibold gray-color" for="branch-email">
-                {{ 'tenantBranches.form.fields.email' | translate }}
-              </label>
               <mat-form-field appearance="fill">
                 <i class="ri-mail-line" aria-hidden="true"></i>
                 <mat-label>{{ 'tenantBranches.form.fields.email' | translate }}</mat-label>
@@ -113,9 +109,9 @@
           <div class="row">
             <div class="col-lg-4 col-md-6">
               <div class="tagus-form-group without-icon" data-testid="branch-address-type">
-                <label class="d-block mb-12 fw-semibold gray-color">
+                <span class="d-block mb-12 fw-semibold gray-color">
                   {{ 'tenantBranches.form.fields.addressType' | translate }}
-                </label>
+                </span>
                 <mat-form-field appearance="fill">
                   <mat-select formControlName="type">
                     <mat-option [value]="null">—</mat-option>

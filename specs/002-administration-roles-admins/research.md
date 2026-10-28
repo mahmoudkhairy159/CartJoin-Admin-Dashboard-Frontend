@@ -25,10 +25,11 @@ request; `AdminController::indexFilters` (`:65-68`) whitelists exactly
 `indexFilters` beyond the base whitelist. Sending a sort parameter would be silently ignored.
 
 **Alternatives considered**:
-- *Client-side sorting of the fetched page* — rejected. It would sort only the 10 visible rows while
+
+- _Client-side sorting of the fetched page_ — rejected. It would sort only the 10 visible rows while
   appearing to sort the whole collection, which is a correctness defect, and Constitution IV
   prohibits client-side paging of a server-paginated resource for the same reason.
-- *Sending a speculative `sort_by` parameter* — rejected. Constitution "Project Standards" forbids
+- _Sending a speculative `sort_by` parameter_ — rejected. Constitution "Project Standards" forbids
   inventing backend behavior; the parameter does not exist.
 
 **Forward compatibility**: `RoleListQuery` / `AdminListQuery` (see `data-model.md`) are plain
@@ -45,6 +46,7 @@ so a request-supplied value must be whitelisted against an allowed-column list s
 ## R2 — Admin create/update transport: method spoofing only when a file is present
 
 **Decision**:
+
 - **Create** — `POST /admins`. `FormData` when an avatar was chosen, JSON otherwise.
 - **Update without an image** — `PUT /admins/{id}` with a JSON body.
 - **Update with an image** — `POST /admins/{id}` with `FormData` carrying `_method=PUT`.
@@ -59,11 +61,12 @@ a success toast with missing data. Laravel's `_method` form-field spoofing route
 by the user as the intended contract.
 
 **Alternatives considered**:
-- *Always send `FormData`* — rejected. Laravel casts every multipart value to a string, so
+
+- _Always send `FormData`_ — rejected. Laravel casts every multipart value to a string, so
   `is_active`/`blocked` would arrive as `"1"`/`"0"`. The `in:1,0` rule accepts those, but it makes
   the wire format depend on an unrelated detail, and omitting an absent optional password becomes
   fiddly. JSON stays the default; multipart is the exception.
-- *Two-step upload (upload image, then submit a key)* — rejected. That is the presigned-upload
+- _Two-step upload (upload image, then submit a key)_ — rejected. That is the presigned-upload
   pattern used elsewhere in the platform; the Admin module has no presigned endpoint and takes the
   file inline.
 
@@ -93,9 +96,10 @@ clones; leaving the wrong verb in the base class would propagate it 58 times.
 referenced only by its own definition, since no feature service exists yet. The change is safe.
 
 **Alternatives considered**:
-- *Override `update()` in each feature service* — rejected. Two overrides now, dozens later, all
+
+- _Override `update()` in each feature service_ — rejected. Two overrides now, dozens later, all
   correcting the same base-class defect.
-- *Make the base `update()` detect `FormData` and switch verbs implicitly* — rejected. Implicit
+- _Make the base `update()` detect `FormData` and switch verbs implicitly_ — rejected. Implicit
   transport switching hides a meaningful difference; the plan requires the call site to be explicit
   about which contract it is using.
 
@@ -131,7 +135,7 @@ resets `page` to 1.
 
 **Rationale**: Constitution V requires cross-tenant filter state in the URL; the master plan applies
 the same rule to all list filters so a filtered view is shareable and survives reload (FR-024).
-Deriving state *from* the URL rather than mirroring it into a store means back/forward navigation
+Deriving state _from_ the URL rather than mirroring it into a store means back/forward navigation
 and a pasted link are automatically correct, with one source of truth.
 
 `replaceUrl: true` keeps typing in the search box from filling the history stack. Resetting `page`
@@ -262,7 +266,7 @@ routine here and each carries a distinct localized message from
 
 `createAsyncFormSubmit().fail()` already routes a non-422 status to
 `summary = error.message` (the server text) via `resolveFailure`, so form screens get the inline
-message with no new machinery. Form screens set `SKIP_FORBIDDEN_TOAST` to avoid a toast *and* an
+message with no new machinery. Form screens set `SKIP_FORBIDDEN_TOAST` to avoid a toast _and_ an
 inline banner saying the same thing; list-screen actions leave the toast on.
 
 **Self-update note (confirmed by user)**: `assertCanUpdateAdmin:111-115` throws
@@ -297,7 +301,8 @@ already localized server-side and contains the count.
 **Decision**: Poll `GET /admins/export/{job}/status` every **3 seconds**, starting immediately after
 the `202`. Stop on `COMPLETED`, `FAILED`, or `EXPIRED`; stop after **40 polls (~2 minutes)** with a
 timeout state offering a manual re-check; stop on component destroy. Implemented with `timer(0, 3000)`
-+ `switchMap` + `takeUntilDestroyed`, plus a `takeWhile` on the terminal predicate.
+
+- `switchMap` + `takeUntilDestroyed`, plus a `takeWhile` on the terminal predicate.
 
 **Rationale**: Constitution IV requires every poll to declare its interval and stop condition and to
 tear down explicitly. Three seconds is short enough that a small export feels responsive and long
@@ -307,7 +312,7 @@ indefinitely-`QUEUED` job (stalled worker) from polling forever.
 **Status is a name string**: `AdminService::export` returns `'status' => $job->status->name`
 (`:209`) and `showExportJob` the same (`:248`) — so the wire value is `"QUEUED"`, `"PROCESSING"`,
 `"COMPLETED"`, `"FAILED"`, `"EXPIRED"`, **not** the int backing the enum. The generated
-`AdminExportJobStatus` enum is int-backed, so it cannot be used to *parse* the wire value; the
+`AdminExportJobStatus` enum is int-backed, so it cannot be used to _parse_ the wire value; the
 frontend declares a string-literal union for the wire and maps to display labels. This is contract
 correction C4 and the single most likely place to introduce a bug.
 
@@ -330,7 +335,7 @@ a not-found message. Present as not-found, not as a permission error.
 route list has `import.validate.status` only, and `AdminService::import` (`:322-354`) dispatches
 `ImportAdminsJob` without creating an `AdminExportJob` row. So a direct import is fire-and-forget:
 confirm dispatch, tell the user it is processing in the background, and do not poll. Only the
-*validate* path is pollable.
+_validate_ path is pollable.
 
 ---
 
@@ -342,7 +347,7 @@ new constants `ADMIN_IMPORT_MAX_BYTES = 10240 * 1024` and the `xlsx/xls/csv` typ
 before upload.
 
 **Rationale**: Laravel's `max:` on a file rule is **kilobytes**. `StoreAdminRequest:31` has
-`max:5000` → 5,120,000 bytes, *not* 5 MiB (5,242,880) and not 5 MB (5,000,000).
+`max:5000` → 5,120,000 bytes, _not_ 5 MiB (5,242,880) and not 5 MB (5,000,000).
 `ImportAdminsRequest:20` has `max:10240` → 10,485,760 bytes. The existing avatar constant already
 encodes this correctly, so it is reused rather than restated. `chunk_size` is `nullable|integer|min:10|max:1000`
 (`:22-27`) and `override` accepts `'true'|'false'|'1'|'0'|1|0` (`:28`).
@@ -398,23 +403,23 @@ fall back to `GET /roles/list`, which selects all columns and counts.
 
 Confirmed present and reused as-is — no reimplementation:
 
-| Need | Existing asset |
-|---|---|
-| Envelope + pagination normalization (`data`/`items` → `Paginated<T>`) | `core/api/api-client.service.ts:88-111` |
-| Query param serialization, empty-value dropping | `core/api/query-params.util.ts` |
-| 422 → field mapping, dotted paths supported | `shared/forms/form-errors.ts` |
-| Submit lifecycle, 429 cooldown, status→summary | `shared/forms/async-form-submit.ts` |
-| Permission checks (`ALL` short-circuit) | `core/authorization/permission.service.ts` |
-| `*appHasPermission` structural directive | `core/authorization/has-permission.directive.ts` |
-| Route guarding by `data.permission` | `core/guards/permission.guard.ts` |
-| Unsaved-changes confirmation | `core/guards/unsaved-changes.guard.ts` |
-| Confirm / type-to-confirm dialogs | `shared/components/{confirm-dialog,type-to-confirm-dialog}` |
-| Empty and error states | `shared/components/{empty-state,error-state}` |
-| Status chip with label map | `shared/components/status-chip` |
-| Avatar picker with preview + validation | `shared/components/avatar-field` + `validateAdminAvatar` |
-| Name/email/phone/password/birth-date validators | `shared/validators/admin-auth.validators.ts` |
-| 403 toast, 401-only renewal, `Retry-After` | `core/interceptors/error.interceptor.ts` |
-| Nav model with permission field | `core/models/nav-item.model.ts` |
+| Need                                                                  | Existing asset                                              |
+| --------------------------------------------------------------------- | ----------------------------------------------------------- |
+| Envelope + pagination normalization (`data`/`items` → `Paginated<T>`) | `core/api/api-client.service.ts:88-111`                     |
+| Query param serialization, empty-value dropping                       | `core/api/query-params.util.ts`                             |
+| 422 → field mapping, dotted paths supported                           | `shared/forms/form-errors.ts`                               |
+| Submit lifecycle, 429 cooldown, status→summary                        | `shared/forms/async-form-submit.ts`                         |
+| Permission checks (`ALL` short-circuit)                               | `core/authorization/permission.service.ts`                  |
+| `*appHasPermission` structural directive                              | `core/authorization/has-permission.directive.ts`            |
+| Route guarding by `data.permission`                                   | `core/guards/permission.guard.ts`                           |
+| Unsaved-changes confirmation                                          | `core/guards/unsaved-changes.guard.ts`                      |
+| Confirm / type-to-confirm dialogs                                     | `shared/components/{confirm-dialog,type-to-confirm-dialog}` |
+| Empty and error states                                                | `shared/components/{empty-state,error-state}`               |
+| Status chip with label map                                            | `shared/components/status-chip`                             |
+| Avatar picker with preview + validation                               | `shared/components/avatar-field` + `validateAdminAvatar`    |
+| Name/email/phone/password/birth-date validators                       | `shared/validators/admin-auth.validators.ts`                |
+| 403 toast, 401-only renewal, `Retry-After`                            | `core/interceptors/error.interceptor.ts`                    |
+| Nav model with permission field                                       | `core/models/nav-item.model.ts`                             |
 
 **To be built** (none has an equivalent): `data-table`, `filter-bar`, `translatable-input`,
 `permission-matrix`, `entity-select`, `export-button`, `import-dialog`, `export-job.service`, and a
@@ -426,15 +431,15 @@ Confirmed present and reused as-is — no reimplementation:
 
 **Decision**: Port from these specific template files rather than inventing markup.
 
-| Screen | Tagus source under `/tagus/src/app/` |
-|---|---|
-| Table chrome, `tagus-card`, header + overflow menu | `tables/data-table/` |
-| List row with avatar + title + subtitle | `pages/ecommerce-page/products-customers/` |
-| Form layout, field grouping, actions row | `forms/basic-form/` |
-| Dialogs | `ui-kit/dialog/` |
-| Checkboxes for the matrix | `ui-kit/checkbox/` + expansion panels |
-| Detail header card | `pages/profile/` and the account card |
-| Chips / badges | `ui-kit/chips/` |
+| Screen                                             | Tagus source under `/tagus/src/app/`       |
+| -------------------------------------------------- | ------------------------------------------ |
+| Table chrome, `tagus-card`, header + overflow menu | `tables/data-table/`                       |
+| List row with avatar + title + subtitle            | `pages/ecommerce-page/products-customers/` |
+| Form layout, field grouping, actions row           | `forms/basic-form/`                        |
+| Dialogs                                            | `ui-kit/dialog/`                           |
+| Checkboxes for the matrix                          | `ui-kit/checkbox/` + expansion panels      |
+| Detail header card                                 | `pages/profile/` and the account card      |
+| Chips / badges                                     | `ui-kit/chips/`                            |
 
 Behavior is rewritten with signals and server-side data; Tagus's `MatTableDataSource` client-side
 paging is explicitly **not** copied (Constitution IV). Template source is never committed

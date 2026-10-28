@@ -5,6 +5,7 @@ import { Observable, of, throwError } from 'rxjs';
 
 import { ApiError } from '@core/models/api-error.model';
 import { ToastService } from '@core/notifications/toast.service';
+import { TenantsApiService } from '@features/tenants/services/tenants-api.service';
 import { signInWith } from '../../../../../testing/session.stub';
 import { provideTranslateStub } from '../../../../../testing/translate.stub';
 import { FEATURE_FLAG_PERMISSIONS } from '../../feature-flags.permissions';
@@ -47,7 +48,9 @@ describe('FeatureFlagsPageComponent', () => {
 
   /** mat-slide-toggle renders a `button[role="switch"]`, not a checkbox input. */
   const toggleSwitch = (): HTMLButtonElement =>
-    fixture.nativeElement.querySelector('mat-slide-toggle button[role="switch"]') as HTMLButtonElement;
+    fixture.nativeElement.querySelector(
+      'mat-slide-toggle button[role="switch"]',
+    ) as HTMLButtonElement;
 
   beforeEach(() => {
     toast.success.mockClear();
@@ -63,6 +66,8 @@ describe('FeatureFlagsPageComponent', () => {
         provideTranslateStub(),
         { provide: FeatureFlagsApiService, useValue: api },
         { provide: ToastService, useValue: toast },
+        // The tenant badge falls back to the session-wide TenantLookup.
+        { provide: TenantsApiService, useValue: { listDropdown: () => of({ items: [] }) } },
       ],
     });
 
@@ -71,7 +76,10 @@ describe('FeatureFlagsPageComponent', () => {
 
   it('renders each flag with its key, scope and per-scope counts', () => {
     api.all.mockReturnValue(
-      of([flag(), flag({ id: 2, key: 'loyalty.tiers', tenant_id: 7, scope: 'tenant', is_enabled: true })]),
+      of([
+        flag(),
+        flag({ id: 2, key: 'loyalty.tiers', tenant_id: 7, scope: 'tenant', is_enabled: true }),
+      ]),
     );
 
     const component = create();
@@ -101,7 +109,9 @@ describe('FeatureFlagsPageComponent', () => {
   });
 
   it('replaces the row with the server copy on a successful flip', () => {
-    api.update.mockReturnValue(of(flag({ is_enabled: true, updated_at: '2026-09-05T00:00:00+00:00' })));
+    api.update.mockReturnValue(
+      of(flag({ is_enabled: true, updated_at: '2026-09-05T00:00:00+00:00' })),
+    );
 
     const component = create();
     component.toggle(firstFlag(component), true);

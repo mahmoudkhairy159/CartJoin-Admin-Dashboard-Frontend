@@ -1,5 +1,15 @@
 import { RELATED_LIST_SCOPE } from '@shared/utils/related-list';
-import { ChangeDetectionStrategy, Component, computed, DestroyRef, inject, Injector, LOCALE_ID, OnInit, Signal } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  DestroyRef,
+  inject,
+  Injector,
+  LOCALE_ID,
+  OnInit,
+  Signal,
+} from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
 import { MatDividerModule } from '@angular/material/divider';
 import { MatMenuModule } from '@angular/material/menu';
@@ -35,7 +45,7 @@ import { LoadingBlockComponent } from '@shared/components/loading-block/loading-
 import { StatusChipComponent } from '@shared/components/status-chip/status-chip.component';
 import { syncExportButtonApi } from '@shared/utils/crud-adapters';
 import { ListPageController } from '@shared/utils/list-page';
-import { createFaqCategoryActions } from '../../faq-category-actions';
+import { createResourceActions, ResourceActionTarget } from '@shared/utils/resource-actions';
 import { FAQ_CATEGORY_PERMISSIONS } from '../../faq-categories.permissions';
 import {
   FAQ_CATEGORY_FILTER_SPEC,
@@ -49,6 +59,11 @@ import {
   faqCategorySortDefinition,
   faqCategoryStatusLabels,
 } from '../faq-category-list-view';
+
+/** Delete prompts interpolate the FAQ count alongside the name. */
+interface FaqCategoryActionTarget extends ResourceActionTarget {
+  count: number;
+}
 
 @Component({
   selector: 'app-faq-category-list',
@@ -90,9 +105,13 @@ export class FaqCategoryListComponent implements OnInit {
 
   readonly permissionsMap = FAQ_CATEGORY_PERMISSIONS;
 
-  private readonly actions = createFaqCategoryActions({
-    destroy: (id) => this.api.destroy(id),
-    toggleActive: (id) => this.api.toggleActive(id),
+  private readonly actions = createResourceActions<FaqCategoryActionTarget>({
+    i18nPrefix: 'faqCategories',
+    mutations: {
+      destroy: (id) => this.api.destroy(id),
+      toggleActive: (id) => this.api.toggleActive(id),
+    },
+    deleteBodyParams: (target) => ({ name: target.label ?? '', count: target.count }),
   });
 
   private list!: ListPageController<FaqCategoryListItem, FaqCategoryFilters>;
@@ -142,7 +161,12 @@ export class FaqCategoryListComponent implements OnInit {
         fetch: (query) => this.api.listRecords(query),
         filters: FAQ_CATEGORY_FILTER_SPEC,
       },
-      { route: this.route, router: this.router, destroyRef: this.destroyRef, injector: this.injector },
+      {
+        route: this.route,
+        router: this.router,
+        destroyRef: this.destroyRef,
+        injector: this.injector,
+      },
     );
   }
 
@@ -186,12 +210,16 @@ export class FaqCategoryListComponent implements OnInit {
     return ['/faq-categories', row.id, 'edit'];
   }
 
+  private actionTarget(row: FaqCategoryListItem): FaqCategoryActionTarget {
+    return { id: row.id, label: row.name, is_active: row.is_active, count: row.faqs_count ?? 0 };
+  }
+
   confirmDelete(row: FaqCategoryListItem): void {
-    this.actions.confirmDelete(row, { onSuccess: () => this.list.reload() });
+    this.actions.confirmDelete(this.actionTarget(row), { onSuccess: () => this.list.reload() });
   }
 
   toggleActive(row: FaqCategoryListItem): void {
-    this.actions.toggleActive(row, { onSuccess: () => this.list.reload() });
+    this.actions.toggleActive(this.actionTarget(row), { onSuccess: () => this.list.reload() });
   }
 
   tenantName(row: FaqCategoryListItem): string {

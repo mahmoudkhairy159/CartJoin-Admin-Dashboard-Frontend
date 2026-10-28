@@ -6,7 +6,7 @@ Platform-admin management of tenant staff accounts. Implemented by feature
 ## Routes, lifecycle, and permissions
 
 | UI/API operation                | Method/path                                | Platform permission     |
-|---|---|---|
+| ------------------------------- | ------------------------------------------ | ----------------------- |
 | list                            | `GET /tenant-admins`                       | `tenant-admins.show`    |
 | tenant tab                      | `GET /tenant-admins/tenant/{tenantId}`     | `tenant-admins.show`    |
 | detail                          | `GET /tenant-admins/{id}`                  | `tenant-admins.show`    |

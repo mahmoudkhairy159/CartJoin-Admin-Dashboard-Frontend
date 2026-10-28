@@ -1,4 +1,11 @@
-import { ChangeDetectionStrategy, Component, DestroyRef, DOCUMENT, inject, signal } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  DestroyRef,
+  DOCUMENT,
+  inject,
+  signal,
+} from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { TranslatePipe } from '@ngx-translate/core';
 
@@ -17,7 +24,10 @@ import { ReportsApiService } from '@features/reports/services/reports-api.servic
 import { ReportExportAdapter } from '@features/reports/services/report-export.adapter';
 import { isReportType } from '@features/reports/reports.types';
 import { DataTableCellDirective } from '@shared/components/data-table/data-table-cell.directive';
-import { DataTableColumn, DataTableComponent } from '@shared/components/data-table/data-table.component';
+import {
+  DataTableColumn,
+  DataTableComponent,
+} from '@shared/components/data-table/data-table.component';
 
 /**
  * The Job Center — every async export/import this **browser session** observed.
@@ -45,7 +55,14 @@ import { DataTableColumn, DataTableComponent } from '@shared/components/data-tab
   selector: 'app-job-center',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [TranslatePipe, ActionButtonComponent, EmptyStateComponent, EntityCardComponent, DataTableCellDirective, DataTableComponent],
+  imports: [
+    TranslatePipe,
+    ActionButtonComponent,
+    EmptyStateComponent,
+    EntityCardComponent,
+    DataTableCellDirective,
+    DataTableComponent,
+  ],
   templateUrl: './job-center.component.html',
   styleUrl: './job-center.component.scss',
 })

@@ -1,4 +1,4 @@
-import { Injectable } from '@angular/core';
+import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
 
 import { ApiClient } from '@core/api/api-client.service';
@@ -33,7 +33,9 @@ import { priceListListParams } from './price-list-query.util';
  */
 @Injectable({ providedIn: 'root' })
 export class PriceListsApiService extends CrudApiService<PriceList, number, PriceList> {
-  constructor(api: ApiClient) {
+  constructor() {
+    const api = inject(ApiClient);
+
     super(api, 'price-lists');
   }
 

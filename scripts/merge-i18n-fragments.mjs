@@ -38,8 +38,7 @@ if (!existsSync(fragmentsDir)) {
   process.exit(0);
 }
 
-const isObject = (value) =>
-  typeof value === 'object' && value !== null && !Array.isArray(value);
+const isObject = (value) => typeof value === 'object' && value !== null && !Array.isArray(value);
 
 /** Merges `source` into `target` in place, recording every leaf path it adds or changes. */
 function deepMerge(target, source, path, added) {
@@ -89,7 +88,9 @@ function leafPaths(tree, path = '', out = new Map()) {
   return out;
 }
 
-const fragmentFiles = readdirSync(fragmentsDir).filter((name) => name.endsWith('.json')).sort();
+const fragmentFiles = readdirSync(fragmentsDir)
+  .filter((name) => name.endsWith('.json'))
+  .sort();
 
 if (fragmentFiles.length === 0) {
   console.log('No fragments to merge.');

@@ -146,8 +146,8 @@ describe('ShipmentDetailComponent', () => {
 
   /**
    * Money is a DECIMAL string concatenated with the ISO code — never
-   * arithmetic, never `parseFloat` (CLAUDE.md rule 6). ` ` is the thin
-   * space the invoice detail uses for the same join.
+   * arithmetic, never `parseFloat` (CLAUDE.md rule 6). The joiner is a
+   * thin space (U+2009), the same one the invoice detail uses.
    */
   it('concatenates money with the order currency code, never parsing it', () => {
     configure('301', of(shipmentDetail()));
@@ -184,9 +184,9 @@ describe('ShipmentDetailComponent', () => {
 
   it('renders the estimated transit from the method, never a computed ETA', () => {
     configure('301', of(shipmentDetail()));
-    expect(fixture.componentInstance.estimatedTransitDays(fixture.componentInstance.record()!)).toBe(
-      3,
-    );
+    expect(
+      fixture.componentInstance.estimatedTransitDays(fixture.componentInstance.record()!),
+    ).toBe(3);
     expect((fixture.nativeElement as HTMLElement).textContent).toContain(
       'shipments.detail.estimatedTransit',
     );
@@ -235,7 +235,10 @@ describe('ShipmentDetailComponent', () => {
    */
   it('renders a not-found state for a 404', async () => {
     const error = { statusCode: 404, message: 'Shipment not found.' } as ApiError;
-    configure('999999', throwError(() => error));
+    configure(
+      '999999',
+      throwError(() => error),
+    );
     await fixture.whenStable();
 
     expect(fixture.componentInstance.status()).toBe('not-found');
@@ -244,7 +247,10 @@ describe('ShipmentDetailComponent', () => {
 
   it('renders an error state, not not-found, for a 500', async () => {
     const error = { statusCode: 500, message: 'Server error' } as ApiError;
-    configure('301', throwError(() => error));
+    configure(
+      '301',
+      throwError(() => error),
+    );
     await fixture.whenStable();
 
     expect(fixture.componentInstance.status()).toBe('error');

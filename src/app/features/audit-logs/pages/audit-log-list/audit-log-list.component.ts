@@ -1,4 +1,13 @@
-import { ChangeDetectionStrategy, Component, computed, DestroyRef, inject, Injector, LOCALE_ID, OnInit, Signal } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  DestroyRef,
+  inject,
+  Injector,
+  LOCALE_ID,
+  OnInit,
+  Signal,
+} from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
@@ -42,7 +51,6 @@ import {
   auditTypeWithId,
 } from '../../audit-log-display.util';
 import { auditLogColumns, auditLogFilters, auditTenantLabel } from '../audit-log-list-view';
-
 
 /**
  * Cross-tenant audit trail. **Read-only by contract** — the module has three
@@ -106,7 +114,12 @@ export class AuditLogListComponent implements OnInit {
         fetch: (query: AuditLogListQuery) => this.api.listRecords(query),
         filters: AUDIT_LOG_FILTER_SPEC,
       },
-      { route: this.route, router: this.router, destroyRef: this.destroyRef, injector: this.injector },
+      {
+        route: this.route,
+        router: this.router,
+        destroyRef: this.destroyRef,
+        injector: this.injector,
+      },
     );
   }
 

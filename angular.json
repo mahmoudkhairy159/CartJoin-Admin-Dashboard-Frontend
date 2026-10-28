@@ -45,16 +45,14 @@
             "security": {
               "allowedHosts": []
             },
-            "allowedCommonJsDependencies": [
-              "quill-delta"
-            ]
+            "allowedCommonJsDependencies": ["quill-delta"]
           },
           "configurations": {
             "production": {
               "budgets": [
                 {
                   "type": "initial",
-                  "maximumWarning": "700kB",
+                  "maximumWarning": "1.25MB",
                   "maximumError": "1.5MB"
                 },
                 {

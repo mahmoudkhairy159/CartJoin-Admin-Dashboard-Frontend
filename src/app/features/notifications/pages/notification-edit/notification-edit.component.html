@@ -58,7 +58,11 @@
           channel makes this record unreachable from it. Said plainly before the
           save, not discovered afterwards.
         -->
-        <p class="notification-edit__warning" role="status" data-testid="notification-channel-warning">
+        <p
+          class="notification-edit__warning"
+          role="status"
+          data-testid="notification-channel-warning"
+        >
           <i class="ri-alert-line" aria-hidden="true"></i>
           {{ 'notifications.edit.channelWarning' | translate }}
         </p>
@@ -86,7 +90,10 @@
         }
       </div>
 
-      <mat-form-field appearance="fill" class="notification-edit__field notification-edit__field--wide">
+      <mat-form-field
+        appearance="fill"
+        class="notification-edit__field notification-edit__field--wide"
+      >
         <mat-label>{{ 'notifications.broadcast.data' | translate }}</mat-label>
         <textarea matInput formControlName="data" dir="ltr" rows="3"></textarea>
         <mat-hint>{{ 'notifications.broadcast.dataHint' | translate }}</mat-hint>

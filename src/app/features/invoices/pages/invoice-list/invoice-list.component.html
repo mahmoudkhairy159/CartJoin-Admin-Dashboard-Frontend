@@ -12,7 +12,10 @@
     />
 
     @if (isAllTenants()) {
-      <span class="invoice-list__all-tenants badge text-bg-light" data-testid="invoices-all-tenants">
+      <span
+        class="invoice-list__all-tenants badge text-bg-light"
+        data-testid="invoices-all-tenants"
+      >
         <i class="ri-global-line" aria-hidden="true"></i>
         {{ 'invoices.list.allTenants' | translate }}
       </span>

@@ -16,12 +16,20 @@ describe('UserFormComponent', () => {
   let fixture: ComponentFixture<UserFormComponent>;
   let params$: BehaviorSubject<ReturnType<typeof convertToParamMap>>;
   let query$: BehaviorSubject<ReturnType<typeof convertToParamMap>>;
-  let usersApi: { show: ReturnType<typeof vi.fn>; create: ReturnType<typeof vi.fn>; update: ReturnType<typeof vi.fn> };
+  let usersApi: {
+    show: ReturnType<typeof vi.fn>;
+    create: ReturnType<typeof vi.fn>;
+    update: ReturnType<typeof vi.fn>;
+  };
 
   beforeEach(async () => {
     params$ = new BehaviorSubject(convertToParamMap({}));
     query$ = new BehaviorSubject(convertToParamMap({}));
-    usersApi = { show: vi.fn(() => of(user())), create: vi.fn(() => of(undefined)), update: vi.fn(() => of(undefined)) };
+    usersApi = {
+      show: vi.fn(() => of(user())),
+      create: vi.fn(() => of(undefined)),
+      update: vi.fn(() => of(undefined)),
+    };
     await TestBed.configureTestingModule({
       imports: [UserFormComponent],
       providers: [
@@ -36,7 +44,12 @@ describe('UserFormComponent', () => {
             paramMap: params$.asObservable(),
             queryParamMap: query$.asObservable(),
             // Getter keeps the constructor-time snapshot reading the live map.
-            snapshot: { paramMap: params$.value, get queryParamMap() { return query$.value; } },
+            snapshot: {
+              paramMap: params$.value,
+              get queryParamMap() {
+                return query$.value;
+              },
+            },
           },
         },
       ],
@@ -138,13 +151,17 @@ describe('UserFormComponent', () => {
     expect(text()).toContain('users.form.loading');
     fixture.destroy();
 
-    usersApi.show.mockReturnValueOnce(throwError(() => ({ statusCode: 404, message: 'not found' })));
+    usersApi.show.mockReturnValueOnce(
+      throwError(() => ({ statusCode: 404, message: 'not found' })),
+    );
     fixture = TestBed.createComponent(UserFormComponent);
     fixture.detectChanges();
     expect(text()).toContain('users.detail.notFound.title');
     fixture.destroy();
 
-    usersApi.show.mockReturnValueOnce(throwError(() => ({ statusCode: 500, message: 'errors.server' })));
+    usersApi.show.mockReturnValueOnce(
+      throwError(() => ({ statusCode: 500, message: 'errors.server' })),
+    );
     fixture = TestBed.createComponent(UserFormComponent);
     fixture.detectChanges();
     expect(text()).toContain('users.form.error.title');
@@ -197,22 +214,32 @@ describe('UserFormComponent', () => {
 
   it('maps per-tenant uniqueness 422s onto email and phone without client uniqueness rules', () => {
     for (const field of ['email', 'phone', 'tenant_id'] as const) {
-      const error: ApiError = { statusCode: 422, message: 'Invalid', errors: { [field]: [`${field} taken.`] } };
+      const error: ApiError = {
+        statusCode: 422,
+        message: 'Invalid',
+        errors: { [field]: [`${field} taken.`] },
+      };
       usersApi.create.mockReturnValueOnce(throwError(() => error));
       fixture = TestBed.createComponent(UserFormComponent);
       fixture.detectChanges();
       fillValid(fixture.componentInstance);
       fixture.componentInstance.submit();
       fixture.detectChanges();
-      expect(fixture.componentInstance.form.controls[field].getError('api')).toBe(`${field} taken.`);
+      expect(fixture.componentInstance.form.controls[field].getError('api')).toBe(
+        `${field} taken.`,
+      );
       fixture.destroy();
     }
   });
 
   it('rejects invalid avatars client-side before any request and enforces the 10 MB boundary', () => {
-    expect(validateUserAvatar({ size: 10, type: 'image/svg+xml' } as File)).toBe('users.form.avatarInvalidType');
+    expect(validateUserAvatar({ size: 10, type: 'image/svg+xml' } as File)).toBe(
+      'users.form.avatarInvalidType',
+    );
     expect(validateUserAvatar({ size: 10, type: 'image/gif' } as File)).toBeNull();
-    expect(validateUserAvatar({ size: USER_AVATAR_MAX_BYTES, type: 'image/png' } as File)).toBeNull();
+    expect(
+      validateUserAvatar({ size: USER_AVATAR_MAX_BYTES, type: 'image/png' } as File),
+    ).toBeNull();
     expect(validateUserAvatar({ size: USER_AVATAR_MAX_BYTES + 1, type: 'image/png' } as File)).toBe(
       'users.form.avatarTooLarge',
     );
@@ -286,9 +313,9 @@ describe('user form payloads', () => {
   });
 
   it('keeps the password pair on update only when one half has text', () => {
-    expect(toUserUpdatePayload({ ...value, password: '', password_confirmation: '' }, null)).not.toHaveProperty(
-      'password',
-    );
+    expect(
+      toUserUpdatePayload({ ...value, password: '', password_confirmation: '' }, null),
+    ).not.toHaveProperty('password');
     expect(
       toUserUpdatePayload({ ...value, password: 'N3w!Passwor', password_confirmation: '' }, null),
     ).toMatchObject({ password: 'N3w!Passwor', password_confirmation: '' });

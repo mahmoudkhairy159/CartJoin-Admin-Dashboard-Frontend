@@ -7,7 +7,7 @@ aggregate** (`GET /loyalty/overview`), an on-demand **reconciliation run** (`GET
 /loyalty/reconciliation`), and a paginated **risk-alert queue** (`GET /loyalty/risk-alerts`).
 
 **This surface is entirely read-only in HTTP terms — there is no `POST`, `PUT`, `PATCH` or
-`DELETE`.** Loyalty programs, tiers, accounts, and adjustment approvals all live on the *tenant*
+`DELETE`.** Loyalty programs, tiers, accounts, and adjustment approvals all live on the _tenant_
 surface (`Modules/Loyalty/routes/tenant-api.php`), not here. The platform admin cannot create a
 program, adjust a balance, or resolve an alert through this API.
 
@@ -38,11 +38,11 @@ and `documentation/modules/loyalty.md:145`.
 Base: `/api/admin/v1` · Guard: `admin-api` (JWT bearer) · Route source of truth:
 `Modules/Loyalty/routes/admin-api.php:37-43`
 
-| Operation           | Method | Path                      | Permission middleware        | Frontend method        |
-| ------------------- | ------ | ------------------------- | ---------------------------- | ---------------------- |
-| Platform overview   | `GET`  | `/loyalty/overview`       | `loyalty.programs.show-all`  | `overview()`           |
-| Reconciliation run  | `GET`  | `/loyalty/reconciliation` | `loyalty.reconcile`          | `reconciliation(query)`|
-| Risk alerts         | `GET`  | `/loyalty/risk-alerts`    | `loyalty.risk-monitor`       | `riskAlerts(query)`    |
+| Operation          | Method | Path                      | Permission middleware       | Frontend method         |
+| ------------------ | ------ | ------------------------- | --------------------------- | ----------------------- |
+| Platform overview  | `GET`  | `/loyalty/overview`       | `loyalty.programs.show-all` | `overview()`            |
+| Reconciliation run | `GET`  | `/loyalty/reconciliation` | `loyalty.reconcile`         | `reconciliation(query)` |
+| Risk alerts        | `GET`  | `/loyalty/risk-alerts`    | `loyalty.risk-monitor`      | `riskAlerts(query)`     |
 
 - Permission middleware is declared **inline on each route** (`admin-api.php:39-41`), not in the
   controller constructor — the constructor applies only `auth:admin-api`
@@ -65,11 +65,11 @@ Sidebar group **Finance → Loyalty**; the group is hidden only when the operato
 the three permissions. Routes lazy-loaded; guard failure redirects to `/forbidden`, never ends the
 session (`frontend-implementation-plan.md:670-675`).
 
-| Route                     | Screen                | Route permission             | Other guards |
-| ------------------------- | --------------------- | ---------------------------- | ------------ |
-| `/loyalty/overview`       | Liability overview    | `loyalty.programs.show-all`  | —            |
-| `/loyalty/reconciliation` | Reconciliation runner | `loyalty.reconcile`          | —            |
-| `/loyalty/risk-alerts`    | Risk alert queue      | `loyalty.risk-monitor`       | —            |
+| Route                     | Screen                | Route permission            | Other guards |
+| ------------------------- | --------------------- | --------------------------- | ------------ |
+| `/loyalty/overview`       | Liability overview    | `loyalty.programs.show-all` | —            |
+| `/loyalty/reconciliation` | Reconciliation runner | `loyalty.reconcile`         | —            |
+| `/loyalty/risk-alerts`    | Risk alert queue      | `loyalty.risk-monitor`      | —            |
 
 There is no list → detail → form progression here; the standard feature route shape
 (`frontend-implementation-plan.md:664-667`) does not apply. A risk alert has **no show endpoint** —
@@ -87,11 +87,11 @@ Constraint 3). There are **no write payload models** on this surface.
 
 Enum backing types (state per enum — `frontend-implementation-plan.md:554`):
 
-| Enum                      | Backing | Values                                                                | Appears as |
-| ------------------------- | ------- | --------------------------------------------------------------------- | ---------- |
-| `LoyaltyRiskAlertStatus`  | **int** | 1 open / 2 investigating / 3 resolved / 4 dismissed (`LoyaltyRiskAlertStatus.php:9-12`) | `status` on risk alerts (cast, `LoyaltyRiskAlert.php:31`) |
-| _(none for alert `type`)_ | —       | raw int: 1 negative_breach / 2 refund_abuse / 3 velocity / 4 manual — **comment only**, no enum class (`…000009_create_loyalty_operations_tables.php:49`) | `type` — Constraint 6 |
-| _(none for `severity`)_   | —       | raw int: 1 low / 2 medium / 3 high — **comment only** (`…000009…:50`) | `severity` — Constraint 6 |
+| Enum                      | Backing | Values                                                                                                                                                    | Appears as                                                |
+| ------------------------- | ------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------- |
+| `LoyaltyRiskAlertStatus`  | **int** | 1 open / 2 investigating / 3 resolved / 4 dismissed (`LoyaltyRiskAlertStatus.php:9-12`)                                                                   | `status` on risk alerts (cast, `LoyaltyRiskAlert.php:31`) |
+| _(none for alert `type`)_ | —       | raw int: 1 negative_breach / 2 refund_abuse / 3 velocity / 4 manual — **comment only**, no enum class (`…000009_create_loyalty_operations_tables.php:49`) | `type` — Constraint 6                                     |
+| _(none for `severity`)_   | —       | raw int: 1 low / 2 medium / 3 high — **comment only** (`…000009…:50`)                                                                                     | `severity` — Constraint 6                                 |
 
 `LoyaltyLotStatus` and `LoyaltyReservationStatus` drive the numbers server-side
 (`LoyaltyReportingService.php:39`, `LoyaltyReconciliationService.php:41-42,86`) but are never
@@ -124,31 +124,32 @@ program. `Paginated<T>` and the shared `data-table` pager **do not apply**; rend
 // GET /loyalty/overview      — takes NO working query params (Constraint 7)
 {
   "data": {
-    "tenants": [                       // may be [] when no tenant has a loyalty program
+    "tenants": [
+      // may be [] when no tenant has a loyalty program
       {
-        "tenant_id": 4,                // number — from LoyaltyProgram.tenant_id, no tenant object
-        "outstanding_points": 152340,  // int — sum of remaining_points on AVAILABLE+RESERVED lots
-        "reserved_points": 4200,       // int — sum of loyalty_accounts.reserved_points
-        "available_points": 148140,    // int — max(0, outstanding − reserved); FLOORED AT 0
-        "negative_points": -320,       // int — sum of NEGATIVE points_balance values (≤ 0)
-        "currency_id": null            // ALWAYS null — hardcoded, Constraint 5
-      }
-    ]
+        "tenant_id": 4, // number — from LoyaltyProgram.tenant_id, no tenant object
+        "outstanding_points": 152340, // int — sum of remaining_points on AVAILABLE+RESERVED lots
+        "reserved_points": 4200, // int — sum of loyalty_accounts.reserved_points
+        "available_points": 148140, // int — max(0, outstanding − reserved); FLOORED AT 0
+        "negative_points": -320, // int — sum of NEGATIVE points_balance values (≤ 0)
+        "currency_id": null, // ALWAYS null — hardcoded, Constraint 5
+      },
+    ],
   },
   "success": true,
-  "statusCode": 200
+  "statusCode": 200,
 }
 ```
 
 Field derivations (`LoyaltyReportingService.php:38-51`), all integers:
 
-| Field                | Derivation |
-| -------------------- | ---------- |
-| `outstanding_points` | `SUM(remaining_points)` over lots with status `AVAILABLE` or `RESERVED` |
-| `reserved_points`    | `SUM(loyalty_accounts.reserved_points)` |
+| Field                | Derivation                                                                                                                                                                 |
+| -------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `outstanding_points` | `SUM(remaining_points)` over lots with status `AVAILABLE` or `RESERVED`                                                                                                    |
+| `reserved_points`    | `SUM(loyalty_accounts.reserved_points)`                                                                                                                                    |
 | `available_points`   | `max(0, outstanding − reserved)` — **clamped**, so it can hide a negative drift; compare `outstanding_points − reserved_points` yourself if you need the raw signed figure |
-| `negative_points`    | `SUM(points_balance)` restricted to accounts with a balance `< 0` — always ≤ 0, and a non-zero value is itself a data-integrity signal worth highlighting |
-| `currency_id`        | literal `null` (`:50`) — Constraint 5 |
+| `negative_points`    | `SUM(points_balance)` restricted to accounts with a balance `< 0` — always ≤ 0, and a non-zero value is itself a data-integrity signal worth highlighting                  |
+| `currency_id`        | literal `null` (`:50`) — Constraint 5                                                                                                                                      |
 
 ### `GET /loyalty/reconciliation` — **flat aggregate object; ALSO A WRITE (Constraint 4)**
 
@@ -163,19 +164,20 @@ Query param: **`tenant_id`** (snake_case) — the only one honoured
 // GET /loyalty/reconciliation?tenant_id=4     (omit tenant_id → every tenant, see Constraint 4)
 {
   "data": {
-    "tenants_checked": 1,        // int — count of tenants processed in this run
-    "mismatches": 3,             // int — SUM of per-tenant mismatch counts
-    "results": [                 // array, one entry per tenant checked; may be []
-      { "tenant_id": 4, "mismatches": 3 }   // LoyaltyReconciliationService.php:75
-    ]
+    "tenants_checked": 1, // int — count of tenants processed in this run
+    "mismatches": 3, // int — SUM of per-tenant mismatch counts
+    "results": [
+      // array, one entry per tenant checked; may be []
+      { "tenant_id": 4, "mismatches": 3 }, // LoyaltyReconciliationService.php:75
+    ],
   },
   "success": true,
-  "statusCode": 200
+  "statusCode": 200,
 }
 ```
 
 That is the **entire** payload — there is no per-account breakdown, no account ids, no drift
-amounts, and no link to the alerts that the run just created. To see *what* drifted, the operator
+amounts, and no link to the alerts that the run just created. To see _what_ drifted, the operator
 must go to `/loyalty/risk-alerts` after the run and read the `evidence` blob there. Wire the
 reconciliation screen to navigate (or auto-refresh) to the alerts list on completion; this is the
 only usable workflow the API supports.
@@ -185,13 +187,13 @@ only usable workflow the API supports.
 Query params (hand-rolled `when()` clauses, **not** an EloquentFilter class —
 `LoyaltyReportingService.php:196-199`):
 
-| Param       | Honoured? | Notes |
-| ----------- | --------- | ----- |
-| `per_page`  | ✅        | default 15 (`LoyaltyController.php:37`) |
-| `tenant_id` | ✅        | **snake_case only** — exact match |
-| `status`    | ✅        | `LoyaltyRiskAlertStatus` int (1–4), cast with `(int)` |
-| `tenantId`  | ❌        | silently ignored — Constraint 7 |
-| `type`, `severity`, `loyalty_account_id`, `dateRange`, `search`, `page`-independent sort | ❌ | **not implemented at all** — Constraint 7 |
+| Param                                                                                    | Honoured? | Notes                                                 |
+| ---------------------------------------------------------------------------------------- | --------- | ----------------------------------------------------- |
+| `per_page`                                                                               | ✅        | default 15 (`LoyaltyController.php:37`)               |
+| `tenant_id`                                                                              | ✅        | **snake_case only** — exact match                     |
+| `status`                                                                                 | ✅        | `LoyaltyRiskAlertStatus` int (1–4), cast with `(int)` |
+| `tenantId`                                                                               | ❌        | silently ignored — Constraint 7                       |
+| `type`, `severity`, `loyalty_account_id`, `dateRange`, `search`, `page`-independent sort | ❌        | **not implemented at all** — Constraint 7             |
 
 Ordering is fixed `latest()` → `created_at DESC` (`LoyaltyReportingService.php:199`).
 
@@ -199,16 +201,16 @@ Ordering is fixed `latest()` → `created_at DESC` (`LoyaltyReportingService.php
 // GET /loyalty/risk-alerts?tenant_id=4&status=1&per_page=15
 {
   "data": {
-    "items": [ /* raw LoyaltyRiskAlert models — see below and Constraint 3 */ ],
+    "items": [/* raw LoyaltyRiskAlert models — see below and Constraint 3 */],
     "pagination": {
       "current_page": 1,
       "last_page": 4,
-      "total": 52
+      "total": 52,
       // NO per_page, NO from, NO to
-    }
+    },
   },
   "success": true,
-  "statusCode": 200
+  "statusCode": 200,
 }
 ```
 
@@ -220,16 +222,17 @@ applied (`LoyaltyRiskAlert.php:30-34`):
 ```jsonc
 {
   "id": 88,
-  "public_id": "1e5a…-uuid",                 // string uuid — the stable external identifier
+  "public_id": "1e5a…-uuid", // string uuid — the stable external identifier
   "tenant_id": 4,
-  "loyalty_account_id": 512,                 // number | null
-  "order_id": null,                          // number | null (soft ref, no FK)
-  "refund_id": null,                         // number | null (soft ref, no FK)
-  "adjustment_request_id": null,             // number | null
-  "type": 1,                                 // RAW INT, no enum, no label — Constraint 6
-  "severity": 2,                             // RAW INT, no enum, no label — Constraint 6
-  "status": 1,                               // LoyaltyRiskAlertStatus int (cast applied)
-  "evidence": {                              // cast to array; shape below for type=1 alerts
+  "loyalty_account_id": 512, // number | null
+  "order_id": null, // number | null (soft ref, no FK)
+  "refund_id": null, // number | null (soft ref, no FK)
+  "adjustment_request_id": null, // number | null
+  "type": 1, // RAW INT, no enum, no label — Constraint 6
+  "severity": 2, // RAW INT, no enum, no label — Constraint 6
+  "status": 1, // LoyaltyRiskAlertStatus int (cast applied)
+  "evidence": {
+    // cast to array; shape below for type=1 alerts
     "cached_balance": 1200,
     "ledger_sum": 1150,
     "difference": 50,
@@ -237,13 +240,16 @@ applied (`LoyaltyRiskAlert.php:30-34`):
     "lot_difference": 100,
     "cached_reserved": 0,
     "active_reservation_sum": 25,
-    "reserved_difference": -25
+    "reserved_difference": -25,
   },
-  "assigned_type": null, "assigned_id": null,   // nullableMorphs — FQCN string | null
-  "resolver_type": null, "resolver_id": null,   // nullableMorphs — FQCN string | null
-  "resolved_at": null,                          // datetime | null (cast)
-  "resolution_note": null,                      // string | null
-  "created_at": "2026-08-05T…", "updated_at": "2026-08-05T…"
+  "assigned_type": null,
+  "assigned_id": null, // nullableMorphs — FQCN string | null
+  "resolver_type": null,
+  "resolver_id": null, // nullableMorphs — FQCN string | null
+  "resolved_at": null, // datetime | null (cast)
+  "resolution_note": null, // string | null
+  "created_at": "2026-08-05T…",
+  "updated_at": "2026-08-05T…",
 }
 ```
 
@@ -300,8 +306,8 @@ Consequences the frontend must handle itself:
    > the service then restores the requested size with `withRequestedPageSize()` from
    > `@shared/utils/list-query`. Same outcome, one normalization point instead of a weakened type
    > that every other list would have to re-check. §6.1 names `LoyaltyTransactionCollection` as the loyalty
-   `items[]` outlier on the **user** surface (`frontend-implementation-plan.md:480-483`); this is a
-   **second, previously undocumented** `items[]` producer, and it is on the admin surface.
+   > `items[]` outlier on the **user** surface (`frontend-implementation-plan.md:480-483`); this is a
+   > **second, previously undocumented** `items[]` producer, and it is on the admin surface.
 4. **`GET /loyalty/reconciliation` is a heavy, side-effecting write disguised as a GET.**
    `reconciliation()` (`:85-88`) delegates to `LoyaltyReconciliationService::reconcileTenant()`
    (`:27-76`), which chunks through **every loyalty account of the tenant** in batches of
@@ -386,12 +392,12 @@ Consequences the frontend must handle itself:
 
 ## Error Handling
 
-| Status | Where it occurs                                        | Rendering |
-| ------ | ------------------------------------------------------- | --------- |
-| `401`  | expired/invalid token on any of the three               | One refresh + replay, else `/auth/login?returnUrl=…` (`frontend-implementation-plan.md:418`) |
-| `403`  | missing `loyalty.programs.show-all` / `loyalty.reconcile` / `loyalty.risk-monitor` | Toast + `/forbidden`; **never log out**. Because the three keys are independent, a 403 on one screen says nothing about the others |
-| `5xx`  | `/loyalty/reconciliation` timing out or exhausting memory on a large tenant set (Constraint 4) | Error state with a **"retry this run"** affordance that goes back through the ConfirmDialog — never an automatic retry |
-| `5xx`  | any unexpected DB error                                  | Generic error state with retry (safe on `/overview` and `/risk-alerts` only) |
+| Status | Where it occurs                                                                                | Rendering                                                                                                                          |
+| ------ | ---------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
+| `401`  | expired/invalid token on any of the three                                                      | One refresh + replay, else `/auth/login?returnUrl=…` (`frontend-implementation-plan.md:418`)                                       |
+| `403`  | missing `loyalty.programs.show-all` / `loyalty.reconcile` / `loyalty.risk-monitor`             | Toast + `/forbidden`; **never log out**. Because the three keys are independent, a 403 on one screen says nothing about the others |
+| `5xx`  | `/loyalty/reconciliation` timing out or exhausting memory on a large tenant set (Constraint 4) | Error state with a **"retry this run"** affordance that goes back through the ConfirmDialog — never an automatic retry             |
+| `5xx`  | any unexpected DB error                                                                        | Generic error state with retry (safe on `/overview` and `/risk-alerts` only)                                                       |
 
 **Never happens on this surface:** `422` (no validation anywhere — Validation Rules); `404` (no
 `{id}` route exists on any of the three); `429` (no `throttle:` middleware on
@@ -404,10 +410,10 @@ echoing the active filter values back to the operator.
 
 ## Screen States
 
-| Screen                | States |
-| --------------------- | ------ |
-| Liability overview    | loading · error + retry · ready: one row per tenant (owning tenant name resolved client-side per Constraint 9; `outstanding_points`, `reserved_points`, `available_points`, `negative_points` as integers) with `negative_points < 0` highlighted as a data-integrity warning · **no filter bar at all** (Constraint 7) · plain empty ("no tenant has a loyalty program yet") · **no pagination controls** (Constraint 1) |
-| Reconciliation runner | **idle / not-yet-run** (the default landing state — do *not* auto-fire the request, Constraint 4) · tenant selector (optional; all-tenants requires an extra confirmation) · confirm dialog · **running** (long-running progress treatment, submit disabled, navigation-away warning) · result: `tenants_checked` / `mismatches` summary cards + `results[]` table, with a prominent "View the N alerts this run created" link to `/loyalty/risk-alerts` (Constraint 4 — the payload has no per-account detail) · zero-mismatch success state · error + explicit re-run affordance |
+| Screen                | States                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             |
+| --------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Liability overview    | loading · error + retry · ready: one row per tenant (owning tenant name resolved client-side per Constraint 9; `outstanding_points`, `reserved_points`, `available_points`, `negative_points` as integers) with `negative_points < 0` highlighted as a data-integrity warning · **no filter bar at all** (Constraint 7) · plain empty ("no tenant has a loyalty program yet") · **no pagination controls** (Constraint 1)                                                                                                                                                          |
+| Reconciliation runner | **idle / not-yet-run** (the default landing state — do _not_ auto-fire the request, Constraint 4) · tenant selector (optional; all-tenants requires an extra confirmation) · confirm dialog · **running** (long-running progress treatment, submit disabled, navigation-away warning) · result: `tenants_checked` / `mismatches` summary cards + `results[]` table, with a prominent "View the N alerts this run created" link to `/loyalty/risk-alerts` (Constraint 4 — the payload has no per-account detail) · zero-mismatch success state · error + explicit re-run affordance |
 | Risk alert queue      | loading · error + retry · ready: table (tenant, `public_id`, account id, `type` label, `severity` chip, `status` chip, `created_at`) with an expand-in-place `evidence` viewer — **no detail route**, there is no show endpoint · filters: tenant + status **only**, both sent snake_case (Constraint 7) · empty-because-filtered vs genuinely-empty distinguished · pagination from the partial `pagination` block with a client-supplied `per_page` (Constraint 3) · **no resolve/dismiss/assign actions** — the API exposes none from the admin surface (see Known Limitations) |
 
 Every row and every card on all three screens is read-only. There is exactly one interactive
@@ -537,7 +543,7 @@ Constraint 4 and the "GET that writes" material above are historical. Backend
   `202 { tenants_queued, jobs: [{ tenant_id, job_id }] }` with message
   `loyalty::app.reconciliation.queued`.
 - `GET /loyalty/reconciliation` is a **read-only preview** (`{tenants_checked, mismatches: 0,
-  results[{tenant_id, mismatches: 0}]}`); it writes nothing and must never regain the old
+results[{tenant_id, mismatches: 0}]}`); it writes nothing and must never regain the old
   behaviour.
 
 Frontend: `LoyaltyApiService.queueReconciliation(tenantId?)` (POST, snake_case body) and the

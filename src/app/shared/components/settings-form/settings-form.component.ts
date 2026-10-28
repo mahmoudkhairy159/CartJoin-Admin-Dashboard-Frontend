@@ -55,7 +55,6 @@ export interface SettingsFormLocaleLabels {
 
 const LOCALE_KEY_PATTERN = /_(en|ar)$/;
 
-
 const RICH_TEXT_FORMATS = [
   'header',
   'bold',
@@ -142,8 +141,7 @@ export class SettingsFormComponent implements OnChanges {
       groups.set(entry.section, section);
     });
 
-    const keys =
-      order.length > 0 ? order.filter((key) => groups.has(key)) : [...groups.keys()];
+    const keys = order.length > 0 ? order.filter((key) => groups.has(key)) : [...groups.keys()];
 
     return keys.map((key) => ({
       key,
@@ -388,8 +386,10 @@ function sortLocaleEntries(entries: readonly SettingsFormEntry[]): SettingsFormE
     const rightIndex = LOCALE_FIELD_ORDER.indexOf(rightBase as (typeof LOCALE_FIELD_ORDER)[number]);
 
     if (leftIndex !== -1 || rightIndex !== -1) {
-      return (leftIndex === -1 ? Number.MAX_SAFE_INTEGER : leftIndex) -
-        (rightIndex === -1 ? Number.MAX_SAFE_INTEGER : rightIndex);
+      return (
+        (leftIndex === -1 ? Number.MAX_SAFE_INTEGER : leftIndex) -
+        (rightIndex === -1 ? Number.MAX_SAFE_INTEGER : rightIndex)
+      );
     }
 
     return leftBase.localeCompare(rightBase);

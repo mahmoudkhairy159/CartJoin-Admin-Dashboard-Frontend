@@ -72,9 +72,7 @@ describe('geo API services', () => {
 
       countries.listRecords(hostile).subscribe();
 
-      const request = http.expectOne((candidate) =>
-        candidate.url === apiUrl('/area/countries'),
-      );
+      const request = http.expectOne((candidate) => candidate.url === apiUrl('/area/countries'));
       expect(request.request.params.has('code')).toBe(false);
       expect(request.request.params.has('countryId')).toBe(false);
       expect(request.request.params.has('stateId')).toBe(false);
@@ -184,9 +182,7 @@ describe('geo API services', () => {
         result = value;
       });
 
-      const request = http.expectOne(
-        apiUrl('/area/states?search=riyadh&isActive=1&countryId=12'),
-      );
+      const request = http.expectOne(apiUrl('/area/states?search=riyadh&isActive=1&countryId=12'));
       expect(request.request.method).toBe('GET');
       request.flush(pageEnvelope([stateRow]));
 
@@ -246,9 +242,7 @@ describe('geo API services', () => {
     it('scopes the dropdown to a state', () => {
       cities.dropdown({ stateId: 34 }).subscribe();
 
-      const request = http.expectOne(
-        apiUrl('/area/cities/list-dropdown?per_page=100&stateId=34'),
-      );
+      const request = http.expectOne(apiUrl('/area/cities/list-dropdown?per_page=100&stateId=34'));
       request.flush(pageEnvelope([{ id: 77, name: 'Riyadh' }]));
     });
 

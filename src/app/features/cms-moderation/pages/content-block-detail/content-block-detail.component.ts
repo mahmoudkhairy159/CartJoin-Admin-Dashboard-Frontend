@@ -1,17 +1,7 @@
 import { NgTemplateOutlet } from '@angular/common';
-import {
-  ChangeDetectionStrategy,
-  Component,
-  DestroyRef,
-  LOCALE_ID,
-  computed,
-  inject,
-  signal,
-} from '@angular/core';
-import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { ChangeDetectionStrategy, Component, LOCALE_ID, computed, inject } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
-import { EMPTY, Subject, catchError, finalize, of, startWith, switchMap, tap } from 'rxjs';
 
 import { HasPermissionDirective } from '@core/authorization/has-permission.directive';
 import { I18nService } from '@core/i18n/i18n.service';
@@ -30,8 +20,7 @@ import { EntityLinkComponent } from '@shared/components/entity-link/entity-link.
 import { InfoCardComponent } from '@shared/components/info-card/info-card.component';
 import { StatusChipComponent } from '@shared/components/status-chip/status-chip.component';
 import { LocalDateTimePipe } from '@shared/pipes/local-date-time.pipe';
-import { PageStatus } from '@shared/utils/page-status';
-import { numericRouteId } from '@shared/utils/route-params';
+import { createDetailPage } from '@shared/utils/detail-page';
 import { TenantLookup } from '@shared/utils/tenant-lookup';
 import { translationField } from '@shared/utils/translations';
 import { createCmsModerationAction } from '../../cms-moderation.actions';
@@ -82,14 +71,23 @@ export class ContentBlockDetailComponent {
   private readonly tenantLookup = inject(TenantLookup);
   readonly uiLocale = inject(LOCALE_ID);
 
-  private readonly reloadRequest = new Subject<void>();
-
   readonly permissions = CONTENT_BLOCK_PERMISSIONS;
 
-  readonly status = signal<PageStatus>('loading');
-  readonly refreshing = signal(false);
-  readonly errorMessage = signal('errors.generic');
-  readonly record = signal<ContentBlock | null>(null);
+  private readonly detail = createDetailPage<ContentBlock>({
+    route: this.route,
+    fetch: (id) => this.api.show(id),
+    // Pre-controller behavior: a failed refresh replaces the visible record
+    // with the error state instead of keeping stale content.
+    errorReplacesContent: true,
+  });
+  readonly status = this.detail.status;
+  readonly refreshing = this.detail.refreshing;
+  readonly errorMessage = this.detail.errorMessage;
+  readonly record = this.detail.record;
+
+  reload(): void {
+    this.detail.reload();
+  }
 
   private readonly moderation = createCmsModerationAction((id) => this.api.moderate(id));
   readonly moderatingId = this.moderation.moderatingId;
@@ -98,34 +96,6 @@ export class ContentBlockDetailComponent {
   readonly typeLabels = translatedComputed(() => contentBlockTypeLabels(this.i18n));
 
   readonly tabs = computed(() => [CMS_OVERVIEW_TAB, ...cmsLocaleTabs(this.record()?.translations)]);
-
-  constructor() {
-    const destroyRef = inject(DestroyRef);
-
-    this.route.paramMap
-      .pipe(
-        switchMap((params) => {
-          const id = numericRouteId(params.get('id'));
-          if (id === null) {
-            this.status.set('not-found');
-            this.refreshing.set(false);
-            this.record.set(null);
-            return EMPTY;
-          }
-
-          return this.reloadRequest.pipe(
-            startWith(undefined),
-            switchMap(() => this.load(id)),
-          );
-        }),
-        takeUntilDestroyed(destroyRef),
-      )
-      .subscribe();
-  }
-
-  reload(): void {
-    this.reloadRequest.next();
-  }
 
   backToList(): void {
     void this.router.navigate(['/cms/content-blocks']);
@@ -167,43 +137,9 @@ export class ContentBlockDetailComponent {
     return this.i18n.instant('cms.emptyValue');
   }
 
-  private load(id: number) {
-    const isRefresh = this.record()?.id === id;
-    if (isRefresh) {
-      this.refreshing.set(true);
-    } else {
-      this.record.set(null);
-      this.status.set('loading');
-    }
-
-    return this.api.show(id).pipe(
-      tap((record) => {
-        if (!record) {
-          this.status.set('not-found');
-          this.record.set(null);
-          return;
-        }
-        this.record.set(record);
-        this.status.set('ready');
-      }),
-      catchError((error: ApiError) => {
-        if (error.statusCode === 404) {
-          this.status.set('not-found');
-          this.record.set(null);
-          return of(undefined);
-        }
-        this.errorMessage.set(error.message || 'errors.generic');
-        this.status.set('error');
-        return of(undefined);
-      }),
-      finalize(() => this.refreshing.set(false)),
-    );
-  }
-
   private handleModerateNotFound(error: ApiError): boolean {
     if (error.statusCode === 404) {
-      this.status.set('not-found');
-      this.record.set(null);
+      this.detail.markNotFound();
       return true;
     }
     return false;

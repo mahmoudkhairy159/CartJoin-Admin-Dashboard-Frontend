@@ -120,7 +120,9 @@ function parseEnum(source, filePath) {
   });
 
   if (cases.length === 0) {
-    console.warn(`\x1b[33mwarn\x1b[0m   ${basename(filePath)}: backed enum with no cases — skipped`);
+    console.warn(
+      `\x1b[33mwarn\x1b[0m   ${basename(filePath)}: backed enum with no cases — skipped`,
+    );
     return null;
   }
 
@@ -132,7 +134,9 @@ function collectEnums(modules) {
   for (const mod of modules) {
     const dir = join(MODULES_DIR, mod, 'App', 'Enums');
     if (!existsSync(dir)) continue;
-    for (const file of readdirSync(dir).filter((f) => f.endsWith('.php')).sort()) {
+    for (const file of readdirSync(dir)
+      .filter((f) => f.endsWith('.php'))
+      .sort()) {
       const path = join(dir, file);
       const parsed = parseEnum(readFileSync(path, 'utf8'), path);
       if (parsed) found.push({ ...parsed, module: mod, file });
@@ -330,7 +334,10 @@ function flush() {
 const modules = listModules();
 
 const enums = collectEnums(modules);
-if (enums.length === 0) fail('No backed enums found. Is Laravel-Multitenancy-Ecommerce-Single-DB checked out in this repo?');
+if (enums.length === 0)
+  fail(
+    'No backed enums found. Is Laravel-Multitenancy-Ecommerce-Single-DB checked out in this repo?',
+  );
 
 const collisions = resolveSymbols(enums);
 for (const e of enums) stage(join(ENUM_OUT, `${fileNameFor(e)}.ts`), emitEnum(e));
@@ -349,7 +356,9 @@ if (!CHECK) {
 
   console.log(`\x1b[32mgenerated\x1b[0m`);
   console.log(`  backend      ${BACKEND}`);
-  console.log(`  enums        ${enums.length}  (${intCount} int-backed, ${strCount} string-backed)`);
+  console.log(
+    `  enums        ${enums.length}  (${intCount} int-backed, ${strCount} string-backed)`,
+  );
   console.log(`  permissions  ${keyCount} keys from ${permsByModule.size} modules`);
   if (collisions.length) {
     console.log(`  collisions   ${collisions.join(', ')} — emitted with module prefixes`);

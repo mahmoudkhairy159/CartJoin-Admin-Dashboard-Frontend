@@ -1,4 +1,4 @@
-import { Injectable, signal } from '@angular/core';
+import { Injectable, signal, inject } from '@angular/core';
 import { Observable, catchError, map, shareReplay, take, tap, throwError } from 'rxjs';
 
 import { SessionStore } from '@core/auth/session.store';
@@ -19,15 +19,13 @@ import { CurrenciesApiService } from '@features/currencies/services/currencies-a
  */
 @Injectable({ providedIn: 'root' })
 export class CurrencyLookup {
+  private readonly currenciesApi = inject(CurrenciesApiService);
+  private readonly session = inject(SessionStore);
+
   private readonly entries = new Map<number, DropdownOption>();
   private readonly revisionSignal = signal(0);
   private request$?: Observable<void>;
   private sessionToken?: string;
-
-  constructor(
-    private readonly currenciesApi: CurrenciesApiService,
-    private readonly session: SessionStore,
-  ) {}
 
   nameFor(id: number | null | undefined): string | undefined {
     if (typeof id !== 'number') {

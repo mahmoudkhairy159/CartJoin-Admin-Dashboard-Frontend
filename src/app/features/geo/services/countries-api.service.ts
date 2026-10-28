@@ -1,4 +1,4 @@
-import { Injectable } from '@angular/core';
+import { Injectable, inject } from '@angular/core';
 import { Observable, map } from 'rxjs';
 
 import { ApiClient } from '@core/api/api-client.service';
@@ -36,7 +36,9 @@ export class CountriesApiService extends GeoApiService<
   CountryListQuery,
   CountryPayload
 > {
-  constructor(api: ApiClient) {
+  constructor() {
+    const api = inject(ApiClient);
+
     super(api, 'area/countries');
   }
 

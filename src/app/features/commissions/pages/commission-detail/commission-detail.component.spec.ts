@@ -81,7 +81,9 @@ describe('CommissionDetailComponent', () => {
   it('never branches the rate panel on commission_type', () => {
     const component = fixture.componentInstance;
     expect(component.isPercentageBased(commissionRow())).toBe(true);
-    expect(component.isPercentageBased({ ...commissionRow(), commission_type: 'fixed' })).toBe(true);
+    expect(component.isPercentageBased({ ...commissionRow(), commission_type: 'fixed' })).toBe(
+      true,
+    );
     expect(component.rateLabel({ ...commissionRow(), commission_type: 'fixed' })).toBe('10.00%');
     expect(
       component.rateLabel({
@@ -90,7 +92,9 @@ describe('CommissionDetailComponent', () => {
         commission_percentage: null,
       }),
     ).toBe('10.00');
-    expect((fixture.nativeElement as HTMLElement).textContent).not.toContain('commissions.ruleType');
+    expect((fixture.nativeElement as HTMLElement).textContent).not.toContain(
+      'commissions.ruleType',
+    );
   });
 
   it('renders the collapsible trace viewers rather than table cells', () => {

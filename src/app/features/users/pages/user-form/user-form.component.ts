@@ -24,7 +24,10 @@ import { ToastService } from '@core/notifications/toast.service';
 import { User } from '@domain/models/user.model';
 import { TenantsApiService } from '@features/tenants/services/tenants-api.service';
 import { AvatarFieldComponent } from '@shared/components/avatar-field/avatar-field.component';
-import { EntitySelectComponent, EntitySelectSource } from '@shared/components/entity-select/entity-select.component';
+import {
+  EntitySelectComponent,
+  EntitySelectSource,
+} from '@shared/components/entity-select/entity-select.component';
 import { ErrorStateComponent } from '@shared/components/error-state/error-state.component';
 import { LoadingBlockComponent } from '@shared/components/loading-block/loading-block.component';
 import { NotFoundStateComponent } from '@shared/components/not-found-state/not-found-state.component';
@@ -101,13 +104,19 @@ export class UserFormComponent implements CanLeaveWithUnsavedChanges {
   readonly busy = this.submitState.busy;
   readonly formError = this.submitState.formError;
   readonly isCreate = computed(() => this.userId() === null);
-  readonly titleKey = computed(() => (this.isCreate() ? 'users.form.createTitle' : 'users.form.editTitle'));
-  readonly submitLabelKey = computed(() => (this.isCreate() ? 'users.actions.save' : 'users.actions.update'));
+  readonly titleKey = computed(() =>
+    this.isCreate() ? 'users.form.createTitle' : 'users.form.editTitle',
+  );
+  readonly submitLabelKey = computed(() =>
+    this.isCreate() ? 'users.actions.save' : 'users.actions.update',
+  );
   readonly passwordLabelKey = computed(() =>
     this.isCreate() ? 'users.form.fields.password' : 'users.form.fields.newPassword',
   );
   readonly nameMinLengthErrorKey = computed(() =>
-    this.isCreate() ? 'users.form.errors.nameMinLengthCreate' : 'users.form.errors.nameMinLengthUpdate',
+    this.isCreate()
+      ? 'users.form.errors.nameMinLengthCreate'
+      : 'users.form.errors.nameMinLengthUpdate',
   );
   readonly tenantSource: EntitySelectSource = (query) => this.tenantsApi.listDropdown(query.search);
 
@@ -133,7 +142,9 @@ export class UserFormComponent implements CanLeaveWithUnsavedChanges {
       this.userId.set(id);
       this.configureModeValidators();
       if (id === null) {
-        const tenantId = positiveIntegerQueryValue(this.route.snapshot.queryParamMap.get('tenantId'));
+        const tenantId = positiveIntegerQueryValue(
+          this.route.snapshot.queryParamMap.get('tenantId'),
+        );
         if (tenantId) {
           this.form.controls.tenant_id.setValue(tenantId);
         }
@@ -153,24 +164,27 @@ export class UserFormComponent implements CanLeaveWithUnsavedChanges {
       return;
     }
     this.status.set('loading');
-    this.usersApi.show(id).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
-      next: (user) => {
-        if (!user) {
-          this.status.set('not-found');
-          return;
-        }
-        this.patchUser(user);
-        this.status.set('ready');
-      },
-      error: (error: ApiError) => {
-        if (error.statusCode === 404) {
-          this.status.set('not-found');
-          return;
-        }
-        this.loadError.set(error.message || 'errors.generic');
-        this.status.set('error');
-      },
-    });
+    this.usersApi
+      .show(id)
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: (user) => {
+          if (!user) {
+            this.status.set('not-found');
+            return;
+          }
+          this.patchUser(user);
+          this.status.set('ready');
+        },
+        error: (error: ApiError) => {
+          if (error.statusCode === 404) {
+            this.status.set('not-found');
+            return;
+          }
+          this.loadError.set(error.message || 'errors.generic');
+          this.status.set('error');
+        },
+      });
   }
 
   submit(): void {
@@ -190,7 +204,11 @@ export class UserFormComponent implements CanLeaveWithUnsavedChanges {
     const request =
       id === null
         ? this.usersApi.create(toUserCreatePayload(value, this.avatarFile()), formWriteOptions())
-        : this.usersApi.update(id, toUserUpdatePayload(value, this.avatarFile()), formWriteOptions());
+        : this.usersApi.update(
+            id,
+            toUserUpdatePayload(value, this.avatarFile()),
+            formWriteOptions(),
+          );
     request.pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
       next: () => {
         this.submitState.finish();
@@ -256,7 +274,9 @@ export class UserFormComponent implements CanLeaveWithUnsavedChanges {
     }
 
     const name = this.form.controls.name;
-    name.setValidators(this.isCreate() ? requiredUserNameValidators() : optionalUserNameValidators());
+    name.setValidators(
+      this.isCreate() ? requiredUserNameValidators() : optionalUserNameValidators(),
+    );
     name.updateValueAndValidity({ emitEvent: false });
 
     const password = this.form.controls.password;
@@ -266,7 +286,9 @@ export class UserFormComponent implements CanLeaveWithUnsavedChanges {
       confirmation.setValidators(adminPasswordConfirmationValidators());
     } else {
       const changesPassword = Boolean(password.value.trim() || confirmation.value.trim());
-      password.setValidators(changesPassword ? adminPasswordValidators('password_confirmation') : []);
+      password.setValidators(
+        changesPassword ? adminPasswordValidators('password_confirmation') : [],
+      );
       confirmation.setValidators(changesPassword ? adminPasswordConfirmationValidators() : []);
     }
     password.updateValueAndValidity({ emitEvent: false });

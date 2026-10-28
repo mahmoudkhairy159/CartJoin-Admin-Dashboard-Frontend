@@ -9,11 +9,11 @@ a JSON download URL, and a 24-hour life. Verified against source 2026-09-04.
 `Modules/Reports/routes/admin-api.php` — three routes; permissions in the controller
 constructor per action:
 
-| Verb | Path | Permission | Notes |
-|---|---|---|---|
-| GET  | `/api/admin/v1/reports/{type}`          | `reports.show`   | Synchronous snapshot read |
-| POST | `/api/admin/v1/reports/{type}/export`   | `reports.export` | Queues a job, returns `{job_id}` |
-| GET  | `/api/admin/v1/reports/exports/{jobId}` | **auth only — no permission** | Job status/download |
+| Verb | Path                                    | Permission                    | Notes                            |
+| ---- | --------------------------------------- | ----------------------------- | -------------------------------- |
+| GET  | `/api/admin/v1/reports/{type}`          | `reports.show`                | Synchronous snapshot read        |
+| POST | `/api/admin/v1/reports/{type}/export`   | `reports.export`              | Queues a job, returns `{job_id}` |
+| GET  | `/api/admin/v1/reports/exports/{jobId}` | **auth only — no permission** | Job status/download              |
 
 - **The ten `{type}` values** (fixed map, `ReportsServiceProvider.php:50`): `revenue`, `orders`,
   `inventory`, `coupons`, `payments`, `shipping`, `products`, `users`, `refunds`, `profit`.
@@ -22,7 +22,7 @@ constructor per action:
   `{ report_type, available: false, reason: 'not_yet_available' }`. A not-yet-implemented report
   and a typo render identically — validate `type` client-side against the union first.
 - Query params (only these): `period` — `daily | weekly | monthly` (default granularity via
-  `period()` validation; anything else → **422** via `abort`), `from` / `to` — `Y-m-d`, 
+  `period()` validation; anything else → **422** via `abort`), `from` / `to` — `Y-m-d`,
   `from <= to` enforced, else **422**; defaults: from = today 00:00, to = from.
 
 ## Report payload
@@ -48,7 +48,7 @@ A **flat aggregate object** — no date bucketing, no row list, no pagination (e
    When `ready` it adds **`download_url`** and **`expires_at`** (now + 24h).
 3. `download_url` points at a **JSON file** on the local disk (`reports/{jobId}.json`) — fetch it
    as a file (bearer-authenticated download) and save it; there is no CSV/stream.
-4. **Actor-scoped**: the status endpoint 404s for a `jobId` requested by a *different* admin, and
+4. **Actor-scoped**: the status endpoint 404s for a `jobId` requested by a _different_ admin, and
    for missing/expired keys. Missing permission on the status endpoint is irrelevant — it is
    auth-only by design; ownership is the security boundary.
 5. Job runs on the **`exports`** queue (`ExportReportJob`, `RunsWithoutTenancy`).
@@ -70,15 +70,15 @@ A **flat aggregate object** — no date bucketing, no row list, no pagination (e
 
 ### Files
 
-| Path | Role |
-|---|---|
-| `src/app/features/reports/reports.types.ts` | Ten-type union + `isReportType`, three-value period union, range validation, tolerant `parseReportResponse`, money/breakdown field sets, `toReportSections` |
-| `src/app/features/reports/reports.permissions.ts` | `reports.show` / `reports.export`, both generated keys |
-| `src/app/features/reports/reports.routes.ts` | `/reports` (hub) and `/reports/:type` |
-| `src/app/features/reports/services/reports-api.service.ts` | The three routes; **not** a `CrudApiService` |
-| `src/app/features/reports/services/report-export.adapter.ts` | The **third** export state machine, separate from `ExportJobService` |
-| `src/app/features/reports/pages/report-index/*` | Tagus card grid over the ten types |
-| `src/app/features/reports/pages/report-view/*` | KPI/snapshot screen + export controls |
+| Path                                                         | Role                                                                                                                                                        |
+| ------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `src/app/features/reports/reports.types.ts`                  | Ten-type union + `isReportType`, three-value period union, range validation, tolerant `parseReportResponse`, money/breakdown field sets, `toReportSections` |
+| `src/app/features/reports/reports.permissions.ts`            | `reports.show` / `reports.export`, both generated keys                                                                                                      |
+| `src/app/features/reports/reports.routes.ts`                 | `/reports` (hub) and `/reports/:type`                                                                                                                       |
+| `src/app/features/reports/services/reports-api.service.ts`   | The three routes; **not** a `CrudApiService`                                                                                                                |
+| `src/app/features/reports/services/report-export.adapter.ts` | The **third** export state machine, separate from `ExportJobService`                                                                                        |
+| `src/app/features/reports/pages/report-index/*`              | Tagus card grid over the ten types                                                                                                                          |
+| `src/app/features/reports/pages/report-view/*`               | KPI/snapshot screen + export controls                                                                                                                       |
 
 ### Routes consumed
 
@@ -98,7 +98,7 @@ A **flat aggregate object** — no date bucketing, no row list, no pagination (e
   humanizing the key when `reports.fields.*` has no copy — a new SQL column appears rather
   than vanishing.
 - **Breakdown buckets are opaque strings.** `by_status`/`by_provider`/`by_destination` are
-  keyed by lowercased enum *names* (and by a bare integer when an enum lost a case), so no
+  keyed by lowercased enum _names_ (and by a bare integer when an enum lost a case), so no
   generated label map applies. Unmapped buckets are humanized, never dropped.
 - **Money is printed verbatim.** No pipe, no `parseFloat`, no grouping. Pinned by a spec that
   asserts `1200.50` renders and `1,200.5` does not.
@@ -112,12 +112,12 @@ A **flat aggregate object** — no date bucketing, no row list, no pagination (e
 
 `ReportExportAdapter` deliberately does not reuse `ExportJobService`:
 
-| | §6.5-A (Admins, Users, …) | Reports |
-|---|---|---|
-| statuses | `QUEUED PROCESSING COMPLETED FAILED EXPIRED` | `queued processing ready failed` |
-| expiry | explicit `EXPIRED` status | a **404** on the status route |
-| download | `GET …/export/{job}/download`, a spreadsheet | `download_url` to a **JSON** file |
-| ownership | permission-gated | auth only; `actor_id` mismatch ⇒ 404 |
+|           | §6.5-A (Admins, Users, …)                    | Reports                              |
+| --------- | -------------------------------------------- | ------------------------------------ |
+| statuses  | `QUEUED PROCESSING COMPLETED FAILED EXPIRED` | `queued processing ready failed`     |
+| expiry    | explicit `EXPIRED` status                    | a **404** on the status route        |
+| download  | `GET …/export/{job}/download`, a spreadsheet | `download_url` to a **JSON** file    |
+| ownership | permission-gated                             | auth only; `actor_id` mismatch ⇒ 404 |
 
 `parseExportJobStatus` would throw on the first poll, and the `EXPIRED` branch would never
 fire. The adapter keeps lowercase statuses end to end and maps **any** 404 (expired, unknown,
@@ -179,7 +179,7 @@ and the hub tiles.
 - **No report list endpoint.** The ten types are transcribed from
   `ReportsServiceProvider::register()`; there is nothing to generate from and nothing to fetch.
 - **`period` does not change the aggregate.** `DatabaseReportGenerator` uses only
-  `periodStart`/`periodEnd`; `granularity` is part of the snapshot *key*, not the query. So
+  `periodStart`/`periodEnd`; `granularity` is part of the snapshot _key_, not the query. So
   switching period changes **which snapshot row is looked up**, not how the figures are
   bucketed. Open question: whether the nightly job writes weekly/monthly rows at all, or only
   `daily` — if only `daily`, the weekly and monthly segments will always report

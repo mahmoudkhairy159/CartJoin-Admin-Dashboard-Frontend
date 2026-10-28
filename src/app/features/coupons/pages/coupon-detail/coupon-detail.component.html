@@ -63,210 +63,266 @@
     <app-detail-tabs [tabs]="overviewTabs" [relatedTabs]="relatedTabs()">
       <ng-template appDetailTabContent="overview">
         <div class="app-detail-tabs__panel">
-    <div class="coupon-detail__content">
-      <app-entity-card [title]="'coupons.detail.identity' | translate">
-        <dl class="entity-detail__facts coupon-detail__facts">
-          <div class="entity-detail__fact">
-            <dt>
-              <i class="ri-hashtag" aria-hidden="true"></i>
-              {{ 'table.columns.id' | translate }}
-            </dt>
-            <dd><bdi dir="ltr">{{ current.id }}</bdi></dd>
-          </div>
-          <div class="entity-detail__fact">
-            <dt>
-              <i class="ri-ticket-2-line" aria-hidden="true"></i>
-              {{ 'coupons.columns.code' | translate }}
-            </dt>
-            <dd><bdi dir="ltr">{{ current.code }}</bdi></dd>
-          </div>
-          <div class="entity-detail__fact">
-            <dt>
-              <i class="ri-store-2-line" aria-hidden="true"></i>
-              {{ 'coupons.columns.tenant' | translate }}
-            </dt>
-            <dd><app-entity-link type="tenant" [id]="current.tenant_id">
-              <bdi dir="auto">{{ tenantName(current) }}</bdi>
-            </app-entity-link></dd>
-          </div>
-          <div class="entity-detail__fact">
-            <dt>
-              <i class="ri-price-tag-3-line" aria-hidden="true"></i>
-              {{ 'coupons.columns.type' | translate }}
-            </dt>
-            <dd><bdi dir="auto">{{ typeLabels()[current.type] }}</bdi></dd>
-          </div>
-          <div class="entity-detail__fact">
-            <dt>
-              <i class="ri-money-dollar-circle-line" aria-hidden="true"></i>
-              {{ 'coupons.columns.value' | translate }}
-            </dt>
-            <dd>
-              <bdi dir="ltr">{{ valueDisplay() }}@if (currencyCode(current); as code) {<span> {{ code }}</span>}</bdi>
-            </dd>
-          </div>
-          <div class="entity-detail__fact">
-            <dt>
-              <i class="ri-shopping-cart-2-line" aria-hidden="true"></i>
-              {{ 'coupons.detail.minOrderAmount' | translate }}
-            </dt>
-            <dd><bdi dir="ltr">{{ current.min_order_amount ?? '—' }}</bdi></dd>
-          </div>
-          <div class="entity-detail__fact">
-            <dt>
-              <i class="ri-shield-check-line" aria-hidden="true"></i>
-              {{ 'coupons.detail.maxDiscountAmount' | translate }}
-            </dt>
-            <dd><bdi dir="ltr">{{ current.max_discount_amount ?? '—' }}</bdi></dd>
-          </div>
-          <div class="entity-detail__fact">
-            <dt>
-              <i class="ri-pie-chart-2-line" aria-hidden="true"></i>
-              {{ 'coupons.detail.usageGlobal' | translate }}
-            </dt>
-            <dd>
-              <bdi dir="ltr">{{ current.used_count }} / {{ current.usage_limit_global ?? '∞' }}</bdi>
-            </dd>
-          </div>
-          <div class="entity-detail__fact">
-            <dt>
-              <i class="ri-user-follow-line" aria-hidden="true"></i>
-              {{ 'coupons.detail.usagePerUser' | translate }}
-            </dt>
-            <dd><bdi dir="ltr">{{ current.usage_limit_per_user ?? '∞' }}</bdi></dd>
-          </div>
-          <div class="entity-detail__fact">
-            <dt>
-              <i class="ri-ticket-line" aria-hidden="true"></i>
-              {{ 'coupons.detail.redemptions' | translate }}
-            </dt>
-            <dd><bdi dir="ltr">{{ redemptionsCount(current) ?? '—' }}</bdi></dd>
-          </div>
-          <div class="entity-detail__fact">
-            <dt>
-              <i class="ri-stack-line" aria-hidden="true"></i>
-              {{ 'coupons.detail.stackable' | translate }}
-            </dt>
-            <dd>{{ current.is_stackable ? ('coupons.common.yes' | translate) : ('coupons.common.no' | translate) }}</dd>
-          </div>
-          <div class="entity-detail__fact">
-            <dt>
-              <i class="ri-user-star-line" aria-hidden="true"></i>
-              {{ 'coupons.detail.firstOrderOnly' | translate }}
-            </dt>
-            <dd>{{ current.first_order_only === true ? ('coupons.common.yes' | translate) : ('coupons.common.no' | translate) }}</dd>
-          </div>
-          <div class="entity-detail__fact">
-            <dt>
-              <i class="ri-play-circle-line" aria-hidden="true"></i>
-              {{ 'coupons.form.fields.startsAt' | translate }}
-            </dt>
-            <dd>
-              <bdi dir="ltr">
-                {{ current.starts_at ? (current.starts_at | localDateTime) : ('coupons.noStart' | translate) }}
-              </bdi>
-            </dd>
-          </div>
-          <div class="entity-detail__fact">
-            <dt>
-              <i class="ri-stop-circle-line" aria-hidden="true"></i>
-              {{ 'coupons.form.fields.endsAt' | translate }}
-            </dt>
-            <dd>
-              <bdi dir="ltr">
-                {{ current.ends_at ? (current.ends_at | localDateTime) : ('coupons.noEnd' | translate) }}
-              </bdi>
-            </dd>
-          </div>
-          <div class="entity-detail__fact">
-            <dt>
-              <i class="ri-calendar-line" aria-hidden="true"></i>
-              {{ 'coupons.columns.createdAt' | translate }}
-            </dt>
-            <dd><bdi dir="ltr">{{ current.created_at | localDateTime }}</bdi></dd>
-          </div>
-          <div class="entity-detail__fact">
-            <dt>
-              <i class="ri-refresh-line" aria-hidden="true"></i>
-              {{ 'coupons.columns.updatedAt' | translate }}
-            </dt>
-            <dd><bdi dir="ltr">{{ current.updated_at | localDateTime }}</bdi></dd>
-          </div>
-        </dl>
-      </app-entity-card>
+          <div class="coupon-detail__content">
+            <app-entity-card [title]="'coupons.detail.identity' | translate">
+              <dl class="entity-detail__facts coupon-detail__facts">
+                <div class="entity-detail__fact">
+                  <dt>
+                    <i class="ri-hashtag" aria-hidden="true"></i>
+                    {{ 'table.columns.id' | translate }}
+                  </dt>
+                  <dd>
+                    <bdi dir="ltr">{{ current.id }}</bdi>
+                  </dd>
+                </div>
+                <div class="entity-detail__fact">
+                  <dt>
+                    <i class="ri-ticket-2-line" aria-hidden="true"></i>
+                    {{ 'coupons.columns.code' | translate }}
+                  </dt>
+                  <dd>
+                    <bdi dir="ltr">{{ current.code }}</bdi>
+                  </dd>
+                </div>
+                <div class="entity-detail__fact">
+                  <dt>
+                    <i class="ri-store-2-line" aria-hidden="true"></i>
+                    {{ 'coupons.columns.tenant' | translate }}
+                  </dt>
+                  <dd>
+                    <app-entity-link type="tenant" [id]="current.tenant_id">
+                      <bdi dir="auto">{{ tenantName(current) }}</bdi>
+                    </app-entity-link>
+                  </dd>
+                </div>
+                <div class="entity-detail__fact">
+                  <dt>
+                    <i class="ri-price-tag-3-line" aria-hidden="true"></i>
+                    {{ 'coupons.columns.type' | translate }}
+                  </dt>
+                  <dd>
+                    <bdi dir="auto">{{ typeLabels()[current.type] }}</bdi>
+                  </dd>
+                </div>
+                <div class="entity-detail__fact">
+                  <dt>
+                    <i class="ri-money-dollar-circle-line" aria-hidden="true"></i>
+                    {{ 'coupons.columns.value' | translate }}
+                  </dt>
+                  <dd>
+                    <bdi dir="ltr"
+                      >{{ valueDisplay() }}
+                      @if (currencyCode(current); as code) {
+                        <span> {{ code }}</span>
+                      }
+                    </bdi>
+                  </dd>
+                </div>
+                <div class="entity-detail__fact">
+                  <dt>
+                    <i class="ri-shopping-cart-2-line" aria-hidden="true"></i>
+                    {{ 'coupons.detail.minOrderAmount' | translate }}
+                  </dt>
+                  <dd>
+                    <bdi dir="ltr">{{ current.min_order_amount ?? '—' }}</bdi>
+                  </dd>
+                </div>
+                <div class="entity-detail__fact">
+                  <dt>
+                    <i class="ri-shield-check-line" aria-hidden="true"></i>
+                    {{ 'coupons.detail.maxDiscountAmount' | translate }}
+                  </dt>
+                  <dd>
+                    <bdi dir="ltr">{{ current.max_discount_amount ?? '—' }}</bdi>
+                  </dd>
+                </div>
+                <div class="entity-detail__fact">
+                  <dt>
+                    <i class="ri-pie-chart-2-line" aria-hidden="true"></i>
+                    {{ 'coupons.detail.usageGlobal' | translate }}
+                  </dt>
+                  <dd>
+                    <bdi dir="ltr"
+                      >{{ current.used_count }} / {{ current.usage_limit_global ?? '∞' }}</bdi
+                    >
+                  </dd>
+                </div>
+                <div class="entity-detail__fact">
+                  <dt>
+                    <i class="ri-user-follow-line" aria-hidden="true"></i>
+                    {{ 'coupons.detail.usagePerUser' | translate }}
+                  </dt>
+                  <dd>
+                    <bdi dir="ltr">{{ current.usage_limit_per_user ?? '∞' }}</bdi>
+                  </dd>
+                </div>
+                <div class="entity-detail__fact">
+                  <dt>
+                    <i class="ri-ticket-line" aria-hidden="true"></i>
+                    {{ 'coupons.detail.redemptions' | translate }}
+                  </dt>
+                  <dd>
+                    <bdi dir="ltr">{{ redemptionsCount(current) ?? '—' }}</bdi>
+                  </dd>
+                </div>
+                <div class="entity-detail__fact">
+                  <dt>
+                    <i class="ri-stack-line" aria-hidden="true"></i>
+                    {{ 'coupons.detail.stackable' | translate }}
+                  </dt>
+                  <dd>
+                    {{
+                      current.is_stackable
+                        ? ('coupons.common.yes' | translate)
+                        : ('coupons.common.no' | translate)
+                    }}
+                  </dd>
+                </div>
+                <div class="entity-detail__fact">
+                  <dt>
+                    <i class="ri-user-star-line" aria-hidden="true"></i>
+                    {{ 'coupons.detail.firstOrderOnly' | translate }}
+                  </dt>
+                  <dd>
+                    {{
+                      current.first_order_only === true
+                        ? ('coupons.common.yes' | translate)
+                        : ('coupons.common.no' | translate)
+                    }}
+                  </dd>
+                </div>
+                <div class="entity-detail__fact">
+                  <dt>
+                    <i class="ri-play-circle-line" aria-hidden="true"></i>
+                    {{ 'coupons.form.fields.startsAt' | translate }}
+                  </dt>
+                  <dd>
+                    <bdi dir="ltr">
+                      {{
+                        current.starts_at
+                          ? (current.starts_at | localDateTime)
+                          : ('coupons.noStart' | translate)
+                      }}
+                    </bdi>
+                  </dd>
+                </div>
+                <div class="entity-detail__fact">
+                  <dt>
+                    <i class="ri-stop-circle-line" aria-hidden="true"></i>
+                    {{ 'coupons.form.fields.endsAt' | translate }}
+                  </dt>
+                  <dd>
+                    <bdi dir="ltr">
+                      {{
+                        current.ends_at
+                          ? (current.ends_at | localDateTime)
+                          : ('coupons.noEnd' | translate)
+                      }}
+                    </bdi>
+                  </dd>
+                </div>
+                <div class="entity-detail__fact">
+                  <dt>
+                    <i class="ri-calendar-line" aria-hidden="true"></i>
+                    {{ 'coupons.columns.createdAt' | translate }}
+                  </dt>
+                  <dd>
+                    <bdi dir="ltr">{{ current.created_at | localDateTime }}</bdi>
+                  </dd>
+                </div>
+                <div class="entity-detail__fact">
+                  <dt>
+                    <i class="ri-refresh-line" aria-hidden="true"></i>
+                    {{ 'coupons.columns.updatedAt' | translate }}
+                  </dt>
+                  <dd>
+                    <bdi dir="ltr">{{ current.updated_at | localDateTime }}</bdi>
+                  </dd>
+                </div>
+              </dl>
+            </app-entity-card>
 
-      @if ((current.product_ids?.length ?? 0) > 0 || (current.category_ids?.length ?? 0) > 0) {
-        <app-entity-card [title]="'coupons.detail.restrictions' | translate">
-          <div class="coupon-detail__restrictions">
-            @if ((current.product_ids?.length ?? 0) > 0) {
-              <div>
-                <h6>{{ 'coupons.form.restrictions.products' | translate }}</h6>
-                <div class="coupon-detail__chips">
-                  @for (id of current.product_ids ?? []; track id) {
-                    <span class="coupon-detail__chip"><app-entity-link type="product" [id]="id"><bdi dir="ltr">#{{ id }}</bdi></app-entity-link></span>
+            @if (
+              (current.product_ids?.length ?? 0) > 0 || (current.category_ids?.length ?? 0) > 0
+            ) {
+              <app-entity-card [title]="'coupons.detail.restrictions' | translate">
+                <div class="coupon-detail__restrictions">
+                  @if ((current.product_ids?.length ?? 0) > 0) {
+                    <div>
+                      <h6>{{ 'coupons.form.restrictions.products' | translate }}</h6>
+                      <div class="coupon-detail__chips">
+                        @for (id of current.product_ids ?? []; track id) {
+                          <span class="coupon-detail__chip"
+                            ><app-entity-link type="product" [id]="id"
+                              ><bdi dir="ltr">#{{ id }}</bdi></app-entity-link
+                            ></span
+                          >
+                        }
+                      </div>
+                    </div>
+                  }
+                  @if ((current.category_ids?.length ?? 0) > 0) {
+                    <div>
+                      <h6>{{ 'coupons.form.restrictions.categories' | translate }}</h6>
+                      <div class="coupon-detail__chips">
+                        @for (id of current.category_ids ?? []; track id) {
+                          <span class="coupon-detail__chip"
+                            ><app-entity-link type="category" [id]="id"
+                              ><bdi dir="ltr">#{{ id }}</bdi></app-entity-link
+                            ></span
+                          >
+                        }
+                      </div>
+                    </div>
                   }
                 </div>
-              </div>
+              </app-entity-card>
             }
-            @if ((current.category_ids?.length ?? 0) > 0) {
-              <div>
-                <h6>{{ 'coupons.form.restrictions.categories' | translate }}</h6>
-                <div class="coupon-detail__chips">
-                  @for (id of current.category_ids ?? []; track id) {
-                    <span class="coupon-detail__chip"><app-entity-link type="category" [id]="id"><bdi dir="ltr">#{{ id }}</bdi></app-entity-link></span>
-                  }
-                </div>
+
+            <app-entity-card [title]="'coupons.detail.translations' | translate">
+              <div class="entity-detail__locales">
+                <article class="entity-detail__locale" lang="en">
+                  <header class="entity-detail__locale-header">
+                    <span class="entity-detail__locale-icon" aria-hidden="true">EN</span>
+                    <div>
+                      <h6>{{ 'coupons.form.locales.en' | translate }}</h6>
+                      <p dir="ltr">{{ translation(current, 'en', 'slug') }}</p>
+                    </div>
+                  </header>
+                  <dl class="entity-detail__locale-fields">
+                    <div>
+                      <dt>{{ 'coupons.form.fields.name' | translate }}</dt>
+                      <dd dir="ltr">{{ translation(current, 'en', 'name') }}</dd>
+                    </div>
+                    <div>
+                      <dt>{{ 'coupons.form.fields.description' | translate }}</dt>
+                      <dd dir="ltr">{{ translation(current, 'en', 'description') }}</dd>
+                    </div>
+                  </dl>
+                </article>
+
+                <article class="entity-detail__locale" lang="ar">
+                  <header class="entity-detail__locale-header">
+                    <span class="entity-detail__locale-icon" aria-hidden="true">AR</span>
+                    <div>
+                      <h6>{{ 'coupons.form.locales.ar' | translate }}</h6>
+                      <p dir="rtl">{{ translation(current, 'ar', 'slug') }}</p>
+                    </div>
+                  </header>
+                  <dl class="entity-detail__locale-fields">
+                    <div>
+                      <dt>{{ 'coupons.form.fields.name' | translate }}</dt>
+                      <dd dir="rtl">{{ translation(current, 'ar', 'name') }}</dd>
+                    </div>
+                    <div>
+                      <dt>{{ 'coupons.form.fields.description' | translate }}</dt>
+                      <dd dir="rtl">{{ translation(current, 'ar', 'description') }}</dd>
+                    </div>
+                  </dl>
+                </article>
               </div>
-            }
+            </app-entity-card>
           </div>
-        </app-entity-card>
-      }
-
-      <app-entity-card [title]="'coupons.detail.translations' | translate">
-        <div class="entity-detail__locales">
-          <article class="entity-detail__locale" lang="en">
-            <header class="entity-detail__locale-header">
-              <span class="entity-detail__locale-icon" aria-hidden="true">EN</span>
-              <div>
-                <h6>{{ 'coupons.form.locales.en' | translate }}</h6>
-                <p dir="ltr">{{ translation(current, 'en', 'slug') }}</p>
-              </div>
-            </header>
-            <dl class="entity-detail__locale-fields">
-              <div>
-                <dt>{{ 'coupons.form.fields.name' | translate }}</dt>
-                <dd dir="ltr">{{ translation(current, 'en', 'name') }}</dd>
-              </div>
-              <div>
-                <dt>{{ 'coupons.form.fields.description' | translate }}</dt>
-                <dd dir="ltr">{{ translation(current, 'en', 'description') }}</dd>
-              </div>
-            </dl>
-          </article>
-
-          <article class="entity-detail__locale" lang="ar">
-            <header class="entity-detail__locale-header">
-              <span class="entity-detail__locale-icon" aria-hidden="true">AR</span>
-              <div>
-                <h6>{{ 'coupons.form.locales.ar' | translate }}</h6>
-                <p dir="rtl">{{ translation(current, 'ar', 'slug') }}</p>
-              </div>
-            </header>
-            <dl class="entity-detail__locale-fields">
-              <div>
-                <dt>{{ 'coupons.form.fields.name' | translate }}</dt>
-                <dd dir="rtl">{{ translation(current, 'ar', 'name') }}</dd>
-              </div>
-              <div>
-                <dt>{{ 'coupons.form.fields.description' | translate }}</dt>
-                <dd dir="rtl">{{ translation(current, 'ar', 'description') }}</dd>
-              </div>
-            </dl>
-          </article>
-        </div>
-      </app-entity-card>
-    </div>
-
         </div>
       </ng-template>
 

@@ -9,6 +9,7 @@ import {
 import { EntitySelectSource } from '@shared/components/entity-select/entity-select.component';
 import { StatusChipVariant } from '@shared/components/status-chip/status-chip.component';
 import { formatBackendUtcDateTime } from '@shared/pipes/local-date-time.pipe';
+import { TenantLookup } from '@shared/utils/tenant-lookup';
 
 const FLASH_SALE_STATUS_TRANSLATION_KEYS: Readonly<Record<FlashSaleStatus, string>> = {
   [FlashSaleStatus.DRAFT]: 'flashSales.status.draft',
@@ -61,6 +62,7 @@ export function flashSaleStatusOptions(
 export function flashSaleColumns(
   i18n: I18nService,
   locale: string,
+  tenantLookup: TenantLookup,
 ): readonly DataTableColumn<FlashSale>[] {
   return [
     { key: 'id', header: i18n.instant('table.columns.id'), align: 'end' },
@@ -74,7 +76,9 @@ export function flashSaleColumns(
       reference: (row) => ({ type: 'tenant' as const, id: row.tenant_id }),
       key: 'tenant_name',
       header: i18n.instant('flashSales.columns.tenant'),
-      cell: (row) => (row.tenant?.name ? `${row.tenant.name}` : `#${row.tenant_id}`),
+      // Embedded `tenant` first; the session-wide lookup covers a `whenLoaded`
+      // elision before the raw `#id`.
+      cell: (row) => row.tenant?.name ?? tenantLookup.nameFor(row.tenant_id) ?? `#${row.tenant_id}`,
     },
     {
       key: 'period',

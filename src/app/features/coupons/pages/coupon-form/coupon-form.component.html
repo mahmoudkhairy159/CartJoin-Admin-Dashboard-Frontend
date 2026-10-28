@@ -23,53 +23,32 @@
     } @else {
       <form class="coupon-form__form" [formGroup]="form" (ngSubmit)="submit()">
         @if (formError(); as summary) {
-          <app-alert tone="danger" data-testid="coupon-form__summary">{{ summary | translate }}</app-alert>
+          <app-alert tone="danger" data-testid="coupon-form__summary">{{
+            summary | translate
+          }}</app-alert>
         }
 
         <div class="row">
           <div class="col-lg-6">
-            @if (isCreateMode()) {
-              <app-entity-select
-                formControlName="tenant_id"
-                [label]="'coupons.form.fields.tenant' | translate"
-                [placeholder]="'coupons.form.placeholders.tenant' | translate"
-                [source]="tenantSource"
-                [required]="true"
-              />
-              @if (controlError('tenant_id'); as error) {
-                <p class="coupon-form__field-error" role="alert">{{ error | translate }}</p>
-              }
-            } @else {
-              <app-entity-select
-                formControlName="tenant_id"
-                [label]="'coupons.form.fields.tenant' | translate"
-                [placeholder]="'coupons.form.placeholders.tenant' | translate"
-                [source]="tenantSource"
-                [required]="true"
-              />
-              @if (tenantReassignmentConfirmed() || tenantDirty()) {
-                <button
-                  type="button"
-                  mat-stroked-button
-                  class="coupon-form__reassign"
-                  (click)="confirmTenantReassignment()"
-                >
-                  <i class="ri-swap-line" aria-hidden="true"></i>
-                  {{ 'coupons.form.reassign.action' | translate }}
-                </button>
-              }
-              @if (controlError('tenant_id'); as error) {
-                <p class="coupon-form__field-error" role="alert">{{ error | translate }}</p>
-              }
-              <p class="coupon-form__hint">{{ 'coupons.form.hints.reassign' | translate }}</p>
+            <!--
+              Enabled in EDIT mode too: moving a coupon to another tenant is a
+              supported update. Changing it clears the restriction picks and a
+              confirm dialog runs at submit time (see submit()).
+            -->
+            <app-entity-select
+              formControlName="tenant_id"
+              [label]="'coupons.form.fields.tenant' | translate"
+              [placeholder]="'coupons.form.placeholders.tenant' | translate"
+              [source]="tenantSource"
+              [required]="true"
+            />
+            @if (controlError('tenant_id'); as error) {
+              <p class="coupon-form__field-error" role="alert">{{ error | translate }}</p>
             }
           </div>
 
           <div class="col-lg-6">
             <div class="tagus-form-group without-icon">
-              <label class="d-block mb-12 fw-semibold gray-color" for="coupon-code">
-                {{ 'coupons.form.fields.code' | translate }}
-              </label>
               <mat-form-field appearance="fill" subscriptSizing="dynamic">
                 <mat-label>{{ 'coupons.form.fields.code' | translate }}</mat-label>
                 <input
@@ -93,9 +72,6 @@
 
           <div class="col-lg-4 col-md-4">
             <div class="tagus-form-group without-icon">
-              <label class="d-block mb-12 fw-semibold gray-color" for="coupon-type">
-                {{ 'coupons.form.fields.type' | translate }}
-              </label>
               <mat-form-field appearance="fill" subscriptSizing="dynamic">
                 <mat-label>{{ 'coupons.form.fields.type' | translate }}</mat-label>
                 <mat-select id="coupon-type" formControlName="type">
@@ -110,12 +86,16 @@
           <div class="col-lg-4 col-md-4">
             @if (!isFreeShipping()) {
               <div class="tagus-form-group without-icon">
-                <label class="d-block mb-12 fw-semibold gray-color" for="coupon-value">
-                  {{ 'coupons.form.fields.value' | translate }}
-                </label>
                 <mat-form-field appearance="fill" subscriptSizing="dynamic">
                   <mat-label>{{ 'coupons.form.fields.value' | translate }}</mat-label>
-                  <input matInput id="coupon-value" type="text" dir="ltr" inputmode="decimal" formControlName="value" />
+                  <input
+                    matInput
+                    id="coupon-value"
+                    type="text"
+                    dir="ltr"
+                    inputmode="decimal"
+                    formControlName="value"
+                  />
                   @if (isPercentage()) {
                     <span matTextSuffix>%</span>
                   } @else if (currencyCode(); as code) {
@@ -130,7 +110,12 @@
                 <p class="coupon-form__field-error" role="alert">{{ error | translate }}</p>
               }
               <p class="coupon-form__hint">
-                {{ (isPercentage() ? 'coupons.form.hints.valuePercentage' : 'coupons.form.hints.valueFixed') | translate }}
+                {{
+                  (isPercentage()
+                    ? 'coupons.form.hints.valuePercentage'
+                    : 'coupons.form.hints.valueFixed'
+                  ) | translate
+                }}
               </p>
             }
           </div>
@@ -149,12 +134,16 @@
 
           <div class="col-lg-4 col-md-4">
             <div class="tagus-form-group without-icon">
-              <label class="d-block mb-12 fw-semibold gray-color" for="coupon-min-order">
-                {{ 'coupons.form.fields.minOrderAmount' | translate }}
-              </label>
               <mat-form-field appearance="fill" subscriptSizing="dynamic">
                 <mat-label>{{ 'coupons.form.fields.minOrderAmount' | translate }}</mat-label>
-                <input matInput id="coupon-min-order" type="text" dir="ltr" inputmode="decimal" formControlName="min_order_amount" />
+                <input
+                  matInput
+                  id="coupon-min-order"
+                  type="text"
+                  dir="ltr"
+                  inputmode="decimal"
+                  formControlName="min_order_amount"
+                />
                 @if (controlError('min_order_amount'); as error) {
                   <mat-error>{{ error | translate }}</mat-error>
                 }
@@ -164,12 +153,16 @@
 
           <div class="col-lg-4 col-md-6">
             <div class="tagus-form-group without-icon">
-              <label class="d-block mb-12 fw-semibold gray-color" for="coupon-max-discount">
-                {{ 'coupons.form.fields.maxDiscountAmount' | translate }}
-              </label>
               <mat-form-field appearance="fill" subscriptSizing="dynamic">
                 <mat-label>{{ 'coupons.form.fields.maxDiscountAmount' | translate }}</mat-label>
-                <input matInput id="coupon-max-discount" type="text" dir="ltr" inputmode="decimal" formControlName="max_discount_amount" />
+                <input
+                  matInput
+                  id="coupon-max-discount"
+                  type="text"
+                  dir="ltr"
+                  inputmode="decimal"
+                  formControlName="max_discount_amount"
+                />
                 @if (controlError('max_discount_amount'); as error) {
                   <mat-error>{{ error | translate }}</mat-error>
                 }
@@ -179,12 +172,16 @@
 
           <div class="col-lg-4 col-md-6">
             <div class="tagus-form-group without-icon">
-              <label class="d-block mb-12 fw-semibold gray-color" for="coupon-limit-global">
-                {{ 'coupons.form.fields.usageLimitGlobal' | translate }}
-              </label>
               <mat-form-field appearance="fill" subscriptSizing="dynamic">
                 <mat-label>{{ 'coupons.form.fields.usageLimitGlobal' | translate }}</mat-label>
-                <input matInput id="coupon-limit-global" type="number" min="1" inputmode="numeric" formControlName="usage_limit_global" />
+                <input
+                  matInput
+                  id="coupon-limit-global"
+                  type="number"
+                  min="1"
+                  inputmode="numeric"
+                  formControlName="usage_limit_global"
+                />
                 @if (controlError('usage_limit_global'); as error) {
                   <mat-error>{{ error | translate }}</mat-error>
                 }
@@ -195,12 +192,16 @@
 
           <div class="col-lg-4 col-md-6">
             <div class="tagus-form-group without-icon">
-              <label class="d-block mb-12 fw-semibold gray-color" for="coupon-limit-user">
-                {{ 'coupons.form.fields.usageLimitPerUser' | translate }}
-              </label>
               <mat-form-field appearance="fill" subscriptSizing="dynamic">
                 <mat-label>{{ 'coupons.form.fields.usageLimitPerUser' | translate }}</mat-label>
-                <input matInput id="coupon-limit-user" type="number" min="1" inputmode="numeric" formControlName="usage_limit_per_user" />
+                <input
+                  matInput
+                  id="coupon-limit-user"
+                  type="number"
+                  min="1"
+                  inputmode="numeric"
+                  formControlName="usage_limit_per_user"
+                />
                 @if (controlError('usage_limit_per_user'); as error) {
                   <mat-error>{{ error | translate }}</mat-error>
                 }
@@ -244,7 +245,10 @@
           </div>
         </div>
 
-        <section class="coupon-form__translation-section" aria-labelledby="coupon-translations-title">
+        <section
+          class="coupon-form__translation-section"
+          aria-labelledby="coupon-translations-title"
+        >
           <header class="coupon-form__section-header">
             <span class="coupon-form__section-icon" aria-hidden="true">
               <i class="ri-translate-2"></i>
@@ -263,7 +267,10 @@
           />
         </section>
 
-        <section class="coupon-form__restrictions-section" aria-labelledby="coupon-restrictions-title">
+        <section
+          class="coupon-form__restrictions-section"
+          aria-labelledby="coupon-restrictions-title"
+        >
           <header class="coupon-form__section-header">
             <span class="coupon-form__section-icon" aria-hidden="true">
               <i class="ri-filter-3-line"></i>

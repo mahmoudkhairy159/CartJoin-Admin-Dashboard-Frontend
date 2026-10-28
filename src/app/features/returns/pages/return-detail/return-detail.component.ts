@@ -1,21 +1,11 @@
 import { NgTemplateOutlet } from '@angular/common';
-import {
-  ChangeDetectionStrategy,
-  Component,
-  DestroyRef,
-  computed,
-  inject,
-  signal,
-} from '@angular/core';
-import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
 import { MatExpansionModule } from '@angular/material/expansion';
 import { ActivatedRoute, Router } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
-import { EMPTY, Subject, catchError, of, startWith, switchMap, tap } from 'rxjs';
 
 import { I18nService } from '@core/i18n/i18n.service';
 import { translatedComputed } from '@core/i18n/translated-computed';
-import { ApiError } from '@core/models/api-error.model';
 import { Refund } from '@domain/models/refund.model';
 import {
   ReturnItem,
@@ -55,14 +45,16 @@ import { EntityLinkComponent } from '@shared/components/entity-link/entity-link.
 import { StatusChipComponent } from '@shared/components/status-chip/status-chip.component';
 import { LocalDateTimePipe } from '@shared/pipes/local-date-time.pipe';
 import { actorLabelKey, resolveActorEntityType } from '@shared/utils/actor-label';
+import { createDetailPage } from '@shared/utils/detail-page';
 import { EntityType } from '@shared/utils/entity-destinations';
-import { PageStatus } from '@shared/utils/page-status';
-import { numericRouteId } from '@shared/utils/route-params';
 import { TenantLookup } from '@shared/utils/tenant-lookup';
 import { RETURN_PERMISSIONS } from '../../returns.permissions';
 import { ReturnsApiService } from '../../services/returns-api.service';
 import { DataTableCellDirective } from '@shared/components/data-table/data-table-cell.directive';
-import { DataTableColumn, DataTableComponent } from '@shared/components/data-table/data-table.component';
+import {
+  DataTableColumn,
+  DataTableComponent,
+} from '@shared/components/data-table/data-table.component';
 
 /**
  * Read-only return-request (RMA) detail.
@@ -121,14 +113,25 @@ export class ReturnDetailComponent {
   private readonly i18n = inject(I18nService);
   readonly tenantLookup = inject(TenantLookup);
 
-  private readonly reloadRequest = new Subject<void>();
-
   readonly permissions = RETURN_PERMISSIONS;
 
-  readonly status = signal<PageStatus>('loading');
-  readonly refreshing = signal(false);
-  readonly errorMessage = signal('errors.generic');
-  readonly record = signal<ReturnRequest | null>(null);
+  private readonly detail = createDetailPage<ReturnRequest>({
+    route: this.route,
+    fetch: (id) => this.api.show(id),
+    // 404 is the contract — either the plain `abort(404)` body (Constraint 6,
+    // no envelope) or the route-not-found envelope from a non-numeric segment
+    // (Constraint 9). 500 also means "no such return" on this guard today. All
+    // render not-found, never a crash screen and never a logout.
+    notFoundOn: [404, 500],
+  });
+  readonly status = this.detail.status;
+  readonly refreshing = this.detail.refreshing;
+  readonly errorMessage = this.detail.errorMessage;
+  readonly record = this.detail.record;
+
+  reload(): void {
+    this.detail.reload();
+  }
 
   readonly statusLabels = translatedComputed(() => returnStatusLabels(this.i18n));
   readonly refundMethodLabels = translatedComputed(() => returnRefundMethodLabels(this.i18n));
@@ -161,12 +164,27 @@ export class ReturnDetailComponent {
 
   readonly itemColumns = translatedComputed<readonly DataTableColumn<ReturnItem>[]>(() => [
     { key: 'product_name', header: this.i18n.instant('returns.detail.items.product') },
-    { key: 'line_total', header: this.i18n.instant('returns.detail.items.lineTotal'), align: 'end' },
-    { key: 'quantity_requested', header: this.i18n.instant('returns.detail.items.requested'), align: 'end' },
-    { key: 'quantity_received', header: this.i18n.instant('returns.detail.items.received'), align: 'end' },
+    {
+      key: 'line_total',
+      header: this.i18n.instant('returns.detail.items.lineTotal'),
+      align: 'end',
+    },
+    {
+      key: 'quantity_requested',
+      header: this.i18n.instant('returns.detail.items.requested'),
+      align: 'end',
+    },
+    {
+      key: 'quantity_received',
+      header: this.i18n.instant('returns.detail.items.received'),
+      align: 'end',
+    },
     { key: 'condition', header: this.i18n.instant('returns.detail.items.condition') },
     { key: 'restock', header: this.i18n.instant('returns.detail.items.restock') },
-    { key: 'vendor_recommendation', header: this.i18n.instant('returns.detail.items.vendorRecommendation') },
+    {
+      key: 'vendor_recommendation',
+      header: this.i18n.instant('returns.detail.items.vendorRecommendation'),
+    },
   ]);
   readonly shipments = computed<readonly ReturnShipment[]>(() => this.record()?.shipments ?? []);
   /**
@@ -230,34 +248,6 @@ export class ReturnDetailComponent {
 
   readonly relatedTabs = computed(() => relatedDetailTabs('order', this.record()?.order_id));
 
-  constructor() {
-    const destroyRef = inject(DestroyRef);
-
-    this.route.paramMap
-      .pipe(
-        switchMap((params) => {
-          const id = numericRouteId(params.get('id'));
-          if (id === null) {
-            this.status.set('not-found');
-            this.refreshing.set(false);
-            this.record.set(null);
-            return EMPTY;
-          }
-
-          return this.reloadRequest.pipe(
-            startWith(undefined),
-            switchMap(() => this.load(id)),
-          );
-        }),
-        takeUntilDestroyed(destroyRef),
-      )
-      .subscribe();
-  }
-
-  reload(): void {
-    this.reloadRequest.next();
-  }
-
   backToList(): void {
     void this.router.navigate(['/returns']);
   }
@@ -280,7 +270,10 @@ export class ReturnDetailComponent {
 
   /** `invoice_number`, or the empty dash — an order may predate invoicing. */
   invoiceLabel(record: ReturnRequest): string {
-    return record.invoice?.invoice_number ?? (record.invoice ? `#${record.invoice.id}` : this.emptyValue());
+    return (
+      record.invoice?.invoice_number ??
+      (record.invoice ? `#${record.invoice.id}` : this.emptyValue())
+    );
   }
 
   customerLabel(record: ReturnRequest): string {
@@ -411,46 +404,5 @@ export class ReturnDetailComponent {
 
   emptyValue(): string {
     return this.i18n.instant('returns.emptyValue');
-  }
-
-  private load(id: number) {
-    const isRefresh = this.record()?.id === id;
-    if (isRefresh) {
-      this.refreshing.set(true);
-    } else {
-      this.record.set(null);
-      this.status.set('loading');
-    }
-
-    return this.api.show(id).pipe(
-      tap((record) => {
-        if (!record) {
-          this.status.set('not-found');
-          this.record.set(null);
-          this.refreshing.set(false);
-          return;
-        }
-        this.record.set(record);
-        this.status.set('ready');
-        this.refreshing.set(false);
-      }),
-      catchError((error: ApiError) => {
-        this.refreshing.set(false);
-        // 404 is the contract — either the plain `abort(404)` body
-        // (Constraint 6, no envelope) or the route-not-found envelope from a
-        // non-numeric segment (Constraint 9). Both render not-found, never a
-        // crash screen and never a logout.
-        if (error.statusCode === 404 || error.statusCode === 500) {
-          this.status.set('not-found');
-          this.record.set(null);
-          return of(undefined);
-        }
-        this.errorMessage.set(error.message || 'errors.generic');
-        if (!isRefresh) {
-          this.status.set('error');
-        }
-        return of(undefined);
-      }),
-    );
   }
 }

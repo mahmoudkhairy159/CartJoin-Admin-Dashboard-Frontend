@@ -1,4 +1,4 @@
-import { Injectable } from '@angular/core';
+import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
 
 import { ApiClient } from '@core/api/api-client.service';
@@ -28,7 +28,9 @@ import { navigationMenuListParams } from './cms-query.util';
  */
 @Injectable({ providedIn: 'root' })
 export class NavigationMenusApiService extends CrudApiService<NavigationMenu> {
-  constructor(api: ApiClient) {
+  constructor() {
+    const api = inject(ApiClient);
+
     super(api, 'cms/navigation-menus');
   }
 

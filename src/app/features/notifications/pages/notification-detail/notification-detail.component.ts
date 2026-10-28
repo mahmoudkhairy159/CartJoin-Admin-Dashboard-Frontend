@@ -10,7 +10,7 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { MatDialog } from '@angular/material/dialog';
 import { ActivatedRoute, Router } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
-import { EMPTY, Subject, catchError, of, startWith, switchMap, take, tap } from 'rxjs';
+import { take } from 'rxjs';
 
 import { HasPermissionDirective } from '@core/authorization/has-permission.directive';
 import { I18nService } from '@core/i18n/i18n.service';
@@ -33,9 +33,8 @@ import { EntityCardComponent } from '@shared/components/entity-card/entity-card.
 import { EntityLinkComponent } from '@shared/components/entity-link/entity-link.component';
 import { StatusChipComponent } from '@shared/components/status-chip/status-chip.component';
 import { LocalDateTimePipe } from '@shared/pipes/local-date-time.pipe';
+import { createDetailPage } from '@shared/utils/detail-page';
 import { EntityType } from '@shared/utils/entity-destinations';
-import { PageStatus } from '@shared/utils/page-status';
-import { numericRouteId } from '@shared/utils/route-params';
 import { NOTIFICATION_PERMISSIONS } from '../../notifications.permissions';
 import {
   isBroadcast,
@@ -56,7 +55,10 @@ import {
 } from '../../models/notification.model';
 import { NotificationsApiService } from '../../services/notifications-api.service';
 import { DataTableCellDirective } from '@shared/components/data-table/data-table-cell.directive';
-import { DataTableColumn, DataTableComponent } from '@shared/components/data-table/data-table.component';
+import {
+  DataTableColumn,
+  DataTableComponent,
+} from '@shared/components/data-table/data-table.component';
 
 /**
  * `GET /notifications/{id}` — the record's Overview plus its embedded
@@ -99,14 +101,25 @@ export class NotificationDetailComponent {
   private readonly i18n = inject(I18nService);
   private readonly destroyRef = inject(DestroyRef);
 
-  private readonly reloadRequest = new Subject<void>();
-
   readonly permissions = NOTIFICATION_PERMISSIONS;
 
-  readonly status = signal<PageStatus>('loading');
-  readonly refreshing = signal(false);
-  readonly errorMessage = signal('errors.generic');
-  readonly record = signal<AdminNotification | null>(null);
+  private readonly detail = createDetailPage<AdminNotification>({
+    route: this.route,
+    fetch: (id) => this.api.show(id),
+    // `show` is one of the few actions on this controller that answers a real
+    // 404 (`not-found`); the sibling writes answer 400 instead. Both render the
+    // not-found state, and neither ever logs anyone out.
+    notFoundOn: [404, 400],
+  });
+  readonly status = this.detail.status;
+  readonly refreshing = this.detail.refreshing;
+  readonly errorMessage = this.detail.errorMessage;
+  readonly record = this.detail.record;
+
+  reload(): void {
+    this.detail.reload();
+  }
+
   readonly busy = signal(false);
   /**
    * A refused resend answers **422 with the service's raw exception message**
@@ -130,13 +143,17 @@ export class NotificationDetailComponent {
     () => this.record()?.translations ?? [],
   );
 
-  readonly translationColumns = translatedComputed<readonly DataTableColumn<NotificationTranslationRow>[]>(() => [
+  readonly translationColumns = translatedComputed<
+    readonly DataTableColumn<NotificationTranslationRow>[]
+  >(() => [
     { key: 'locale', header: this.i18n.instant('notifications.detail.translations.locale') },
     { key: 'title', header: this.i18n.instant('notifications.columns.title') },
     { key: 'message', header: this.i18n.instant('notifications.columns.message') },
   ]);
 
-  readonly recipientColumns = translatedComputed<readonly DataTableColumn<NotificationRecipientRow>[]>(() => [
+  readonly recipientColumns = translatedComputed<
+    readonly DataTableColumn<NotificationRecipientRow>[]
+  >(() => [
     { key: 'name', header: this.i18n.instant('notifications.detail.recipient') },
     { key: 'user_type', header: this.i18n.instant('notifications.columns.audience') },
     { key: 'status', header: this.i18n.instant('notifications.columns.status') },
@@ -189,32 +206,6 @@ export class NotificationDetailComponent {
 
     return tabs;
   });
-
-  constructor() {
-    this.route.paramMap
-      .pipe(
-        switchMap((params) => {
-          const id = numericRouteId(params.get('id'));
-          if (id === null) {
-            this.status.set('not-found');
-            this.refreshing.set(false);
-            this.record.set(null);
-            return EMPTY;
-          }
-
-          return this.reloadRequest.pipe(
-            startWith(undefined),
-            switchMap(() => this.load(id)),
-          );
-        }),
-        takeUntilDestroyed(this.destroyRef),
-      )
-      .subscribe();
-  }
-
-  reload(): void {
-    this.reloadRequest.next();
-  }
 
   backToList(): void {
     void this.router.navigate(['/notifications']);
@@ -371,45 +362,5 @@ export class NotificationDetailComponent {
           this.toast.error(error.message || 'errors.generic');
         },
       });
-  }
-
-  private load(id: number) {
-    const isRefresh = this.record()?.id === id;
-    if (isRefresh) {
-      this.refreshing.set(true);
-    } else {
-      this.record.set(null);
-      this.status.set('loading');
-    }
-
-    return this.api.show(id).pipe(
-      tap((record) => {
-        if (!record) {
-          this.status.set('not-found');
-          this.record.set(null);
-          this.refreshing.set(false);
-          return;
-        }
-        this.record.set(record);
-        this.status.set('ready');
-        this.refreshing.set(false);
-      }),
-      catchError((error: ApiError) => {
-        this.refreshing.set(false);
-        // `show` is one of the few actions on this controller that answers a
-        // real 404 (`not-found`); the sibling writes answer 400 instead. Both
-        // render the not-found state, and neither ever logs anyone out.
-        if (error.statusCode === 404 || error.statusCode === 400) {
-          this.status.set('not-found');
-          this.record.set(null);
-          return of(undefined);
-        }
-        this.errorMessage.set(error.message || 'errors.generic');
-        if (!isRefresh) {
-          this.status.set('error');
-        }
-        return of(undefined);
-      }),
-    );
   }
 }

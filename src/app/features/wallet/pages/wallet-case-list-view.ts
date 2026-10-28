@@ -46,8 +46,10 @@ export function walletCaseColumns(
       cell: (row) => (typeof row.public_id === 'string' ? row.public_id : dash),
     },
     {
-      reference: (row) =>
-        ({ type: 'tenant' as const, id: typeof row.tenant_id === 'number' ? row.tenant_id : null }),
+      reference: (row) => ({
+        type: 'tenant' as const,
+        id: typeof row.tenant_id === 'number' ? row.tenant_id : null,
+      }),
       key: 'tenant_name',
       header: i18n.instant('wallet.cases.columns.tenant'),
       // Nothing is eager-loaded on this endpoint, so the cached session-wide
@@ -73,7 +75,9 @@ export function walletCaseColumns(
       // Bare int with no `*_label` on the wire; an unrecognised code degrades to
       // its own digits rather than a blank cell or a wrong label.
       cell: (row) =>
-        typeof row.case_type === 'number' ? (typeLabels[row.case_type] ?? `#${row.case_type}`) : dash,
+        typeof row.case_type === 'number'
+          ? (typeLabels[row.case_type] ?? `#${row.case_type}`)
+          : dash,
     },
     {
       key: 'severity',

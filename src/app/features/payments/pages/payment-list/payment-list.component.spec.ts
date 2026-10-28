@@ -1,6 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideNoopAnimations } from '@angular/platform-browser/animations';
-import { ActivatedRoute, Router, convertToParamMap, provideRouter } from '@angular/router';
+import { ActivatedRoute, convertToParamMap, provideRouter } from '@angular/router';
 import { of } from 'rxjs';
 
 import { PaymentPaymentStatus } from '@domain/enums/payment-payment-status';
@@ -8,7 +8,6 @@ import { PaymentGatewayProvider } from '@domain/enums/payment-gateway-provider';
 import { Payment } from '@domain/models/payment.model';
 import { CurrenciesApiService } from '@features/currencies/services/currencies-api.service';
 import { TenantsApiService } from '@features/tenants/services/tenants-api.service';
-import { RELATED_LIST_SCOPE } from '@shared/utils/related-list';
 import { signInWith } from '../../../../../testing/session.stub';
 import { provideTranslateStub } from '../../../../../testing/translate.stub';
 import { PaymentsApiService } from '../../services/payments-api.service';
@@ -17,7 +16,6 @@ import { PaymentListComponent } from './payment-list.component';
 describe('PaymentListComponent', () => {
   let fixture: ComponentFixture<PaymentListComponent>;
   let api: { listRecords: ReturnType<typeof vi.fn> };
-  let router: Router;
 
   function configure(providers: unknown[] = []) {
     const queryParamMap = convertToParamMap({ page: '1' });
@@ -54,7 +52,6 @@ describe('PaymentListComponent', () => {
   beforeEach(async () => {
     await configure();
     fixture = TestBed.createComponent(PaymentListComponent);
-    router = TestBed.inject(Router);
     fixture.detectChanges();
   });
 
@@ -128,9 +125,9 @@ describe('PaymentListComponent', () => {
       const host = fixture.nativeElement as HTMLElement;
       expect(host.querySelector('a[href="/orders/null"]')).toBeNull();
       expect(host.querySelector('.payment-list__number')).toBeNull();
-      expect(
-        host.querySelector('.payment-list__invoice-level')?.getAttribute('title'),
-      ).toBe('payments.invoiceLevelHint');
+      expect(host.querySelector('.payment-list__invoice-level')?.getAttribute('title')).toBe(
+        'payments.invoiceLevelHint',
+      );
     });
 
     it('still resolves the order column reference to a null id', () => {

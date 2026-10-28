@@ -1,4 +1,14 @@
-import { ChangeDetectionStrategy, Component, computed, DestroyRef, inject, Injector, LOCALE_ID, OnInit, Signal } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  DestroyRef,
+  inject,
+  Injector,
+  LOCALE_ID,
+  OnInit,
+  Signal,
+} from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
@@ -25,6 +35,7 @@ import { LoadingBlockComponent } from '@shared/components/loading-block/loading-
 import { StatusChipComponent } from '@shared/components/status-chip/status-chip.component';
 import { ListPageController } from '@shared/utils/list-page';
 import { RELATED_LIST_SCOPE } from '@shared/utils/related-list';
+import { TenantLookup } from '@shared/utils/tenant-lookup';
 import { SHIPMENT_PERMISSIONS } from '../../shipments.permissions';
 import {
   SHIPMENT_FILTER_SPEC,
@@ -45,8 +56,8 @@ import { shipmentStatusLabels, shipmentStatusVariant } from '../../shipment-disp
  * mutation menu and no export control (no `/export` endpoint exists).
  *
  * `index` eager-loads `['tenant','shippingMethod','vendor','events']`
- * (SHIP-OPEN-2), so `tenant.name` is embedded on every row — no
- * `TenantLookup` workaround needed, unlike Orders.
+ * (SHIP-OPEN-2), so `tenant.name` is embedded on every row; the session-wide
+ * `TenantLookup` only covers a `whenLoaded` elision, like Orders.
  *
  * The controller honours `sortBy`/`sortDirection` on `id`/`created_at`/
  * `updated_at` only (`BaseController`'s default allowlist), and `per_page`
@@ -81,6 +92,7 @@ export class ShipmentListComponent implements OnInit {
   readonly relatedScope = inject(RELATED_LIST_SCOPE, { optional: true });
   private readonly api = inject(ShipmentsApiService);
   private readonly tenantsApi = inject(TenantsApiService);
+  readonly tenantLookup = inject(TenantLookup);
 
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
@@ -103,7 +115,12 @@ export class ShipmentListComponent implements OnInit {
         fetch: (query: ShipmentListQuery) => this.api.listRecords(query),
         filters: SHIPMENT_FILTER_SPEC,
       },
-      { route: this.route, router: this.router, destroyRef: this.destroyRef, injector: this.injector },
+      {
+        route: this.route,
+        router: this.router,
+        destroyRef: this.destroyRef,
+        injector: this.injector,
+      },
     );
   }
 
@@ -131,7 +148,9 @@ export class ShipmentListComponent implements OnInit {
 
   readonly statusLabels = translatedComputed(() => shipmentStatusLabels(this.i18n));
   readonly sortDefinition = translatedComputed(() => shipmentSortDefinition(this.i18n));
-  readonly columns = translatedComputed(() => shipmentColumns(this.i18n, this.locale));
+  readonly columns = translatedComputed(() =>
+    shipmentColumns(this.i18n, this.locale, this.tenantLookup),
+  );
 
   /**
    * The filter control whose key is fixed by an embedding tenant detail page

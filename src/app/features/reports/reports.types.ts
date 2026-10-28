@@ -266,9 +266,14 @@ function toTopProductRow(value: unknown): TopProductRow {
     name: typeof record['name'] === 'string' ? record['name'] : null,
     quantity: toCount(record['quantity']),
     // Money stays exactly as it arrived; `String()` is not arithmetic.
-    revenue: typeof record['revenue'] === 'string' ? record['revenue'] : String(record['revenue'] ?? '0.00'),
+    revenue:
+      typeof record['revenue'] === 'string'
+        ? record['revenue']
+        : String(record['revenue'] ?? '0.00'),
     refunded:
-      typeof record['refunded'] === 'string' ? record['refunded'] : String(record['refunded'] ?? '0.00'),
+      typeof record['refunded'] === 'string'
+        ? record['refunded']
+        : String(record['refunded'] ?? '0.00'),
   };
 }
 

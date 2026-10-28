@@ -14,21 +14,21 @@ reference (`styles.scss` table badges / stats box, `_ui-kit.scss` badges + alert
 `app/common/header`). The shared layer was structurally sound — every list already composed
 `app-entity-card` + `app-filter-bar` + `app-data-table`, every detail `app-detail-page` +
 `app-detail-header` + `app-detail-tabs`, every state `app-inline-state`. The defects were
-leakage *around* that layer.
+leakage _around_ that layer.
 
-| # | Finding | Treatment | Consumers |
-|---|---|---|---|
-| A1 | `_tokens.scss` was 36 lines; 342 raw hex literals and 139 `dark-theme` blocks lived in feature SCSS (`#eef0f7` ×47, `#1e2227` ×39, `#ee368c` ×21, `#b1b5c3` ×11 …) | Semantic token set (text, surface, border, radius, shadow, status triad + soft tints) with dark values flipped once under `body.dark-theme`; 723 literal → token substitutions across 136 files | Every feature; the ported Tagus base partials keep their literals verbatim |
-| A2 | Two competing "danger" reds: Bootstrap `--dangerColor` on confirm dialogs / stat tiles vs Tagus pink on action buttons and chips | `--appNegativeColor` (Tagus pink) for every status, badge, destructive button and confirm; `--dangerColor` kept for validation copy only | confirm-dialog, type-to-confirm-dialog, action-button, stat-card, status-chip |
-| A3 | `app-status-chip` had success / danger / neutral only, so pending, queued and draft rendered like "completed"; lists hand-rolled pills (`#2ed47e`, status dots) | `warning` and `muted` tones, optional `icon`, `outline` mode; Tagus class names (`delivered` / `outOfStock`) preserved for existing tests | 103 call sites; invoice PDF readiness migrated |
-| A4 | 20+ `badge text-bg-light` scope/meta markers ("All tenants") were Bootstrap `#000`-on-white `!important` pills — glaring in dark mode | One global restyle in `_list-toolbar.scss` to the muted outline chip; no template churn | Every cross-tenant list toolbar and enum-label cell |
-| A5 | 65 list SCSS files each re-declared `__toolbar`, `__filters`, `__actions-group`, `__body.is-refreshing`, their reduced-motion block and the 767 px stack (~2.6 k duplicated lines); `__toolbar`/`__actions-group` already existed globally and `__filters` on `app-filter-bar` was inert (`display: contents`) | Global `[class*='__body'].is-refreshing` + reduced-motion rule; the per-feature copies deleted by pattern | 65 lists |
-| A6 | 14 detail pages hand-rolled `<table>` markup with local `__table` SCSS — no Tagus chrome, no mobile card collapse, no `app-entity-link` cells | `app-data-table` gained `rows` (complete embedded set, no pager) and `rowClass`; every embedded table migrated (order detail first, the remaining twelve pages in the follow-up pass) | 13 pages, 16 tables |
-| A7 | `app-stat-card` warning tone pointed at a non-existent `--orangeColor` (so warning == danger); `.single-stats-box:hover .icon` inverted colour on a non-actionable card | Tone classes on the tile (`app-stat-card--{success,warning,danger}`) colour the icon well and figure from the status tokens; hover inversion removed | 9 stat-card hosts + 4 hand-written `single-stats-box` pages |
-| A8 | 28 rules used Tagus `var(--transition)` (500 ms) while the motion layer is 220 ms; 97 ad-hoc `0.2s ease` | Everything on `var(--app-motion-duration) var(--app-motion-ease)`; color-list hover lift guarded for reduced motion | filter-bar pills/chips/search, dot-btn, dl links, all feature hovers |
-| A9 | 40 form-level error rows were `<p class="x__summary" role="alert">` with per-form SCSS; notices re-implemented per page | New `app-alert` (Tagus `ui-kit/alerts` port with the leading-edge rule the auth screens use): tones danger/success/warning/info, title, dismiss, autofocus on danger | 30 forms/detail pages migrated; `data-testid` keeps the old class name |
-| A10 | Header search box was a dead Tagus demo control (no handler, no backend global search) | `app-nav-search`: jump-to-page over the permission-filtered `NavItem[]` in the active locale, `mat-autocomplete`, Enter navigates to the first hit, `/` focuses from anywhere outside a field | header |
-| A12 | Empty/error/not-found glyph was a bare 2 rem icon | Tagus blank-page tinted icon well (neutral / negative soft tokens), 46ch copy measure | every `app-inline-state` |
+| #   | Finding                                                                                                                                                                                                                                                                                                        | Treatment                                                                                                                                                                                       | Consumers                                                                     |
+| --- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------- |
+| A1  | `_tokens.scss` was 36 lines; 342 raw hex literals and 139 `dark-theme` blocks lived in feature SCSS (`#eef0f7` ×47, `#1e2227` ×39, `#ee368c` ×21, `#b1b5c3` ×11 …)                                                                                                                                             | Semantic token set (text, surface, border, radius, shadow, status triad + soft tints) with dark values flipped once under `body.dark-theme`; 723 literal → token substitutions across 136 files | Every feature; the ported Tagus base partials keep their literals verbatim    |
+| A2  | Two competing "danger" reds: Bootstrap `--dangerColor` on confirm dialogs / stat tiles vs Tagus pink on action buttons and chips                                                                                                                                                                               | `--appNegativeColor` (Tagus pink) for every status, badge, destructive button and confirm; `--dangerColor` kept for validation copy only                                                        | confirm-dialog, type-to-confirm-dialog, action-button, stat-card, status-chip |
+| A3  | `app-status-chip` had success / danger / neutral only, so pending, queued and draft rendered like "completed"; lists hand-rolled pills (`#2ed47e`, status dots)                                                                                                                                                | `warning` and `muted` tones, optional `icon`, `outline` mode; Tagus class names (`delivered` / `outOfStock`) preserved for existing tests                                                       | 103 call sites; invoice PDF readiness migrated                                |
+| A4  | 20+ `badge text-bg-light` scope/meta markers ("All tenants") were Bootstrap `#000`-on-white `!important` pills — glaring in dark mode                                                                                                                                                                          | One global restyle in `_list-toolbar.scss` to the muted outline chip; no template churn                                                                                                         | Every cross-tenant list toolbar and enum-label cell                           |
+| A5  | 65 list SCSS files each re-declared `__toolbar`, `__filters`, `__actions-group`, `__body.is-refreshing`, their reduced-motion block and the 767 px stack (~2.6 k duplicated lines); `__toolbar`/`__actions-group` already existed globally and `__filters` on `app-filter-bar` was inert (`display: contents`) | Global `[class*='__body'].is-refreshing` + reduced-motion rule; the per-feature copies deleted by pattern                                                                                       | 65 lists                                                                      |
+| A6  | 14 detail pages hand-rolled `<table>` markup with local `__table` SCSS — no Tagus chrome, no mobile card collapse, no `app-entity-link` cells                                                                                                                                                                  | `app-data-table` gained `rows` (complete embedded set, no pager) and `rowClass`; every embedded table migrated (order detail first, the remaining twelve pages in the follow-up pass)           | 13 pages, 16 tables                                                           |
+| A7  | `app-stat-card` warning tone pointed at a non-existent `--orangeColor` (so warning == danger); `.single-stats-box:hover .icon` inverted colour on a non-actionable card                                                                                                                                        | Tone classes on the tile (`app-stat-card--{success,warning,danger}`) colour the icon well and figure from the status tokens; hover inversion removed                                            | 9 stat-card hosts + 4 hand-written `single-stats-box` pages                   |
+| A8  | 28 rules used Tagus `var(--transition)` (500 ms) while the motion layer is 220 ms; 97 ad-hoc `0.2s ease`                                                                                                                                                                                                       | Everything on `var(--app-motion-duration) var(--app-motion-ease)`; color-list hover lift guarded for reduced motion                                                                             | filter-bar pills/chips/search, dot-btn, dl links, all feature hovers          |
+| A9  | 40 form-level error rows were `<p class="x__summary" role="alert">` with per-form SCSS; notices re-implemented per page                                                                                                                                                                                        | New `app-alert` (Tagus `ui-kit/alerts` port with the leading-edge rule the auth screens use): tones danger/success/warning/info, title, dismiss, autofocus on danger                            | 30 forms/detail pages migrated; `data-testid` keeps the old class name        |
+| A10 | Header search box was a dead Tagus demo control (no handler, no backend global search)                                                                                                                                                                                                                         | `app-nav-search`: jump-to-page over the permission-filtered `NavItem[]` in the active locale, `mat-autocomplete`, Enter navigates to the first hit, `/` focuses from anywhere outside a field   | header                                                                        |
+| A12 | Empty/error/not-found glyph was a bare 2 rem icon                                                                                                                                                                                                                                                              | Tagus blank-page tinted icon well (neutral / negative soft tokens), 46ch copy measure                                                                                                           | every `app-inline-state`                                                      |
 
 Not changed on purpose: dashboard hero gradient and one-shot orbit entrance (kept from the
 2026-09-05 pass), Material/CDK overlay behaviour, server paging/filter/URL contracts, and the
@@ -42,18 +42,18 @@ module's existing controller/resource style. `php -l` passes on every touched fi
 backend's PHPUnit suite could not be executed here (no `vendor/` in the checkout). No enum or
 ACL key changed, so `npm run gen:types` output is unchanged.
 
-| Plan item | Backend change | Frontend integration |
-|---|---|---|
-| INV-OPEN-1 | `InvoiceFilter::tenantId()` | `tenantId` filter + chip on the invoices list; Tenant → **Invoices** related tab (`related-detail-tabs.ts`) |
-| UG-OPEN-1 | `User::userGroups()` (inverse of `UserGroup::users()`), `UserFilter::userGroupId()`, `Admin\UserController::indexFilters()` whitelists it | User-group detail gains a **Users** tab reusing the canonical user list scoped by `userGroupId` |
-| ORDER-OPEN-3 | `Admin\OrderController::index` forwards `per_page`, `sortBy`, `sortDirection` | Orders list: page sizes 15/25/50 and sortable id / order number / grand total / placed at / created at |
-| ORDER-OPEN-4 | `tenant {id,name,code}` eager-loaded and serialized on index + show | Owning-tenant column/fact reads the embed; `TenantLookup` is the fallback |
-| ORDER-OPEN-6 (partial) | `coupon_id`, `refunded_total`, `paid_at` serialized (+ model casts) | "Paid at" and "Refunded total" facts on the order overview |
-| PAY-OPEN-1 | `invoice_id` + `invoice {id, invoice_number}` on `Admin\PaymentResource`; `invoice:id,invoice_number` eager-loaded in `listGlobal`/`findByIdGlobal` | Payments list gains a linked **Invoice** column |
-| BRAND-OPEN-2 | `indexWith`/`showWith` add `tenant.translations` | Brand owning-tenant column reads the embed |
-| NOTIF-OPEN-1 | `recipients_count` falls back to the index query's `users_count` | Count no longer reads 0 on broadcasts |
-| OPEN-13 | Tenant `indexSelected()` adds `email`, `phone`, `updated_at` | Tenant list gains a **Contact** column |
-| SHIP-OPEN-1, SHIPPROV-OPEN-1, OPEN-15, F005-OPEN-21 | Verified already fixed in the checkout (standard `permission:` alias; `indexWith/showWith => []`; branch columns selected; tenant-admin `showWith` loads tenant/createdBy/updatedBy) | Plan rows closed |
+| Plan item                                           | Backend change                                                                                                                                                                       | Frontend integration                                                                                        |
+| --------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------- |
+| INV-OPEN-1                                          | `InvoiceFilter::tenantId()`                                                                                                                                                          | `tenantId` filter + chip on the invoices list; Tenant → **Invoices** related tab (`related-detail-tabs.ts`) |
+| UG-OPEN-1                                           | `User::userGroups()` (inverse of `UserGroup::users()`), `UserFilter::userGroupId()`, `Admin\UserController::indexFilters()` whitelists it                                            | User-group detail gains a **Users** tab reusing the canonical user list scoped by `userGroupId`             |
+| ORDER-OPEN-3                                        | `Admin\OrderController::index` forwards `per_page`, `sortBy`, `sortDirection`                                                                                                        | Orders list: page sizes 15/25/50 and sortable id / order number / grand total / placed at / created at      |
+| ORDER-OPEN-4                                        | `tenant {id,name,code}` eager-loaded and serialized on index + show                                                                                                                  | Owning-tenant column/fact reads the embed; `TenantLookup` is the fallback                                   |
+| ORDER-OPEN-6 (partial)                              | `coupon_id`, `refunded_total`, `paid_at` serialized (+ model casts)                                                                                                                  | "Paid at" and "Refunded total" facts on the order overview                                                  |
+| PAY-OPEN-1                                          | `invoice_id` + `invoice {id, invoice_number}` on `Admin\PaymentResource`; `invoice:id,invoice_number` eager-loaded in `listGlobal`/`findByIdGlobal`                                  | Payments list gains a linked **Invoice** column                                                             |
+| BRAND-OPEN-2                                        | `indexWith`/`showWith` add `tenant.translations`                                                                                                                                     | Brand owning-tenant column reads the embed                                                                  |
+| NOTIF-OPEN-1                                        | `recipients_count` falls back to the index query's `users_count`                                                                                                                     | Count no longer reads 0 on broadcasts                                                                       |
+| OPEN-13                                             | Tenant `indexSelected()` adds `email`, `phone`, `updated_at`                                                                                                                         | Tenant list gains a **Contact** column                                                                      |
+| SHIP-OPEN-1, SHIPPROV-OPEN-1, OPEN-15, F005-OPEN-21 | Verified already fixed in the checkout (standard `permission:` alias; `indexWith/showWith => []`; branch columns selected; tenant-admin `showWith` loads tenant/createdBy/updatedBy) | Plan rows closed                                                                                            |
 
 Behaviour changes approved and made on 2026-09-10 (see each feature guide and plan §14.3):
 AUDIT-OPEN-1 (`GET /audit-logs/export` streams an `.xlsx`; list uses `app-export-button` sync),
@@ -90,14 +90,22 @@ Tokens (`src/styles/_tokens.scss`) — use these roles, never a literal:
 
 ```scss
 .feature-panel {
-  border: 1px solid var(--appBorderColor);          // hairline (flips in dark)
-  border-radius: var(--appRadiusCard);              // 10px cards; Control 8 / Button 5 / Badge 4 / Pill 30
-  background: var(--appTintFillColor);              // muted fills: Muted / Tint / Control surfaces
-  color: var(--appTextColor);                       // heading: --appHeadingColor
+  border: 1px solid var(--appBorderColor); // hairline (flips in dark)
+  border-radius: var(--appRadiusCard); // 10px cards; Control 8 / Button 5 / Badge 4 / Pill 30
+  background: var(--appTintFillColor); // muted fills: Muted / Tint / Control surfaces
+  color: var(--appTextColor); // heading: --appHeadingColor
 }
-.feature-panel__count { background: var(--appNeutralSoftColor); color: var(--appNeutralColor); }
-.feature-panel__bad   { color: var(--appNegativeColor); }   // never --dangerColor for status
-.feature-panel__warn  { background: var(--appWarningSoftColor); color: var(--appWarningColor); }
+.feature-panel__count {
+  background: var(--appNeutralSoftColor);
+  color: var(--appNeutralColor);
+}
+.feature-panel__bad {
+  color: var(--appNegativeColor);
+} // never --dangerColor for status
+.feature-panel__warn {
+  background: var(--appWarningSoftColor);
+  color: var(--appWarningColor);
+}
 ```
 
 Status: `<app-status-chip [value]="row.status" [labelMap]="labels()" variant="warning" icon="ri-time-line" />`;
@@ -114,9 +122,10 @@ For an actual navigable card using an existing Tagus surface (place in its compo
 
 ```scss
 .feature-link {
-  transition: background-color var(--app-motion-duration) var(--app-motion-ease),
-              border-color var(--app-motion-duration) var(--app-motion-ease),
-              transform var(--app-motion-duration) var(--app-motion-ease);
+  transition:
+    background-color var(--app-motion-duration) var(--app-motion-ease),
+    border-color var(--app-motion-duration) var(--app-motion-ease),
+    transform var(--app-motion-duration) var(--app-motion-ease);
 }
 .feature-link:focus-visible {
   border-color: var(--heraBlueColor);
@@ -130,7 +139,9 @@ For an actual navigable card using an existing Tagus surface (place in its compo
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .feature-link:hover { transform: none; }
+  .feature-link:hover {
+    transform: none;
+  }
 }
 ```
 

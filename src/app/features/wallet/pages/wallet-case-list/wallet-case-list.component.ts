@@ -1,4 +1,14 @@
-import { ChangeDetectionStrategy, Component, computed, DestroyRef, inject, Injector, LOCALE_ID, OnInit, Signal } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  DestroyRef,
+  inject,
+  Injector,
+  LOCALE_ID,
+  OnInit,
+  Signal,
+} from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { MatDialog } from '@angular/material/dialog';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
@@ -116,7 +126,12 @@ export class WalletCaseListComponent implements OnInit {
         fetch: (query: WalletCaseListQuery) => this.api.listCases(query),
         filters: WALLET_CASE_FILTER_SPEC,
       },
-      { route: this.route, router: this.router, destroyRef: this.destroyRef, injector: this.injector },
+      {
+        route: this.route,
+        router: this.router,
+        destroyRef: this.destroyRef,
+        injector: this.injector,
+      },
     );
   }
 
@@ -195,9 +210,7 @@ export class WalletCaseListComponent implements OnInit {
   }
 
   reference(row: WalletReconciliationCaseRow): string {
-    return typeof row.public_id === 'string' && row.public_id
-      ? row.public_id
-      : this.emptyValue();
+    return typeof row.public_id === 'string' && row.public_id ? row.public_id : this.emptyValue();
   }
 
   difference(row: WalletReconciliationCaseRow): string {
@@ -211,7 +224,8 @@ export class WalletCaseListComponent implements OnInit {
    * anchor is dropped rather than pointed at a guaranteed failure.
    */
   /** Whole-row destination for the shared data table; mirrors the row's View link. */
-  readonly rowLinkFor = (row: WalletReconciliationCaseRow): (string | number)[] | null => this.detailLink(row);
+  readonly rowLinkFor = (row: WalletReconciliationCaseRow): (string | number)[] | null =>
+    this.detailLink(row);
 
   detailLink(row: WalletReconciliationCaseRow): (string | number)[] | null {
     return typeof row.public_id === 'string' && isWalletUuid(row.public_id)
@@ -240,10 +254,11 @@ export class WalletCaseListComponent implements OnInit {
     };
 
     this.dialog
-      .open<AccountFreezeDialogComponent, AccountFreezeDialogData, WalletAccountLifecycleResult | null>(
+      .open<
         AccountFreezeDialogComponent,
-        { data, width: '520px', autoFocus: 'first-tabbable' },
-      )
+        AccountFreezeDialogData,
+        WalletAccountLifecycleResult | null
+      >(AccountFreezeDialogComponent, { data, width: '520px', autoFocus: 'first-tabbable' })
       .afterClosed()
       .pipe(take(1), takeUntilDestroyed(this.destroyRef))
       .subscribe((result) => {

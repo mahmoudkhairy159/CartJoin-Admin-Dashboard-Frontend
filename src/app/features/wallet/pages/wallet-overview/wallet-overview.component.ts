@@ -74,31 +74,21 @@ import {
 } from '../../wallet-overview-display.util';
 import { WALLET_PERMISSIONS } from '../../wallet.permissions';
 import { WalletApiService } from '../../services/wallet-api.service';
-
-/** The three aggregates this screen composes, each with its own lifecycle. */
-type WalletOverviewSource = 'overview' | 'insights' | 'recentCases';
-
-/** The windows `WalletController::insights()` validates (`min:7 max:90`). */
-export const WALLET_OVERVIEW_PERIODS = [7, 30, 90] as const;
-export type WalletOverviewPeriod = (typeof WALLET_OVERVIEW_PERIODS)[number];
-export const DEFAULT_WALLET_OVERVIEW_PERIOD: WalletOverviewPeriod = 30;
-
-/** How many cases the "latest open" panel asks for — a glance, not a queue. */
-const RECENT_CASE_LIMIT = 5;
-
-/** One row of the "needs attention" panel. */
-interface WalletAttentionRow {
-  readonly id: string;
-  readonly icon: string;
-  readonly labelKey: string;
-  readonly count: number;
-  /** A money string when the row has an amount behind it; never parsed. */
-  readonly amount: string | null;
-  readonly tone: 'danger' | 'warning' | 'neutral';
-  /** Absent when this surface has no screen to send the operator to. */
-  readonly link: readonly string[] | null;
-  readonly permission: PermissionKey | null;
-}
+import {
+  DEFAULT_WALLET_OVERVIEW_PERIOD,
+  RECENT_CASE_LIMIT,
+  WALLET_OVERVIEW_PERIODS,
+  WalletAttentionRow,
+  WalletOverviewPeriod,
+  WalletOverviewSource,
+  ledgerSeriesFor,
+  nonEmptySeverityBuckets,
+  rawCount,
+  severityCategoriesFor,
+  severitySeriesFor,
+  statusShareOf,
+  walletAttentionRows,
+} from './wallet-overview-view';
 
 /**
  * `/wallet/overview` — the platform liability screen.
@@ -234,10 +224,10 @@ export class WalletOverviewComponent {
   );
 
   readonly openCasesTone = computed<StatCardTone>(() =>
-    this.rawCount('open_cases') > 0 ? 'danger' : 'neutral',
+    rawCount(this.overview()?.open_cases) > 0 ? 'danger' : 'neutral',
   );
 
-  readonly hasOpenCases = computed(() => this.rawCount('open_cases') > 0);
+  readonly hasOpenCases = computed(() => rawCount(this.overview()?.open_cases) > 0);
 
   /**
    * `as_of` is moved into the page header: at this density the stamp belongs
@@ -267,18 +257,14 @@ export class WalletOverviewComponent {
     () => this.insights()?.ledger_volume?.buckets ?? [],
   );
 
-  readonly holdPressure = computed<WalletHoldPressure>(
-    () => this.insights()?.hold_pressure ?? {},
-  );
+  readonly holdPressure = computed<WalletHoldPressure>(() => this.insights()?.hold_pressure ?? {});
 
   readonly topBalances = computed<readonly WalletTopBalanceRow[]>(
     () => this.insights()?.top_balances ?? [],
   );
 
   readonly severityBuckets = computed<readonly WalletCaseSeverityBucket[]>(() =>
-    // An empty severity is still a bar's worth of information only when
-    // something else is non-zero; a fully clear queue renders the empty state.
-    (this.insights()?.cases?.by_severity ?? []).filter((bucket) => (bucket.cases ?? 0) > 0),
+    nonEmptySeverityBuckets(this.insights()?.cases?.by_severity ?? []),
   );
 
   readonly oldestCaseAt = computed(() => {
@@ -327,25 +313,13 @@ export class WalletOverviewComponent {
     return chartColors();
   });
 
-  /**
-   * Credit and debit volume per day.
-   *
-   * `Number(...)` here is the **one** permitted money coercion: it places a
-   * point on a canvas and is never displayed, summed or compared. Every figure
-   * the operator reads stays the backend's string.
-   */
-  readonly ledgerSeries = computed<ChartAxisSeries>(() => [
-    {
-      name: this.i18n.instant('wallet.overview.movement.credits'),
-      type: 'column',
-      data: this.ledgerBuckets().map((bucket) => Number(bucket.credit_amount ?? 0)),
-    },
-    {
-      name: this.i18n.instant('wallet.overview.movement.debits'),
-      type: 'column',
-      data: this.ledgerBuckets().map((bucket) => Number(bucket.debit_amount ?? 0)),
-    },
-  ]);
+  readonly ledgerSeries = computed<ChartAxisSeries>(() =>
+    ledgerSeriesFor(
+      this.ledgerBuckets(),
+      this.i18n.instant('wallet.overview.movement.credits'),
+      this.i18n.instant('wallet.overview.movement.debits'),
+    ),
+  );
 
   /**
    * Buckets are labelled by **slicing the `YYYY-MM-DD` string**, never by
@@ -375,17 +349,12 @@ export class WalletOverviewComponent {
     this.currencyRoles().map((role) => this.colors()[role]),
   );
 
-  readonly severitySeries = computed<ChartAxisSeries>(() => [
-    {
-      name: this.i18n.instant('wallet.overview.severity.cases'),
-      data: this.severityBuckets().map((bucket) => bucket.cases ?? 0),
-    },
-  ]);
+  readonly severitySeries = computed<ChartAxisSeries>(() =>
+    severitySeriesFor(this.severityBuckets(), this.i18n.instant('wallet.overview.severity.cases')),
+  );
 
   readonly severityCategories = computed(() =>
-    this.severityBuckets().map(
-      (bucket) => this.accountSafeLabel(this.caseSeverityLabels(), bucket.severity),
-    ),
+    severityCategoriesFor(this.severityBuckets(), this.caseSeverityLabels(), this.emptyValue()),
   );
 
   readonly severityRoles = computed<readonly ChartColorRole[]>(() =>
@@ -404,53 +373,14 @@ export class WalletOverviewComponent {
    * confirmed. Each row states its figure either way; only the destination is
    * permission-gated.
    */
-  readonly attention = computed<readonly WalletAttentionRow[]>(() => {
-    const holds = this.holdPressure();
-    return [
-      {
-        id: 'open-cases',
-        icon: 'ri-alarm-warning-line',
-        labelKey: 'wallet.overview.attention.openCases',
-        count: this.rawCount('open_cases'),
-        amount: null,
-        tone: this.rawCount('open_cases') > 0 ? 'danger' : 'neutral',
-        link: this.casesLink,
-        permission: this.permissions.reconciliation,
-      },
-      {
-        id: 'overdue-holds',
-        icon: 'ri-timer-flash-line',
-        labelKey: 'wallet.overview.attention.overdueHolds',
-        count: this.figureOf(holds.overdue),
-        amount: this.moneyOf(holds.overdue_amount),
-        tone: this.figureOf(holds.overdue) > 0 ? 'danger' : 'neutral',
-        // No admin hold list exists on this guard, so the row reports and
-        // stops rather than offering a link to a screen that is not there.
-        link: null,
-        permission: null,
-      },
-      {
-        id: 'expiring-holds',
-        icon: 'ri-hourglass-line',
-        labelKey: 'wallet.overview.attention.expiringHolds',
-        count: this.figureOf(holds.expiring_24h),
-        amount: this.moneyOf(holds.expiring_24h_amount),
-        tone: this.figureOf(holds.expiring_24h) > 0 ? 'warning' : 'neutral',
-        link: null,
-        permission: null,
-      },
-      {
-        id: 'pending-adjustments',
-        icon: 'ri-file-list-3-line',
-        labelKey: 'wallet.overview.attention.pendingAdjustments',
-        count: this.figureOf(holds.pending_adjustments),
-        amount: this.moneyOf(holds.pending_adjustment_amount),
-        tone: this.figureOf(holds.pending_adjustments) > 0 ? 'warning' : 'neutral',
-        link: null,
-        permission: null,
-      },
-    ];
-  });
+  readonly attention = computed<readonly WalletAttentionRow[]>(() =>
+    walletAttentionRows({
+      openCases: rawCount(this.overview()?.open_cases),
+      holds: this.holdPressure(),
+      casesLink: this.casesLink,
+      reconciliationPermission: this.permissions.reconciliation,
+    }),
+  );
 
   // ------------------------------------------------------------------
   // Largest balances table
@@ -662,12 +592,7 @@ export class WalletOverviewComponent {
    * non-zero status from rendering as an invisible sliver.
    */
   statusShare(row: WalletStatusBreakdownRow): number {
-    const total = this.statusTotal();
-    const value = row.accounts ?? 0;
-    if (total <= 0 || value <= 0) {
-      return 0;
-    }
-    return Math.max(2, Math.round((value / total) * 100));
+    return statusShareOf(this.statusTotal(), row.accounts);
   }
 
   /** A case row's UUID route, or `null` when the row carries no public id. */
@@ -696,26 +621,6 @@ export class WalletOverviewComponent {
   // ------------------------------------------------------------------
   // Internals
   // ------------------------------------------------------------------
-
-  private accountSafeLabel(labels: Record<number, string>, raw: unknown): string {
-    const value = walletChipValue(raw);
-    return value === null ? this.emptyValue() : (labels[value] ?? String(value));
-  }
-
-  private figureOf(value: number | null | undefined): number {
-    return typeof value === 'number' && Number.isFinite(value) ? value : 0;
-  }
-
-  private moneyOf(value: string | null | undefined): string | null {
-    return typeof value === 'string' && value !== '' ? value : null;
-  }
-
-  private rawCount(
-    key: 'total_accounts' | 'frozen_accounts' | 'closed_accounts' | 'open_cases',
-  ): number {
-    const value = this.overview()?.[key];
-    return typeof value === 'number' && Number.isFinite(value) ? value : 0;
-  }
 
   private syncUrl(): void {
     void this.router.navigate([], {

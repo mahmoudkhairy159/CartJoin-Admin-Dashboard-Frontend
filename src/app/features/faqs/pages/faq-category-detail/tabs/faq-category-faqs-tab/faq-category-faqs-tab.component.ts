@@ -12,10 +12,7 @@ import { FaqListComponent } from '../../../faq-list/faq-list.component';
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [FaqListComponent],
-  template: `<app-faq-list
-    [scopedCategoryId]="categoryId()"
-    [scopedTenantId]="tenantId()"
-  />`,
+  template: `<app-faq-list [scopedCategoryId]="categoryId()" [scopedTenantId]="tenantId()" />`,
 })
 export class FaqCategoryFaqsTabComponent {
   readonly categoryId = input.required<number>();

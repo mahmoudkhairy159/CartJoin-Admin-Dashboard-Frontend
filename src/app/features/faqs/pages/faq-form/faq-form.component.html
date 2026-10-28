@@ -40,11 +40,13 @@
               />
             } @else {
               <div class="tagus-form-group without-icon">
-                <label class="d-block mb-12 fw-semibold gray-color">
+                <span class="d-block mb-12 fw-semibold gray-color">
                   {{ 'faqs.form.fields.tenant' | translate }}
-                </label>
+                </span>
                 <div class="faq-form__static-field">
-                  <bdi dir="auto">{{ existingTenantLabel() ?? ('faqs.emptyValue' | translate) }}</bdi>
+                  <bdi dir="auto">{{
+                    existingTenantLabel() ?? ('faqs.emptyValue' | translate)
+                  }}</bdi>
                 </div>
               </div>
             }
@@ -61,11 +63,13 @@
               />
             } @else {
               <div class="tagus-form-group without-icon">
-                <label class="d-block mb-12 fw-semibold gray-color">
+                <span class="d-block mb-12 fw-semibold gray-color">
                   {{ 'faqs.form.fields.category' | translate }}
-                </label>
+                </span>
                 <div class="faq-form__static-field">
-                  <bdi dir="auto">{{ existingCategoryLabel() ?? ('faqs.emptyValue' | translate) }}</bdi>
+                  <bdi dir="auto">{{
+                    existingCategoryLabel() ?? ('faqs.emptyValue' | translate)
+                  }}</bdi>
                 </div>
               </div>
               <p class="faq-form__hint">{{ 'faqs.form.hints.categoryLocked' | translate }}</p>
@@ -74,9 +78,6 @@
 
           <div class="col-lg-6">
             <div class="tagus-form-group without-icon">
-              <label class="d-block mb-12 fw-semibold gray-color" for="faq-sort-order">
-                {{ 'faqs.form.fields.sortOrder' | translate }}
-              </label>
               <mat-form-field appearance="fill" subscriptSizing="dynamic">
                 <mat-label>{{ 'faqs.form.fields.sortOrder' | translate }}</mat-label>
                 <input
@@ -101,7 +102,9 @@
         </mat-slide-toggle>
 
         @if (formError(); as summary) {
-          <app-alert tone="danger" data-testid="faq-form__summary">{{ summary | translate }}</app-alert>
+          <app-alert tone="danger" data-testid="faq-form__summary">{{
+            summary | translate
+          }}</app-alert>
         }
 
         <div class="faq-form__actions d-flex flex-wrap">

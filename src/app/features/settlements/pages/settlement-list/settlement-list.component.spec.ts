@@ -116,9 +116,7 @@ describe('SettlementListComponent', () => {
   it('renders the status through the generated enum map, not the server label', () => {
     const labels = fixture.componentInstance.statusLabels();
     expect(labels[SettlementStatus.CLOSED]).toBe('settlements.status.closed');
-    expect(fixture.componentInstance.statusText(settlementRow())).toBe(
-      'settlements.status.closed',
-    );
+    expect(fixture.componentInstance.statusText(settlementRow())).toBe('settlements.status.closed');
     expect(fixture.componentInstance.statusIsKnown(SettlementStatus.CLOSED)).toBe(true);
   });
 
@@ -151,7 +149,9 @@ describe('SettlementListComponent', () => {
 
   it('opens the details dialog from the loaded row without issuing a request', () => {
     const dialog = TestBed.inject(MatDialog);
-    const open = vi.spyOn(dialog, 'open').mockReturnValue({ afterClosed: () => of(undefined) } as never);
+    const open = vi
+      .spyOn(dialog, 'open')
+      .mockReturnValue({ afterClosed: () => of(undefined) } as never);
     const before = api.listRecords.mock.calls.length;
     const row = settlementRow();
 

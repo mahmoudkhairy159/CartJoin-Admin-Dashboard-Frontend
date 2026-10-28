@@ -1,16 +1,12 @@
 import { HttpContext } from '@angular/common/http';
-import { Injectable } from '@angular/core';
+import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
 
 import { ApiClient } from '@core/api/api-client.service';
 import { CrudApiService } from '@core/api/crud-api.service';
 import { toQueryParams } from '@core/api/query-params.util';
 import { Paginated } from '@core/models/paginated.model';
-import {
-  TenantWebhook,
-  WebhookBlockPayload,
-  WebhookDelivery,
-} from '@domain/models/webhook.model';
+import { TenantWebhook, WebhookBlockPayload, WebhookDelivery } from '@domain/models/webhook.model';
 import { WebhookListQuery } from '../models/webhook-filters.model';
 import { WebhookDeliveryListQuery } from '../models/webhook-delivery-filters.model';
 import { webhookDeliveryListParams, webhookListParams } from './webhook-query.util';
@@ -55,7 +51,9 @@ export interface WebhookWriteOptions {
  */
 @Injectable({ providedIn: 'root' })
 export class WebhooksApiService extends CrudApiService<TenantWebhook, number> {
-  constructor(api: ApiClient) {
+  constructor() {
+    const api = inject(ApiClient);
+
     super(api, 'webhooks');
   }
 

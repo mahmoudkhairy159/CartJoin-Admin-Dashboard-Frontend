@@ -4,19 +4,10 @@ import {
   DetailTabContentDirective,
 } from '@shared/components/detail-tabs/detail-tabs.component';
 import { EntityLinkComponent } from '@shared/components/entity-link/entity-link.component';
-import {
-  ChangeDetectionStrategy,
-  Component,
-  DestroyRef,
-  computed,
-  inject,
-  signal,
-} from '@angular/core';
-import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { KeyValuePipe } from '@angular/common';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
-import { EMPTY, Subject, catchError, finalize, of, startWith, switchMap, tap } from 'rxjs';
 
 import { HasPermissionDirective } from '@core/authorization/has-permission.directive';
 import { ApiError } from '@core/models/api-error.model';
@@ -31,8 +22,7 @@ import { UserInfoComponent } from '@shared/components/user-info/user-info.compon
 import { TENANT_BRANCH_PERMISSIONS } from '../../tenant-branches.permissions';
 import { createTenantBranchActions } from '../../tenant-branch-actions';
 import { TenantBranchesApiService } from '../../services/tenant-branches-api.service';
-import { numericRouteId } from '@shared/utils/route-params';
-import { PageStatus } from '@shared/utils/page-status';
+import { createDetailPage } from '@shared/utils/detail-page';
 import { positiveIntegerQueryValue } from '@shared/utils/list-query';
 
 /** One locale's address text, ready to render. */
@@ -72,15 +62,35 @@ export class TenantBranchDetailComponent {
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
   private readonly actions = createTenantBranchActions(this.branchesApi);
-  private readonly reloadRequest = new Subject<void>();
 
   readonly branchesUpdatePermission = TENANT_BRANCH_PERMISSIONS.update;
   readonly branchesDestroyPermission = TENANT_BRANCH_PERMISSIONS.destroy;
-  readonly status = signal<PageStatus>('loading');
-  readonly refreshing = signal(false);
-  readonly errorMessage = signal('errors.generic');
-  readonly branch = signal<TenantBranch | null>(null);
-  readonly contextTenantId = signal<number | null>(null);
+
+  /**
+   * Read once at init from the list's scope query — the detail page is
+   * tenant-agnostic, but "back to list" must land on the same scope.
+   */
+  readonly contextTenantId = signal<number | null>(
+    positiveIntegerQueryValue(this.route.snapshot?.queryParamMap?.get('tenantId')) ?? null,
+  );
+
+  private readonly detail = createDetailPage<TenantBranch>({
+    route: this.route,
+    fetch: (id) => this.branchesApi.show(id),
+    // Pre-controller behavior: a failed refresh replaces the visible record
+    // with the error state instead of keeping stale content.
+    errorReplacesContent: true,
+  });
+  readonly status = this.detail.status;
+  readonly refreshing = this.detail.refreshing;
+  readonly errorMessage = this.detail.errorMessage;
+  /** The controller's `record`, aliased to this page's public `branch()` name. */
+  readonly branch = this.detail.record;
+
+  reload(): void {
+    this.detail.reload();
+  }
+
   readonly scopeQueryParams = computed(() => {
     const tenantId = this.contextTenantId();
     return tenantId ? { tenantId } : null;
@@ -141,37 +151,6 @@ export class TenantBranchDetailComponent {
       }));
   });
 
-  constructor() {
-    const destroyRef = inject(DestroyRef);
-    this.contextTenantId.set(
-      positiveIntegerQueryValue(this.route.snapshot?.queryParamMap?.get('tenantId')) ?? null,
-    );
-
-    this.route.paramMap
-      .pipe(
-        switchMap((params) => {
-          const id = numericRouteId(params.get('id'));
-          if (id === null) {
-            this.status.set('not-found');
-            this.refreshing.set(false);
-            this.branch.set(null);
-            return EMPTY;
-          }
-
-          return this.reloadRequest.pipe(
-            startWith(undefined),
-            switchMap(() => this.loadBranch(id)),
-          );
-        }),
-        takeUntilDestroyed(destroyRef),
-      )
-      .subscribe();
-  }
-
-  reload(): void {
-    this.reloadRequest.next();
-  }
-
   confirmDelete(branch: TenantBranch): void {
     this.actions.confirmDelete(branch, {
       onSuccess: () => this.navigateToList(),
@@ -190,42 +169,9 @@ export class TenantBranchDetailComponent {
       : this.router.navigate(['/tenant-branches']));
   }
 
-  private loadBranch(id: number) {
-    const isRefresh = this.branch()?.id === id;
-    if (isRefresh) {
-      this.refreshing.set(true);
-    } else {
-      this.branch.set(null);
-      this.status.set('loading');
-    }
-    return this.branchesApi.show(id).pipe(
-      tap((branch) => {
-        if (!branch) {
-          this.status.set('not-found');
-          this.branch.set(null);
-          return;
-        }
-        this.branch.set(branch);
-        this.status.set('ready');
-      }),
-      catchError((error: ApiError) => {
-        if (error.statusCode === 404) {
-          this.status.set('not-found');
-          this.branch.set(null);
-          return of(undefined);
-        }
-        this.errorMessage.set(error.message || 'errors.generic');
-        this.status.set('error');
-        return of(undefined);
-      }),
-      finalize(() => this.refreshing.set(false)),
-    );
-  }
-
   private handleMutationNotFound(error: ApiError): boolean {
     if (error.statusCode === 404) {
-      this.status.set('not-found');
-      this.branch.set(null);
+      this.detail.markNotFound();
       return true;
     }
     return false;

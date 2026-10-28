@@ -75,7 +75,9 @@
 
                 @if (brokenLinkCount() > 0) {
                   <p class="cms-detail__notice mb-0" data-testid="cms-menu-broken-notice">
-                    {{ 'cms.menus.detail.brokenLinkNotice' | translate: { count: brokenLinkCount() } }}
+                    {{
+                      'cms.menus.detail.brokenLinkNotice' | translate: { count: brokenLinkCount() }
+                    }}
                   </p>
                 }
               </app-info-card>
@@ -86,7 +88,9 @@
                 <ng-container infoCardRow>
                   <div>
                     <dt class="fw-semibold">{{ 'table.columns.id' | translate }}</dt>
-                    <dd class="gray-color"><bdi dir="ltr">{{ current.id }}</bdi></dd>
+                    <dd class="gray-color">
+                      <bdi dir="ltr">{{ current.id }}</bdi>
+                    </dd>
                   </div>
                   <div>
                     <dt class="fw-semibold">{{ 'cms.columns.tenant' | translate }}</dt>

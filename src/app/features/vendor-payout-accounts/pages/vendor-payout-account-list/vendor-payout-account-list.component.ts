@@ -1,6 +1,17 @@
 import { RELATED_LIST_SCOPE } from '@shared/utils/related-list';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { ChangeDetectionStrategy, Component, computed, DestroyRef, inject, Injector, input, OnInit, Signal, signal } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  DestroyRef,
+  inject,
+  Injector,
+  input,
+  OnInit,
+  Signal,
+  signal,
+} from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
 import { MatDialog } from '@angular/material/dialog';
 import { MatDividerModule } from '@angular/material/divider';
@@ -38,6 +49,7 @@ import { StatusChipComponent } from '@shared/components/status-chip/status-chip.
 import { LocalDateTimePipe } from '@shared/pipes/local-date-time.pipe';
 import { EntitySelectSource } from '@shared/components/entity-select/entity-select.component';
 import { ListPageController } from '@shared/utils/list-page';
+import { TenantLookup } from '@shared/utils/tenant-lookup';
 import {
   VendorPayoutAccountFilters,
   VendorPayoutAccountListQuery,
@@ -91,6 +103,7 @@ export class VendorPayoutAccountListComponent implements OnInit {
   private readonly session = inject(SessionStore);
   private readonly toast = inject(ToastService);
   private readonly tenantsApi = inject(TenantsApiService);
+  readonly tenantLookup = inject(TenantLookup);
   /** Row whose full record is being fetched before its dialog opens. */
   readonly loadingId = signal<number | null>(null);
   private readonly confirm = createConfirmAction();
@@ -134,7 +147,9 @@ export class VendorPayoutAccountListComponent implements OnInit {
       ? this.tenantsApi.listApprovedForVendorDropdown(this.vendorId()!, query.search)
       : this.tenantsApi.listDropdown(query.search);
   readonly verifiedLabels = translatedComputed(() => vendorPayoutAccountVerifiedLabels(this.i18n));
-  readonly columns = translatedComputed(() => vendorPayoutAccountColumns(this.i18n));
+  readonly columns = translatedComputed(() =>
+    vendorPayoutAccountColumns(this.i18n, this.tenantLookup),
+  );
   readonly filters = translatedComputed<readonly FilterDefinition[]>(() => [
     {
       kind: 'entity',
@@ -176,7 +191,12 @@ export class VendorPayoutAccountListComponent implements OnInit {
             vendorId: this.vendorId() ?? query.vendorId,
           } as VendorPayoutAccountListQuery),
       },
-      { route: this.route, router: this.router, destroyRef: this.destroyRef, injector: this.injector },
+      {
+        route: this.route,
+        router: this.router,
+        destroyRef: this.destroyRef,
+        injector: this.injector,
+      },
     );
   }
 

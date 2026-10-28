@@ -30,9 +30,7 @@ describe('AccountFreezeDialogComponent', () => {
 
   function configure(
     data: AccountFreezeDialogData = { action: 'freeze', tenantId: 4 },
-    response: Observable<WalletAccountLifecycleResult | undefined | never> = of(
-      lifecycleAccount(),
-    ),
+    response: Observable<WalletAccountLifecycleResult | undefined | never> = of(lifecycleAccount()),
   ) {
     TestBed.resetTestingModule();
 

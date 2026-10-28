@@ -1,6 +1,14 @@
 import { RELATED_LIST_SCOPE } from '@shared/utils/related-list';
-import { ChangeDetectionStrategy, Component, computed, DestroyRef, inject, Injector, LOCALE_ID, OnInit, Signal } from '@angular/core';
-import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  DestroyRef,
+  inject,
+  Injector,
+  LOCALE_ID,
+  OnInit,
+  Signal,
+} from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
 import { MatMenuModule } from '@angular/material/menu';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
@@ -29,12 +37,12 @@ import {
 import { LoadingBlockComponent } from '@shared/components/loading-block/loading-block.component';
 import { StatusChipComponent } from '@shared/components/status-chip/status-chip.component';
 import { ListPageController } from '@shared/utils/list-page';
+import { TenantLookup } from '@shared/utils/tenant-lookup';
 import { FLASH_SALE_PERMISSIONS } from '../../flash-sales.permissions';
 import {
   FLASH_SALE_FILTER_SPEC,
   FLASH_SALE_SORTABLE_COLUMNS,
   FlashSaleFilters,
-  FlashSaleListQuery,
 } from '../../models/flash-sale-filters.model';
 import { FlashSalesApiService } from '../../services/flash-sales-api.service';
 import {
@@ -83,6 +91,7 @@ export class FlashSaleListComponent implements OnInit {
   private readonly locale = inject(LOCALE_ID);
   private readonly permissionService = inject(PermissionService);
   private readonly session = inject(SessionStore);
+  readonly tenantLookup = inject(TenantLookup);
 
   readonly permissionsMap = FLASH_SALE_PERMISSIONS;
 
@@ -113,7 +122,9 @@ export class FlashSaleListComponent implements OnInit {
   readonly statusLabels = translatedComputed(() => flashSaleStatusLabels(this.i18n));
   readonly statusVariant = flashSaleStatusVariant;
   readonly sortDefinition = translatedComputed(() => flashSaleSortDefinition(this.i18n));
-  readonly columns = translatedComputed(() => flashSaleColumns(this.i18n, this.locale));
+  readonly columns = translatedComputed(() =>
+    flashSaleColumns(this.i18n, this.locale, this.tenantLookup),
+  );
   readonly filterDefinitions = translatedComputed(() =>
     flashSaleFilters(this.i18n, (query) => this.tenantsApi.listDropdown(query.search)),
   );
@@ -125,7 +136,12 @@ export class FlashSaleListComponent implements OnInit {
         fetch: (query) => this.api.listRecords(query),
         filters: FLASH_SALE_FILTER_SPEC,
       },
-      { route: this.route, router: this.router, destroyRef: this.destroyRef, injector: this.injector },
+      {
+        route: this.route,
+        router: this.router,
+        destroyRef: this.destroyRef,
+        injector: this.injector,
+      },
     );
   }
 

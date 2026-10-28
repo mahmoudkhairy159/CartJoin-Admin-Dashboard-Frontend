@@ -33,7 +33,14 @@ describe('UserListComponent', () => {
       restoreAccount: vi.fn(() => of(undefined)),
       destroy: vi.fn(() => of(undefined)),
     };
-    grants = new Set(['users.show', 'users.create', 'users.update', 'users.destroy', 'users.export', 'users.import']);
+    grants = new Set([
+      'users.show',
+      'users.create',
+      'users.update',
+      'users.destroy',
+      'users.export',
+      'users.import',
+    ]);
     await TestBed.configureTestingModule({
       imports: [UserListComponent],
       providers: [
@@ -48,12 +55,17 @@ describe('UserListComponent', () => {
           useValue: {
             has: (_role: unknown, permission: string) => grants.has(permission),
             hasAny: (_role: unknown, permissions: string | readonly string[]) =>
-              (Array.isArray(permissions) ? permissions : [permissions]).some((permission) => grants.has(permission)),
+              (Array.isArray(permissions) ? permissions : [permissions]).some((permission) =>
+                grants.has(permission),
+              ),
           },
         },
         {
           provide: ActivatedRoute,
-          useValue: { queryParamMap: query$.asObservable(), snapshot: { queryParamMap: query$.value } },
+          useValue: {
+            queryParamMap: query$.asObservable(),
+            snapshot: { queryParamMap: query$.value },
+          },
         },
       ],
     }).compileComponents();
@@ -66,19 +78,29 @@ describe('UserListComponent', () => {
     expect(text()).toContain('Acme');
     expect(text()).toContain('Globex');
     expect(fixture.componentInstance.columns().map((column) => column.key)).toEqual([
-      'id', 'identity', 'email', 'phone', 'tenant', 'is_active', 'blocked', 'created_at', 'actions',
+      'id',
+      'identity',
+      'email',
+      'phone',
+      'tenant',
+      'is_active',
+      'blocked',
+      'created_at',
+      'actions',
     ]);
     expect(fixture.componentInstance.sortableColumns).toEqual(['id', 'created_at', 'updated_at']);
-    expect(fixture.componentInstance.sortDefinition().options.map((option) => option.value)).toEqual([
-      'id', 'created_at', 'updated_at',
-    ]);
+    expect(
+      fixture.componentInstance.sortDefinition().options.map((option) => option.value),
+    ).toEqual(['id', 'created_at', 'updated_at']);
   });
 
   it('exposes only the three reachable filters — no isActive control exists', () => {
     fixture = TestBed.createComponent(UserListComponent);
     fixture.detectChanges();
     expect(fixture.componentInstance.filters().map((filter) => filter.key)).toEqual([
-      'tenantId', 'blocked', 'verified',
+      'tenantId',
+      'blocked',
+      'verified',
     ]);
   });
 
@@ -86,12 +108,29 @@ describe('UserListComponent', () => {
     query$.next(convertToParamMap({ tenantId: '7', blocked: '1', page: '3' }));
     fixture = TestBed.createComponent(UserListComponent);
     fixture.detectChanges();
-    expect(usersApi.list).toHaveBeenLastCalledWith(expect.objectContaining({ tenantId: 7, blocked: 1, page: 3 }));
+    expect(usersApi.list).toHaveBeenLastCalledWith(
+      expect.objectContaining({ tenantId: 7, blocked: 1, page: 3 }),
+    );
     const navigate = vi.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(true);
-    fixture.componentInstance.applyFilters({ search: 'jane', tenantId: 8, blocked: 0, verified: 1 });
-    expect(navigate).toHaveBeenCalledWith([], expect.objectContaining({
-      queryParams: { search: 'jane', page: 1, tenantId: 8, userGroupId: null, blocked: 0, verified: 1 },
-    }));
+    fixture.componentInstance.applyFilters({
+      search: 'jane',
+      tenantId: 8,
+      blocked: 0,
+      verified: 1,
+    });
+    expect(navigate).toHaveBeenCalledWith(
+      [],
+      expect.objectContaining({
+        queryParams: {
+          search: 'jane',
+          page: 1,
+          tenantId: 8,
+          userGroupId: null,
+          blocked: 0,
+          verified: 1,
+        },
+      }),
+    );
   });
 
   it('renders loading, error, empty, filtered-empty and ready states', () => {
@@ -101,7 +140,9 @@ describe('UserListComponent', () => {
     expect(text()).toContain('users.list.loading');
     fixture.destroy();
 
-    usersApi.list.mockReturnValueOnce(throwError(() => ({ statusCode: 500, message: 'errors.server' })));
+    usersApi.list.mockReturnValueOnce(
+      throwError(() => ({ statusCode: 500, message: 'errors.server' })),
+    );
     fixture = TestBed.createComponent(UserListComponent);
     fixture.detectChanges();
     expect(text()).toContain('users.list.error.title');
@@ -131,7 +172,9 @@ describe('UserListComponent', () => {
     fixture = TestBed.createComponent(UserListComponent);
     fixture.detectChanges();
     expect(fixture.nativeElement.querySelector('app-export-button')).not.toBeNull();
-    expect(fixture.nativeElement.querySelector('[data-testid="open-import-dialog"]')).not.toBeNull();
+    expect(
+      fixture.nativeElement.querySelector('[data-testid="open-import-dialog"]'),
+    ).not.toBeNull();
 
     fixture.destroy();
     grants = new Set(['users.show', 'users.create']);
@@ -156,7 +199,9 @@ describe('UserListComponent', () => {
     usersApi.list.mockReturnValueOnce(of(page([user(1, 7)])));
     fixture = TestBed.createComponent(UserListComponent);
     fixture.detectChanges();
-    (fixture.nativeElement.querySelector('[data-testid="user-row-menu-1"]') as HTMLButtonElement).click();
+    (
+      fixture.nativeElement.querySelector('[data-testid="user-row-menu-1"]') as HTMLButtonElement
+    ).click();
     fixture.detectChanges();
     expect(fixture.nativeElement.querySelector('[data-testid="create-user"]')).toBeNull();
     expect(document.querySelector('[data-testid="edit-user-1"]')).toBeNull();
@@ -175,13 +220,17 @@ describe('UserListComponent', () => {
     fixture = TestBed.createComponent(UserListComponent);
     fixture.detectChanges();
 
-    (fixture.nativeElement.querySelector('[data-testid="user-row-menu-1"]') as HTMLButtonElement).click();
+    (
+      fixture.nativeElement.querySelector('[data-testid="user-row-menu-1"]') as HTMLButtonElement
+    ).click();
     fixture.detectChanges();
     expect(document.querySelector('[data-testid="toggle-user-active-1"]')).not.toBeNull();
     expect(document.querySelector('[data-testid="restore-user-1"]')).toBeNull();
 
     document.querySelectorAll('.cdk-overlay-container').forEach((node) => node.replaceChildren());
-    (fixture.nativeElement.querySelector('[data-testid="user-row-menu-2"]') as HTMLButtonElement).click();
+    (
+      fixture.nativeElement.querySelector('[data-testid="user-row-menu-2"]') as HTMLButtonElement
+    ).click();
     fixture.detectChanges();
     expect(document.querySelector('[data-testid="restore-user-2"]')).not.toBeNull();
     expect(document.querySelector('[data-testid="toggle-user-active-2"]')).not.toBeNull();
@@ -267,5 +316,8 @@ function sizedFile(name: string, bytes: number): File {
 }
 
 function tenantPage() {
-  return page([{ id: 7, name: 'Acme' }, { id: 8, name: 'Globex' }]);
+  return page([
+    { id: 7, name: 'Acme' },
+    { id: 8, name: 'Globex' },
+  ]);
 }

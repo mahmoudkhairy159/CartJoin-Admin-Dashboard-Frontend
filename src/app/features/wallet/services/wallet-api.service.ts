@@ -145,9 +145,7 @@ export class WalletApiService {
    */
   showCase(caseId: string): Observable<WalletReconciliationCaseRow | undefined> {
     return this.api
-      .get<WalletCaseShowResponse>(
-        `wallet/reconciliation-cases/${encodeURIComponent(caseId)}`,
-      )
+      .get<WalletCaseShowResponse>(`wallet/reconciliation-cases/${encodeURIComponent(caseId)}`)
       .pipe(map((response) => response?.case ?? undefined));
   }
 

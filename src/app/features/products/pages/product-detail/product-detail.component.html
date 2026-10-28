@@ -54,7 +54,11 @@
   }
 
   @if (record(); as current) {
-    <app-detail-tabs [tabs]="overviewTabs" [relatedTabs]="relatedTabs()" testId="product-detail-tabs">
+    <app-detail-tabs
+      [tabs]="overviewTabs"
+      [relatedTabs]="relatedTabs()"
+      testId="product-detail-tabs"
+    >
       <ng-template appDetailTabContent="overview">
         <div class="app-detail-tabs__panel">
           <div class="product-detail__content">
@@ -116,8 +120,7 @@
                     <dd>
                       <app-entity-link type="vendor" [id]="current.vendor_id"
                         ><bdi dir="auto">{{
-                          current.vendor?.name ??
-                            ('products.emptyValue' | translate)
+                          current.vendor?.name ?? ('products.emptyValue' | translate)
                         }}</bdi></app-entity-link
                       >
                     </dd>
@@ -183,17 +186,17 @@
                         <span
                           class="product-detail__category-chip"
                           [class.product-detail__category-chip--primary]="category.primary"
-                          ><bdi dir="auto">{{ category.name }}</bdi
-                          >@if (category.primary) {
+                          ><bdi dir="auto">{{ category.name }}</bdi>
+                          @if (category.primary) {
                             <i class="ri-star-fill" aria-hidden="true"></i>
-                          }</span
-                        >
+                          }
+                        </span>
                       </app-entity-link>
                     }
                   </div>
                 </div>
               }
-          </app-entity-card>
+            </app-entity-card>
 
             @if (current.images?.length) {
               <app-entity-card [title]="'products.detail.gallery' | translate">
@@ -203,7 +206,11 @@
                       class="product-detail__gallery-item"
                       [class.product-detail__gallery-item--primary]="image.is_primary"
                     >
-                      <img [src]="image.url" [alt]="image.alt_text ?? (current.name ?? '')" loading="lazy" />
+                      <img
+                        [src]="image.url"
+                        [alt]="image.alt_text ?? current.name ?? ''"
+                        loading="lazy"
+                      />
                       @if (image.is_primary) {
                         <span class="product-detail__gallery-badge">{{
                           'products.detail.primaryImage' | translate
@@ -284,10 +291,7 @@
                 <bdi dir="ltr">{{ variant.sku ?? '—' }}</bdi>
               </ng-template>
               <ng-template appDataTableCell="is_active" let-variant>
-                <app-status-chip
-                  [value]="variant.is_active ? 1 : 0"
-                  [labelMap]="activeLabels()"
-                />
+                <app-status-chip [value]="variant.is_active ? 1 : 0" [labelMap]="activeLabels()" />
               </ng-template>
             </app-data-table>
           } @else {

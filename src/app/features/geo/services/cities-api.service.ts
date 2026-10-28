@@ -1,4 +1,4 @@
-import { Injectable } from '@angular/core';
+import { Injectable, inject } from '@angular/core';
 
 import { ApiClient } from '@core/api/api-client.service';
 import { QueryParamValue } from '@core/api/query-params.util';
@@ -15,8 +15,15 @@ import { GeoApiService } from './geo-api.service';
  * so both parent names ride along on every row.
  */
 @Injectable({ providedIn: 'root' })
-export class CitiesApiService extends GeoApiService<City, CityListItem, CityListQuery, CityPayload> {
-  constructor(api: ApiClient) {
+export class CitiesApiService extends GeoApiService<
+  City,
+  CityListItem,
+  CityListQuery,
+  CityPayload
+> {
+  constructor() {
+    const api = inject(ApiClient);
+
     super(api, 'area/cities');
   }
 

@@ -113,9 +113,9 @@ describe('WebhookListComponent', () => {
       const state = host.querySelector('[data-testid="webhook-state"]')!;
       expect(state.textContent).toContain('webhooks.state.blocked');
       expect(state.textContent).toContain('webhooks.state.autoDisabled');
-      expect(
-        host.querySelector('[data-testid="webhook-block-reason"]')?.textContent,
-      ).toContain('Abusive endpoint');
+      expect(host.querySelector('[data-testid="webhook-block-reason"]')?.textContent).toContain(
+        'Abusive endpoint',
+      );
     });
 
     it('shows only the auto-disabled chip when the platform never blocked it', async () => {
@@ -203,11 +203,7 @@ describe('WebhookListComponent', () => {
    * so neither affordance may exist anywhere on this screen.
    */
   it('offers no replay and no secret reveal', async () => {
-    const host = await render([
-      'webhook-deliveries.show',
-      'webhooks.block',
-      'webhooks.unblock',
-    ]);
+    const host = await render(['webhook-deliveries.show', 'webhooks.block', 'webhooks.unblock']);
 
     expect(host.querySelector('[data-testid="webhook-replay-action"]')).toBeNull();
     expect(host.querySelector('[data-testid="webhook-secret-reveal"]')).toBeNull();

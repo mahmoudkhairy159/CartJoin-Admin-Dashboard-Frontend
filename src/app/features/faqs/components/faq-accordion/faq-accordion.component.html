@@ -1,8 +1,4 @@
-<div
-  class="faq-preview"
-  [class.faq-preview--split]="layout() === 'split'"
-  role="list"
->
+<div class="faq-preview" [class.faq-preview--split]="layout() === 'split'" role="list">
   @for (item of items(); track item.id) {
     <article
       class="faq-preview__card"
@@ -21,10 +17,7 @@
           <span class="faq-preview__locale">{{ eyebrow }}</span>
         }
         <span class="faq-preview__toggle-spacer"></span>
-        <i
-          class="ri-arrow-down-s-line faq-preview__chevron"
-          aria-hidden="true"
-        ></i>
+        <i class="ri-arrow-down-s-line faq-preview__chevron" aria-hidden="true"></i>
       </button>
 
       <div

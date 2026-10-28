@@ -68,7 +68,10 @@ describe('FaqCategoriesApiService', () => {
     const create = http.expectOne(apiUrl('/faq-categories'));
     expect(create.request.method).toBe('POST');
     expect(create.request.body).toEqual(payload);
-    create.flush({ success: true, statusCode: 201, message: 'created' }, { status: 201, statusText: 'Created' });
+    create.flush(
+      { success: true, statusCode: 201, message: 'created' },
+      { status: 201, statusText: 'Created' },
+    );
 
     service.updateRecord(8, updatePayload).subscribe();
     const update = http.expectOne(apiUrl('/faq-categories/8'));
@@ -84,7 +87,9 @@ describe('FaqCategoriesApiService', () => {
     toggle.flush({ success: true, statusCode: 200, message: 'toggled' });
 
     service.exportFile({ page: 3, per_page: 25, search: 'payment', tenantId: 3 }).subscribe();
-    const exportRequest = http.expectOne(apiUrl('/faq-categories/export?search=payment&tenantId=3'));
+    const exportRequest = http.expectOne(
+      apiUrl('/faq-categories/export?search=payment&tenantId=3'),
+    );
     expect(exportRequest.request.method).toBe('GET');
     expect(exportRequest.request.responseType).toBe('blob');
     exportRequest.flush(new Blob(['xlsx']));

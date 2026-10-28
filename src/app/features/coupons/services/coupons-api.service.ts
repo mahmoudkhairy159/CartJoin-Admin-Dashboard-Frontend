@@ -1,4 +1,4 @@
-import { Injectable } from '@angular/core';
+import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
 
 import { ApiClient } from '@core/api/api-client.service';
@@ -11,11 +11,13 @@ import {
   CouponRedemption,
   CouponUpdatePayload,
 } from '@domain/models/coupon.model';
-import {
-  CouponListQuery,
-} from '../models/coupon-filters.model';
+import { CouponListQuery } from '../models/coupon-filters.model';
 import { CouponRedemptionListQuery } from '../models/coupon-redemption-filters.model';
-import { couponExportParams, couponListParams, couponRedemptionListParams } from './coupon-query.util';
+import {
+  couponExportParams,
+  couponListParams,
+  couponRedemptionListParams,
+} from './coupon-query.util';
 
 /**
  * `Modules/Coupon/routes/admin-api.php` — CRUD + `GET /export` (synchronous,
@@ -27,7 +29,9 @@ import { couponExportParams, couponListParams, couponRedemptionListParams } from
  */
 @Injectable({ providedIn: 'root' })
 export class CouponsApiService extends CrudApiService<Coupon, number, Coupon> {
-  constructor(api: ApiClient) {
+  constructor() {
+    const api = inject(ApiClient);
+
     super(api, 'coupons');
   }
 
@@ -55,10 +59,9 @@ export class CouponsApiService extends CrudApiService<Coupon, number, Coupon> {
     id: number,
     query: CouponRedemptionListQuery = {},
   ): Observable<Paginated<CouponRedemption> | undefined> {
-    return this.api.get<Paginated<CouponRedemption>>(
-      `${this.resourcePath}/${id}/redemptions`,
-      { params: toQueryParams(couponRedemptionListParams(query)) },
-    );
+    return this.api.get<Paginated<CouponRedemption>>(`${this.resourcePath}/${id}/redemptions`, {
+      params: toQueryParams(couponRedemptionListParams(query)),
+    });
   }
 
   /**

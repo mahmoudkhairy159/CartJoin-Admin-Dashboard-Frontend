@@ -6,4 +6,3 @@ export const CURRENCY_PERMISSIONS = {
   update: 'currencies.update',
   destroy: 'currencies.destroy',
 } as const satisfies Readonly<Record<'show' | 'create' | 'update' | 'destroy', PermissionKey>>;
-

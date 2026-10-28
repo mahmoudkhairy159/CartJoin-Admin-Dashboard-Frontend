@@ -21,16 +21,16 @@ contracts/roles-api.md). Source: `src/app/features/roles/`.
 Base: `/api/admin/v1` · Guard: `admin-api` (JWT bearer) · Route source of truth:
 `Modules/Admin/routes/admin-api.php:29-37` · Middleware: `RoleController.php:38-42`
 
-| Operation              | Method   | Path                    | Permission middleware | Frontend method                      |
-| ---------------------- | -------- | ----------------------- | --------------------- | ------------------------------------ |
-| Permission catalogue   | `GET`    | `/permissions`          | auth only             | `PermissionsApiService.catalogue()`  |
-| List roles             | `GET`    | `/roles`                | `roles.show`          | `RolesApiService.list(query)`        |
-| Role dropdown          | `GET`    | `/roles/list-dropdown`  | auth only             | `RolesApiService.listDropdown(search)` |
-| Role list (unpaged)    | `GET`    | `/roles/list`           | auth only             | `RolesApiService.listAll()`          |
-| Show role              | `GET`    | `/roles/{id}`           | `roles.show`          | `RolesApiService.show(id)`           |
-| Create role            | `POST`   | `/roles`                | `roles.create`        | `RolesApiService.create(payload)`    |
-| Update role            | `PUT`    | `/roles/{id}`           | `roles.update`        | `RolesApiService.update(id, payload)` |
-| Delete role            | `DELETE` | `/roles/{id}`           | `roles.destroy`       | `RolesApiService.destroy(id)`        |
+| Operation            | Method   | Path                   | Permission middleware | Frontend method                        |
+| -------------------- | -------- | ---------------------- | --------------------- | -------------------------------------- |
+| Permission catalogue | `GET`    | `/permissions`         | auth only             | `PermissionsApiService.catalogue()`    |
+| List roles           | `GET`    | `/roles`               | `roles.show`          | `RolesApiService.list(query)`          |
+| Role dropdown        | `GET`    | `/roles/list-dropdown` | auth only             | `RolesApiService.listDropdown(search)` |
+| Role list (unpaged)  | `GET`    | `/roles/list`          | auth only             | `RolesApiService.listAll()`            |
+| Show role            | `GET`    | `/roles/{id}`          | `roles.show`          | `RolesApiService.show(id)`             |
+| Create role          | `POST`   | `/roles`               | `roles.create`        | `RolesApiService.create(payload)`      |
+| Update role          | `PUT`    | `/roles/{id}`          | `roles.update`        | `RolesApiService.update(id, payload)`  |
+| Delete role          | `DELETE` | `/roles/{id}`          | `roles.destroy`       | `RolesApiService.destroy(id)`          |
 
 - **Update is `PUT`, not `POST`.** The base `CrudApiService.update()` was corrected to `PUT` in
   this feature (`core/api/crud-api.service.ts:34`) because the old POST matched no Admin-module
@@ -48,12 +48,12 @@ Sidebar group **Administration → Roles** (`layout/navigation/nav.config.ts`); 
 only when at least one child (roles or admins) is permitted. All routes lazy-loaded under
 `app.routes.ts`; guard failure redirects to `/forbidden` and never ends the session.
 
-| Route             | Screen      | Route permission | Other guards                          |
-| ----------------- | ----------- | ---------------- | ------------------------------------- |
-| `/roles`          | Role list   | `roles.show`     | —                                     |
-| `/roles/new`      | Create form | `roles.create`   | `unsavedChangesGuard`                 |
-| `/roles/:id`      | Detail      | `roles.show`     | —                                     |
-| `/roles/:id/edit` | Edit form   | `roles.update`   | `unsavedChangesGuard`                 |
+| Route             | Screen      | Route permission | Other guards          |
+| ----------------- | ----------- | ---------------- | --------------------- |
+| `/roles`          | Role list   | `roles.show`     | —                     |
+| `/roles/new`      | Create form | `roles.create`   | `unsavedChangesGuard` |
+| `/roles/:id`      | Detail      | `roles.show`     | —                     |
+| `/roles/:id/edit` | Edit form   | `roles.update`   | `unsavedChangesGuard` |
 
 Note the split: create requires `roles.create` (not `roles.show`), so an operator can be able to
 create but not list. The create form's catalogue call (`GET /permissions`) is auth-only, which is
@@ -75,9 +75,9 @@ opaque strings everywhere except the catalogue boundary.
 ```jsonc
 {
   "en": { "name": "Catalog Manager", "description": "Manages the catalog" },
-  "ar": { "name": "مدير الكتالوج",   "description": null },
-  "permission_type": "custom",                        // STRING on write
-  "permissions": ["catalog.products.show", "brands.show"]
+  "ar": { "name": "مدير الكتالوج", "description": null },
+  "permission_type": "custom", // STRING on write
+  "permissions": ["catalog.products.show", "brands.show"],
 }
 ```
 
@@ -87,10 +87,14 @@ blank descriptions become `null`, and permission keys are de-duplicated.
 **List row** (`GET /roles` → `Paginated<Role>`):
 
 ```jsonc
-{ "id": 2, "name": "Catalog Manager", "description": "…",
-  "permission_type": 2,                 // INT on read
-  "permissions": ["…"],                 // null for an ALL role
-  "admins_count": 2 }
+{
+  "id": 2,
+  "name": "Catalog Manager",
+  "description": "…",
+  "permission_type": 2, // INT on read
+  "permissions": ["…"], // null for an ALL role
+  "admins_count": 2,
+}
 ```
 
 **Detail** (`GET /roles/{id}` → `RoleDetail`): the above plus `translations[]` (one per locale).
@@ -115,12 +119,12 @@ clears the cache so a later call retries.
 Mirrors `StoreRoleRequest` / `UpdateRoleRequest`; the client enforces the same rules before
 submission so the server 422 is a backstop, not the primary UI.
 
-| Field                | Backend rule                                                        | Client enforcement |
-| -------------------- | ------------------------------------------------------------------- | ------------------ |
-| `en.name`/`ar.name`  | required, string, max 255, unique per locale (`role_translations` scoped by locale; update ignores the current role) | `required` + `maxLength(255)` on each nested control |
-| `en.description`/`ar.description` | nullable, string, `min:6` **only when present**, max 5000 | `optionalDescriptionValidator` — conditional min/max; blank normalizes to `null` |
-| `permission_type`    | required, `in:all,custom` (string literals)                          | radio bound to the int enum; converted to the string on submit |
-| `permissions`        | at least one key when `custom`; nulled server-side when `all`        | `applyPermissionRequirement()` sets `required` on submit when Custom and empty; the key is **omitted entirely** for All |
+| Field                             | Backend rule                                                                                                         | Client enforcement                                                                                                      |
+| --------------------------------- | -------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------- |
+| `en.name`/`ar.name`               | required, string, max 255, unique per locale (`role_translations` scoped by locale; update ignores the current role) | `required` + `maxLength(255)` on each nested control                                                                    |
+| `en.description`/`ar.description` | nullable, string, `min:6` **only when present**, max 5000                                                            | `optionalDescriptionValidator` — conditional min/max; blank normalizes to `null`                                        |
+| `permission_type`                 | required, `in:all,custom` (string literals)                                                                          | radio bound to the int enum; converted to the string on submit                                                          |
+| `permissions`                     | at least one key when `custom`; nulled server-side when `all`                                                        | `applyPermissionRequirement()` sets `required` on submit when Custom and empty; the key is **omitted entirely** for All |
 
 ## Verified Contract Constraints
 
@@ -163,12 +167,12 @@ C-list carried over from the feature contracts (`contracts/roles-api.md`, resear
 
 ## Error Handling
 
-| Status | Where it occurs                | Rendering                                                                                        |
-| ------ | ------------------------------ | ------------------------------------------------------------------------------------------------ |
-| `422`  | create/update validation       | Field-level via dotted-key mapping (`en.name` lands on that locale's input); unmapped keys become the inline summary |
+| Status | Where it occurs                                                                                        | Rendering                                                                                                            |
+| ------ | ------------------------------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------- |
+| `422`  | create/update validation                                                                               | Field-level via dotted-key mapping (`en.name` lands on that locale's input); unmapped keys become the inline summary |
 | `403`  | privilege refusal (`AdminPrivilegeDeniedException`: cannot grant `all`, cannot grant beyond own grant) | Form sets `SKIP_FORBIDDEN_TOAST` and renders the server's message inline via the submit summary; **never signs out** |
-| `400`  | delete refusal (super-admin, in-use) | `toast.error(error.message)` verbatim (count included); stays on screen; **not** a permission error |
-| `404`  | unknown id on show/update/delete | Not-found state (detail/form) — never a logout |
+| `400`  | delete refusal (super-admin, in-use)                                                                   | `toast.error(error.message)` verbatim (count included); stays on screen; **not** a permission error                  |
+| `404`  | unknown id on show/update/delete                                                                       | Not-found state (detail/form) — never a logout                                                                       |
 
 Never happens here: a 403 or 404 ending the session (only 401 triggers renewal), a delete refusal
 rendered as a generic validation banner, or a logged-out redirect from any roles screen. List
@@ -176,11 +180,11 @@ load failures show the error state with retry and keep the URL-derived filters i
 
 ## Screen States
 
-| Screen      | States                                                                                                                                                                                                                                                                                             |
-| ----------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Screen      | States                                                                                                                                                                                                                                                                                                                           |
+| ----------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Role list   | loading (status text, previous content not shown as current) · error + retry · ready: table rows · **filtered-empty** (search active → "clear filters") · **plain empty** (→ "create" only when the operator holds `roles.create`) · out-of-range page recovery (navigates once to `last_page`, or drops `page` when total is 0) |
-| Role form   | loading (catalogue, then role on edit) · error + retry · **not-found** (bad id, or role deleted elsewhere) · ready: form with inline summary + per-locale/per-field errors · unsaved-changes confirm on navigate away (dirty form)                                    |
-| Role detail | loading · error + retry · **not-found** · ready: summary (`name`, `description`, permission type, `admins_count`) + permission list ("grants everything" for ALL; labelled keys for custom, unknown keys shown raw)                                                  |
+| Role form   | loading (catalogue, then role on edit) · error + retry · **not-found** (bad id, or role deleted elsewhere) · ready: form with inline summary + per-locale/per-field errors · unsaved-changes confirm on navigate away (dirty form)                                                                                               |
+| Role detail | loading · error + retry · **not-found** · ready: summary (`name`, `description`, permission type, `admins_count`) + permission list ("grants everything" for ALL; labelled keys for custom, unknown keys shown raw)                                                                                                              |
 
 Double-submit protection: the submit button is disabled while `busy()`; `begin()` refuses to start
 when already busy or when a 429 cooldown is running.

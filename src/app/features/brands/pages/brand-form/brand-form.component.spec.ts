@@ -8,11 +8,7 @@ import { TenantsApiService } from '@features/tenants/services/tenants-api.servic
 import { provideTranslateStub } from '../../../../../testing/translate.stub';
 import { BrandsApiService } from '../../services/brands-api.service';
 import { BrandFormComponent } from './brand-form.component';
-import {
-  BrandFormValue,
-  toBrandCreatePayload,
-  toBrandUpdatePayload,
-} from './brand-form-payload';
+import { BrandFormValue, toBrandCreatePayload, toBrandUpdatePayload } from './brand-form-payload';
 
 describe('brand-form payload', () => {
   it('keeps tenant_id on create and strips it on update', () => {
@@ -218,9 +214,7 @@ describe('BrandFormComponent', () => {
     form.controls.ar.controls.name.setValue('نايكي');
     fixture.componentInstance.submit();
 
-    expect(form.controls.ar.controls.name.errors?.['api']).toBe(
-      'The ar.name field is required.',
-    );
+    expect(form.controls.ar.controls.name.errors?.['api']).toBe('The ar.name field is required.');
   });
 });
 

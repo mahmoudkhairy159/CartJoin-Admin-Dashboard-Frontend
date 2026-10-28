@@ -43,7 +43,7 @@ Start the dev server only when you need to look at the screens:
 ng serve
 ```
 
-### 1. List, filters, and URL round-trip — *User Story 1*
+### 1. List, filters, and URL round-trip — _User Story 1_
 
 Open **Tenancy → Tenants**.
 
@@ -59,7 +59,7 @@ Open **Tenancy → Tenants**.
 - Hand-edit the address to `?page=99`. The view recovers to a valid page.
 - Stop the backend and reload. An error state with a retry appears and you stay signed in.
 
-### 2. Create, edit, and 422 mapping — *User Story 2*
+### 2. Create, edit, and 422 mapping — _User Story 2_
 
 - Create a tenant with English and Arabic names, a type, active, and a valid phone. It saves and returns to a
   list containing it.
@@ -67,28 +67,28 @@ Open **Tenancy → Tenants**.
 - Create another reusing an existing phone. The server's uniqueness message lands on the phone field, not a banner.
 - Create one with the code left blank. It succeeds.
 - Attempt a logo over 15,360,000 bytes. Rejected before upload. Then attempt one just under — accepted.
-  *(This is the highest-risk copy-paste error in the feature: the admin avatar limit is 5,120,000.)*
+  _(This is the highest-risk copy-paste error in the feature: the admin avatar limit is 5,120,000.)_
 - Open an existing tenant for edit. **Every field is pre-filled, including both locale names** (**R-002**).
 - Confirm **no code field** is present on the edit form.
 - Edit with a new logo attached. Check the network tab: the request is a `POST` to `/tenants/{id}` carrying
   `_method=PUT`, not a `PUT` (**R-003**).
 - Change a field and navigate away. You are asked to confirm.
 
-### 3. Delete — *D-002*
+### 3. Delete — _D-002_
 
 - Choose delete on a tenant. The confirmation names it, states the deletion is irreversible and that no safeguard
   applies to its users, branches or administrators.
 - The confirm button is **disabled**. Type a near-match (add a trailing space) — still disabled.
 - Type the name exactly. The button enables. Confirm: the tenant is removed and the list refreshes.
 
-### 4. Active-state flip — *User Story 3*
+### 4. Active-state flip — _User Story 3_
 
 - Flip an active tenant. A confirmation names it and the state it will move to.
 - Dismiss it. Nothing changes and no request is sent.
 - Confirm it. The row updates **only after** the response, and any open detail screen agrees.
 - Verify the control is disabled while the request is in flight.
 
-### 5. Export and import — *User Story 6*
+### 5. Export and import — _User Story 6_
 
 - Apply a filter, then export. Check the request carries the same filters.
 - Watch the phases: queued → processing → completed. No download is offered before completion.
@@ -100,7 +100,7 @@ Open **Tenancy → Tenants**.
 - Run a dry-run validation, then a real import. The real import reports "processing in the background" and shows
   no progress bar.
 
-### 6. Permission gating — *User Story 7*
+### 6. Permission gating — _User Story 7_
 
 Sign in as the view-only account.
 
@@ -108,7 +108,7 @@ Sign in as the view-only account.
 - Create, edit, delete, state-flip, export and import controls are **all absent**.
 - Visit `/tenants/new` directly. You are refused and **remain signed in**.
 
-### 7. Appearance and direction — *FR-058*
+### 7. Appearance and direction — _FR-058_
 
 For the list, detail and form:
 

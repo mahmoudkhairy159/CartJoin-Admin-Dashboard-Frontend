@@ -233,10 +233,7 @@ describe('GeoListComponent', () => {
     setup('state', ALL_STATE_PERMISSIONS);
     create({ scopedCountryId: 250 });
 
-    expect(geoApi.list).toHaveBeenCalledWith(
-      'state',
-      expect.objectContaining({ countryId: 250 }),
-    );
+    expect(geoApi.list).toHaveBeenCalledWith('state', expect.objectContaining({ countryId: 250 }));
     expect(fixture.componentInstance.columns().map((column) => column.key)).not.toContain(
       'country_name',
     );
@@ -250,10 +247,7 @@ describe('GeoListComponent', () => {
     create({ level: 'city', scopedCountryId: 12 });
 
     expect(fixture.componentInstance.config.level).toBe('city');
-    expect(geoApi.list).toHaveBeenCalledWith(
-      'city',
-      expect.objectContaining({ countryId: 12 }),
-    );
+    expect(geoApi.list).toHaveBeenCalledWith('city', expect.objectContaining({ countryId: 12 }));
   });
 
   function create(inputs?: {

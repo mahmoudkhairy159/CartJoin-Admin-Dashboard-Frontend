@@ -88,23 +88,23 @@ in the separate Angular frontend repository) — flagged as an open item below.
 Base: `/api/admin/v1` · Guard: `admin-api` (JWT bearer) · Route source of truth:
 `Modules/User/routes/admin-api.php:17-43` · Middleware: `UserController.php:39-45`
 
-| Operation                | Method   | Path                                    | Permission middleware | Frontend method                    |
-| ------------------------ | -------- | ---------------------------------------- | ---------------------- | ----------------------------------- |
-| List users               | `GET`    | `/users`                                 | `users.show`            | `list(query)`                       |
-| User dropdown            | `GET`    | `/users/list-dropdown`                   | auth only               | `listDropdown(search?)`             |
-| Tenant's users           | `GET`    | `/users/tenant/{tenantId}`               | `users.show`            | `listByTenant(tenantId, query)`     |
-| Show user                | `GET`    | `/users/{id}`                            | `users.show`            | `show(id)`                          |
-| Create user              | `POST`   | `/users`                                 | `users.create`          | `create(payload)`                   |
-| Update user              | `PUT` or `POST`+spoof | `/users/{id}`               | `users.update`          | `update(id, payload)`               |
-| Delete user              | `DELETE` | `/users/{id}`                            | `users.destroy`         | `destroy(id)`                       |
-| Toggle active status     | `POST`   | `/users/{id}/toggle-is-active`           | **`users.update`**      | `toggleIsActive(id)`                |
-| Restore account          | `POST`   | `/users/{id}/restore-account`            | **`users.update`**      | `restoreAccount(id)`                |
-| Start export             | `POST`   | `/users/export`                          | `users.export`          | `startExport(filters)`              |
-| Export status             | `GET`    | `/users/export/{job}/status`             | `users.export`          | `exportStatus(jobId)`               |
-| Export download           | `GET`    | `/users/export/{job}/download`           | `users.export`          | `downloadExport(jobId)` (blob)      |
-| Import                    | `POST`   | `/users/import`                          | `users.import`          | `startImport(payload)`              |
-| Import validation         | `POST`   | `/users/import/validate`                 | `users.import`          | `startImportValidation(payload)`    |
-| Import validation status  | `GET`    | `/users/import/validate/{job}/status`    | `users.import`          | `importValidationStatus(jobId)`     |
+| Operation                | Method                | Path                                  | Permission middleware | Frontend method                  |
+| ------------------------ | --------------------- | ------------------------------------- | --------------------- | -------------------------------- |
+| List users               | `GET`                 | `/users`                              | `users.show`          | `list(query)`                    |
+| User dropdown            | `GET`                 | `/users/list-dropdown`                | auth only             | `listDropdown(search?)`          |
+| Tenant's users           | `GET`                 | `/users/tenant/{tenantId}`            | `users.show`          | `listByTenant(tenantId, query)`  |
+| Show user                | `GET`                 | `/users/{id}`                         | `users.show`          | `show(id)`                       |
+| Create user              | `POST`                | `/users`                              | `users.create`        | `create(payload)`                |
+| Update user              | `PUT` or `POST`+spoof | `/users/{id}`                         | `users.update`        | `update(id, payload)`            |
+| Delete user              | `DELETE`              | `/users/{id}`                         | `users.destroy`       | `destroy(id)`                    |
+| Toggle active status     | `POST`                | `/users/{id}/toggle-is-active`        | **`users.update`**    | `toggleIsActive(id)`             |
+| Restore account          | `POST`                | `/users/{id}/restore-account`         | **`users.update`**    | `restoreAccount(id)`             |
+| Start export             | `POST`                | `/users/export`                       | `users.export`        | `startExport(filters)`           |
+| Export status            | `GET`                 | `/users/export/{job}/status`          | `users.export`        | `exportStatus(jobId)`            |
+| Export download          | `GET`                 | `/users/export/{job}/download`        | `users.export`        | `downloadExport(jobId)` (blob)   |
+| Import                   | `POST`                | `/users/import`                       | `users.import`        | `startImport(payload)`           |
+| Import validation        | `POST`                | `/users/import/validate`              | `users.import`        | `startImportValidation(payload)` |
+| Import validation status | `GET`                 | `/users/import/validate/{job}/status` | `users.import`        | `importValidationStatus(jobId)`  |
 
 - **There is no `users.toggle` permission key and no `users.restore` key.** Both `toggle-is-active`
   and `restore-account` are gated by `users.update` (`UserController.php:42`). `config/acl.php`
@@ -141,11 +141,11 @@ Sidebar group **Platform → Users** (plan.md §3.4, alongside Admins and Roles)
 lazy-loaded; guard failure redirects to `/forbidden` and never ends the session.
 
 | Route             | Screen      | Route permission | Other guards          |
-| ------------------ | ----------- | ----------------- | ---------------------- |
-| `/users`          | User list  | `users.show`       | —                       |
-| `/users/new`      | Create form | `users.create`     | `unsavedChangesGuard`  |
-| `/users/:id`      | Detail      | `users.show`       | —                       |
-| `/users/:id/edit` | Edit form   | `users.update`     | `unsavedChangesGuard`  |
+| ----------------- | ----------- | ---------------- | --------------------- |
+| `/users`          | User list   | `users.show`     | —                     |
+| `/users/new`      | Create form | `users.create`   | `unsavedChangesGuard` |
+| `/users/:id`      | Detail      | `users.show`     | —                     |
+| `/users/:id/edit` | Edit form   | `users.update`   | `unsavedChangesGuard` |
 
 The create/edit forms include a **tenant picker** (`<app-tenant-select>`, `GET
 /tenants/list-dropdown`, plan.md §5.2) — this is the one CRUD form in the "Platform" nav group that
@@ -170,12 +170,12 @@ notes a stale doc claim to the contrary).
 
 ### Write transport — the same multipart exception as Admins
 
-| Scenario              | Request                                        | Body                 | Why                                                                                                                                            |
-| ---------------------- | ----------------------------------------------- | --------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Create, no image      | `POST /users`                                  | JSON                 | Default transport                                                                                                                                |
-| Create, with image    | `POST /users`                                  | `multipart/form-data` (`image` appended) | Only multipart carries files                                                                                                    |
-| Update, no image      | `PUT /users/{id}`                              | JSON                 | The route's declared verb                                                                                                                        |
-| Update, with image    | `POST /users/{id}` + `_method=PUT` in the form data | `multipart/form-data` | Same PHP behavior as Admins: a `PUT` body does not populate `$_FILES`, so an avatar sent on a real `PUT` would be silently dropped while every other field saves. Spoof `POST` + `_method=PUT`. |
+| Scenario           | Request                                             | Body                                     | Why                                                                                                                                                                                             |
+| ------------------ | --------------------------------------------------- | ---------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Create, no image   | `POST /users`                                       | JSON                                     | Default transport                                                                                                                                                                               |
+| Create, with image | `POST /users`                                       | `multipart/form-data` (`image` appended) | Only multipart carries files                                                                                                                                                                    |
+| Update, no image   | `PUT /users/{id}`                                   | JSON                                     | The route's declared verb                                                                                                                                                                       |
+| Update, with image | `POST /users/{id}` + `_method=PUT` in the form data | `multipart/form-data`                    | Same PHP behavior as Admins: a `PUT` body does not populate `$_FILES`, so an avatar sent on a real `PUT` would be silently dropped while every other field saves. Spoof `POST` + `_method=PUT`. |
 
 `image` accepts `jpg,jpeg,png,gif` only (**no `svg`**, unlike Admins), max `10240` KB = 10 MB
 (**not** Admins' 5 MB) — `StoreUserRequest.php:46`, `UpdateUserRequest.php:46`.
@@ -185,14 +185,14 @@ notes a stale doc claim to the contrary).
 ```jsonc
 {
   "name": "Jane Doe",
-  "username": "jane_doe",           // OMITTED entirely when blank — UserObserver generates one
-  "email": "jane@example.com",      // nullable; sending "" is normalized to null server-side
+  "username": "jane_doe", // OMITTED entirely when blank — UserObserver generates one
+  "email": "jane@example.com", // nullable; sending "" is normalized to null server-side
   "phone": "+201234567890",
-  "is_active": 1,                   // required, numeric 0|1
-  "blocked": 0,                     // required, numeric 0|1
-  "tenant_id": 4,                   // required — see Constraints §2
+  "is_active": 1, // required, numeric 0|1
+  "blocked": 0, // required, numeric 0|1
+  "tenant_id": 4, // required — see Constraints §2
   "password": "Str0ng!Pass",
-  "password_confirmation": "Str0ng!Pass"
+  "password_confirmation": "Str0ng!Pass",
 }
 ```
 
@@ -249,18 +249,18 @@ Mirrors `StoreUserRequest` / `UpdateUserRequest`. Both request classes rely on t
 `BaseFormRequest::failedValidation()` for the `{errors, message, statusCode: 422}` envelope — no
 per-request override.
 
-| Field                   | Create                                          | Update                                        | Notes |
-| ------------------------ | ------------------------------------------------ | ------------------------------------------------ | ----- |
-| `name`                  | required, string, 6–256                          | nullable, string, 3–255                          | Min length **differs** between create (6) and update (3) — `StoreUserRequest.php:28`, `UpdateUserRequest.php:28` |
-| `username`               | nullable, string, 6–256, unique per `tenant_id`   | **no rule at all — never persisted**              | Omitted on create → `UserObserver::creating()` generates one (`UserObserver.php:44-66`) |
-| `email`                  | nullable, valid email, unique per `tenant_id`     | sometimes, nullable, valid email, max 255, unique per `tenant_id` ignoring self | Blank string normalized to `null` before validation on both (`prepareForValidation()`) |
-| `phone`                  | required, `^\+\d{10,15}$`, unique per `tenant_id` | required, same regex, unique per `tenant_id` ignoring self | Re-normalized to E.164 by `UserObserver` whenever `phone` is dirty |
-| `password`               | required, 8–256, confirmed, ≥1 lower+upper+digit+symbol | nullable, same rules, confirmed when present | Same complexity regex as Admins |
-| `password_confirmation`  | required, must match                             | required only if `password` present              | — |
-| `is_active`              | required, integer, `in:0,1`                      | required, integer, `in:0,1`                       | Numeric, never boolean |
-| `blocked`                | required, integer, `in:0,1`                      | required, integer, `in:0,1`                       | — |
-| `tenant_id`              | required, integer, `exists:tenants`               | required, integer, `exists:tenants`               | The one Platform-group form field that legitimately carries a tenant identifier (plan.md §5) |
-| `image`                  | nullable, file, `mimes:jpg,jpeg,png,gif`, max 10240 KB (~10 MB) | same                                | No `svg`; larger cap than Admins' 5 MB |
+| Field                   | Create                                                          | Update                                                                          | Notes                                                                                                            |
+| ----------------------- | --------------------------------------------------------------- | ------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------- |
+| `name`                  | required, string, 6–256                                         | nullable, string, 3–255                                                         | Min length **differs** between create (6) and update (3) — `StoreUserRequest.php:28`, `UpdateUserRequest.php:28` |
+| `username`              | nullable, string, 6–256, unique per `tenant_id`                 | **no rule at all — never persisted**                                            | Omitted on create → `UserObserver::creating()` generates one (`UserObserver.php:44-66`)                          |
+| `email`                 | nullable, valid email, unique per `tenant_id`                   | sometimes, nullable, valid email, max 255, unique per `tenant_id` ignoring self | Blank string normalized to `null` before validation on both (`prepareForValidation()`)                           |
+| `phone`                 | required, `^\+\d{10,15}$`, unique per `tenant_id`               | required, same regex, unique per `tenant_id` ignoring self                      | Re-normalized to E.164 by `UserObserver` whenever `phone` is dirty                                               |
+| `password`              | required, 8–256, confirmed, ≥1 lower+upper+digit+symbol         | nullable, same rules, confirmed when present                                    | Same complexity regex as Admins                                                                                  |
+| `password_confirmation` | required, must match                                            | required only if `password` present                                             | —                                                                                                                |
+| `is_active`             | required, integer, `in:0,1`                                     | required, integer, `in:0,1`                                                     | Numeric, never boolean                                                                                           |
+| `blocked`               | required, integer, `in:0,1`                                     | required, integer, `in:0,1`                                                     | —                                                                                                                |
+| `tenant_id`             | required, integer, `exists:tenants`                             | required, integer, `exists:tenants`                                             | The one Platform-group form field that legitimately carries a tenant identifier (plan.md §5)                     |
+| `image`                 | nullable, file, `mimes:jpg,jpeg,png,gif`, max 10240 KB (~10 MB) | same                                                                            | No `svg`; larger cap than Admins' 5 MB                                                                           |
 
 Import file: `ImportUsersRequest` — extension `xlsx`/`xls`/`csv`, max `10240` KB = 10 MB;
 `chunk_size` optional integer 10–1000 (default 500 — `getChunkSize()`); `override` accepts
@@ -280,8 +280,8 @@ Import file: `ImportUsersRequest` — extension `xlsx`/`xls`/`csv`, max `10240` 
 3. **The list endpoint's filter whitelist does not match `UserFilter`'s methods — `isActive` is
    unreachable from `GET /users`.** `BaseController::indexFilters()` (not overridden by
    `UserController`) whitelists `search, status, blocked, tenantId, verified, createdBetween,
-   createdBy, updatedBy, deletedBy` (`BaseController.php:42-52`). `UserFilter` implements `search,
-   isActive, blocked, tenantId, verified, createdBetween, createdBy, updatedBy, deletedByUser`
+createdBy, updatedBy, deletedBy` (`BaseController.php:42-52`). `UserFilter` implements `search,
+isActive, blocked, tenantId, verified, createdBetween, createdBy, updatedBy, deletedByUser`
    (`UserFilter.php`). The mismatches: `status` and `deletedBy` are whitelisted but no such filter
    method exists, so they are silently no-ops; `isActive` is a real filter method but is **not**
    whitelisted, so it can never reach the query from this endpoint no matter what the client sends.
@@ -302,7 +302,7 @@ Import file: `ImportUsersRequest` — extension `xlsx`/`xls`/`csv`, max `10240` 
    against `indexSortableColumns()` (default `['id', 'created_at', 'updated_at']`, not overridden),
    and falls back to `created_at desc` with an `id` tiebreaker for anything unrecognized
    (`BaseController.php:77-122`, `CustomBaseRepository.php:212-248`). `GET
-   /users/tenant/{tenantId}` (`indexTenantUsers`) does **not** get this — it is a hand-written
+/users/tenant/{tenantId}` (`indexTenantUsers`) does **not** get this — it is a hand-written
    method that never reads `sortBy`/`sortDirection` at all (`UserController.php:105-119`).
 6. **`username` is unvalidated (and therefore never persisted) on update.** `UpdateUserRequest`
    has no `username` key in `rules()` (commented out, `UpdateUserRequest.php:29`); Laravel's
@@ -316,7 +316,7 @@ Import file: `ImportUsersRequest` — extension `xlsx`/`xls`/`csv`, max `10240` 
 8. **An export matching zero users is a `400`** with message key `user::app.export.no_users_found`
    and **no job** (`UserService.php:190-196`) — same contract as Admins' `no_admins_found`.
 9. **The real import is fire-and-forget** — `POST /users/import` returns `{job_id, file_name,
-   file_size}` with no status route; only `import/validate/{job}/status` is pollable
+file_size}` with no status route; only `import/validate/{job}/status` is pollable
    (`UserService.php:335-367` vs `374-413`). Do not poll against the real-import job id.
 10. **`restore-account` reverses a customer self-delete, not the admin `DELETE`.** See the
     Endpoints bullet above — `deleted_by_user_at` is set only by the `user-api` guard's own
@@ -335,12 +335,12 @@ Import file: `ImportUsersRequest` — extension `xlsx`/`xls`/`csv`, max `10240` 
 
 ## Error Handling
 
-| Status | Where it occurs                          | Rendering                                                                                     |
-| ------ | ------------------------------------------ | ----------------------------------------------------------------------------------------------- |
-| `422`  | create/update validation                   | Field-level mapping (`name`, `username` create-only, `email`, `phone`, `is_active`, `blocked`, `tenant_id`, `password`); unmapped keys (e.g. `image`) become the inline summary |
-| `404`  | unknown id (show/update/delete), another operator's export job | Not-found state or toast; never a logout. Job ownership (`findOwnedExportJob`) presents as not-found |
-| `400`  | `toggle-is-active` persistence failure, `destroy` persistence failure, `restore-account` failure, empty export (`no_users_found`) | Message shown inline/toast; for export, no polling starts. These are **not** validation errors — they carry `message` with no `errors` |
-| `429`  | throttled requests (if applicable on this route group) | Cooldown with retry affordance |
+| Status | Where it occurs                                                                                                                   | Rendering                                                                                                                                                                       |
+| ------ | --------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `422`  | create/update validation                                                                                                          | Field-level mapping (`name`, `username` create-only, `email`, `phone`, `is_active`, `blocked`, `tenant_id`, `password`); unmapped keys (e.g. `image`) become the inline summary |
+| `404`  | unknown id (show/update/delete), another operator's export job                                                                    | Not-found state or toast; never a logout. Job ownership (`findOwnedExportJob`) presents as not-found                                                                            |
+| `400`  | `toggle-is-active` persistence failure, `destroy` persistence failure, `restore-account` failure, empty export (`no_users_found`) | Message shown inline/toast; for export, no polling starts. These are **not** validation errors — they carry `message` with no `errors`                                          |
+| `429`  | throttled requests (if applicable on this route group)                                                                            | Cooldown with retry affordance                                                                                                                                                  |
 
 Never happens here: a 403/404 ending the session (only 401 triggers renewal per plan.md §4.5), the
 toggle control offered as a "deactivate" button, or a download link offered for an expired/missing
@@ -348,13 +348,13 @@ job (falls back to the same expired treatment as Admins).
 
 ## Screen States
 
-| Screen      | States                                                                                                                                                                                                                                                                                                                                          |
-| ----------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| User list  | loading · error + retry · ready: table (identity cell = avatar/initials + name + username, email, phone, **tenant column** — mandatory per plan.md §5.2 — active chip, blocked chip, `created_at`, actions) · filtered-empty (`search`/`blocked`/`tenantId`/`verified`/`createdBetween`/`createdBy`/`updatedBy` active → clear filters; **no active/inactive filter chip — see Constraints §3**) · plain empty (→ create when permitted) · out-of-range page recovery · sortable `id`/`created_at`/`updated_at` columns · toolbar: export + import + create, each independently gated |
-| User form  | loading (edit) · error + retry · not-found (bad id) · ready: tenant picker (required, both create and edit), avatar picker (10 MB cap, no svg), mode-aware fields (username create-only and server-generated when blank; password optional on edit), inline summary + field errors · unsaved-changes confirm |
-| User detail | loading · error + retry · not-found · ready: identity header, contact/tenant/status/`created_at`/`updated_at` summary, sign-in fields (`last_login_at`, `login_attempts`, `last_failed_login_at`, `verified_at`) shown alongside everything else since list and detail share one shape (Constraints §1) — no separate "sign-in history" section is structurally required the way it is for Admins |
-| Export button | phases: `starting` → `polling` → `ready` (download) · `failed` (retry) · `expired` (re-run, no download) · `timeout` (manual re-check) — identical state machine to Admins' `export-button` |
-| Import dialog | file rejected locally before any request (extension/size) · validation job phases as above · preview rendered defensively as labelled key/value rows (`stats_snapshot`, shape not pinned — see Known Limitations) · import dispatch confirmation ("processing in the background") · dispatch failure surfaced |
+| Screen        | States                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                |
+| ------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| User list     | loading · error + retry · ready: table (identity cell = avatar/initials + name + username, email, phone, **tenant column** — mandatory per plan.md §5.2 — active chip, blocked chip, `created_at`, actions) · filtered-empty (`search`/`blocked`/`tenantId`/`verified`/`createdBetween`/`createdBy`/`updatedBy` active → clear filters; **no active/inactive filter chip — see Constraints §3**) · plain empty (→ create when permitted) · out-of-range page recovery · sortable `id`/`created_at`/`updated_at` columns · toolbar: export + import + create, each independently gated |
+| User form     | loading (edit) · error + retry · not-found (bad id) · ready: tenant picker (required, both create and edit), avatar picker (10 MB cap, no svg), mode-aware fields (username create-only and server-generated when blank; password optional on edit), inline summary + field errors · unsaved-changes confirm                                                                                                                                                                                                                                                                          |
+| User detail   | loading · error + retry · not-found · ready: identity header, contact/tenant/status/`created_at`/`updated_at` summary, sign-in fields (`last_login_at`, `login_attempts`, `last_failed_login_at`, `verified_at`) shown alongside everything else since list and detail share one shape (Constraints §1) — no separate "sign-in history" section is structurally required the way it is for Admins                                                                                                                                                                                     |
+| Export button | phases: `starting` → `polling` → `ready` (download) · `failed` (retry) · `expired` (re-run, no download) · `timeout` (manual re-check) — identical state machine to Admins' `export-button`                                                                                                                                                                                                                                                                                                                                                                                           |
+| Import dialog | file rejected locally before any request (extension/size) · validation job phases as above · preview rendered defensively as labelled key/value rows (`stats_snapshot`, shape not pinned — see Known Limitations) · import dispatch confirmation ("processing in the background") · dispatch failure surfaced                                                                                                                                                                                                                                                                         |
 
 ## i18n and RTL
 

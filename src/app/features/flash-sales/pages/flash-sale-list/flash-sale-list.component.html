@@ -1,4 +1,7 @@
-<app-entity-card [title]="'flashSales.list.title' | translate" [count]="page()?.pagination.total ?? null">
+<app-entity-card
+  [title]="'flashSales.list.title' | translate"
+  [count]="page()?.pagination.total ?? null"
+>
   <div entityCardActions class="d-flex align-items-center flash-sale-list__toolbar">
     <app-filter-bar
       class="flash-sale-list__filters"
@@ -50,7 +53,9 @@
           </ng-template>
 
           <ng-template appDataTableCell="tenant_name" let-row>
-            <bdi dir="auto">{{ row.tenant?.name ?? ('#' + row.tenant_id) }}</bdi>
+            <bdi dir="auto">{{
+              row.tenant?.name ?? tenantLookup.nameFor(row.tenant_id) ?? '#' + row.tenant_id
+            }}</bdi>
           </ng-template>
 
           <ng-template appDataTableCell="status" let-row>

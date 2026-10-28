@@ -32,7 +32,10 @@ import { formWriteOptions } from '@shared/forms/form-write-options';
 import { PageStatus } from '@shared/utils/page-status';
 import { numericRouteId } from '@shared/utils/route-params';
 import { ShippingProvidersApiService } from '../../services/shipping-providers-api.service';
-import { ShippingProviderFormValue, toShippingProviderPayload } from './shipping-provider-form-payload';
+import {
+  ShippingProviderFormValue,
+  toShippingProviderPayload,
+} from './shipping-provider-form-payload';
 import { AlertComponent } from '@shared/components/alert/alert.component';
 
 const CODE_MAX_LENGTH = 64;

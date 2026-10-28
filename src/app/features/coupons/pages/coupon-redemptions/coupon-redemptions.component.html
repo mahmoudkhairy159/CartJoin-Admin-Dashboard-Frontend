@@ -76,7 +76,9 @@
               @if (row.user_id; as userId) {
                 <bdi dir="ltr">#{{ userId }}</bdi>
                 @if (row.user?.name; as userName) {
-                  <div class="coupon-redemptions__sub"><bdi dir="auto">{{ userName }}</bdi></div>
+                  <div class="coupon-redemptions__sub">
+                    <bdi dir="auto">{{ userName }}</bdi>
+                  </div>
                 }
               } @else {
                 <bdi>{{ 'coupons.redemptions.noUser' | translate }}</bdi>
@@ -86,10 +88,12 @@
             <ng-template appDataTableCell="order_id" let-row>
               @if (row.order; as order) {
                 <app-entity-link type="order" [id]="order.id">
-                  <bdi dir="ltr">{{ order.order_number ?? ('#' + order.id) }}</bdi>
+                  <bdi dir="ltr">{{ order.order_number ?? '#' + order.id }}</bdi>
                 </app-entity-link>
                 @if (order.grand_total; as total) {
-                  <div class="coupon-redemptions__sub"><bdi dir="ltr">{{ total }}</bdi></div>
+                  <div class="coupon-redemptions__sub">
+                    <bdi dir="ltr">{{ total }}</bdi>
+                  </div>
                 }
               } @else if (row.order_id; as orderId) {
                 <app-entity-link type="order" [id]="orderId">
@@ -114,9 +118,13 @@
 
             <ng-template appDataTableCell="confirmed_at" let-row>
               @if (row.confirmed_at; as confirmedAt) {
-                <bdi dir="ltr" [title]="confirmedAt | localDateTime">{{ formatConfirmedAt(row) }}</bdi>
+                <bdi dir="ltr" [title]="confirmedAt | localDateTime">{{
+                  formatConfirmedAt(row)
+                }}</bdi>
               } @else if (row.released_at; as releasedAt) {
-                <bdi dir="ltr" [title]="releasedAt | localDateTime">{{ formatReleasedAt(row) }}</bdi>
+                <bdi dir="ltr" [title]="releasedAt | localDateTime">{{
+                  formatReleasedAt(row)
+                }}</bdi>
               } @else {
                 <bdi>—</bdi>
               }

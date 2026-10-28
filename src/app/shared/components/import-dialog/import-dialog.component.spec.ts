@@ -8,11 +8,7 @@ import { provideRouter } from '@angular/router';
 import { of, throwError } from 'rxjs';
 
 import { ADMIN_IMPORT_MAX_BYTES } from '@shared/validators/admin-auth.validators';
-import {
-  ExportJobStatusResponse,
-  ImportDispatch,
-  ImportPreviewDispatch,
-} from '@domain/models/export-job.model';
+import { ExportJobStatusResponse, ImportDispatch } from '@domain/models/export-job.model';
 import { PermissionKey } from '@core/authorization/permission-keys';
 import { errorInterceptor } from '@core/interceptors/error.interceptor';
 import { ToastService } from '@core/notifications/toast.service';
@@ -357,10 +353,12 @@ describe('ImportDialogComponent', () => {
       const http = TestBed.inject(HttpTestingController);
       // A failing blob request carries its error body as a Blob too, so the
       // component can only key off the status — which is exactly what it does.
-      http.expectOne(apiUrl('/import-templates/tenants')).flush(
-        new Blob([JSON.stringify({ success: false, statusCode: 404, message: 'Not found' })]),
-        { status: 404, statusText: 'Not Found' },
-      );
+      http
+        .expectOne(apiUrl('/import-templates/tenants'))
+        .flush(
+          new Blob([JSON.stringify({ success: false, statusCode: 404, message: 'Not found' })]),
+          { status: 404, statusText: 'Not Found' },
+        );
 
       expect(component.templateError()).toBe('export.import.template.missing');
       expect(component.templateDownloading()).toBe(false);
@@ -377,7 +375,6 @@ describe('ImportDialogComponent', () => {
       http.verify();
     });
   });
-
 });
 
 function file(name: string, size: number): File {

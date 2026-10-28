@@ -1,6 +1,16 @@
 import { RELATED_LIST_SCOPE } from '@shared/utils/related-list';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { ChangeDetectionStrategy, Component, computed, DestroyRef, inject, Injector, input, OnInit, Signal } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  DestroyRef,
+  inject,
+  Injector,
+  input,
+  OnInit,
+  Signal,
+} from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
 import { MatDialog } from '@angular/material/dialog';
 import { MatMenuModule } from '@angular/material/menu';
@@ -30,6 +40,7 @@ import { LoadingBlockComponent } from '@shared/components/loading-block/loading-
 import { StatusChipComponent } from '@shared/components/status-chip/status-chip.component';
 import { LocalDateTimePipe } from '@shared/pipes/local-date-time.pipe';
 import { ListPageController } from '@shared/utils/list-page';
+import { TenantLookup } from '@shared/utils/tenant-lookup';
 import {
   VendorAddressFilters,
   VendorAddressListQuery,
@@ -79,6 +90,7 @@ export class VendorAddressListComponent implements OnInit {
   private readonly permissions = inject(PermissionService);
   private readonly session = inject(SessionStore);
   private readonly confirm = createConfirmAction();
+  readonly tenantLookup = inject(TenantLookup);
 
   private list!: ListPageController<VendorAddress, VendorAddressFilters>;
   readonly vendorId = input<number | null>(null);
@@ -114,7 +126,7 @@ export class VendorAddressListComponent implements OnInit {
   readonly isFiltered = computed(() => this.list.isFiltered());
   readonly typeLabels = translatedComputed(() => vendorAddressTypeLabels(this.i18n));
   readonly typeVariant = vendorAddressTypeVariant;
-  readonly columns = translatedComputed(() => vendorAddressColumns(this.i18n));
+  readonly columns = translatedComputed(() => vendorAddressColumns(this.i18n, this.tenantLookup));
   readonly filters = translatedComputed<readonly FilterDefinition[]>(() => [
     {
       key: 'type',
@@ -155,7 +167,12 @@ export class VendorAddressListComponent implements OnInit {
             vendorId: this.vendorId() ?? query.vendorId,
           } as VendorAddressListQuery),
       },
-      { route: this.route, router: this.router, destroyRef: this.destroyRef, injector: this.injector },
+      {
+        route: this.route,
+        router: this.router,
+        destroyRef: this.destroyRef,
+        injector: this.injector,
+      },
     );
   }
 

@@ -81,7 +81,8 @@ export function refundColumns(
     {
       key: 'destination',
       header: i18n.instant('refunds.columns.destination'),
-      cell: (row) => refundDestinationLabels(i18n)[row.destination] ?? String(row.destination ?? dash),
+      cell: (row) =>
+        refundDestinationLabels(i18n)[row.destination] ?? String(row.destination ?? dash),
     },
     {
       // The list endpoint embeds `currency:id,code,symbol`, so the code is

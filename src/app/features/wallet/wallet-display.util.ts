@@ -27,9 +27,7 @@ export const WALLET_UUID_PATTERN =
 export function walletCaseStatusLabels(i18n: I18nService): Record<number, string> {
   return {
     [WalletReconciliationStatus.OPEN]: i18n.instant('wallet.cases.status.open'),
-    [WalletReconciliationStatus.INVESTIGATING]: i18n.instant(
-      'wallet.cases.status.investigating',
-    ),
+    [WalletReconciliationStatus.INVESTIGATING]: i18n.instant('wallet.cases.status.investigating'),
     [WalletReconciliationStatus.RESOLVED]: i18n.instant('wallet.cases.status.resolved'),
     [WalletReconciliationStatus.DISMISSED]: i18n.instant('wallet.cases.status.dismissed'),
   };

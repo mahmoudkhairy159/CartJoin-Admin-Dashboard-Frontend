@@ -27,7 +27,12 @@ describe('GeoFormComponent', () => {
     create: ReturnType<typeof vi.fn>;
     update: ReturnType<typeof vi.fn>;
   };
-  let lookup: { countries: ReturnType<typeof vi.fn>; states: ReturnType<typeof vi.fn>; cities: ReturnType<typeof vi.fn>; invalidate: ReturnType<typeof vi.fn> };
+  let lookup: {
+    countries: ReturnType<typeof vi.fn>;
+    states: ReturnType<typeof vi.fn>;
+    cities: ReturnType<typeof vi.fn>;
+    invalidate: ReturnType<typeof vi.fn>;
+  };
   let currencyLookup: { activeCurrencies: ReturnType<typeof vi.fn> };
   let toast: { success: ReturnType<typeof vi.fn>; error: ReturnType<typeof vi.fn> };
   let paramMap$: BehaviorSubject<ReturnType<typeof convertToParamMap>>;
@@ -184,11 +189,14 @@ describe('GeoFormComponent', () => {
     fillValidCountry();
 
     geoApi.create.mockReturnValue(
-      throwError(() => ({
-        statusCode: 422,
-        message: 'validation',
-        errors: { 'ar.name': ['The ar.name field is required.'], code: ['Taken.'] },
-      }) satisfies ApiError),
+      throwError(
+        () =>
+          ({
+            statusCode: 422,
+            message: 'validation',
+            errors: { 'ar.name': ['The ar.name field is required.'], code: ['Taken.'] },
+          }) satisfies ApiError,
+      ),
     );
 
     component.submit();

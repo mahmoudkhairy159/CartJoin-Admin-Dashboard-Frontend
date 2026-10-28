@@ -23,7 +23,9 @@
     } @else {
       <form class="flash-sale-form__form" [formGroup]="form" (ngSubmit)="submit()">
         @if (formError(); as summary) {
-          <app-alert tone="danger" data-testid="flash-sale-form__summary">{{ summary | translate }}</app-alert>
+          <app-alert tone="danger" data-testid="flash-sale-form__summary">{{
+            summary | translate
+          }}</app-alert>
         }
 
         <div class="row">
@@ -33,7 +35,12 @@
                 {{ 'flashSales.detail.startsAt' | translate }}
               </label>
               <mat-form-field appearance="fill" subscriptSizing="dynamic">
-                <input matInput id="flash-sale-starts" type="datetime-local" formControlName="starts_at" />
+                <input
+                  matInput
+                  id="flash-sale-starts"
+                  type="datetime-local"
+                  formControlName="starts_at"
+                />
                 @if (controlError('starts_at'); as error) {
                   <mat-error>{{ error | translate }}</mat-error>
                 }
@@ -47,7 +54,12 @@
                 {{ 'flashSales.detail.endsAt' | translate }}
               </label>
               <mat-form-field appearance="fill" subscriptSizing="dynamic">
-                <input matInput id="flash-sale-ends" type="datetime-local" formControlName="ends_at" />
+                <input
+                  matInput
+                  id="flash-sale-ends"
+                  type="datetime-local"
+                  formControlName="ends_at"
+                />
                 @if (controlError('ends_at'); as error) {
                   <mat-error>{{ error | translate }}</mat-error>
                 }
@@ -75,7 +87,10 @@
           </div>
         </div>
 
-        <section class="flash-sale-form__translation-section" aria-labelledby="flash-sale-translations-title">
+        <section
+          class="flash-sale-form__translation-section"
+          aria-labelledby="flash-sale-translations-title"
+        >
           <header class="flash-sale-form__section-header">
             <span class="flash-sale-form__section-icon" aria-hidden="true">
               <i class="ri-translate-2"></i>
@@ -94,7 +109,9 @@
           />
         </section>
 
-        <p class="flash-sale-form__hint">{{ 'flashSales.form.hints.moderationOnly' | translate }}</p>
+        <p class="flash-sale-form__hint">
+          {{ 'flashSales.form.hints.moderationOnly' | translate }}
+        </p>
 
         <div class="flash-sale-form__actions d-flex flex-wrap">
           <button mat-flat-button color="primary" type="submit" [disabled]="busy()">

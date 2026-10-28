@@ -24,7 +24,9 @@ export function refundStatusLabels(i18n: I18nService): Readonly<Record<string | 
   };
 }
 
-export function refundDestinationLabels(i18n: I18nService): Readonly<Record<string | number, string>> {
+export function refundDestinationLabels(
+  i18n: I18nService,
+): Readonly<Record<string | number, string>> {
   return {
     [RefundDestination.ORIGINAL_PAYMENT]: i18n.instant('refunds.destination.originalPayment'),
     [RefundDestination.WALLET]: i18n.instant('refunds.destination.wallet'),

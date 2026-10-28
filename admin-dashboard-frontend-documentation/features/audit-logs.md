@@ -8,11 +8,11 @@ export that is not a file download**. Verified against source 2026-09-04.
 `Modules/AuditLog/routes/admin-api.php` — three GETs; `auth:admin-api` on the group,
 permissions in the controller constructor:
 
-| Verb | Path | Permission |
-|---|---|---|
-| GET | `/api/admin/v1/audit-logs`        | `audit-logs.show`   |
-| GET | `/api/admin/v1/audit-logs/export` | `audit-logs.export` |
-| GET | `/api/admin/v1/audit-logs/{id}`   | `audit-logs.show`   |
+| Verb | Path                              | Permission          |
+| ---- | --------------------------------- | ------------------- |
+| GET  | `/api/admin/v1/audit-logs`        | `audit-logs.show`   |
+| GET  | `/api/admin/v1/audit-logs/export` | `audit-logs.export` |
+| GET  | `/api/admin/v1/audit-logs/{id}`   | `audit-logs.show`   |
 
 ACL: exactly those two keys. Strictly read-only — no write routes or FormRequests exist in the
 module at all. Unknown id → **404**.
@@ -68,18 +68,18 @@ a real CSV or rename the endpoint.
 
 ### Files
 
-| File | Role |
-|---|---|
-| `src/app/domain/models/audit-log.model.ts` | `AuditLogResource`'s 13 fields; `properties` is `unknown`, both morph types are documented as never-renderable FQCNs |
-| `src/app/features/audit-logs/audit-logs.permissions.ts` | `show` + `export`, the two ACL keys |
-| `src/app/features/audit-logs/models/audit-log-filters.model.ts` | `AuditLogFilters`, the filter spec, empty sortable list, page sizes, `AUDIT_LOG_EXPORT_ROW_CAP = 10000` |
-| `src/app/features/audit-logs/audit-log-display.util.ts` | FQCN → basename → key → label/destination; `auditEventVariant` |
-| `src/app/features/audit-logs/services/audit-log-query.util.ts` | `auditLogListParams` / `auditLogExportParams` |
-| `src/app/features/audit-logs/services/audit-logs-api.service.ts` | `listRecords`, `show` (inherited), `loadExportRows` |
-| `src/app/features/audit-logs/pages/audit-log-list-view.ts` | Columns + filter definitions + `auditTenantLabel` |
-| `src/app/features/audit-logs/pages/audit-log-list/*` | List screen (component, template, SCSS, spec) |
-| `src/app/features/audit-logs/pages/audit-log-detail/*` | Detail screen (component, template, SCSS) |
-| `src/app/features/audit-logs/audit-logs.routes.ts` | `''` (list) + `:id` (detail), both behind `audit-logs.show` |
+| File                                                             | Role                                                                                                                 |
+| ---------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------- |
+| `src/app/domain/models/audit-log.model.ts`                       | `AuditLogResource`'s 13 fields; `properties` is `unknown`, both morph types are documented as never-renderable FQCNs |
+| `src/app/features/audit-logs/audit-logs.permissions.ts`          | `show` + `export`, the two ACL keys                                                                                  |
+| `src/app/features/audit-logs/models/audit-log-filters.model.ts`  | `AuditLogFilters`, the filter spec, empty sortable list, page sizes, `AUDIT_LOG_EXPORT_ROW_CAP = 10000`              |
+| `src/app/features/audit-logs/audit-log-display.util.ts`          | FQCN → basename → key → label/destination; `auditEventVariant`                                                       |
+| `src/app/features/audit-logs/services/audit-log-query.util.ts`   | `auditLogListParams` / `auditLogExportParams`                                                                        |
+| `src/app/features/audit-logs/services/audit-logs-api.service.ts` | `listRecords`, `show` (inherited), `loadExportRows`                                                                  |
+| `src/app/features/audit-logs/pages/audit-log-list-view.ts`       | Columns + filter definitions + `auditTenantLabel`                                                                    |
+| `src/app/features/audit-logs/pages/audit-log-list/*`             | List screen (component, template, SCSS, spec)                                                                        |
+| `src/app/features/audit-logs/pages/audit-log-detail/*`           | Detail screen (component, template, SCSS)                                                                            |
+| `src/app/features/audit-logs/audit-logs.routes.ts`               | `''` (list) + `:id` (detail), both behind `audit-logs.show`                                                          |
 
 Route registration in `src/app/app.routes.ts` and the nav entry in
 `src/app/layout/navigation/nav.config.ts` are integrated centrally, as are the i18n keys — the
@@ -110,13 +110,13 @@ copy ships as `admin-dashboard-frontend-documentation/.i18n-fragments/audit-logs
 
 ### Tagus screens ported
 
-| Element | Source |
-|---|---|
-| List card + header count + action row | `tagus/src/app/dashboard/.../recent-orders` via the app's `app-entity-card` |
-| Table chrome, mobile card collapse, paginator | `tagus/src/app/tables/*` via `app-data-table` |
+| Element                                                | Source                                                                                                                                                                                      |
+| ------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| List card + header count + action row                  | `tagus/src/app/dashboard/.../recent-orders` via the app's `app-entity-card`                                                                                                                 |
+| Table chrome, mobile card collapse, paginator          | `tagus/src/app/tables/*` via `app-data-table`                                                                                                                                               |
 | Toolbar pill (the load action), popover filters, chips | `tagus/src/app/ui-kit/*` recipe already ported into `app-filter-bar` (41 px, 1 px `#b1b5c3`, 8 px radius) — the load button reuses that exact recipe so it does not read as a competing CTA |
-| Detail header, fact list, badges | `tagus/src/app/pages/*` via `app-detail-page` / `app-detail-header` / `entity-detail__facts` |
-| Inline notice strip (export panel) | Tagus muted `#f7f8f7` header strip, the same surface `app-filter-bar`'s popover header uses |
+| Detail header, fact list, badges                       | `tagus/src/app/pages/*` via `app-detail-page` / `app-detail-header` / `entity-detail__facts`                                                                                                |
+| Inline notice strip (export panel)                     | Tagus muted `#f7f8f7` header strip, the same surface `app-filter-bar`'s popover header uses                                                                                                 |
 
 No new palette, type scale, radius or shadow system was introduced; dark theme and
 `prefers-reduced-motion` overrides follow the existing feature SCSS convention.
@@ -172,7 +172,7 @@ carries the dark-theme, RTL-safe (logical properties only), `prefers-reduced-mot
   tenant, defeating the stated tenant-blindness. The frontend deliberately does not exploit this.
   Confirm the intent and fix the guard on the backend side.
 - **AUDIT-OPEN-3 (frontend).** No related-list tab was registered. Scoping the audit list to a
-  record needs `subjectType` (a raw FQCN **string**) *and* `subjectId` together, but
+  record needs `subjectType` (a raw FQCN **string**) _and_ `subjectId` together, but
   `RELATED_LIST_SCOPE` carries `Record<string, number>` only, so a tab would silently drop the
   type half and show every model's entries for that id. Needs either a widened scope contract or
   a backend morph alias before an "Audit trail" tab can be added to entity detail pages.

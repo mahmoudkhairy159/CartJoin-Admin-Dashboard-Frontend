@@ -1,10 +1,9 @@
-import { Injectable } from '@angular/core';
+import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
 
 import { ApiClient } from '@core/api/api-client.service';
 import { CrudApiService } from '@core/api/crud-api.service';
 import { isFormData, toRequestBody } from '@core/api/request-body.util';
-import { toQueryParams } from '@core/api/query-params.util';
 import { Paginated } from '@core/models/paginated.model';
 import { Banner, BannerCreatePayload, BannerUpdatePayload } from '@domain/models/banner.model';
 import { BannerListQuery } from '../models/banner-filters.model';
@@ -19,7 +18,9 @@ import { bannerListParams } from './banner-query.util';
  */
 @Injectable({ providedIn: 'root' })
 export class BannersApiService extends CrudApiService<Banner, number, Banner> {
-  constructor(api: ApiClient) {
+  constructor() {
+    const api = inject(ApiClient);
+
     super(api, 'banners', { toggleActiveVerb: 'PATCH' });
   }
 

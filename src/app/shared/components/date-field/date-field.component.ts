@@ -52,12 +52,6 @@ let nextDateFieldErrorId = 0;
   ],
   template: `
     <div class="tagus-form-group date-field" [class.without-icon]="!icon()">
-      <label class="d-block mb-12 fw-semibold gray-color" [attr.for]="inputId()">
-        {{ label() }}
-        @if (required()) {
-          <span>*</span>
-        }
-      </label>
       <mat-form-field
         class="date-input"
         [appearance]="appearance()"

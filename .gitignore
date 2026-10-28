@@ -53,3 +53,9 @@ Thumbs.db
 
 # Agent tool scratch state — never belongs inside src/.
 .claude-flow/
+
+# Playwright
+/test-results
+/playwright-report
+/blob-report
+/playwright/.cache

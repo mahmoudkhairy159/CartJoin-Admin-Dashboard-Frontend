@@ -23,7 +23,9 @@
     } @else {
       <form class="geo-form__form" [formGroup]="form" (ngSubmit)="submit()">
         @if (formError(); as summary) {
-          <app-alert tone="danger" data-testid="geo-form__summary">{{ summary | translate }}</app-alert>
+          <app-alert tone="danger" data-testid="geo-form__summary">{{
+            summary | translate
+          }}</app-alert>
         }
 
         <app-translatable-input
@@ -67,12 +69,6 @@
           @if (config.fields.code !== 'none') {
             <div class="col-lg-6 col-md-6">
               <div class="tagus-form-group without-icon" data-testid="geo-code">
-                <label class="d-block mb-12 fw-semibold gray-color" for="geo-code">
-                  {{ config.namespace + '.form.fields.code' | translate }}
-                  @if (config.fields.code === 'required') {
-                    <span>*</span>
-                  }
-                </label>
                 <mat-form-field appearance="fill">
                   <mat-label>{{ config.namespace + '.form.fields.code' | translate }}</mat-label>
                   <!-- Latin/numeric in an otherwise RTL row: isolate so "SA"
@@ -99,10 +95,6 @@
           @if (config.fields.phoneCode) {
             <div class="col-lg-6 col-md-6">
               <div class="tagus-form-group without-icon" data-testid="geo-phone-code">
-                <label class="d-block mb-12 fw-semibold gray-color" for="geo-phone-code">
-                  {{ 'geo.country.form.fields.phoneCode' | translate }}
-                  <span>*</span>
-                </label>
                 <mat-form-field appearance="fill">
                   <mat-label>{{ 'geo.country.form.fields.phoneCode' | translate }}</mat-label>
                   <input
@@ -138,9 +130,9 @@
 
           <div class="col-lg-6 col-md-6">
             <div class="tagus-form-group without-icon" data-testid="geo-is-active">
-              <label class="d-block mb-12 fw-semibold gray-color">
+              <span class="d-block mb-12 fw-semibold gray-color">
                 {{ 'geo.form.fields.status' | translate }}
-              </label>
+              </span>
               <mat-slide-toggle formControlName="is_active">
                 {{
                   (form.controls.is_active.value ? 'geo.status.active' : 'geo.status.inactive')

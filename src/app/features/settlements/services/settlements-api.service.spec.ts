@@ -108,14 +108,16 @@ describe('SettlementsApiService', () => {
       result = value;
     });
 
-    http.expectOne((candidate) => candidate.url === apiUrl('/settlements')).flush({
-      success: true,
-      statusCode: 200,
-      data: {
-        data: [settlementRow()],
-        meta: { current_page: 2, last_page: 9, per_page: 15, total: 130 },
-      },
-    });
+    http
+      .expectOne((candidate) => candidate.url === apiUrl('/settlements'))
+      .flush({
+        success: true,
+        statusCode: 200,
+        data: {
+          data: [settlementRow()],
+          meta: { current_page: 2, last_page: 9, per_page: 15, total: 130 },
+        },
+      });
 
     expect(result?.items).toHaveLength(1);
     expect(result?.pagination).toEqual({
@@ -139,11 +141,12 @@ describe('SettlementsApiService', () => {
       .expectOne((candidate) => candidate.url === apiUrl('/settlements'))
       .flush(metaEnvelope([settlementRow()]));
 
-    const row = result?.items[0]!;
-    expect(row.gross_amount).toBe('1240.50');
-    expect(row.commission_amount).toBe('124.05');
-    expect(row.net_amount).toBe('1116.45');
-    expect(row.carry_forward_amount).toBe('0.00');
+    const row = result?.items[0];
+    expect(row).toBeDefined();
+    expect(row?.gross_amount).toBe('1240.50');
+    expect(row?.commission_amount).toBe('124.05');
+    expect(row?.net_amount).toBe('1116.45');
+    expect(row?.carry_forward_amount).toBe('0.00');
   });
 
   it('never attaches X-Tenant-ID — cross-tenant scoping is ?tenantId= only', () => {

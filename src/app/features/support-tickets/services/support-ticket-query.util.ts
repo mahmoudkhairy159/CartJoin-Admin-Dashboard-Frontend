@@ -63,8 +63,13 @@ export function supportTicketListParams(
 export function supportTicketExportParams(
   query: SupportTicketListQuery,
 ): Record<string, QueryParamValue> {
-  const { page: _page, per_page: _perPage, sortBy: _sortBy, sortDirection: _sortDirection,
-    ...filters } = supportTicketListParams(query) as Record<string, QueryParamValue>;
+  const {
+    page: _page,
+    per_page: _perPage,
+    sortBy: _sortBy,
+    sortDirection: _sortDirection,
+    ...filters
+  } = supportTicketListParams(query) as Record<string, QueryParamValue>;
 
   return filters;
 }

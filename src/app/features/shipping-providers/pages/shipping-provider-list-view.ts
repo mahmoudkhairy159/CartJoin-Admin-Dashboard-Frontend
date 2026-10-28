@@ -6,10 +6,7 @@ import {
   FilterDefinition,
 } from '@shared/components/filter-bar/filter-bar.component';
 import { formatBackendUtcDateTime } from '@shared/pipes/local-date-time.pipe';
-import {
-  shippingProviderBooleanLabels,
-  shippingProviderStatusLabels,
-} from '../shipping-provider-display.util';
+import { shippingProviderBooleanLabels } from '../shipping-provider-display.util';
 
 export {
   shippingProviderBooleanLabels,

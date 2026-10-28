@@ -158,8 +158,8 @@ describe('WalletApiService', () => {
     it('GETs /wallet/reconciliation-cases with page 1 and the server default per_page', () => {
       service.listCases().subscribe();
 
-      const request = http.expectOne((candidate) =>
-        candidate.url === apiUrl('/wallet/reconciliation-cases'),
+      const request = http.expectOne(
+        (candidate) => candidate.url === apiUrl('/wallet/reconciliation-cases'),
       );
       expect(request.request.method).toBe('GET');
       expect(request.request.params.get('page')).toBe('1');
@@ -179,8 +179,8 @@ describe('WalletApiService', () => {
         })
         .subscribe();
 
-      const request = http.expectOne((candidate) =>
-        candidate.url === apiUrl('/wallet/reconciliation-cases'),
+      const request = http.expectOne(
+        (candidate) => candidate.url === apiUrl('/wallet/reconciliation-cases'),
       );
       const params = request.request.params;
       expect(params.get('page')).toBe('2');
@@ -203,15 +203,15 @@ describe('WalletApiService', () => {
 
     it('clamps per_page to the server range of 1–100', () => {
       service.listCases({ per_page: 500 }).subscribe();
-      const tooLarge = http.expectOne((candidate) =>
-        candidate.url === apiUrl('/wallet/reconciliation-cases'),
+      const tooLarge = http.expectOne(
+        (candidate) => candidate.url === apiUrl('/wallet/reconciliation-cases'),
       );
       expect(tooLarge.request.params.get('per_page')).toBe('100');
       tooLarge.flush(casesEnvelope([]));
 
       service.listCases({ per_page: 0 }).subscribe();
-      const tooSmall = http.expectOne((candidate) =>
-        candidate.url === apiUrl('/wallet/reconciliation-cases'),
+      const tooSmall = http.expectOne(
+        (candidate) => candidate.url === apiUrl('/wallet/reconciliation-cases'),
       );
       expect(tooSmall.request.params.get('per_page')).toBe('15');
       tooSmall.flush(casesEnvelope([]));
@@ -380,12 +380,16 @@ describe('WalletApiService', () => {
         service.freeze(ACCOUNT_UUID, { tenant_id: 999, reason_code: 'AML_REVIEW' }),
       );
 
-      http
-        .expectOne(apiUrl(`/wallet/accounts/${ACCOUNT_UUID}/freeze`))
-        .flush(
-          { data: null, success: false, statusCode: 404, message: 'Not found', errors: ['wallet-not-found'] },
-          { status: 404, statusText: 'Not Found' },
-        );
+      http.expectOne(apiUrl(`/wallet/accounts/${ACCOUNT_UUID}/freeze`)).flush(
+        {
+          data: null,
+          success: false,
+          statusCode: 404,
+          message: 'Not found',
+          errors: ['wallet-not-found'],
+        },
+        { status: 404, statusText: 'Not Found' },
+      );
 
       await expect(result).rejects.toMatchObject({ status: 404 });
     });
@@ -403,8 +407,8 @@ describe('WalletApiService', () => {
     overview.flush(envelope(overviewPayload()));
 
     service.listCases().subscribe();
-    const cases = http.expectOne((candidate) =>
-      candidate.url === apiUrl('/wallet/reconciliation-cases'),
+    const cases = http.expectOne(
+      (candidate) => candidate.url === apiUrl('/wallet/reconciliation-cases'),
     );
     expect(cases.request.headers.has('X-Tenant-ID')).toBe(false);
     cases.flush(casesEnvelope([]));
@@ -463,18 +467,50 @@ function insightsPayload(): WalletPlatformInsights {
     ],
     // Every case of the enum, including the empty ones.
     by_status: [
-      { status: WalletAccountStatus.ACTIVE, accounts: 780, posted_liability: '150000.00', held_amount: '12000.00' },
-      { status: WalletAccountStatus.FROZEN, accounts: 6, posted_liability: '2340.75', held_amount: '0.00' },
-      { status: WalletAccountStatus.CLOSING, accounts: 5, posted_liability: '900.00', held_amount: '0.00' },
-      { status: WalletAccountStatus.CLOSED, accounts: 21, posted_liability: '0.00', held_amount: '0.00' },
+      {
+        status: WalletAccountStatus.ACTIVE,
+        accounts: 780,
+        posted_liability: '150000.00',
+        held_amount: '12000.00',
+      },
+      {
+        status: WalletAccountStatus.FROZEN,
+        accounts: 6,
+        posted_liability: '2340.75',
+        held_amount: '0.00',
+      },
+      {
+        status: WalletAccountStatus.CLOSING,
+        accounts: 5,
+        posted_liability: '900.00',
+        held_amount: '0.00',
+      },
+      {
+        status: WalletAccountStatus.CLOSED,
+        accounts: 21,
+        posted_liability: '0.00',
+        held_amount: '0.00',
+      },
     ],
     ledger_volume: {
       days: 30,
       from: '2026-08-06',
       to: '2026-09-04',
       buckets: [
-        { bucket: '2026-09-03', credit_amount: '100.00', debit_amount: '40.00', credit_count: 3, debit_count: 1 },
-        { bucket: '2026-09-04', credit_amount: '0.00', debit_amount: '0.00', credit_count: 0, debit_count: 0 },
+        {
+          bucket: '2026-09-03',
+          credit_amount: '100.00',
+          debit_amount: '40.00',
+          credit_count: 3,
+          debit_count: 1,
+        },
+        {
+          bucket: '2026-09-04',
+          credit_amount: '0.00',
+          debit_amount: '0.00',
+          credit_count: 0,
+          debit_count: 0,
+        },
       ],
       totals: {
         credit_amount: '100.00',

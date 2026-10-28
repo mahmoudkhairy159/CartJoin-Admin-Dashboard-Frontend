@@ -1,4 +1,4 @@
-import { Injectable, isDevMode } from '@angular/core';
+import { Injectable, isDevMode, inject } from '@angular/core';
 import { Observable, map } from 'rxjs';
 
 import { ApiClient } from '@core/api/api-client.service';
@@ -33,14 +33,14 @@ import { seoMetaListParams, seoRedirectListParams } from './seo-query.util';
  */
 @Injectable({ providedIn: 'root' })
 export class SeoApiService extends CrudApiService<SeoRedirect> {
-  constructor(api: ApiClient) {
+  constructor() {
+    const api = inject(ApiClient);
+
     super(api, 'seo/redirects');
   }
 
   /** `GET /seo/redirects` — standard C1 envelope via `SeoRedirectCollection`. */
-  listRedirects(
-    query: SeoRedirectListQuery = {},
-  ): Observable<Paginated<SeoRedirect> | undefined> {
+  listRedirects(query: SeoRedirectListQuery = {}): Observable<Paginated<SeoRedirect> | undefined> {
     return this.list(seoRedirectListParams(query));
   }
 

@@ -108,14 +108,16 @@ describe('PayoutsApiService', () => {
       result = value;
     });
 
-    http.expectOne((candidate) => candidate.url === apiUrl('/payouts')).flush({
-      success: true,
-      statusCode: 200,
-      data: {
-        data: [payoutRow()],
-        meta: { current_page: 1, last_page: 4, per_page: 15, total: 52 },
-      },
-    });
+    http
+      .expectOne((candidate) => candidate.url === apiUrl('/payouts'))
+      .flush({
+        success: true,
+        statusCode: 200,
+        data: {
+          data: [payoutRow()],
+          meta: { current_page: 1, last_page: 4, per_page: 15, total: 52 },
+        },
+      });
 
     expect(result?.items).toHaveLength(1);
     expect(result?.pagination).toEqual({
@@ -138,10 +140,11 @@ describe('PayoutsApiService', () => {
       .expectOne((candidate) => candidate.url === apiUrl('/payouts'))
       .flush(metaEnvelope([payoutRow()]));
 
-    const row = result?.items[0]!;
-    expect(row.amount).toBe('880.00');
+    const row = result?.items[0];
+    expect(row).toBeDefined();
+    expect(row?.amount).toBe('880.00');
     // Pre-masked server-side; there is no unmask endpoint to call.
-    expect(row.destination_snapshot).toEqual({
+    expect(row?.destination_snapshot).toEqual({
       provider: 'bank_transfer',
       holder: '****',
       reference: '****4471',

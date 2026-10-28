@@ -8,10 +8,10 @@ operator wants one. Verified against source 2026-09-05.
 
 `Modules/Core/routes/admin-api.php:57-62`, `ImportTemplateController`:
 
-| Verb | Path | Permission |
-|---|---|---|
-| GET | `/api/admin/v1/import-templates` | `import-templates.show` |
-| GET | `/api/admin/v1/import-templates/{key}` | `import-templates.show` |
+| Verb | Path                                   | Permission              |
+| ---- | -------------------------------------- | ----------------------- |
+| GET  | `/api/admin/v1/import-templates`       | `import-templates.show` |
+| GET  | `/api/admin/v1/import-templates/{key}` | `import-templates.show` |
 
 One ACL key covers both — the controller applies
 `permission:import-templates.show` to `index` and `download` together.
@@ -20,15 +20,15 @@ One ACL key covers both — the controller applies
 
 `ImportTemplateController::TEMPLATES` is a hard-coded constant, not a table:
 
-| Key | File |
-|---|---|
-| `users` | `import-users.xlsx` |
-| `admins` | `import-admins.xlsx` |
-| `tenants` | `import-tenant.xlsx` |
+| Key             | File                        |
+| --------------- | --------------------------- |
+| `users`         | `import-users.xlsx`         |
+| `admins`        | `import-admins.xlsx`        |
+| `tenants`       | `import-tenant.xlsx`        |
 | `tenant-admins` | `import-tenant-admins.xlsx` |
 
 Anything outside that map is a **404**. There is deliberately no template for vendors or tenant
-branches, both of which do have import dialogs — so the dialog must be able to render *without* a
+branches, both of which do have import dialogs — so the dialog must be able to render _without_ a
 template link rather than offering one that is guaranteed to fail.
 
 (`TENANT_TEMPLATES` also exists on the controller but is the tenant guard's map — not this surface.)
@@ -39,10 +39,18 @@ template link rather than offering one that is guaranteed to fail.
 class and no pagination envelope:
 
 ```jsonc
-{ "success": true, "statusCode": 200, "data": [
-  { "key": "users", "name": "Users", "filename": "import-users.xlsx",
-    "download_url": "https://…/api/admin/v1/import-templates/users" }
-] }
+{
+  "success": true,
+  "statusCode": 200,
+  "data": [
+    {
+      "key": "users",
+      "name": "Users",
+      "filename": "import-users.xlsx",
+      "download_url": "https://…/api/admin/v1/import-templates/users",
+    },
+  ],
+}
 ```
 
 `download` streams the workbook as
@@ -65,20 +73,20 @@ than showing a generic failure the operator can do nothing with.
 
 Delivered as a capability of the shared import dialog, not a nav destination.
 
-| File | Role |
-|---|---|
-| `features/import-templates/import-templates.permissions.ts` | The single generated `import-templates.show` key. |
-| `features/import-templates/services/import-templates-api.service.ts` | `all()` and `download(key)`. The key is `encodeURIComponent`-escaped so a caller cannot break out of the path segment. |
-| `features/import-templates/services/import-templates-api.service.spec.ts` | Array unwrap, blob response type, key encoding. |
-| `shared/components/import-dialog/import-dialog.component.ts` | Optional `templateKey` on `ImportDialogData`; renders the link, fetches, saves the blob, and names the 404. |
+| File                                                                      | Role                                                                                                                   |
+| ------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------- |
+| `features/import-templates/import-templates.permissions.ts`               | The single generated `import-templates.show` key.                                                                      |
+| `features/import-templates/services/import-templates-api.service.ts`      | `all()` and `download(key)`. The key is `encodeURIComponent`-escaped so a caller cannot break out of the path segment. |
+| `features/import-templates/services/import-templates-api.service.spec.ts` | Array unwrap, blob response type, key encoding.                                                                        |
+| `shared/components/import-dialog/import-dialog.component.ts`              | Optional `templateKey` on `ImportDialogData`; renders the link, fetches, saves the blob, and names the 404.            |
 
 Wired at the three call sites whose resources have a template **and** an import dialog in this app:
 
-| Call site | `templateKey` |
-|---|---|
-| `features/admins/pages/admin-list` | `admins` |
-| `features/users/pages/user-list` | `users` |
-| `features/tenants/pages/tenant-list` | `tenants` |
+| Call site                            | `templateKey` |
+| ------------------------------------ | ------------- |
+| `features/admins/pages/admin-list`   | `admins`      |
+| `features/users/pages/user-list`     | `users`       |
+| `features/tenants/pages/tenant-list` | `tenants`     |
 
 `tenant-admins` has a template on the backend but **no import UI here** — export/import is
 intentionally absent from that screen (see `tenant-admins.md`, D-004), so there is nowhere to hang

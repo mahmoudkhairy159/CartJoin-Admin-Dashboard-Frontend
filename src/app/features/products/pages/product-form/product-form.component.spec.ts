@@ -39,7 +39,9 @@ describe('product-form payload', () => {
 
   it('sends categories only when chosen on create, and always on update so a clear sticks', () => {
     expect(toProductCreatePayload(formValue()).categories).toBeUndefined();
-    expect(toProductCreatePayload({ ...formValue(), categories: [12, 9] }).categories).toEqual([12, 9]);
+    expect(toProductCreatePayload({ ...formValue(), categories: [12, 9] }).categories).toEqual([
+      12, 9,
+    ]);
     expect(toProductUpdatePayload(formValue()).categories).toEqual([]);
   });
 

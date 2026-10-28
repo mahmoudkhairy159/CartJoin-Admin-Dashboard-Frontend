@@ -14,7 +14,9 @@ import { actorLabelKey } from '@shared/utils/actor-label';
  * companion at all, so mapping the value is the consistent path. The server
  * labels stay a fallback for an unrecognised value.
  */
-export function commissionStatusLabels(i18n: I18nService): Readonly<Record<string | number, string>> {
+export function commissionStatusLabels(
+  i18n: I18nService,
+): Readonly<Record<string | number, string>> {
   return {
     [CommissionStatus.PENDING]: i18n.instant('commissions.status.pending'),
     [CommissionStatus.AVAILABLE]: i18n.instant('commissions.status.available'),
@@ -47,13 +49,27 @@ export function commissionResolutionSourceLabels(
   i18n: I18nService,
 ): Readonly<Record<string | number, string>> {
   return {
-    [CommissionResolutionSource.PRODUCT_RULE]: i18n.instant('commissions.resolutionSource.productRule'),
-    [CommissionResolutionSource.CATEGORY_RULE]: i18n.instant('commissions.resolutionSource.categoryRule'),
-    [CommissionResolutionSource.VENDOR_RULE]: i18n.instant('commissions.resolutionSource.vendorRule'),
-    [CommissionResolutionSource.TENANT_RULE]: i18n.instant('commissions.resolutionSource.tenantRule'),
-    [CommissionResolutionSource.VENDOR_CONTRACT]: i18n.instant('commissions.resolutionSource.vendorContract'),
-    [CommissionResolutionSource.PLATFORM_DEFAULT]: i18n.instant('commissions.resolutionSource.platformDefault'),
-    [CommissionResolutionSource.CONFIG_DEFAULT]: i18n.instant('commissions.resolutionSource.configDefault'),
+    [CommissionResolutionSource.PRODUCT_RULE]: i18n.instant(
+      'commissions.resolutionSource.productRule',
+    ),
+    [CommissionResolutionSource.CATEGORY_RULE]: i18n.instant(
+      'commissions.resolutionSource.categoryRule',
+    ),
+    [CommissionResolutionSource.VENDOR_RULE]: i18n.instant(
+      'commissions.resolutionSource.vendorRule',
+    ),
+    [CommissionResolutionSource.TENANT_RULE]: i18n.instant(
+      'commissions.resolutionSource.tenantRule',
+    ),
+    [CommissionResolutionSource.VENDOR_CONTRACT]: i18n.instant(
+      'commissions.resolutionSource.vendorContract',
+    ),
+    [CommissionResolutionSource.PLATFORM_DEFAULT]: i18n.instant(
+      'commissions.resolutionSource.platformDefault',
+    ),
+    [CommissionResolutionSource.CONFIG_DEFAULT]: i18n.instant(
+      'commissions.resolutionSource.configDefault',
+    ),
   };
 }
 
@@ -61,10 +77,7 @@ export function commissionResolutionSourceLabels(
  * `resolution_source` is **not** cast to the enum on the model, so an unknown
  * string can reach the wire. It renders as itself rather than as a blank cell.
  */
-export function commissionResolutionSourceLabel(
-  source: string | null,
-  i18n: I18nService,
-): string {
+export function commissionResolutionSourceLabel(source: string | null, i18n: I18nService): string {
   if (!source) {
     return i18n.instant('commissions.emptyValue');
   }
@@ -135,7 +148,9 @@ export const ADMIN_ADJUSTMENT_TYPES: readonly CommissionAdjustmentType[] = [
  * `Number(amount) < 0` would route money through a JS number for no reason
  * (CLAUDE.md hard rule 6) and would call `'-0.00'` positive.
  */
-export function adjustmentAmountSign(amount: string | null | undefined): 'debit' | 'credit' | 'zero' {
+export function adjustmentAmountSign(
+  amount: string | null | undefined,
+): 'debit' | 'credit' | 'zero' {
   const value = (amount ?? '').trim();
   if (!value) {
     return 'zero';

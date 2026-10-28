@@ -65,7 +65,11 @@ describe('TenantPermissionsApiService', () => {
   });
 
   function setSession(token: string): void {
-    session.setCredential({ token, expiresAt: Date.now() + 60_000, refreshableUntil: Date.now() + 120_000 });
+    session.setCredential({
+      token,
+      expiresAt: Date.now() + 60_000,
+      refreshableUntil: Date.now() + 120_000,
+    });
   }
 });
 

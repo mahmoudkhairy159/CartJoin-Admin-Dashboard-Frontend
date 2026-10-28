@@ -32,9 +32,9 @@ Plan reference: `frontend-implementation-plan.md` §6.6 and OPEN-5.
 
 Base `/api/admin/v1` · Guard `admin-api` (JWT bearer) · Route `admin-api.php:64-69`
 
-| Operation           | Method | Path                | Permission middleware | Frontend entry point                  |
-| ------------------- | ------ | ------------------- | --------------------- | ------------------------------------- |
-| Mint signed URL(s)  | `POST` | `/presigned-upload` | `uploads.generate`    | `PresignedUploadService.upload(...)`   |
+| Operation          | Method | Path                | Permission middleware | Frontend entry point                 |
+| ------------------ | ------ | ------------------- | --------------------- | ------------------------------------ |
+| Mint signed URL(s) | `POST` | `/presigned-upload` | `uploads.generate`    | `PresignedUploadService.upload(...)` |
 
 There is exactly **one** route. The guard is applied twice — on the route group
 (`admin-api.php:67`) and again in the controller constructor
@@ -67,10 +67,16 @@ not supply one, rather than sending `null`; the server then mints a UUID
 Single → `data` is one `PresignedUrlResult::toArray()` (`PresignedUrlResult.php:25-52`):
 
 ```jsonc
-{ "upload_url": "https://bucket…?X-Amz-Signature=…", "s3_key": "temp/Admin/1/admins/<uuid>/<uuid>-avatar.png",
+{
+  "upload_url": "https://bucket…?X-Amz-Signature=…",
+  "s3_key": "temp/Admin/1/admins/<uuid>/<uuid>-avatar.png",
   "expires_at": "2026-09-05T18:10:00+00:00",
-  "file_name": "avatar.png", "file_type": "image/png", "file_size_bytes": 1024,
-  "upload_session_id": 7, "upload_group_uuid": "…" }
+  "file_name": "avatar.png",
+  "file_type": "image/png",
+  "file_size_bytes": 1024,
+  "upload_session_id": 7,
+  "upload_group_uuid": "…",
+}
 ```
 
 `upload_url`, `s3_key` and `expires_at` are always present; the other five are emitted only when
@@ -105,12 +111,12 @@ list can still 422 — one more reason the client gate is UX, not enforcement.
 
 From `PresignedUploadConstants.php:9-16`, mirrored in `PRESIGNED_UPLOAD_LIMITS`:
 
-| Constant                 | Value             | Where the server enforces it                              |
-| ------------------------ | ----------------- | --------------------------------------------------------- |
-| `URL_EXPIRATION_MINUTES` | `10`              | `PresignedUploadService.php:137`                           |
-| `MAX_BATCH_SIZE`         | `10`              | `files` → `max:10` (`BaseGenerate…Request.php:49`)         |
-| `MAX_FILE_NAME_LENGTH`   | `255`             | `file_name` / `files.*.file_name` → `max:255`              |
-| `MAX_FILE_SIZE_BYTES`    | `5 * 1024 * 1024` | `file_size` → `integer|min:1|max:5242880`, and again in `PresignedUploadService::resolveFileSize()` (`:141-148`) |
+| Constant                 | Value             | Where the server enforces it                       |
+| ------------------------ | ----------------- | -------------------------------------------------- |
+| `URL_EXPIRATION_MINUTES` | `10`              | `PresignedUploadService.php:137`                   |
+| `MAX_BATCH_SIZE`         | `10`              | `files` → `max:10` (`BaseGenerate…Request.php:49`) |
+| `MAX_FILE_NAME_LENGTH`   | `255`             | `file_name` / `files.*.file_name` → `max:255`      |
+| `MAX_FILE_SIZE_BYTES`    | `5 * 1024 * 1024` | `file_size` → `integer                             | min:1 | max:5242880`, and again in `PresignedUploadService::resolveFileSize()` (`:141-148`) |
 
 The client refuses a violating file before spending a round trip and, more importantly, before
 spending a 5 MB transfer. It never treats that refusal as authoritative.
@@ -143,20 +149,23 @@ a backend limitation below, not worked around on the client — sending a PDF wo
 
 Files:
 
-| File                                          | Contents                                                      |
-| --------------------------------------------- | ------------------------------------------------------------- |
+| File                                                    | Contents                                                           |
+| ------------------------------------------------------- | ------------------------------------------------------------------ |
 | `src/app/core/uploads/presigned-upload.types.ts`        | contract types, model union, limits, MIME list, phases, error keys |
-| `src/app/core/uploads/presigned-upload.service.ts`      | `PresignedUploadService` + `PresignedUploadHandle`             |
-| `src/app/core/uploads/presigned-upload.service.spec.ts` | 16 specs                                                       |
+| `src/app/core/uploads/presigned-upload.service.ts`      | `PresignedUploadService` + `PresignedUploadHandle`                 |
+| `src/app/core/uploads/presigned-upload.service.spec.ts` | 16 specs                                                           |
 
 ```ts
 const handle = uploads.upload(files, { model: 'Admin' }, destroyRef);
 
-handle.files();      // Signal<readonly PresignedUploadFileState[]>
-handle.aggregate();  // Signal<{ total, done, failed, cancelled, expired, inFlight, settled, progress }>
-handle.results();    // Signal<readonly PresignedUploadResult[]>  — no signed URL, ever
-handle.error();      // Signal<ApiError | null>  — the mint call's own failure
-handle.cancel(id); handle.cancelAll(); handle.retry(id); handle.retryFailed();
+handle.files(); // Signal<readonly PresignedUploadFileState[]>
+handle.aggregate(); // Signal<{ total, done, failed, cancelled, expired, inFlight, settled, progress }>
+handle.results(); // Signal<readonly PresignedUploadResult[]>  — no signed URL, ever
+handle.error(); // Signal<ApiError | null>  — the mint call's own failure
+handle.cancel(id);
+handle.cancelAll();
+handle.retry(id);
+handle.retryFailed();
 ```
 
 Signals for state, RxJS only at the HTTP boundary, zoneless-safe. Each `upload()` returns its own
@@ -290,7 +299,7 @@ byte-different from their English twins) and merge with
 1. **Document MIME types are unreachable.** `ModelRegistry::getAllowedMimeTypes()` ignores its
    `$modelName` and always returns the image list, so `ALLOWED_EMERGENCY_ATTACHMENT_MIME_TYPES` is
    dead code and `VendorDocument` / `SupportTicket` cannot presign a PDF.
-   *Suggested fix:* switch on `$modelName` and return the attachment list for the document-bearing
+   _Suggested fix:_ switch on `$modelName` and return the attachment list for the document-bearing
    models.
 2. **Unsupported model answers `400`, not `422`.** If a model passes the FormRequest but its class
    has no `FILES_DIRECTORY`, the service throws `InvalidArgumentException` and the controller maps

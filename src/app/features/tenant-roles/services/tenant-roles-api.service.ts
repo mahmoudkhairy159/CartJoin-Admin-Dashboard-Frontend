@@ -38,17 +38,18 @@ export interface TenantRoleUpdateFormValue extends TenantRoleFormValueBase {
 }
 
 @Injectable({ providedIn: 'root' })
-export class TenantRolesApiService extends CrudApiService<
-  TenantRole,
-  number,
-  TenantRoleListItem
-> {
+export class TenantRolesApiService extends CrudApiService<TenantRole, number, TenantRoleListItem> {
   /** No role export route exists (FR-018); shadow inherited bulk helpers. */
   override readonly startExport = undefined as never;
   override readonly exportStatus = undefined as never;
   override readonly downloadExport = undefined as never;
   override readonly downloadSyncExport = undefined as never;
 
+  // Constructor injection is deliberate: tenant-role-form.component.spec.ts
+  // builds this service directly (`new TenantRolesApiService({} as never)`) to
+  // borrow the pure payload mappers, which no longer works once `inject()` runs
+  // at construction.
+  // eslint-disable-next-line @angular-eslint/prefer-inject
   constructor(api: ApiClient) {
     super(api, 'tenant-roles');
   }

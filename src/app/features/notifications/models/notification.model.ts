@@ -185,10 +185,7 @@ export interface NotificationStatistics {
 }
 
 /** Locale-keyed translation map, e.g. `{ en: {...}, ar: {...} }`. */
-export type NotificationTranslationsPayload = Record<
-  string,
-  { title: string; message: string }
->;
+export type NotificationTranslationsPayload = Record<string, { title: string; message: string }>;
 
 /**
  * `SendNotificationRequest`.

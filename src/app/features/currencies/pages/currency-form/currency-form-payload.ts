@@ -19,4 +19,3 @@ export function toCurrencyPayload(value: CurrencyFormValue): CurrencyPayload {
     is_active: value.is_active ? 1 : 0,
   };
 }
-

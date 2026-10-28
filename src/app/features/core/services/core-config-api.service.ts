@@ -68,4 +68,3 @@ function normalizeConfigMap(configs: CoreConfigMap | undefined): CoreConfigMap |
     Object.entries(configs).map(([key, entry]) => [key, normalizeConfigEntry(entry)]),
   );
 }
-

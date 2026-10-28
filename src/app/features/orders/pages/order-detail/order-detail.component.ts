@@ -1,23 +1,13 @@
 import { NgTemplateOutlet } from '@angular/common';
-import {
-  ChangeDetectionStrategy,
-  Component,
-  DestroyRef,
-  computed,
-  inject,
-  signal,
-} from '@angular/core';
-import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { MatExpansionModule } from '@angular/material/expansion';
 import { TranslatePipe } from '@ngx-translate/core';
-import { EMPTY, Subject, catchError, of, startWith, switchMap, tap } from 'rxjs';
 
 import { SessionStore } from '@core/auth/session.store';
 import { PermissionService } from '@core/authorization/permission.service';
 import { I18nService } from '@core/i18n/i18n.service';
 import { translatedComputed } from '@core/i18n/translated-computed';
-import { ApiError } from '@core/models/api-error.model';
 import {
   Order,
   OrderAddress,
@@ -45,13 +35,8 @@ import { EntityLinkComponent } from '@shared/components/entity-link/entity-link.
 import { StatusChipComponent } from '@shared/components/status-chip/status-chip.component';
 import { LocalDateTimePipe } from '@shared/pipes/local-date-time.pipe';
 
-import {
-  ENTITY_DESTINATIONS,
-  EntityType,
-  entityCommands,
-} from '@shared/utils/entity-destinations';
-import { PageStatus } from '@shared/utils/page-status';
-import { numericRouteId } from '@shared/utils/route-params';
+import { ENTITY_DESTINATIONS, EntityType, entityCommands } from '@shared/utils/entity-destinations';
+import { createDetailPage } from '@shared/utils/detail-page';
 import { TenantLookup } from '@shared/utils/tenant-lookup';
 import { ORDER_PERMISSIONS } from '../../orders.permissions';
 import { PAYMENT_PERMISSIONS } from '@features/payments/payments.permissions';
@@ -116,14 +101,27 @@ export class OrderDetailComponent {
   private readonly session = inject(SessionStore);
   readonly tenantLookup = inject(TenantLookup);
 
-  private readonly reloadRequest = new Subject<void>();
-
   readonly permissions = ORDER_PERMISSIONS;
 
-  readonly status = signal<PageStatus>('loading');
-  readonly refreshing = signal(false);
-  readonly errorMessage = signal('errors.generic');
-  readonly record = signal<Order | null>(null);
+  private readonly detail = createDetailPage<Order>({
+    route: this.route,
+    fetch: (id) => this.api.show(id),
+    // 404 is the contract; 500 is what the backend actually returns today for
+    // an unknown id (`Admin\OrderController::show` has no try/catch and
+    // `BaseService::findOneById` throws a bare \Exception, which has no
+    // renderer in `bootstrap/app.php`). Both mean "no such order" here, so
+    // both render the not-found state instead of a crash screen. See
+    // admin-dashboard-frontend-documentation/features/orders.md, Constraint 8.
+    notFoundOn: [404, 500],
+  });
+  readonly status = this.detail.status;
+  readonly refreshing = this.detail.refreshing;
+  readonly errorMessage = this.detail.errorMessage;
+  readonly record = this.detail.record;
+
+  reload(): void {
+    this.detail.reload();
+  }
 
   readonly statusLabels = translatedComputed(() => orderStatusLabels(this.i18n));
   readonly paymentStatusLabels = translatedComputed(() => orderPaymentStatusLabels(this.i18n));
@@ -156,7 +154,10 @@ export class OrderDetailComponent {
     this.canOpen('payment') ? entityCommands('payment', payment.id) : null;
 
   private canOpen(type: EntityType): boolean {
-    return this.permissionService.has(this.session.admin()?.role, ENTITY_DESTINATIONS[type].permission);
+    return this.permissionService.has(
+      this.session.admin()?.role,
+      ENTITY_DESTINATIONS[type].permission,
+    );
   }
 
   readonly itemColumns = translatedComputed<readonly DataTableColumn<OrderItem>[]>(() => [
@@ -166,7 +167,11 @@ export class OrderDetailComponent {
       header: this.i18n.instant('orders.items.columns.product'),
     },
     { key: 'sku', header: this.i18n.instant('orders.items.columns.sku') },
-    { key: 'unit_price', header: this.i18n.instant('orders.items.columns.unitPrice'), align: 'end' },
+    {
+      key: 'unit_price',
+      header: this.i18n.instant('orders.items.columns.unitPrice'),
+      align: 'end',
+    },
     {
       key: 'unit_discount',
       header: this.i18n.instant('orders.items.columns.unitDiscount'),
@@ -174,7 +179,11 @@ export class OrderDetailComponent {
     },
     { key: 'tax_amount', header: this.i18n.instant('orders.items.columns.tax'), align: 'end' },
     { key: 'quantity', header: this.i18n.instant('orders.items.columns.quantity'), align: 'end' },
-    { key: 'line_total', header: this.i18n.instant('orders.items.columns.lineTotal'), align: 'end' },
+    {
+      key: 'line_total',
+      header: this.i18n.instant('orders.items.columns.lineTotal'),
+      align: 'end',
+    },
   ]);
 
   readonly paymentColumns = translatedComputed<readonly DataTableColumn<Payment>[]>(() => [
@@ -258,34 +267,6 @@ export class OrderDetailComponent {
   ]);
 
   readonly relatedTabs = computed(() => relatedDetailTabs('order', this.record()?.id));
-
-  constructor() {
-    const destroyRef = inject(DestroyRef);
-
-    this.route.paramMap
-      .pipe(
-        switchMap((params) => {
-          const id = numericRouteId(params.get('id'));
-          if (id === null) {
-            this.status.set('not-found');
-            this.refreshing.set(false);
-            this.record.set(null);
-            return EMPTY;
-          }
-
-          return this.reloadRequest.pipe(
-            startWith(undefined),
-            switchMap(() => this.load(id)),
-          );
-        }),
-        takeUntilDestroyed(destroyRef),
-      )
-      .subscribe();
-  }
-
-  reload(): void {
-    this.reloadRequest.next();
-  }
 
   backToList(): void {
     void this.router.navigate(['/orders']);
@@ -379,48 +360,5 @@ export class OrderDetailComponent {
 
   emptyValue(): string {
     return this.i18n.instant('orders.emptyValue');
-  }
-
-  private load(id: number) {
-    const isRefresh = this.record()?.id === id;
-    if (isRefresh) {
-      this.refreshing.set(true);
-    } else {
-      this.record.set(null);
-      this.status.set('loading');
-    }
-
-    return this.api.show(id).pipe(
-      tap((record) => {
-        if (!record) {
-          this.status.set('not-found');
-          this.record.set(null);
-          this.refreshing.set(false);
-          return;
-        }
-        this.record.set(record);
-        this.status.set('ready');
-        this.refreshing.set(false);
-      }),
-      catchError((error: ApiError) => {
-        this.refreshing.set(false);
-        // 404 is the contract; 500 is what the backend actually returns today
-        // for an unknown id (`Admin\OrderController::show` has no try/catch and
-        // `BaseService::findOneById` throws a bare \Exception, which has no
-        // renderer in `bootstrap/app.php`). Both mean "no such order" here, so
-        // both render the not-found state instead of a crash screen. See
-        // admin-dashboard-frontend-documentation/features/orders.md, Constraint 8.
-        if (error.statusCode === 404 || error.statusCode === 500) {
-          this.status.set('not-found');
-          this.record.set(null);
-          return of(undefined);
-        }
-        this.errorMessage.set(error.message || 'errors.generic');
-        if (!isRefresh) {
-          this.status.set('error');
-        }
-        return of(undefined);
-      }),
-    );
   }
 }

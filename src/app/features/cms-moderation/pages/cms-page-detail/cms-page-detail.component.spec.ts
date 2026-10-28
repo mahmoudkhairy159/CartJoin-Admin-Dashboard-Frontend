@@ -44,7 +44,10 @@ describe('CmsPageDetailComponent', () => {
         { provide: TenantsApiService, useValue: { listDropdown: () => of(emptyPage()) } },
         {
           provide: ActivatedRoute,
-          useValue: { paramMap: of(convertToParamMap({ id: '12' })), queryParamMap: of(convertToParamMap({})) },
+          useValue: {
+            paramMap: of(convertToParamMap({ id: '12' })),
+            queryParamMap: of(convertToParamMap({})),
+          },
         },
       ],
     }).compileComponents();
@@ -107,9 +110,7 @@ describe('CmsPageDetailComponent', () => {
       (node) => node.componentInstance instanceof DetailTabsComponent,
     ).componentInstance as DetailTabsComponent;
     const template = tabs.templateFor('locale-ar');
-    const view = panel.componentRef.injector
-      .get(ViewContainerRef)
-      .createEmbeddedView(template!);
+    const view = panel.componentRef.injector.get(ViewContainerRef).createEmbeddedView(template!);
     view.detectChanges();
 
     const arabic = (view.rootNodes as HTMLElement[]).find(
@@ -131,7 +132,9 @@ describe('CmsPageDetailComponent', () => {
     TestBed.resetTestingModule();
     const arabicOnly = await configure({
       ...pageRow(),
-      translations: { ar: { title: 'سياسة', content: null, meta_title: null, meta_description: null } },
+      translations: {
+        ar: { title: 'سياسة', content: null, meta_title: null, meta_description: null },
+      },
     });
     expect(arabicOnly.componentInstance.tabs().map((tab) => tab.id)).toEqual([
       'overview',
@@ -218,7 +221,12 @@ function pageRow(): CmsPage {
         meta_title: 'Returns',
         meta_description: null,
       },
-      ar: { title: 'سياسة الإرجاع', content: '<p>نص</p>', meta_title: null, meta_description: null },
+      ar: {
+        title: 'سياسة الإرجاع',
+        content: '<p>نص</p>',
+        meta_title: null,
+        meta_description: null,
+      },
     },
     created_at: '2026-06-20T10:00:00+00:00',
     updated_at: '2026-07-01T09:00:00+00:00',

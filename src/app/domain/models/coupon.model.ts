@@ -119,7 +119,9 @@ export interface CouponCreatePayload {
  * reassignment. `product_ids`/`category_ids` keep the backend's three-state
  * contract: key omitted = preserve, `[]` = clear, non-empty = replace.
  */
-export type CouponUpdatePayload = Partial<Omit<CouponCreatePayload, 'product_ids' | 'category_ids'>> & {
+export type CouponUpdatePayload = Partial<
+  Omit<CouponCreatePayload, 'product_ids' | 'category_ids'>
+> & {
   product_ids?: readonly number[];
   category_ids?: readonly number[];
 };

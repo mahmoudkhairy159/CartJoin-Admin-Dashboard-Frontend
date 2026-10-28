@@ -1,12 +1,5 @@
 import { NgTemplateOutlet } from '@angular/common';
-import {
-  ChangeDetectionStrategy,
-  Component,
-  computed,
-  inject,
-  input,
-  output,
-} from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, input, output } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
 import { Router, RouterLink } from '@angular/router';
 
@@ -43,10 +36,13 @@ export type ActionButtonVariant = 'primary' | 'secondary' | 'danger';
     </ng-template>
 
     @if (link(); as route) {
+      <!-- draggable=false: a 1px drag on the anchor starts a link-drag and
+           swallows the click instead of navigating. -->
       <a
         mat-flat-button
         [class]="buttonClass()"
         [routerLink]="route"
+        draggable="false"
         [attr.data-testid]="testId() || null"
         [attr.aria-label]="ariaLabel() || null"
         [attr.aria-disabled]="disabled() || null"

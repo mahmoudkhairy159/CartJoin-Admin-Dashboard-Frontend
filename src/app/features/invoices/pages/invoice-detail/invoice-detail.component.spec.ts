@@ -116,10 +116,7 @@ describe('InvoiceDetailComponent', () => {
   });
 
   it('renders a single-vendor invoice as exactly one order', () => {
-    configure(
-      '7001',
-      of(invoiceRow({ orders: [invoiceRow().orders![0]!] })),
-    );
+    configure('7001', of(invoiceRow({ orders: [invoiceRow().orders![0]!] })));
 
     expect(fixture.componentInstance.orders().length).toBe(1);
     expect(fixture.componentInstance.tabs()[2]!.count).toBe(1);
@@ -269,7 +266,10 @@ describe('InvoiceDetailComponent', () => {
 
   it('renders a neutral not-found state for 404 — never a logout', async () => {
     const error = { statusCode: 404, message: 'Not found' } as ApiError;
-    configure('404', throwError(() => error));
+    configure(
+      '404',
+      throwError(() => error),
+    );
     await fixture.whenStable();
 
     expect(fixture.componentInstance.status()).toBe('not-found');
@@ -278,7 +278,10 @@ describe('InvoiceDetailComponent', () => {
 
   it('renders not-found for 500 as well', async () => {
     const error = { statusCode: 500, message: 'Server error' } as ApiError;
-    configure('404', throwError(() => error));
+    configure(
+      '404',
+      throwError(() => error),
+    );
     await fixture.whenStable();
 
     expect(fixture.componentInstance.status()).toBe('not-found');
@@ -286,7 +289,10 @@ describe('InvoiceDetailComponent', () => {
 
   it('renders the error state with the API message for any other failure', async () => {
     const error = { statusCode: 503, message: 'Service unavailable' } as ApiError;
-    configure('7001', throwError(() => error));
+    configure(
+      '7001',
+      throwError(() => error),
+    );
     await fixture.whenStable();
 
     expect(fixture.componentInstance.status()).toBe('error');

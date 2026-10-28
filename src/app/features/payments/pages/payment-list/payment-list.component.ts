@@ -1,4 +1,14 @@
-import { ChangeDetectionStrategy, Component, computed, DestroyRef, inject, Injector, LOCALE_ID, OnInit, Signal } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  DestroyRef,
+  inject,
+  Injector,
+  LOCALE_ID,
+  OnInit,
+  Signal,
+} from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
@@ -101,7 +111,12 @@ export class PaymentListComponent implements OnInit {
         fetch: (query: PaymentListQuery) => this.api.listRecords(query),
         filters: PAYMENT_FILTER_SPEC,
       },
-      { route: this.route, router: this.router, destroyRef: this.destroyRef, injector: this.injector },
+      {
+        route: this.route,
+        router: this.router,
+        destroyRef: this.destroyRef,
+        injector: this.injector,
+      },
     );
   }
 
@@ -131,7 +146,9 @@ export class PaymentListComponent implements OnInit {
   );
 
   providerLabel(provider: Payment['provider'] | null | undefined): string {
-    return provider ? (this.providerLabels()[provider] ?? provider) : this.i18n.instant('payments.emptyValue');
+    return provider
+      ? (this.providerLabels()[provider] ?? provider)
+      : this.i18n.instant('payments.emptyValue');
   }
 
   /**

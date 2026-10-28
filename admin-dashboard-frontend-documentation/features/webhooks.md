@@ -9,13 +9,13 @@ retry is tenant-only. Verified against source 2026-09-04.
 `Modules/Webhook/routes/admin-api.php` — five routes; `auth:admin-api` on the group,
 permissions in the controller constructor:
 
-| Verb | Path | Permission | Purpose |
-|---|---|---|---|
-| GET  | `/api/admin/v1/webhooks`                                  | `webhook-deliveries.show` | Webhook registrations (all tenants) |
-| GET  | `/api/admin/v1/webhooks/deliveries`                       | `webhook-deliveries.show` | Delivery queue across tenants |
-| GET  | `/api/admin/v1/webhooks/{webhook}/deliveries/{delivery}`  | `webhook-deliveries.show` | One delivery + its attempts |
-| POST | `/api/admin/v1/webhooks/{webhook}/block`                  | `webhooks.block`          | Platform kill-switch on |
-| POST | `/api/admin/v1/webhooks/{webhook}/unblock`                | `webhooks.unblock`        | Platform kill-switch off |
+| Verb | Path                                                     | Permission                | Purpose                             |
+| ---- | -------------------------------------------------------- | ------------------------- | ----------------------------------- |
+| GET  | `/api/admin/v1/webhooks`                                 | `webhook-deliveries.show` | Webhook registrations (all tenants) |
+| GET  | `/api/admin/v1/webhooks/deliveries`                      | `webhook-deliveries.show` | Delivery queue across tenants       |
+| GET  | `/api/admin/v1/webhooks/{webhook}/deliveries/{delivery}` | `webhook-deliveries.show` | One delivery + its attempts         |
+| POST | `/api/admin/v1/webhooks/{webhook}/block`                 | `webhooks.block`          | Platform kill-switch on             |
+| POST | `/api/admin/v1/webhooks/{webhook}/unblock`               | `webhooks.unblock`        | Platform kill-switch off            |
 
 ACL (`config/acl.php`): exactly those three keys. `per_page` read (default 15) on both lists;
 filters forwarded as the raw bag.
@@ -128,7 +128,7 @@ src/app/features/webhooks/
   (max 500) and prohibits `tenant_id`; unblock takes no body at all. Both write paths use
   `formWriteOptions()` so the screen owns the single failure message, and both refetch the list
   on success (entity lists are never cached).
-- **`tenantWebhookId` is a validated numeric *string*.** The filter bar's text control only
+- **`tenantWebhookId` is a validated numeric _string_.** The filter bar's text control only
   echoes strings back into its input, so parsing this key to a number would leave an empty box
   over an active filter. `positiveIntegerTextQueryValue` validates it as an integer and keeps the
   string form.
@@ -139,27 +139,27 @@ src/app/features/webhooks/
 
 ### Tagus screens ported
 
-| Need | Source |
-|---|---|
-| Both list pages | the Refunds/Payments port of `/tagus/src/app/tables/**` + `styles/_tables.scss` (card, compact `.tagus-mat-table`, mobile `.tagus-table-cards`, paginator) |
-| Filter toolbar | shared `app-filter-bar` (Tagus card-header search plus the `.monthMenu`-style popover) |
+| Need            | Source                                                                                                                                                                                          |
+| --------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Both list pages | the Refunds/Payments port of `/tagus/src/app/tables/**` + `styles/_tables.scss` (card, compact `.tagus-mat-table`, mobile `.tagus-table-cards`, paginator)                                      |
+| Filter toolbar  | shared `app-filter-bar` (Tagus card-header search plus the `.monthMenu`-style popover)                                                                                                          |
 | Delivery detail | the Refunds detail port — `app-detail-page` / `app-detail-header` / `app-detail-tabs` over Tagus `mat-card.tagus-card`, `entity-detail__facts`, plain `.tagus-mat-table` for the attempts table |
-| Block dialog | Tagus `.create-dialog-box` via `styles/_forms.scss`, the same recipe as the wallet lifecycle dialog; the destructive submit uses `--dangerColor` exactly as `app-confirm-dialog` does |
-| Chips | `app-status-chip` (Tagus `.badge` / `.delivered` / `.outOfStock`) |
+| Block dialog    | Tagus `.create-dialog-box` via `styles/_forms.scss`, the same recipe as the wallet lifecycle dialog; the destructive submit uses `--dangerColor` exactly as `app-confirm-dialog` does           |
+| Chips           | `app-status-chip` (Tagus `.badge` / `.delivered` / `.outOfStock`)                                                                                                                               |
 
 No new palette, radius, shadow or type scale was introduced. Motion is limited to the existing
 hover/focus treatment on actionable icons, with a `prefers-reduced-motion` block.
 
 ### Backend limitations surfaced in the UI
 
-| Limitation | How the UI handles it |
-|---|---|
-| **No single-webhook show** | No detail route and no row link to one. A row's navigations are its owning tenant and its own delivery queue. |
-| **No admin replay/resend** | No control anywhere. The deliveries list carries a standing note and the detail Attempts tab explains that redelivery is tenant-side, reporting `manual_replay_count`. Tests assert the affordance does not exist. |
-| **Secret never serialized** | No reveal affordance. Only `secret_last_rotated_at` exists in the payload, and it is not presented as a secret. |
-| **Unblock does not re-enable** | The confirm copy says the webhook stays inactive until the tenant re-enables it, and names the separate automatic disablement when it applies. |
-| **No webhook `list-dropdown`** | `tenantWebhookId` is a text filter, not an entity picker. |
-| **Registrations gated on the deliveries key** | There is no `webhooks.show` key; the routes use `webhook-deliveries.show`, as the controller does. |
+| Limitation                                    | How the UI handles it                                                                                                                                                                                              |
+| --------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| **No single-webhook show**                    | No detail route and no row link to one. A row's navigations are its owning tenant and its own delivery queue.                                                                                                      |
+| **No admin replay/resend**                    | No control anywhere. The deliveries list carries a standing note and the detail Attempts tab explains that redelivery is tenant-side, reporting `manual_replay_count`. Tests assert the affordance does not exist. |
+| **Secret never serialized**                   | No reveal affordance. Only `secret_last_rotated_at` exists in the payload, and it is not presented as a secret.                                                                                                    |
+| **Unblock does not re-enable**                | The confirm copy says the webhook stays inactive until the tenant re-enables it, and names the separate automatic disablement when it applies.                                                                     |
+| **No webhook `list-dropdown`**                | `tenantWebhookId` is a text filter, not an entity picker.                                                                                                                                                          |
+| **Registrations gated on the deliveries key** | There is no `webhooks.show` key; the routes use `webhook-deliveries.show`, as the controller does.                                                                                                                 |
 
 ### Tests
 

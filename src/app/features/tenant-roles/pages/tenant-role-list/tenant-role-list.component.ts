@@ -1,4 +1,14 @@
-import { ChangeDetectionStrategy, Component, computed, DestroyRef, inject, Injector, input, OnInit, Signal } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  DestroyRef,
+  inject,
+  Injector,
+  input,
+  OnInit,
+  Signal,
+} from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
 import { MatDividerModule } from '@angular/material/divider';
 import { MatMenuModule } from '@angular/material/menu';
@@ -17,7 +27,10 @@ import { TenantsApiService } from '@features/tenants/services/tenants-api.servic
 import { ActionButtonComponent } from '@shared/components/action-button/action-button.component';
 import { createConfirmAction } from '@shared/components/confirm-dialog/confirm-action';
 import { DataTableCellDirective } from '@shared/components/data-table/data-table-cell.directive';
-import { DataTableComponent, DataTableSort } from '@shared/components/data-table/data-table.component';
+import {
+  DataTableComponent,
+  DataTableSort,
+} from '@shared/components/data-table/data-table.component';
 import { EmptyStateComponent } from '@shared/components/empty-state/empty-state.component';
 import { EntityCardComponent } from '@shared/components/entity-card/entity-card.component';
 import { ErrorStateComponent } from '@shared/components/error-state/error-state.component';
@@ -98,12 +111,24 @@ export class TenantRoleListComponent implements OnInit {
   readonly updatePermission = TENANT_ROLE_PERMISSIONS.update;
   readonly destroyPermission = TENANT_ROLE_PERMISSIONS.destroy;
   readonly sortableColumns = TENANT_ROLE_SORTABLE_COLUMNS;
-  get query() { return this.list.query; }
-  get status() { return this.list.status; }
-  get page() { return this.list.page; }
-  get errorMessage() { return this.list.errorMessage; }
-  get sortState() { return this.list.sortState; }
-  get filterQuery(): Signal<FilterBarQuery> { return this.list.filterQuery; }
+  get query() {
+    return this.list.query;
+  }
+  get status() {
+    return this.list.status;
+  }
+  get page() {
+    return this.list.page;
+  }
+  get errorMessage() {
+    return this.list.errorMessage;
+  }
+  get sortState() {
+    return this.list.sortState;
+  }
+  get filterQuery(): Signal<FilterBarQuery> {
+    return this.list.filterQuery;
+  }
   /** The required tenant scope is not a narrowing filter for empty-state copy. */
   readonly isFiltered = computed(() => Boolean(this.query().search));
   readonly hasTenant = computed(() => Boolean(this.scopedTenantId() ?? this.query().tenantId));
@@ -114,12 +139,14 @@ export class TenantRoleListComponent implements OnInit {
   readonly filters = translatedComputed<readonly FilterDefinition[]>(() =>
     this.isScoped()
       ? []
-      : [{
-          kind: 'entity',
-          key: 'tenantId',
-          label: this.i18n.instant('tenantRoles.filters.tenant'),
-          source: (query) => this.tenantsApi.listDropdown(query.search),
-        }],
+      : [
+          {
+            kind: 'entity',
+            key: 'tenantId',
+            label: this.i18n.instant('tenantRoles.filters.tenant'),
+            source: (query) => this.tenantsApi.listDropdown(query.search),
+          },
+        ],
   );
   readonly sortDefinition = translatedComputed<FilterBarSortDefinition>(() => ({
     fieldLabel: this.i18n.instant('tenantRoles.list.sort.field'),
@@ -158,7 +185,12 @@ export class TenantRoleListComponent implements OnInit {
             : of(emptyPaginated<TenantRoleListItem>(query));
         },
       },
-      { route: this.route, router: this.router, destroyRef: this.destroyRef, injector: this.injector },
+      {
+        route: this.route,
+        router: this.router,
+        destroyRef: this.destroyRef,
+        injector: this.injector,
+      },
     );
   }
 
@@ -195,9 +227,7 @@ export class TenantRoleListComponent implements OnInit {
       {
         title: 'tenantRoles.delete.title',
         body: hasCount ? 'tenantRoles.delete.prompt' : 'tenantRoles.delete.promptWithoutCount',
-        bodyParams: hasCount
-          ? { name: role.name, count: role.admins_count }
-          : { name: role.name },
+        bodyParams: hasCount ? { name: role.name, count: role.admins_count } : { name: role.name },
         confirmLabel: 'tenantRoles.actions.delete',
         destructive: true,
       },

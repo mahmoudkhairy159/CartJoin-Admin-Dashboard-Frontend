@@ -114,9 +114,9 @@ describe('ReviewListComponent', () => {
     expect(fixture.componentInstance.pageSizeOptions).toEqual([15, 25, 50]);
 
     const host = fixture.nativeElement as HTMLElement;
-    expect(
-      host.querySelectorAll('th.mat-sort-header:not(.mat-sort-header-disabled)').length,
-    ).toBe(0);
+    expect(host.querySelectorAll('th.mat-sort-header:not(.mat-sort-header-disabled)').length).toBe(
+      0,
+    );
     expect(host.querySelector('[data-testid="filter-sort-field"]')).toBeNull();
   });
 
@@ -153,9 +153,7 @@ describe('ReviewListComponent', () => {
 
     it('goes through the destructive confirm dialog before calling the API', () => {
       openRowMenu();
-      (
-        document.querySelector('[data-testid="hide-review-501"]') as HTMLButtonElement
-      ).click();
+      (document.querySelector('[data-testid="hide-review-501"]') as HTMLButtonElement).click();
 
       expect(dialog.open).toHaveBeenCalled();
       const data = dialog.open.mock.calls[0]![1].data;
@@ -169,9 +167,7 @@ describe('ReviewListComponent', () => {
     it('does not call the API when the dialog is dismissed', () => {
       confirmed = false;
       openRowMenu();
-      (
-        document.querySelector('[data-testid="hide-review-501"]') as HTMLButtonElement
-      ).click();
+      (document.querySelector('[data-testid="hide-review-501"]') as HTMLButtonElement).click();
 
       expect(dialog.open).toHaveBeenCalled();
       expect(api.hide).not.toHaveBeenCalled();
@@ -183,9 +179,7 @@ describe('ReviewListComponent', () => {
      */
     it('keeps the row and updates its status from the 200 response', async () => {
       openRowMenu();
-      (
-        document.querySelector('[data-testid="hide-review-501"]') as HTMLButtonElement
-      ).click();
+      (document.querySelector('[data-testid="hide-review-501"]') as HTMLButtonElement).click();
       fixture.detectChanges();
 
       const rows = fixture.componentInstance.page()?.items ?? [];
@@ -226,9 +220,7 @@ describe('ReviewListComponent', () => {
       );
 
       openRowMenu();
-      (
-        document.querySelector('[data-testid="hide-review-501"]') as HTMLButtonElement
-      ).click();
+      (document.querySelector('[data-testid="hide-review-501"]') as HTMLButtonElement).click();
 
       expect(error).toHaveBeenCalledWith('Forbidden.');
       expect(session.admin()).not.toBeNull();

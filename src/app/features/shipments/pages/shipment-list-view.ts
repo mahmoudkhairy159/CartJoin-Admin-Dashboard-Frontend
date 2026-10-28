@@ -8,18 +8,19 @@ import {
   FilterDefinition,
 } from '@shared/components/filter-bar/filter-bar.component';
 import { formatBackendUtcDateTime } from '@shared/pipes/local-date-time.pipe';
+import { TenantLookup } from '@shared/utils/tenant-lookup';
 import { shipmentStatusLabels } from '../shipment-display.util';
 
 export { shipmentStatusLabels, shipmentStatusVariant } from '../shipment-display.util';
 
 /**
- * `tenant` is embedded on every list row (Constraint 4, unlike Orders which
- * needs the client-side `TenantLookup` workaround) — the owning-tenant
- * column reads straight off the row.
+ * `tenant` is embedded on every list row; the session-cached dropdown lookup
+ * covers a `whenLoaded` elision before the raw `#id` is shown.
  */
 export function shipmentColumns(
   i18n: I18nService,
   locale: string,
+  tenantLookup: TenantLookup,
 ): readonly DataTableColumn<Shipment>[] {
   const dash = i18n.instant('shipments.emptyValue');
 
@@ -43,7 +44,7 @@ export function shipmentColumns(
       reference: (row) => ({ type: 'tenant' as const, id: row.tenant_id }),
       key: 'tenant_name',
       header: i18n.instant('shipments.columns.tenant'),
-      cell: (row) => row.tenant?.name ?? `#${row.tenant_id}`,
+      cell: (row) => row.tenant?.name ?? tenantLookup.nameFor(row.tenant_id) ?? `#${row.tenant_id}`,
     },
     {
       reference: (row) => ({ type: 'order' as const, id: row.order_id }),

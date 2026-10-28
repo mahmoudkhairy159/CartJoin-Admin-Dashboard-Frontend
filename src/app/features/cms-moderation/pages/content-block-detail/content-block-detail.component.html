@@ -75,7 +75,9 @@
                 <ng-container infoCardRow>
                   <div>
                     <dt class="fw-semibold">{{ 'table.columns.id' | translate }}</dt>
-                    <dd class="gray-color"><bdi dir="ltr">{{ current.id }}</bdi></dd>
+                    <dd class="gray-color">
+                      <bdi dir="ltr">{{ current.id }}</bdi>
+                    </dd>
                   </div>
                   <div>
                     <dt class="fw-semibold">{{ 'cms.columns.tenant' | translate }}</dt>
@@ -93,7 +95,9 @@
                   </div>
                   <div>
                     <dt class="fw-semibold">{{ 'cms.blocks.columns.type' | translate }}</dt>
-                    <dd class="gray-color"><bdi dir="auto">{{ typeLabel(current) }}</bdi></dd>
+                    <dd class="gray-color">
+                      <bdi dir="auto">{{ typeLabel(current) }}</bdi>
+                    </dd>
                   </div>
                 </ng-container>
               </app-info-card>

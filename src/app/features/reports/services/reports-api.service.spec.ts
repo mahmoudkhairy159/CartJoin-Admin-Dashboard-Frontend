@@ -113,15 +113,17 @@ describe('ReportsApiService', () => {
       let result: unknown;
       service.read('revenue').subscribe((value) => (result = value));
 
-      http.expectOne((candidate) => candidate.url === apiUrl('/reports/revenue')).flush(
-        envelope({
-          report_type: 'revenue',
-          available: true,
-          period_start: '2026-08-01',
-          period_end: '2026-08-31',
-          data: { paid_total: '1200.50', refunded_total: '10.00', payment_count: 4 },
-        }),
-      );
+      http
+        .expectOne((candidate) => candidate.url === apiUrl('/reports/revenue'))
+        .flush(
+          envelope({
+            report_type: 'revenue',
+            available: true,
+            period_start: '2026-08-01',
+            period_end: '2026-08-31',
+            data: { paid_total: '1200.50', refunded_total: '10.00', payment_count: 4 },
+          }),
+        );
 
       expect(result).toEqual({
         report_type: 'revenue',
@@ -211,12 +213,13 @@ describe('ReportsApiService', () => {
         .exportStatus('gone')
         .subscribe({ error: (e: HttpErrorResponse) => (status = e.status) });
 
-      http
-        .expectOne(apiUrl('/reports/exports/gone'))
-        .flush({ success: false, statusCode: 404, message: 'Not Found' }, {
+      http.expectOne(apiUrl('/reports/exports/gone')).flush(
+        { success: false, statusCode: 404, message: 'Not Found' },
+        {
           status: 404,
           statusText: 'Not Found',
-        });
+        },
+      );
 
       expect(status).toBe(404);
     });
@@ -229,7 +232,9 @@ describe('ReportsApiService', () => {
       });
 
       let blob: Blob | undefined;
-      service.downloadExport('/storage/reports/ready-job.json').subscribe((value) => (blob = value));
+      service
+        .downloadExport('/storage/reports/ready-job.json')
+        .subscribe((value) => (blob = value));
 
       // The root-relative path resolves against the API *host*, not under the
       // versioned API path — `/api/admin/v1/storage/...` does not exist.

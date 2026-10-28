@@ -1,7 +1,7 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideNoopAnimations } from '@angular/platform-browser/animations';
 import { ActivatedRoute, convertToParamMap, provideRouter } from '@angular/router';
-import { of, throwError } from 'rxjs';
+import { of } from 'rxjs';
 
 import { AuditLog } from '@domain/models/audit-log.model';
 import { TenantsApiService } from '@features/tenants/services/tenants-api.service';
@@ -125,7 +125,10 @@ describe('AuditLogListComponent', () => {
       // kinds `auditEntityType()` maps, so it stays plain text.
       expect(component.subjectDestination(auditRow())).toBeNull();
       expect(
-        component.subjectDestination({ ...auditRow(), subject_type: 'Modules\\User\\App\\Models\\User' }),
+        component.subjectDestination({
+          ...auditRow(),
+          subject_type: 'Modules\\User\\App\\Models\\User',
+        }),
       ).toBe('user');
     });
   });

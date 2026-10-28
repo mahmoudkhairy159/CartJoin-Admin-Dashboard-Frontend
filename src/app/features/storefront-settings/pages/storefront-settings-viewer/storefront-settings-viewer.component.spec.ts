@@ -22,11 +22,13 @@ describe('StorefrontSettingsViewerComponent', () => {
     { id: 9, name: 'Nile Bazaar' },
   ];
 
-  async function configure(options: {
-    settings?: StorefrontSettings;
-    error?: ApiError;
-    tenantQueryParam?: string;
-  } = {}) {
+  async function configure(
+    options: {
+      settings?: StorefrontSettings;
+      error?: ApiError;
+      tenantQueryParam?: string;
+    } = {},
+  ) {
     api = {
       show: vi.fn((): Observable<StorefrontSettings | undefined> =>
         options.error
@@ -349,7 +351,9 @@ describe('StorefrontSettingsViewerComponent', () => {
     });
 
     it('is hidden for a row last touched long ago', async () => {
-      await configure({ settings: storefrontSettings({ updated_at: '2024-01-01T00:00:00+00:00' }) });
+      await configure({
+        settings: storefrontSettings({ updated_at: '2024-01-01T00:00:00+00:00' }),
+      });
       selectTenant(tenants[0]!);
 
       expect(fixture.componentInstance.justUpsertedHint()).toBe(false);

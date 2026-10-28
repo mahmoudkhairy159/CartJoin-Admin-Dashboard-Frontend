@@ -1,4 +1,14 @@
-import { ChangeDetectionStrategy, Component, computed, DestroyRef, inject, Injector, input, OnInit, Signal } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  DestroyRef,
+  inject,
+  Injector,
+  input,
+  OnInit,
+  Signal,
+} from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
 import { MatDividerModule } from '@angular/material/divider';
 import { MatMenuModule } from '@angular/material/menu';
@@ -22,7 +32,10 @@ import {
 import { EmptyStateComponent } from '@shared/components/empty-state/empty-state.component';
 import { EntityCardComponent } from '@shared/components/entity-card/entity-card.component';
 import { ErrorStateComponent } from '@shared/components/error-state/error-state.component';
-import { ExportButtonComponent, SyncExportButtonApi } from '@shared/components/export-button/export-button.component';
+import {
+  ExportButtonComponent,
+  SyncExportButtonApi,
+} from '@shared/components/export-button/export-button.component';
 import {
   FilterBarComponent,
   FilterBarQuery,
@@ -31,6 +44,7 @@ import {
 import { LoadingBlockComponent } from '@shared/components/loading-block/loading-block.component';
 import { StatusChipComponent } from '@shared/components/status-chip/status-chip.component';
 import { ListPageController } from '@shared/utils/list-page';
+import { createResourceActions, ResourceActionTarget } from '@shared/utils/resource-actions';
 import { syncExportButtonApi } from '@shared/utils/crud-adapters';
 import {
   TaxFilters,
@@ -39,9 +53,13 @@ import {
   TAX_SORTABLE_COLUMNS,
 } from '../../models/tax-filters.model';
 import { TaxesApiService } from '../../services/taxes-api.service';
-import { createTaxActions } from '../../tax-actions';
 import { TAX_PERMISSIONS } from '../../taxes.permissions';
 import { taxColumns, taxFilters, taxSortDefinition, taxStatusLabels } from '../tax-list-view';
+
+/** Delete prompts interpolate the tax code, not the display name. */
+interface TaxActionTarget extends ResourceActionTarget {
+  code: string;
+}
 
 @Component({
   selector: 'app-tax-list',
@@ -87,9 +105,13 @@ export class TaxListComponent implements OnInit {
   );
   readonly permissionsMap = TAX_PERMISSIONS;
 
-  private readonly actions = createTaxActions({
-    destroy: (id) => this.api.destroy(id),
-    toggleActive: (id) => this.api.toggleActive(id),
+  private readonly actions = createResourceActions<TaxActionTarget>({
+    i18nPrefix: 'taxes',
+    mutations: {
+      destroy: (id) => this.api.destroy(id),
+      toggleActive: (id) => this.api.toggleActive(id),
+    },
+    deleteBodyParams: (target) => ({ code: target.code, name: target.label ?? '' }),
   });
 
   private list!: ListPageController<TaxListItem, TaxFilters>;
@@ -108,7 +130,12 @@ export class TaxListComponent implements OnInit {
         fetch: (query) => this.api.listRecords(this.scopedListQuery(query)),
         filters: TAX_FILTER_SPEC,
       },
-      { route: this.route, router: this.router, destroyRef: this.destroyRef, injector: this.injector },
+      {
+        route: this.route,
+        router: this.router,
+        destroyRef: this.destroyRef,
+        injector: this.injector,
+      },
     );
   }
 
@@ -216,12 +243,16 @@ export class TaxListComponent implements OnInit {
     return ['/taxes', row.id, 'edit'];
   }
 
+  private actionTarget(row: TaxListItem): TaxActionTarget {
+    return { id: row.id, label: row.name, is_active: row.is_active, code: row.code };
+  }
+
   confirmDelete(row: TaxListItem): void {
-    this.actions.confirmDelete(row, { onSuccess: () => this.list.reload() });
+    this.actions.confirmDelete(this.actionTarget(row), { onSuccess: () => this.list.reload() });
   }
 
   toggleActive(row: TaxListItem): void {
-    this.actions.toggleActive(row, { onSuccess: () => this.list.reload() });
+    this.actions.toggleActive(this.actionTarget(row), { onSuccess: () => this.list.reload() });
   }
 
   tenantName(row: TaxListItem): string {
@@ -232,7 +263,9 @@ export class TaxListComponent implements OnInit {
     return {
       ...query,
       ...(this.scopedTenantId() !== null ? { tenantId: this.scopedTenantId() ?? undefined } : {}),
-      ...(this.scopedCountryId() !== null ? { countryId: this.scopedCountryId() ?? undefined } : {}),
+      ...(this.scopedCountryId() !== null
+        ? { countryId: this.scopedCountryId() ?? undefined }
+        : {}),
     };
   }
 

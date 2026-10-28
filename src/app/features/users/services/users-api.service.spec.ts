@@ -38,7 +38,9 @@ describe('UsersApiService', () => {
       .subscribe((value) => (result = value));
 
     const request = http.expectOne(
-      apiUrl('/users?page=2&per_page=25&search=jane&tenantId=7&blocked=0&verified=1&sortBy=created_at&sortDirection=asc'),
+      apiUrl(
+        '/users?page=2&per_page=25&search=jane&tenantId=7&blocked=0&verified=1&sortBy=created_at&sortDirection=asc',
+      ),
     );
     expect(request.request.method).toBe('GET');
     request.flush(pageEnvelope([user()]));
@@ -65,7 +67,9 @@ describe('UsersApiService', () => {
     service.listByTenant(7, { page: 1, per_page: 10, search: 'jane', blocked: 1 }).subscribe();
 
     // Literal segment before the identifier — not users/{id}/…
-    const request = http.expectOne(apiUrl('/users/tenant/7?page=1&per_page=10&search=jane&blocked=1'));
+    const request = http.expectOne(
+      apiUrl('/users/tenant/7?page=1&per_page=10&search=jane&blocked=1'),
+    );
     expect(request.request.method).toBe('GET');
     expect(request.request.params.has('tenantId')).toBe(false);
     expect(request.request.params.has('sortBy')).toBe(false);
@@ -110,7 +114,10 @@ describe('UsersApiService', () => {
       // `nullable` rule accepts it and `prepareForValidation` only rescues blanks.
       email: null,
     });
-    request.flush({ success: true, statusCode: 201, message: 'created' }, { status: 201, statusText: 'Created' });
+    request.flush(
+      { success: true, statusCode: 201, message: 'created' },
+      { status: 201, statusText: 'Created' },
+    );
   });
 
   it('creates with multipart form data when an image is present', () => {
@@ -134,7 +141,10 @@ describe('UsersApiService', () => {
     expect(request.request.body.get('is_active')).toBe('1');
     expect(request.request.body.get('blocked')).toBe('0');
     expect(request.request.body.get('image')).toBeInstanceOf(File);
-    request.flush({ success: true, statusCode: 201, message: 'created' }, { status: 201, statusText: 'Created' });
+    request.flush(
+      { success: true, statusCode: 201, message: 'created' },
+      { status: 201, statusText: 'Created' },
+    );
   });
 
   it('updates without an image as a JSON PUT, never sending username or blank passwords', () => {
@@ -215,12 +225,18 @@ describe('UsersApiService', () => {
       .startExport({ search: 'jane', tenantId: 7, blocked: 0, verified: 1, page: 3, per_page: 25 })
       .subscribe((value) => (dispatch = value));
 
-    const request = http.expectOne(apiUrl('/users/export?search=jane&tenantId=7&blocked=0&verified=1'));
+    const request = http.expectOne(
+      apiUrl('/users/export?search=jane&tenantId=7&blocked=0&verified=1'),
+    );
     expect(request.request.method).toBe('POST');
     expect(request.request.params.has('page')).toBe(false);
     expect(request.request.params.has('sortBy')).toBe(false);
     request.flush(
-      { success: true, statusCode: 202, data: { job_id: 'job-1', status: 'QUEUED', estimated_count: 12 } },
+      {
+        success: true,
+        statusCode: 202,
+        data: { job_id: 'job-1', status: 'QUEUED', estimated_count: 12 },
+      },
       { status: 202, statusText: 'Accepted' },
     );
     expect(dispatch).toEqual({ job_id: 'job-1', status: 'QUEUED', estimated_count: 12 });
@@ -229,20 +245,18 @@ describe('UsersApiService', () => {
   it('parses export status responses with enum NAME strings and row counts', () => {
     let status: unknown;
     service.exportStatus('job-1').subscribe((value) => (status = value));
-    http
-      .expectOne(apiUrl('/users/export/job-1/status'))
-      .flush({
-        success: true,
-        statusCode: 200,
-        data: {
-          job_id: 'job-1',
-          status: 'COMPLETED',
-          requested_at: '2026-08-24T10:00:00Z',
-          completed_at: '2026-08-24T10:00:03Z',
-          expires_at: '2026-08-25T10:00:03Z',
-          row_count: 12,
-        },
-      });
+    http.expectOne(apiUrl('/users/export/job-1/status')).flush({
+      success: true,
+      statusCode: 200,
+      data: {
+        job_id: 'job-1',
+        status: 'COMPLETED',
+        requested_at: '2026-08-24T10:00:00Z',
+        completed_at: '2026-08-24T10:00:03Z',
+        expires_at: '2026-08-25T10:00:03Z',
+        row_count: 12,
+      },
+    });
     expect(status).toMatchObject({ status: 'COMPLETED', row_count: 12 });
   });
 
@@ -258,7 +272,11 @@ describe('UsersApiService', () => {
   it('posts imports as multipart with the file field first', () => {
     let dispatch: unknown;
     service
-      .startImport({ file: new File(['rows'], 'users.csv', { type: 'text/csv' }), chunk_size: 500, override: 1 })
+      .startImport({
+        file: new File(['rows'], 'users.csv', { type: 'text/csv' }),
+        chunk_size: 500,
+        override: 1,
+      })
       .subscribe((value) => (dispatch = value));
 
     const request = http.expectOne(apiUrl('/users/import'));
@@ -291,30 +309,29 @@ describe('UsersApiService', () => {
 
     let status: unknown;
     service.importValidationStatus('preview-1').subscribe((value) => (status = value));
-    http
-      .expectOne(apiUrl('/users/import/validate/preview-1/status'))
-      .flush({
-        success: true,
-        statusCode: 200,
-        data: {
-          job_id: 'preview-1',
-          status: 'COMPLETED',
-          requested_at: '2026-08-24T10:00:00Z',
-          completed_at: '2026-08-24T10:00:03Z',
-          preview: { total_rows: 10, valid_rows: 8 },
-        },
-      });
-    expect(status).toMatchObject({ status: 'COMPLETED', preview: { total_rows: 10, valid_rows: 8 } });
+    http.expectOne(apiUrl('/users/import/validate/preview-1/status')).flush({
+      success: true,
+      statusCode: 200,
+      data: {
+        job_id: 'preview-1',
+        status: 'COMPLETED',
+        requested_at: '2026-08-24T10:00:00Z',
+        completed_at: '2026-08-24T10:00:03Z',
+        preview: { total_rows: 10, valid_rows: 8 },
+      },
+    });
+    expect(status).toMatchObject({
+      status: 'COMPLETED',
+      preview: { total_rows: 10, valid_rows: 8 },
+    });
   });
 
   it('rejects an import file client-side with the 422 shape before any request', () => {
     const rejected: string[] = [];
-    service
-      .startImport({ file: new File(['x'], 'users.txt', { type: 'text/plain' }) })
-      .subscribe({
-        error: (error: { statusCode: number; errors: Record<string, readonly string[]> }) =>
-          rejected.push(error.errors['file']?.[0] ?? ''),
-      });
+    service.startImport({ file: new File(['x'], 'users.txt', { type: 'text/plain' }) }).subscribe({
+      error: (error: { statusCode: number; errors: Record<string, readonly string[]> }) =>
+        rejected.push(error.errors['file']?.[0] ?? ''),
+    });
     expect(rejected).toEqual(['invalidExtension']);
     http.expectNone(() => true);
   });

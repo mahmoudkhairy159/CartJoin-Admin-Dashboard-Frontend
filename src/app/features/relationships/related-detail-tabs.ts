@@ -31,7 +31,10 @@ import {
   NAVIGATION_MENU_FILTER_SPEC,
 } from '@features/cms-moderation/models/cms-filters.model';
 import { SEO_PERMISSIONS } from '@features/seo/seo.permissions';
-import { SEO_META_FILTER_SPEC, SEO_REDIRECT_FILTER_SPEC } from '@features/seo/models/seo-filters.model';
+import {
+  SEO_META_FILTER_SPEC,
+  SEO_REDIRECT_FILTER_SPEC,
+} from '@features/seo/models/seo-filters.model';
 import { SEARCH_QUERY_LOG_PERMISSIONS } from '@features/search-query-log/search-query-log.permissions';
 import { SEARCH_QUERY_LOG_FILTER_SPEC } from '@features/search-query-log/models/search-query-log-filters.model';
 import { TENANT_PERMISSIONS } from '@features/tenants/tenants.permissions';
@@ -286,9 +289,9 @@ const lists = {
     permission: INVENTORY_PERMISSIONS.show,
     filters: INVENTORY_BALANCE_FILTER_SPEC,
     load: () =>
-      import(
-        '@features/inventory/pages/inventory-balance-list/inventory-balance-list.component'
-      ).then((m) => m.InventoryBalanceListComponent),
+      import('@features/inventory/pages/inventory-balance-list/inventory-balance-list.component').then(
+        (m) => m.InventoryBalanceListComponent,
+      ),
   },
   shipments: {
     labelKey: 'nav.shipments',
@@ -346,9 +349,9 @@ const lists = {
     permission: COMMISSION_PERMISSIONS.show,
     filters: COMMISSION_ADJUSTMENT_FILTER_SPEC,
     load: () =>
-      import(
-        '@features/commissions/pages/commission-adjustment-list/commission-adjustment-list.component'
-      ).then((m) => m.CommissionAdjustmentListComponent),
+      import('@features/commissions/pages/commission-adjustment-list/commission-adjustment-list.component').then(
+        (m) => m.CommissionAdjustmentListComponent,
+      ),
   },
   'support-tickets': {
     labelKey: 'nav.supportTickets',
@@ -456,9 +459,9 @@ const lists = {
     permission: SEARCH_QUERY_LOG_PERMISSIONS.show,
     filters: SEARCH_QUERY_LOG_FILTER_SPEC,
     load: () =>
-      import(
-        '@features/search-query-log/pages/search-query-log-list/search-query-log-list.component'
-      ).then((m) => m.SearchQueryLogListComponent),
+      import('@features/search-query-log/pages/search-query-log-list/search-query-log-list.component').then(
+        (m) => m.SearchQueryLogListComponent,
+      ),
   },
   tenants: {
     labelKey: 'nav.tenants',

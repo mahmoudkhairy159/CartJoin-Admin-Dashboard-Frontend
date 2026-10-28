@@ -43,7 +43,9 @@ export function shippingMethodTypeLabels(
  * (picked) → gray (packed, sitting on the dock) → cobalt (dispatched) → sky
  * (in transit) → green.
  */
-export function shipmentStatusVariant(status: Shipment['status'] | null | undefined): StatusChipVariant {
+export function shipmentStatusVariant(
+  status: Shipment['status'] | null | undefined,
+): StatusChipVariant {
   switch (status) {
     case ShipmentStatus.PENDING:
       return 'warning';

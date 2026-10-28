@@ -1,4 +1,14 @@
-import { ChangeDetectionStrategy, Component, computed, DestroyRef, inject, Injector, input, OnInit, Signal } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  DestroyRef,
+  inject,
+  Injector,
+  input,
+  OnInit,
+  Signal,
+} from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
 import { MatDialog } from '@angular/material/dialog';
 import { MatDividerModule } from '@angular/material/divider';
@@ -121,11 +131,21 @@ export class TenantBranchListComponent implements OnInit {
     fileValidator: validateTenantBranchImportFile,
   };
 
-  get query() { return this.list.query; }
-  get status() { return this.list.status; }
-  get page() { return this.list.page; }
-  get errorMessage() { return this.list.errorMessage; }
-  get filterQuery(): Signal<FilterBarQuery> { return this.list.filterQuery; }
+  get query() {
+    return this.list.query;
+  }
+  get status() {
+    return this.list.status;
+  }
+  get page() {
+    return this.list.page;
+  }
+  get errorMessage() {
+    return this.list.errorMessage;
+  }
+  get filterQuery(): Signal<FilterBarQuery> {
+    return this.list.filterQuery;
+  }
   readonly isFiltered = computed(() =>
     this.isScoped() ? Boolean(this.query().search) : this.list.isFiltered(),
   );
@@ -156,7 +176,12 @@ export class TenantBranchListComponent implements OnInit {
         },
         filters: TENANT_BRANCH_FILTER_SPEC,
       },
-      { route: this.route, router: this.router, destroyRef: this.destroyRef, injector: this.injector },
+      {
+        route: this.route,
+        router: this.router,
+        destroyRef: this.destroyRef,
+        injector: this.injector,
+      },
     );
   }
 

@@ -31,9 +31,6 @@
       }
 
       <div class="tagus-form-group without-icon">
-        <label class="d-block mb-12 fw-semibold gray-color" for="wallet-account-public-id">
-          {{ 'wallet.lifecycle.fields.account' | translate }}
-        </label>
         <mat-form-field appearance="fill">
           <mat-label>{{ 'wallet.lifecycle.fields.account' | translate }}</mat-label>
           <!-- A UUID reads left-to-right in every locale. -->
@@ -69,7 +66,10 @@
           [source]="tenantSource"
         />
         @if (controlError('tenantId'); as error) {
-          <p class="wallet-lifecycle-dialog__field-error mb-0" data-testid="wallet-lifecycle-tenant-error">
+          <p
+            class="wallet-lifecycle-dialog__field-error mb-0"
+            data-testid="wallet-lifecycle-tenant-error"
+          >
             {{ error | translate }}
           </p>
         }
@@ -79,9 +79,6 @@
       </div>
 
       <div class="tagus-form-group without-icon">
-        <label class="d-block mb-12 fw-semibold gray-color" for="wallet-reason-code">
-          {{ 'wallet.lifecycle.fields.reasonCode' | translate }}
-        </label>
         <mat-form-field appearance="fill">
           <mat-label>{{ 'wallet.lifecycle.fields.reasonCode' | translate }}</mat-label>
           <input
@@ -104,9 +101,6 @@
       </div>
 
       <div class="tagus-form-group without-icon">
-        <label class="d-block mb-12 fw-semibold gray-color" for="wallet-note">
-          {{ 'wallet.lifecycle.fields.note' | translate }}
-        </label>
         <mat-form-field appearance="fill">
           <mat-label>{{ 'wallet.lifecycle.fields.note' | translate }}</mat-label>
           <textarea

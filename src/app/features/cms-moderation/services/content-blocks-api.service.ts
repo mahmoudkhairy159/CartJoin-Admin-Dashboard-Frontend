@@ -1,4 +1,4 @@
-import { Injectable } from '@angular/core';
+import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
 
 import { ApiClient } from '@core/api/api-client.service';
@@ -17,7 +17,9 @@ import { contentBlockListParams } from './cms-query.util';
  */
 @Injectable({ providedIn: 'root' })
 export class ContentBlocksApiService extends CrudApiService<ContentBlock> {
-  constructor(api: ApiClient) {
+  constructor() {
+    const api = inject(ApiClient);
+
     super(api, 'cms/content-blocks');
   }
 

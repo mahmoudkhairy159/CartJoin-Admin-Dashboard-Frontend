@@ -22,7 +22,9 @@
     } @else {
       <form class="vendor-admin-form__form" [formGroup]="form" (ngSubmit)="submit()">
         @if (formError(); as summary) {
-          <app-alert tone="danger" data-testid="vendor-admin-form__summary">{{ summary | translate }}</app-alert>
+          <app-alert tone="danger" data-testid="vendor-admin-form__summary">{{
+            summary | translate
+          }}</app-alert>
         }
 
         <div class="row">
@@ -104,9 +106,9 @@
           </div>
           <div class="col-lg-6 col-md-6">
             <div class="tagus-form-group without-icon">
-              <label class="d-block mb-12 fw-semibold gray-color">{{
+              <span class="d-block mb-12 fw-semibold gray-color">{{
                 'vendorAdmins.form.fields.active' | translate
-              }}</label>
+              }}</span>
               <mat-form-field appearance="fill"
                 ><mat-select formControlName="is_active">
                   <mat-option [value]="1">{{
@@ -121,9 +123,9 @@
           </div>
           <div class="col-lg-6 col-md-6">
             <div class="tagus-form-group without-icon">
-              <label class="d-block mb-12 fw-semibold gray-color">{{
+              <span class="d-block mb-12 fw-semibold gray-color">{{
                 'vendorAdmins.form.fields.owner' | translate
-              }}</label>
+              }}</span>
               <mat-form-field appearance="fill"
                 ><mat-select formControlName="is_owner">
                   <mat-option [value]="0">{{ 'vendorAdmins.status.staff' | translate }}</mat-option>
@@ -218,9 +220,9 @@
           <div class="row">
             <div class="col-lg-6 col-md-6">
               <div class="tagus-form-group without-icon">
-                <label class="d-block mb-12 fw-semibold gray-color">{{
+                <span class="d-block mb-12 fw-semibold gray-color">{{
                   'vendorAdmins.form.fields.addressType' | translate
-                }}</label>
+                }}</span>
                 <mat-form-field appearance="fill"
                   ><mat-select formControlName="type">
                     <mat-option [value]="null">—</mat-option>

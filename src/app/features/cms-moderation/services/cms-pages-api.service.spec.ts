@@ -200,7 +200,14 @@ function pageRow(): CmsPage {
     meta_title: 'Returns',
     meta_description: null,
     media: [],
-    translations: { en: { title: 'Returns Policy', content: '<p>Body</p>', meta_title: null, meta_description: null } },
+    translations: {
+      en: {
+        title: 'Returns Policy',
+        content: '<p>Body</p>',
+        meta_title: null,
+        meta_description: null,
+      },
+    },
     created_at: '2026-06-20T10:00:00+00:00',
     updated_at: '2026-07-01T09:00:00+00:00',
   };

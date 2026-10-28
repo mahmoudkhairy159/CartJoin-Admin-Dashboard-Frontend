@@ -58,12 +58,12 @@ Base: `/api/admin/v1` · Guard: `admin-api` (JWT bearer) · Route source of trut
 `Modules/SupportTicket/routes/admin-api.php:14-23` · Middleware:
 `SupportTicketController.php:31-34`
 
-| Operation            | Method              | Path                        | Permission middleware    | Frontend method              |
-| -------------------- | ------------------- | --------------------------- | ------------------------ | ---------------------------- |
-| List tickets         | `GET`               | `/support-tickets`          | `support-tickets.show`   | `list(query)`                |
-| Export tickets (SYNC)| `GET`               | `/support-tickets/export`   | `support-tickets.export` | `exportSync(filters)` (blob) |
-| Show ticket          | `GET`               | `/support-tickets/{id}`     | `support-tickets.show`   | `show(id)`                   |
-| Update ticket        | **`PUT`** \| `PATCH`| `/support-tickets/{id}`     | `support-tickets.update` | `update(id, payload)`        |
+| Operation             | Method               | Path                      | Permission middleware    | Frontend method              |
+| --------------------- | -------------------- | ------------------------- | ------------------------ | ---------------------------- |
+| List tickets          | `GET`                | `/support-tickets`        | `support-tickets.show`   | `list(query)`                |
+| Export tickets (SYNC) | `GET`                | `/support-tickets/export` | `support-tickets.export` | `exportSync(filters)` (blob) |
+| Show ticket           | `GET`                | `/support-tickets/{id}`   | `support-tickets.show`   | `show(id)`                   |
+| Update ticket         | **`PUT`** \| `PATCH` | `/support-tickets/{id}`   | `support-tickets.update` | `update(id, payload)`        |
 
 - **`PUT` and `PATCH` are two separate route registrations pointing at the same controller method
   and the same FormRequest** (`admin-api.php:21-22`) — `Route::put(...)->name('update')` and
@@ -75,7 +75,7 @@ Base: `/api/admin/v1` · Guard: `admin-api` (JWT bearer) · Route source of trut
 - **This is NOT `Route::apiResource`.** Routes are declared one by one inside
   `Route::controller(...)->prefix('support-tickets')` (`admin-api.php:14-23`), which is why
   `store` and `destroy` simply do not exist. Do not assume the standard resource verb set.
-- **Route order matters and is already correct**: `/export` is declared *before* `/{id}`
+- **Route order matters and is already correct**: `/export` is declared _before_ `/{id}`
   (`admin-api.php:19-20`), and `{id}` is constrained with `->whereNumber('id')` on show and both
   update verbs (`:20`, `:21`, `:22`) — so `/support-tickets/export` can never be swallowed by the
   show route.
@@ -98,10 +98,10 @@ Sidebar group **Support → Support Tickets** (`frontend-implementation-plan.md:
 hidden when `support-tickets.show` is not permitted. Routes lazy-loaded; guard failure redirects to
 `/forbidden` and never ends the session (`frontend-implementation-plan.md:419`, `:674`).
 
-| Route                       | Screen | Route permission         | Other guards                        |
-| --------------------------- | ------ | ------------------------ | ----------------------------------- |
-| `/support-tickets`          | List   | `support-tickets.show`   | —                                   |
-| `/support-tickets/:id`      | Detail | `support-tickets.show`   | `unsavedChangesGuard` (see below)   |
+| Route                  | Screen | Route permission       | Other guards                      |
+| ---------------------- | ------ | ---------------------- | --------------------------------- |
+| `/support-tickets`     | List   | `support-tickets.show` | —                                 |
+| `/support-tickets/:id` | Detail | `support-tickets.show` | `unsavedChangesGuard` (see below) |
 
 There is **no `create` and no `:id/edit` route** — the standard four-route feature shape
 (`frontend-implementation-plan.md:663-668`) does not apply, because the backend exposes neither a
@@ -118,11 +118,11 @@ shape worth calling out in review.
 
 Enums, all int-backed, all with localized `label()`:
 
-| Enum                     | Values                                                     | Source                                |
-| ------------------------ | ---------------------------------------------------------- | ------------------------------------- |
-| `SupportTicketStatus`    | `1 SUBMITTED` / `2 REVIEWING` / `3 RESOLVED` / `4 REJECTED` | `SupportTicketStatus.php:9-12`        |
-| `SupportTicketPriority`  | `1 LOW` / `2 NORMAL` / `3 HIGH` / `4 URGENT`                | `SupportTicketPriority.php:9-12`      |
-| `SupportTicketVisibility`| `1 PUBLIC` / `2 INTERNAL`                                   | `SupportTicketVisibility.php:9-10`    |
+| Enum                      | Values                                                      | Source                             |
+| ------------------------- | ----------------------------------------------------------- | ---------------------------------- |
+| `SupportTicketStatus`     | `1 SUBMITTED` / `2 REVIEWING` / `3 RESOLVED` / `4 REJECTED` | `SupportTicketStatus.php:9-12`     |
+| `SupportTicketPriority`   | `1 LOW` / `2 NORMAL` / `3 HIGH` / `4 URGENT`                | `SupportTicketPriority.php:9-12`   |
+| `SupportTicketVisibility` | `1 PUBLIC` / `2 INTERNAL`                                   | `SupportTicketVisibility.php:9-10` |
 
 `status` defaults to `1` and `priority` to `2` at the DB level (migration `:30-31`), both cast on
 the model (`SupportTicket.php:48-52`). **`SupportTicketVisibility` never appears on this admin
@@ -148,22 +148,22 @@ implemented** in the filter class (`SupportTicketFilter.php:11-66`) — see Cons
 // → { success, statusCode, data: { data: [ … ], pagination: { … } } }   (plan §6.1)
 {
   "id": 1204,
-  "tenant_id": 3,                    // MAY BE null — see Constraint 2
-  "tenant_name": "Acme Store",       // only when `tenant` is eager-loaded — it is, on both list and show
+  "tenant_id": 3, // MAY BE null — see Constraint 2
+  "tenant_name": "Acme Store", // only when `tenant` is eager-loaded — it is, on both list and show
   "subject": "Order never arrived",
   "description": "…",
-  "image_url": "https://…s3…?X-Amz-Signature=…",  // temporary signed URL or null — Constraint 8
+  "image_url": "https://…s3…?X-Amz-Signature=…", // temporary signed URL or null — Constraint 8
   "status": 2,
-  "status_label": "Reviewing",       // localized
+  "status_label": "Reviewing", // localized
   "priority": 4,
-  "priority_label": "Urgent",        // localized
+  "priority_label": "Urgent", // localized
   "response": "We are checking with the carrier.",
-  "creator": { /* heterogeneous — Constraint 5 */ },
-  "assigned": { "id": 12, "type": "Admin" },      // only when `assigned` is eager-loaded
-  "reviewed_by": { "id": 7, "name": "Ops Admin" },// only when `reviewedBy` is eager-loaded
+  "creator": {/* heterogeneous — Constraint 5 */},
+  "assigned": { "id": 12, "type": "Admin" }, // only when `assigned` is eager-loaded
+  "reviewed_by": { "id": 7, "name": "Ops Admin" }, // only when `reviewedBy` is eager-loaded
   "reviewed_at": "2026-08-02T09:12:00+00:00",
   "created_at": "2026-08-01T10:00:00+00:00",
-  "updated_at": "2026-08-02T09:12:00+00:00"
+  "updated_at": "2026-08-02T09:12:00+00:00",
 }
 ```
 
@@ -203,12 +203,12 @@ present on list rows.
 ```jsonc
 // PUT /support-tickets/{id}      (application/json — NOT multipart, see Constraint 9)
 {
-  "subject": "Order never arrived",      // optional — admin can rewrite the customer's subject
-  "response": "We are checking with the carrier.",  // optional, ≤ 5000 chars
-  "status": 3,                            // optional, SupportTicketStatus value 1|2|3|4
-  "priority": 4,                          // optional, SupportTicketPriority value 1|2|3|4
-  "assigned_id": 12,                      // optional/nullable integer — UNVALIDATED, Constraint 7
-  "assigned_type": "Modules\\Admin\\App\\Models\\Admin"  // optional/nullable string — UNVALIDATED
+  "subject": "Order never arrived", // optional — admin can rewrite the customer's subject
+  "response": "We are checking with the carrier.", // optional, ≤ 5000 chars
+  "status": 3, // optional, SupportTicketStatus value 1|2|3|4
+  "priority": 4, // optional, SupportTicketPriority value 1|2|3|4
+  "assigned_id": 12, // optional/nullable integer — UNVALIDATED, Constraint 7
+  "assigned_type": "Modules\\Admin\\App\\Models\\Admin", // optional/nullable string — UNVALIDATED
 }
 // → 200 { success: true, statusCode: 200, message: "Support ticket updated successfully" }
 //   NO `data` — message-only (Constraint 1)
@@ -243,14 +243,14 @@ One request class: `UpdateSupportTicketRequest` (`UpdateSupportTicketRequest.php
 `BaseFormRequest` (which supplies the mandatory `failedValidation()` →
 `{errors, message, statusCode: 422}` override).
 
-| Field           | Rule                                                  | Notes                                                                     |
-| --------------- | ----------------------------------------------------- | --------------------------------------------------------------------------- |
-| `subject`       | `sometimes`, `string`, `max:255`                       | admin may rewrite the customer's subject — see Known Limitations            |
-| `response`      | `sometimes`, `string`, `max:5000`                      | triggers the `reviewed_by`/`reviewed_at` stamp                             |
-| `status`        | `sometimes`, `Rule::in(SupportTicketStatus::values())` | 1–4; triggers the review stamp                                             |
-| `priority`      | `sometimes`, `Rule::in(SupportTicketPriority::values())` | 1–4                                                                      |
-| `assigned_id`   | `nullable`, `integer`                                  | **no `exists:` rule** — Constraint 7                                       |
-| `assigned_type` | `nullable`, `string`                                   | **no class/`Rule::in` constraint** — Constraint 7                          |
+| Field           | Rule                                                     | Notes                                                            |
+| --------------- | -------------------------------------------------------- | ---------------------------------------------------------------- |
+| `subject`       | `sometimes`, `string`, `max:255`                         | admin may rewrite the customer's subject — see Known Limitations |
+| `response`      | `sometimes`, `string`, `max:5000`                        | triggers the `reviewed_by`/`reviewed_at` stamp                   |
+| `status`        | `sometimes`, `Rule::in(SupportTicketStatus::values())`   | 1–4; triggers the review stamp                                   |
+| `priority`      | `sometimes`, `Rule::in(SupportTicketPriority::values())` | 1–4                                                              |
+| `assigned_id`   | `nullable`, `integer`                                    | **no `exists:` rule** — Constraint 7                             |
+| `assigned_type` | `nullable`, `string`                                     | **no class/`Rule::in` constraint** — Constraint 7                |
 
 Nothing else is writable. `tenant_id`, `description`, `image`, `creator_*`, `reviewed_by`,
 `reviewed_at` are not accepted by the admin request — do not render them as editable controls.
@@ -400,14 +400,14 @@ Both are partial-update-friendly, but only the `nullable` pair can be **cleared*
 
 ## Error Handling
 
-| Status | Where it occurs                              | Rendering                                                                                                                                     |
-| ------ | -------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `422`  | update validation                            | Map `errors` onto `subject` / `response` / `status` / `priority` / `assigned_id` / `assigned_type` via `setErrors` (`frontend-implementation-plan.md:421`). Note `assigned_*` will almost never 422 — it is unvalidated (Constraint 7) |
-| `404`  | unknown id on show or update                  | `handleNotFoundException()` maps `ModelNotFoundException` or a message containing "not found" to 404 carrying `supportticket::app.support-tickets.not-found` (`BaseController.php:321-336`, `SupportTicketController.php:78-81`). Not-found state or toast — never a logout (`frontend-implementation-plan.md:420`) |
-| `400`  | export with zero matching rows                | Info toast from the envelope `message`; save nothing (Constraint 10)                                                                          |
-| `405`  | a `POST` to `/support-tickets/{id}` (`_method` spoof attempt) | Should never be issued — the route does not exist (Constraint 9). Treat as a frontend bug, not a user-facing state                 |
-| `403`  | permission denied at route middleware         | Redirect to `/forbidden`; never ends the session (`frontend-implementation-plan.md:419`)                                                      |
-| `500`  | list failures; also a corrupt `assigned_type` resolving on `show` | `handleIndex()` wraps in `internalServerErrorResponse()` (`BaseController.php:182-184`); update failure surfaces via `updateOne()` throwing `update-failed` (`BaseService.php:62-71`). Error state + retry |
+| Status | Where it occurs                                                   | Rendering                                                                                                                                                                                                                                                                                                           |
+| ------ | ----------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `422`  | update validation                                                 | Map `errors` onto `subject` / `response` / `status` / `priority` / `assigned_id` / `assigned_type` via `setErrors` (`frontend-implementation-plan.md:421`). Note `assigned_*` will almost never 422 — it is unvalidated (Constraint 7)                                                                              |
+| `404`  | unknown id on show or update                                      | `handleNotFoundException()` maps `ModelNotFoundException` or a message containing "not found" to 404 carrying `supportticket::app.support-tickets.not-found` (`BaseController.php:321-336`, `SupportTicketController.php:78-81`). Not-found state or toast — never a logout (`frontend-implementation-plan.md:420`) |
+| `400`  | export with zero matching rows                                    | Info toast from the envelope `message`; save nothing (Constraint 10)                                                                                                                                                                                                                                                |
+| `405`  | a `POST` to `/support-tickets/{id}` (`_method` spoof attempt)     | Should never be issued — the route does not exist (Constraint 9). Treat as a frontend bug, not a user-facing state                                                                                                                                                                                                  |
+| `403`  | permission denied at route middleware                             | Redirect to `/forbidden`; never ends the session (`frontend-implementation-plan.md:419`)                                                                                                                                                                                                                            |
+| `500`  | list failures; also a corrupt `assigned_type` resolving on `show` | `handleIndex()` wraps in `internalServerErrorResponse()` (`BaseController.php:182-184`); update failure surfaces via `updateOne()` throwing `update-failed` (`BaseService.php:62-71`). Error state + retry                                                                                                          |
 
 Never happens here: a `429` (no throttle on this export — see Endpoints); an async export `job_id`
 or `202` (sync export); a returned entity after the update (Constraint 1); a `403` for a
@@ -416,12 +416,12 @@ delete response (no route).
 
 ## Screen States
 
-| Screen            | States                                                                                                                                                                                                                                                                              |
-| ----------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Ticket list       | loading · error + retry · ready: table (owning tenant from `tenant_name` with an explicit **"— / Platform"** cell when `tenant_id` is null (Constraint 2), `subject`, creator name/stub (Constraint 5), status chip, priority chip, assignee, `created_at`, actions) · "All tenants" header badge (`frontend-implementation-plan.md:449-451`) · filter bar: `search` (subject + description only), `tenantId` (`<app-tenant-select>`), `status`, `priority`, `creatorType`/`creatorId`, `assignedType`/`assignedId`, `reviewedBy`, `dateRange` · **sortable on `id`/`created_at`/`updated_at` only — not on priority or status** (Constraint 3) · filtered-empty (→ clear filters) vs plain empty · out-of-range page recovery · `per_page` default 10 |
-| Ticket detail     | loading (or instant from list cache — Constraint 4) · error + retry · not-found · ready: subject + description (render as text with `dir="auto"`, never `innerHTML`), customer attachment preview from `image_url` with a "preview unavailable" fallback (Constraint 8), creator identity block that branches on the union shape, status/priority chips, `reviewed_by` + `reviewed_at`, current `response` · **no message thread, no attachment list** (Constraint 6) |
-| Moderation form   | inline on detail · pristine → dirty (unsaved-changes confirm) → submitting (disabled) → success (refetch — the review stamp is only visible after refetch, Constraint 1 — toast from `updated-successfully`) → 422 (inline field errors) · assignee = closed select over an allow-listed morph class + an id from that actor's list endpoint, **never a free-text type field** (Constraint 7) · sent as **JSON, never `FormData`** (Constraint 9) |
-| Export button     | `mode="sync"`: idle → downloading → saved (blob → object URL, revoked after save) · zero-rows `400` → info toast, no file (Constraint 10) · failure → toast · **no polling, no job phases, no cooldown state** (no throttle on this route)                                            |
+| Screen          | States                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 |
+| --------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Ticket list     | loading · error + retry · ready: table (owning tenant from `tenant_name` with an explicit **"— / Platform"** cell when `tenant_id` is null (Constraint 2), `subject`, creator name/stub (Constraint 5), status chip, priority chip, assignee, `created_at`, actions) · "All tenants" header badge (`frontend-implementation-plan.md:449-451`) · filter bar: `search` (subject + description only), `tenantId` (`<app-tenant-select>`), `status`, `priority`, `creatorType`/`creatorId`, `assignedType`/`assignedId`, `reviewedBy`, `dateRange` · **sortable on `id`/`created_at`/`updated_at` only — not on priority or status** (Constraint 3) · filtered-empty (→ clear filters) vs plain empty · out-of-range page recovery · `per_page` default 10 |
+| Ticket detail   | loading (or instant from list cache — Constraint 4) · error + retry · not-found · ready: subject + description (render as text with `dir="auto"`, never `innerHTML`), customer attachment preview from `image_url` with a "preview unavailable" fallback (Constraint 8), creator identity block that branches on the union shape, status/priority chips, `reviewed_by` + `reviewed_at`, current `response` · **no message thread, no attachment list** (Constraint 6)                                                                                                                                                                                                                                                                                  |
+| Moderation form | inline on detail · pristine → dirty (unsaved-changes confirm) → submitting (disabled) → success (refetch — the review stamp is only visible after refetch, Constraint 1 — toast from `updated-successfully`) → 422 (inline field errors) · assignee = closed select over an allow-listed morph class + an id from that actor's list endpoint, **never a free-text type field** (Constraint 7) · sent as **JSON, never `FormData`** (Constraint 9)                                                                                                                                                                                                                                                                                                      |
+| Export button   | `mode="sync"`: idle → downloading → saved (blob → object URL, revoked after save) · zero-rows `400` → info toast, no file (Constraint 10) · failure → toast · **no polling, no job phases, no cooldown state** (no throttle on this route)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             |
 
 ## i18n and RTL
 
@@ -533,26 +533,26 @@ and is recorded under Contract corrections below.
 
 ### Files
 
-| Path | Role |
-| --- | --- |
-| `src/app/domain/models/support-ticket.model.ts` | `SupportTicket` (one shape for list **and** detail — Constraint 4), the `SupportTicketCreator` discriminated union with its `isSupportTicketUserCreator` narrowing guard, `SupportTicketActorStub`, `SupportTicketReviewer` |
-| `src/app/features/support-tickets/support-tickets.permissions.ts` | The three ACL keys, `satisfies Record<string, PermissionKey>` against the generated union |
-| `src/app/features/support-tickets/support-tickets.routes.ts` | Two lazy routes; `unsavedChangesGuard` on the **detail** route |
-| `src/app/features/support-tickets/models/support-ticket-filters.model.ts` | The ten filters, the three sortable columns, `per_page` default 10 |
-| `src/app/features/support-tickets/models/support-ticket-payload.model.ts` | `SupportTicketUpdatePayload` (six keys) and `toSupportTicketUpdatePayload()` |
-| `src/app/features/support-tickets/services/support-ticket-query.util.ts` | List params, unsupported-`sortBy` suppression, `dateRange[0]`/`[1]`, and the export's filter re-send |
-| `src/app/features/support-tickets/services/support-tickets-api.service.ts` | The four calls; every routeless inherited CRUD method disabled |
-| `src/app/features/support-tickets/support-ticket-display.util.ts` | Status/priority label maps and chip variants from the **generated** enums; creator-union, assignee and owning-tenant labels |
-| `src/app/features/support-tickets/pages/support-ticket-list-view.ts` | Columns and filter definitions |
-| `src/app/features/support-tickets/pages/support-ticket-list/*` | The queue |
-| `src/app/features/support-tickets/pages/support-ticket-detail/*` | Report + inline moderation, refetch-on-save |
-| `src/app/features/support-tickets/components/support-ticket-moderation-form/*` | The single write |
+| Path                                                                           | Role                                                                                                                                                                                                                        |
+| ------------------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `src/app/domain/models/support-ticket.model.ts`                                | `SupportTicket` (one shape for list **and** detail — Constraint 4), the `SupportTicketCreator` discriminated union with its `isSupportTicketUserCreator` narrowing guard, `SupportTicketActorStub`, `SupportTicketReviewer` |
+| `src/app/features/support-tickets/support-tickets.permissions.ts`              | The three ACL keys, `satisfies Record<string, PermissionKey>` against the generated union                                                                                                                                   |
+| `src/app/features/support-tickets/support-tickets.routes.ts`                   | Two lazy routes; `unsavedChangesGuard` on the **detail** route                                                                                                                                                              |
+| `src/app/features/support-tickets/models/support-ticket-filters.model.ts`      | The ten filters, the three sortable columns, `per_page` default 10                                                                                                                                                          |
+| `src/app/features/support-tickets/models/support-ticket-payload.model.ts`      | `SupportTicketUpdatePayload` (six keys) and `toSupportTicketUpdatePayload()`                                                                                                                                                |
+| `src/app/features/support-tickets/services/support-ticket-query.util.ts`       | List params, unsupported-`sortBy` suppression, `dateRange[0]`/`[1]`, and the export's filter re-send                                                                                                                        |
+| `src/app/features/support-tickets/services/support-tickets-api.service.ts`     | The four calls; every routeless inherited CRUD method disabled                                                                                                                                                              |
+| `src/app/features/support-tickets/support-ticket-display.util.ts`              | Status/priority label maps and chip variants from the **generated** enums; creator-union, assignee and owning-tenant labels                                                                                                 |
+| `src/app/features/support-tickets/pages/support-ticket-list-view.ts`           | Columns and filter definitions                                                                                                                                                                                              |
+| `src/app/features/support-tickets/pages/support-ticket-list/*`                 | The queue                                                                                                                                                                                                                   |
+| `src/app/features/support-tickets/pages/support-ticket-detail/*`               | Report + inline moderation, refetch-on-save                                                                                                                                                                                 |
+| `src/app/features/support-tickets/components/support-ticket-moderation-form/*` | The single write                                                                                                                                                                                                            |
 
 New **shared** code, introduced by this feature and reusable by any future polymorphic surface:
 
-| Path | Why it is shared |
-| --- | --- |
-| `src/app/shared/utils/morph-actor.ts` | The one frontend constant mapping actor kind to a fully-qualified class name (Constraint 3), the assignable subset, and the allow-list predicates. Nothing else in the app may spell a PHP namespace. |
+| Path                                                                           | Why it is shared                                                                                                                                                                                                                 |
+| ------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `src/app/shared/utils/morph-actor.ts`                                          | The one frontend constant mapping actor kind to a fully-qualified class name (Constraint 3), the assignable subset, and the allow-list predicates. Nothing else in the app may spell a PHP namespace.                            |
 | `src/app/shared/components/morph-actor-select/morph-actor-select.component.ts` | The closed morph-actor picker Constraint 7 asks for: a `mat-select` over the allow-list plus an `entity-select` bound to the chosen actor's own list endpoint. Both halves are host-owned `FormControl`s, so 422s map per field. |
 
 `src/app/shared/utils/actor-label.ts` was **not** duplicated — but it maps only to `EntityType` and
@@ -561,12 +561,12 @@ alongside it rather than replacing it.
 
 ### Tagus screens ported
 
-| Surface | Tagus source |
-| --- | --- |
-| List card, toolbar, filter row, table | `app/tables/` plus the existing app port (`refunds`, `coupons`) — `entity-card`, `filter-bar`, `data-table`, `status-chip` |
-| Detail shell, header, chips, fact list | `app/pages/` profile fact-list treatment through the app's `detail-page` / `detail-header` / `entity-card` port (the same composition as `refund-detail`) |
-| Moderation form (textarea, selects, actions) | `app/forms/` — `tagus-form-group without-icon`, `mat-form-field appearance="fill"`, `mat-flat-button.tagus` / `.gray` |
-| Attachment preview | Composed from Tagus primitives, reusing the read-only signed-URL treatment `vendor-documents` established |
+| Surface                                      | Tagus source                                                                                                                                              |
+| -------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| List card, toolbar, filter row, table        | `app/tables/` plus the existing app port (`refunds`, `coupons`) — `entity-card`, `filter-bar`, `data-table`, `status-chip`                                |
+| Detail shell, header, chips, fact list       | `app/pages/` profile fact-list treatment through the app's `detail-page` / `detail-header` / `entity-card` port (the same composition as `refund-detail`) |
+| Moderation form (textarea, selects, actions) | `app/forms/` — `tagus-form-group without-icon`, `mat-form-field appearance="fill"`, `mat-flat-button.tagus` / `.gray`                                     |
+| Attachment preview                           | Composed from Tagus primitives, reusing the read-only signed-URL treatment `vendor-documents` established                                                 |
 
 No new palette, type scale, radius or shadow system was introduced. Motion is limited to hover and
 focus on actionable elements and is switched off under `prefers-reduced-motion`.
@@ -598,15 +598,15 @@ Output:
    Duration  6.24s
 ```
 
-| Spec | Covers |
-| --- | --- |
-| `services/support-tickets-api.service.spec.ts` | Path and verb for all four calls; `PUT` only, JSON body, six permitted keys, `reviewed_by`/`reviewed_at` never sent; a message-only `undefined` treated as success; no `X-Tenant-ID` on list/show/update; `tenantId` as a query param; `dateRange` as a two-element array; FQCN serialization of `creatorType`/`assignedType`; unsupported `sortBy` dropped; `exportSync` is one blob `GET` re-sending filters with no polling; every routeless method disabled |
-| `services/support-ticket-export.spec.ts` | The 400 JSON envelope inside the blob is detected and surfaced as a message with **no** file written; the cooldown branch is never entered; filters are read at click time |
-| `pages/support-ticket-list/support-ticket-list.component.spec.ts` | Null-tenant placeholder is explicit, never blank; no usable sort control on `status`/`priority` while `id`/`created_at` stay sortable; the creator union renders for User / stub / null and never leaks the customer's email; no thread, create, delete or bulk UI; generated permission keys; FQCN filter option values |
-| `pages/support-ticket-detail/support-ticket-detail.component.spec.ts` | Refetch (not response-read) after save, with the review stamp appearing only afterwards; 404 renders not-found and never a logout; `image_url === null` renders preview-unavailable, not an error; platform tenant label; `subject` has no input; unsaved-changes delegation; the moderation form is gated on the generated update key |
-| `components/support-ticket-moderation-form/support-ticket-moderation-form.component.spec.ts` | Hydration and re-hydration from the refetched ticket; JSON payload with permitted keys only; the assignee picker is closed (three assignable morphs, no free-text type), drops a non-allow-listed stored type instead of round-tripping it, and clears both halves together; 422 field mapping |
-| `shared/utils/morph-actor.spec.ts` | The four namespaces exactly as stored; `User` excluded from the assignable set; allow-list (not shape) validation; alias/basename/FQCN normalization; unknown values dropped rather than echoed |
-| `support-tickets.routes.spec.ts` | Two routes only; `permissionGuard` plus `support-tickets.show`; `unsavedChangesGuard` on the detail route only; generated keys |
+| Spec                                                                                         | Covers                                                                                                                                                                                                                                                                                                                                                                                                                                                          |
+| -------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `services/support-tickets-api.service.spec.ts`                                               | Path and verb for all four calls; `PUT` only, JSON body, six permitted keys, `reviewed_by`/`reviewed_at` never sent; a message-only `undefined` treated as success; no `X-Tenant-ID` on list/show/update; `tenantId` as a query param; `dateRange` as a two-element array; FQCN serialization of `creatorType`/`assignedType`; unsupported `sortBy` dropped; `exportSync` is one blob `GET` re-sending filters with no polling; every routeless method disabled |
+| `services/support-ticket-export.spec.ts`                                                     | The 400 JSON envelope inside the blob is detected and surfaced as a message with **no** file written; the cooldown branch is never entered; filters are read at click time                                                                                                                                                                                                                                                                                      |
+| `pages/support-ticket-list/support-ticket-list.component.spec.ts`                            | Null-tenant placeholder is explicit, never blank; no usable sort control on `status`/`priority` while `id`/`created_at` stay sortable; the creator union renders for User / stub / null and never leaks the customer's email; no thread, create, delete or bulk UI; generated permission keys; FQCN filter option values                                                                                                                                        |
+| `pages/support-ticket-detail/support-ticket-detail.component.spec.ts`                        | Refetch (not response-read) after save, with the review stamp appearing only afterwards; 404 renders not-found and never a logout; `image_url === null` renders preview-unavailable, not an error; platform tenant label; `subject` has no input; unsaved-changes delegation; the moderation form is gated on the generated update key                                                                                                                          |
+| `components/support-ticket-moderation-form/support-ticket-moderation-form.component.spec.ts` | Hydration and re-hydration from the refetched ticket; JSON payload with permitted keys only; the assignee picker is closed (three assignable morphs, no free-text type), drops a non-allow-listed stored type instead of round-tripping it, and clears both halves together; 422 field mapping                                                                                                                                                                  |
+| `shared/utils/morph-actor.spec.ts`                                                           | The four namespaces exactly as stored; `User` excluded from the assignable set; allow-list (not shape) validation; alias/basename/FQCN normalization; unknown values dropped rather than echoed                                                                                                                                                                                                                                                                 |
+| `support-tickets.routes.spec.ts`                                                             | Two routes only; `permissionGuard` plus `support-tickets.show`; `unsavedChangesGuard` on the detail route only; generated keys                                                                                                                                                                                                                                                                                                                                  |
 
 The `--include` flags are required rather than cosmetic: at the time of writing several unrelated
 in-progress features in this workspace do not compile, which fails the whole test bundle. The flags
@@ -637,17 +637,17 @@ email, phone and identifier cells are forced `dir="ltr"`; and dark-theme overrid
 Every limitation recorded above remains **open** — each is a backend gap, and none was closed by
 this work:
 
-| Limitation | Status |
-| --- | --- |
+| Limitation                                            | Status                                                                                  |
+| ----------------------------------------------------- | --------------------------------------------------------------------------------------- |
 | `assigned_id`/`assigned_type` unvalidated server-side | **Open** — mitigated client-side by the closed picker; still the top backend escalation |
-| The ticket conversation is unreachable | **Open** — no serialization, no endpoints; no UI built |
-| Priority and status not sortable | **Open** — those headers render disabled |
-| Null-tenant tickets cannot be filtered for | **Open** — surfaced as filter-bar copy instead of a fake option |
-| `SupportTicket` not tenant-scoped at the model level | **Open** — no client-visible difference on this surface |
-| `subject` admin-writable | **Open** — deliberately not exposed |
-| `response` cannot be cleared | **Open** — stated in the field hint |
-| No delete, bulk operations or assignment queue | **Open** — none built |
-| Unvalidated `image` upload path in the repository | **Open** — unreachable from this client; nothing sends multipart |
+| The ticket conversation is unreachable                | **Open** — no serialization, no endpoints; no UI built                                  |
+| Priority and status not sortable                      | **Open** — those headers render disabled                                                |
+| Null-tenant tickets cannot be filtered for            | **Open** — surfaced as filter-bar copy instead of a fake option                         |
+| `SupportTicket` not tenant-scoped at the model level  | **Open** — no client-visible difference on this surface                                 |
+| `subject` admin-writable                              | **Open** — deliberately not exposed                                                     |
+| `response` cannot be cleared                          | **Open** — stated in the field hint                                                     |
+| No delete, bulk operations or assignment queue        | **Open** — none built                                                                   |
+| Unvalidated `image` upload path in the repository     | **Open** — unreachable from this client; nothing sends multipart                        |
 
 ### Integration left to the caller
 

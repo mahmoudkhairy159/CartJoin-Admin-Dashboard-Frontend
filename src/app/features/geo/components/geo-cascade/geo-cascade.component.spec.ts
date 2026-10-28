@@ -13,11 +13,7 @@ import { GeoCascadeComponent } from './geo-cascade.component';
   standalone: true,
   imports: [GeoCascadeComponent, ReactiveFormsModule],
   template: `
-    <app-geo-cascade
-      [countryControl]="country"
-      [stateControl]="state"
-      [cityControl]="city"
-    />
+    <app-geo-cascade [countryControl]="country" [stateControl]="state" [cityControl]="city" />
   `,
 })
 class GeoCascadeHostComponent {
@@ -109,17 +105,21 @@ describe('GeoCascadeComponent', () => {
   it('refetches the child options scoped to the newly chosen parent', () => {
     pickCountry(12);
     const first = flushDropdowns();
-    expect(first.some((url) => url.includes('/area/states/list-dropdown') && url.includes('countryId=12'))).toBe(
-      true,
-    );
+    expect(
+      first.some(
+        (url) => url.includes('/area/states/list-dropdown') && url.includes('countryId=12'),
+      ),
+    ).toBe(true);
 
     pickCountry(13);
     const second = flushDropdowns();
     // Without the refetch the state list would keep country 12's options,
     // which look plausible and are wrong.
-    expect(second.some((url) => url.includes('/area/states/list-dropdown') && url.includes('countryId=13'))).toBe(
-      true,
-    );
+    expect(
+      second.some(
+        (url) => url.includes('/area/states/list-dropdown') && url.includes('countryId=13'),
+      ),
+    ).toBe(true);
   });
 
   it('never pins isActive on a picker feed', () => {

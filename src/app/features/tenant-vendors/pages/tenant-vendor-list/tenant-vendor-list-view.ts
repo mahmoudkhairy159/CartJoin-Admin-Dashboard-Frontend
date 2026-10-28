@@ -3,6 +3,7 @@ import { TenantVendorStatus } from '@domain/enums/tenant-vendor-status';
 import { TenantVendorListItem } from '@domain/models/tenant-vendor.model';
 import { DataTableColumn } from '@shared/components/data-table/data-table.component';
 import { StatusChipVariant } from '@shared/components/status-chip/status-chip.component';
+import { TenantLookup } from '@shared/utils/tenant-lookup';
 
 export const TENANT_VENDOR_SORTABLE_COLUMNS = ['id', 'created_at', 'updated_at'] as const;
 
@@ -41,6 +42,7 @@ export function tenantVendorStatusVariant(
 
 export function tenantVendorColumns(
   i18n: I18nService,
+  tenantLookup: TenantLookup,
   options: { includeTenant?: boolean } = {},
 ): readonly DataTableColumn<TenantVendorListItem>[] {
   const includeTenant = options.includeTenant ?? true;
@@ -52,7 +54,11 @@ export function tenantVendorColumns(
             reference: (row) => ({ type: 'tenant' as const, id: row.tenant_id }),
             key: 'tenant',
             header: i18n.instant('tenantVendors.list.columns.tenant'),
-            cell: (row) => row.tenant?.name ?? `#${row.tenant_id}`,
+            // Embedded `tenant` first; the session-wide lookup covers a
+            // `whenLoaded` elision. The vendor cell below has no cached
+            // projection and keeps its `#id` fallback.
+            cell: (row) =>
+              row.tenant?.name ?? tenantLookup.nameFor(row.tenant_id) ?? `#${row.tenant_id}`,
           } satisfies DataTableColumn<TenantVendorListItem>,
         ]
       : []),

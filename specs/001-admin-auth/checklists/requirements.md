@@ -33,21 +33,21 @@
 
 **Iteration 1 — issues found and corrected:**
 
-1. *No implementation details*: the first draft named specific services, guards, interceptors and
+1. _No implementation details_: the first draft named specific services, guards, interceptors and
    file paths in the functional requirements. Rewritten behaviorally — FR-017 now says session
    material is confined to "a single designated component" rather than naming a file, and FR-054
    says "a single shared access layer" rather than naming a class. The technology-specific build-out
    (setup, infrastructure, shell) is expressed as outcomes (FR-052 through FR-059) rather than tasks.
-2. *Success criteria technology-agnostic*: replaced response-time and bundle-kilobyte targets with
+2. _Success criteria technology-agnostic_: replaced response-time and bundle-kilobyte targets with
    user-facing measures (SC-001 time-to-dashboard, SC-014 "within the agreed budget" with the number
    deferred to planning).
-3. *Testable and unambiguous*: split the original compound "handle all auth errors" requirement into
+3. _Testable and unambiguous_: split the original compound "handle all auth errors" requirement into
    FR-002 through FR-006, one refusal per requirement, each independently verifiable.
 
 **Deliberate deviation from "no implementation details":**
 
 The **External Contract Constraints** section names backend source files. This is intentional and
-does not violate the checklist: these are *externally imposed facts* about a system this feature
+does not violate the checklist: these are _externally imposed facts_ about a system this feature
 must integrate with, not implementation choices being made here. Three of them (N3 permanent block,
 N5 no credential from verification, N7 always-success recovery) directly determine user-visible
 behavior and would be lost if paraphrased. Citing the source file makes each independently

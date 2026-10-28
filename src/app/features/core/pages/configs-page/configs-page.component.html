@@ -18,9 +18,9 @@
       />
     } @else {
       <div class="configs-page__stats">
-        <span>{{ 'configs.stats.settings' | translate : { count: pageStats().settings } }}</span>
-        <span>{{ 'configs.stats.sections' | translate : { count: pageStats().sections } }}</span>
-        <span>{{ 'configs.stats.richText' | translate : { count: pageStats().richText } }}</span>
+        <span>{{ 'configs.stats.settings' | translate: { count: pageStats().settings } }}</span>
+        <span>{{ 'configs.stats.sections' | translate: { count: pageStats().sections } }}</span>
+        <span>{{ 'configs.stats.richText' | translate: { count: pageStats().richText } }}</span>
       </div>
 
       @if (readOnly()) {
@@ -30,7 +30,9 @@
       }
 
       @if (formError(); as summary) {
-        <app-alert tone="danger" data-testid="configs-page__summary">{{ summary | translate }}</app-alert>
+        <app-alert tone="danger" data-testid="configs-page__summary">{{
+          summary | translate
+        }}</app-alert>
       }
 
       <app-settings-form

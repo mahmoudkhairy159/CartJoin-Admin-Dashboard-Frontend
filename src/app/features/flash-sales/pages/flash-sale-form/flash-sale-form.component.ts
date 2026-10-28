@@ -3,7 +3,6 @@ import {
   Component,
   DestroyRef,
   ElementRef,
-  computed,
   inject,
   signal,
 } from '@angular/core';
@@ -39,7 +38,6 @@ import { formWriteOptions } from '@shared/forms/form-write-options';
 import { PageStatus } from '@shared/utils/page-status';
 import { numericRouteId } from '@shared/utils/route-params';
 import { translationField } from '@shared/utils/translations';
-import { FLASH_SALE_PERMISSIONS } from '../../flash-sales.permissions';
 import { validateFlashSaleImage } from '../../models/flash-sale-image.validator';
 import { FlashSalesApiService } from '../../services/flash-sales-api.service';
 import { AlertComponent } from '@shared/components/alert/alert.component';
@@ -105,18 +103,21 @@ export class FlashSaleFormComponent implements CanLeaveWithUnsavedChanges {
   readonly imageError = signal<string | null>(null);
   readonly currentImageUrl = signal<string | null>(null);
 
-  readonly form = this.fb.group({
-    starts_at: this.fb.control(''),
-    ends_at: this.fb.control(''),
-    en: this.fb.group({
-      name: this.fb.control('', [Validators.required, Validators.maxLength(NAME_MAX_LENGTH)]),
-      description: this.fb.control(''),
-    }),
-    ar: this.fb.group({
-      name: this.fb.control('', [Validators.required, Validators.maxLength(NAME_MAX_LENGTH)]),
-      description: this.fb.control(''),
-    }),
-  }, { validators: dateRangeValidator('starts_at', 'ends_at') });
+  readonly form = this.fb.group(
+    {
+      starts_at: this.fb.control(''),
+      ends_at: this.fb.control(''),
+      en: this.fb.group({
+        name: this.fb.control('', [Validators.required, Validators.maxLength(NAME_MAX_LENGTH)]),
+        description: this.fb.control(''),
+      }),
+      ar: this.fb.group({
+        name: this.fb.control('', [Validators.required, Validators.maxLength(NAME_MAX_LENGTH)]),
+        description: this.fb.control(''),
+      }),
+    },
+    { validators: dateRangeValidator('starts_at', 'ends_at') },
+  );
 
   readonly locales = translatedComputed<readonly TranslatableLocale[]>(() => [
     { code: 'en', label: this.i18n.instant('flashSales.form.locales.en'), dir: 'ltr' },
@@ -124,7 +125,11 @@ export class FlashSaleFormComponent implements CanLeaveWithUnsavedChanges {
   ]);
 
   readonly translatableFields = translatedComputed<readonly TranslatableInputField[]>(() => [
-    { controlName: 'name', label: this.i18n.instant('flashSales.form.fields.name'), required: true },
+    {
+      controlName: 'name',
+      label: this.i18n.instant('flashSales.form.fields.name'),
+      required: true,
+    },
     {
       controlName: 'description',
       label: this.i18n.instant('flashSales.form.fields.description'),

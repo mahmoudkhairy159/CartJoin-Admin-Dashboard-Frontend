@@ -16,10 +16,10 @@ oversight feature after Orders.
 `auth:admin-api` + `permission:payments.transactions.show` (applied in the
 controller constructor, not the route file):
 
-| Verb | Path | Controller method |
-|---|---|---|
-| GET | `/api/admin/v1/payments` | `Admin\PaymentController::index` |
-| GET | `/api/admin/v1/payments/{payment}` | `Admin\PaymentController::show` |
+| Verb | Path                               | Controller method                |
+| ---- | ---------------------------------- | -------------------------------- |
+| GET  | `/api/admin/v1/payments`           | `Admin\PaymentController::index` |
+| GET  | `/api/admin/v1/payments/{payment}` | `Admin\PaymentController::show`  |
 
 There is **no** admin create/update/destroy/approve/reject/proof/export route.
 Manual-capture approve/reject/proof live on the **tenant** guard, the webhook
@@ -70,7 +70,7 @@ carries exactly: `payments.transactions.show`, `payments.gateways.manage`,
 - `metadata` is a free-form JSON blob — not interpreted by the UI.
 - Enums arrive as raw string values (`PaymentStatus`, `PaymentGatewayProvider`
   generated maps own the labels; the backend `label()` returns translation
-  *keys* and is never rendered).
+  _keys_ and is never rendered).
 - **Umbrella payments have `order_id: null` and the embedded `order` key
   resolves to null** — that is the 079 normal case for checkout payments, not
   dirty data. Their ownership link is `invoice_id`, which the resource does

@@ -91,9 +91,9 @@ describe('SeoRedirectListComponent', () => {
   it('renders no clickable column header and exposes no sort api', async () => {
     const host = await render();
 
-    expect(
-      host.querySelectorAll('th.mat-sort-header:not(.mat-sort-header-disabled)').length,
-    ).toBe(0);
+    expect(host.querySelectorAll('th.mat-sort-header:not(.mat-sort-header-disabled)').length).toBe(
+      0,
+    );
     expect('applySort' in fixture.componentInstance).toBe(false);
     expect(host.querySelector('[data-testid="filter-sort-field"]')).toBeNull();
   });
@@ -149,9 +149,7 @@ describe('SeoRedirectListComponent', () => {
 
     // The pair's separator is a mirrored-by-stylesheet glyph in a flex row,
     // never a hard-coded physical arrow position.
-    expect(host.querySelector('.app-path-pair__arrow')?.classList).toContain(
-      'ri-arrow-right-line',
-    );
+    expect(host.querySelector('.app-path-pair__arrow')?.classList).toContain('ri-arrow-right-line');
   });
 
   it('flags the cross-tenant view until a tenantId narrows it', async () => {

@@ -468,7 +468,8 @@ export const routes: Routes = [
       {
         path: 'banners',
         canMatch: [permissionGuard],
-        loadChildren: () => import('@features/banners/banners.routes').then((module) => module.bannersRoutes),
+        loadChildren: () =>
+          import('@features/banners/banners.routes').then((module) => module.bannersRoutes),
         data: {
           permission: BANNER_PERMISSIONS.show,
           title: 'banners.title',
@@ -532,30 +533,6 @@ export const routes: Routes = [
           permission: PRODUCT_PERMISSIONS.show,
           title: 'products.title',
           breadcrumb: 'products.title',
-        },
-      },
-      {
-        path: 'banners',
-        canMatch: [permissionGuard],
-        loadChildren: () =>
-          import('@features/banners/banners.routes').then((module) => module.bannersRoutes),
-        data: {
-          permission: BANNER_PERMISSIONS.show,
-          title: 'banners.title',
-          breadcrumb: 'banners.title',
-        },
-      },
-      {
-        path: 'flash-sales',
-        canMatch: [permissionGuard],
-        loadChildren: () =>
-          import('@features/flash-sales/flash-sales.routes').then(
-            (module) => module.flashSalesRoutes,
-          ),
-        data: {
-          permission: FLASH_SALE_PERMISSIONS.show,
-          title: 'flashSales.title',
-          breadcrumb: 'flashSales.title',
         },
       },
       {

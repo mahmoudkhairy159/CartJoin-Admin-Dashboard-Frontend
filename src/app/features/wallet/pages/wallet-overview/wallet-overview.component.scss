@@ -361,10 +361,18 @@ a.wallet-overview__case-ref:focus-visible {
   animation: app-fade-rise var(--app-motion-duration) var(--app-motion-ease) backwards;
 }
 
-.wallet-overview__stagger > *:nth-child(1) { animation-delay: 0ms; }
-.wallet-overview__stagger > *:nth-child(2) { animation-delay: 50ms; }
-.wallet-overview__stagger > *:nth-child(3) { animation-delay: 100ms; }
-.wallet-overview__stagger > *:nth-child(n + 4) { animation-delay: 150ms; }
+.wallet-overview__stagger > *:nth-child(1) {
+  animation-delay: 0ms;
+}
+.wallet-overview__stagger > *:nth-child(2) {
+  animation-delay: 50ms;
+}
+.wallet-overview__stagger > *:nth-child(3) {
+  animation-delay: 100ms;
+}
+.wallet-overview__stagger > *:nth-child(n + 4) {
+  animation-delay: 150ms;
+}
 
 /* ---- RTL and responsive -------------------------------------------- */
 /* The chevron points along the reading direction in both scripts. */

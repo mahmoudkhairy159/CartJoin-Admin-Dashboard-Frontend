@@ -95,10 +95,12 @@ describe('PermissionsApiService', () => {
       error: (error: unknown) => errors.push(error),
     });
 
-    http.expectOne(apiUrl('/permissions')).flush(
-      { success: false, statusCode: 500, message: 'Server failed' },
-      { status: 500, statusText: 'Server Error' },
-    );
+    http
+      .expectOne(apiUrl('/permissions'))
+      .flush(
+        { success: false, statusCode: 500, message: 'Server failed' },
+        { status: 500, statusText: 'Server Error' },
+      );
 
     service.catalogue().subscribe((value) => results.push(value));
 

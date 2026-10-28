@@ -20,9 +20,15 @@
       />
     } @else {
       <div class="platform-settings-page__stats">
-        <span>{{ 'platformSettings.stats.settings' | translate : { count: pageStats().settings } }}</span>
-        <span>{{ 'platformSettings.stats.sections' | translate : { count: pageStats().sections } }}</span>
-        <span>{{ 'platformSettings.stats.encrypted' | translate : { count: pageStats().encrypted } }}</span>
+        <span>{{
+          'platformSettings.stats.settings' | translate: { count: pageStats().settings }
+        }}</span>
+        <span>{{
+          'platformSettings.stats.sections' | translate: { count: pageStats().sections }
+        }}</span>
+        <span>{{
+          'platformSettings.stats.encrypted' | translate: { count: pageStats().encrypted }
+        }}</span>
       </div>
 
       @if (readOnly()) {
@@ -32,7 +38,9 @@
       }
 
       @if (formError(); as summary) {
-        <app-alert tone="danger" data-testid="platform-settings-page__summary">{{ summary | translate }}</app-alert>
+        <app-alert tone="danger" data-testid="platform-settings-page__summary">{{
+          summary | translate
+        }}</app-alert>
       }
 
       <app-settings-form

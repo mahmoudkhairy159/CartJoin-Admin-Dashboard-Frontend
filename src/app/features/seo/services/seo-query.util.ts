@@ -1,10 +1,6 @@
 import { QueryParamValue } from '@core/api/query-params.util';
 import { rangeQueryParams } from '@shared/utils/list-query';
-import {
-  SEO_PAGE_SIZE,
-  SeoMetaListQuery,
-  SeoRedirectListQuery,
-} from '../models/seo-filters.model';
+import { SEO_PAGE_SIZE, SeoMetaListQuery, SeoRedirectListQuery } from '../models/seo-filters.model';
 
 /**
  * The two list param builders. Both send **only** keys implemented by the
