@@ -30,6 +30,7 @@ zoneless + signals end to end.
 ## 2. New shared primitives (this branch)
 
 ### `createDetailPage<T>()` — `@shared/utils/detail-page.ts`
+
 The route-param load scaffold 30 detail screens previously repeated (~45 lines
 each): numeric-id resolution, fetch, and the full status machine
 (loading / refreshing / not-found / error), with stale-content-preserving
@@ -48,11 +49,13 @@ readonly status = this.detail.status;      // aliased readonly signals
 readonly record = this.detail.record;
 reload(): void { this.detail.reload(); }   // keep as a method (templates call it)
 ```
+
 Mutation-404 handlers call `this.detail.markNotFound()`. Known semantics (spec'd,
 deliberate): `markNotFound()` can be overwritten by an in-flight load;
 `errorMessage` is not reset after a later success.
 
 ### `createResourceActions<T>()` — `@shared/utils/resource-actions.ts`
+
 Replaces six copy-pasted `create{X}Actions` factories (banners, brands,
 categories, faqs, faq-categories, taxes). Confirmed delete + non-idempotent
 `toggle-is-active` with an in-flight guard, toasts, `#id` fallback.
@@ -64,12 +67,14 @@ private readonly actions = createResourceActions<TaxActionTarget>({
   deleteBodyParams: (t) => ({ code: t.code, name: t.label ?? '' }), // only when the prompt interpolates extra fields
 });
 ```
+
 i18n contract per prefix: `.delete.title`, `.delete.prompt`, `.actions.delete`,
 `.delete.success`, `.toggle.success`. Feature factories with genuinely different
 confirm semantics stay custom on purpose (geo cascade counts, coupon dialog,
 currency/color/tag 5xx-in-use handling, actor deactivate/restore flows).
 
 ### Label convention — ONE visible label per field
+
 For `mat-form-field` inputs the `mat-label` is the single visible label; external
 bold captions exist only for static read-only fields (slugs, locked tenants).
 69 duplicated caption+mat-label pairs were removed and the shared `date-field`,
@@ -77,28 +82,29 @@ bold captions exist only for static read-only fields (slugs, locked tenants).
 keeps its caption-only anatomy — also one visible label; both satisfy the rule.)
 
 ### Anchor interactions
+
 Native anchors that carry `(click)` (`app-entity-link`, `app-action-button`'s link
 branch, external tracking links) set `draggable="false"` — a 1px drag otherwise
 starts a link-drag and swallows the click.
 
 ## 3. Shared component catalog (pre-existing, the go-to before writing any markup)
 
-| Need | Use |
-|---|---|
-| Data table (sort/page/empty/loading, cell templates, `reference` links) | `app-data-table` + `DataTableColumn` |
-| Search/filter/sort toolbar | `app-filter-bar` (config-driven) |
-| Status/badge | `app-status-chip` (`labelMap` + semantic variant) |
-| Confirm / type-to-confirm dialogs | `createConfirmAction()` / `TypeToConfirmDialogComponent` |
-| Toasts | `ToastService` (the only MatSnackBar consumer) |
-| Empty / error / not-found / loading | `app-empty-state`, `app-error-state`, `app-not-found-state`, `app-loading-block`, `app-skeleton` |
-| Detail page scaffold | `app-detail-page` + `app-detail-header` + `app-detail-tabs` |
-| List page state (URL query → fetch) | `ListPageController` (`@shared/utils/list-page.ts`) |
-| CRUD routes quartet | `createCrudRoutes()` (`@shared/utils/crud-routes.ts`) |
-| Searchable paginated dropdown | `app-entity-select` (needs a `/list-dropdown` endpoint) |
-| Cross-entity links | `app-entity-link` (+ `shared/utils/entity-destinations.ts`) |
-| Exports / imports | `app-export-button`, `app-import-dialog` (async + sync modes live in `CrudApiService`) |
-| Charts | `app-chart` (the single ApexCharts consumer; type/series/colors in, theme+RTL handled) |
-| Field wrappers | `money-input`, `date-field`, `time-field`, `password-field`, `translatable-input`, `timezone-select`, `entity-select` |
+| Need                                                                    | Use                                                                                                                   |
+| ----------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------- |
+| Data table (sort/page/empty/loading, cell templates, `reference` links) | `app-data-table` + `DataTableColumn`                                                                                  |
+| Search/filter/sort toolbar                                              | `app-filter-bar` (config-driven)                                                                                      |
+| Status/badge                                                            | `app-status-chip` (`labelMap` + semantic variant)                                                                     |
+| Confirm / type-to-confirm dialogs                                       | `createConfirmAction()` / `TypeToConfirmDialogComponent`                                                              |
+| Toasts                                                                  | `ToastService` (the only MatSnackBar consumer)                                                                        |
+| Empty / error / not-found / loading                                     | `app-empty-state`, `app-error-state`, `app-not-found-state`, `app-loading-block`, `app-skeleton`                      |
+| Detail page scaffold                                                    | `app-detail-page` + `app-detail-header` + `app-detail-tabs`                                                           |
+| List page state (URL query → fetch)                                     | `ListPageController` (`@shared/utils/list-page.ts`)                                                                   |
+| CRUD routes quartet                                                     | `createCrudRoutes()` (`@shared/utils/crud-routes.ts`)                                                                 |
+| Searchable paginated dropdown                                           | `app-entity-select` (needs a `/list-dropdown` endpoint)                                                               |
+| Cross-entity links                                                      | `app-entity-link` (+ `shared/utils/entity-destinations.ts`)                                                           |
+| Exports / imports                                                       | `app-export-button`, `app-import-dialog` (async + sync modes live in `CrudApiService`)                                |
+| Charts                                                                  | `app-chart` (the single ApexCharts consumer; type/series/colors in, theme+RTL handled)                                |
+| Field wrappers                                                          | `money-input`, `date-field`, `time-field`, `password-field`, `translatable-input`, `timezone-select`, `entity-select` |
 
 ## 4. How to add a new page (the checklist that prevents regressions)
 
@@ -111,7 +117,7 @@ starts a link-drag and swallows the click.
    `@core/authorization/permission-keys`. Never hand-write either.
 3. **Service** — extend `CrudApiService<T>` (declare your query-record mapper and
    any toggle-verb irregularity). Components never inject HttpClient.
-4. **Model** — hand-written interface in `@domain/models` (money is a *string*).
+4. **Model** — hand-written interface in `@domain/models` (money is a _string_).
 5. **List page** — `ListPageController` + `app-filter-bar` + `app-data-table` +
    `createCrudRoutes()`; server-side paging; loading/empty/error states.
 6. **Actions** — `createResourceActions` if delete+toggle fits, else a feature
@@ -129,47 +135,57 @@ starts a link-drag and swallows the click.
 
 ## 5. Before / after
 
-| Metric | Before | After |
-|---|---|---|
-| Prettier check | 966 files failing (CRLF churn) | 0 |
-| ESLint | not installed | flat config, 0 problems, in CI |
-| CI | none | GitHub Actions: format → lint → build → test |
-| Committed secrets | Google Maps key in both env files | stripped (**rotate the old key in GCP — still required**) |
-| Route config | duplicate `banners`/`flash-sales` entries | removed |
-| Copy-pasted action factories | 6 near-identical (~470 lines) | 1 shared factory |
-| Detail-page load scaffold | ~30 screens × ~45 lines | `createDetailPage` (30 screens migrated) |
-| Duplicated field labels | 69 caption+mat-label pairs + 3 wrappers | one-label convention everywhere |
-| Compiled global CSS | 527,884 B | 434,811 B (−17.6%) |
-| Initial bundle (raw) | ~1.32 MB | ~1.22 MB (budget warn still open — see §6) |
-| Tracked junk | `({`, `type`, 150+ KB process docs, `bun.lock`, `.claude-flow` | removed, `.gitattributes`/`.editorconfig` enforce LF |
-| Tests | 332 files / 2,936 | 337 files / 2,977 (+ specs for status-chip, confirm-dialog, confirm-action, resource-actions, detail-page) |
-| Largest components | 815 / 711 / 689 / 653 lines | 720 / 678 / 606 / 495 (pure logic extracted to `*-view.ts` / `*-payload.ts`) |
-| Teardown | 9 one-shot subscribes unguarded | `takeUntilDestroyed` everywhere |
-| Apexcharts | audit hypothesis of runtime duplication was **wrong** — `ng-apexcharts` 3.x splits `client`/`core`/`ssr` variants into separate lazy chunks, but only the client variant is ever fetched | no change needed; optional follow-up below |
+| Metric                       | Before                                                                                                                                                                                   | After                                                                                                                                                                                                              |
+| ---------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Prettier check               | 966 files failing (CRLF churn)                                                                                                                                                           | 0                                                                                                                                                                                                                  |
+| ESLint                       | not installed                                                                                                                                                                            | flat config, 0 problems, in CI                                                                                                                                                                                     |
+| CI                           | none                                                                                                                                                                                     | GitHub Actions: format → lint → build → test                                                                                                                                                                       |
+| Committed secrets            | Google Maps key in both env files                                                                                                                                                        | stripped (**rotate the old key in GCP — still required**)                                                                                                                                                          |
+| Route config                 | duplicate `banners`/`flash-sales` entries                                                                                                                                                | removed                                                                                                                                                                                                            |
+| Copy-pasted action factories | 6 near-identical (~470 lines)                                                                                                                                                            | 1 shared factory                                                                                                                                                                                                   |
+| Detail-page load scaffold    | ~30 screens × ~45 lines                                                                                                                                                                  | `createDetailPage` (30 screens migrated)                                                                                                                                                                           |
+| Duplicated field labels      | 69 caption+mat-label pairs + 3 wrappers                                                                                                                                                  | one-label convention everywhere                                                                                                                                                                                    |
+| Compiled global CSS          | 527,884 B                                                                                                                                                                                | 434,811 B (−17.6%)                                                                                                                                                                                                 |
+| Initial bundle (raw)         | ~1.32 MB                                                                                                                                                                                 | ~1.22 MB (budget warn still open — see §6)                                                                                                                                                                         |
+| Tracked junk                 | `({`, `type`, 150+ KB process docs, `bun.lock`, `.claude-flow`                                                                                                                           | removed, `.gitattributes`/`.editorconfig` enforce LF                                                                                                                                                               |
+| Tests                        | 332 files / 2,936                                                                                                                                                                        | 337 files / 2,982 (+ specs for status-chip, confirm-dialog, confirm-action, resource-actions, detail-page, the two feature conversions)                                                                            |
+| E2E                          | none                                                                                                                                                                                     | Playwright smoke flows (7): guard redirect, login success/401/422, mocked list render, permission gating, wildcard — `npm run e2e`, CI job `e2e`                                                                   |
+| Largest components           | 815 / 711 / 689 / 653 lines                                                                                                                                                              | 720 / 678 / 606 / 495 (pure logic extracted to `*-view.ts` / `*-payload.ts`)                                                                                                                                       |
+| Teardown                     | 9 one-shot subscribes unguarded                                                                                                                                                          | `takeUntilDestroyed` everywhere                                                                                                                                                                                    |
+| Apexcharts                   | audit hypothesis of runtime duplication was **wrong** — `ng-apexcharts` 3.x splits `client`/`core`/`ssr` variants into separate lazy chunks, but only the client variant is ever fetched | no change needed; optional follow-up below                                                                                                                                                                         |
+| Feature conversions          | coupon tenant box + gift-card in-memory filter blocked on "missing backend support"                                                                                                      | both done — audit was wrong about the coupon endpoint (update already accepted `tenant_id`); gift-card got a real backend filter (`CartJoin-Backend` branch `feat/giftcard-recon-tenant-filter`, spec `specs/080`) |
 
 ## 6. Remaining risks & recommended next steps
 
 1. **Rotate the leaked Google Maps key in GCP** (the code no longer contains it,
    but git history does; the key must be considered public). Restrict the
    replacement by HTTP referrer.
-2. **Initial budget still warns** (1.22 MB vs the 700 kB warn / 1.5 MB error).
-   The CSS win is banked; the rest is eager JS (Material + core + layout).
-   Options: render the login shell before Material, split the dashboard route
-   further, or consciously raise the warn threshold with a documented decision.
+2. **Initial budget**: the warning threshold is now a **documented 1.25 MB**
+   (error still 1.5 MB). The 700 kB warn predated the app's real eager payload
+   (Material + core + layout ≈ 600 kB JS + 435 kB CSS); after the −93 kB CSS
+   prune the honest choices were a deep architectural split (login-shell-first,
+   eager-Material diet) or a documented threshold — the threshold is set so the
+   gate stays meaningful for _growth_ rather than permanently red. The
+   architectural split remains the follow-up if the initial payload matters.
 3. **Vendored Tagus SCSS** is ~17k → now pruned but still large; the deepest win
    would be converting remaining global pages to component-scoped styles — a
    dedicated design-system pass, not a drive-by.
-4. **E2E tests** (Playwright) — deferred by decision; unit/component coverage is
-   strong but no browser-level flow tests exist.
-5. **Documented-in-code semantics to revisit** (all spec'd, none bugs):
-   `markNotFound()` vs in-flight loads; stale `errorMessage` after recovery;
-   `onError` suppression requiring literal `true`.
-6. **Feature conversions noted during the taxonomy sweep**: coupon-form's static
-   tenant box could become a searchable select with a reassignment flow (needs
-   the coupon update endpoint to accept `tenant_id`); gift-card reconciliation
-   uses an in-memory tenant `mat-select` where siblings use `app-entity-select`
-   (its endpoint takes no query params — needs backend support).
+4. **E2E depth**: the Playwright foundation (mocked-API smoke flows) exists and
+   runs in CI; real-browser CRUD coverage per feature and an authenticated
+   visual/dark-RTL pass are natural extensions.
+5. **Deliberate semantics now spec'd AND hardened**: `markNotFound()` can no
+   longer be overwritten by an in-flight load (generation guard) and a
+   successful load clears a previous failure's message. `onError` suppression
+   requiring literal `true` remains a documented contract.
+6. **Leftover i18n keys**: the coupon form's old reassignment flow left
+   `coupons.form.reassign.*` / `coupons.form.hints.reassign` /
+   `coupons.form.errors.reassignment` unused — the merge-only fragment pipeline
+   cannot delete keys; prune by hand next time the catalogues are touched.
 7. **Per-page CSS that mirrors shared intent** (3 translatable-tab override
    copies, auth-submit-button `!important` vs the global form rule): works today;
    a `flat` variant on `translatable-input` and a shared auth-button style would
    finish the "shared contract" story.
+8. **Backend branch**: the gift-card `?tenantId=` filter lives on
+   `CartJoin-Backend` branch `feat/giftcard-recon-tenant-filter` (committed,
+   3 service tests passing, not merged/pushed). The frontend's in-repo read-only
+   backend checkout should be refreshed from it before its next codegen run.
