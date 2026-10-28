@@ -38,14 +38,16 @@
   }
 }
 
-// The kill-switch is destructive; Tagus's danger color outranks the
+// The kill-switch is destructive; the semantic negative token outranks the
 // `.tagus.mat-unthemed` hera-blue mapping, as in `app-confirm-dialog`.
+// `--dangerColor` is the Bootstrap alert red the token sheet forbids for
+// buttons — the two reds must never sit side by side.
 .app-dialog .mat-mdc-unelevated-button.webhook-block-dialog__submit {
-  --mdc-filled-button-container-color: var(--dangerColor);
-  --mat-button-filled-container-color: var(--dangerColor);
+  --mdc-filled-button-container-color: var(--appNegativeColor);
+  --mat-button-filled-container-color: var(--appNegativeColor);
 
   &:hover {
-    --mdc-filled-button-container-color: var(--dangerColor);
-    --mat-button-filled-container-color: var(--dangerColor);
+    --mdc-filled-button-container-color: var(--appNegativeColor);
+    --mat-button-filled-container-color: var(--appNegativeColor);
   }
 }

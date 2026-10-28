@@ -68,7 +68,9 @@
             <bdi dir="ltr">#{{ row.id }}</bdi>
           </ng-template>
           <ng-template appDataTableCell="tenant_name" let-row>
-            <bdi dir="auto">{{ row.tenant_name ?? '#' + row.tenant_id }}</bdi>
+            <bdi dir="auto">{{
+              row.tenant_name ?? tenantLookup.nameFor(row.tenant_id) ?? '#' + row.tenant_id
+            }}</bdi>
           </ng-template>
           <ng-template appDataTableCell="shipment_id" let-row>
             <bdi dir="ltr">#{{ row.shipment_id }}</bdi>
@@ -104,7 +106,9 @@
             <bdi dir="ltr">#{{ row.id }}</bdi>
           </ng-template>
           <ng-template appDataTableCell="tenant_name" let-row>
-            <bdi dir="auto">{{ row.tenant_name ?? '#' + row.tenant_id }}</bdi>
+            <bdi dir="auto">{{
+              row.tenant_name ?? tenantLookup.nameFor(row.tenant_id) ?? '#' + row.tenant_id
+            }}</bdi>
           </ng-template>
           <ng-template appDataTableCell="shipment_id" let-row>
             <bdi dir="ltr">{{ row.shipment_id ? '#' + row.shipment_id : emptyValue() }}</bdi>

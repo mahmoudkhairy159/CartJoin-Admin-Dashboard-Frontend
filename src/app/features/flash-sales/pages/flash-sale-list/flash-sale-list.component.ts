@@ -37,6 +37,7 @@ import {
 import { LoadingBlockComponent } from '@shared/components/loading-block/loading-block.component';
 import { StatusChipComponent } from '@shared/components/status-chip/status-chip.component';
 import { ListPageController } from '@shared/utils/list-page';
+import { TenantLookup } from '@shared/utils/tenant-lookup';
 import { FLASH_SALE_PERMISSIONS } from '../../flash-sales.permissions';
 import {
   FLASH_SALE_FILTER_SPEC,
@@ -90,6 +91,7 @@ export class FlashSaleListComponent implements OnInit {
   private readonly locale = inject(LOCALE_ID);
   private readonly permissionService = inject(PermissionService);
   private readonly session = inject(SessionStore);
+  readonly tenantLookup = inject(TenantLookup);
 
   readonly permissionsMap = FLASH_SALE_PERMISSIONS;
 
@@ -120,7 +122,9 @@ export class FlashSaleListComponent implements OnInit {
   readonly statusLabels = translatedComputed(() => flashSaleStatusLabels(this.i18n));
   readonly statusVariant = flashSaleStatusVariant;
   readonly sortDefinition = translatedComputed(() => flashSaleSortDefinition(this.i18n));
-  readonly columns = translatedComputed(() => flashSaleColumns(this.i18n, this.locale));
+  readonly columns = translatedComputed(() =>
+    flashSaleColumns(this.i18n, this.locale, this.tenantLookup),
+  );
   readonly filterDefinitions = translatedComputed(() =>
     flashSaleFilters(this.i18n, (query) => this.tenantsApi.listDropdown(query.search)),
   );

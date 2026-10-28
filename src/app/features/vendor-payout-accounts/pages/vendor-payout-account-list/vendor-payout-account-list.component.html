@@ -39,7 +39,7 @@
           (pageChange)="applyPage($event)"
         >
           <ng-template appDataTableCell="tenant_id" let-account>
-            #{{ account.tenant_id }}
+            {{ tenantLookup.nameFor(account.tenant_id) ?? '#' + account.tenant_id }}
           </ng-template>
           <ng-template appDataTableCell="external_account_reference_masked" let-account>
             <bdi dir="ltr">{{ account.external_account_reference_masked }}</bdi>

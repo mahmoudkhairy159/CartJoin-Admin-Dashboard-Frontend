@@ -42,9 +42,6 @@
         <div class="row">
           <div class="col-lg-6 col-md-6">
             <div class="tagus-form-group">
-              <label class="d-block mb-12 fw-semibold gray-color" for="admin-name">
-                {{ 'admins.form.fields.name' | translate }} <span>*</span>
-              </label>
               <mat-form-field appearance="fill">
                 <i class="ri-user-3-line" aria-hidden="true"></i>
                 <mat-label>{{ 'admins.form.fields.name' | translate }}</mat-label>
@@ -59,9 +56,6 @@
           @if (isCreateMode()) {
             <div class="col-lg-6 col-md-6">
               <div class="tagus-form-group" data-testid="admin-username">
-                <label class="d-block mb-12 fw-semibold gray-color" for="admin-username">
-                  {{ 'admins.form.fields.username' | translate }}
-                </label>
                 <mat-form-field appearance="fill">
                   <i class="ri-at-line" aria-hidden="true"></i>
                   <mat-label>{{ 'admins.form.fields.username' | translate }}</mat-label>
@@ -81,9 +75,6 @@
 
           <div class="col-lg-6 col-md-6">
             <div class="tagus-form-group">
-              <label class="d-block mb-12 fw-semibold gray-color" for="admin-email">
-                {{ 'admins.form.fields.email' | translate }} <span>*</span>
-              </label>
               <mat-form-field appearance="fill">
                 <i class="ri-mail-line" aria-hidden="true"></i>
                 <mat-label>{{ 'admins.form.fields.email' | translate }}</mat-label>
@@ -103,9 +94,6 @@
 
           <div class="col-lg-6 col-md-6">
             <div class="tagus-form-group">
-              <label class="d-block mb-12 fw-semibold gray-color" for="admin-phone">
-                {{ 'admins.form.fields.phone' | translate }} <span>*</span>
-              </label>
               <mat-form-field appearance="fill">
                 <i class="ri-phone-line" aria-hidden="true"></i>
                 <mat-label>{{ 'admins.form.fields.phone' | translate }}</mat-label>
@@ -146,9 +134,6 @@
 
           <div class="col-lg-6 col-md-6">
             <div class="tagus-form-group without-icon">
-              <label class="d-block mb-12 fw-semibold gray-color" for="admin-active">
-                {{ 'admins.form.fields.active' | translate }} <span>*</span>
-              </label>
               <mat-form-field appearance="fill">
                 <mat-label>{{ 'admins.form.fields.active' | translate }}</mat-label>
                 <mat-select id="admin-active" formControlName="is_active">
@@ -164,9 +149,6 @@
 
           <div class="col-lg-6 col-md-6">
             <div class="tagus-form-group without-icon">
-              <label class="d-block mb-12 fw-semibold gray-color" for="admin-blocked">
-                {{ 'admins.form.fields.blocked' | translate }} <span>*</span>
-              </label>
               <mat-form-field appearance="fill">
                 <mat-label>{{ 'admins.form.fields.blocked' | translate }}</mat-label>
                 <mat-select id="admin-blocked" formControlName="blocked">

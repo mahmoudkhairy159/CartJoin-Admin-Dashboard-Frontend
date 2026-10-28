@@ -24,9 +24,6 @@
       }
 
       <div class="tagus-form-group without-icon">
-        <span class="d-block mb-12 fw-semibold gray-color">
-          {{ 'vendorDocuments.fields.type' | translate }}
-        </span>
         <mat-form-field appearance="fill">
           <mat-label>{{ 'vendorDocuments.fields.type' | translate }}</mat-label>
           <mat-select formControlName="type" data-testid="vendor-document-type">
@@ -43,9 +40,6 @@
       <!-- Reviewing is a separate grant from uploading, so an operator without
            it cannot set a status at all — approve/reject stay row actions. -->
       <div class="tagus-form-group without-icon" *appHasPermission="approvePermission">
-        <span class="d-block mb-12 fw-semibold gray-color">
-          {{ 'vendorDocuments.fields.status' | translate }}
-        </span>
         <mat-form-field appearance="fill">
           <mat-label>{{ 'vendorDocuments.fields.status' | translate }}</mat-label>
           <mat-select formControlName="status" data-testid="vendor-document-status">

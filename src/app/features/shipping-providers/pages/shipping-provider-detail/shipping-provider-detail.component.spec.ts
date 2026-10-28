@@ -6,6 +6,7 @@ import { BehaviorSubject, of, throwError } from 'rxjs';
 
 import { ToastService } from '@core/notifications/toast.service';
 import { ShippingProvider } from '@domain/models/shipping-provider.model';
+import { TenantsApiService } from '@features/tenants/services/tenants-api.service';
 import { signInWith } from '../../../../../testing/session.stub';
 import { provideTranslateStub } from '../../../../../testing/translate.stub';
 import { ShippingProvidersApiService } from '../../services/shipping-providers-api.service';
@@ -34,6 +35,8 @@ describe('ShippingProviderDetailComponent', () => {
         { provide: ShippingProvidersApiService, useValue: api },
         { provide: MatDialog, useValue: dialog },
         { provide: ToastService, useValue: { success: vi.fn(), error: vi.fn() } },
+        // The tenant cells fall back to the session-wide TenantLookup.
+        { provide: TenantsApiService, useValue: { listDropdown: () => of({ items: [] }) } },
         {
           provide: ActivatedRoute,
           useValue: {
@@ -228,6 +231,8 @@ describe('ShippingProviderDetailComponent', () => {
         { provide: ShippingProvidersApiService, useValue: api },
         { provide: MatDialog, useValue: dialog },
         { provide: ToastService, useValue: { success: vi.fn(), error: vi.fn() } },
+        // The tenant cells fall back to the session-wide TenantLookup.
+        { provide: TenantsApiService, useValue: { listDropdown: () => of({ items: [] }) } },
         {
           provide: ActivatedRoute,
           useValue: {

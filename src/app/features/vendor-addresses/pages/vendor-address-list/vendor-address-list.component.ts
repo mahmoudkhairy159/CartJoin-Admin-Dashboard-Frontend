@@ -40,6 +40,7 @@ import { LoadingBlockComponent } from '@shared/components/loading-block/loading-
 import { StatusChipComponent } from '@shared/components/status-chip/status-chip.component';
 import { LocalDateTimePipe } from '@shared/pipes/local-date-time.pipe';
 import { ListPageController } from '@shared/utils/list-page';
+import { TenantLookup } from '@shared/utils/tenant-lookup';
 import {
   VendorAddressFilters,
   VendorAddressListQuery,
@@ -89,6 +90,7 @@ export class VendorAddressListComponent implements OnInit {
   private readonly permissions = inject(PermissionService);
   private readonly session = inject(SessionStore);
   private readonly confirm = createConfirmAction();
+  readonly tenantLookup = inject(TenantLookup);
 
   private list!: ListPageController<VendorAddress, VendorAddressFilters>;
   readonly vendorId = input<number | null>(null);
@@ -124,7 +126,7 @@ export class VendorAddressListComponent implements OnInit {
   readonly isFiltered = computed(() => this.list.isFiltered());
   readonly typeLabels = translatedComputed(() => vendorAddressTypeLabels(this.i18n));
   readonly typeVariant = vendorAddressTypeVariant;
-  readonly columns = translatedComputed(() => vendorAddressColumns(this.i18n));
+  readonly columns = translatedComputed(() => vendorAddressColumns(this.i18n, this.tenantLookup));
   readonly filters = translatedComputed<readonly FilterDefinition[]>(() => [
     {
       key: 'type',

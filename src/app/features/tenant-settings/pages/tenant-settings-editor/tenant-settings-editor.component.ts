@@ -39,6 +39,7 @@ import { fieldError } from '@shared/forms/form-errors';
 import { focusFirstInvalidControl } from '@shared/forms/focus-first-invalid';
 import { numericRouteId } from '@shared/utils/route-params';
 import { PageStatus } from '@shared/utils/page-status';
+import { TenantLookup } from '@shared/utils/tenant-lookup';
 import { TENANT_SETTINGS_PERMISSIONS } from '../../tenant-settings.permissions';
 import {
   TenantSettingDetail,
@@ -92,6 +93,7 @@ export class TenantSettingsEditorComponent implements CanLeaveWithUnsavedChanges
   private readonly submitState = createAsyncFormSubmit();
   private readonly importState = createAsyncFormSubmit();
   private readonly confirm = createConfirmAction();
+  readonly tenantLookup = inject(TenantLookup);
 
   readonly permissionsMap = TENANT_SETTINGS_PERMISSIONS;
   readonly status = signal<PageStatus>('loading');
@@ -151,6 +153,19 @@ export class TenantSettingsEditorComponent implements CanLeaveWithUnsavedChanges
 
   hasUnsavedChanges(): boolean {
     return !this.saved() && this.form.dirty;
+  }
+
+  /**
+   * `tenantSettings.subtitle` reads "Tenant #{{tenantId}} configuration"; the
+   * resolved name travels as the `tenantId` param so the subtitle shows the
+   * tenant NAME, keeping the raw `#id` when the session-cached lookup misses.
+   */
+  tenantLabel(): string {
+    const id = this.tenantId();
+    if (id === null) {
+      return '#';
+    }
+    return this.tenantLookup.nameFor(id) ?? `#${id}`;
   }
 
   reload(): void {

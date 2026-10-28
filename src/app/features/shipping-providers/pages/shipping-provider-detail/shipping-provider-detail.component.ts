@@ -35,6 +35,7 @@ import { StatCardComponent } from '@shared/components/stat-card/stat-card.compon
 import { StatusChipComponent } from '@shared/components/status-chip/status-chip.component';
 import { LocalDateTimePipe, formatBackendUtcDateTime } from '@shared/pipes/local-date-time.pipe';
 import { createDetailPage } from '@shared/utils/detail-page';
+import { TenantLookup } from '@shared/utils/tenant-lookup';
 import { ShippingProviderTenantsSummaryComponent } from '../../components/shipping-provider-tenants-summary/shipping-provider-tenants-summary.component';
 import { createShippingProviderActions } from '../../shipping-provider-actions';
 import { SHIPPING_PROVIDER_PERMISSIONS } from '../../shipping-providers.permissions';
@@ -97,6 +98,7 @@ export class ShippingProviderDetailComponent {
   private readonly router = inject(Router);
   private readonly i18n = inject(I18nService);
   private readonly locale = inject(LOCALE_ID);
+  readonly tenantLookup = inject(TenantLookup);
 
   readonly permissions = SHIPPING_PROVIDER_PERMISSIONS;
 

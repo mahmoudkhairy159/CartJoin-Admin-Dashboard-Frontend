@@ -43,6 +43,7 @@ import { LoadingBlockComponent } from '@shared/components/loading-block/loading-
 import { StatusChipComponent } from '@shared/components/status-chip/status-chip.component';
 import { LocalDateTimePipe } from '@shared/pipes/local-date-time.pipe';
 import { ListPageController } from '@shared/utils/list-page';
+import { TenantLookup } from '@shared/utils/tenant-lookup';
 import {
   TenantVendorFilters,
   TenantVendorListQuery,
@@ -93,6 +94,7 @@ export class TenantVendorListComponent implements OnInit {
   private readonly i18n = inject(I18nService);
   private readonly permissions = inject(PermissionService);
   private readonly session = inject(SessionStore);
+  readonly tenantLookup = inject(TenantLookup);
 
   private list!: ListPageController<TenantVendorListItem, TenantVendorFilters>;
   readonly scopedTenantId = input<number | null>(null);
@@ -139,7 +141,7 @@ export class TenantVendorListComponent implements OnInit {
   readonly statusLabels = translatedComputed(() => tenantVendorStatusLabels(this.i18n));
   readonly statusVariant = tenantVendorStatusVariant;
   readonly columns = translatedComputed(() =>
-    tenantVendorColumns(this.i18n, { includeTenant: !this.isScoped() }),
+    tenantVendorColumns(this.i18n, this.tenantLookup, { includeTenant: !this.isScoped() }),
   );
   readonly filters = translatedComputed<readonly FilterDefinition[]>(() => {
     const filters: FilterDefinition[] = [

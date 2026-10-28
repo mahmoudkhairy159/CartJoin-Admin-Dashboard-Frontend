@@ -33,7 +33,7 @@
         <div>
           <h5 class="mb-0">{{ 'tenantSettings.title' | translate }}</h5>
           <p class="tenant-settings__subtitle mb-0">
-            {{ 'tenantSettings.subtitle' | translate: { tenantId: current.tenant_id } }}
+            {{ 'tenantSettings.subtitle' | translate: { tenantId: tenantLabel() } }}
           </p>
         </div>
       </mat-card-header>

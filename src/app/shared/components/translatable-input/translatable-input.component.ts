@@ -65,15 +65,6 @@ export interface TranslatableInputField {
             <div class="translatable-input__panel" [formGroupName]="locale.code">
               @for (field of fields(); track field.controlName) {
                 <div class="tagus-form-group without-icon">
-                  <label
-                    class="d-block mb-12 fw-semibold gray-color"
-                    [attr.for]="fieldId(locale.code, field.controlName)"
-                  >
-                    {{ field.label }}
-                    @if (field.required) {
-                      <span>*</span>
-                    }
-                  </label>
                   <mat-form-field appearance="fill">
                     <mat-label>{{ field.label }}</mat-label>
 

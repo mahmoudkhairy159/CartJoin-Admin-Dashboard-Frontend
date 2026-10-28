@@ -325,6 +325,51 @@
           </div>
         </div>
       </ng-template>
+
+      <!-- The restriction tabs show the same chips the overview card renders,
+           each as its own panel with an explicit empty state — a declared tab
+           without content renders a blank panel. -->
+      <ng-template appDetailTabContent="products">
+        <div class="app-detail-tabs__panel">
+          @if ((current.product_ids?.length ?? 0) > 0) {
+            <div class="coupon-detail__chips">
+              @for (id of current.product_ids ?? []; track id) {
+                <span class="coupon-detail__chip"
+                  ><app-entity-link type="product" [id]="id"
+                    ><bdi dir="ltr">#{{ id }}</bdi></app-entity-link
+                  ></span
+                >
+              }
+            </div>
+          } @else {
+            <app-empty-state
+              icon="ri-shopping-bag-line"
+              [title]="'coupons.detail.emptyProducts' | translate"
+            />
+          }
+        </div>
+      </ng-template>
+
+      <ng-template appDetailTabContent="categories">
+        <div class="app-detail-tabs__panel">
+          @if ((current.category_ids?.length ?? 0) > 0) {
+            <div class="coupon-detail__chips">
+              @for (id of current.category_ids ?? []; track id) {
+                <span class="coupon-detail__chip"
+                  ><app-entity-link type="category" [id]="id"
+                    ><bdi dir="ltr">#{{ id }}</bdi></app-entity-link
+                  ></span
+                >
+              }
+            </div>
+          } @else {
+            <app-empty-state
+              icon="ri-node-tree"
+              [title]="'coupons.detail.emptyCategories' | translate"
+            />
+          }
+        </div>
+      </ng-template>
     </app-detail-tabs>
   }
 </app-detail-page>

@@ -4560,7 +4560,9 @@
       },
       "error": {
         "title": "Could not load coupon"
-      }
+      },
+      "emptyProducts": "No product restrictions",
+      "emptyCategories": "No category restrictions"
     },
     "redemptions": {
       "title": "Redemption history",
@@ -5427,7 +5429,11 @@
       "usage": "Usage",
       "vendorLabelPurchase": "Tenants allowing vendor label purchase",
       "webhookUrl": "Webhook endpoint",
-      "webhookUrlNote": "Public POST-only endpoint the carrier calls. Not a link."
+      "webhookUrlNote": "Public POST-only endpoint the carrier calls. Not a link.",
+      "tabs": {
+        "labels": "Recent labels",
+        "rateQuotes": "Recent rate quotes"
+      }
     },
     "form": {
       "createTitle": "Create shipping provider",
@@ -6662,7 +6668,11 @@
       },
       "attention": {
         "subtitle": "Open work on the platform wallet",
-        "title": "Needs attention"
+        "title": "Needs attention",
+        "openCases": "Open reconciliation cases",
+        "overdueHolds": "Overdue holds",
+        "expiringHolds": "Holds expiring in 24h",
+        "pendingAdjustments": "Pending adjustments"
       },
       "byCurrency": {
         "accounts": "{{count}} accounts",
@@ -7730,7 +7740,7 @@
   "contentViewer": {
     "empty": "This version has no content.",
     "notes": {
-      "html": "Tenant-authored markup. It renders in a sandboxed frame with scripts disabled; switch to Source to read the raw markup.",
+      "html": "Tenant-authored markup. Shown as raw source; the preview runs in a sandboxed frame with scripts disabled.",
       "text": "Plain text, shown exactly as stored.",
       "markdown": "Markdown source, shown unrendered. The dashboard does not run a markdown renderer over tenant content."
     },

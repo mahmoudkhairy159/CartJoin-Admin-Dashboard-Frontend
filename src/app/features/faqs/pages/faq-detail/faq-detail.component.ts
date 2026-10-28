@@ -20,6 +20,7 @@ import { StatusChipComponent } from '@shared/components/status-chip/status-chip.
 import { LocalDateTimePipe } from '@shared/pipes/local-date-time.pipe';
 import { createDetailPage } from '@shared/utils/detail-page';
 import { createResourceActions } from '@shared/utils/resource-actions';
+import { TenantLookup } from '@shared/utils/tenant-lookup';
 import { translationField } from '@shared/utils/translations';
 import {
   FaqAccordionComponent,
@@ -59,6 +60,7 @@ export class FaqDetailComponent {
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
   private readonly i18n = inject(I18nService);
+  readonly tenantLookup = inject(TenantLookup);
 
   readonly permissions = FAQ_PERMISSIONS;
 

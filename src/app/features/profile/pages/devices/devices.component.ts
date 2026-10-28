@@ -250,14 +250,14 @@ export class DevicesComponent implements OnInit {
       .devices()
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
-      next: (devices) => {
-        this.devices.set(devices ?? []);
-        this.status.set('ready');
-      },
-      error: (error: ApiError) => {
-        this.loadError.set(error.message || 'errors.generic');
-        this.status.set('error');
-      },
-    });
+        next: (devices) => {
+          this.devices.set(devices ?? []);
+          this.status.set('ready');
+        },
+        error: (error: ApiError) => {
+          this.loadError.set(error.message || 'errors.generic');
+          this.status.set('error');
+        },
+      });
   }
 }

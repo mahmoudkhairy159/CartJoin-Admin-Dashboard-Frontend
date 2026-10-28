@@ -27,6 +27,7 @@ import { Coupon } from '@domain/models/coupon.model';
 import { ActionButtonComponent } from '@shared/components/action-button/action-button.component';
 import { DetailHeaderComponent } from '@shared/components/detail-header/detail-header.component';
 import { DetailPageComponent } from '@shared/components/detail-page/detail-page.component';
+import { EmptyStateComponent } from '@shared/components/empty-state/empty-state.component';
 import { EntityCardComponent } from '@shared/components/entity-card/entity-card.component';
 
 import { LocalDateTimePipe } from '@shared/pipes/local-date-time.pipe';
@@ -54,6 +55,7 @@ import { couponStatusLabels, couponTypeLabels, formatCouponValue } from '../coup
     EntityLinkComponent,
     DetailTabsComponent,
     DetailTabContentDirective,
+    EmptyStateComponent,
     RouterLink,
     TranslatePipe,
     ActionButtonComponent,

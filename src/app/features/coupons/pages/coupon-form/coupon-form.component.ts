@@ -53,6 +53,7 @@ import { focusFirstInvalidControl } from '@shared/forms/focus-first-invalid';
 import { formWriteOptions } from '@shared/forms/form-write-options';
 import { PageStatus } from '@shared/utils/page-status';
 import { numericRouteId } from '@shared/utils/route-params';
+import { TenantLookup } from '@shared/utils/tenant-lookup';
 import { translationField } from '@shared/utils/translations';
 import { EntityMultiPickerComponent } from '../../components/entity-multi-picker/entity-multi-picker.component';
 import { CouponsApiService } from '../../services/coupons-api.service';
@@ -140,6 +141,7 @@ export class CouponFormComponent implements CanLeaveWithUnsavedChanges {
   private readonly destroyRef = inject(DestroyRef);
   private readonly host = inject(ElementRef<HTMLElement>);
   private readonly submitState = createAsyncFormSubmit();
+  private readonly tenantLookup = inject(TenantLookup);
 
   readonly couponType = CouponType;
   readonly status = signal<PageStatus>('loading');
@@ -154,6 +156,8 @@ export class CouponFormComponent implements CanLeaveWithUnsavedChanges {
 
   /** Edit-mode state for the sparse payload + tenant reassignment. */
   private original: OriginalSnapshot | null = null;
+  /** Name of the tenant the loaded coupon belongs to, from the embedded relation. */
+  readonly existingTenantLabel = signal<string | null>(null);
   readonly tenantReassignmentConfirmed = signal(false);
   readonly restrictionsDirty = signal(false);
 
@@ -283,6 +287,18 @@ export class CouponFormComponent implements CanLeaveWithUnsavedChanges {
   // checks, and conditional value UI always see the current control value.
   readonly selectedTenantId = () => this.form.controls.tenant_id.value;
 
+  /**
+   * Edit-mode static tenant box: the name captured from the loaded record
+   * first, then the session-cached lookup, then the raw `#id`.
+   */
+  tenantLabel(): string {
+    const tenantId = this.form.controls.tenant_id.value;
+    if (tenantId === null) {
+      return this.existingTenantLabel() ?? '#';
+    }
+    return this.existingTenantLabel() ?? this.tenantLookup.nameFor(tenantId) ?? `#${tenantId}`;
+  }
+
   readonly locales = translatedComputed<readonly TranslatableLocale[]>(() => [
     { code: 'en', label: this.i18n.instant('coupons.form.locales.en'), dir: 'ltr' },
     { code: 'ar', label: this.i18n.instant('coupons.form.locales.ar'), dir: 'rtl' },
@@ -387,6 +403,7 @@ export class CouponFormComponent implements CanLeaveWithUnsavedChanges {
       });
       this.original = null;
       this.restrictionsBeforeTenantChange = null;
+      this.existingTenantLabel.set(null);
       this.tenantReassignmentConfirmed.set(false);
       this.restrictionsDirty.set(false);
       this.form.markAsPristine();
@@ -692,6 +709,7 @@ export class CouponFormComponent implements CanLeaveWithUnsavedChanges {
 
     this.restrictionsBeforeTenantChange = null;
     this.restrictionsBeforeTenantChange = null;
+    this.existingTenantLabel.set(record.tenant?.name ?? null);
     this.tenantReassignmentConfirmed.set(false);
     this.restrictionsDirty.set(false);
     this.form.markAsPristine();

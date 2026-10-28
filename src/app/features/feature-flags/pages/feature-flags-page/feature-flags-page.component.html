@@ -61,7 +61,7 @@
 
             @if (flag.tenant_id !== null) {
               <span class="feature-flags-page__tenant">
-                {{ 'featureFlags.tenant' | translate: { id: flag.tenant_id } }}
+                {{ tenantBadgeLabel(flag) }}
               </span>
             }
 

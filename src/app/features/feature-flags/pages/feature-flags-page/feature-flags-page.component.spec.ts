@@ -5,6 +5,7 @@ import { Observable, of, throwError } from 'rxjs';
 
 import { ApiError } from '@core/models/api-error.model';
 import { ToastService } from '@core/notifications/toast.service';
+import { TenantsApiService } from '@features/tenants/services/tenants-api.service';
 import { signInWith } from '../../../../../testing/session.stub';
 import { provideTranslateStub } from '../../../../../testing/translate.stub';
 import { FEATURE_FLAG_PERMISSIONS } from '../../feature-flags.permissions';
@@ -65,6 +66,8 @@ describe('FeatureFlagsPageComponent', () => {
         provideTranslateStub(),
         { provide: FeatureFlagsApiService, useValue: api },
         { provide: ToastService, useValue: toast },
+        // The tenant badge falls back to the session-wide TenantLookup.
+        { provide: TenantsApiService, useValue: { listDropdown: () => of({ items: [] }) } },
       ],
     });
 

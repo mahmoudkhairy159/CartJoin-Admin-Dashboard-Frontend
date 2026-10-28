@@ -53,7 +53,9 @@
           </ng-template>
 
           <ng-template appDataTableCell="tenant_name" let-row>
-            <bdi dir="auto">{{ row.tenant?.name ?? '#' + row.tenant_id }}</bdi>
+            <bdi dir="auto">{{
+              row.tenant?.name ?? tenantLookup.nameFor(row.tenant_id) ?? '#' + row.tenant_id
+            }}</bdi>
           </ng-template>
 
           <ng-template appDataTableCell="status" let-row>

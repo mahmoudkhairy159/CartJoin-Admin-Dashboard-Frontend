@@ -69,12 +69,6 @@
           @if (config.fields.code !== 'none') {
             <div class="col-lg-6 col-md-6">
               <div class="tagus-form-group without-icon" data-testid="geo-code">
-                <label class="d-block mb-12 fw-semibold gray-color" for="geo-code">
-                  {{ config.namespace + '.form.fields.code' | translate }}
-                  @if (config.fields.code === 'required') {
-                    <span>*</span>
-                  }
-                </label>
                 <mat-form-field appearance="fill">
                   <mat-label>{{ config.namespace + '.form.fields.code' | translate }}</mat-label>
                   <!-- Latin/numeric in an otherwise RTL row: isolate so "SA"
@@ -101,10 +95,6 @@
           @if (config.fields.phoneCode) {
             <div class="col-lg-6 col-md-6">
               <div class="tagus-form-group without-icon" data-testid="geo-phone-code">
-                <label class="d-block mb-12 fw-semibold gray-color" for="geo-phone-code">
-                  {{ 'geo.country.form.fields.phoneCode' | translate }}
-                  <span>*</span>
-                </label>
                 <mat-form-field appearance="fill">
                   <mat-label>{{ 'geo.country.form.fields.phoneCode' | translate }}</mat-label>
                   <input

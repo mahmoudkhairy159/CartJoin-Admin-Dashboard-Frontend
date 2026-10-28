@@ -61,22 +61,25 @@ export class ForgotPasswordComponent {
     }
 
     const { email } = this.form.getRawValue();
-    this.api.forgotPassword({ email }).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
-      // The backend answers 200 whether or not the address exists. Advancing
-      // unconditionally is what keeps the flow non-enumerable (FR-020).
-      next: () => {
-        this.submitState.finish();
-        this.recovery.request(email);
-        void this.router.navigate(['/auth/verify-code']);
-      },
-      error: (failure: ApiError) => {
-        this.submitState.fail(failure, {
-          form: this.form,
-          throttledMessage: 'auth.recovery.throttled',
-          defaultMessage: 'errors.generic',
-        });
-      },
-    });
+    this.api
+      .forgotPassword({ email })
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        // The backend answers 200 whether or not the address exists. Advancing
+        // unconditionally is what keeps the flow non-enumerable (FR-020).
+        next: () => {
+          this.submitState.finish();
+          this.recovery.request(email);
+          void this.router.navigate(['/auth/verify-code']);
+        },
+        error: (failure: ApiError) => {
+          this.submitState.fail(failure, {
+            form: this.form,
+            throttledMessage: 'auth.recovery.throttled',
+            defaultMessage: 'errors.generic',
+          });
+        },
+      });
   }
 
   fieldError(): string | null {

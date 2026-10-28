@@ -51,7 +51,7 @@ describe('TenantSettingsEditorComponent', () => {
         provideCurrencyLookupStub(),
         { provide: TenantSettingsApiService, useValue: settingsApi },
         { provide: PermissionService, useValue: permissions },
-        { provide: SessionStore, useValue: { admin: () => null } },
+        { provide: SessionStore, useValue: { admin: () => null, credential: () => null } },
         { provide: ToastService, useValue: { success: vi.fn(), error: vi.fn() } },
         { provide: TenantsApiService, useValue: { listDropdown: vi.fn(() => of(undefined)) } },
         { provide: MatDialog, useValue: { open: vi.fn(() => ({ afterClosed: () => of(true) })) } },

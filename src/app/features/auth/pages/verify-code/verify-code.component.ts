@@ -82,16 +82,19 @@ export class VerifyCodeComponent {
     }
 
     const code = this.form.getRawValue().code;
-    this.api.verifyOtpCode({ email, code }).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
-      next: () => {
-        this.submitState.finish();
-        this.recovery.verify(code);
-        void this.router.navigate(['/auth/reset-password']);
-      },
-      error: (failure: ApiError) => {
-        this.present(failure, 'auth.recovery.verify.invalid');
-      },
-    });
+    this.api
+      .verifyOtpCode({ email, code })
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: () => {
+          this.submitState.finish();
+          this.recovery.verify(code);
+          void this.router.navigate(['/auth/reset-password']);
+        },
+        error: (failure: ApiError) => {
+          this.present(failure, 'auth.recovery.verify.invalid');
+        },
+      });
   }
 
   resend(): void {
@@ -100,13 +103,16 @@ export class VerifyCodeComponent {
       return;
     }
 
-    this.api.resendOtpCode({ email }).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
-      next: () => {
-        this.submitState.finish();
-        this.submitState.setFormError('auth.recovery.verify.resent');
-      },
-      error: (failure: ApiError) => this.present(failure, 'errors.generic'),
-    });
+    this.api
+      .resendOtpCode({ email })
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: () => {
+          this.submitState.finish();
+          this.submitState.setFormError('auth.recovery.verify.resent');
+        },
+        error: (failure: ApiError) => this.present(failure, 'errors.generic'),
+      });
   }
 
   private present(failure: ApiError, fallback: string): void {

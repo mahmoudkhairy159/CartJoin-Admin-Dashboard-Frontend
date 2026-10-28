@@ -34,10 +34,13 @@ export class LogoutComponent implements OnInit {
   ngOnInit(): void {
     // `logout()` swallows transport failures and always clears the session, so
     // the redirect must not be conditional on a successful server round-trip.
-    this.auth.logout().pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
-      next: () => this.finish(),
-      error: () => this.finish(),
-    });
+    this.auth
+      .logout()
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: () => this.finish(),
+        error: () => this.finish(),
+      });
   }
 
   private finish(): void {

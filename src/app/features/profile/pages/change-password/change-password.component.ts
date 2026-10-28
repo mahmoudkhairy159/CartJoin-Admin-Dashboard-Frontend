@@ -1,10 +1,4 @@
-import {
-  ChangeDetectionStrategy,
-  Component,
-  DestroyRef,
-  computed,
-  inject,
-} from '@angular/core';
+import { ChangeDetectionStrategy, Component, DestroyRef, computed, inject } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { NonNullableFormBuilder, ReactiveFormsModule } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
@@ -152,15 +146,15 @@ export class ChangePasswordComponent implements CanLeaveWithUnsavedChanges {
       .changePassword(this.form.getRawValue())
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
-      next: () => {
-        this.submitState.finish();
-        this.form.reset();
-        this.submitState.setFormError('profile.changePassword.changed');
-      },
-      error: (error: ApiError) => {
-        this.present(error);
-      },
-    });
+        next: () => {
+          this.submitState.finish();
+          this.form.reset();
+          this.submitState.setFormError('profile.changePassword.changed');
+        },
+        error: (error: ApiError) => {
+          this.present(error);
+        },
+      });
   }
 
   private present(error: ApiError): void {

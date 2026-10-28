@@ -1,6 +1,7 @@
 import { I18nService } from '@core/i18n/i18n.service';
 import { VendorPayoutAccountListItem } from '@domain/models/vendor-payout-account.model';
 import { DataTableColumn } from '@shared/components/data-table/data-table.component';
+import { TenantLookup } from '@shared/utils/tenant-lookup';
 
 export function vendorPayoutAccountVerifiedLabels(
   i18n: I18nService,
@@ -16,6 +17,7 @@ export function vendorPayoutAccountVerifiedLabels(
 
 export function vendorPayoutAccountColumns(
   i18n: I18nService,
+  tenantLookup: TenantLookup,
 ): readonly DataTableColumn<VendorPayoutAccountListItem>[] {
   return [
     {
@@ -29,6 +31,9 @@ export function vendorPayoutAccountColumns(
       reference: (row) => ({ type: 'tenant' as const, id: row.tenant_id }),
       key: 'tenant_id',
       header: i18n.instant('vendorPayoutAccounts.list.columns.tenant'),
+      // List rows carry no `tenant` object, so the session-cached dropdown
+      // lookup is the only name source — never a per-row request.
+      cell: (row) => tenantLookup.nameFor(row.tenant_id) ?? `#${row.tenant_id}`,
       align: 'end',
     },
     { key: 'provider', header: i18n.instant('vendorPayoutAccounts.list.columns.provider') },
