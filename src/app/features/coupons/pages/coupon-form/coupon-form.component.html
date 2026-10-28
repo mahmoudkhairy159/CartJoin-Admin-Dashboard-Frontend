@@ -30,39 +30,20 @@
 
         <div class="row">
           <div class="col-lg-6">
-            @if (isCreateMode()) {
-              <app-entity-select
-                formControlName="tenant_id"
-                [label]="'coupons.form.fields.tenant' | translate"
-                [placeholder]="'coupons.form.placeholders.tenant' | translate"
-                [source]="tenantSource"
-                [required]="true"
-              />
-              @if (controlError('tenant_id'); as error) {
-                <p class="coupon-form__field-error" role="alert">{{ error | translate }}</p>
-              }
-            } @else {
-              <div class="tagus-form-group without-icon">
-                <span class="d-block mb-12 fw-semibold gray-color">
-                  {{ 'coupons.form.fields.tenant' | translate }}
-                </span>
-                <div class="coupon-form__static-field">
-                  <bdi dir="auto">{{ tenantLabel() }}</bdi>
-                </div>
-              </div>
-              <button
-                type="button"
-                mat-stroked-button
-                class="coupon-form__reassign"
-                (click)="confirmTenantReassignment()"
-              >
-                <i class="ri-swap-line" aria-hidden="true"></i>
-                {{ 'coupons.form.reassign.action' | translate }}
-              </button>
-              @if (controlError('tenant_id'); as error) {
-                <p class="coupon-form__field-error" role="alert">{{ error | translate }}</p>
-              }
-              <p class="coupon-form__hint">{{ 'coupons.form.hints.reassign' | translate }}</p>
+            <!--
+              Enabled in EDIT mode too: moving a coupon to another tenant is a
+              supported update. Changing it clears the restriction picks and a
+              confirm dialog runs at submit time (see submit()).
+            -->
+            <app-entity-select
+              formControlName="tenant_id"
+              [label]="'coupons.form.fields.tenant' | translate"
+              [placeholder]="'coupons.form.placeholders.tenant' | translate"
+              [source]="tenantSource"
+              [required]="true"
+            />
+            @if (controlError('tenant_id'); as error) {
+              <p class="coupon-form__field-error" role="alert">{{ error | translate }}</p>
             }
           </div>
 

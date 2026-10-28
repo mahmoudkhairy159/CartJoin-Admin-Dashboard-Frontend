@@ -158,17 +158,43 @@ describe('CouponFormComponent', () => {
     expect(payload['first_order_only']).toBe(1);
   });
 
-  it('requires a confirmed reassignment before tenant_id may travel on update', async () => {
+  /**
+   * A tenant change in edit mode is a reassignment. Submitting one opens the
+   * shared confirm dialog BEFORE any payload is built; the body copy explains
+   * the cleared restrictions.
+   */
+  it('submitting a pending reassignment opens the confirm dialog before the API call', async () => {
+    dialog.open.mockReturnValue({ afterClosed: () => of(false) });
     await enterEditMode();
-
     const component = fixture.componentInstance;
-    component.form.controls.tenant_id.setValue(9);
-    fixture.detectChanges();
 
+    component.form.controls.tenant_id.setValue(9);
     component.submit();
-    fixture.detectChanges();
+    await fixture.whenStable();
+
+    expect(dialog.open).toHaveBeenCalledTimes(1);
+    const config = dialog.open.mock.calls[0]![1] as { data: Record<string, unknown> };
+    expect(config.data['title']).toBe('coupons.form.tenant.reassignTitle');
+    expect(config.data['body']).toBe('coupons.form.tenant.reassignBody');
+    expect(config.data['confirmLabel']).toBe('coupons.form.tenant.reassignConfirm');
+    expect(config.data['destructive']).toBe(false);
+  });
+
+  it('cancelling the dialog aborts the save without touching the form', async () => {
+    dialog.open.mockReturnValue({ afterClosed: () => of(false) });
+    await enterEditMode();
+    const component = fixture.componentInstance;
+
+    component.form.controls.tenant_id.setValue(9);
+    component.submit();
+    await fixture.whenStable();
+
     expect(api.updateRecord).not.toHaveBeenCalled();
-    expect(text()).toContain('coupons.form.errors.reassignment');
+    // Form state stands exactly as the operator left it: the move stays
+    // selected and the cleared restrictions stay cleared, ready to re-pick.
+    expect(component.form.controls.tenant_id.value).toBe(9);
+    expect(component.form.controls.product_ids.value).toEqual([]);
+    expect(component.tenantReassignmentPending()).toBe(true);
   });
 
   it('changing tenant clears the restriction selections', async () => {
@@ -178,20 +204,24 @@ describe('CouponFormComponent', () => {
     component.form.controls.product_ids.setValue([3, 4]);
     component.form.controls.tenant_id.setValue(9);
 
+    expect(component.tenantReassignmentPending()).toBe(true);
     expect(component.form.controls.product_ids.value).toEqual([]);
     expect(component.form.controls.category_ids.value).toEqual([]);
   });
 
-  it('a confirmed reassignment sends tenant_id and replaces the restrictions', async () => {
+  it('a confirmed reassignment proceeds: tenant_id travels and the restrictions are replaced', async () => {
+    dialog.open.mockReturnValue({ afterClosed: () => of(true) });
     await enterEditMode();
     const component = fixture.componentInstance;
 
     component.form.controls.tenant_id.setValue(9);
-    component.tenantReassignmentConfirmed.set(true);
-
     component.submit();
+    await fixture.whenStable();
 
+    expect(dialog.open).toHaveBeenCalledTimes(1);
     expect(api.updateRecord).toHaveBeenCalledTimes(1);
+    // Confirming cleared the pending flag before the payload was built.
+    expect(component.tenantReassignmentPending()).toBe(false);
     const payload = api.updateRecord.mock.calls[0]![1] as Record<string, unknown>;
     expect(payload['tenant_id']).toBe(9);
     expect(payload['product_ids']).toEqual([]);
@@ -199,32 +229,28 @@ describe('CouponFormComponent', () => {
   });
 
   /**
-   * Cancelling the confirm reverts the tenant, and that revert must not leave
-   * the restriction picks emptied — otherwise the next save silently sends
-   * `product_ids: []` and drops restrictions the operator never agreed to touch.
+   * Landing back on the original tenant is not a reassignment: the pending
+   * flag drops and a later save runs with no dialog. The already-cleared
+   * restriction picks stand — they travel as an explicit empty replacement.
    */
-  it('cancelling a reassignment restores the restrictions and sends nothing', async () => {
-    dialog.open.mockReturnValue({ afterClosed: () => of(false) });
+  it('changing the tenant back to the original drops the pending reassignment', async () => {
     await enterEditMode();
     const component = fixture.componentInstance;
 
-    expect(component.form.controls.product_ids.value).toEqual([1, 2]);
-
     component.form.controls.tenant_id.setValue(9);
-    component.confirmTenantReassignment();
-    await fixture.whenStable();
+    expect(component.tenantReassignmentPending()).toBe(true);
 
-    expect(component.form.controls.tenant_id.value).toBe(7);
-    expect(component.form.controls.product_ids.value).toEqual([1, 2]);
-    expect(component.form.controls.category_ids.value).toEqual([3]);
-    expect(component.tenantReassignmentConfirmed()).toBe(false);
+    component.form.controls.tenant_id.setValue(7);
+    expect(component.tenantReassignmentPending()).toBe(false);
 
     component.submit();
+    await fixture.whenStable();
 
+    expect(dialog.open).not.toHaveBeenCalled();
+    expect(api.updateRecord).toHaveBeenCalledTimes(1);
     const payload = api.updateRecord.mock.calls[0]![1] as Record<string, unknown>;
     expect('tenant_id' in payload).toBe(false);
-    expect('product_ids' in payload).toBe(false);
-    expect('category_ids' in payload).toBe(false);
+    expect(payload['product_ids']).toEqual([]);
   });
 
   /**
@@ -243,11 +269,13 @@ describe('CouponFormComponent', () => {
     expect('first_order_only' in payload).toBe(false);
   });
 
-  it('an untouched edit sends an empty sparse payload', async () => {
+  it('an untouched edit sends an empty sparse payload and never opens the dialog', async () => {
     await enterEditMode();
 
     fixture.componentInstance.submit();
+    await fixture.whenStable();
 
+    expect(dialog.open).not.toHaveBeenCalled();
     expect(api.updateRecord).toHaveBeenCalledTimes(1);
     const payload = api.updateRecord.mock.calls[0]![1] as Record<string, unknown>;
     expect(Object.keys(payload).length).toBe(0);
