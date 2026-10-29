@@ -1,0 +1,355 @@
+Unused files (104)
+e2e/support/mock-backend.ts: e2e/support/mock-backend.ts
+scripts/design-drift.cjs: scripts/design-drift.cjs
+scripts/generate-backend-types.mjs: scripts/generate-backend-types.mjs
+scripts/id-column-inventory.cjs: scripts/id-column-inventory.cjs
+scripts/merge-i18n-fragments.mjs: scripts/merge-i18n-fragments.mjs
+scripts/token-sweep.cjs: scripts/token-sweep.cjs
+scripts/verify-sweep.cjs: scripts/verify-sweep.cjs
+src/app/core/uploads/presigned-upload.service.ts: src/app/core/uploads/presigned-upload.service.ts
+src/app/core/uploads/presigned-upload.types.ts: src/app/core/uploads/presigned-upload.types.ts
+src/app/domain/enums/admin-export-job-status.ts: src/app/domain/enums/admin-export-job-status.ts
+src/app/domain/enums/admin-export-job-type.ts: src/app/domain/enums/admin-export-job-type.ts
+src/app/domain/enums/attribute-type.ts: src/app/domain/enums/attribute-type.ts
+src/app/domain/enums/commission-rule-scope.ts: src/app/domain/enums/commission-rule-scope.ts
+src/app/domain/enums/commission-rule-status.ts: src/app/domain/enums/commission-rule-status.ts
+src/app/domain/enums/commission-rule-type.ts: src/app/domain/enums/commission-rule-type.ts
+src/app/domain/enums/config-value-type.ts: src/app/domain/enums/config-value-type.ts
+src/app/domain/enums/coupon-rejection-reason.ts: src/app/domain/enums/coupon-rejection-reason.ts
+src/app/domain/enums/gateway-kind.ts: src/app/domain/enums/gateway-kind.ts
+src/app/domain/enums/gift-card-policy-status.ts: src/app/domain/enums/gift-card-policy-status.ts
+src/app/domain/enums/gift-card-reservation-status.ts: src/app/domain/enums/gift-card-reservation-status.ts
+src/app/domain/enums/gift-card-status.ts: src/app/domain/enums/gift-card-status.ts
+src/app/domain/enums/gift-card-transaction-type.ts: src/app/domain/enums/gift-card-transaction-type.ts
+src/app/domain/enums/gift-card-type.ts: src/app/domain/enums/gift-card-type.ts
+src/app/domain/enums/index.ts: src/app/domain/enums/index.ts
+src/app/domain/enums/inventory-adjustment-status.ts: src/app/domain/enums/inventory-adjustment-status.ts
+src/app/domain/enums/inventory-location-type.ts: src/app/domain/enums/inventory-location-type.ts
+src/app/domain/enums/inventory-movement-type.ts: src/app/domain/enums/inventory-movement-type.ts
+src/app/domain/enums/inventory-reservation-status.ts: src/app/domain/enums/inventory-reservation-status.ts
+src/app/domain/enums/invoice-numbering-reset.ts: src/app/domain/enums/invoice-numbering-reset.ts
+src/app/domain/enums/locale-enum.ts: src/app/domain/enums/locale-enum.ts
+src/app/domain/enums/loyalty-account-status.ts: src/app/domain/enums/loyalty-account-status.ts
+src/app/domain/enums/loyalty-adjustment-status.ts: src/app/domain/enums/loyalty-adjustment-status.ts
+src/app/domain/enums/loyalty-export-status.ts: src/app/domain/enums/loyalty-export-status.ts
+src/app/domain/enums/loyalty-lot-status.ts: src/app/domain/enums/loyalty-lot-status.ts
+src/app/domain/enums/loyalty-notification-delivery-status.ts: src/app/domain/enums/loyalty-notification-delivery-status.ts
+src/app/domain/enums/loyalty-order-redemption-status.ts: src/app/domain/enums/loyalty-order-redemption-status.ts
+src/app/domain/enums/loyalty-outstanding-points-disposition.ts: src/app/domain/enums/loyalty-outstanding-points-disposition.ts
+src/app/domain/enums/loyalty-program-status.ts: src/app/domain/enums/loyalty-program-status.ts
+src/app/domain/enums/loyalty-program-version-status.ts: src/app/domain/enums/loyalty-program-version-status.ts
+src/app/domain/enums/loyalty-qualification-metric.ts: src/app/domain/enums/loyalty-qualification-metric.ts
+src/app/domain/enums/loyalty-reservation-status.ts: src/app/domain/enums/loyalty-reservation-status.ts
+src/app/domain/enums/loyalty-tier-status.ts: src/app/domain/enums/loyalty-tier-status.ts
+src/app/domain/enums/loyalty-transaction-type.ts: src/app/domain/enums/loyalty-transaction-type.ts
+src/app/domain/enums/notification-action.ts: src/app/domain/enums/notification-action.ts
+src/app/domain/enums/notification-topic.ts: src/app/domain/enums/notification-topic.ts
+src/app/domain/enums/order-wallet-payment-status.ts: src/app/domain/enums/order-wallet-payment-status.ts
+src/app/domain/enums/otp-purpose.ts: src/app/domain/enums/otp-purpose.ts
+src/app/domain/enums/payout-event-processing-status.ts: src/app/domain/enums/payout-event-processing-status.ts
+src/app/domain/enums/payout-event-type.ts: src/app/domain/enums/payout-event-type.ts
+src/app/domain/enums/preferred-language-enum.ts: src/app/domain/enums/preferred-language-enum.ts
+src/app/domain/enums/product-price-type.ts: src/app/domain/enums/product-price-type.ts
+src/app/domain/enums/product-question-status.ts: src/app/domain/enums/product-question-status.ts
+src/app/domain/enums/product-relation-type.ts: src/app/domain/enums/product-relation-type.ts
+src/app/domain/enums/promotion-status.ts: src/app/domain/enums/promotion-status.ts
+src/app/domain/enums/recommendation-exclusion-scope.ts: src/app/domain/enums/recommendation-exclusion-scope.ts
+src/app/domain/enums/recommendation-placement.ts: src/app/domain/enums/recommendation-placement.ts
+src/app/domain/enums/recommendation-rail.ts: src/app/domain/enums/recommendation-rail.ts
+src/app/domain/enums/review-vote-type.ts: src/app/domain/enums/review-vote-type.ts
+src/app/domain/enums/setting-section.ts: src/app/domain/enums/setting-section.ts
+src/app/domain/enums/settlement-cadence.ts: src/app/domain/enums/settlement-cadence.ts
+src/app/domain/enums/settlement-line-type.ts: src/app/domain/enums/settlement-line-type.ts
+src/app/domain/enums/support-ticket-visibility.ts: src/app/domain/enums/support-ticket-visibility.ts
+src/app/domain/enums/tax-treatment.ts: src/app/domain/enums/tax-treatment.ts
+src/app/domain/enums/tenant-admin-export-job-status.ts: src/app/domain/enums/tenant-admin-export-job-status.ts
+src/app/domain/enums/tenant-admin-export-job-type.ts: src/app/domain/enums/tenant-admin-export-job-type.ts
+src/app/domain/enums/tenant-admin-gender.ts: src/app/domain/enums/tenant-admin-gender.ts
+src/app/domain/enums/tenant-branch-export-job-status.ts: src/app/domain/enums/tenant-branch-export-job-status.ts
+src/app/domain/enums/tenant-branch-export-job-type.ts: src/app/domain/enums/tenant-branch-export-job-type.ts
+src/app/domain/enums/tenant-export-job-status.ts: src/app/domain/enums/tenant-export-job-status.ts
+src/app/domain/enums/tenant-export-job-type.ts: src/app/domain/enums/tenant-export-job-type.ts
+src/app/domain/enums/tenant-webhook-delivery-status.ts: src/app/domain/enums/tenant-webhook-delivery-status.ts
+src/app/domain/enums/user-address-type.ts: src/app/domain/enums/user-address-type.ts
+src/app/domain/enums/user-export-job-status.ts: src/app/domain/enums/user-export-job-status.ts
+src/app/domain/enums/user-export-job-type.ts: src/app/domain/enums/user-export-job-type.ts
+src/app/domain/enums/vendor-export-job-status.ts: src/app/domain/enums/vendor-export-job-status.ts
+src/app/domain/enums/vendor-export-job-type.ts: src/app/domain/enums/vendor-export-job-type.ts
+src/app/domain/enums/wallet-adjustment-direction.ts: src/app/domain/enums/wallet-adjustment-direction.ts
+src/app/domain/enums/wallet-adjustment-status.ts: src/app/domain/enums/wallet-adjustment-status.ts
+src/app/domain/enums/wallet-audit-outcome.ts: src/app/domain/enums/wallet-audit-outcome.ts
+src/app/domain/enums/wallet-export-status.ts: src/app/domain/enums/wallet-export-status.ts
+src/app/domain/enums/wallet-hold-status.ts: src/app/domain/enums/wallet-hold-status.ts
+src/app/domain/enums/wallet-ledger-entry-type.ts: src/app/domain/enums/wallet-ledger-entry-type.ts
+src/app/domain/enums/webhook-attempt-trigger.ts: src/app/domain/enums/webhook-attempt-trigger.ts
+src/app/domain/models/tenant-ref.model.ts: src/app/domain/models/tenant-ref.model.ts
+src/app/features/core/components/color-select/color-select.component.ts: src/app/features/core/components/color-select/color-select.component.ts
+src/app/features/core/components/tag-select/tag-select.component.ts: src/app/features/core/components/tag-select/tag-select.component.ts
+src/styles/_entity-detail.scss: src/styles/_entity-detail.scss
+src/styles/_form.scss: src/styles/_form.scss
+src/styles/_header.scss: src/styles/_header.scss
+src/styles/_list-toolbar.scss: src/styles/_list-toolbar.scss
+src/styles/_motion.scss: src/styles/_motion.scss
+src/styles/_overlays.scss: src/styles/_overlays.scss
+src/styles/_rtl.scss: src/styles/_rtl.scss
+src/styles/_sidebar.scss: src/styles/_sidebar.scss
+src/styles/_tables.scss: src/styles/_tables.scss
+src/styles/_tokens.scss: src/styles/_tokens.scss
+src/styles/_ui-kit.scss: src/styles/_ui-kit.scss
+src/styles/_utilities.scss: src/styles/_utilities.scss
+src/styles/styles.scss: src/styles/styles.scss
+src/testing/api-url.ts: src/testing/api-url.ts
+src/testing/reference-data.stub.ts: src/testing/reference-data.stub.ts
+src/testing/session.stub.ts: src/testing/session.stub.ts
+src/testing/setup.ts: src/testing/setup.ts
+src/testing/translate.stub.ts: src/testing/translate.stub.ts
+Unused dependencies (1)
+package.json: @fontsource/fraunces, @fontsource/ibm-plex-mono, @fontsource/ibm-plex-sans-arabic, @fontsource/public-sans, date-fns, remixicon
+Unlisted binaries (2)
+package.json: ng
+playwright.config.ts: ng
+Unused exports (160)
+src/app/core/api/export-job.service.ts: EXPORT_JOB_POLL_INTERVAL_MS, EXPORT_JOB_MAX_POLLS
+src/app/core/api/export-payloads.ts: parseExportJobStatus
+src/app/core/authorization/permission-keys.ts: PERMISSION_KEYS, isPermissionKey
+src/app/core/i18n/i18n.service.ts: directionForLanguage
+src/app/core/interceptors/error.interceptor.ts: AUTH_RETRY_ATTEMPTED, mapHttpError
+src/app/core/interceptors/tenant-scope.interceptor.ts: TENANT_SCOPE_PARAM
+src/app/core/tenant-scope/tenant-scope.service.ts: TENANT_SCOPE_PREFERENCE_KEY
+src/app/domain/enums/banner-placement.ts: BannerPlacementLabels, isBannerPlacement
+src/app/domain/enums/branch-address-type.ts: BranchAddressTypeValues, isBranchAddressType
+src/app/domain/enums/cms-page-status.ts: CmsPageStatusLabels, isCmsPageStatus
+src/app/domain/enums/commission-adjustment-type.ts: CommissionAdjustmentTypeLabels, isCommissionAdjustmentType
+src/app/domain/enums/commission-resolution-source.ts: CommissionResolutionSourceLabels, isCommissionResolutionSource
+src/app/domain/enums/commission-status.ts: CommissionStatusLabels, isCommissionStatus
+src/app/domain/enums/content-block-type.ts: ContentBlockTypeLabels, isContentBlockType
+src/app/domain/enums/coupon-redemption-status.ts: CouponRedemptionStatusLabels, isCouponRedemptionStatus
+src/app/domain/enums/coupon-type.ts: CouponTypeLabels, isCouponType
+src/app/domain/enums/flash-sale-status.ts: FlashSaleStatusLabels, isFlashSaleStatus
+src/app/domain/enums/invoice-series.ts: InvoiceSeriesValues, InvoiceSeriesLabels, isInvoiceSeries
+src/app/domain/enums/invoice-status.ts: InvoiceStatusLabels, isInvoiceStatus
+src/app/domain/enums/loyalty-risk-alert-status.ts: LoyaltyRiskAlertStatusLabels
+src/app/domain/enums/navigation-menu-item-link-type.ts: NavigationMenuItemLinkTypeValues, NavigationMenuItemLinkTypeLabels, isNavigationMenuItemLinkType
+src/app/domain/enums/notification-target.ts: NotificationTargetValues, NotificationTargetLabels, isNotificationTarget
+src/app/domain/enums/notification-type.ts: NotificationTypeLabels, isNotificationType
+src/app/domain/enums/notification-user-type.ts: NotificationUserTypeLabels, isNotificationUserType
+src/app/domain/enums/order-payment-status.ts: OrderPaymentStatusLabels, isOrderPaymentStatus
+src/app/domain/enums/order-status.ts: OrderStatusLabels, isOrderStatus
+src/app/domain/enums/payment-gateway-provider.ts: PaymentGatewayProviderLabels, isPaymentGatewayProvider
+src/app/domain/enums/payment-intent-status.ts: PaymentIntentStatusValues, PaymentIntentStatusLabels, isPaymentIntentStatus
+src/app/domain/enums/payment-payment-status.ts: PaymentPaymentStatusLabels, isPaymentPaymentStatus
+src/app/domain/enums/payout-status.ts: PayoutStatusLabels
+src/app/domain/enums/product-status.ts: ProductStatusValues, ProductStatusLabels, isProductStatus
+src/app/domain/enums/product-type.ts: ProductTypeValues, ProductTypeLabels, isProductType
+src/app/domain/enums/refund-destination.ts: RefundDestinationValues, RefundDestinationLabels, isRefundDestination
+src/app/domain/enums/refund-status.ts: RefundStatusLabels, isRefundStatus
+src/app/domain/enums/return-item-condition.ts: ReturnItemConditionValues, ReturnItemConditionLabels, isReturnItemCondition
+src/app/domain/enums/return-refund-method.ts: ReturnRefundMethodLabels, isReturnRefundMethod
+src/app/domain/enums/return-status.ts: ReturnStatusLabels, isReturnStatus
+src/app/domain/enums/review-status.ts: ReviewStatusLabels, isReviewStatus
+src/app/domain/enums/role-permission-type.ts: RolePermissionTypeValues, RolePermissionTypeLabels, isRolePermissionType
+src/app/domain/enums/seo-entity-type.ts: SeoEntityTypeLabels, isSeoEntityType
+src/app/domain/enums/seo-redirect-type.ts: SeoRedirectTypeLabels, isSeoRedirectType
+src/app/domain/enums/settlement-status.ts: SettlementStatusLabels
+src/app/domain/enums/shipment-status.ts: ShipmentStatusLabels, isShipmentStatus
+src/app/domain/enums/shipping-method-type.ts: ShippingMethodTypeValues, ShippingMethodTypeLabels, isShippingMethodType
+src/app/domain/enums/shipping-status.ts: ShippingStatusLabels, isShippingStatus
+src/app/domain/enums/support-ticket-priority.ts: SupportTicketPriorityLabels, isSupportTicketPriority
+src/app/domain/enums/support-ticket-status.ts: SupportTicketStatusLabels, isSupportTicketStatus
+src/app/domain/enums/tenant-admin-address-type.ts: TenantAdminAddressTypeValues, TenantAdminAddressTypeLabels, isTenantAdminAddressType
+src/app/domain/enums/tenant-role-permission-type.ts: TenantRolePermissionTypeValues, TenantRolePermissionTypeLabels, isTenantRolePermissionType
+src/app/domain/enums/tenant-type-enum.ts: TenantTypeEnumLabels
+src/app/domain/enums/tenant-vendor-actor-type.ts: TenantVendorActorTypeValues, TenantVendorActorTypeLabels, isTenantVendorActorType
+src/app/domain/enums/tenant-vendor-status.ts: TenantVendorStatusValues, TenantVendorStatusLabels, isTenantVendorStatus
+src/app/domain/enums/vendor-address-type.ts: VendorAddressTypeValues, VendorAddressTypeLabels, isVendorAddressType
+src/app/domain/enums/vendor-admin-address-type.ts: VendorAdminAddressTypeValues, VendorAdminAddressTypeLabels, isVendorAdminAddressType
+src/app/domain/enums/vendor-admin-gender.ts: VendorAdminGenderValues, VendorAdminGenderLabels, isVendorAdminGender
+src/app/domain/enums/vendor-document-status.ts: VendorDocumentStatusValues, VendorDocumentStatusLabels, isVendorDocumentStatus
+src/app/domain/enums/vendor-document-type.ts: VendorDocumentTypeValues, VendorDocumentTypeLabels, isVendorDocumentType
+src/app/domain/enums/vendor-return-recommendation.ts: VendorReturnRecommendationValues, VendorReturnRecommendationLabels, isVendorReturnRecommendation
+src/app/domain/enums/vendor-role-permission-type.ts: VendorRolePermissionTypeValues, VendorRolePermissionTypeLabels, isVendorRolePermissionType
+src/app/domain/enums/wallet-account-status.ts: WalletAccountStatusValues, WalletAccountStatusLabels, isWalletAccountStatus
+src/app/domain/enums/wallet-reconciliation-case-type.ts: WalletReconciliationCaseTypeValues, WalletReconciliationCaseTypeLabels, isWalletReconciliationCaseType
+src/app/domain/enums/wallet-reconciliation-severity.ts: WalletReconciliationSeverityLabels, isWalletReconciliationSeverity
+src/app/domain/enums/wallet-reconciliation-status.ts: WalletReconciliationStatusLabels, isWalletReconciliationStatus
+src/app/domain/enums/week-day.ts: WeekDayLabels, isWeekDay
+src/app/domain/enums/weight-unit.ts: WeightUnitValues, WeightUnitLabels, isWeightUnit
+src/app/domain/models/export-job.model.ts: TERMINAL_EXPORT_STATUSES
+src/app/features/admins/pages/admin-list/admin-list-view.ts: adminBlockedLabels
+src/app/features/audit-logs/audit-log-display.util.ts: auditTypeBasename, auditTypeKey, auditTypeLabel
+src/app/features/audit-logs/models/audit-log-filters.model.ts: AUDIT_LOG_SORTABLE_COLUMNS, AUDIT_LOG_EXPORT_ROW_CAP
+src/app/features/audit-logs/pages/audit-log-list-view.ts: auditDescriptionText, auditEventVariant, auditTypeDestination, auditTypeLabel, auditTypeWithId
+src/app/features/banners/models/banner-filters.model.ts: bannerPlacementQueryValue
+src/app/features/banners/models/banner-image.validator.ts: BANNER_IMAGE_TYPES, BANNER_IMAGE_MAX_BYTES, BANNER_IMAGE_ACCEPT
+src/app/features/banners/services/banner-query.util.ts: bannerSortParams
+src/app/features/brands/models/brand-image.validator.ts: BRAND_IMAGE_TYPES, BRAND_IMAGE_MAX_BYTES
+src/app/features/brands/services/brand-query.util.ts: brandSortParams
+src/app/features/categories/category-tree.utils.ts: categoryTreeDepth
+src/app/features/categories/models/category-image.validator.ts: CATEGORY_IMAGE_TYPES, CATEGORY_IMAGE_MAX_BYTES
+src/app/features/categories/services/category-query.util.ts: categorySortParams
+src/app/features/cms-moderation/components/menu-item-tree/menu-item-tree.component.ts: buildMenuItemTree
+src/app/features/cms-moderation/pages/cms-detail-view.ts: CMS_SUPPORTED_LOCALES
+src/app/features/cms-moderation/services/cms-query.util.ts: cmsSortParams
+src/app/features/commissions/models/commission-filters.model.ts: COMMISSION_SORTABLE_COLUMNS, COMMISSION_ADJUSTMENT_SORTABLE_COLUMNS
+src/app/features/commissions/pages/commission-adjustment-form/commission-adjustment-payload.ts: metadataPairsToRecord, IDEMPOTENCY_METADATA_KEY
+src/app/features/commissions/pages/commission-adjustment-list-view.ts: ADJUSTMENT_ACTOR_TYPES
+src/app/features/commissions/pages/commission-list-view.ts: commissionResolutionSourceLabels
+src/app/features/core/core.permissions.ts: CORE_SHOW_PERMISSIONS
+src/app/features/core/models/core-config.models.ts: CONFIG_SECTION_ORDER, normalizeConfigValue
+src/app/features/core/models/tag.models.ts: tagSearchValue
+src/app/features/core/services/core-query.util.ts: CORE_DROPDOWN_PAGE_SIZE, tagSortParams
+src/app/features/coupons/models/coupon-filters.model.ts: couponTypeQueryValue
+src/app/features/coupons/models/coupon-redemption-filters.model.ts: redemptionStatusQueryValue
+src/app/features/coupons/pages/coupon-form/coupon-form-payload.ts: toBackendDateTime, toDateTimeInputValues, percentageValueExceeds100, isSameInstant
+src/app/features/currencies/pages/currency-list-view.ts: currencyStatusFilter
+src/app/features/currencies/services/currency-query.util.ts: currencySortParams, currencyBaseParams
+src/app/features/dashboard/dashboard-view.ts: INITIAL_STATE
+src/app/features/faqs/services/faq-category-query.util.ts: faqCategorySortParams
+src/app/features/faqs/services/faq-query.util.ts: faqSortParams
+src/app/features/flash-sales/models/flash-sale-filters.model.ts: flashSaleStatusQueryValue
+src/app/features/flash-sales/models/flash-sale-image.validator.ts: FLASH_SALE_IMAGE_TYPES, FLASH_SALE_IMAGE_MAX_BYTES, FLASH_SALE_IMAGE_ACCEPT
+src/app/features/flash-sales/pages/flash-sale-list-view.ts: flashSaleStatusOptions
+src/app/features/flash-sales/services/flash-sale-query.util.ts: flashSaleSortParams
+src/app/features/geo/services/geo-query.util.ts: geoSortParams
+src/app/features/inventory/models/inventory-balance-filters.model.ts: INVENTORY_BALANCE_SORTABLE_COLUMNS
+src/app/features/invoices/models/invoice-filters.model.ts: INVOICE_SORTABLE_COLUMNS
+src/app/features/invoices/pages/invoice-list-view.ts: invoiceSeriesLabels, invoiceStatusLabels, invoiceStatusVariant
+src/app/features/loyalty/models/loyalty-risk-alert-filters.model.ts: LOYALTY_RISK_ALERT_SORTABLE_COLUMNS
+src/app/features/notifications/models/notification-filters.model.ts: NOTIFICATION_SORTABLE_COLUMNS
+src/app/features/notifications/notification-display.util.ts: isNotificationChannel, isNotificationStatus
+src/app/features/notifications/pages/notification-broadcast/notification-broadcast-payload.ts: isCompleteTranslation, completeTranslations
+src/app/features/notifications/pages/notification-list-view.ts: isBroadcast, isResendable, notificationChannelLabels, notificationStatusLabels, notificationStatusVariant, notificationTargetLabels, notificationTypeLabels, notificationUserTypeLabels
+src/app/features/notifications/services/notification-transport.ts: NOTIFICATION_POLL_INTERVAL_MS
+src/app/features/orders/models/order-filters.model.ts: orderStatusQueryValue, orderPaymentStatusQueryValue, orderShippingStatusQueryValue
+src/app/features/payments/models/payment-filters.model.ts: PAYMENT_SORTABLE_COLUMNS
+src/app/features/platform-settings/platform-settings.permissions.ts: FEATURE_FLAG_PERMISSIONS
+src/app/features/price-lists/services/price-list-query.util.ts: priceListSortParams
+src/app/features/products/models/product-filters.model.ts: enumQueryValue
+src/app/features/products/pages/product-list-view.ts: productWeightUnitOptions, weightUnitValues
+src/app/features/products/services/product-query.util.ts: productSortParams
+src/app/features/refunds/models/refund-filters.model.ts: REFUND_SORTABLE_COLUMNS
+src/app/features/refunds/pages/refund-list-view.ts: refundDestinationLabels, refundStatusLabels, refundStatusVariant
+src/app/features/reports/reports.types.ts: isReportDate, REPORT_MONEY_FIELDS, REPORT_BREAKDOWN_FIELDS
+src/app/features/reports/services/report-export.adapter.ts: REPORT_EXPORT_POLL_INTERVAL_MS, REPORT_EXPORT_MAX_POLLS
+src/app/features/reports/services/reports-api.service.ts: parseReportExportDispatch, parseReportExportStatus, parseReportExportStatusValue
+src/app/features/returns/models/return-filters.model.ts: RETURN_SORTABLE_COLUMNS
+src/app/features/returns/pages/return-list-view.ts: returnRefundMethodLabels, returnStatusLabels, returnStatusVariant
+src/app/features/reviews/models/review-filters.model.ts: reviewStatusQueryValue, REVIEW_SORTABLE_COLUMNS
+src/app/features/reviews/review-response.util.ts: actorTypeLabel
+src/app/features/search-query-log/models/search-query-log-filters.model.ts: zeroResultsFlagQueryValue, SEARCH_QUERY_LOG_SORTABLE_COLUMNS
+src/app/features/seo/models/seo-entity-type.map.ts: SEO_ENTITY_TYPE_SLUGS, isSeoEntityTypeSlug, seoEntityTypeSlug, seoEntityTypeValue
+src/app/features/seo/models/seo-filters.model.ts: SEO_SORTABLE_COLUMNS
+src/app/features/seo/pages/seo-list-view.ts: seoRedirectTypeOptions, seoEntityTypeOptions
+src/app/features/seo/services/seo-meta-page.adapter.ts: SEO_META_UNKNOWN_TOTAL
+src/app/features/settlements/models/payout-filters.model.ts: presenceFlagQueryValue, PAYOUT_SORTABLE_COLUMNS
+src/app/features/settlements/models/settlement-filters.model.ts: SETTLEMENT_SORTABLE_COLUMNS
+src/app/features/settlements/pages/settlement-list-view.ts: settlementPeriodText
+src/app/features/shipments/pages/shipment-list-view.ts: shipmentStatusLabels, shipmentStatusVariant
+src/app/features/shipments/services/shipment-query.util.ts: shipmentSortParams
+src/app/features/shipping-providers/models/shipping-provider-filters.model.ts: SHIPPING_PROVIDER_PAGE_SIZE, SHIPPING_PROVIDER_PAGE_SIZE_OPTIONS
+src/app/features/shipping-providers/services/shipping-provider-query.util.ts: shippingProviderSortParams
+src/app/features/storefront-settings/pages/storefront-settings-view.ts: STOREFRONT_UPSERT_HINT_WINDOW_MS
+src/app/features/support-tickets/pages/support-ticket-list-view.ts: supportTicketAssigneeLabel, supportTicketCreatorLabel, supportTicketPriorityLabels, supportTicketPriorityVariant, supportTicketStatusLabels, supportTicketStatusVariant, supportTicketTenantLabel
+src/app/features/taxes/services/tax-query.util.ts: taxSortParams
+src/app/features/user-groups/services/user-group-query.util.ts: userGroupSortParams
+src/app/features/vendor-documents/models/vendor-document-payload.model.ts: VENDOR_DOCUMENT_FILE_TYPES
+src/app/features/vendor-roles/vendor-role-label.ts: vendorRolePermissionLabel
+src/app/features/wallet/wallet-overview-display.util.ts: WALLET_CURRENCY_CHART_ROLES
+src/app/features/webhooks/models/webhook-delivery-filters.model.ts: positiveIntegerTextQueryValue, WEBHOOK_DELIVERY_SORTABLE_COLUMNS
+src/app/features/webhooks/models/webhook-filters.model.ts: WEBHOOK_SORTABLE_COLUMNS
+src/app/shared/components/data-table/data-table.component.ts: DataTableTitleDirective, DataTableActionsDirective
+src/app/shared/components/filter-bar/filter-bar.component.ts: FilterBarViewOptionsDirective
+src/app/shared/components/money-input/money-input.component.ts: SIGNED_MONEY_PATTERN, MONEY_PATTERN
+src/app/shared/pipes/local-date-time.pipe.ts: normalizeBackendUtc
+src/app/shared/utils/clock-time.ts: clockMinutes
+src/app/shared/utils/morph-actor.ts: isMorphActorClass, morphActorClass, morphActorEntityType
+src/app/shared/utils/timezone.util.ts: IANA_TIMEZONES
+src/app/shared/validators/admin-auth.validators.ts: ADMIN_NAME_MIN_LENGTH, ADMIN_TEXT_MAX_LENGTH, ADMIN_PASSWORD_MIN_LENGTH, ADMIN_PASSWORD_MAX_LENGTH, ADMIN_AVATAR_MAX_BYTES, ADMIN_IMPORT_MAX_BYTES, RECOVERY_CODE_PATTERN, fcmTokenValidators
+src/app/shared/validators/phone-e164.validator.ts: E164_PATTERN
+src/app/shared/validators/tenant.validators.ts: TENANT_TEXT_MAX_LENGTH, TENANT_LOGO_MAX_BYTES, TENANT_LOGO_TYPES, TENANT_ADMIN_AVATAR_MAX_BYTES, TENANT_ADMIN_AVATAR_TYPES, TENANT_IMPORT_MAX_BYTES, TENANT_IMPORT_EXTENSIONS
+src/app/shared/validators/user.validators.ts: USER_TEXT_MAX_LENGTH, USER_NAME_MAX_LENGTH, USER_NAME_MIN_LENGTH_CREATE, USER_NAME_MIN_LENGTH_UPDATE, USER_USERNAME_MIN_LENGTH, USER_AVATAR_MAX_BYTES, USER_IMPORT_MAX_BYTES, USER_IMPORT_EXTENSIONS
+src/app/shared/validators/vendor.validators.ts: VENDOR_TEXT_MAX_LENGTH, VENDOR_LOGO_MAX_BYTES, VENDOR_LOGO_TYPES
+Unused exported types (79)
+src/app/core/api/crud-api.service.ts: ToggleActiveVerb, ImportFileValidator
+src/app/core/api/job-registry.service.ts: JobRegistryKind, StandardJobEntry, ReportJobEntry
+src/app/core/api/query-params.util.ts: QueryParamPrimitive
+src/app/core/models/paginated.model.ts: Pagination
+src/app/domain/models/banner.model.ts: BannerTranslationFields, BannerTranslations, BannerLocalePayload
+src/app/domain/models/brand.model.ts: BrandTranslationFields, BrandTranslations, BrandTenantRef, BrandLocalePayload
+src/app/domain/models/category.model.ts: CategoryTranslationFields, CategoryTranslations, CategoryParentSummary, CategoryTenantSummary, CategoryLocalePayload
+src/app/domain/models/cms.model.ts: CmsPageMedia, ContentBlockTranslationFields
+src/app/domain/models/commission.model.ts: CommissionTakeRate, CommissionClawbackRatio
+src/app/domain/models/coupon.model.ts: CouponTranslationFields, CouponTranslations, CouponTenantSummary, CouponCurrencySummary, CouponLocalePayload
+src/app/domain/models/currency.model.ts: CurrencyTranslationFields, CurrencyTranslations, CurrencyLocaleNames
+src/app/domain/models/export-job.model.ts: ImportPreviewStats
+src/app/domain/models/faq.model.ts: FaqTranslationFields, FaqTranslations, FaqCategorySummary, FaqLocalePayload, FaqCategoryTranslationFields, FaqCategoryTranslations
+src/app/domain/models/flash-sale.model.ts: FlashSaleTranslationFields, FlashSaleTranslations, FlashSaleLocalePayload
+src/app/domain/models/geo.model.ts: GeoTranslationFields, GeoTranslations, GeoLocaleNames
+src/app/domain/models/gift-card.model.ts: GiftCardDifferenceCode
+src/app/domain/models/loyalty.model.ts: LoyaltyReconciliationResult, LoyaltyRiskAlertReconciliationEvidence
+src/app/domain/models/order.model.ts: OrderAddressType, OrderUserSummary, OrderVendorSummary, OrderCurrencySummary, OrderTenantRef
+src/app/domain/models/payment.model.ts: PaymentCurrencyRef, PaymentOrderRef, PaymentInvoiceRef, PaymentTenantRef, PaymentIntentRef
+src/app/domain/models/payout.model.ts: PayoutDestinationSnapshot
+src/app/domain/models/product.model.ts: ProductTranslationFields, ProductTranslations, ProductTenantSummary, ProductVendorSummary, ProductBrandSummary, ProductImageSummary, ProductCategorySummary, ProductLocalePayload
+src/app/domain/models/refund.model.ts: RefundCurrencyRef, RefundOrderRef, RefundInvoiceRef, RefundPaymentRef, RefundTenantRef, RefundUserRef, RefundVendorRef
+src/app/domain/models/return.model.ts: ReturnTenantRef, ReturnOrderSummary, ReturnInvoiceSummary, ReturnVendorRef, ReturnCurrencyRef, ReturnCustomerRef, ReturnExchangeOrderRef, ReturnApproverRef
+src/app/domain/models/role.model.ts: RoleTranslation, AuditActor
+src/app/domain/models/shipment.model.ts: ShipmentOrderSummary, ShipmentProviderRef
+src/app/domain/models/shipping-provider.model.ts: ShippingProviderDriver
+src/app/domain/models/support-ticket.model.ts: SupportTicketActorStub, SupportTicketReviewer
+src/app/domain/models/tax.model.ts: TaxTranslationFields, TaxTranslations, TaxLocaleNames
+src/app/domain/models/tenant-admin.model.ts: TenantAdminTenantSummary, TenantAdminAuditActor, TenantAdminAddress
+src/app/domain/models/tenant-branch.model.ts: TenantBranchTranslationFields, TenantBranchTranslations, BranchAddressTranslationFields, BranchAddressTranslations, BranchAuditActor, BranchOwningTenant, BranchAddressGeo, BranchAddress
+src/app/domain/models/tenant-role.model.ts: TenantRoleTranslation
+src/app/domain/models/tenant-vendor.model.ts: TenantVendorTenantSummary, TenantVendorVendorSummary
+src/app/domain/models/tenant.model.ts: TenantTranslation
+src/app/domain/models/user.model.ts: UserTenantSummary, UserAuditActor, UserOption
+src/app/domain/models/vendor-admin.model.ts: VendorAdminVendorSummary, VendorAdminProfile, VendorAdminAddress
+src/app/domain/models/vendor-payout-account.model.ts: VendorPayoutAccountTenantSummary
+src/app/domain/models/vendor-role.model.ts: VendorRoleTranslation
+src/app/domain/models/vendor.model.ts: VendorTranslation
+src/app/domain/models/wallet.model.ts: WalletLedgerVolumeTotals, WalletLedgerVolume, WalletCaseTypeBucket, WalletCaseBreakdown, WalletAccountLifecycleStatus
+src/app/domain/models/working-hours.model.ts: WorkingSlot, WorkingHourSlot
+src/app/features/admins/models/admin-payload.model.ts: ImportAdminsPayload
+src/app/features/categories/pages/category-form/category-form-payload.ts: CategoryLocaleFormValue
+src/app/features/commissions/pages/commission-adjustment-form/commission-adjustment-payload.ts: MetadataPairValue
+src/app/features/core/models/color.models.ts: ColorTranslations
+src/app/features/core/models/core-config.models.ts: CoreConfigType, CoreConfigSection, CoreConfigValue
+src/app/features/dashboard/models/dashboard-widget.model.ts: DashboardWidgetMetrics, DashboardOrdersTrend, DashboardStatusBreakdown, DashboardTopList, DashboardRecentOrders, DashboardWidgetData
+src/app/features/faqs/components/faq-reorder-dialog/faq-reorder-dialog.component.ts: FaqReorderDialogApi, FaqReorderCategoryLookup
+src/app/features/faqs/models/faq-filters.model.ts: FaqDropdownQuery
+src/app/features/geo/geo-actions.ts: GeoActionTarget, GeoActionOutcome
+src/app/features/notifications/models/notification.model.ts: NotificationTypeRef, NotificationTopicRef, NotificationTenantRef, NotificationUserRef
+src/app/features/notifications/services/notification-transport.ts: NotificationTransport
+src/app/features/platform-settings/services/platform-settings-api.service.ts: PlatformSettingEntry
+src/app/features/reports/reports.types.ts: ReportSnapshot, ReportUnavailable
+src/app/features/tenant-admins/pages/tenant-admin-form/tenant-admin-form-payload.ts: TenantAdminAddressFormValue
+src/app/features/tenant-branches/models/tenant-branch-payload.model.ts: TenantBranchLocaleNames, TenantBranchAddressLocaleFields
+src/app/features/tenant-branches/pages/tenant-branch-form/tenant-branch-form-payload.ts: TenantBranchLocaleFormValue, TenantBranchAddressFormValue
+src/app/features/tenant-branches/tenant-branch-actions.ts: TenantBranchActionTarget, TenantBranchActionOutcome
+src/app/features/tenant-roles/models/tenant-role-filters.model.ts: TenantAdministrationSortField
+src/app/features/tenant-settings/models/tenant-settings.model.ts: TenantSettingKey
+src/app/features/tenant-vendors/models/tenant-vendor-filters.model.ts: TenantVendorSortField, TenantVendorSort
+src/app/features/tenants/models/tenant-payload.model.ts: TenantLocaleNames, ImportTenantsPayload
+src/app/features/tenants/tenant-actions.ts: TenantActionTarget, TenantActionOutcome
+src/app/features/users/models/user-filters.model.ts: UserSortField, UserSort
+src/app/features/users/user-actions.ts: UserActions
+src/app/features/vendor-admins/pages/vendor-admin-form/vendor-admin-form-payload.ts: VendorAdminAddressFormValue
+src/app/features/vendor-roles/models/vendor-role-filters.model.ts: VendorRoleSortField, VendorRoleSort
+src/app/features/vendor-roles/models/vendor-role-payload.model.ts: VendorRolePermissionTypePayload
+src/app/features/vendors/models/vendor-payload.model.ts: VendorLocaleNames, ImportVendorsPayload
+src/app/features/vendors/vendor-actions.ts: VendorActionTarget, VendorActionOutcome
+src/app/shared/components/confirm-dialog/confirm-action.ts: ConfirmActionOptions
+src/app/shared/components/filter-bar/filter-bar.component.ts: FilterBarSortOption, SelectFilterDefinition, TextFilterDefinition
+src/app/shared/components/import-dialog/import-dialog.component.ts: ImportFileValidationFailure
+src/app/shared/components/type-to-confirm-dialog/type-to-confirm-action.ts: TypeToConfirmActionOptions
+src/app/shared/forms/async-form-submit.ts: AsyncFormFailureOptions, AsyncFormFailureResult
+src/app/shared/utils/crud-routes.ts: CrudRoutePermissions, ComponentLoader, CrudRouteLoaders
+src/app/shared/utils/resource-actions.ts: ResourceActionOutcome, ResourceMutations
+src/app/shared/validators/admin-auth.validators.ts: AdminImportFileValidationError
+src/app/shared/validators/spreadsheet-import.validator.ts: SpreadsheetImportExtension
+src/app/shared/validators/tenant.validators.ts: TenantImportFileValidationError
+Duplicate exports (3)
+src/app/features/reviews/review-response.util.ts: actorLabelText, actorTypeLabel
+src/app/shared/validators/tenant.validators.ts: TENANT_LOGO_TYPES, TENANT_ADMIN_AVATAR_TYPES
+src/app/shared/validators/tenant.validators.ts: TENANT_LOGO_MAX_BYTES, TENANT_ADMIN_AVATAR_MAX_BYTES

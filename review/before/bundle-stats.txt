@@ -1,0 +1,2 @@
+Initial bundle (production, post-quill-restore): 1.23 MB raw / 239 kB transfer
+Lazy chunks: apexcharts duplicated across 3 lazy chunks (953 KB + 949 KB + 462 KB raw)
