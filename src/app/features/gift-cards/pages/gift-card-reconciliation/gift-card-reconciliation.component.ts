@@ -268,7 +268,7 @@ export class GiftCardReconciliationComponent {
   }
 
   currencyName(row: GiftCardReconciliationRow): string {
-    return this.currencyLookup.nameFor(row.currency_id) ?? `#${row.currency_id}`;
+    return this.currencyLookup.nameWithIdFor(row.currency_id) ?? `#${row.currency_id}`;
   }
 
   /** `public_id` is unique per tenant; the pair is the row's identity. */

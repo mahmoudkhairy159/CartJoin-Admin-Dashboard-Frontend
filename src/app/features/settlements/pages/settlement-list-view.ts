@@ -7,6 +7,7 @@ import { FilterDefinition } from '@shared/components/filter-bar/filter-bar.compo
 import { formatBackendUtcDateTime } from '@shared/pipes/local-date-time.pipe';
 import { CurrencyLookup } from '@shared/utils/currency-lookup';
 import { TenantLookup } from '@shared/utils/tenant-lookup';
+import { VendorLookup } from '@shared/utils/vendor-lookup';
 import {
   settlementPeriodText,
   settlementStatusLabels,
@@ -26,6 +27,7 @@ export interface SettlementColumnDependencies {
   locale: string;
   tenantLookup: TenantLookup;
   currencyLookup: CurrencyLookup;
+  vendorLookup: VendorLookup;
 }
 
 /**
@@ -41,7 +43,7 @@ export interface SettlementColumnDependencies {
 export function settlementColumns(
   dependencies: SettlementColumnDependencies,
 ): readonly DataTableColumn<Settlement>[] {
-  const { i18n, locale, tenantLookup, currencyLookup } = dependencies;
+  const { i18n, locale, tenantLookup, currencyLookup, vendorLookup } = dependencies;
   const dash = i18n.instant('settlements.emptyValue');
   const formatDate = (value: string | null): string =>
     formatBackendUtcDateTime(value, locale, 'mediumDate', dash);
@@ -65,10 +67,10 @@ export function settlementColumns(
       reference: (row) => ({ type: 'vendor' as const, id: row.vendor_id }),
       key: 'vendor',
       header: i18n.instant('settlements.columns.vendor'),
-      // SET-OPEN-2: the resource serializes `vendor_id` only and there is no
-      // shared vendor name lookup, so the id is the honest label. The link
-      // still resolves the vendor detail page for anyone holding its key.
-      cell: (row) => `#${row.vendor_id}`,
+      // SET-OPEN-2 (resolved): the resource serializes `vendor_id` only, so
+      // the shared session vendor lookup supplies the name and the link still
+      // resolves the vendor detail page.
+      cell: (row) => vendorLookup.nameWithIdFor(row.vendor_id) ?? `#${row.vendor_id}`,
     },
     {
       key: 'period',
@@ -97,7 +99,7 @@ export function settlementColumns(
       reference: (row) => ({ type: 'currency' as const, id: row.currency_id }),
       key: 'currency',
       header: i18n.instant('settlements.columns.currency'),
-      cell: (row) => currencyLookup.nameFor(row.currency_id) ?? `#${row.currency_id}`,
+      cell: (row) => currencyLookup.nameWithIdFor(row.currency_id) ?? `#${row.currency_id}`,
     },
     {
       key: 'status',

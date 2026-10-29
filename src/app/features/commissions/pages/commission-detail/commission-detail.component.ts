@@ -145,7 +145,7 @@ export class CommissionDetailComponent {
   }
 
   currencyName(record: Commission): string {
-    return this.currencyLookup.nameFor(record.currency_id) ?? `#${record.currency_id}`;
+    return this.currencyLookup.nameWithIdFor(record.currency_id) ?? `#${record.currency_id}`;
   }
 
   resolutionSourceLabel(record: Commission): string {

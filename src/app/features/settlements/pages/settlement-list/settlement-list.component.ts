@@ -37,6 +37,7 @@ import { ListPageController } from '@shared/utils/list-page';
 import { RELATED_LIST_SCOPE } from '@shared/utils/related-list';
 import { CurrencyLookup } from '@shared/utils/currency-lookup';
 import { TenantLookup } from '@shared/utils/tenant-lookup';
+import { VendorLookup } from '@shared/utils/vendor-lookup';
 import {
   SettlementDetailsDialogComponent,
   SettlementDetailsDialogData,
@@ -103,6 +104,7 @@ export class SettlementListComponent implements OnInit {
   private readonly currenciesApi = inject(CurrenciesApiService);
   private readonly dialog = inject(MatDialog);
   readonly tenantLookup = inject(TenantLookup);
+  readonly vendorLookup = inject(VendorLookup);
   readonly currencyLookup = inject(CurrencyLookup);
 
   private readonly route = inject(ActivatedRoute);
@@ -160,6 +162,7 @@ export class SettlementListComponent implements OnInit {
       locale: this.locale,
       tenantLookup: this.tenantLookup,
       currencyLookup: this.currencyLookup,
+      vendorLookup: this.vendorLookup,
     }),
   );
 

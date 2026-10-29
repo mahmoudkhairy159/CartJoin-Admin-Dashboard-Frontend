@@ -36,6 +36,15 @@ export class CurrencyLookup {
     return this.entries.get(id)?.name?.trim() || undefined;
   }
 
+  /**
+   * "Name (ID)" for list columns and detail facts — id included because
+   * currencies are quoted by code, not name. `undefined` on a miss.
+   */
+  nameWithIdFor(id: number | null | undefined): string | undefined {
+    const name = this.nameFor(id);
+    return name ? `${name} (${id as number})` : undefined;
+  }
+
   private ensureLoaded(): void {
     const token = this.session.credential()?.token;
     if (token !== this.sessionToken) {

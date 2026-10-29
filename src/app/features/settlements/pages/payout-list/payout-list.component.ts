@@ -40,6 +40,7 @@ import {
 import { LoadingBlockComponent } from '@shared/components/loading-block/loading-block.component';
 import { StatusChipComponent } from '@shared/components/status-chip/status-chip.component';
 import { CurrencyLookup } from '@shared/utils/currency-lookup';
+import { VendorLookup } from '@shared/utils/vendor-lookup';
 import { ListPageController } from '@shared/utils/list-page';
 import { RELATED_LIST_SCOPE } from '@shared/utils/related-list';
 import { TenantLookup } from '@shared/utils/tenant-lookup';
@@ -119,6 +120,7 @@ export class PayoutListComponent implements OnInit {
   private readonly confirm = createConfirmAction();
   readonly tenantLookup = inject(TenantLookup);
   readonly currencyLookup = inject(CurrencyLookup);
+  readonly vendorLookup = inject(VendorLookup);
 
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
@@ -177,6 +179,7 @@ export class PayoutListComponent implements OnInit {
       locale: this.locale,
       tenantLookup: this.tenantLookup,
       currencyLookup: this.currencyLookup,
+      vendorLookup: this.vendorLookup,
     }),
   );
 

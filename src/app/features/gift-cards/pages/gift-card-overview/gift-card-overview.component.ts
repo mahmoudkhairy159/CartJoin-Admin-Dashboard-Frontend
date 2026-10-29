@@ -124,7 +124,7 @@ export class GiftCardOverviewComponent {
   }
 
   currencyName(row: GiftCardLiabilityRow): string {
-    return this.currencyLookup.nameFor(row.currency_id) ?? `#${row.currency_id}`;
+    return this.currencyLookup.nameWithIdFor(row.currency_id) ?? `#${row.currency_id}`;
   }
 
   /** Stable key: the response is grouped by exactly this pair. */

@@ -7,6 +7,7 @@ import { FilterDefinition } from '@shared/components/filter-bar/filter-bar.compo
 import { formatBackendUtcDateTime } from '@shared/pipes/local-date-time.pipe';
 import { CurrencyLookup } from '@shared/utils/currency-lookup';
 import { TenantLookup } from '@shared/utils/tenant-lookup';
+import { VendorLookup } from '@shared/utils/vendor-lookup';
 import { payoutStatusLabels, payoutStatusText } from '../settlement-display.util';
 
 export {
@@ -21,6 +22,7 @@ export interface PayoutColumnDependencies {
   locale: string;
   tenantLookup: TenantLookup;
   currencyLookup: CurrencyLookup;
+  vendorLookup: VendorLookup;
 }
 
 /**
@@ -38,7 +40,7 @@ export interface PayoutColumnDependencies {
 export function payoutColumns(
   dependencies: PayoutColumnDependencies,
 ): readonly DataTableColumn<Payout>[] {
-  const { i18n, locale, tenantLookup, currencyLookup } = dependencies;
+  const { i18n, locale, tenantLookup, currencyLookup, vendorLookup } = dependencies;
   const dash = i18n.instant('payouts.emptyValue');
 
   return [
@@ -58,7 +60,7 @@ export function payoutColumns(
       reference: (row) => ({ type: 'vendor' as const, id: row.vendor_id }),
       key: 'vendor',
       header: i18n.instant('payouts.columns.vendor'),
-      cell: (row) => `#${row.vendor_id}`,
+      cell: (row) => vendorLookup.nameWithIdFor(row.vendor_id) ?? `#${row.vendor_id}`,
     },
     {
       key: 'settlement',
@@ -75,7 +77,7 @@ export function payoutColumns(
       reference: (row) => ({ type: 'currency' as const, id: row.currency_id }),
       key: 'currency',
       header: i18n.instant('payouts.columns.currency'),
-      cell: (row) => currencyLookup.nameFor(row.currency_id) ?? `#${row.currency_id}`,
+      cell: (row) => currencyLookup.nameWithIdFor(row.currency_id) ?? `#${row.currency_id}`,
     },
     {
       key: 'provider',

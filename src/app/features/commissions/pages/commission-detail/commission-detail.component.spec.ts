@@ -66,7 +66,8 @@ describe('CommissionDetailComponent', () => {
   it('resolves tenant and currency names from the cached dropdowns', () => {
     const component = fixture.componentInstance;
     expect(component.tenantName(commissionRow())).toBe('Acme Retail');
-    expect(component.currencyName(commissionRow())).toBe('Egyptian Pound');
+    // Currency columns quote the "Name (ID)" form (design pass, settlements).
+    expect(component.currencyName(commissionRow())).toBe('Egyptian Pound (1)');
     expect(component.tenantName({ ...commissionRow(), tenant_id: 88 })).toBe('#88');
     // The vendor has no serialised object and no cached projection, so it stays
     // an id — the link still resolves.

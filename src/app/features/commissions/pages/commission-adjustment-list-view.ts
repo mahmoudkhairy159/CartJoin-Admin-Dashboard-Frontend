@@ -71,7 +71,7 @@ export function commissionAdjustmentColumns(
       reference: (row) => ({ type: 'currency' as const, id: row.currency_id }),
       key: 'currency',
       header: i18n.instant('commissions.columns.currency'),
-      cell: (row) => currencyLookup.nameFor(row.currency_id) ?? `#${row.currency_id}`,
+      cell: (row) => currencyLookup.nameWithIdFor(row.currency_id) ?? `#${row.currency_id}`,
     },
     { key: 'type', header: i18n.instant('commissions.columns.type') },
     {

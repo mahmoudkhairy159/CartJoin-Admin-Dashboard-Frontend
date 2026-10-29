@@ -170,7 +170,7 @@ export class CommissionListComponent implements OnInit {
   }
 
   currencyName(row: Commission): string {
-    return this.currencyLookup.nameFor(row.currency_id) ?? `#${row.currency_id}`;
+    return this.currencyLookup.nameWithIdFor(row.currency_id) ?? `#${row.currency_id}`;
   }
 
   /** `null` percentage = a fixed-rate rule. Never read `commission_type` (C9). */

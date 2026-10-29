@@ -17,6 +17,7 @@ import { StatusChipComponent } from '@shared/components/status-chip/status-chip.
 import { formatBackendUtcDateTime } from '@shared/pipes/local-date-time.pipe';
 import { CurrencyLookup } from '@shared/utils/currency-lookup';
 import { TenantLookup } from '@shared/utils/tenant-lookup';
+import { VendorLookup } from '@shared/utils/vendor-lookup';
 import {
   settlementPeriodText,
   settlementStatusIsKnown,
@@ -72,8 +73,14 @@ export interface SettlementDetailsDialogData {
       </div>
 
       <div mat-dialog-content>
-        <dl class="tagus-dl settlement-details__grid">
-          <div>
+        <!--
+          Facts render as stacked label-over-value rows in a responsive
+          two-column grid: every value keeps one readable line (no letter
+          stacks), the status chip gets a full row, and timestamps share a
+          dedicated cluster at the end.
+        -->
+        <div class="settlement-details__grid">
+          <div class="settlement-details__fact settlement-details__fact--status">
             <dt class="fw-semibold">{{ 'settlements.columns.status' | translate }}</dt>
             <dd>
               @if (chipStatus(); as status) {
@@ -88,7 +95,7 @@ export interface SettlementDetailsDialogData {
             </dd>
           </div>
 
-          <div>
+          <div class="settlement-details__fact">
             <dt class="fw-semibold">{{ 'settlements.columns.tenant' | translate }}</dt>
             <dd>
               <app-entity-link type="tenant" [id]="settlement.tenant_id">
@@ -97,16 +104,16 @@ export interface SettlementDetailsDialogData {
             </dd>
           </div>
 
-          <div>
+          <div class="settlement-details__fact">
             <dt class="fw-semibold">{{ 'settlements.columns.vendor' | translate }}</dt>
             <dd>
               <app-entity-link type="vendor" [id]="settlement.vendor_id">
-                <bdi dir="ltr">#{{ settlement.vendor_id }}</bdi>
+                <bdi dir="auto">{{ vendorName() }}</bdi>
               </app-entity-link>
             </dd>
           </div>
 
-          <div>
+          <div class="settlement-details__fact">
             <dt class="fw-semibold">{{ 'settlements.columns.currency' | translate }}</dt>
             <dd>
               <app-entity-link type="currency" [id]="settlement.currency_id">
@@ -115,67 +122,83 @@ export interface SettlementDetailsDialogData {
             </dd>
           </div>
 
-          <div>
+          <div class="settlement-details__fact">
             <dt class="fw-semibold">{{ 'settlements.columns.period' | translate }}</dt>
             <dd>
               <bdi dir="ltr">{{ periodText() }}</bdi>
             </dd>
           </div>
+        </div>
 
+        <div class="settlement-details__figures">
           <!-- DECIMAL strings, printed exactly as the API sent them. -->
-          <div>
+          <div class="settlement-details__fact">
             <dt class="fw-semibold">{{ 'settlements.columns.grossAmount' | translate }}</dt>
             <dd>
-              <bdi dir="ltr">{{ settlement.gross_amount }}</bdi>
+              <bdi dir="ltr" class="settlement-details__figure">{{ settlement.gross_amount }}</bdi>
             </dd>
           </div>
-          <div>
+          <div class="settlement-details__fact">
             <dt class="fw-semibold">{{ 'settlements.columns.commissionAmount' | translate }}</dt>
             <dd>
-              <bdi dir="ltr">{{ settlement.commission_amount }}</bdi>
+              <bdi dir="ltr" class="settlement-details__figure">
+                {{ settlement.commission_amount }}
+              </bdi>
             </dd>
           </div>
-          <div>
+          <div class="settlement-details__fact">
             <dt class="fw-semibold">{{ 'settlements.columns.netAmount' | translate }}</dt>
             <dd>
-              <bdi dir="ltr">{{ settlement.net_amount }}</bdi>
+              <bdi dir="ltr" class="settlement-details__figure">{{ settlement.net_amount }}</bdi>
             </dd>
           </div>
-          <div>
-            <dt class="fw-semibold">{{ 'settlements.columns.carryForwardAmount' | translate }}</dt>
+          <div class="settlement-details__fact">
+            <dt class="fw-semibold">
+              {{ 'settlements.columns.carryForwardAmount' | translate }}
+            </dt>
             <dd>
-              <bdi dir="ltr">{{ settlement.carry_forward_amount }}</bdi>
+              <bdi dir="ltr" class="settlement-details__figure">
+                {{ settlement.carry_forward_amount }}
+              </bdi>
             </dd>
           </div>
 
-          <div>
+          <div class="settlement-details__fact settlement-details__fact--full">
             <dt class="fw-semibold">{{ 'settlements.fields.calculationHash' | translate }}</dt>
             <dd class="settlement-details__hash">
               <bdi dir="ltr">{{ settlement.calculation_hash || empty }}</bdi>
             </dd>
           </div>
+        </div>
 
+        <h6 class="settlement-details__subtitle">
+          {{ 'settlements.details.timeline' | translate }}
+        </h6>
+        <div class="settlement-details__grid">
           @for (entry of timestamps(); track entry.key) {
-            <div>
+            <div class="settlement-details__fact">
               <dt class="fw-semibold">{{ entry.key | translate }}</dt>
               <dd>
                 <bdi dir="ltr">{{ entry.value }}</bdi>
               </dd>
             </div>
           }
-        </dl>
+        </div>
 
         @if (notes().length > 0) {
-          <dl class="tagus-dl settlement-details__notes">
+          <h6 class="settlement-details__subtitle">
+            {{ 'settlements.details.notes' | translate }}
+          </h6>
+          <div class="settlement-details__grid settlement-details__notes">
             @for (note of notes(); track note.key) {
-              <div>
+              <div class="settlement-details__fact">
                 <dt class="fw-semibold">{{ note.key | translate }}</dt>
                 <dd>
                   <bdi dir="auto">{{ note.value }}</bdi>
                 </dd>
               </div>
             }
-          </dl>
+          </div>
         }
 
         <!--
@@ -200,26 +223,71 @@ export interface SettlementDetailsDialogData {
     </div>
   `,
   styles: `
-    .settlement-details__grid,
-    .settlement-details__notes {
+    .settlement-details__grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
-      gap: 16px;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px 24px;
       margin-bottom: 0;
     }
 
-    .settlement-details__notes {
-      margin-block-start: 20px;
+    /* Stacked label-over-value rows: values keep one readable line instead of
+       wrapping inside narrow auto-fit columns. */
+    .settlement-details__fact {
+      min-width: 0;
+      padding-block: 6px;
+      border-bottom: 1px dashed var(--appBorderColor);
+
+      dt {
+        margin-block-end: 3px;
+        color: var(--paragraphColor);
+        font-size: 12px;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.03em;
+      }
+
+      dd {
+        margin-bottom: 0;
+        color: var(--appHeadingColor);
+        overflow-wrap: anywhere;
+      }
+
+      @media (max-width: 575px) {
+        grid-column: 1 / -1;
+      }
     }
 
-    .settlement-details dd {
-      margin-bottom: 0;
+    .settlement-details__fact--status dd {
+      padding-block-start: 2px;
+    }
+
+    .settlement-details__figures {
+      margin-block-start: 14px;
+      padding-block-start: 14px;
+      border-top: 1px solid var(--appBorderColor);
+    }
+
+    .settlement-details__subtitle {
+      margin: 18px 0 10px;
       color: var(--paragraphColor);
-      overflow-wrap: anywhere;
+      font-size: 12px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .settlement-details__figure {
+      font-variant-numeric: tabular-nums;
+      font-weight: 600;
     }
 
     .settlement-details__hash {
+      font-family: var(--fontFamilyMono, monospace);
       font-size: 12px;
+    }
+
+    .settlement-details__notes {
+      margin-block-start: 0;
     }
 
     .settlement-details__hint {
@@ -234,8 +302,7 @@ export interface SettlementDetailsDialogData {
     }
 
     @media (max-width: 575px) {
-      .settlement-details__grid,
-      .settlement-details__notes {
+      .settlement-details__grid {
         grid-template-columns: 1fr;
       }
     }
@@ -248,6 +315,7 @@ export class SettlementDetailsDialogComponent {
   private readonly locale = inject(LOCALE_ID);
   private readonly tenantLookup = inject(TenantLookup);
   private readonly currencyLookup = inject(CurrencyLookup);
+  private readonly vendorLookup = inject(VendorLookup);
 
   readonly settlement = this.data.settlement;
   readonly empty = this.i18n.instant('settlements.emptyValue');
@@ -267,9 +335,14 @@ export class SettlementDetailsDialogComponent {
   readonly tenantName = computed(
     () => this.tenantLookup.nameFor(this.settlement.tenant_id) ?? `#${this.settlement.tenant_id}`,
   );
+  readonly vendorName = computed(
+    () =>
+      this.vendorLookup.nameWithIdFor(this.settlement.vendor_id) ?? `#${this.settlement.vendor_id}`,
+  );
   readonly currencyName = computed(
     () =>
-      this.currencyLookup.nameFor(this.settlement.currency_id) ?? `#${this.settlement.currency_id}`,
+      this.currencyLookup.nameWithIdFor(this.settlement.currency_id) ??
+      `#${this.settlement.currency_id}`,
   );
 
   readonly timestamps = computed(() =>

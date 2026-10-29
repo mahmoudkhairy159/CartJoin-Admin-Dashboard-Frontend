@@ -74,7 +74,7 @@ export function invoiceColumns(
       cell: (row) =>
         row.currency_id === null
           ? dash
-          : (currencyLookup.nameFor(row.currency_id) ?? `#${row.currency_id}`),
+          : (currencyLookup.nameWithIdFor(row.currency_id) ?? `#${row.currency_id}`),
     },
     {
       key: 'issued_at',
