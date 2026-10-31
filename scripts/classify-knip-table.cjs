@@ -18,7 +18,8 @@ for (const line of text.split('\n')) {
   if (m) rows.push({ name: m[1], file: m[2].replace(/^\.\.\.\//, 'src/') });
 }
 for (const r of rows) {
-  let spec = 0, prod = 0;
+  let spec = 0,
+    prod = 0;
   for (const f of files) {
     if (f.endsWith(r.file.replace(/\\/g, '/'))) continue;
     const t = fs.readFileSync(f, 'utf8');

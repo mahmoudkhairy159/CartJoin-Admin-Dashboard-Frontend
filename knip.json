@@ -9,10 +9,7 @@
     "scripts/*.mjs"
   ],
   "project": ["src/**/*.{ts,html}"],
-  "ignore": [
-    "src/app/domain/enums/**",
-    "src/app/core/authorization/permission-keys.ts"
-  ],
+  "ignore": ["src/app/domain/enums/**", "src/app/core/authorization/permission-keys.ts"],
   "ignoreDependencies": ["quill"],
   "angular": true
 }

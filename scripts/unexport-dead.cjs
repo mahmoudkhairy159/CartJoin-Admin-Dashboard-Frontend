@@ -51,9 +51,18 @@ for (const { name, file } of knip) {
     console.log('NO DECL MATCH:', declPath, name);
     continue;
   }
-  const updated = text.replace(new RegExp('export (?=' + '(interface|type|const|function|enum) ' + name + '\\b)'), '');
+  const updated = text.replace(
+    new RegExp('export (?=' + '(interface|type|const|function|enum) ' + name + '\\b)'),
+    '',
+  );
   removed++;
   touched.add(declPath);
   if (WRITE && updated !== text) fs.writeFileSync(declPath, updated);
 }
-console.log(WRITE ? 'exports removed:' : 'exports to remove (dry):', removed, 'across', touched.size, 'files');
+console.log(
+  WRITE ? 'exports removed:' : 'exports to remove (dry):',
+  removed,
+  'across',
+  touched.size,
+  'files',
+);
