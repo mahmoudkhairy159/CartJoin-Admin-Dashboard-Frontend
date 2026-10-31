@@ -273,9 +273,6 @@ button {
   }
 }
 
-// Quill
-@include meta.load-css('../node_modules/quill/dist/quill.snow.css');
-
 // Remix Icon (only icon font shipped alongside ported Tagus markup)
 @include meta.load-css('remixicon/fonts/remixicon.css');
 
