@@ -39,7 +39,7 @@ export interface User {
 }
 
 /** The owning tenant summary the user resource embeds when eager-loaded. */
-export interface UserTenantSummary {
+interface UserTenantSummary {
   id: number;
   name: string;
   email: string | null;
@@ -47,16 +47,9 @@ export interface UserTenantSummary {
 }
 
 /** `created_by` / `updated_by` actor blocks from `UserResource`. */
-export interface UserAuditActor {
+interface UserAuditActor {
   id: number;
   name: string;
   email: string | null;
-  image_url: string | null;
-}
-
-/** Compact picker option from `GET /users/list-dropdown`. */
-export interface UserOption {
-  id: number;
-  name: string;
   image_url: string | null;
 }

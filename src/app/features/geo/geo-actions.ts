@@ -10,13 +10,13 @@ import { createConfirmAction } from '@shared/components/confirm-dialog/confirm-a
 import { GeoChildCounts, GeoLookupService } from './services/geo-lookup.service';
 
 /** The minimum a row must supply for a delete or a status flip. */
-export interface GeoActionTarget {
+interface GeoActionTarget {
   id: number;
   name: string;
   is_active: 0 | 1;
 }
 
-export interface GeoActionOutcome {
+interface GeoActionOutcome {
   /** Runs after the mutation succeeds — reload the list, or navigate away. */
   onSuccess: () => void;
   /** Return `true` to suppress the error toast (detail 404 → not-found). */

@@ -65,7 +65,7 @@ export interface ReportQuery {
 
 const DATE_PATTERN = /^\d{4}-\d{2}-\d{2}$/;
 
-export function isReportDate(value: unknown): value is string {
+function isReportDate(value: unknown): value is string {
   return typeof value === 'string' && DATE_PATTERN.test(value);
 }
 
@@ -103,7 +103,7 @@ export interface TopProductRow {
  */
 export type ReportAggregate = Record<string, unknown>;
 
-export interface ReportSnapshot {
+interface ReportSnapshot {
   report_type: string;
   available: true;
   period_start?: string;
@@ -111,7 +111,7 @@ export interface ReportSnapshot {
   data: ReportAggregate;
 }
 
-export interface ReportUnavailable {
+interface ReportUnavailable {
   report_type: string;
   available: false;
   /** `not_yet_available` today; treated as an opaque string. */

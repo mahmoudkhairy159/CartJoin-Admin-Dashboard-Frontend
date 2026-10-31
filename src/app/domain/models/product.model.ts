@@ -9,27 +9,27 @@ import { WeightUnit } from '@domain/enums/weight-unit';
  * here: the per-locale `{locale}.slug` and the top-level `products.slug`
  * (auto-suffixed on collision, Constraint 5).
  */
-export interface ProductTranslationFields {
+interface ProductTranslationFields {
   name: string | null;
   slug: string | null;
   description: string | null;
 }
 
-export type ProductTranslations = TranslationMap<ProductTranslationFields>;
+type ProductTranslations = TranslationMap<ProductTranslationFields>;
 
-export interface ProductTenantSummary {
+interface ProductTenantSummary {
   id: number;
   name: string;
   code: string;
 }
 
 /** `vendor` summary (`whenLoaded`): id + active-locale name. */
-export interface ProductVendorSummary {
+interface ProductVendorSummary {
   id: number;
   name?: string | null;
 }
 
-export interface ProductBrandSummary {
+interface ProductBrandSummary {
   id: number;
   name: string;
 }
@@ -72,7 +72,7 @@ export interface Product {
   translations?: ProductTranslations;
 }
 
-export interface ProductImageSummary {
+interface ProductImageSummary {
   id: number;
   url: string | null;
   alt_text: string | null;
@@ -93,13 +93,13 @@ export interface ProductVariantSummary {
   sort_order: number | null;
 }
 
-export interface ProductCategorySummary {
+interface ProductCategorySummary {
   id: number;
   name: string | null;
   primary: boolean;
 }
 
-export interface ProductLocalePayload {
+interface ProductLocalePayload {
   name: string;
   slug?: string | null;
   description?: string | null;

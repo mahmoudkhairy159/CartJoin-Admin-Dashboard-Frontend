@@ -9,8 +9,6 @@ export const TENANT_SETTING_KEYS = [
   'vendor_product_auto_publish',
 ] as const;
 
-export type TenantSettingKey = (typeof TENANT_SETTING_KEYS)[number];
-
 export interface TenantSettingDetail extends TenantSettingValues {
   id: number;
   tenant_id: number;

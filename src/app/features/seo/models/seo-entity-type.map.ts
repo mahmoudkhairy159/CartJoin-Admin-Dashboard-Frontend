@@ -47,7 +47,7 @@ export const SEO_ENTITY_TYPE_VALUES = {
 export const SEO_ENTITY_TYPE_SLUG_VALUES: readonly SeoEntityTypeSlug[] =
   Object.values(SEO_ENTITY_TYPE_SLUGS);
 
-export function isSeoEntityTypeSlug(value: unknown): value is SeoEntityTypeSlug {
+function isSeoEntityTypeSlug(value: unknown): value is SeoEntityTypeSlug {
   return (SEO_ENTITY_TYPE_SLUG_VALUES as readonly unknown[]).includes(value);
 }
 

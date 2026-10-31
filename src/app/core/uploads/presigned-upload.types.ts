@@ -89,10 +89,8 @@ export const PRESIGNED_UPLOAD_MIME_TYPES = [
   'image/webp',
 ] as const;
 
-export type PresignedUploadMimeType = (typeof PRESIGNED_UPLOAD_MIME_TYPES)[number];
-
 /** One `files[]` entry of the batch request (`BaseGeneratePresignedUploadRequest.php:52-68`). */
-export interface PresignedUploadFileRequest {
+interface PresignedUploadFileRequest {
   file_name: string;
   file_type: string;
   file_size: number;
@@ -153,7 +151,7 @@ export interface PresignedUploadBatchResponse {
  * `expired` is distinct from `error` because it has a specific recovery: mint a
  * brand-new signature. A stale URL is never refreshed or replayed.
  */
-export type PresignedUploadPhase =
+type PresignedUploadPhase =
   'idle' | 'validating' | 'minting' | 'uploading' | 'done' | 'error' | 'cancelled' | 'expired';
 
 export interface PresignedUploadFileState {

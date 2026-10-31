@@ -11,7 +11,7 @@ export const TAX_DROPDOWN_PAGE_SIZE = 100;
  * `tax_translations` and would be silently ignored, leaving the UI showing a
  * sort the server never applied.
  */
-export function taxSortParams(sort: ListQuerySort | undefined): Record<string, QueryParamValue> {
+function taxSortParams(sort: ListQuerySort | undefined): Record<string, QueryParamValue> {
   if (!sort || !(TAX_SORTABLE_COLUMNS as readonly string[]).includes(sort.field)) {
     return {};
   }

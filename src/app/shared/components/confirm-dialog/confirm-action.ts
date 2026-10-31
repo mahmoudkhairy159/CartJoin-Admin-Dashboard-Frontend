@@ -7,7 +7,7 @@ import { ApiError } from '@core/models/api-error.model';
 import { ToastService } from '@core/notifications/toast.service';
 import { ConfirmDialogComponent, ConfirmDialogData } from './confirm-dialog.component';
 
-export interface ConfirmActionOptions {
+interface ConfirmActionOptions {
   /** i18n key toasted once the action succeeds. */
   success: string;
   /** Runs after a successful action — usually the list controller's `reload()`. */

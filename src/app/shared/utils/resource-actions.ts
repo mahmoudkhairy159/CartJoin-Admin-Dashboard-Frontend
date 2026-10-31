@@ -26,7 +26,7 @@ export interface ResourceActionTarget {
   is_active?: 0 | 1;
 }
 
-export interface ResourceActionOutcome {
+interface ResourceActionOutcome {
   /** Runs after the mutation succeeds — reload the list, or navigate away. */
   onSuccess: () => void;
   /**
@@ -36,7 +36,7 @@ export interface ResourceActionOutcome {
   onError?: (error: ApiError) => boolean | void;
 }
 
-export interface ResourceMutations {
+interface ResourceMutations {
   destroy(id: number): Observable<unknown>;
   /** Omit for delete-only resources. */
   toggleActive?: (id: number) => Observable<unknown>;

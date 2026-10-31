@@ -5,7 +5,7 @@ import { TranslationMap } from '@shared/utils/translations';
  * `$translatedAttributes`. The slug is client-supplied and required per locale
  * (no `eloquent-sluggable` here — contrast Brands).
  */
-export interface CategoryTranslationFields {
+interface CategoryTranslationFields {
   name: string | null;
   slug: string | null;
   meta_title: string | null;
@@ -13,15 +13,15 @@ export interface CategoryTranslationFields {
   description: string | null;
 }
 
-export type CategoryTranslations = TranslationMap<CategoryTranslationFields>;
+type CategoryTranslations = TranslationMap<CategoryTranslationFields>;
 
-export interface CategoryParentSummary {
+interface CategoryParentSummary {
   id: number;
   name: string;
 }
 
 /** Detail-only (`showWith()` eager-loads `tenant`; `indexWith()` does not). */
-export interface CategoryTenantSummary {
+interface CategoryTenantSummary {
   id: number;
   name: string;
   code: string;
@@ -63,7 +63,7 @@ export interface CategoryTreeNode extends Category {
   children: CategoryTreeNode[];
 }
 
-export interface CategoryLocalePayload {
+interface CategoryLocalePayload {
   name: string;
   slug: string;
   meta_title?: string | null;

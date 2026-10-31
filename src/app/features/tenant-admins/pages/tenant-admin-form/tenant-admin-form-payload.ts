@@ -6,7 +6,7 @@ import {
 } from '../../models/tenant-admin-payload.model';
 import { normalizeOptionalText } from '@shared/utils/text';
 
-export interface TenantAdminAddressFormValue {
+interface TenantAdminAddressFormValue {
   type: TenantAdminAddressType | null;
   phone: string;
   address: string;

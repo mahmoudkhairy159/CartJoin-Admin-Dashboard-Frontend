@@ -1,13 +1,13 @@
 import { FlashSaleStatus } from '@domain/enums/flash-sale-status';
 import { TranslationMap } from '@shared/utils/translations';
 
-export interface FlashSaleTranslationFields {
+interface FlashSaleTranslationFields {
   name: string | null;
   slug: string | null;
   description: string | null;
 }
 
-export type FlashSaleTranslations = TranslationMap<FlashSaleTranslationFields>;
+type FlashSaleTranslations = TranslationMap<FlashSaleTranslationFields>;
 
 /**
  * `FlashSaleResource` — one shape for list and detail. `tenant` is eager-loaded
@@ -50,7 +50,7 @@ export interface FlashSale {
  * Write payload — every field `sometimes`; locale bags are `{locale}.{field}`
  * shaped (matching `UpdateFlashSaleRequest`), name required when a locale is sent.
  */
-export interface FlashSaleLocalePayload {
+interface FlashSaleLocalePayload {
   name: string;
   description?: string | null;
 }

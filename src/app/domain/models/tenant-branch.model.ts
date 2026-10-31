@@ -2,7 +2,7 @@ import { BranchAddressType } from '@domain/enums/branch-address-type';
 import { TranslationMap } from '@shared/utils/translations';
 
 /** One locale's branch text. Keyed by locale in {@link TenantBranchTranslations}. */
-export interface TenantBranchTranslationFields {
+interface TenantBranchTranslationFields {
   name: string | null;
   slug: string | null;
 }
@@ -14,17 +14,17 @@ export interface TenantBranchTranslationFields {
  * `getTranslationsArray()` emits and what every branch resource returns. Read
  * it with `translationField()`, never `Array.find`.
  */
-export type TenantBranchTranslations = TranslationMap<TenantBranchTranslationFields>;
+type TenantBranchTranslations = TranslationMap<TenantBranchTranslationFields>;
 
 /** One locale's address text. */
-export interface BranchAddressTranslationFields {
+interface BranchAddressTranslationFields {
   address: string | null;
 }
 
-export type BranchAddressTranslations = TranslationMap<BranchAddressTranslationFields>;
+type BranchAddressTranslations = TranslationMap<BranchAddressTranslationFields>;
 
 /** Audit attribution, eager-loaded on both list and detail. */
-export interface BranchAuditActor {
+interface BranchAuditActor {
   id: number;
   name: string;
   type: string;
@@ -35,7 +35,7 @@ export interface BranchAuditActor {
  * the `tenant` relation and `BaseTenantBranchResource` emits it in full, so the
  * owning-tenant column (FR-012) costs no extra request.
  */
-export interface BranchOwningTenant {
+interface BranchOwningTenant {
   id: number;
   name: string;
   slug: string;
@@ -52,12 +52,12 @@ export interface BranchOwningTenant {
  * The complete metadata payload is writable, and eager-loaded country, state,
  * and city relations arrive as nested resources for display.
  */
-export interface BranchAddressGeo {
+interface BranchAddressGeo {
   id: number;
   name: string;
 }
 
-export interface BranchAddress {
+interface BranchAddress {
   id: number;
   tenant_id: number;
   branch_id: number;

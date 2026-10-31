@@ -6,17 +6,17 @@ import { permissionGuard } from '@core/guards/permission.guard';
 import { unsavedChangesGuard } from '@core/guards/unsaved-changes.guard';
 
 /** The three permissions a standard CRUD resource routes on. */
-export interface CrudRoutePermissions {
+interface CrudRoutePermissions {
   show: PermissionKey;
   create: PermissionKey;
   update: PermissionKey;
 }
 
 /** Resolves a lazily-imported standalone page component. */
-export type ComponentLoader = () => Promise<Type<unknown>>;
+type ComponentLoader = () => Promise<Type<unknown>>;
 
 /** Lazy component loaders, matching the canonical `pages/` layout. */
-export interface CrudRouteLoaders {
+interface CrudRouteLoaders {
   list: ComponentLoader;
   form: ComponentLoader;
   detail: ComponentLoader;

@@ -52,8 +52,6 @@ export const GIFT_CARD_DIFFERENCE_CODES = [
   'restoration_ledger_diverges_from_order_allocation',
 ] as const;
 
-export type GiftCardDifferenceCode = (typeof GIFT_CARD_DIFFERENCE_CODES)[number];
-
 /**
  * One row of `GET /gift-card-reconciliation`
  * (`GiftCardService::platformReconciliation()` → per tenant

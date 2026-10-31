@@ -10,7 +10,7 @@ import {
   TypeToConfirmDialogData,
 } from './type-to-confirm-dialog.component';
 
-export interface TypeToConfirmActionOptions {
+interface TypeToConfirmActionOptions {
   /** i18n key toasted once the action succeeds. */
   success: string;
   /** Runs after a successful action — usually navigate away or `reload()`. */

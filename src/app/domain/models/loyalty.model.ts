@@ -50,7 +50,7 @@ export interface LoyaltyPlatformOverview {
 }
 
 /** One entry of `results[]` — `LoyaltyReconciliationService::reconcileTenant()`. */
-export interface LoyaltyReconciliationResult {
+interface LoyaltyReconciliationResult {
   tenant_id: number;
   mismatches: number;
 }
@@ -90,7 +90,7 @@ export interface LoyaltyReconciliationQueued {
  * row below is typed as untyped JSON and rendered through `app-json-viewer`.
  * Every value is a signed integer point count.
  */
-export interface LoyaltyRiskAlertReconciliationEvidence {
+interface LoyaltyRiskAlertReconciliationEvidence {
   cached_balance?: number;
   ledger_sum?: number;
   difference?: number;

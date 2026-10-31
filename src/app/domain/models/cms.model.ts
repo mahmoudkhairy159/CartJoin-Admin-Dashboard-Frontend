@@ -24,7 +24,7 @@ import { TranslationMap } from '@shared/utils/translations';
  */
 
 /** `BaseCmsPageResource.php:32-40` — present only while the `media` relation is loaded (it is). */
-export interface CmsPageMedia {
+interface CmsPageMedia {
   id: number;
   /** Appended accessor (`CmsPageMedia.php:40,47`) — render, never persist. */
   url: string | null;
@@ -80,7 +80,7 @@ export interface CmsPage {
 }
 
 /** `ContentBlock::$translatedAttributes` — content only. */
-export interface ContentBlockTranslationFields {
+interface ContentBlockTranslationFields {
   content: string | null;
 }
 

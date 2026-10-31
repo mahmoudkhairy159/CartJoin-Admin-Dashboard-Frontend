@@ -7,7 +7,7 @@ import { ApiClient } from '@core/api/api-client.service';
  * Single platform-setting entry as returned by
  * `PlatformSettingResource` (Modules/Settings).
  */
-export interface PlatformSettingEntry {
+interface PlatformSettingEntry {
   key: string;
   type: 'string' | 'boolean' | 'number' | 'file';
   section: string;

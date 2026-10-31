@@ -1,0 +1,146 @@
+Unused files (3)
+src/app/domain/models/tenant-ref.model.ts                              
+src/app/features/core/components/color-select/color-select.component.ts
+src/app/features/core/components/tag-select/tag-select.component.ts    
+Unused dependencies (6)
+@fontsource/fraunces              package.json:32:6
+@fontsource/ibm-plex-mono         package.json:33:6
+@fontsource/ibm-plex-sans-arabic  package.json:34:6
+@fontsource/public-sans           package.json:35:6
+date-fns                          package.json:39:6
+remixicon                         package.json:43:6
+Unused devDependencies (1)
+jscpd  package.json:58:6
+Unused exports (124)
+EXPORT_JOB_POLL_INTERVAL_MS                       src/app/core/api/export-job.service.ts:27:14                          
+EXPORT_JOB_MAX_POLLS                              src/app/core/api/export-job.service.ts:28:14                          
+parseExportJobStatus                    function  src/app/core/api/export-payloads.ts:90:17                             
+AUTH_RETRY_ATTEMPTED                              src/app/core/interceptors/error.interceptor.ts:21:14                  
+TENANT_SCOPE_PARAM                                src/app/core/interceptors/tenant-scope.interceptor.ts:7:14            
+TENANT_SCOPE_PREFERENCE_KEY                       src/app/core/tenant-scope/tenant-scope.service.ts:8:14                
+TERMINAL_EXPORT_STATUSES                          src/app/domain/models/export-job.model.ts:4:14                        
+auditTypeLabel                          function  src/app/features/audit-logs/audit-log-display.util.ts:60:17           
+AUDIT_LOG_SORTABLE_COLUMNS                        src/app/features/audit-logs/models/audit-log-filters.model.ts:62:14   
+AUDIT_LOG_EXPORT_ROW_CAP                          src/app/features/audit-logs/models/audit-log-filters.model.ts:77:14   
+auditDescriptionText                              src/app/features/audit-logs/pages/audit-log-list-view.ts:10:3         
+auditEventVariant                                 src/app/features/audit-logs/pages/audit-log-list-view.ts:11:3         
+auditTypeDestination                              src/app/features/audit-logs/pages/audit-log-list-view.ts:12:3         
+auditTypeLabel                                    src/app/features/audit-logs/pages/audit-log-list-view.ts:13:3         
+auditTypeWithId                                   src/app/features/audit-logs/pages/audit-log-list-view.ts:14:3         
+bannerPlacementQueryValue                         src/app/features/banners/models/banner-filters.model.ts:20:14         
+BANNER_IMAGE_TYPES                                src/app/features/banners/models/banner-image.validator.ts:6:14        
+BANNER_IMAGE_MAX_BYTES                            src/app/features/banners/models/banner-image.validator.ts:15:14       
+BANNER_IMAGE_ACCEPT                               src/app/features/banners/models/banner-image.validator.ts:27:14       
+BRAND_IMAGE_TYPES                                 src/app/features/brands/models/brand-image.validator.ts:7:14          
+BRAND_IMAGE_MAX_BYTES                             src/app/features/brands/models/brand-image.validator.ts:16:14         
+CATEGORY_IMAGE_TYPES                              src/app/features/categories/models/category-image.validator.ts:16:14  
+CATEGORY_IMAGE_MAX_BYTES                          src/app/features/categories/models/category-image.validator.ts:30:14  
+CMS_SUPPORTED_LOCALES                             src/app/features/cms-moderation/pages/cms-detail-view.ts:33:14        
+cmsSortParams                           function  src/app/features/cms-moderation/services/cms-query.util.ts:85:17      
+COMMISSION_SORTABLE_COLUMNS                       src/app/features/commissions/models/commission-filters.model.ts:64:14 
+COMMISSION_ADJUSTMENT_SORTABLE_COLUMNS            src/app/features/commissions/models/commission-filters.model.ts:114:14
+metadataPairsToRecord                   function  …ges/commission-adjustment-form/commission-adjustment-payload.ts:35:17
+IDEMPOTENCY_METADATA_KEY                          …es/commission-adjustment-form/commission-adjustment-payload.ts:112:14
+ADJUSTMENT_ACTOR_TYPES                            …p/features/commissions/pages/commission-adjustment-list-view.ts:34:14
+commissionResolutionSourceLabels                  src/app/features/commissions/pages/commission-list-view.ts:19:3       
+CORE_SHOW_PERMISSIONS                             src/app/features/core/core.permissions.ts:22:14                       
+CONFIG_SECTION_ORDER                              src/app/features/core/models/core-config.models.ts:25:14              
+CORE_DROPDOWN_PAGE_SIZE                           src/app/features/core/services/core-query.util.ts:6:14                
+tagSortParams                           function  src/app/features/core/services/core-query.util.ts:9:17                
+couponTypeQueryValue                              src/app/features/coupons/models/coupon-filters.model.ts:42:14         
+redemptionStatusQueryValue                        …/app/features/coupons/models/coupon-redemption-filters.model.ts:22:14
+isSameInstant                           function  …/app/features/coupons/pages/coupon-form/coupon-form-payload.ts:221:17
+INITIAL_STATE                                     src/app/features/dashboard/dashboard-view.ts:55:14                    
+flashSaleStatusQueryValue                         src/app/features/flash-sales/models/flash-sale-filters.model.ts:10:14 
+FLASH_SALE_IMAGE_TYPES                            src/app/features/flash-sales/models/flash-sale-image.validator.ts:5:14
+FLASH_SALE_IMAGE_MAX_BYTES                        …c/app/features/flash-sales/models/flash-sale-image.validator.ts:13:14
+FLASH_SALE_IMAGE_ACCEPT                           …c/app/features/flash-sales/models/flash-sale-image.validator.ts:25:14
+INVENTORY_BALANCE_SORTABLE_COLUMNS                …pp/features/inventory/models/inventory-balance-filters.model.ts:48:14
+INVOICE_SORTABLE_COLUMNS                          src/app/features/invoices/models/invoice-filters.model.ts:52:14       
+invoiceSeriesLabels                               src/app/features/invoices/pages/invoice-list-view.ts:13:3             
+invoiceStatusLabels                               src/app/features/invoices/pages/invoice-list-view.ts:14:3             
+invoiceStatusVariant                              src/app/features/invoices/pages/invoice-list-view.ts:15:3             
+LOYALTY_RISK_ALERT_SORTABLE_COLUMNS               …app/features/loyalty/models/loyalty-risk-alert-filters.model.ts:65:14
+NOTIFICATION_SORTABLE_COLUMNS                     …app/features/notifications/models/notification-filters.model.ts:69:14
+isCompleteTranslation                   function  …/pages/notification-broadcast/notification-broadcast-payload.ts:53:17
+completeTranslations                    function  …/pages/notification-broadcast/notification-broadcast-payload.ts:64:17
+isBroadcast                                       src/app/features/notifications/pages/notification-list-view.ts:17:3   
+isResendable                                      src/app/features/notifications/pages/notification-list-view.ts:18:3   
+notificationChannelLabels                         src/app/features/notifications/pages/notification-list-view.ts:19:3   
+notificationStatusLabels                          src/app/features/notifications/pages/notification-list-view.ts:20:3   
+notificationStatusVariant                         src/app/features/notifications/pages/notification-list-view.ts:21:3   
+notificationTargetLabels                          src/app/features/notifications/pages/notification-list-view.ts:22:3   
+notificationTypeLabels                            src/app/features/notifications/pages/notification-list-view.ts:23:3   
+notificationUserTypeLabels                        src/app/features/notifications/pages/notification-list-view.ts:24:3   
+orderStatusQueryValue                             src/app/features/orders/models/order-filters.model.ts:54:14           
+orderPaymentStatusQueryValue                      src/app/features/orders/models/order-filters.model.ts:55:14           
+orderShippingStatusQueryValue                     src/app/features/orders/models/order-filters.model.ts:56:14           
+PAYMENT_SORTABLE_COLUMNS                          src/app/features/payments/models/payment-filters.model.ts:71:14       
+FEATURE_FLAG_PERMISSIONS                          …app/features/platform-settings/platform-settings.permissions.ts:16:14
+enumQueryValue                                    src/app/features/products/models/product-filters.model.ts:28:14       
+REFUND_SORTABLE_COLUMNS                           src/app/features/refunds/models/refund-filters.model.ts:41:14         
+refundDestinationLabels                           src/app/features/refunds/pages/refund-list-view.ts:18:3               
+refundStatusLabels                                src/app/features/refunds/pages/refund-list-view.ts:20:3               
+refundStatusVariant                               src/app/features/refunds/pages/refund-list-view.ts:21:3               
+REPORT_MONEY_FIELDS                               src/app/features/reports/reports.types.ts:161:14                      
+REPORT_BREAKDOWN_FIELDS                           src/app/features/reports/reports.types.ts:187:14                      
+REPORT_EXPORT_POLL_INTERVAL_MS                    src/app/features/reports/services/report-export.adapter.ts:30:14      
+REPORT_EXPORT_MAX_POLLS                           src/app/features/reports/services/report-export.adapter.ts:31:14      
+RETURN_SORTABLE_COLUMNS                           src/app/features/returns/models/return-filters.model.ts:51:14         
+returnRefundMethodLabels                          src/app/features/returns/pages/return-list-view.ts:13:3               
+returnStatusLabels                                src/app/features/returns/pages/return-list-view.ts:14:3               
+returnStatusVariant                               src/app/features/returns/pages/return-list-view.ts:15:3               
+reviewStatusQueryValue                            src/app/features/reviews/models/review-filters.model.ts:55:14         
+REVIEW_SORTABLE_COLUMNS                           src/app/features/reviews/models/review-filters.model.ts:86:14         
+zeroResultsFlagQueryValue                         …tures/search-query-log/models/search-query-log-filters.model.ts:21:14
+SEARCH_QUERY_LOG_SORTABLE_COLUMNS                 …tures/search-query-log/models/search-query-log-filters.model.ts:46:14
+SEO_SORTABLE_COLUMNS                              src/app/features/seo/models/seo-filters.model.ts:86:14                
+presenceFlagQueryValue                            src/app/features/settlements/models/payout-filters.model.ts:17:14     
+PAYOUT_SORTABLE_COLUMNS                           src/app/features/settlements/models/payout-filters.model.ts:70:14     
+SETTLEMENT_SORTABLE_COLUMNS                       src/app/features/settlements/models/settlement-filters.model.ts:52:14 
+settlementPeriodText                              src/app/features/settlements/pages/settlement-list-view.ts:18:3       
+shipmentStatusLabels                              src/app/features/shipments/pages/shipment-list-view.ts:14:10          
+shipmentStatusVariant                             src/app/features/shipments/pages/shipment-list-view.ts:14:32          
+SHIPPING_PROVIDER_PAGE_SIZE                       …es/shipping-providers/models/shipping-provider-filters.model.ts:34:14
+SHIPPING_PROVIDER_PAGE_SIZE_OPTIONS               …es/shipping-providers/models/shipping-provider-filters.model.ts:35:14
+shippingProviderSortParams              function  …ures/shipping-providers/services/shipping-provider-query.util.ts:9:17
+STOREFRONT_UPSERT_HINT_WINDOW_MS                  …/features/storefront-settings/pages/storefront-settings-view.ts:28:14
+supportTicketAssigneeLabel                        …c/app/features/support-tickets/pages/support-ticket-list-view.ts:23:3
+supportTicketCreatorLabel                         …c/app/features/support-tickets/pages/support-ticket-list-view.ts:24:3
+supportTicketPriorityLabels                       …c/app/features/support-tickets/pages/support-ticket-list-view.ts:25:3
+supportTicketPriorityVariant                      …c/app/features/support-tickets/pages/support-ticket-list-view.ts:26:3
+supportTicketStatusLabels                         …c/app/features/support-tickets/pages/support-ticket-list-view.ts:27:3
+supportTicketStatusVariant                        …c/app/features/support-tickets/pages/support-ticket-list-view.ts:28:3
+supportTicketTenantLabel                          …c/app/features/support-tickets/pages/support-ticket-list-view.ts:29:3
+VENDOR_DOCUMENT_FILE_TYPES                        …atures/vendor-documents/models/vendor-document-payload.model.ts:29:14
+WALLET_CURRENCY_CHART_ROLES                       src/app/features/wallet/wallet-overview-display.util.ts:93:14         
+positiveIntegerTextQueryValue                     …/app/features/webhooks/models/webhook-delivery-filters.model.ts:24:14
+WEBHOOK_DELIVERY_SORTABLE_COLUMNS                 …/app/features/webhooks/models/webhook-delivery-filters.model.ts:69:14
+WEBHOOK_SORTABLE_COLUMNS                          src/app/features/webhooks/models/webhook-filters.model.ts:52:14       
+SIGNED_MONEY_PATTERN                              src/app/shared/components/money-input/money-input.component.ts:15:14  
+MONEY_PATTERN                                     src/app/shared/components/money-input/money-input.component.ts:17:14  
+IANA_TIMEZONES                                    src/app/shared/utils/timezone.util.ts:2:14                            
+ADMIN_NAME_MIN_LENGTH                             src/app/shared/validators/admin-auth.validators.ts:12:14              
+ADMIN_TEXT_MAX_LENGTH                             src/app/shared/validators/admin-auth.validators.ts:13:14              
+ADMIN_PASSWORD_MIN_LENGTH                         src/app/shared/validators/admin-auth.validators.ts:14:14              
+ADMIN_PASSWORD_MAX_LENGTH                         src/app/shared/validators/admin-auth.validators.ts:15:14              
+RECOVERY_CODE_PATTERN                             src/app/shared/validators/admin-auth.validators.ts:35:14              
+E164_PATTERN                                      src/app/shared/validators/phone-e164.validator.ts:3:14                
+TENANT_IMPORT_MAX_BYTES                           src/app/shared/validators/tenant.validators.ts:38:14                  
+USER_TEXT_MAX_LENGTH                              src/app/shared/validators/user.validators.ts:12:14                    
+USER_NAME_MAX_LENGTH                              src/app/shared/validators/user.validators.ts:13:14                    
+USER_NAME_MIN_LENGTH_CREATE                       src/app/shared/validators/user.validators.ts:15:14                    
+USER_NAME_MIN_LENGTH_UPDATE                       src/app/shared/validators/user.validators.ts:17:14                    
+USER_USERNAME_MIN_LENGTH                          src/app/shared/validators/user.validators.ts:18:14                    
+USER_IMPORT_MAX_BYTES                             src/app/shared/validators/user.validators.ts:39:14                    
+USER_IMPORT_EXTENSIONS                            src/app/shared/validators/user.validators.ts:40:14                    
+VENDOR_TEXT_MAX_LENGTH                            src/app/shared/validators/vendor.validators.ts:6:14                   
+VENDOR_LOGO_TYPES                                 src/app/shared/validators/vendor.validators.ts:13:14                  
+Duplicate exports (1)
+TENANT_LOGO_MAX_BYTES|TENANT_ADMIN_AVATAR_MAX_BYTES  src/app/shared/validators/tenant.validators.ts
+Configuration hints (5)
+quill          knip.json  Remove from ignoreDependencies                               
+src/main.ts    knip.json  Remove redundant entry pattern                               
+.html          knip.json  Extension in project not registered as a compiler            
+.sass          knip.json  Compiled extension excluded by project (imports not followed)
+.scss          knip.json  Compiled extension excluded by project (imports not followed)

@@ -87,7 +87,7 @@ export interface ShipmentOrderItem {
 }
 
 /** The owning order, projected for context — not the full `OrderResource`. */
-export interface ShipmentOrderSummary {
+interface ShipmentOrderSummary {
   id: number;
   order_number: string | null;
   status: OrderStatus | null;
@@ -112,7 +112,7 @@ export interface ShipmentOrderSummary {
 }
 
 /** `ShippingProvider` — a carrier integration, linked by its own detail route. */
-export interface ShipmentProviderRef {
+interface ShipmentProviderRef {
   id: number;
   code: string | null;
   name: string | null;

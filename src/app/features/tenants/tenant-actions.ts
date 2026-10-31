@@ -10,13 +10,13 @@ import { TenantStatusLabels, tenantActiveLabels } from './pages/tenant-list/tena
 import { TenantsApiService } from './services/tenants-api.service';
 
 /** The fields both the list row and the detail record supply. */
-export interface TenantActionTarget {
+interface TenantActionTarget {
   id: number;
   name: string;
   is_active: 0 | 1;
 }
 
-export interface TenantActionOutcome {
+interface TenantActionOutcome {
   /** Runs after the mutation succeeds — reload the list, or navigate away. */
   onSuccess: () => void;
   /** Return `true` to suppress the error toast (detail 404 → not-found). */

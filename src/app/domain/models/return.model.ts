@@ -115,7 +115,7 @@ export interface ReturnStatusHistoryEntry {
 }
 
 /** `whenLoaded('tenant')` — the full relation, so the translatable name resolves. */
-export interface ReturnTenantRef {
+interface ReturnTenantRef {
   id: number;
   name: string | null;
   code: string | null;
@@ -125,7 +125,7 @@ export interface ReturnTenantRef {
  * `whenLoaded('order')`. Money is verbatim DECIMAL string and belongs to the
  * **order**, not to the return — label it as such on screen.
  */
-export interface ReturnOrderSummary {
+interface ReturnOrderSummary {
   id: number;
   order_number: string | null;
   status: OrderStatus | null;
@@ -143,7 +143,7 @@ export interface ReturnOrderSummary {
  * `return_requests.invoice_id` column). `null` when the order predates
  * invoicing.
  */
-export interface ReturnInvoiceSummary {
+interface ReturnInvoiceSummary {
   id: number;
   invoice_number: string | null;
   status: InvoiceStatus | null;
@@ -156,14 +156,14 @@ export interface ReturnInvoiceSummary {
  * `whenLoaded('order')` → `order.vendor`. `null` is meaningful: the order is
  * **platform-owned**, not "unknown" — render that explicitly, never a dash.
  */
-export interface ReturnVendorRef {
+interface ReturnVendorRef {
   id: number;
   name: string | null;
   slug: string | null;
 }
 
 /** `whenLoaded('order')` → `order.currency`. */
-export interface ReturnCurrencyRef {
+interface ReturnCurrencyRef {
   id: number;
   code: string | null;
   name: string | null;
@@ -171,7 +171,7 @@ export interface ReturnCurrencyRef {
 }
 
 /** `whenLoaded('order')` → `order.user`. The return row itself has only `user_id`. */
-export interface ReturnCustomerRef {
+interface ReturnCustomerRef {
   id: number;
   name: string | null;
   email: string | null;
@@ -179,7 +179,7 @@ export interface ReturnCustomerRef {
 }
 
 /** `whenLoaded('exchangeOrder')` — set only when `refund_method` was EXCHANGE. */
-export interface ReturnExchangeOrderRef {
+interface ReturnExchangeOrderRef {
   id: number;
   order_number: string | null;
 }
@@ -189,7 +189,7 @@ export interface ReturnExchangeOrderRef {
  * snake_cased basename (`tenant_admin`), never the PHP FQCN, so it feeds
  * `@shared/utils/actor-label` directly. `name` may still be `null`.
  */
-export interface ReturnApproverRef {
+interface ReturnApproverRef {
   type: string | null;
   id: number | null;
   name: string | null;

@@ -1,9 +1,4 @@
-import {
-  FilterSpec,
-  ListQuery,
-  stringQueryValue,
-  zeroOrOneQueryValue,
-} from '@shared/utils/list-query';
+import { FilterSpec, ListQuery, zeroOrOneQueryValue } from '@shared/utils/list-query';
 
 export interface Tag {
   id: number;
@@ -33,7 +28,3 @@ export interface TagDropdownQuery {
 export const TAG_FILTER_SPEC: FilterSpec<TagFilters> = {
   isActive: zeroOrOneQueryValue,
 };
-
-export function tagSearchValue(value: unknown): string | undefined {
-  return stringQueryValue(value);
-}

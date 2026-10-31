@@ -12,7 +12,7 @@
  */
 
 /** Embedded currency (id/name/code/symbol) — the OrderResource shape. */
-export interface PaymentCurrencyRef {
+interface PaymentCurrencyRef {
   id: number;
   name: string | null;
   code: string | null;
@@ -28,7 +28,7 @@ export interface PaymentCurrencyRef {
  * (`PaymentDetailResource`), so those four fields are optional here — the
  * same interface serves both payloads.
  */
-export interface PaymentOrderRef {
+interface PaymentOrderRef {
   id: number;
   order_number: string | null;
   user_id: number | null;
@@ -47,7 +47,7 @@ export interface PaymentOrderRef {
  * `grand_total` are **show-only** (the list eager-load is
  * `invoice:id,invoice_number`).
  */
-export interface PaymentInvoiceRef {
+interface PaymentInvoiceRef {
   id: number;
   invoice_number: string | null;
   /** Show-only. `InvoiceStatus` — int-backed. */
@@ -61,7 +61,7 @@ export interface PaymentInvoiceRef {
  * (no `tenants.name` column), so it is null unless `tenant.translations` was
  * eager-loaded; `code` is the plain-column fallback.
  */
-export interface PaymentTenantRef {
+interface PaymentTenantRef {
   id: number;
   name: string | null;
   code: string | null;
@@ -76,7 +76,7 @@ export interface PaymentTenantRef {
  * There is **no** `/payment-intents` admin route, so this is displayed but
  * never linked.
  */
-export interface PaymentIntentRef {
+interface PaymentIntentRef {
   id: number;
   provider: string | null;
   provider_intent_id: string | null;

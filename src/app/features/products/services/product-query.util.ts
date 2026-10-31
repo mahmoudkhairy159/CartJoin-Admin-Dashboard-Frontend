@@ -2,9 +2,7 @@ import { QueryParamValue } from '@core/api/query-params.util';
 import { ListQuerySort } from '@shared/utils/list-query';
 import { PRODUCT_SORTABLE_COLUMNS, ProductListQuery } from '../models/product-filters.model';
 
-export function productSortParams(
-  sort: ListQuerySort | undefined,
-): Record<string, QueryParamValue> {
+function productSortParams(sort: ListQuerySort | undefined): Record<string, QueryParamValue> {
   if (!sort || !(PRODUCT_SORTABLE_COLUMNS as readonly string[]).includes(sort.field)) {
     return {};
   }

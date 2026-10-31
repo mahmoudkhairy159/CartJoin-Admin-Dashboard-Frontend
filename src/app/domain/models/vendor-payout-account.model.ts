@@ -1,6 +1,6 @@
 import { VendorSubresourceVendorSummary } from './vendor-document.model';
 
-export interface VendorPayoutAccountTenantSummary {
+interface VendorPayoutAccountTenantSummary {
   id: number;
   name: string;
 }

@@ -19,13 +19,6 @@ export const FAQ_FILTER_SPEC: FilterSpec<FaqFilters> = {
 
 export type FaqListQuery = ListQuery<FaqFilters>;
 
-export interface FaqDropdownQuery {
-  search?: string;
-  per_page?: number;
-  tenantId?: number;
-  isActive?: 0 | 1;
-}
-
 /** Mirrors `FaqController::indexSortableColumns()`. */
 export const FAQ_SORTABLE_COLUMNS = [
   'id',

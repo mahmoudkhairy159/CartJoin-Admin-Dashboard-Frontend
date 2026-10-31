@@ -8,11 +8,11 @@ import { BranchAddressType } from '@domain/enums/branch-address-type';
 import { normalizeOptionalText } from '@shared/utils/text';
 
 /** One locale's text inputs, as the form group holds them. */
-export interface TenantBranchLocaleFormValue {
+interface TenantBranchLocaleFormValue {
   name: string;
 }
 
-export interface TenantBranchAddressFormValue {
+interface TenantBranchAddressFormValue {
   en: { address: string };
   ar: { address: string };
   type: BranchAddressType | null;

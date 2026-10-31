@@ -6,13 +6,13 @@ import { TranslationMap } from '@shared/utils/translations';
  * eloquent-sluggable and never accepted from the client (it appears in
  * `translations` on read only).
  */
-export interface BrandTranslationFields {
+interface BrandTranslationFields {
   name: string | null;
   slug: string | null;
   description: string | null;
 }
 
-export type BrandTranslations = TranslationMap<BrandTranslationFields>;
+type BrandTranslations = TranslationMap<BrandTranslationFields>;
 
 /**
  * One row shape for list **and** detail — both resolve to `BrandResource`.
@@ -21,7 +21,7 @@ export type BrandTranslations = TranslationMap<BrandTranslationFields>;
  * remain declared-but-unloaded. `updated_at` serialises `null` on list rows
  * (the index `select()` omits it).
  */
-export interface BrandTenantRef {
+interface BrandTenantRef {
   id: number;
   name: string | null;
   code: string | null;
@@ -53,7 +53,7 @@ export interface BrandDropdownOption {
   image_url: string | null;
 }
 
-export interface BrandLocalePayload {
+interface BrandLocalePayload {
   name: string;
   description?: string | null;
   // NEVER a slug key — server-generated (brands.md Constraint 3).

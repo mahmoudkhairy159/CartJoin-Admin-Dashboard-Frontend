@@ -1,12 +1,12 @@
 import { TenantVendorActorType } from '@domain/enums/tenant-vendor-actor-type';
 import { TenantVendorStatus } from '@domain/enums/tenant-vendor-status';
 
-export interface TenantVendorTenantSummary {
+interface TenantVendorTenantSummary {
   id: number;
   name: string;
 }
 
-export interface TenantVendorVendorSummary {
+interface TenantVendorVendorSummary {
   id: number;
   name: string;
   slug: string | null;

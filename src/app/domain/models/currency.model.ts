@@ -1,10 +1,10 @@
 import { TranslationMap } from '@shared/utils/translations';
 
-export interface CurrencyTranslationFields {
+interface CurrencyTranslationFields {
   name: string | null;
 }
 
-export type CurrencyTranslations = TranslationMap<CurrencyTranslationFields>;
+type CurrencyTranslations = TranslationMap<CurrencyTranslationFields>;
 
 export interface CurrencyTranslationRow {
   id?: number;
@@ -39,7 +39,7 @@ export interface CurrencyDetail extends CurrencyListItem {
   updated_by_admin?: CurrencyAdminRelation | null;
 }
 
-export interface CurrencyLocaleNames {
+interface CurrencyLocaleNames {
   en: { name: string };
   ar: { name: string };
 }

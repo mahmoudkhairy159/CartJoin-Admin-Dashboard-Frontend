@@ -1,7 +1,7 @@
 import { TenantTypeEnum } from '@domain/enums/tenant-type-enum';
 
 /** `{locale}.name` — one entry per supported locale, mirrored from StoreTenantRequest. */
-export interface TenantLocaleNames {
+interface TenantLocaleNames {
   en: { name: string };
   ar: { name: string };
 }

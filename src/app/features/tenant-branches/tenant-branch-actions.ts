@@ -3,12 +3,12 @@ import { createConfirmAction } from '@shared/components/confirm-dialog/confirm-a
 import { TenantBranchesApiService } from './services/tenant-branches-api.service';
 
 /** The fields both the list row and the detail record supply for delete. */
-export interface TenantBranchActionTarget {
+interface TenantBranchActionTarget {
   id: number;
   name: string;
 }
 
-export interface TenantBranchActionOutcome {
+interface TenantBranchActionOutcome {
   /** Runs after the mutation succeeds — reload the list, or navigate away. */
   onSuccess: () => void;
   /** Return `true` to suppress the error toast (detail 404 → not-found). */

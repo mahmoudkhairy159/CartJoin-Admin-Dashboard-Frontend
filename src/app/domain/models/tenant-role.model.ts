@@ -10,7 +10,7 @@ export interface TenantRoleListItem {
   admins_count?: number;
 }
 
-export interface TenantRoleTranslation {
+interface TenantRoleTranslation {
   locale: 'en' | 'ar';
   name: string;
   description: string | null;

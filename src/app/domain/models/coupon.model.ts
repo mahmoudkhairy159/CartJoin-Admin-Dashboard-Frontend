@@ -3,13 +3,13 @@ import { CouponRedemptionStatus } from '@domain/enums/coupon-redemption-status';
 import { TranslationMap } from '@shared/utils/translations';
 
 /** `CouponTranslation` fields — name/description per locale (slug is server-generated). */
-export interface CouponTranslationFields {
+interface CouponTranslationFields {
   name: string | null;
   slug: string | null;
   description: string | null;
 }
 
-export type CouponTranslations = TranslationMap<CouponTranslationFields>;
+type CouponTranslations = TranslationMap<CouponTranslationFields>;
 
 /**
  * One row shape for list **and** detail (`CouponResource` extends
@@ -20,14 +20,14 @@ export type CouponTranslations = TranslationMap<CouponTranslationFields>;
  * projections from Astrotomic accessors; the per-locale truth is
  * `translations`.
  */
-export interface CouponTenantSummary {
+interface CouponTenantSummary {
   id: number;
   name: string;
   code: string;
 }
 
 /** `whenLoaded('currency')` — the denomination of a `fixed` coupon's value. */
-export interface CouponCurrencySummary {
+interface CouponCurrencySummary {
   id: number;
   code: string;
   symbol: string;
@@ -82,7 +82,7 @@ export interface Coupon {
 }
 
 /** Locale bag for the translatable `{locale}.{field}` payload shape. */
-export interface CouponLocalePayload {
+interface CouponLocalePayload {
   name: string;
   description?: string | null;
 }

@@ -10,13 +10,13 @@ import { VendorStatusLabels, vendorActiveLabels } from './pages/vendor-list/vend
 import { VendorsApiService } from './services/vendors-api.service';
 
 /** The fields both the list row and the detail record supply. */
-export interface VendorActionTarget {
+interface VendorActionTarget {
   id: number;
   name: string;
   is_active: 0 | 1;
 }
 
-export interface VendorActionOutcome {
+interface VendorActionOutcome {
   /** Runs after the mutation succeeds — reload the list, or navigate away. */
   onSuccess: () => void;
   /** Return `true` to suppress the error toast (detail 404 → not-found). */

@@ -12,7 +12,7 @@ import { PayoutStatus } from '@domain/enums/payout-status';
  * optional and any additional key is tolerated — so it is rendered through the
  * schema-free `app-json-viewer` rather than a typed field list.
  */
-export interface PayoutDestinationSnapshot {
+interface PayoutDestinationSnapshot {
   provider?: string | null;
   holder?: string | null;
   reference?: string | null;

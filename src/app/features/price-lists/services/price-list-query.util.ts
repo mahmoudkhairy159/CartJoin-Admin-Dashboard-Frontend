@@ -10,9 +10,7 @@ import {
  * allowlist (`id`, `created_at`, `updated_at`); `indexSortBy()` drops anything
  * else, so sending it would advertise control the endpoint does not offer.
  */
-export function priceListSortParams(
-  sort: ListQuerySort | undefined,
-): Record<string, QueryParamValue> {
+function priceListSortParams(sort: ListQuerySort | undefined): Record<string, QueryParamValue> {
   if (!sort || !(PRICE_LIST_SORTABLE_COLUMNS as readonly string[]).includes(sort.field)) {
     return {};
   }

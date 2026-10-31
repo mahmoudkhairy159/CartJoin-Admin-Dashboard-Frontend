@@ -65,7 +65,7 @@ export interface ShippingProviderRecentRateQuote {
  * Which container binding `carrier.{code}` resolves to. `bound: false` means
  * the provider falls through to `default`.
  */
-export interface ShippingProviderDriver {
+interface ShippingProviderDriver {
   binding: string;
   bound: boolean;
   default: string;

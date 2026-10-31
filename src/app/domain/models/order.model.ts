@@ -14,7 +14,7 @@ import { Payment } from '@domain/models/payment.model';
  */
 
 /** `order_addresses.type` is a raw MySQL enum column, not a PHP backed enum. */
-export type OrderAddressType = 'billing' | 'shipping';
+type OrderAddressType = 'billing' | 'shipping';
 
 /** `OrderAddressResource` — no timestamps, no `order_id`, no `tenant_id`. */
 export interface OrderAddress {
@@ -93,7 +93,7 @@ export interface OrderNote {
 }
 
 /** `whenLoaded('user')` — a four-field inline projection, not `UserResource`. */
-export interface OrderUserSummary {
+interface OrderUserSummary {
   id: number | null;
   name: string | null;
   email: string | null;
@@ -107,7 +107,7 @@ export interface OrderUserSummary {
  * Same minimal shape as `TenantRef`: the API may emit `slug` and/or `code`
  * depending on the resource revision, so both are optional.
  */
-export interface OrderVendorSummary {
+interface OrderVendorSummary {
   id: number;
   name: string | null;
   slug?: string | null;
@@ -115,7 +115,7 @@ export interface OrderVendorSummary {
 }
 
 /** Currency projection embedded by the admin order resource. */
-export interface OrderCurrencySummary {
+interface OrderCurrencySummary {
   id: number;
   name: string | null;
   code: string;
@@ -142,7 +142,7 @@ export interface OrderCurrencySummary {
  * backend pass (ORDER-OPEN-4); `TenantLookup` remains the fallback for a
  * `whenLoaded` elision.
  */
-export interface OrderTenantRef {
+interface OrderTenantRef {
   id: number;
   name: string | null;
   code: string | null;

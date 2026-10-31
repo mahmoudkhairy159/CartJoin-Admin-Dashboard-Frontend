@@ -18,14 +18,14 @@ import { RefundDestination } from '@domain/enums/refund-destination';
  * (`currency:id,code,symbol`), narrower than the Order/Payment embed: there is
  * deliberately no `name`, so a display name still needs `CurrencyLookup`.
  */
-export interface RefundCurrencyRef {
+interface RefundCurrencyRef {
   id: number;
   code: string | null;
   symbol: string | null;
 }
 
 /** `whenLoaded('order')` — enough to name and link the owning order. */
-export interface RefundOrderRef {
+interface RefundOrderRef {
   id: number;
   order_number: string | null;
 }
@@ -35,13 +35,13 @@ export interface RefundOrderRef {
  * `refunds.invoice_id` column, and `orders.invoice_id` is nullable, so `null`
  * is a legitimate value meaning "this order was never invoiced".
  */
-export interface RefundInvoiceRef {
+interface RefundInvoiceRef {
   id: number;
   invoice_number: string | null;
 }
 
 /** `whenLoaded('payment')` — gateway identity, not the full payment record. */
-export interface RefundPaymentRef {
+interface RefundPaymentRef {
   id: number;
   /** `PaymentGatewayProvider` — string-backed; render via `paymentProviderLabels`. */
   provider: string | null;
@@ -49,21 +49,21 @@ export interface RefundPaymentRef {
 }
 
 /** `whenLoaded('tenant')` — `name` is translatable, `code` is the plain-column fallback. */
-export interface RefundTenantRef {
+interface RefundTenantRef {
   id: number;
   name: string | null;
   code: string | null;
 }
 
 /** The buyer, reached through the order (a refund carries no `user_id`). */
-export interface RefundUserRef {
+interface RefundUserRef {
   id: number;
   name: string | null;
   email: string | null;
 }
 
 /** The owning vendor, through the order; absent/null means platform-owned. */
-export interface RefundVendorRef {
+interface RefundVendorRef {
   id: number;
   name: string | null;
   slug: string | null;

@@ -62,7 +62,7 @@ export function seoRedirectTypeVariant(type: SeoRedirectType | null): StatusChip
   }
 }
 
-export function seoRedirectTypeOptions(i18n: I18nService) {
+function seoRedirectTypeOptions(i18n: I18nService) {
   const labels = seoRedirectTypeLabels(i18n);
   return SeoRedirectTypeValues.map((value) => ({ label: labels[value], value }));
 }
@@ -87,7 +87,7 @@ export function seoEntityTypeLabels(
  * raw tinyint column (`SeoMetaOverrideFilter.php:74-77`). Sending a slug here
  * would return 200 with zero rows.
  */
-export function seoEntityTypeOptions(i18n: I18nService) {
+function seoEntityTypeOptions(i18n: I18nService) {
   const labels = seoEntityTypeLabels(i18n);
   return SEO_ENTITY_TYPE_SLUG_VALUES.map((slug) => ({
     label: labels[slug],

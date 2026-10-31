@@ -14,7 +14,7 @@ export function currencyStatusLabels(i18n: I18nService): Readonly<Record<string 
   };
 }
 
-export function currencyStatusFilter(i18n: I18nService): FilterDefinition {
+function currencyStatusFilter(i18n: I18nService): FilterDefinition {
   return {
     key: 'isActive',
     label: i18n.instant('currencies.filters.status'),

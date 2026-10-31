@@ -7,14 +7,6 @@
  */
 export const CATEGORY_MAX_DEPTH = 5;
 
-export function categoryTreeDepth(nodes: readonly TreeNodeLike[]): number {
-  let max = 0;
-  for (const node of nodes) {
-    max = Math.max(max, 1 + categoryTreeDepth(node.children ?? []));
-  }
-  return max;
-}
-
 /** Ids of `id` plus its whole descendant subtree. */
 export function categorySubtreeIds(nodes: readonly TreeNodeLike[], id: number): Set<number> {
   const ids = new Set<number>();

@@ -17,7 +17,7 @@ import { User } from '@domain/models/user.model';
  */
 
 /** `{ id, type: class_basename }` — the shape every non-`User` morph collapses to. */
-export interface SupportTicketActorStub {
+interface SupportTicketActorStub {
   id: number | null;
   type: string | null;
 }
@@ -57,7 +57,7 @@ export function isSupportTicketUserCreator(
  * `belongsTo(Admin::class)`, so a reviewer is always a platform admin
  * (Constraint 5). Assignees, by contrast, can be any morph.
  */
-export interface SupportTicketReviewer {
+interface SupportTicketReviewer {
   id: number | null;
   name: string | null;
 }

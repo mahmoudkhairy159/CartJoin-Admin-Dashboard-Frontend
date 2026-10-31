@@ -116,7 +116,7 @@ export interface WalletLedgerVolumeBucket {
   [key: string]: unknown;
 }
 
-export interface WalletLedgerVolumeTotals {
+interface WalletLedgerVolumeTotals {
   credit_amount?: string | null;
   debit_amount?: string | null;
   credit_count?: number | null;
@@ -127,7 +127,7 @@ export interface WalletLedgerVolumeTotals {
 }
 
 /** `data.ledger_volume` — the trailing window and its buckets. */
-export interface WalletLedgerVolume {
+interface WalletLedgerVolume {
   days?: number | null;
   /** `YYYY-MM-DD`, inclusive. */
   from?: string | null;
@@ -181,14 +181,14 @@ export interface WalletCaseSeverityBucket {
   [key: string]: unknown;
 }
 
-export interface WalletCaseTypeBucket {
+interface WalletCaseTypeBucket {
   case_type?: WalletReconciliationCaseType | number | null;
   cases?: number | null;
   [key: string]: unknown;
 }
 
 /** `data.cases` — live cases (OPEN **or** INVESTIGATING) split two ways. */
-export interface WalletCaseBreakdown {
+interface WalletCaseBreakdown {
   by_severity?: readonly WalletCaseSeverityBucket[] | null;
   by_type?: readonly WalletCaseTypeBucket[] | null;
   /** Raw SQL datetime of the oldest live case, or null when the queue is clear. */
@@ -303,7 +303,7 @@ export interface WalletAccountStatusPayload {
 }
 
 /** The `status` object `WalletReportingService::lifecycleAccount()` emits. */
-export interface WalletAccountLifecycleStatus {
+interface WalletAccountLifecycleStatus {
   value: WalletAccountStatus | number;
   /** PHP case name, e.g. `FROZEN`. */
   name: string;

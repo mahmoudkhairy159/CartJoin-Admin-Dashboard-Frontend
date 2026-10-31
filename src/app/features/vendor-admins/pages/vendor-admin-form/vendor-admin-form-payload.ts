@@ -7,7 +7,7 @@ import {
 } from '../../models/vendor-admin-payload.model';
 import { normalizeOptionalText } from '@shared/utils/text';
 
-export interface VendorAdminAddressFormValue {
+interface VendorAdminAddressFormValue {
   type: VendorAdminAddressType | null;
   label: string;
   phone: string;

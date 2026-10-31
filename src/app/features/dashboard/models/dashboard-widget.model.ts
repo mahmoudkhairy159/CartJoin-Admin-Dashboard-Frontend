@@ -67,7 +67,7 @@ export interface DashboardOverviewMetrics {
  * The three narrow keys are `array_intersect_key` slices of the same metric
  * set (`DashboardService::slice()`), so the overview shape covers all four.
  */
-export type DashboardWidgetMetrics = DashboardOverviewMetrics;
+type DashboardWidgetMetrics = DashboardOverviewMetrics;
 
 /** The integer counters, as a union — used to keep tile wiring type-checked. */
 export type DashboardWidgetCounter = Exclude<keyof DashboardOverviewMetrics, 'revenue'>;
@@ -81,7 +81,7 @@ export interface DashboardTrendPoint {
   readonly revenue: string;
 }
 
-export interface DashboardOrdersTrend {
+interface DashboardOrdersTrend {
   readonly granularity?: 'hour' | 'day';
   readonly points?: readonly DashboardTrendPoint[];
 }
@@ -94,7 +94,7 @@ export interface DashboardStatusBucket {
   readonly amount?: string;
 }
 
-export interface DashboardStatusBreakdown {
+interface DashboardStatusBreakdown {
   readonly items?: readonly DashboardStatusBucket[];
 }
 
@@ -108,7 +108,7 @@ export interface DashboardTopRow {
   readonly orders: number;
 }
 
-export interface DashboardTopList {
+interface DashboardTopList {
   readonly items?: readonly DashboardTopRow[];
 }
 
@@ -127,7 +127,7 @@ export interface DashboardRecentOrder {
   readonly created_at: string | null;
 }
 
-export interface DashboardRecentOrders {
+interface DashboardRecentOrders {
   readonly items?: readonly DashboardRecentOrder[];
 }
 
@@ -165,8 +165,6 @@ export interface DashboardWidgetDataByKey {
   catalog: DashboardCatalog;
   customers: DashboardCustomers;
 }
-
-export type DashboardWidgetData = DashboardWidgetDataByKey[DashboardWidgetKey];
 
 /** The envelope's `data`, built inline by `DashboardService::widget()`. */
 export interface DashboardWidget<K extends DashboardWidgetKey = DashboardWidgetKey> {

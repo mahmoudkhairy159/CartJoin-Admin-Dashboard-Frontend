@@ -5,9 +5,7 @@ import {
   FaqCategoryListQuery,
 } from '../models/faq-category-filters.model';
 
-export function faqCategorySortParams(
-  sort: ListQuerySort | undefined,
-): Record<string, QueryParamValue> {
+function faqCategorySortParams(sort: ListQuerySort | undefined): Record<string, QueryParamValue> {
   if (!sort || !(FAQ_CATEGORY_SORTABLE_COLUMNS as readonly string[]).includes(sort.field)) {
     return {};
   }

@@ -10,7 +10,7 @@ export interface Role {
   admins_count?: number;
 }
 
-export interface RoleTranslation {
+interface RoleTranslation {
   id: number;
   role_id: number;
   locale: string;
@@ -18,7 +18,7 @@ export interface RoleTranslation {
   description: string | null;
 }
 
-export interface AuditActor {
+interface AuditActor {
   id: number;
   name: string;
   email: string;

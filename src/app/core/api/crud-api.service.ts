@@ -26,10 +26,10 @@ import {
  * 1 — see CLAUDE.md hard rule 13. Declaring it per service means the
  * irregularity is encoded once instead of rediscovered per feature.
  */
-export type ToggleActiveVerb = 'PATCH' | 'PUT' | 'POST';
+type ToggleActiveVerb = 'PATCH' | 'PUT' | 'POST';
 
 /** Rejects a file before an upload is attempted; returns an i18n key or `null`. */
-export type ImportFileValidator = (file: File) => string | null;
+type ImportFileValidator = (file: File) => string | null;
 
 export interface CrudApiOptions {
   readonly toggleActiveVerb?: ToggleActiveVerb;

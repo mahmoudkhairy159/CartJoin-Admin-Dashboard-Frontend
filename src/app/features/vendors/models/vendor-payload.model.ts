@@ -1,5 +1,5 @@
 /** `{locale}.name`/`description` — one entry per supported locale. */
-export interface VendorLocaleNames {
+interface VendorLocaleNames {
   en: { name: string; description?: string | null };
   ar: { name: string; description?: string | null };
 }
@@ -14,9 +14,3 @@ export interface VendorCreatePayload extends VendorLocaleNames {
 }
 
 export type VendorUpdatePayload = VendorCreatePayload;
-
-export interface ImportVendorsPayload {
-  file: File;
-  chunk_size?: number;
-  override?: 0 | 1;
-}

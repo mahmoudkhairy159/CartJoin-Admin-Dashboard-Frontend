@@ -14,13 +14,6 @@ export function adminActiveLabels(i18n: I18nService): AdminStatusLabels {
   };
 }
 
-export function adminBlockedLabels(i18n: I18nService): AdminStatusLabels {
-  return {
-    0: i18n.instant('admins.status.notBlocked'),
-    1: i18n.instant('admins.status.blocked'),
-  };
-}
-
 export function buildAdminColumns(
   i18n: I18nService,
   locale: string,

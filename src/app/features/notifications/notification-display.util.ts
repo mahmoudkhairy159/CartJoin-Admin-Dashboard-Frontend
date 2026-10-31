@@ -4,13 +4,7 @@ import { NotificationType } from '@domain/enums/notification-type';
 import { NotificationUserType } from '@domain/enums/notification-user-type';
 import { StatusChipVariant } from '@shared/components/status-chip/status-chip.component';
 import { EntityType } from '@shared/utils/entity-destinations';
-import {
-  AdminNotification,
-  NOTIFICATION_CHANNELS,
-  NOTIFICATION_STATUSES,
-  NotificationChannel,
-  NotificationStatus,
-} from './models/notification.model';
+import { AdminNotification, NotificationStatus } from './models/notification.model';
 
 /**
  * Chip and select label maps.
@@ -155,13 +149,4 @@ export function notificationTypeValue(
 /** `is_broadcast` is a `0|1` tinyint on the wire, sometimes cast to a bool. */
 export function isBroadcast(record: Pick<AdminNotification, 'is_broadcast'>): boolean {
   return record.is_broadcast === true || record.is_broadcast === 1;
-}
-
-/** Narrowing guards for the two hand-written unions. */
-export function isNotificationChannel(value: unknown): value is NotificationChannel {
-  return (NOTIFICATION_CHANNELS as readonly unknown[]).includes(value);
-}
-
-export function isNotificationStatus(value: unknown): value is NotificationStatus {
-  return (NOTIFICATION_STATUSES as readonly unknown[]).includes(value);
 }

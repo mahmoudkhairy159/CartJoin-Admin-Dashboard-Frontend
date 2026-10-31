@@ -1,5 +1,3 @@
-import { EntityType } from './entity-destinations';
-
 /**
  * The **one** place the frontend maps a polymorphic actor kind to the
  * fully-qualified PHP class name the backend stores and filters on.
@@ -85,11 +83,6 @@ export function morphActorKind(type: string | null | undefined): MorphActorKind 
   return (MORPH_ACTOR_KINDS as readonly string[]).includes(key) ? (key as MorphActorKind) : null;
 }
 
-/** The FQCN for a kind, for a filter param or a write payload. */
-export function morphActorClass(kind: MorphActorKind): MorphActorClass {
-  return MORPH_ACTOR_CLASSES[kind];
-}
-
 /**
  * The FQCN a URL/query value settled on, or `undefined` when it is not on the
  * allow-list. Accepts either an FQCN or a short kind so a shareable filtered
@@ -101,12 +94,4 @@ export function morphActorClassQueryValue(raw: unknown): MorphActorClass | undef
   }
   const kind = typeof raw === 'string' ? morphActorKind(raw) : null;
   return kind ? MORPH_ACTOR_CLASSES[kind] : undefined;
-}
-
-/**
- * Every actor kind here has an implemented, independently guarded detail
- * route, so the kind key doubles as the `EntityType` for `app-entity-link`.
- */
-export function morphActorEntityType(kind: MorphActorKind | null): EntityType | null {
-  return kind;
 }

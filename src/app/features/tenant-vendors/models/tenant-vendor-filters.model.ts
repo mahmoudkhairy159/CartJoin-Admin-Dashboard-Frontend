@@ -20,9 +20,9 @@ export const TENANT_VENDOR_FILTER_SPEC: FilterSpec<TenantVendorFilters> = {
   vendorId: positiveIntegerQueryValue,
 };
 
-export type TenantVendorSortField = 'id' | 'created_at' | 'updated_at';
+type TenantVendorSortField = 'id' | 'created_at' | 'updated_at';
 
-export interface TenantVendorSort extends Omit<ListQuerySort, 'field'> {
+interface TenantVendorSort extends Omit<ListQuerySort, 'field'> {
   field: TenantVendorSortField;
 }
 

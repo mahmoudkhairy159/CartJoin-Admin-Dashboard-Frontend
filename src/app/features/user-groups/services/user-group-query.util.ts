@@ -11,9 +11,7 @@ import {
  * anything else, so sending it would advertise control the endpoint does not
  * offer.
  */
-export function userGroupSortParams(
-  sort: ListQuerySort | undefined,
-): Record<string, QueryParamValue> {
+function userGroupSortParams(sort: ListQuerySort | undefined): Record<string, QueryParamValue> {
   if (!sort || !(USER_GROUP_SORTABLE_COLUMNS as readonly string[]).includes(sort.field)) {
     return {};
   }

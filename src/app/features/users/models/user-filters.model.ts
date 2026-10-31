@@ -34,9 +34,9 @@ export const USER_FILTER_SPEC: FilterSpec<UserFilters> = {
 };
 
 /** Whitelisted by `BaseController::indexSortableColumns()` — the only three. */
-export type UserSortField = 'id' | 'created_at' | 'updated_at';
+type UserSortField = 'id' | 'created_at' | 'updated_at';
 
-export interface UserSort extends ListQuerySort {
+interface UserSort extends ListQuerySort {
   field: UserSortField;
 }
 

@@ -11,7 +11,7 @@ export const TERMINAL_EXPORT_STATUSES = ['COMPLETED', 'FAILED', 'EXPIRED'] as co
 export type ExportJobPhase =
   'idle' | 'starting' | 'polling' | 'ready' | 'failed' | 'expired' | 'timeout';
 
-export type ImportPreviewStats = Record<string, unknown>;
+type ImportPreviewStats = Record<string, unknown>;
 
 export interface ExportJobDispatch {
   job_id: string;

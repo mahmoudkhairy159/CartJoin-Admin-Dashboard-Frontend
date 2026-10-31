@@ -16,7 +16,7 @@ export interface AsyncFormSubmit {
   fail(error: ApiError, options?: AsyncFormFailureOptions): AsyncFormFailureResult;
 }
 
-export interface AsyncFormFailureOptions {
+interface AsyncFormFailureOptions {
   form?: FormGroup;
   validationAliases?: Readonly<Record<string, string>>;
   validationFallback?: string;
@@ -26,7 +26,7 @@ export interface AsyncFormFailureOptions {
   statusMessages?: Readonly<Record<number, string>>;
 }
 
-export interface AsyncFormFailureResult {
+interface AsyncFormFailureResult {
   statusCode: number;
   mappedFieldErrors: readonly string[];
   unmappedErrors: readonly string[];

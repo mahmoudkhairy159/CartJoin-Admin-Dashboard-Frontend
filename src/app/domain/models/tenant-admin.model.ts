@@ -41,7 +41,7 @@ export interface TenantAdminListItem {
   tenant: TenantAdminTenantSummary;
 }
 
-export interface TenantAdminTenantSummary {
+interface TenantAdminTenantSummary {
   id: number;
   code: string | null;
   type: TenantTypeEnum;
@@ -56,7 +56,7 @@ export interface TenantAdminTenantSummary {
   users_count?: number;
 }
 
-export interface TenantAdminAuditActor {
+interface TenantAdminAuditActor {
   id: number;
   name: string;
   type: string;
@@ -70,7 +70,7 @@ export interface TenantAdminAuditActor {
  * `city_id`), and they now arrive with their resolved names so the detail
  * screen can render them without a lookup per identifier.
  */
-export interface TenantAdminAddress extends AddressGeoNames {
+interface TenantAdminAddress extends AddressGeoNames {
   type: TenantAdminAddressType;
   phone: string | null;
   address: string;

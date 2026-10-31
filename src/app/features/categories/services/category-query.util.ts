@@ -2,9 +2,7 @@ import { QueryParamValue } from '@core/api/query-params.util';
 import { ListQuerySort } from '@shared/utils/list-query';
 import { CATEGORY_SORTABLE_COLUMNS, CategoryListQuery } from '../models/category-filters.model';
 
-export function categorySortParams(
-  sort: ListQuerySort | undefined,
-): Record<string, QueryParamValue> {
+function categorySortParams(sort: ListQuerySort | undefined): Record<string, QueryParamValue> {
   if (!sort || !(CATEGORY_SORTABLE_COLUMNS as readonly string[]).includes(sort.field)) {
     return {};
   }

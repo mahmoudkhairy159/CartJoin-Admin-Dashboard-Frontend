@@ -12,7 +12,7 @@
 export const SPREADSHEET_IMPORT_MAX_BYTES = 10240 * 1024;
 export const SPREADSHEET_IMPORT_EXTENSIONS = ['xlsx', 'xls', 'csv'] as const;
 
-export type SpreadsheetImportExtension = (typeof SPREADSHEET_IMPORT_EXTENSIONS)[number];
+type SpreadsheetImportExtension = (typeof SPREADSHEET_IMPORT_EXTENSIONS)[number];
 
 /** What a client-side spreadsheet check can reject a file for. */
 export type SpreadsheetImportValidationError = 'invalidExtension' | 'tooLarge';

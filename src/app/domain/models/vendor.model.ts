@@ -1,6 +1,6 @@
 import { TenantVendorStatus } from '@domain/enums/tenant-vendor-status';
 
-export interface VendorTranslation {
+interface VendorTranslation {
   locale: 'en' | 'ar';
   name: string;
   description: string | null;

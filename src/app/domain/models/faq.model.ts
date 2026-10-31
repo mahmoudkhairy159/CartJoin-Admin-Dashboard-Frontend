@@ -1,13 +1,13 @@
 import { TranslationMap } from '@shared/utils/translations';
 
-export interface FaqTranslationFields {
+interface FaqTranslationFields {
   question: string | null;
   answer: string | null;
 }
 
-export type FaqTranslations = TranslationMap<FaqTranslationFields>;
+type FaqTranslations = TranslationMap<FaqTranslationFields>;
 
-export interface FaqCategorySummary {
+interface FaqCategorySummary {
   id: number;
   name: string;
 }
@@ -36,7 +36,7 @@ export interface FaqDetail extends FaqListItem {
   translations: FaqTranslations;
 }
 
-export interface FaqLocalePayload {
+interface FaqLocalePayload {
   question: string;
   answer: string;
 }
@@ -50,12 +50,12 @@ export interface FaqPayload {
   is_active: 0 | 1;
 }
 
-export interface FaqCategoryTranslationFields {
+interface FaqCategoryTranslationFields {
   name: string | null;
   slug: string | null;
 }
 
-export type FaqCategoryTranslations = TranslationMap<FaqCategoryTranslationFields>;
+type FaqCategoryTranslations = TranslationMap<FaqCategoryTranslationFields>;
 
 export interface FaqCategoryListItem {
   id: number;

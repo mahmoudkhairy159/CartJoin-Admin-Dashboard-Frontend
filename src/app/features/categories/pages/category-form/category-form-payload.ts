@@ -14,7 +14,7 @@ export interface CategoryFormValue {
   is_active: boolean;
 }
 
-export interface CategoryLocaleFormValue {
+interface CategoryLocaleFormValue {
   name: string;
   slug: string;
   meta_title: string;

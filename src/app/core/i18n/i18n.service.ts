@@ -95,7 +95,7 @@ export class I18nService {
   }
 }
 
-export function directionForLanguage(language: AppLanguage): AppDirection {
+function directionForLanguage(language: AppLanguage): AppDirection {
   return language === 'ar' ? 'rtl' : 'ltr';
 }
 

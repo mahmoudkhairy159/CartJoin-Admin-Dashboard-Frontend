@@ -2,7 +2,7 @@ import { TranslationMap } from '@shared/utils/translations';
 import { CurrencyListItem } from './currency.model';
 
 /** One locale's geography text. Every level translates exactly `name`. */
-export interface GeoTranslationFields {
+interface GeoTranslationFields {
   name: string | null;
 }
 
@@ -13,7 +13,7 @@ export interface GeoTranslationFields {
  * shape, the same one branches and tenants already use. Read it with
  * `translationField()`, never `Array.find`.
  */
-export type GeoTranslations = TranslationMap<GeoTranslationFields>;
+type GeoTranslations = TranslationMap<GeoTranslationFields>;
 
 /**
  * The three levels of the geography tree, in descending order. Used as a key
@@ -120,7 +120,7 @@ export interface City extends CityListItem {
 // ---------------------------------------------------------------------------
 
 /** `{locale}.name`, required for every supported locale at every level. */
-export interface GeoLocaleNames {
+interface GeoLocaleNames {
   en: { name: string };
   ar: { name: string };
 }

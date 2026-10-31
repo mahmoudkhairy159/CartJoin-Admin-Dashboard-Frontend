@@ -5,9 +5,7 @@ import {
   FlashSaleListQuery,
 } from '../models/flash-sale-filters.model';
 
-export function flashSaleSortParams(
-  sort: ListQuerySort | undefined,
-): Record<string, QueryParamValue> {
+function flashSaleSortParams(sort: ListQuerySort | undefined): Record<string, QueryParamValue> {
   if (!sort || !(FLASH_SALE_SORTABLE_COLUMNS as readonly string[]).includes(sort.field)) {
     return {};
   }

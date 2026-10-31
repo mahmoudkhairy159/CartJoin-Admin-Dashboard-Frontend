@@ -8,7 +8,7 @@ import { FieldErrorOptions } from '@shared/forms/form-errors';
 
 import { ADMIN_ADJUSTMENT_TYPES } from '../../commission-display.util';
 
-export interface MetadataPairValue {
+interface MetadataPairValue {
   key: string;
   value: string;
 }

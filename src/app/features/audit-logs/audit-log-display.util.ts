@@ -22,7 +22,7 @@ import { EntityType } from '@shared/utils/entity-destinations';
  */
 
 /** `Modules\Admin\App\Models\Admin` → `Admin`; a bare `admin` → `admin`. */
-export function auditTypeBasename(type: string | null | undefined): string | null {
+function auditTypeBasename(type: string | null | undefined): string | null {
   if (!type) {
     return null;
   }
@@ -31,7 +31,7 @@ export function auditTypeBasename(type: string | null | undefined): string | nul
 }
 
 /** Normalizes `TenantAdmin`, `tenant_admin` and `tenant-admin` to one key. */
-export function auditTypeKey(type: string | null | undefined): string | null {
+function auditTypeKey(type: string | null | undefined): string | null {
   const basename = auditTypeBasename(type);
   return basename
     ? basename

@@ -1,9 +1,9 @@
-export type CoreConfigType = 'string' | 'boolean' | 'number' | 'file';
+type CoreConfigType = 'string' | 'boolean' | 'number' | 'file';
 
-export type CoreConfigSection =
+type CoreConfigSection =
   'general' | 'contacts' | 'mobile' | 'client_mobile' | 'credentials' | 'terms' | 'client_terms';
 
-export type CoreConfigValue = string | number | 0 | 1 | null;
+type CoreConfigValue = string | number | 0 | 1 | null;
 
 export interface CoreConfigEntry {
   key: string;
@@ -39,7 +39,7 @@ export function normalizeConfigEntry(entry: CoreConfigEntry): CoreConfigEntry {
   };
 }
 
-export function normalizeConfigValue(type: CoreConfigType, value: unknown): CoreConfigValue {
+function normalizeConfigValue(type: CoreConfigType, value: unknown): CoreConfigValue {
   if (value === undefined || value === null || value === '') {
     return type === 'boolean' ? 0 : null;
   }

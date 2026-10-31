@@ -174,14 +174,14 @@ function reportParams(query: ReportQuery): Record<string, string | undefined> {
   };
 }
 
-export function parseReportExportDispatch(value: unknown): ReportExportDispatch {
+function parseReportExportDispatch(value: unknown): ReportExportDispatch {
   if (!isRecord(value) || typeof value['job_id'] !== 'string') {
     throw new Error('Invalid report export dispatch payload');
   }
   return { job_id: value['job_id'] };
 }
 
-export function parseReportExportStatus(value: unknown): ReportExportStatusResponse {
+function parseReportExportStatus(value: unknown): ReportExportStatusResponse {
   if (!isRecord(value)) {
     throw new Error('Invalid report export status payload');
   }
@@ -196,7 +196,7 @@ export function parseReportExportStatus(value: unknown): ReportExportStatusRespo
 }
 
 /** Lowercase, four values, no `expired` — expiry is a 404, not a status. */
-export function parseReportExportStatusValue(value: unknown): ReportExportStatus {
+function parseReportExportStatusValue(value: unknown): ReportExportStatus {
   if (value === 'queued' || value === 'processing' || value === 'ready' || value === 'failed') {
     return value;
   }

@@ -5,7 +5,7 @@ export interface ColorTranslationFields {
   title: string | null;
 }
 
-export type ColorTranslations = TranslationMap<ColorTranslationFields>;
+type ColorTranslations = TranslationMap<ColorTranslationFields>;
 
 export interface ColorTranslationRow {
   id?: number;

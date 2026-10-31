@@ -1,6 +1,6 @@
 import { HttpParams } from '@angular/common/http';
 
-export type QueryParamPrimitive = string | number | boolean;
+type QueryParamPrimitive = string | number | boolean;
 export type QueryParamValue =
   QueryParamPrimitive | readonly QueryParamPrimitive[] | null | undefined;
 

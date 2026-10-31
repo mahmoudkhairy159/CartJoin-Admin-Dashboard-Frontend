@@ -13,7 +13,7 @@ export const TENANT_ROLE_FILTER_SPEC: FilterSpec<TenantRoleFilters> = {
   tenantId: positiveIntegerQueryValue,
 };
 
-export type TenantAdministrationSortField = 'id' | 'created_at' | 'updated_at';
+type TenantAdministrationSortField = 'id' | 'created_at' | 'updated_at';
 
 export interface TenantAdministrationSort extends Omit<ListQuerySort, 'field'> {
   field: TenantAdministrationSortField;

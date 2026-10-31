@@ -1,13 +1,13 @@
 import { BranchAddressType } from '@domain/enums/branch-address-type';
 
 /** `{locale}.name` — one entry per supported locale, mirrored from StoreTenantBranchRequest. */
-export interface TenantBranchLocaleNames {
+interface TenantBranchLocaleNames {
   en: { name: string };
   ar: { name: string };
 }
 
 /** One locale's writable address text, per `ValidatesBranchAddress`. */
-export interface TenantBranchAddressLocaleFields {
+interface TenantBranchAddressLocaleFields {
   address: string;
 }
 

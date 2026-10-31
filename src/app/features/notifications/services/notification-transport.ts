@@ -20,7 +20,7 @@ export type NotificationTransportStatus = 'idle' | 'loading' | 'ready' | 'error'
  * interface exists so the eventual swap is one provider line rather than a
  * rewrite of the bell and the inbox.
  */
-export interface NotificationTransport {
+interface NotificationTransport {
   /** The most recent page of the signed-in admin's own inbox. */
   readonly notifications: Signal<readonly MyNotification[]>;
   readonly unreadCount: Signal<number>;

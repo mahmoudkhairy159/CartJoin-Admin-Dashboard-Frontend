@@ -2,7 +2,7 @@ import { TenantTypeEnum } from '@domain/enums/tenant-type-enum';
 import { TenantOwner } from './tenant-admin.model';
 import { WorkingHour } from './working-hours.model';
 
-export interface TenantTranslation {
+interface TenantTranslation {
   locale: 'en' | 'ar';
   name: string;
   slug: string;

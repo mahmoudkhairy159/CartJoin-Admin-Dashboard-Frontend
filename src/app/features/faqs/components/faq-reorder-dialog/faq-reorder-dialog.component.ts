@@ -41,7 +41,7 @@ export interface FaqReorderDialogApi {
  * The category picker is scoped to the chosen tenant, which the dialog owns, so
  * the caller supplies a lookup that takes the tenant rather than a fixed source.
  */
-export type FaqReorderCategoryLookup = (
+type FaqReorderCategoryLookup = (
   query: EntitySelectQuery,
   tenantId: number | null,
 ) => Observable<Paginated<DropdownOption> | undefined>;

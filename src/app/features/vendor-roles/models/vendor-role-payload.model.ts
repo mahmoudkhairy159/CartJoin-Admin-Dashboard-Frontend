@@ -1,6 +1,6 @@
 import { VendorAclPermissionKey } from './vendor-permission.model';
 
-export type VendorRolePermissionTypePayload = 'all' | 'custom';
+type VendorRolePermissionTypePayload = 'all' | 'custom';
 
 export interface VendorRoleTranslationPayload {
   name: string;

@@ -13,7 +13,7 @@ export interface VendorRoleListItem {
   updated_at?: string;
 }
 
-export interface VendorRoleTranslation {
+interface VendorRoleTranslation {
   locale: 'en' | 'ar';
   name: string;
   description: string | null;

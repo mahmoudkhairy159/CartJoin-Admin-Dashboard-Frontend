@@ -6,12 +6,12 @@ import { WeekDay } from '@domain/enums/week-day';
  * The platform validates the *format* of each value but never checks that
  * `from` precedes `to`, so that rule is enforced client-side (FR-037).
  */
-export interface WorkingSlot {
+interface WorkingSlot {
   from: string;
   to: string;
 }
 
-export interface WorkingHourSlot extends WorkingSlot {
+interface WorkingHourSlot extends WorkingSlot {
   id: number;
 }
 

@@ -50,7 +50,7 @@ export function flashSaleStatusVariant(
   }
 }
 
-export function flashSaleStatusOptions(
+function flashSaleStatusOptions(
   i18n: I18nService,
 ): readonly { label: string; value: FlashSaleStatus }[] {
   return FlashSaleStatusValues.map((value) => ({

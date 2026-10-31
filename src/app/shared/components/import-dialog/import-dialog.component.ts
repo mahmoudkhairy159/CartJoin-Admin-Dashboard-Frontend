@@ -58,7 +58,7 @@ export interface ImportDialogApi {
 }
 
 /** What a client-side spreadsheet check can reject a file for. */
-export type ImportFileValidationFailure = 'invalidExtension' | 'tooLarge';
+type ImportFileValidationFailure = 'invalidExtension' | 'tooLarge';
 
 export interface ImportDialogData {
   api: ImportDialogApi;

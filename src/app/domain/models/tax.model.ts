@@ -1,10 +1,10 @@
 import { TranslationMap } from '@shared/utils/translations';
 
-export interface TaxTranslationFields {
+interface TaxTranslationFields {
   name: string | null;
 }
 
-export type TaxTranslations = TranslationMap<TaxTranslationFields>;
+type TaxTranslations = TranslationMap<TaxTranslationFields>;
 
 /**
  * `TaxResource` — `Modules/Tax/App/resources/Admin/Tax/TaxResource.php`.
@@ -34,7 +34,7 @@ export interface TaxListItem {
 
 export type TaxDetail = TaxListItem;
 
-export interface TaxLocaleNames {
+interface TaxLocaleNames {
   en: { name: string };
   ar: { name: string };
 }

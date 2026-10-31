@@ -65,18 +65,18 @@ export type NotificationReadState = (typeof NOTIFICATION_READ_STATES)[number];
  * from the generated `NotificationTypeLabels` wired through i18n, exactly as
  * CLAUDE.md's "Generated code" section requires.
  */
-export interface NotificationTypeRef {
+interface NotificationTypeRef {
   value: NotificationType | string;
   label?: number | string | null;
 }
 
-export interface NotificationTopicRef {
+interface NotificationTopicRef {
   id: number;
   key: string;
   name: string;
 }
 
-export interface NotificationTenantRef {
+interface NotificationTenantRef {
   id: number;
   name: string | null;
 }
@@ -87,7 +87,7 @@ export interface NotificationTenantRef {
  * **int** enum value (`userTypeToEnumValue`). Both are modelled, neither is
  * relied on for routing — `user_type` on the row is the authoritative kind.
  */
-export interface NotificationUserRef {
+interface NotificationUserRef {
   id: number;
   name: string | null;
   email: string | null;

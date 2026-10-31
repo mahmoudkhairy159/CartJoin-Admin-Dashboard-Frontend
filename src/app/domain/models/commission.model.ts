@@ -142,14 +142,14 @@ export interface CommissionReportCategoryRow {
 }
 
 /** `MarketplaceTakeRateQuery` — `take_rate` is **already** a percentage (×100, 2dp). */
-export interface CommissionTakeRate {
+interface CommissionTakeRate {
   total_commission: string;
   total_gross: string;
   take_rate: string;
 }
 
 /** `ClawbackRatioQuery` — `total_clawback` is sign-stripped to positive. */
-export interface CommissionClawbackRatio {
+interface CommissionClawbackRatio {
   total_commission: string;
   total_clawback: string;
   clawback_ratio: string;

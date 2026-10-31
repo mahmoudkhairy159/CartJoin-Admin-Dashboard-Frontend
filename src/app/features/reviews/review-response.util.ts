@@ -28,9 +28,6 @@ export function actorLabelText(
   return id ? `${kind} #${id}` : kind;
 }
 
-/** Kept as the page-facing name; see {@link actorLabelText}. */
-export const actorTypeLabel = actorLabelText;
-
 /**
  * `null` whenever the morph kind has no implemented, independently guarded
  * detail route — the template then renders plain text instead of an anchor.

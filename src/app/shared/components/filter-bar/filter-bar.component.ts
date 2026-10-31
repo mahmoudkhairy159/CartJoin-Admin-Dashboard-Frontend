@@ -35,7 +35,7 @@ export interface FilterOption {
   value: FilterValue;
 }
 
-export interface FilterBarSortOption {
+interface FilterBarSortOption {
   label: string;
   value: string;
 }
@@ -60,7 +60,7 @@ export interface FilterBarSort {
  * shape. `kind` is optional so every existing definition compiles unchanged;
  * omitting it means exactly `kind: 'select'`.
  */
-export interface SelectFilterDefinition {
+interface SelectFilterDefinition {
   kind?: 'select';
   key: string;
   label: string;
@@ -84,7 +84,7 @@ export interface EntityFilterDefinition {
   placeholder?: string;
 }
 
-export interface TextFilterDefinition {
+interface TextFilterDefinition {
   kind: 'text';
   key: string;
   label: string;

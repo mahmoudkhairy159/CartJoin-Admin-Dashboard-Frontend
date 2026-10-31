@@ -2,7 +2,7 @@ import { VendorAdminAddressType } from '@domain/enums/vendor-admin-address-type'
 import { VendorAdminGender } from '@domain/enums/vendor-admin-gender';
 import { VendorRoleListItem } from './vendor-role.model';
 
-export interface VendorAdminVendorSummary {
+interface VendorAdminVendorSummary {
   id: number;
   name: string;
   slug: string | null;
@@ -21,7 +21,7 @@ export interface VendorAdminListItem {
   vendor?: VendorAdminVendorSummary | null;
 }
 
-export interface VendorAdminProfile {
+interface VendorAdminProfile {
   id: number;
   admin_id: number;
   preferred_locale: string | null;
@@ -34,7 +34,7 @@ export interface VendorAdminProfile {
   national_id: string | null;
 }
 
-export interface VendorAdminAddress {
+interface VendorAdminAddress {
   id: number;
   vendor_id: number;
   admin_id: number;
