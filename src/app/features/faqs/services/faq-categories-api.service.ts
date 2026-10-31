@@ -16,6 +16,7 @@ import {
   FaqCategoryDropdownQuery,
   FaqCategoryListQuery,
 } from '../models/faq-category-filters.model';
+import { FAQ_CATEGORY_DROPDOWN_PAGE_SIZE } from './faq-category-query.util';
 import { faqCategoryListParams } from './faq-category-query.util';
 
 export interface FaqCategoryWriteOptions {
@@ -63,7 +64,7 @@ export class FaqCategoriesApiService extends CrudApiService<
     return this.api.get<Paginated<DropdownOption>>(`${this.resourcePath}/list-dropdown`, {
       params: toQueryParams({
         search: query.search,
-        per_page: query.per_page ?? 100,
+        per_page: query.per_page ?? FAQ_CATEGORY_DROPDOWN_PAGE_SIZE,
         tenantId: query.tenantId,
         isActive: query.isActive,
       }),
@@ -72,7 +73,7 @@ export class FaqCategoriesApiService extends CrudApiService<
 
   override listDropdown(
     search?: string,
-    perPage = 100,
+    perPage = FAQ_CATEGORY_DROPDOWN_PAGE_SIZE,
   ): Observable<Paginated<DropdownOption> | undefined> {
     return this.dropdown({ search, per_page: perPage });
   }
