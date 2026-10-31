@@ -94,6 +94,14 @@
           "builder": "@angular/build:unit-test",
           "options": {
             "setupFiles": ["src/testing/setup.ts"]
+          },
+          "configurations": {
+            "coverage": {
+              "coverage": true,
+              "coverageInclude": ["src/app/**/*.ts"],
+              "coverageExclude": ["src/app/**/*.spec.ts", "src/testing/**"],
+              "coverageReporters": ["text-summary", "json", "html"]
+            }
           }
         }
       }
