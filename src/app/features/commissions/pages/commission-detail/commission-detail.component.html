@@ -73,7 +73,10 @@
     <app-detail-tabs
       [tabs]="[{ id: 'overview', labelKey: 'relationships.overview', icon: 'ri-information-line' }]"
       ><ng-template appDetailTabContent="overview">
-        <app-summary-strip [label]="'detailPresentation.summary' | translate">
+        <app-summary-strip
+          [recordId]="current.id"
+          [label]="'detailPresentation.summary' | translate"
+        >
           <div class="app-summary-strip__fact">
             <dt>{{ 'commissions.columns.grossAmount' | translate }}</dt>
             <dd>
@@ -276,10 +279,7 @@
                 /></app-technical-details>
               </app-detail-section>
             </div>
-          </div>
-          <aside class="app-detail-layout__aside">
-            <app-technical-details [recordId]="current.id" />
-          </aside></div></ng-template
+          </div></div></ng-template
     ></app-detail-tabs>
   }
 </app-detail-page>

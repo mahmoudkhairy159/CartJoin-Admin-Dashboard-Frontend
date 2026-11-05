@@ -71,7 +71,10 @@
   @if (role(); as currentRole) {
     <app-detail-tabs [tabs]="detailTabs()" testId="role-detail-tabs">
       <ng-template appDetailTabContent="details">
-        <app-summary-strip [label]="'detailPresentation.summary' | translate">
+        <app-summary-strip
+          [recordId]="currentRole.id"
+          [label]="'detailPresentation.summary' | translate"
+        >
           <div class="app-summary-strip__fact">
             <dt class="fw-semibold">{{ 'roles.detail.fields.adminsCount' | translate }}</dt>
             <dd class="gray-color">{{ currentRole.admins_count ?? 0 }}</dd>
@@ -152,10 +155,7 @@
                 }
               </section>
             </div>
-          </div>
-          <aside class="app-detail-layout__aside">
-            <app-technical-details [recordId]="currentRole.id" />
-          </aside></div
+          </div></div
       ></ng-template>
 
       <ng-template appDetailTabContent="admins">

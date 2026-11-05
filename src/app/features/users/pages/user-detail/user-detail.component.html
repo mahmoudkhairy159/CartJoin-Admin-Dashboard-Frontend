@@ -84,7 +84,10 @@
   @if (user(); as currentUser) {
     <app-detail-tabs [tabs]="overviewTabs" [relatedTabs]="relatedTabs()">
       <ng-template appDetailTabContent="overview">
-        <app-summary-strip [label]="'detailPresentation.summary' | translate">
+        <app-summary-strip
+          [recordId]="currentUser.id"
+          [label]="'detailPresentation.summary' | translate"
+        >
           <div class="app-summary-strip__fact">
             <dt>{{ 'users.detail.fields.verifiedAt' | translate }}</dt>
             <dd>
@@ -267,10 +270,7 @@
                 </div>
               </div>
             </div>
-          </div>
-          <aside class="app-detail-layout__aside">
-            <app-technical-details [recordId]="currentUser.id" />
-          </aside></div
+          </div></div
       ></ng-template>
     </app-detail-tabs>
   }

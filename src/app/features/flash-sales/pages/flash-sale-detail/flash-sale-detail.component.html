@@ -51,7 +51,10 @@
   @if (record(); as current) {
     <app-detail-tabs [tabs]="overviewTabs">
       <ng-template appDetailTabContent="overview">
-        <app-summary-strip [label]="'detailPresentation.summary' | translate">
+        <app-summary-strip
+          [recordId]="current.id"
+          [label]="'detailPresentation.summary' | translate"
+        >
           <div class="app-summary-strip__fact">
             <dt>
               <i class="ri-shopping-bag-3-line" aria-hidden="true"></i>
@@ -222,10 +225,8 @@
               </div>
             </div>
           </div>
-          <aside class="app-detail-layout__aside">
-            <app-technical-details [recordId]="current.id" />
-          </aside></div
-      ></ng-template>
+        </div></ng-template
+      >
       <ng-template appDetailTabContent="products"
         ><div class="app-detail-tabs__panel">
           @if (productPage().items.length) {

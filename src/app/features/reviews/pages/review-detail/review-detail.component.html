@@ -103,7 +103,10 @@
 
     <app-detail-tabs [tabs]="tabs()" testId="review-detail-tabs">
       <ng-template appDetailTabContent="overview">
-        <app-summary-strip [label]="'detailPresentation.summary' | translate">
+        <app-summary-strip
+          [recordId]="current.id"
+          [label]="'detailPresentation.summary' | translate"
+        >
           <div class="app-summary-strip__fact">
             <dt>{{ 'reviews.columns.helpful' | translate }}</dt>
             <dd>
@@ -239,10 +242,7 @@
                 </ng-container>
               </app-info-card>
             </div>
-          </div>
-          <aside class="app-detail-layout__aside">
-            <app-technical-details [recordId]="current.id" />
-          </aside></div
+          </div></div
       ></ng-template>
 
       <!--

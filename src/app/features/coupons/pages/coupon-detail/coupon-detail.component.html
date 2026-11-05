@@ -85,7 +85,8 @@
         <app-coupon-detail-summary
           [record]="current"
           [valueDisplay]="valueDisplay()"
-          [currencyCode]="currencyCode(current)" />
+          [currencyCode]="currencyCode(current)"
+        />
         <div class="app-detail-layout">
           <div class="app-detail-layout__main">
             <div class="app-detail-tabs__panel">
@@ -334,10 +335,8 @@
               </div>
             </div>
           </div>
-          <aside class="app-detail-layout__aside">
-            <app-technical-details [recordId]="current.id" />
-          </aside></div
-      ></ng-template>
+        </div></ng-template
+      >
 
       <ng-template appDetailTabContent="products">
         <div class="app-detail-tabs__panel">

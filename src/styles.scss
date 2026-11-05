@@ -873,8 +873,13 @@ button {
         .mat-mdc-table {
           .mdc-data-table__header-row {
             .mdc-data-table__header-cell {
-              text-align: center;
+              /* Start-aligned (Tagus centred): long labels scan from one edge. */
+              text-align: start;
               font-weight: 600;
+
+              &.app-datatable__cell--end {
+                text-align: end;
+              }
               overflow: unset;
               border: none;
               padding: {
@@ -902,7 +907,11 @@ button {
               .mdc-data-table__cell {
                 overflow: unset;
                 padding: 15px 20px;
-                text-align: center;
+                text-align: start;
+
+                &.app-datatable__cell--end {
+                  text-align: end;
+                }
                 white-space: nowrap;
                 color: var(--paragraphColor);
                 border-bottom-color: var(--appTintSurfaceColor);

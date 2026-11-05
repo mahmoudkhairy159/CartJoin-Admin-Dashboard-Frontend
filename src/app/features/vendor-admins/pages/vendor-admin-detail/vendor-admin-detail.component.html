@@ -81,7 +81,10 @@
   @if (admin(); as currentAdmin) {
     <app-detail-tabs [tabs]="overviewTabs">
       <ng-template appDetailTabContent="overview">
-        <app-summary-strip [label]="'detailPresentation.summary' | translate">
+        <app-summary-strip
+          [recordId]="currentAdmin.id"
+          [label]="'detailPresentation.summary' | translate"
+        >
           <div class="app-summary-strip__fact">
             <dt>{{ 'vendorAdmins.detail.fields.createdAt' | translate }}</dt>
             <dd><app-relative-date [value]="currentAdmin.created_at" /></dd>
@@ -206,7 +209,6 @@
             </app-info-card>
           </aside>
         </div>
-        <app-technical-details [recordId]="currentAdmin.id" />
       </ng-template>
     </app-detail-tabs>
   }

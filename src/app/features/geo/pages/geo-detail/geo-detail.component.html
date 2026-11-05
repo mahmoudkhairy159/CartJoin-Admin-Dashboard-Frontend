@@ -68,7 +68,10 @@
       testId="geo-detail-tabs"
     >
       <ng-template appDetailTabContent="overview">
-        <app-summary-strip [label]="'detailPresentation.summary' | translate">
+        <app-summary-strip
+          [recordId]="current.id"
+          [label]="'detailPresentation.summary' | translate"
+        >
           <div class="app-summary-strip__fact">
             <dt class="fw-semibold">{{ 'geo.columns.status' | translate }}</dt>
             <dd class="gray-color">
@@ -239,7 +242,6 @@
             </app-info-card>
           </aside>
         </div>
-        <app-technical-details [recordId]="current.id" />
       </ng-template>
 
       @if (config.level === 'country') {

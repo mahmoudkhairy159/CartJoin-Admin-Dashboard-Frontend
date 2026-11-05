@@ -42,7 +42,7 @@
   @if (tenantVendor(); as row) {
     <app-detail-tabs [tabs]="overviewTabs" [relatedTabs]="relatedTabs()">
       <ng-template appDetailTabContent="overview">
-        <app-summary-strip [label]="'detailPresentation.summary' | translate">
+        <app-summary-strip [recordId]="row.id" [label]="'detailPresentation.summary' | translate">
           <div class="app-summary-strip__fact">
             <dt>{{ 'tenantVendors.detail.fields.status' | translate }}</dt>
             <dd>
@@ -297,10 +297,8 @@
               </div>
             </div>
           </div>
-          <aside class="app-detail-layout__aside">
-            <app-technical-details [recordId]="row.id" />
-          </aside></div
-      ></ng-template>
+        </div></ng-template
+      >
     </app-detail-tabs>
   }
 </app-detail-page>

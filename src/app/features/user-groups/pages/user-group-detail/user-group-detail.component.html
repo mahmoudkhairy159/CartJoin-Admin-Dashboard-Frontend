@@ -48,7 +48,10 @@
   @if (record(); as current) {
     <app-detail-tabs [tabs]="tabs()" [relatedTabs]="relatedTabs()" testId="user-group-detail-tabs">
       <ng-template appDetailTabContent="overview">
-        <app-summary-strip [label]="'detailPresentation.summary' | translate">
+        <app-summary-strip
+          [recordId]="current.id"
+          [label]="'detailPresentation.summary' | translate"
+        >
           <div class="app-summary-strip__fact">
             <dt>
               <i class="ri-team-line" aria-hidden="true"></i>
@@ -179,10 +182,7 @@
                 </app-detail-section>
               </div>
             </div>
-          </div>
-          <aside class="app-detail-layout__aside">
-            <app-technical-details [recordId]="current.id" />
-          </aside></div
+          </div></div
       ></ng-template>
     </app-detail-tabs>
   }

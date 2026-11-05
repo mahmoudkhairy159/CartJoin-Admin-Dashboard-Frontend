@@ -66,7 +66,10 @@
       testId="faq-category-detail-tabs"
     >
       <ng-template appDetailTabContent="overview">
-        <app-summary-strip [label]="'detailPresentation.summary' | translate">
+        <app-summary-strip
+          [recordId]="current.id"
+          [label]="'detailPresentation.summary' | translate"
+        >
           <div class="app-summary-strip__fact">
             <dt class="fw-semibold">{{ 'faqCategories.columns.faqCount' | translate }}</dt>
             <dd class="gray-color">
@@ -208,7 +211,6 @@
             </app-info-card>
           </aside>
         </div>
-        <app-technical-details [recordId]="current.id" />
       </ng-template>
 
       <ng-template appDetailTabContent="faqs">

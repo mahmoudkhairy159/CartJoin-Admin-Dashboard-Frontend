@@ -48,7 +48,10 @@
   @if (record(); as current) {
     <app-detail-tabs [tabs]="tabs()" testId="price-list-detail-tabs">
       <ng-template appDetailTabContent="overview">
-        <app-summary-strip [label]="'detailPresentation.summary' | translate">
+        <app-summary-strip
+          [recordId]="current.id"
+          [label]="'detailPresentation.summary' | translate"
+        >
           <div class="app-summary-strip__fact">
             <dt>{{ 'priceLists.columns.createdAt' | translate }}</dt>
             <dd>
@@ -176,7 +179,6 @@
             </app-info-card>
           </aside>
         </div>
-        <app-technical-details [recordId]="current.id" />
       </ng-template>
 
       <ng-template appDetailTabContent="items">

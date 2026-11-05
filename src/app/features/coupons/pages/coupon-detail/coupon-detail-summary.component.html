@@ -1,5 +1,5 @@
 @let current = record();
-<app-summary-strip [label]="'detailPresentation.summary' | translate">
+<app-summary-strip [recordId]="record().id" [label]="'detailPresentation.summary' | translate">
   <div class="app-summary-strip__fact">
     <dt>
       <i class="ri-money-dollar-circle-line" aria-hidden="true"></i>

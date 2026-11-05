@@ -47,7 +47,10 @@
   @if (branch(); as currentBranch) {
     <app-detail-tabs [tabs]="overviewTabs">
       <ng-template appDetailTabContent="overview">
-        <app-summary-strip [label]="'detailPresentation.summary' | translate">
+        <app-summary-strip
+          [recordId]="currentBranch.id"
+          [label]="'detailPresentation.summary' | translate"
+        >
           <div class="app-summary-strip__fact">
             <dt class="fw-semibold">
               {{ 'tenantBranches.detail.fields.slug' | translate }}
@@ -268,7 +271,6 @@
             </app-info-card>
           </aside>
         </div>
-        <app-technical-details [recordId]="currentBranch.id" />
       </ng-template>
     </app-detail-tabs>
   }

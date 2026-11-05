@@ -54,7 +54,10 @@
   @if (role(); as currentRole) {
     <app-detail-tabs [tabs]="overviewTabs" [relatedTabs]="relatedTabs()">
       <ng-template appDetailTabContent="overview">
-        <app-summary-strip [label]="'detailPresentation.summary' | translate">
+        <app-summary-strip
+          [recordId]="currentRole.id"
+          [label]="'detailPresentation.summary' | translate"
+        >
           <div class="app-summary-strip__fact">
             <dt>{{ 'tenantRoles.detail.fields.permissionType' | translate }}</dt>
             <dd>
@@ -139,10 +142,8 @@
               </app-info-card>
             </div>
           </div>
-          <aside class="app-detail-layout__aside">
-            <app-technical-details [recordId]="currentRole.id" />
-          </aside></div
-      ></ng-template>
+        </div></ng-template
+      >
     </app-detail-tabs>
   }
 </app-detail-page>

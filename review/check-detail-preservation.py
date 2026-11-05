@@ -17,7 +17,9 @@ for entry in baseline:
  missing=[]
  for value in entry['interpolations']:
   value=re.sub(r'\s+','',value)
-  if value=="'table.columns.id'|translate" and 'app-technical-details' in sources: continue
+  if value=="'table.columns.id'|translate" and ('app-technical-details' in sources or '[recordId]' in sources): continue
+  if value=='current.id' and '[recordId]="record().id"' in sources: continue
+  if value=="'wallet.cases.columns.reference'|translate" and 'recordIdLabel="wallet.cases.columns.reference"' in sources: continue
   if value not in compact:
    date=next((d for d in dates if re.sub(r'\s+','',d['original'])==value and Path(d['file']).parent==p.parent),None)
    if date:

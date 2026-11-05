@@ -90,7 +90,7 @@ import { ENTITY_DESTINATIONS, EntityType, entityCommands } from '@shared/utils/e
     }
     .app-entity-link__label {
       display: block;
-      max-inline-size: min(100%, 36ch);
+      max-inline-size: 100%;
       overflow: hidden;
       text-overflow: ellipsis;
       white-space: nowrap;

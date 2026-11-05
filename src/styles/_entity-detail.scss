@@ -84,10 +84,18 @@
 }
 
 .app-detail-layout {
+  /* Full-width sections: the ID lives in the summary strip, so the aside only
+   * carries secondary cards, which stack below the main content and lay
+   * themselves out side by side when there is room. */
   display: grid;
-  grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1fr);
   align-items: start;
   gap: 24px;
+}
+
+.app-detail-layout__aside {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr));
+  align-items: start;
 }
 
 .app-detail-layout__main,
@@ -161,9 +169,6 @@
 }
 
 @media (max-width: 767px) {
-  .app-detail-layout {
-    grid-template-columns: minmax(0, 1fr);
-  }
   .app-info-card__rows > dl > div {
     grid-template-columns: minmax(0, 1fr);
     gap: 8px;

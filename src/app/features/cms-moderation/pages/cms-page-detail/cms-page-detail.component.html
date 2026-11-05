@@ -68,7 +68,10 @@
   @if (record(); as current) {
     <app-detail-tabs [tabs]="tabs()" testId="cms-page-tabs">
       <ng-template appDetailTabContent="overview">
-        <app-summary-strip [label]="'detailPresentation.summary' | translate">
+        <app-summary-strip
+          [recordId]="current.id"
+          [label]="'detailPresentation.summary' | translate"
+        >
           <div class="app-summary-strip__fact">
             <dt class="fw-semibold">{{ 'cms.columns.createdAt' | translate }}</dt>
             <dd class="gray-color">
@@ -204,7 +207,6 @@
             </app-info-card>
           </aside>
         </div>
-        <app-technical-details [recordId]="current.id" />
       </ng-template>
 
       <!--

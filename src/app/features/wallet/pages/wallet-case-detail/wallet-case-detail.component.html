@@ -69,7 +69,11 @@
     <app-detail-tabs
       [tabs]="[{ id: 'overview', labelKey: 'relationships.overview', icon: 'ri-information-line' }]"
       ><ng-template appDetailTabContent="overview">
-        <app-summary-strip [label]="'detailPresentation.summary' | translate">
+        <app-summary-strip
+          [recordId]="title()"
+          recordIdLabel="wallet.cases.columns.reference"
+          [label]="'detailPresentation.summary' | translate"
+        >
           <div class="app-summary-strip__fact">
             <dt>{{ 'wallet.cases.columns.account' | translate }}</dt>
             <!--
@@ -306,18 +310,7 @@
               </ng-container>
             </app-info-card>
           </aside>
-        </div>
-        <app-technical-details
-          ><dl class="tagus-dl">
-            <div>
-              <dt>{{ 'wallet.cases.columns.reference' | translate }}</dt>
-              <dd>
-                <!-- A UUID reads left-to-right in every locale. -->
-                <bdi dir="ltr" class="wallet-case-detail__reference">{{ title() }}</bdi>
-                <app-copy-button [value]="title()" />
-              </dd>
-            </div></dl
-        ></app-technical-details> </ng-template
+        </div> </ng-template
     ></app-detail-tabs>
   }
 </app-detail-page>

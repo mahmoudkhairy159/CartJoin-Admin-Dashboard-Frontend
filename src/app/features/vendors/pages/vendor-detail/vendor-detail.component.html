@@ -75,7 +75,10 @@
       testId="vendor-detail-tabs"
     >
       <ng-template appDetailTabContent="overview">
-        <app-summary-strip [label]="'detailPresentation.summary' | translate">
+        <app-summary-strip
+          [recordId]="currentVendor.id"
+          [label]="'detailPresentation.summary' | translate"
+        >
           <div class="app-summary-strip__fact">
             <dt class="fw-semibold">{{ 'vendors.detail.fields.status' | translate }}</dt>
             <dd class="gray-color">{{ activeStateLabel(currentVendor) }}</dd>
@@ -234,7 +237,6 @@
             </app-info-card>
           </aside>
         </div>
-        <app-technical-details [recordId]="currentVendor.id" />
       </ng-template>
 
       <ng-template appDetailTabContent="admins">
