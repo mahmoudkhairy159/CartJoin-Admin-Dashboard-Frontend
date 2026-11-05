@@ -46,13 +46,13 @@ export function invoiceColumns(
       cell: (row) => seriesLabels[row.series] ?? String(row.series ?? dash),
     },
     {
-      // Neither resource serializes a buyer name or email — only `user_id`
-      // (recorded under INV-OPEN-1 in the master plan alongside the missing
-      // tenant filter), so the cell is the bare id linked to the customer.
+      // The admin list now eager-loads the buyer, so the payload's `user_name`
+      // leads and the muted `#id` covers pre-refresh payloads; a buyer-less
+      // invoice (checkout-originated rows) keeps the dash.
       reference: (row) => ({ type: 'user' as const, id: row.user_id }),
       key: 'customer',
       header: i18n.instant('invoices.columns.customer'),
-      cell: (row) => (row.user_id === null ? dash : `#${row.user_id}`),
+      referenceName: (row) => (row.user_id === null ? dash : (row.user_name ?? null)),
     },
     {
       key: 'status',
@@ -66,15 +66,16 @@ export function invoiceColumns(
       cell: (row) => row.grand_total,
     },
     {
-      // Only `currency_id` is serialized, so the cached session-wide dropdown
-      // lookup is the only name source.
+      // The admin list now eager-loads the currency, so the code leads
+      // (currencies are quoted by code); the cached session-wide dropdown's
+      // display name is the fallback, and the muted `#id` the last resort.
       reference: (row) => ({ type: 'currency' as const, id: row.currency_id }),
       key: 'currency',
       header: i18n.instant('invoices.columns.currency'),
-      cell: (row) =>
+      referenceName: (row) =>
         row.currency_id === null
           ? dash
-          : (currencyLookup.nameWithIdFor(row.currency_id) ?? `#${row.currency_id}`),
+          : (row.currency_code ?? currencyLookup.nameFor(row.currency_id) ?? null),
     },
     {
       key: 'issued_at',

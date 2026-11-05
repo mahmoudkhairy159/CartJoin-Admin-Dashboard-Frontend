@@ -115,6 +115,27 @@ describe('InvoiceListComponent', () => {
     expect(text).toContain('EGP');
   });
 
+  /**
+   * The admin list eager-loads the buyer and the currency, so the payload
+   * name/code leads; the muted `#id` (via the cached lookups) covers
+   * pre-refresh payloads and a buyer-less checkout-originated invoice keeps
+   * its dash.
+   */
+  it('leads the customer and currency cells with the payload names', () => {
+    const columns = fixture.componentInstance.columns();
+    const customer = columns.find((column) => column.key === 'customer')!.referenceName!;
+    const currency = columns.find((column) => column.key === 'currency')!.referenceName!;
+
+    expect(customer({ ...invoiceRow(), user_name: 'Jane Shopper' })).toBe('Jane Shopper');
+    expect(customer(invoiceRow())).toBeNull();
+    // The dash goes through i18n — the translate stub echoes the key.
+    expect(customer({ ...invoiceRow(), user_id: null })).toBe('invoices.emptyValue');
+
+    expect(currency({ ...invoiceRow(), currency_code: 'EGP' })).toBe('EGP');
+    expect(currency(invoiceRow())).toBe('EGP');
+    expect(currency({ ...invoiceRow(), currency_id: null })).toBe('invoices.emptyValue');
+  });
+
   it('renders the invoice number, series, customer id and a view action', () => {
     const host = fixture.nativeElement as HTMLElement;
     expect(host.textContent).toContain('INV-2026-000123');

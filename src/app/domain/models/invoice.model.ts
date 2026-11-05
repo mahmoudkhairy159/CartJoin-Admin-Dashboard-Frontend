@@ -81,9 +81,10 @@ export type InvoiceSnapshot = Record<string, unknown>;
  * | `orders[]`         | ❌    | ✅   |
  * | `updated_at`       | ❌    | ✅   |
  *
- * Neither surface embeds a `tenant`, `user` or `currency` object — only ids —
- * so names resolve through the cached `TenantLookup` / `CurrencyLookup`, and
- * the buyer stays a bare `user_id` (INV-OPEN-2).
+ * Neither surface embeds a `tenant` object — tenant names resolve through the
+ * cached `TenantLookup`. The admin list now eager-loads the buyer and the
+ * currency, so its rows carry `user_name` and `currency_code` (display-only
+ * `whenLoaded` fields); everything else resolves as before (INV-OPEN-2).
  */
 export interface Invoice {
   id: number;
@@ -101,7 +102,11 @@ export interface Invoice {
   invoiceable_id: number | null;
 
   user_id: number | null;
+  /** Display-only — `whenLoaded('user')` on the admin list; absent otherwise. */
+  user_name?: string | null;
   currency_id: number | null;
+  /** Display-only — `whenLoaded('currency')` on the admin list; absent otherwise. */
+  currency_code?: string | null;
 
   /** All money fields are DECIMAL strings. */
   subtotal: string;
