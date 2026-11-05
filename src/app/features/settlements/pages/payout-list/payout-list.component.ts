@@ -240,10 +240,6 @@ export class PayoutListComponent implements OnInit {
     return this.tenantLookup.nameFor(row.tenant_id) ?? `#${row.tenant_id}`;
   }
 
-  currencyName(row: Payout): string {
-    return this.currencyLookup.nameFor(row.currency_id) ?? `#${row.currency_id}`;
-  }
-
   payoutNumber(row: Payout): string {
     return row.payout_number?.trim() || `#${row.id}`;
   }
@@ -296,7 +292,7 @@ export class PayoutListComponent implements OnInit {
           data: {
             payout: row,
             tenantName: this.tenantLookup.nameFor(row.tenant_id) ?? null,
-            currencyName: this.currencyLookup.nameFor(row.currency_id) ?? null,
+            currencyName: row.currency_code ?? this.currencyLookup.nameFor(row.currency_id) ?? null,
           },
           width: '620px',
           maxWidth: '95vw',

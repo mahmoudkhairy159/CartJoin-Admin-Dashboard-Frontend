@@ -42,6 +42,8 @@ export interface Commission {
   vendor_name?: string | null;
   /** Scalar only — no code, symbol or precision is exposed (Constraint 8). */
   currency_id: number;
+  /** Display-only — `whenLoaded('currency')` on the admin surface. */
+  currency_code?: string | null;
 
   gross_amount: string;
   commission_base_amount: string;
@@ -105,6 +107,8 @@ export interface CommissionAdjustment {
   currency_id: number;
   /** Signed decimal **string**. Negative = clawback, positive = credit. */
   amount: string;
+  /** Display-only — `whenLoaded('currency')` on the admin list. */
+  currency_code?: string | null;
   type: CommissionAdjustmentType | null;
   type_label: string | null;
   reason: string | null;

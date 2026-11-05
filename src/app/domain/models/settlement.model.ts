@@ -27,6 +27,8 @@ export interface Settlement {
    */
   vendor_name?: string | null;
   currency_id: number;
+  /** Display-only — `whenLoaded('currency')` on the admin list. */
+  currency_code?: string | null;
   settlement_number: string | null;
   /** `date` casts — `YYYY-MM-DD` (or a full timestamp), never pre-formatted. */
   period_start: string | null;

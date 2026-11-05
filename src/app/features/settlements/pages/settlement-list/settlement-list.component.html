@@ -79,10 +79,6 @@
             <bdi dir="ltr" class="settlement-list__amount">{{ row.net_amount }}</bdi>
           </ng-template>
 
-          <ng-template appDataTableCell="currency" let-row>
-            <bdi dir="auto">{{ currencyName(row) }}</bdi>
-          </ng-template>
-
           <ng-template appDataTableCell="status" let-row>
             @if (statusIsKnown(row.status)) {
               <app-status-chip

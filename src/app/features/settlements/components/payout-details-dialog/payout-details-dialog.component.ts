@@ -1,3 +1,4 @@
+import { DialogShellComponent } from '@shared/components/dialog-shell/dialog-shell.component';
 import { ChangeDetectionStrategy, Component, LOCALE_ID, computed, inject } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
 import {
@@ -5,7 +6,6 @@ import {
   MatDialogActions,
   MatDialogContent,
   MatDialogRef,
-  MatDialogTitle,
 } from '@angular/material/dialog';
 import { TranslatePipe } from '@ngx-translate/core';
 
@@ -61,11 +61,11 @@ export type PayoutDetailsDialogResult = { kind: 'filter-settlement'; settlementI
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    DialogShellComponent,
     TranslatePipe,
     MatButtonModule,
     MatDialogActions,
     MatDialogContent,
-    MatDialogTitle,
     EntityLabelComponent,
     EntityLinkComponent,
     InfoCardComponent,
@@ -73,19 +73,14 @@ export type PayoutDetailsDialogResult = { kind: 'filter-settlement'; settlementI
     StatusChipComponent,
   ],
   template: `
-    <div class="create-dialog-box app-dialog payout-details">
-      <div mat-dialog-title class="title d-flex align-items-center justify-content-space-between">
-        <h4 class="mb-0">{{ 'payouts.details.title' | translate: { number: payoutNumber() } }}</h4>
-        <button
-          type="button"
-          class="close-btn bg-transparent p-0 border-none"
-          [attr.aria-label]="'actions.dismiss' | translate"
-          (click)="close()"
-        >
-          <i class="ri-close-fill" aria-hidden="true"></i>
-        </button>
-      </div>
-
+    <app-dialog-shell
+      class="app-dialog payout-details"
+      [title]="'payouts.details.title' | translate: { number: payoutNumber() }"
+      closeLabel="actions.dismiss"
+      (closeRequested)="close()"
+      size="lg"
+      icon="ri-bank-card-line"
+    >
       <div mat-dialog-content>
         <div class="payout-details__cards">
           <app-info-card [title]="'payouts.details.summary' | translate">
@@ -109,7 +104,10 @@ export type PayoutDetailsDialogResult = { kind: 'filter-settlement'; settlementI
                 <dt>{{ 'payouts.columns.amount' | translate }}</dt>
                 <!-- DECIMAL string, printed verbatim. -->
                 <dd>
-                  <bdi dir="ltr" class="payout-details__figure">{{ payout.amount }}</bdi>
+                  <bdi dir="ltr" class="app-money">{{ payout.amount }}</bdi>
+                  @if (currencyCode(); as code) {
+                    <bdi dir="ltr" class="app-money-suffix">{{ code }}</bdi>
+                  }
                 </dd>
               </div>
 
@@ -141,7 +139,7 @@ export type PayoutDetailsDialogResult = { kind: 'filter-settlement'; settlementI
                   <app-entity-link
                     type="currency"
                     [id]="payout.currency_id"
-                    [name]="currencyName() ?? null"
+                    [name]="currencyCode() ?? null"
                   />
                 </dd>
               </div>
@@ -208,14 +206,22 @@ export type PayoutDetailsDialogResult = { kind: 'filter-settlement'; settlementI
             </ng-container>
           </app-info-card>
 
-          <app-info-card [title]="'payouts.details.timeline' | translate" [rows]="timelineRows()" />
+          <app-info-card
+            class="payout-details__span"
+            [title]="'payouts.details.timeline' | translate"
+            [rows]="timelineRows()"
+          />
 
           @if (noteRows().length > 0) {
-            <app-info-card [title]="'payouts.details.notes' | translate" [rows]="noteRows()" />
+            <app-info-card
+              class="payout-details__span"
+              [title]="'payouts.details.notes' | translate"
+              [rows]="noteRows()"
+            />
           }
         </div>
 
-        <div class="payout-details__snapshot">
+        <div class="payout-details__snapshot payout-details__span">
           <!-- The viewer renders its own titled card; the mask notice sits beneath. -->
           <app-json-viewer
             [title]="'payouts.details.destination' | translate"
@@ -245,18 +251,19 @@ export type PayoutDetailsDialogResult = { kind: 'filter-settlement'; settlementI
           {{ 'actions.close' | translate }}
         </button>
       </mat-dialog-actions>
-    </div>
+    </app-dialog-shell>
   `,
   styles: `
     .payout-details__cards {
       display: grid;
       gap: 16px;
-      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr));
     }
 
-    .payout-details__figure {
-      font-variant-numeric: tabular-nums;
-      font-weight: 600;
+    /* Timeline, notes and the destination snapshot read better as
+       full-width rows under the two summary columns. */
+    .payout-details__span {
+      grid-column: 1 / -1;
     }
 
     .payout-details__snapshot {
@@ -300,8 +307,12 @@ export class PayoutDetailsDialogComponent {
   readonly vendorName = computed(
     () => this.payout.vendor_name ?? this.vendorLookup.nameFor(this.payout.vendor_id) ?? null,
   );
-  readonly currencyName = computed(
-    () => this.currencyLookup.nameFor(this.payout.currency_id) ?? null,
+  /** Currency CODE for the link + money suffix — payload first, lookup fallback. */
+  readonly currencyCode = computed(
+    () =>
+      this.payout.currency_code?.trim() ||
+      this.currencyLookup.nameFor(this.payout.currency_id) ||
+      null,
   );
 
   /** The three keys the backend documents; anything else humanizes itself. */

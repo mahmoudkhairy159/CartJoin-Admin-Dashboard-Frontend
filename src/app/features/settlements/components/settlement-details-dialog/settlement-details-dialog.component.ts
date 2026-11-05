@@ -1,3 +1,4 @@
+import { DialogShellComponent } from '@shared/components/dialog-shell/dialog-shell.component';
 import { ChangeDetectionStrategy, Component, LOCALE_ID, computed, inject } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
 import {
@@ -5,7 +6,6 @@ import {
   MatDialogActions,
   MatDialogContent,
   MatDialogRef,
-  MatDialogTitle,
 } from '@angular/material/dialog';
 import { TranslatePipe } from '@ngx-translate/core';
 
@@ -56,31 +56,24 @@ export interface SettlementDetailsDialogData {
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    DialogShellComponent,
     TranslatePipe,
     MatButtonModule,
     MatDialogActions,
     MatDialogContent,
-    MatDialogTitle,
     EntityLinkComponent,
     InfoCardComponent,
     StatusChipComponent,
   ],
   template: `
-    <div class="create-dialog-box app-dialog settlement-details">
-      <div mat-dialog-title class="title d-flex align-items-center justify-content-space-between">
-        <h4 class="mb-0">
-          {{ 'settlements.details.title' | translate: { number: settlementNumber() } }}
-        </h4>
-        <button
-          type="button"
-          class="close-btn bg-transparent p-0 border-none"
-          [attr.aria-label]="'actions.dismiss' | translate"
-          (click)="close()"
-        >
-          <i class="ri-close-fill" aria-hidden="true"></i>
-        </button>
-      </div>
-
+    <app-dialog-shell
+      class="app-dialog settlement-details"
+      [title]="'settlements.details.title' | translate: { number: settlementNumber() }"
+      closeLabel="actions.dismiss"
+      (closeRequested)="close()"
+      size="lg"
+      icon="ri-bank-card-line"
+    >
       <div mat-dialog-content>
         <div class="settlement-details__cards">
           <app-info-card [title]="'settlements.details.summary' | translate">
@@ -125,7 +118,7 @@ export interface SettlementDetailsDialogData {
                   <app-entity-link
                     type="currency"
                     [id]="settlement.currency_id"
-                    [name]="currencyName() ?? null"
+                    [name]="currencyCode() ?? null"
                   />
                 </dd>
               </div>
@@ -144,33 +137,37 @@ export interface SettlementDetailsDialogData {
               <div>
                 <dt>{{ 'settlements.columns.grossAmount' | translate }}</dt>
                 <dd>
-                  <bdi dir="ltr" class="settlement-details__figure">{{
-                    settlement.gross_amount
-                  }}</bdi>
+                  <bdi dir="ltr" class="app-money">{{ settlement.gross_amount }}</bdi>
+                  @if (currencyCode(); as code) {
+                    <bdi dir="ltr" class="app-money-suffix">{{ code }}</bdi>
+                  }
                 </dd>
               </div>
               <div>
                 <dt>{{ 'settlements.columns.commissionAmount' | translate }}</dt>
                 <dd>
-                  <bdi dir="ltr" class="settlement-details__figure">
-                    {{ settlement.commission_amount }}
-                  </bdi>
+                  <bdi dir="ltr" class="app-money">{{ settlement.commission_amount }}</bdi>
+                  @if (currencyCode(); as code) {
+                    <bdi dir="ltr" class="app-money-suffix">{{ code }}</bdi>
+                  }
                 </dd>
               </div>
               <div>
                 <dt>{{ 'settlements.columns.netAmount' | translate }}</dt>
                 <dd>
-                  <bdi dir="ltr" class="settlement-details__figure">{{
-                    settlement.net_amount
-                  }}</bdi>
+                  <bdi dir="ltr" class="app-money">{{ settlement.net_amount }}</bdi>
+                  @if (currencyCode(); as code) {
+                    <bdi dir="ltr" class="app-money-suffix">{{ code }}</bdi>
+                  }
                 </dd>
               </div>
               <div>
                 <dt>{{ 'settlements.columns.carryForwardAmount' | translate }}</dt>
                 <dd>
-                  <bdi dir="ltr" class="settlement-details__figure">
-                    {{ settlement.carry_forward_amount }}
-                  </bdi>
+                  <bdi dir="ltr" class="app-money">{{ settlement.carry_forward_amount }}</bdi>
+                  @if (currencyCode(); as code) {
+                    <bdi dir="ltr" class="app-money-suffix">{{ code }}</bdi>
+                  }
                 </dd>
               </div>
               <div>
@@ -183,12 +180,17 @@ export interface SettlementDetailsDialogData {
           </app-info-card>
 
           <app-info-card
+            class="settlement-details__span"
             [title]="'settlements.details.timeline' | translate"
             [rows]="timelineRows()"
           />
 
           @if (noteRows().length > 0) {
-            <app-info-card [title]="'settlements.details.notes' | translate" [rows]="noteRows()" />
+            <app-info-card
+              class="settlement-details__span"
+              [title]="'settlements.details.notes' | translate"
+              [rows]="noteRows()"
+            />
           }
         </div>
 
@@ -208,22 +210,23 @@ export interface SettlementDetailsDialogData {
           {{ 'actions.close' | translate }}
         </button>
       </mat-dialog-actions>
-    </div>
+    </app-dialog-shell>
   `,
   styles: `
     .settlement-details__cards {
       display: grid;
       gap: 16px;
-      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr));
     }
 
-    .settlement-details__figure {
-      font-variant-numeric: tabular-nums;
-      font-weight: 600;
+    /* Timeline and notes read better as full-width rows under the two
+       summary columns. */
+    .settlement-details__span {
+      grid-column: 1 / -1;
     }
 
     .settlement-details__hash {
-      font-family: var(--fontFamilyMono, monospace);
+      font-family: var(--appFontMono);
       font-size: 12px;
     }
 
@@ -272,8 +275,12 @@ export class SettlementDetailsDialogComponent {
     () =>
       this.settlement.vendor_name ?? this.vendorLookup.nameFor(this.settlement.vendor_id) ?? null,
   );
-  readonly currencyName = computed(
-    () => this.currencyLookup.nameFor(this.settlement.currency_id) ?? null,
+  /** Currency CODE for the link + money suffixes — payload first, lookup fallback. */
+  readonly currencyCode = computed(
+    () =>
+      this.settlement.currency_code?.trim() ||
+      this.currencyLookup.nameFor(this.settlement.currency_id) ||
+      null,
   );
 
   readonly timelineRows = computed(() =>

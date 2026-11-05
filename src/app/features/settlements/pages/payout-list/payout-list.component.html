@@ -134,10 +134,6 @@
             <bdi dir="ltr" class="payout-list__amount">{{ row.amount }}</bdi>
           </ng-template>
 
-          <ng-template appDataTableCell="currency" let-row>
-            <bdi dir="auto">{{ currencyName(row) }}</bdi>
-          </ng-template>
-
           <ng-template appDataTableCell="provider" let-row>
             <bdi dir="auto">{{ row.provider || ('payouts.emptyValue' | translate) }}</bdi>
           </ng-template>

@@ -173,10 +173,6 @@ export class CommissionListComponent implements OnInit {
   /** "All tenants" badge whenever no `tenantId` filter is set (plan §5.2). */
   readonly isAllTenants = computed(() => this.query().tenantId === undefined);
 
-  currencyName(row: Commission): string {
-    return this.currencyLookup.nameWithIdFor(row.currency_id) ?? `#${row.currency_id}`;
-  }
-
   /** `null` percentage = a fixed-rate rule. Never read `commission_type` (C9). */
   percentageLabel(row: Commission): string {
     return row.commission_percentage ?? this.i18n.instant('commissions.fixedRate');

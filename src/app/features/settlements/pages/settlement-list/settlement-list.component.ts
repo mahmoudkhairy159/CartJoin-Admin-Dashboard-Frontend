@@ -186,10 +186,6 @@ export class SettlementListComponent implements OnInit {
     return this.tenantLookup.nameFor(row.tenant_id) ?? `#${row.tenant_id}`;
   }
 
-  currencyName(row: Settlement): string {
-    return this.currencyLookup.nameFor(row.currency_id) ?? `#${row.currency_id}`;
-  }
-
   settlementNumber(row: Settlement): string {
     return row.settlement_number?.trim() || `#${row.id}`;
   }

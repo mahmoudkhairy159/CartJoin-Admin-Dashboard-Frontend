@@ -167,10 +167,6 @@ export class CommissionAdjustmentListComponent implements OnInit {
 
   readonly isAllTenants = computed(() => this.query().tenantId === undefined);
 
-  currencyName(row: CommissionAdjustment): string {
-    return this.currencyLookup.nameWithIdFor(row.currency_id) ?? `#${row.currency_id}`;
-  }
-
   actorLabel(row: CommissionAdjustment): string {
     return adjustmentActorLabel(row, this.i18n);
   }

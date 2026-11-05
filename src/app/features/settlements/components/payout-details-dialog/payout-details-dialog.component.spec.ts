@@ -123,7 +123,7 @@ describe('PayoutDetailsDialogComponent', () => {
   });
 
   it('prints the amount string verbatim inside an LTR-isolated figure', () => {
-    const figure = (fixture.nativeElement as HTMLElement).querySelector('.payout-details__figure')!;
+    const figure = (fixture.nativeElement as HTMLElement).querySelector('.app-money')!;
     expect(figure.tagName.toLowerCase()).toBe('bdi');
     expect(figure.getAttribute('dir')).toBe('ltr');
     expect(figure.textContent).toContain('880.00');

@@ -81,10 +81,6 @@
             >
           </ng-template>
 
-          <ng-template appDataTableCell="currency" let-row>
-            <bdi dir="auto">{{ currencyName(row) }}</bdi>
-          </ng-template>
-
           <ng-template appDataTableCell="type" let-row>
             @if (row.type !== null) {
               <app-status-chip

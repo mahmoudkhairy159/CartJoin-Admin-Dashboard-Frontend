@@ -40,6 +40,8 @@ export interface Payout {
   payout_number: string | null;
   vendor_payout_account_id: number | null;
   currency_id: number;
+  /** Display-only — `whenLoaded('currency')` on the admin list/hold/release. */
+  currency_code?: string | null;
   destination_snapshot: PayoutDestinationSnapshot | null;
   amount: string;
   provider: string | null;

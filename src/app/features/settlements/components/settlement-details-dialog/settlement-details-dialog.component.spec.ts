@@ -105,7 +105,7 @@ describe('SettlementDetailsDialogComponent', () => {
     expect(host.textContent).toContain('1116.45');
     expect(host.textContent).toContain('0.00');
 
-    const figure = host.querySelector('.settlement-details__figure')!;
+    const figure = host.querySelector('.app-money')!;
     expect(figure.tagName.toLowerCase()).toBe('bdi');
     expect(figure.getAttribute('dir')).toBe('ltr');
   });

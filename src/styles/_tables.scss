@@ -43,12 +43,17 @@
       }
 
       .tagus-table-card-label {
+        display: block;
         font-size: 13px;
         color: var(--paragraphColor);
         margin-bottom: 2px;
       }
 
       .tagus-table-card-value {
+        display: block;
+        min-width: 0;
+        overflow-wrap: anywhere;
+        white-space: normal;
         color: var(--blackColor);
         margin-bottom: 10px;
 
@@ -95,8 +100,14 @@ body.dark-theme {
     display: grid;
     place-items: center;
     color: var(--whiteColor);
-    background: var(--heraBlueColor);
+    background: var(--appAccentFillColor);
     font-weight: 700;
+  }
+
+  .title {
+    min-width: 0;
+    overflow-wrap: anywhere;
+    white-space: normal;
   }
 
   .title h5 {
@@ -114,9 +125,9 @@ body.dark-theme {
  */
 
 .dot-btn {
-  width: 30px;
-  height: 30px !important;
-  line-height: 30px;
+  width: 44px;
+  height: 44px !important;
+  line-height: 44px;
   padding: 0 !important;
   min-width: unset !important;
   display: inline-flex !important;
@@ -175,9 +186,9 @@ body.dark-theme {
 
   &.action-button--primary,
   &.default-btn.tagus.small {
-    --mdc-filled-button-container-color: var(--heraBlueColor);
+    --mdc-filled-button-container-color: var(--appAccentFillColor);
     --mdc-filled-button-label-text-color: var(--whiteColor);
-    --mat-button-filled-container-color: var(--heraBlueColor);
+    --mat-button-filled-container-color: var(--appAccentFillColor);
     --mat-button-filled-label-text-color: var(--whiteColor);
     display: inline-flex !important;
     align-items: center;
@@ -197,8 +208,8 @@ body.dark-theme {
     }
 
     &:hover:not(:disabled) {
-      --mdc-filled-button-container-color: var(--aareRiverColor);
-      --mat-button-filled-container-color: var(--aareRiverColor);
+      --mdc-filled-button-container-color: var(--appAccentHoverFillColor);
+      --mat-button-filled-container-color: var(--appAccentHoverFillColor);
     }
   }
 
@@ -313,7 +324,7 @@ body.dark-theme {
     height: 64px;
     overflow: hidden;
     border-radius: 50%;
-    background-color: var(--heraBlueColor);
+    background-color: var(--appAccentFillColor);
     color: var(--whiteColor);
     font-size: 22px;
     font-weight: 600;
@@ -535,16 +546,38 @@ body.dark-theme {
       text-decoration: underline;
     }
   }
-} /* Info-card owns the personal-info emphasis for projected custom rows too. */
+} /* Info-card owns the personal-info emphasis for projected custom rows too:
+   quiet muted label, prominent value — the data is the visual primary. */
 
 .app-info-card__rows {
-  dt {
-    font-weight: 600;
+  > div > dt {
+    color: var(--appMutedTextColor);
+    font-size: 13px;
+    font-weight: 500;
   }
 
-  dd {
-    color: var(--appTextColor);
+  > div > dd {
+    color: var(--appHeadingColor);
+    font-weight: 500;
   }
+
+  /* Wider label track than the Tagus default so the longest fact labels
+     ("Provider reference") never squeeze values on narrow cards. Declared
+     after .tagus-dl so it wins the cascade tie. */
+  > div {
+    grid-template-columns: 132px minmax(0, 1fr);
+  }
+}
+
+/* Overview grids read as one balanced row of equal-height cards instead of
+   ragged, content-height boxes (info-card hosts are unstyled inline by
+   default, so the mat-card inside never filled the track). */
+app-info-card {
+  display: block;
+}
+
+app-info-card > mat-card.tagus-card {
+  height: 100%;
 }
 
 @media only screen and (max-width: 767px) {
@@ -561,6 +594,10 @@ body.dark-theme {
     grid-template-columns: 150px minmax(0, 1fr);
     padding-block: 15px;
     font-size: var(--fontSize);
+  }
+
+  .app-info-card__rows > div {
+    grid-template-columns: 170px minmax(0, 1fr);
   }
 } /* Dark theme: surfaces, borders and text roles come from the tokens; only
    the white-on-dark glyph colour of the overflow trigger needs restating. */

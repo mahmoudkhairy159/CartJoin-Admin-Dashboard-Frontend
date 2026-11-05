@@ -82,7 +82,7 @@ export function payoutColumns(
       reference: (row) => ({ type: 'currency' as const, id: row.currency_id }),
       key: 'currency',
       header: i18n.instant('payouts.columns.currency'),
-      cell: (row) => currencyLookup.nameWithIdFor(row.currency_id) ?? `#${row.currency_id}`,
+      referenceName: (row) => row.currency_code ?? currencyLookup.nameFor(row.currency_id) ?? null,
     },
     {
       key: 'provider',
