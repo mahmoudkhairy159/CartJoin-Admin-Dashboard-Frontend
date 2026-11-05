@@ -3,17 +3,11 @@
   gap: 0;
 }
 
-/* Two readable columns on desktop, one on narrow viewports — the same fact
+/* Two readable columns when there is room, one when narrow — the same fact
    grid the other read-only detail pages use, so nothing here invents a second
    layout system. */
 .audit-log-detail__facts {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr));
   column-gap: 25px;
-}
-
-@media (max-width: 991px) {
-  .audit-log-detail__facts {
-    grid-template-columns: minmax(0, 1fr);
-  }
 }

@@ -11,7 +11,7 @@ import { formatBackendUtcDateTime, normalizeBackendUtc } from '@shared/pipes/loc
   template: `
     @if (dateTime(); as dateTime) {
       <!-- Exact value stays visible (touch, print, audit); relative text is secondary. -->
-      <time [attr.datetime]="dateTime"
+      <time [attr.datetime]="dateTime" [attr.title]="fullAbsolute()"
         ><bdi dir="auto">{{ absolute() }}</bdi></time
       >
       @if (!calendarOnly()) {
@@ -64,10 +64,21 @@ export class RelativeDateComponent {
       ? formatBackendUtcDateTime(
           this.value(),
           this.i18n.language(),
-          this.calendarOnly() ? 'longDate' : 'full',
+          this.calendarOnly() ? 'longDate' : 'medium',
           this.empty(),
         )
       : this.empty(),
+  );
+  /** Long form (weekday + zone) for the hover title only; too long to show inline. */
+  readonly fullAbsolute = computed(() =>
+    this.dateTime()
+      ? formatBackendUtcDateTime(
+          this.value(),
+          this.i18n.language(),
+          this.calendarOnly() ? 'fullDate' : 'full',
+          this.empty(),
+        )
+      : null,
   );
   readonly display = computed(() => {
     const value = this.dateTime();

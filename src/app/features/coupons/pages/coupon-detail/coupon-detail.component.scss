@@ -6,7 +6,7 @@
 }
 
 .coupon-detail__facts {
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 190px), 1fr));
 }
 
 .coupon-detail__restrictions {
@@ -35,18 +35,6 @@
   border-radius: 20px;
   background-color: var(--appMutedSurfaceColor);
   font-size: 0.8125rem;
-}
-
-@media (max-width: 1199px) {
-  .coupon-detail__facts {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-}
-
-@media (max-width: 767px) {
-  .coupon-detail__facts {
-    grid-template-columns: minmax(0, 1fr);
-  }
 }
 
 /* Empty-state for the Products/Categories tabs (mirrors related-list empty). */

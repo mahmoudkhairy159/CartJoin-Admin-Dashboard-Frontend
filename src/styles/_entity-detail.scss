@@ -171,17 +171,29 @@
 }
 
 .entity-detail__overview {
-  display: grid;
-  grid-template-columns: minmax(240px, 300px) minmax(0, 1fr);
+  /* Flex-wrap, not viewport breakpoints: the overview sits in the 2/3 main
+   * column, so the facts must react to the space actually available. */
+  display: flex;
+  flex-wrap: wrap;
   align-items: stretch;
-  gap: 25px;
+  gap: 20px;
+
+  > .entity-detail__media {
+    flex: 1 1 220px;
+    max-inline-size: 300px;
+  }
+
+  > .entity-detail__facts {
+    flex: 999 1 380px;
+    min-inline-size: 0;
+  }
 }
 
 .entity-detail__media {
   position: relative;
   display: grid;
   place-items: center;
-  min-height: 280px;
+  min-height: 220px;
   margin: 0;
   overflow: hidden;
   border: 1px solid var(--appBorderColor);
@@ -233,8 +245,8 @@
 
 .entity-detail__facts {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  align-content: stretch;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 190px), 1fr));
+  align-content: start;
   gap: 12px;
   margin: 0;
 }
@@ -243,7 +255,7 @@
   display: flex;
   min-width: 0;
   flex-direction: column;
-  justify-content: center;
+  justify-content: flex-start;
   gap: 8px;
   padding: 16px;
   border: 1px solid var(--appBorderColor);
@@ -272,7 +284,8 @@
     font-size: 14px;
     font-weight: 600;
     line-height: 1.5;
-    overflow-wrap: anywhere;
+    overflow-wrap: break-word;
+    word-break: break-word;
   }
 }
 
@@ -361,28 +374,14 @@
   }
 } /* Responsive */
 
-@media (max-width: 1199px) {
-  .entity-detail__overview {
-    grid-template-columns: minmax(220px, 280px) minmax(0, 1fr);
-  }
-
-  .entity-detail__facts {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-}
-
 @media (max-width: 767px) {
-  .entity-detail__overview,
   .entity-detail__locales {
     grid-template-columns: minmax(0, 1fr);
   }
 
-  .entity-detail__media {
-    min-height: 220px;
-  }
-
-  .entity-detail__facts {
-    grid-template-columns: minmax(0, 1fr);
+  .entity-detail__overview > .entity-detail__media {
+    max-inline-size: none;
+    min-height: 180px;
   }
 }
 
