@@ -14,10 +14,8 @@
 
     <div class="login-fields">
       <div class="tagus-form-group without-icon">
-        <label class="d-block mb-12 fw-semibold gray-color" for="login-identity">
-          {{ 'auth.login.identity' | translate }} <span>*</span>
-        </label>
-        <mat-form-field appearance="fill" subscriptSizing="dynamic">
+        <mat-form-field appearance="fill" subscriptSizing="fixed">
+          <mat-label>{{ 'auth.login.identity' | translate }}</mat-label>
           <!-- A placeholder, not a <mat-label>: the outer label already names
                the field, and a floating label would stack on the value. -->
           <input

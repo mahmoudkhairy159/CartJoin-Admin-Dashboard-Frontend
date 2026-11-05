@@ -78,6 +78,13 @@ describe('EntitySelectComponent', () => {
     vi.useRealTimers();
   });
 
+  it('uses a single Material label and reserves form subscript space', () => {
+    const element: HTMLElement = fixture.nativeElement;
+    expect(element.querySelector('mat-form-field mat-label')?.textContent).toBe('Role');
+    expect(element.querySelector('label.gray-color')).toBeNull();
+    expect(element.querySelector('.mat-mdc-form-field-subscript-dynamic-size')).toBeNull();
+  });
+
   it('loads options from the provided list-dropdown source with per_page=100', () => {
     expect(host.requests).toEqual([{ per_page: 100 }]);
     expect(entitySelect().options()).toEqual([{ id: 3, name: 'Catalog Manager' }]);

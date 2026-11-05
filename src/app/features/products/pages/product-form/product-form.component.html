@@ -54,7 +54,7 @@
 
           <div class="product-form__cell">
             <div class="tagus-form-group without-icon">
-              <mat-form-field appearance="fill" subscriptSizing="dynamic">
+              <mat-form-field appearance="fill" subscriptSizing="fixed">
                 <mat-label>{{ 'products.form.fields.sku' | translate }}</mat-label>
                 <input
                   matInput
@@ -69,7 +69,7 @@
 
           <div class="product-form__cell">
             <div class="tagus-form-group without-icon">
-              <mat-form-field appearance="fill" subscriptSizing="dynamic">
+              <mat-form-field appearance="fill" subscriptSizing="fixed">
                 <mat-label>{{ 'products.form.fields.slug' | translate }}</mat-label>
                 <input
                   matInput
@@ -84,7 +84,7 @@
 
           <div class="product-form__cell">
             <div class="tagus-form-group without-icon">
-              <mat-form-field appearance="fill" subscriptSizing="dynamic">
+              <mat-form-field appearance="fill" subscriptSizing="fixed">
                 <mat-label>{{ 'products.form.fields.type' | translate }}</mat-label>
                 <mat-select id="product-type" formControlName="type">
                   @for (option of typeOptions(); track option.value) {
@@ -97,7 +97,7 @@
 
           <div class="product-form__cell">
             <div class="tagus-form-group without-icon">
-              <mat-form-field appearance="fill" subscriptSizing="dynamic">
+              <mat-form-field appearance="fill" subscriptSizing="fixed">
                 <mat-label>{{ 'products.form.fields.status' | translate }}</mat-label>
                 <mat-select id="product-status" formControlName="status">
                   @for (option of statusOptions(); track option.value) {
@@ -110,7 +110,7 @@
 
           <div class="product-form__cell">
             <div class="tagus-form-group without-icon">
-              <mat-form-field appearance="fill" subscriptSizing="dynamic">
+              <mat-form-field appearance="fill" subscriptSizing="fixed">
                 <mat-label>{{ 'products.form.fields.weightUnit' | translate }}</mat-label>
                 <mat-select id="product-weight-unit" formControlName="weight_unit">
                   @for (option of weightUnitOptions(); track option.value) {

@@ -160,17 +160,18 @@
       [attr.data-testid]="'config-' + entry.key"
       [class.settings-form__field--rtl]="contentLocale === 'ar'"
     >
-      <label
-        class="settings-form__field-label d-block mb-12 fw-semibold gray-color"
-        [attr.for]="controlId(entry.key)"
-        [attr.dir]="fieldLabelDirection(entry)"
-      >
-        {{ localeFieldLabel(entry) }}
-        @if (required(entry)) {
-          <span>*</span>
-        }
-      </label>
       @if (richTextControl(entry)) {
+        <label
+          class="settings-form__field-label d-block mb-12 fw-semibold gray-color"
+          [attr.for]="controlId(entry.key)"
+          [attr.dir]="fieldLabelDirection(entry)"
+        >
+          {{ localeFieldLabel(entry) }}
+          @if (required(entry)) {
+            <span>*</span>
+          }
+        </label>
+
         <quill-editor
           class="settings-form__editor"
           format="html"
@@ -191,6 +192,9 @@
         }
       } @else {
         <mat-form-field appearance="fill" [attr.dir]="fieldInputDirection(entry, contentLocale)">
+          <mat-label [attr.dir]="fieldLabelDirection(entry)">{{
+            localeFieldLabel(entry)
+          }}</mat-label>
           @if (selectOptions(entry); as options) {
             <mat-select [id]="controlId(entry.key)" [formControlName]="entry.key">
               @for (option of options; track option.value) {

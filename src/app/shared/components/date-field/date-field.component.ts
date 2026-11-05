@@ -1,3 +1,4 @@
+import { FieldErrorStateDirective } from '@shared/forms/field-error-state.directive';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -35,7 +36,13 @@ let nextDateFieldErrorId = 0;
   selector: 'app-date-field',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [MatDatepickerModule, MatFormFieldModule, MatInputModule, TranslatePipe],
+  imports: [
+    FieldErrorStateDirective,
+    MatDatepickerModule,
+    MatFormFieldModule,
+    MatInputModule,
+    TranslatePipe,
+  ],
   providers: [
     ...provideNativeDateAdapter(APP_PICKER_DATE_FORMATS),
     {
@@ -55,8 +62,7 @@ let nextDateFieldErrorId = 0;
       <mat-form-field
         class="date-input"
         [appearance]="appearance()"
-        subscriptSizing="dynamic"
-        hideRequiredMarker
+        subscriptSizing="fixed"
         [class.mat-form-field-invalid]="!!error()"
       >
         @if (icon()) {
@@ -65,6 +71,7 @@ let nextDateFieldErrorId = 0;
         <mat-label>{{ placeholder() || label() }}</mat-label>
         <input
           matInput
+          [appFieldErrorState]="!!error()"
           [id]="inputId()"
           [attr.data-testid]="testId() || null"
           [matDatepicker]="picker"
@@ -93,19 +100,13 @@ let nextDateFieldErrorId = 0;
         @if (hint()) {
           <mat-hint>{{ hint() }}</mat-hint>
         }
-      </mat-form-field>
 
-      <!--
-        Same reason as app-time-field: mat-form-field only shows a <mat-error>
-        when the *input* reports errorState, and MatInput.ngDoCheck() only
-        recomputes that when the input owns an NgControl. The control lives on
-        this wrapper (it is the CVA), so the inner input never has one.
-      -->
-      @if (error(); as message) {
-        <p class="date-field__error mat-mdc-form-field-error" role="alert" [id]="errorId">
-          {{ message | translate }}
-        </p>
-      }
+        @if (error(); as message) {
+          <mat-error class="date-field__error mat-mdc-form-field-error" role="alert" [id]="errorId">
+            {{ message | translate }}
+          </mat-error>
+        }
+      </mat-form-field>
     </div>
   `,
   styles: `

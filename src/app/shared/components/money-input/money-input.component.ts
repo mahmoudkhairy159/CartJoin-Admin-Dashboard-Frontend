@@ -1,3 +1,4 @@
+import { FieldErrorStateDirective } from '@shared/forms/field-error-state.directive';
 import { ChangeDetectionStrategy, Component, forwardRef, input, signal } from '@angular/core';
 import {
   AbstractControl,
@@ -62,7 +63,13 @@ export function moneyStringValidator(
   selector: 'app-money-input',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [FormsModule, MatFormFieldModule, MatInputModule, TranslatePipe],
+  imports: [
+    FieldErrorStateDirective,
+    FormsModule,
+    MatFormFieldModule,
+    MatInputModule,
+    TranslatePipe,
+  ],
   providers: [
     {
       provide: NG_VALUE_ACCESSOR,
@@ -72,17 +79,9 @@ export function moneyStringValidator(
   ],
   template: `
     <div class="tagus-form-group without-icon app-money-input">
-      <label class="d-block fw-semibold gray-color" [attr.for]="inputId">
-        {{ label() }}
-        @if (required()) {
-          <span>*</span>
-        }
-      </label>
-
       <mat-form-field
         appearance="fill"
-        subscriptSizing="dynamic"
-        hideRequiredMarker
+        subscriptSizing="fixed"
         [class.mat-form-field-invalid]="!!error()"
       >
         @if (currencyLabel(); as currency) {
@@ -90,6 +89,7 @@ export function moneyStringValidator(
         }
         <input
           matInput
+          [appFieldErrorState]="!!error()"
           type="text"
           inputmode="decimal"
           dir="ltr"
@@ -102,15 +102,15 @@ export function moneyStringValidator(
           (ngModelChange)="setValue($event)"
           (blur)="markTouched()"
         />
+
+        @if (error(); as message) {
+          <mat-error class="app-field-error">{{ message | translate }}</mat-error>
+        }
+
+        <mat-hint class="gray-color app-money-input__format" [id]="hintId">
+          {{ (signed() ? 'validation.moneySignedFormat' : 'validation.moneyFormat') | translate }}
+        </mat-hint>
       </mat-form-field>
-
-      <p class="gray-color app-money-input__format" [id]="hintId">
-        {{ (signed() ? 'validation.moneySignedFormat' : 'validation.moneyFormat') | translate }}
-      </p>
-
-      @if (error(); as message) {
-        <p class="app-field-error">{{ message | translate }}</p>
-      }
     </div>
   `,
   styles: `

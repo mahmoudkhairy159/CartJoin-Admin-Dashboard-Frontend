@@ -1,3 +1,4 @@
+import { FieldErrorStateDirective } from '@shared/forms/field-error-state.directive';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -48,7 +49,14 @@ interface ClockParts {
   selector: 'app-time-field',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [OverlayModule, MatButtonModule, MatFormFieldModule, MatInputModule, TranslatePipe],
+  imports: [
+    FieldErrorStateDirective,
+    OverlayModule,
+    MatButtonModule,
+    MatFormFieldModule,
+    MatInputModule,
+    TranslatePipe,
+  ],
   providers: [
     {
       provide: NG_VALUE_ACCESSOR,
@@ -69,8 +77,7 @@ interface ClockParts {
       <mat-form-field
         class="date-input"
         [appearance]="appearance()"
-        subscriptSizing="dynamic"
-        hideRequiredMarker
+        subscriptSizing="fixed"
         cdkOverlayOrigin
         #origin="cdkOverlayOrigin"
         [class.mat-form-field-invalid]="!!error()"
@@ -78,6 +85,7 @@ interface ClockParts {
         <mat-label>{{ placeholder() || label() }}</mat-label>
         <input
           matInput
+          [appFieldErrorState]="!!error()"
           #field
           [id]="inputId()"
           [attr.data-testid]="testId() || null"
@@ -85,7 +93,6 @@ interface ClockParts {
           [disabled]="disabled()"
           [required]="required()"
           [attr.aria-invalid]="error() ? 'true' : null"
-          [attr.aria-describedby]="error() ? errorId : null"
           [attr.aria-expanded]="panelOpen()"
           aria-haspopup="dialog"
           readonly
@@ -112,22 +119,13 @@ interface ClockParts {
         @if (hint()) {
           <mat-hint>{{ hint() }}</mat-hint>
         }
-      </mat-form-field>
 
-      <!--
-        Rendered here rather than as a <mat-error> inside the field. Material
-        only shows subscript errors when the *input* reports errorState, and
-        MatInput.ngDoCheck() only recomputes that when the input itself owns an
-        NgControl. The control lives on this wrapper (it is the CVA), so the
-        inner input never has one and a <mat-error> would stay invisible
-        forever. Owning the markup keeps the message and the red outline in
-        step.
-      -->
-      @if (error(); as message) {
-        <p class="time-field__error mat-mdc-form-field-error" role="alert" [id]="errorId">
-          {{ message | translate }}
-        </p>
-      }
+        @if (error(); as message) {
+          <mat-error class="time-field__error mat-mdc-form-field-error" role="alert" [id]="errorId">
+            {{ message | translate }}
+          </mat-error>
+        }
+      </mat-form-field>
 
       <ng-template
         cdkConnectedOverlay

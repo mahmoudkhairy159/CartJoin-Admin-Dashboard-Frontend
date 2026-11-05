@@ -1,3 +1,4 @@
+import { FieldErrorStateDirective } from '@shared/forms/field-error-state.directive';
 import { ChangeDetectionStrategy, Component, forwardRef, input, signal } from '@angular/core';
 import { ControlValueAccessor, NG_VALUE_ACCESSOR, FormsModule } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
@@ -11,7 +12,14 @@ import { evaluatePasswordPolicy } from '@shared/validators/password-policy.valid
   selector: 'app-password-field',
   changeDetection: ChangeDetectionStrategy.OnPush,
   standalone: true,
-  imports: [FormsModule, MatButtonModule, MatFormFieldModule, MatInputModule, TranslatePipe],
+  imports: [
+    FieldErrorStateDirective,
+    FormsModule,
+    MatButtonModule,
+    MatFormFieldModule,
+    MatInputModule,
+    TranslatePipe,
+  ],
   providers: [
     {
       provide: NG_VALUE_ACCESSOR,
@@ -21,30 +29,15 @@ import { evaluatePasswordPolicy } from '@shared/validators/password-policy.valid
   ],
   template: `
     <div class="tagus-form-group without-icon password-field">
-      <!--
-        One visible label only. Tagus's demo pairs an outer <label> with a
-        <mat-label> carrying the same words, which floats into the field and
-        collides with the value once typed. The outer label stays (it is the
-        scannable one and owns the label/for pairing); the hint becomes a
-        placeholder that clears on input.
-      -->
-      <div class="password-field__label-row">
-        <label class="d-block fw-semibold gray-color" [attr.for]="inputId">
-          {{ label() }}
-          @if (required()) {
-            <span>*</span>
-          }
-        </label>
-        <ng-content select="[passwordFieldAction]" />
-      </div>
       <mat-form-field
         [appearance]="appearance()"
-        subscriptSizing="dynamic"
-        hideRequiredMarker
+        subscriptSizing="fixed"
         [class.mat-form-field-invalid]="!!error()"
       >
+        <mat-label>{{ label() }}</mat-label>
         <input
           matInput
+          [appFieldErrorState]="!!error()"
           [id]="inputId"
           [attr.placeholder]="hint() || null"
           [type]="visible() ? 'text' : 'password'"
@@ -68,12 +61,13 @@ import { evaluatePasswordPolicy } from '@shared/validators/password-policy.valid
         >
           <i [class]="visible() ? 'ri-eye-off-line' : 'ri-eye-line'" aria-hidden="true"></i>
         </button>
-      </mat-form-field>
-    </div>
 
-    @if (error(); as message) {
-      <p class="app-field-error">{{ message | translate }}</p>
-    }
+        @if (error(); as message) {
+          <mat-error class="app-field-error">{{ message | translate }}</mat-error>
+        }
+      </mat-form-field>
+      <ng-content select="[passwordFieldAction]" />
+    </div>
 
     @if (showPolicy()) {
       <ul class="policy" [id]="policyId">

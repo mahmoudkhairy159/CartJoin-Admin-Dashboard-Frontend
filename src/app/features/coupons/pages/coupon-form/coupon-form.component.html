@@ -76,11 +76,8 @@
                 <!-- External caption (same anatomy as app-entity-select on
                      this row): a floating mat-label here would sit lower than
                      the picker's caption beside it. -->
-                <label class="d-block mb-12 fw-semibold gray-color" for="coupon-code">
-                  {{ 'coupons.form.fields.code' | translate }}
-                  <span>*</span>
-                </label>
-                <mat-form-field appearance="fill" subscriptSizing="dynamic">
+                <mat-form-field appearance="fill" subscriptSizing="fixed">
+                  <mat-label>{{ 'coupons.form.fields.code' | translate }}</mat-label>
                   <input
                     matInput
                     id="coupon-code"
@@ -101,7 +98,7 @@
 
               <div class="coupon-form__cell">
                 <div class="tagus-form-group without-icon">
-                  <mat-form-field appearance="fill" subscriptSizing="dynamic">
+                  <mat-form-field appearance="fill" subscriptSizing="fixed">
                     <mat-label>{{ 'coupons.form.fields.type' | translate }}</mat-label>
                     <mat-select id="coupon-type" formControlName="type">
                       @for (option of typeOptions(); track option.value) {
@@ -115,7 +112,7 @@
               @if (!isFreeShipping()) {
                 <div class="coupon-form__cell">
                   <div class="tagus-form-group without-icon">
-                    <mat-form-field appearance="fill" subscriptSizing="dynamic">
+                    <mat-form-field appearance="fill" subscriptSizing="fixed">
                       <mat-label>{{ 'coupons.form.fields.value' | translate }}</mat-label>
                       <input
                         matInput
@@ -180,7 +177,7 @@
             <div class="coupon-form__grid">
               <div class="coupon-form__cell">
                 <div class="tagus-form-group without-icon">
-                  <mat-form-field appearance="fill" subscriptSizing="dynamic">
+                  <mat-form-field appearance="fill" subscriptSizing="fixed">
                     <mat-label>{{ 'coupons.form.fields.minOrderAmount' | translate }}</mat-label>
                     <input
                       matInput
@@ -199,7 +196,7 @@
 
               <div class="coupon-form__cell">
                 <div class="tagus-form-group without-icon">
-                  <mat-form-field appearance="fill" subscriptSizing="dynamic">
+                  <mat-form-field appearance="fill" subscriptSizing="fixed">
                     <mat-label>
                       {{ 'coupons.form.fields.maxDiscountAmount' | translate }}
                     </mat-label>
@@ -220,7 +217,7 @@
 
               <div class="coupon-form__cell">
                 <div class="tagus-form-group without-icon">
-                  <mat-form-field appearance="fill" subscriptSizing="dynamic">
+                  <mat-form-field appearance="fill" subscriptSizing="fixed">
                     <mat-label>{{ 'coupons.form.fields.usageLimitGlobal' | translate }}</mat-label>
                     <input
                       matInput
@@ -242,7 +239,7 @@
 
               <div class="coupon-form__cell">
                 <div class="tagus-form-group without-icon">
-                  <mat-form-field appearance="fill" subscriptSizing="dynamic">
+                  <mat-form-field appearance="fill" subscriptSizing="fixed">
                     <mat-label>
                       {{ 'coupons.form.fields.usageLimitPerUser' | translate }}
                     </mat-label>

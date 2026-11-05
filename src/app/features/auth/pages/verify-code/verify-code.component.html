@@ -7,10 +7,8 @@
 
     <div class="recovery-fields">
       <div class="tagus-form-group without-icon">
-        <label class="d-block mb-12 fw-semibold gray-color" for="recovery-code">
-          {{ 'auth.recovery.code' | translate }} <span>*</span>
-        </label>
-        <mat-form-field appearance="fill" subscriptSizing="dynamic">
+        <mat-form-field appearance="fill" subscriptSizing="fixed">
+          <mat-label>{{ 'auth.recovery.code' | translate }}</mat-label>
           <input
             id="recovery-code"
             matInput

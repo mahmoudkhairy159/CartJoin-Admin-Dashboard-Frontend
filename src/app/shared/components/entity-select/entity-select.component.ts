@@ -1,3 +1,4 @@
+import { FieldErrorStateDirective } from '@shared/forms/field-error-state.directive';
 import {
   ChangeDetectionStrategy,
   ChangeDetectorRef,
@@ -68,6 +69,7 @@ const UNSET_RELOAD_TOKEN = Symbol('entity-select.reloadToken.unset');
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    FieldErrorStateDirective,
     MatAutocompleteModule,
     MatFormFieldModule,
     MatInputModule,
@@ -79,18 +81,10 @@ const UNSET_RELOAD_TOKEN = Symbol('entity-select.reloadToken.unset');
       class="tagus-form-group without-icon entity-select"
       [class.entity-select--compact]="compact()"
     >
-      @if (!compact()) {
-        <label class="d-block mb-12 fw-semibold gray-color" [attr.for]="inputId">
-          {{ label() }}
-          @if (required()) {
-            <span>*</span>
-          }
-        </label>
-      }
       <mat-form-field
         appearance="fill"
-        subscriptSizing="dynamic"
-        hideRequiredMarker
+        [subscriptSizing]="compact() ? 'dynamic' : 'fixed'"
+        [hideRequiredMarker]="compact()"
         [floatLabel]="searchText() ? 'always' : 'auto'"
       >
         <!-- Form mode: floating label only — a matching input placeholder stacks
@@ -103,10 +97,11 @@ const UNSET_RELOAD_TOKEN = Symbol('entity-select.reloadToken.unset');
              Compact / filter-bar mode: no mat-label (41px fields have no room to
              float one). Placeholder shows only while empty, matching mat-select. -->
         @if (!compact()) {
-          <mat-label>{{ placeholder() }}</mat-label>
+          <mat-label>{{ label() }}</mat-label>
         }
         <input
           matInput
+          [appFieldErrorState]="!compact() && !!errorMessage()"
           type="text"
           [id]="inputId"
           [value]="searchText()"
@@ -117,7 +112,7 @@ const UNSET_RELOAD_TOKEN = Symbol('entity-select.reloadToken.unset');
           [matAutocomplete]="autocomplete"
           #autocompleteTrigger="matAutocompleteTrigger"
           [attr.aria-busy]="loading() ? 'true' : null"
-          [attr.aria-describedby]="errorMessage() ? errorId : null"
+          [attr.aria-describedby]="compact() && errorMessage() ? errorId : null"
           [attr.aria-invalid]="errorMessage() ? 'true' : null"
           (input)="onSearchInput($event)"
           (blur)="markTouched()"
@@ -158,10 +153,15 @@ const UNSET_RELOAD_TOKEN = Symbol('entity-select.reloadToken.unset');
             </mat-option>
           }
         </mat-autocomplete>
+
+        @if (!compact() && errorMessage(); as message) {
+          <mat-error class="entity-select__error" [id]="errorId" role="alert">{{
+            message | translate
+          }}</mat-error>
+        }
       </mat-form-field>
     </div>
-
-    @if (errorMessage(); as message) {
+    @if (compact() && errorMessage(); as message) {
       <p class="entity-select__error" [id]="errorId" role="alert">{{ message | translate }}</p>
     }
   `,

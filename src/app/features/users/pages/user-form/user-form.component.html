@@ -52,10 +52,8 @@
             </div>
             <div class="col-lg-6 col-md-6">
               <div class="tagus-form-group">
-                <label class="d-block mb-12 fw-semibold gray-color" for="user-name"
-                  >{{ 'users.form.fields.name' | translate }} <span>*</span></label
-                >
-                <mat-form-field appearance="fill"
+                <mat-form-field appearance="fill">
+                  <mat-label>{{ 'users.form.fields.name' | translate }}</mat-label
                   ><i class="ri-user-3-line" aria-hidden="true"></i>
                   <input id="user-name" matInput formControlName="name" autocomplete="name" />
                   @if (controlError('name'); as error) {
@@ -66,10 +64,8 @@
             </div>
             <div class="col-lg-6 col-md-6">
               <div class="tagus-form-group">
-                <label class="d-block mb-12 fw-semibold gray-color" for="user-email">{{
-                  'users.form.fields.email' | translate
-                }}</label>
-                <mat-form-field appearance="fill"
+                <mat-form-field appearance="fill">
+                  <mat-label>{{ 'users.form.fields.email' | translate }}</mat-label
                   ><i class="ri-mail-line" aria-hidden="true"></i>
                   <input
                     id="user-email"
@@ -86,10 +82,8 @@
             </div>
             <div class="col-lg-6 col-md-6">
               <div class="tagus-form-group">
-                <label class="d-block mb-12 fw-semibold gray-color" for="user-phone"
-                  >{{ 'users.form.fields.phone' | translate }} <span>*</span></label
-                >
-                <mat-form-field appearance="fill"
+                <mat-form-field appearance="fill">
+                  <mat-label>{{ 'users.form.fields.phone' | translate }}</mat-label
                   ><i class="ri-phone-line" aria-hidden="true"></i>
                   <input
                     id="user-phone"
@@ -106,10 +100,8 @@
             </div>
             <div class="col-lg-6 col-md-6">
               <div class="tagus-form-group">
-                <label class="d-block mb-12 fw-semibold gray-color" for="user-username">{{
-                  'users.form.fields.username' | translate
-                }}</label>
-                <mat-form-field appearance="fill"
+                <mat-form-field appearance="fill">
+                  <mat-label>{{ 'users.form.fields.username' | translate }}</mat-label
                   ><i class="ri-at-line" aria-hidden="true"></i>
                   <input
                     id="user-username"

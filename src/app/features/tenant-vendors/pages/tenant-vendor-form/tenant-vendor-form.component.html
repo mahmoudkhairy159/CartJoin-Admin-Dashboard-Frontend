@@ -27,10 +27,8 @@
       </div>
 
       <div class="tagus-form-group without-icon">
-        <label class="d-block mb-12 fw-semibold gray-color" for="tenant-vendor-commission">
-          {{ 'tenantVendors.form.fields.commission' | translate }}
-        </label>
         <mat-form-field appearance="fill">
+          <mat-label>{{ 'tenantVendors.form.fields.commission' | translate }}</mat-label>
           <input
             matInput
             id="tenant-vendor-commission"
@@ -48,10 +46,8 @@
       </div>
 
       <div class="tagus-form-group without-icon">
-        <label class="d-block mb-12 fw-semibold gray-color" for="tenant-vendor-notes">
-          {{ 'tenantVendors.form.fields.notes' | translate }}
-        </label>
         <mat-form-field appearance="fill">
+          <mat-label>{{ 'tenantVendors.form.fields.notes' | translate }}</mat-label>
           <textarea matInput id="tenant-vendor-notes" formControlName="notes" rows="5"></textarea>
         </mat-form-field>
         @if (controlError('notes'); as error) {

@@ -73,10 +73,8 @@
             </div>
             <div class="col-lg-6 col-md-6">
               <div class="tagus-form-group without-icon">
-                <label class="d-block mb-12 fw-semibold gray-color" for="return-window-days">
-                  {{ 'tenantSettings.fields.returnWindowDays' | translate }}
-                </label>
                 <mat-form-field appearance="fill">
+                  <mat-label>{{ 'tenantSettings.fields.returnWindowDays' | translate }}</mat-label>
                   <input
                     id="return-window-days"
                     matInput
@@ -226,10 +224,8 @@
                 />
               } @else {
                 <div class="tagus-form-group without-icon">
-                  <label class="d-block mb-12 fw-semibold gray-color" for="settings-snapshot">
-                    {{ 'tenantSettings.import.fields.snapshot' | translate }}
-                  </label>
                   <mat-form-field appearance="fill">
+                    <mat-label>{{ 'tenantSettings.import.fields.snapshot' | translate }}</mat-label>
                     <textarea
                       id="settings-snapshot"
                       matInput

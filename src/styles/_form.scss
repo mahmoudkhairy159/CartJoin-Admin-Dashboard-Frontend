@@ -986,3 +986,11 @@ body.dark-theme {
     height: 380px;
   }
 }
+
+// Keep mixed form rows top aligned; long translated messages may wrap.
+form .row {
+  align-items: flex-start;
+}
+form .mat-mdc-form-field-subscript-wrapper {
+  min-block-size: 20px;
+}

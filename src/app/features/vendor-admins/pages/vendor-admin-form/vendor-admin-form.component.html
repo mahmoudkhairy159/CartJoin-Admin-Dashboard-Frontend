@@ -72,10 +72,8 @@
 
           <div class="col-lg-6 col-md-6">
             <div class="tagus-form-group">
-              <label class="d-block mb-12 fw-semibold gray-color" for="vendor-admin-name"
-                >{{ 'vendorAdmins.form.fields.name' | translate }} <span>*</span></label
-              >
-              <mat-form-field appearance="fill"
+              <mat-form-field appearance="fill">
+                <mat-label>{{ 'vendorAdmins.form.fields.name' | translate }}</mat-label
                 ><i class="ri-user-3-line" aria-hidden="true"></i>
                 <input id="vendor-admin-name" matInput formControlName="name" autocomplete="name" />
                 @if (controlError('name'); as error) {
@@ -86,10 +84,8 @@
           </div>
           <div class="col-lg-6 col-md-6">
             <div class="tagus-form-group">
-              <label class="d-block mb-12 fw-semibold gray-color" for="vendor-admin-email"
-                >{{ 'vendorAdmins.form.fields.email' | translate }} <span>*</span></label
-              >
-              <mat-form-field appearance="fill"
+              <mat-form-field appearance="fill">
+                <mat-label>{{ 'vendorAdmins.form.fields.email' | translate }}</mat-label
                 ><i class="ri-mail-line" aria-hidden="true"></i>
                 <input
                   id="vendor-admin-email"
@@ -171,12 +167,8 @@
             </div>
             <div class="col-lg-6 col-md-6">
               <div class="tagus-form-group without-icon">
-                <label
-                  class="d-block mb-12 fw-semibold gray-color"
-                  for="vendor-admin-nationality"
-                  >{{ 'vendorAdmins.form.fields.nationality' | translate }}</label
-                >
-                <mat-form-field appearance="fill"
+                <mat-form-field appearance="fill">
+                  <mat-label>{{ 'vendorAdmins.form.fields.nationality' | translate }}</mat-label
                   ><input id="vendor-admin-nationality" matInput formControlName="nationality" />
                   @if (profileError('nationality'); as error) {
                     <mat-error>{{ error | translate }}</mat-error>
@@ -186,12 +178,8 @@
             </div>
             <div class="col-lg-6 col-md-6">
               <div class="tagus-form-group without-icon">
-                <label
-                  class="d-block mb-12 fw-semibold gray-color"
-                  for="vendor-admin-national-id"
-                  >{{ 'vendorAdmins.form.fields.nationalId' | translate }}</label
-                >
-                <mat-form-field appearance="fill"
+                <mat-form-field appearance="fill">
+                  <mat-label>{{ 'vendorAdmins.form.fields.nationalId' | translate }}</mat-label
                   ><input id="vendor-admin-national-id" matInput formControlName="national_id" />
                   @if (profileError('national_id'); as error) {
                     <mat-error>{{ error | translate }}</mat-error>
@@ -201,10 +189,8 @@
             </div>
             <div class="col-lg-6 col-md-6">
               <div class="tagus-form-group without-icon">
-                <label class="d-block mb-12 fw-semibold gray-color" for="vendor-admin-bio">{{
-                  'vendorAdmins.form.fields.bio' | translate
-                }}</label>
                 <mat-form-field appearance="fill">
+                  <mat-label>{{ 'vendorAdmins.form.fields.bio' | translate }}</mat-label>
                   <textarea id="vendor-admin-bio" matInput formControlName="bio"></textarea>
                   @if (profileError('bio'); as error) {
                     <mat-error>{{ error | translate }}</mat-error>
@@ -244,12 +230,8 @@
             </div>
             <div class="col-lg-6 col-md-6">
               <div class="tagus-form-group without-icon">
-                <label
-                  class="d-block mb-12 fw-semibold gray-color"
-                  for="vendor-admin-address-label"
-                  >{{ 'vendorAdmins.form.fields.addressLabel' | translate }}</label
-                >
-                <mat-form-field appearance="fill"
+                <mat-form-field appearance="fill">
+                  <mat-label>{{ 'vendorAdmins.form.fields.addressLabel' | translate }}</mat-label
                   ><input id="vendor-admin-address-label" matInput formControlName="label" />
                   @if (addressError('label'); as error) {
                     <mat-error>{{ error | translate }}</mat-error>
@@ -259,10 +241,8 @@
             </div>
             <div class="col-lg-6 col-md-6">
               <div class="tagus-form-group without-icon">
-                <label class="d-block mb-12 fw-semibold gray-color" for="vendor-admin-address">{{
-                  'vendorAdmins.form.fields.address' | translate
-                }}</label>
-                <mat-form-field appearance="fill"
+                <mat-form-field appearance="fill">
+                  <mat-label>{{ 'vendorAdmins.form.fields.address' | translate }}</mat-label
                   ><input id="vendor-admin-address" matInput formControlName="address" />
                   @if (addressError('address'); as error) {
                     <mat-error>{{ error | translate }}</mat-error>
@@ -272,12 +252,8 @@
             </div>
             <div class="col-lg-6 col-md-6">
               <div class="tagus-form-group without-icon">
-                <label
-                  class="d-block mb-12 fw-semibold gray-color"
-                  for="vendor-admin-address-phone"
-                  >{{ 'vendorAdmins.form.fields.addressPhone' | translate }}</label
-                >
-                <mat-form-field appearance="fill"
+                <mat-form-field appearance="fill">
+                  <mat-label>{{ 'vendorAdmins.form.fields.addressPhone' | translate }}</mat-label
                   ><input
                     id="vendor-admin-address-phone"
                     matInput
@@ -292,12 +268,8 @@
             </div>
             <div class="col-lg-6 col-md-6">
               <div class="tagus-form-group without-icon">
-                <label
-                  class="d-block mb-12 fw-semibold gray-color"
-                  for="vendor-admin-postal-code"
-                  >{{ 'vendorAdmins.form.fields.postalCode' | translate }}</label
-                >
-                <mat-form-field appearance="fill"
+                <mat-form-field appearance="fill">
+                  <mat-label>{{ 'vendorAdmins.form.fields.postalCode' | translate }}</mat-label
                   ><input id="vendor-admin-postal-code" matInput formControlName="postal_code" />
                   @if (addressError('postal_code'); as error) {
                     <mat-error>{{ error | translate }}</mat-error>

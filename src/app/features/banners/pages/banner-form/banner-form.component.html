@@ -80,11 +80,8 @@
                      entity-select's caption beside it. The tagus-form-group
                      wrapper stays — it owns full-width + quiet-fill styling. -->
                 <div class="tagus-form-group without-icon">
-                  <label class="d-block mb-12 fw-semibold gray-color" for="banner-placement">
-                    {{ 'banners.form.fields.placement' | translate }}
-                    <span>*</span>
-                  </label>
-                  <mat-form-field appearance="fill" subscriptSizing="dynamic">
+                  <mat-form-field appearance="fill" subscriptSizing="fixed">
+                    <mat-label>{{ 'banners.form.fields.placement' | translate }}</mat-label>
                     <mat-select id="banner-placement" formControlName="placement">
                       @for (option of placementOptions(); track option.value) {
                         <mat-option [value]="option.value">{{ option.label }}</mat-option>
@@ -99,10 +96,8 @@
 
               <div class="banner-form__cell banner-form__cell--wide">
                 <div class="tagus-form-group without-icon">
-                  <label class="d-block mb-12 fw-semibold gray-color" for="banner-link">
-                    {{ 'banners.form.fields.link' | translate }}
-                  </label>
-                  <mat-form-field appearance="fill" subscriptSizing="dynamic">
+                  <mat-form-field appearance="fill" subscriptSizing="fixed">
+                    <mat-label>{{ 'banners.form.fields.link' | translate }}</mat-label>
                     <input
                       matInput
                       id="banner-link"
@@ -121,10 +116,8 @@
 
               <div class="banner-form__cell">
                 <div class="tagus-form-group without-icon">
-                  <label class="d-block mb-12 fw-semibold gray-color" for="banner-link-target">
-                    {{ 'banners.form.fields.linkTarget' | translate }}
-                  </label>
-                  <mat-form-field appearance="fill" subscriptSizing="dynamic">
+                  <mat-form-field appearance="fill" subscriptSizing="fixed">
+                    <mat-label>{{ 'banners.form.fields.linkTarget' | translate }}</mat-label>
                     <mat-select id="banner-link-target" formControlName="link_target">
                       <mat-option value="_blank">{{
                         'banners.form.newTab' | translate
@@ -142,10 +135,8 @@
 
               <div class="banner-form__cell">
                 <div class="tagus-form-group without-icon">
-                  <label class="d-block mb-12 fw-semibold gray-color" for="banner-sort">
-                    {{ 'banners.form.fields.sortOrder' | translate }}
-                  </label>
-                  <mat-form-field appearance="fill" subscriptSizing="dynamic">
+                  <mat-form-field appearance="fill" subscriptSizing="fixed">
+                    <mat-label>{{ 'banners.form.fields.sortOrder' | translate }}</mat-label>
                     <input
                       matInput
                       id="banner-sort"

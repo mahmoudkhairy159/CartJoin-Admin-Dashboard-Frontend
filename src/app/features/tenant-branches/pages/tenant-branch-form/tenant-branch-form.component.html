@@ -134,10 +134,8 @@
 
             <div class="col-lg-4 col-md-6">
               <div class="tagus-form-group" data-testid="branch-address-phone">
-                <label class="d-block mb-12 fw-semibold gray-color" for="branch-address-phone">
-                  {{ 'tenantBranches.form.fields.addressPhone' | translate }}
-                </label>
                 <mat-form-field appearance="fill">
+                  <mat-label>{{ 'tenantBranches.form.fields.addressPhone' | translate }}</mat-label>
                   <i class="ri-phone-line" aria-hidden="true"></i>
                   <input id="branch-address-phone" matInput type="tel" formControlName="phone" />
                   @if (addressError('phone'); as error) {
@@ -149,10 +147,8 @@
 
             <div class="col-lg-4 col-md-6">
               <div class="tagus-form-group without-icon" data-testid="branch-postal-code">
-                <label class="d-block mb-12 fw-semibold gray-color" for="branch-postal-code">
-                  {{ 'tenantBranches.form.fields.postalCode' | translate }}
-                </label>
                 <mat-form-field appearance="fill">
+                  <mat-label>{{ 'tenantBranches.form.fields.postalCode' | translate }}</mat-label>
                   <input id="branch-postal-code" matInput formControlName="postal_code" />
                   @if (addressError('postal_code'); as error) {
                     <mat-error>{{ error | translate }}</mat-error>

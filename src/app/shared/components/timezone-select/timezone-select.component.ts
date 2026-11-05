@@ -1,3 +1,4 @@
+import { FieldErrorStateDirective } from '@shared/forms/field-error-state.directive';
 import { ChangeDetectionStrategy, Component, computed, inject, input, signal } from '@angular/core';
 import { ControlValueAccessor, NgControl } from '@angular/forms';
 import { MatAutocompleteModule } from '@angular/material/autocomplete';
@@ -14,19 +15,20 @@ let nextTimezoneSelectId = 0;
   selector: 'app-timezone-select',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [MatAutocompleteModule, MatFormFieldModule, MatInputModule, TranslatePipe],
+  imports: [
+    FieldErrorStateDirective,
+    MatAutocompleteModule,
+    MatFormFieldModule,
+    MatInputModule,
+    TranslatePipe,
+  ],
   template: `
     <div class="tagus-form-group without-icon timezone-select" data-testid="geo-timezone">
-      <label class="d-block mb-12 fw-semibold gray-color" [attr.for]="inputId">
-        {{ label() }}
-        @if (required()) {
-          <span>*</span>
-        }
-      </label>
-      <mat-form-field appearance="fill" subscriptSizing="dynamic" hideRequiredMarker>
-        <mat-label>{{ placeholder() }}</mat-label>
+      <mat-form-field appearance="fill" subscriptSizing="fixed">
+        <mat-label>{{ label() }}</mat-label>
         <input
           matInput
+          [appFieldErrorState]="!!errorMessage()"
           type="text"
           dir="ltr"
           [id]="inputId"

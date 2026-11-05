@@ -127,11 +127,9 @@ export type PayoutHoldDialogResult =
           }
 
           <div class="tagus-form-group without-icon">
-            <label class="d-block mb-12 fw-semibold gray-color" for="payout-hold-reason">
-              {{ 'payouts.hold.reasonLabel' | translate }}
-            </label>
             <mat-form-field appearance="fill">
               <mat-label>{{ 'payouts.hold.reasonLabel' | translate }}</mat-label>
+
               <textarea
                 matInput
                 id="payout-hold-reason"

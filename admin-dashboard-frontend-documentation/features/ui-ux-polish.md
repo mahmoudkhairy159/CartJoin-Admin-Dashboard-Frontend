@@ -435,3 +435,62 @@ confirmed with `ng serve` when requested.
   is still not serialized.
 - `INV-OPEN-1` is closed for `tenantId`; the buyer remains a bare `user_id` and `pdf_ready`
   still has no `/pdf` route on the admin guard.
+
+
+## Form field alignment ? 2026-11-05
+
+Convention: one Material floating label, native Material required marker, fixed
+subscript reservation. Reference: Tagus `forms/advanced-form` markup/SCSS and the
+existing `_form.scss` port. Removed duplicate external labels and retained the
+existing theme, icons, IDs, translation keys, controls, and product hint blocks.
+Shared entity, timezone, money, password, date and time controls now render their
+errors in Material subscripts; `FieldErrorStateDirective` bridges wrapper errors
+to MatInput without changing values or validators. Compact entity filters retain
+their existing label and error presentation. Settings text controls and confirmation
+dialogs also use floating labels. Form rows are top aligned.
+
+Reusable usage remains `<app-entity-select [label]="label" [source]="source" />`;
+plain inputs use `<mat-form-field><mat-label>?</mat-label><input matInput /></mat-form-field>`.
+
+Static audit covered shared components/forms and feature template label/subscript
+patterns, including these form/dialog directories:
+
+account-freeze-dialog, admin-form, banner-form, brand-form, category-form, color-form, commission-adjustment-form, coupon-delete-dialog, coupon-form, currency-form, faq-category-form, faq-form, faq-reorder-dialog, flash-sale-form, geo-form, payout-details-dialog, payout-hold-dialog, platform-settings, platform-settings-page, product-form, role-form, settlement-details-dialog, shipping-provider-form, support-ticket-moderation-form, tag-form, tax-form, tenant-admin-form, tenant-branch-form, tenant-form, tenant-role-form, tenant-vendor-form, user-form, vendor-address-dialog, vendor-admin-form, vendor-document-dialog, vendor-form, vendor-payout-account-dialog, vendor-role-form, webhook-block-dialog.
+
+Feature files changed (labels or fixed subscript sizing):
+
+- `src/app/features/auth/pages/forgot-password/forgot-password.component.html`
+- `src/app/features/auth/pages/login/login.component.html`
+- `src/app/features/auth/pages/verify-code/verify-code.component.html`
+- `src/app/features/banners/pages/banner-form/banner-form.component.html`
+- `src/app/features/brands/pages/brand-form/brand-form.component.html`
+- `src/app/features/categories/pages/category-form/category-form.component.html`
+- `src/app/features/commissions/pages/commission-adjustment-form/commission-adjustment-form.component.html`
+- `src/app/features/coupons/pages/coupon-form/coupon-form.component.html`
+- `src/app/features/faqs/pages/faq-category-form/faq-category-form.component.html`
+- `src/app/features/faqs/pages/faq-form/faq-form.component.html`
+- `src/app/features/products/pages/product-form/product-form.component.html`
+- `src/app/features/profile/pages/profile/profile.component.ts`
+- `src/app/features/settlements/components/payout-hold-dialog/payout-hold-dialog.component.ts`
+- `src/app/features/taxes/pages/tax-form/tax-form.component.html`
+- `src/app/features/tenant-admins/pages/tenant-admin-form/tenant-admin-form.component.html`
+- `src/app/features/tenant-branches/pages/tenant-branch-form/tenant-branch-form.component.html`
+- `src/app/features/tenant-settings/pages/tenant-settings-editor/tenant-settings-editor.component.html`
+- `src/app/features/tenant-vendors/pages/tenant-vendor-detail/tenant-vendor-detail.component.html`
+- `src/app/features/tenant-vendors/pages/tenant-vendor-form/tenant-vendor-form.component.html`
+- `src/app/features/users/pages/user-form/user-form.component.html`
+- `src/app/features/vendor-admins/pages/vendor-admin-form/vendor-admin-form.component.html`
+
+External labels retained for avatar and document/product uploads, gallery dropzone,
+settings rich text/file controls, location trigger and the paired native coordinate
+inputs. The coordinate inputs share the same label convention within their row;
+filter-bar labels are intentionally unchanged. Translatable and morph actor controls
+already use Material labels (the latter inherits the entity picker correction).
+No new translation copy or backend changes were needed.
+
+Verification: entity-select regression spec asserts the floating label, absence of
+an outer label and fixed subscript reservation. Angular tests were attempted but
+compilation encountered filesystem access-denied/style resolution errors in the
+sandbox. No dev server or production build was run. Desktop/mobile, light/dark,
+LTR/RTL, keyboard, touch, reduced motion and long-error visual checks have not been
+performed; multiline subscripts may grow to preserve readable error text.

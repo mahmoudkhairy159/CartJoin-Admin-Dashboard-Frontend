@@ -80,12 +80,10 @@ type ProfileField = 'name' | 'username' | 'email' | 'phone' | 'birth_date';
           <div class="row mt-20">
             <div class="col-lg-6 col-md-6 col-sm-6">
               <div class="tagus-form-group">
-                <label class="d-block mb-12 fw-semibold gray-color" for="profile-name">
-                  {{ 'profile.fields.name' | translate }} <span>*</span>
-                </label>
                 <mat-form-field appearance="fill">
+                  <mat-label>{{ 'profile.fields.name' | translate }}</mat-label>
                   <i class="ri-user-3-line" aria-hidden="true"></i>
-                  <mat-label>{{ 'profile.placeholders.name' | translate }}</mat-label>
+
                   <input id="profile-name" matInput formControlName="name" autocomplete="off" />
                   @if (fieldError('name'); as error) {
                     <mat-error>{{ error | translate }}</mat-error>
@@ -96,12 +94,10 @@ type ProfileField = 'name' | 'username' | 'email' | 'phone' | 'birth_date';
 
             <div class="col-lg-6 col-md-6 col-sm-6">
               <div class="tagus-form-group">
-                <label class="d-block mb-12 fw-semibold gray-color" for="profile-username">
-                  {{ 'profile.fields.username' | translate }} <span>*</span>
-                </label>
                 <mat-form-field appearance="fill">
+                  <mat-label>{{ 'profile.fields.username' | translate }}</mat-label>
                   <i class="ri-at-line" aria-hidden="true"></i>
-                  <mat-label>{{ 'profile.placeholders.username' | translate }}</mat-label>
+
                   <input
                     id="profile-username"
                     matInput
@@ -117,12 +113,10 @@ type ProfileField = 'name' | 'username' | 'email' | 'phone' | 'birth_date';
 
             <div class="col-lg-6 col-md-6 col-sm-6">
               <div class="tagus-form-group">
-                <label class="d-block mb-12 fw-semibold gray-color" for="profile-email">
-                  {{ 'profile.fields.email' | translate }} <span>*</span>
-                </label>
                 <mat-form-field appearance="fill">
+                  <mat-label>{{ 'profile.fields.email' | translate }}</mat-label>
                   <i class="ri-mail-line" aria-hidden="true"></i>
-                  <mat-label>{{ 'profile.placeholders.email' | translate }}</mat-label>
+
                   <input
                     id="profile-email"
                     matInput
@@ -139,12 +133,10 @@ type ProfileField = 'name' | 'username' | 'email' | 'phone' | 'birth_date';
 
             <div class="col-lg-6 col-md-6 col-sm-6">
               <div class="tagus-form-group">
-                <label class="d-block mb-12 fw-semibold gray-color" for="profile-phone">
-                  {{ 'profile.fields.phone' | translate }} <span>*</span>
-                </label>
                 <mat-form-field appearance="fill">
+                  <mat-label>{{ 'profile.fields.phone' | translate }}</mat-label>
                   <i class="ri-phone-line" aria-hidden="true"></i>
-                  <mat-label>{{ 'profile.placeholders.phone' | translate }}</mat-label>
+
                   <input id="profile-phone" matInput formControlName="phone" autocomplete="off" />
                   @if (fieldError('phone'); as error) {
                     <mat-error>{{ error | translate }}</mat-error>
