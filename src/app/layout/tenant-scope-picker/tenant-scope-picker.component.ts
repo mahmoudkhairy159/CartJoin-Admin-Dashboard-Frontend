@@ -25,9 +25,8 @@ const SEARCH_DEBOUNCE_MS = 250;
 /**
  * Header pill that sets the global tenant scope (`TenantScopeService`).
  *
- * Trigger chrome follows Tagus's header `.date-btn` (same height, border,
- * radius and type) so it reads as a sibling of the date chip it sits next
- * to; the dropdown is Tagus's `.menu-dropdown` with a search field on top.
+ * Trigger chrome shares the Tagus header search pill's muted surface and
+ * radius; the dropdown is Tagus's `.menu-dropdown` with a search field on top.
  * Rows are real `mat-menu-item`s so MatMenu's arrow-key navigation and
  * Escape-to-close apply; the search input stops the keys MatMenu would
  * otherwise treat as typeahead.

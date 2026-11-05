@@ -19,7 +19,7 @@ import { personInitials } from '@shared/utils/person-initials';
 
 /**
  * Tagus `common/header/header.component.html` — burger, apps launcher, search
- * pill, circular icon buttons, date chip and stacked profile trigger. Demo
+ * pill, circular icon buttons and compact profile trigger. Demo
  * photography, flag assets and fake email/notification rows are not ported;
  * the dropdown chrome is Tagus's `.menu-dropdown`, filled with real routes or
  * an empty state. Dark mode uses Tagus's `component-dark-theme` class on the
@@ -51,7 +51,7 @@ import { personInitials } from '@shared/utils/person-initials';
       [class.card-border-radius]="!theme.state().cardRounded"
       [class.rtl-enabled]="i18n.direction() === 'rtl'"
     >
-      <div class="d-md-flex align-items-center justify-content-space-between">
+      <div class="header-toolbar">
         <div class="header-left-side d-flex align-items-center">
           <button
             type="button"
@@ -135,22 +135,15 @@ import { personInitials } from '@shared/utils/person-initials';
 
           <li class="d-none d-md-block">
             <!-- Global tenant scope: narrows every tenant-related admin page via
-                 ?tenantId= (never X-Tenant-ID). Styled as a sibling of the date chip. -->
+                 ?tenantId= (never X-Tenant-ID). -->
             <app-tenant-scope-picker />
-          </li>
-
-          <li class="d-none d-lg-block">
-            <div class="date-btn main-color fw-semibold position-relative">
-              <i class="ri-calendar-line" aria-hidden="true"></i>
-              {{ formattedDate() }}
-            </div>
           </li>
 
           <li>
             <button
               type="button"
-              mat-icon-button
-              class="profile-btn main-color border-none bg-transparent position-relative"
+              class="profile-btn main-color border-none position-relative"
+              [title]="displayName()"
               [matMenuTriggerFor]="profileMenu"
               [attr.aria-label]="'nav.account' | translate"
             >
@@ -161,8 +154,11 @@ import { personInitials } from '@shared/utils/person-initials';
                   {{ initials() }}
                 }
               </span>
-              {{ roleName() }}
-              <span class="fw-semibold">{{ displayName() }}</span>
+              <span class="profile-copy">
+                <bdi class="profile-name fw-semibold">{{ displayName() }}</bdi>
+                <bdi class="profile-role">{{ roleName() }}</bdi>
+              </span>
+              <i class="ri-arrow-down-s-line profile-chevron" aria-hidden="true"></i>
             </button>
 
             <mat-menu #profileMenu="matMenu" class="profile-menu-dropdown" xPosition="before">
@@ -206,21 +202,6 @@ export class HeaderComponent {
   readonly session = inject(SessionStore);
 
   private readonly permissions = inject(PermissionService);
-  private readonly today = new Date();
-
-  /**
-   * `Intl` rather than `DatePipe`: Angular ships only `en` locale data, so the
-   * pipe printed an English month under Arabic unless locale data is
-   * registered per locale. The platform formatter needs no registration.
-   */
-  readonly formattedDate = computed(() =>
-    new Intl.DateTimeFormat(this.i18n.language(), {
-      day: '2-digit',
-      month: 'long',
-      year: 'numeric',
-    }).format(this.today),
-  );
-
   readonly displayName = computed(() => this.session.admin()?.name ?? '');
   readonly imageUrl = computed(() => this.session.admin()?.image_url ?? null);
   readonly roleName = computed(() => this.session.admin()?.role?.name ?? '');
