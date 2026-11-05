@@ -32,7 +32,11 @@ export interface Payout {
   id: number;
   tenant_id: number;
   vendor_id: number;
+  /** `whenLoaded('vendor')` — the admin list/hold/release eager-load the translatable vendor. */
+  vendor_name?: string | null;
   settlement_id: number | null;
+  /** `whenLoaded('settlement')` — readable settlement reference for reconciliation screens. */
+  settlement_number?: string | null;
   payout_number: string | null;
   vendor_payout_account_id: number | null;
   currency_id: number;

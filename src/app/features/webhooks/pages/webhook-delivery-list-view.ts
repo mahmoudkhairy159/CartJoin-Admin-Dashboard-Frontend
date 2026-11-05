@@ -35,15 +35,17 @@ export function webhookDeliveryColumns(
       reference: (row) => ({ type: 'tenant' as const, id: row.tenant_id }),
       key: 'tenant_name',
       header: i18n.instant('webhooks.columns.tenant'),
-      cell: (row) => tenantLookup.nameFor(row.tenant_id) ?? `#${row.tenant_id}`,
+      // The table renders the shared name+ID treatment from this resolver; the
+      // muted `#id` is the fallback for a deleted or invisible tenant.
+      referenceName: (row) => tenantLookup.nameFor(row.tenant_id) ?? null,
     },
     {
-      // There is no single-webhook detail route to link to, so the id stays
-      // plain text; the row action scopes the list to it instead.
+      // There is no single-webhook detail route to link to, so this stays text:
+      // the destination URL (TenantWebhook has no name column — the URL is the
+      // identity), with the muted `#id` as the canonical reference beside it.
       key: 'webhook_id',
       header: i18n.instant('webhooks.deliveries.columns.webhook'),
-      align: 'end',
-      cell: (row) => `#${row.webhook_id}`,
+      cell: (row) => row.webhook_url ?? `#${row.webhook_id}`,
     },
     {
       key: 'event_type',

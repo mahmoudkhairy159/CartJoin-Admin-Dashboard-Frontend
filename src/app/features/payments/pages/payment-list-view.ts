@@ -6,6 +6,7 @@ import { DataTableColumn } from '@shared/components/data-table/data-table.compon
 import { EntitySelectSource } from '@shared/components/entity-select/entity-select.component';
 import { FilterDefinition } from '@shared/components/filter-bar/filter-bar.component';
 import { formatBackendUtcDateTime } from '@shared/pipes/local-date-time.pipe';
+import { CurrencyLookup } from '@shared/utils/currency-lookup';
 import { TenantLookup } from '@shared/utils/tenant-lookup';
 import {
   paymentOrderLabel,
@@ -25,6 +26,7 @@ export function paymentColumns(
   i18n: I18nService,
   locale: string,
   tenantLookup: TenantLookup,
+  currencyLookup: CurrencyLookup,
 ): readonly DataTableColumn<Payment>[] {
   const dash = i18n.instant('payments.emptyValue');
 
@@ -85,10 +87,16 @@ export function paymentColumns(
     {
       // The list endpoint embeds the currency (id/code/symbol); like Orders'
       // embedded currency, that stays correct for every id in the result set.
+      // Payload code leads; the session-cached lookup's "Name (ID)" covers
+      // pre-refresh payloads; the muted `#id` is the last resort.
       reference: (row) => ({ type: 'currency' as const, id: row.currency_id }),
       key: 'currency',
       header: i18n.instant('payments.columns.currency'),
-      cell: (row) => row.currency?.code?.trim() || (row.currency_id ? `#${row.currency_id}` : dash),
+      cell: (row) =>
+        row.currency?.code?.trim() ||
+        (row.currency_id
+          ? (currencyLookup.nameWithIdFor(row.currency_id) ?? `#${row.currency_id}`)
+          : dash),
     },
     {
       key: 'paid_at',

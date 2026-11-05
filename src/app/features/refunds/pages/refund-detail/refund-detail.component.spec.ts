@@ -90,7 +90,7 @@ describe('RefundDetailComponent', () => {
     expect(navigate).toHaveBeenCalledWith(['/refunds']);
   });
 
-  /** initiated_by/settled_by/withdrawn_by are fetched but were never rendered. */
+  /** initiated_by/settled_by/withdrawn_by render as shared actor references. */
   it('renders the initiated/settled/withdrawn actor summary', () => {
     configure(
       '9001',
@@ -105,46 +105,75 @@ describe('RefundDetailComponent', () => {
     );
     const host = fixture.nativeElement as HTMLElement;
 
-    expect(host.textContent).toContain('refunds.actors.admin #7');
-    expect(host.textContent).toContain('refunds.actors.tenant_admin #8');
-    expect(host.textContent).toContain('refunds.actors.vendor_admin #9');
+    // The kind is the primary label; the id is the muted secondary reference
+    // of the shared name+ID treatment.
+    expect(host.textContent).toContain('refunds.actors.admin');
+    expect(host.textContent).toContain('#7');
+    expect(host.textContent).toContain('refunds.actors.tenant_admin');
+    expect(host.textContent).toContain('#8');
+    expect(host.textContent).toContain('refunds.actors.vendor_admin');
+    expect(host.textContent).toContain('#9');
   });
 
   /**
    * `changed_by.type` can be a raw PHP FQCN (unmapped morph alias); it must
-   * never reach the screen verbatim. The timeline tab content is lazily
-   * rendered (only the default "overview" tab mounts on load), so this
-   * asserts on the label method directly rather than the initial DOM.
+   * never reach the screen verbatim — an unmapped morph degrades to the
+   * neutral unknown string, and the raw string never becomes the label.
    */
   it('never renders a raw actor class name for an unrecognised actor type', () => {
     configure('9001', of(refundRow()));
 
-    const label = fixture.componentInstance.historyActorLabel({
-      from_status: null,
-      to_status: RefundStatus.PENDING,
-      comment: null,
-      changed_by: { type: 'Modules\\Weird\\App\\Models\\Weird', id: 3 },
-      created_at: '2026-08-01T10:03:58.000000Z',
+    const reference = fixture.componentInstance.actorReference({
+      type: 'Modules\\Weird\\App\\Models\\Weird',
+      id: 3,
     });
 
-    expect(label).not.toContain('Modules\\Weird\\App\\Models\\Weird');
-    expect(label).toBe('refunds.actors.unknown #3');
+    expect(reference!.name).toBe('refunds.actors.unknown');
+    expect(reference!.name).not.toContain('Modules\\Weird\\App\\Models\\Weird');
+  });
+
+  /** The timeline maps each history row onto the shared entries shape. */
+  it('maps the status history onto the shared timeline entries', () => {
+    configure(
+      '9001',
+      of(
+        refundRow({
+          status_history: [
+            {
+              from_status: RefundStatus.PENDING,
+              to_status: RefundStatus.SUCCEEDED,
+              comment: 'Seed: refund settled',
+              changed_by: { type: 'admin', id: 7, name: 'Mona Fahmy' },
+              created_at: '2026-08-02T10:04:11.000000Z',
+            },
+          ],
+        }),
+      ),
+    );
+
+    const entries = fixture.componentInstance.timelineEntries();
+    expect(entries.length).toBe(1);
+    expect(entries[0]!.label).toContain('refunds.status.pending');
+    expect(entries[0]!.label).toContain('refunds.status.succeeded');
+    expect(entries[0]!.variant).toBe('success');
+    expect(entries[0]!.note).toBe('Seed: refund settled');
+    expect(entries[0]!.actor?.name).toBe('Mona Fahmy');
   });
 
   /**
    * `findGlobal()` now loads `currency`, but the embed has no `name` — so
-   * `CurrencyLookup` stays the preferred name source, the embedded `code` is
-   * the offline fallback, and the raw id is last.
+   * `CurrencyLookup` stays the preferred name source and the embedded `code`
+   * the offline fallback; `null` hands the shared label the muted `#id`.
    */
-  it('names the currency from CurrencyLookup, then the embedded code, then the id', () => {
+  it('names the currency from CurrencyLookup, then the embedded code, then the muted id', () => {
     configure('9001', of(refundRow()));
     const component = fixture.componentInstance;
 
     expect(
-      component.currencyName(refundRow({ currency: { id: 1, code: 'EGP', symbol: 'E£' } })),
+      component.currencyLabel(refundRow({ currency: { id: 1, code: 'EGP', symbol: 'E£' } })),
     ).toBe('EGP');
-    expect(component.currencyName(refundRow({ currency: undefined }))).toBe('#1');
-    expect(component.currencyName(refundRow({ currency_id: 77, currency: undefined }))).toBe('#77');
+    expect(component.currencyLabel(refundRow({ currency: undefined }))).toBeNull();
+    expect(component.currencyLabel(refundRow({ currency_id: 77, currency: undefined }))).toBeNull();
   });
 
   it('renders readable order, payment and invoice facts instead of raw ids', () => {
@@ -157,7 +186,9 @@ describe('RefundDetailComponent', () => {
     expect(host.textContent).toContain('payments.provider.bankTransfer');
     expect(host.textContent).not.toContain('bank_transfer');
     expect(host.textContent).toContain('txn-9f3a');
-    expect(host.textContent).not.toContain('#367');
+    // The order id survives only as the muted secondary reference of the
+    // shared name+ID treatment — readable number first.
+    expect(host.textContent).toContain('#367');
   });
 
   it('links the invoice by its own id and degrades to the dash when there is none', () => {
@@ -166,8 +197,9 @@ describe('RefundDetailComponent', () => {
     const component = fixture.componentInstance;
 
     // `orders.invoice_id` is nullable — no invoice is a real state.
-    expect(component.invoiceLabel(refundRow({ invoice: null }))).toBe('refunds.emptyValue');
+    expect(component.invoiceName(refundRow({ invoice: null }))).toBeNull();
     expect(host.querySelector('a[href="/invoices/null"]')).toBeNull();
+    expect(host.textContent).toContain('refunds.emptyValue');
   });
 
   it('prefers the embedded tenant name over the lookup and the code', () => {
@@ -195,22 +227,16 @@ describe('RefundDetailComponent', () => {
     expect(host.textContent).not.toContain('refunds.columns.customer');
   });
 
-  it('prefers the actor name but keeps the "kind #id" fallback for nameless actors', () => {
+  /** Actors prefer the payload name; the translated kind covers a nameless one. */
+  it('prefers the actor name but keeps the kind fallback for nameless actors', () => {
     configure('9001', of(refundRow()));
     const component = fixture.componentInstance;
 
-    expect(component.actorLabel({ type: 'admin', id: 7, name: 'Mona Fahmy' })).toBe('Mona Fahmy');
-    expect(component.actorLabel({ type: 'admin', id: 7 })).toBe('refunds.actors.admin #7');
-    expect(component.actorLabel(null)).toBe('refunds.detail.timeline.systemActor');
-    expect(
-      component.historyActorLabel({
-        from_status: null,
-        to_status: RefundStatus.PENDING,
-        comment: null,
-        changed_by: { type: 'admin', id: 7, name: 'Mona Fahmy' },
-        created_at: null,
-      }),
-    ).toBe('Mona Fahmy');
+    expect(component.actorReference({ type: 'admin', id: 7, name: 'Mona Fahmy' })!.name).toBe(
+      'Mona Fahmy',
+    );
+    expect(component.actorReference({ type: 'admin', id: 7 })!.name).toBe('refunds.actors.admin');
+    expect(component.actorReference(null)).toBeNull();
   });
 
   it('labels refund lines by product name, demoting the order-item id to meta', () => {
@@ -220,10 +246,12 @@ describe('RefundDetailComponent', () => {
 
     expect(host.textContent).toContain('Hand-woven rug');
     expect(component.itemMeta(refundRow().items![0]!)).toBe('Large / Indigo · RUG-L-IND');
-    // Snapshot missing (pre-backfill row) → the id fallback survives.
+    // Snapshot missing (pre-backfill row) → `null` name, and the shared label
+    // primitive renders the muted `#19` as the documented fallback.
     expect(
       component.itemLabel({ order_item_id: 19, quantity: 1, amount: '1.00', tax_amount: '0.00' }),
-    ).toBe('#19');
+    ).toBeNull();
+    expect(host.textContent).toContain('#19');
   });
 });
 

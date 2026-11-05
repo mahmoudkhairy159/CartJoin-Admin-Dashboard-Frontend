@@ -1,4 +1,3 @@
-import { RelatedIdsTableComponent } from '@shared/components/related-ids-table/related-ids-table.component';
 import {
   DetailTabsComponent,
   DetailTabContentDirective,
@@ -21,6 +20,7 @@ import { ActionButtonComponent } from '@shared/components/action-button/action-b
 import { DetailHeaderComponent } from '@shared/components/detail-header/detail-header.component';
 import { DetailPageComponent } from '@shared/components/detail-page/detail-page.component';
 import { EntityCardComponent } from '@shared/components/entity-card/entity-card.component';
+import { EntityLabelComponent } from '@shared/components/entity-label/entity-label.component';
 import { LocalDateTimePipe } from '@shared/pipes/local-date-time.pipe';
 import { StatusChipComponent } from '@shared/components/status-chip/status-chip.component';
 import { createDetailPage } from '@shared/utils/detail-page';
@@ -35,7 +35,6 @@ import { productStatusLabels, productStatusVariant, productTypeLabels } from '..
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
-    RelatedIdsTableComponent,
     DetailTabsComponent,
     DetailTabContentDirective,
     EntityLinkComponent,
@@ -45,6 +44,7 @@ import { productStatusLabels, productStatusVariant, productTypeLabels } from '..
     DetailHeaderComponent,
     DetailPageComponent,
     EntityCardComponent,
+    EntityLabelComponent,
     HasPermissionDirective,
     LocalDateTimePipe,
     StatusChipComponent,

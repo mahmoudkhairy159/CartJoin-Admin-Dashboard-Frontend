@@ -111,18 +111,22 @@
             <bdi dir="auto">{{ tenantName(row) }}</bdi>
           </ng-template>
 
-          <ng-template appDataTableCell="vendor" let-row>
-            <bdi dir="ltr">#{{ row.vendor_id }}</bdi>
-          </ng-template>
+          <!-- Vendor is a `referenceName` column: the table renders the shared
+               name+ID link itself (payload `vendor_name` first, lookup second),
+               so no cell template may shadow it. -->
 
           <!--
             Plain text on purpose: no admin settlement show route exists, so
-            there is no `settlement` entity destination to link to.
+            there is no `settlement` entity destination to link to. The readable
+            `settlement_number` leads and the muted `#id` trails via the shared
+            label treatment; the dash covers a payout with no settlement.
           -->
           <ng-template appDataTableCell="settlement" let-row>
-            <bdi dir="ltr">{{
-              row.settlement_id ? '#' + row.settlement_id : ('payouts.emptyValue' | translate)
-            }}</bdi>
+            @if (row.settlement_id) {
+              <app-entity-label [name]="row.settlement_number ?? null" [id]="row.settlement_id" />
+            } @else {
+              <bdi dir="auto">{{ 'payouts.emptyValue' | translate }}</bdi>
+            }
           </ng-template>
 
           <!-- DECIMAL string, rendered verbatim — never parsed to a number. -->

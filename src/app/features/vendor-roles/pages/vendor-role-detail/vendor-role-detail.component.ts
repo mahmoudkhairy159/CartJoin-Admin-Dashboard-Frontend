@@ -32,6 +32,7 @@ import { InfoCardComponent } from '@shared/components/info-card/info-card.compon
 import { PermissionMatrixComponent } from '@shared/components/permission-matrix/permission-matrix.component';
 import { StatusChipComponent } from '@shared/components/status-chip/status-chip.component';
 import { LocalDateTimePipe } from '@shared/pipes/local-date-time.pipe';
+import { VendorNamePipe } from '@shared/pipes/vendor-name.pipe';
 import { positiveIntegerQueryValue } from '@shared/utils/list-query';
 import { PageStatus } from '@shared/utils/page-status';
 import { numericRouteId } from '@shared/utils/route-params';
@@ -58,6 +59,7 @@ import { VENDOR_ROLE_PERMISSIONS } from '../../vendor-roles.permissions';
     LocalDateTimePipe,
     PermissionMatrixComponent,
     StatusChipComponent,
+    VendorNamePipe,
   ],
   templateUrl: './vendor-role-detail.component.html',
   styleUrl: './vendor-role-detail.component.scss',

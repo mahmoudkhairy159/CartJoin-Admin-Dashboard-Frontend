@@ -27,6 +27,14 @@ import { DataTableCellContext, DataTableCellDirective } from './data-table-cell.
 
 export interface DataTableColumn<T extends object> {
   reference?: (row: T) => EntityReference;
+  /**
+   * Readable display name for the linked reference — the shared name+ID
+   * treatment (`Acme Corp · #42`, muted `#42` fallback). Declare it instead
+   * of projecting a raw-`#id` cell template; return `null` when the payload
+   * genuinely carries no name and `undefined` only when the column opts out
+   * (projected cell template or plain cell text still apply).
+   */
+  referenceName?: (row: T) => string | null | undefined;
   key: string;
   header: string;
   cell?: (row: T) => string | number | null | undefined;
@@ -155,7 +163,11 @@ export class DataTableActionsDirective {}
                 [class.app-datatable__cell--end]="column.align === 'end'"
               >
                 @if (column.reference?.(row); as reference) {
-                  <app-entity-link [type]="reference.type" [id]="reference.id">
+                  <app-entity-link
+                    [type]="reference.type"
+                    [id]="reference.id"
+                    [name]="referenceName(column, row)"
+                  >
                     @if (cellTemplate(column); as template) {
                       <ng-container
                         [ngTemplateOutlet]="template"
@@ -212,7 +224,11 @@ export class DataTableActionsDirective {}
                   <span class="tagus-table-card-label">{{ column.header }}</span>
                   <span class="tagus-table-card-value">
                     @if (column.reference?.(row); as reference) {
-                      <app-entity-link [type]="reference.type" [id]="reference.id">
+                      <app-entity-link
+                        [type]="reference.type"
+                        [id]="reference.id"
+                        [name]="referenceName(column, row)"
+                      >
                         @if (cellTemplate(column); as template) {
                           <ng-container
                             [ngTemplateOutlet]="template"
@@ -472,6 +488,15 @@ export class DataTableComponent<T extends object> {
   value(row: T, column: DataTableColumn<T>): string | number {
     const rawValue = column.cell ? column.cell(row) : readProperty(row, column.key);
     return rawValue ?? '';
+  }
+
+  /**
+   * `undefined` keeps whatever the column already renders (projected template
+   * or cell text); `null` flips the wrapping entity-link to the shared muted
+   * `#id` fallback when the payload has no display name.
+   */
+  referenceName(column: DataTableColumn<T>, row: T): string | null | undefined {
+    return column.referenceName ? (column.referenceName(row) ?? null) : undefined;
   }
 
   cellTemplate(column: DataTableColumn<T>): TemplateRef<DataTableCellContext> | null {

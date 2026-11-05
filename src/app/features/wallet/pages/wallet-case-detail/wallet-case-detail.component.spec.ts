@@ -189,8 +189,12 @@ describe('WalletCaseDetailComponent', () => {
     );
     const host = fixture.nativeElement as HTMLElement;
 
-    expect(fixture.componentInstance.assigneeLabel()).toBe('wallet.actors.admin #12');
-    expect(fixture.componentInstance.assigneeEntity()).toBe('admin');
+    expect(fixture.componentInstance.assigneeActor()).toEqual({
+      id: 12,
+      type: 'Modules\\Admin\\App\\Models\\Admin',
+      name: 'wallet.actors.admin',
+    });
+    expect(host.textContent).toContain('#12');
     expect(host.textContent).not.toContain('Modules\\Admin');
   });
 
@@ -202,15 +206,22 @@ describe('WalletCaseDetailComponent', () => {
         assigned_to_id: 5,
       }),
     );
+    const host = fixture.nativeElement as HTMLElement;
 
-    expect(fixture.componentInstance.assigneeLabel()).toBe('wallet.actors.unknown #5');
-    expect(fixture.componentInstance.assigneeEntity()).toBeNull();
+    expect(fixture.componentInstance.assigneeActor()).toEqual({
+      id: 5,
+      type: 'Modules\\Wallet\\App\\Models\\Robot',
+      name: 'wallet.actors.unknown',
+    });
+    expect(host.textContent).toContain('#5');
+    expect(host.textContent).not.toContain('Modules\\Wallet');
+    expect(host.textContent).not.toContain('Robot');
   });
 
   it('shows unassigned copy when the case has no assignee', async () => {
     await configure(of(caseRow()));
 
-    expect(fixture.componentInstance.assigneeLabel()).toBeNull();
+    expect(fixture.componentInstance.assigneeActor()).toBeNull();
     expect((fixture.nativeElement as HTMLElement).textContent).toContain(
       'wallet.cases.fields.unassigned',
     );

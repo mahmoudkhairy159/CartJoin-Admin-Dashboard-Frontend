@@ -11,13 +11,17 @@ import { ActionButtonComponent } from '@shared/components/action-button/action-b
 import { DetailHeaderComponent } from '@shared/components/detail-header/detail-header.component';
 import { DetailPageComponent } from '@shared/components/detail-page/detail-page.component';
 import { EntityCardComponent } from '@shared/components/entity-card/entity-card.component';
+import { EntityLabelComponent } from '@shared/components/entity-label/entity-label.component';
 import { EntityLinkComponent } from '@shared/components/entity-link/entity-link.component';
+import { InfoCardComponent } from '@shared/components/info-card/info-card.component';
 import { JsonViewerComponent } from '@shared/components/json-viewer/json-viewer.component';
 import { StatusChipComponent } from '@shared/components/status-chip/status-chip.component';
+import { EmptyValuePipe } from '@shared/pipes/empty-value.pipe';
 import { LocalDateTimePipe } from '@shared/pipes/local-date-time.pipe';
 import { CurrencyLookup } from '@shared/utils/currency-lookup';
 import { createDetailPage } from '@shared/utils/detail-page';
 import { TenantLookup } from '@shared/utils/tenant-lookup';
+import { VendorLookup } from '@shared/utils/vendor-lookup';
 import {
   commissionIsPercentageBased,
   commissionResolutionSourceLabel,
@@ -28,10 +32,10 @@ import { COMMISSION_PERMISSIONS } from '../../commissions.permissions';
 import { CommissionsApiService } from '../../services/commissions-api.service';
 
 /**
- * Read-only commission detail. `GET /commissions/{id}` runs
- * `OrderItemCommission::find()` with **no eager loading at all**, so the tenant
- * and currency names come from the session-cached dropdowns and the vendor stays
- * an id (Constraint 4).
+ * Read-only commission detail. `GET /commissions/{id}` (admin surface)
+ * eager-loads vendor/order/order-item, so vendor and order numbers render as
+ * readable references; the tenant and currency names come from the
+ * session-cached dropdowns (Constraint 4: no tenant object is serialised).
  *
  * `abort(404)` here emits a **bare `{"message": "…"}`** — not the
  * `{data, success, statusCode}` envelope — which the error interceptor still
@@ -59,9 +63,12 @@ import { CommissionsApiService } from '../../services/commissions-api.service';
     ActionButtonComponent,
     DetailHeaderComponent,
     DetailPageComponent,
+    EmptyValuePipe,
     EntityCardComponent,
+    EntityLabelComponent,
     EntityLinkComponent,
     HasPermissionDirective,
+    InfoCardComponent,
     JsonViewerComponent,
     LocalDateTimePipe,
     StatusChipComponent,
@@ -76,6 +83,7 @@ export class CommissionDetailComponent {
   private readonly i18n = inject(I18nService);
   readonly tenantLookup = inject(TenantLookup);
   readonly currencyLookup = inject(CurrencyLookup);
+  readonly vendorLookup = inject(VendorLookup);
 
   readonly permissions = COMMISSION_PERMISSIONS;
 
@@ -95,9 +103,14 @@ export class CommissionDetailComponent {
   readonly statusLabels = translatedComputed(() => commissionStatusLabels(this.i18n));
   readonly statusVariant = commissionStatusVariant;
 
+  /** A commission row has no name of its own — the order it sits on is its
+   * readable identity; the muted `#id` is the documented fallback. */
   readonly title = computed(() => {
     const current = this.record();
-    return current ? `#${current.id}` : '';
+    if (!current) {
+      return '';
+    }
+    return current.order_number ?? `#${current.id}`;
   });
 
   readonly subtitle = computed(() => {
@@ -140,12 +153,36 @@ export class CommissionDetailComponent {
     });
   }
 
-  tenantName(record: Commission): string {
-    return this.tenantLookup.nameFor(record.tenant_id) ?? `#${record.tenant_id}`;
+  /** Payload name first, session-cached dropdown second, muted `#id` last. */
+  vendorLabel(record: Commission): string | null {
+    return record.vendor_name ?? this.vendorLookup.nameFor(record.vendor_id) ?? null;
   }
 
-  currencyName(record: Commission): string {
-    return this.currencyLookup.nameWithIdFor(record.currency_id) ?? `#${record.currency_id}`;
+  /** Session-cached tenant name; `null` hands the label the muted `#id`. */
+  tenantLabel(record: Commission): string | null {
+    return this.tenantLookup.nameFor(record.tenant_id) ?? null;
+  }
+
+  /** `order_number` rides the admin surface's `order:id,order_number` load. */
+  orderLabel(record: Commission): string | null {
+    return record.order_number ?? null;
+  }
+
+  /**
+   * Checkout-snapshot label from `order_items` — `Product · Variant` when the
+   * admin show eager-loads the item. `null` degrades to the muted
+   * `#order_item_id` via `app-entity-label`.
+   */
+  orderItemName(record: Commission): string | null {
+    const parts = [record.product_name, record.variant_name]
+      .map((part) => part?.trim())
+      .filter((part): part is string => !!part);
+    return parts.length > 0 ? parts.join(' · ') : null;
+  }
+
+  /** Plain display name — the muted `#id` comes from the shared label treatment. */
+  currencyLabel(record: Commission): string | null {
+    return this.currencyLookup.nameFor(record.currency_id) ?? null;
   }
 
   resolutionSourceLabel(record: Commission): string {
@@ -159,9 +196,5 @@ export class CommissionDetailComponent {
     return commissionIsPercentageBased(record)
       ? `${record.commission_percentage}%`
       : record.commission_value;
-  }
-
-  emptyValue(): string {
-    return this.i18n.instant('commissions.emptyValue');
   }
 }

@@ -56,14 +56,17 @@ export function reviewColumns(
       reference: (row) => ({ type: 'product' as const, id: row.product_id }),
       key: 'product_id',
       header: i18n.instant('reviews.columns.product'),
-      // No product object is embedded, so the id is the only honest label.
-      cell: (row) => (row.product_id ? `#${row.product_id}` : dash),
+      // The admin list eager-loads product (translations ride along), so the
+      // payload name leads; the muted `#id` covers a soft-deleted product
+      // (no FK constraint — Review.php:63-71) and pre-refresh payloads.
+      referenceName: (row) => row.product_name ?? null,
     },
     {
       reference: (row) => ({ type: 'user' as const, id: row.user_id }),
       key: 'user_id',
       header: i18n.instant('reviews.columns.reviewer'),
-      cell: (row) => (row.user_id ? `#${row.user_id}` : dash),
+      // Same list eager-load for the reviewer's name.
+      referenceName: (row) => row.user_name ?? null,
     },
     {
       key: 'is_verified_purchase',

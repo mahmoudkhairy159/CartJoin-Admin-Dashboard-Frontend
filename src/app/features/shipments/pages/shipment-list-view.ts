@@ -44,23 +44,28 @@ export function shipmentColumns(
       reference: (row) => ({ type: 'tenant' as const, id: row.tenant_id }),
       key: 'tenant_name',
       header: i18n.instant('shipments.columns.tenant'),
-      cell: (row) => row.tenant?.name ?? tenantLookup.nameFor(row.tenant_id) ?? `#${row.tenant_id}`,
+      // The embedded tenant leads; the session-cached dropdown covers a
+      // `whenLoaded` elision and the table renders the muted `#id` last.
+      referenceName: (row) => row.tenant?.name ?? tenantLookup.nameFor(row.tenant_id) ?? null,
     },
     {
       reference: (row) => ({ type: 'order' as const, id: row.order_id }),
       key: 'order_id',
       header: i18n.instant('shipments.columns.order'),
-      cell: (row) => `#${row.order_id}`,
+      // `order` (with its `order_number`) rides the admin list's `indexWith()`;
+      // a stale payload degrades to the muted `#id`.
+      referenceName: (row) => row.order?.order_number ?? null,
     },
     {
-      // Nullable — a shipment may have no vendor (tenant-fulfilled). No admin
-      // "vendor" entity destination targets it directly on this surface until
-      // `vendorId` is whitelisted (SHIP-OPEN-4); the column still links via
-      // the generic `vendor` destination when an id is present.
+      // Nullable — a shipment may have no vendor (tenant-fulfilled). No
+      // lookup is needed: `vendor` rides the admin list's `indexWith()`. A
+      // missing id renders no anchor (a null id resolves no commands) and
+      // the shared dash; a present id renders the name or, for a stale
+      // payload, the muted `#id`.
       reference: (row) => ({ type: 'vendor' as const, id: row.vendor_id }),
       key: 'vendor_id',
       header: i18n.instant('shipments.columns.vendor'),
-      cell: (row) => (row.vendor_id ? `#${row.vendor_id}` : dash),
+      referenceName: (row) => row.vendor?.name ?? (row.vendor_id === null ? dash : null),
     },
     {
       key: 'shipped_at',

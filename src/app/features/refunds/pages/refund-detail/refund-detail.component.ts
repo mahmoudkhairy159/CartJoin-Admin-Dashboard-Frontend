@@ -6,6 +6,7 @@ import { TranslatePipe } from '@ngx-translate/core';
 
 import { I18nService } from '@core/i18n/i18n.service';
 import { translatedComputed } from '@core/i18n/translated-computed';
+import { RefundStatus } from '@domain/enums/refund-status';
 import {
   Refund,
   RefundActorRef,
@@ -16,12 +17,12 @@ import { relatedDetailTabs } from '@features/relationships/related-detail-tabs';
 import { paymentProviderLabels } from '@features/payments/payment-display.util';
 import {
   refundDestinationLabels,
-  refundOrderLabel,
   refundStatusLabels,
   refundStatusVariant,
   refundTenantLabel,
 } from '@features/refunds/refund-display.util';
 import { ActionButtonComponent } from '@shared/components/action-button/action-button.component';
+import { ActorReferenceComponent } from '@shared/components/actor-reference/actor-reference.component';
 import {
   DetailTabContentDirective,
   DetailTabDescriptor,
@@ -29,14 +30,18 @@ import {
 } from '@shared/components/detail-tabs/detail-tabs.component';
 import { DetailHeaderComponent } from '@shared/components/detail-header/detail-header.component';
 import { DetailPageComponent } from '@shared/components/detail-page/detail-page.component';
-import { EntityCardComponent } from '@shared/components/entity-card/entity-card.component';
+import { EntityLabelComponent } from '@shared/components/entity-label/entity-label.component';
 import { EntityLinkComponent } from '@shared/components/entity-link/entity-link.component';
+import { InfoCardComponent } from '@shared/components/info-card/info-card.component';
 import { StatusChipComponent } from '@shared/components/status-chip/status-chip.component';
+import {
+  StatusTimelineComponent,
+  StatusTimelineEntry,
+} from '@shared/components/status-timeline/status-timeline.component';
 import { LocalDateTimePipe } from '@shared/pipes/local-date-time.pipe';
-import { actorLabelKey, resolveActorEntityType } from '@shared/utils/actor-label';
+import { actorLabelKey } from '@shared/utils/actor-label';
 import { CurrencyLookup } from '@shared/utils/currency-lookup';
 import { createDetailPage } from '@shared/utils/detail-page';
-import { EntityType } from '@shared/utils/entity-destinations';
 import { TenantLookup } from '@shared/utils/tenant-lookup';
 import { REFUND_PERMISSIONS } from '../../refunds.permissions';
 import { RefundsApiService } from '../../services/refunds-api.service';
@@ -55,6 +60,11 @@ import {
  * (CLAUDE.md "Relationship navigation"). Every related fact is therefore a
  * readable label linked by real model id, never a bare `#<fk>`.
  *
+ * The body is the shared `app-info-card` skeleton — summary (money and
+ * intent), related records, lifecycle (timestamps and actors) — with the
+ * status history mapped onto `app-status-timeline` and the three polymorphic
+ * actors rendered through `app-actor-reference`.
+ *
  * There is no admin settle/withdraw endpoint (tenant-guard operations), so
  * the header carries navigation only.
  */
@@ -67,14 +77,17 @@ import {
     TranslatePipe,
     MatExpansionModule,
     ActionButtonComponent,
+    ActorReferenceComponent,
     DetailHeaderComponent,
     DetailPageComponent,
     DetailTabContentDirective,
     DetailTabsComponent,
-    EntityCardComponent,
+    EntityLabelComponent,
     EntityLinkComponent,
+    InfoCardComponent,
     LocalDateTimePipe,
     StatusChipComponent,
+    StatusTimelineComponent,
     DataTableCellDirective,
     DataTableComponent,
   ],
@@ -137,6 +150,30 @@ export class RefundDetailComponent {
     ),
   );
 
+  /**
+   * The status history mapped onto the shared timeline shape: the chip shows
+   * the transition (arrival status alone for the first entry), the tone comes
+   * from the arrival status's variant, and the comment rides the note slot.
+   */
+  readonly timelineEntries = computed<readonly StatusTimelineEntry[]>(() =>
+    this.history().map((entry) => ({
+      label: this.transitionLabel(entry),
+      at: entry.created_at,
+      actor: this.actorReference(entry.changed_by),
+      variant: refundStatusVariant(entry.to_status as RefundStatus),
+      note: entry.comment,
+    })),
+  );
+
+  private transitionLabel(entry: RefundStatusHistoryEntry): string {
+    const to = this.statusLabels()[entry.to_status] ?? String(entry.to_status);
+    if (entry.from_status === null || entry.from_status === undefined) {
+      return to;
+    }
+    const from = this.statusLabels()[entry.from_status] ?? String(entry.from_status);
+    return `${from} → ${to}`;
+  }
+
   readonly title = computed(() => {
     const current = this.record();
     if (!current) return '';
@@ -174,29 +211,36 @@ export class RefundDetailComponent {
   /**
    * Embedded tenant name first (`whenLoaded('tenant')`, translatable), then the
    * cached session-wide lookup, then the tenant's plain `code` column, then the
-   * raw id.
+   * raw id. Used for the header subtitle, which always shows something.
    */
   tenantName(record: Refund): string {
     return refundTenantLabel(record, (id) => this.tenantLookup.nameFor(id));
   }
 
-  /** Real order number from the `order` embed; `#<id>` only when unloaded. */
-  orderLabel(record: Refund): string {
-    return refundOrderLabel(record);
+  /** Link name for the tenant fact; `null` → muted `#id` via the shared label. */
+  tenantLabel(record: Refund): string | null {
+    return (
+      record.tenant?.name?.trim() ||
+      this.tenantLookup.nameFor(record.tenant_id)?.trim() ||
+      record.tenant?.code?.trim() ||
+      null
+    );
+  }
+
+  /** Real order number from the `order` embed; `null` → muted `#id`. */
+  orderName(record: Refund): string | null {
+    return record.order?.order_number?.trim() || null;
   }
 
   /**
    * Gateway name from the generated `PaymentGatewayProvider` map, never the raw
-   * enum value. Falls back to `#<id>` for a payment the API left unloaded, and
-   * to the dash when the refund has no payment at all (`payment_id` is
-   * nullable — a wallet refund has none).
+   * enum value. `null` for a payment the API left unloaded, and for a refund
+   * with no payment at all (`payment_id` is nullable — a wallet refund has
+   * none): the shared label then renders the muted `#id` fallback.
    */
-  paymentLabel(record: Refund): string {
-    if (!record.payment_id) {
-      return this.emptyValue();
-    }
+  paymentLabel(record: Refund): string | null {
     const provider = record.payment?.provider;
-    return (provider ? this.providerLabels()[provider] : null) ?? `#${record.payment_id}`;
+    return (provider ? this.providerLabels()[provider] : null) ?? null;
   }
 
   /** The gateway's own transaction reference, shown as secondary meta. */
@@ -208,24 +252,25 @@ export class RefundDetailComponent {
    * The umbrella invoice number, reached through `orders.invoice_id`. That
    * column is NULLABLE and there is no `refunds.invoice_id`, so "no invoice" is
    * a real state — rendered as the dash, never as a link to `/invoices/null`.
+   * `null` → muted `#id` when the invoice exists but carries no number.
    */
-  invoiceLabel(record: Refund): string {
-    return record.invoice?.invoice_number?.trim() || this.emptyValue();
+  invoiceName(record: Refund): string | null {
+    return record.invoice?.invoice_number?.trim() || null;
   }
 
-  /** Buyer name from the `order.user` embed; email is the fallback label. */
-  customerLabel(record: Refund): string {
-    return record.user?.name?.trim() || record.user?.email?.trim() || `#${record.user?.id}`;
+  /** Buyer name/email from the `order.user` embed; `null` → muted `#id`. */
+  customerLabel(record: Refund): string | null {
+    return record.user?.name?.trim() || record.user?.email?.trim() || null;
   }
 
-  /** Vendor name (translatable) with the plain `slug` column as fallback. */
-  vendorLabel(record: Refund): string {
-    return record.vendor?.name?.trim() || record.vendor?.slug?.trim() || `#${record.vendor?.id}`;
+  /** Vendor name/slug (through the order); `null` → muted `#id`. */
+  vendorLabel(record: Refund): string | null {
+    return record.vendor?.name?.trim() || record.vendor?.slug?.trim() || null;
   }
 
-  /** Line label: the denormalised product name, `#<order_item_id>` when absent. */
-  itemLabel(item: RefundItemLine): string {
-    return item.product_name?.trim() || `#${item.order_item_id}`;
+  /** Line label: the denormalised product name; `null` → muted `#order_item_id`. */
+  itemLabel(item: RefundItemLine): string | null {
+    return item.product_name?.trim() || null;
   }
 
   /** Variant + SKU, joined for the line's secondary row; null when neither exists. */
@@ -237,66 +282,39 @@ export class RefundDetailComponent {
     return this.destinationLabels()[record.destination] ?? String(record.destination ?? '—');
   }
 
-  historyStatusLabel(value: number | null): string {
-    if (value === null || value === undefined) {
-      return this.emptyValue();
-    }
-    return this.statusLabels()[value] ?? String(value);
-  }
-
   /**
-   * `changed_by.type`/`initiated_by.type`/etc. arrive as a raw PHP
-   * fully-qualified class name or bare morph alias (mirrors Orders' actor
-   * payload) — only the four kinds with an implemented detail route become
-   * links; the raw class name is never rendered (CLAUDE.md, `actor-label`).
+   * `CurrencyLookup` is the preferred *name* source (the embed carries no
+   * `name`), the embedded `code` the offline fallback; `null` → muted `#id`.
    */
-  actorType(actor: RefundActorRef | null | undefined): EntityType | null {
-    return resolveActorEntityType(actor?.type);
-  }
-
-  /**
-   * The show payload now carries the actor's `name` whenever the morph target
-   * was loaded **and** has one — that is the label. The morph is unconstrained
-   * (a target can be missing, or be a model with no `name` at all), so the
-   * original "kind #id" fallback stays for every nameless or system actor, and
-   * an unrecognised kind still degrades to a neutral string rather than
-   * echoing the PHP namespace.
-   */
-  actorLabel(actor: RefundActorRef | null | undefined): string {
-    if (!actor) {
-      return this.i18n.instant('refunds.detail.timeline.systemActor');
-    }
-    const actorName = actor.name?.trim();
-    if (actorName) {
-      return actorName;
-    }
-    const labelKey = actorLabelKey(actor.type, 'refunds.actors');
-    if (!labelKey) {
-      return actor.id
-        ? `${this.i18n.instant('refunds.actors.unknown')} #${actor.id}`
-        : this.i18n.instant('refunds.detail.timeline.systemActor');
-    }
-    const name = this.i18n.instant(labelKey);
-    return actor.id ? `${name} #${actor.id}` : name;
-  }
-
-  historyActorLabel(entry: RefundStatusHistoryEntry): string {
-    return this.actorLabel(entry.changed_by);
-  }
-
-  /**
-   * `RefundRepository::findGlobal()` now eager-loads `currency` as well, so
-   * detail rows carry the same three-field embed the list has. The embed has no
-   * `name`, so the cached `CurrencyLookup` is still the preferred *name*
-   * source, with the embedded `code` as the offline fallback and the raw id
-   * last.
-   */
-  currencyName(record: Refund): string {
+  currencyLabel(record: Refund): string | null {
     return (
       this.currencyLookup.nameFor(record.currency_id)?.trim() ||
       record.currency?.code?.trim() ||
-      `#${record.currency_id}`
+      null
     );
+  }
+
+  /**
+   * Polymorphic actors (`initiated_by`/`settled_by`/`withdrawn_by`/
+   * `changed_by`) mapped onto `app-actor-reference`. The payload's `name` —
+   * present only when the morph target was loaded **and** has one — is the
+   * label; a nameless actor falls back to the translated *kind* (rendered
+   * `Kind · #id` by the shared label treatment) and an unmapped morph to the
+   * neutral unknown string, so a raw PHP class name never reaches the screen
+   * (CLAUDE.md, `actor-label`). `null` (absent actor) renders nothing.
+   */
+  actorReference(
+    actor: RefundActorRef | null | undefined,
+  ): { id: number; name: string | null; type: string | null } | null {
+    if (!actor || actor.id === null || actor.id === undefined) {
+      return null;
+    }
+    const labelKey = actorLabelKey(actor.type, 'refunds.actors');
+    const name =
+      actor.name?.trim() ||
+      (labelKey ? this.i18n.instant(labelKey) : null) ||
+      (actor.type ? this.i18n.instant('refunds.actors.unknown') : null);
+    return { id: actor.id, name, type: actor.type };
   }
 
   emptyValue(): string {

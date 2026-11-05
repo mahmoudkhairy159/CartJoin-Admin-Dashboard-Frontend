@@ -350,6 +350,9 @@ describe('DashboardComponent', () => {
     expect(fixture.componentInstance['share'](rows[0]!, rows)).toBe(100);
     expect(fixture.componentInstance['share'](rows[1]!, rows)).toBe(25);
     expect(testId('dashboard-top-tenants')?.querySelector('a[href="/tenants/4"]')).not.toBeNull();
+    // The shared name+ID reference: the name leads, the id is a muted suffix.
+    expect(host().textContent).toContain('Acme');
+    expect(host().textContent).toContain('#4');
     expect(host().textContent).toContain('200.00');
   });
 

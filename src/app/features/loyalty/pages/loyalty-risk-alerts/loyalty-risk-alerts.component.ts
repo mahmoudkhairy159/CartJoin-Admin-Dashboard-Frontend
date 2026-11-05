@@ -206,8 +206,10 @@ export class LoyaltyRiskAlertsComponent implements OnInit {
     return parts.join(' · ');
   });
 
-  tenantName(row: LoyaltyRiskAlert): string {
-    return this.tenantLookup.nameFor(row.tenant_id) ?? `#${row.tenant_id}`;
+  /** Attached `tenant_name` first, cached lookup second; `null` hands the
+   * link the muted `#id` fallback. */
+  tenantLabel(row: LoyaltyRiskAlert): string | null {
+    return row.tenant_name ?? this.tenantLookup.nameFor(row.tenant_id) ?? null;
   }
 
   reference(row: LoyaltyRiskAlert): string {

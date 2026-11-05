@@ -110,12 +110,10 @@
             <bdi dir="ltr">{{ row.refunded_amount }}</bdi>
           </ng-template>
 
-          <ng-template appDataTableCell="currency" let-row>
-            <bdi dir="ltr">{{
-              row.currency?.code?.trim() ||
-                (row.currency_id ? '#' + row.currency_id : ('payments.emptyValue' | translate))
-            }}</bdi>
-          </ng-template>
+          <!-- Currency: no projected cell — the column's own `cell` resolver
+               renders it (payload code, then the session lookup's "Name (ID)",
+               then the muted `#id`), so this template can't shadow it with a
+               bare `#id` fallback. -->
 
           <ng-template appDataTableCell="actions" let-row>
             <span class="payment-list__actions d-inline-flex align-items-center">

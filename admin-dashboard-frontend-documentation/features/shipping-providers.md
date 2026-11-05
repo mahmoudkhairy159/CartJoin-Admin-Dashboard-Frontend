@@ -89,3 +89,21 @@ enable/credentials/activate/deactivate are tenant-surface actions.
 Standard four-route CRUD shape (`frontend-implementation-plan.md:661-667`) with
 `unsavedChangesGuard` on the edit form, `ConfirmDialog` on delete, and 422 field mapping for
 `code`/`name`. No tenant column, no tenant filter, no "All tenants" badge (global data).
+
+## Readability refactor — 2026-11-04
+
+- **Tenant activations panel** migrated onto the shared `app-card-list` roster primitive
+  (`src/app/shared/components/card-list/`): the grid, card surface, empty state and read-only
+  hint are the component's; meta rows use the global `.app-card-list__meta` classes; the three
+  capability flags (active / credentials configured / vendor-label purchase) are
+  `app-status-chip` `success`/`muted` variants instead of hand-rolled pill spans. Only the
+  header layout remains feature SCSS. The "Tenant ID" meta row now renders the embedded
+  `tenant.name` through the shared name+ID treatment (`Acme Retail · #4`) instead of a bare
+  `#4` — the detail payload always embedded the tenant; the UI ignored it.
+- **Labels and rate-quote tables** (`shipping-provider-detail`): the raw-`#id` cell templates
+  were deleted in favour of the data-table `reference`/`referenceName` pair. The tenant column
+  renders the payload `tenant_name` (session dropdown fallback, muted `#id` last); the shipment
+  column links to the **shipment** while showing the row's `order_number` as the primary text
+  over the muted `#shipment_id` (the controller nested-loads `shipment.order` on the 10-row
+  roster); the canonical row `id` renders through the muted `app-entity-label [id]`.
+- No i18n copy changed; no new keys.

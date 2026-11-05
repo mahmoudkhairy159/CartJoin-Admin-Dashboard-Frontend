@@ -52,6 +52,8 @@ export interface LoyaltyPlatformOverview {
 /** One entry of `results[]` — `LoyaltyReconciliationService::reconcileTenant()`. */
 interface LoyaltyReconciliationResult {
   tenant_id: number;
+  /** Display-only: resolved by the preview endpoint's bounded tenant lookup. */
+  tenant_name?: string | null;
   mismatches: number;
 }
 
@@ -70,6 +72,8 @@ export interface LoyaltyPlatformReconciliation {
 /** One queued `ReconcileLoyaltyBalancesJob`, correlated per tenant. */
 export interface LoyaltyReconciliationJob {
   tenant_id: number;
+  /** Display-only: resolved by the queue endpoint's bounded tenant lookup. */
+  tenant_name?: string | null;
   job_id: string;
 }
 
@@ -120,6 +124,13 @@ interface LoyaltyRiskAlertReconciliationEvidence {
 export interface LoyaltyRiskAlert {
   id: number;
   tenant_id: number;
+  /**
+   * Display-only, attached by `platformRiskAlerts()`'s bounded lookups
+   * (setAttribute) — the readable tenant/order references for the admin
+   * table. Absent on rows from before the enrichment.
+   */
+  tenant_name?: string | null;
+  order_number?: string | null;
   /** uuid; the intended external identifier, but not addressable — no show route. */
   public_id?: string | null;
   loyalty_account_id?: number | null;

@@ -42,38 +42,15 @@
     <!--
       Each section body is declared ONCE here and re-projected into both the
       overview accordion and its own tab via `ngTemplateOutlet`, the pattern
-      the invoice detail established — one source of truth per section.
+      the invoice detail established — one source of truth per section. The
+      tracking events render through the shared status timeline; the feature
+      maps its event shape onto the entries in TypeScript.
     -->
     <ng-template #timelineContent>
-      @if (hasEvents()) {
-        <ol class="shipment-detail__timeline">
-          @for (event of events(); track event.id) {
-            <li class="shipment-detail__timeline-entry">
-              <div class="shipment-detail__timeline-head">
-                <app-status-chip
-                  [value]="event.status"
-                  [labelMap]="statusLabels()"
-                  [variant]="statusVariant(event.status)"
-                />
-                <bdi class="shipment-detail__timeline-time" dir="ltr">
-                  {{ event.occurred_at ? (event.occurred_at | localDateTime) : emptyValue() }}
-                </bdi>
-              </div>
-              @if (event.location) {
-                <p class="shipment-detail__timeline-location" dir="auto">
-                  <i class="ri-map-pin-line" aria-hidden="true"></i>
-                  {{ event.location }}
-                </p>
-              }
-              @if (event.description) {
-                <p class="shipment-detail__timeline-comment" dir="auto">{{ event.description }}</p>
-              }
-            </li>
-          }
-        </ol>
-      } @else {
-        <p class="shipment-detail__empty">{{ 'shipments.detail.timeline.empty' | translate }}</p>
-      }
+      <app-status-timeline
+        [entries]="timelineEntries()"
+        [emptyLabel]="'shipments.detail.timeline.empty' | translate"
+      />
     </ng-template>
 
     <!--
@@ -120,11 +97,12 @@
         >
           <ng-template appDataTableCell="provider" let-row>
             @if (row.provider?.id) {
-              <app-entity-link type="shipping-provider" [id]="row.provider.id">
-                <bdi dir="auto">{{
-                  row.provider.name ?? row.provider.code ?? '#' + row.provider.id
-                }}</bdi>
-              </app-entity-link>
+              <!-- name → code → the shared muted `#id`, one treatment. -->
+              <app-entity-link
+                type="shipping-provider"
+                [id]="row.provider.id"
+                [name]="row.provider.name ?? row.provider.code ?? null"
+              />
             } @else {
               <bdi dir="ltr">{{ emptyValue() }}</bdi>
             }
@@ -174,11 +152,12 @@
         >
           <ng-template appDataTableCell="provider" let-row>
             @if (row.provider?.id) {
-              <app-entity-link type="shipping-provider" [id]="row.provider.id">
-                <bdi dir="auto">{{
-                  row.provider.name ?? row.provider.code ?? '#' + row.provider.id
-                }}</bdi>
-              </app-entity-link>
+              <!-- name → code → the shared muted `#id`, one treatment. -->
+              <app-entity-link
+                type="shipping-provider"
+                [id]="row.provider.id"
+                [name]="row.provider.name ?? row.provider.code ?? null"
+              />
             } @else {
               <bdi dir="ltr">{{ emptyValue() }}</bdi>
             }
@@ -239,246 +218,235 @@
               }
             </div>
 
-            <!-- B. Summary card. -->
-            <app-entity-card [title]="'shipments.detail.summary' | translate">
-              <dl class="entity-detail__facts shipment-detail__facts">
-                <div class="entity-detail__fact">
-                  <dt>
-                    <i class="ri-hashtag" aria-hidden="true"></i>
-                    {{ 'table.columns.id' | translate }}
-                  </dt>
-                  <dd>
-                    <bdi dir="ltr">{{ current.id }}</bdi>
-                  </dd>
-                </div>
-                <div class="entity-detail__fact">
-                  <dt>
-                    <i class="ri-store-2-line" aria-hidden="true"></i>
-                    {{ 'shipments.columns.tenant' | translate }}
-                  </dt>
-                  <dd>
-                    <app-entity-link type="tenant" [id]="current.tenant_id">
-                      <bdi dir="auto">{{ tenantName(current) }}</bdi>
-                    </app-entity-link>
-                  </dd>
-                </div>
-                <div class="entity-detail__fact">
-                  <dt>
-                    <i class="ri-file-list-3-line" aria-hidden="true"></i>
-                    {{ 'shipments.columns.order' | translate }}
-                  </dt>
-                  <dd>
-                    <app-entity-link type="order" [id]="current.order_id">
-                      <bdi dir="ltr">{{ orderLabel(current) }}</bdi>
-                    </app-entity-link>
-                    @if (
-                      current.order?.shipping_status !== null &&
-                      current.order?.shipping_status !== undefined
-                    ) {
-                      <app-status-chip
-                        class="shipment-detail__inline-chip"
-                        [value]="current.order!.shipping_status!"
-                        [labelMap]="orderShippingStatusLabels()"
-                        [variant]="orderShippingStatusVariant(current.order!.shipping_status!)"
+            <!--
+              B. Summary facts — the shared info-card skeleton in the same
+              responsive grid the commission detail established: identity,
+              order context, routing and timestamps, one titled card each.
+              Links, chips and dates are projected semantic `infoCardRow`s;
+              a missing relation name degrades to the shared muted `#id`
+              treatment inside `app-entity-link`/`app-entity-label`.
+            -->
+            <div class="shipment-detail__cards">
+              <app-info-card [title]="'shipments.detail.summary' | translate">
+                <ng-container infoCardRow>
+                  <div>
+                    <dt>{{ 'table.columns.id' | translate }}</dt>
+                    <dd>
+                      <bdi dir="ltr">{{ current.id }}</bdi>
+                    </dd>
+                  </div>
+                  <div>
+                    <dt>{{ 'shipments.columns.tenant' | translate }}</dt>
+                    <dd>
+                      <app-entity-link
+                        type="tenant"
+                        [id]="current.tenant_id"
+                        [name]="current.tenant?.name ?? null"
                       />
-                    }
-                  </dd>
-                </div>
-                @if (current.order?.invoice; as invoice) {
-                  <div class="entity-detail__fact">
-                    <dt>
-                      <i class="ri-bill-line" aria-hidden="true"></i>
-                      {{ 'shipments.detail.invoice' | translate }}
-                    </dt>
-                    <dd>
-                      <app-entity-link type="invoice" [id]="invoice.id">
-                        <bdi dir="ltr">{{ invoice.invoice_number ?? '#' + invoice.id }}</bdi>
-                      </app-entity-link>
                     </dd>
                   </div>
-                }
-                @if (current.order?.customer; as customer) {
-                  <div class="entity-detail__fact">
-                    <dt>
-                      <i class="ri-user-line" aria-hidden="true"></i>
-                      {{ 'shipments.detail.customer' | translate }}
-                    </dt>
-                    <dd>
-                      <app-entity-link type="user" [id]="customer.id">
-                        <bdi dir="auto">{{ customer.name ?? '#' + customer.id }}</bdi>
-                      </app-entity-link>
-                    </dd>
-                  </div>
-                }
-                @if (current.vendor_id) {
-                  <div class="entity-detail__fact">
-                    <dt>
-                      <i class="ri-store-3-line" aria-hidden="true"></i>
-                      {{ 'shipments.columns.vendor' | translate }}
-                    </dt>
-                    <dd>
-                      <app-entity-link type="vendor" [id]="current.vendor_id">
-                        <bdi dir="auto">{{ current.vendor?.name ?? '#' + current.vendor_id }}</bdi>
-                      </app-entity-link>
-                    </dd>
-                  </div>
-                }
-                <div class="entity-detail__fact">
-                  <dt>
-                    <i class="ri-truck-line" aria-hidden="true"></i>
-                    {{ 'shipments.columns.carrier' | translate }}
-                  </dt>
-                  <dd>
-                    <bdi dir="auto">{{ current.carrier ?? emptyValue() }}</bdi>
-                  </dd>
-                </div>
-                <div class="entity-detail__fact">
-                  <dt>
-                    <i class="ri-barcode-line" aria-hidden="true"></i>
-                    {{ 'shipments.columns.trackingNumber' | translate }}
-                  </dt>
-                  <dd>
-                    @if (current.tracking_url) {
-                      <a
-                        [href]="current.tracking_url"
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        class="main-color"
-                      >
-                        <bdi dir="ltr">{{ current.tracking_number ?? current.tracking_url }}</bdi>
-                      </a>
-                    } @else {
-                      <bdi dir="ltr">{{ current.tracking_number ?? emptyValue() }}</bdi>
-                    }
-                  </dd>
-                </div>
-                @if (current.shipping_method; as method) {
-                  <div class="entity-detail__fact">
-                    <dt>
-                      <i class="ri-route-line" aria-hidden="true"></i>
-                      {{ 'shipments.columns.shippingMethod' | translate }}
-                    </dt>
-                    <dd>
-                      <bdi dir="auto">{{ method.name }}</bdi>
-                      @if (methodTypeLabel(current); as typeLabel) {
-                        <span class="badge text-bg-light shipment-detail__method-type">
-                          {{ typeLabel }}
-                        </span>
-                      }
-                    </dd>
-                  </div>
-                  @if (method.zone; as zone) {
-                    <div class="entity-detail__fact">
-                      <dt>
-                        <i class="ri-map-2-line" aria-hidden="true"></i>
-                        {{ 'shipments.detail.shippingZone' | translate }}
-                      </dt>
+                  @if (current.vendor_id) {
+                    <div>
+                      <dt>{{ 'shipments.columns.vendor' | translate }}</dt>
                       <dd>
-                        <bdi dir="auto">{{ zone.name }}</bdi>
+                        <app-entity-link
+                          type="vendor"
+                          [id]="current.vendor_id"
+                          [name]="current.vendor?.name ?? null"
+                        />
                       </dd>
                     </div>
                   }
-                  @if (method.carrier) {
-                    <div class="entity-detail__fact">
-                      <dt>
-                        <i class="ri-roadster-line" aria-hidden="true"></i>
-                        {{ 'shipments.detail.methodCarrier' | translate }}
-                      </dt>
-                      <dd>
-                        <bdi dir="auto">{{ method.carrier }}</bdi>
-                      </dd>
-                    </div>
-                  }
-                  <!--
-                    NOT an ETA. The schema has no estimated-delivery column and
-                    nothing is computed client-side — this is the shipping
-                    method's declared transit window, verbatim.
-                  -->
-                  @if (estimatedTransitDays(current); as days) {
-                    <div class="entity-detail__fact">
-                      <dt>
-                        <i class="ri-timer-line" aria-hidden="true"></i>
-                        {{ 'shipments.detail.estimatedTransit' | translate }}
-                      </dt>
-                      <dd>
-                        <bdi dir="auto">{{
-                          'shipments.detail.estimatedTransitValue' | translate: { days: days }
-                        }}</bdi>
-                      </dd>
-                    </div>
-                  }
-                } @else {
-                  <div class="entity-detail__fact">
-                    <dt>
-                      <i class="ri-route-line" aria-hidden="true"></i>
-                      {{ 'shipments.columns.shippingMethodId' | translate }}
-                    </dt>
+                  <div>
+                    <dt>{{ 'shipments.columns.carrier' | translate }}</dt>
                     <dd>
-                      <bdi dir="ltr">#{{ current.shipping_method_id }}</bdi>
+                      <bdi dir="auto">{{ current.carrier ?? emptyValue() }}</bdi>
                     </dd>
                   </div>
-                }
-                <div class="entity-detail__fact">
-                  <dt>
-                    <i class="ri-send-plane-line" aria-hidden="true"></i>
-                    {{ 'shipments.columns.shippedAt' | translate }}
-                  </dt>
-                  <dd>
-                    <bdi dir="ltr">
-                      {{ current.shipped_at ? (current.shipped_at | localDateTime) : emptyValue() }}
-                    </bdi>
-                  </dd>
-                </div>
-                <div class="entity-detail__fact">
-                  <dt>
-                    <i class="ri-checkbox-circle-line" aria-hidden="true"></i>
-                    {{ 'shipments.columns.deliveredAt' | translate }}
-                  </dt>
-                  <dd>
-                    <bdi dir="ltr">
-                      {{
-                        current.delivered_at ? (current.delivered_at | localDateTime) : emptyValue()
-                      }}
-                    </bdi>
-                  </dd>
-                </div>
-                @if (current.created_by; as actor) {
-                  <div class="entity-detail__fact">
-                    <dt>
-                      <i class="ri-user-settings-line" aria-hidden="true"></i>
-                      {{ 'shipments.detail.createdBy' | translate }}
-                    </dt>
+                  <div>
+                    <dt>{{ 'shipments.columns.trackingNumber' | translate }}</dt>
                     <dd>
-                      @if (actorType(actor.type); as resolved) {
-                        <app-entity-link [type]="resolved" [id]="actor.id">
-                          <bdi dir="auto">{{ actorLabel(actor.type, actor.id) }}</bdi>
-                        </app-entity-link>
+                      @if (current.tracking_url) {
+                        <a
+                          [href]="current.tracking_url"
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          class="main-color"
+                        >
+                          <bdi dir="ltr">{{ current.tracking_number ?? current.tracking_url }}</bdi>
+                        </a>
                       } @else {
-                        <bdi dir="auto">{{ actorLabel(actor.type, actor.id) }}</bdi>
+                        <bdi dir="ltr">{{ current.tracking_number ?? emptyValue() }}</bdi>
                       }
                     </dd>
                   </div>
-                }
-                <div class="entity-detail__fact">
-                  <dt>
-                    <i class="ri-calendar-line" aria-hidden="true"></i>
-                    {{ 'shipments.columns.createdAt' | translate }}
-                  </dt>
-                  <dd>
-                    <bdi dir="ltr">{{ current.created_at | localDateTime }}</bdi>
-                  </dd>
-                </div>
-                <div class="entity-detail__fact">
-                  <dt>
-                    <i class="ri-refresh-line" aria-hidden="true"></i>
-                    {{ 'shipments.columns.updatedAt' | translate }}
-                  </dt>
-                  <dd>
-                    <bdi dir="ltr">{{ current.updated_at | localDateTime }}</bdi>
-                  </dd>
-                </div>
-              </dl>
-            </app-entity-card>
+                </ng-container>
+              </app-info-card>
+
+              <app-info-card [title]="'shipments.detail.orderContext' | translate">
+                <ng-container infoCardRow>
+                  <div>
+                    <dt>{{ 'shipments.columns.order' | translate }}</dt>
+                    <dd>
+                      <app-entity-link
+                        type="order"
+                        [id]="current.order_id"
+                        [name]="current.order?.order_number ?? null"
+                      />
+                      @if (
+                        current.order?.shipping_status !== null &&
+                        current.order?.shipping_status !== undefined
+                      ) {
+                        <app-status-chip
+                          class="shipment-detail__inline-chip"
+                          [value]="current.order!.shipping_status!"
+                          [labelMap]="orderShippingStatusLabels()"
+                          [variant]="orderShippingStatusVariant(current.order!.shipping_status!)"
+                        />
+                      }
+                    </dd>
+                  </div>
+                  @if (current.order?.invoice; as invoice) {
+                    <div>
+                      <dt>{{ 'shipments.detail.invoice' | translate }}</dt>
+                      <dd>
+                        <app-entity-link
+                          type="invoice"
+                          [id]="invoice.id"
+                          [name]="invoice.invoice_number ?? null"
+                        />
+                      </dd>
+                    </div>
+                  }
+                  @if (current.order?.customer; as customer) {
+                    <div>
+                      <dt>{{ 'shipments.detail.customer' | translate }}</dt>
+                      <dd>
+                        <app-entity-link
+                          type="user"
+                          [id]="customer.id"
+                          [name]="customer.name ?? null"
+                        />
+                      </dd>
+                    </div>
+                  }
+                </ng-container>
+              </app-info-card>
+
+              <app-info-card [title]="'shipments.columns.shippingMethod' | translate">
+                <ng-container infoCardRow>
+                  @if (current.shipping_method; as method) {
+                    <div>
+                      <dt>{{ 'shipments.columns.shippingMethod' | translate }}</dt>
+                      <dd>
+                        <bdi dir="auto">{{ method.name }}</bdi>
+                        @if (methodTypeLabel(current); as typeLabel) {
+                          <span class="badge text-bg-light shipment-detail__method-type">
+                            {{ typeLabel }}
+                          </span>
+                        }
+                      </dd>
+                    </div>
+                    @if (method.zone; as zone) {
+                      <div>
+                        <dt>{{ 'shipments.detail.shippingZone' | translate }}</dt>
+                        <dd>
+                          <bdi dir="auto">{{ zone.name }}</bdi>
+                        </dd>
+                      </div>
+                    }
+                    @if (method.carrier) {
+                      <div>
+                        <dt>{{ 'shipments.detail.methodCarrier' | translate }}</dt>
+                        <dd>
+                          <bdi dir="auto">{{ method.carrier }}</bdi>
+                        </dd>
+                      </div>
+                    }
+                    <!--
+                      NOT an ETA. The schema has no estimated-delivery column and
+                      nothing is computed client-side — this is the shipping
+                      method's declared transit window, verbatim.
+                    -->
+                    @if (estimatedTransitDays(current); as days) {
+                      <div>
+                        <dt>{{ 'shipments.detail.estimatedTransit' | translate }}</dt>
+                        <dd>
+                          <bdi dir="auto">{{
+                            'shipments.detail.estimatedTransitValue' | translate: { days: days }
+                          }}</bdi>
+                        </dd>
+                      </div>
+                    }
+                  } @else {
+                    <!--
+                      Payload-backed `whenLoaded` reference: the method's name
+                      when the embed is present, the shared muted `#id` only
+                      when it is absent.
+                    -->
+                    <div>
+                      <dt>{{ 'shipments.columns.shippingMethodId' | translate }}</dt>
+                      <dd>
+                        <app-entity-label [id]="current.shipping_method_id" />
+                      </dd>
+                    </div>
+                  }
+                </ng-container>
+              </app-info-card>
+
+              <app-info-card [title]="'shipments.detail.timestamps' | translate">
+                <ng-container infoCardRow>
+                  <div>
+                    <dt>{{ 'shipments.columns.shippedAt' | translate }}</dt>
+                    <dd>
+                      <bdi dir="ltr">
+                        {{
+                          current.shipped_at ? (current.shipped_at | localDateTime) : emptyValue()
+                        }}
+                      </bdi>
+                    </dd>
+                  </div>
+                  <div>
+                    <dt>{{ 'shipments.columns.deliveredAt' | translate }}</dt>
+                    <dd>
+                      <bdi dir="ltr">
+                        {{
+                          current.delivered_at
+                            ? (current.delivered_at | localDateTime)
+                            : emptyValue()
+                        }}
+                      </bdi>
+                    </dd>
+                  </div>
+                  @if (current.created_by; as actor) {
+                    <div>
+                      <dt>{{ 'shipments.detail.createdBy' | translate }}</dt>
+                      <dd>
+                        @if (actorType(actor.type); as resolved) {
+                          <app-entity-link [type]="resolved" [id]="actor.id">
+                            <bdi dir="auto">{{ actorLabel(actor.type, actor.id) }}</bdi>
+                          </app-entity-link>
+                        } @else {
+                          <bdi dir="auto">{{ actorLabel(actor.type, actor.id) }}</bdi>
+                        }
+                      </dd>
+                    </div>
+                  }
+                  <div>
+                    <dt>{{ 'shipments.columns.createdAt' | translate }}</dt>
+                    <dd>
+                      <bdi dir="ltr">{{ current.created_at | localDateTime }}</bdi>
+                    </dd>
+                  </div>
+                  <div>
+                    <dt>{{ 'shipments.columns.updatedAt' | translate }}</dt>
+                    <dd>
+                      <bdi dir="ltr">{{ current.updated_at | localDateTime }}</bdi>
+                    </dd>
+                  </div>
+                </ng-container>
+              </app-info-card>
+            </div>
 
             <!--
               C. Ship to / Bill to — the order's addresses, laid out like the

@@ -78,7 +78,10 @@
             <bdi dir="auto">{{ row.name ?? emptyValue() }}</bdi>
           </ng-template>
           <ng-template appDataTableCell="vendor_id" let-row>
-            <bdi dir="ltr">{{ row.vendor_id ? '#' + row.vendor_id : emptyValue() }}</bdi>
+            <!-- Snapshot rows carry only `vendor_id`; the session-cached
+                 VendorLookup supplies the readable name (muted `#id` until it
+                 resolves / when the vendor is hidden). -->
+            <bdi dir="auto">{{ row.vendor_id ? (row.vendor_id | vendorName) : emptyValue() }}</bdi>
           </ng-template>
           <!-- DECIMAL strings, rendered verbatim — never parsed. -->
           <ng-template appDataTableCell="line_total" let-row>
@@ -192,80 +195,33 @@
       <ng-template appDetailTabContent="overview">
         <div class="app-detail-tabs__panel">
           <div class="invoice-detail__content">
-            <app-entity-card [title]="'invoices.detail.summary' | translate">
-              <p class="invoice-detail__read-only" data-testid="invoice-read-only">
-                <i class="ri-lock-line" aria-hidden="true"></i>
-                {{ 'invoices.detail.readOnly' | translate }}
-              </p>
+            <p class="invoice-detail__read-only" data-testid="invoice-read-only">
+              <i class="ri-lock-line" aria-hidden="true"></i>
+              {{ 'invoices.detail.readOnly' | translate }}
+            </p>
 
-              <dl class="entity-detail__facts invoice-detail__facts">
-                <div class="entity-detail__fact">
-                  <dt>
-                    <i class="ri-hashtag" aria-hidden="true"></i>
-                    {{ 'table.columns.id' | translate }}
-                  </dt>
+            <app-info-card [title]="'invoices.detail.summary' | translate">
+              <ng-container infoCardRow>
+                <div>
+                  <dt>{{ 'table.columns.id' | translate }}</dt>
                   <dd>
                     <bdi dir="ltr">{{ current.id }}</bdi>
                   </dd>
                 </div>
-                <div class="entity-detail__fact">
-                  <dt>
-                    <i class="ri-bill-line" aria-hidden="true"></i>
-                    {{ 'invoices.columns.invoiceNumber' | translate }}
-                  </dt>
+                <div>
+                  <dt>{{ 'invoices.columns.invoiceNumber' | translate }}</dt>
                   <dd>
                     <bdi dir="ltr">{{ current.invoice_number }}</bdi>
                   </dd>
                 </div>
-                <div class="entity-detail__fact">
-                  <dt>
-                    <i class="ri-stack-line" aria-hidden="true"></i>
-                    {{ 'invoices.columns.series' | translate }}
-                  </dt>
+                <div>
+                  <dt>{{ 'invoices.columns.series' | translate }}</dt>
                   <dd>
                     <bdi dir="auto">{{ seriesLabel(current) }}</bdi>
                   </dd>
                 </div>
-                <div class="entity-detail__fact">
-                  <dt>
-                    <i class="ri-store-2-line" aria-hidden="true"></i>
-                    {{ 'invoices.columns.tenant' | translate }}
-                  </dt>
-                  <dd>
-                    <app-entity-link type="tenant" [id]="current.tenant_id">
-                      <bdi dir="auto">{{ tenantName(current) }}</bdi>
-                    </app-entity-link>
-                  </dd>
-                </div>
-                <div class="entity-detail__fact">
-                  <dt>
-                    <i class="ri-user-line" aria-hidden="true"></i>
-                    {{ 'invoices.detail.customer' | translate }}
-                  </dt>
-                  <dd>
-                    <!-- The buyer's name IS serialized — inside the frozen
-                         billing snapshot. `user_id` stays the link target. -->
-                    @if (current.user_id) {
-                      <app-entity-link type="user" [id]="current.user_id">
-                        <bdi dir="auto">
-                          @if (billingSnapshotValue('name'); as buyerName) {
-                            {{ buyerName }}
-                            <span class="invoice-detail__value-meta">#{{ current.user_id }}</span>
-                          } @else {
-                            {{ customerLabel(current) }}
-                          }
-                        </bdi>
-                      </app-entity-link>
-                    } @else {
-                      <bdi dir="ltr">{{ emptyValue() }}</bdi>
-                    }
-                  </dd>
-                </div>
-                <div class="entity-detail__fact">
-                  <dt>
-                    <i class="ri-flag-line" aria-hidden="true"></i>
-                    {{ 'invoices.columns.status' | translate }}
-                  </dt>
+                <div>
+                  <dt>{{ 'invoices.columns.status' | translate }}</dt>
                   <dd>
                     @if (current.status !== null && current.status !== undefined) {
                       <app-status-chip
@@ -278,98 +234,10 @@
                     }
                   </dd>
                 </div>
-                <div class="entity-detail__fact">
-                  <dt>
-                    <i class="ri-global-line" aria-hidden="true"></i>
-                    {{ 'invoices.columns.currency' | translate }}
-                  </dt>
-                  <dd>
-                    <!-- ISO code + display name — the raw `#41` id is machine
-                         data, not something an operator can read. -->
-                    @if (current.currency_id !== null && current.currency_id !== undefined) {
-                      <app-entity-link type="currency" [id]="current.currency_id">
-                        <bdi dir="ltr">
-                          {{ currencyCode(current) ?? current.currency_id }}
-                          @if (currencyName(current); as name) {
-                            @if (!name.startsWith('#')) {
-                              <span class="invoice-detail__value-meta">— {{ name }}</span>
-                            }
-                          }
-                        </bdi>
-                      </app-entity-link>
-                    } @else {
-                      <bdi dir="ltr">{{ emptyValue() }}</bdi>
-                    }
-                  </dd>
-                </div>
-
-                <!-- Money figures (subtotal/discount/tax/shipping/total/tax
-                     rate) live in the Lines tab's totals summary block; the
-                     read-only fact grid keeps only identifiers and dates. -->
-
-                <div class="entity-detail__fact">
-                  <dt>
-                    <i class="ri-send-plane-line" aria-hidden="true"></i>
-                    {{ 'invoices.columns.issuedAt' | translate }}
-                  </dt>
-                  <dd>
-                    <bdi dir="ltr">
-                      {{ current.issued_at ? (current.issued_at | localDateTime) : emptyValue() }}
-                    </bdi>
-                  </dd>
-                </div>
-                <div class="entity-detail__fact">
-                  <dt>
-                    <i class="ri-timer-line" aria-hidden="true"></i>
-                    {{ 'invoices.columns.dueAt' | translate }}
-                  </dt>
-                  <dd>
-                    <bdi dir="ltr">
-                      {{ current.due_at ? (current.due_at | localDateTime) : emptyValue() }}
-                    </bdi>
-                  </dd>
-                </div>
-                <div class="entity-detail__fact">
-                  <dt>
-                    <i class="ri-check-double-line" aria-hidden="true"></i>
-                    {{ 'invoices.columns.paidAt' | translate }}
-                  </dt>
-                  <dd>
-                    <bdi dir="ltr">
-                      {{ current.paid_at ? (current.paid_at | localDateTime) : emptyValue() }}
-                    </bdi>
-                  </dd>
-                </div>
-                <div class="entity-detail__fact">
-                  <dt>
-                    <i class="ri-calendar-line" aria-hidden="true"></i>
-                    {{ 'invoices.columns.createdAt' | translate }}
-                  </dt>
-                  <dd>
-                    <bdi dir="ltr">
-                      {{ current.created_at ? (current.created_at | localDateTime) : emptyValue() }}
-                    </bdi>
-                  </dd>
-                </div>
-                <div class="entity-detail__fact">
-                  <dt>
-                    <i class="ri-refresh-line" aria-hidden="true"></i>
-                    {{ 'invoices.columns.updatedAt' | translate }}
-                  </dt>
-                  <dd>
-                    <bdi dir="ltr">
-                      {{ current.updated_at ? (current.updated_at | localDateTime) : emptyValue() }}
-                    </bdi>
-                  </dd>
-                </div>
-
                 <!-- Informational only: the admin guard has no /pdf route, so
                      this is a badge and never a link or a download button. -->
-                <div class="entity-detail__fact">
-                  <dt>
-                    <i class="ri-file-pdf-line" aria-hidden="true"></i>
-                    {{ 'invoices.columns.pdf' | translate }}
-                  </dt>
+                <div>
+                  <dt>{{ 'invoices.columns.pdf' | translate }}</dt>
                   <dd>
                     <span
                       class="badge invoice-detail__pdf-badge"
@@ -386,8 +254,111 @@
                     </span>
                   </dd>
                 </div>
-              </dl>
-            </app-entity-card>
+              </ng-container>
+            </app-info-card>
+
+            <app-info-card [title]="'invoices.detail.details' | translate">
+              <ng-container infoCardRow>
+                <div>
+                  <dt>{{ 'invoices.columns.tenant' | translate }}</dt>
+                  <dd>
+                    <app-entity-link
+                      type="tenant"
+                      [id]="current.tenant_id"
+                      [name]="tenantName(current)"
+                    />
+                  </dd>
+                </div>
+                <div>
+                  <dt>{{ 'invoices.detail.customer' | translate }}</dt>
+                  <dd>
+                    <!-- The buyer's name IS serialized — inside the frozen
+                         billing snapshot. `user_id` stays the link target and
+                         the shared label keeps the muted `#id` reference. -->
+                    @if (current.user_id) {
+                      <app-entity-link
+                        type="user"
+                        [id]="current.user_id"
+                        [name]="customerDisplayName()"
+                      />
+                    } @else {
+                      <bdi dir="ltr">{{ emptyValue() }}</bdi>
+                    }
+                  </dd>
+                </div>
+                <div>
+                  <dt>{{ 'invoices.columns.currency' | translate }}</dt>
+                  <dd>
+                    <!-- ISO code + display name — the raw `#41` id is machine
+                         data, not something an operator can read. -->
+                    @if (current.currency_id !== null && current.currency_id !== undefined) {
+                      <app-entity-link type="currency" [id]="current.currency_id">
+                        <bdi dir="ltr">
+                          <!-- ISO code leads; without it the lookup's display
+                               name leads, and only when neither resolves does
+                               the muted `#id` show. -->
+                          {{ currencyCode(current) ?? currencyName(current) }}
+                          @if (currencyCode(current)) {
+                            @if (currencyName(current); as name) {
+                              @if (!name.startsWith('#')) {
+                                <span class="invoice-detail__value-meta">— {{ name }}</span>
+                              }
+                            }
+                          }
+                        </bdi>
+                      </app-entity-link>
+                    } @else {
+                      <bdi dir="ltr">{{ emptyValue() }}</bdi>
+                    }
+                  </dd>
+                </div>
+
+                <!-- Money figures (subtotal/discount/tax/shipping/total/tax
+                     rate) live in the Lines tab's totals summary block; the
+                     read-only fact cards keep only identifiers and dates. -->
+
+                <div>
+                  <dt>{{ 'invoices.columns.issuedAt' | translate }}</dt>
+                  <dd>
+                    <bdi dir="ltr">
+                      {{ current.issued_at ? (current.issued_at | localDateTime) : emptyValue() }}
+                    </bdi>
+                  </dd>
+                </div>
+                <div>
+                  <dt>{{ 'invoices.columns.dueAt' | translate }}</dt>
+                  <dd>
+                    <bdi dir="ltr">
+                      {{ current.due_at ? (current.due_at | localDateTime) : emptyValue() }}
+                    </bdi>
+                  </dd>
+                </div>
+                <div>
+                  <dt>{{ 'invoices.columns.paidAt' | translate }}</dt>
+                  <dd>
+                    <bdi dir="ltr">
+                      {{ current.paid_at ? (current.paid_at | localDateTime) : emptyValue() }}
+                    </bdi>
+                  </dd>
+                </div>
+                <div>
+                  <dt>{{ 'invoices.columns.createdAt' | translate }}</dt>
+                  <dd>
+                    <bdi dir="ltr">
+                      {{ current.created_at ? (current.created_at | localDateTime) : emptyValue() }}
+                    </bdi>
+                  </dd>
+                </div>
+                <div>
+                  <dt>{{ 'invoices.columns.updatedAt' | translate }}</dt>
+                  <dd>
+                    <bdi dir="ltr">
+                      {{ current.updated_at ? (current.updated_at | localDateTime) : emptyValue() }}
+                    </bdi>
+                  </dd>
+                </div>
+              </ng-container>
+            </app-info-card>
 
             <!--
               Bill from / Bill to — the issuance-time snapshots presented as a

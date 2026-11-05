@@ -1,86 +1,70 @@
-<app-entity-card
+<app-card-list
   [title]="'shippingProviders.tenants.title' | translate"
-  [count]="ordered().length > 0 ? ordered().length : null"
+  [items]="ordered()"
+  [emptyIcon]="'ri-store-2-line'"
+  [emptyTitle]="'shippingProviders.tenants.empty.title' | translate"
+  [emptyDescription]="'shippingProviders.tenants.empty.description' | translate"
+  [hint]="'shippingProviders.tenants.readOnlyHint' | translate"
 >
-  @if (ordered().length === 0) {
-    <app-empty-state
-      icon="ri-store-2-line"
-      [title]="'shippingProviders.tenants.empty.title' | translate"
-      [description]="'shippingProviders.tenants.empty.description' | translate"
-    />
-  } @else {
-    <ul class="shipping-provider-tenants__grid">
-      @for (binding of ordered(); track binding.id) {
-        <li
-          class="shipping-provider-tenants__item"
-          [attr.data-testid]="'shipping-provider-tenant-' + binding.id"
-        >
-          <div class="shipping-provider-tenants__header">
-            <app-entity-link
-              class="shipping-provider-tenants__tenant"
-              type="tenant"
-              [id]="tenantId(binding)"
-            >
-              <bdi dir="auto">{{ tenantLabel(binding) }}</bdi>
-            </app-entity-link>
+  <ng-template cardListItem let-binding>
+    <div
+      class="shipping-provider-tenants__header"
+      [attr.data-testid]="'shipping-provider-tenant-' + binding.id"
+    >
+      <app-entity-link
+        class="shipping-provider-tenants__tenant"
+        type="tenant"
+        [id]="tenantId(binding)"
+      >
+        <bdi dir="auto">{{ tenantLabel(binding) }}</bdi>
+      </app-entity-link>
 
-            <div class="shipping-provider-tenants__flags">
-              <span
-                class="shipping-provider-tenants__flag"
-                [class.is-success]="binding.is_active === 1"
-                [class.is-muted]="binding.is_active !== 1"
-                [attr.data-testid]="'shipping-provider-tenant-active-' + binding.id"
-              >
-                {{ activeLabel(binding) }}
-              </span>
-              <!--
-                A boolean only. The encrypted credentials blob is never on the
-                wire, so this chip reports *whether* a tenant configured the
-                carrier, never what they configured.
-              -->
-              <span
-                class="shipping-provider-tenants__flag"
-                [class.is-success]="binding.has_credentials"
-                [class.is-muted]="!binding.has_credentials"
-                [attr.data-testid]="'shipping-provider-tenant-credentials-' + binding.id"
-              >
-                {{ credentialsLabel(binding) }}
-              </span>
-              <span
-                class="shipping-provider-tenants__flag"
-                [class.is-success]="binding.vendor_label_purchase_enabled === 1"
-                [class.is-muted]="binding.vendor_label_purchase_enabled !== 1"
-                [attr.data-testid]="'shipping-provider-tenant-vendor-purchase-' + binding.id"
-              >
-                {{ vendorPurchaseLabel(binding) }}
-              </span>
-            </div>
-          </div>
+      <div class="shipping-provider-tenants__flags">
+        <app-status-chip
+          [value]="activeLabel(binding)"
+          [variant]="binding.is_active === 1 ? 'success' : 'muted'"
+          [attr.data-testid]="'shipping-provider-tenant-active-' + binding.id"
+        />
+        <!--
+          A boolean only. The encrypted credentials blob is never on the
+          wire, so this chip reports *whether* a tenant configured the
+          carrier, never what they configured.
+        -->
+        <app-status-chip
+          [value]="credentialsLabel(binding)"
+          [variant]="binding.has_credentials ? 'success' : 'muted'"
+          [attr.data-testid]="'shipping-provider-tenant-credentials-' + binding.id"
+        />
+        <app-status-chip
+          [value]="vendorPurchaseLabel(binding)"
+          [variant]="binding.vendor_label_purchase_enabled === 1 ? 'success' : 'muted'"
+          [attr.data-testid]="'shipping-provider-tenant-vendor-purchase-' + binding.id"
+        />
+      </div>
+    </div>
 
-          <dl class="shipping-provider-tenants__meta">
-            <div>
-              <dt>{{ 'shippingProviders.tenants.tenantId' | translate }}</dt>
-              <dd>
-                <app-entity-link type="tenant" [id]="binding.tenant_id"
-                  ><bdi dir="ltr">#{{ binding.tenant_id }}</bdi></app-entity-link
-                >
-              </dd>
-            </div>
-            <div>
-              <dt>{{ 'shippingProviders.tenants.enabledAt' | translate }}</dt>
-              <dd>{{ binding.created_at | localDateTime: 'mediumDate' }}</dd>
-            </div>
-            <div>
-              <dt>{{ 'shippingProviders.tenants.updatedAt' | translate }}</dt>
-              <dd>{{ binding.updated_at | localDateTime: 'mediumDate' }}</dd>
-            </div>
-          </dl>
-        </li>
-      }
-    </ul>
-
-    <p class="shipping-provider-tenants__hint">
-      {{ 'shippingProviders.tenants.readOnlyHint' | translate }}
-    </p>
-  }
-</app-entity-card>
+    <dl class="app-card-list__meta">
+      <div>
+        <dt>{{ 'shippingProviders.tenants.tenantId' | translate }}</dt>
+        <dd>
+          <!-- The payload embeds the tenant, so the shared name+ID treatment
+               renders `Acme Retail · #4` here and degrades to the muted `#id`
+               when the relation is absent. -->
+          <app-entity-link
+            type="tenant"
+            [id]="binding.tenant_id"
+            [name]="binding.tenant?.name ?? null"
+          />
+        </dd>
+      </div>
+      <div>
+        <dt>{{ 'shippingProviders.tenants.enabledAt' | translate }}</dt>
+        <dd>{{ binding.created_at | localDateTime: 'mediumDate' }}</dd>
+      </div>
+      <div>
+        <dt>{{ 'shippingProviders.tenants.updatedAt' | translate }}</dt>
+        <dd>{{ binding.updated_at | localDateTime: 'mediumDate' }}</dd>
+      </div>
+    </dl>
+  </ng-template>
+</app-card-list>

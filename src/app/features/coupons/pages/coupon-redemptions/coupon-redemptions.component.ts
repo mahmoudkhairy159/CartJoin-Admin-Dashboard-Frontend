@@ -23,6 +23,7 @@ import { DataTableCellDirective } from '@shared/components/data-table/data-table
 import { DataTableComponent } from '@shared/components/data-table/data-table.component';
 import { EmptyStateComponent } from '@shared/components/empty-state/empty-state.component';
 import { EntityCardComponent } from '@shared/components/entity-card/entity-card.component';
+import { EntityLabelComponent } from '@shared/components/entity-label/entity-label.component';
 import { EntityLinkComponent } from '@shared/components/entity-link/entity-link.component';
 import { ErrorStateComponent } from '@shared/components/error-state/error-state.component';
 import {
@@ -65,6 +66,7 @@ import { CouponsApiService } from '../../services/coupons-api.service';
     DataTableComponent,
     EmptyStateComponent,
     EntityCardComponent,
+    EntityLabelComponent,
     EntityLinkComponent,
     ErrorStateComponent,
     FilterBarComponent,

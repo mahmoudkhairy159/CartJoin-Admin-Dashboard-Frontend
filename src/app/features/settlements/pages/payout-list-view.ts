@@ -28,11 +28,11 @@ export interface PayoutColumnDependencies {
 /**
  * `amount` is a `DECIMAL` string, rendered verbatim.
  *
- * `settlement_id` is shown as a plain `#id`, never a link: there is no admin
- * settlement **show** route and therefore no `settlement` entry in
- * `ENTITY_DESTINATIONS` — linking it would point at a page that does not
- * exist. Filtering the payout list by that settlement is offered instead, from
- * the row's details panel.
+ * `settlement_id` renders as text — its readable `settlement_number` with the
+ * muted `#id` beside it — never a link: there is no admin settlement **show**
+ * route and therefore no `settlement` entry in `ENTITY_DESTINATIONS` (and none
+ * may be invented). Filtering the payout list by that settlement is offered
+ * instead, from the row's details panel.
  *
  * `destination_snapshot`, the failure/hold fields and the six lifecycle
  * timestamps live in the details panel rather than the table.
@@ -60,12 +60,17 @@ export function payoutColumns(
       reference: (row) => ({ type: 'vendor' as const, id: row.vendor_id }),
       key: 'vendor',
       header: i18n.instant('payouts.columns.vendor'),
-      cell: (row) => vendorLookup.nameWithIdFor(row.vendor_id) ?? `#${row.vendor_id}`,
+      // The resource now serializes `vendor_name` (list + hold/release), so
+      // the payload leads; the shared session vendor lookup covers pre-refresh
+      // payloads and the table renders the muted `#id` last.
+      referenceName: (row) => row.vendor_name ?? vendorLookup.nameFor(row.vendor_id) ?? null,
     },
     {
+      // Plain text via the shared name+ID label — `settlement_number` as the
+      // readable reference, the muted `#id` beneath it. Never a link: there is
+      // no `settlement` entity destination to point at.
       key: 'settlement',
       header: i18n.instant('payouts.columns.settlement'),
-      cell: (row) => (row.settlement_id ? `#${row.settlement_id}` : dash),
     },
     {
       key: 'amount',

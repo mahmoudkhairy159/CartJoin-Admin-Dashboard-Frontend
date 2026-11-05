@@ -25,6 +25,13 @@ export interface PriceListItem {
   price_list_id: number;
   variant_id: number;
   /**
+   * Display-only variant label attached by the admin show endpoint's bounded
+   * lookup (FK-level, no Product import on the backend). Absent on surfaces
+   * that do not run the enrichment — the UI falls back to the plain id.
+   */
+  variant_name?: string | null;
+  variant_sku?: string | null;
+  /**
    * ⚠ The **raw model attribute**, not a normalized 2dp DECIMAL string. The
    * resource emits `$this->price` with no `number_format` cast, so the exact
    * text the driver returned is what arrives. Render it verbatim; never

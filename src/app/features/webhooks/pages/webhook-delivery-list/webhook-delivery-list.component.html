@@ -78,12 +78,24 @@
             }}</bdi>
           </ng-template>
 
-          <ng-template appDataTableCell="tenant_name" let-row>
-            <bdi dir="auto">{{ tenantName(row) }}</bdi>
-          </ng-template>
-
+          <!--
+            TenantWebhook has no name column — the destination URL is the
+            readable reference (monospace, truncating, copyable), with the
+            muted `#id` kept as the canonical reference beside it. There is no
+            webhook detail route, so this is text, never a link.
+          -->
           <ng-template appDataTableCell="webhook_id" let-row>
-            <bdi dir="ltr">#{{ row.webhook_id }}</bdi>
+            <span class="webhook-delivery-list__webhook">
+              <app-path-cell
+                [value]="row.webhook_url ?? null"
+                [copyable]="true"
+                [copyLabel]="'webhooks.actions.copyUrl' | translate"
+                [copiedLabel]="'webhooks.actions.copied' | translate"
+                copiedMessage="webhooks.actions.copiedToast"
+                [emptyLabel]="'webhooks.emptyValue' | translate"
+              />
+              <app-entity-label [id]="row.webhook_id" />
+            </span>
           </ng-template>
 
           <ng-template appDataTableCell="event_type" let-row>

@@ -55,11 +55,12 @@
           (sortChange)="applySort($event)"
         >
           <!--
-            The "Tenant", "Order" and "Vendor" columns each reference a
-            distinct entity. `app-data-table` wraps a referenced cell in
-            exactly one `app-entity-link` itself — the templates below supply
-            only the inner content, never a second anchor (CLAUDE.md forbids
-            nested anchors).
+            The "Tenant", "Order" and "Vendor" columns are reference columns
+            with `referenceName` resolvers: `app-data-table` renders the
+            shared name+ID link itself in exactly one `app-entity-link` (a
+            tenant-fulfilled shipment's null vendor id resolves no anchor and
+            the shared dash), so no cell template may shadow them — a
+            projected template would win over the bound name.
           -->
           <ng-template appDataTableCell="carrier" let-row>
             <bdi dir="auto">{{ row.carrier ?? ('shipments.emptyValue' | translate) }}</bdi>
@@ -88,24 +89,6 @@
               [labelMap]="statusLabels()"
               [variant]="statusVariant(row.status)"
             />
-          </ng-template>
-
-          <ng-template appDataTableCell="tenant_name" let-row>
-            <bdi dir="auto">{{
-              row.tenant?.name ?? tenantLookup.nameFor(row.tenant_id) ?? '#' + row.tenant_id
-            }}</bdi>
-          </ng-template>
-
-          <ng-template appDataTableCell="order_id" let-row>
-            <bdi dir="ltr">#{{ row.order_id }}</bdi>
-          </ng-template>
-
-          <ng-template appDataTableCell="vendor_id" let-row>
-            @if (row.vendor_id) {
-              <bdi dir="ltr">#{{ row.vendor_id }}</bdi>
-            } @else {
-              <bdi dir="ltr">{{ 'shipments.emptyValue' | translate }}</bdi>
-            }
           </ng-template>
 
           <ng-template appDataTableCell="actions" let-row>

@@ -42,10 +42,11 @@ import {
 } from '@shared/components/detail-tabs/detail-tabs.component';
 import { DetailHeaderComponent } from '@shared/components/detail-header/detail-header.component';
 import { DetailPageComponent } from '@shared/components/detail-page/detail-page.component';
-import { EntityCardComponent } from '@shared/components/entity-card/entity-card.component';
 import { EntityLinkComponent } from '@shared/components/entity-link/entity-link.component';
+import { InfoCardComponent } from '@shared/components/info-card/info-card.component';
 import { StatusChipComponent } from '@shared/components/status-chip/status-chip.component';
 import { LocalDateTimePipe } from '@shared/pipes/local-date-time.pipe';
+import { VendorNamePipe } from '@shared/pipes/vendor-name.pipe';
 import { CurrencyLookup } from '@shared/utils/currency-lookup';
 import { CurrencyLookupService } from '@features/currencies/services/currency-lookup.service';
 import {
@@ -101,9 +102,10 @@ export interface InvoiceSnapshotEntry {
     DetailPageComponent,
     DetailTabContentDirective,
     DetailTabsComponent,
-    EntityCardComponent,
     EntityLinkComponent,
+    InfoCardComponent,
     LocalDateTimePipe,
+    VendorNamePipe,
     StatusChipComponent,
     DataTableCellDirective,
     DataTableComponent,
@@ -448,11 +450,12 @@ export class InvoiceDetailComponent {
   }
 
   /**
-   * `user_id` is the only buyer field the resource serializes — no name object
-   * is embedded (INV-OPEN-2) — so the link text is the bare id.
+   * `user_id` is the only buyer field the resource serializes (INV-OPEN-2);
+   * the buyer name IS serialized — inside the frozen billing snapshot. It
+   * leads when present; `null` hands the shared label the muted `#user_id`.
    */
-  customerLabel(record: Invoice): string {
-    return record.user_id ? `#${record.user_id}` : this.emptyValue();
+  customerDisplayName(): string | null {
+    return this.billingSnapshotValue('name') ?? null;
   }
 
   orderShippingStatusLabel(order: InvoiceOrderLine): string {

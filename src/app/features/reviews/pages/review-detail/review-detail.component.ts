@@ -29,6 +29,7 @@ import {
 import { EmptyStateComponent } from '@shared/components/empty-state/empty-state.component';
 import { EntityCardComponent } from '@shared/components/entity-card/entity-card.component';
 import { EntityLinkComponent } from '@shared/components/entity-link/entity-link.component';
+import { InfoCardComponent } from '@shared/components/info-card/info-card.component';
 import { StatusChipComponent } from '@shared/components/status-chip/status-chip.component';
 import { LocalDateTimePipe } from '@shared/pipes/local-date-time.pipe';
 import { EntityType } from '@shared/utils/entity-destinations';
@@ -88,6 +89,7 @@ import { REVIEW_PERMISSIONS } from '../../reviews.permissions';
     EmptyStateComponent,
     EntityCardComponent,
     EntityLinkComponent,
+    InfoCardComponent,
     LocalDateTimePipe,
     StatusChipComponent,
   ],

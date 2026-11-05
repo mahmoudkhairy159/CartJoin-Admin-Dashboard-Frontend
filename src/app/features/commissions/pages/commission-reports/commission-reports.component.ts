@@ -124,6 +124,9 @@ export class CommissionReportsComponent {
       key: 'vendor_id',
       header: this.i18n.instant('commissions.columns.vendor'),
       reference: (row) => ({ type: 'vendor' as const, id: row.vendor_id }),
+      // The report query now resolves vendor names; the muted `#id` covers a
+      // vendor deleted since the captures.
+      referenceName: (row) => row.vendor_name ?? null,
     },
     {
       key: 'commission_count',

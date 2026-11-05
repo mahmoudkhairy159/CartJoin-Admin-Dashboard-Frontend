@@ -11,6 +11,7 @@ import { PaymentGatewayProvider } from '@domain/enums/payment-gateway-provider';
 import { PaymentIntentStatus } from '@domain/enums/payment-intent-status';
 import { RefundStatus } from '@domain/enums/refund-status';
 import { Payment } from '@domain/models/payment.model';
+import { VendorsApiService } from '@features/vendors/services/vendors-api.service';
 import { provideTranslateStub } from '../../../../../testing/translate.stub';
 import { PaymentsApiService } from '../../services/payments-api.service';
 import { PaymentDetailComponent } from './payment-detail.component';
@@ -28,6 +29,14 @@ describe('PaymentDetailComponent', () => {
         provideRouter([]),
         provideTranslateStub(),
         { provide: PaymentsApiService, useValue: api },
+        // The settled-orders vendor cell resolves names through the
+        // session-cached lookup.
+        {
+          provide: VendorsApiService,
+          useValue: {
+            listDropdown: () => of(pageDropdown([{ id: 12, name: 'Nile Electronics' }])),
+          },
+        },
         {
           provide: ActivatedRoute,
           useValue: {
@@ -241,6 +250,23 @@ describe('PaymentDetailComponent', () => {
       expect(settled?.count).toBe(1);
     });
 
+    /** Settled rows carry only `vendor_id`; the lookup supplies the name. */
+    it('resolves the settled-order vendor name through the session lookup', async () => {
+      configure(
+        '9001',
+        of({
+          ...enrichedRow(),
+          affected_orders: [{ ...enrichedRow().affected_orders![0]!, vendor_id: 12 }],
+        }),
+      );
+      await fixture.whenStable();
+      fixture.detectChanges();
+      const host = fixture.nativeElement as HTMLElement;
+
+      expect(host.textContent).toContain('Nile Electronics');
+      expect(host.textContent).not.toContain('#12');
+    });
+
     it('degrades to safe defaults when the show-only keys are absent', () => {
       configure('9004', of(paymentRow()));
 
@@ -253,6 +279,13 @@ describe('PaymentDetailComponent', () => {
     });
   });
 });
+
+function pageDropdown(options: readonly { id: number; name: string }[]) {
+  return {
+    items: options,
+    pagination: { total: options.length, per_page: 100, current_page: 1, last_page: 1 },
+  };
+}
 
 function paymentRow(): Payment {
   return {

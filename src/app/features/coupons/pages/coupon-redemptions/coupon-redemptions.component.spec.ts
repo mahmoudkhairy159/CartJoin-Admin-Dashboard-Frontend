@@ -83,6 +83,34 @@ describe('CouponRedemptionsComponent', () => {
     expect(text).toContain('coupons.redemptions.noOrder');
   });
 
+  /**
+   * The redemption list always eager-loads the user, so the name leads and the
+   * id drops to the shared muted `#id` reference — never a bare `#id` row.
+   */
+  it('promotes the eager-loaded redemption user name over the raw id', async () => {
+    fixture.destroy();
+    api.listRedemptions.mockReturnValueOnce(
+      of(
+        page([
+          {
+            ...redemption(),
+            id: 31,
+            user_id: 21,
+            user: { id: 21, name: 'Amira Hassan', email: 'amira@example.com' },
+          },
+        ]),
+      ),
+    );
+    fixture = TestBed.createComponent(CouponRedemptionsComponent);
+    fixture.detectChanges();
+    await fixture.whenStable();
+
+    const text = (fixture.nativeElement as HTMLElement).textContent ?? '';
+    expect(text).toContain('Amira Hassan');
+    expect(text).toContain('#21');
+    expect(text).not.toContain('coupons.redemptions.noUser');
+  });
+
   it('round-trips supported filters through URL-backed navigation', () => {
     const navigate = vi.spyOn(router, 'navigate').mockResolvedValue(true);
 

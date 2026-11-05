@@ -387,6 +387,12 @@ by both the list and the detail screen, so the dialog copy, the in-flight guard 
 cannot drift between them. Payload-to-body conversion lives in `@core/api/request-body.util.ts`,
 shared with Admins.
 
+**Readability refactor (2026-11-04):** the tenant detail's owners roster
+(`components/tenant-owners-summary/`) was migrated onto the shared `app-card-list` roster
+primitive — the grid, card surface and empty state are the component's; only the identity/email
+row layout is feature SCSS. The `blocked`/`inactive` account chips are now `app-status-chip`
+`danger`/`muted` variants instead of hand-rolled pill spans. No hint is shown (by design).
+
 ## Verification
 
 - `tenants-api.service.spec.ts` — asserts path **and verb** for every method, including:

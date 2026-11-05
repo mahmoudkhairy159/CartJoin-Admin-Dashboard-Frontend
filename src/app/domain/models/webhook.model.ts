@@ -114,6 +114,12 @@ export interface WebhookDelivery {
   id: string;
   tenant_id: number;
   webhook_id: number;
+  /**
+   * Display-only: `TenantWebhook` has no name column, so its URL is the
+   * readable reference (`whenLoaded('webhook')` — always loaded on the admin
+   * delivery queries).
+   */
+  webhook_url?: string | null;
   event_type: string;
   schema_version: number;
   occurred_at: string | null;

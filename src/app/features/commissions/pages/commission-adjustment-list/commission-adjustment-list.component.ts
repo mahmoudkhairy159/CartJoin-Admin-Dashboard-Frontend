@@ -35,6 +35,7 @@ import { CurrencyLookup } from '@shared/utils/currency-lookup';
 import { ListPageController } from '@shared/utils/list-page';
 import { RELATED_LIST_SCOPE } from '@shared/utils/related-list';
 import { TenantLookup } from '@shared/utils/tenant-lookup';
+import { VendorLookup } from '@shared/utils/vendor-lookup';
 import { COMMISSION_PERMISSIONS } from '../../commissions.permissions';
 import {
   COMMISSION_ADJUSTMENT_FILTER_SPEC,
@@ -94,6 +95,7 @@ export class CommissionAdjustmentListComponent implements OnInit {
   private readonly currenciesApi = inject(CurrenciesApiService);
   readonly tenantLookup = inject(TenantLookup);
   readonly currencyLookup = inject(CurrencyLookup);
+  readonly vendorLookup = inject(VendorLookup);
 
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
@@ -145,7 +147,13 @@ export class CommissionAdjustmentListComponent implements OnInit {
 
   readonly typeLabels = translatedComputed(() => commissionAdjustmentTypeLabels(this.i18n));
   readonly columns = translatedComputed(() =>
-    commissionAdjustmentColumns(this.i18n, this.locale, this.tenantLookup, this.currencyLookup),
+    commissionAdjustmentColumns(
+      this.i18n,
+      this.locale,
+      this.tenantLookup,
+      this.currencyLookup,
+      this.vendorLookup,
+    ),
   );
 
   readonly filterDefinitions = translatedComputed(() => {
@@ -158,10 +166,6 @@ export class CommissionAdjustmentListComponent implements OnInit {
   });
 
   readonly isAllTenants = computed(() => this.query().tenantId === undefined);
-
-  tenantName(row: CommissionAdjustment): string {
-    return this.tenantLookup.nameFor(row.tenant_id) ?? `#${row.tenant_id}`;
-  }
 
   currencyName(row: CommissionAdjustment): string {
     return this.currencyLookup.nameWithIdFor(row.currency_id) ?? `#${row.currency_id}`;

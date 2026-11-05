@@ -350,6 +350,8 @@
   margin-bottom: 7px;
 }
 
+/* The ranking name is now an `app-entity-link` host carrying the shared
+   name+ID treatment; the anchor it projects adopts the ranking tone. */
 .dashboard-ranking__name {
   flex: 1 1 auto;
   min-width: 0;
@@ -360,8 +362,13 @@
   white-space: nowrap;
 }
 
-a.dashboard-ranking__name:hover,
-a.dashboard-ranking__name:focus-visible {
+.dashboard-ranking__name ::ng-deep a {
+  color: inherit;
+  font-weight: inherit;
+}
+
+.dashboard-ranking__name ::ng-deep a:hover,
+.dashboard-ranking__name ::ng-deep a:focus-visible {
   color: var(--heraBlueColor);
   text-decoration: underline;
 }

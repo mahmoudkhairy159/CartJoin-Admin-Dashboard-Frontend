@@ -52,13 +52,10 @@
        control-flow block (NG8011). -->
   @if (record(); as current) {
     <div class="support-ticket-detail__content">
-      <app-entity-card [title]="'supportTickets.detail.report' | translate">
-        <dl class="entity-detail__facts support-ticket-detail__facts">
-          <div class="entity-detail__fact">
-            <dt>
-              <i class="ri-hashtag" aria-hidden="true"></i>
-              {{ 'table.columns.id' | translate }}
-            </dt>
+      <app-info-card [title]="'supportTickets.detail.report' | translate">
+        <ng-container infoCardRow>
+          <div>
+            <dt>{{ 'table.columns.id' | translate }}</dt>
             <dd>
               <bdi dir="ltr">{{ current.id }}</bdi>
             </dd>
@@ -69,11 +66,8 @@
             a ticket with no owner is a real state, not missing data. It gets an
             explicit label — and no link, because there is nothing to link to.
           -->
-          <div class="entity-detail__fact">
-            <dt>
-              <i class="ri-store-2-line" aria-hidden="true"></i>
-              {{ 'supportTickets.columns.tenant' | translate }}
-            </dt>
+          <div>
+            <dt>{{ 'supportTickets.columns.tenant' | translate }}</dt>
             <dd data-testid="support-ticket-tenant">
               @if (tenantId(); as owner) {
                 <app-entity-link type="tenant" [id]="owner">
@@ -91,21 +85,15 @@
             read-only here — the backend accepts it, but rewriting the
             customer's own wording leaves no audit trail.
           -->
-          <div class="entity-detail__fact entity-detail__fact--wide">
-            <dt>
-              <i class="ri-price-tag-3-line" aria-hidden="true"></i>
-              {{ 'supportTickets.columns.subject' | translate }}
-            </dt>
+          <div>
+            <dt>{{ 'supportTickets.columns.subject' | translate }}</dt>
             <dd>
               <bdi dir="auto">{{ current.subject }}</bdi>
             </dd>
           </div>
 
-          <div class="entity-detail__fact entity-detail__fact--wide">
-            <dt>
-              <i class="ri-file-text-line" aria-hidden="true"></i>
-              {{ 'supportTickets.fields.description' | translate }}
-            </dt>
+          <div>
+            <dt>{{ 'supportTickets.fields.description' | translate }}</dt>
             <dd>
               @if (current.description) {
                 <p class="support-ticket-detail__description mb-0" dir="auto">
@@ -118,20 +106,17 @@
           </div>
 
           <!--
-            The `creator` union. Only the resolved label is rendered: the User
-            branch is a full UserResource carrying login-security fields that
-            have no business on this screen.
+            The `creator` union, through the shared actor treatment: a known
+            morph links to its own detail route, an unknown one degrades to a
+            neutral label — the raw class name never renders. Only the resolved
+            label is shown: the User branch is a full UserResource carrying
+            login-security fields that have no business on this screen.
           -->
-          <div class="entity-detail__fact">
-            <dt>
-              <i class="ri-user-line" aria-hidden="true"></i>
-              {{ 'supportTickets.columns.creator' | translate }}
-            </dt>
+          <div>
+            <dt>{{ 'supportTickets.columns.creator' | translate }}</dt>
             <dd data-testid="support-ticket-creator">
-              @if (creatorEntityType(); as creatorType) {
-                <app-entity-link [type]="creatorType" [id]="creatorId()">
-                  <bdi dir="auto">{{ creatorLabel() }}</bdi>
-                </app-entity-link>
+              @if (creatorActor(); as actor) {
+                <app-actor-reference [actor]="actor" />
               } @else {
                 <bdi dir="auto">{{ creatorLabel() }}</bdi>
               }
@@ -139,68 +124,46 @@
           </div>
 
           @if (creatorContact(); as contact) {
-            <div class="entity-detail__fact">
-              <dt>
-                <i class="ri-mail-line" aria-hidden="true"></i>
-                {{ 'supportTickets.fields.creatorEmail' | translate }}
-              </dt>
+            <div>
+              <dt>{{ 'supportTickets.fields.creatorEmail' | translate }}</dt>
               <!-- Addresses are LTR by nature even in an RTL layout. -->
               <dd>
                 <bdi dir="ltr">{{ contact.email ?? emptyValue() }}</bdi>
               </dd>
             </div>
-            <div class="entity-detail__fact">
-              <dt>
-                <i class="ri-phone-line" aria-hidden="true"></i>
-                {{ 'supportTickets.fields.creatorPhone' | translate }}
-              </dt>
+            <div>
+              <dt>{{ 'supportTickets.fields.creatorPhone' | translate }}</dt>
               <dd>
                 <bdi dir="ltr">{{ contact.phone ?? emptyValue() }}</bdi>
               </dd>
             </div>
           }
 
-          <div class="entity-detail__fact">
-            <dt>
-              <i class="ri-user-shared-line" aria-hidden="true"></i>
-              {{ 'supportTickets.columns.assignee' | translate }}
-            </dt>
+          <div>
+            <dt>{{ 'supportTickets.columns.assignee' | translate }}</dt>
             <dd data-testid="support-ticket-assignee">
-              @if (assigneeEntityType(); as assigneeType) {
-                <app-entity-link [type]="assigneeType" [id]="current.assigned?.id">
-                  <bdi dir="auto">{{ assigneeLabel() }}</bdi>
-                </app-entity-link>
-              } @else {
-                <bdi dir="auto">{{ assigneeLabel() }}</bdi>
-              }
+              <app-actor-reference
+                [actor]="assigneeActor()"
+                [emptyLabel]="'supportTickets.assignee.unassigned' | translate"
+              />
             </dd>
           </div>
 
           <!-- Stamped server-side on any response/status save, so only ever
                visible after a refetch. -->
-          <div class="entity-detail__fact">
-            <dt>
-              <i class="ri-shield-check-line" aria-hidden="true"></i>
-              {{ 'supportTickets.fields.reviewedBy' | translate }}
-            </dt>
+          <div>
+            <dt>{{ 'supportTickets.fields.reviewedBy' | translate }}</dt>
             <dd data-testid="support-ticket-reviewed-by">
-              @if (current.reviewed_by; as reviewer) {
-                <app-entity-link type="admin" [id]="reviewer.id">
-                  <bdi dir="auto">
-                    {{ reviewer.name || ('supportTickets.actors.admin' | translate) }}
-                  </bdi>
-                </app-entity-link>
+              @if (reviewerActor(); as actor) {
+                <app-actor-reference [actor]="actor" />
               } @else {
                 <bdi dir="ltr">{{ emptyValue() }}</bdi>
               }
             </dd>
           </div>
 
-          <div class="entity-detail__fact">
-            <dt>
-              <i class="ri-calendar-check-line" aria-hidden="true"></i>
-              {{ 'supportTickets.fields.reviewedAt' | translate }}
-            </dt>
+          <div>
+            <dt>{{ 'supportTickets.fields.reviewedAt' | translate }}</dt>
             <dd data-testid="support-ticket-reviewed-at">
               <bdi dir="ltr">
                 {{ current.reviewed_at ? (current.reviewed_at | localDateTime) : emptyValue() }}
@@ -208,11 +171,8 @@
             </dd>
           </div>
 
-          <div class="entity-detail__fact">
-            <dt>
-              <i class="ri-calendar-line" aria-hidden="true"></i>
-              {{ 'supportTickets.columns.createdAt' | translate }}
-            </dt>
+          <div>
+            <dt>{{ 'supportTickets.columns.createdAt' | translate }}</dt>
             <dd>
               <bdi dir="ltr">
                 {{ current.created_at ? (current.created_at | localDateTime) : emptyValue() }}
@@ -220,18 +180,15 @@
             </dd>
           </div>
 
-          <div class="entity-detail__fact">
-            <dt>
-              <i class="ri-refresh-line" aria-hidden="true"></i>
-              {{ 'supportTickets.columns.updatedAt' | translate }}
-            </dt>
+          <div>
+            <dt>{{ 'supportTickets.columns.updatedAt' | translate }}</dt>
             <dd>
               <bdi dir="ltr">
                 {{ current.updated_at ? (current.updated_at | localDateTime) : emptyValue() }}
               </bdi>
             </dd>
           </div>
-        </dl>
+        </ng-container>
 
         <!--
           The customer's single attachment, read-only. `image_url` is a
@@ -264,7 +221,7 @@
             </p>
           }
         </section>
-      </app-entity-card>
+      </app-info-card>
 
       <app-entity-card [title]="'supportTickets.detail.moderation' | translate">
         <app-support-ticket-moderation-form [ticket]="current" (saved)="onSaved()" />

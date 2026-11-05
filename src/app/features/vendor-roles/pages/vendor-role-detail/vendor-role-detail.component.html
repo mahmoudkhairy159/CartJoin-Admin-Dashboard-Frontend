@@ -68,9 +68,12 @@
               <div>
                 <dt>{{ 'vendorRoles.detail.fields.vendor' | translate }}</dt>
                 <dd>
-                  <app-entity-link type="vendor" [id]="currentRole.vendor_id"
-                    >#{{ currentRole.vendor_id }}</app-entity-link
-                  >
+                  <!-- The role payload carries only `vendor_id` — the name
+                       resolves through the session-wide vendor dropdown, and
+                       the pipe degrades to `#id` when it cannot. -->
+                  <app-entity-link type="vendor" [id]="currentRole.vendor_id">
+                    <bdi dir="auto">{{ currentRole.vendor_id | vendorName }}</bdi>
+                  </app-entity-link>
                 </dd>
               </div>
               <div>

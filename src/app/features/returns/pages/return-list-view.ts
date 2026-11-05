@@ -16,11 +16,12 @@ export {
 } from '../return-display.util';
 
 /**
- * `ReturnRequestRepository::listGlobal()` eager-loads nothing at all
- * (Constraint 1) — no `items`, no `shipments`, no `status_history`, and no
- * `tenant`/`order`/`user` object either (Constraint 5). The owning-tenant
- * column can therefore only be resolved from the cached session-wide
- * `<app-tenant-select>` dropdown, falling back to the raw id.
+ * `ReturnRequestRepository::listGlobal()` still eager-loads no `items`,
+ * `shipments` or `status_history` (Constraint 1) — but it now carries the
+ * `tenant` and `order` summary embeds the show payload always had, so both
+ * reference columns resolve a readable name from the payload first. The cached
+ * session-wide `<app-tenant-select>` dropdown stays as the tenant fallback, and
+ * the shared muted `#id` covers an elided relation.
  */
 export function returnColumns(
   i18n: I18nService,
@@ -39,17 +40,17 @@ export function returnColumns(
       reference: (row) => ({ type: 'tenant' as const, id: row.tenant_id }),
       key: 'tenant_name',
       header: i18n.instant('returns.columns.tenant'),
-      // `ReturnRequestResource` never embeds a tenant object, so the cached
-      // session-wide lookup is the only name source.
-      cell: (row) => tenantLookup.nameFor(row.tenant_id) ?? `#${row.tenant_id}`,
+      // The list now embeds the tenant, so the payload name leads; the cached
+      // session-wide lookup covers pre-refresh payloads and elided relations.
+      referenceName: (row) => row.tenant?.name ?? tenantLookup.nameFor(row.tenant_id) ?? null,
     },
     {
-      // No order number is available (no embedded `order`); the link goes to
-      // the order detail by id (Known Limitations recommends exactly this).
       reference: (row) => ({ type: 'order' as const, id: row.order_id }),
       key: 'order_id',
       header: i18n.instant('returns.columns.order'),
-      cell: (row) => `#${row.order_id}`,
+      // The list now embeds the order summary, so `order_number` leads; the
+      // table's muted `#id` is the fallback when the relation is elided.
+      referenceName: (row) => row.order?.order_number ?? null,
     },
     {
       key: 'status',

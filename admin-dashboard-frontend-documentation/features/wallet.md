@@ -100,3 +100,23 @@ src/app/features/wallet/
 
 Freeze/unfreeze are opened **from a case row** (or an account id the operator already has) — there
 is no account-search endpoint on this surface to browse for accounts.
+
+## Readability refactor — 2026-11-04
+
+The case detail body was converted from four hand-rolled `dl.entity-detail__facts` tiles to the
+shared info-card skeleton used by commissions/shipping: Summary, Amounts and Timeline render as
+`app-info-card` fact cards in a responsive `auto-fit minmax(320px, 1fr)` grid, with the Evidence
+and Full-record JSON viewers kept as full-width `app-entity-card`s beneath. Every existing i18n
+key was kept — no copy changed; the title remains the case's UUID `public_id` (a raw DB row has
+no name, and the UUID is its canonical reference).
+
+- Severity and status render as `app-status-chip`s in the Summary card (same enum maps as the
+  header), not as bare translated words.
+- The `assigned_to` morph renders through the shared `app-actor-reference`: the translated actor
+  kind is the readable text over a muted `#id`, the destination resolves inside the component,
+  and an unmapped FQCN degrades to "unknown actor" — the class name never renders (Constraint 2
+  treatment unchanged, now via the shared `actor-label` helpers).
+
+There is **no status history** on the case payload (raw row, one `status` column), so the shared
+`app-status-timeline` has nothing to render here; if the module ever adds a lifecycle table, that
+component is the ready-made rendering.

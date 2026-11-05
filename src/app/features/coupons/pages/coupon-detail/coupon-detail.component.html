@@ -11,6 +11,24 @@
   (retry)="reload()"
   (notFoundAction)="backToList()"
 >
+  <!--
+    One chip block per restriction kind, shared by the overview card and the
+    products/categories tabs: enriched names when the show response carries
+    `restricted_products`/`restricted_categories`, the muted `#id` through the
+    shared label when it does not.
+  -->
+  <ng-template #restrictionChips let-items let-kind="kind">
+    <div class="coupon-detail__chips">
+      @for (item of items; track item.id) {
+        <span class="coupon-detail__chip">
+          <app-entity-link [type]="kind" [id]="item.id">
+            <app-entity-label [name]="item.name ?? null" [id]="item.id" />
+          </app-entity-link>
+        </span>
+      }
+    </div>
+  </ng-template>
+
   @if (record(); as current) {
     <app-detail-header
       detailPageHeader
@@ -242,37 +260,31 @@
               </dl>
             </app-entity-card>
 
-            @if (
-              (current.product_ids?.length ?? 0) > 0 || (current.category_ids?.length ?? 0) > 0
-            ) {
+            @if (restrictedProducts().length > 0 || restrictedCategories().length > 0) {
               <app-entity-card [title]="'coupons.detail.restrictions' | translate">
                 <div class="coupon-detail__restrictions">
-                  @if ((current.product_ids?.length ?? 0) > 0) {
+                  @if (restrictedProducts().length > 0) {
                     <div>
                       <h6>{{ 'coupons.form.restrictions.products' | translate }}</h6>
-                      <div class="coupon-detail__chips">
-                        @for (id of current.product_ids ?? []; track id) {
-                          <span class="coupon-detail__chip"
-                            ><app-entity-link type="product" [id]="id"
-                              ><bdi dir="ltr">#{{ id }}</bdi></app-entity-link
-                            ></span
-                          >
-                        }
-                      </div>
+                      <ng-container
+                        [ngTemplateOutlet]="restrictionChips"
+                        [ngTemplateOutletContext]="{
+                          $implicit: restrictedProducts(),
+                          kind: 'product',
+                        }"
+                      />
                     </div>
                   }
-                  @if ((current.category_ids?.length ?? 0) > 0) {
+                  @if (restrictedCategories().length > 0) {
                     <div>
                       <h6>{{ 'coupons.form.restrictions.categories' | translate }}</h6>
-                      <div class="coupon-detail__chips">
-                        @for (id of current.category_ids ?? []; track id) {
-                          <span class="coupon-detail__chip"
-                            ><app-entity-link type="category" [id]="id"
-                              ><bdi dir="ltr">#{{ id }}</bdi></app-entity-link
-                            ></span
-                          >
-                        }
-                      </div>
+                      <ng-container
+                        [ngTemplateOutlet]="restrictionChips"
+                        [ngTemplateOutletContext]="{
+                          $implicit: restrictedCategories(),
+                          kind: 'category',
+                        }"
+                      />
                     </div>
                   }
                 </div>
@@ -328,17 +340,15 @@
 
       <ng-template appDetailTabContent="products">
         <div class="app-detail-tabs__panel">
-          @if ((current.product_ids?.length ?? 0) > 0) {
+          @if (restrictedProducts().length > 0) {
             <app-entity-card [title]="'coupons.detail.restrictions' | translate">
-              <div class="coupon-detail__chips">
-                @for (id of current.product_ids ?? []; track id) {
-                  <span class="coupon-detail__chip"
-                    ><app-entity-link type="product" [id]="id"
-                      ><bdi dir="ltr">#{{ id }}</bdi></app-entity-link
-                    ></span
-                  >
-                }
-              </div>
+              <ng-container
+                [ngTemplateOutlet]="restrictionChips"
+                [ngTemplateOutletContext]="{
+                  $implicit: restrictedProducts(),
+                  kind: 'product',
+                }"
+              />
             </app-entity-card>
           } @else {
             <div class="coupon-detail__empty" data-testid="coupon-products-empty">
@@ -354,17 +364,15 @@
 
       <ng-template appDetailTabContent="categories">
         <div class="app-detail-tabs__panel">
-          @if ((current.category_ids?.length ?? 0) > 0) {
+          @if (restrictedCategories().length > 0) {
             <app-entity-card [title]="'coupons.detail.restrictions' | translate">
-              <div class="coupon-detail__chips">
-                @for (id of current.category_ids ?? []; track id) {
-                  <span class="coupon-detail__chip"
-                    ><app-entity-link type="category" [id]="id"
-                      ><bdi dir="ltr">#{{ id }}</bdi></app-entity-link
-                    ></span
-                  >
-                }
-              </div>
+              <ng-container
+                [ngTemplateOutlet]="restrictionChips"
+                [ngTemplateOutletContext]="{
+                  $implicit: restrictedCategories(),
+                  kind: 'category',
+                }"
+              />
             </app-entity-card>
           } @else {
             <div class="coupon-detail__empty" data-testid="coupon-categories-empty">

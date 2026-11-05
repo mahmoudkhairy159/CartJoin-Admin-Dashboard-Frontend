@@ -34,6 +34,7 @@ import { CurrencyLookup } from '@shared/utils/currency-lookup';
 import { ListPageController } from '@shared/utils/list-page';
 import { RELATED_LIST_SCOPE } from '@shared/utils/related-list';
 import { TenantLookup } from '@shared/utils/tenant-lookup';
+import { VendorLookup } from '@shared/utils/vendor-lookup';
 import { COMMISSION_PERMISSIONS } from '../../commissions.permissions';
 import {
   COMMISSION_FILTER_SPEC,
@@ -98,6 +99,7 @@ export class CommissionListComponent implements OnInit {
   private readonly currenciesApi = inject(CurrenciesApiService);
   readonly tenantLookup = inject(TenantLookup);
   readonly currencyLookup = inject(CurrencyLookup);
+  readonly vendorLookup = inject(VendorLookup);
 
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
@@ -149,7 +151,13 @@ export class CommissionListComponent implements OnInit {
 
   readonly statusLabels = translatedComputed(() => commissionStatusLabels(this.i18n));
   readonly columns = translatedComputed(() =>
-    commissionColumns(this.i18n, this.locale, this.tenantLookup, this.currencyLookup),
+    commissionColumns(
+      this.i18n,
+      this.locale,
+      this.tenantLookup,
+      this.currencyLookup,
+      this.vendorLookup,
+    ),
   );
 
   /** A filter whose key is pinned by an embedding detail page is a dead input. */
@@ -164,10 +172,6 @@ export class CommissionListComponent implements OnInit {
 
   /** "All tenants" badge whenever no `tenantId` filter is set (plan §5.2). */
   readonly isAllTenants = computed(() => this.query().tenantId === undefined);
-
-  tenantName(row: Commission): string {
-    return this.tenantLookup.nameFor(row.tenant_id) ?? `#${row.tenant_id}`;
-  }
 
   currencyName(row: Commission): string {
     return this.currencyLookup.nameWithIdFor(row.currency_id) ?? `#${row.currency_id}`;

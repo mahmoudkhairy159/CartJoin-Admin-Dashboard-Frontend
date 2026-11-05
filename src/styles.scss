@@ -3627,8 +3627,12 @@ select:focus-visible,
 // equal specificity here wins the tie against the Tagus blocks it refines.
 @include meta.load-css('./styles/overlays');
 
+@include meta.load-css('./styles/entity-detail');
+
+// app-card-list projected item content (the component cannot style
+// feature-projected templates with scoped rules).
 @include meta.load-css(
-  './styles/entity-detail'
+  './styles/card-list'
 ); /*
  * PRINT — the invoice detail page as a single A4 paper document.
  *

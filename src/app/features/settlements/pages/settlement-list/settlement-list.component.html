@@ -57,13 +57,11 @@
           </ng-template>
 
           <!--
-            The resource carries `vendor_id` only, and there is no shared vendor
-            name lookup, so the id is the label. The column's `reference` still
-            links it to the vendor detail page.
+            The vendor is a reference column with a `referenceName` resolver
+            (payload `vendor_name` first, session lookup second): the table
+            renders the shared name+ID link itself, so no cell template may
+            shadow it.
           -->
-          <ng-template appDataTableCell="vendor" let-row>
-            <bdi dir="ltr">#{{ row.vendor_id }}</bdi>
-          </ng-template>
 
           <!--
             DECIMAL(10,2) strings, rendered exactly as sent. Never parsed, never

@@ -12,12 +12,15 @@ import { TranslatePipe } from '@ngx-translate/core';
 import { I18nService } from '@core/i18n/i18n.service';
 import { PayoutStatus } from '@domain/enums/payout-status';
 import { Payout } from '@domain/models/payout.model';
+import { EntityLabelComponent } from '@shared/components/entity-label/entity-label.component';
 import { EntityLinkComponent } from '@shared/components/entity-link/entity-link.component';
+import { InfoCardComponent } from '@shared/components/info-card/info-card.component';
 import { JsonViewerComponent } from '@shared/components/json-viewer/json-viewer.component';
 import { StatusChipComponent } from '@shared/components/status-chip/status-chip.component';
 import { formatBackendUtcDateTime } from '@shared/pipes/local-date-time.pipe';
 import { CurrencyLookup } from '@shared/utils/currency-lookup';
 import { TenantLookup } from '@shared/utils/tenant-lookup';
+import { VendorLookup } from '@shared/utils/vendor-lookup';
 import {
   payoutStatusIsKnown,
   payoutStatusLabels,
@@ -37,6 +40,16 @@ export type PayoutDetailsDialogResult = { kind: 'filter-settlement'; settlementI
  * `GET /payouts/{payout}` does not exist, so nothing here refetches and no
  * `:id` route is registered.
  *
+ * The body composes the shared detail skeleton — `app-info-card` sections
+ * (summary, transfer, timeline, notes) with projected semantic rows for the
+ * chip, the entity links and the money string — instead of a hand-rolled fact
+ * grid. Entity references render through the shared name+ID treatment: the
+ * payload's `vendor_name` and `settlement_number` lead, the session lookups
+ * cover a stale payload, and a missing name degrades to the muted `#id`. The
+ * settlement stays **text** (no `settlement` entity destination exists — no
+ * admin show route), and the payout account has no name anywhere on this
+ * surface, so it renders as the documented muted `#id` fallback.
+ *
  * `destination_snapshot` is displayed through `app-json-viewer` exactly as the
  * API sent it. It is **already masked server-side** (`holder: '****'`, masked
  * reference) and the key set is free-form, so a schema-free viewer is both the
@@ -53,7 +66,9 @@ export type PayoutDetailsDialogResult = { kind: 'filter-settlement'; settlementI
     MatDialogActions,
     MatDialogContent,
     MatDialogTitle,
+    EntityLabelComponent,
     EntityLinkComponent,
+    InfoCardComponent,
     JsonViewerComponent,
     StatusChipComponent,
   ],
@@ -72,119 +87,136 @@ export type PayoutDetailsDialogResult = { kind: 'filter-settlement'; settlementI
       </div>
 
       <div mat-dialog-content>
-        <dl class="tagus-dl payout-details__grid">
-          <div>
-            <dt class="fw-semibold">{{ 'payouts.columns.status' | translate }}</dt>
-            <dd>
-              @if (chipStatus(); as status) {
-                <app-status-chip
-                  [value]="status"
-                  [labelMap]="statusLabels()"
-                  [variant]="statusVariant(status)"
-                />
-              } @else {
-                <bdi dir="auto">{{ statusText() }}</bdi>
-              }
-            </dd>
-          </div>
-
-          <div>
-            <dt class="fw-semibold">{{ 'payouts.columns.amount' | translate }}</dt>
-            <!-- DECIMAL string, printed verbatim. -->
-            <dd>
-              <bdi dir="ltr">{{ payout.amount }}</bdi>
-            </dd>
-          </div>
-
-          <div>
-            <dt class="fw-semibold">{{ 'payouts.columns.tenant' | translate }}</dt>
-            <dd>
-              <app-entity-link type="tenant" [id]="payout.tenant_id">
-                <bdi dir="auto">{{ tenantName() }}</bdi>
-              </app-entity-link>
-            </dd>
-          </div>
-
-          <div>
-            <dt class="fw-semibold">{{ 'payouts.columns.vendor' | translate }}</dt>
-            <dd>
-              <app-entity-link type="vendor" [id]="payout.vendor_id">
-                <bdi dir="ltr">#{{ payout.vendor_id }}</bdi>
-              </app-entity-link>
-            </dd>
-          </div>
-
-          <div>
-            <dt class="fw-semibold">{{ 'payouts.columns.currency' | translate }}</dt>
-            <dd>
-              <app-entity-link type="currency" [id]="payout.currency_id">
-                <bdi dir="auto">{{ currencyName() }}</bdi>
-              </app-entity-link>
-            </dd>
-          </div>
-
-          <!-- No admin settlement show route exists, so this stays plain text. -->
-          <div>
-            <dt class="fw-semibold">{{ 'payouts.columns.settlement' | translate }}</dt>
-            <dd>
-              <bdi dir="ltr">{{ payout.settlement_id ? '#' + payout.settlement_id : empty }}</bdi>
-            </dd>
-          </div>
-
-          <div>
-            <dt class="fw-semibold">{{ 'payouts.columns.provider' | translate }}</dt>
-            <dd>
-              <bdi dir="auto">{{ payout.provider || empty }}</bdi>
-            </dd>
-          </div>
-
-          <div>
-            <dt class="fw-semibold">{{ 'payouts.columns.transferReference' | translate }}</dt>
-            <dd>
-              <bdi dir="ltr">{{ payout.transfer_reference || empty }}</bdi>
-            </dd>
-          </div>
-
-          <div>
-            <dt class="fw-semibold">{{ 'payouts.fields.proofReference' | translate }}</dt>
-            <dd>
-              <bdi dir="ltr">{{ payout.proof_reference || empty }}</bdi>
-            </dd>
-          </div>
-
-          <div>
-            <dt class="fw-semibold">{{ 'payouts.fields.payoutAccount' | translate }}</dt>
-            <dd>
-              <bdi dir="ltr">{{
-                payout.vendor_payout_account_id ? '#' + payout.vendor_payout_account_id : empty
-              }}</bdi>
-            </dd>
-          </div>
-
-          @for (entry of timestamps(); track entry.key) {
-            <div>
-              <dt class="fw-semibold">{{ entry.key | translate }}</dt>
-              <dd>
-                <bdi dir="ltr">{{ entry.value }}</bdi>
-              </dd>
-            </div>
-          }
-        </dl>
-
-        @if (notes().length > 0) {
-          <dl class="tagus-dl payout-details__notes">
-            @for (note of notes(); track note.key) {
+        <div class="payout-details__cards">
+          <app-info-card [title]="'payouts.details.summary' | translate">
+            <ng-container infoCardRow>
               <div>
-                <dt class="fw-semibold">{{ note.key | translate }}</dt>
+                <dt>{{ 'payouts.columns.status' | translate }}</dt>
                 <dd>
-                  <bdi dir="auto">{{ note.value }}</bdi>
+                  @if (chipStatus(); as status) {
+                    <app-status-chip
+                      [value]="status"
+                      [labelMap]="statusLabels()"
+                      [variant]="statusVariant(status)"
+                    />
+                  } @else {
+                    <bdi dir="auto">{{ statusText() }}</bdi>
+                  }
                 </dd>
               </div>
-            }
-          </dl>
-        }
+
+              <div>
+                <dt>{{ 'payouts.columns.amount' | translate }}</dt>
+                <!-- DECIMAL string, printed verbatim. -->
+                <dd>
+                  <bdi dir="ltr" class="payout-details__figure">{{ payout.amount }}</bdi>
+                </dd>
+              </div>
+
+              <div>
+                <dt>{{ 'payouts.columns.tenant' | translate }}</dt>
+                <dd>
+                  <app-entity-link
+                    type="tenant"
+                    [id]="payout.tenant_id"
+                    [name]="tenantName() ?? null"
+                  />
+                </dd>
+              </div>
+
+              <div>
+                <dt>{{ 'payouts.columns.vendor' | translate }}</dt>
+                <dd>
+                  <app-entity-link
+                    type="vendor"
+                    [id]="payout.vendor_id"
+                    [name]="vendorName() ?? null"
+                  />
+                </dd>
+              </div>
+
+              <div>
+                <dt>{{ 'payouts.columns.currency' | translate }}</dt>
+                <dd>
+                  <app-entity-link
+                    type="currency"
+                    [id]="payout.currency_id"
+                    [name]="currencyName() ?? null"
+                  />
+                </dd>
+              </div>
+
+              <!--
+                Plain text on purpose: no admin settlement show route exists, so
+                there is no settlement entity destination to link to. The
+                readable settlement_number leads, the muted id trails.
+              -->
+              <div>
+                <dt>{{ 'payouts.columns.settlement' | translate }}</dt>
+                <dd>
+                  @if (payout.settlement_id) {
+                    <app-entity-label
+                      [name]="payout.settlement_number ?? null"
+                      [id]="payout.settlement_id"
+                    />
+                  } @else {
+                    <bdi dir="auto">{{ empty }}</bdi>
+                  }
+                </dd>
+              </div>
+            </ng-container>
+          </app-info-card>
+
+          <app-info-card [title]="'payouts.details.transfer' | translate">
+            <ng-container infoCardRow>
+              <div>
+                <dt>{{ 'payouts.columns.provider' | translate }}</dt>
+                <dd>
+                  <bdi dir="auto">{{ payout.provider || empty }}</bdi>
+                </dd>
+              </div>
+
+              <div>
+                <dt>{{ 'payouts.columns.transferReference' | translate }}</dt>
+                <dd>
+                  <bdi dir="ltr">{{ payout.transfer_reference || empty }}</bdi>
+                </dd>
+              </div>
+
+              <div>
+                <dt>{{ 'payouts.fields.proofReference' | translate }}</dt>
+                <dd>
+                  <bdi dir="ltr">{{ payout.proof_reference || empty }}</bdi>
+                </dd>
+              </div>
+
+              <div>
+                <dt>{{ 'payouts.fields.payoutAccount' | translate }}</dt>
+                <!--
+                  No name exists for a payout account anywhere on this surface;
+                  the muted id is the documented fallback, the dash the
+                  absent case.
+                -->
+                <dd>
+                  @if (payout.vendor_payout_account_id) {
+                    <app-entity-label [id]="payout.vendor_payout_account_id" />
+                  } @else {
+                    <bdi dir="auto">{{ empty }}</bdi>
+                  }
+                </dd>
+              </div>
+            </ng-container>
+          </app-info-card>
+
+          <app-info-card [title]="'payouts.details.timeline' | translate" [rows]="timelineRows()" />
+
+          @if (noteRows().length > 0) {
+            <app-info-card [title]="'payouts.details.notes' | translate" [rows]="noteRows()" />
+          }
+        </div>
 
         <div class="payout-details__snapshot">
+          <!-- The viewer renders its own titled card; the mask notice sits beneath. -->
           <app-json-viewer
             [title]="'payouts.details.destination' | translate"
             [data]="payout.destination_snapshot"
@@ -216,28 +248,19 @@ export type PayoutDetailsDialogResult = { kind: 'filter-settlement'; settlementI
     </div>
   `,
   styles: `
-    .payout-details__grid,
-    .payout-details__notes {
+    .payout-details__cards {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
       gap: 16px;
-      margin-bottom: 0;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
     }
 
-    .payout-details__notes {
-      margin-block-start: 20px;
-    }
-
-    .payout-details dd {
-      margin-bottom: 0;
-      color: var(--paragraphColor);
-      overflow-wrap: anywhere;
+    .payout-details__figure {
+      font-variant-numeric: tabular-nums;
+      font-weight: 600;
     }
 
     .payout-details__snapshot {
       margin-block-start: 20px;
-      padding-block-start: 16px;
-      border-block-start: 1px solid var(--borderColor, rgba(0, 0, 0, 0.08));
     }
 
     .payout-details__hint {
@@ -247,13 +270,6 @@ export type PayoutDetailsDialogResult = { kind: 'filter-settlement'; settlementI
       margin-block-start: 12px;
       font-size: 12px;
       color: var(--paragraphColor);
-    }
-
-    @media (max-width: 575px) {
-      .payout-details__grid,
-      .payout-details__notes {
-        grid-template-columns: 1fr;
-      }
     }
   `,
 })
@@ -267,6 +283,7 @@ export class PayoutDetailsDialogComponent {
   private readonly locale = inject(LOCALE_ID);
   private readonly tenantLookup = inject(TenantLookup);
   private readonly currencyLookup = inject(CurrencyLookup);
+  private readonly vendorLookup = inject(VendorLookup);
 
   readonly payout = this.data.payout;
   readonly empty = this.i18n.instant('payouts.emptyValue');
@@ -277,11 +294,14 @@ export class PayoutDetailsDialogComponent {
     payoutStatusIsKnown(this.payout.status) ? this.payout.status : null,
   );
   readonly payoutNumber = computed(() => this.payout.payout_number?.trim() || `#${this.payout.id}`);
-  readonly tenantName = computed(
-    () => this.tenantLookup.nameFor(this.payout.tenant_id) ?? `#${this.payout.tenant_id}`,
+
+  /** Plain names for the shared link treatment — `null` renders the muted `#id`. */
+  readonly tenantName = computed(() => this.tenantLookup.nameFor(this.payout.tenant_id) ?? null);
+  readonly vendorName = computed(
+    () => this.payout.vendor_name ?? this.vendorLookup.nameFor(this.payout.vendor_id) ?? null,
   );
   readonly currencyName = computed(
-    () => this.currencyLookup.nameFor(this.payout.currency_id) ?? `#${this.payout.currency_id}`,
+    () => this.currencyLookup.nameFor(this.payout.currency_id) ?? null,
   );
 
   /** The three keys the backend documents; anything else humanizes itself. */
@@ -291,7 +311,7 @@ export class PayoutDetailsDialogComponent {
     reference: this.i18n.instant('payouts.destination.reference'),
   }));
 
-  readonly timestamps = computed(() =>
+  readonly timelineRows = computed(() =>
     (
       [
         ['payouts.fields.processingAt', this.payout.processing_at],
@@ -303,12 +323,12 @@ export class PayoutDetailsDialogComponent {
         ['payouts.fields.createdAt', this.payout.created_at],
       ] as const
     ).map(([key, value]) => ({
-      key,
+      label: this.i18n.instant(key),
       value: formatBackendUtcDateTime(value, this.locale, 'medium', this.empty),
     })),
   );
 
-  readonly notes = computed(() =>
+  readonly noteRows = computed(() =>
     (
       [
         ['payouts.fields.holdReason', this.payout.hold_reason],
@@ -318,7 +338,7 @@ export class PayoutDetailsDialogComponent {
       ] as const
     )
       .filter(([, value]) => Boolean(value?.trim()))
-      .map(([key, value]) => ({ key, value: value as string })),
+      .map(([key, value]) => ({ label: this.i18n.instant(key), value: value as string })),
   );
 
   statusVariant = payoutStatusVariant;

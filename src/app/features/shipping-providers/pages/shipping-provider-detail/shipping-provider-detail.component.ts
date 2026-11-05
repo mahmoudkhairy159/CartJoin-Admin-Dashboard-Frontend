@@ -30,6 +30,7 @@ import {
 import { DetailHeaderComponent } from '@shared/components/detail-header/detail-header.component';
 import { DetailPageComponent } from '@shared/components/detail-page/detail-page.component';
 import { EmptyStateComponent } from '@shared/components/empty-state/empty-state.component';
+import { EntityLabelComponent } from '@shared/components/entity-label/entity-label.component';
 import { InfoCardComponent } from '@shared/components/info-card/info-card.component';
 import { StatCardComponent } from '@shared/components/stat-card/stat-card.component';
 import { StatusChipComponent } from '@shared/components/status-chip/status-chip.component';
@@ -82,6 +83,7 @@ export interface ShipmentStatusBreakdownRow {
     DetailHeaderComponent,
     DetailPageComponent,
     EmptyStateComponent,
+    EntityLabelComponent,
     HasPermissionDirective,
     InfoCardComponent,
     LocalDateTimePipe,
@@ -174,11 +176,17 @@ export class ShippingProviderDetailComponent {
       key: 'tenant_name',
       header: this.i18n.instant('shippingProviders.detail.labels.tenant'),
       reference: (row) => ({ type: 'tenant' as const, id: row.tenant_id }),
+      // Payload name first, session-cached dropdown second, muted `#id` last.
+      referenceName: (row) => row.tenant_name ?? this.tenantLookup.nameFor(row.tenant_id) ?? null,
     },
     {
       key: 'shipment_id',
       header: this.i18n.instant('shippingProviders.detail.labels.shipment'),
       reference: (row) => ({ type: 'shipment' as const, id: row.shipment_id }),
+      // The link destination is the shipment; the readable text is the order
+      // it belongs to (`shipment.order` rides the nested load). A row with no
+      // order number degrades to the muted `#shipment_id`.
+      referenceName: (row) => row.order_number ?? null,
     },
     {
       key: 'tracking_number',
@@ -195,6 +203,7 @@ export class ShippingProviderDetailComponent {
       key: 'tenant_name',
       header: this.i18n.instant('shippingProviders.detail.rateQuotes.tenant'),
       reference: (row) => ({ type: 'tenant' as const, id: row.tenant_id }),
+      referenceName: (row) => row.tenant_name ?? this.tenantLookup.nameFor(row.tenant_id) ?? null,
     },
     {
       key: 'shipment_id',
@@ -202,6 +211,7 @@ export class ShippingProviderDetailComponent {
       // `shipment_id` is nullable on a rate quote; EntityReference tolerates a
       // null id and falls back to plain text.
       reference: (row) => ({ type: 'shipment' as const, id: row.shipment_id }),
+      referenceName: (row) => row.order_number ?? null,
     },
     {
       key: 'amount',

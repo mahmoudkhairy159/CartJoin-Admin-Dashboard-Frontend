@@ -65,15 +65,7 @@
           [tableLabel]="'shippingProviders.detail.labels.title' | translate"
         >
           <ng-template appDataTableCell="id" let-row>
-            <bdi dir="ltr">#{{ row.id }}</bdi>
-          </ng-template>
-          <ng-template appDataTableCell="tenant_name" let-row>
-            <bdi dir="auto">{{
-              row.tenant_name ?? tenantLookup.nameFor(row.tenant_id) ?? '#' + row.tenant_id
-            }}</bdi>
-          </ng-template>
-          <ng-template appDataTableCell="shipment_id" let-row>
-            <bdi dir="ltr">#{{ row.shipment_id }}</bdi>
+            <app-entity-label [id]="row.id" />
           </ng-template>
           <ng-template appDataTableCell="tracking_number" let-row>
             <bdi dir="ltr">{{ row.tracking_number ?? emptyValue() }}</bdi>
@@ -103,15 +95,7 @@
           [tableLabel]="'shippingProviders.detail.rateQuotes.title' | translate"
         >
           <ng-template appDataTableCell="id" let-row>
-            <bdi dir="ltr">#{{ row.id }}</bdi>
-          </ng-template>
-          <ng-template appDataTableCell="tenant_name" let-row>
-            <bdi dir="auto">{{
-              row.tenant_name ?? tenantLookup.nameFor(row.tenant_id) ?? '#' + row.tenant_id
-            }}</bdi>
-          </ng-template>
-          <ng-template appDataTableCell="shipment_id" let-row>
-            <bdi dir="ltr">{{ row.shipment_id ? '#' + row.shipment_id : emptyValue() }}</bdi>
+            <app-entity-label [id]="row.id" />
           </ng-template>
           <!-- DECIMAL(10,2) string + ISO code, concatenated — never parsed. -->
           <ng-template appDataTableCell="amount" let-row>

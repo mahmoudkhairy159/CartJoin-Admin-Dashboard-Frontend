@@ -317,10 +317,10 @@ describe('DataTableComponent', () => {
     beforeEach(async () => {
       TestBed.resetTestingModule();
       await TestBed.configureTestingModule({
-        imports: [ReferencedCellHostComponent],
+        imports: [ReferencedCellHostComponent, ReferencedNameHostComponent],
         providers: [provideNoopAnimations(), provideRouter([])],
       }).compileComponents();
-      signInWith(['orders.show']);
+      signInWith(['orders.show', 'tenants.show']);
     });
 
     it('emits exactly one anchor per referenced cell, in both layouts', () => {
@@ -350,6 +350,41 @@ describe('DataTableComponent', () => {
       expect(cell!.querySelector('a')).toBeNull();
       // The content survives — a missing target must not blank the cell.
       expect(cell!.textContent).toContain('Platform Admin');
+    });
+
+    it('renders the shared name+ID label for columns declaring referenceName', () => {
+      const hostFixture = TestBed.createComponent(ReferencedNameHostComponent);
+      hostFixture.componentInstance.name = 'Acme Corp';
+      hostFixture.detectChanges();
+      const cell = (hostFixture.nativeElement as HTMLElement).querySelector('td.mat-column-name');
+
+      const anchor = cell!.querySelector('a');
+      expect(anchor, 'anchor').not.toBeNull();
+      expect(anchor!.getAttribute('href')).toBe('/tenants/7');
+      expect(anchor!.textContent).toContain('Acme Corp');
+      expect(anchor!.textContent).toContain('#7');
+      expect(anchor!.querySelector('.app-entity-label__id')).not.toBeNull();
+    });
+
+    it('falls back to the muted #id alone when referenceName returns null', () => {
+      const hostFixture = TestBed.createComponent(ReferencedNameHostComponent);
+      hostFixture.componentInstance.name = null;
+      hostFixture.detectChanges();
+      const anchor = (hostFixture.nativeElement as HTMLElement).querySelector(
+        'td.mat-column-name a',
+      );
+
+      expect(anchor!.textContent?.trim()).toBe('#7');
+    });
+
+    it('keeps plain cell text for referenced columns without referenceName', () => {
+      const hostFixture = TestBed.createComponent(ReferencedNameHostComponent);
+      hostFixture.componentInstance.withReferenceName = false;
+      hostFixture.detectChanges();
+      const cell = (hostFixture.nativeElement as HTMLElement).querySelector('td.mat-column-name');
+
+      expect(cell!.textContent).toContain('Platform Admin');
+      expect(cell!.querySelector('.app-entity-label__id')).toBeNull();
     });
   });
 });
@@ -476,6 +511,33 @@ class ReferencedCellHostComponent {
       header: 'Name',
     },
   ];
+}
+
+/**
+ * A referenced column declaring `referenceName` — the no-projection shape the
+ * name+ID refactor pushes features toward: the table supplies both the anchor
+ * and the shared two-tone label.
+ */
+@Component({
+  standalone: true,
+  imports: [DataTableComponent],
+  template: `<app-data-table [columns]="hostColumns" [data]="hostPage" />`,
+})
+class ReferencedNameHostComponent {
+  name: string | null = 'Acme Corp';
+  withReferenceName = true;
+  readonly hostPage = page;
+  /** A getter: tests flip `withReferenceName` before the first render. */
+  get hostColumns(): readonly DataTableColumn<Row>[] {
+    const base = {
+      reference: () => ({ type: 'tenant' as const, id: 7 }),
+      key: 'name',
+      header: 'Name',
+    };
+    return this.withReferenceName
+      ? [{ ...base, referenceName: () => this.name }]
+      : [base as DataTableColumn<Row>];
+  }
 }
 
 /** A linkable row whose cell carries its own button — the row action-menu shape. */

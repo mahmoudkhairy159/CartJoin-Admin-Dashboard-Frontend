@@ -63,13 +63,8 @@
           [pageSizeOptions]="pageSizeOptions"
           (pageChange)="applyPage($event)"
         >
-          <ng-template appDataTableCell="tenant_name" let-row>
-            <bdi dir="auto">{{ tenantName(row) }}</bdi>
-          </ng-template>
-
-          <ng-template appDataTableCell="vendor_id" let-row>
-            <bdi dir="ltr">#{{ row.vendor_id }}</bdi>
-          </ng-template>
+          <!-- tenant / vendor are reference columns with `referenceName`
+               resolvers: the table renders the shared name+ID link itself. -->
 
           <!--
             Signed money string. `bdi dir="ltr"` keeps the leading minus in the

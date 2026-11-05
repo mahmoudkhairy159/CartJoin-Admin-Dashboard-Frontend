@@ -47,6 +47,7 @@ import {
   DataTableComponent,
 } from '@shared/components/data-table/data-table.component';
 import { EmptyStateComponent } from '@shared/components/empty-state/empty-state.component';
+import { EntityLinkComponent } from '@shared/components/entity-link/entity-link.component';
 import { StatCardComponent } from '@shared/components/stat-card/stat-card.component';
 import { StatusChipComponent } from '@shared/components/status-chip/status-chip.component';
 import { formatBackendUtcDateTime } from '@shared/pipes/local-date-time.pipe';
@@ -117,6 +118,7 @@ import { DashboardWidgetsApiService } from './services/dashboard-widgets-api.ser
     DataTableCellDirective,
     DataTableComponent,
     EmptyStateComponent,
+    EntityLinkComponent,
     StatCardComponent,
     StatusChipComponent,
   ],

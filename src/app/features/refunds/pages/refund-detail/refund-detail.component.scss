@@ -1,13 +1,14 @@
+/* Responsive card grid shared with the Commissions/Returns detail skeleton. */
 .refund-detail__content {
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
+  display: grid;
+  gap: 25px;
+  grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
 }
 
-.refund-detail__facts {
-  display: grid;
-  gap: 14px 24px;
-  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+/* The re-projected items section spans the whole grid row. */
+.refund-detail__overview-sections {
+  display: block;
+  grid-column: 1 / -1;
 }
 
 .refund-detail__amount {
@@ -36,55 +37,4 @@
 .refund-detail__empty {
   color: var(--paragraphColor);
   padding: 16px 0;
-}
-
-.refund-detail__timeline {
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-}
-
-.refund-detail__timeline-entry {
-  border: 1px solid var(--appBorderColor);
-  border-radius: 8px;
-  padding: 12px 14px;
-}
-
-.refund-detail__timeline-head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  flex-wrap: wrap;
-
-  .badge {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-
-    i {
-      font-size: 13px;
-    }
-  }
-}
-
-.refund-detail__timeline-time {
-  color: var(--paragraphColor);
-  font-size: 13px;
-}
-
-.refund-detail__timeline-comment {
-  margin: 8px 0 0;
-}
-
-.refund-detail__timeline-actor {
-  margin: 6px 0 0;
-  color: var(--paragraphColor);
-  font-size: 13px;
-}
-
-.refund-detail__section-count {
-  margin-inline-start: 6px;
-  color: var(--paragraphColor);
-  font-weight: 400;
 }

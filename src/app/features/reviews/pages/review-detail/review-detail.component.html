@@ -103,6 +103,11 @@
     <app-detail-tabs [tabs]="tabs()" testId="review-detail-tabs">
       <ng-template appDetailTabContent="overview">
         <div class="review-detail__content">
+          <!--
+            The quote is the record, so it keeps its own card; the metadata
+            splits into the shared info-card skeleton (read-only facts as
+            projected semantic rows).
+          -->
           <app-entity-card [title]="'reviews.detail.content' | translate">
             <!--
               `title` and `body` are shopper-authored. Angular interpolation
@@ -117,23 +122,12 @@
                 <bdi dir="auto">{{ bodyText(current) }}</bdi>
               </p>
             </div>
+          </app-entity-card>
 
-            <dl class="entity-detail__facts review-detail__facts">
-              <div class="entity-detail__fact">
-                <dt>
-                  <i class="ri-hashtag" aria-hidden="true"></i>
-                  {{ 'table.columns.id' | translate }}
-                </dt>
-                <dd>
-                  <bdi dir="ltr">{{ current.id }}</bdi>
-                </dd>
-              </div>
-
-              <div class="entity-detail__fact">
-                <dt>
-                  <i class="ri-star-line" aria-hidden="true"></i>
-                  {{ 'reviews.columns.rating' | translate }}
-                </dt>
+          <app-info-card [title]="'reviews.detail.feedback' | translate">
+            <ng-container infoCardRow>
+              <div>
+                <dt>{{ 'reviews.columns.rating' | translate }}</dt>
                 <dd>
                   <span
                     class="review-detail__rating"
@@ -154,40 +148,8 @@
                 </dd>
               </div>
 
-              <!--
-                `reviews.product_id` has no FK constraint, so the product may be
-                gone; `app-entity-link` still renders readable text, and drops
-                the anchor entirely without `catalog.products.show`.
-              -->
-              <div class="entity-detail__fact">
-                <dt>
-                  <i class="ri-shopping-bag-3-line" aria-hidden="true"></i>
-                  {{ 'reviews.columns.product' | translate }}
-                </dt>
-                <dd>
-                  <app-entity-link type="product" [id]="current.product_id">
-                    <bdi dir="ltr">#{{ current.product_id }}</bdi>
-                  </app-entity-link>
-                </dd>
-              </div>
-
-              <div class="entity-detail__fact">
-                <dt>
-                  <i class="ri-user-line" aria-hidden="true"></i>
-                  {{ 'reviews.columns.reviewer' | translate }}
-                </dt>
-                <dd>
-                  <app-entity-link type="user" [id]="current.user_id">
-                    <bdi dir="ltr">#{{ current.user_id }}</bdi>
-                  </app-entity-link>
-                </dd>
-              </div>
-
-              <div class="entity-detail__fact">
-                <dt>
-                  <i class="ri-verified-badge-line" aria-hidden="true"></i>
-                  {{ 'reviews.columns.verified' | translate }}
-                </dt>
+              <div>
+                <dt>{{ 'reviews.columns.verified' | translate }}</dt>
                 <dd>
                   {{
                     (current.is_verified_purchase ? 'reviews.verified.yes' : 'reviews.verified.no')
@@ -196,37 +158,68 @@
                 </dd>
               </div>
 
-              <div class="entity-detail__fact">
-                <dt>
-                  <i class="ri-thumb-up-line" aria-hidden="true"></i>
-                  {{ 'reviews.columns.helpful' | translate }}
-                </dt>
+              <div>
+                <dt>{{ 'reviews.columns.helpful' | translate }}</dt>
                 <dd>
                   <bdi dir="ltr">{{ current.helpful_count }}</bdi>
                 </dd>
               </div>
 
-              <div class="entity-detail__fact">
-                <dt>
-                  <i class="ri-calendar-line" aria-hidden="true"></i>
-                  {{ 'reviews.columns.submittedAt' | translate }}
-                </dt>
+              <div>
+                <dt>{{ 'reviews.columns.submittedAt' | translate }}</dt>
                 <dd>
                   <bdi dir="ltr">{{ current.created_at | localDateTime }}</bdi>
                 </dd>
               </div>
 
-              <div class="entity-detail__fact">
-                <dt>
-                  <i class="ri-refresh-line" aria-hidden="true"></i>
-                  {{ 'reviews.columns.updatedAt' | translate }}
-                </dt>
+              <div>
+                <dt>{{ 'reviews.columns.updatedAt' | translate }}</dt>
                 <dd>
                   <bdi dir="ltr">{{ current.updated_at | localDateTime }}</bdi>
                 </dd>
               </div>
-            </dl>
-          </app-entity-card>
+            </ng-container>
+          </app-info-card>
+
+          <app-info-card [title]="'reviews.detail.references' | translate">
+            <ng-container infoCardRow>
+              <div>
+                <dt>{{ 'table.columns.id' | translate }}</dt>
+                <dd>
+                  <bdi dir="ltr">{{ current.id }}</bdi>
+                </dd>
+              </div>
+
+              <!--
+                `reviews.product_id` has no FK constraint, so the product may be
+                gone; the show response carries `product_name` when the product
+                still exists, and `app-entity-link` renders readable text either
+                way, dropping the anchor entirely without `catalog.products.show`.
+              -->
+              <div>
+                <dt>{{ 'reviews.columns.product' | translate }}</dt>
+                <dd>
+                  <app-entity-link
+                    type="product"
+                    [id]="current.product_id"
+                    [name]="current.product_name ?? null"
+                  />
+                </dd>
+              </div>
+
+              <!-- `user_name` rides the show endpoint's eager-loaded `user`. -->
+              <div>
+                <dt>{{ 'reviews.columns.reviewer' | translate }}</dt>
+                <dd>
+                  <app-entity-link
+                    type="user"
+                    [id]="current.user_id"
+                    [name]="current.user_name ?? null"
+                  />
+                </dd>
+              </div>
+            </ng-container>
+          </app-info-card>
         </div>
       </ng-template>
 
@@ -242,12 +235,22 @@
             @for (image of images(); track image.id) {
               <li class="review-detail__image">
                 @if (image.path && !imageIsBroken(image)) {
-                  <img
-                    [src]="image.path"
-                    [alt]="'reviews.images.alt' | translate: { id: image.id }"
-                    loading="lazy"
-                    (error)="onImageError(image)"
-                  />
+                  <!-- A gallery thumbnail, not a lightbox: the click opens the
+                       full image in a new tab. The muted `#id` caption is the
+                       canonical label (no alt text exists on the resource). -->
+                  <a
+                    class="review-detail__image-link"
+                    [href]="image.path"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    <img
+                      [src]="image.path"
+                      [alt]="'reviews.images.alt' | translate: { id: image.id }"
+                      loading="lazy"
+                      (error)="onImageError(image)"
+                    />
+                  </a>
                 } @else {
                   <!-- `ReviewImageResource` emits the raw `path` with no URL
                        accessor, so it may not resolve. A caption beats a

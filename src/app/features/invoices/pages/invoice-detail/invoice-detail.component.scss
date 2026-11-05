@@ -9,13 +9,6 @@
   gap: 16px;
 }
 
-.invoice-detail__facts {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  align-content: stretch;
-  gap: 12px;
-}
-
 .invoice-detail__amount {
   font-weight: 600;
 }
@@ -310,10 +303,6 @@
 }
 
 @media (max-width: 767px) {
-  .invoice-detail__facts {
-    grid-template-columns: 1fr;
-  }
-
   .invoice-detail__snapshot-fact {
     grid-template-columns: 1fr;
   }

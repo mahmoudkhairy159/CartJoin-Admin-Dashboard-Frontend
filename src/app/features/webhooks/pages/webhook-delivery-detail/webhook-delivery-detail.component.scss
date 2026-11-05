@@ -1,22 +1,26 @@
 // Same detail-page port as Refunds (Tagus profile/detail card + `.tagus-mat-table`
-// treatment). Only the two informational strips are new.
+// treatment), with the shared info-card skeleton for the overview facts. Only
+// the informational strips are bespoke.
 
 .webhook-delivery-detail__content {
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
-}
-
-.webhook-delivery-detail__facts {
   display: grid;
-  gap: 14px 24px;
-  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 25px;
+  grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
 }
 
 .webhook-delivery-detail__id {
   font-weight: 600;
   letter-spacing: 0.02em;
   word-break: break-all;
+}
+
+// Destination URL + muted `#id` reference, kept on one line inside the row.
+.webhook-delivery-detail__webhook {
+  display: inline-flex;
+  align-items: center;
+  column-gap: 8px;
+  min-width: 0;
+  max-width: 100%;
 }
 
 .webhook-delivery-detail__error {
@@ -37,11 +41,12 @@
 }
 
 // Guidance, not a failure — same quiet strip as the deliveries list note.
+// Sits inside the outcome info-card, below its rows.
 .webhook-delivery-detail__note {
   display: flex;
   align-items: flex-start;
   gap: 8px;
-  margin: 0 0 15px;
+  margin: 4px 0 0;
   padding: 10px 12px;
   border-radius: 8px;
   color: var(--paragraphColor);

@@ -1,37 +1,25 @@
-<app-entity-card
+<app-card-list
   [title]="'tenants.owners.title' | translate"
-  [count]="owners().length > 0 ? owners().length : null"
+  [items]="owners()"
+  [emptyIcon]="'ri-user-star-line'"
+  [emptyTitle]="'tenants.owners.noneAssigned.title' | translate"
+  [emptyDescription]="'tenants.owners.noneAssigned.description' | translate"
 >
-  @if (owners().length === 0) {
-    <app-empty-state
-      icon="ri-user-star-line"
-      [title]="'tenants.owners.noneAssigned.title' | translate"
-      [description]="'tenants.owners.noneAssigned.description' | translate"
-    />
-  } @else {
-    <ul class="tenant-owners-summary__list">
-      @for (owner of owners(); track owner.id) {
-        <li class="tenant-owners-summary__row" [attr.data-testid]="'tenant-owner-' + owner.id">
-          <app-entity-link type="tenant-admin" [id]="owner.id"
-            ><app-user-info [name]="owner.name" [imageUrl]="owner.image_url">
-              @if (owner.blocked === 1) {
-                <span class="tenant-owners-summary__flag is-danger">
-                  {{ 'tenantAdmins.status.blocked' | translate }}
-                </span>
-              } @else if (owner.is_active === 0) {
-                <span class="tenant-owners-summary__flag">
-                  {{ 'tenantAdmins.status.inactive' | translate }}
-                </span>
-              }
-            </app-user-info></app-entity-link
-          >
+  <ng-template cardListItem let-owner>
+    <div class="tenant-owners-summary__row" [attr.data-testid]="'tenant-owner-' + owner.id">
+      <app-entity-link type="tenant-admin" [id]="owner.id"
+        ><app-user-info [name]="owner.name" [imageUrl]="owner.image_url">
+          @if (owner.blocked === 1) {
+            <app-status-chip [value]="'tenantAdmins.status.blocked' | translate" variant="danger" />
+          } @else if (owner.is_active === 0) {
+            <app-status-chip [value]="'tenantAdmins.status.inactive' | translate" variant="muted" />
+          }</app-user-info
+      ></app-entity-link>
 
-          <a class="tenant-owners-summary__email" [href]="'mailto:' + owner.email">
-            <i class="ri-mail-line" aria-hidden="true"></i>
-            <bdi dir="ltr">{{ owner.email }}</bdi>
-          </a>
-        </li>
-      }
-    </ul>
-  }
-</app-entity-card>
+      <a class="tenant-owners-summary__email" [href]="'mailto:' + owner.email">
+        <i class="ri-mail-line" aria-hidden="true"></i>
+        <bdi dir="ltr">{{ owner.email }}</bdi>
+      </a>
+    </div>
+  </ng-template>
+</app-card-list>

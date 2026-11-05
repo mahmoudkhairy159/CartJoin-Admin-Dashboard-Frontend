@@ -258,17 +258,27 @@ default `true` (`getOverride()` at `:45-48`).
 
 ## Approved-tenants panel
 
-`VendorController::showWith()` returns `['translations', 'tenantVendors']`, so the detail response
-carries the vendor's `tenant_vendors` rows but **not** the nested `tenant` — `TenantVendorResource`
-only emits `tenant` under `whenLoaded`, and this controller never loads it. The panel therefore
-labels each row by `tenant_id` and links to `/tenants/{id}` rather than rendering a name the
-payload does not contain.
+`VendorController::showWith()` returns `['translations', 'tenantVendors.tenant']`, and the Admin
+`TenantVendorResource` emits `tenant {id, name}` under `whenLoaded('tenant')` — so the embedded
+`tenant_vendors` rows carry the owning tenant's name. The panel header renders the shared
+name+ID treatment (`Acme Storefront · #11`, degrading to the muted `#11` when the relation is
+absent), linked through the permission-gated `app-entity-link` to `/tenants/{id}`.
 
 Every field it shows comes from `TenantVendorResource`: `status` (the generated
-`TenantVendorStatus`), `commission_percentage` (a `DECIMAL` string, rendered verbatim and never
-parsed), `approved_at`, and `notes`. It is strictly read-only: approve / suspend / reject /
-pending / commission all live on `/tenant-vendors` behind `tenant-vendors.*` permissions and are
-documented in `tenant-vendors.md`.
+`TenantVendorStatus`, as an `app-status-chip` — approved `success`, pending/suspended `warning`,
+rejected `danger`), `commission_percentage` (a `DECIMAL` string, rendered verbatim and never
+parsed), `approved_at`, `first_approved_at`, and `notes`. It is strictly read-only: approve /
+suspend / reject / pending / commission all live on `/tenant-vendors` behind `tenant-vendors.*`
+permissions and are documented in `tenant-vendors.md`.
+
+**Readability refactor (2026-11-04).** The panel was migrated onto the shared `app-card-list`
+roster primitive (`src/app/shared/components/card-list/`): the card grid/surface, empty state and
+read-only hint are the component's, meta rows use the global `.app-card-list__meta` classes,
+notes use `.app-card-list__notes` and the workflow action `.app-card-list__actions`. The bespoke
+feature SCSS behind (grid, item surface, hand-rolled status span with the off-token
+`rgba(255,164,27,.14)`/`#d78b00` warning colors) was deleted — only the header layout remains —
+and the separate id-only "Tenant ID" meta row was dropped because the header now shows the
+tenant name and id exactly once.
 
 ## Verified Contract Constraints
 

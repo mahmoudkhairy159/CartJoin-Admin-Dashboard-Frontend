@@ -33,6 +33,7 @@
   font-size: 13px;
 }
 
-.commission-detail__facts app-json-viewer + app-json-viewer {
+.commission-detail__trace {
+  display: block;
   margin-block-start: 15px;
 }

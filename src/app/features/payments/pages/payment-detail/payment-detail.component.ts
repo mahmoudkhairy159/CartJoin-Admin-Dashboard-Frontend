@@ -43,10 +43,11 @@ import {
 } from '@shared/components/detail-tabs/detail-tabs.component';
 import { DetailHeaderComponent } from '@shared/components/detail-header/detail-header.component';
 import { DetailPageComponent } from '@shared/components/detail-page/detail-page.component';
-import { EntityCardComponent } from '@shared/components/entity-card/entity-card.component';
 import { EntityLinkComponent } from '@shared/components/entity-link/entity-link.component';
+import { InfoCardComponent } from '@shared/components/info-card/info-card.component';
 import { StatusChipComponent } from '@shared/components/status-chip/status-chip.component';
 import { LocalDateTimePipe } from '@shared/pipes/local-date-time.pipe';
+import { VendorNamePipe } from '@shared/pipes/vendor-name.pipe';
 import { createDetailPage } from '@shared/utils/detail-page';
 import { ENTITY_DESTINATIONS, EntityType, entityCommands } from '@shared/utils/entity-destinations';
 import { TenantLookup } from '@shared/utils/tenant-lookup';
@@ -88,12 +89,13 @@ import {
     DetailPageComponent,
     DetailTabContentDirective,
     DetailTabsComponent,
-    EntityCardComponent,
     EntityLinkComponent,
+    InfoCardComponent,
     JsonViewerComponent,
     LocalDateTimePipe,
     StatCardComponent,
     StatusChipComponent,
+    VendorNamePipe,
   ],
   templateUrl: './payment-detail.component.html',
   styleUrl: './payment-detail.component.scss',

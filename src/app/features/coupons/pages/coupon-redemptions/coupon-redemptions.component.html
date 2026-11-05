@@ -74,12 +74,11 @@
 
             <ng-template appDataTableCell="user_id" let-row>
               @if (row.user_id; as userId) {
-                <bdi dir="ltr">#{{ userId }}</bdi>
-                @if (row.user?.name; as userName) {
-                  <div class="coupon-redemptions__sub">
-                    <bdi dir="auto">{{ userName }}</bdi>
-                  </div>
-                }
+                <!-- The show/list always eager-loads the user, so the name is
+                     the primary text; the shared label keeps the muted #id. -->
+                <app-entity-link type="user" [id]="userId"
+                  ><app-entity-label [name]="row.user?.name ?? null" [id]="userId"
+                /></app-entity-link>
               } @else {
                 <bdi>{{ 'coupons.redemptions.noUser' | translate }}</bdi>
               }

@@ -21,7 +21,6 @@ import {
 // transcription of the same enums (CLAUDE.md rule 7).
 import {
   orderShippingStatusLabels as buildOrderShippingStatusLabels,
-  orderStatusLabels as buildOrderStatusLabels,
   orderShippingStatusVariant as resolveOrderShippingStatusVariant,
 } from '@features/orders/order-display.util';
 import { relatedDetailTabs } from '@features/relationships/related-detail-tabs';
@@ -39,8 +38,13 @@ import {
 import { DetailHeaderComponent } from '@shared/components/detail-header/detail-header.component';
 import { DetailPageComponent } from '@shared/components/detail-page/detail-page.component';
 import { EmptyStateComponent } from '@shared/components/empty-state/empty-state.component';
-import { EntityCardComponent } from '@shared/components/entity-card/entity-card.component';
+import { EntityLabelComponent } from '@shared/components/entity-label/entity-label.component';
 import { EntityLinkComponent } from '@shared/components/entity-link/entity-link.component';
+import { InfoCardComponent } from '@shared/components/info-card/info-card.component';
+import {
+  StatusTimelineComponent,
+  StatusTimelineEntry,
+} from '@shared/components/status-timeline/status-timeline.component';
 import { StatCardComponent } from '@shared/components/stat-card/stat-card.component';
 import { StatusChipComponent } from '@shared/components/status-chip/status-chip.component';
 import { LocalDateTimePipe } from '@shared/pipes/local-date-time.pipe';
@@ -97,11 +101,13 @@ import {
     DetailTabContentDirective,
     DetailTabsComponent,
     EmptyStateComponent,
-    EntityCardComponent,
+    EntityLabelComponent,
     EntityLinkComponent,
+    InfoCardComponent,
     LocalDateTimePipe,
     StatCardComponent,
     StatusChipComponent,
+    StatusTimelineComponent,
   ],
   templateUrl: './shipment-detail.component.html',
   styleUrl: './shipment-detail.component.scss',
@@ -131,17 +137,21 @@ export class ShipmentDetailComponent {
 
   readonly statusLabels = translatedComputed(() => shipmentStatusLabels(this.i18n));
   readonly methodTypeLabels = translatedComputed(() => shippingMethodTypeLabels(this.i18n));
-  readonly orderStatusLabels = translatedComputed(() => buildOrderStatusLabels(this.i18n));
   readonly orderShippingStatusLabels = translatedComputed(() =>
     buildOrderShippingStatusLabels(this.i18n),
   );
   readonly statusVariant = shipmentStatusVariant;
   readonly orderShippingStatusVariant = resolveOrderShippingStatusVariant;
 
+  /**
+   * The header title is the shipment's most readable reference: its tracking
+   * number, then the owning order's human number, and only when neither
+   * exists the muted `#id`.
+   */
   readonly title = computed(() => {
     const current = this.record();
     if (!current) return '';
-    return current.tracking_number ?? `#${current.id}`;
+    return current.tracking_number ?? current.order?.order_number ?? `#${current.id}`;
   });
 
   readonly subtitle = computed(() => {
@@ -162,6 +172,25 @@ export class ShipmentDetailComponent {
   );
 
   readonly hasEvents = computed(() => this.events().length > 0);
+
+  /**
+   * The shared timeline owns the presentation only — the feature maps its
+   * event shape onto it here: the translated status label and chip tone from
+   * the generated enum maps, the UTC instant, and the location plus the
+   * carrier's free-text description joined into one note line.
+   */
+  readonly timelineEntries = computed<readonly StatusTimelineEntry[]>(() =>
+    this.events().map((event) => ({
+      label: this.statusLabels()[event.status] ?? String(event.status),
+      at: event.occurred_at,
+      variant: shipmentStatusVariant(event.status),
+      note:
+        [event.location, event.description]
+          .map((part) => part?.trim())
+          .filter((part): part is string => !!part)
+          .join(' · ') || null,
+    })),
+  );
 
   /**
    * `withCount('events')` when present, otherwise the embedded collection's
@@ -287,33 +316,12 @@ export class ShipmentDetailComponent {
     void this.router.navigate(['/shipments']);
   }
 
-  tenantName(record: Shipment): string {
-    return record.tenant?.name ?? `#${record.tenant_id}`;
-  }
-
   methodTypeLabel(record: Shipment): string | null {
     const type = record.shipping_method?.type;
     if (type === null || type === undefined) {
       return null;
     }
     return this.methodTypeLabels()[type] ?? String(type);
-  }
-
-  eventStatusLabel(value: ShipmentEvent['status']): string {
-    return this.statusLabels()[value] ?? String(value);
-  }
-
-  /** The order's label: its human number, falling back to `#id`. */
-  orderLabel(record: Shipment): string {
-    return record.order?.order_number || `#${record.order_id}`;
-  }
-
-  orderShippingStatusLabel(record: Shipment): string | null {
-    const value = record.order?.shipping_status;
-    if (value === null || value === undefined) {
-      return null;
-    }
-    return this.orderShippingStatusLabels()[value] ?? String(value);
   }
 
   /**

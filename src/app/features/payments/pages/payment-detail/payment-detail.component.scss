@@ -46,12 +46,6 @@
   margin-block-end: 10px;
 }
 
-.payment-detail__facts {
-  display: grid;
-  gap: 14px 24px;
-  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
-}
-
 .payment-detail__amount {
   font-weight: 600;
 }
@@ -60,9 +54,4 @@
 .payment-detail__invoice-level {
   color: var(--paragraphColor);
   font-style: italic;
-}
-
-.entity-detail__fact dd {
-  margin: 0;
-  overflow-wrap: anywhere;
 }

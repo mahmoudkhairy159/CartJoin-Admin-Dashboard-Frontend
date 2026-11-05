@@ -164,9 +164,11 @@
             [compact]="true"
             [tableLabel]="'loyalty.reconciliation.resultsHeading' | translate"
           >
-            <ng-template appDataTableCell="tenant_id" let-row>
-              <bdi dir="auto">{{ resultTenantName(row) }}</bdi>
-            </ng-template>
+            <!--
+              The tenant column carries `reference` + `referenceName`, so the
+              table renders the shared name+ID link itself. `job_id` is the
+              queue's canonical UUID — displayed whole, never linked.
+            -->
             <ng-template appDataTableCell="job_id" let-row>
               <code dir="ltr">{{ row.job_id }}</code>
             </ng-template>

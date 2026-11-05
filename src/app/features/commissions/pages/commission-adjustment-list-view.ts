@@ -7,6 +7,7 @@ import { FilterDefinition } from '@shared/components/filter-bar/filter-bar.compo
 import { formatBackendUtcDateTime } from '@shared/pipes/local-date-time.pipe';
 import { CurrencyLookup } from '@shared/utils/currency-lookup';
 import { TenantLookup } from '@shared/utils/tenant-lookup';
+import { VendorLookup } from '@shared/utils/vendor-lookup';
 import {
   adjustmentActorLabel,
   commissionAdjustmentTypeLabels,
@@ -42,6 +43,7 @@ export function commissionAdjustmentColumns(
   locale: string,
   tenantLookup: TenantLookup,
   currencyLookup: CurrencyLookup,
+  vendorLookup: VendorLookup,
 ): readonly DataTableColumn<CommissionAdjustment>[] {
   const dash = i18n.instant('commissions.emptyValue');
 
@@ -52,13 +54,15 @@ export function commissionAdjustmentColumns(
       key: 'tenant_name',
       header: i18n.instant('commissions.columns.tenant'),
       // Constraint 4 again: no tenant object, so the cached dropdown resolves it.
-      cell: (row) => tenantLookup.nameFor(row.tenant_id) ?? `#${row.tenant_id}`,
+      referenceName: (row) => tenantLookup.nameFor(row.tenant_id) ?? null,
     },
     {
       reference: (row) => ({ type: 'vendor' as const, id: row.vendor_id }),
       key: 'vendor_id',
       header: i18n.instant('commissions.columns.vendor'),
-      cell: (row) => `#${row.vendor_id}`,
+      // The admin list eager-loads `vendor.translations`, so the payload's
+      // vendor_name leads; the cached dropdown covers pre-refresh payloads.
+      referenceName: (row) => row.vendor_name ?? vendorLookup.nameFor(row.vendor_id) ?? null,
     },
     {
       key: 'amount',

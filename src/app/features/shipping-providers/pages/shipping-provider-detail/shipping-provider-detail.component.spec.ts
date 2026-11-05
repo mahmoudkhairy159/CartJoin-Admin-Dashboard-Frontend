@@ -52,6 +52,7 @@ describe('ShippingProviderDetailComponent', () => {
       'shipping-providers.show',
       'shipping-providers.update',
       'shipping-providers.destroy',
+      'shipments.show',
     ]);
   });
 
@@ -154,6 +155,41 @@ describe('ShippingProviderDetailComponent', () => {
 
     const quote = providerRow().recent_rate_quotes![0]!;
     expect(fixture.componentInstance.quoteAmount(quote)).toBe('USD 12.50');
+  });
+
+  /**
+   * A shipment reference is canonical but unreadable: the column links to the
+   * shipment while the readable text is the row's `order_number` (the muted
+   * `#shipment_id` is the entity-label fallback when no order number rode the
+   * nested load). Both embedded tables resolve names through `referenceName`.
+   */
+  it('renders shipment references as order number + muted shipment id, linked to the shipment', () => {
+    fixture = TestBed.createComponent(ShippingProviderDetailComponent);
+    fixture.detectChanges();
+
+    const labelShipment = fixture.componentInstance
+      .labelColumns()
+      .find((column) => column.key === 'shipment_id');
+    const quoteShipment = fixture.componentInstance
+      .rateQuoteColumns()
+      .find((column) => column.key === 'shipment_id');
+    const label = providerRow().recent_labels![0]!;
+    const quote = providerRow().recent_rate_quotes![0]!;
+
+    expect(labelShipment?.reference?.(label)).toEqual({ type: 'shipment', id: 501 });
+    expect(labelShipment?.referenceName?.(label)).toBe('ORD-2026-1001');
+    expect(quoteShipment?.reference?.(quote)).toEqual({ type: 'shipment', id: 501 });
+    expect(quoteShipment?.referenceName?.(quote)).toBe('ORD-2026-1001');
+
+    // A row with no order number degrades to the muted `#shipment_id`.
+    expect(labelShipment?.referenceName?.({ ...label, order_number: null })).toBeNull();
+
+    // The tenant column resolves the payload name first.
+    const tenantColumn = fixture.componentInstance
+      .labelColumns()
+      .find((column) => column.key === 'tenant_name');
+    expect(tenantColumn?.referenceName?.(label)).toBe('Acme Retail');
+    expect(tenantColumn?.referenceName?.({ ...label, tenant_name: null })).toBeNull();
   });
 
   it('renders the not-found state on a 404 without navigating or ending the session', () => {
@@ -309,6 +345,7 @@ function providerRow(overrides: Partial<ShippingProvider> = {}): ShippingProvide
         tenant_id: 4,
         tenant_name: 'Acme Retail',
         shipment_id: 501,
+        order_number: 'ORD-2026-1001',
         tracking_number: 'TRK-501',
         created_at: '2026-08-10T10:00:00+00:00',
       },
@@ -319,6 +356,7 @@ function providerRow(overrides: Partial<ShippingProvider> = {}): ShippingProvide
         tenant_id: 4,
         tenant_name: 'Acme Retail',
         shipment_id: 501,
+        order_number: 'ORD-2026-1001',
         amount: '12.50',
         currency_code: 'USD',
         expires_at: '2026-09-01T10:00:00+00:00',

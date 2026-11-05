@@ -74,6 +74,13 @@ export interface Coupon {
   product_ids?: readonly number[];
   /** `whenLoaded('categories')` — show only. */
   category_ids?: readonly number[];
+  /**
+   * Display-only name lists riding the same `whenLoaded('products')` /
+   * `whenLoaded('categories')` loads — `{id, name}` pairs for the readable
+   * restriction chips (id arrays above stay for API compatibility).
+   */
+  restricted_products?: readonly { id: number; name: string | null }[];
+  restricted_categories?: readonly { id: number; name: string | null }[];
   /** `whenCounted('products')` — show only. */
   products_count?: number | null;
   /** `whenCounted('categories')` — show only. */

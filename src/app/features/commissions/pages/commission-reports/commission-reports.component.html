@@ -129,11 +129,7 @@
             [columns]="vendorColumns()"
             [compact]="true"
             [tableLabel]="'commissions.reports.byVendor.title' | translate"
-          >
-            <ng-template appDataTableCell="vendor_id" let-row>
-              <bdi dir="ltr">#{{ row.vendor_id }}</bdi>
-            </ng-template>
-          </app-data-table>
+          />
         } @else {
           <!-- Partially-empty is normal: a period with no captures. -->
           <app-empty-state

@@ -57,7 +57,7 @@ describe('TenantOwnersSummaryComponent', () => {
   it('flags nothing for a healthy owner', () => {
     render([owner({ id: 4 })]);
 
-    expect(query('.tenant-owners-summary__flag')).toBeNull();
+    expect(query('app-status-chip')).toBeNull();
   });
 
   function render(owners: readonly TenantOwner[]): void {

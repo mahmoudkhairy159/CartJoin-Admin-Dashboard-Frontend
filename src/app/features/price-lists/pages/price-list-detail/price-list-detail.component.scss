@@ -4,12 +4,6 @@
   gap: 16px;
 }
 
-.price-list-detail__facts {
-  display: grid;
-  gap: 14px 24px;
-  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
-}
-
 .price-list-detail__name {
   font-weight: 600;
 }
@@ -22,9 +16,4 @@
 .price-list-detail__price {
   font-variant-numeric: tabular-nums;
   font-weight: 600;
-}
-
-.entity-detail__fact dd {
-  margin: 0;
-  overflow-wrap: anywhere;
 }

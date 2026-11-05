@@ -425,7 +425,11 @@ Reuses most blocks introduced by `roles.md`: `data-table`, `filter-bar` (though 
 wiring is inert here per Constraint #2 — keep the search/vendor inputs client-side-only until the
 backend adds real filtering), `permission-matrix`, `not-found-state`,
 `shared/utils/list-query.ts`. **Does NOT reuse `translatable-input`** — there is no per-locale data
-on this feature (Scope). The `permission-matrix` component needs no vendor-specific variant to
+on this feature (Scope). **Readability refactor (2026-11-04):** the detail screen's vendor
+reference renders the session-wide vendor name through the shared `vendorName` pipe inside
+`app-entity-link` (`Acme Corp · #7`; muted `#7` fallback) instead of a bare `#id` — the role
+payload carries only the `vendor_id` scalar, so the pipe is the only name source. The
+`permission-matrix` component needs no vendor-specific variant to
 render the catalogue itself — `GET /vendor-permissions` has the identical keyed-object shape as
 `GET /permissions`/`GET /tenant-permissions` — and because `ValidTenantPermissionKeysRule`'s
 vendor-surface analogue (`Rule::in(VendorAclPermissionKeys::all())`) **is** enforced server-side

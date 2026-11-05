@@ -8,6 +8,7 @@ import { FilterDefinition } from '@shared/components/filter-bar/filter-bar.compo
 import { formatBackendUtcDateTime } from '@shared/pipes/local-date-time.pipe';
 import { CurrencyLookup } from '@shared/utils/currency-lookup';
 import { TenantLookup } from '@shared/utils/tenant-lookup';
+import { VendorLookup } from '@shared/utils/vendor-lookup';
 import {
   commissionResolutionSourceLabel,
   commissionResolutionSourceLabels,
@@ -34,6 +35,7 @@ export function commissionColumns(
   locale: string,
   tenantLookup: TenantLookup,
   currencyLookup: CurrencyLookup,
+  vendorLookup: VendorLookup,
 ): readonly DataTableColumn<Commission>[] {
   const dash = i18n.instant('commissions.emptyValue');
 
@@ -43,25 +45,26 @@ export function commissionColumns(
       reference: (row) => ({ type: 'tenant' as const, id: row.tenant_id }),
       key: 'tenant_name',
       header: i18n.instant('commissions.columns.tenant'),
-      // Constraint 4: no `tenant` object is serialised and the controller runs
-      // no `with()`, so the session-cached dropdown is the only name source —
-      // never a per-row request.
-      cell: (row) => tenantLookup.nameFor(row.tenant_id) ?? `#${row.tenant_id}`,
+      // Constraint 4: no `tenant` object is serialised, so the session-cached
+      // dropdown is the only name source — never a per-row request. The table
+      // renders the shared name+ID treatment from this resolver.
+      referenceName: (row) => tenantLookup.nameFor(row.tenant_id) ?? null,
     },
     {
       reference: (row) => ({ type: 'vendor' as const, id: row.vendor_id }),
       key: 'vendor_id',
       header: i18n.instant('commissions.columns.vendor'),
-      // Same gap for the vendor: the relation exists on the model but is never
-      // serialised, and there is no cached vendor projection, so the id is the
-      // honest label. The link still resolves.
-      cell: (row) => `#${row.vendor_id}`,
+      // The admin list now eager-loads the vendor, so the payload's
+      // `vendor_name` leads; the session-cached dropdown covers pre-refresh
+      // payloads and the muted `#id` covers a deleted vendor.
+      referenceName: (row) => row.vendor_name ?? vendorLookup.nameFor(row.vendor_id) ?? null,
     },
     {
       reference: (row) => ({ type: 'order' as const, id: row.order_id }),
       key: 'order_id',
       header: i18n.instant('commissions.columns.order'),
-      cell: (row) => `#${row.order_id}`,
+      // `order_number` rides the admin list's `order:id,order_number` load.
+      referenceName: (row) => row.order_number ?? null,
     },
     {
       key: 'commission_amount',

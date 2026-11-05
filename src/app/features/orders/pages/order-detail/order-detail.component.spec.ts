@@ -92,6 +92,41 @@ describe('OrderDetailComponent', () => {
   });
 
   /**
+   * The shared timeline's entries: the chip reads the from → to transition
+   * (a null from-status is the origin), the reduced actor kind rides the
+   * name slot so the FQCN never renders, and the comment becomes the note.
+   */
+  it('maps the status history onto the shared timeline entries', async () => {
+    await configure(vi.fn(() => of(orderDetail())));
+    const entries = fixture.componentInstance.timelineEntries();
+
+    expect(entries.map((entry) => entry.label)).toEqual([
+      'orders.status.pending → orders.status.confirmed',
+      'orders.status.pending',
+    ]);
+    expect(entries[0]?.actor).toEqual({
+      id: 12,
+      name: 'orders.actors.admin',
+      type: 'Modules\\Admin\\App\\Models\\Admin',
+    });
+    expect(entries[0]?.note).toBe('Payment captured');
+    expect(entries[1]?.actor).toBeNull();
+  });
+
+  /** The buyer is a user actor reference; an order with no buyer id gets the dash. */
+  it('exposes the buyer as a user actor reference with a null fallback', async () => {
+    await configure(vi.fn(() => of(orderDetail())));
+    expect(fixture.componentInstance.customerActor(orderDetail())).toEqual({
+      id: 118,
+      name: 'Sara N.',
+      type: 'user',
+    });
+    expect(
+      fixture.componentInstance.customerActor({ ...orderDetail(), user_id: null, user: null }),
+    ).toBeNull();
+  });
+
+  /**
    * `changed_by_type` is a PHP FQCN — never render it. Only the four actor
    * kinds with an implemented detail route become links.
    */

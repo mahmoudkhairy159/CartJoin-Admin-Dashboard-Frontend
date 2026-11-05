@@ -50,86 +50,73 @@
       <ng-template appDetailTabContent="overview">
         <div class="app-detail-tabs__panel">
           <div class="price-list-detail__content">
-            <app-entity-card [title]="'priceLists.detail.summary' | translate">
-              <dl class="entity-detail__facts price-list-detail__facts">
-                <div class="entity-detail__fact">
-                  <dt>
-                    <i class="ri-hashtag" aria-hidden="true"></i>
-                    {{ 'table.columns.id' | translate }}
-                  </dt>
+            <app-info-card [title]="'priceLists.detail.summary' | translate">
+              <ng-container infoCardRow>
+                <div>
+                  <dt>{{ 'table.columns.id' | translate }}</dt>
                   <dd>
                     <bdi dir="ltr">{{ current.id }}</bdi>
                   </dd>
                 </div>
 
-                <div class="entity-detail__fact">
-                  <dt>
-                    <i class="ri-price-tag-3-line" aria-hidden="true"></i>
-                    {{ 'priceLists.columns.name' | translate }}
-                  </dt>
+                <div>
+                  <dt>{{ 'priceLists.columns.name' | translate }}</dt>
                   <dd>
                     <bdi dir="auto" class="price-list-detail__name">{{ current.name }}</bdi>
                   </dd>
                 </div>
 
-                <div class="entity-detail__fact">
-                  <dt>
-                    <i class="ri-store-2-line" aria-hidden="true"></i>
-                    {{ 'priceLists.columns.tenant' | translate }}
-                  </dt>
+                <div>
+                  <dt>{{ 'priceLists.columns.tenant' | translate }}</dt>
                   <!--
                     PL-OPEN-1: the resource emits `tenant_id` only, so the name
                     comes from the session-cached lookup. The link itself is a
                     registered `tenant` destination, gated by `app-entity-link`.
                   -->
                   <dd>
-                    <app-entity-link type="tenant" [id]="current.tenant_id">
-                      <bdi dir="auto">{{ tenantName(current) }}</bdi>
-                    </app-entity-link>
+                    <app-entity-link
+                      type="tenant"
+                      [id]="current.tenant_id"
+                      [name]="tenantLabel(current)"
+                    />
                   </dd>
                 </div>
 
-                <div class="entity-detail__fact">
-                  <dt>
-                    <i class="ri-group-line" aria-hidden="true"></i>
-                    {{ 'priceLists.columns.userGroup' | translate }}
-                  </dt>
+                <div>
+                  <dt>{{ 'priceLists.columns.userGroup' | translate }}</dt>
                   <!--
-                    `ENTITY_DESTINATIONS` has no `user-group` entry yet, so this
-                    is a plain in-feature `routerLink` that reproduces
-                    `app-entity-link`'s contract: `userGroupLink()` returns null
-                    unless the admin holds the destination's own generated
-                    `user_groups.show` key, and the label stays readable text in
-                    that case rather than disappearing.
+                    `user-group` is a registered destination, so `app-entity-link`
+                    gates the anchor on the destination's own generated
+                    `user_groups.show` key. The payload carries no group name, so
+                    the shared label renders the muted `#id` — kept readable even
+                    when the destination is denied.
                   -->
                   <dd>
-                    @if (userGroupLink(current); as link) {
-                      <a class="main-color" [routerLink]="link">
-                        <bdi dir="ltr">{{ userGroupLabel(current) }}</bdi>
-                      </a>
+                    @if (current.user_group_id) {
+                      <app-entity-link
+                        type="user-group"
+                        [id]="current.user_group_id"
+                        [name]="null"
+                      />
                     } @else {
-                      <bdi dir="ltr">{{ userGroupLabel(current) }}</bdi>
+                      <bdi dir="ltr">{{ emptyValue() }}</bdi>
                     }
                   </dd>
                 </div>
 
-                <div class="entity-detail__fact">
-                  <dt>
-                    <i class="ri-global-line" aria-hidden="true"></i>
-                    {{ 'priceLists.columns.currency' | translate }}
-                  </dt>
+                <div>
+                  <dt>{{ 'priceLists.columns.currency' | translate }}</dt>
                   <dd>
-                    <app-entity-link type="currency" [id]="current.currency_id">
-                      <bdi dir="ltr">{{ currencyLabel(current) }}</bdi>
-                    </app-entity-link>
+                    <app-entity-link
+                      type="currency"
+                      [id]="current.currency_id"
+                      [name]="currencyLabel(current)"
+                    />
                   </dd>
                 </div>
 
-                <div class="entity-detail__fact">
-                  <dt>
-                    <i class="ri-calendar-check-line" aria-hidden="true"></i>
-                    {{ 'priceLists.columns.validFrom' | translate }}
-                  </dt>
+                <div>
+                  <dt>{{ 'priceLists.columns.validFrom' | translate }}</dt>
                   <dd>
                     <bdi dir="ltr">
                       {{ current.valid_from ? (current.valid_from | localDateTime) : emptyValue() }}
@@ -137,11 +124,8 @@
                   </dd>
                 </div>
 
-                <div class="entity-detail__fact">
-                  <dt>
-                    <i class="ri-calendar-close-line" aria-hidden="true"></i>
-                    {{ 'priceLists.columns.validTo' | translate }}
-                  </dt>
+                <div>
+                  <dt>{{ 'priceLists.columns.validTo' | translate }}</dt>
                   <dd>
                     <bdi dir="ltr">
                       {{ current.valid_to ? (current.valid_to | localDateTime) : emptyValue() }}
@@ -149,11 +133,8 @@
                   </dd>
                 </div>
 
-                <div class="entity-detail__fact">
-                  <dt>
-                    <i class="ri-calendar-line" aria-hidden="true"></i>
-                    {{ 'priceLists.columns.createdAt' | translate }}
-                  </dt>
+                <div>
+                  <dt>{{ 'priceLists.columns.createdAt' | translate }}</dt>
                   <dd>
                     <bdi dir="ltr">
                       {{ current.created_at ? (current.created_at | localDateTime) : emptyValue() }}
@@ -161,19 +142,16 @@
                   </dd>
                 </div>
 
-                <div class="entity-detail__fact">
-                  <dt>
-                    <i class="ri-refresh-line" aria-hidden="true"></i>
-                    {{ 'priceLists.columns.updatedAt' | translate }}
-                  </dt>
+                <div>
+                  <dt>{{ 'priceLists.columns.updatedAt' | translate }}</dt>
                   <dd>
                     <bdi dir="ltr">
                       {{ current.updated_at ? (current.updated_at | localDateTime) : emptyValue() }}
                     </bdi>
                   </dd>
                 </div>
-              </dl>
-            </app-entity-card>
+              </ng-container>
+            </app-info-card>
           </div>
         </div>
       </ng-template>
@@ -199,10 +177,10 @@
                   [showPaginator]="false"
                   [tableLabel]="'priceLists.detail.tabs.items' | translate"
                 >
-                  <!-- No `variant` entity destination exists — plain text, never
-                       a guessed link. -->
+                  <!-- No `variant` entity destination exists — the shared
+                       name+ID label, never a guessed link. -->
                   <ng-template appDataTableCell="variant_id" let-row>
-                    <bdi dir="ltr">#{{ row.variant_id }}</bdi>
+                    <app-entity-label [name]="variantLabel(row)" [id]="row.variant_id" />
                   </ng-template>
 
                   <!-- Raw model attribute: rendered verbatim, never parsed and

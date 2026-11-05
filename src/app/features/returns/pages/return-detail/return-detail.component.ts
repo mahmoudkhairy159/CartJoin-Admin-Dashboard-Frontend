@@ -40,9 +40,14 @@ import {
 import { DetailHeaderComponent } from '@shared/components/detail-header/detail-header.component';
 import { DetailPageComponent } from '@shared/components/detail-page/detail-page.component';
 import { EmptyStateComponent } from '@shared/components/empty-state/empty-state.component';
-import { EntityCardComponent } from '@shared/components/entity-card/entity-card.component';
+import { EntityLabelComponent } from '@shared/components/entity-label/entity-label.component';
 import { EntityLinkComponent } from '@shared/components/entity-link/entity-link.component';
+import { InfoCardComponent } from '@shared/components/info-card/info-card.component';
 import { StatusChipComponent } from '@shared/components/status-chip/status-chip.component';
+import {
+  StatusTimelineComponent,
+  StatusTimelineEntry,
+} from '@shared/components/status-timeline/status-timeline.component';
 import { LocalDateTimePipe } from '@shared/pipes/local-date-time.pipe';
 import { actorLabelKey, resolveActorEntityType } from '@shared/utils/actor-label';
 import { createDetailPage } from '@shared/utils/detail-page';
@@ -68,11 +73,12 @@ import {
  * navigation"). No relation here is reachable through a filtered admin list,
  * so nothing is a lazy related tab.
  *
- * The overview is ordered as four fact-grid cards — identity/decision,
+ * The overview is ordered as four `app-info-card` cards — identity/decision,
  * related records, order snapshot, lifecycle — followed by an accordion that
  * re-projects the three dedicated tabs, matching the Orders/Refunds detail
  * pattern. Timestamps live in the lifecycle card so their dashes stop
- * diluting the summary.
+ * diluting the summary; the section counts themselves are rendered by the
+ * `app-detail-tabs` labels, not re-implemented as accordion pills.
  *
  * **No money arithmetic.** Every figure is a verbatim string from the row
  * that owns it; order/invoice money is labelled as the order's, and the
@@ -96,10 +102,12 @@ import {
     DetailTabContentDirective,
     DetailTabsComponent,
     EmptyStateComponent,
-    EntityCardComponent,
+    EntityLabelComponent,
     EntityLinkComponent,
+    InfoCardComponent,
     LocalDateTimePipe,
     StatusChipComponent,
+    StatusTimelineComponent,
     DataTableCellDirective,
     DataTableComponent,
   ],
@@ -139,6 +147,11 @@ export class ReturnDetailComponent {
   readonly vendorRecommendationLabels = translatedComputed(() =>
     vendorReturnRecommendationLabels(this.i18n),
   );
+  /** The two-gate restock flag as a `0|1` chip vocabulary (no enum exists). */
+  readonly restockLabels = translatedComputed<Readonly<Record<string | number, string>>>(() => ({
+    1: this.i18n.instant('returns.detail.items.restockYes'),
+    0: this.i18n.instant('returns.detail.items.restockNo'),
+  }));
 
   /** Embedded order/invoice/refund summaries carry their own modules' enums. */
   readonly orderStatusLabels = translatedComputed(() => orderStatusLabels(this.i18n));
@@ -187,7 +200,22 @@ export class ReturnDetailComponent {
       header: this.i18n.instant('returns.detail.items.vendorRecommendation'),
     },
   ]);
+
   readonly shipments = computed<readonly ReturnShipment[]>(() => this.record()?.shipments ?? []);
+
+  /** One shared table per shipment set — carrier, tracking link and the two instants. */
+  readonly shipmentColumns = translatedComputed<readonly DataTableColumn<ReturnShipment>[]>(() => [
+    { key: 'id', header: this.i18n.instant('table.columns.id'), align: 'end' },
+    {
+      key: 'carrier',
+      header: this.i18n.instant('returns.detail.shipments.carrier'),
+      cell: (row) => row.carrier ?? this.emptyValue(),
+    },
+    { key: 'tracking', header: this.i18n.instant('returns.detail.shipments.tracking') },
+    { key: 'shipped_at', header: this.i18n.instant('returns.detail.shipments.shippedAt') },
+    { key: 'received_at', header: this.i18n.instant('returns.detail.shipments.receivedAt') },
+  ]);
+
   /**
    * The relation carries no explicit ordering server-side — sorted here by
    * `created_at` then `id`, newest first.
@@ -198,6 +226,49 @@ export class ReturnDetailComponent {
       return byDate !== 0 ? byDate : b.id - a.id;
     }),
   );
+
+  /**
+   * The status history mapped onto the shared timeline shape in TypeScript:
+   * the chip shows the transition (arrival status when it is the first one),
+   * the tone comes from the arrival status's variant, the comment rides the
+   * note slot and the resolved actor is rendered by `app-actor-reference`.
+   */
+  readonly timelineEntries = computed<readonly StatusTimelineEntry[]>(() =>
+    this.history().map((entry) => ({
+      label: this.transitionLabel(entry),
+      at: entry.created_at,
+      actor: this.timelineActor(entry),
+      variant: returnStatusVariant(entry.to_status),
+      note: entry.comment,
+    })),
+  );
+
+  private transitionLabel(entry: ReturnStatusHistoryEntry): string {
+    const to = this.statusLabels()[entry.to_status] ?? String(entry.to_status);
+    if (entry.from_status === null || entry.from_status === undefined) {
+      return to;
+    }
+    const from = this.statusLabels()[entry.from_status] ?? String(entry.from_status);
+    return `${from} → ${to}`;
+  }
+
+  /**
+   * `changed_by_name` is the point of the resolved embed; the translated
+   * actor *kind* covers a nameless actor (rendered `Kind · #id` by the shared
+   * label treatment) and the neutral unknown string covers an unmapped morph —
+   * a raw PHP class name never reaches the screen (CLAUDE.md, `actor-label`).
+   */
+  private timelineActor(entry: ReturnStatusHistoryEntry): StatusTimelineEntry['actor'] {
+    if (entry.changed_by_id === null || entry.changed_by_id === undefined) {
+      return null;
+    }
+    const kind = this.actorKindLabel(entry.changed_by_type);
+    const name =
+      entry.changed_by_name?.trim() ||
+      kind ||
+      (entry.changed_by_type ? this.i18n.instant('returns.actors.unknown') : null);
+    return { id: entry.changed_by_id, name, type: entry.changed_by_type };
+  }
 
   /**
    * The refunds this return produced (through
@@ -213,6 +284,7 @@ export class ReturnDetailComponent {
    */
   readonly primaryPayment = computed(() => this.record()?.payments?.[0] ?? null);
 
+  /** The return number is this record's own readable identity. */
   readonly title = computed(() => {
     const current = this.record();
     if (!current) return '';
@@ -221,8 +293,7 @@ export class ReturnDetailComponent {
 
   readonly subtitle = computed(() => {
     const current = this.record();
-    if (!current) return '';
-    return this.tenantLookup.nameFor(current.tenant_id) ?? `#${current.tenant_id}`;
+    return current ? this.tenantName(current) : '';
   });
 
   readonly tabs = computed<readonly DetailTabDescriptor[]>(() => [
@@ -256,7 +327,7 @@ export class ReturnDetailComponent {
   /**
    * The show payload embeds the full `tenant` relation (so the translatable
    * name resolves); `TenantLookup` stays the fallback for a `whenLoaded`
-   * elision, and the bare id is the last resort.
+   * elision, and `null` hands the shared link the muted `#id`.
    */
   tenantName(record: ReturnRequest): string {
     return (
@@ -264,21 +335,24 @@ export class ReturnDetailComponent {
     );
   }
 
-  /** `order_number` when the order is embedded, otherwise the bare id. */
-  orderLabel(record: ReturnRequest): string {
-    return record.order?.order_number ?? `#${record.order_id}`;
+  /** `null` when no name is resolvable — the muted `#id` fallback takes over. */
+  tenantLabel(record: ReturnRequest): string | null {
+    return record.tenant?.name ?? this.tenantLookup.nameFor(record.tenant_id) ?? null;
   }
 
-  /** `invoice_number`, or the empty dash — an order may predate invoicing. */
-  invoiceLabel(record: ReturnRequest): string {
-    return (
-      record.invoice?.invoice_number ??
-      (record.invoice ? `#${record.invoice.id}` : this.emptyValue())
-    );
+  /** `order_number` when the order is embedded; `null` → muted `#id`. */
+  orderLabel(record: ReturnRequest): string | null {
+    return record.order?.order_number ?? null;
   }
 
-  customerLabel(record: ReturnRequest): string {
-    return record.customer?.name ?? `#${record.user_id}`;
+  /** `invoice_number`, or `null` → muted `#id` for a number-less invoice. */
+  invoiceLabel(record: ReturnRequest): string | null {
+    return record.invoice?.invoice_number ?? null;
+  }
+
+  /** Buyer name; `null` → muted `#user_id` via the shared label treatment. */
+  customerLabel(record: ReturnRequest): string | null {
+    return record.customer?.name ?? null;
   }
 
   /**
@@ -289,21 +363,22 @@ export class ReturnDetailComponent {
     return record.vendor?.name ?? this.i18n.instant('returns.detail.related.platformOwned');
   }
 
-  currencyLabel(record: ReturnRequest): string {
-    return record.currency?.code ?? this.emptyValue();
+  /** ISO code; `null` → muted `#id` via the shared label treatment. */
+  currencyLabel(record: ReturnRequest): string | null {
+    return record.currency?.code ?? null;
   }
 
-  exchangeOrderLabel(record: ReturnRequest): string {
-    const exchange = record.exchange_order;
-    if (exchange) {
-      return exchange.order_number ?? `#${exchange.id}`;
-    }
-    return record.exchange_order_id ? `#${record.exchange_order_id}` : this.emptyValue();
+  /** Exchange order number; `null` → muted `#id` fallback. */
+  exchangeOrderLabel(record: ReturnRequest): string | null {
+    return record.exchange_order?.order_number ?? null;
   }
 
-  /** The purchase snapshot; falls back to the order-line id when unloaded. */
-  itemProductLabel(item: ReturnItem): string {
-    return item.product_name ?? `#${item.order_item_id}`;
+  /**
+   * The purchase snapshot is the readable name of a return line; `null`
+   * hands the shared label the muted `#order_item_id` as meta.
+   */
+  productName(item: ReturnItem): string | null {
+    return item.product_name?.trim() || item.variant_name?.trim() || null;
   }
 
   /** `Blue / M · SKU-123` — whichever parts the snapshot carries. */
@@ -332,29 +407,21 @@ export class ReturnDetailComponent {
     return this.vendorRecommendationLabels()[item.vendor_recommendation] ?? null;
   }
 
-  historyStatusLabel(value: number | null): string {
-    if (value === null || value === undefined) {
-      return this.emptyValue();
-    }
-    return this.statusLabels()[value] ?? String(value);
-  }
-
   /**
-   * `approved_by_type`/`changed_by_type` arrive as a raw PHP fully-qualified
-   * class name (mirrors Orders/Refunds actor payloads) — only the four kinds
-   * with an implemented detail route become links; the raw class name is
-   * never rendered (CLAUDE.md, `actor-label`).
+   * `approved_by_type` arrives as a raw PHP fully-qualified class name
+   * (mirrors Orders/Refunds actor payloads) — only the four kinds with an
+   * implemented detail route become links; the raw class name is never
+   * rendered (CLAUDE.md, `actor-label`).
    */
   actorType(type: string | null | undefined): EntityType | null {
     return resolveActorEntityType(type);
   }
 
   /**
-   * The show payload resolves the actor's real `name` (`approved_by.name`,
-   * `status_history[].changed_by_name`) — prefer it. The "kind #id" fallback
-   * stays for a nameless actor and for any payload where the relation was not
-   * loaded; an unrecognised or absent kind degrades to a neutral string
-   * rather than echoing the backend namespace.
+   * The show payload resolves the approver's real `name` — prefer it. The
+   * "kind #id" fallback stays for a nameless actor and for any payload where
+   * the relation was not loaded; an unrecognised or absent kind degrades to a
+   * neutral string rather than echoing the backend namespace.
    */
   actorLabel(
     type: string | null | undefined,
@@ -397,10 +464,6 @@ export class ReturnDetailComponent {
 
   approverType(record: ReturnRequest): EntityType | null {
     return this.actorType(record.approved_by?.type ?? record.approved_by_type);
-  }
-
-  historyActorLabel(entry: ReturnStatusHistoryEntry): string {
-    return this.actorLabel(entry.changed_by_type, entry.changed_by_id, entry.changed_by_name);
   }
 
   emptyValue(): string {

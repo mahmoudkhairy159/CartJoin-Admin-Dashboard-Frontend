@@ -30,9 +30,15 @@ import {
 } from '@shared/components/detail-tabs/detail-tabs.component';
 import { DetailHeaderComponent } from '@shared/components/detail-header/detail-header.component';
 import { DetailPageComponent } from '@shared/components/detail-page/detail-page.component';
+import { ActorReferenceComponent } from '@shared/components/actor-reference/actor-reference.component';
 import { EntityCardComponent } from '@shared/components/entity-card/entity-card.component';
 import { EntityLinkComponent } from '@shared/components/entity-link/entity-link.component';
+import { InfoCardComponent } from '@shared/components/info-card/info-card.component';
 import { StatusChipComponent } from '@shared/components/status-chip/status-chip.component';
+import {
+  StatusTimelineComponent,
+  StatusTimelineEntry,
+} from '@shared/components/status-timeline/status-timeline.component';
 import { LocalDateTimePipe } from '@shared/pipes/local-date-time.pipe';
 
 import { ENTITY_DESTINATIONS, EntityType, entityCommands } from '@shared/utils/entity-destinations';
@@ -84,10 +90,13 @@ import {
     DetailPageComponent,
     DetailTabContentDirective,
     DetailTabsComponent,
+    ActorReferenceComponent,
     EntityCardComponent,
     EntityLinkComponent,
+    InfoCardComponent,
     LocalDateTimePipe,
     StatusChipComponent,
+    StatusTimelineComponent,
   ],
   templateUrl: './order-detail.component.html',
   styleUrl: './order-detail.component.scss',
@@ -226,6 +235,60 @@ export class OrderDetailComponent {
       (a, b) => (b.created_at ?? '').localeCompare(a.created_at ?? '') || b.id - a.id,
     ),
   );
+
+  /**
+   * The shared timeline's entries, mapped from the newest-first history: the
+   * chip reads the from → to transition (a null from-status is the origin),
+   * the timestamp and the reduced actor ride the timeline's own slots, and
+   * the operator's comment becomes the note.
+   */
+  readonly timelineEntries = computed<readonly StatusTimelineEntry[]>(() =>
+    this.history().map((entry) => ({
+      label: this.timelineLabel(entry),
+      at: entry.created_at,
+      actor: this.timelineActor(entry),
+      variant: this.statusVariant((entry.to_status ?? null) as never),
+      note: entry.comment ?? null,
+    })),
+  );
+
+  /** "From → To" like the old timeline head; a null from-status is the origin. */
+  timelineLabel(entry: OrderStatusHistoryEntry): string {
+    const to = this.historyStatusLabel(entry.to_status);
+    return entry.from_status ? `${this.historyStatusLabel(entry.from_status)} → ${to}` : to;
+  }
+
+  /**
+   * The reduced actor kind ("Admin") rides the name slot so the shared label
+   * keeps the kind + muted `#id` treatment — the raw FQCN never renders.
+   * A row with no actor id at all contributes no actor line.
+   */
+  private timelineActor(entry: OrderStatusHistoryEntry): StatusTimelineEntry['actor'] {
+    if (!entry.changed_by_id) {
+      return null;
+    }
+    const labelKey = orderActorLabelKey(entry.changed_by_type);
+    return {
+      id: entry.changed_by_id,
+      name:
+        (labelKey ? this.i18n.instant(labelKey) : this.i18n.instant('orders.actors.unknown')) ||
+        null,
+      type: entry.changed_by_type ?? null,
+    };
+  }
+
+  /**
+   * The buyer as a polymorphic actor reference — `user` is one of the four
+   * resolvable actor kinds, so the reference links through `users.show` and
+   * keeps the name + muted-`#id` treatment. `null` (no buyer id) renders the
+   * translated dash.
+   */
+  customerActor(record: Order): { id: number; name: string | null; type: string } | null {
+    if (!record.user_id) {
+      return null;
+    }
+    return { id: record.user_id, name: record.user?.name ?? null, type: 'user' };
+  }
 
   readonly title = computed(() => this.record()?.order_number ?? '');
   readonly unitCount = computed(() => {

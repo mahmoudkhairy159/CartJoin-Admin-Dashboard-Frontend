@@ -295,38 +295,29 @@
             <div class="col-xxl-6 col-md-12">
               <app-info-card [title]="'tenantAdmins.detail.audit' | translate">
                 <ng-container infoCardRow>
+                  <!--
+                    The shared polymorphic actor treatment: the name+ID pair,
+                    linked to the actor's own detail route when its morph type
+                    resolves to one. The raw `type` string is never rendered —
+                    a module that skipped `enforceMorphMap` puts the PHP FQCN
+                    on the wire.
+                  -->
                   <div>
                     <dt>{{ 'tenantAdmins.detail.fields.createdBy' | translate }}</dt>
                     <dd>
-                      @if (currentAdmin.created_by; as actor) {
-                        @if (auditEntityType(actor.type); as type) {
-                          <app-entity-link [type]="type" [id]="actor.id"
-                            ><bdi dir="auto">{{ actor.name }}</bdi></app-entity-link
-                          >
-                        } @else {
-                          <bdi dir="auto">{{ actor.name }}</bdi>
-                        }
-                        <span class="gray-color"> ({{ actor.type }} · #{{ actor.id }})</span>
-                      } @else {
-                        {{ 'tenantAdmins.detail.emptyValue' | translate }}
-                      }
+                      <app-actor-reference
+                        [actor]="currentAdmin.created_by"
+                        [emptyLabel]="'tenantAdmins.detail.emptyValue' | translate"
+                      />
                     </dd>
                   </div>
                   <div>
                     <dt>{{ 'tenantAdmins.detail.fields.updatedBy' | translate }}</dt>
                     <dd>
-                      @if (currentAdmin.updated_by; as actor) {
-                        @if (auditEntityType(actor.type); as type) {
-                          <app-entity-link [type]="type" [id]="actor.id"
-                            ><bdi dir="auto">{{ actor.name }}</bdi></app-entity-link
-                          >
-                        } @else {
-                          <bdi dir="auto">{{ actor.name }}</bdi>
-                        }
-                        <span class="gray-color"> ({{ actor.type }} · #{{ actor.id }})</span>
-                      } @else {
-                        {{ 'tenantAdmins.detail.emptyValue' | translate }}
-                      }
+                      <app-actor-reference
+                        [actor]="currentAdmin.updated_by"
+                        [emptyLabel]="'tenantAdmins.detail.emptyValue' | translate"
+                      />
                     </dd>
                   </div>
                 </ng-container>

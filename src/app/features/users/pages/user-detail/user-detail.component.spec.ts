@@ -27,7 +27,13 @@ describe('UserDetailComponent', () => {
       restoreAccount: vi.fn(() => of(undefined)),
       destroy: vi.fn(() => of(undefined)),
     };
-    grants = new Set(['users.show', 'users.update', 'users.destroy']);
+    grants = new Set([
+      'users.show',
+      'users.update',
+      'users.destroy',
+      'admins.show',
+      'tenants.show',
+    ]);
     const paramMap = convertToParamMap({ id: '4' });
     await TestBed.configureTestingModule({
       imports: [UserDetailComponent],
@@ -146,12 +152,52 @@ describe('UserDetailComponent', () => {
     expect(fixture.componentInstance.languageLabel(null)).toBe('users.detail.emptyValue');
   });
 
+  /**
+   * The backend now emits `created_by` / `updated_by` as
+   * `{type, id, name, email, image_url}`: the shared actor treatment renders
+   * the name with the muted `#id` and links the admin morph, and never
+   * prints the raw morph `type` string.
+   */
+  it('renders the audit actors through the shared actor reference', () => {
+    fixture = TestBed.createComponent(UserDetailComponent);
+    fixture.detectChanges();
+
+    const blocks = [...fixture.nativeElement.querySelectorAll('app-actor-reference')];
+    expect(blocks.length).toBe(2);
+    const creator = blocks[0]!;
+    expect(creator.querySelector('a')?.getAttribute('href')).toBe('/admins/1');
+    expect(creator.textContent).toContain('Platform Creator');
+    expect(creator.textContent).toContain('#1');
+    expect(creator.textContent).not.toContain('admin');
+
+    // The tenant reference in the tenant card carries the same treatment.
+    const tenantLinks = [
+      ...fixture.nativeElement.querySelectorAll('.col-xxl-6 dd app-entity-link'),
+    ];
+    expect(
+      tenantLinks.some(
+        (link) => link.textContent?.includes('Acme') && link.textContent?.includes('#7'),
+      ),
+    ).toBe(true);
+  });
+
+  it('shows the empty placeholder when the audit actors are absent', () => {
+    usersApi.show.mockReturnValueOnce(of(user({ created_by: null, updated_by: null })));
+    fixture = TestBed.createComponent(UserDetailComponent);
+    fixture.detectChanges();
+
+    const blocks = [...fixture.nativeElement.querySelectorAll('app-actor-reference')];
+    expect(blocks.length).toBe(2);
+    expect(blocks[0]!.textContent).toContain('users.detail.emptyValue');
+    expect(blocks[0]!.querySelector('a')).toBeNull();
+  });
+
   function text(): string {
     return (fixture.nativeElement as HTMLElement).textContent ?? '';
   }
 });
 
-function user(): User {
+function user(overrides: Partial<User> = {}): User {
   return {
     id: 4,
     name: 'Jane Shopper',
@@ -173,5 +219,20 @@ function user(): User {
     updated_at: '2026-08-01T00:00:00Z',
     last_login_at: null,
     tenant: { id: 7, name: 'Acme', email: null, image_url: null },
+    created_by: {
+      type: 'admin',
+      id: 1,
+      name: 'Platform Creator',
+      email: 'creator@example.com',
+      image_url: null,
+    },
+    updated_by: {
+      type: 'admin',
+      id: 2,
+      name: 'Platform Editor',
+      email: 'editor@example.com',
+      image_url: null,
+    },
+    ...overrides,
   };
 }

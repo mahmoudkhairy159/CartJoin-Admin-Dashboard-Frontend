@@ -140,7 +140,9 @@ describe('ReturnDetailComponent', () => {
     expect(host.textContent).toContain('Cairo Textiles');
     expect(host.textContent).toContain('Nile Retail');
     expect(host.textContent).toContain('EGP');
-    expect(host.textContent).not.toContain('#9001');
+    // The shared name+ID treatment keeps the id as the muted secondary
+    // reference — readable name first, `#9001` demoted to meta.
+    expect(host.textContent).toContain('#9001');
   });
 
   /** The invoice link was missing entirely; it comes through the order. */
@@ -241,21 +243,89 @@ describe('ReturnDetailComponent', () => {
     expect((fixture.nativeElement as HTMLElement).textContent).toContain('240.00');
   });
 
-  it('resolves the history actor name when the payload carries one', () => {
-    configure('3312', of(returnRow()));
+  /** The timeline maps each history row: transition label, tone, note, actor. */
+  it('maps the status history onto the shared timeline entries', () => {
+    configure(
+      '3312',
+      of(
+        returnRow({
+          status_history: [
+            {
+              id: 91,
+              from_status: ReturnStatus.PENDING,
+              to_status: ReturnStatus.APPROVED,
+              comment: 'Photos accepted',
+              changed_by_type: 'Modules\\TenantAdmin\\App\\Models\\TenantAdmin',
+              changed_by_id: 3,
+              changed_by_name: 'Hala Saeed',
+              created_at: '2026-08-05T09:12:00.000000Z',
+            },
+          ],
+        }),
+      ),
+    );
 
-    expect(
-      fixture.componentInstance.historyActorLabel({
-        id: 1,
-        from_status: null,
-        to_status: ReturnStatus.PENDING,
-        comment: null,
-        changed_by_type: 'Modules\\TenantAdmin\\App\\Models\\TenantAdmin',
-        changed_by_id: 3,
-        changed_by_name: 'Hala Saeed',
-        created_at: '2026-08-01T10:03:58.000000Z',
-      }),
-    ).toBe('Hala Saeed');
+    const entries = fixture.componentInstance.timelineEntries();
+    expect(entries.length).toBe(1);
+    expect(entries[0]!.label).toContain('returns.status.pending');
+    expect(entries[0]!.label).toContain('returns.status.approved');
+    expect(entries[0]!.at).toBe('2026-08-05T09:12:00.000000Z');
+    expect(entries[0]!.note).toBe('Photos accepted');
+    expect(entries[0]!.actor).toEqual({
+      id: 3,
+      name: 'Hala Saeed',
+      type: 'Modules\\TenantAdmin\\App\\Models\\TenantAdmin',
+    });
+  });
+
+  it('resolves the history actor name when the payload carries one', () => {
+    configure(
+      '3312',
+      of(
+        returnRow({
+          status_history: [
+            {
+              id: 91,
+              from_status: null,
+              to_status: ReturnStatus.PENDING,
+              comment: null,
+              changed_by_type: 'Modules\\TenantAdmin\\App\\Models\\TenantAdmin',
+              changed_by_id: 3,
+              changed_by_name: 'Hala Saeed',
+              created_at: '2026-08-01T10:03:58.000000Z',
+            },
+          ],
+        }),
+      ),
+    );
+
+    expect(fixture.componentInstance.timelineEntries()[0]!.actor?.name).toBe('Hala Saeed');
+  });
+
+  /** A nameless actor keeps the translated kind beside the muted id. */
+  it('falls back to the actor kind when the history actor has no name', () => {
+    configure(
+      '3312',
+      of(
+        returnRow({
+          status_history: [
+            {
+              id: 91,
+              from_status: null,
+              to_status: ReturnStatus.PENDING,
+              comment: null,
+              changed_by_type: 'Modules\\TenantAdmin\\App\\Models\\TenantAdmin',
+              changed_by_id: 3,
+              created_at: '2026-08-01T10:03:58.000000Z',
+            },
+          ],
+        }),
+      ),
+    );
+
+    expect(fixture.componentInstance.timelineEntries()[0]!.actor?.name).toBe(
+      'returns.actors.tenant_admin',
+    );
   });
 
   /**
@@ -263,20 +333,46 @@ describe('ReturnDetailComponent', () => {
    * morph alias); it must never reach the screen verbatim.
    */
   it('never renders a raw actor class name for an unrecognised actor type', () => {
+    configure(
+      '3312',
+      of(
+        returnRow({
+          status_history: [
+            {
+              id: 91,
+              from_status: null,
+              to_status: ReturnStatus.PENDING,
+              comment: null,
+              changed_by_type: 'Modules\\Weird\\App\\Models\\Weird',
+              changed_by_id: 3,
+              created_at: '2026-08-01T10:03:58.000000Z',
+            },
+          ],
+        }),
+      ),
+    );
+
+    const actor = fixture.componentInstance.timelineEntries()[0]!.actor;
+    expect(JSON.stringify(actor)).not.toContain('Hala');
+    expect(actor?.name).toBe('returns.actors.unknown');
+    expect(actor?.name).not.toContain('Modules\\Weird\\App\\Models\\Weird');
+  });
+
+  /** Return shipments render as one shared table, not bespoke cards. */
+  it('renders shipments through the shared data table', () => {
     configure('3312', of(returnRow()));
 
-    const label = fixture.componentInstance.historyActorLabel({
-      id: 1,
-      from_status: null,
-      to_status: ReturnStatus.PENDING,
-      comment: null,
-      changed_by_type: 'Modules\\Weird\\App\\Models\\Weird',
-      changed_by_id: 3,
-      created_at: '2026-08-01T10:03:58.000000Z',
-    });
-
-    expect(label).not.toContain('Modules\\Weird\\App\\Models\\Weird');
-    expect(label).toBe('returns.actors.unknown #3');
+    expect(fixture.componentInstance.shipmentColumns().map((column) => column.key)).toEqual([
+      'id',
+      'carrier',
+      'tracking',
+      'shipped_at',
+      'received_at',
+    ]);
+    const carrier = fixture.componentInstance
+      .shipmentColumns()
+      .find((column) => column.key === 'carrier')!;
+    expect(carrier.cell!(returnRow().shipments![0]!)).toBe('Aramex');
   });
 
   /**

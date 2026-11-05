@@ -3,6 +3,7 @@ import { provideRouter } from '@angular/router';
 
 import { TenantVendorStatus } from '@domain/enums/tenant-vendor-status';
 import { VendorTenantRelationship } from '@domain/models/vendor.model';
+import { signInWith } from '../../../../../testing/session.stub';
 import { provideTranslateStub } from '../../../../../testing/translate.stub';
 import { VendorTenantsSummaryComponent } from './vendor-tenants-summary.component';
 
@@ -15,6 +16,9 @@ describe('VendorTenantsSummaryComponent', () => {
       providers: [provideRouter([]), provideTranslateStub()],
     }).compileComponents();
 
+    // Both link destinations (tenant detail, tenant-vendor workflow) are
+    // permission-gated `app-entity-link`s.
+    signInWith(['tenants.show', 'tenant-vendors.show']);
     fixture = TestBed.createComponent(VendorTenantsSummaryComponent);
   });
 
@@ -31,20 +35,28 @@ describe('VendorTenantsSummaryComponent', () => {
     ]);
 
     expect(fixture.componentInstance.ordered().map((row) => row.id)).toEqual([2, 3, 1]);
-    expect(all('li[data-testid^="vendor-tenant-"]')).toHaveLength(3);
+    // The status chip's `vendor-tenant-status-{id}` must not collide with the
+    // row marker, so the exact per-id testids are asserted.
+    for (const id of [1, 2, 3]) {
+      expect(all(`[data-testid="vendor-tenant-${id}"]`)).toHaveLength(1);
+    }
   });
 
-  it('falls back to tenant id when the nested tenant is absent', () => {
+  it('falls back to the muted tenant id when the nested tenant is absent', () => {
     render([relationship(1, { tenant_id: 11 })]);
 
-    expect(text()).toContain('vendors.tenantVendors.tenantFallback');
+    // The shared name+ID treatment degrades to the muted `#id` — never an
+    // interpolated "undefined" and never the translated fallback text.
+    expect(text()).toContain('#11');
     expect(text()).not.toContain('undefined');
+    expect(text()).not.toContain('vendors.tenantVendors.tenantFallback');
   });
 
   it('prefers a real tenant name when one is present', () => {
     render([relationship(1, { tenant_id: 11, tenant: { id: 11, name: 'Acme Storefront' } })]);
 
     expect(text()).toContain('Acme Storefront');
+    expect(text()).toContain('#11');
   });
 
   it('links to tenant detail and the approval workflow instead of editing inline', () => {
@@ -55,6 +67,7 @@ describe('VendorTenantsSummaryComponent', () => {
     ) as HTMLAnchorElement[];
     expect(links.map((link) => link.getAttribute('href'))).toEqual([
       '/tenants/11',
+      '/tenant-vendors/1',
       '/tenant-vendors/1',
     ]);
     expect(fixture.nativeElement.querySelector('button')).toBeNull();
@@ -77,9 +90,19 @@ describe('VendorTenantsSummaryComponent', () => {
   it('gives each status its own tone so approved and rejected never read alike', () => {
     const component = fixture.componentInstance;
 
-    expect(component.statusTone(TenantVendorStatus.APPROVED)).toBe('is-success');
-    expect(component.statusTone(TenantVendorStatus.REJECTED)).toBe('is-danger');
-    expect(component.statusTone(TenantVendorStatus.SUSPENDED)).not.toBe('is-success');
+    expect(component.statusVariant(TenantVendorStatus.APPROVED)).toBe('success');
+    expect(component.statusVariant(TenantVendorStatus.PENDING)).toBe('warning');
+    expect(component.statusVariant(TenantVendorStatus.REJECTED)).toBe('danger');
+    expect(component.statusVariant(TenantVendorStatus.SUSPENDED)).not.toBe('success');
+  });
+
+  it('renders the status as the shared chip treatment, not a hand-rolled span', () => {
+    render([relationship(1)]);
+
+    const chip = fixture.nativeElement.querySelector(
+      '[data-testid="vendor-tenant-status-1"]',
+    ) as HTMLElement | null;
+    expect(chip?.classList.contains('app-status-chip--success')).toBe(true);
   });
 
   it('states that approvals are managed elsewhere', () => {

@@ -69,6 +69,14 @@ export interface Review {
    */
   product_id: number;
   user_id: number;
+  /**
+   * Display-only `whenLoaded` references — the admin list AND show endpoints
+   * eager-load `product.translations`/`user` (`ReviewRepository::listGlobal`
+   * and the show controller), so both responses carry readable names; absent
+   * (null) for a soft-deleted product or a pre-refresh payload.
+   */
+  product_name?: string | null;
+  user_name?: string | null;
   /** `tinyInteger('rating')`, 1–5, cast to `integer` on the model. */
   rating: number;
   /**

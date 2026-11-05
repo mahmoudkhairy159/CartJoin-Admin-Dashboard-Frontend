@@ -82,11 +82,13 @@
               <bdi dir="ltr">{{ emptyValue() }}</bdi>
             }
           </ng-template>
-          <!-- null vendor_id means a platform-owned order, not missing data. -->
+          <!-- null vendor_id means a platform-owned order, not missing data.
+               Rows carry only `vendor_id`, so the session-cached VendorLookup
+               supplies the readable name. -->
           <ng-template appDataTableCell="vendor_id" let-row>
-            <bdi dir="ltr">{{
+            <bdi dir="auto">{{
               row.vendor_id
-                ? '#' + row.vendor_id
+                ? (row.vendor_id | vendorName)
                 : ('payments.detail.settledOrders.platformOwned' | translate)
             }}</bdi>
           </ng-template>
@@ -173,22 +175,20 @@
               />
             </div>
 
-            <app-entity-card [title]="'payments.detail.summary' | translate">
-              <dl class="entity-detail__facts payment-detail__facts">
-                <div class="entity-detail__fact">
-                  <dt>
-                    <i class="ri-hashtag" aria-hidden="true"></i>
-                    {{ 'table.columns.id' | translate }}
-                  </dt>
+            <!--
+              B. The facts split into the shared info-card skeleton: identity
+              references, the money figures, and the gateway/capture record.
+            -->
+            <app-info-card [title]="'payments.detail.summary' | translate">
+              <ng-container infoCardRow>
+                <div>
+                  <dt>{{ 'table.columns.id' | translate }}</dt>
                   <dd>
                     <bdi dir="ltr">{{ current.id }}</bdi>
                   </dd>
                 </div>
-                <div class="entity-detail__fact">
-                  <dt>
-                    <i class="ri-file-list-3-line" aria-hidden="true"></i>
-                    {{ 'payments.columns.orderNumber' | translate }}
-                  </dt>
+                <div>
+                  <dt>{{ 'payments.columns.orderNumber' | translate }}</dt>
                   <!--
                     079-multi-vendor-checkout: `order_id` is null for a
                     checkout payment, which charges the umbrella invoice
@@ -209,11 +209,8 @@
                     }
                   </dd>
                 </div>
-                <div class="entity-detail__fact">
-                  <dt>
-                    <i class="ri-bill-line" aria-hidden="true"></i>
-                    {{ 'payments.columns.invoice' | translate }}
-                  </dt>
+                <div>
+                  <dt>{{ 'payments.columns.invoice' | translate }}</dt>
                   <!--
                     PAY-OPEN-1 is closed: `invoice_id` and
                     `invoice {invoice_number}` ARE serialized, so the umbrella
@@ -232,69 +229,55 @@
                     }
                   </dd>
                 </div>
-                <div class="entity-detail__fact">
-                  <dt>
-                    <i class="ri-store-2-line" aria-hidden="true"></i>
-                    {{ 'payments.columns.tenant' | translate }}
-                  </dt>
+                <div>
+                  <dt>{{ 'payments.columns.tenant' | translate }}</dt>
                   <dd>
-                    <app-entity-link type="tenant" [id]="current.tenant_id">
-                      <bdi dir="auto">{{ tenantName(current) }}</bdi>
-                    </app-entity-link>
+                    <app-entity-link
+                      type="tenant"
+                      [id]="current.tenant_id"
+                      [name]="tenantName(current)"
+                    />
                   </dd>
                 </div>
-                <div class="entity-detail__fact">
-                  <dt>
-                    <i class="ri-bank-card-line" aria-hidden="true"></i>
-                    {{ 'payments.columns.provider' | translate }}
-                  </dt>
+                <div>
+                  <dt>{{ 'payments.columns.provider' | translate }}</dt>
                   <dd>
                     <bdi dir="auto">{{ providerLabel(current) }}</bdi>
                   </dd>
                 </div>
-                <div class="entity-detail__fact">
-                  <dt>
-                    <i class="ri-exchange-line" aria-hidden="true"></i>
-                    {{ 'payments.columns.transaction' | translate }}
-                  </dt>
+                <div>
+                  <dt>{{ 'payments.columns.transaction' | translate }}</dt>
                   <dd>
                     <bdi dir="ltr">{{ current.provider_transaction_id ?? emptyValue() }}</bdi>
                   </dd>
                 </div>
-                <div class="entity-detail__fact">
-                  <dt>
-                    <i class="ri-money-dollar-circle-line" aria-hidden="true"></i>
-                    {{ 'payments.columns.amount' | translate }}
-                  </dt>
+              </ng-container>
+            </app-info-card>
+
+            <app-info-card [title]="'payments.detail.amounts' | translate">
+              <ng-container infoCardRow>
+                <div>
+                  <dt>{{ 'payments.columns.amount' | translate }}</dt>
                   <dd>
                     <bdi dir="ltr" class="payment-detail__amount">{{ current.amount }}</bdi>
                   </dd>
                 </div>
-                <div class="entity-detail__fact">
-                  <dt>
-                    <i class="ri-coins-line" aria-hidden="true"></i>
-                    {{ 'payments.columns.refundedAmount' | translate }}
-                  </dt>
+                <div>
+                  <dt>{{ 'payments.columns.refundedAmount' | translate }}</dt>
                   <dd>
                     <bdi dir="ltr">{{ current.refunded_amount }}</bdi>
                   </dd>
                 </div>
-                <div class="entity-detail__fact">
-                  <dt>
-                    <i class="ri-global-line" aria-hidden="true"></i>
-                    {{ 'payments.columns.currency' | translate }}
-                  </dt>
+                <div>
+                  <dt>{{ 'payments.columns.currency' | translate }}</dt>
                   <dd>
                     <app-entity-link type="currency" [id]="current.currency_id">
                       <bdi dir="auto">{{ currencyName(current) }}</bdi>
                     </app-entity-link>
                   </dd>
                 </div>
-                <div class="entity-detail__fact">
-                  <dt>
-                    <i class="ri-calendar-check-line" aria-hidden="true"></i>
-                    {{ 'payments.columns.paidAt' | translate }}
-                  </dt>
+                <div>
+                  <dt>{{ 'payments.columns.paidAt' | translate }}</dt>
                   <dd>
                     <bdi dir="ltr">
                       {{ current.paid_at ? (current.paid_at | localDateTime) : emptyValue() }}
@@ -302,35 +285,31 @@
                   </dd>
                 </div>
                 @if (current.refunded_at) {
-                  <div class="entity-detail__fact">
-                    <dt>
-                      <i class="ri-arrow-go-back-line" aria-hidden="true"></i>
-                      {{ 'payments.columns.refundedAt' | translate }}
-                    </dt>
+                  <div>
+                    <dt>{{ 'payments.columns.refundedAt' | translate }}</dt>
                     <dd>
                       <bdi dir="ltr">{{ current.refunded_at | localDateTime }}</bdi>
                     </dd>
                   </div>
                 }
+              </ng-container>
+            </app-info-card>
+
+            <app-info-card [title]="'payments.detail.gateway' | translate">
+              <ng-container infoCardRow>
                 <!--
                   Gateway intent. There is no `/payment-intents` admin route,
                   so this is named and never linked.
                 -->
                 @if (current.payment_intent; as intent) {
-                  <div class="entity-detail__fact">
-                    <dt>
-                      <i class="ri-flashlight-line" aria-hidden="true"></i>
-                      {{ 'payments.detail.intent.reference' | translate }}
-                    </dt>
+                  <div>
+                    <dt>{{ 'payments.detail.intent.reference' | translate }}</dt>
                     <dd>
                       <bdi dir="ltr">{{ intent.provider_intent_id ?? '#' + intent.id }}</bdi>
                     </dd>
                   </div>
-                  <div class="entity-detail__fact">
-                    <dt>
-                      <i class="ri-pulse-line" aria-hidden="true"></i>
-                      {{ 'payments.detail.intent.status' | translate }}
-                    </dt>
+                  <div>
+                    <dt>{{ 'payments.detail.intent.status' | translate }}</dt>
                     <dd>
                       @if (intent.status) {
                         <app-status-chip
@@ -343,11 +322,8 @@
                       }
                     </dd>
                   </div>
-                  <div class="entity-detail__fact">
-                    <dt>
-                      <i class="ri-timer-line" aria-hidden="true"></i>
-                      {{ 'payments.detail.intent.expiresAt' | translate }}
-                    </dt>
+                  <div>
+                    <dt>{{ 'payments.detail.intent.expiresAt' | translate }}</dt>
                     <dd>
                       <bdi dir="ltr">{{
                         intent.expires_at ? (intent.expires_at | localDateTime) : emptyValue()
@@ -361,11 +337,8 @@
                   display and only linked when that kind has a detail route.
                 -->
                 @if (current.confirmed_by; as confirmedBy) {
-                  <div class="entity-detail__fact">
-                    <dt>
-                      <i class="ri-user-follow-line" aria-hidden="true"></i>
-                      {{ 'payments.detail.confirmedBy' | translate }}
-                    </dt>
+                  <div>
+                    <dt>{{ 'payments.detail.confirmedBy' | translate }}</dt>
                     <dd>
                       @if (actorType(confirmedBy); as confirmedByType) {
                         <app-entity-link [type]="confirmedByType" [id]="confirmedBy.id">
@@ -378,33 +351,24 @@
                   </div>
                 }
                 @if (current.has_proof) {
-                  <div class="entity-detail__fact">
-                    <dt>
-                      <i class="ri-attachment-line" aria-hidden="true"></i>
-                      {{ 'payments.detail.proof' | translate }}
-                    </dt>
+                  <div>
+                    <dt>{{ 'payments.detail.proof' | translate }}</dt>
                     <dd>{{ 'payments.detail.proofAttached' | translate }}</dd>
                   </div>
                 }
-                <div class="entity-detail__fact">
-                  <dt>
-                    <i class="ri-calendar-line" aria-hidden="true"></i>
-                    {{ 'payments.columns.createdAt' | translate }}
-                  </dt>
+                <div>
+                  <dt>{{ 'payments.columns.createdAt' | translate }}</dt>
                   <dd>
                     <bdi dir="ltr">{{ current.created_at | localDateTime }}</bdi>
                   </dd>
                 </div>
-                <div class="entity-detail__fact">
-                  <dt>
-                    <i class="ri-refresh-line" aria-hidden="true"></i>
-                    {{ 'payments.columns.updatedAt' | translate }}
-                  </dt>
+                <div>
+                  <dt>{{ 'payments.columns.updatedAt' | translate }}</dt>
                   <dd>
                     <bdi dir="ltr">{{ current.updated_at | localDateTime }}</bdi>
                   </dd>
                 </div>
-              </dl>
+              </ng-container>
 
               <!-- C. Gateway payload — fetched all along, never rendered. -->
               @if (hasMetadata(current)) {
@@ -418,7 +382,7 @@
                   </p>
                 </div>
               }
-            </app-entity-card>
+            </app-info-card>
 
             <mat-accordion class="payment-detail__overview-sections" multi>
               <mat-expansion-panel expanded data-testid="payment-overview-settled-orders">

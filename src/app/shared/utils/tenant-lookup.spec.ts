@@ -73,7 +73,7 @@ describe('TenantLookup', () => {
    * `computed()` is the cheapest faithful stand-in: writing a signal while one
    * is evaluating throws the same way.
    */
-  it('reads cleanly from a reactive computation after a session change', () => {
+  it('reads cleanly from a reactive computation after a session change', async () => {
     lookup.nameFor(7);
     http.expectOne(apiUrl('/tenants/list-dropdown?per_page=100')).flush(dropdownEnvelope());
 
@@ -86,6 +86,10 @@ describe('TenantLookup', () => {
     http
       .expectOne(apiUrl('/tenants/list-dropdown?per_page=100'))
       .flush(dropdownEnvelope('New Acme'));
+    // The revision bump is deliberately deferred to a microtask so a source
+    // that emits synchronously can never write the signal mid-render
+    // (NG0600). Let the microtask run, then the computed sees the change.
+    await Promise.resolve();
     expect(rendered()).toBe('New Acme');
   });
 

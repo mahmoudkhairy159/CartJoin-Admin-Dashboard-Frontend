@@ -524,6 +524,24 @@ polymorphic assignee is writable.
   from a browser only because no `POST` route exists. If a `POST` + `_method` route is ever added
   for multipart support, that path becomes live and unvalidated — worth noting on the backend
   ticket alongside Constraint 7.
+- **No status/reply history is serialized** — the Resource carries a single `status`, so there is
+  no timeline to render. If the backend ever ships a `status_history` payload, the shared
+  `app-status-timeline` component is the ready-made rendering.
+
+## Readability refactor — 2026-11-04
+
+The detail body was converted from the hand-rolled `dl.entity-detail__facts` tile grid to the
+shared info-card skeleton used by commissions/shipping: the customer report renders in one
+`app-info-card` (label/value rows with hairline separators per the Tagus personal-info card),
+with the attachment section and the moderation `app-entity-card` unchanged, and the existing
+`3fr/2fr` responsive grid preserved. Every existing i18n key was kept — no copy changed.
+
+- Creator, assignee and reviewer render through the shared `app-actor-reference`: a known morph
+  links to its own guarded detail route with the translated actor kind as the readable text over
+  a muted `#id`; an unknown morph degrades to the neutral "unknown account" label and the stored
+  class name never renders (Constraint 7 unchanged).
+- The old per-tile icons are gone (part of the tile language the info-card replaces); the
+  `entity-detail__fact--wide` override was deleted with them.
 
 ## Implementation
 

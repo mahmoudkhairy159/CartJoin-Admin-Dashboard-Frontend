@@ -17,9 +17,9 @@ describe('ReturnListComponent', () => {
   let fixture: ComponentFixture<ReturnListComponent>;
   let api: { listRecords: ReturnType<typeof vi.fn> };
 
-  function configure(providers: unknown[] = []) {
+  function configure(providers: unknown[] = [], rows: readonly ReturnRequest[] = [returnRow()]) {
     const queryParamMap = convertToParamMap({ page: '1' });
-    api = { listRecords: vi.fn(() => of(page([returnRow()]))) };
+    api = { listRecords: vi.fn(() => of(page(rows))) };
 
     return TestBed.configureTestingModule({
       imports: [ReturnListComponent],
@@ -120,7 +120,44 @@ describe('ReturnListComponent', () => {
 
       expect(anchors.length).toBe(1);
       expect(anchors[0]!.getAttribute('href')).toBe('/orders/9001');
+      // No `order` embed on this row → the shared muted `#id` fallback.
       expect(anchors[0]!.textContent).toContain('#9001');
+    });
+
+    /** The list payload now embeds the order summary — the number leads. */
+    it('renders the order number when the list row embeds the order', () => {
+      TestBed.resetTestingModule();
+      configure(
+        [],
+        [
+          returnRow({
+            order: {
+              id: 9001,
+              order_number: 'T4-ORD-202608-0031',
+              status: null,
+              payment_status: null,
+              shipping_status: null,
+              grand_total: '480.00',
+              refunded_total: '0.00',
+              placed_at: null,
+              paid_at: null,
+            },
+            tenant: { id: 4, name: 'Nile Retail', code: 'NILE' },
+          }),
+        ],
+      );
+      signInWith(['returns.show', 'orders.show', 'tenants.show']);
+      fixture = TestBed.createComponent(ReturnListComponent);
+      fixture.detectChanges();
+
+      const cell = (fixture.nativeElement as HTMLElement).querySelector('td.mat-column-order_id')!;
+      expect(cell.textContent).toContain('T4-ORD-202608-0031');
+      expect(cell.querySelector('a')!.getAttribute('href')).toBe('/orders/9001');
+      // The tenant column prefers the embedded name over the cached lookup.
+      const tenantCell = (fixture.nativeElement as HTMLElement).querySelector(
+        'td.mat-column-tenant_name',
+      )!;
+      expect(tenantCell.textContent).toContain('Nile Retail');
     });
 
     it('links the tenant cell once, to the tenant', () => {
@@ -169,7 +206,7 @@ function pageDropdown(options: readonly { id: number; name: string }[]) {
   };
 }
 
-function returnRow(): ReturnRequest {
+function returnRow(overrides: Partial<ReturnRequest> = {}): ReturnRequest {
   return {
     id: 3312,
     tenant_id: 4,
@@ -192,5 +229,6 @@ function returnRow(): ReturnRequest {
     refunded_at: null,
     created_at: '2026-08-04T18:40:11.000000Z',
     updated_at: '2026-08-05T09:12:00.000000Z',
+    ...overrides,
   };
 }

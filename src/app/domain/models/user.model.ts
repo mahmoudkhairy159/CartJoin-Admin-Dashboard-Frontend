@@ -48,6 +48,8 @@ interface UserTenantSummary {
 
 /** `created_by` / `updated_by` actor blocks from `UserResource`. */
 interface UserAuditActor {
+  /** snake_cased morph basename (admin / tenant_admin / …) — never a PHP FQCN. */
+  type: string;
   id: number;
   name: string;
   email: string | null;

@@ -1,9 +1,7 @@
 import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
-import { ActivatedRoute, Router, RouterLink } from '@angular/router';
+import { ActivatedRoute, Router } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
 
-import { SessionStore } from '@core/auth/session.store';
-import { PermissionService } from '@core/authorization/permission.service';
 import { I18nService } from '@core/i18n/i18n.service';
 import { translatedComputed } from '@core/i18n/translated-computed';
 import { Paginated } from '@core/models/paginated.model';
@@ -23,12 +21,13 @@ import { DetailHeaderComponent } from '@shared/components/detail-header/detail-h
 import { DetailPageComponent } from '@shared/components/detail-page/detail-page.component';
 import { EmptyStateComponent } from '@shared/components/empty-state/empty-state.component';
 import { EntityCardComponent } from '@shared/components/entity-card/entity-card.component';
+import { EntityLabelComponent } from '@shared/components/entity-label/entity-label.component';
 import { EntityLinkComponent } from '@shared/components/entity-link/entity-link.component';
+import { InfoCardComponent } from '@shared/components/info-card/info-card.component';
 import { StatusChipComponent } from '@shared/components/status-chip/status-chip.component';
 import { LocalDateTimePipe } from '@shared/pipes/local-date-time.pipe';
 import { createDetailPage } from '@shared/utils/detail-page';
 import { TenantLookup } from '@shared/utils/tenant-lookup';
-import { USER_GROUP_PERMISSIONS } from '@features/user-groups/user-groups.permissions';
 import { PRICE_LIST_PERMISSIONS } from '../../price-lists.permissions';
 import { PriceListsApiService } from '../../services/price-lists-api.service';
 import {
@@ -36,7 +35,6 @@ import {
   priceListActiveLabels,
   priceListActiveVariant,
   priceListCurrencyLabel,
-  priceListTenantName,
 } from '../../price-list-display.util';
 
 /**
@@ -52,8 +50,14 @@ import {
  *
  * `app-related-ids-table` is deliberately *not* used for the items: it links
  * every row through an `EntityType`, and a product variant has no entry in
- * `ENTITY_DESTINATIONS` — `variant_id` therefore renders as plain text rather
- * than a broken link.
+ * `ENTITY_DESTINATIONS` — the variant renders as the shared name+ID label
+ * (`variant_name`/`variant_sku` from the admin show enrichment, muted
+ * `#variant_id` meta), never as a link.
+ *
+ * The user group is a registered `user-group` destination, so its link goes
+ * through `app-entity-link` — the component gates the anchor on the
+ * destination's own generated `user_groups.show` key, and the label degrades
+ * to the muted `#id` (the payload carries no group name).
  *
  * There is no admin create/update/delete/sync endpoint (those live on the
  * tenant guard), so the header carries navigation only.
@@ -63,7 +67,6 @@ import {
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
-    RouterLink,
     TranslatePipe,
     ActionButtonComponent,
     DataTableCellDirective,
@@ -74,7 +77,9 @@ import {
     DetailTabsComponent,
     EmptyStateComponent,
     EntityCardComponent,
+    EntityLabelComponent,
     EntityLinkComponent,
+    InfoCardComponent,
     LocalDateTimePipe,
     StatusChipComponent,
   ],
@@ -86,17 +91,9 @@ export class PriceListDetailComponent {
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
   private readonly i18n = inject(I18nService);
-  private readonly permissionService = inject(PermissionService);
-  private readonly session = inject(SessionStore);
   readonly tenantLookup = inject(TenantLookup);
 
   readonly permissions = PRICE_LIST_PERMISSIONS;
-  /**
-   * The owning group's own key. The link to `/user-groups/{id}` is gated on it
-   * exactly as `app-entity-link` would gate a registered destination — see
-   * `userGroupLink()`.
-   */
-  readonly userGroupPermissions = USER_GROUP_PERMISSIONS;
 
   private readonly detail = createDetailPage<PriceList>({
     route: this.route,
@@ -145,12 +142,12 @@ export class PriceListDetailComponent {
   readonly itemColumns = translatedComputed<readonly DataTableColumn<PriceListItem>[]>(() => [
     { key: 'id', header: this.i18n.instant('table.columns.id'), align: 'end' },
     {
-      // No `variant` entry exists in `ENTITY_DESTINATIONS`, so this stays a
-      // plain id — never a guessed route.
+      // No `variant` entry exists in `ENTITY_DESTINATIONS`, so the projected
+      // cell template renders the shared name+ID label — never a guessed
+      // route. `variant_name`/`variant_sku` ride the admin show enrichment.
       key: 'variant_id',
       header: this.i18n.instant('priceLists.items.variant'),
       align: 'end',
-      cell: (row) => `#${row.variant_id}`,
     },
     {
       key: 'price',
@@ -187,35 +184,25 @@ export class PriceListDetailComponent {
     void this.router.navigate(['/price-lists']);
   }
 
-  tenantName(record: PriceList): string {
-    return priceListTenantName(record, this.tenantLookup.nameFor(record.tenant_id));
+  /** Owning tenant name; `null` → muted `#id` via the shared label treatment. */
+  tenantLabel(record: PriceList): string | null {
+    return (
+      record.tenant?.name?.trim() || this.tenantLookup.nameFor(record.tenant_id)?.trim() || null
+    );
   }
 
-  currencyLabel(record: PriceList): string {
-    return priceListCurrencyLabel(record) || this.emptyValue();
-  }
-
-  userGroupLabel(record: PriceList): string {
-    return record.user_group_id ? `#${record.user_group_id}` : this.emptyValue();
+  /** Bare currency code; `null` → muted `#id` via the shared label treatment. */
+  currencyLabel(record: PriceList): string | null {
+    return record.currency_code?.trim() || null;
   }
 
   /**
-   * The owning user group's detail route. `ENTITY_DESTINATIONS` has no
-   * `user-group` entry yet, so this feature links with a plain in-feature
-   * `routerLink` instead of `app-entity-link` — but it reproduces that
-   * component's contract exactly: the commands are `null` unless the admin
-   * holds the destination's own generated `user_groups.show` key, and the
-   * template keeps the label as readable text in that case rather than hiding
-   * it (CLAUDE.md relationship-navigation). Report item: register a
-   * `user-group` destination and this becomes a one-line swap.
+   * Readable variant label for an item row: the admin show enrichment's
+   * `variant_name`, falling back to `variant_sku`; `null` hands the shared
+   * label the muted `#variant_id`.
    */
-  userGroupLink(record: PriceList): (string | number)[] | null {
-    if (!(record.user_group_id > 0)) {
-      return null;
-    }
-    return this.permissionService.has(this.session.admin()?.role, USER_GROUP_PERMISSIONS.show)
-      ? ['/user-groups', record.user_group_id]
-      : null;
+  variantLabel(item: PriceListItem): string | null {
+    return item.variant_name?.trim() || item.variant_sku?.trim() || null;
   }
 
   emptyValue(): string {

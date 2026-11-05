@@ -95,6 +95,23 @@ describe('SettlementListComponent', () => {
     expect(fixture.componentInstance.tenantName(settlementRow())).toBe('Acme Retail');
   });
 
+  /**
+   * SET-OPEN-2 (resolved): the row now carries `vendor_name`, so the payload
+   * leads the vendor column's `referenceName` resolver and the cell renders
+   * the shared name+ID treatment — no bare `#id` while a name exists.
+   */
+  it('renders the vendor name from the payload with the muted id', () => {
+    const host = fixture.nativeElement as HTMLElement;
+    expect(host.textContent).toContain('Nile Traders');
+    expect(host.textContent).toContain('#12');
+
+    const vendorColumn = fixture.componentInstance.columns().find((c) => c.key === 'vendor')!;
+    expect(vendorColumn.referenceName!(settlementRow())).toBe('Nile Traders');
+    expect(vendorColumn.referenceName!({ ...settlementRow(), vendor_name: null })).toBe(
+      'Nile Traders',
+    ); // session lookup still covers a stale payload
+  });
+
   it('falls back to #id when the lookup does not know the tenant', () => {
     expect(fixture.componentInstance.tenantName({ ...settlementRow(), tenant_id: 99 })).toBe('#99');
   });
@@ -198,6 +215,7 @@ function settlementRow(): Settlement {
     id: 501,
     tenant_id: 4,
     vendor_id: 12,
+    vendor_name: 'Nile Traders',
     currency_id: 1,
     settlement_number: 'STL-2026-08-0012',
     period_start: '2026-08-01',

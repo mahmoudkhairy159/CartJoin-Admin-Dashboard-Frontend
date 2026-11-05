@@ -118,6 +118,37 @@ describe('PayoutListComponent', () => {
     expect((fixture.nativeElement as HTMLElement).textContent).toContain('Acme Retail');
   });
 
+  /**
+   * The row's `vendor_name` leads the vendor column's `referenceName`
+   * resolver: the shared name+ID treatment renders both the readable name
+   * and the muted `#id`, and the session lookup covers a stale payload.
+   */
+  it('renders the vendor name from the payload with the muted id', () => {
+    const host = fixture.nativeElement as HTMLElement;
+    expect(host.textContent).toContain('Nile Traders');
+    expect(host.textContent).toContain('#12');
+
+    const vendorColumn = fixture.componentInstance.columns().find((c) => c.key === 'vendor')!;
+    expect(vendorColumn.referenceName!(payoutRow())).toBe('Nile Traders');
+    expect(vendorColumn.referenceName!({ ...payoutRow(), vendor_name: null })).toBe('Nile Traders');
+  });
+
+  /**
+   * No `settlement` entity destination exists, so the settlement renders as
+   * plain text: the readable `settlement_number` with the muted `#id`.
+   */
+  it('renders the settlement reference as its number plus muted id, never a link', async () => {
+    await create(
+      ['payouts.reconcile', 'payouts.hold'],
+      [payoutRow(), { ...payoutRow(), settlement_number: null, status: PayoutStatus.HELD }],
+    );
+    const host = fixture.nativeElement as HTMLElement;
+
+    expect(host.textContent).toContain('STL-2026-08-0012');
+    expect(host.textContent).toContain('#501');
+    expect(host.querySelector('a[href^="/settlements/"]')).toBeNull();
+  });
+
   it('renders the amount string verbatim inside an LTR-isolated cell', () => {
     const amount = (fixture.nativeElement as HTMLElement).querySelector('.payout-list__amount')!;
     expect(amount.tagName.toLowerCase()).toBe('bdi');
@@ -322,13 +353,26 @@ describe('PayoutListComponent', () => {
       expect(data.title).toBe('payouts.release.title');
       expect(data.body).toBe('payouts.release.body');
       expect(data.confirmLabel).toBe('payouts.actions.release');
+      // The payload's vendor name leads; `#id` stays the fallback.
       expect(data.bodyParams).toEqual({
         number: 'PO-2026-08-0044',
         tenant: 'Acme Retail',
-        vendor: '#12',
+        vendor: 'Nile Traders',
         amount: '880.00 Egyptian Pound',
       });
       expect(api.release).not.toHaveBeenCalled();
+    });
+
+    it('falls back to the muted #id vendor when the payload carries no name', () => {
+      const dialog = TestBed.inject(MatDialog);
+      const open = vi
+        .spyOn(dialog, 'open')
+        .mockReturnValue({ afterClosed: () => of(false) } as never);
+
+      fixture.componentInstance.confirmRelease({ ...heldRow(), vendor_name: null });
+
+      const data = open.mock.calls[0]![1]!.data as { bodyParams: Record<string, string> };
+      expect(data.bodyParams['vendor']).toBe('#12');
     });
 
     it('releases with no payload and refetches once confirmed', () => {
@@ -408,7 +452,9 @@ function payoutRow(): Payout {
     id: 77,
     tenant_id: 4,
     vendor_id: 12,
+    vendor_name: 'Nile Traders',
     settlement_id: 501,
+    settlement_number: 'STL-2026-08-0012',
     payout_number: 'PO-2026-08-0044',
     vendor_payout_account_id: 8,
     currency_id: 1,

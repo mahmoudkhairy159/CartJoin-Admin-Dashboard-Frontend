@@ -1,45 +1,15 @@
-.tenant-owners-summary__list {
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
+/*
+ * The roster chrome (grid, card surface, empty state) is the shared
+ * `app-card-list` primitive and the account-state chips are
+ * `app-status-chip` tokens — only the row layout (identity left, email
+ * right) and the mailto affordance are feature-specific.
+ */
 .tenant-owners-summary__row {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   gap: 10px;
-  padding-block: 12px;
-  border-block-end: 1px solid var(--appHairlineColor);
-
-  &:first-child {
-    padding-block-start: 0;
-  }
-
-  &:last-child {
-    padding-block-end: 0;
-    border-block-end: none;
-  }
-}
-
-/* Chip projected into the identity cell's title row. */
-.tenant-owners-summary__flag {
-  display: inline-block;
-  margin-inline-start: 8px;
-  padding: 1px 8px;
-  border-radius: 30px;
-  background: var(--appNeutralSoftColor);
-  color: var(--heraBlueColor);
-  font-size: 11px;
-  font-weight: 600;
-  line-height: 18px;
-  vertical-align: middle;
-
-  &.is-danger {
-    background: var(--appNegativeSoftColor);
-    color: var(--appNegativeColor);
-  }
 }
 
 .tenant-owners-summary__email {
@@ -51,13 +21,7 @@
   font-size: 13.5px;
   text-decoration: none;
   overflow-wrap: anywhere;
-  transition:
-    color var(--app-motion-duration) var(--app-motion-ease),
-    background-color var(--app-motion-duration) var(--app-motion-ease),
-    border-color var(--app-motion-duration) var(--app-motion-ease),
-    box-shadow var(--app-motion-duration) var(--app-motion-ease),
-    transform var(--app-motion-duration) var(--app-motion-ease),
-    opacity var(--app-motion-duration) var(--app-motion-ease);
+  transition: color var(--app-motion-duration) var(--app-motion-ease);
 
   i {
     flex: 0 0 auto;

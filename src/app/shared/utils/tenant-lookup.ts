@@ -54,7 +54,13 @@ export class TenantLookup {
       tap((page) => {
         this.entries.clear();
         page?.items.forEach((entry) => this.entries.set(entry.id, entry));
-        this.revisionSignal.update((value) => value + 1);
+        // The bump must never run synchronously inside a render pass: a
+        // completed-in-memory source (specs, a cached observable) emits while
+        // `nameFor` is still in the template pass, and a signal write there
+        // throws NG0600 — whose catchError reset then refetched the dropdown
+        // on every render. HTTP is naturally async; the microtask keeps that
+        // guarantee for every source.
+        queueMicrotask(() => this.revisionSignal.update((value) => value + 1));
       }),
       map(() => undefined),
       catchError((error: unknown) => {

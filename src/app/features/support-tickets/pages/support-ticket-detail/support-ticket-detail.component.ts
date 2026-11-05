@@ -14,23 +14,21 @@ import { I18nService } from '@core/i18n/i18n.service';
 import { translatedComputed } from '@core/i18n/translated-computed';
 import { SupportTicket, isSupportTicketUserCreator } from '@domain/models/support-ticket.model';
 import { ActionButtonComponent } from '@shared/components/action-button/action-button.component';
+import { ActorReferenceComponent } from '@shared/components/actor-reference/actor-reference.component';
 import { DetailHeaderComponent } from '@shared/components/detail-header/detail-header.component';
 import { DetailPageComponent } from '@shared/components/detail-page/detail-page.component';
 import { EntityCardComponent } from '@shared/components/entity-card/entity-card.component';
 import { EntityLinkComponent } from '@shared/components/entity-link/entity-link.component';
+import { InfoCardComponent } from '@shared/components/info-card/info-card.component';
 import { StatusChipComponent } from '@shared/components/status-chip/status-chip.component';
 import { LocalDateTimePipe } from '@shared/pipes/local-date-time.pipe';
 import { createDetailPage } from '@shared/utils/detail-page';
-import { EntityType } from '@shared/utils/entity-destinations';
 import { morphActorKind } from '@shared/utils/morph-actor';
 import { TenantLookup } from '@shared/utils/tenant-lookup';
 import { SupportTicketModerationFormComponent } from '../../components/support-ticket-moderation-form/support-ticket-moderation-form.component';
 import { SupportTicketsApiService } from '../../services/support-tickets-api.service';
 import { SUPPORT_TICKET_PERMISSIONS } from '../../support-tickets.permissions';
 import {
-  supportTicketAssigneeLabel,
-  supportTicketCreatorId,
-  supportTicketCreatorKind,
   supportTicketCreatorLabel,
   supportTicketPriorityLabels,
   supportTicketPriorityVariant,
@@ -38,6 +36,13 @@ import {
   supportTicketStatusVariant,
   supportTicketTenantLabel,
 } from '../../support-ticket-display.util';
+
+/** The `app-actor-reference` input shape: id, optional display name and morph type. */
+interface SupportTicketActorLike {
+  id: number;
+  name?: string | null;
+  type?: string | null;
+}
 
 /**
  * One ticket: the customer's report, and the operator's single moderation form.
@@ -62,10 +67,12 @@ import {
   imports: [
     TranslatePipe,
     ActionButtonComponent,
+    ActorReferenceComponent,
     DetailHeaderComponent,
     DetailPageComponent,
     EntityCardComponent,
     EntityLinkComponent,
+    InfoCardComponent,
     LocalDateTimePipe,
     StatusChipComponent,
     SupportTicketModerationFormComponent,
@@ -116,15 +123,7 @@ export class SupportTicketDetailComponent implements CanLeaveWithUnsavedChanges 
     return current ? `#${current.id}` : '';
   });
 
-  /**
-   * The creator's detail destination, or `null`. Every actor kind here has an
-   * implemented, permission-guarded route; an unrecognised morph degrades to
-   * plain text rather than a guessed link.
-   */
-  readonly creatorEntityType = computed<EntityType | null>(() =>
-    supportTicketCreatorKind(this.record()?.creator),
-  );
-  readonly creatorId = computed(() => supportTicketCreatorId(this.record()?.creator));
+  /** Fallback text for a creator the payload omitted entirely. */
   readonly creatorLabel = translatedComputed(() =>
     supportTicketCreatorLabel(this.record()?.creator, this.i18n),
   );
@@ -142,16 +141,62 @@ export class SupportTicketDetailComponent implements CanLeaveWithUnsavedChanges 
     return { email: creator.email ?? null, phone: creator.phone ?? null };
   });
 
-  readonly assigneeLabel = translatedComputed(() => {
-    const current = this.record();
-    return current
-      ? supportTicketAssigneeLabel(current, this.i18n)
-      : this.i18n.instant('supportTickets.assignee.unassigned');
+  /**
+   * The actor block for the shared `app-actor-reference` treatment. The
+   * payload carries only `{id, type}` stubs — no display name — so the
+   * translated actor kind leads and the muted `#id` follows; an unknown morph
+   * degrades to the neutral "unknown account" label and never renders the
+   * stored class name (Constraint 7).
+   */
+  readonly creatorActor = computed<SupportTicketActorLike | null>(() => {
+    const creator = this.record()?.creator;
+    if (!creator || creator.id === null) {
+      return null;
+    }
+    if (isSupportTicketUserCreator(creator)) {
+      return { id: creator.id, name: creator.name, type: 'user' };
+    }
+    const kind = morphActorKind(creator.type);
+    return {
+      id: creator.id,
+      type: creator.type,
+      name: kind
+        ? this.i18n.instant(`supportTickets.actors.${kind}`)
+        : this.i18n.instant('supportTickets.actors.unknown'),
+    };
   });
 
-  readonly assigneeEntityType = computed<EntityType | null>(() =>
-    morphActorKind(this.record()?.assigned?.type),
-  );
+  readonly assigneeActor = computed<SupportTicketActorLike | null>(() => {
+    const assigned = this.record()?.assigned;
+    if (!assigned || assigned.id === null || assigned.id === undefined) {
+      return null;
+    }
+    const kind = morphActorKind(assigned.type);
+    return {
+      id: assigned.id,
+      type: assigned.type,
+      name: kind
+        ? this.i18n.instant(`supportTickets.actors.${kind}`)
+        : this.i18n.instant('supportTickets.actors.unknown'),
+    };
+  });
+
+  /**
+   * `reviewed_by` is always a platform admin (`belongsTo(Admin::class)`, no
+   * morph) with `{id, name}` on the wire; the kind label covers a reviewer
+   * whose name the payload omitted.
+   */
+  readonly reviewerActor = computed<SupportTicketActorLike | null>(() => {
+    const reviewer = this.record()?.reviewed_by;
+    if (!reviewer || reviewer.id === null) {
+      return null;
+    }
+    return {
+      id: reviewer.id,
+      type: 'admin',
+      name: reviewer.name || this.i18n.instant('supportTickets.actors.admin'),
+    };
+  });
 
   readonly tenantLabel = translatedComputed(() => {
     const current = this.record();

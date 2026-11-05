@@ -1,4 +1,4 @@
-import { auditEntityType } from '@shared/utils/entity-destinations';
+import { ActorReferenceComponent } from '@shared/components/actor-reference/actor-reference.component';
 import {
   DetailTabsComponent,
   DetailTabContentDirective,
@@ -44,6 +44,7 @@ import { createTenantAdminActions } from '../../tenant-admin-actions';
   imports: [
     DetailTabsComponent,
     DetailTabContentDirective,
+    ActorReferenceComponent,
     EntityLinkComponent,
     DatePipe,
     RouterLink,
@@ -59,7 +60,6 @@ import { createTenantAdminActions } from '../../tenant-admin-actions';
   templateUrl: './tenant-admin-detail.component.html',
 })
 export class TenantAdminDetailComponent {
-  readonly auditEntityType = auditEntityType;
   readonly overviewTabs = [
     { id: 'overview', labelKey: 'relationships.overview', icon: 'ri-information-line' },
   ];

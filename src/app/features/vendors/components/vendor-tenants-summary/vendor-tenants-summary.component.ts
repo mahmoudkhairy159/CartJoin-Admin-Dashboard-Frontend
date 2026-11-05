@@ -1,4 +1,3 @@
-import { EntityLinkComponent } from '@shared/components/entity-link/entity-link.component';
 import { ChangeDetectionStrategy, Component, computed, inject, input } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
@@ -7,14 +6,22 @@ import { I18nService } from '@core/i18n/i18n.service';
 import { translatedComputed } from '@core/i18n/translated-computed';
 import { TenantVendorStatus } from '@domain/enums/tenant-vendor-status';
 import { VendorTenantRelationship } from '@domain/models/vendor.model';
-import { EmptyStateComponent } from '@shared/components/empty-state/empty-state.component';
-import { EntityCardComponent } from '@shared/components/entity-card/entity-card.component';
+import { CardListComponent } from '@shared/components/card-list/card-list.component';
+import { CardListItemDirective } from '@shared/components/card-list/card-list-item.directive';
+import { EntityLinkComponent } from '@shared/components/entity-link/entity-link.component';
+import {
+  StatusChipComponent,
+  StatusChipVariant,
+} from '@shared/components/status-chip/status-chip.component';
 import { LocalDateTimePipe } from '@shared/pipes/local-date-time.pipe';
 
 /**
  * Read-only roster of the tenants a vendor is approved onto, from the
  * `tenant_vendors` rows `VendorController::showWith()` eager-loads with tenant
- * names for a compact marketplace roster.
+ * names for a compact marketplace roster. Rendered on the shared
+ * `app-card-list` roster chrome — grid, card surface, empty state, hint and
+ * the `.app-card-list__*` item classes are the primitive's; only the header
+ * layout is feature SCSS.
  *
  * Deliberately not editable: the approval state machine (approve / suspend /
  * reject / pending / commission) lives on `/tenant-vendors` behind its own
@@ -29,11 +36,12 @@ import { LocalDateTimePipe } from '@shared/pipes/local-date-time.pipe';
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    CardListComponent,
+    CardListItemDirective,
     EntityLinkComponent,
     RouterLink,
+    StatusChipComponent,
     TranslatePipe,
-    EmptyStateComponent,
-    EntityCardComponent,
     LocalDateTimePipe,
   ],
   templateUrl: './vendor-tenants-summary.component.html',
@@ -58,24 +66,9 @@ export class VendorTenantsSummaryComponent {
     [TenantVendorStatus.REJECTED]: this.i18n.instant('vendors.tenantVendors.status.REJECTED'),
   }));
 
-  statusLabel(status: TenantVendorStatus): string {
-    return this.statusLabels()[status] ?? this.i18n.instant('vendors.detail.emptyValue');
-  }
-
-  /** Tone class per state; approved reads as positive, rejected as danger. */
-  statusTone(status: TenantVendorStatus): string {
-    return STATUS_TONE[status] ?? '';
-  }
-
-  tenantLabel(relationship: VendorTenantRelationship): string {
-    return (
-      relationship.tenant?.name ??
-      this.i18n.instant('vendors.tenantVendors.tenantFallback', { id: relationship.tenant_id })
-    );
-  }
-
-  tenantLink(relationship: VendorTenantRelationship): readonly unknown[] {
-    return ['/tenants', relationship.tenant?.id ?? relationship.tenant_id];
+  /** Chip tone per state; approved reads as positive, rejected as danger. */
+  statusVariant(status: TenantVendorStatus): StatusChipVariant {
+    return STATUS_VARIANT[status] ?? 'neutral';
   }
 
   relationshipLink(relationship: VendorTenantRelationship): readonly unknown[] {
@@ -98,9 +91,9 @@ const STATUS_ORDER: readonly TenantVendorStatus[] = [
   TenantVendorStatus.REJECTED,
 ];
 
-const STATUS_TONE: Readonly<Record<TenantVendorStatus, string>> = {
-  [TenantVendorStatus.APPROVED]: 'is-success',
-  [TenantVendorStatus.PENDING]: 'is-warning',
-  [TenantVendorStatus.SUSPENDED]: 'is-warning',
-  [TenantVendorStatus.REJECTED]: 'is-danger',
+const STATUS_VARIANT: Readonly<Record<TenantVendorStatus, StatusChipVariant>> = {
+  [TenantVendorStatus.APPROVED]: 'success',
+  [TenantVendorStatus.PENDING]: 'warning',
+  [TenantVendorStatus.SUSPENDED]: 'warning',
+  [TenantVendorStatus.REJECTED]: 'danger',
 };

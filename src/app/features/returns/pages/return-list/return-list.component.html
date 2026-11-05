@@ -46,22 +46,13 @@
           (pageChange)="applyPage($event)"
         >
           <!--
-            The "Tenant" column references the TENANT entity; the "Order"
-            column references the ORDER entity. `app-data-table` wraps a
-            referenced cell in exactly one `app-entity-link` itself — the
-            template below supplies only the inner content, never a second
-            anchor (CLAUDE.md forbids nested anchors).
+            The "Tenant" and "Order" columns are reference columns with
+            `referenceName` resolvers: `app-data-table` renders the shared
+            name+ID link itself, so no cell template may shadow it with a raw
+            `#id`. Only decorated cells stay projected below.
           -->
           <ng-template appDataTableCell="return_number" let-row>
             <bdi dir="ltr" class="return-list__number">{{ row.return_number }}</bdi>
-          </ng-template>
-
-          <ng-template appDataTableCell="tenant_name" let-row>
-            <bdi dir="auto">{{ tenantName(row) }}</bdi>
-          </ng-template>
-
-          <ng-template appDataTableCell="order_id" let-row>
-            <bdi dir="ltr">#{{ row.order_id }}</bdi>
           </ng-template>
 
           <ng-template appDataTableCell="status" let-row>

@@ -8,6 +8,8 @@ import { InvoiceStatus } from '@domain/enums/invoice-status';
 import { OrderStatus } from '@domain/enums/order-status';
 import { ShippingStatus } from '@domain/enums/shipping-status';
 import { Invoice } from '@domain/models/invoice.model';
+import { CurrenciesApiService } from '@features/currencies/services/currencies-api.service';
+import { VendorsApiService } from '@features/vendors/services/vendors-api.service';
 import { provideTranslateStub } from '../../../../../testing/translate.stub';
 import { InvoicesApiService } from '../../services/invoices-api.service';
 import { InvoiceDetailComponent } from './invoice-detail.component';
@@ -15,9 +17,17 @@ import { InvoiceDetailComponent } from './invoice-detail.component';
 describe('InvoiceDetailComponent', () => {
   let fixture: ComponentFixture<InvoiceDetailComponent>;
   let api: { show: ReturnType<typeof vi.fn> };
+  let currenciesApi: { listRecords: ReturnType<typeof vi.fn> };
 
-  function configure(id: string, response: Observable<Invoice | never>) {
+  function configure(
+    id: string,
+    response: Observable<Invoice | never>,
+    options: { currencyCodes?: readonly { id: number; code: string }[] } = {},
+  ) {
     api = { show: vi.fn(() => response) };
+    currenciesApi = {
+      listRecords: vi.fn(() => of(currencyPage(options.currencyCodes ?? [{ id: 1, code: 'EGP' }]))),
+    };
 
     TestBed.configureTestingModule({
       imports: [InvoiceDetailComponent],
@@ -25,6 +35,19 @@ describe('InvoiceDetailComponent', () => {
         provideRouter([]),
         provideTranslateStub(),
         { provide: InvoicesApiService, useValue: api },
+        // Session-cached lookups the fact cards and line-item cells resolve
+        // names through.
+        {
+          provide: VendorsApiService,
+          useValue: { listDropdown: () => of(dropdown([{ id: 12, name: 'Nile Electronics' }])) },
+        },
+        {
+          provide: CurrenciesApiService,
+          useValue: {
+            listRecords: currenciesApi.listRecords,
+            listDropdown: () => of(dropdown([{ id: 1, name: 'Egyptian Pound' }])),
+          },
+        },
         {
           provide: ActivatedRoute,
           useValue: {
@@ -47,14 +70,41 @@ describe('InvoiceDetailComponent', () => {
     expect(fixture.componentInstance.record()).toBeNull();
   });
 
-  it('renders the show response: summary facts, lines and orders from one call', () => {
+  it('renders the show response: summary facts, lines and orders from one call', async () => {
     configure('7001', of(invoiceRow()));
+    await fixture.whenStable();
+    fixture.detectChanges();
     const host = fixture.nativeElement as HTMLElement;
 
     expect(fixture.componentInstance.status()).toBe('ready');
     expect(api.show).toHaveBeenCalledWith(7001);
     expect(host.textContent).toContain('INV-2026-000042');
     expect(host.textContent).toContain('invoices.detail.readOnly');
+  });
+
+  /**
+   * Line-item snapshot rows carry only `vendor_id`; the session-cached lookup
+   * supplies the readable name, and a line with no vendor keeps the dash.
+   */
+  it('resolves the line-item vendor names through the session lookup', async () => {
+    configure('7001', of(invoiceRow()));
+    await fixture.whenStable();
+    fixture.detectChanges();
+    const host = fixture.nativeElement as HTMLElement;
+
+    expect(host.textContent).toContain('Nile Electronics');
+    expect(host.textContent).not.toContain('#12');
+  });
+
+  /** No ISO code on the lookup → the display name leads, never the raw id. */
+  it('falls back to the currency display name before the raw id', async () => {
+    configure('7001', of(invoiceRow()), { currencyCodes: [] });
+    await fixture.whenStable();
+    fixture.detectChanges();
+    const host = fixture.nativeElement as HTMLElement;
+
+    expect(host.textContent).toContain('Egyptian Pound');
+    expect(host.textContent).not.toContain('#1');
   });
 
   it('exposes Overview first, then Lines, Orders and Snapshots with counts', () => {
@@ -315,6 +365,20 @@ describe('InvoiceDetailComponent', () => {
     expect(navigate).toHaveBeenCalledWith(['/invoices']);
   });
 });
+
+function dropdown(options: readonly { id: number; name: string }[]) {
+  return {
+    items: options,
+    pagination: { total: options.length, per_page: 100, current_page: 1, last_page: 1 },
+  };
+}
+
+function currencyPage(options: readonly { id: number; code: string }[]) {
+  return {
+    items: options,
+    pagination: { total: options.length, per_page: 300, current_page: 1, last_page: 1 },
+  };
+}
 
 function invoiceRow(overrides: Partial<Invoice> = {}): Invoice {
   return {

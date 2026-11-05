@@ -62,16 +62,56 @@ describe('CommissionDetailComponent', () => {
     expect(fixture.componentInstance.record()?.id).toBe(91);
   });
 
-  /** Constraint 4: no eager loading at all — the cached dropdowns fill the gaps. */
-  it('resolves tenant and currency names from the cached dropdowns', () => {
+  /**
+   * Constraint 4: no `tenant` object is serialised, so the tenant/currency
+   * names come from the cached dropdowns; vendor and order come from the
+   * admin show's eager loads and degrade to the muted `#id`.
+   */
+  it('resolves readable references from payload names and cached dropdowns', () => {
     const component = fixture.componentInstance;
-    expect(component.tenantName(commissionRow())).toBe('Acme Retail');
-    // Currency columns quote the "Name (ID)" form (design pass, settlements).
-    expect(component.currencyName(commissionRow())).toBe('Egyptian Pound (1)');
-    expect(component.tenantName({ ...commissionRow(), tenant_id: 88 })).toBe('#88');
-    // The vendor has no serialised object and no cached projection, so it stays
-    // an id — the link still resolves.
+    expect(component.tenantLabel(commissionRow())).toBe('Acme Retail');
+    expect(component.tenantLabel({ ...commissionRow(), tenant_id: 88 })).toBeNull();
+    expect(component.currencyLabel(commissionRow())).toBe('Egyptian Pound');
+    expect(component.vendorLabel({ ...commissionRow(), vendor_name: 'Acme Corp' })).toBe(
+      'Acme Corp',
+    );
+    expect(component.vendorLabel(commissionRow())).toBeNull();
+    expect(component.orderLabel({ ...commissionRow(), order_number: 'ORD-2026-0042' })).toBe(
+      'ORD-2026-0042',
+    );
+    expect(component.orderLabel(commissionRow())).toBeNull();
+    // The checkout snapshot names the order item; the muted id is the fallback.
+    expect(
+      component.orderItemName({
+        ...commissionRow(),
+        product_name: 'Trail Shoes',
+        variant_name: 'Size 42',
+      }),
+    ).toBe('Trail Shoes · Size 42');
+    expect(component.orderItemName(commissionRow())).toBeNull();
+    // Without enrichment the plain ids are the only text on the page.
     expect((fixture.nativeElement as HTMLElement).textContent).toContain('#42');
+  });
+
+  /** A commission's readable identity is its order; the id is the fallback. */
+  it('titles the header with the order number when the payload carries one', async () => {
+    TestBed.resetTestingModule();
+    await configure({
+      ...commissionRow(),
+      vendor_name: 'Acme Corp',
+      order_number: 'ORD-2026-0042',
+      product_name: 'Trail Shoes',
+      variant_name: 'Size 42',
+    });
+    signInWith(['commission.show', 'commission.adjust']);
+    const fresh = TestBed.createComponent(CommissionDetailComponent);
+    fresh.detectChanges();
+
+    const component = fresh.componentInstance;
+    expect(component.title()).toBe('ORD-2026-0042');
+    const host = fresh.nativeElement as HTMLElement;
+    expect(host.textContent).toContain('Acme Corp');
+    expect(host.textContent).toContain('Trail Shoes · Size 42');
   });
 
   /**

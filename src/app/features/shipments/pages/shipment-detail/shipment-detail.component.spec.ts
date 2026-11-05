@@ -55,6 +55,66 @@ describe('ShipmentDetailComponent', () => {
   });
 
   /**
+   * No tracking number is common for pre-dispatch shipments, so the header
+   * falls back to the owning order's human number before the muted `#id`.
+   */
+  it('titles the page with the order number when there is no tracking number', () => {
+    configure('301', of(shipmentDetail({ tracking_number: null, tracking_url: null })));
+    expect(fixture.componentInstance.title()).toBe('ORD-1001');
+  });
+
+  it('keeps the muted #id title when neither tracking nor order number exists', () => {
+    configure(
+      '301',
+      of(
+        shipmentDetail({
+          tracking_number: null,
+          tracking_url: null,
+          order: { ...shipmentDetail().order!, order_number: null },
+        }),
+      ),
+    );
+    expect(fixture.componentInstance.title()).toBe('#301');
+  });
+
+  /** The summary renders the shared name+ID treatment for every reference. */
+  it('renders order, invoice and customer as name plus muted id pairs', () => {
+    configure('301', of(shipmentDetail()));
+    const host = fixture.nativeElement as HTMLElement;
+
+    expect(host.textContent).toContain('ORD-1001');
+    expect(host.textContent).toContain('#9001');
+    expect(host.textContent).toContain('INV-2001');
+    expect(host.textContent).toContain('#8');
+    expect(host.textContent).toContain('Dana Scully');
+    expect(host.textContent).toContain('#21');
+  });
+
+  /** The events map onto the shared timeline in TypeScript, newest first. */
+  it('maps the events onto timeline entries with labels, times, tones and notes', () => {
+    configure('301', of(shipmentRow({ events: [pickedEvent(), inTransitEvent()] })));
+
+    const entries = fixture.componentInstance.timelineEntries();
+    expect(entries).toHaveLength(2);
+    // Newest first — the same order the events() sort produces.
+    expect(entries[0]!.label).toBe('shipments.status.inTransit');
+    expect(entries[0]!.at).toBe('2026-08-05T10:00:00.000000Z');
+    expect(entries[0]!.note).toBe('Cairo hub');
+    expect(entries[1]!.label).toBe('shipments.status.picked');
+    expect(entries[1]!.note).toBeNull();
+  });
+
+  it('renders the info-card skeleton sections on the summary', () => {
+    configure('301', of(shipmentDetail()));
+    const host = fixture.nativeElement as HTMLElement;
+
+    expect(host.textContent).toContain('shipments.detail.summary');
+    expect(host.textContent).toContain('shipments.detail.orderContext');
+    expect(host.textContent).toContain('shipments.columns.shippingMethod');
+    expect(host.textContent).toContain('shipments.detail.timestamps');
+  });
+
+  /**
    * The thin **list** projection shares this interface: `order`,
    * `order_items`, `destination_address`, `labels` and `rate_quotes` are
    * absent there. The overview must fall back to the bare ids and suppress

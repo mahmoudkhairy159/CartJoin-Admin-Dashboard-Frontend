@@ -279,8 +279,12 @@
               [tableLabel]="'products.detail.variants' | translate"
               [rowLink]="variantRowLink"
             >
+              <!-- Variants carry their sku/name on the summary row; the shared
+                   label makes it primary with a muted #id fallback. The plain
+                   `id` column has no `reference` (variants navigate through the
+                   owning product via rowLink), so the projected cell stays. -->
               <ng-template appDataTableCell="id" let-variant>
-                <bdi dir="ltr">#{{ variant.id }}</bdi>
+                <app-entity-label [name]="variant.sku ?? variant.name ?? null" [id]="variant.id" />
               </ng-template>
               <ng-template appDataTableCell="name" let-variant>
                 <bdi dir="auto" class="product-detail__variant-name">{{

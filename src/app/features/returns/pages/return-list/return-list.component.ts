@@ -156,10 +156,6 @@ export class ReturnListComponent implements OnInit {
   /** "All tenants" badge whenever no `tenantId` filter is set (plan §5.2). */
   readonly isAllTenants = computed(() => this.query().tenantId === undefined);
 
-  tenantName(row: ReturnRequest): string {
-    return this.tenantLookup.nameFor(row.tenant_id) ?? `#${row.tenant_id}`;
-  }
-
   refundMethodLabel(row: ReturnRequest): string {
     if (row.refund_method === null || row.refund_method === undefined) {
       return this.i18n.instant('returns.emptyValue');

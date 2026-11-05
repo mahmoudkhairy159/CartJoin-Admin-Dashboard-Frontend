@@ -1,17 +1,13 @@
+/* Responsive card grid shared with the Commissions detail skeleton. */
 .return-detail__content {
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
-}
-
-.return-detail__facts {
   display: grid;
-  gap: 14px 24px;
-  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 25px;
+  grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
 }
 
-/** Free text (customer reason / notes / rejection) spans the whole grid. */
-.return-detail__fact--wide {
+/* The re-projected tab sections span the whole grid row. */
+.return-detail__overview-sections {
+  display: block;
   grid-column: 1 / -1;
 }
 
@@ -23,7 +19,7 @@
   color: var(--paragraphColor);
 }
 
-/** Secondary line inside a table cell — variant/SKU, order-line id. */
+/** Secondary line inside a table cell — variant/SKU, inspection notes. */
 .return-detail__line-meta {
   display: block;
   margin-block-start: 2px;
@@ -58,16 +54,6 @@
   font-weight: 600;
 }
 
-.return-detail__overview-sections {
-  display: block;
-}
-
-.return-detail__section-count {
-  margin-inline-start: 6px;
-  color: var(--paragraphColor);
-  font-weight: 400;
-}
-
 .return-detail__notes {
   display: block;
   margin-block-start: 4px;
@@ -80,72 +66,4 @@
   i {
     margin-inline-end: 4px;
   }
-}
-
-.return-detail__shipments {
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-}
-
-.return-detail__shipment-card {
-  border: 1px solid var(--appBorderColor);
-  border-radius: 8px;
-  padding: 12px 14px;
-}
-
-.return-detail__shipment-head {
-  margin-bottom: 8px;
-}
-
-.return-detail__shipment-carrier {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  font-weight: 600;
-}
-
-.return-detail__timeline {
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-}
-
-.return-detail__timeline-entry {
-  border: 1px solid var(--appBorderColor);
-  border-radius: 8px;
-  padding: 12px 14px;
-}
-
-.return-detail__timeline-head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  flex-wrap: wrap;
-
-  .badge {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-
-    i {
-      font-size: 13px;
-    }
-  }
-}
-
-.return-detail__timeline-time {
-  color: var(--paragraphColor);
-  font-size: 13px;
-}
-
-.return-detail__timeline-comment {
-  margin: 8px 0 0;
-}
-
-.return-detail__timeline-actor {
-  margin: 6px 0 0;
-  color: var(--paragraphColor);
-  font-size: 13px;
 }

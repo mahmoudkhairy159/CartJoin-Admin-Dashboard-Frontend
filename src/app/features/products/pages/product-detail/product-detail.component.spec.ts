@@ -3,7 +3,7 @@ import { provideNoopAnimations } from '@angular/platform-browser/animations';
 import { ActivatedRoute, convertToParamMap, provideRouter } from '@angular/router';
 import { BehaviorSubject, of } from 'rxjs';
 
-import { Product } from '@domain/models/product.model';
+import { Product, ProductVariantSummary } from '@domain/models/product.model';
 import { provideTranslateStub } from '../../../../../testing/translate.stub';
 import { signInWith } from '../../../../../testing/session.stub';
 import { ProductsApiService } from '../../services/products-api.service';
@@ -95,6 +95,31 @@ describe('ProductDetailComponent', () => {
     expect(emptyMedia?.querySelector('.ri-image-line')).not.toBeNull();
   });
 
+  /**
+   * Variant summary rows carry sku/name, so the variants table reads those as
+   * the primary cell text with the id kept as the shared muted `#id`
+   * reference — never a bare `#id`-only cell.
+   */
+  it('renders variant identity as sku/name over a muted id instead of a bare #id', () => {
+    productsApi.show.mockReturnValueOnce(
+      of({
+        ...productDetail(),
+        variants: [
+          variant({ id: 71, sku: 'SON-DUALSENSE-BLACK', name: 'Black' }),
+          variant({ id: 72, sku: null, name: null }),
+        ],
+      }),
+    );
+    create();
+    queryParamMap$.next(convertToParamMap({ tab: 'variants' }));
+    fixture.detectChanges();
+
+    const textContent = text();
+    expect(textContent).toContain('SON-DUALSENSE-BLACK');
+    expect(textContent).toContain('#71');
+    expect(textContent).toContain('#72');
+  });
+
   function create(): void {
     fixture = TestBed.createComponent(ProductDetailComponent);
     fixture.detectChanges();
@@ -143,5 +168,21 @@ function productDetail(): Product {
         description: 'وحدة تحكم لاسلكية',
       },
     },
+  };
+}
+
+function variant(overrides: Partial<ProductVariantSummary>): ProductVariantSummary {
+  return {
+    id: 0,
+    sku: null,
+    name: null,
+    price: null,
+    compare_at_price: null,
+    cost_price: null,
+    weight: null,
+    image_url: null,
+    is_active: true,
+    sort_order: null,
+    ...overrides,
   };
 }

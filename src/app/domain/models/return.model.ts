@@ -199,28 +199,30 @@ export interface ReturnRequest {
   id: number;
   tenant_id: number;
   /**
-   * SHOW ONLY. The owning tenant, loaded as the full relation so the
-   * Astrotomic-translatable `name` resolves. `TenantLookup` stays the
-   * fallback for list rows, where the key is absent.
+   * The owning tenant, loaded as the full relation so the Astrotomic-translatable
+   * `name` resolves. **Admin list AND show**: `ReturnRequestRepository::listGlobal`
+   * eager-loads `tenant.translations` alongside the order context (display-only
+   * enrichment for the cross-tenant list), so list rows carry it too.
+   * `TenantLookup` stays the fallback for a pre-refresh payload.
    */
   tenant?: ReturnTenantRef | null;
   /** Soft reference, no FK. */
   order_id: number;
-  /** SHOW ONLY — the resolved order this return was raised against. */
+  /** The resolved order this return was raised against — list AND show (see `tenant`). */
   order?: ReturnOrderSummary | null;
-  /** SHOW ONLY — the umbrella invoice, via `orders.invoice_id`. */
+  /** Show only — the umbrella invoice, via `orders.invoice_id`. */
   invoice?: ReturnInvoiceSummary | null;
-  /** SHOW ONLY — `null` means the order is platform-owned. */
+  /** Resolved off the order; list AND show (see `tenant`). `null` = platform-owned. */
   vendor?: ReturnVendorRef | null;
-  /** SHOW ONLY — the order's currency. */
+  /** Resolved off the order; list AND show (see `tenant`). */
   currency?: ReturnCurrencyRef | null;
   /** Soft reference. */
   user_id: number;
-  /** SHOW ONLY — the resolved customer, via the order. */
+  /** The resolved customer, via the order — list AND show (see `tenant`). */
   customer?: ReturnCustomerRef | null;
   /** `return_requests.exchange_order_id` — set only for an EXCHANGE return. */
   exchange_order_id?: number | null;
-  /** SHOW ONLY — the resolved exchange order. */
+  /** Show only — the resolved exchange order. */
   exchange_order?: ReturnExchangeOrderRef | null;
   return_number: string;
   status: ReturnStatus;

@@ -105,22 +105,21 @@
       <ng-template appDetailTabContent="overview">
         <div class="app-detail-tabs__panel">
           <div class="order-detail__content">
-            <app-entity-card [title]="'orders.detail.summary' | translate">
-              <dl class="entity-detail__facts order-detail__facts">
-                <div class="entity-detail__fact">
-                  <dt>
-                    <i class="ri-hashtag" aria-hidden="true"></i>
-                    {{ 'table.columns.id' | translate }}
-                  </dt>
+            <!--
+              The read-only facts split into the shared info-card skeleton:
+              identity references, the money figure that is not part of the
+              totals build-up, and the lifecycle timestamps.
+            -->
+            <app-info-card [title]="'orders.detail.summary' | translate">
+              <ng-container infoCardRow>
+                <div>
+                  <dt>{{ 'table.columns.id' | translate }}</dt>
                   <dd>
                     <bdi dir="ltr">{{ current.id }}</bdi>
                   </dd>
                 </div>
-                <div class="entity-detail__fact">
-                  <dt>
-                    <i class="ri-file-list-3-line" aria-hidden="true"></i>
-                    {{ 'orders.columns.orderNumber' | translate }}
-                  </dt>
+                <div>
+                  <dt>{{ 'orders.columns.orderNumber' | translate }}</dt>
                   <dd>
                     <bdi dir="ltr">{{ current.order_number }}</bdi>
                   </dd>
@@ -131,26 +130,22 @@
                   `invoice_id` is null (a pre-invoice-module order), so the
                   dash stays readable and nothing points at /invoices/null.
                 -->
-                <div class="entity-detail__fact">
-                  <dt>
-                    <i class="ri-bill-line" aria-hidden="true"></i>
-                    {{ 'orders.columns.invoice' | translate }}
-                  </dt>
+                <div>
+                  <dt>{{ 'orders.columns.invoice' | translate }}</dt>
                   <dd>
                     <app-entity-link type="invoice" [id]="current.invoice_id">
                       <bdi dir="ltr">{{ invoiceLabel(current) }}</bdi>
                     </app-entity-link>
                   </dd>
                 </div>
-                <div class="entity-detail__fact">
-                  <dt>
-                    <i class="ri-store-2-line" aria-hidden="true"></i>
-                    {{ 'orders.columns.tenant' | translate }}
-                  </dt>
+                <div>
+                  <dt>{{ 'orders.columns.tenant' | translate }}</dt>
                   <dd>
-                    <app-entity-link type="tenant" [id]="current.tenant_id">
-                      <bdi dir="auto">{{ tenantName(current) }}</bdi>
-                    </app-entity-link>
+                    <app-entity-link
+                      type="tenant"
+                      [id]="current.tenant_id"
+                      [name]="tenantName(current)"
+                    />
                   </dd>
                 </div>
                 <!--
@@ -158,118 +153,102 @@
                   `app-entity-link` emits no anchor for a null `vendor_id`, so a
                   tenant/platform-owned order shows the label as plain text.
                 -->
-                <div class="entity-detail__fact" data-testid="order-vendor">
-                  <dt>
-                    <i class="ri-store-2-line" aria-hidden="true"></i>
-                    {{ 'orders.columns.vendor' | translate }}
-                  </dt>
+                <div data-testid="order-vendor">
+                  <dt>{{ 'orders.columns.vendor' | translate }}</dt>
                   <dd>
                     <app-entity-link type="vendor" [id]="current.vendor_id">
                       <bdi dir="auto">{{ vendorLabel(current) }}</bdi>
                     </app-entity-link>
                   </dd>
                 </div>
-                <div class="entity-detail__fact">
-                  <dt>
-                    <i class="ri-user-3-line" aria-hidden="true"></i>
-                    {{ 'orders.columns.customer' | translate }}
-                  </dt>
+                <!--
+                  The buyer is one of the four resolvable actor kinds, so the
+                  shared actor reference links them through `users.show` and
+                  keeps the name + muted-`#id` treatment; the dash covers an
+                  order with no buyer id.
+                -->
+                <div>
+                  <dt>{{ 'orders.columns.customer' | translate }}</dt>
                   <dd>
-                    <app-entity-link type="user" [id]="current.user_id">
-                      <bdi dir="auto">{{ customerName(current) }}</bdi>
-                    </app-entity-link>
+                    <app-actor-reference
+                      [actor]="customerActor(current)"
+                      [emptyLabel]="emptyValue()"
+                    />
                   </dd>
                 </div>
-                <div class="entity-detail__fact">
-                  <dt>
-                    <i class="ri-mail-line" aria-hidden="true"></i>
-                    {{ 'orders.detail.customerEmail' | translate }}
-                  </dt>
+                <div>
+                  <dt>{{ 'orders.detail.customerEmail' | translate }}</dt>
                   <dd>
                     <bdi dir="ltr">{{ current.user?.email ?? emptyValue() }}</bdi>
                   </dd>
                 </div>
-                <div class="entity-detail__fact">
-                  <dt>
-                    <i class="ri-phone-line" aria-hidden="true"></i>
-                    {{ 'orders.detail.customerPhone' | translate }}
-                  </dt>
+                <div>
+                  <dt>{{ 'orders.detail.customerPhone' | translate }}</dt>
                   <dd>
                     <bdi dir="ltr">{{ current.user?.phone ?? emptyValue() }}</bdi>
                   </dd>
                 </div>
-                <div class="entity-detail__fact">
-                  <dt>
-                    <i class="ri-money-dollar-circle-line" aria-hidden="true"></i>
-                    {{ 'orders.columns.currency' | translate }}
-                  </dt>
+              </ng-container>
+            </app-info-card>
+
+            <app-info-card [title]="'orders.detail.money' | translate">
+              <ng-container infoCardRow>
+                <div>
+                  <dt>{{ 'orders.columns.currency' | translate }}</dt>
                   <dd>
                     <app-entity-link type="currency" [id]="current.currency_id">
                       <bdi dir="auto">{{ currencyName(current) }}</bdi>
                     </app-entity-link>
                   </dd>
                 </div>
-                <div class="entity-detail__fact">
-                  <dt>
-                    <i class="ri-shopping-bag-line" aria-hidden="true"></i>
-                    {{ 'orders.detail.units' | translate }}
-                  </dt>
+                <div>
+                  <dt>{{ 'orders.detail.units' | translate }}</dt>
                   <dd>
                     <bdi dir="ltr">{{ unitCount() ?? emptyValue() }}</bdi>
                   </dd>
                 </div>
-                <div class="entity-detail__fact">
-                  <dt>
-                    <i class="ri-calendar-check-line" aria-hidden="true"></i>
-                    {{ 'orders.columns.placedAt' | translate }}
-                  </dt>
+                <div>
+                  <dt>{{ 'orders.detail.refundedTotal' | translate }}</dt>
+                  <dd>
+                    <!-- DECIMAL string, rendered verbatim — never parsed. -->
+                    <bdi dir="ltr">{{ current.refunded_total ?? emptyValue() }}</bdi>
+                  </dd>
+                </div>
+              </ng-container>
+            </app-info-card>
+
+            <app-info-card [title]="'orders.detail.timing' | translate">
+              <ng-container infoCardRow>
+                <div>
+                  <dt>{{ 'orders.columns.placedAt' | translate }}</dt>
                   <dd>
                     <bdi dir="ltr">
                       {{ current.placed_at ? (current.placed_at | localDateTime) : emptyValue() }}
                     </bdi>
                   </dd>
                 </div>
-                <div class="entity-detail__fact">
-                  <dt>
-                    <i class="ri-secure-payment-line" aria-hidden="true"></i>
-                    {{ 'orders.detail.paidAt' | translate }}
-                  </dt>
+                <div>
+                  <dt>{{ 'orders.detail.paidAt' | translate }}</dt>
                   <dd>
                     <bdi dir="ltr">
                       {{ current.paid_at ? (current.paid_at | localDateTime) : emptyValue() }}
                     </bdi>
                   </dd>
                 </div>
-                <div class="entity-detail__fact">
-                  <dt>
-                    <i class="ri-refund-2-line" aria-hidden="true"></i>
-                    {{ 'orders.detail.refundedTotal' | translate }}
-                  </dt>
-                  <dd>
-                    <!-- DECIMAL string, rendered verbatim — never parsed. -->
-                    <bdi dir="ltr">{{ current.refunded_total ?? emptyValue() }}</bdi>
-                  </dd>
-                </div>
-                <div class="entity-detail__fact">
-                  <dt>
-                    <i class="ri-calendar-line" aria-hidden="true"></i>
-                    {{ 'orders.columns.createdAt' | translate }}
-                  </dt>
+                <div>
+                  <dt>{{ 'orders.columns.createdAt' | translate }}</dt>
                   <dd>
                     <bdi dir="ltr">{{ current.created_at | localDateTime }}</bdi>
                   </dd>
                 </div>
-                <div class="entity-detail__fact">
-                  <dt>
-                    <i class="ri-refresh-line" aria-hidden="true"></i>
-                    {{ 'orders.columns.updatedAt' | translate }}
-                  </dt>
+                <div>
+                  <dt>{{ 'orders.columns.updatedAt' | translate }}</dt>
                   <dd>
                     <bdi dir="ltr">{{ current.updated_at | localDateTime }}</bdi>
                   </dd>
                 </div>
-              </dl>
-            </app-entity-card>
+              </ng-container>
+            </app-info-card>
 
             <mat-accordion class="order-detail__overview-sections" multi>
               <mat-expansion-panel expanded data-testid="order-overview-items">
@@ -395,42 +374,16 @@
       <!-- ------------------------------------------------------------ -->
       <ng-template appDetailTabContent="timeline">
         <div class="app-detail-tabs__panel">
-          @if (history().length > 0) {
-            <ol class="order-detail__timeline">
-              @for (entry of history(); track entry.id) {
-                <li class="order-detail__timeline-entry">
-                  <div class="order-detail__timeline-head">
-                    <span dir="auto">
-                      {{ historyStatusLabel(entry.from_status) }}
-                      <span aria-hidden="true">→</span>
-                      <strong>{{ historyStatusLabel(entry.to_status) }}</strong>
-                    </span>
-                    <bdi class="order-detail__timeline-time" dir="ltr">
-                      {{ entry.created_at ? (entry.created_at | localDateTime) : emptyValue() }}
-                    </bdi>
-                  </div>
-                  <p class="order-detail__timeline-actor">
-                    @if (actorType(entry.changed_by_type); as actorType) {
-                      <app-entity-link [type]="actorType" [id]="entry.changed_by_id">
-                        <bdi dir="auto">{{
-                          actorLabel(entry.changed_by_type, entry.changed_by_id)
-                        }}</bdi>
-                      </app-entity-link>
-                    } @else {
-                      <bdi dir="auto">{{
-                        actorLabel(entry.changed_by_type, entry.changed_by_id)
-                      }}</bdi>
-                    }
-                  </p>
-                  @if (entry.comment) {
-                    <p class="order-detail__timeline-comment" dir="auto">{{ entry.comment }}</p>
-                  }
-                </li>
-              }
-            </ol>
-          } @else {
-            <p class="order-detail__empty">{{ 'orders.detail.timeline.empty' | translate }}</p>
-          }
+          <!--
+            The shared vertical timeline carries the presentation; the host
+            maps its history rows onto entries (chip = from → to transition,
+            timestamp, reduced actor, comment as note).
+          -->
+          <app-status-timeline
+            [entries]="timelineEntries()"
+            [emptyLabel]="'orders.detail.timeline.empty' | translate"
+            data-testid="order-status-timeline"
+          />
         </div>
       </ng-template>
 

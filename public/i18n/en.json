@@ -2402,7 +2402,6 @@
         "registeredFrom": "Registered from",
         "tenant": "Tenant",
         "tenantEmail": "Tenant email",
-        "tenantId": "Tenant ID",
         "lastLoginAt": "Last sign-in",
         "lastFailedLoginAt": "Last failed sign-in",
         "loginAttempts": "Failed sign-in attempts",
@@ -2589,10 +2588,8 @@
       "approvedAt": "Approved",
       "firstApprovedAt": "First approved",
       "updatedAt": "Updated",
-      "tenantId": "Tenant ID",
       "associationId": "Association #{{id}}",
       "openWorkflow": "Open workflow",
-      "tenantFallback": "Tenant #{{id}}",
       "readOnlyHint": "Approvals are managed from the Tenant-Vendors screen.",
       "empty": {
         "title": "Not approved onto any tenant",
@@ -4755,6 +4752,8 @@
       "title": "Order",
       "loading": "Loading order…",
       "summary": "Order summary",
+      "money": "Metrics",
+      "timing": "Timing",
       "totals": "Amounts",
       "tender": "Payment tender",
       "tenderHint": "Gift card, wallet and external payment must add up to the payable total.",
@@ -4895,6 +4894,8 @@
       "title": "Payment",
       "loading": "Loading payment…",
       "summary": "Payment summary",
+      "amounts": "Amounts",
+      "gateway": "Gateway & capture",
       "proof": "Payment proof",
       "proofAttached": "Proof document attached (reviewed by the tenant)",
       "notFound": {
@@ -5015,6 +5016,12 @@
       "title": "Refund",
       "loading": "Loading refund…",
       "summary": "Refund summary",
+      "related": {
+        "title": "Related records"
+      },
+      "lifecycle": {
+        "title": "Lifecycle"
+      },
       "failureReason": "Failure reason",
       "initiatedBy": "Initiated by",
       "settledBy": "Settled by",
@@ -5152,6 +5159,7 @@
         "product": "Product"
       },
       "shipments": {
+        "carrier": "Carrier",
         "tracking": "Tracking",
         "shippedAt": "Shipped",
         "receivedAt": "Received",
@@ -5274,6 +5282,8 @@
       "title": "Shipment",
       "loading": "Loading shipment…",
       "summary": "Shipment summary",
+      "orderContext": "Order context",
+      "timestamps": "Timestamps",
       "tabs": {
         "events": "Tracking events",
         "items": "Order contents",
@@ -5653,6 +5663,7 @@
       "title": "Invoice",
       "loading": "Loading invoice…",
       "summary": "Invoice summary",
+      "details": "References & dates",
       "customer": "Customer",
       "readOnly": "Invoices are system-generated. This surface is read-only — issuing, cancelling and credit notes are tenant-guard operations.",
       "tabs": {
@@ -6535,6 +6546,8 @@
     },
     "details": {
       "title": "Settlement {{number}}",
+      "summary": "Summary",
+      "amounts": "Amounts",
       "linesUnavailable": "The platform API returns settlement totals only — it does not expose the individual statement lines, so no line-item breakdown can be shown here. The owning tenant can export the full statement from its own portal.",
       "timeline": "Timeline",
       "notes": "Notes"
@@ -6636,6 +6649,10 @@
     },
     "details": {
       "title": "Payout {{number}}",
+      "summary": "Summary",
+      "transfer": "Transfer",
+      "timeline": "Timeline",
+      "notes": "Notes",
       "destination": "Payout destination",
       "destinationMasked": "The destination is masked by the server before it leaves the API. Full account details are never sent to this dashboard and cannot be revealed here.",
       "filterBySettlement": "Show every payout of this settlement"
@@ -7632,6 +7649,11 @@
   "webhooks": {
     "title": "Webhooks",
     "emptyValue": "—",
+    "actions": {
+      "copyUrl": "Copy URL",
+      "copied": "Copied",
+      "copiedToast": "Webhook URL copied to the clipboard."
+    },
     "columns": {
       "tenant": "Tenant",
       "url": "Endpoint",
@@ -7769,6 +7791,8 @@
         "title": "Delivery",
         "loading": "Loading delivery…",
         "summary": "Delivery summary",
+        "outcome": "Outcome",
+        "timeline": "Timeline",
         "backToList": "Back to deliveries",
         "schemaVersion": "Schema version",
         "occurredAt": "Event occurred",
@@ -8157,6 +8181,8 @@
       "title": "Review",
       "loading": "Loading review…",
       "content": "Review",
+      "feedback": "Rating & feedback",
+      "references": "References",
       "hiddenNotice": "This review is hidden from every storefront. There is no platform action to restore it — only the owning tenant can bring it back from their own portal.",
       "notFound": {
         "title": "Review not found",

@@ -32,6 +32,7 @@ import { DataTableCellDirective } from '@shared/components/data-table/data-table
 import { DataTableComponent } from '@shared/components/data-table/data-table.component';
 import { EmptyStateComponent } from '@shared/components/empty-state/empty-state.component';
 import { EntityCardComponent } from '@shared/components/entity-card/entity-card.component';
+import { EntityLabelComponent } from '@shared/components/entity-label/entity-label.component';
 import { ErrorStateComponent } from '@shared/components/error-state/error-state.component';
 import {
   FilterBarComponent,
@@ -101,6 +102,7 @@ import {
     DataTableComponent,
     EmptyStateComponent,
     EntityCardComponent,
+    EntityLabelComponent,
     ErrorStateComponent,
     FilterBarComponent,
     LoadingBlockComponent,
@@ -335,7 +337,9 @@ export class PayoutListComponent implements OnInit {
         bodyParams: {
           number: this.payoutNumber(row),
           tenant: this.tenantName(row),
-          vendor: `#${row.vendor_id}`,
+          // The row now carries the vendor's name (list + hold/release load);
+          // `#id` stays the fallback for a pre-refresh or deleted vendor.
+          vendor: row.vendor_name ?? `#${row.vendor_id}`,
           amount: this.amountWithCurrency(row),
         },
         confirmLabel: 'payouts.actions.release',

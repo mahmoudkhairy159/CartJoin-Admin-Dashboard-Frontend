@@ -32,6 +32,7 @@ import { LoadingBlockComponent } from '@shared/components/loading-block/loading-
 import { StatusChipComponent } from '@shared/components/status-chip/status-chip.component';
 import { ListPageController } from '@shared/utils/list-page';
 import { RELATED_LIST_SCOPE } from '@shared/utils/related-list';
+import { CurrencyLookup } from '@shared/utils/currency-lookup';
 import { TenantLookup } from '@shared/utils/tenant-lookup';
 import { PAYMENT_PERMISSIONS } from '../../payments.permissions';
 import {
@@ -90,6 +91,7 @@ export class PaymentListComponent implements OnInit {
   private readonly tenantsApi = inject(TenantsApiService);
   private readonly currenciesApi = inject(CurrenciesApiService);
   readonly tenantLookup = inject(TenantLookup);
+  readonly currencyLookup = inject(CurrencyLookup);
 
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
@@ -142,7 +144,7 @@ export class PaymentListComponent implements OnInit {
   readonly statusLabels = translatedComputed(() => paymentStatusLabels(this.i18n));
   readonly providerLabels = translatedComputed(() => paymentProviderLabels(this.i18n));
   readonly columns = translatedComputed(() =>
-    paymentColumns(this.i18n, this.locale, this.tenantLookup),
+    paymentColumns(this.i18n, this.locale, this.tenantLookup, this.currencyLookup),
   );
 
   providerLabel(provider: Payment['provider'] | null | undefined): string {

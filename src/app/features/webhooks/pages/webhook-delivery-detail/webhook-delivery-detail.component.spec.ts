@@ -4,6 +4,7 @@ import { ActivatedRoute, convertToParamMap, provideRouter } from '@angular/route
 import { of, throwError } from 'rxjs';
 
 import { ApiError } from '@core/models/api-error.model';
+import { PermissionKey } from '@core/authorization/permission-keys';
 import { WebhookDelivery } from '@domain/models/webhook.model';
 import { TenantsApiService } from '@features/tenants/services/tenants-api.service';
 import { signInWith } from '../../../../../testing/session.stub';
@@ -20,6 +21,7 @@ describe('WebhookDeliveryDetailComponent', () => {
   async function render(
     response: unknown = of(deliveryRow()),
     params: Record<string, string> = { webhookId: '12', deliveryId: DELIVERY_UUID },
+    permissions: readonly PermissionKey[] = ['webhook-deliveries.show', 'tenants.show'],
   ) {
     TestBed.resetTestingModule();
     api = { showDelivery: vi.fn(() => response) };
@@ -47,7 +49,7 @@ describe('WebhookDeliveryDetailComponent', () => {
       ],
     }).compileComponents();
 
-    signInWith(['webhook-deliveries.show']);
+    signInWith(permissions);
     fixture = TestBed.createComponent(WebhookDeliveryDetailComponent);
     fixture.detectChanges();
     await fixture.whenStable();
@@ -59,6 +61,43 @@ describe('WebhookDeliveryDetailComponent', () => {
   it('requests the delivery with both the webhook id and the UUID', async () => {
     await render();
     expect(api.showDelivery).toHaveBeenCalledWith(12, DELIVERY_UUID);
+  });
+
+  /**
+   * TenantWebhook has no name column — the destination URL is the readable
+   * reference (monospace path cell with copy) and the muted `#id` the
+   * canonical one; neither is a link, because no webhook detail route exists.
+   */
+  it('renders the webhook by its destination URL with the muted id beside it', async () => {
+    const host = await render();
+    const cell = host.querySelector('.webhook-delivery-detail__webhook')!;
+
+    expect(cell.querySelector('app-path-cell')?.textContent).toContain(
+      'https://hooks.acme.test/order-placed',
+    );
+    expect(cell.querySelector('app-path-cell [data-testid="path-cell-copy"]')).not.toBeNull();
+    expect(cell.querySelector('app-entity-label')?.textContent).toContain('#12');
+    expect(cell.querySelector('a')).toBeNull();
+  });
+
+  /** The overview facts render as the shared info-card skeleton. */
+  it('lays the overview out as info cards with the tenant reference linked', async () => {
+    const host = await render();
+
+    const cards = [...host.querySelectorAll('app-info-card')];
+    expect(cards.length).toBeGreaterThanOrEqual(3);
+    const titles = cards.map((card) => card.querySelector('h5')?.textContent ?? '');
+    expect(titles.some((title) => title.includes('webhooks.deliveries.detail.summary'))).toBe(true);
+    expect(titles.some((title) => title.includes('webhooks.deliveries.detail.outcome'))).toBe(true);
+    expect(titles.some((title) => title.includes('webhooks.deliveries.detail.timeline'))).toBe(
+      true,
+    );
+
+    const tenantCell = [...host.querySelectorAll('app-info-card dd')].find((dd) =>
+      dd.querySelector('app-entity-link'),
+    );
+    expect(tenantCell?.querySelector('a')?.getAttribute('href')).toBe('/tenants/4');
+    expect(host.textContent).toContain('Acme');
   });
 
   it('renders the attempt ladder oldest first, with its trigger names', async () => {
@@ -142,6 +181,7 @@ function deliveryRow(overrides: Partial<WebhookDelivery> = {}): WebhookDelivery 
     id: DELIVERY_UUID,
     tenant_id: 4,
     webhook_id: 12,
+    webhook_url: 'https://hooks.acme.test/order-placed',
     event_type: 'order.placed',
     schema_version: 1,
     occurred_at: '2026-08-30T11:22:00+00:00',

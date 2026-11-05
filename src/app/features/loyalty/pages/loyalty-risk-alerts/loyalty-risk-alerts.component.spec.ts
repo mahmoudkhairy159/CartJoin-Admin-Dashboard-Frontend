@@ -3,11 +3,13 @@ import { provideNoopAnimations } from '@angular/platform-browser/animations';
 import { ActivatedRoute, Router, convertToParamMap, provideRouter } from '@angular/router';
 import { Observable, of, throwError } from 'rxjs';
 
+import { PermissionKey } from '@core/authorization/permission-keys';
 import { ApiError } from '@core/models/api-error.model';
 import { Paginated } from '@core/models/paginated.model';
 import { LoyaltyRiskAlertStatus } from '@domain/enums/loyalty-risk-alert-status';
 import { LoyaltyRiskAlert } from '@domain/models/loyalty.model';
 import { TenantsApiService } from '@features/tenants/services/tenants-api.service';
+import { signInWith } from '../../../../../testing/session.stub';
 import { provideTranslateStub } from '../../../../../testing/translate.stub';
 import { LoyaltyApiService } from '../../services/loyalty-api.service';
 import { LoyaltyRiskAlertsComponent } from './loyalty-risk-alerts.component';
@@ -31,6 +33,7 @@ describe('LoyaltyRiskAlertsComponent', () => {
   interface ConfigureOptions {
     response?: Observable<Paginated<LoyaltyRiskAlert> | undefined>;
     query?: Record<string, string>;
+    permissions?: readonly PermissionKey[];
   }
 
   function configure(options: ConfigureOptions = {}) {
@@ -57,6 +60,9 @@ describe('LoyaltyRiskAlertsComponent', () => {
       ],
     }).compileComponents();
 
+    if (options.permissions) {
+      signInWith(options.permissions);
+    }
     TestBed.inject(Router).navigate = navigate as unknown as Router['navigate'];
     fixture = TestBed.createComponent(LoyaltyRiskAlertsComponent);
     fixture.detectChanges();
@@ -73,8 +79,59 @@ describe('LoyaltyRiskAlertsComponent', () => {
     expect(api.riskAlerts.mock.calls[0]![0].page).toBe(1);
     expect(fixture.componentInstance.status()).toBe('ready');
     expect(host().querySelectorAll('tbody tr').length).toBe(1);
-    // Constraint 9: no `with('tenant')`, so the name comes from the cached map.
+    // The attached `tenant_name` leads; the cached lookup covers rows enriched
+    // before the attribute existed (Constraint 9: no `with('tenant')` here).
     expect(host().textContent).toContain('Acme');
+  });
+
+  /**
+   * `platformRiskAlerts()` attaches `tenant_name` as a display-only attribute.
+   * The table's `referenceName` prefers it over the session-cached dropdown.
+   */
+  it('prefers the attached tenant name for the tenant reference', () => {
+    const enriched = alertRow({ tenant_name: 'Payload Tenant' });
+    configure({ response: of(alertPage([enriched])) });
+
+    expect(fixture.componentInstance.tenantLabel(enriched)).toBe('Payload Tenant');
+    expect(host().querySelector('td.mat-column-tenant_name')?.textContent).toContain(
+      'Payload Tenant',
+    );
+    expect(fixture.componentInstance.tenantLabel(alertRow({ tenant_name: undefined }))).toBe(
+      'Acme',
+    );
+  });
+
+  /**
+   * `order_number` rides the attached attributes: the order reference renders
+   * the shared name+ID treatment, linked to the order detail.
+   */
+  it('links the order by its number with the muted id beside it', () => {
+    configure({
+      permissions: ['orders.show', 'refunds.show', 'tenants.show'],
+      response: of(
+        alertPage([{ ...alertRow(), order_id: 367, order_number: 'ORD-367', refund_id: 21 }]),
+      ),
+    });
+    fixture.componentInstance.toggleDetails(
+      alertRow({ order_id: 367, order_number: 'ORD-367', refund_id: 21 }),
+    );
+    fixture.detectChanges();
+
+    const details = host().querySelector('[data-testid="loyalty-alerts-details"]')!;
+    const orderCell = [...details.querySelectorAll('dd')].find((dd) =>
+      dd.querySelector('a')?.getAttribute('href')?.includes('/orders/367'),
+    )!;
+    expect(orderCell).not.toBeNull();
+    expect(orderCell.textContent).toContain('ORD-367');
+    expect(orderCell.textContent).toContain('#367');
+
+    // No readable refund number exists: the id is canonical, rendered through
+    // the shared muted label, still linked to the refund detail.
+    const refundCell = [...details.querySelectorAll('dd')].find((dd) =>
+      dd.querySelector('a')?.getAttribute('href')?.includes('/refunds/21'),
+    )!;
+    expect(refundCell.textContent).toContain('#21');
+    expect(refundCell.querySelector('a')).not.toBeNull();
   });
 
   /**
@@ -390,13 +447,15 @@ function alertPage(items: readonly LoyaltyRiskAlert[]): Paginated<LoyaltyRiskAle
 }
 
 /** The row a reconciliation run writes: `type = 1`, `severity = 2`. */
-function alertRow(): LoyaltyRiskAlert {
+function alertRow(overrides: Partial<LoyaltyRiskAlert> = {}): LoyaltyRiskAlert {
   return {
     id: 88,
     public_id: '1e5a0000-0000-4000-8000-000000000000',
     tenant_id: 4,
+    tenant_name: 'Acme',
     loyalty_account_id: 512,
     order_id: null,
+    order_number: null,
     refund_id: null,
     adjustment_request_id: null,
     type: 1,
@@ -420,5 +479,6 @@ function alertRow(): LoyaltyRiskAlert {
     resolution_note: null,
     created_at: '2026-08-05T10:00:00.000000Z',
     updated_at: '2026-08-05T10:00:00.000000Z',
+    ...overrides,
   };
 }

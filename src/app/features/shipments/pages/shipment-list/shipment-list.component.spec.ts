@@ -130,16 +130,18 @@ describe('ShipmentListComponent', () => {
       fixture.detectChanges();
     });
 
-    it('links the order cell once, to the order', () => {
+    it('links the order cell once, to the order, with the order number and muted id', () => {
       const cell = (fixture.nativeElement as HTMLElement).querySelector('td.mat-column-order_id')!;
       const anchors = cell.querySelectorAll('a');
 
       expect(anchors.length).toBe(1);
       expect(anchors[0]!.getAttribute('href')).toBe('/orders/9001');
+      // The shared name+ID treatment: readable number, muted `#id`.
+      expect(anchors[0]!.textContent).toContain('ORD-9001');
       expect(anchors[0]!.textContent).toContain('#9001');
     });
 
-    it('links the tenant cell once, to the tenant', () => {
+    it('links the tenant cell once, to the tenant, with the embedded name', () => {
       const cell = (fixture.nativeElement as HTMLElement).querySelector(
         'td.mat-column-tenant_name',
       )!;
@@ -147,19 +149,37 @@ describe('ShipmentListComponent', () => {
 
       expect(anchors.length).toBe(1);
       expect(anchors[0]!.getAttribute('href')).toBe('/tenants/4');
+      expect(anchors[0]!.textContent).toContain('Acme');
     });
 
-    it('links the vendor cell once, to the vendor, when a vendor id is present', () => {
+    it('links the vendor cell once, to the vendor, with the embedded name and muted id', () => {
       const cell = (fixture.nativeElement as HTMLElement).querySelector('td.mat-column-vendor_id')!;
       const anchors = cell.querySelectorAll('a');
 
       expect(anchors.length).toBe(1);
       expect(anchors[0]!.getAttribute('href')).toBe('/vendors/7');
+      expect(anchors[0]!.textContent).toContain('Acme Vendor');
+      expect(anchors[0]!.textContent).toContain('#7');
     });
 
     it('keeps the actions eye pointing at the shipment detail', () => {
       const cell = (fixture.nativeElement as HTMLElement).querySelector('td.mat-column-actions')!;
       expect(cell.querySelector('a')!.getAttribute('href')).toBe('/shipments/301');
+    });
+
+    /** A stale payload without the `order` embed degrades to the muted `#id`. */
+    it('falls back to the muted #id when the order embed is absent', async () => {
+      TestBed.resetTestingModule();
+      await configure();
+      signInWith(['shipments.show', 'orders.show', 'tenants.show', 'vendors.show']);
+      api.listRecords.mockReturnValue(of(page([shipmentRow({ order: undefined })])));
+      fixture = TestBed.createComponent(ShipmentListComponent);
+      fixture.detectChanges();
+
+      const cell = (fixture.nativeElement as HTMLElement).querySelector('td.mat-column-order_id')!;
+      expect(cell.querySelectorAll('a').length).toBe(1);
+      expect(cell.textContent).toContain('#9001');
+      expect(cell.textContent).not.toContain('ORD-');
     });
   });
 
@@ -230,6 +250,18 @@ function shipmentRow(overrides: Partial<Shipment> = {}): Shipment {
     tenant: { id: 4, name: 'Acme' },
     shipping_method: { id: 2, name: 'Standard', type: 1, type_label: 'Flat Rate' },
     vendor: { id: 7, name: 'Acme Vendor' },
+    // `indexWith('order')` enriches list rows with the readable number.
+    order: {
+      id: 9001,
+      order_number: 'ORD-9001',
+      status: null,
+      payment_status: null,
+      shipping_status: null,
+      subtotal: '140.00',
+      shipping_total: '10.00',
+      grand_total: '150.00',
+      placed_at: null,
+    },
     events: [],
     created_at: '2026-08-04T18:40:11.000000Z',
     updated_at: '2026-08-05T09:12:00.000000Z',

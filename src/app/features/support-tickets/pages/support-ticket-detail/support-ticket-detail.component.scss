@@ -5,15 +5,6 @@
   align-items: start;
 }
 
-.support-ticket-detail__facts {
-  margin-bottom: 0;
-}
-
-/* A long report should not be squeezed into a half-width definition cell. */
-.entity-detail__fact--wide {
-  grid-column: 1 / -1;
-}
-
 .support-ticket-detail__description {
   white-space: pre-wrap;
   overflow-wrap: anywhere;

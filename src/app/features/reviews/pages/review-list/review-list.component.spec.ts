@@ -144,6 +144,22 @@ describe('ReviewListComponent', () => {
     ).not.toBeNull();
   });
 
+  /**
+   * `listGlobal()` eager-loads product/user, so the product and reviewer
+   * columns lead with the payload name; the muted `#id` covers a soft-deleted
+   * product and pre-refresh payloads (no FK on `reviews.product_id`).
+   */
+  it('leads the product and reviewer cells with the payload names', () => {
+    const columns = fixture.componentInstance.columns();
+    const product = columns.find((column) => column.key === 'product_id')!.referenceName!;
+    const reviewer = columns.find((column) => column.key === 'user_id')!.referenceName!;
+
+    expect(product({ ...reviewRow(), product_name: 'Trail Shoes' })).toBe('Trail Shoes');
+    expect(product(reviewRow())).toBeNull();
+    expect(reviewer({ ...reviewRow(), user_name: 'Sam' })).toBe('Sam');
+    expect(reviewer(reviewRow())).toBeNull();
+  });
+
   describe('the hide action', () => {
     function openRowMenu(target = fixture) {
       const host = target.nativeElement as HTMLElement;

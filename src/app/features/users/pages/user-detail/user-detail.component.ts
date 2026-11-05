@@ -23,6 +23,7 @@ import { ApiError } from '@core/models/api-error.model';
 import { User } from '@domain/models/user.model';
 import { relatedDetailTabs } from '@features/relationships/related-detail-tabs';
 import { ActionButtonComponent } from '@shared/components/action-button/action-button.component';
+import { ActorReferenceComponent } from '@shared/components/actor-reference/actor-reference.component';
 import { DetailHeaderComponent } from '@shared/components/detail-header/detail-header.component';
 import { DetailPageComponent } from '@shared/components/detail-page/detail-page.component';
 import { InfoCardComponent } from '@shared/components/info-card/info-card.component';
@@ -43,6 +44,7 @@ import { userActiveLabels, userBlockedLabels, userVerifiedLabels } from '../../u
   imports: [
     DetailTabsComponent,
     DetailTabContentDirective,
+    ActorReferenceComponent,
     EntityLinkComponent,
     RouterLink,
     TranslatePipe,

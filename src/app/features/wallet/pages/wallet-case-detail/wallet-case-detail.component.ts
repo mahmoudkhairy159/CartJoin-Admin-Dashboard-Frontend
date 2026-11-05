@@ -22,14 +22,16 @@ import {
   WalletReconciliationCaseRow,
 } from '@domain/models/wallet.model';
 import { ActionButtonComponent } from '@shared/components/action-button/action-button.component';
+import { ActorReferenceComponent } from '@shared/components/actor-reference/actor-reference.component';
 import { DetailHeaderComponent } from '@shared/components/detail-header/detail-header.component';
 import { DetailPageComponent } from '@shared/components/detail-page/detail-page.component';
 import { EntityCardComponent } from '@shared/components/entity-card/entity-card.component';
 import { EntityLinkComponent } from '@shared/components/entity-link/entity-link.component';
+import { InfoCardComponent } from '@shared/components/info-card/info-card.component';
 import { JsonViewerComponent } from '@shared/components/json-viewer/json-viewer.component';
 import { StatusChipComponent } from '@shared/components/status-chip/status-chip.component';
 import { formatBackendUtcDateTime } from '@shared/pipes/local-date-time.pipe';
-import { EntityType } from '@shared/utils/entity-destinations';
+import { actorLabelKey } from '@shared/utils/actor-label';
 import { PageStatus } from '@shared/utils/page-status';
 import { TenantLookup } from '@shared/utils/tenant-lookup';
 import {
@@ -41,8 +43,6 @@ import { WalletApiService } from '../../services/wallet-api.service';
 import { WALLET_PERMISSIONS } from '../../wallet.permissions';
 import {
   isWalletUuid,
-  walletCaseAssigneeEntity,
-  walletCaseAssigneeLabel,
   walletCaseEvidence,
   walletCaseSeverityLabels,
   walletCaseSeverityVariant,
@@ -51,6 +51,13 @@ import {
   walletCaseTypeLabels,
   walletChipValue,
 } from '../../wallet-display.util';
+
+/** The `app-actor-reference` input shape for the case's `assigned_to` morph. */
+interface WalletCaseActorLike {
+  id: number;
+  name?: string | null;
+  type?: string | null;
+}
 
 /**
  * `GET /wallet/reconciliation-cases/{case}` — one reconciliation case.
@@ -82,11 +89,13 @@ import {
   imports: [
     TranslatePipe,
     ActionButtonComponent,
+    ActorReferenceComponent,
     DetailHeaderComponent,
     DetailPageComponent,
     EntityCardComponent,
     EntityLinkComponent,
     HasPermissionDirective,
+    InfoCardComponent,
     JsonViewerComponent,
     StatusChipComponent,
   ],
@@ -173,23 +182,23 @@ export class WalletCaseDetailComponent {
   });
 
   /**
-   * `assigned_to_type` is a raw PHP FQCN (the module never calls
-   * `enforceMorphMap`), so it is reduced to a known actor kind rather than
-   * echoed — echoing it would leak the backend's namespace layout.
+   * The assignee as the shared `app-actor-reference` input. `assigned_to_type`
+   * is a raw PHP FQCN (the module never calls `enforceMorphMap`), so the
+   * actor's display name is the translated actor kind and the destination is
+   * resolved inside the actor component — echoing the class would leak the
+   * backend's namespace layout. `null` renders the neutral "unassigned" copy.
    */
-  readonly assigneeLabel = computed<string | null>(() => {
+  readonly assigneeActor = computed<WalletCaseActorLike | null>(() => {
     const current = this.record();
-    return current ? walletCaseAssigneeLabel(current, this.i18n) : null;
-  });
-
-  readonly assigneeEntity = computed<EntityType | null>(() => {
-    const current = this.record();
-    return current ? walletCaseAssigneeEntity(current) : null;
-  });
-
-  readonly assigneeId = computed<number | null>(() => {
-    const value = this.record()?.assigned_to_id;
-    return typeof value === 'number' ? value : null;
+    if (!current || typeof current.assigned_to_id !== 'number') {
+      return null;
+    }
+    const key = actorLabelKey(current.assigned_to_type, 'wallet.actors');
+    return {
+      id: current.assigned_to_id,
+      type: current.assigned_to_type ?? null,
+      name: key ? this.i18n.instant(key) : this.i18n.instant('wallet.actors.unknown'),
+    };
   });
 
   readonly tenantId = computed<number | null>(() => {

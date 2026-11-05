@@ -21,6 +21,11 @@ export interface Settlement {
   id: number;
   tenant_id: number;
   vendor_id: number;
+  /**
+   * `whenLoaded('vendor')` — the admin list eager-loads the translatable
+   * vendor; `null` when the relation was not loaded or the vendor is gone.
+   */
+  vendor_name?: string | null;
   currency_id: number;
   settlement_number: string | null;
   /** `date` casts — `YYYY-MM-DD` (or a full timestamp), never pre-formatted. */

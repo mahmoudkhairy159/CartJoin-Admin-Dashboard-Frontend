@@ -129,28 +129,50 @@ describe('PriceListDetailComponent', () => {
     expect(fixture.componentInstance.tabs()[1]!.count).toBe(2);
   });
 
+  /**
+   * The user group is a registered `user-group` destination: `app-entity-link`
+   * gates the anchor on the destination's own `user_groups.show` key, and the
+   * label degrades to the muted `#id` (the payload carries no group name).
+   */
   it('links the owning user group only when the admin holds user_groups.show', () => {
     configure('31', of(priceListRow()));
-    expect(fixture.componentInstance.userGroupLink(priceListRow())).toEqual(['/user-groups', 7]);
-    expect(fixture.componentInstance.userGroupLabel(priceListRow())).toBe('#7');
+    let host = fixture.nativeElement as HTMLElement;
+    const link = host.querySelector('a[href="/user-groups/7"]');
+    expect(link).not.toBeNull();
+    expect(link!.textContent).toContain('#7');
 
     TestBed.resetTestingModule();
     configure('31', of(priceListRow()), ['price_lists.show']);
-    expect(fixture.componentInstance.userGroupLink(priceListRow())).toBeNull();
-    // The label survives the denied destination — readable text, not a gap.
-    expect(fixture.componentInstance.userGroupLabel(priceListRow())).toBe('#7');
+    host = fixture.nativeElement as HTMLElement;
+    // The destination is denied — the muted id survives as readable text.
+    expect(host.querySelector('a[href="/user-groups/7"]')).toBeNull();
+    expect(host.textContent).toContain('#7');
   });
 
-  /** No `variant` entry in ENTITY_DESTINATIONS — plain text, never an anchor. */
-  it('renders variant ids as plain text', () => {
+  /** No `variant` entry in ENTITY_DESTINATIONS — a label, never an anchor. */
+  it('renders variants as the shared name+ID label, never a link', () => {
     configure('31', of(priceListRow()));
     const host = fixture.nativeElement as HTMLElement;
+    const component = fixture.componentInstance;
     const column = fixture.componentInstance
       .itemColumns()
       .find((candidate) => candidate.key === 'variant_id')!;
 
     expect(column.reference).toBeUndefined();
     expect(host.querySelector('a[href="/variants/900"]')).toBeNull();
+    // The items tab is lazily rendered (only the overview mounts on load), so
+    // assert the label mapping: enriched name first, SKU second, muted id last.
+    expect(component.variantLabel(priceListRow().items![0]!)).toBe('Cotton T-Shirt / Navy');
+    expect(component.variantLabel(priceListRow().items![1]!)).toBe('RUG-L-IND');
+    expect(
+      component.variantLabel({
+        id: 503,
+        price_list_id: 31,
+        variant_id: 902,
+        price: '1.00',
+        min_quantity: 1,
+      }),
+    ).toBeNull();
   });
 
   /** Read-only surface: no write CTA anywhere on the screen. */
@@ -178,8 +200,23 @@ function priceListRow(): PriceList {
     created_at: '2026-01-04T09:12:44.000000Z',
     updated_at: '2026-02-11T08:01:02.000000Z',
     items: [
-      { id: 501, price_list_id: 31, variant_id: 900, price: '129.99', min_quantity: 1 },
-      { id: 502, price_list_id: 31, variant_id: 901, price: '119.5000', min_quantity: 10 },
+      {
+        id: 501,
+        price_list_id: 31,
+        variant_id: 900,
+        variant_name: 'Cotton T-Shirt / Navy',
+        variant_sku: 'CTT-NAV-M',
+        price: '129.99',
+        min_quantity: 1,
+      },
+      {
+        id: 502,
+        price_list_id: 31,
+        variant_id: 901,
+        variant_sku: 'RUG-L-IND',
+        price: '119.5000',
+        min_quantity: 10,
+      },
     ],
   };
 }

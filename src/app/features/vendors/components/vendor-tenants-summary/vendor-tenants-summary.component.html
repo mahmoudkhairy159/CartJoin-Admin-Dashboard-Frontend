@@ -1,91 +1,76 @@
-<app-entity-card
+<app-card-list
   [title]="'vendors.tenantVendors.title' | translate"
-  [count]="ordered().length > 0 ? ordered().length : null"
+  [items]="ordered()"
+  [emptyIcon]="'ri-store-2-line'"
+  [emptyTitle]="'vendors.tenantVendors.empty.title' | translate"
+  [emptyDescription]="'vendors.tenantVendors.empty.description' | translate"
+  [hint]="'vendors.tenantVendors.readOnlyHint' | translate"
 >
-  @if (ordered().length === 0) {
-    <app-empty-state
-      icon="ri-store-2-line"
-      [title]="'vendors.tenantVendors.empty.title' | translate"
-      [description]="'vendors.tenantVendors.empty.description' | translate"
-    />
-  } @else {
-    <ul class="vendor-tenants-summary__grid">
-      @for (relationship of ordered(); track relationship.id) {
-        <li
-          class="vendor-tenants-summary__item"
-          [attr.data-testid]="'vendor-tenant-' + relationship.id"
-        >
-          <div class="vendor-tenants-summary__header">
-            <div class="vendor-tenants-summary__identity">
-              <a class="vendor-tenants-summary__tenant" [routerLink]="tenantLink(relationship)">
-                {{ tenantLabel(relationship) }}
-              </a>
-              <span class="vendor-tenants-summary__id">
-                <app-entity-link type="tenant-vendor" [id]="relationship.id">{{
-                  'vendors.tenantVendors.associationId' | translate: { id: relationship.id }
-                }}</app-entity-link>
-              </span>
-            </div>
-            <span
-              class="vendor-tenants-summary__status"
-              [class]="statusTone(relationship.status)"
-              [attr.data-testid]="'vendor-tenant-status-' + relationship.id"
-            >
-              {{ statusLabel(relationship.status) }}
-            </span>
-          </div>
+  <ng-template cardListItem let-relationship>
+    <div
+      class="vendor-tenants-summary__header"
+      [attr.data-testid]="'vendor-tenant-' + relationship.id"
+    >
+      <div class="vendor-tenants-summary__identity">
+        <!-- The payload embeds the tenant, so the header carries the shared
+             name+ID treatment (`Acme Storefront · #11`) and degrades to the
+             muted `#id` when the relation is absent — the separate id-only
+             meta row is gone because the name+id now shows exactly once. -->
+        <app-entity-link
+          type="tenant"
+          [id]="relationship.tenant_id"
+          [name]="relationship.tenant?.name ?? null"
+        />
+        <span class="vendor-tenants-summary__id">
+          <app-entity-link type="tenant-vendor" [id]="relationship.id">{{
+            'vendors.tenantVendors.associationId' | translate: { id: relationship.id }
+          }}</app-entity-link>
+        </span>
+      </div>
+      <app-status-chip
+        [value]="relationship.status"
+        [labelMap]="statusLabels()"
+        [variant]="statusVariant(relationship.status)"
+        [attr.data-testid]="'vendor-tenant-status-' + relationship.id"
+      />
+    </div>
 
-          <dl class="vendor-tenants-summary__meta">
-            <div>
-              <dt>{{ 'vendors.tenantVendors.tenantId' | translate }}</dt>
-              <dd>
-                <app-entity-link type="tenant" [id]="relationship.tenant_id"
-                  ><bdi dir="ltr">#{{ relationship.tenant_id }}</bdi></app-entity-link
-                >
-              </dd>
-            </div>
-            @if (commission(relationship); as percentage) {
-              <div>
-                <dt>{{ 'vendors.tenantVendors.commission' | translate }}</dt>
-                <dd>
-                  <bdi dir="ltr">{{ percentage }}%</bdi>
-                </dd>
-              </div>
-            }
-            @if (relationship.approved_at; as approvedAt) {
-              <div>
-                <dt>{{ 'vendors.tenantVendors.approvedAt' | translate }}</dt>
-                <dd>{{ approvedAt | localDateTime: 'mediumDate' }}</dd>
-              </div>
-            }
-            @if (relationship.first_approved_at; as firstApprovedAt) {
-              <div>
-                <dt>{{ 'vendors.tenantVendors.firstApprovedAt' | translate }}</dt>
-                <dd>{{ firstApprovedAt | localDateTime: 'mediumDate' }}</dd>
-              </div>
-            }
-            <div>
-              <dt>{{ 'vendors.tenantVendors.updatedAt' | translate }}</dt>
-              <dd>{{ relationship.updated_at | localDateTime: 'mediumDate' }}</dd>
-            </div>
-          </dl>
-
-          @if (relationship.notes; as notes) {
-            <p class="vendor-tenants-summary__notes">{{ notes }}</p>
-          }
-
-          <div class="vendor-tenants-summary__actions">
-            <a [routerLink]="relationshipLink(relationship)">
-              <i class="ri-route-line" aria-hidden="true"></i>
-              <span>{{ 'vendors.tenantVendors.openWorkflow' | translate }}</span>
-            </a>
-          </div>
-        </li>
+    <dl class="app-card-list__meta">
+      @if (commission(relationship); as percentage) {
+        <div>
+          <dt>{{ 'vendors.tenantVendors.commission' | translate }}</dt>
+          <dd>
+            <bdi dir="ltr">{{ percentage }}%</bdi>
+          </dd>
+        </div>
       }
-    </ul>
+      @if (relationship.approved_at; as approvedAt) {
+        <div>
+          <dt>{{ 'vendors.tenantVendors.approvedAt' | translate }}</dt>
+          <dd>{{ approvedAt | localDateTime: 'mediumDate' }}</dd>
+        </div>
+      }
+      @if (relationship.first_approved_at; as firstApprovedAt) {
+        <div>
+          <dt>{{ 'vendors.tenantVendors.firstApprovedAt' | translate }}</dt>
+          <dd>{{ firstApprovedAt | localDateTime: 'mediumDate' }}</dd>
+        </div>
+      }
+      <div>
+        <dt>{{ 'vendors.tenantVendors.updatedAt' | translate }}</dt>
+        <dd>{{ relationship.updated_at | localDateTime: 'mediumDate' }}</dd>
+      </div>
+    </dl>
 
-    <p class="vendor-tenants-summary__hint">
-      {{ 'vendors.tenantVendors.readOnlyHint' | translate }}
-    </p>
-  }
-</app-entity-card>
+    @if (relationship.notes; as notes) {
+      <p class="app-card-list__notes">{{ notes }}</p>
+    }
+
+    <div class="app-card-list__actions">
+      <a [routerLink]="relationshipLink(relationship)">
+        <i class="ri-route-line" aria-hidden="true"></i>
+        <span>{{ 'vendors.tenantVendors.openWorkflow' | translate }}</span>
+      </a>
+    </div>
+  </ng-template>
+</app-card-list>

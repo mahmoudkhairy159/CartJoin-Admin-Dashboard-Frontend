@@ -21,8 +21,13 @@ describe('ReviewDetailComponent', () => {
   let dialog: { open: ReturnType<typeof vi.fn> };
   let confirmed: boolean;
 
-  function configure(record: Review | Observable<Review | undefined> = reviewRecord(), id = '501') {
+  function configure(
+    record: Review | Observable<Review | undefined> = reviewRecord(),
+    id = '501',
+    query: Record<string, string> = {},
+  ) {
     const paramMap = convertToParamMap({ id });
+    const queryParamMap = convertToParamMap(query);
     confirmed = true;
     api = {
       show: vi.fn(() => (record instanceof Observable ? record : of({ ...(record as Review) }))),
@@ -44,9 +49,9 @@ describe('ReviewDetailComponent', () => {
           provide: ActivatedRoute,
           useValue: {
             paramMap: of(paramMap),
-            queryParamMap: of(convertToParamMap({})),
+            queryParamMap: of(queryParamMap),
             queryParams: of({}),
-            snapshot: { paramMap, queryParamMap: convertToParamMap({}) },
+            snapshot: { paramMap, queryParamMap },
           },
         },
       ],
@@ -57,9 +62,10 @@ describe('ReviewDetailComponent', () => {
     record?: Review | Observable<Review | undefined>,
     permissions: readonly PermissionKey[] = ALL_PERMISSIONS,
     id?: string,
+    query?: Record<string, string>,
   ) {
     TestBed.resetTestingModule();
-    await configure(record, id);
+    await configure(record, id, query);
     signInWith(permissions);
     const created = TestBed.createComponent(ReviewDetailComponent);
     created.detectChanges();
@@ -103,6 +109,26 @@ describe('ReviewDetailComponent', () => {
     expect(component.tabs().map((tab) => tab.id)).toEqual(['overview', 'images', 'responses']);
     expect(component.tabs()[1]?.count).toBe(2);
     expect(component.tabs()[2]?.count).toBe(1);
+  });
+
+  /**
+   * The show endpoint eager-loads `product.translations` and `user`, so the
+   * references read as names with the id dropping to the shared muted
+   * `#id` reference — never a bare `#id` link.
+   */
+  it('renders the eager-loaded product and reviewer names as the primary reference text', () => {
+    const host = fixture.nativeElement as HTMLElement;
+    expect(host.textContent).toContain('Running Shoe');
+    expect(host.textContent).toContain('Salma Ahmed');
+    expect(host.textContent).toContain('#77');
+    expect(host.textContent).toContain('#12');
+  });
+
+  it('links the product and reviewer when their show grants exist', async () => {
+    const scoped = await create(undefined, ['reviews.show', 'catalog.products.show', 'users.show']);
+    const host = scoped.nativeElement as HTMLElement;
+    expect(host.querySelector('app-entity-link a')).not.toBeNull();
+    expect(host.textContent).toContain('Running Shoe');
   });
 
   describe('untrusted input', () => {
@@ -256,6 +282,24 @@ describe('ReviewDetailComponent', () => {
       expect(component.imageIsBroken(image)).toBe(true);
       expect(component.imageIsBroken(component.images()[1]!)).toBe(false);
     });
+
+    /**
+     * Gallery treatment: resolvable thumbnails open the full image in a new
+     * tab, the broken path degrades to the readable fallback, and every
+     * entry keeps its canonical muted `#id` caption.
+     */
+    it('renders resolvable images as new-tab gallery thumbnails', async () => {
+      const scoped = await create(undefined, ALL_PERMISSIONS, undefined, { tab: 'images' });
+      const host = scoped.nativeElement as HTMLElement;
+      const links = host.querySelectorAll<HTMLAnchorElement>('.review-detail__image-link');
+
+      expect(links).toHaveLength(1);
+      expect(links[0]?.getAttribute('href')).toBe('reviews/501/a.jpg');
+      expect(links[0]?.target).toBe('_blank');
+      expect(links[0]?.rel).toContain('noopener');
+      expect(host.querySelector('.review-detail__image-fallback')).not.toBeNull();
+      expect(host.querySelectorAll('.review-detail__image-caption')).toHaveLength(2);
+    });
   });
 });
 
@@ -266,6 +310,8 @@ function reviewRecord(): Review {
     id: 501,
     product_id: 77,
     user_id: 12,
+    product_name: 'Running Shoe',
+    user_name: 'Salma Ahmed',
     rating: 2,
     title: 'حذاء رديء',
     body: 'تمزق بعد أسبوع.',

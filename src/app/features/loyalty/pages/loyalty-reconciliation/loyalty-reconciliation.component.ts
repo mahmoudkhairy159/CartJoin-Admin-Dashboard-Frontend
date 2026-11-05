@@ -131,6 +131,10 @@ export class LoyaltyReconciliationComponent {
         key: 'tenant_id',
         header: this.i18n.instant('loyalty.reconciliation.columns.tenant'),
         reference: (row) => ({ type: 'tenant' as const, id: row.tenant_id }),
+        // The queue endpoint resolves `tenant_name` per row; the cached
+        // session-wide lookup covers responses from before the enrichment,
+        // and the muted `#id` is the last fallback.
+        referenceName: (row) => row.tenant_name ?? this.tenantLookup.nameFor(row.tenant_id) ?? null,
       },
       { key: 'job_id', header: this.i18n.instant('loyalty.reconciliation.columns.job') },
     ],
@@ -227,10 +231,6 @@ export class LoyaltyReconciliationComponent {
       return this.i18n.instant('loyalty.allTenants');
     }
     return this.tenantLookup.nameFor(tenantId) ?? `#${tenantId}`;
-  }
-
-  resultTenantName(row: LoyaltyReconciliationJob): string {
-    return this.tenantLookup.nameFor(row.tenant_id) ?? `#${row.tenant_id}`;
   }
 
   count(value: number | null | undefined): string {

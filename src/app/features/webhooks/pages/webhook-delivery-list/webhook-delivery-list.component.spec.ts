@@ -46,7 +46,8 @@ describe('WebhookDeliveryListComponent', () => {
       ],
     }).compileComponents();
 
-    signInWith(['webhook-deliveries.show']);
+    // `tenants.show` so the tenant reference column renders its link.
+    signInWith(['webhook-deliveries.show', 'tenants.show']);
     fixture = TestBed.createComponent(WebhookDeliveryListComponent);
     fixture.detectChanges();
     return fixture.nativeElement as HTMLElement;
@@ -112,6 +113,41 @@ describe('WebhookDeliveryListComponent', () => {
     expect(host.querySelector('[data-testid="webhook-deliveries-replay-note"]')).not.toBeNull();
     expect('replay' in fixture.componentInstance).toBe(false);
   });
+
+  /**
+   * TenantWebhook has no name column — the destination URL is the readable
+   * reference (monospace path cell with copy), the muted `#id` the canonical
+   * one, and neither is a link (no webhook detail route exists).
+   */
+  it('renders the webhook by its destination URL with the muted id beside it', async () => {
+    const host = await render();
+    const cell = host.querySelector('td.mat-column-webhook_id')!;
+
+    expect(cell.querySelector('app-path-cell')?.textContent).toContain(
+      'https://hooks.acme.test/order-placed',
+    );
+    expect(cell.querySelector('app-path-cell [data-testid="path-cell-copy"]')).not.toBeNull();
+    expect(cell.querySelector('app-entity-label')?.textContent).toContain('#12');
+    expect(cell.querySelector('a')).toBeNull();
+  });
+
+  it('degrades the webhook cell to the muted id when the URL is absent', async () => {
+    const host = await render([deliveryRow({ webhook_url: null })]);
+    const cell = host.querySelector('td.mat-column-webhook_id')!;
+
+    expect(cell.querySelector('app-path-cell')?.textContent).toContain('webhooks.emptyValue');
+    expect(cell.querySelector('app-entity-label')?.textContent).toContain('#12');
+  });
+
+  /** The tenant reference renders the shared name+ID treatment, linked. */
+  it('links the tenant with the name+ID treatment', async () => {
+    const host = await render();
+    const cell = host.querySelector('td.mat-column-tenant_name')!;
+
+    expect(cell.querySelector('a')?.getAttribute('href')).toBe('/tenants/4');
+    expect(cell.textContent).toContain('Acme');
+    expect(cell.textContent).toContain('#4');
+  });
 });
 
 function page(items: readonly WebhookDelivery[]) {
@@ -133,6 +169,7 @@ function deliveryRow(overrides: Partial<WebhookDelivery> = {}): WebhookDelivery 
     id: DELIVERY_UUID,
     tenant_id: 4,
     webhook_id: 12,
+    webhook_url: 'https://hooks.acme.test/order-placed',
     event_type: 'order.placed',
     schema_version: 1,
     occurred_at: '2026-08-30T11:22:00+00:00',

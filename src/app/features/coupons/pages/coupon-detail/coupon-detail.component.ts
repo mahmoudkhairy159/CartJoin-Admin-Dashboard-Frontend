@@ -6,6 +6,7 @@ import {
   DetailTabContentDirective,
 } from '@shared/components/detail-tabs/detail-tabs.component';
 import { relatedDetailTabs } from '@features/relationships/related-detail-tabs';
+import { NgTemplateOutlet } from '@angular/common';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -27,8 +28,8 @@ import { Coupon } from '@domain/models/coupon.model';
 import { ActionButtonComponent } from '@shared/components/action-button/action-button.component';
 import { DetailHeaderComponent } from '@shared/components/detail-header/detail-header.component';
 import { DetailPageComponent } from '@shared/components/detail-page/detail-page.component';
-import { EmptyStateComponent } from '@shared/components/empty-state/empty-state.component';
 import { EntityCardComponent } from '@shared/components/entity-card/entity-card.component';
+import { EntityLabelComponent } from '@shared/components/entity-label/entity-label.component';
 
 import { LocalDateTimePipe } from '@shared/pipes/local-date-time.pipe';
 import { StatusChipComponent } from '@shared/components/status-chip/status-chip.component';
@@ -52,10 +53,11 @@ import { couponStatusLabels, couponTypeLabels, formatCouponValue } from '../coup
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    NgTemplateOutlet,
+    EntityLabelComponent,
     EntityLinkComponent,
     DetailTabsComponent,
     DetailTabContentDirective,
-    EmptyStateComponent,
     RouterLink,
     TranslatePipe,
     ActionButtonComponent,
@@ -115,6 +117,33 @@ export class CouponDetailComponent {
   readonly valueDisplay = computed(() => {
     const current = this.record();
     return current ? formatCouponValue(current) : '—';
+  });
+
+  /**
+   * Restricted products with readable names. `restricted_products` rides the
+   * show response's products load; when the payload carries only the raw ids,
+   * each entry degrades to the shared muted-`#id` treatment.
+   */
+  readonly restrictedProducts = computed<readonly { id: number; name: string | null }[]>(() => {
+    const current = this.record();
+    if (!current) {
+      return [];
+    }
+    return (
+      current.restricted_products ?? (current.product_ids ?? []).map((id) => ({ id, name: null }))
+    );
+  });
+
+  /** Categories counterpart of `restrictedProducts`. */
+  readonly restrictedCategories = computed<readonly { id: number; name: string | null }[]>(() => {
+    const current = this.record();
+    if (!current) {
+      return [];
+    }
+    return (
+      current.restricted_categories ??
+      (current.category_ids ?? []).map((id) => ({ id, name: null }))
+    );
   });
 
   constructor() {

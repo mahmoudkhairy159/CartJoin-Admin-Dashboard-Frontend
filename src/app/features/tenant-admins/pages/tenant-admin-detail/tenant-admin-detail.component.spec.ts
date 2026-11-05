@@ -30,7 +30,12 @@ describe('TenantAdminDetailComponent', () => {
       deactivate: vi.fn(() => of(undefined)),
       restoreAccount: vi.fn(() => of(undefined)),
     };
-    grants = new Set(['tenant-admins.show', 'tenant-admins.update', 'tenant-admins.destroy']);
+    grants = new Set([
+      'tenant-admins.show',
+      'tenant-admins.update',
+      'tenant-admins.destroy',
+      'admins.show',
+    ]);
     const paramMap = convertToParamMap({ id: '3' });
     await TestBed.configureTestingModule({
       imports: [TenantAdminDetailComponent],
@@ -164,6 +169,52 @@ describe('TenantAdminDetailComponent', () => {
     refresh.complete();
     fixture.detectChanges();
     expect(fixture.componentInstance.refreshing()).toBe(false);
+  });
+
+  /**
+   * The audit card renders through the shared actor treatment: name + muted
+   * `#id`, linked to the actor's own detail route — and the raw morph `type`
+   * string (or a PHP FQCN) never reaches the screen.
+   */
+  it('renders the audit actors through the shared actor reference, never the raw type', () => {
+    adminsApi.show.mockReturnValueOnce(
+      of(
+        admin({
+          created_by: { id: 1, name: 'Platform Creator', type: 'admin' },
+          updated_by: null,
+        }),
+      ),
+    );
+    fixture = TestBed.createComponent(TenantAdminDetailComponent);
+    fixture.detectChanges();
+
+    const blocks = [...fixture.nativeElement.querySelectorAll('app-actor-reference')];
+    expect(blocks.length).toBe(2);
+    const creator = blocks[0]!;
+    expect(creator.querySelector('a')?.getAttribute('href')).toBe('/admins/1');
+    expect(creator.textContent).toContain('Platform Creator');
+    expect(creator.textContent).toContain('#1');
+    // The second actor is absent: the empty placeholder renders, unlinked.
+    expect(blocks[1]!.textContent).toContain('tenantAdmins.detail.emptyValue');
+    expect(blocks[1]!.querySelector('a')).toBeNull();
+    // The old hand-rolled block printed "(admin · #1)" — the type is gone.
+    expect(text()).not.toContain('(admin');
+  });
+
+  it('reduces a raw FQCN actor type to a plain reference without printing the class name', () => {
+    adminsApi.show.mockReturnValueOnce(
+      of(
+        admin({
+          created_by: { id: 5, name: 'Sara', type: 'Modules\\User\\App\\Models\\User' },
+        }),
+      ),
+    );
+    fixture = TestBed.createComponent(TenantAdminDetailComponent);
+    fixture.detectChanges();
+
+    expect(text()).not.toContain('Modules\\');
+    expect(text()).toContain('Sara');
+    expect(text()).toContain('#5');
   });
 
   it('renders the address geography by name, not by identifier', () => {

@@ -44,9 +44,11 @@ export function loyaltyRiskAlertColumns(
       reference: (row) => ({ type: 'tenant' as const, id: row.tenant_id }),
       key: 'tenant_name',
       header: i18n.instant('loyalty.riskAlerts.columns.tenant'),
-      // No `with('tenant')` anywhere on this endpoint (Constraint 9), so the
-      // cached session-wide lookup is the only name source.
-      cell: (row) => tenantLookup.nameFor(row.tenant_id) ?? `#${row.tenant_id}`,
+      // The table renders the shared name+ID treatment from this resolver:
+      // `platformRiskAlerts()` now attaches `tenant_name` (display-only), and
+      // the cached session-wide lookup covers rows enriched before that
+      // attribute existed. The muted `#id` is the last fallback.
+      referenceName: (row) => row.tenant_name ?? tenantLookup.nameFor(row.tenant_id) ?? null,
     },
     {
       key: 'public_id',

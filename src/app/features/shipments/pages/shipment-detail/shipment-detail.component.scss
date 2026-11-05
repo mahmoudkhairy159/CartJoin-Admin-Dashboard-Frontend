@@ -17,12 +17,13 @@
   gap: 0 20px;
 }
 
-/* --- summary facts ----------------------------------------------------- */
+/* --- summary facts (shared info-card skeleton) -------------------------- */
 
-.shipment-detail__facts {
+/* Same responsive grid the commission detail's info cards use. */
+.shipment-detail__cards {
   display: grid;
-  gap: 14px 24px;
-  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 16px;
+  grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
 }
 
 .shipment-detail__method-type,
@@ -104,51 +105,4 @@
   font-variant-numeric: tabular-nums;
 }
 
-/* --- tracking timeline (ported from the order detail) ------------------- */
-
-.shipment-detail__timeline {
-  display: grid;
-  gap: 16px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.shipment-detail__timeline-entry {
-  position: relative;
-  padding: 14px 18px;
-  border: 1px solid var(--appBorderColor);
-  border-radius: 10px;
-  border-inline-start: 3px solid var(--heraBlueColor);
-}
-
-.shipment-detail__timeline-head {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-  color: var(--appHeadingColor);
-  font-size: 14px;
-}
-
-.shipment-detail__timeline-time {
-  color: var(--paragraphColor);
-  font-size: 12px;
-}
-
-.shipment-detail__timeline-location {
-  margin: 8px 0 0;
-  color: var(--paragraphColor);
-  font-size: 13px;
-
-  i {
-    margin-inline-end: 4px;
-  }
-}
-
-.shipment-detail__timeline-comment {
-  margin: 6px 0 0;
-  color: var(--paragraphColor);
-  font-size: 14px;
-}
+/* The tracking timeline renders through the shared `app-status-timeline`. */

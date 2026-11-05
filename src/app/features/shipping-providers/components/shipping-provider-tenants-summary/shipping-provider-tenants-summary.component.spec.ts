@@ -53,11 +53,25 @@ describe('ShippingProviderTenantsSummaryComponent', () => {
     expect(fixture.nativeElement.querySelector('button')).toBeNull();
   });
 
-  it('falls back to the tenant id when the relation is missing', () => {
+  it('falls back to the muted tenant id when the relation is missing', () => {
     fixture.componentRef.setInput('bindings', [{ ...active(), tenant: null }]);
     fixture.detectChanges();
 
+    // The header keeps the translated fallback text…
     expect(text()).toContain('shippingProviders.tenants.tenantFallback');
+    // …while the meta row degrades to the shared muted `#id` treatment.
+    expect(text()).toContain('#4');
+  });
+
+  /** The payload embeds the tenant, so the meta row shows name + muted id. */
+  it('renders the tenant meta reference as the shared name+ID label', () => {
+    fixture.componentRef.setInput('bindings', [active()]);
+    fixture.detectChanges();
+
+    const meta = fixture.nativeElement.querySelector('.app-card-list__meta');
+    expect(meta?.textContent).toContain('Acme Retail');
+    expect(meta?.textContent).toContain('#4');
+    expect(meta?.querySelector('.app-entity-label__id')).not.toBeNull();
   });
 
   function text(): string {

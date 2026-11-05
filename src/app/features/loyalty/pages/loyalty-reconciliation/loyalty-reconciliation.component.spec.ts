@@ -296,6 +296,33 @@ describe('LoyaltyReconciliationComponent', () => {
     });
 
     /**
+     * The queue endpoint resolves `tenant_name` per job row; the tenant
+     * reference prefers it over the cached session-wide dropdown.
+     */
+    it('prefers the attached tenant name in the per-tenant results', () => {
+      configure({
+        response: of({
+          tenants_queued: 1,
+          jobs: [
+            {
+              tenant_id: 4,
+              tenant_name: 'Payload Tenant',
+              job_id: '6f1c0a2e-0000-4000-8000-000000000002',
+            },
+          ],
+        }),
+      });
+      acknowledgeAllTenants();
+      fixture.componentInstance.run();
+      fixture.detectChanges();
+
+      const cell = host().querySelector('td.mat-column-tenant_id')!;
+      expect(cell.textContent).toContain('Payload Tenant');
+      expect(cell.textContent).toContain('#4');
+      expect(fixture.componentInstance.tenantName(4)).toBe('Acme');
+    });
+
+    /**
      * The payload carries no account ids and no drift amounts, so this link is
      * the only way to see what the run found — the workflow the API supports.
      */
@@ -449,6 +476,6 @@ describe('LoyaltyReconciliationComponent', () => {
 function runResult(): LoyaltyReconciliationQueued {
   return {
     tenants_queued: 1,
-    jobs: [{ tenant_id: 4, job_id: '6f1c0a2e-0000-4000-8000-000000000001' }],
+    jobs: [{ tenant_id: 4, tenant_name: 'Acme', job_id: '6f1c0a2e-0000-4000-8000-000000000001' }],
   };
 }

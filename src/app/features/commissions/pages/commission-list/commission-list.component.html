@@ -64,17 +64,8 @@
           [pageSizeOptions]="pageSizeOptions"
           (pageChange)="applyPage($event)"
         >
-          <ng-template appDataTableCell="tenant_name" let-row>
-            <bdi dir="auto">{{ tenantName(row) }}</bdi>
-          </ng-template>
-
-          <ng-template appDataTableCell="vendor_id" let-row>
-            <bdi dir="ltr">#{{ row.vendor_id }}</bdi>
-          </ng-template>
-
-          <ng-template appDataTableCell="order_id" let-row>
-            <bdi dir="ltr">#{{ row.order_id }}</bdi>
-          </ng-template>
+          <!-- tenant / vendor / order are reference columns with `referenceName`
+               resolvers: the table renders the shared name+ID link itself. -->
 
           <!-- DECIMAL strings, rendered verbatim — never parsed to a number. -->
           <ng-template appDataTableCell="commission_amount" let-row>

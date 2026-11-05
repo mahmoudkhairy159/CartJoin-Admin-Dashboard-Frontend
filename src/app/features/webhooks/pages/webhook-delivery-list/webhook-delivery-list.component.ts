@@ -22,6 +22,7 @@ import { TenantsApiService } from '@features/tenants/services/tenants-api.servic
 import { DataTableCellDirective } from '@shared/components/data-table/data-table-cell.directive';
 import { DataTableComponent } from '@shared/components/data-table/data-table.component';
 import { EmptyStateComponent } from '@shared/components/empty-state/empty-state.component';
+import { EntityLabelComponent } from '@shared/components/entity-label/entity-label.component';
 import { EntityCardComponent } from '@shared/components/entity-card/entity-card.component';
 import { ErrorStateComponent } from '@shared/components/error-state/error-state.component';
 import {
@@ -29,6 +30,7 @@ import {
   FilterBarQuery,
 } from '@shared/components/filter-bar/filter-bar.component';
 import { LoadingBlockComponent } from '@shared/components/loading-block/loading-block.component';
+import { PathCellComponent } from '@shared/components/path-cell/path-cell.component';
 import { StatusChipComponent } from '@shared/components/status-chip/status-chip.component';
 import { ListPageController } from '@shared/utils/list-page';
 import { RELATED_LIST_SCOPE } from '@shared/utils/related-list';
@@ -78,10 +80,12 @@ import {
     DataTableCellDirective,
     DataTableComponent,
     EmptyStateComponent,
+    EntityLabelComponent,
     EntityCardComponent,
     ErrorStateComponent,
     FilterBarComponent,
     LoadingBlockComponent,
+    PathCellComponent,
     StatusChipComponent,
   ],
   templateUrl: './webhook-delivery-list.component.html',
@@ -168,10 +172,6 @@ export class WebhookDeliveryListComponent implements OnInit {
    * gets a quiet note rather than an error treatment.
    */
   awaitingSweep = isAwaitingRetrySweep;
-
-  tenantName(row: WebhookDelivery): string {
-    return this.tenantLookup.nameFor(row.tenant_id) ?? `#${row.tenant_id}`;
-  }
 
   /** Both ids — the endpoint scopes by `tenant_webhook_id` AND `public_id`. */
   /** Whole-row destination for the shared data table; mirrors the row's View link. */

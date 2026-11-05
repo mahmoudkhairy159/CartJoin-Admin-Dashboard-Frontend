@@ -51,23 +51,24 @@
         >
           <!--
             The denormalised checkout snapshot (`order_items.product_name` /
-            `sku` / `variant_name`) is the readable label; the refund line's own
-            `order_item_id` is demoted to meta because there is no order-item
-            detail route to link to. The link target is the PRODUCT.
+            `sku` / `variant_name`) is the readable label; the refund line's
+            own `order_item_id` is demoted to the muted meta of the shared
+            label treatment because there is no order-item detail route. The
+            link target is the PRODUCT, projected as inner content so the
+            table never nests anchors.
           -->
           <ng-template appDataTableCell="order_item_id" let-row>
             <span class="refund-detail__item">
               @if (row.product_id) {
                 <app-entity-link type="product" [id]="row.product_id">
-                  <bdi dir="auto">{{ itemLabel(row) }}</bdi>
+                  <app-entity-label [name]="itemLabel(row)" [id]="row.order_item_id" />
                 </app-entity-link>
               } @else {
-                <bdi dir="auto">{{ itemLabel(row) }}</bdi>
+                <app-entity-label [name]="itemLabel(row)" [id]="row.order_item_id" />
               }
               @if (itemMeta(row); as meta) {
                 <bdi dir="auto" class="refund-detail__item-meta">{{ meta }}</bdi>
               }
-              <bdi dir="ltr" class="refund-detail__item-meta">#{{ row.order_item_id }}</bdi>
             </span>
           </ng-template>
           <ng-template appDataTableCell="amount" let-row>
@@ -80,35 +81,8 @@
     </ng-template>
 
     <ng-template #timelineContent>
-      @if (history().length > 0) {
-        <div class="refund-detail__timeline">
-          @for (entry of history(); track $index) {
-            <article class="refund-detail__timeline-entry">
-              <header class="refund-detail__timeline-head">
-                <span class="badge text-bg-light">
-                  {{ historyStatusLabel(entry.from_status) }}
-                  <i class="ri-arrow-right-line" aria-hidden="true"></i>
-                  {{ historyStatusLabel(entry.to_status) }}
-                </span>
-                <bdi class="refund-detail__timeline-time" dir="ltr">
-                  {{ entry.created_at ? (entry.created_at | localDateTime) : emptyValue() }}
-                </bdi>
-              </header>
-              @if (entry.comment) {
-                <p class="refund-detail__timeline-comment" dir="auto">{{ entry.comment }}</p>
-              }
-              <p class="refund-detail__timeline-actor">
-                @if (actorType(entry.changed_by); as changedByType) {
-                  <app-entity-link [type]="changedByType" [id]="entry.changed_by?.id">
-                    {{ historyActorLabel(entry) }}
-                  </app-entity-link>
-                } @else {
-                  {{ historyActorLabel(entry) }}
-                }
-              </p>
-            </article>
-          }
-        </div>
+      @if (timelineEntries().length > 0) {
+        <app-status-timeline [entries]="timelineEntries()" />
       } @else {
         <p class="refund-detail__empty">{{ 'refunds.detail.timeline.empty' | translate }}</p>
       }
@@ -118,38 +92,83 @@
       <ng-template appDetailTabContent="overview">
         <div class="app-detail-tabs__panel">
           <div class="refund-detail__content">
-            <app-entity-card [title]="'refunds.detail.summary' | translate">
-              <dl class="entity-detail__facts refund-detail__facts">
-                <div class="entity-detail__fact">
-                  <dt>
-                    <i class="ri-hashtag" aria-hidden="true"></i>
-                    {{ 'table.columns.id' | translate }}
-                  </dt>
+            <!-- 1. Money and intent — the refund's own facts. -->
+            <app-info-card [title]="'refunds.detail.summary' | translate">
+              <ng-container infoCardRow>
+                <div>
+                  <dt>{{ 'table.columns.id' | translate }}</dt>
                   <dd>
                     <bdi dir="ltr">{{ current.id }}</bdi>
                   </dd>
                 </div>
-                <div class="entity-detail__fact">
-                  <dt>
-                    <i class="ri-file-list-3-line" aria-hidden="true"></i>
-                    {{ 'refunds.columns.orderNumber' | translate }}
-                  </dt>
+                <div>
+                  <dt>{{ 'refunds.columns.amount' | translate }}</dt>
                   <dd>
-                    <app-entity-link type="order" [id]="current.order_id">
-                      <bdi dir="auto">{{ orderLabel(current) }}</bdi>
-                    </app-entity-link>
+                    <bdi dir="ltr" class="refund-detail__amount">{{ current.amount }}</bdi>
                   </dd>
                 </div>
-                <div class="entity-detail__fact">
-                  <dt>
-                    <i class="ri-bank-card-line" aria-hidden="true"></i>
-                    {{ 'refunds.columns.payment' | translate }}
-                  </dt>
+                <div>
+                  <dt>{{ 'refunds.columns.currency' | translate }}</dt>
+                  <dd>
+                    <app-entity-link
+                      type="currency"
+                      [id]="current.currency_id"
+                      [name]="currencyLabel(current)"
+                    />
+                  </dd>
+                </div>
+                <div>
+                  <dt>{{ 'refunds.columns.destination' | translate }}</dt>
+                  <dd>
+                    <bdi dir="auto">{{ destinationLabel(current) }}</bdi>
+                  </dd>
+                </div>
+                <div>
+                  <dt>{{ 'refunds.columns.providerRef' | translate }}</dt>
+                  <dd>
+                    <bdi dir="ltr">{{ current.provider_refund_id ?? emptyValue() }}</bdi>
+                  </dd>
+                </div>
+                @if (current.reason) {
+                  <div>
+                    <dt>{{ 'refunds.columns.reason' | translate }}</dt>
+                    <dd dir="auto">{{ current.reason }}</dd>
+                  </div>
+                }
+                @if (current.failure_reason) {
+                  <div>
+                    <dt>{{ 'refunds.detail.failureReason' | translate }}</dt>
+                    <dd dir="auto">{{ current.failure_reason }}</dd>
+                  </div>
+                }
+              </ng-container>
+            </app-info-card>
+
+            <!--
+              2. Every related record as a readable, permission-gated link —
+                 never a raw foreign key.
+            -->
+            <app-info-card [title]="'refunds.detail.related.title' | translate">
+              <ng-container infoCardRow>
+                <div>
+                  <dt>{{ 'refunds.columns.orderNumber' | translate }}</dt>
+                  <dd>
+                    <app-entity-link
+                      type="order"
+                      [id]="current.order_id"
+                      [name]="orderName(current)"
+                    />
+                  </dd>
+                </div>
+                <div>
+                  <dt>{{ 'refunds.columns.payment' | translate }}</dt>
                   <dd>
                     @if (current.payment_id) {
-                      <app-entity-link type="payment" [id]="current.payment_id">
-                        <bdi dir="auto">{{ paymentLabel(current) }}</bdi>
-                      </app-entity-link>
+                      <app-entity-link
+                        type="payment"
+                        [id]="current.payment_id"
+                        [name]="paymentLabel(current)"
+                      />
                       @if (paymentReference(current); as reference) {
                         <bdi dir="ltr" class="refund-detail__fact-meta">{{ reference }}</bdi>
                       }
@@ -163,137 +182,71 @@
                   invoice hangs off the order's NULLABLE `invoice_id`, so an
                   un-invoiced order legitimately shows the dash here.
                 -->
-                <div class="entity-detail__fact">
-                  <dt>
-                    <i class="ri-bill-line" aria-hidden="true"></i>
-                    {{ 'refunds.columns.invoice' | translate }}
-                  </dt>
+                <div>
+                  <dt>{{ 'refunds.columns.invoice' | translate }}</dt>
                   <dd>
-                    @if (current.invoice) {
-                      <app-entity-link type="invoice" [id]="current.invoice.id">
-                        <bdi dir="auto">{{ invoiceLabel(current) }}</bdi>
-                      </app-entity-link>
+                    @if (current.invoice; as invoice) {
+                      <app-entity-link
+                        type="invoice"
+                        [id]="invoice.id"
+                        [name]="invoiceName(current)"
+                      />
                     } @else {
                       <bdi dir="ltr">{{ emptyValue() }}</bdi>
                     }
                   </dd>
                 </div>
-                <div class="entity-detail__fact">
-                  <dt>
-                    <i class="ri-store-2-line" aria-hidden="true"></i>
-                    {{ 'refunds.columns.tenant' | translate }}
-                  </dt>
+                <div>
+                  <dt>{{ 'refunds.columns.tenant' | translate }}</dt>
                   <dd>
-                    <app-entity-link type="tenant" [id]="current.tenant_id">
-                      <bdi dir="auto">{{ tenantName(current) }}</bdi>
-                    </app-entity-link>
+                    <app-entity-link
+                      type="tenant"
+                      [id]="current.tenant_id"
+                      [name]="tenantLabel(current)"
+                    />
                   </dd>
                 </div>
                 @if (current.user) {
-                  <div class="entity-detail__fact">
-                    <dt>
-                      <i class="ri-user-3-line" aria-hidden="true"></i>
-                      {{ 'refunds.columns.customer' | translate }}
-                    </dt>
+                  <div>
+                    <dt>{{ 'refunds.columns.customer' | translate }}</dt>
                     <dd>
-                      <app-entity-link type="user" [id]="current.user.id">
-                        <bdi dir="auto">{{ customerLabel(current) }}</bdi>
-                      </app-entity-link>
+                      <app-entity-link
+                        type="user"
+                        [id]="current.user.id"
+                        [name]="customerLabel(current)"
+                      />
                     </dd>
                   </div>
                 }
                 <!-- Absent/null vendor = platform-owned order, not missing data. -->
                 @if (current.vendor) {
-                  <div class="entity-detail__fact">
-                    <dt>
-                      <i class="ri-store-3-line" aria-hidden="true"></i>
-                      {{ 'refunds.columns.vendor' | translate }}
-                    </dt>
+                  <div>
+                    <dt>{{ 'refunds.columns.vendor' | translate }}</dt>
                     <dd>
-                      <app-entity-link type="vendor" [id]="current.vendor.id">
-                        <bdi dir="auto">{{ vendorLabel(current) }}</bdi>
-                      </app-entity-link>
+                      <app-entity-link
+                        type="vendor"
+                        [id]="current.vendor.id"
+                        [name]="vendorLabel(current)"
+                      />
                     </dd>
                   </div>
                 }
-                <div class="entity-detail__fact">
-                  <dt>
-                    <i class="ri-money-dollar-circle-line" aria-hidden="true"></i>
-                    {{ 'refunds.columns.amount' | translate }}
-                  </dt>
-                  <dd>
-                    <bdi dir="ltr" class="refund-detail__amount">{{ current.amount }}</bdi>
-                  </dd>
-                </div>
-                <div class="entity-detail__fact">
-                  <dt>
-                    <i class="ri-global-line" aria-hidden="true"></i>
-                    {{ 'refunds.columns.currency' | translate }}
-                  </dt>
-                  <dd>
-                    <app-entity-link type="currency" [id]="current.currency_id">
-                      <bdi dir="auto">{{ currencyName(current) }}</bdi>
-                    </app-entity-link>
-                  </dd>
-                </div>
-                <div class="entity-detail__fact">
-                  <dt>
-                    <i class="ri-arrow-go-back-line" aria-hidden="true"></i>
-                    {{ 'refunds.columns.destination' | translate }}
-                  </dt>
-                  <dd>
-                    <bdi dir="auto">{{ destinationLabel(current) }}</bdi>
-                  </dd>
-                </div>
-                <div class="entity-detail__fact">
-                  <dt>
-                    <i class="ri-exchange-line" aria-hidden="true"></i>
-                    {{ 'refunds.columns.providerRef' | translate }}
-                  </dt>
-                  <dd>
-                    <bdi dir="ltr">{{ current.provider_refund_id ?? emptyValue() }}</bdi>
-                  </dd>
-                </div>
-                @if (current.reason) {
-                  <div class="entity-detail__fact">
-                    <dt>
-                      <i class="ri-question-line" aria-hidden="true"></i>
-                      {{ 'refunds.columns.reason' | translate }}
-                    </dt>
-                    <dd dir="auto">{{ current.reason }}</dd>
-                  </div>
-                }
-                @if (current.failure_reason) {
-                  <div class="entity-detail__fact">
-                    <dt>
-                      <i class="ri-error-warning-line" aria-hidden="true"></i>
-                      {{ 'refunds.detail.failureReason' | translate }}
-                    </dt>
-                    <dd dir="auto">{{ current.failure_reason }}</dd>
-                  </div>
-                }
+              </ng-container>
+            </app-info-card>
+
+            <!-- 3. Lifecycle: who did what, and when. -->
+            <app-info-card [title]="'refunds.detail.lifecycle.title' | translate">
+              <ng-container infoCardRow>
                 @if (current.initiated_by) {
-                  <div class="entity-detail__fact">
-                    <dt>
-                      <i class="ri-user-line" aria-hidden="true"></i>
-                      {{ 'refunds.detail.initiatedBy' | translate }}
-                    </dt>
+                  <div>
+                    <dt>{{ 'refunds.detail.initiatedBy' | translate }}</dt>
                     <dd>
-                      @if (actorType(current.initiated_by); as initiatedByType) {
-                        <app-entity-link [type]="initiatedByType" [id]="current.initiated_by.id">
-                          {{ actorLabel(current.initiated_by) }}
-                        </app-entity-link>
-                      } @else {
-                        <bdi dir="auto">{{ actorLabel(current.initiated_by) }}</bdi>
-                      }
+                      <app-actor-reference [actor]="actorReference(current.initiated_by)" />
                     </dd>
                   </div>
                 }
-                <div class="entity-detail__fact">
-                  <dt>
-                    <i class="ri-calendar-check-line" aria-hidden="true"></i>
-                    {{ 'refunds.columns.settledAt' | translate }}
-                  </dt>
+                <div>
+                  <dt>{{ 'refunds.columns.settledAt' | translate }}</dt>
                   <dd>
                     <bdi dir="ltr">
                       {{ current.settled_at ? (current.settled_at | localDateTime) : emptyValue() }}
@@ -301,70 +254,43 @@
                   </dd>
                 </div>
                 @if (current.settled_by) {
-                  <div class="entity-detail__fact">
-                    <dt>
-                      <i class="ri-user-line" aria-hidden="true"></i>
-                      {{ 'refunds.detail.settledBy' | translate }}
-                    </dt>
+                  <div>
+                    <dt>{{ 'refunds.detail.settledBy' | translate }}</dt>
                     <dd>
-                      @if (actorType(current.settled_by); as settledByType) {
-                        <app-entity-link [type]="settledByType" [id]="current.settled_by.id">
-                          {{ actorLabel(current.settled_by) }}
-                        </app-entity-link>
-                      } @else {
-                        <bdi dir="auto">{{ actorLabel(current.settled_by) }}</bdi>
-                      }
+                      <app-actor-reference [actor]="actorReference(current.settled_by)" />
                     </dd>
                   </div>
                 }
                 @if (current.withdrawn_at) {
-                  <div class="entity-detail__fact">
-                    <dt>
-                      <i class="ri-close-circle-line" aria-hidden="true"></i>
-                      {{ 'refunds.detail.withdrawnAt' | translate }}
-                    </dt>
+                  <div>
+                    <dt>{{ 'refunds.detail.withdrawnAt' | translate }}</dt>
                     <dd>
                       <bdi dir="ltr">{{ current.withdrawn_at | localDateTime }}</bdi>
                     </dd>
                   </div>
                 }
                 @if (current.withdrawn_by) {
-                  <div class="entity-detail__fact">
-                    <dt>
-                      <i class="ri-user-line" aria-hidden="true"></i>
-                      {{ 'refunds.detail.withdrawnBy' | translate }}
-                    </dt>
+                  <div>
+                    <dt>{{ 'refunds.detail.withdrawnBy' | translate }}</dt>
                     <dd>
-                      @if (actorType(current.withdrawn_by); as withdrawnByType) {
-                        <app-entity-link [type]="withdrawnByType" [id]="current.withdrawn_by.id">
-                          {{ actorLabel(current.withdrawn_by) }}
-                        </app-entity-link>
-                      } @else {
-                        <bdi dir="auto">{{ actorLabel(current.withdrawn_by) }}</bdi>
-                      }
+                      <app-actor-reference [actor]="actorReference(current.withdrawn_by)" />
                     </dd>
                   </div>
                 }
-                <div class="entity-detail__fact">
-                  <dt>
-                    <i class="ri-calendar-line" aria-hidden="true"></i>
-                    {{ 'refunds.columns.createdAt' | translate }}
-                  </dt>
+                <div>
+                  <dt>{{ 'refunds.columns.createdAt' | translate }}</dt>
                   <dd>
                     <bdi dir="ltr">{{ current.created_at | localDateTime }}</bdi>
                   </dd>
                 </div>
-                <div class="entity-detail__fact">
-                  <dt>
-                    <i class="ri-refresh-line" aria-hidden="true"></i>
-                    {{ 'refunds.columns.updatedAt' | translate }}
-                  </dt>
+                <div>
+                  <dt>{{ 'refunds.columns.updatedAt' | translate }}</dt>
                   <dd>
                     <bdi dir="ltr">{{ current.updated_at | localDateTime }}</bdi>
                   </dd>
                 </div>
-              </dl>
-            </app-entity-card>
+              </ng-container>
+            </app-info-card>
 
             <mat-accordion class="refund-detail__overview-sections" multi>
               <mat-expansion-panel expanded data-testid="refund-overview-items">
@@ -372,7 +298,6 @@
                   <mat-panel-title>
                     <i class="ri-shopping-bag-line" aria-hidden="true"></i>
                     {{ 'refunds.detail.tabs.items' | translate }}
-                    <span class="refund-detail__section-count">{{ items().length }}</span>
                   </mat-panel-title>
                 </mat-expansion-panel-header>
                 <ng-container [ngTemplateOutlet]="itemsContent" />

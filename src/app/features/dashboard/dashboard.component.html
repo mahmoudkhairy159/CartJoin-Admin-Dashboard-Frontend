@@ -392,15 +392,16 @@
               @for (row of topTenants(); track row.tenant_id) {
                 <li>
                   <div class="dashboard-ranking__row">
-                    @if (can(permissionKeys.tenants)) {
-                      <a class="dashboard-ranking__name" [routerLink]="['/tenants', row.tenant_id]">
-                        <bdi dir="auto">{{ row.name ?? '#' + row.tenant_id }}</bdi>
-                      </a>
-                    } @else {
-                      <span class="dashboard-ranking__name"
-                        ><bdi dir="auto">{{ row.name ?? '#' + row.tenant_id }}</bdi></span
-                      >
-                    }
+                    <!-- The shared reference treatment: app-entity-link carries
+                         the destination's own show-permission check (same
+                         `tenants.show` key the manual guard used) and renders
+                         plain text when it is missing. -->
+                    <app-entity-link
+                      class="dashboard-ranking__name"
+                      type="tenant"
+                      [id]="row.tenant_id"
+                      [name]="row.name ?? null"
+                    />
                     <span class="dashboard-ranking__meta gray-color">
                       {{ 'page.dashboard.top.orders' | translate: { count: figure(row.orders) } }}
                     </span>
@@ -434,15 +435,12 @@
               @for (row of topVendors(); track row.vendor_id) {
                 <li>
                   <div class="dashboard-ranking__row">
-                    @if (can(permissionKeys.vendors)) {
-                      <a class="dashboard-ranking__name" [routerLink]="['/vendors', row.vendor_id]">
-                        <bdi dir="auto">{{ row.name ?? '#' + row.vendor_id }}</bdi>
-                      </a>
-                    } @else {
-                      <span class="dashboard-ranking__name"
-                        ><bdi dir="auto">{{ row.name ?? '#' + row.vendor_id }}</bdi></span
-                      >
-                    }
+                    <app-entity-link
+                      class="dashboard-ranking__name"
+                      type="vendor"
+                      [id]="row.vendor_id"
+                      [name]="row.name ?? null"
+                    />
                     <span class="dashboard-ranking__meta gray-color">
                       {{ 'page.dashboard.top.orders' | translate: { count: figure(row.orders) } }}
                     </span>

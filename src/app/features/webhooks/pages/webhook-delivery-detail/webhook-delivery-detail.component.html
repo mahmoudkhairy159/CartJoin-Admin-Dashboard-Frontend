@@ -112,149 +112,89 @@
       <ng-template appDetailTabContent="overview">
         <div class="app-detail-tabs__panel">
           <div class="webhook-delivery-detail__content">
-            <app-entity-card [title]="'webhooks.deliveries.detail.summary' | translate">
-              <dl class="entity-detail__facts webhook-delivery-detail__facts">
-                <div class="entity-detail__fact">
-                  <dt>
-                    <i class="ri-hashtag" aria-hidden="true"></i>
-                    {{ 'webhooks.deliveries.columns.id' | translate }}
-                  </dt>
+            <app-info-card [title]="'webhooks.deliveries.detail.summary' | translate">
+              <ng-container infoCardRow>
+                <div>
+                  <dt>{{ 'webhooks.deliveries.columns.id' | translate }}</dt>
                   <dd>
                     <!-- The whole UUID; the list truncates, the detail does not. -->
                     <bdi dir="ltr" class="webhook-delivery-detail__id">{{ current.id }}</bdi>
                   </dd>
                 </div>
-                <div class="entity-detail__fact">
-                  <dt>
-                    <i class="ri-store-2-line" aria-hidden="true"></i>
-                    {{ 'webhooks.columns.tenant' | translate }}
-                  </dt>
+                <div>
+                  <dt>{{ 'webhooks.columns.tenant' | translate }}</dt>
                   <dd>
-                    <app-entity-link type="tenant" [id]="current.tenant_id">
-                      <bdi dir="auto">{{ tenantName(current) }}</bdi>
-                    </app-entity-link>
+                    <app-entity-link
+                      type="tenant"
+                      [id]="current.tenant_id"
+                      [name]="tenantLabel(current)"
+                    />
                   </dd>
                 </div>
-                <div class="entity-detail__fact">
-                  <dt>
-                    <i class="ri-webhook-line" aria-hidden="true"></i>
-                    {{ 'webhooks.deliveries.columns.webhook' | translate }}
-                  </dt>
+                <div>
+                  <dt>{{ 'webhooks.deliveries.columns.webhook' | translate }}</dt>
                   <dd>
-                    <!-- No single-webhook detail route exists, so this is text. -->
-                    <bdi dir="ltr">#{{ current.webhook_id }}</bdi>
+                    <!--
+                      TenantWebhook has no name column — the destination URL is
+                      the readable reference, with the muted `#id` as the
+                      canonical reference beside it. No single-webhook detail
+                      route exists, so this is text, never a link.
+                    -->
+                    <span class="webhook-delivery-detail__webhook">
+                      <app-path-cell
+                        [value]="current.webhook_url ?? null"
+                        [copyable]="true"
+                        [copyLabel]="'webhooks.actions.copyUrl' | translate"
+                        [copiedLabel]="'webhooks.actions.copied' | translate"
+                        copiedMessage="webhooks.actions.copiedToast"
+                        [emptyLabel]="'webhooks.emptyValue' | translate"
+                      />
+                      <app-entity-label [id]="current.webhook_id" />
+                    </span>
                   </dd>
                 </div>
-                <div class="entity-detail__fact">
-                  <dt>
-                    <i class="ri-flashlight-line" aria-hidden="true"></i>
-                    {{ 'webhooks.deliveries.columns.eventType' | translate }}
-                  </dt>
+                <div>
+                  <dt>{{ 'webhooks.deliveries.columns.eventType' | translate }}</dt>
                   <dd>
                     <bdi dir="ltr">{{ current.event_type }}</bdi>
                   </dd>
                 </div>
-                <div class="entity-detail__fact">
-                  <dt>
-                    <i class="ri-git-branch-line" aria-hidden="true"></i>
-                    {{ 'webhooks.deliveries.detail.schemaVersion' | translate }}
-                  </dt>
+                <div>
+                  <dt>{{ 'webhooks.deliveries.detail.schemaVersion' | translate }}</dt>
                   <dd>
                     <bdi dir="ltr">{{ current.schema_version }}</bdi>
                   </dd>
                 </div>
-                <div class="entity-detail__fact">
-                  <dt>
-                    <i class="ri-server-line" aria-hidden="true"></i>
-                    {{ 'webhooks.deliveries.columns.httpStatusCode' | translate }}
-                  </dt>
+              </ng-container>
+            </app-info-card>
+
+            <app-info-card [title]="'webhooks.deliveries.detail.outcome' | translate">
+              <ng-container infoCardRow>
+                <div>
+                  <dt>{{ 'webhooks.deliveries.columns.httpStatusCode' | translate }}</dt>
                   <dd>
                     <bdi dir="ltr">{{ current.http_status_code ?? emptyValue() }}</bdi>
                   </dd>
                 </div>
-                <div class="entity-detail__fact">
-                  <dt>
-                    <i class="ri-repeat-line" aria-hidden="true"></i>
-                    {{ 'webhooks.deliveries.columns.attemptCount' | translate }}
-                  </dt>
+                <div>
+                  <dt>{{ 'webhooks.deliveries.columns.attemptCount' | translate }}</dt>
                   <dd>
                     <bdi dir="ltr">{{ current.attempt_count }}</bdi>
                   </dd>
                 </div>
-                <div class="entity-detail__fact">
-                  <dt>
-                    <i class="ri-refresh-line" aria-hidden="true"></i>
-                    {{ 'webhooks.deliveries.columns.manualReplayCount' | translate }}
-                  </dt>
+                <div>
+                  <dt>{{ 'webhooks.deliveries.columns.manualReplayCount' | translate }}</dt>
                   <dd>
                     <bdi dir="ltr">{{ current.manual_replay_count }}</bdi>
                   </dd>
                 </div>
-                <div class="entity-detail__fact">
-                  <dt>
-                    <i class="ri-calendar-event-line" aria-hidden="true"></i>
-                    {{ 'webhooks.deliveries.detail.occurredAt' | translate }}
-                  </dt>
-                  <dd>
-                    <bdi dir="ltr">{{
-                      current.occurred_at ? (current.occurred_at | localDateTime) : emptyValue()
-                    }}</bdi>
-                  </dd>
-                </div>
-                <div class="entity-detail__fact">
-                  <dt>
-                    <i class="ri-time-line" aria-hidden="true"></i>
-                    {{ 'webhooks.deliveries.columns.nextRetryAt' | translate }}
-                  </dt>
-                  <dd>
-                    <bdi dir="ltr">{{
-                      current.next_retry_at ? (current.next_retry_at | localDateTime) : emptyValue()
-                    }}</bdi>
-                  </dd>
-                </div>
-                <div class="entity-detail__fact">
-                  <dt>
-                    <i class="ri-check-double-line" aria-hidden="true"></i>
-                    {{ 'webhooks.deliveries.detail.deliveredAt' | translate }}
-                  </dt>
-                  <dd>
-                    <bdi dir="ltr">{{
-                      current.delivered_at ? (current.delivered_at | localDateTime) : emptyValue()
-                    }}</bdi>
-                  </dd>
-                </div>
-                <div class="entity-detail__fact">
-                  <dt>
-                    <i class="ri-close-circle-line" aria-hidden="true"></i>
-                    {{ 'webhooks.deliveries.detail.exhaustedAt' | translate }}
-                  </dt>
-                  <dd>
-                    <bdi dir="ltr">{{
-                      current.exhausted_at ? (current.exhausted_at | localDateTime) : emptyValue()
-                    }}</bdi>
-                  </dd>
-                </div>
-                <div class="entity-detail__fact">
-                  <dt>
-                    <i class="ri-calendar-line" aria-hidden="true"></i>
-                    {{ 'webhooks.deliveries.columns.createdAt' | translate }}
-                  </dt>
-                  <dd>
-                    <bdi dir="ltr">{{
-                      current.created_at ? (current.created_at | localDateTime) : emptyValue()
-                    }}</bdi>
-                  </dd>
-                </div>
                 @if (current.last_error) {
-                  <div class="entity-detail__fact">
-                    <dt>
-                      <i class="ri-error-warning-line" aria-hidden="true"></i>
-                      {{ 'webhooks.deliveries.detail.lastError' | translate }}
-                    </dt>
+                  <div>
+                    <dt>{{ 'webhooks.deliveries.detail.lastError' | translate }}</dt>
                     <dd dir="auto">{{ current.last_error }}</dd>
                   </div>
                 }
-              </dl>
+              </ng-container>
 
               <!--
                 `DeliverWebhookJob` has tries=1, the ladder is per-attempt
@@ -268,7 +208,52 @@
                   <span>{{ 'webhooks.deliveries.retryDue.description' | translate }}</span>
                 </p>
               }
-            </app-entity-card>
+            </app-info-card>
+
+            <app-info-card [title]="'webhooks.deliveries.detail.timeline' | translate">
+              <ng-container infoCardRow>
+                <div>
+                  <dt>{{ 'webhooks.deliveries.detail.occurredAt' | translate }}</dt>
+                  <dd>
+                    <bdi dir="ltr">{{
+                      current.occurred_at ? (current.occurred_at | localDateTime) : emptyValue()
+                    }}</bdi>
+                  </dd>
+                </div>
+                <div>
+                  <dt>{{ 'webhooks.deliveries.columns.nextRetryAt' | translate }}</dt>
+                  <dd>
+                    <bdi dir="ltr">{{
+                      current.next_retry_at ? (current.next_retry_at | localDateTime) : emptyValue()
+                    }}</bdi>
+                  </dd>
+                </div>
+                <div>
+                  <dt>{{ 'webhooks.deliveries.detail.deliveredAt' | translate }}</dt>
+                  <dd>
+                    <bdi dir="ltr">{{
+                      current.delivered_at ? (current.delivered_at | localDateTime) : emptyValue()
+                    }}</bdi>
+                  </dd>
+                </div>
+                <div>
+                  <dt>{{ 'webhooks.deliveries.detail.exhaustedAt' | translate }}</dt>
+                  <dd>
+                    <bdi dir="ltr">{{
+                      current.exhausted_at ? (current.exhausted_at | localDateTime) : emptyValue()
+                    }}</bdi>
+                  </dd>
+                </div>
+                <div>
+                  <dt>{{ 'webhooks.deliveries.columns.createdAt' | translate }}</dt>
+                  <dd>
+                    <bdi dir="ltr">{{
+                      current.created_at ? (current.created_at | localDateTime) : emptyValue()
+                    }}</bdi>
+                  </dd>
+                </div>
+              </ng-container>
+            </app-info-card>
           </div>
         </div>
       </ng-template>

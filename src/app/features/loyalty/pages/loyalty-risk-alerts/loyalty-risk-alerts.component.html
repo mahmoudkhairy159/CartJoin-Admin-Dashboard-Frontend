@@ -54,9 +54,12 @@
           [pageSizeOptions]="pageSizeOptions"
           (pageChange)="applyPage($event)"
         >
-          <ng-template appDataTableCell="tenant_name" let-row>
-            <bdi dir="auto">{{ tenantName(row) }}</bdi>
-          </ng-template>
+          <!--
+            The tenant column carries `reference` + `referenceName`, so the
+            table itself renders the shared name+ID link (payload `tenant_name`
+            first, cached lookup second, muted `#id` last) — no projected cell
+            template here, it would shadow that treatment.
+          -->
 
           <!-- A uuid, and deliberately not a link: there is no show route. -->
           <ng-template appDataTableCell="public_id" let-row>
@@ -141,9 +144,11 @@
               <div>
                 <dt class="fw-semibold">{{ 'loyalty.riskAlerts.columns.tenant' | translate }}</dt>
                 <dd class="gray-color">
-                  <app-entity-link type="tenant" [id]="alert.tenant_id">
-                    <bdi dir="auto">{{ tenantName(alert) }}</bdi>
-                  </app-entity-link>
+                  <app-entity-link
+                    type="tenant"
+                    [id]="alert.tenant_id"
+                    [name]="tenantLabel(alert)"
+                  />
                 </dd>
               </div>
               <div>
@@ -156,9 +161,13 @@
                 <dt class="fw-semibold">{{ 'loyalty.riskAlerts.details.order' | translate }}</dt>
                 <dd class="gray-color">
                   @if (alert.order_id) {
-                    <app-entity-link type="order" [id]="alert.order_id">
-                      <bdi dir="ltr">#{{ alert.order_id }}</bdi>
-                    </app-entity-link>
+                    <!-- `order_number` rides the attached attributes; without
+                         it the shared muted `#id` is the fallback. -->
+                    <app-entity-link
+                      type="order"
+                      [id]="alert.order_id"
+                      [name]="alert.order_number ?? null"
+                    />
                   } @else {
                     <bdi dir="ltr">{{ emptyValue() }}</bdi>
                   }
@@ -168,9 +177,9 @@
                 <dt class="fw-semibold">{{ 'loyalty.riskAlerts.details.refund' | translate }}</dt>
                 <dd class="gray-color">
                   @if (alert.refund_id) {
-                    <app-entity-link type="refund" [id]="alert.refund_id">
-                      <bdi dir="ltr">#{{ alert.refund_id }}</bdi>
-                    </app-entity-link>
+                    <!-- No readable refund number exists: the id is canonical,
+                         rendered through the shared muted label, still linked. -->
+                    <app-entity-link type="refund" [id]="alert.refund_id" [name]="null" />
                   } @else {
                     <bdi dir="ltr">{{ emptyValue() }}</bdi>
                   }

@@ -3,15 +3,18 @@ import { TranslatePipe } from '@ngx-translate/core';
 
 import { I18nService } from '@core/i18n/i18n.service';
 import { ShippingProviderTenantBinding } from '@domain/models/shipping-provider.model';
-import { EmptyStateComponent } from '@shared/components/empty-state/empty-state.component';
-import { EntityCardComponent } from '@shared/components/entity-card/entity-card.component';
+import { CardListComponent } from '@shared/components/card-list/card-list.component';
+import { CardListItemDirective } from '@shared/components/card-list/card-list-item.directive';
 import { EntityLinkComponent } from '@shared/components/entity-link/entity-link.component';
+import { StatusChipComponent } from '@shared/components/status-chip/status-chip.component';
 import { LocalDateTimePipe } from '@shared/pipes/local-date-time.pipe';
 
 /**
  * Read-only roster of the tenants that have activated this carrier, from the
  * `tenant_shipping_providers` rows `ShippingProviderController::showWith()`
- * eager-loads with their tenant.
+ * eager-loads with their tenant. Rendered on the shared `app-card-list`
+ * roster chrome — the grid, card surface, empty state and read-only hint are
+ * the primitive's; only the header/flag layout is feature SCSS.
  *
  * Deliberately not editable, and modelled 1:1 on
  * `features/vendors/components/vendor-tenants-summary`: activation,
@@ -30,9 +33,10 @@ import { LocalDateTimePipe } from '@shared/pipes/local-date-time.pipe';
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
     TranslatePipe,
-    EmptyStateComponent,
-    EntityCardComponent,
+    CardListComponent,
+    CardListItemDirective,
     EntityLinkComponent,
+    StatusChipComponent,
     LocalDateTimePipe,
   ],
   templateUrl: './shipping-provider-tenants-summary.component.html',

@@ -1,22 +1,14 @@
-.vendor-tenants-summary__grid {
-  margin: 0;
-  padding: 0;
-  list-style: none;
-  display: grid;
-  gap: 12px;
-}
-
-.vendor-tenants-summary__item {
-  padding: 14px;
-  border: 1px solid var(--appHairlineColor);
-  border-radius: 8px;
-  background: var(--appTintFillColor);
-}
-
+/*
+ * The roster chrome (grid, card surface, `.app-card-list__meta` / `__notes` /
+ * `__actions`, hint) is the shared `app-card-list` primitive, and the status
+ * chip is `app-status-chip` tokens — the bespoke `rgba`/hex warning palette is
+ * gone. Only this header layout — tenant identity left, status chip right —
+ * is feature-specific.
+ */
 .vendor-tenants-summary__header {
   display: flex;
   flex-wrap: wrap;
-  align-items: flex-start;
+  align-items: center;
   justify-content: space-between;
   gap: 10px;
 }
@@ -26,127 +18,10 @@
   flex-wrap: wrap;
   align-items: center;
   gap: 8px;
+  min-width: 0;
 }
 
 .vendor-tenants-summary__id {
   color: var(--paragraphColor);
   font-size: 12px;
-}
-
-.vendor-tenants-summary__tenant {
-  color: var(--appHeadingColor);
-  font-size: 14px;
-  font-weight: 600;
-  text-decoration: none;
-  transition:
-    color var(--app-motion-duration) var(--app-motion-ease),
-    background-color var(--app-motion-duration) var(--app-motion-ease),
-    border-color var(--app-motion-duration) var(--app-motion-ease),
-    box-shadow var(--app-motion-duration) var(--app-motion-ease),
-    transform var(--app-motion-duration) var(--app-motion-ease),
-    opacity var(--app-motion-duration) var(--app-motion-ease);
-
-  &:hover,
-  &:focus-visible {
-    color: var(--heraBlueColor);
-    text-decoration: underline;
-  }
-}
-
-/* State chip, same shape language as the owners roster's flags. */
-.vendor-tenants-summary__status {
-  display: inline-block;
-  padding: 1px 8px;
-  border-radius: 30px;
-  background: var(--appNeutralSoftColor);
-  color: var(--heraBlueColor);
-  font-size: 11px;
-  font-weight: 600;
-  line-height: 18px;
-
-  &.is-success {
-    background: var(--appPositiveSoftColor);
-    color: var(--appPositiveColor);
-  }
-
-  &.is-warning {
-    background: rgba(255, 164, 27, 0.14);
-    color: #d78b00;
-  }
-
-  &.is-danger {
-    background: var(--appNegativeSoftColor);
-    color: var(--appNegativeColor);
-  }
-}
-
-.vendor-tenants-summary__meta {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px 20px;
-  margin: 6px 0 0;
-
-  div {
-    display: flex;
-    align-items: baseline;
-    gap: 6px;
-  }
-
-  dt {
-    color: var(--paragraphColor);
-    font-size: 12.5px;
-    font-weight: 500;
-  }
-
-  dd {
-    margin: 0;
-    color: var(--appHeadingColor);
-    font-size: 12.5px;
-    font-weight: 600;
-  }
-}
-
-.vendor-tenants-summary__notes {
-  margin: 10px 0 0;
-  padding: 9px 11px;
-  border-radius: 6px;
-  background: var(--appRaisedSurfaceColor);
-  color: var(--paragraphColor);
-  font-size: 12.5px;
-  line-height: 1.6;
-  overflow-wrap: anywhere;
-}
-
-.vendor-tenants-summary__actions {
-  display: flex;
-  justify-content: flex-end;
-  margin-top: 12px;
-
-  a {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    color: var(--heraBlueColor);
-    font-size: 12.5px;
-    font-weight: 600;
-    text-decoration: none;
-    transition:
-      color var(--app-motion-duration) var(--app-motion-ease),
-      background-color var(--app-motion-duration) var(--app-motion-ease),
-      border-color var(--app-motion-duration) var(--app-motion-ease),
-      box-shadow var(--app-motion-duration) var(--app-motion-ease),
-      transform var(--app-motion-duration) var(--app-motion-ease),
-      opacity var(--app-motion-duration) var(--app-motion-ease);
-
-    &:hover,
-    &:focus-visible {
-      text-decoration: underline;
-    }
-  }
-}
-
-.vendor-tenants-summary__hint {
-  margin: 14px 0 0;
-  color: var(--paragraphColor);
-  font-size: 12.5px;
 }

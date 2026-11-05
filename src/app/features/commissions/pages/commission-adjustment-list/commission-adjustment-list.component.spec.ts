@@ -73,21 +73,31 @@ describe('CommissionAdjustmentListComponent', () => {
   });
 
   /** Constraint 4: no tenant object is serialised — the cached dropdown resolves it. */
-  it('resolves the owning tenant from the cached dropdown, not a per-row fetch', async () => {
+  it('resolves the owning tenant from the cached dropdown, not a per-row fetch', () => {
     expect((fixture.nativeElement as HTMLElement).textContent).toContain('Acme Retail');
-    expect(fixture.componentInstance.tenantName({ ...adjustmentRow(), tenant_id: 77 })).toBe('#77');
 
     // The claim is "never a per-row request", so assert exactly that: resolving
     // twenty more tenant ids — every one of them a cache miss — must not put a
     // single extra call on the wire. A magic call-count bound would only be
     // asserting this component's current composition.
     const settled = tenantDropdown.mock.calls.length;
+    const resolve = fixture.componentInstance
+      .columns()
+      .find((column) => column.key === 'tenant_name')!.referenceName!;
 
     for (let tenantId = 100; tenantId < 120; tenantId += 1) {
-      fixture.componentInstance.tenantName({ ...adjustmentRow(), tenant_id: tenantId });
+      resolve({ ...adjustmentRow(), tenant_id: tenantId });
     }
 
     expect(tenantDropdown.mock.calls.length).toBe(settled);
+  });
+
+  it('leads the vendor cell with the payload name, muted #id when absent', () => {
+    const resolve = fixture.componentInstance
+      .columns()
+      .find((column) => column.key === 'vendor_id')!.referenceName!;
+    expect(resolve({ ...adjustmentRow(), vendor_name: 'Acme Corp' })).toBe('Acme Corp');
+    expect(resolve(adjustmentRow())).toBeNull();
   });
 
   it('shows the all-tenants badge until a tenant filter is applied', () => {

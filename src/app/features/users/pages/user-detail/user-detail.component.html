@@ -134,9 +134,9 @@
                     <div>
                       <dt>{{ 'users.detail.fields.tenant' | translate }}</dt>
                       <dd>
-                        <app-entity-link type="tenant" [id]="tenant.id">{{
-                          tenant.name
-                        }}</app-entity-link>
+                        <!-- The shared name+ID treatment: readable name with
+                             the id reference kept as muted secondary. -->
+                        <app-entity-link type="tenant" [id]="tenant.id" [name]="tenant.name" />
                       </dd>
                     </div>
                     <div>
@@ -147,14 +147,6 @@
                         } @else {
                           {{ 'users.detail.emptyValue' | translate }}
                         }
-                      </dd>
-                    </div>
-                    <div>
-                      <dt>{{ 'users.detail.fields.tenantId' | translate }}</dt>
-                      <dd>
-                        <app-entity-link type="tenant" [id]="tenant.id"
-                          >#{{ tenant.id }}</app-entity-link
-                        >
                       </dd>
                     </div>
                   </ng-container>
@@ -226,27 +218,31 @@
                     <dt>{{ 'users.detail.fields.updatedAt' | translate }}</dt>
                     <dd>{{ currentUser.updated_at | localDateTime }}</dd>
                   </div>
-                  <!-- The resource defines these actor blocks but the admin
-                 controller never eager-loads them, so they stay absent on the
-                 wire — rendered only when the backend starts sending them. -->
-                  @if (currentUser.created_by; as actor) {
-                    <div>
-                      <dt>{{ 'users.detail.fields.createdBy' | translate }}</dt>
-                      <dd>
-                        <bdi dir="auto">{{ actor.name }}</bdi>
-                        <span class="gray-color"> · #{{ actor.id }}</span>
-                      </dd>
-                    </div>
-                  }
-                  @if (currentUser.updated_by; as actor) {
-                    <div>
-                      <dt>{{ 'users.detail.fields.updatedBy' | translate }}</dt>
-                      <dd>
-                        <bdi dir="auto">{{ actor.name }}</bdi>
-                        <span class="gray-color"> · #{{ actor.id }}</span>
-                      </dd>
-                    </div>
-                  }
+                  <!--
+                    The shared polymorphic actor treatment: the name+ID pair,
+                    linked to the actor's own detail route when its morph type
+                    resolves to one. The raw `type` string is never rendered —
+                    a module that skipped `enforceMorphMap` puts the PHP FQCN
+                    on the wire.
+                  -->
+                  <div>
+                    <dt>{{ 'users.detail.fields.createdBy' | translate }}</dt>
+                    <dd>
+                      <app-actor-reference
+                        [actor]="currentUser.created_by ?? null"
+                        [emptyLabel]="'users.detail.emptyValue' | translate"
+                      />
+                    </dd>
+                  </div>
+                  <div>
+                    <dt>{{ 'users.detail.fields.updatedBy' | translate }}</dt>
+                    <dd>
+                      <app-actor-reference
+                        [actor]="currentUser.updated_by ?? null"
+                        [emptyLabel]="'users.detail.emptyValue' | translate"
+                      />
+                    </dd>
+                  </div>
                 </ng-container>
               </app-info-card>
             </div>

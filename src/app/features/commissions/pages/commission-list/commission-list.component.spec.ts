@@ -81,30 +81,47 @@ describe('CommissionListComponent', () => {
   });
 
   /**
-   * Constraint 4: neither controller eager-loads a tenant and the resource emits
-   * only the scalar `tenant_id`, so the owning-tenant column resolves from the
-   * session-cached `/tenants/list-dropdown` — never a per-row request.
+   * Constraint 4: no `tenant` object is serialised, so the owning-tenant
+   * column resolves from the session-cached `/tenants/list-dropdown` — never a
+   * per-row request. The name renders through the shared name+ID link.
    */
-  it('resolves the owning tenant from the cached dropdown, not a per-row fetch', async () => {
+  it('resolves the owning tenant from the cached dropdown, not a per-row fetch', () => {
     const host = fixture.nativeElement as HTMLElement;
     expect(host.textContent).toContain('Acme Retail');
-    expect(fixture.componentInstance.tenantName(commissionRow())).toBe('Acme Retail');
 
     // The claim is "never a per-row request", so assert exactly that: resolving
     // twenty more tenant ids — every one of them a cache miss — must not put a
     // single extra call on the wire. A magic call-count bound would only be
     // asserting this component's current composition.
     const settled = tenantDropdown.mock.calls.length;
+    const columns = fixture.componentInstance.columns();
+    const resolve = columns.find((column) => column.key === 'tenant_name')!.referenceName!;
 
     for (let tenantId = 100; tenantId < 120; tenantId += 1) {
-      fixture.componentInstance.tenantName({ ...commissionRow(), tenant_id: tenantId });
+      resolve({ ...commissionRow(), tenant_id: tenantId });
     }
 
     expect(tenantDropdown.mock.calls.length).toBe(settled);
   });
 
-  it('falls back to #id when the cached dropdown has no entry for the tenant', () => {
-    expect(fixture.componentInstance.tenantName({ ...commissionRow(), tenant_id: 99 })).toBe('#99');
+  it('falls back to the muted #id when the cached dropdown has no entry for the tenant', async () => {
+    const columns = fixture.componentInstance.columns();
+    const resolve = columns.find((column) => column.key === 'tenant_name')!.referenceName!;
+    expect(resolve({ ...commissionRow(), tenant_id: 99 })).toBeNull();
+  });
+
+  it('leads the vendor cell with the payload name, muted #id when absent', () => {
+    const columns = fixture.componentInstance.columns();
+    const resolve = columns.find((column) => column.key === 'vendor_id')!.referenceName!;
+    expect(resolve({ ...commissionRow(), vendor_name: 'Acme Corp' })).toBe('Acme Corp');
+    expect(resolve(commissionRow())).toBeNull();
+  });
+
+  it('leads the order cell with the payload order number', () => {
+    const columns = fixture.componentInstance.columns();
+    const resolve = columns.find((column) => column.key === 'order_id')!.referenceName!;
+    expect(resolve({ ...commissionRow(), order_number: 'ORD-2026-0042' })).toBe('ORD-2026-0042');
+    expect(resolve(commissionRow())).toBeNull();
   });
 
   /** Cross-tenant oversight screen: the badge shows whenever `tenantId` is unset. */

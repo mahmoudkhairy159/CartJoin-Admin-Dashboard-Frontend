@@ -18,9 +18,28 @@ export interface Commission {
   /** Scalar only — no nested `tenant` object is serialised (Constraint 4). */
   tenant_id: number;
   order_id: number;
+  /**
+   * Readable order reference — `whenLoaded('order')` on the shared resource,
+   * so only the admin surface (which eager-loads `order:id,order_number`)
+   * emits it; `null` on any surface that does not.
+   */
+  order_number?: string | null;
   order_item_id: number;
+  /**
+   * Checkout-snapshot labels from `order_items` — `whenLoaded('orderItem')`,
+   * eager-loaded only by the admin surface. `null` otherwise; the UI
+   * degrades to the plain `#order_item_id`.
+   */
+  product_name?: string | null;
+  variant_name?: string | null;
+  sku?: string | null;
   /** Scalar only — no nested `vendor` object either (Constraint 4). */
   vendor_id: number;
+  /**
+   * `whenLoaded('vendor')` — the vendor is translatable, so the admin
+   * controllers eager-load `vendor.translations`. `null` when absent.
+   */
+  vendor_name?: string | null;
   /** Scalar only — no code, symbol or precision is exposed (Constraint 8). */
   currency_id: number;
 
@@ -76,6 +95,8 @@ export interface CommissionAdjustment {
   id: number;
   tenant_id: number;
   vendor_id: number;
+  /** `whenLoaded('vendor')` — the admin list eager-loads `vendor.translations`. */
+  vendor_name?: string | null;
   order_id: number | null;
   order_item_id: number | null;
   /** Written only by the refund-clawback pipeline; never submittable. */
@@ -125,6 +146,8 @@ export interface CommissionAdjustmentCreatePayload {
 /** `CommissionByVendorQuery::execute()` row. All money values are strings. */
 export interface CommissionReportVendorRow {
   vendor_id: number;
+  /** Readable vendor name resolved by the query; `null` for a deleted vendor. */
+  vendor_name?: string | null;
   commission_count: number;
   gross_commission: string;
   gross_base: string;

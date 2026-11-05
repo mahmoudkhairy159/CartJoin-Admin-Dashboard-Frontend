@@ -67,10 +67,11 @@ export function settlementColumns(
       reference: (row) => ({ type: 'vendor' as const, id: row.vendor_id }),
       key: 'vendor',
       header: i18n.instant('settlements.columns.vendor'),
-      // SET-OPEN-2 (resolved): the resource serializes `vendor_id` only, so
-      // the shared session vendor lookup supplies the name and the link still
-      // resolves the vendor detail page.
-      cell: (row) => vendorLookup.nameWithIdFor(row.vendor_id) ?? `#${row.vendor_id}`,
+      // SET-OPEN-2 (resolved): the resource now serializes `vendor_name`, so
+      // the payload leads; the shared session vendor lookup covers pre-refresh
+      // payloads and the table renders the muted `#id` last. The column's
+      // `reference` still links it to the vendor detail page.
+      referenceName: (row) => row.vendor_name ?? vendorLookup.nameFor(row.vendor_id) ?? null,
     },
     {
       key: 'period',

@@ -38,6 +38,8 @@ export interface ShippingProviderRecentLabel {
   tenant_id: number;
   tenant_name: string | null;
   shipment_id: number;
+  /** Display-only — the controller nested-loads shipment.order (bounded to the 10-row roster). */
+  order_number?: string | null;
   tracking_number: string | null;
   created_at: string;
 }
@@ -54,6 +56,8 @@ export interface ShippingProviderRecentRateQuote {
   tenant_id: number;
   tenant_name: string | null;
   shipment_id: number | null;
+  /** Display-only — the controller nested-loads shipment.order (bounded to the 10-row roster). */
+  order_number?: string | null;
   amount: string | null;
   currency_code: string | null;
   expires_at: string | null;

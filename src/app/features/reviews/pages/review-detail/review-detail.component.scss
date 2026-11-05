@@ -5,7 +5,7 @@
 
 .review-detail__content {
   display: grid;
-  gap: 0;
+  gap: 25px;
 }
 
 .review-detail__status,
@@ -61,13 +61,12 @@
   }
 }
 
-/* The review text is the record, so it gets the most reading room on the page
-   before the metadata grid. */
+/* The review text is the record, so it gets the most reading room on the page,
+   alone in its card before the metadata cards. */
 .review-detail__quote {
-  margin-block-end: 20px;
   padding: 16px 18px;
   border: 1px solid var(--appBorderColor);
-  border-radius: 8px;
+  border-radius: var(--appRadiusControl);
   background-color: var(--appMutedSurfaceColor);
 }
 
@@ -85,12 +84,6 @@
      widen the card. */
   overflow-wrap: anywhere;
   white-space: pre-line;
-}
-
-.review-detail__facts {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  column-gap: 25px;
 }
 
 .review-detail__rating {
@@ -126,14 +119,42 @@
   display: flex;
   flex-direction: column;
   gap: 6px;
+}
+
+/* Gallery thumbnail: square cover crop inside the shared control radius, with
+   a quiet zoom on hover to signal the open-in-new-tab affordance. Motion uses
+   the shared layer's duration/ease and steps aside for reduced-motion users. */
+.review-detail__image-link {
+  display: block;
+  width: 100%;
+  aspect-ratio: 1;
+  overflow: hidden;
+  border: 1px solid var(--appBorderColor);
+  border-radius: var(--appRadiusControl);
+  background-color: var(--appMutedSurfaceColor);
 
   img {
     width: 100%;
-    aspect-ratio: 1;
+    height: 100%;
     object-fit: cover;
-    border: 1px solid var(--appBorderColor);
-    border-radius: 8px;
-    background-color: var(--appMutedSurfaceColor);
+    display: block;
+    transition: transform var(--app-motion-duration) var(--app-motion-ease);
+  }
+
+  &:hover img,
+  &:focus-visible img {
+    transform: scale(1.04);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    img {
+      transition: none;
+    }
+
+    &:hover img,
+    &:focus-visible img {
+      transform: none;
+    }
   }
 }
 
@@ -146,7 +167,7 @@
   width: 100%;
   aspect-ratio: 1;
   border: 1px dashed var(--appSubtleBorderColor);
-  border-radius: 8px;
+  border-radius: var(--appRadiusControl);
   background-color: var(--appMutedSurfaceColor);
   color: var(--paragraphColor);
   font-size: 13px;
@@ -159,7 +180,7 @@
 }
 
 .review-detail__image-caption {
-  color: var(--paragraphColor);
+  color: var(--appMutedTextColor);
   font-size: 12px;
 }
 
@@ -199,12 +220,6 @@
   line-height: 1.8;
   overflow-wrap: anywhere;
   white-space: pre-line;
-}
-
-@media (max-width: 991px) {
-  .review-detail__facts {
-    grid-template-columns: minmax(0, 1fr);
-  }
 }
 
 @media (max-width: 575px) {
